@@ -205,6 +205,67 @@ style (e.g., randomness for Casual; heuristics for Tactical).
 - Authentication and persistent accounts are optional for MVP; guest play is
   supported. (See Clarifications for account model decision.)
 
+## Rules Engine: Scope & Objectives
+
+Objective: Implement a canonical rules engine that enforces WizWar 8th edition
+gameplay for server-authoritative matches. The engine MUST be deterministic,
+loggable, and fully covered by automated tests (unit, integration, and
+scenario/regression). The engine will consume card/board/asset metadata (from
+the public repository) and expose a programmatic interface for match lifecycle
+management: lobby creation, turn sequencing, action resolution, AI hooks,
+replay generation, and rule validation.
+
+Core responsibilities:
+
+- Parse and validate card and board definitions (metadata derived from the
+  downloaded assets at `https://wizwar.net/public/wizwar/`) into canonical
+  JSON contract files used by the engine.
+- Enforce turn structure and rule priorities (interrupts, counters, reactions).
+- Resolve spells, movement, collisions, and other game effects according to
+  authoritative rule definitions; all state transitions MUST be fully logged.
+- Provide deterministic AI interfaces so AI agents can query legal moves and
+  propose actions; AI modules are separate from the rule engine but will use
+  the engine's legal-move API for correctness.
+- Support reconnection and AI takeover for disconnected players; support
+  replay/log export for QA and dispute resolution.
+
+Non-goals for MVP:
+
+- Full client UI rendering (clients will consume engine outputs via API).
+- Advanced search-based AI (MVP AI is heuristic-based per prior decision).
+
+## Data & Contract Definitions (high-level)
+
+- CardDefinition: id, name, school, cost, canonical effect description,
+  targets, range, duration, image path, licensing/notes.
+- BoardDefinition: id, sectors, coordinates, special-tiles, spawn points.
+- MatchState: players[], gameState, turnIndex, eventLog[], timers[], randomSeed.
+- ActionEnvelope: playerId, actionType, payload, timestamp, signature (for
+  authenticated sessions).
+
+Each contract file MUST be JSON-schema validated by the engine before use.
+
+## Testing & Validation Strategy for Rules Engine
+
+- Unit tests: cover individual rule primitives (movement, damage, shielding,
+  card resolution, counters) with mocked state.
+- Integration tests: run multi-turn scripted scenarios representing canonical
+  plays from the rulebook (at least 10 representative scenarios) and compare
+  final MatchState to expected outcomes.
+- Fuzz/regression tests: random-match generator seeded to reproduce failures
+  (engine must be deterministic given seed).
+- CI gates: unit + integration + coverage threshold (in constitution) must pass
+  before merges are allowed.
+
+## Assets & Licensing
+
+The public archive at `https://wizwar.net/public/wizwar/` contains card and
+board images and rule PDFs. Tasks below include importing these assets into a
+managed assets area within the repo (or an external asset store) and generating
+metadata files that the engine consumes. Legal/licensing review is out-of-scope
+for the rules engine tasks but must be performed before public release.
+
+
 ## Clarifications and Decisions
 
 1. Art licensing / assets: Decision — produce new art that matches the original
