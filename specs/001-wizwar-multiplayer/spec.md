@@ -205,20 +205,22 @@ style (e.g., randomness for Casual; heuristics for Tactical).
 - Authentication and persistent accounts are optional for MVP; guest play is
   supported. (See Clarifications for account model decision.)
 
-## [NEEDS_CLARIFICATION] Items (max 3)
+## Clarifications and Decisions
 
-1. [NEEDS CLARIFICATION: Art licensing] Does the project have a license or
-   permissions to use the original WizWar 8th edition art assets and exact
-   illustrations, or must new assets be produced that "match the style"? This
-   affects scope and legal compliance.
+1. Art licensing / assets: Decision — produce new art that matches the original
+   WizWar 8th edition style while ensuring game elements (icons, card layouts,
+   board geography, and rule text) match the original game's semantics exactly.
+   Rationale: this avoids licensing risk for original illustrations while
+   preserving visual fidelity and exact rule presentation.
 
-2. [NEEDS CLARIFICATION: Authentication model] Should the MVP require persistent
-   user accounts (with login) for matchmaking and history, or is guest play
-   (ephemeral identities) acceptable for initial release?
+2. Authentication model: Decision — guest play is acceptable for the MVP. Guest
+   identities are ephemeral but must support optional account linking in later
+   iterations. Rationale: lowers friction for rapid matchmaking and playtesting.
 
-3. [NEEDS CLARIFICATION: AI complexity] For AI opponents, which styles must be
-   supported at launch (suggested default: Casual, Tactical, Competitive)? Do we
-   need advanced search-based AI or heuristic-based AI for MVP?
+3. AI complexity: Decision — use the default set: Casual, Tactical, Competitive.
+   MVP AI will be heuristic-based (deterministic heuristics with limited search)
+   to balance play quality and performance. Rationale: provides distinct play
+   styles without the complexity and compute cost of full search-based agents.
 
 ---
 
