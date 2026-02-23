@@ -105,4 +105,40 @@ line, Ratification date, and Last Amended date in ISO format.
 
 [GOVERNANCE_RULES]
 
+Operational governance (fill team-specific contacts where shown):
+
+- Security owner: `@security-owner` (replace with team alias or email). All
+  security exceptions and threat models MUST be reviewed and approved by the
+  security owner before merging.
+- CI/Build owner: `@ci-owner` (replace with team alias or email). CI pipelines
+  MUST include jobs named `ci/test`, `ci/security-scan`, and `ci/coverage` or
+  equivalent. Coverage and security jobs MUST gate merges to mainline branches.
+- Beads/Issue owner: `@beads-owner` (replace with repo owner); Tasks and PRs
+  MUST reference the corresponding Beads issue id (for example `bd#123`) in the
+  PR description.
+- Communication channel: `#dev-team` (replace with your org channel). Use that
+  channel to announce constitution amendment proposals and security exceptions.
+
+Compliance review expectations:
+
+- Any amendment or PR that alters a non-negotiable principle (Test-First,
+  Security) MUST be accompanied by a migration plan, impact analysis, and at
+  least two maintainer approvals (including security owner when relevant).
+- Security reviews: design docs for features that touch authentication, secrets,
+  or regulated data MUST include a short threat model and mitigation checklist.
+
+Enforcement and traceability:
+
+- PRs MUST include:
+  - Beads issue id(s)
+  - Test coverage delta and links to failing/passing CI jobs
+  - Short risk statement and rolling-back plan
+- Pre-commit hooks: ensure developers install and run the project's pre-commit
+  framework (e.g., `pre-commit` or `husky`) which runs linters, basic static
+  analysis, and a fast subset of tests. CI runs the full suite.
+
+Operational owners and CI job names above are team-specific. Replace the
+placeholders with the real aliases/addresses and CI job identifiers used by your
+organization during the next amendment.
+
 **Version**: 1.0.0 | **Ratified**: 2026-02-22 | **Last Amended**: 2026-02-22
