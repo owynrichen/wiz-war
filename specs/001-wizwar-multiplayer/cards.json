@@ -238,9 +238,13 @@
     "name": "Destroy Wall",
     "imagePath": "assets/cards/Cantrip/Destroy Wall.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.92,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Destroy Wall'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "cantrip-dispel-png",
@@ -400,9 +404,13 @@
     "name": "Mind Meld",
     "imagePath": "assets/cards/Chaos/Mind Meld.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.923,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Mind Meld'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "chaos-nevermind-2-png",
@@ -822,9 +830,13 @@
     "name": "Flame Breath 2",
     "imagePath": "assets/cards/Draconic/Flame Breath 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.923,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Flame Breath 2'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-flame-breath-png",
@@ -961,9 +973,13 @@
     "name": "Tail Slap",
     "imagePath": "assets/cards/Draconic/Tail Slap.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.927,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Tail Slap'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-treasure-lust-png",
@@ -1059,9 +1075,17 @@
     "name": "Fire Cloak",
     "imagePath": "assets/cards/Elemental/Fire Cloak.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.92,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Apply defensive status (reduces incoming magic damage or increases armor).",
+    "parsedEffectAST": {
+      "type": "ApplyStatus",
+      "entityId": "{target}",
+      "status": "magic_resist",
+      "meta": {
+        "value": 2
+      }
+    }
   },
   {
     "id": "elemental-fireball-2-png",
@@ -1985,9 +2009,13 @@
     "name": "Phoenix Flames",
     "imagePath": "assets/cards/Mythology/Phoenix Flames.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.924,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Phoenix Flames'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mythology-planar-call-2-png",
@@ -2003,9 +2031,13 @@
     "name": "Planar Call",
     "imagePath": "assets/cards/Mythology/Planar Call.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.919,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Planar Call'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mythology-siren-song-png",
@@ -2021,9 +2053,13 @@
     "name": "Spirit Song",
     "imagePath": "assets/cards/Mythology/Spirit Song.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.925,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Spirit Song'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mythology-summon-boggart-png",
@@ -2120,9 +2156,13 @@
     "name": "Boneyard 2",
     "imagePath": "assets/cards/Necromancy/Boneyard 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.926,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Boneyard 2'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "necromancy-boneyard-png",
@@ -2676,9 +2716,13 @@
     "name": "Spirit of the Serpent 2",
     "imagePath": "assets/cards/Totem/Spirit of the Serpent 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.921,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Spirit of the Serpent 2'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "totem-spirit-of-the-serpent-png",
