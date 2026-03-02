@@ -499,9 +499,13 @@
     "name": "Random Energy +2",
     "imagePath": "assets/cards/Chaos/Random Energy +2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.96,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Random Energy +2'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "chaos-random-energy-3-png",
@@ -713,7 +717,10 @@
       "type": "ApplyStatus",
       "entityId": "{target}",
       "status": "shielded",
-      "meta": { "blocks": "nextDamage", "value": 3 }
+      "meta": {
+        "blocks": "nextDamage",
+        "value": 3
+      }
     }
   },
   {
@@ -784,9 +791,13 @@
     "name": "Dragon Scales",
     "imagePath": "assets/cards/Draconic/Dragon Scales.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.933,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Dragon Scales'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-fearsome-bite-2-png",
@@ -874,9 +885,13 @@
     "name": "Magic Resistance",
     "imagePath": "assets/cards/Draconic/Magic Resistance.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.947,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Magic Resistance'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-planar-call-png",
@@ -955,9 +970,13 @@
     "name": "Treasure Lust",
     "imagePath": "assets/cards/Draconic/Treasure Lust.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.948,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Treasure Lust'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-winged-strike-2-png",
@@ -973,9 +992,13 @@
     "name": "Winged Strike",
     "imagePath": "assets/cards/Draconic/Winged Strike.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.947,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Winged Strike'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "elemental-create-wall-2-png",
@@ -1069,7 +1092,13 @@
     "parsedEffectAST": {
       "type": "Composite",
       "effects": [
-        { "type": "Damage", "amount": 3, "targets": { "area": "tile+adjacent" } }
+        {
+          "type": "Damage",
+          "amount": 3,
+          "targets": {
+            "area": "tile+adjacent"
+          }
+        }
       ]
     }
   },
@@ -2172,9 +2201,13 @@
     "name": "Flash Energy 4",
     "imagePath": "assets/cards/Necromancy/Flash Energy 4.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.943,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Flash Energy 4'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "necromancy-flash-energy-5-2-png",
@@ -2262,9 +2295,13 @@
     "name": "Wraith Strike 2",
     "imagePath": "assets/cards/Necromancy/Wraith Strike 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.985,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Wraith Strike 2'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "necromancy-wraith-strike-png",
@@ -2541,18 +2578,26 @@
     "name": "Planar Call",
     "imagePath": "assets/cards/Totem/Planar Call.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.929,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Planar Call'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "totem-primal-scream-2-png",
     "name": "Primal Scream 2",
     "imagePath": "assets/cards/Totem/Primal Scream 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.928,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Primal Scream 2'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "totem-primal-scream-png",
@@ -2640,9 +2685,13 @@
     "name": "Spirit of the Serpent",
     "imagePath": "assets/cards/Totem/Spirit of the Serpent.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.947,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from card name 'Spirit of the Serpent'; verify manually.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "totem-spirit-of-the-wolf-2-png",
