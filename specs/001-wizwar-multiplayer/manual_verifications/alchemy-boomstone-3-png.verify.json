@@ -1,6 +1,22 @@
 {
   "cardId": "alchemy-boomstone-3-png",
   "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/alchemy-boomstone-3-png.txt",
-  "status": "pending",
-  "notes": "Please copy OCR and transcribe canonical effect text and parsedEffectAST here."
+  "status": "needs_review",
+  "notes": "Please copy OCR and transcribe canonical effect text and parsedEffectAST here.",
+  "confidence": 0.0,
+  "ocrTextExcerpt": "",
+  "suggestedCanonicalEffectText": "Deal 3 damage to targets in a tile and adjacent tiles.",
+  "suggestedParsedEffectAST": {
+    "type": "Composite",
+    "effects": [
+      {
+        "type": "Damage",
+        "amount": 3,
+        "targets": {
+          "area": "tile+adjacent"
+        }
+      }
+    ]
+  },
+  "lastUpdated": "2026-03-02T02:26:13.877577Z"
 }

@@ -1,6 +1,16 @@
 {
   "cardId": "mythology-energy-5-png",
   "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/mythology-energy-5-png.txt",
-  "status": "pending",
-  "notes": "Please copy OCR and transcribe canonical effect text and parsedEffectAST here."
+  "status": "needs_review",
+  "notes": "Please copy OCR and transcribe canonical effect text and parsedEffectAST here.",
+  "confidence": 0.525,
+  "ocrTextExcerpt": "SI = : SS\n; Jy eS\nPo S ~ \\S fo.\n",
+  "suggestedCanonicalEffectText": "Gain 5 energy.",
+  "suggestedParsedEffectAST": {
+    "type": "ModifyAttribute",
+    "entityId": "{player}",
+    "attribute": "energy",
+    "delta": 5
+  },
+  "lastUpdated": "2026-03-02T02:26:13.877577Z"
 }
