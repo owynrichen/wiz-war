@@ -462,9 +462,13 @@
     "name": "Prismatic Mist",
     "imagePath": "assets/cards/Chaos/Prismatic Mist.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.915,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "chaos-prismatic-storm-2-png",
@@ -637,9 +641,13 @@
     "name": "Fire Darts",
     "imagePath": "assets/cards/Conjuring/Fire Darts.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.917,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "conjuring-glue-png",
@@ -655,9 +663,13 @@
     "name": "Handful of Tacks",
     "imagePath": "assets/cards/Conjuring/Handful of Tacks.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.911,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "conjuring-ka-bong-2-png",
@@ -812,9 +824,13 @@
     "name": "Fearsome Bite 2",
     "imagePath": "assets/cards/Draconic/Fearsome Bite 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.917,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-fearsome-bite-png",
@@ -999,9 +1015,13 @@
     "name": "Winged Strike 2",
     "imagePath": "assets/cards/Draconic/Winged Strike 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.914,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "draconic-winged-strike-png",
@@ -1820,9 +1840,13 @@
     "name": "Heave-Ho",
     "imagePath": "assets/cards/Mutation/Heave-Ho.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.916,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mutation-mad-dash-png",
@@ -1910,18 +1934,26 @@
     "name": "Embrace of Jorogumo 2",
     "imagePath": "assets/cards/Mythology/Embrace of Jorogumo 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.914,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mythology-embrace-of-jorogumo-png",
     "name": "Embrace of Jorogumo",
     "imagePath": "assets/cards/Mythology/Embrace of Jorogumo.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.911,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mythology-energy-4-2-png",
@@ -2093,9 +2125,13 @@
     "name": "Summon Minotaur",
     "imagePath": "assets/cards/Mythology/Summon Minotaur.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.915,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "mythology-thor-s-hammer-png",
@@ -2223,9 +2259,13 @@
     "name": "Enervate",
     "imagePath": "assets/cards/Necromancy/Enervate.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.915,
+    "notes": "engine-canonicalized-auto",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "necromancy-flash-energy-4-2-png",
