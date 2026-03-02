@@ -1,0 +1,2719 @@
+[
+  {
+    "id": "alchemy-acid-bath-2-png",
+    "name": "Acid Bath 2",
+    "imagePath": "assets/cards/Alchemy/Acid Bath 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-acid-bath-png",
+    "name": "Acid Bath",
+    "imagePath": "assets/cards/Alchemy/Acid Bath.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-add-png",
+    "name": "Add",
+    "imagePath": "assets/cards/Alchemy/Add.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-bloodshard-png",
+    "name": "Bloodshard",
+    "imagePath": "assets/cards/Alchemy/Bloodshard.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-boomstone-2-png",
+    "name": "Boomstone 2",
+    "imagePath": "assets/cards/Alchemy/Boomstone 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-boomstone-3-png",
+    "name": "Boomstone 3",
+    "imagePath": "assets/cards/Alchemy/Boomstone 3.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-boomstone-png",
+    "name": "Boomstone",
+    "imagePath": "assets/cards/Alchemy/Boomstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-brainstone-png",
+    "name": "Brainstone",
+    "imagePath": "assets/cards/Alchemy/Brainstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-energy-4-png",
+    "name": "Energy 4",
+    "imagePath": "assets/cards/Alchemy/Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-energy-5-png",
+    "name": "Energy 5",
+    "imagePath": "assets/cards/Alchemy/Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-fool-s-gold-png",
+    "name": "Fool's Gold",
+    "imagePath": "assets/cards/Alchemy/Fool's Gold.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-homunculus-png",
+    "name": "Homunculus",
+    "imagePath": "assets/cards/Alchemy/Homunculus.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-lifestone-png",
+    "name": "Lifestone",
+    "imagePath": "assets/cards/Alchemy/Lifestone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-mightstone-png",
+    "name": "Mightstone",
+    "imagePath": "assets/cards/Alchemy/Mightstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-null-powder-png",
+    "name": "Null Powder",
+    "imagePath": "assets/cards/Alchemy/Null Powder.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-powerstone-2-png",
+    "name": "Powerstone 2",
+    "imagePath": "assets/cards/Alchemy/Powerstone 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-powerstone-png",
+    "name": "Powerstone",
+    "imagePath": "assets/cards/Alchemy/Powerstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-speedstone-2-png",
+    "name": "Speedstone 2",
+    "imagePath": "assets/cards/Alchemy/Speedstone 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-speedstone-png",
+    "name": "Speedstone",
+    "imagePath": "assets/cards/Alchemy/Speedstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-spellstone-png",
+    "name": "Spellstone",
+    "imagePath": "assets/cards/Alchemy/Spellstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-stone-dead-png",
+    "name": "Stone Dead",
+    "imagePath": "assets/cards/Alchemy/Stone Dead.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-universal-solvent-2-png",
+    "name": "Universal Solvent 2",
+    "imagePath": "assets/cards/Alchemy/Universal Solvent 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-universal-solvent-png",
+    "name": "Universal Solvent",
+    "imagePath": "assets/cards/Alchemy/Universal Solvent.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "alchemy-visionstone-png",
+    "name": "Visionstone",
+    "imagePath": "assets/cards/Alchemy/Visionstone.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-around-the-corner-png",
+    "name": "Around the Corner",
+    "imagePath": "assets/cards/Cantrip/Around the Corner.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-create-wall-png",
+    "name": "Create Wall",
+    "imagePath": "assets/cards/Cantrip/Create Wall.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-destroy-wall-png",
+    "name": "Destroy Wall",
+    "imagePath": "assets/cards/Cantrip/Destroy Wall.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-dispel-png",
+    "name": "Dispel",
+    "imagePath": "assets/cards/Cantrip/Dispel.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-drop-object-png",
+    "name": "Drop Object",
+    "imagePath": "assets/cards/Cantrip/Drop Object.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-energy-6-png",
+    "name": "Energy 6",
+    "imagePath": "assets/cards/Cantrip/Energy 6.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-full-shield-png",
+    "name": "Full Shield",
+    "imagePath": "assets/cards/Cantrip/Full Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-large-rock-png",
+    "name": "Large Rock",
+    "imagePath": "assets/cards/Cantrip/Large Rock.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-negate-neutral-png",
+    "name": "Negate Neutral",
+    "imagePath": "assets/cards/Cantrip/Negate Neutral.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-pick-lock-png",
+    "name": "Pick Lock",
+    "imagePath": "assets/cards/Cantrip/Pick Lock.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-rotate-sector-png",
+    "name": "Rotate Sector",
+    "imagePath": "assets/cards/Cantrip/Rotate Sector.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "cantrip-zot-png",
+    "name": "Zot!",
+    "imagePath": "assets/cards/Cantrip/Zot!.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-chaos-claws-2-png",
+    "name": "Chaos Claws 2",
+    "imagePath": "assets/cards/Chaos/Chaos Claws 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-chaos-claws-png",
+    "name": "Chaos Claws",
+    "imagePath": "assets/cards/Chaos/Chaos Claws.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-chaos-shards-2-png",
+    "name": "Chaos Shards 2",
+    "imagePath": "assets/cards/Chaos/Chaos Shards 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-chaos-shards-png",
+    "name": "Chaos Shards",
+    "imagePath": "assets/cards/Chaos/Chaos Shards.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-dematerialize-2-png",
+    "name": "Dematerialize 2",
+    "imagePath": "assets/cards/Chaos/Dematerialize 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-dematerialize-png",
+    "name": "Dematerialize",
+    "imagePath": "assets/cards/Chaos/Dematerialize.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-dispelport-png",
+    "name": "Dispelport",
+    "imagePath": "assets/cards/Chaos/Dispelport.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-flux-shield-png",
+    "name": "Flux Shield",
+    "imagePath": "assets/cards/Chaos/Flux Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-mind-meld-png",
+    "name": "Mind Meld",
+    "imagePath": "assets/cards/Chaos/Mind Meld.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-nevermind-2-png",
+    "name": "Nevermind 2",
+    "imagePath": "assets/cards/Chaos/Nevermind 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-nevermind-png",
+    "name": "Nevermind",
+    "imagePath": "assets/cards/Chaos/Nevermind.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-prismatic-bolt-2-png",
+    "name": "Prismatic Bolt 2",
+    "imagePath": "assets/cards/Chaos/Prismatic Bolt 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-prismatic-bolt-png",
+    "name": "Prismatic Bolt",
+    "imagePath": "assets/cards/Chaos/Prismatic Bolt.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-prismatic-mist-2-png",
+    "name": "Prismatic Mist 2",
+    "imagePath": "assets/cards/Chaos/Prismatic Mist 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-prismatic-mist-png",
+    "name": "Prismatic Mist",
+    "imagePath": "assets/cards/Chaos/Prismatic Mist.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-prismatic-storm-2-png",
+    "name": "Prismatic Storm 2",
+    "imagePath": "assets/cards/Chaos/Prismatic Storm 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-prismatic-storm-png",
+    "name": "Prismatic Storm",
+    "imagePath": "assets/cards/Chaos/Prismatic Storm.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-random-energy-2-2-png",
+    "name": "Random Energy +2 2",
+    "imagePath": "assets/cards/Chaos/Random Energy +2 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-random-energy-2-3-png",
+    "name": "Random Energy +2 3",
+    "imagePath": "assets/cards/Chaos/Random Energy +2 3.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-random-energy-2-png",
+    "name": "Random Energy +2",
+    "imagePath": "assets/cards/Chaos/Random Energy +2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-random-energy-3-png",
+    "name": "Random Energy +3",
+    "imagePath": "assets/cards/Chaos/Random Energy +3.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-second-sight-2-png",
+    "name": "Second Sight 2",
+    "imagePath": "assets/cards/Chaos/Second Sight 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-second-sight-png",
+    "name": "Second Sight",
+    "imagePath": "assets/cards/Chaos/Second Sight.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "chaos-yank-png",
+    "name": "Yank!",
+    "imagePath": "assets/cards/Chaos/Yank!.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-around-the-corner-png",
+    "name": "Around the Corner",
+    "imagePath": "assets/cards/Conjuring/Around the Corner.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-booby-trap-png",
+    "name": "Booby Trap",
+    "imagePath": "assets/cards/Conjuring/Booby Trap.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-create-door-png",
+    "name": "Create Door",
+    "imagePath": "assets/cards/Conjuring/Create Door.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-create-wall-png",
+    "name": "Create Wall",
+    "imagePath": "assets/cards/Conjuring/Create Wall.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-dispel-png",
+    "name": "Dispel",
+    "imagePath": "assets/cards/Conjuring/Dispel.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-dust-cloud-png",
+    "name": "Dust Cloud",
+    "imagePath": "assets/cards/Conjuring/Dust Cloud.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-energy-4-2-png",
+    "name": "Energy 4 2",
+    "imagePath": "assets/cards/Conjuring/Energy 4 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-energy-4-png",
+    "name": "Energy 4",
+    "imagePath": "assets/cards/Conjuring/Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-energy-5-png",
+    "name": "Energy 5",
+    "imagePath": "assets/cards/Conjuring/Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-fire-darts-png",
+    "name": "Fire Darts",
+    "imagePath": "assets/cards/Conjuring/Fire Darts.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-glue-png",
+    "name": "Glue",
+    "imagePath": "assets/cards/Conjuring/Glue.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-handful-of-tacks-png",
+    "name": "Handful of Tacks",
+    "imagePath": "assets/cards/Conjuring/Handful of Tacks.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-ka-bong-2-png",
+    "name": "Ka-Bong! 2",
+    "imagePath": "assets/cards/Conjuring/Ka-Bong! 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-ka-bong-png",
+    "name": "Ka-Bong!",
+    "imagePath": "assets/cards/Conjuring/Ka-Bong!.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-negate-neutral-png",
+    "name": "Negate Neutral",
+    "imagePath": "assets/cards/Conjuring/Negate Neutral.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-rosebush-2-png",
+    "name": "Rosebush 2",
+    "imagePath": "assets/cards/Conjuring/Rosebush 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-rosebush-png",
+    "name": "Rosebush",
+    "imagePath": "assets/cards/Conjuring/Rosebush.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-shield-2-png",
+    "name": "Shield 2",
+    "imagePath": "assets/cards/Conjuring/Shield 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-shield-png",
+    "name": "Shield",
+    "imagePath": "assets/cards/Conjuring/Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": 0.93,
+    "notes": "engine-canonicalized",
+    "canonicalEffectText": "Apply shield to target that prevents next N damage (consumed on damage).",
+    "parsedEffectAST": {
+      "type": "ApplyStatus",
+      "entityId": "{target}",
+      "status": "shielded",
+      "meta": { "blocks": "nextDamage", "value": 3 }
+    }
+  },
+  {
+    "id": "conjuring-swap-png",
+    "name": "Swap",
+    "imagePath": "assets/cards/Conjuring/Swap.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-thornbush-2-png",
+    "name": "Thornbush 2",
+    "imagePath": "assets/cards/Conjuring/Thornbush 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-thornbush-png",
+    "name": "Thornbush",
+    "imagePath": "assets/cards/Conjuring/Thornbush.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-wall-of-earth-png",
+    "name": "Wall of Earth",
+    "imagePath": "assets/cards/Conjuring/Wall of Earth.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "conjuring-ward-png",
+    "name": "Ward",
+    "imagePath": "assets/cards/Conjuring/Ward.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-adrenaline-png",
+    "name": "Adrenaline",
+    "imagePath": "assets/cards/Draconic/Adrenaline.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-dragon-scales-2-png",
+    "name": "Dragon Scales 2",
+    "imagePath": "assets/cards/Draconic/Dragon Scales 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-dragon-scales-png",
+    "name": "Dragon Scales",
+    "imagePath": "assets/cards/Draconic/Dragon Scales.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-fearsome-bite-2-png",
+    "name": "Fearsome Bite 2",
+    "imagePath": "assets/cards/Draconic/Fearsome Bite 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-fearsome-bite-png",
+    "name": "Fearsome Bite",
+    "imagePath": "assets/cards/Draconic/Fearsome Bite.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-flame-breath-2-png",
+    "name": "Flame Breath 2",
+    "imagePath": "assets/cards/Draconic/Flame Breath 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-flame-breath-png",
+    "name": "Flame Breath",
+    "imagePath": "assets/cards/Draconic/Flame Breath.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-flash-energy-4-png",
+    "name": "Flash Energy 4",
+    "imagePath": "assets/cards/Draconic/Flash Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-flash-energy-5-2-png",
+    "name": "Flash Energy 5 2",
+    "imagePath": "assets/cards/Draconic/Flash Energy 5 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-flash-energy-5-png",
+    "name": "Flash Energy 5",
+    "imagePath": "assets/cards/Draconic/Flash Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-flash-energy-6-png",
+    "name": "Flash Energy 6",
+    "imagePath": "assets/cards/Draconic/Flash Energy 6.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-magic-resistance-2-png",
+    "name": "Magic Resistance 2",
+    "imagePath": "assets/cards/Draconic/Magic Resistance 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-magic-resistance-png",
+    "name": "Magic Resistance",
+    "imagePath": "assets/cards/Draconic/Magic Resistance.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-planar-call-png",
+    "name": "Planar Call",
+    "imagePath": "assets/cards/Draconic/Planar Call.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-raking-talons-2-png",
+    "name": "Raking Talons 2",
+    "imagePath": "assets/cards/Draconic/Raking Talons 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-raking-talons-png",
+    "name": "Raking Talons",
+    "imagePath": "assets/cards/Draconic/Raking Talons.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-regenation-2-png",
+    "name": "Regenation 2",
+    "imagePath": "assets/cards/Draconic/Regenation 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-regeneration-png",
+    "name": "Regeneration",
+    "imagePath": "assets/cards/Draconic/Regeneration.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-summon-drake-png",
+    "name": "Summon Drake",
+    "imagePath": "assets/cards/Draconic/Summon Drake.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-tail-slap-2-png",
+    "name": "Tail Slap 2",
+    "imagePath": "assets/cards/Draconic/Tail Slap 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-tail-slap-png",
+    "name": "Tail Slap",
+    "imagePath": "assets/cards/Draconic/Tail Slap.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-treasure-lust-png",
+    "name": "Treasure Lust",
+    "imagePath": "assets/cards/Draconic/Treasure Lust.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-winged-strike-2-png",
+    "name": "Winged Strike 2",
+    "imagePath": "assets/cards/Draconic/Winged Strike 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "draconic-winged-strike-png",
+    "name": "Winged Strike",
+    "imagePath": "assets/cards/Draconic/Winged Strike.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-create-wall-2-png",
+    "name": "Create Wall 2",
+    "imagePath": "assets/cards/Elemental/Create Wall 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-create-wall-png",
+    "name": "Create Wall",
+    "imagePath": "assets/cards/Elemental/Create Wall.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-destroy-wall-png",
+    "name": "Destroy Wall",
+    "imagePath": "assets/cards/Elemental/Destroy Wall.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-energy-4-2-png",
+    "name": "Energy 4 2",
+    "imagePath": "assets/cards/Elemental/Energy 4 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-energy-4-png",
+    "name": "Energy 4",
+    "imagePath": "assets/cards/Elemental/Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-energy-5-png",
+    "name": "Energy 5",
+    "imagePath": "assets/cards/Elemental/Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-fire-cloak-png",
+    "name": "Fire Cloak",
+    "imagePath": "assets/cards/Elemental/Fire Cloak.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-fireball-2-png",
+    "name": "Fireball 2",
+    "imagePath": "assets/cards/Elemental/Fireball 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-fireball-3-png",
+    "name": "Fireball 3",
+    "imagePath": "assets/cards/Elemental/Fireball 3.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-fireball-png",
+    "name": "Fireball",
+    "imagePath": "assets/cards/Elemental/Fireball.png",
+    "source": "assets_import",
+    "transcriptionConfidence": 0.91,
+    "notes": "engine-canonicalized",
+    "canonicalEffectText": "Deal 3 damage to all targets in target tile and adjacent tiles.",
+    "parsedEffectAST": {
+      "type": "Composite",
+      "effects": [
+        { "type": "Damage", "amount": 3, "targets": { "area": "tile+adjacent" } }
+      ]
+    }
+  },
+  {
+    "id": "elemental-flood-png",
+    "name": "Flood",
+    "imagePath": "assets/cards/Elemental/Flood.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-fog-png",
+    "name": "Fog",
+    "imagePath": "assets/cards/Elemental/Fog.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-lightning-bolt-2-png",
+    "name": "Lightning Bolt 2",
+    "imagePath": "assets/cards/Elemental/Lightning Bolt 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-lightning-bolt-png",
+    "name": "Lightning Bolt",
+    "imagePath": "assets/cards/Elemental/Lightning Bolt.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-mist-body-png",
+    "name": "Mist Body",
+    "imagePath": "assets/cards/Elemental/Mist Body.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-stone-block-png",
+    "name": "Stone Block",
+    "imagePath": "assets/cards/Elemental/Stone Block.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-stone-spikes-png",
+    "name": "Stone Spikes",
+    "imagePath": "assets/cards/Elemental/Stone Spikes.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-wall-of-earth-2-png",
+    "name": "Wall of Earth 2",
+    "imagePath": "assets/cards/Elemental/Wall of Earth 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-wall-of-earth-png",
+    "name": "Wall of Earth",
+    "imagePath": "assets/cards/Elemental/Wall of Earth.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-wall-of-fire-png",
+    "name": "Wall of Fire",
+    "imagePath": "assets/cards/Elemental/Wall of Fire.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-waterbolt-2-png",
+    "name": "Waterbolt 2",
+    "imagePath": "assets/cards/Elemental/Waterbolt 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-waterbolt-png",
+    "name": "Waterbolt",
+    "imagePath": "assets/cards/Elemental/Waterbolt.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-windrider-2-png",
+    "name": "Windrider 2",
+    "imagePath": "assets/cards/Elemental/Windrider 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "elemental-windrider-png",
+    "name": "Windrider",
+    "imagePath": "assets/cards/Elemental/Windrider.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-beguile-png",
+    "name": "Beguile",
+    "imagePath": "assets/cards/Hexcraft/Beguile.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-counter-curse-png",
+    "name": "Counter Curse",
+    "imagePath": "assets/cards/Hexcraft/Counter Curse.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-curse-of-fire-2-png",
+    "name": "Curse of Fire 2",
+    "imagePath": "assets/cards/Hexcraft/Curse of Fire 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-curse-of-fire-png",
+    "name": "Curse of Fire",
+    "imagePath": "assets/cards/Hexcraft/Curse of Fire.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-curse-of-ice-2-png",
+    "name": "Curse of Ice 2",
+    "imagePath": "assets/cards/Hexcraft/Curse of Ice 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-curse-of-ice-png",
+    "name": "Curse of Ice",
+    "imagePath": "assets/cards/Hexcraft/Curse of Ice.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-flash-energy-6-2-png",
+    "name": "Flash Energy 6 2",
+    "imagePath": "assets/cards/Hexcraft/Flash Energy 6 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-flash-energy-6-3-png",
+    "name": "Flash Energy 6 3",
+    "imagePath": "assets/cards/Hexcraft/Flash Energy 6 3.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-flash-energy-6-png",
+    "name": "Flash Energy 6",
+    "imagePath": "assets/cards/Hexcraft/Flash Energy 6.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-flux-shield-png",
+    "name": "Flux Shield",
+    "imagePath": "assets/cards/Hexcraft/Flux Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-amensia-2-png",
+    "name": "Hex of Amensia 2",
+    "imagePath": "assets/cards/Hexcraft/Hex of Amensia 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-amnesia-png",
+    "name": "Hex of Amnesia",
+    "imagePath": "assets/cards/Hexcraft/Hex of Amnesia.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-lethargy-2-png",
+    "name": "Hex of Lethargy 2",
+    "imagePath": "assets/cards/Hexcraft/Hex of Lethargy 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-lethargy-png",
+    "name": "Hex of Lethargy",
+    "imagePath": "assets/cards/Hexcraft/Hex of Lethargy.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-pain-2-png",
+    "name": "Hex of Pain 2",
+    "imagePath": "assets/cards/Hexcraft/Hex of Pain 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-pain-png",
+    "name": "Hex of Pain",
+    "imagePath": "assets/cards/Hexcraft/Hex of Pain.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-teleportation-2-png",
+    "name": "Hex of Teleportation 2",
+    "imagePath": "assets/cards/Hexcraft/Hex of Teleportation 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-hex-of-teleportation-png",
+    "name": "Hex of Teleportation",
+    "imagePath": "assets/cards/Hexcraft/Hex of Teleportation.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-scourge-2-png",
+    "name": "Scourge 2",
+    "imagePath": "assets/cards/Hexcraft/Scourge 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-scourge-png",
+    "name": "Scourge",
+    "imagePath": "assets/cards/Hexcraft/Scourge.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-stunning-gaze-2-png",
+    "name": "Stunning Gaze 2",
+    "imagePath": "assets/cards/Hexcraft/Stunning Gaze 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-stunning-gaze-png",
+    "name": "Stunning Gaze",
+    "imagePath": "assets/cards/Hexcraft/Stunning Gaze.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-terrify-2-png",
+    "name": "Terrify 2",
+    "imagePath": "assets/cards/Hexcraft/Terrify 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "hexcraft-terrify-png",
+    "name": "Terrify",
+    "imagePath": "assets/cards/Hexcraft/Terrify.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-add-2-png",
+    "name": "Add 2",
+    "imagePath": "assets/cards/Mentalism/Add 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-add-png",
+    "name": "Add",
+    "imagePath": "assets/cards/Mentalism/Add.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-astral-projection-2-png",
+    "name": "Astral Projection 2",
+    "imagePath": "assets/cards/Mentalism/Astral Projection 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-astral-projection-png",
+    "name": "Astral Projection",
+    "imagePath": "assets/cards/Mentalism/Astral Projection.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-brain-burn-2-png",
+    "name": "Brain Burn 2",
+    "imagePath": "assets/cards/Mentalism/Brain Burn 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-brain-burn-png",
+    "name": "Brain Burn",
+    "imagePath": "assets/cards/Mentalism/Brain Burn.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-energy-4-png",
+    "name": "Energy 4",
+    "imagePath": "assets/cards/Mentalism/Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-featherweight-png",
+    "name": "Featherweight",
+    "imagePath": "assets/cards/Mentalism/Featherweight.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-meditate-2-png",
+    "name": "Meditate 2",
+    "imagePath": "assets/cards/Mentalism/Meditate 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-meditate-png",
+    "name": "Meditate",
+    "imagePath": "assets/cards/Mentalism/Meditate.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-mental-force-2-png",
+    "name": "Mental Force 2",
+    "imagePath": "assets/cards/Mentalism/Mental Force 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-mental-force-png",
+    "name": "Mental Force",
+    "imagePath": "assets/cards/Mentalism/Mental Force.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-pain-link-2-png",
+    "name": "Pain Link 2",
+    "imagePath": "assets/cards/Mentalism/Pain Link 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-pain-link-png",
+    "name": "Pain Link",
+    "imagePath": "assets/cards/Mentalism/Pain Link.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-pick-lock-png",
+    "name": "Pick Lock",
+    "imagePath": "assets/cards/Mentalism/Pick Lock.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-powerthirst-2-png",
+    "name": "Powerthirst 2",
+    "imagePath": "assets/cards/Mentalism/Powerthirst 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-powerthirst-png",
+    "name": "Powerthirst",
+    "imagePath": "assets/cards/Mentalism/Powerthirst.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-psychic-storm-png",
+    "name": "Psychic Storm",
+    "imagePath": "assets/cards/Mentalism/Psychic Storm.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-share-life-png",
+    "name": "Share Life",
+    "imagePath": "assets/cards/Mentalism/Share Life.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-shatter-png",
+    "name": "Shatter",
+    "imagePath": "assets/cards/Mentalism/Shatter.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-shield-png",
+    "name": "Shield",
+    "imagePath": "assets/cards/Mentalism/Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-teleport-png",
+    "name": "Teleport",
+    "imagePath": "assets/cards/Mentalism/Teleport.png",
+    "source": "assets_import",
+    "transcriptionConfidence": 0.95,
+    "notes": "engine-canonicalized",
+    "canonicalEffectText": "Instantly move caster to any unoccupied tile within range, ignoring movement restrictions.",
+    "parsedEffectAST": {
+      "type": "Teleport",
+      "entityId": "{caster}",
+      "to": "{selectedTile}"
+    }
+  },
+  {
+    "id": "mentalism-thought-steal-2-png",
+    "name": "Thought Steal 2",
+    "imagePath": "assets/cards/Mentalism/Thought Steal 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mentalism-thought-steal-png",
+    "name": "Thought Steal",
+    "imagePath": "assets/cards/Mentalism/Thought Steal.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-absorb-spell-png",
+    "name": "Absorb Spell",
+    "imagePath": "assets/cards/Mutation/Absorb Spell.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-adrenaline-2-png",
+    "name": "Adrenaline 2",
+    "imagePath": "assets/cards/Mutation/Adrenaline 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-adrenaline-png",
+    "name": "Adrenaline",
+    "imagePath": "assets/cards/Mutation/Adrenaline.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-big-man-form-png",
+    "name": "Big Man Form",
+    "imagePath": "assets/cards/Mutation/Big Man Form.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-disease-png",
+    "name": "Disease",
+    "imagePath": "assets/cards/Mutation/Disease.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-dispel-png",
+    "name": "Dispel",
+    "imagePath": "assets/cards/Mutation/Dispel.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-energy-4-2-png",
+    "name": "Energy 4 2",
+    "imagePath": "assets/cards/Mutation/Energy 4 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-energy-4-png",
+    "name": "Energy 4",
+    "imagePath": "assets/cards/Mutation/Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-energy-5-png",
+    "name": "Energy 5",
+    "imagePath": "assets/cards/Mutation/Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-extra-arms-2-png",
+    "name": "Extra Arms 2",
+    "imagePath": "assets/cards/Mutation/Extra Arms 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-extra-arms-png",
+    "name": "Extra Arms",
+    "imagePath": "assets/cards/Mutation/Extra Arms.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-featherweight-png",
+    "name": "Featherweight",
+    "imagePath": "assets/cards/Mutation/Featherweight.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-gnome-form-png",
+    "name": "Gnome Form",
+    "imagePath": "assets/cards/Mutation/Gnome Form.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-golem-form-png",
+    "name": "Golem Form",
+    "imagePath": "assets/cards/Mutation/Golem Form.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-heave-ho-png",
+    "name": "Heave-Ho",
+    "imagePath": "assets/cards/Mutation/Heave-Ho.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-mad-dash-png",
+    "name": "Mad Dash",
+    "imagePath": "assets/cards/Mutation/Mad Dash.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-mist-body-png",
+    "name": "Mist Body",
+    "imagePath": "assets/cards/Mutation/Mist Body.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-slime-form-png",
+    "name": "Slime Form",
+    "imagePath": "assets/cards/Mutation/Slime Form.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-strength-png",
+    "name": "Strength",
+    "imagePath": "assets/cards/Mutation/Strength.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-stretch-2-png",
+    "name": "Stretch 2",
+    "imagePath": "assets/cards/Mutation/Stretch 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-stretch-png",
+    "name": "Stretch",
+    "imagePath": "assets/cards/Mutation/Stretch.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-wallivore-2-png",
+    "name": "Wallivore 2",
+    "imagePath": "assets/cards/Mutation/Wallivore 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-wallivore-png",
+    "name": "Wallivore",
+    "imagePath": "assets/cards/Mutation/Wallivore.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mutation-werewolf-form-png",
+    "name": "Werewolf Form",
+    "imagePath": "assets/cards/Mutation/Werewolf Form.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-embrace-of-jorogumo-2-png",
+    "name": "Embrace of Jorogumo 2",
+    "imagePath": "assets/cards/Mythology/Embrace of Jorogumo 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-embrace-of-jorogumo-png",
+    "name": "Embrace of Jorogumo",
+    "imagePath": "assets/cards/Mythology/Embrace of Jorogumo.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-energy-4-2-png",
+    "name": "Energy 4 2",
+    "imagePath": "assets/cards/Mythology/Energy 4 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-energy-4-png",
+    "name": "Energy 4",
+    "imagePath": "assets/cards/Mythology/Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-energy-5-png",
+    "name": "Energy 5",
+    "imagePath": "assets/cards/Mythology/Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-eye-of-horus-png",
+    "name": "Eye of Horus",
+    "imagePath": "assets/cards/Mythology/Eye of Horus.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-hermes-sandals-png",
+    "name": "Hermes' Sandals",
+    "imagePath": "assets/cards/Mythology/Hermes' Sandals.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-ilmarien-s-astrolabe-png",
+    "name": "Ilmarien's Astrolabe",
+    "imagePath": "assets/cards/Mythology/Ilmarien's Astrolabe.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-medusa-s-gaze-2-png",
+    "name": "Medusa's Gaze 2",
+    "imagePath": "assets/cards/Mythology/Medusa's Gaze 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-medusa-s-gaze-png",
+    "name": "Medusa's Gaze",
+    "imagePath": "assets/cards/Mythology/Medusa's Gaze.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-mercy-of-quetzalcoatl-png",
+    "name": "Mercy of Quetzalcoatl",
+    "imagePath": "assets/cards/Mythology/Mercy of Quetzalcoatl.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-phoenix-flames-png",
+    "name": "Phoenix Flames",
+    "imagePath": "assets/cards/Mythology/Phoenix Flames.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-planar-call-2-png",
+    "name": "Planar Call 2",
+    "imagePath": "assets/cards/Mythology/Planar Call 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-planar-call-png",
+    "name": "Planar Call",
+    "imagePath": "assets/cards/Mythology/Planar Call.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-siren-song-png",
+    "name": "Siren Song",
+    "imagePath": "assets/cards/Mythology/Siren Song.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-spirit-song-png",
+    "name": "Spirit Song",
+    "imagePath": "assets/cards/Mythology/Spirit Song.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-summon-boggart-png",
+    "name": "Summon Boggart",
+    "imagePath": "assets/cards/Mythology/Summon Boggart.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-summon-gene-png",
+    "name": "Summon Gene",
+    "imagePath": "assets/cards/Mythology/Summon Gene.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-summon-grendel-png",
+    "name": "Summon Grendel",
+    "imagePath": "assets/cards/Mythology/Summon Grendel.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-summon-minotaur-png",
+    "name": "Summon Minotaur",
+    "imagePath": "assets/cards/Mythology/Summon Minotaur.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-thor-s-hammer-png",
+    "name": "Thor's Hammer",
+    "imagePath": "assets/cards/Mythology/Thor's Hammer.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-wrath-of-quetzalcoatl-png",
+    "name": "Wrath of Quetzalcoatl",
+    "imagePath": "assets/cards/Mythology/Wrath of Quetzalcoatl.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-zeus-fury-2-png",
+    "name": "Zeus' Fury 2",
+    "imagePath": "assets/cards/Mythology/Zeus' Fury 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "mythology-zeus-fury-png",
+    "name": "Zeus' Fury",
+    "imagePath": "assets/cards/Mythology/Zeus' Fury.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-bone-armor-2-png",
+    "name": "Bone Armor 2",
+    "imagePath": "assets/cards/Necromancy/Bone Armor 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-bone-armor-png",
+    "name": "Bone Armor",
+    "imagePath": "assets/cards/Necromancy/Bone Armor.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-boneyard-2-png",
+    "name": "Boneyard 2",
+    "imagePath": "assets/cards/Necromancy/Boneyard 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-boneyard-png",
+    "name": "Boneyard",
+    "imagePath": "assets/cards/Necromancy/Boneyard.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-cloak-of-shadows-png",
+    "name": "Cloak of Shadows",
+    "imagePath": "assets/cards/Necromancy/Cloak of Shadows.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-delay-death-png",
+    "name": "Delay Death",
+    "imagePath": "assets/cards/Necromancy/Delay Death.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-drain-life-2-png",
+    "name": "Drain Life 2",
+    "imagePath": "assets/cards/Necromancy/Drain Life 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-drain-life-png",
+    "name": "Drain Life",
+    "imagePath": "assets/cards/Necromancy/Drain Life.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-enervate-2-png",
+    "name": "Enervate 2",
+    "imagePath": "assets/cards/Necromancy/Enervate 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-enervate-png",
+    "name": "Enervate",
+    "imagePath": "assets/cards/Necromancy/Enervate.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-flash-energy-4-2-png",
+    "name": "Flash Energy 4 2",
+    "imagePath": "assets/cards/Necromancy/Flash Energy 4 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-flash-energy-4-png",
+    "name": "Flash Energy 4",
+    "imagePath": "assets/cards/Necromancy/Flash Energy 4.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-flash-energy-5-2-png",
+    "name": "Flash Energy 5 2",
+    "imagePath": "assets/cards/Necromancy/Flash Energy 5 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-flash-energy-5-png",
+    "name": "Flash Energy 5",
+    "imagePath": "assets/cards/Necromancy/Flash Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-ghost-shield-2-png",
+    "name": "Ghost Shield 2",
+    "imagePath": "assets/cards/Necromancy/Ghost Shield 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-ghost-shield-png",
+    "name": "Ghost Shield",
+    "imagePath": "assets/cards/Necromancy/Ghost Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-screaming-skull-2-png",
+    "name": "Screaming Skull 2",
+    "imagePath": "assets/cards/Necromancy/Screaming Skull 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-screaming-skull-png",
+    "name": "Screaming Skull",
+    "imagePath": "assets/cards/Necromancy/Screaming Skull.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-skull-servant-png",
+    "name": "Skull Servant",
+    "imagePath": "assets/cards/Necromancy/Skull Servant.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-spectral-grasp-2-png",
+    "name": "Spectral Grasp 2",
+    "imagePath": "assets/cards/Necromancy/Spectral Grasp 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-spectral-grasp-png",
+    "name": "Spectral Grasp",
+    "imagePath": "assets/cards/Necromancy/Spectral Grasp.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-wraith-strike-2-png",
+    "name": "Wraith Strike 2",
+    "imagePath": "assets/cards/Necromancy/Wraith Strike 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-wraith-strike-png",
+    "name": "Wraith Strike",
+    "imagePath": "assets/cards/Necromancy/Wraith Strike.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "necromancy-yank-png",
+    "name": "Yank!",
+    "imagePath": "assets/cards/Necromancy/Yank!.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-anti-anti-png",
+    "name": "Anti-Anti",
+    "imagePath": "assets/cards/Thaumaturgy/Anti-Anti.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-around-the-corner-png",
+    "name": "Around the Corner",
+    "imagePath": "assets/cards/Thaumaturgy/Around the Corner.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-backlash-png",
+    "name": "Backlash",
+    "imagePath": "assets/cards/Thaumaturgy/Backlash.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-dispel-png",
+    "name": "Dispel",
+    "imagePath": "assets/cards/Thaumaturgy/Dispel.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-drop-object-png",
+    "name": "Drop Object",
+    "imagePath": "assets/cards/Thaumaturgy/Drop Object.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-energy-5-2-png",
+    "name": "Energy 5 2",
+    "imagePath": "assets/cards/Thaumaturgy/Energy 5 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-energy-5-png",
+    "name": "Energy 5",
+    "imagePath": "assets/cards/Thaumaturgy/Energy 5.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-fire-darts-2-png",
+    "name": "Fire Darts 2",
+    "imagePath": "assets/cards/Thaumaturgy/Fire Darts 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-fire-darts-png",
+    "name": "Fire Darts",
+    "imagePath": "assets/cards/Thaumaturgy/Fire Darts.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-full-shield-png",
+    "name": "Full Shield",
+    "imagePath": "assets/cards/Thaumaturgy/Full Shield.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-globe-of-pain-2-png",
+    "name": "Globe of Pain 2",
+    "imagePath": "assets/cards/Thaumaturgy/Globe of Pain 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-globe-of-pain-png",
+    "name": "Globe of Pain",
+    "imagePath": "assets/cards/Thaumaturgy/Globe of Pain.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-gravity-png",
+    "name": "Gravity",
+    "imagePath": "assets/cards/Thaumaturgy/Gravity.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-invisible-png",
+    "name": "Invisible",
+    "imagePath": "assets/cards/Thaumaturgy/Invisible.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-master-key-png",
+    "name": "Master Key",
+    "imagePath": "assets/cards/Thaumaturgy/Master Key.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-negate-neutral-png",
+    "name": "Negate Neutral",
+    "imagePath": "assets/cards/Thaumaturgy/Negate Neutral.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-pass-through-wall-png",
+    "name": "Pass Through Wall",
+    "imagePath": "assets/cards/Thaumaturgy/Pass Through Wall.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-pick-lock-png",
+    "name": "Pick Lock",
+    "imagePath": "assets/cards/Thaumaturgy/Pick Lock.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-powerthirst-png",
+    "name": "Powerthirst",
+    "imagePath": "assets/cards/Thaumaturgy/Powerthirst.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-rotate-sector-png",
+    "name": "Rotate Sector",
+    "imagePath": "assets/cards/Thaumaturgy/Rotate Sector.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-seal-door-png",
+    "name": "Seal Door",
+    "imagePath": "assets/cards/Thaumaturgy/Seal Door.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-slow-death-png",
+    "name": "Slow Death",
+    "imagePath": "assets/cards/Thaumaturgy/Slow Death.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-wizardblade-png",
+    "name": "Wizardblade",
+    "imagePath": "assets/cards/Thaumaturgy/Wizardblade.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "thaumaturgy-yoink-png",
+    "name": "Yoink",
+    "imagePath": "assets/cards/Thaumaturgy/Yoink.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-anti-anti-png",
+    "name": "Anti-Anti",
+    "imagePath": "assets/cards/Totem/Anti-Anti.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-feral-strike-2-png",
+    "name": "Feral Strike 2",
+    "imagePath": "assets/cards/Totem/Feral Strike 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-feral-strike-png",
+    "name": "Feral Strike",
+    "imagePath": "assets/cards/Totem/Feral Strike.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-negate-neutral-png",
+    "name": "Negate Neutral",
+    "imagePath": "assets/cards/Totem/Negate Neutral.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-planar-call-png",
+    "name": "Planar Call",
+    "imagePath": "assets/cards/Totem/Planar Call.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-primal-scream-2-png",
+    "name": "Primal Scream 2",
+    "imagePath": "assets/cards/Totem/Primal Scream 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-primal-scream-png",
+    "name": "Primal Scream",
+    "imagePath": "assets/cards/Totem/Primal Scream.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-bear-2-png",
+    "name": "Spirit of the Bear 2",
+    "imagePath": "assets/cards/Totem/Spirit of the Bear 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-bear-png",
+    "name": "Spirit of the Bear",
+    "imagePath": "assets/cards/Totem/Spirit of the Bear.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-cat-2-png",
+    "name": "Spirit of the Cat 2",
+    "imagePath": "assets/cards/Totem/Spirit of the Cat 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-owl-2-png",
+    "name": "Spirit of the Owl 2",
+    "imagePath": "assets/cards/Totem/Spirit of the Owl 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-owl-png",
+    "name": "Spirit of the Owl",
+    "imagePath": "assets/cards/Totem/Spirit of the Owl.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-raven-2-png",
+    "name": "Spirit of the Raven 2",
+    "imagePath": "assets/cards/Totem/Spirit of the Raven 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-raven-png",
+    "name": "Spirit of the Raven",
+    "imagePath": "assets/cards/Totem/Spirit of the Raven.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-serpent-2-png",
+    "name": "Spirit of the Serpent 2",
+    "imagePath": "assets/cards/Totem/Spirit of the Serpent 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-serpent-png",
+    "name": "Spirit of the Serpent",
+    "imagePath": "assets/cards/Totem/Spirit of the Serpent.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-wolf-2-png",
+    "name": "Spirit of the Wolf 2",
+    "imagePath": "assets/cards/Totem/Spirit of the Wolf 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spirit-of-the-wolf-png",
+    "name": "Spirit of the Wolf",
+    "imagePath": "assets/cards/Totem/Spirit of the Wolf.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spiritual-infusion-png",
+    "name": "Spiritual Infusion",
+    "imagePath": "assets/cards/Totem/Spiritual Infusion.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-sprit-of-the-cat-png",
+    "name": "Sprit of the Cat",
+    "imagePath": "assets/cards/Totem/Sprit of the Cat.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-spritual-infusion-png",
+    "name": "Spritual Infusion",
+    "imagePath": "assets/cards/Totem/Spritual Infusion.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-summon-totem-spirit-png",
+    "name": "Summon Totem Spirit",
+    "imagePath": "assets/cards/Totem/Summon Totem Spirit.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-wrath-of-the-ancestors-2-png",
+    "name": "Wrath of the Ancestors 2",
+    "imagePath": "assets/cards/Totem/Wrath of the Ancestors 2.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  },
+  {
+    "id": "totem-wrath-of-the-ancestors-png",
+    "name": "Wrath of the Ancestors",
+    "imagePath": "assets/cards/Totem/Wrath of the Ancestors.png",
+    "source": "assets_import",
+    "transcriptionConfidence": null,
+    "notes": "",
+    "canonicalEffectText": null
+  }
+]

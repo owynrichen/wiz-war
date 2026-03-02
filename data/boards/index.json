@@ -1,0 +1,52 @@
+[
+  {
+    "id": "blue back",
+    "name": "Blue Back",
+    "imagePath": "assets/boards/blue back.png"
+  },
+  {
+    "id": "blue front",
+    "name": "Blue Front",
+    "imagePath": "assets/boards/blue front.png"
+  },
+  {
+    "id": "green back",
+    "name": "Green Back",
+    "imagePath": "assets/boards/green back.png"
+  },
+  {
+    "id": "green front",
+    "name": "Green Front",
+    "imagePath": "assets/boards/green front.png"
+  },
+  {
+    "id": "purple back",
+    "name": "Purple Back",
+    "imagePath": "assets/boards/purple back.png"
+  },
+  {
+    "id": "purple front",
+    "name": "Purple Front",
+    "imagePath": "assets/boards/purple front.png"
+  },
+  {
+    "id": "red back",
+    "name": "Red Back",
+    "imagePath": "assets/boards/red back.png"
+  },
+  {
+    "id": "red front",
+    "name": "Red Front",
+    "imagePath": "assets/boards/red front.png"
+  },
+  {
+    "id": "yellow back",
+    "name": "Yellow Back",
+    "imagePath": "assets/boards/yellow back.png"
+  },
+  {
+    "id": "yellow front",
+    "name": "Yellow Front",
+    "imagePath": "assets/boards/yellow front.png"
+  }
+]
