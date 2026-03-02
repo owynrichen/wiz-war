@@ -1,0 +1,9 @@
+nS ee Ee Zi a
+f OB WALL OF EARTH &
+! — Momentarily raise a 1-square-long
+i wall of dirt on a target border line —~ |
+\ between 2 squares. The wall blocks 1 |
+attack that hits it, and then it collapses. &
+The wall cannot block non-< attacks. B
+Wall of Earth is immune to damage, :
+and it blocks both & and movement. §

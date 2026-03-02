@@ -1,0 +1,8 @@
+(@) Prismatic Bolt
+a a
+Deal magical damage tc target wizard= !
+or creature equal to 1 plus the result of §
+= 1 die roll. Then, you may deal half that ¥
+damage, rounded down, to 1 different 5
+: wizard or creature within &.
+CO. Od

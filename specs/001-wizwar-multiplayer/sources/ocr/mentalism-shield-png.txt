@@ -1,0 +1,7 @@
+aS
+
+:
+{ Reduce damage being dealt to you
+
+8 froma single source by this spell’s |
+: energy plus 2. =

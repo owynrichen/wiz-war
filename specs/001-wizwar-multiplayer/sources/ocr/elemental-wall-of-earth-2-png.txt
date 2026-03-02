@@ -1,0 +1,11 @@
+gee ee ae Sere \
+Gp) WALL of EARTH &
+~~
+age, - SS SS ee
+: Momentarily raise a 1-square-long {
+i wall of dirt on a target border line §
+{between 2 squares. The wall blocks 1
+@ attack that hits it, and then it collapses. &
+{The wall cannot block non-& attacks.
+Wall of Earth is immune to ‘damage, 5
+and it blocks both.» and movement. §

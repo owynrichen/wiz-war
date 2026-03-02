@@ -1,0 +1,9 @@
+s detailed on the corresponding spell card.
+If the wizard enters the hex marker’s square more than
+once during the same turn, he suffers the effect each time
+he enters the hex marker’s square.
+                                                   
+
+stun token during his Time Passes phase, he is stunned            Expansion Design: Jay Little
+for the duration of that turn (see “Time Passes Phase” on
+page 6 and “A Stunned Wizard” on page 15 of the base                Original Game Design: T

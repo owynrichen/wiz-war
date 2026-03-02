@@ -1,0 +1,10 @@
+(aa SS
+(ey Scource &
+Z Ag
+< IN aN » >
+Deal magical damage to target wizard §
+equal to the number of cards in his
+
+: hand, not including maintained
+
+spells or carried items.

@@ -1,0 +1,20 @@
+oe ee
+
+Ree CLO8e OF PAIN Os
+
+: Shoot a reddish globe of energy at target ;
+
+3 wizard or creature. The target must be within 2%
+6 movement of the caster. The globe can go ==
+
+around corners and ignores all objects (except |
+
+those that stop movement).
+
+If the globe enters the target wizard’s or
+
+__ creature's square, it deals magical damage to the= }
+
+> target equal to this spell’s energy. This spell only |
+
+a damages the target. i

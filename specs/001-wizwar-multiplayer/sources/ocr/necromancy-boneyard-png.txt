@@ -1,0 +1,16 @@
+ie >) BONEYARO >
+\ ame |} ‘ |
+Creation
+: Create 1 Boneyard in target empty square.
+Boneyard blocks &¥ but doesnot block ___-f
+@ movement. Boneyard takes 1 crack to destroy.
+Any wizard or creature entering a square with i
+a Boneyard suffers physical damage equal to 4
+E the result of 1 die roll.
+When a Boneyard token is removed from
+* the board, it shatters in an explosion of bone
+splinters. All wizards or creatures within ©Y
+__ of the Boneyard suffer physical damage equal
+é to the result of 1 die roll.
+This spell is, not an attack and cannot be evaded.
+So. O.s2

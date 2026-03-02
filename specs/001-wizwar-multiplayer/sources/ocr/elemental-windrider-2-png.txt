@@ -1,0 +1,8 @@
+Gop) 2 WWINDRIDER
+| Move in a straight line (not diagonally) |
+as far as you like, ignoring any objects
+4 (except for walls, doors, and stone blocks) —f
+while moving. 2.
+} You suffer the effects of any objects in the
+; square where you end this move. Moving ©
+: this way costs 0 movement points.

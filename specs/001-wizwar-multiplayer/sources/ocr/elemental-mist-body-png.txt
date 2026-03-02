@@ -1,0 +1,13 @@
+\ .
+Le) Mist Booy
+—_— = Transformation i
+
+eS ee
+
+| You evaporate into mist. While this spell §
+j fasts, you can pass through anything but
+: stone walls and stone blocks. You cannot
+attack or be attacked. i
+gq Touched objects and treasures turn to mist,
+{= so you may pick up and carry objects and
+2. treasures as usual.

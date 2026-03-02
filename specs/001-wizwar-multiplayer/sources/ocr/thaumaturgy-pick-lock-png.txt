@@ -1,0 +1,9 @@
+: nage = S 4
+{Unlock target door momentarily. The
+4 door re-locks after you pass through §
+§ it, although you may “hold the door 4 |
+{ open’ for others while you are adjacent #
+i to the door. 4
+| | Mundane actions cannot be countered. _ i
+
+3 ere

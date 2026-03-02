@@ -1,0 +1,184 @@
+                                                                                                                            TM
+
+
+
+
+                        Errata and FAQ Version 1.1
+This document contains errata and clarifications for
+Wiz-War.                                                            FAQ and Clarifications
+                                                                    The following is a catalog of clarifications and frequent
+Errata                                                              questions about playing Wiz-War.
+
+On page 6 of the rulebook, in the first numbered list in            Q. Why do some item cards (such as the “Bloodshard” and
+the first column, the second item “2. Move and Cast”                the “Fire Cloak”) not have corresponding object markers?
+reads that a player can “attack one enemy.” It should read,
+“make one attack.” A player can only attack once per turn           A. Most common items have corresponding object markers.
+(but the attack can be against multiple enemies or against          However, some of the more rare items have not been given
+an object).                                                         such markers. In the very uncommon situation when such
+                                                                    a rare item is dropped by a wizard, simply use another
+In the entry starting with “Adjacent:” in the second                convenient token to track the dropped rare item.
+column of page 9, the phrase “(even diagonally adjacent)”
+should be deleted.                                                  Q. Why do the walls on the game boards have a white
+                                                                    outline while the walls in the diagrams in the rulebook do
+The last sentence of the first column of page 10 of the             not?
+rulebook says, ”Squares can be diagonally adjacent.” It
+should say, ”Squares cannot be diagonally adjacent. Only            A. The diagrams in the rulebook picture an earlier version
+squares with a common shared borderline can be adjacent.”           of the game boards. The actual published versions of the
+                                                                    game boards have walls outlined in white.
+In the rules booklet diagram on page 10, the central Clear
+LOS arrow (the one moving directly right to left through            Q. In the “Moving, Attacking, and Causing Damage”
+the middle of the sector board) should stop in the center           diagram on page 8 of the rulebook, how is the red wizard
+square just before the red door (instead of passing through         passing through the green door?
+the red door).
+                                                                    A. The diagram neglected to mention that the red wizard
+The “Mist Body” card reads, “While this spell lasts, you can        is carrying the “Master Key” item card, which allows her to
+pass through anything but stone walls and stone blocks.” It         unlock the door.
+should read, “While this spell lasts, you can pass through
+or over any object without effect, except for walls and stone       Q. Does dropping an object use up movement points?
+blocks (both affect you as normal).”                                A. No.
+
+                                                                    Q. Does picking up a treasure use up movement points?
+
+                                                                    A. No.
+
+                                                                    Q. Can you use more than one energy card or Magic card
+                                                                    that has an energy value per action (to boost movement or
+                                                                    to boost a spell)?
+
+                                                                    A. No. You cannot use more than one card with an energy
+                                                                    value to boost a single action or spell. Certain cards, such
+                                                                    as the“Add” spell card, allow a player to break this rule.
+
+
+
+
+                                                                1
+Q. How does holding a door open work?                              Q. Some cards have more than one type (e.g., counter and
+                                                                   neutral). What type of card are they counted as?
+A. A wizard who wants to hold a door open can only start
+this action during his own turn, and the door remains open         A. Cards are only counted as the one type of card they
+until his next turn. A wizard cannot open or close the door        are used as. For example, “Pain Link” cast as a counter is
+out-of-turn. If he’s forced away from the open door or is          considered a counter for its entire duration, not a neutral
+killed, the door closes automatically the moment that the          spell. “Pain Link” cast as a neutral spell is only a neutral
+wizard is no longer adjacent to the door. Opening or closing       spell, not a counter.
+a door costs 0 movement points.
+                                                                   Q. Does “Wall of Fire” stop line of sight?
+Q. Can a wizard close a door that another wizard is
+holding open?                                                      A. Yes. All walls block line of sight, including “Wall of Fire,”
+                                                                   unless a card or effect specifically states otherwise.
+A. No. If a wizard is holding a door open at the end of his
+turn, the door stays open until that wizard’s next turn            Q. The “Destroy Wall” spell causes wizards or creatures
+unless he is moved away from it or is killed.                      adjacent to the targeted wall or door to suffer 2 damage.
+                                                                   When a wall or door is destroyed by suffering sufficient
+Q. When targeting a wall or door, do you need line of sight        cracks, do adjacent wizards or creatures suffer 2 damage?
+to the center of it or only to any part of it?
+                                                                   A. No. The 2 damage caused by “Destroy Wall” are part
+A. You must have line of sight to the center of it.                of the spell’s effect. Destroying a wall or door through
+(Incidentally, a wizard has line of sight to walls up to 3         other means does not cause damage unless a card or effect
+squares from his square for walls parallel to his corridor –       specifically states otherwise.
+after that, columns will interfere.)
+                                                                   Q. Does “Full Shield” protect against damage from
+Q. If the red wizard in “Big Man Form” moves and pushes            “Boomstone”?
+the green wizard through a “Wall of Fire” created by the
+blue wizard, killing the green wizard as a result, who gets        A. No. “Full Shield” only cancels spells targeting you. It
+the victory point?                                                 provides no protection against “Boomstone,” “Dagger,”
+                                                                   “Large Rock,” or other item cards, as they are not spells.
+No one. In order for killing a wizard to provide a victory
+point, the wizard must be killed by damage dealt by an             Q. The “Featherweight” Magic card reads, “damage done
+attack spell (with the attack symbol) or by an action or           to you moves you back…” Similarly, “Waterbolt” can knock
+effect specifically designated as an attack. The “Wall of          a target back. What does “back” mean in these instances?
+Fire” dealt the damage that killed the green wizard, but it
+                                                                   A. Moving “back” means moving away from the caster of
+is not an attack spell or an action or effect designated as
+                                                                   the attack.
+an attack, so no one receives a victory point for the green
+wizard’s death. No one ever receives a victory point for a         Q. If a wizard under the effect of the “Featherweight” spell
+wizard killed by damage from a “Wall of Fire,” regardless of       suffers damage and is moved past a closed door, can the
+how the wizard was moved through it.                               wizard open the door?
+Q. What spells can be cast while other spells are still            A. No. A wizard cannot open a door while resolving the
+resolving?                                                         effects of a spell or item, regardless of whether the door
+                                                                   is locked or unlocked. However, the wizard could pass
+A. Only counter spells and spells whose function requires
+                                                                   through a door that is already held open.
+that timing can be cast while another spell is resolving
+(e.g., “Add” and “Around the Corner”).                             Q. If a wizard under the effect of the “Featherweight” spell
+                                                                   is moved as a result of damage from a “Lightning Bolt,”
+Q. If more than one player wants to play a counter spell at
+                                                                   but does not lose any life, is the affected wizard stunned?
+the same time, who has priority?
+                                                                   A. No, the wizard has to actually lose life from the
+A. When there is a conflict, spells are cast in turn order
+                                                                   “Lightning Bolt” to be stunned.
+starting with the player whose turn it is (i.e., the active
+player).                                                           Q. When using a spell or item, when do targets have to be
+                                                                   selected or choices made (e.g., with the spell “Zot!”)?
+
+                                                                   A. Targets must be selected and choices made immediately
+                                                                   when the spell is cast.
+
+
+
+
+                                                               2
+Q. Are Magic cards with the mundane trait spells?                   Q. When a wall or door is created, are columns created,
+                                                                    too?
+A. No. As a result, they are “played” not “cast.”
+                                                                    A. Only in the following circumstance. If a wall (of any
+Q. Can a wizard in “Werewolf Form” or “Slime Form” play             kind) or a door is created and, as a result, a column that
+and use item cards?                                                 was previously destroyed because it was freestanding is
+                                                                    no longer freestanding, the column is recreated as well.
+A. Yes. He can also play cards with the mundane trait, as           The usual rules for columns apply to the recreated column,
+they are not spells.                                                and the column is immediately destroyed if it become
+                                                                    freestanding again.
+Q. When can “Wall of Earth” be played and how long does
+it last?                                                            Q. Can a wizard use “Create Wall” to create a wall
+                                                                    blocking the exit in an outer wall?
+A. It is played in response to an attack or an attack spell,
+and it lasts for the length of that one attack (such as the         A. Yes, but the wall is destroyed if either the sector with the
+entire duration of a “Lightning Bolt” spell). It can block          exit or the sector the exit leads to is rotated.
+the movement of a “Lightning Bolt,” movement caused by
+“Waterbolt,” and (when played in response to an attack)             Q. Where does “Lightning Bolt” start?
+movement as a result of “Featherweight.”
+                                                                    A. It starts at the center of the caster’s square and moves
+Q. If a wizard carrying a magic stone is hit by a “Fireball”        out, but it does not affect anyone in the start square on
+spell but all the fire damage is prevented (for example, by         its way out. The movement of “Lightning Bolt” is counted
+a “Shield” spell sufficiently boosted by an energy card to          from the center dot of a square to the center dot of the next
+reduce the damage to 0), is the magic stone destroyed?              square (from 1 dot to the next is 1 square of movement). If
+                                                                    the bolt hits a wall at the borderline of the start square, it
+A. No. A wizard carrying a magic stone has to actually lose         bounces back and does affect everyone in that square on its
+life from fire damage for the magic stone he is carrying to         return trip. (That would count as 1 square of movement.)
+be destroyed.
+                                                                    Q. If a “Lightning Bolt” hits a wizard twice, but the wizard
+Q. Does the “Homunculus” spell protect against damage               casts “Shield” boosted by a card with a 3 energy value (so
+caused by being adjacent to a door or wall destroyed by             the “Shield” can reduce 5 damage to 0), how much damage
+the “Destroy Wall” spell?                                           does the wizard take?
+A. No. “Homunculus” only protects against line of sight             A. The “Lightning Bolt” is one attack and source of damage,
+attacks that target the wizard maintaining “Homonculus,”            even though it causes damage to the wizard twice. The
+so it provides no protection against damage from “Destroy           “Shield” reduces the 3 damage from the first hit to 0 and
+Wall” because that spell targets the wall not the wizard            reduces the 3 damage from the second hit to 1.
+near it. Also, “Homunculus” suffers no damage from effects
+that are not line of sight attacks against the caster, so           Q. What effect does a wizard under the effect of “Big Man
+“Destroy Wall” cannot damage it.                                    Form” have on a wizard under the effect of “Mist Body”?
+Q. Does “Visionstone” work through a wall that borders              A. The wizard in “Big Man Form” cannot attack the wizard
+two sectors?                                                        under the effect of “Mist Body,” but otherwise affects him
+                                                                    normally (i.e., blocks his movement, pushes him, etc.).
+A. Yes, the wall is treated as a normal wall.
+                                                                    Q. Can a wizard under the effect of “Mist Body” be
+Q. Does “Visionstone” work through an outer wall at the             damaged?
+edge of the game board?
+                                                                    A. Yes. The wizard cannot be attacked and does not suffer
+A. No, those walls are impenetrable. If a wizard created a          damage from attacks, but can be damaged from other
+wall blocking the exit (to a portal or another sector through       causes. For example, “Destroy Wall” can damage a wizard
+wraparound movement) in an outer wall, “Visionstone”                under the effect of “Mist Body” because it is not an attack,
+would work through that.                                            but “Psychic Storm” cannot.
+Q. Does “Visionstone” work through columns?
+
+A. Columns are considered to be part of the wall they
+are attached to, so “Visionstone” allows a wizard to cast
+through 1 wall and the 2 columns connected to that wall.
+
+
+
+
+                                                                3
+

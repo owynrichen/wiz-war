@@ -1,0 +1,17 @@
+(e J) SUMMON Genie (BR
+
+Yess ps0
+SE ae Ante
+
+; te! = Creature A:
+
+= While this spell lasts, your.
+hand size is increased by 2.
+
+: Attack: Draw 1 card. Then, you may
+cast 1 spell as if your wizard were casting it
+from the same square as the genie. If this
+
+jis an attack spell, it does not count as the
+
+: wizard’s attack for the turn.

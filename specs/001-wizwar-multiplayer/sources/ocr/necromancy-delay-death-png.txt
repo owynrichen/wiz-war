@@ -1,0 +1,7 @@
+* ) Oclay Death
+Cast this spell when Suffering damage.
+Your life cannot be reduced below Tf.
+
+@ then, gain life equal to the result of
+
+1 die roll. :

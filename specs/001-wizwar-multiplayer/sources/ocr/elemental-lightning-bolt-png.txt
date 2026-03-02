@@ -1,0 +1,20 @@
+gs Ses ae eee ey m5 SER ee ie
+KG >y lightning Bolt ©
+eee =
+
+das A Zz SS =
+Lightning {
+: ets i Re 9— |
+i Shoot a lightning bolt from your square ina {
+F straight, non-diagonal line for a number of ei
+: squares equa! to this spell’s energy. ~  §
+‘the bolt deals 3 magical lightning damage
+| to <‘l wizards and creatures it passes through |, |
+H each time it passes through them. i }
+} _ If the bolt strikes an object that blocks
+movement, such as a wall, it feverses . 4
+H . . . : 7
+{ direction, re-entering its current square,
+s » and keeps moving. :
+Ifa wizard or creature suffers anydamage
+E from this spell, it becomes stunned for 1 turn. —

@@ -1,0 +1,261 @@
+hite Cantrip school and sets
+        inanimate objects, such as walls and                        them aside. Next, he returns all the card from the Black
+        thornbushes. When wizards duel using the                    Cantrip school to the 
+
+ox. Then, the players (either as a
+        school of Conjuring, the labyrinth is often left            group, by taking turns, or at random) select three other
+        littered with an assortment of debris.                      schools of magic
+
+water,
+                                                                    Shuffle all set aside cards into one deck. Return all
+        earth, and fire. Of all the schools, Elemental is
+        the most deadly in combat because it contains    
+
+ Players               Three Players             Four Players
+
+
+
+
+                                        5
+A Player’s Turn                                                      3. Discard and Draw Phase
+                                        
+
+                             During this phase, the active player may discard and draw
+In Wiz-War, players take turns, starting with the first
+                                                                     cards according to the f
+
+ollowing steps:
+player and continuing clockwise around the table. Each
+player completes his entire turn before the next player              1. Discard Cards: The active player may discard any
+begins his turn. Players contin
+
+ue taking turns around the               number of cards from his hand. Discarding in this
+table until one player wins the game. The p
+
+layer taking his             manner is normally done to make room in the player’s
+turn is the active player.                                              hand to draw new cards.
+Each player’s turn consists 
+
+                                                size (which is normally seven cards).
+   of his temporary spells by one turn, and he discards any
+   expired spells.                                                   Once he has either drawn card
+
+s or declined to do so, the
+                                                                     active player’s turn immediately ends, and the player on his
+2. Move and Cast: The player may move his wizard figure
+                       
+
+ Effects: The active player resolves any             conditions immediately wins the game:
+   “when time passes on your turn” effects on any spell he
+   has in play.                                                      • He scores 2 victory poi
+
+nergy: The active player removes one energy
+   token from each of his maintained temporary spells,
+   indicating that a turn of the spell’s duration has elapsed.       Scoring Victory Points
+   If the last energy token is removed from a tempora
+
+he discards one of them and his wizard is stunned for               his play area to indicate the victory point.
+   the turn (see page 15).
+                                                                        The player only receives a victo
+
+vement Points (usually 3)                                    victory point.
+• Make One Attack (but not during the first turn)                       Unlike victory points for killing an enemy wizard, points
+• Play/Use Magic Cards                
+
+                                                                        1
+A player may boost his wizard’s speed for the turn by
+discarding one energy card or a Magic card that has an
+energy value to gain additional movement points equal
+to the 
+
+he discarded card. For instance, a
+player who discards a card with 3 energy on it gains 3 extra
+movement points for the turn. A player may only boost his
+speed this way once per turn, but may do so at any time
+                                  
+
+                                         2
+during his turn (not merely when he receives movement
+points for his base speed).
+
+Changing Base Speed
+If a wizard’s base speed changes
+
+ during the turn (such as
+due to a transformation – see page 11), then the wizard’s
+remaining movement points for the turn increase or
+decrease by the difference in the base speed of the old and
+new forms. If this reduces the wizard’s movemen
+
+t points to
+0 or less, he cannot move any further this turn.
+
+For instance, if a wizard has 1 movement point left and
+casts “Golem Form,” transforming himself into a golem
+and red
+
+ucing his base speed from 3 to 2, his movement
+points drop by 1, leaving him with no further movement
+for the turn. Movement points may drop below 0 as a
+result of changing base speed. Only raising the wizard’s
+movement points above 0
+
+with an energy card) will let that wizard move any further                board and re-enters on the opposite one.
+that turn.
+                                                                       2. The blue wizard moves through one portal and
+
+rd, but it does count as the wizard’s attack
+the overlay, and move the wizard in that direction.                for the turn.
+
+Attacking                                                          Canceling, Reducing, or
+The active player’s wizard
+
+ can attack once during his turn.
+                                                                   Evading Attacks
+This may be done either by casting 
+
+                  wizard a chance to evade the spell. For a more complete
+Note: A wizard cannot attack during his first turn.                description of the differences between reducing and
+                                                   
+
+   1                                 3
+play Magic cards at the time the card allows (usually during
+the active player’s turn) and at a legal target. The following
+sections explain the rules for playing Magic cards.
+
+Types of Magic Cards
+Players
+
+                                                               5
+The active wizard may play one attack spell during his turn.
+Casting an attack spell counts as his one attack for the turn.
+He may not attack with a weapon or punch an opponent in
+
+ the
+same turn in which he played an attack spell..                                       6                                 8
+        
+
+only spells that may be played during                  2. Card Title                6. School of Magic
+another player’s turn. Counter spells are cast as a response,
+and the counter spell’s card indicates what action or spell to                3
+
+        8. Duration
+Energy
+The active player may play any number of energy cards                  Target Range
+during a turn. An energy card may either be used to boost
+                                                                       Ther
+
+e are four range categories for Magic cards: caster,
+a wizard’s movement during his turn, or it may be used
+                                                                       adjacent, within line of sigh
+
+ster         A djacent   Within LOS            A nywhere
+The active player may play any number of item cards during
+his turn. To play an item card, the player places it faceup in         Caster: The wizard may play this card only on himself.
+hi
+
+                                                target that he can see. Unless the card indicates otherwise,
+during his turn.
+                                                                       the playing wizard can be any number of squares
+
+play area and
+the imaginary line is interrupted by any part of a wall           remains in play for a limited number of turns, usually equal
+(including a column), then line of sight is blocked and the       to the spell’s energy. To indicate th
+
+carded). During the Time
+wizards, and creatures as long as their Magic card does not       Passes phase of the caster’s turn, he removes one energy
+say that they “fill the entire square.”                           token from each of his tempora
+
+. The caster may end the spell at any time
+clear line of sight to it, but he must also be in the same        during his turn, at which point the spell is discarded from
+square or in a square next to the target. Squares can             play. Whi
+
+d the spell or drop the item at any time                   The following traits may be found on Magic cards.
+during his turn, at which point the spell is discarded from             Some of these traits have game mechanics associated
+play or the
+
+                                        an attack.
+The active player may end a maintained spell at any point
+during his turn, regardless of its duration. Some Magic cards           Transformation: A physical transformation
+                     
+
+                                                        Trinket: An item with no other outstanding
+spell or object is returned to its owner’s supply.
+                                                                        characteristics.
+Examp
+
+le: On the previous turn, Matt cast “Acid Bath,” a                 Water: A spell that creates water in some significant
+temporary spell, and di
+
+d Bath’s” card to indicate             Weapon: An item that may be used to attack.
+this. When time passes for Matt this turn, “Acid Bath”
+deals 2 damage to the spell’s target (as directed by the
+card), and Matt removes one of the energy tokens 
+
+from the
+“Acid Bath” card, indicating that it will only last for three
+more turns.                                                              Boosting Spell Example
+Boosting Spells                  
+
+                              1
+instance, a spell might deal magical damage equal to its
+energy or last for a number of turns equal to its energy.
+
+Normally, a spell’s energy is “1.” However, when a player casts
+a spell, he may also discard one
+
+                                       maximum hand size, then he must first discard a card, end
+    2. During his next turn, he removes the energy              a maintained spell, or drop a carried item to make room for
+       token and discar
+
+ed items into his
+                                                                current square at any time during his turn. To do so, he
+                                                                takes the object marker and places it in 
+
+mmediately ends the Move and Cast phase of the player’s
+              Dropped Objects                                   turn, and he immediately proceeds to his Discard and
+                                                                Draw ph
+
+at token is the only one of its kind on the          If a spell’s damage is reduced to “0,” then no
+board, the player returns his hat token to his supply as it is        damage is suffered . Therefore, secondary effects (such as
+no longer neede
+
+           the attack and suffers no damage. (If the green wizard had
+A stunned wizard may either move or attack on his turn,               rolled a “3” or “4,” he would have suffered full damage.) The
+but not both. A wizard who chooses to move
+
+ cannot make                blue wizard cannot make another attack this turn.
+an attack that turn. A wizard who chooses to attack cannot
+voluntarily leave the square he’s in that turn for any reason         Players ar
+
+ normally win the game is considered to have died prior to
+canceled attack still counts as that player’s attack for the turn.    winning the game, and that wizard’s player is eliminated
+                                                          
+
+lue wizard cannot make                  in his play area. He then takes any cards the dead wizard’s
+another attack this turn.                                             player had left in his hand (not including carried items
+                 
+
+                              player’s hand are discarded and no one receives a victory
+cannot make another attack this turn.
+                                                                      point for killing his wizard.
+
+
+
+               
+
+      Game Design: Tom Jolly
+groups. Each group receives one of the cantrip schools to
+start, and then each group takes turns drafting schools of       “I would like to dedicate this edition of Wiz-War to Jeffrey
+                               
+
+.. 14            Time Passes Phase.........................................................................6
+A Player’s Turn. ..............................................................................6          Types of Magic Cards.........
+
+d number of movement points a               Portal: Indicates a location where movement off the edge
+wizard has for his turn (usually 3). He can move one square        of the entire board leads somewhere other than the directly
+per point used. 
+
+sed to track how much life a wizard          keeping enemy’ treasures on your home base square as well
+has. The dial is turned to a different number when damage          as killing enemy wizards. A player with 2 victory points
+is suffered or he

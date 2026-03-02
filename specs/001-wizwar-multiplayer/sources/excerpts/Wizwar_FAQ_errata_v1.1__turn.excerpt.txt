@@ -1,0 +1,31 @@
+rkers?
+reads that a player can “attack one enemy.” It should read,
+“make one attack.” A player can only attack once per turn           A. Most common items have corresponding object markers.
+(but the attack can be against multiple enemies or ag
+
+t type of card are they counted as?
+A. A wizard who wants to hold a door open can only start
+this action during his own turn, and the door remains open         A. Cards are only counted as the one type of card they
+until his next turn. A wizard
+
+ cannot open or close the door        are used as. For example, “Pain Link” cast as a counter is
+out-of-turn. If he’s forced away from the open door or is          considered a counter for its entire duration, not a neutral
+kill
+
+     unless a card or effect specifically states otherwise.
+A. No. If a wizard is holding a door open at the end of his
+turn, the door stays open until that wizard’s next turn            Q. The “Destroy Wall” spell causes wizards or creatures
+u
+
+                   A. No, the wizard has to actually lose life from the
+A. When there is a conflict, spells are cast in turn order
+                                                                   “Lightning Bolt” to be stunned.
+starting with 
+
+the player whose turn it is (i.e., the active
+player).                                                           Q. When using a spell or ite
+
+ck and does affect everyone in that square on its
+life from fire damage for the magic stone he is carrying to         return trip. (That would count as 1 square of movement.)
+be destroyed.
+                                                       

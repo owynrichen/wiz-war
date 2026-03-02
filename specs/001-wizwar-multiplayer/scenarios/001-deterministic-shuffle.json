@@ -1,0 +1,18 @@
+{
+  "id": "001-deterministic-shuffle",
+  "title": "Deterministic shuffle produces same order with same seed",
+  "description": "Verify that shuffling a deck with the same match.randomSeed produces identical orders.",
+  "initialState": {
+    "decks": {
+      "magic": { "cards": ["c1","c2","c3","c4","c5","c6"] }
+    }
+  },
+  "randomSeed": 42,
+  "actions": [
+    { "playerId": "p1", "type": "Shuffle", "payload": { "deckId": "magic", "seed": 42, "recordAs": "orderA" } },
+    { "playerId": "p1", "type": "Shuffle", "payload": { "deckId": "magic", "seed": 42, "recordAs": "orderB" } }
+  ],
+  "assertions": [
+    { "assert": "equal", "pathA": "records.orderA", "pathB": "records.orderB" }
+  ]
+}

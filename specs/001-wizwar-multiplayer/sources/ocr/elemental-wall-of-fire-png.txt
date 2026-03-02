@@ -1,0 +1,12 @@
+(@ Koy WALL OF Fire o>
+RF A ______
+ne a = amet = _
+i Fire j
+Create a 1-square-long barrier of fire on a target
+border line between 2 squares.
+Any wizard or creature passing through Wall of - #
+Fire suffers 4 magical fire-damage. This spell is
+~ not an attack and cannot be evaded.
+2 -or-
+Counter any target Water spell as it is cast, in :
+[which case the two spells cancel each other out. |
