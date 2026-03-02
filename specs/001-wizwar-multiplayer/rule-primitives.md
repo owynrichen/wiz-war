@@ -76,3 +76,74 @@ Mapping card text → AST
   effect in engine terms.
 
 Next: concrete examples will be added as cards are verified and canonicalized.
+
+Verification guidance
+- Use `specs/001-wizwar-multiplayer/sources/transcription_report.csv` to pick
+  low-confidence OCR outputs for manual review. Sort ascending by `confidence`.
+- For each card selected: copy the OCR text from
+  `specs/001-wizwar-multiplayer/sources/ocr/<card>.txt` into an internal
+  verification note, correct it, and then update `specs/001-wizwar-multiplayer/cards.json`
+  with `canonicalEffectText` and `parsedEffectAST`.
+
+Concrete AST examples
+
+1) Fireball (area damage)
+Example canonicalEffectText: "Deal 3 damage to all targets in target tile and adjacent tiles."
+Example parsedEffectAST:
+{
+  "type": "Composite",
+  "effects": [
+    {
+      "type": "Damage",
+      "amount": 3,
+      "targets": { "area": "tile+adjacent" }
+    }
+  ]
+}
+
+2) Shield (durative status)
+Example canonicalEffectText: "Apply shield to target that prevents next N damage (consumed on damage)."
+Example parsedEffectAST:
+{
+  "type": "ApplyStatus",
+  "entityId": "{target}",
+  "status": "shielded",
+  "meta": { "blocks": "nextDamage", "value": 3 }
+}
+
+3) Teleport (movement override)
+Example canonicalEffectText: "Instantly move caster to any unoccupied tile within range, ignoring movement restrictions."
+Example parsedEffectAST:
+{
+  "type": "Teleport",
+  "entityId": "{caster}",
+  "to": "{selectedTile}"
+}
+
+Interrupt resolution pseudocode
+--------------------------------
+The engine uses a `ResolutionStack` and a short response window to collect
+Interrupt/Counter effects. Pseudocode below describes a deterministic
+resolution pass after response collection.
+
+function resolveStack(stack):
+  while stack not empty:
+    top = stack.pop()
+    if top.type == 'Interrupt' and top.cancelOnResolve:
+      applyEffect(top.effect)
+      if top.effect.meta and top.effect.meta.cancels: 
+        markCanceled(top.effect.meta.cancels)
+      continue
+    if isCanceled(top):
+      continue
+    applyEffect(top)
+    # applying an effect may push new items onto stack
+
+Response window collection
+- When an action A is declared:
+  1. Engine constructs effect(s) for A and pushes them onto stack with metadata {owner:A.player, actionId:A.id}.
+  2. Engine opens a short response window and collects any Interrupt/Counter actions from players. Each response is pushed as an `Interrupt` node with metadata {owner, timestamp, priority}.
+  3. After window closes, sort the interrupt nodes by (ownerPriority desc, timestamp asc) and leave them on the stack above the original action so they resolve first.
+
+Notes
+- `ownerPriority` is configurable; default assigns higher priority to the acting player. The engine should expose this policy so tests can assert alternative behaviors.
