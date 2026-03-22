@@ -49,9 +49,26 @@
     "name": "Boomstone 3",
     "imagePath": "assets/cards/Alchemy/Boomstone 3.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": "Deal 3 damage to targets in a tile and adjacent tiles.",
+    "parsedEffectAST": {
+      "type": "Composite",
+      "effects": [
+        {
+          "type": "Damage",
+          "amount": 3,
+          "targets": {
+            "area": "tile+adjacent"
+          }
+        }
+      ]
+    },
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/alchemy-boomstone-3-png.verify.json",
+      "lastUpdated": "2026-03-02T02:26:13.877577Z"
+    }
   },
   {
     "id": "alchemy-boomstone-png",
@@ -269,9 +286,14 @@
     "name": "Energy 6",
     "imagePath": "assets/cards/Cantrip/Energy 6.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": null,
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/cantrip-energy-6-png.verify.json",
+      "lastUpdated": null
+    }
   },
   {
     "id": "cantrip-full-shield-png",
@@ -296,9 +318,14 @@
     "name": "Negate Neutral",
     "imagePath": "assets/cards/Cantrip/Negate Neutral.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": null,
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/cantrip-negate-neutral-png.verify.json",
+      "lastUpdated": null
+    }
   },
   {
     "id": "cantrip-pick-lock-png",
@@ -493,9 +520,14 @@
     "name": "Random Energy +2 2",
     "imagePath": "assets/cards/Chaos/Random Energy +2 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": null,
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/chaos-random-energy-2-2-png.verify.json",
+      "lastUpdated": null
+    }
   },
   {
     "id": "chaos-random-energy-2-3-png",
@@ -614,9 +646,14 @@
     "name": "Energy 4 2",
     "imagePath": "assets/cards/Conjuring/Energy 4 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": null,
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/conjuring-energy-4-2-png.verify.json",
+      "lastUpdated": null
+    }
   },
   {
     "id": "conjuring-energy-4-png",
@@ -694,9 +731,14 @@
     "name": "Negate Neutral",
     "imagePath": "assets/cards/Conjuring/Negate Neutral.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": null,
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/conjuring-negate-neutral-png.verify.json",
+      "lastUpdated": null
+    }
   },
   {
     "id": "conjuring-rosebush-2-png",
@@ -868,36 +910,83 @@
     "name": "Flash Energy 4",
     "imagePath": "assets/cards/Draconic/Flash Energy 4.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.467,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": "Provide 4 energy immediately (flash).",
+    "parsedEffectAST": {
+      "type": "ModifyAttribute",
+      "entityId": "{player}",
+      "attribute": "energy",
+      "delta": 4,
+      "meta": {
+        "timing": "flash"
+      }
+    },
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-4-png.verify.json",
+      "lastUpdated": "2026-03-02T02:26:13.877577Z"
+    }
   },
   {
     "id": "draconic-flash-energy-5-2-png",
     "name": "Flash Energy 5 2",
     "imagePath": "assets/cards/Draconic/Flash Energy 5 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.379,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": "Provide 5 energy immediately (flash).",
+    "parsedEffectAST": {
+      "type": "ModifyAttribute",
+      "entityId": "{player}",
+      "attribute": "energy",
+      "delta": 5,
+      "meta": {
+        "timing": "flash"
+      }
+    },
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-5-2-png.verify.json",
+      "lastUpdated": "2026-03-02T02:26:13.877577Z"
+    }
   },
   {
     "id": "draconic-flash-energy-5-png",
     "name": "Flash Energy 5",
     "imagePath": "assets/cards/Draconic/Flash Energy 5.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.497,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": "Provide 5 energy immediately (flash).",
+    "parsedEffectAST": {
+      "type": "ModifyAttribute",
+      "entityId": "{player}",
+      "attribute": "energy",
+      "delta": 5,
+      "meta": {
+        "timing": "flash"
+      }
+    },
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-5-png.verify.json",
+      "lastUpdated": "2026-03-02T02:26:13.877577Z"
+    }
   },
   {
     "id": "draconic-flash-energy-6-png",
     "name": "Flash Energy 6",
     "imagePath": "assets/cards/Draconic/Flash Energy 6.png",
     "source": "assets_import",
-    "transcriptionConfidence": null,
-    "notes": "",
-    "canonicalEffectText": null
+    "transcriptionConfidence": 0.0,
+    "notes": "manual-verify-suggested",
+    "canonicalEffectText": null,
+    "manualVerification": {
+      "status": "suggested_by_agent",
+      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-6-png.verify.json",
+      "lastUpdated": null
+    }
   },
   {
     "id": "draconic-magic-resistance-2-png",
