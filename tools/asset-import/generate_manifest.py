@@ -133,6 +133,15 @@ def main():
 
     # Use assets_list as authoritative ordering if present
     seen = set()
+    # Build helper maps for fuzzy matching from disk files
+    disk_basename_map = {}
+    disk_norm_map = {}
+    for f in disk_files:
+        b = Path(f).name.lower()
+        disk_basename_map.setdefault(b, []).append(f)
+        n = normalize_name(Path(f).stem)
+        disk_norm_map.setdefault(n, []).append(f)
+
     if assets_list:
         for rel in assets_list:
             rel_path = Path(rel)
@@ -152,7 +161,58 @@ def main():
                 )
                 seen.add(norm(image_path))
             else:
-                report["missing_on_disk"].append(norm(image_path))
+                # attempt fuzzy matches: basename, normalized stem, partial
+                basename = image_path.name.lower()
+                stem_norm = normalize_name(image_path.stem)
+                matched = None
+                if basename in disk_basename_map:
+                    matched = disk_basename_map[basename][0]
+                    report.setdefault("matched_via_basename", []).append(
+                        {
+                            "requested": rel,
+                            "matched": matched,
+                        }
+                    )
+                elif stem_norm in disk_norm_map:
+                    matched = disk_norm_map[stem_norm][0]
+                    report.setdefault("matched_via_normalized", []).append(
+                        {
+                            "requested": rel,
+                            "matched": matched,
+                        }
+                    )
+                else:
+                    # partial substring match against basenames
+                    for bname, flist in disk_basename_map.items():
+                        if (
+                            image_path.stem.lower() in bname
+                            or bname in image_path.stem.lower()
+                        ):
+                            matched = flist[0]
+                            report.setdefault("matched_via_partial", []).append(
+                                {
+                                    "requested": rel,
+                                    "matched": matched,
+                                }
+                            )
+                            break
+
+                if matched:
+                    key = Path(matched).stem
+                    ocr = None
+                    if key in ocrs:
+                        ocr = choose_best(ocrs[key])
+                    manifest.append(
+                        {
+                            "id": key,
+                            "image_path": matched,
+                            "ocr_path": norm(ocr) if ocr is not None else None,
+                            "source": str(spec_dir.resolve()),
+                        }
+                    )
+                    seen.add(matched)
+                else:
+                    report["missing_on_disk"].append(str(image_path))
 
     # Include any remaining disk images not listed in assets_list
     for key, paths in images.items():
