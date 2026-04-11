@@ -3,372 +3,591 @@
     "id": "Add",
     "image_path": "assets/cards/Alchemy/Add.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-add-png",
+    "name": "Add",
+    "notes": ""
   },
   {
     "id": "Bloodshard",
     "image_path": "assets/cards/Alchemy/Bloodshard.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-bloodshard-png",
+    "name": "Bloodshard",
+    "notes": ""
   },
   {
     "id": "Boomstone",
     "image_path": "assets/cards/Alchemy/Boomstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-boomstone-png",
+    "name": "Boomstone",
+    "notes": ""
   },
   {
     "id": "Brainstone",
     "image_path": "assets/cards/Alchemy/Brainstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-brainstone-png",
+    "name": "Brainstone",
+    "notes": ""
   },
   {
     "id": "Homunculus",
     "image_path": "assets/cards/Alchemy/Homunculus.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-homunculus-png",
+    "name": "Homunculus",
+    "notes": ""
   },
   {
     "id": "Lifestone",
     "image_path": "assets/cards/Alchemy/Lifestone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-lifestone-png",
+    "name": "Lifestone",
+    "notes": ""
   },
   {
     "id": "Mightstone",
     "image_path": "assets/cards/Alchemy/Mightstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-mightstone-png",
+    "name": "Mightstone",
+    "notes": ""
   },
   {
     "id": "Powerstone",
     "image_path": "assets/cards/Alchemy/Powerstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-powerstone-png",
+    "name": "Powerstone",
+    "notes": ""
   },
   {
     "id": "Speedstone",
     "image_path": "assets/cards/Alchemy/Speedstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-speedstone-png",
+    "name": "Speedstone",
+    "notes": ""
   },
   {
     "id": "Spellstone",
     "image_path": "assets/cards/Alchemy/Spellstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-spellstone-png",
+    "name": "Spellstone",
+    "notes": ""
   },
   {
     "id": "Visionstone",
     "image_path": "assets/cards/Alchemy/Visionstone.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "alchemy-visionstone-png",
+    "name": "Visionstone",
+    "notes": ""
   },
   {
     "id": "Dispel",
     "image_path": "assets/cards/Cantrip/Dispel.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-dispel-png",
+    "name": "Dispel",
+    "notes": ""
   },
   {
     "id": "Zot!",
     "image_path": "assets/cards/Cantrip/Zot!.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "cantrip-zot-png",
+    "name": "Zot!",
+    "notes": ""
   },
   {
     "id": "Dematerialize",
     "image_path": "assets/cards/Chaos/Dematerialize.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "chaos-dematerialize-png",
+    "name": "Dematerialize",
+    "notes": ""
   },
   {
     "id": "Dispelport",
     "image_path": "assets/cards/Chaos/Dispelport.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "chaos-dispelport-png",
+    "name": "Dispelport",
+    "notes": ""
   },
   {
     "id": "Nevermind",
     "image_path": "assets/cards/Chaos/Nevermind.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "chaos-nevermind-png",
+    "name": "Nevermind",
+    "notes": ""
   },
   {
     "id": "Yank!",
     "image_path": "assets/cards/Chaos/Yank!.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "necromancy-yank-png",
+    "name": "Yank!",
+    "notes": ""
   },
   {
     "id": "Dispel",
     "image_path": "assets/cards/Conjuring/Dispel.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-dispel-png",
+    "name": "Dispel",
+    "notes": ""
   },
   {
     "id": "Glue",
     "image_path": "assets/cards/Conjuring/Glue.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "conjuring-glue-png",
+    "name": "Glue",
+    "notes": ""
   },
   {
     "id": "Ka-Bong!",
     "image_path": "assets/cards/Conjuring/Ka-Bong!.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "conjuring-ka-bong-png",
+    "name": "Ka-Bong!",
+    "notes": ""
   },
   {
     "id": "Rosebush",
     "image_path": "assets/cards/Conjuring/Rosebush.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "conjuring-rosebush-png",
+    "name": "Rosebush",
+    "notes": ""
   },
   {
     "id": "Shield",
     "image_path": "assets/cards/Conjuring/Shield.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-shield-png",
+    "name": "Shield",
+    "notes": ""
   },
   {
     "id": "Swap",
     "image_path": "assets/cards/Conjuring/Swap.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "conjuring-swap-png",
+    "name": "Swap",
+    "notes": ""
   },
   {
     "id": "Thornbush",
     "image_path": "assets/cards/Conjuring/Thornbush.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "conjuring-thornbush-png",
+    "name": "Thornbush",
+    "notes": ""
   },
   {
     "id": "Ward",
     "image_path": "assets/cards/Conjuring/Ward.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "conjuring-ward-png",
+    "name": "Ward",
+    "notes": ""
   },
   {
     "id": "Adrenaline",
     "image_path": "assets/cards/Draconic/Adrenaline.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-adrenaline-png",
+    "name": "Adrenaline",
+    "notes": ""
   },
   {
     "id": "Regeneration",
     "image_path": "assets/cards/Draconic/Regeneration.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "draconic-regeneration-png",
+    "name": "Regeneration",
+    "notes": ""
   },
   {
     "id": "Fireball",
     "image_path": "assets/cards/Elemental/Fireball.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "elemental-fireball-png",
+    "name": "Fireball",
+    "canonicalEffectText": "Deal 3 damage to all targets in target tile and adjacent tiles.",
+    "transcriptionConfidence": 0.91,
+    "notes": "engine-canonicalized",
+    "parsedEffectAST": {
+      "type": "Composite",
+      "effects": [
+        {
+          "type": "Damage",
+          "amount": 3,
+          "targets": {
+            "area": "tile+adjacent"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "Flood",
     "image_path": "assets/cards/Elemental/Flood.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "elemental-flood-png",
+    "name": "Flood",
+    "notes": ""
   },
   {
     "id": "Fog",
     "image_path": "assets/cards/Elemental/Fog.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "elemental-fog-png",
+    "name": "Fog",
+    "notes": ""
   },
   {
     "id": "Waterbolt",
     "image_path": "assets/cards/Elemental/Waterbolt.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "elemental-waterbolt-png",
+    "name": "Waterbolt",
+    "notes": ""
   },
   {
     "id": "Windrider",
     "image_path": "assets/cards/Elemental/Windrider.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "elemental-windrider-png",
+    "name": "Windrider",
+    "notes": ""
   },
   {
     "id": "Beguile",
     "image_path": "assets/cards/Hexcraft/Beguile.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "hexcraft-beguile-png",
+    "name": "Beguile",
+    "notes": ""
   },
   {
     "id": "Scourge",
     "image_path": "assets/cards/Hexcraft/Scourge.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "hexcraft-scourge-png",
+    "name": "Scourge",
+    "notes": ""
   },
   {
     "id": "Terrify",
     "image_path": "assets/cards/Hexcraft/Terrify.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "hexcraft-terrify-png",
+    "name": "Terrify",
+    "notes": ""
   },
   {
     "id": "Add",
     "image_path": "assets/cards/Mentalism/Add.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-add-png",
+    "name": "Add",
+    "notes": ""
   },
   {
     "id": "Featherweight",
     "image_path": "assets/cards/Mentalism/Featherweight.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-featherweight-png",
+    "name": "Featherweight",
+    "notes": ""
   },
   {
     "id": "Meditate",
     "image_path": "assets/cards/Mentalism/Meditate.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-meditate-png",
+    "name": "Meditate",
+    "notes": ""
   },
   {
     "id": "Powerthirst",
     "image_path": "assets/cards/Mentalism/Powerthirst.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-powerthirst-png",
+    "name": "Powerthirst",
+    "notes": ""
   },
   {
     "id": "Shatter",
     "image_path": "assets/cards/Mentalism/Shatter.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-shatter-png",
+    "name": "Shatter",
+    "notes": ""
   },
   {
     "id": "Shield",
     "image_path": "assets/cards/Mentalism/Shield.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-shield-png",
+    "name": "Shield",
+    "notes": ""
   },
   {
     "id": "Teleport",
     "image_path": "assets/cards/Mentalism/Teleport.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mentalism-teleport-png",
+    "name": "Teleport",
+    "canonicalEffectText": "Instantly move caster to any unoccupied tile within range, ignoring movement restrictions.",
+    "transcriptionConfidence": 0.95,
+    "notes": "engine-canonicalized",
+    "parsedEffectAST": {
+      "type": "Teleport",
+      "entityId": "{caster}",
+      "to": "{selectedTile}"
+    }
   },
   {
     "id": "Adrenaline",
     "image_path": "assets/cards/Mutation/Adrenaline.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-adrenaline-png",
+    "name": "Adrenaline",
+    "notes": ""
   },
   {
     "id": "Disease",
     "image_path": "assets/cards/Mutation/Disease.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-disease-png",
+    "name": "Disease",
+    "notes": ""
   },
   {
     "id": "Dispel",
     "image_path": "assets/cards/Mutation/Dispel.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-dispel-png",
+    "name": "Dispel",
+    "notes": ""
   },
   {
     "id": "Featherweight",
     "image_path": "assets/cards/Mutation/Featherweight.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-featherweight-png",
+    "name": "Featherweight",
+    "notes": ""
   },
   {
     "id": "Heave-Ho",
     "image_path": "assets/cards/Mutation/Heave-Ho.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-heave-ho-png",
+    "name": "Heave-Ho",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "transcriptionConfidence": 0.916,
+    "notes": "engine-canonicalized-auto",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "Strength",
     "image_path": "assets/cards/Mutation/Strength.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-strength-png",
+    "name": "Strength",
+    "notes": ""
   },
   {
     "id": "Stretch",
     "image_path": "assets/cards/Mutation/Stretch.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-stretch-png",
+    "name": "Stretch",
+    "notes": ""
   },
   {
     "id": "Wallivore",
     "image_path": "assets/cards/Mutation/Wallivore.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "mutation-wallivore-png",
+    "name": "Wallivore",
+    "notes": ""
   },
   {
     "id": "Boneyard",
     "image_path": "assets/cards/Necromancy/Boneyard.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "necromancy-boneyard-png",
+    "name": "Boneyard",
+    "notes": ""
   },
   {
     "id": "Enervate",
     "image_path": "assets/cards/Necromancy/Enervate.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "necromancy-enervate-png",
+    "name": "Enervate",
+    "canonicalEffectText": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "transcriptionConfidence": 0.915,
+    "notes": "engine-canonicalized-auto",
+    "parsedEffectAST": {
+      "type": "Note",
+      "text": "needs verification"
+    }
   },
   {
     "id": "Yank!",
     "image_path": "assets/cards/Necromancy/Yank!.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "necromancy-yank-png",
+    "name": "Yank!",
+    "notes": ""
   },
   {
     "id": "Anti-Anti",
     "image_path": "assets/cards/Thaumaturgy/Anti-Anti.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "totem-anti-anti-png",
+    "name": "Anti-Anti",
+    "notes": ""
   },
   {
     "id": "Backlash",
     "image_path": "assets/cards/Thaumaturgy/Backlash.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-backlash-png",
+    "name": "Backlash",
+    "notes": ""
   },
   {
     "id": "Dispel",
     "image_path": "assets/cards/Thaumaturgy/Dispel.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-dispel-png",
+    "name": "Dispel",
+    "notes": ""
   },
   {
     "id": "Gravity",
     "image_path": "assets/cards/Thaumaturgy/Gravity.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-gravity-png",
+    "name": "Gravity",
+    "notes": ""
   },
   {
     "id": "Invisible",
     "image_path": "assets/cards/Thaumaturgy/Invisible.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-invisible-png",
+    "name": "Invisible",
+    "notes": ""
   },
   {
     "id": "Powerthirst",
     "image_path": "assets/cards/Thaumaturgy/Powerthirst.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-powerthirst-png",
+    "name": "Powerthirst",
+    "notes": ""
   },
   {
     "id": "Wizardblade",
     "image_path": "assets/cards/Thaumaturgy/Wizardblade.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-wizardblade-png",
+    "name": "Wizardblade",
+    "notes": ""
   },
   {
     "id": "Yoink",
     "image_path": "assets/cards/Thaumaturgy/Yoink.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "thaumaturgy-yoink-png",
+    "name": "Yoink",
+    "notes": ""
   },
   {
     "id": "Anti-Anti",
     "image_path": "assets/cards/Totem/Anti-Anti.png",
     "ocr_path": null,
-    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources"
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "card_id": "totem-anti-anti-png",
+    "name": "Anti-Anti",
+    "notes": ""
   }
 ]

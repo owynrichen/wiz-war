@@ -1,0 +1,122 @@
+[
+  {
+    "cardId": "alchemy-boomstone-3-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/alchemy-boomstone-3-png.txt",
+    "confidence": 0.0,
+    "verifyNotePath": "data/manual_verifications/alchemy-boomstone-3-png.verify.json"
+  },
+  {
+    "cardId": "hexcraft-flash-energy-6-3-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/hexcraft-flash-energy-6-3-png.txt",
+    "confidence": 0.0,
+    "verifyNotePath": "data/manual_verifications/hexcraft-flash-energy-6-3-png.verify.json"
+  },
+  {
+    "cardId": "thaumaturgy-energy-5-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/thaumaturgy-energy-5-png.txt",
+    "confidence": 0.0,
+    "verifyNotePath": "data/manual_verifications/thaumaturgy-energy-5-png.verify.json"
+  },
+  {
+    "cardId": "draconic-flash-energy-5-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/draconic-flash-energy-5-2-png.txt",
+    "confidence": 0.3789,
+    "verifyNotePath": "data/manual_verifications/draconic-flash-energy-5-2-png.verify.json"
+  },
+  {
+    "cardId": "hexcraft-flash-energy-6-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/hexcraft-flash-energy-6-2-png.txt",
+    "confidence": 0.4286,
+    "verifyNotePath": "data/manual_verifications/hexcraft-flash-energy-6-2-png.verify.json"
+  },
+  {
+    "cardId": "draconic-flash-energy-4-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/draconic-flash-energy-4-png.txt",
+    "confidence": 0.4667,
+    "verifyNotePath": "data/manual_verifications/draconic-flash-energy-4-png.verify.json"
+  },
+  {
+    "cardId": "draconic-flash-energy-5-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/draconic-flash-energy-5-png.txt",
+    "confidence": 0.4966,
+    "verifyNotePath": "data/manual_verifications/draconic-flash-energy-5-png.verify.json"
+  },
+  {
+    "cardId": "necromancy-flash-energy-5-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/necromancy-flash-energy-5-2-png.txt",
+    "confidence": 0.5143,
+    "verifyNotePath": "data/manual_verifications/necromancy-flash-energy-5-2-png.verify.json"
+  },
+  {
+    "cardId": "mentalism-energy-4-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/mentalism-energy-4-png.txt",
+    "confidence": 0.525,
+    "verifyNotePath": "data/manual_verifications/mentalism-energy-4-png.verify.json"
+  },
+  {
+    "cardId": "mythology-energy-5-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/mythology-energy-5-png.txt",
+    "confidence": 0.525,
+    "verifyNotePath": "data/manual_verifications/mythology-energy-5-png.verify.json"
+  },
+  {
+    "cardId": "draconic-flash-energy-6-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/draconic-flash-energy-6-png.txt",
+    "confidence": 0.5538,
+    "verifyNotePath": "data/manual_verifications/draconic-flash-energy-6-png.verify.json"
+  },
+  {
+    "cardId": "cantrip-energy-6-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/cantrip-energy-6-png.txt",
+    "confidence": 0.5739,
+    "verifyNotePath": "data/manual_verifications/cantrip-energy-6-png.verify.json"
+  },
+  {
+    "cardId": "chaos-random-energy-2-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/chaos-random-energy-2-2-png.txt",
+    "confidence": 0.5854,
+    "verifyNotePath": "data/manual_verifications/chaos-random-energy-2-2-png.verify.json"
+  },
+  {
+    "cardId": "mutation-energy-4-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/mutation-energy-4-png.txt",
+    "confidence": 0.6098,
+    "verifyNotePath": "data/manual_verifications/mutation-energy-4-png.verify.json"
+  },
+  {
+    "cardId": "thaumaturgy-energy-5-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/thaumaturgy-energy-5-2-png.txt",
+    "confidence": 0.6462,
+    "verifyNotePath": "data/manual_verifications/thaumaturgy-energy-5-2-png.verify.json"
+  },
+  {
+    "cardId": "cantrip-negate-neutral-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/cantrip-negate-neutral-png.txt",
+    "confidence": 0.6486,
+    "verifyNotePath": "data/manual_verifications/cantrip-negate-neutral-png.verify.json"
+  },
+  {
+    "cardId": "conjuring-energy-4-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/conjuring-energy-4-2-png.txt",
+    "confidence": 0.6581,
+    "verifyNotePath": "data/manual_verifications/conjuring-energy-4-2-png.verify.json"
+  },
+  {
+    "cardId": "elemental-energy-5-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/elemental-energy-5-png.txt",
+    "confidence": 0.6684,
+    "verifyNotePath": "data/manual_verifications/elemental-energy-5-png.verify.json"
+  },
+  {
+    "cardId": "mythology-energy-4-2-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/mythology-energy-4-2-png.txt",
+    "confidence": 0.7,
+    "verifyNotePath": "data/manual_verifications/mythology-energy-4-2-png.verify.json"
+  },
+  {
+    "cardId": "conjuring-negate-neutral-png",
+    "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/conjuring-negate-neutral-png.txt",
+    "confidence": 0.7077,
+    "verifyNotePath": "data/manual_verifications/conjuring-negate-neutral-png.verify.json"
+  }
+]
