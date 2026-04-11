@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BoardDefinition",
+  "type": "object",
+  "required": ["id","sectors","spawn_points"],
+  "properties": {
+    "id": {"type": "string"},
+    "sectors": {
+      "type": "array",
+      "items": {"type": "object", "properties": {"id": {"type": "string"}, "coordinates": {"type": "array", "items": {"type": "integer"}}}, "required": ["id","coordinates"]}
+    },
+    "special_tiles": {"type": "array", "items": {"type": "object"}},
+    "spawn_points": {"type": "array", "items": {"type": "object"}}
+  }
+}
