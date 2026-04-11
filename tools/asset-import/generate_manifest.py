@@ -16,6 +16,44 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
+
+
+def normalize_name(s: str) -> str:
+    s = s or ""
+    s = s.lower()
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+    s = re.sub(r"-+", "-", s).strip("-")
+    return s
+
+
+def read_assets_list(path: Path):
+    entries = []
+    if not path.exists():
+        return entries
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split()
+        candidate = parts[-1]
+        entries.append(candidate)
+    return entries
+
+
+def read_cards_json(path: Path):
+    if not path.exists():
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, dict) and "cards" in data:
+                return data["cards"]
+            if isinstance(data, list):
+                return data
+    except Exception:
+        return []
+    return []
 
 
 def find_files(spec_dir: Path):
@@ -51,6 +89,16 @@ def main():
         "--spec-dir", required=False, default="specs/001-wizwar-multiplayer/sources"
     )
     p.add_argument("--out", required=False, default="assets/manifest.json")
+    p.add_argument(
+        "--assets-list",
+        required=False,
+        default="specs/001-wizwar-multiplayer/sources/assets_list.txt",
+    )
+    p.add_argument(
+        "--cards-json",
+        required=False,
+        default="specs/001-wizwar-multiplayer/cards.json",
+    )
     args = p.parse_args()
 
     spec_dir = Path(args.spec_dir)
@@ -61,43 +109,88 @@ def main():
 
     images, ocrs = find_files(spec_dir)
 
+    # Read assets_list and cards.json to reconcile
+    assets_list = read_assets_list(Path(args.assets_list))
+    cards = read_cards_json(Path(args.cards_json))
+
     manifest = []
-    seen_ids = set()
-    for key, img_paths in images.items():
-        img = choose_best(img_paths)
-        ocr = None
-        # try direct match or entries in ocrs
-        if key in ocrs:
-            ocr = choose_best(ocrs[key])
-        else:
-            # try similar names
-            for ok, v in ocrs.items():
-                if ok.startswith(key) or key.startswith(ok):
-                    ocr = choose_best(v)
-                    break
+    report = {
+        "missing_on_disk": [],
+        "in_assets_list_only": [],
+        "in_cards_json_only": [],
+        "entries": 0,
+    }
 
-        entry_id = key
-        if entry_id in seen_ids:
-            # disambiguate
-            entry_id = f"{entry_id}-{len(seen_ids)}"
-        seen_ids.add(entry_id)
+    # Build a set of actual files on disk for quick lookup
+    disk_files = set()
+    for paths in images.values():
+        for p in paths:
+            disk_files.add(str(p).replace("\\", "/"))
 
+    # Helper: normalize path strings
+    def norm(p):
+        return str(p).replace("\\", "/")
+
+    # Use assets_list as authoritative ordering if present
+    seen = set()
+    if assets_list:
+        for rel in assets_list:
+            rel_path = Path(rel)
+            image_path = Path(rel_path)
+            if image_path.exists():
+                key = image_path.stem
+                ocr = None
+                if key in ocrs:
+                    ocr = choose_best(ocrs[key])
+                manifest.append(
+                    {
+                        "id": key,
+                        "image_path": norm(image_path),
+                        "ocr_path": norm(ocr) if ocr is not None else None,
+                        "source": str(spec_dir.resolve()),
+                    }
+                )
+                seen.add(norm(image_path))
+            else:
+                report["missing_on_disk"].append(norm(image_path))
+
+    # Include any remaining disk images not listed in assets_list
+    for key, paths in images.items():
+        p = choose_best(paths)
+        np = norm(p)
+        if np in seen:
+            continue
+        ocr = choose_best(ocrs.get(key, []))
         manifest.append(
             {
-                "id": entry_id,
-                "image_path": str(img.relative_to(Path.cwd())),
-                "ocr_path": str(ocr.relative_to(Path.cwd()))
-                if ocr is not None
-                else None,
-                "source": str(spec_dir.relative_to(Path.cwd())),
+                "id": key,
+                "image_path": np,
+                "ocr_path": norm(ocr) if ocr is not None else None,
+                "source": str(spec_dir.resolve()),
             }
         )
+
+    # Detect cards.json entries not in manifest
+    manifest_ids = {e["id"] for e in manifest}
+    if cards:
+        for c in cards:
+            cid = c.get("id") or normalize_name(c.get("name", ""))
+            if cid and cid not in manifest_ids:
+                report["in_cards_json_only"].append(cid)
+
+    report["entries"] = len(manifest)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
 
+    # write a reconciliation report
+    report_path = out_path.parent / "manifest-report.json"
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2, ensure_ascii=False)
+
     print(f"Wrote {len(manifest)} manifest entries to {out_path}")
+    print(f"Wrote reconciliation report to {report_path}")
 
 
 if __name__ == "__main__":
