@@ -79,6 +79,8 @@ Final Phase: Polish & Cross-Cutting Concerns
 - [ ] T028 [P] Add documentation and quickstart for running the asset review tools at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/quickstart.md (include backend start, frontend start, example import)
 - [ ] T029 [P] Add end-to-end test script tools/asset-import/e2e_run.sh that starts backend+frontend and runs a scripted asset review flow against a sample assets manifest
 - [ ] T030 [P] Add security checklist and data-retention policy for asset metadata at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/checklists/security_and_retention.md
+- [ ] T031 [P] Add GitHub Actions workflow for backend/frontend build and test validation at /home/chq-owynr/code/wiz-war/.github/workflows/ci.yml
+- [ ] T032 [P] Add deployment notes and target environment bootstrap instructions for hosting the asset tools at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/deployment.md
 
 ---
 
@@ -100,14 +102,14 @@ Implementation strategy
 
 Report
 
-- Tasks generated: 30
+- Tasks generated: 32
 - Tasks by story:
-  - Setup/Foundation/Polish: 10
+  - Setup/Foundation/Polish: 12
   - US1 (Asset Review MVP): 9
   - US2 (Art & Theming): 4
   - US3 (Extensibility): 4
 
-- Parallel opportunities identified: T004, T006, T008, T010, T014, T019, T025, T028 (and others marked with [P])
+- Parallel opportunities identified: T004, T006, T008, T010, T014, T019, T025, T028, T031, T032 (and others marked with [P])
 
 - Independent test criteria (summary):
   - US1: Start backend+frontend, open Asset Review page, edit metadata, save -> persisted to /data/assets_metadata.json and manual_verifications file created.
@@ -118,6 +120,6 @@ Report
 
 Format validation
 
-All tasks follow the required checklist format (checkbox, TaskID T001..T030, [P] parallel marker where relevant, [USx] labels for user stories, and exact file paths). If you want IDs changed or more fine-grained tasks, tell me and I'll update the file.
+All tasks follow the required checklist format (checkbox, TaskID T001..T032, [P] parallel marker where relevant, [USx] labels for user stories, and exact file paths). If you want IDs changed or more fine-grained tasks, tell me and I'll update the file.
 
 Generated file path: specs/001-wizwar-multiplayer/tasks.md
