@@ -28,6 +28,15 @@ jobs:
       - name: Backend tests
         run: npm test
 
+      - name: Backend coverage
+        run: npm run coverage
+
+      - name: Upload backend coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage
+
       - name: Backend syntax check
         run: node --check src/index.js
 
