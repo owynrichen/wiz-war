@@ -32,6 +32,7 @@ function request(server, method, urlPath, body) {
 }
 
 async function main() {
+  // Happy-path fixture.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wiz-war-backend-'));
   fs.mkdirSync(path.join(root, 'assets'), { recursive: true });
   fs.mkdirSync(path.join(root, 'contracts'), { recursive: true });
@@ -66,6 +67,80 @@ async function main() {
     assert.strictEqual(res.status, 400);
   } finally {
     server.close();
+  }
+
+  // Missing manifest should fall back to an empty list.
+  {
+    const emptyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wiz-war-backend-empty-'));
+    const emptyServer = createApp({ root: emptyRoot }).listen(0);
+    try {
+      const res = await request(emptyServer, 'GET', '/api/assets');
+      assert.strictEqual(res.status, 200);
+      assert.deepStrictEqual(JSON.parse(res.body), []);
+    } finally {
+      emptyServer.close();
+    }
+  }
+
+  // Missing image should return a 404.
+  {
+    const imageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wiz-war-backend-image-'));
+    fs.mkdirSync(path.join(imageRoot, 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(imageRoot, 'assets', 'manifest.json'), JSON.stringify([
+      { id: 'asset-missing-image', image_path: 'assets/does-not-exist.png' }
+    ]));
+    const imageServer = createApp({ root: imageRoot }).listen(0);
+    try {
+      const res = await request(imageServer, 'GET', '/api/assets/asset-missing-image/image');
+      assert.strictEqual(res.status, 404);
+    } finally {
+      imageServer.close();
+    }
+  }
+
+  // Missing schema should be a server error.
+  {
+    const schemaRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wiz-war-backend-schema-'));
+    fs.mkdirSync(path.join(schemaRoot, 'assets'), { recursive: true });
+    fs.mkdirSync(path.join(schemaRoot, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(schemaRoot, 'assets', 'manifest.json'), JSON.stringify([]));
+    const schemaServer = createApp({ root: schemaRoot }).listen(0);
+    try {
+      const res = await request(schemaServer, 'POST', '/api/assets/asset-2/metadata', { name: 'Card Name' });
+      assert.strictEqual(res.status, 500);
+    } finally {
+      schemaServer.close();
+    }
+  }
+
+  // Existing cards.json should be updated when a matching card is found.
+  {
+    const cardsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wiz-war-backend-cards-'));
+    fs.mkdirSync(path.join(cardsRoot, 'assets'), { recursive: true });
+    fs.mkdirSync(path.join(cardsRoot, 'contracts'), { recursive: true });
+    fs.mkdirSync(path.join(cardsRoot, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(cardsRoot, 'assets', 'manifest.json'), JSON.stringify([
+      { id: 'asset-3', card_id: 'card-3', image_path: 'assets/sample.png' }
+    ]));
+    fs.writeFileSync(path.join(cardsRoot, 'contracts', 'AssetMetadata.schema.json'), JSON.stringify({
+      type: 'object',
+      required: ['name'],
+      properties: { name: { type: 'string' } },
+      additionalProperties: true
+    }));
+    fs.writeFileSync(path.join(cardsRoot, 'data', 'cards.json'), JSON.stringify([
+      { id: 'card-3', title: 'Before' }
+    ]));
+    const cardsServer = createApp({ root: cardsRoot }).listen(0);
+    try {
+      const res = await request(cardsServer, 'POST', '/api/assets/asset-3/metadata', { name: 'Updated Name' });
+      assert.strictEqual(res.status, 201);
+      const cards = JSON.parse(fs.readFileSync(path.join(cardsRoot, 'data', 'cards.json'), 'utf8'));
+      assert.strictEqual(cards[0].name, 'Updated Name');
+      assert.ok(cards[0].manualVerification.verifyPath.includes('card-3.verify.json'));
+    } finally {
+      cardsServer.close();
+    }
   }
 
   console.log('backend tests passed');
