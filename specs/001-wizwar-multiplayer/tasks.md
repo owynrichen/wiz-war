@@ -82,6 +82,8 @@ Final Phase: Polish & Cross-Cutting Concerns
 - [ ] T031 [P] Add GitHub Actions workflow for backend/frontend build and test validation at /home/chq-owynr/code/wiz-war/.github/workflows/ci.yml
 - [ ] T032 [P] Add deployment notes and target environment bootstrap instructions for hosting the asset tools at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/deployment.md
 - [ ] T033 [P] Add a local quality gate script and pre-commit hook integration that runs backend tests with 80% coverage enforcement at /home/chq-owynr/code/wiz-war/scripts/check-backend-quality.sh and /home/chq-owynr/code/wiz-war/.beads/hooks/pre-commit
+- [ ] T034 [P] Add a root README that explains the project, current work, and how to run the backend/frontend locally at /home/chq-owynr/code/wiz-war/README.md
+- [ ] T035 [P] Add frontend tests, coverage reporting, and a local quality gate so CI and pre-commit validate both frontend and backend at /home/chq-owynr/code/wiz-war/frontend/tests/App.test.tsx and /home/chq-owynr/code/wiz-war/scripts/check-frontend-quality.sh
 
 ---
 
@@ -103,14 +105,14 @@ Implementation strategy
 
 Report
 
-- Tasks generated: 33
+- Tasks generated: 35
 - Tasks by story:
-  - Setup/Foundation/Polish: 13
+  - Setup/Foundation/Polish: 15
   - US1 (Asset Review MVP): 9
   - US2 (Art & Theming): 4
   - US3 (Extensibility): 4
 
-- Parallel opportunities identified: T004, T006, T008, T010, T014, T019, T025, T028, T031, T032, T033 (and others marked with [P])
+- Parallel opportunities identified: T004, T006, T008, T010, T014, T019, T025, T028, T031, T032, T033, T034, T035 (and others marked with [P])
 
 - Independent test criteria (summary):
   - US1: Start backend+frontend, open Asset Review page, edit metadata, save -> persisted to /data/assets_metadata.json and manual_verifications file created.
@@ -121,6 +123,6 @@ Report
 
 Format validation
 
-All tasks follow the required checklist format (checkbox, TaskID T001..T033, [P] parallel marker where relevant, [USx] labels for user stories, and exact file paths). If you want IDs changed or more fine-grained tasks, tell me and I'll update the file.
+All tasks follow the required checklist format (checkbox, TaskID T001..T035, [P] parallel marker where relevant, [USx] labels for user stories, and exact file paths). If you want IDs changed or more fine-grained tasks, tell me and I'll update the file.
 
 Generated file path: specs/001-wizwar-multiplayer/tasks.md

@@ -62,6 +62,9 @@ async function main() {
 
     const saved = JSON.parse(fs.readFileSync(path.join(root, 'data', 'manual_verifications', 'asset-1.verify.json'), 'utf8'));
     assert.strictEqual(saved.metadata.name, 'Card Name');
+    const metadata = JSON.parse(fs.readFileSync(path.join(root, 'data', 'assets_metadata.json'), 'utf8'));
+    assert.strictEqual(metadata[0].name, 'Card Name');
+    assert.strictEqual(metadata[0].card_id, 'asset-1');
 
     res = await request(server, 'POST', '/api/assets/asset-1/metadata', { bad: true });
     assert.strictEqual(res.status, 400);
@@ -135,9 +138,16 @@ async function main() {
     try {
       const res = await request(cardsServer, 'POST', '/api/assets/asset-3/metadata', { name: 'Updated Name' });
       assert.strictEqual(res.status, 201);
+      const res2 = await request(cardsServer, 'POST', '/api/assets/asset-3/metadata', { name: 'Updated Name Again' });
+      assert.strictEqual(res2.status, 201);
       const cards = JSON.parse(fs.readFileSync(path.join(cardsRoot, 'data', 'cards.json'), 'utf8'));
-      assert.strictEqual(cards[0].name, 'Updated Name');
+      assert.strictEqual(cards[0].name, 'Updated Name Again');
       assert.ok(cards[0].manualVerification.verifyPath.includes('card-3.verify.json'));
+      const metadata = JSON.parse(fs.readFileSync(path.join(cardsRoot, 'data', 'assets_metadata.json'), 'utf8'));
+      assert.strictEqual(metadata[0].name, 'Updated Name Again');
+      assert.strictEqual(metadata[0].card_id, 'card-3');
+      const backups = fs.readdirSync(path.join(cardsRoot, 'assets', 'metadata-backups'));
+      assert.ok(backups.length >= 1);
     } finally {
       cardsServer.close();
     }
