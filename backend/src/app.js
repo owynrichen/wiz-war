@@ -57,6 +57,10 @@ function createApp(options = {}) {
     res.json(loadAssetsMetadata());
   });
 
+  app.get('/api/health', (req, res) => {
+    res.json({ ok: true });
+  });
+
   app.get('/api/assets/:id/image', (req, res) => {
     const id = req.params.id;
     const manifest = loadManifest();

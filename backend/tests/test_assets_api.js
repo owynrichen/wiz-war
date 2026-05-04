@@ -74,6 +74,10 @@ async function main() {
       manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
     }]);
 
+    res = await request(server, 'GET', '/api/health');
+    assert.strictEqual(res.status, 200);
+    assert.deepStrictEqual(JSON.parse(res.body), { ok: true });
+
     res = await request(server, 'POST', '/api/assets/asset-1/metadata', { name: 'Card Name' });
     assert.strictEqual(res.status, 201);
 
