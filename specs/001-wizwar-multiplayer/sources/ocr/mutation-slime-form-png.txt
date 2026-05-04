@@ -1,0 +1,22 @@
+y gen LES PPS OEE oe
+= SEAR TERR PE
+
+Sop) Sime ForRM Yo
+SE
+Transformation |
+j a 2. 2SDES eS 1
+| Transform yourself or target.creature you ;
+
+control into a slime. A slime’s base move is 3,
+and it ignores doors and objects (except walls §
+1 . : |
+: and stone blocks) when moving. Moving
+through a closed door forces a slime todrop §
+j any carried treasure. z j
+| _Each time a slime enters a square with any |
+wizards or creatures in it, each wizard or
+creature in that square suffers 1 physical }
+! damage. This spell is not an attack and
+: cannot be evaded. 4
+= Slimes cannot attack and may only cast 4
+counter spells.

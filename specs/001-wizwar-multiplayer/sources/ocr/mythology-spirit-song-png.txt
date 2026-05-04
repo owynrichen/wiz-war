@@ -1,0 +1,12 @@
+© } = SireNSOoNG =
+- Target wizard suffers 4 magical damage. The
+target wizard may choose to randomly give
+you up-to 4 cards from his hand. Reduce the
+damage caused by this spell by an amount
+
+equal to the number of cards given.
+This spell cannot be cancelled or evaded,
+
+and the damage cannot be increased or i
+
+reduced by any other means.

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CardDefinition",
+  "type": "object",
+  "required": ["id","name","school","cost","canonical_text","image_path"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "name": {"type": "string"},
+    "school": {"type": "string"},
+    "cost": {"type": "integer", "minimum": 0},
+    "canonical_text": {"type": "string"},
+    "targets": {"type": "array", "items": {"type": "string"}},
+    "range": {"type": "string"},
+    "duration": {"type": "string"},
+    "image_path": {"type": "string"},
+    "metadata": {"type": "object"}
+  }
+}

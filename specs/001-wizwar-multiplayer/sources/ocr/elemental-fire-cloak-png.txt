@@ -1,0 +1,9 @@
+we Fire CLOAK a
+; While carrying this item, you punch for an :
+additional 2 magical fire damage. |
+Any object, wizard, or creature that deals you |
+=} damage from your square or an adjacent square
+suffers 2 magical fire damage after damaging you. §
+If you suffer any water damage, Fire Cloak is {
+
+destroyed and does not damage your attacker.

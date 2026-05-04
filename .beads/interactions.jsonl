@@ -1,0 +1,8 @@
+{"id":"int-51b3f790","kind":"field_change","created_at":"2026-05-04T01:12:04.815585695Z","actor":"owyn","issue_id":"wiz-war-a2x","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-a68105b0","kind":"field_change","created_at":"2026-05-04T01:26:39.551527911Z","actor":"owyn","issue_id":"wiz-war-278","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-179212d4","kind":"field_change","created_at":"2026-05-04T01:26:39.705398682Z","actor":"owyn","issue_id":"wiz-war-44o","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-cb792bd8","kind":"field_change","created_at":"2026-05-04T01:26:39.85970113Z","actor":"owyn","issue_id":"wiz-war-xkk","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-bd03154d","kind":"field_change","created_at":"2026-05-04T01:27:35.038663555Z","actor":"owyn","issue_id":"wiz-war-d5n","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-c3759366","kind":"field_change","created_at":"2026-05-04T01:32:49.493975969Z","actor":"owyn","issue_id":"wiz-war-1z5","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-7dcd5f08","kind":"field_change","created_at":"2026-05-04T01:33:23.172155766Z","actor":"owyn","issue_id":"wiz-war-0td","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-a344b3e6","kind":"field_change","created_at":"2026-05-04T01:41:21.634260582Z","actor":"owyn","issue_id":"wiz-war-73z","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}

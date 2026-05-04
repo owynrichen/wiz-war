@@ -1,0 +1,9 @@
+Ve = on pa staaeneaanensnuneiemmemeeeesemmmannee
+(my) OEestROY WALL &
+‘ a S\ Se
+! Destroy either a 1-square-long J
+4 section of target wall or 1 target door.
+Any wizard or creature adjacent
+F to target wall (or door) suffers 2
+@ physical damage. This spell is not an
+attack and cannot be evaded.

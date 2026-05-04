@@ -1,0 +1,11 @@
+[X= \ = a
+( Sp) Dex of Amnesia GF
+Z Creation
+Create 1 Hex of Amnesia in target ~ 4
+empty square. Ee
+S = Ifa wizard enters a square with a Hex of
+Amnesia, he must randomly discard a
+number of cards from his hand equal
+E to the result of 1 die roll.
+: This spell is not an attack and
+‘a cannot be evaded. PS

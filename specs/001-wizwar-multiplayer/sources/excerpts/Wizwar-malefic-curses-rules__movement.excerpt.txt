@@ -1,0 +1,5 @@
+jects. Hexes cannot be damaged and
+cannot be picked up or moved after being placed. Hexes do
+not block line of sight or movement. Hexes are permanent
+                                                                            Teleportation Off
+crea

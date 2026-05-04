@@ -1,0 +1,1149 @@
+Introduction                                                         ComponentOverview
+Callista stands amidst a labyrinth of crackling, mystic              This section describes the Wiz-War components in detail.
+energy, gazing at her opponents in the distance.
+Yesterday, they were merely academic rivals. But today,
+they are deadly enemies. The winner of today’s duel
+                                                                     Sector Boards
+becomes Guildmaster of the Arcane Order, with untold                 These sector boards are used
+power at his fingertips. The losers are banished from                to build the game board. Each
+the guild forever if they are not killed first. Unwavering,          sector board shows a map on
+Callista incants her first spell – transforming herself              each side: one with a classic
+into a swift and savage werewolf – and lopes off into the            layout from the original
+labyrinth. Let the Wiz-War begin!                                    version of the game, and one
+                                                                     with a new layout created for this edition.
+Overview                                                             Plastic Wizard Figures and
+Wiz-War is a game of magical combat in an underground
+stone labyrinth for two to four players. Each player takes on        Colored Bases
+the role of a wizard attempting to kill his enemies and steal
+their valuable treasure.                                             The plastic wizard figures represent
+                                                                     the players’ wizards during the
+
+Object of the Game                                                   game and are placed on the colored
+                                                                     bases to indicate which player
+The first player to score 2 victory points wins the game. A          controls which wizard. Each wizard
+player scores 1 victory point each time he kills an enemy            figure has a unique appearance,
+wizard and 1 victory point each time he brings an enemy              but it does not affect gameplay.
+treasure to his own base. Alternatively, if only one player’s
+wizard is left alive, he wins the game.
+                                                                     Plastic Transformed
+Component List                                                       Wizard Figures
+This section lists the physical components of Wiz-War.               The transformed wizard figures
+                                                                     represent wizards who have changed
+• This Rulebook                                                      into a different physical form.
+• 4 Sector Boards
+• 4 Plastic Wizard Figures                                           Life Trackers
+• 4 Plastic Wizard Bases (1 in each player color)                    The life trackers correspond to the
+• 5 Plastic Transformed Wizard Figures                               player colors and indicate a wizard’s
+• 4 Life Dials (1 in each player color; each with 1 faceplate,       current life total. A wizard’s life
+  1 dial, and 1 plastic connector)                                   total starts the game at “15,” and
+                                                                     a wizard dies if his life total is
+• 1 Random Direction Overlay                                         reduced to “0” or less (indicated by
+• 137 Cardboard Pieces, including:                                   the skull on the dial).
+      »» 45 Object Markers
+      »» 4 Portal Markers                                            Random Direction
+      »» 8 Treasure Markers (2 in each player color)                 Overlay
+      »» 20 Crack Tokens                                             The random direction overlay is used in
+      »» 26 Energy Tokens                                            conjunction with the die to determine
+      »» 24 Hat Tokens (6 in each player color)                      random directions.
+      »» 10 Stun Tokens
+• 168 Magic Cards (24 per school)
+                                                                     Treasure Markers
+• 1 Four-sided Die                                                   These markers correspond to the player
+                                                                     colors and represent the treasures that
+• 4 Plastic Portal Stands                                            the wizards are trying to steal from
+                                                                     each other.
+
+
+
+                                                                 2
+Object Markers                                               Hat Tokens
+These markers indicate objects that may                      Hat tokens correspond to the player colors
+appear in the labyrinth (usually through                     and indicate which wizard is being
+the use of spells), as well as possible                      affected by a particular spell. They are
+changes to the labyrinth itself.                             also used to indicate which wizard is
+                                                             maintaining an object when there are
+Portal Markers                                               multiple copies in the labyrinth.
+
+and Plastic Stands                                           Stun Tokens
+Portal markers indicate squares on                           Stun tokens indicate a wizard or creature
+the edges of the labyrinth that are                          who is stunned.
+connected to each other when it is not
+obvious that they are. Place each portal
+marker on a plastic stand.                                   Magic Cards
+                                                             Magic cards represent the
+Crack Tokens                                                 different spells that a wizard can
+                                                             cast, items he can use, and energy
+Crack tokens are used to track damage on                     he can utilize.
+walls, doors, and other objects that can be
+damaged in the labyrinth.
+                                                             Four-sided Die
+Energy Tokens                                                The die included with Wiz-War has four sides
+                                                             and is numbered 1–4. It is used to determine
+These tokens indicate how much energy a                      random directions, damage, and other random
+spell has when cast, typically in order to                   game elements. When a card or rule specifies to
+track its duration or remaining uses.                        roll a die, use this die.
+
+
+
+
+      Life Tracker Assembly                                     SectorBoardBreakdown
+    Assemble the life dials as shown in the diagram.
+
+
+                                                                                   1                            2
+
+
+                                                                                       4
+                                                                                                          5
+                                                                         3                        6
+
+            The Golden Rule                                      1. Door                    4. Treasure Start
+    Many of the Magic cards in this game break the               2. Outer Wall                 Square
+    rules in a variety of ways. In case of a conflict,           3. Home Base Square        5. Column
+    follow the text on that card.                                                           6. Stone Wall
+
+
+
+
+                                                         3
+                                                                 Setup
+        Schools of Magic                                         1. Choose Wizards and Colors: Each player chooses
+A school of magic is a group of related spells. For                 one plastic wizard and randomly chooses one player
+instance, the Cosmetic school, although useless in the              color, carefully placing the figure in the base of the
+labyrinth (and therefore not included in this game),                player’s color. Each player then receives the sector
+contains a variety of spells devoted to personal hygiene,           board, life tracker, treasure markers, and hat tokens in
+hair, and skin care. Each school has its own unique feel            his player color.
+and specialization, as listed below.
+                                                                 2. Build Game Board: All players collectively choose
+Since all Magic cards have a common back, players
+must separate them before playing the game. Sort                    one side of the sector boards to play with, either new
+them into piles according to the icon in the lower-left             (side A) or classic (side B). Next, one player takes all the
+corner of the card.                                                 sector boards, making sure the side to be used this game
+                                                                    is facedown.
+        Cantrip: The cantrip school is a special school
+        containing spells known by all wizards who                  He shuffles the sector boards under the table, being
+        enter the labyrinth. Wiz-War contains two                   sure to change their orientation as well, and then
+        divisions of the cantrip school, but only one of
+        them, White Cantrip, is used in the standard
+                                                                    randomly builds the game board according to the
+        game. The other, Black Cantrip, is only used                number of players in the game (see “Variable Player
+        when playing with the Custom Spellbook                      Setup” on page 5.) Finally, he flips the sector boards
+        optional rule (see page 17).                                faceup and places the portals next to the game board as
+                                                                    shown in the diagram.
+        Alchemy: The school of Alchemy specializes in
+        creating items. In particular, magic stones are a        3. Place Wizards and Treasures: Each player places
+        primary feature of alchemy. These mystic gems               his wizard figure in his home base square. Then, each
+        bestow a variety of useful powers upon anyone               player places one of his treasure markers on each of the
+        carrying them. Dedicated alchemists should                  two treasure start squares in his sector.
+        be wary of fire, since it can shatter all of their
+        carefully-crafted gemstones.                             4. Prepare Magic Deck: One player takes all of the
+        Conjuring: Conjurers are adept at creating                  Magic cards from the White Cantrip school and sets
+        inanimate objects, such as walls and                        them aside. Next, he returns all the card from the Black
+        thornbushes. When wizards duel using the                    Cantrip school to the box. Then, the players (either as a
+        school of Conjuring, the labyrinth is often left            group, by taking turns, or at random) select three other
+        littered with an assortment of debris.                      schools of magic and set the cards belonging to those
+                                                                    schools aside as well.
+        Elemental: This school of magic commands
+        the powers of the four elements – wind, water,
+                                                                    Shuffle all set aside cards into one deck. Return all
+        earth, and fire. Of all the schools, Elemental is
+        the most deadly in combat because it contains               remaining cards to the game box – they will not be
+        mighty fireballs and lightning blasts.                      used this game.
+                                                                 Note: For the first game, it is recommended that players
+        Mentalism: Mentalism is the school of the
+        mind. Using it, spells can be erased or even             use the following schools of magic: White Cantrip,
+        stolen from other wizards’ minds. Energy to              Alchemy, Elemental, and Mentalism.
+        power spells is common in this school, but only
+        in small bursts.                                         5. Deal Starting Hand: Deal five cards from the Magic
+                                                                    deck facedown to each player. This forms each player’s
+        Mutation: A wizard who has mastered the                     hand of Magic cards. Players may look at their cards, but
+        school of Mutation can change his shape as                  must keep them secret.
+        easily as his clothes. Although the various
+        transformations of this school are powerful,             6. Prepare Tokens and Die: Separate the crack, energy,
+        wise wizards remember that they all have
+        weaknesses, and only one transformation can                 and stun tokens into piles and place them near the game
+        be used at a time.                                          board. Also, place the random direction overlay, the
+                                                                    object markers, and the die near the game board.
+        Thaumaturgy: The final school of magic is
+        the most ancient. It contains a well-balanced            7. Set Life Dials and Assign First Player: Each player
+        mix of traditional spells, as well as an above-             sets his life tracker to “15.” Choose one player to be
+        average amount of magical energy. Wizards                   the first player at random (or select the player with the
+        seeking versatility should look no further than
+                                                                    longest hair, beard or otherwise).
+        the school of Thaumaturgy.
+
+
+
+
+                                                             4
+             Setup Diagram (Four-player Game)
+
+                      1
+
+                                                   2
+
+                                                                                   4
+        3
+                                                                           5
+                                                                               6
+7             8
+
+                           9
+                                                                     11
+                                                   10
+    1. Sector Board             5. Crack Tokens         9. Treasure Marker
+
+    2. Wizard Figure            6. Energy Tokens        10. Portal
+
+    3. Magic Deck               7. Starting Hand        11. Life Tracker
+
+    4. Stun Tokens              8. Hat Tokens
+
+
+                          Variable Player Setup
+
+
+
+
+      Two Players               Three Players             Four Players
+
+
+
+
+                                        5
+A Player’s Turn                                                      3. Discard and Draw Phase
+                                                                     During this phase, the active player may discard and draw
+In Wiz-War, players take turns, starting with the first
+                                                                     cards according to the following steps:
+player and continuing clockwise around the table. Each
+player completes his entire turn before the next player              1. Discard Cards: The active player may discard any
+begins his turn. Players continue taking turns around the               number of cards from his hand. Discarding in this
+table until one player wins the game. The player taking his             manner is normally done to make room in the player’s
+turn is the active player.                                              hand to draw new cards.
+Each player’s turn consists of the following phases:                 2. Draw Cards: The active player may draw up to two
+                                                                        cards so long as he never exceeds his maximum hand
+1. Time Passes: The player reduces the duration of each
+                                                                        size (which is normally seven cards).
+   of his temporary spells by one turn, and he discards any
+   expired spells.                                                   Once he has either drawn cards or declined to do so, the
+                                                                     active player’s turn immediately ends, and the player on his
+2. Move and Cast: The player may move his wizard figure
+                                                                     left becomes the new active player.
+   up to three squares (plus an optional speed boost), cast
+   any number of neutral spells, and attack one enemy.               If the Magic deck runs out of cards, flip the discard pile
+                                                                     facedown and shuffle it to create a new Magic deck.
+3. Discard and Draw: The player may discard any cards
+   from his hand. Then, if he has fewer than seven cards in          If a player has more cards in his hand than his maximum
+   his hand, he may draw up to two cards from the Magic              hand size (as a result of casting a spell, killing a wizard, etc.),
+   deck (not exceeding the hand limit of seven).                     he must immediately discard down to his maximum hand size.
+Each phase is detailed over the next few pages.                      Note: Carried items and maintained spells count toward a
+                                                                     player’s maximum hand size (see pages 11–12 for more details).
+1. Time Passes Phase
+During this phase, the active player performs the following
+steps in order:
+                                                                     Winning the Game
+                                                                     The player who accomplishes either of the following
+1. Resolve Spell Effects: The active player resolves any             conditions immediately wins the game:
+   “when time passes on your turn” effects on any spell he
+   has in play.                                                      • He scores 2 victory points.
+                                                                     • His wizard is the only wizard still alive on the game board.
+2. Remove Energy: The active player removes one energy
+   token from each of his maintained temporary spells,
+   indicating that a turn of the spell’s duration has elapsed.       Scoring Victory Points
+   If the last energy token is removed from a temporary              Players can score victory points in two possible ways:
+   spell, the spell immediately ends and is discarded from
+   play (see “Maintaining Spells” on page 11).                       • Killing Enemy Wizards: Each time a player kills an
+                                                                       enemy wizard, that player scores 1 victory point. The
+3. Remove Stun: If the active player has any stun tokens,              attacker takes the killed wizard figure and places it in
+   he discards one of them and his wizard is stunned for               his play area to indicate the victory point.
+   the turn (see page 15).
+                                                                        The player only receives a victory point in this manner
+                                                                        when he reduces another wizard’s life total to “0” or less
+2. Move and Cast Phase                                                  with an attack (see page 15). Victory points gained in
+                                                                        this way are never lost.
+During this phase, the active player’s wizard moves and casts
+spells. He may perform any of the actions from this list:            • Stealing Enemy Treasures: Each enemy treasure
+                                                                       dropped in a player’s home base scores that player 1
+• Spend Movement Points (usually 3)                                    victory point.
+• Make One Attack (but not during the first turn)                       Unlike victory points for killing an enemy wizard, points
+• Play/Use Magic Cards                                                  for stealing treasures can be lost. The player only gains
+                                                                        the victory point for a stolen treasure while it
+These actions can be taken in any order, and the player                 stays in his home base. If an enemy treasure in a
+could choose to spend movement points to move a few                     player’s home base is picked up or otherwise moved off
+squares, attack, and then spend movement points to move                 that square, the player immediately loses the 1 victory
+again, as long as he has enough movement to do so. (See                 point the treasure provided. A treasure does not provide
+page 8 for more details.)                                               any victory points while being carried.
+
+
+                                                                 6
+Move and Cast                                                      Leaving the Board and
+                                                                   Moving Through Portals
+Phase in Detail                                                    If a wizard walks off an open side of the map, he
+                                                                   immediately re-enters the map on the opposite side, as
+This section explains how players move their wizard                shown below. This “wrap-around” move costs 1 movement
+figures, attack, and cast spells.                                  point, the same as a normal move to an adjacent square.
+
+                                                                   If an open side of the map leads somewhere other than the
+Moving                                                             opposite side of the map, then a portal is located there. If
+At the start of a player’s Move and Cast phase, his wizard         a wizard walks through a portal on the edge of the map,
+receives movement points equal to the wizard’s base                he immediately re-enters the map through the matching
+speed (normally 3) to use at any point during the phase.
+                                                                   portal elsewhere on the map, as shown below. Matching
+Movement points are spent to move around the game board.           portals share the same color. For example, a wizard who
+By spending 1 movement point, a wizard can move to an              enters one purple portal exits out the other purple portal. It
+adjacent square.                                                   costs 1 movement point to move through a portal, the same
+                                                                   as a normal move to an adjacent square.
+Wizards cannot move diagonally, nor can they pass through
+walls, locked doors (see below), or other objects that block
+movement, such as stone blocks. Wizards may move through
+and even end their movement in the same square as another                      Wrap-around and
+wizard. A wizard does not have to use all his movement
+points at the same time (for example a wizard could move,                      Portal Movement
+cast a spell, move again, and then attack).
+
+Speed Boost                                                                                   1
+A player may boost his wizard’s speed for the turn by
+discarding one energy card or a Magic card that has an
+energy value to gain additional movement points equal
+to the energy value of the discarded card. For instance, a
+player who discards a card with 3 energy on it gains 3 extra
+movement points for the turn. A player may only boost his
+speed this way once per turn, but may do so at any time
+                                                                           2
+during his turn (not merely when he receives movement
+points for his base speed).
+
+Changing Base Speed
+If a wizard’s base speed changes during the turn (such as
+due to a transformation – see page 11), then the wizard’s
+remaining movement points for the turn increase or
+decrease by the difference in the base speed of the old and
+new forms. If this reduces the wizard’s movement points to
+0 or less, he cannot move any further this turn.
+
+For instance, if a wizard has 1 movement point left and
+casts “Golem Form,” transforming himself into a golem
+and reducing his base speed from 3 to 2, his movement
+points drop by 1, leaving him with no further movement
+for the turn. Movement points may drop below 0 as a
+result of changing base speed. Only raising the wizard’s
+movement points above 0 again (such as by boosting speed               1. The red wizard moves off one side of the game
+with an energy card) will let that wizard move any further                board and re-enters on the opposite one.
+that turn.
+                                                                       2. The blue wizard moves through one portal and
+                                                                          exits out the other.
+
+
+
+
+                                                               7
+                                                                   To attack, the active player first declares a target for the
+Doors                                                              attack. If casting an attack spell, he plays any cards used
+Doors are considered locked at all times and require               in the attack (see “Playing Magic Cards” on page 9). If
+special cards from the Magic deck to be opened. After a            attacking with an item, he refers to its item card, and if
+wizard passes through a door, it automatically re-locks            punching, he follows the rules below. After the attack is
+itself. It does not cost any extra movement points to open         declared, if the target has a counter spell, he may then play
+or pass through a door.                                            it in response. Attacks automatically hit their target unless
+                                                                   a counter spell is played.
+Note: Doors in a wizard’s home sector are always
+considered to be unlocked for him.                                 Damage dealt to a wizard is deducted from his current
+                                                                   life total on his life dial. If a wizard reaches 0 or less life
+A wizard may cast a spell through an open door without             (indicated by a skull), he dies and his controlling player
+passing through the door himself. No one can follow a              is eliminated from the game. If a wizard’s attack directly
+wizard through a door unless the wizard holds the door             kills another wizard, the attacker gains 1 victory point and
+open to allow it. Once a wizard is no longer adjacent to a         adds the dead wizard’s hand to his own (but not his carried
+door, it immediately closes and re-locks.                          items or maintained spells). See page 15 for a complete
+                                                                   description of dying.
+Random Movement
+Occasionally, a wizard is forced to move in a random               Punching
+direction. When this happens, place the random movement            A wizard may punch another wizard in his square or in an
+overlay adjacent to the game board (as shown on page 16),          adjacent square to deal 1 physical damage. This attack does
+roll the die, match the result to the direction indicated on       not require a card, but it does count as the wizard’s attack
+the overlay, and move the wizard in that direction.                for the turn.
+
+Attacking                                                          Canceling, Reducing, or
+The active player’s wizard can attack once during his turn.
+                                                                   Evading Attacks
+This may be done either by casting an attack spell or by           When a player’s wizard is attacked, that player may play
+making a physical attack (by using an item or by punching,         a counter spell to attempt to prevent some or all of the
+see below) against another wizard or an object. A wizard           attack’s effects. Some counter spells cancel the attack
+cannot attack himself.                                             outright or reduce the effects of the spell; others allow the
+                                                                   wizard a chance to evade the spell. For a more complete
+Note: A wizard cannot attack during his first turn.                description of the differences between reducing and
+                                                                   evading the effects of a spell, see page 15.
+
+
+                    Moving, Attacking, And Causing Damage
+        1                                             2                              3
+
+
+
+
+    1. The red wizard spends 2 movement points to move             2. The blue wizard reduces his life total by 5 on his
+       two squares and then casts “Fireball” at the blue              life tracker.
+       wizard, causing 5 damage.
+                                                                   3. The red wizard spends 1 movement point to move
+                                                                      one square.
+
+
+
+
+                                                               8
+Playing Magic Cards
+Over the course of the game, player’s wizards play a variety of            Magic Card Anatomy
+Magic cards. There are five types of Magic cards: attack spell,                                        2
+counter spell, energy, item, and neutral spell. Players must                         1                                 3
+play Magic cards at the time the card allows (usually during
+the active player’s turn) and at a legal target. The following
+sections explain the rules for playing Magic cards.
+
+Types of Magic Cards
+Players must play different types of Magic cards                                                4
+at different times, as described below.
+
+Attack Spell                                                                         5
+The active wizard may play one attack spell during his turn.
+Casting an attack spell counts as his one attack for the turn.
+He may not attack with a weapon or punch an opponent in the
+same turn in which he played an attack spell..                                       6                                 8
+                                                                                                      7
+Counter Spell                                                                 1. Card Type                 5. Effect
+Counter spells are the only spells that may be played during                  2. Card Title                6. School of Magic
+another player’s turn. Counter spells are cast as a response,
+and the counter spell’s card indicates what action or spell to                3. Range Icon                7. Energy Value
+which the card must be played in response.
+                                                                              4. Trait                     8. Duration
+Energy
+The active player may play any number of energy cards                  Target Range
+during a turn. An energy card may either be used to boost
+                                                                       There are four range categories for Magic cards: caster,
+a wizard’s movement during his turn, or it may be used
+                                                                       adjacent, within line of sight (LOS), and anywhere. These
+along with a spell to boost that spell’s effects. See “Speed
+                                                                       categories are explained below:
+Boost” on page 7 and “Boosting Spells” on page 11 for
+more details.
+                                                                                   Target Range Icons
+Note: Some Magic cards display an energy value in the
+lower-middle area of the card. Players can spend these cards
+for their energy value instead of playing them for their effect.
+
+Item                                                                      Caster         A djacent   Within LOS            A nywhere
+The active player may play any number of item cards during
+his turn. To play an item card, the player places it faceup in         Caster: The wizard may play this card only on himself.
+his play area. The item is now being carried by the player’s
+wizard. The text on the item card indicates when the carried           Adjacent: The wizard may play this card only on a target
+item can be used.                                                      that is in the same square as himself or an adjacent square
+                                                                       (even diagonally adjacent). The target must also be within
+                                                                       the wizard’s line of sight.
+Neutral Spell
+                                                                       Within Line of Sight: The wizard can play this card on a
+The active player may play any number of neutral spells
+                                                                       target that he can see. Unless the card indicates otherwise,
+during his turn.
+                                                                       the playing wizard can be any number of squares away from
+                                                                       the target (see “Line of Sight and Adjacency” on page 10).
+Magic Card Targets                                                     Anywhere: This category includes cards that do not require
+A Magic card must have a legal target in range in order to             the wizard to have line of sight to the target and cards in
+be used. The type of target on which a Magic card can be               which the range of the target is not meaningful with respect
+used is described in the effect section of the card, while the         to the spell (for example, a card that targets the entire game
+range is indicated by an icon to the right of the card’s title.        board, that allows a wizard to combine energy, etc.).
+
+
+
+                                                                   9
+Target Types
+The possible types of targets are as follows:                            Line of Sight Diagram
+Border Line: The card targets a line between two squares.
+Magic cards that create walls have this target.
+
+Creature: The card targets an animate object or being on
+the board, excluding wizards. There are currently no
+objects or beings of this type in the game.
+
+Door: The card targets a door.
+
+Game Board: The card targets the entire game board.
+
+Object: The card targets an inanimate object, such as a
+Rosebush, wall, or door. Carried items are not objects, but
+dropped items are objects. See page 20 for a list of objects.
+
+Sector: The card targets one sector board of the game board.
+
+Self: The card targets the caster.
+
+Spell: The card targets a spell. This target may have an
+additional restriction, such as “counter spell,” “non-instant
+spell,” or “spell you cast.”                                                          Clear LOS
+Square: The card targets one square on the board. Some                               Blocked LOS
+cards may specify an “empty square,” in which case the square
+cannot contain any objects, treasures, creatures, or wizards.
+
+Treasure: The card targets a treasure. Treasures are not
+considered objects.                                               If casting a spell or checking line of sight through a portal
+                                                                  or off the edge of the map using wraparound movement,
+Wall: The card targets a wall (normally a one-square-             the two connected squares are treated as directly adjacent.
+long section).
+
+Wizard: The card targets another player’s wizard.                 Magic Card Duration
+                                                                  Magic cards last for different durations: instant, temporary,
+Line of Sight and Adjacency                                       or permanent, as explained below.
+
+The line of sight requirement (indicated by an      in the        Instant
+upper-right corner of the card and abbreviated as )
+means that a card can only be used if the caster can see the      The Magic card takes effect and is then discarded from
+target. Line of sight is determined by tracing an imaginary       play, along with any energy cards used with it. Attack cards
+line from the dot in the caster’s square to the dot in the        usually have a duration of instant. Discarded Magic cards
+target’s square.                                                  are placed faceup in a discard pile next to the Magic deck.
+
+If a wizard targets a wall, door, or corridor, he must have       Temporary
+line of sight to the target itself (instead of its square). If    The Magic card is placed faceup in the player’s play area and
+the imaginary line is interrupted by any part of a wall           remains in play for a limited number of turns, usually equal
+(including a column), then line of sight is blocked and the       to the spell’s energy. To indicate this, place energy tokens
+Magic card cannot be used on that target.                         on the spell’s card equal to its energy (any energy cards
+Line of sight may be traced through objects, treasures,           used with the spell are then discarded). During the Time
+wizards, and creatures as long as their Magic card does not       Passes phase of the caster’s turn, he removes one energy
+say that they “fill the entire square.”                           token from each of his temporary spells. After removing
+                                                                  the last energy token from a temporary spell, immediately
+For a target to be adjacent, the caster must not only have        discard the spell. The caster may end the spell at any time
+clear line of sight to it, but he must also be in the same        during his turn, at which point the spell is discarded from
+square or in a square next to the target. Squares can             play. While the spell lasts, the caster must maintain it (see
+be diagonally adjacent.                                           “Maintaining Spells” on page 11).
+
+
+
+                                                                 10
+Permanent
+The Magic card is placed faceup in the player’s play area                            Card Traits
+and remains in play for as long as the caster wants. The
+caster may end the spell or drop the item at any time                   The following traits may be found on Magic cards.
+during his turn, at which point the spell is discarded from             Some of these traits have game mechanics associated
+play or the item is dropped (see “Picking Up and Dropping               with them, while others are for flavor.
+Objects” on page 12). While the spell lasts, the caster must            Creation: A spell that creates a long-lasting object,
+maintain it (see “Maintaining Spells” below).                           normally represented by placing a marker on the
+                                                                        game board. Creations cannot be created in a home
+                                                                        base square.
+Maintaining Spells                                                      Curse: An attack with lingering effects on its target.
+While a temporary or permanent spell remains active, its                Fire: A spell that creates fire in some significant
+caster must maintain the spell. To do so, the casting player            fashion. Fire and water spells can often cancel each
+simply leaves the card faceup in his play area. Maintained              other out.
+spells count against the caster’s maximum hand size,
+                                                                        Global: A spell that affects the entire labyrinth.
+so there is a practical limit to how many spells can be                 Wizards always have      to global spells for purposes
+maintained at once. Thus, if a player has six cards in hand             of canceling or dispelling them.
+and one maintained spell, he has a total of seven cards and
+is at his normal maximum hand size.                                     Magic Stone: A type of enchanted gemstone.
+                                                                        Magic stones are destroyed if their wielder suffers
+When a wizard casts a temporary spell, its duration                     fire damage.
+is determined the moment it is cast. A player cannot                    Mundane: A non-magical action. Mundane actions
+extend the duration of a temporary spell after the spell                cannot be countered.
+has been cast.                                                          Thrown Weapon: An item that may be thrown as
+                                                                        an attack.
+The active player may end a maintained spell at any point
+during his turn, regardless of its duration. Some Magic cards           Transformation: A physical transformation
+                                                                        into another form. A wizard or creature may only
+can also end maintained spells. Once a maintained spell is              be affected by one transformation at a time – any
+ended, it is discarded from play. Any effects from the spell            transformation cast on a wizard or creature cancels
+immediately end, and any objects created by the spell (such             any previous transformation affecting it.
+as walls, etc.) are discarded from play. Any hat token on the
+                                                                        Trinket: An item with no other outstanding
+spell or object is returned to its owner’s supply.
+                                                                        characteristics.
+Example: On the previous turn, Matt cast “Acid Bath,” a                 Water: A spell that creates water in some significant
+temporary spell, and discarded a 4 energy card in order                 fashion. Fire and water spells can often cancel each
+to cast it with an energy of 4. After he cast the spell, he             other out.
+placed four energy tokens on “Acid Bath’s” card to indicate             Weapon: An item that may be used to attack.
+this. When time passes for Matt this turn, “Acid Bath”
+deals 2 damage to the spell’s target (as directed by the
+card), and Matt removes one of the energy tokens from the
+“Acid Bath” card, indicating that it will only last for three
+more turns.                                                              Boosting Spell Example
+Boosting Spells                                                                                             2
+A spell effect often refers to the spell card’s “energy.” For
+                                                                            1
+instance, a spell might deal magical damage equal to its
+energy or last for a number of turns equal to its energy.
+
+Normally, a spell’s energy is “1.” However, when a player casts
+a spell, he may also discard one energy card to fuel the spell,
+which replaces that spell’s energy. For instance, if a player
+casts a spell and plays a “5” energy card with it, the spell’s
+energy is “5.” The player takes energy tokens from the supply           1. A player casts “Stone Spikes” and discards a “5”
+equal to the spell’s energy and places them on the spell’s card.           energy card to boost it.
+Note: The energy card’s value replaces the spell’s default              2. The player places five energy tokens on the
+energy of “1”; it does not add to it.                                      card to indicate the spell’s energy.
+
+
+
+
+                                                                   11
+                                                                Mobile and Immobile Objects
+     casting and maintaining                                    Mobile objects may be picked up and moved, while
+                                                                immobile objects are fixed in place. Object markers for
+        a temporary spell                                       mobile objects are round, while object markers for
+                                                                immobile objects are square. In addition, objects
+                                                                printed on the board (such as walls or doors) are immobile.
+
+          1                     2                               Picking Up and
+                                                                Dropping Objects
+                                                                During his movement, a wizard may pick up a mobile
+                                                                object in his current square by spending 1 movement point.
+                                                                He may do this as often as he likes, provided that he has
+                                                                enough movement to do so. The controlling player simply
+                                                                removes the object’s marker from the board and places its
+                                                                card faceup in his play area to indicate that the object is
+                                                                now one of his carried items.
+    1. A player casts the “Extra Arms” spell and places
+       it faceup in his play area with 1 energy token on        Carried items count toward a player’s hand size. If a wizard
+       it. The card is considered part of his hand.             picks up an object that would take the player above his
+                                                                maximum hand size, then he must first discard a card, end
+    2. During his next turn, he removes the energy              a maintained spell, or drop a carried item to make room for
+       token and discards the card. The card is no              the object. A wizard can carry any number of items as long as
+       longer part of his hand.                                 his player does not exceed his maximum hand size.
+
+       Note: The energy value of “3” at the bottom              Unless a Magic card specifically allows it, a wizard cannot
+       of the card is ignored in this example because           forcibly take an item carried by another wizard.
+       the player is choosing to use this card’s effect
+       instead of using it to boost another spell.              A wizard may also drop any of his carried items into his
+                                                                current square at any time during his turn. To do so, he
+                                                                takes the object marker and places it in his current square;
+                                                                he then places its accompanying card faceup near the game
+Objects                                                         board. Any number of dropped objects may occupy the
+                                                                same square. Any wizard in the same square as a dropped
+The term objects refers to all inanimate things in the          object may pick it up as noted above.
+labyrinth, except for treasures. Objects include walls,
+doors, stone blocks, and dropped items. Carried items are       Picking Up and
+not objects and are not affected by spells that specifically
+target objects. If a Magic card affects treasures, it           Dropping Treasures
+specifically refers to treasures (instead of objects).          A wizard may pick up a treasure in his current square
+                                                                during his movement. Treasures are not considered carried
+                                                                items and do not take up space in a player’s hand. Instead,
+                                                                the player inserts the treasure marker into his wizard’s
+              Carried Items and                                 base to show it is being carried. Picking up a treasure
+                                                                immediately ends the Move and Cast phase of the player’s
+              Dropped Objects                                   turn, and he immediately proceeds to his Discard and
+                                                                Draw phase. A wizard may carry one of his own treasures
+   Carried Items: Carried items are represented by              if he wishes, including retrieving it from another wizard’s
+   item cards in a player’s play area. They are assumed         home base square.
+   to be carried by his wizard figure and are not
+   independently represented on the game board.                 Note: A wizard can carry only one treasure at a time.
+   Dropped Objects: Dropped objects are represented             During his movement, a wizard may drop a carried treasure
+   by item cards near the game board that are not in any        in his current square without spending a movement
+   player’s play area. Their location is indicated by their     point. The player simply removes the treasure marker from
+   object markers on the board.                                 his wizard’s plastic base and places it flat in the square with
+                                                                the wizard. Dropping an enemy treasure in a wizard’s home
+                                                                base square earns that wizard 1 victory point (while the
+                                                                treasure remains in the square).
+
+
+                                                               12
+                                                                   Throwing Objects
+         Picking up a Treasure                                     An object can only be thrown if its corresponding Magic
+                                                                   card specifically says that it can. If possible, a thrown
+                                                                   object lands in the same square as its target. If a barrier
+                                                                   (such as a wall) is in the way, or if the target fills the entire
+                                                                   square, the object lands in the square in front of the barrier
+                                                                   or target after striking it. In other words, the object lands
+                                                                   in the last square it passed through before striking the
+                                                                   barrier or target.
+       When a wizard picks up a treasure, place it in
+       his wizard’s colored base.
+                                                                               Throwing an Object
+Damaging and
+Destroying Objects                                                         1                            2
+The only objects that can be attacked and damaged are
+walls and doors. In addition, created objects and dropped
+objects can be attacked if specified on their Magic card. For
+every 3 damage dealt to an object, it suffers one crack.
+
+Less than 3 damage from a single attack has no effect on an
+object, and excess damage less than the next increment of 3
+is wasted. Thus, dealing 7 damage to an object would inflict
+two cracks to it, while dealing 9 damage would inflict three            1. The yellow wizard throws a large rock through
+cracks. Players place crack tokens on walls, doors, and                    a destroyed wall and hits a stone block.
+objects to indicate any cracks they have suffered.
+                                                                        2. The large rock lands in the last space it passed
+Stone walls take five cracks to destroy. Doors take three                  through before hitting the stone block.
+cracks to destroy. Outer walls of the labyrinth, treasures,
+and objects whose Magic cards do not specify a crack limit
+are indestructible and cannot be damaged. Outer walls
+include any wall which, if moved through, would cause the
+player to leave the game board.
+                                                                                    Damage Chart
+If a door or wall is destroyed, place a destroyed wall marker          Object/Treasure       Number of Cracks to Destroy
+on that door or wall to indicate that it has been destroyed. If
+a door or wall is destroyed leaving a column not connected
+to any door or wall, then that column is destroyed as well.                                                  3
+                                                                                Door
+
+
+         Damaging an Object                                                Stone Wall
+                                                                                                             5
+
+
+                                                                                                     Indestructible
+                                                                                                  (never takes damage)
+                                                                          Outer Wall
+
+                                                                                                     Indestructible
+                                                                                                  (never takes damage)
+                                                                               Treasure
+
+       The green wizard casts “Fireball” at a stone
+       wall. It suffers 5 damage and takes a crack.                                          Indestructible (unless specified
+       The green player places a crack token on it.                                              otherwise on its card)
+                                                                         Dropped Object
+
+
+
+
+                                                                  13
+Creating Objects and                                              Changing the Map
+Playing Items                                                     Some spells alter the labyrinth itself. If sector boards are
+                                                                  rotated or swapped with each other, portals remain where
+When a wizard casts a spell that creates an object, his player    they are on the play area. They do not change position
+places the corresponding object token in the target square.       with the sector boards. If a created wall is straddling the
+The player may also need to place one of his hat tokens on        line between two sector boards when one or both of them
+the object token (see “Hat Tokens” in the next column).           move, the wall is destroyed. Alternatively, if a destroyed
+Objects that are created by a spell only last as long as the      or damaged wall is straddling the line between two sector
+spell’s duration. Once the spell ends, immediately remove         boards when one or both of them move, the wall is repaired
+the object from the game board and discard the spell.             and the damage marker is removed.
+Note: Spells cannot create objects in a home base square or       If a player adds a wall, destroys a wall, creates a thornbush,
+in a square currently occupied by another wizard or object.       etc., he must take an appropriate marker representing this
+                                                                  object and place it where the object was created (or destroyed).
+When a wizard plays an item card, his player places the
+item card in his play area. The player’s wizard is now            When sector boards align with each other, some of them
+considered to be using that item or has it available for          appear to have double walls (one wall from each sector
+use, depending on the item. The item counts as one of the         board). Consider these a single wall.
+wizard’s carried items and is permanent, meaning it can no
+longer be discarded, but can only be dropped.                     The walls around the outer edge of the game board (i.e.,
+                                                                  any wall which, if moved through, would cause the player
+Any number of dropped objects can occupy the same                 to leave the game board) are indestructible and impassable.
+square. In addition, items can be played or dropped while
+in a wizard’s home base square or in an occupied square.          Spells cannot create objects in a player’s home base square
+A square with a dropped object in it is not considered an         or in any square containing an object, treasure, or creature.
+empty square, so Magic cards that target empty squares            Walls are created between squares rather than in them. For
+cannot target such a square.                                      instance, players could not create a thornbush in the same
+                                                                  square as a dagger or another thornbush. Nor could they
+                                                                  create a Wall of Fire where a stone wall already exists.
+
+                                                                  Note: A destroyed wall token denotes the absence of a wall,
+             Creating and                                         and another wall can be created in that spot. If a new wall is
+                                                                  created, its token is placed on top of the destroyed wall token.
+           Destroying Walls                                       Walls cannot be created diagonally; they must be cast on
+                                                                  one line of a square.
+
+
+                          1                                       Additional Rules
+                                                                  This section addresses rules not previously explained.
+
+
+                                    2                             Hat Tokens
+                                                                  Hat tokens are placed on cards to identify which wizard
+                                                                  is targeted by those spells. For example, if a permanent
+                                                                  or temporary spell targets the red wizard, place a red hat
+                                                                  token on that spell’s card.
+
+                                                                  Players also place hat tokens on object tokens on the board
+   1. The red wizard destroys a wall between sectors, so          when multiple objects of the same type (two rosebushes, for
+   the red player places a destroyed wall marker there.           example) are on the board. The hat tokens indicate which
+   (Even though both boards show a wall along their               player’s spell created the duplicate.
+   border of this square, it is treated as a single wall.)
+                                                                  If a player places an object on the board that is the same
+   2. The blue wizard creates a wall, so the blue player          as an object another player already placed on the board,
+   places a wall marker there.                                    he places one of his hat tokens on his object. This indicates
+                                                                  that he is the player maintaining the duplicate object. If the
+                                                                  original object is later removed from the board so that the
+
+
+
+
+                                                                 14
+object with the hat token is the only one of its kind on the          If a spell’s damage is reduced to “0,” then no
+board, the player returns his hat token to his supply as it is        damage is suffered . Therefore, secondary effects (such as
+no longer needed to indicate ownership of the object.                 “Boomstone” exploding) do not occur.
+
+Example: The blue player creates a rosebush and places                If a spell’s duration is reduced to “0,” then the spell is
+the rosebush token on the game board. Since it is the only            canceled.
+rosebush in play, the blue player is not required to place
+a hat token on it. It clearly belongs to the blue player. The         A spell that is evaded fails to hit its target. The spell is
+green player later places a rosebush on the game board                still cast, but it doesn’t affect the wizard who evaded it.
+while the first rosebush is still in play. The green player           Sometimes a wizard must roll a die to determine whether he
+places one of his hat tokens on his rosebush token to mark            successfully evades a spell.
+the rosebush as his. The blue player’s rosebush still doesn’t
+                                                                      Note: Some spells specify that they cannot be evaded.
+need a hat token. Similarly, if the blue player had created
+the second rosebush instead of the green player, the bush             Example: The blue wizard casts “Fireball” at the green
+would not need a token.                                               wizard. The green wizard casts “Gnome Form” on himself,
+                                                                      giving him a chance to evade the attack on a die roll of “1”
+A Stunned Wizard                                                      or “2.” The green player rolls a “2,” so he successfully evades
+                                                                      the attack and suffers no damage. (If the green wizard had
+A stunned wizard may either move or attack on his turn,               rolled a “3” or “4,” he would have suffered full damage.) The
+but not both. A wizard who chooses to move cannot make                blue wizard cannot make another attack this turn.
+an attack that turn. A wizard who chooses to attack cannot
+voluntarily leave the square he’s in that turn for any reason         Players are free to play as many counter spells in response
+(including by casting a spell that would move him out of that         to the same spell as they wish (for example, two “Shield”
+square). A stunned wizard may take other actions normally,            spells). A player may wait for his first counter spell to
+including picking up objects and casting neutral spells.              resolve before playing another one.
+Example: The yellow wizard is stunned. He casts
+“Fireball” on the green wizard. He cannot then cast                   Life, Damage, and Dying
+“Teleport” to move out of his square.                                 Each player’s wizard starts the game with “15” life, and
+                                                                      a wizard’s life can never exceed “20.” Any life gained in
+Canceling, Reducing,                                                  excess of “20” is wasted.
+
+and Evading Spells                                                    A player whose wizard is reduced to “0” or less life is
+                                                                      eliminated from the game and cannot win. Remove the
+During the chaos of a wizard duel, spells and counter spells          wizard figure from the game board. The wizard drops all
+fly fast and furious. During these rapid exchanges, a spell           items he was carrying in the square where he died and
+can be canceled, reduced, or evaded.                                  discards all his maintained spells. His treasure markers
+                                                                      remain in play.
+A spell that is canceled while being cast is simply discarded
+without effect (along with any energy cards played with it). It       A wizard who dies while performing an action that would
+is as if the spell was never cast in the first place, although a      normally win the game is considered to have died prior to
+canceled attack still counts as that player’s attack for the turn.    winning the game, and that wizard’s player is eliminated
+                                                                      from the game instead.
+Example: The blue wizard casts “Fireball” at the green
+wizard. “Fireball” would normally cause 5 damage to the               If another player reduces a wizard to “0” or less life as a
+green wizard, but he casts “Full Shield,” which cancels the           direct result of an attack, the attacking player immediately
+“Fireball” entirely. The blue wizard discards the “Fireball”          scores 1 victory point and places the dead wizard’s figure
+card without effect, and the blue wizard cannot make                  in his play area. He then takes any cards the dead wizard’s
+another attack this turn.                                             player had left in his hand (not including carried items
+                                                                      and maintained spells) and adds them to his own hand.
+Spells may be reduced in either damage or duration as
+                                                                      If taking these cards causes the player to exceed his
+specified by the counter spell being cast. A reduced spell
+                                                                      maximum hand size, he must immediately discard excess
+still takes effect, just in a diminished form.
+                                                                      cards from his hand until he reaches his maximum hand
+Example: The blue wizard casts “Fireball” at the green                size.
+wizard. “Fireball” would normally cause 5 damage to the
+                                                                      If a wizard is killed indirectly, such as by damage from
+green wizard, but he casts “Shield” (with no additional
+                                                                      a wall being destroyed in his proximity or from moving
+energy), which reduces “Fireball’s” damage by 2. The
+                                                                      through a “Wall of Fire,” then the cards remaining in his
+green wizard suffers 3 damage, and the blue wizard
+                                                                      player’s hand are discarded and no one receives a victory
+cannot make another attack this turn.
+                                                                      point for killing his wizard.
+
+
+
+                                                                     15
+Home Base Squares
+Each wizard has one home base square on his sector board,
+                                                                              Determining a
+indicated by a runic circle in his color. Enemy treasures
+dropped in a wizard’s home base square each count as 1                      Random Direction
+victory point as long as they remain there. Objects (such
+as stone blocks, thornbushes, etc.) cannot be created in a
+                                                                       1
+wizard’s home base square. Walls however may be created
+along the edges of a wizard’s home base square. The
+appearance of a home base square varies depending on
+whether it is on the classic side or the new side of a sector
+board, as seen below:
+
+
+
+
+           Classic Home
+           Base Square
+                                 New Home
+                                Base Square
+                                                                                          2
+Random Directions
+Occasionally, a wizard may be asked to determine a
+random direction. When this happens, place the random
+direction overlay adjacent to the game board (in any
+                                                                       3
+orientation) with one edge flat against the game board as
+shown (see “Determining a Random Direction”). Then roll
+the die and use the direction indicated by the die.
+
+
+
+
+    Transformed Wizards
+   When a wizard casts a spell that transforms him,
+   the player removes his wizard figure from the                     1. The yellow wizard wants to move out of a dust
+   colored plastic base and places the transformed                      cloud, but the dust cloud forces the wizard
+   figure that corresponds to the spell into the base.                  to move in a random direction. To do so, the
+   When the transformation ends, the player replaces                    player places the random movement overlay
+   the transformed figure with his wizard figure. The                   and rolls the die.
+   possible transformed figures are as follows:
+                                                                     2. He rolls a “1.”
+
+                                                                     3. He moves the yellow wizard in the
+                                                                        corresponding direction (to the right).
+
+
+
+
+              Big Man Form       Golem Form
+                                                                 Optional Rules
+                                                                 This section contains several optional rules that players may
+                                                                 wish to try. Players may use any number of optional rules, as
+                                                                 long as all players agree on which optional rules (if any) they
+                                                                 wish to use. Optional rules marked with the        symbol
+                                                                                                                  *
+                                                                 were standard rules in previous editions of Wiz-War.
+      Slime Form      Gnome Form       Werewolf Form
+
+                                                                 Uncluttered Minds*
+                                                                 Maintained spells do not count against a player’s
+                                                                 maximum hand size.
+
+
+                                                                16
+Custom Spellbook                                                 Credits
+Before building the Magic deck, split the players into two       Game Design: Tom Jolly
+groups. Each group receives one of the cantrip schools to
+start, and then each group takes turns drafting schools of       “I would like to dedicate this edition of Wiz-War to Jeffrey
+                                                                 Halsey Smith, a good friend who helped breathe life into
+magic until each group has drafted three more schools,           Wiz-War, and who will be sorely missed.” – Tom Jolly
+whereupon each group shuffles the deck they have built. For
+example, one deck might contain White Cantrip, Alchemy,          Tom Jolly wishes to thank Robert Berryhill, Craig Bradley,
+Mentalism, and Thaumaturgy, while the other could contain        Frank Branham, Brandon Brylawski, Eric Burgess & Friends,
+                                                                 Geoff Case, Larry Chambers & his suffering wife & friends,
+Black Cantrip, Conjuring, Elemental, and Mutation.
+                                                                 the dozens of playtesters from the Society of Wizards and
+During the game, members of a group only receive cards from      Warriors, Howard Freedland, Martin Gallo, the gang at
+                                                                 Swarthmore, Bruce Glassco, Lee Gold, Aaron Grier, Peter
+(and discard cards to) the Magic deck they helped to build.      Hawkins, Dan Hyman, Mark Hyman, Jeffrey Ingalls, Pol
+                                                                 Jackson, Dave Johnson, Jim Johnson, Don Kalal, Mike Kiker,
+Deadly Treasures*                                                Max Klee & Friends, Shawn Klimek, Stuart Klimek, Greg
+                                                                 Kodama, Greg Lam & Princeton Simulations, Tom McKendree,
+If both of a player’s treasures are in other players’ home       Mark Pifer, Judy Ridenour, Gary Robinson, Jeff Siadek of
+base squares at the same time, that player’s wizard is           Gamesmiths, Della Smith, Jeff Smith, Josh Smith, Mark
+immediately killed and the player is eliminated from the         Spangler, Jeff Steele, Tom Strong, Chris Taylor, Byron Troy,
+game. No player receives victory points for a wizard killed      and the hundreds of other people who’ve asked me questions
+in this manner.                                                  over the years that Wiz-War has been around.
+
+                                                                 FFG Edition Design and Development: Kevin Wilson
+Extended Play                                                    Producers: Mark O’Connor with Sally Hopper
+Players who wish for a longer game may play to 3 or even         Editing & Proofreading: Mike Montesa and Mark
+4 victory points (instead of 2). Remember that any wizard        O’Connor
+who is the sole survivor automatically wins.                     Graphic Design: Wil Springer with Dallas Mehlhoff, Brian
+                                                                 Schomburg, and Peter Wocken
+Giant Book of Spells*                                            Managing Art Director: Andrew Navaro
+
+Players looking for a wilder experience may simply shuffle       Art Direction: Zoë Robinson
+all of the Magic cards (except the Black Cantrip cards)          Cover Art: Christophe Madura
+together to form one enormous Magic deck.                        Board Art: Ben Zweifel
+                                                                 Card Art: Philip Dickenson, Javier Guzman, Bill Hallier,
+Heavy Items*                                                     Denis Medri, Bob Renzas, and Gabe Rose
+A wizard’s Move and Cast phase immediately ends after            Figure Designs: Christophe Madura
+picking up any object (just like treasures). This discourages    Production Management: Eric Knight
+players from dropping and picking up items.                      Production Coordinator: Laura Creighton
+                                                                 Managing Game Producer: Steven Kimball
+Permanent Creations*                                             Executive Game Designer: Corey Konieczka
+Created objects (such as walls and thornbushes) are              Executive Producer: Michael Hurley
+permanent once created. Unlike other spells, they are
+                                                                 Publisher: Christian T. Petersen
+not maintained. Simply place such spells near the board,
+only discarding them when the objects they represent are         FFG Edition Playtesters: Matt Cary, John Goodenough,
+destroyed.                                                       James Hata, Jay Little, John Skogerboe, and BreeAnn Vosberg
+                                                                 © 2012 Fantasy Flight Publishing, Inc., all rights reserved. No part of this
+When players use this optional rule, a caster cannot             product may be reproduced without specific permission. Wiz-War is a
+voluntarily dispel an object of his own creation.                trademark of Tom Jolly. Fantasy Flight Games, Fantasy Flight Supply, and
+                                                                 the FFG logo are trademarks of Fantasy Flight Publishing, Inc. Fantasy
+                                                                 Flight Games is located at 1975 West County Road B2, Suite 1, Roseville,
+Treasure Hunters*                                                Minnesota, 55113, USA, and can be reached by telephone at 651-639-1905.
+                                                                 Retain this information for your records. Not suitable for children under
+In order to win, a player must either be the sole survivor or    36 months due to small parts. Components may vary from those shown.
+                                                                 Made in China. THIS PRODUCT IS NOT A TOY. NOT INTENDED
+have two enemy treasures lying in his home base square.          FOR USE OF PERSONS 13 YEARS OF AGE OR YOUNGER.
+
+When using this optional rule, players do not earn victory
+points for killing enemy wizards.
+
+
+
+
+                                                                17
+Index
+Additional Rules. ......................................................................... 14            Time Passes Phase.........................................................................6
+A Player’s Turn. ..............................................................................6          Types of Magic Cards.....................................................................9
+ A Stunned Wizard....................................................................... 15               Uncluttered Minds*. .................................................................... 16
+Attacking........................................................................................8        Winning the Game.........................................................................6
+Attack Spell. ...................................................................................9
+Boosting Spells..............................................................................11
+Canceling, Reducing, and Evading Spells................................... 15                             Card Clarifications
+Canceling, Reducing, or Evading Attacks....................................8
+                                                                                                          This section provides additional explanation of the effects
+Card Clarifications....................................................................... 18             of particular cards.
+Changing Base Speed..................................................................... 7
+Changing the Map........................................................................ 14               Featherweight: If the attack originates in your square,
+Counter Spell..................................................................................9          you choose which direction to move.
+Crack Tokens..................................................................................3
+                                                                                                          Wall of Earth: Wall of Earth is immune to damage, and
+Creating Objects and Playing Items............................................ 14
+                                                                                                          it blocks both    and movement. Thus, Slow Death would
+Damaging and Destroying Objects............................................. 13
+                                                                                                          be canceled since it requires , Fireball would strike the
+Discard and Draw Phase. ..............................................................6
+                                                                                                          wall and have no effect, and Lightning Bolt would reverse
+Doors..............................................................................................8      direction after hitting the wall.
+Energy. ...........................................................................................9
+Extended Play. ..............................................................................17           Waterbolt: If the target is in your square, you choose
+Hat Tokens. .................................................................................. 14         which direction to knock it back. The target cannot be
+Home Base Squares. .................................................................... 16                knocked back around a corner.
+Instant.......................................................................................... 10
+                                                                                                          Around the Corner: See the diagram below for an
+Item. ...............................................................................................9
+                                                                                                          example of using this spell.
+Leaving the Board and Moving Through Portals......................... 7
+Life, Damage, and Dying............................................................. 15
+Life Trackers...................................................................................2
+Line of Sight and Adjacency. ....................................................... 10
+Magic Card Duration................................................................... 10
+                                                                                                                          Around the Corner
+Magic Card Targets........................................................................9
+Maintaining Spells........................................................................11
+Mobile and Immobile Objects. .................................................... 12
+Move and Cast Phase.....................................................................6
+Move and Cast Phase in Detail...................................................... 7
+                                                                                                                                                                                             2
+Moving............................................................................................ 7
+Neutral Spell. .................................................................................9
+Object of the Game. .......................................................................2
+Objects.......................................................................................... 12
+Optional Rules. ............................................................................ 16
+                                                                                                                                             1
+Overview. .......................................................................................2
+Permanent.....................................................................................11                The red wizard wants to cast “Fireball” at one of
+Picking Up and Dropping Objects............................................... 12                               his rivals, but he cannot draw line of sight to either
+Picking Up and Dropping Treasures........................................... 12                                 of them. With “Fireball” he also plays “Around the
+Playing Magic Cards......................................................................9                      Corner,” which allows him to bend “Fireball” around
+                                                                                                                the corner.
+Punching. .......................................................................................8
+Random Directions...................................................................... 16                      There are two possible ways that the spell can bend
+Random Movement........................................................................8                        around the corner:
+Scoring Victory Points...................................................................6
+Setup...............................................................................................4           1. The spell can bend around the corner 90º and hit
+Speed Boost.................................................................................... 7                  the blue wizard.
+Target Range. ................................................................................9
+                                                                                                                2. The spell can bend around the corner 180º and
+Target Types................................................................................. 10
+                                                                                                                   hit the green wizard.
+Temporary.................................................................................... 10
+Throwing Objects......................................................................... 13
+
+
+
+                                                                                                         18
+                                                     Glossary
+Base Speed: The standard number of movement points a               Portal: Indicates a location where movement off the edge
+wizard has for his turn (usually 3). He can move one square        of the entire board leads somewhere other than the directly
+per point used.                                                    opposite side of the game board. Portals are represented
+                                                                   by a pair of markers of the same color. A wizard who enters
+Carried Item: An item card in a player’s play area that            one portal exits the other portal of that color.
+represents an item his wizard has available for use or is
+currently using. While carried, the item counts toward the         Sector Board: One of four boards used to build the
+player’s hand size and is not an object. If dropped, the item      labyrinth. Each board has a map on each side composed
+is represented on the board by a marker and becomes a              of 25 squares. One side is the classic map and one side is
+dropped object (which counts as an object).                        the new map. Each board has one home base square at the
+                                                                   center in a player color as well as two treasure starting
+Colored Base: A player’s wizard figure fits into the hole          squares.
+in the center of the base, and a treasure marker may be
+placed into its tab when picked up. The color of each base         Magic Card: One of many cards that represent energy,
+represents a different player.                                     items, and spells that players use throughout the game.
+                                                                   There are five types of Magic cards: attack spell, counter
+Crack Token: A cardboard token that marks that an                  spell, energy, item, and neutral spell.
+object has sustained lasting damage. An object that
+suffers 3 damage at a time suffers one crack. Some objects         Schools of Magic: Represented by an icon on the Magic
+cannot suffer cracks, while others are destroyed after             cards and used to build the Magic card deck for each game.
+accumulating a certain number of cracks.
+                                                                   Spell: A Magic card of the attack spell, counter spell,
+Door: A type of object that can exist on the border line           or neutral spell type. Some spells can be maintained or
+between squares. Some doors are already on sector boards,          boosted.
+while others are represented by markers placed on the
+board. Doors can be locked or unlocked.                            Spell Duration: The length of time a spell lasts. There
+                                                                   are three durations: instant, temporary, and permanent.
+Energy Card: A type of Magic card that can be used to
+boost a wizard’s movement or spell.                                Spell Range: The range that a spell’s target must be
+                                                                   in from the caster. There are four ranges: self, adjacent,
+Game Board: Collectively, all of the sector boards that            within Line of Sight (LOS), and anywhere.
+form the labyrinth.
+                                                                   Stunned: A state indicating that a wizard or creature can
+Home Base Square: The square on a sector board in a                move or attack, but not both. The number of stun tokens a
+player color that indicates which wizard the board belongs         player has represents being in this state and its duration.
+to. It also indicates the wizard figure’s starting location and
+where to place enemy treasures to obtain victory points.           Treasure Marker: A cardboard token representing
+                                                                   the location of a wizard’s treasure on the game board.
+Life: A limited resource that measures how much damage             Each player has two treasures in his color. An opponent’s
+a wizard can suffer before dying. A wizard’s life starts at        treasure is called enemy treasure. Treasures cannot be
+“15” and can never go above “20.” A wizard dies when his           damaged.
+life is reduced to “0” or lower.
+                                                                   Victory Point: A reward in the game for placing and
+Life Tracker: A dial used to track how much life a wizard          keeping enemy’ treasures on your home base square as well
+has. The dial is turned to a different number when damage          as killing enemy wizards. A player with 2 victory points
+is suffered or healed. The dial goes from 0–20.                    wins the game.
+
+Maintained Spell: A Magic card placed faceup in a                  Wizard: A plastic figure (on or off its colored base)
+player’s play area. It represents a spell currently in effect      representing a player’s position on the board.
+that was cast by that player’s wizard. While maintained,
+the spell counts toward the player’s hand size. If the spell       Wizard, Transformed: A plastic figure (on or off its
+ends, the player discards the card.                                colored base) representing a player’s position on the game
+                                                                   board. The figure represents the transformed wizard in this
+Object Marker: A cardboard token representing the                  new form.
+location of an object on the board. Objects can be mobile or
+immobile. Some object markers represent an object drawn            Wall: A type of object that exists on the border line
+on the board that is destroyed.                                    between squares. Some walls are already part of the sector
+                                                                   board, while others are represented by tokens placed on the
+                                                                   sector board. At the ends of each wall are columns that are
+                                                                   part of the wall. Outer walls, which lie on the edges of the
+                                                                   game board, cannot be damaged.
+
+
+
+
+                                                                  19
+                          Marker and Token Key
+
+               Mobile                                                     Immobile
+
+
+
+  Dagger      Handful of Tacks   Universal Solvent        Booby Trap         Dust Cloud              Glue
+
+
+
+
+L arge Rock     Master K ey        Null Powder            Rosebush           Stone Block          Thornbush
+
+
+
+
+                                                              Created Wall                Destroyed Wall
+Wizardblade     Spellstone         Visionstone             (on opposite side of          (on opposite side of
+                                                             destroyed wall)                created wall)
+
+
+
+
+Boomstone       Brainstone           Lifestone               Created Door                    Wall of Fire
+
+
+
+
+                                                                             Sealed Door
+
+Mightstone      Powerstone          Speedstone
+
+
+
+
+                                      Miscellaneous
+
+
+
+  Hat             Crack                Energy              Stun                   Treasure              Portal
+
+
+
+
+                                                     20
+

@@ -1,0 +1,10 @@
+COVEY ) Winged Scrike &
+RAG = aeainaliaaiaiaiasaimeamae
+Move into the square of target
+wizard or creature, following the most
+direct path. Then, the target suffers
+3 physical damage. This attack does
+not allow you to move through objects
+
+that block movement. ;
+a 3) ee

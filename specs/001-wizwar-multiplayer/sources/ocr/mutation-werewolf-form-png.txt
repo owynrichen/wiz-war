@@ -1,0 +1,18 @@
+(eo }) Werewolf FoRM 4g
+I {SS
+
+Transformation : i
+
+Transform yourself or target creature you
+
+control into a large; hairy werewolf. A
+
+werewolf’s base move is 4: A werewolf’s
+
+punches inflict physical damage-equalto “&
+
+the result of a die roll.
+
+Werewolves can only cast counter spells.
+
+<3 aoe Ss 4

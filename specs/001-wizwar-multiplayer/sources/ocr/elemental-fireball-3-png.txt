@@ -1,0 +1,8 @@
+Or Firepall
+F a : “Fire :
+= Searing flames inflict 5 magical fire
+damage to target object, wizard, fi
+E: or creature.
+Hi
+
+{

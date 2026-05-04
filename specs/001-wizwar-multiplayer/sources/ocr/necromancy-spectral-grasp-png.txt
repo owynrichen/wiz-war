@@ -1,0 +1,6 @@
+(Cy Siz ECCRAL GRASS ee)
+an
+- Deal magical damage to target wizard |
+or creature equal to this spell’s energy.
+When you cast this spell, you have & _
+| through adjacent walls and doors. — 4

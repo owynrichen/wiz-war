@@ -1,0 +1,13 @@
+oe) Scone Block ©
+
+i} Creation =
+
+} Create a solid stone block in 1 empty ~
+
+| square. The stone block completely
+
+- fills the square, blocking > and
+
+: movement through the square. This _
+block takes 8 cracks to destroy andis €
+a not a wall. =.

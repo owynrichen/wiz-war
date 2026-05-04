@@ -1,0 +1,7 @@
+(@ ]) ROTATE SECTOR ©
+EE SS
+wu [2]
+onl ale 2
+._- & > \
+§ Rotate target sector board in either
+direction by 90° or 180°.

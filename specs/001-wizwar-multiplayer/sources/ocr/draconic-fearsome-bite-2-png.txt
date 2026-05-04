@@ -1,0 +1,11 @@
+ORV LOY =
+yi Rea) FcArsome Bite (my
+2 = 48S
+Target wizard suffers physical damage
+equal to the result of 1 die roll.
+Reduce that wizard’s base speed until
+the end of his next turn by the amount
+of damage he suffers from this spell. If
+this reduces his base speed to 0 or less, he
+cannot move out of his square until the end &
+of his next turn.

@@ -1,0 +1,16 @@
+I ee an
+(= } a
+Mase) ex of Lecharcy 5
+SS Se
+: Creation
+——e2setQeso—_—
+Create 1 Hex of Lethargy in target empty square.
+If a wizard or creature enters a square with a
+Hex of Lethargy, he gains 1 stun token. If the
+=) wizard or creature is carrying a treasure, he gains
+2 stun tokens instead.
+; If a wizard enters a square with a Hex of
+Lethargy on his turn, his Move and Cast 3
+phase immediately ends.
+a This spell is not an attack and —~
+> cannot be evaded.

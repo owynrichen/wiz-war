@@ -1,0 +1,14 @@
+§ .) CREATE WALL
+Cee ~
+
+Create a 1-square-long section of stone wall §
+
+on a target border line between 2 squares. |
+
+Stone walls take 5 cracks to destroy.
+
+@ Create Wall cannot be cast on a border line 4 |
+
+E that is already occupied (i-e., there cannot = ;
+
+E already be a wall or door there). - = :

@@ -1,0 +1,69 @@
+w. After the attack is
+itself. It does not cost any extra movement points to open         declared, if the target has a counter spell, he may then play
+or pass through a door.                                            it in response. Attacks auto
+
+matically hit their target unless
+                                                                   a counter spell is played.
+Note: Doors in a wizard’s home sector are always
+considered to be unlocked for him.                   
+
+ player’s wizard is attacked, that player may play
+making a physical attack (by using an item or by punching,         a counter spell to attempt to prevent some or all of the
+see below) against another wizard or an object. A wizard           attac
+
+k’s effects. Some counter spells cancel the attack
+cannot attack himself.                                             outright or reduce the effe
+
+c Card Anatomy
+Magic cards. There are five types of Magic cards: attack spell,                                        2
+counter spell, energy, item, and neutral spell. Players must                         1                                 3
+play M
+
+              8
+                                                                                                      7
+Counter Spell                                                                 1. Card Type                 5. Effect
+Counter sp
+
+pells that may be played during                  2. Card Title                6. School of Magic
+another player’s turn. Counter spells are cast as a response,
+and the counter spell’s card indicates what action or spell to                3. Range I
+
+The card targets the caster.
+
+Spell: The card targets a spell. This target may have an
+additional restriction, such as “counter spell,” “non-instant
+spell,” or “spell you cast.”                                                          Clear LOS
+Sq
+
+A non-magical action. Mundane actions
+extend the duration of a temporary spell after the spell                cannot be countered.
+has been cast.                                                          Thrown Weapon: An item that may be thrown as
+
+to attack cannot
+voluntarily leave the square he’s in that turn for any reason         Players are free to play as many counter spells in response
+(including by casting a spell that would move him out of that         to the same spell as they wish
+
+“Shield”
+square). A stunned wizard may take other actions normally,            spells). A player may wait for his first counter spell to
+including picking up objects and casting neutral spells.              resolve before playing another one.
+Exam
+
+                      eliminated from the game and cannot win. Remove the
+During the chaos of a wizard duel, spells and counter spells          wizard figure from the game board. The wizard drops all
+fly fast and furious. During these rapid exchan
+
+                                                 If taking these cards causes the player to exceed his
+specified by the counter spell being cast. A reduced spell
+                                                                      maximum hand si
+
+.............................................. 14               Featherweight: If the attack originates in your square,
+Counter Spell..................................................................................9          you choose which dire
+
+.
+                                                                   There are five types of Magic cards: attack spell, counter
+Crack Token: A cardboard token that marks that an                  spell, energy, item, and neutral spell.
+object has s
+
+ of cracks.
+                                                                   Spell: A Magic card of the attack spell, counter spell,
+Door: A type of object that can exist on the border line           or neutral spell type. Some spells can be mai

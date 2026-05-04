@@ -1,0 +1,19 @@
+{
+  "id": "002-interrupt-resolution",
+  "title": "Simple interrupt cancels spell",
+  "description": "Player 1 casts a damaging spell; Player 2 interrupts with a Counter that cancels it.",
+  "initialState": {
+    "players": {"p1": {"life":15}, "p2": {"life":15}},
+    "entities": {"w1": {"owner":"p1","tile":"t1"}, "w2": {"owner":"p2","tile":"t2"}},
+    "decks": {}
+  },
+  "randomSeed": 99,
+  "actions": [
+    {"playerId":"p1","type":"Cast","payload":{"cardId":"elemental-fireball-png","targetTile":"t2","actionId":"a1"}},
+    {"playerId":"p2","type":"Interrupt","payload":{"refActionId":"a1","cardId":"hexcraft-counter-curse-png","actionId":"i1"}}
+  ],
+  "assertions": [
+    {"assert":"entityExists","entityId":"w2"},
+    {"assert":"notDamageTaken","entityId":"w2","fromAction":"a1"}
+  ]
+}

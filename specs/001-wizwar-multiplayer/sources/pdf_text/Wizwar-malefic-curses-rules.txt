@@ -1,0 +1,256 @@
+                              Malefic Curses
+Slowly, Dauziel pulls his cadaverous body to a standing
+position. He’d been killed centuries ago, but a powerful          Component List
+necromancer such as himself would never let such a                • This Rulesheet
+simple setback stop him from claiming his rightful place          • 1 Sector Board
+as Guildmaster of the Arcane Order. Mysterious energies           • 1 Plastic Wizard Figure
+weave between his bones and sinews, reassembling his
+                                                                  • 1 Plastic Wizard Base
+body as he shambles toward the labyrinth. Once inside, he
+                                                                  • 1 Life Dial (with 1 faceplate, 1 dial, and 1 plastic
+intends to show those young upstarts how a truly ruthless           connector)
+wizard duels. The Wiz-War will never be the same!
+                                                                  • 52 Cardboard Pieces, including:
+
+Expansion Overview                                                      »» 1 Cloak of Shadows Marker
+                                                                        »» 1 Skull Servant Marker
+The fierce competition to become the new Guildmaster
+heats up as a new wizard enters the labyrinth, bringing                 »» 2 Boneyard Markers
+with him three new schools of magic. Wizards can now                    »» 8 Hex Markers
+trick and curse their rivals with the school of Hexcraft,               »» 10 Prismatic Mist Markers
+harness the entropic forces of the universe with the school
+of Chaos, or gain mastery over life and death with the                  »» 4 Portal Markers
+school of Necromancy.                                                   »» 2 Treasure Markers
+                                                                        »» 16 Energy Tokens
+                                                                        »» 6 Hat Tokens
+                                                                        »» 1 Fire Cloak Marker
+                                                                        »» 1 Bloodshard Marker
+                                                                  • 72 Magic Cards (24 per school)
+                                                                  • 4 Plastic Portal Stands
+
+
+
+                                                                                 Malefic Curses
+                                                                                 Expansion Icon
+                                                                      Each component in this expansion is marked with
+                                                                      the Malefic Curses expansion icon to distinguish
+                                                                      these components from the base game components.
+
+
+
+
+                                                              1
+ComponentOverview                                                    Five Player Setup Example
+This section describes the components introduced in the
+Malefic Curses expansion. This section does not describe
+component types included in the base game; they function
+as described in the base game’s rulebook.
+
+
+Hex Markers
+The school of Hexcraft includes several
+spells that cause these markers to
+appear on the board.
+
+                                                                                                          A
+
+
+
+
+Prismatic Mist
+Markers
+The spell “Prismatic Mist” from the
+school of Chaos causes these markers to
+appear on the board.
+
+
+“Fire Cloak” and “Bloodshard”                                    Expansion Rules
+                                                                 This section describes rules for the Malefic Curses
+Object Markers                                                   expansion in detail.
+The original printing of the Wiz-War base
+game did not include these object markers.                       Flash Energy                                            Flash Energy
+
+
+The Malefic Curses expansion includes                            Players can use a “Flash Energy” card to
+them to supplement the “Fire Cloak” and                          boost spells. When a player casts a spell,
+“Bloodshard” spells.                                             he may discard one flash energy card to
+                                                                 fuel the spell.
+Using This Expansion                                             However, a player cannot use a “Flash
+                                                                                       Nevermind
+                                                                 Energy” card to boost his speed.
+This section describes how to incorporate the Malefic
+Curses components into the Wiz-War base game.                                                                        Flash Energy
+                                                                 Random Energy                                           Card
+1. Add New Wizard and Player Color: Add the plastic
+   wizard figure included in the Malefic Curses expansion        When a player uses a “Random Energy”                   Random Energy
+
+   to the available wizards chosen during step 1 of setup.       card, he rolls one die and adds its result
+   The purple player color is also available.                    to the value shown on the card. This sum
+                                                                 is the total amount of energy provided by
+2. Add New Schools of Magic: Add the schools of                  the card. The player can use this energy to
+   Hexcraft, Chaos, and Necromancy to the available              boost his wizard’s speed or boost a spell.
+   schools of magic chosen during step 4 of setup.
+                                                                 When a player While
+                                                                                 uses athis
+                                                                                          Magic    card
+                                                                                             spell is      that
+                                                                                                      active, eachhas
+                                                                                                                    time
+                                                                 the random you
+                                                                              energy   iconleast
+                                                                                    deal at   at 1
+                                                                                                 itsdamage
+                                                                                                      bottom  to aedge,
+                                                                                                                   wizard
+Adding a Fifth Player                                            he rolls one die. Its result
+                                                                                   with an      is the
+                                                                                            attack,      amount
+                                                                                                      you may   drawof R andom Energy
+                                                                 energy provided by     that Magic
+                                                                                    1 random   card fromcard.
+                                                                                                            his hand        Card
+To play a five-player game of Wiz-War, shuffle the purple
+sector board with the other sector boards as described in                             and add it to your hand.
+step 2 of setup in the base game rulebook. Then, build the
+game board and place the portals as shown in the diagram
+to the right.
+
+                                                                                       R andom Energy Icon
+
+
+
+
+                                                             2
+Random Magic                                                        Teleportation
+Some cards in the Malefic Curses expansion feature                  Some spells in this expansion require a wizard to teleport
+random effects. These effects are concentrated heavily in           a number of squares in a specific direction. When a wizard
+the school of Chaos, but Hexcraft and Necromancy also               teleports to a different square, he ignores any walls, doors,
+feature random effects. When a card requires the “result            objects, or hexes along the way. However, the wizard still
+of 1 die,” the player rolls the die and uses the result to          suffers the effects of any objects or hexes in the square in
+determine the effects of the card as described in its text.         which he ends his teleport.
+                                                                    If this teleportation would end with the wizard in a square
+Same-Sector Range Icon                                              that he cannot legally occupy, such as a square with a Stone
+Several cards in the Malefic Curses expansion                       Block, that wizard suffers one physical damage. Then, that
+feature the same-sector range icon. A wizard                        wizard moves one additional square in the same direction
+may play a card with the same-sector range                          until he reaches an eligible square.
+icon on a target that is in the same sector   Same-Sector           Wizards can teleport through portals or off an open side
+board as himself.                              R ange Icon
+                                                                    of the map or outer wall onto the opposite side. If a wizard
+                                                                    teleports off an edge of the map that has a portal, he re-
+Hexes                                                               enters the map in the corresponding square on the map
+Hexes are a spell type that gives clever wizards several            edge with the matching portal. Determine this square as if
+ways to control the board. When a player casts a hex spell,         the two sectors with the matching portals were adjacent, as
+he places the hex marker that corresponds to the spell he           shown below. If a wizard teleports off an edge of the map
+cast in an empty square in the same sector as his wizard.           that does not have a portal, he re-enters the map on the
+He cannot place the hex marker in a home base square.               opposite side, as shown below.
+
+Hexes are not objects. Hexes cannot be damaged and
+cannot be picked up or moved after being placed. Hexes do
+not block line of sight or movement. Hexes are permanent
+                                                                            Teleportation Off
+creations but can be dispelled.
+                                                                           1   a Map Edge
+A hex is triggered when a wizard enters a square with a hex
+                                                                                                    2
+                                                                               A
+
+
+
+
+marker. When a wizard triggers a hex spell, he immediately
+suffers the effects detailed on the corresponding spell card.
+If the wizard enters the hex marker’s square more than
+once during the same turn, he suffers the effect each time
+he enters the hex marker’s square.
+                                                                                                                   2
+                                                                          3
+             Schools of Magic
+           Hexcraft: Hexcraft is a school of tricks, curses,
+           and traps. It relies on hexes, a type of spell
+           that etches runic traps in the labyrinth with
+           explosive results for any wizard who triggers
+           them. A wizard can also impede his opponents
+           with powerful curses and attacks.
+                                                                           1                    3
+           Chaos: The school of Chaos is wild,
+           unpredictable, and capricious. The potential                 1. The purple wizard teleports off one side of the
+           power of Chaos is great, but few wizards                        game board and re-enters on the opposite side.
+           master its entropic nature. Chaos distorts and
+           manipulates friend, foe, and environment alike               2. The red wizard teleports off an edge of the
+           with a variety of randomized effects.                           map that has a grey portal and re-enters in the
+           Necromancy: Spells from the school of                           corresponding square on the edge that has the
+           Necromancy manipulate powers from beyond                        matching grey portal.
+           the grave. With the help of spirits and nethereal
+           energy, Necromancy wizards can control                       3. The blue wizard teleports off an edge of the
+           shadows and darkness and, in times of dire                      map that has an orange portal and re-enters in
+           need, even death itself.                                        the corresponding square on the edge that has
+                                                                           the matching orange portal.
+
+
+
+
+                                                                3
+“Teleport” Clarification                                            Optional Rule:
+The base game spell “Teleport” follows the rules for
+teleportation as described on page 3.
+                                                                    Extended Flash Energy
+                                                                    For increased damage and fewer speed boosts, all players
+Multiple Targets                                                    can agree to use this optional rule when not playing with
+                                                                    either the Necromancy or Hexcraft schools.
+Any wizard or creature affected by an attack spell is a
+target. If a spell affecting multiple targets is cancelled by       After selecting schools during step four of setup, randomly
+any one target, none of the targets suffer its effects.             select four energy cards and place them back in the game
+                                                                    box. Then, randomly select four flash energy cards, add
+Stun Effects                                                        them to the deck, and continue with setup.
+
+Certain spells in the Malefic Curses expansion can cause a
+wizard to gain stun tokens. Remember, if a wizard discards          Credits
+a stun token during his Time Passes phase, he is stunned            Expansion Design: Jay Little
+for the duration of that turn (see “Time Passes Phase” on
+page 6 and “A Stunned Wizard” on page 15 of the base                Original Game Design: Tom Jolly
+game rulebook).                                                     FFG Base Game Design & Development: Kevin Wilson
+                                                                    Producer: Christopher Hosch
+                                                                    Editing & Proofreading: David Hansen
+     Marker and Token Key                                           Graphic Design: Michael Silsby
+                                                                    Graphic Design Manager: Brian Schomburg
+                                                                    Managing Art Director: Andrew Navaro
+       Mobile                          Hexes                        Art Direction: Zoë Robinson
+                                                                    Cover Art: Javier Guzman
+                                                                    Board Art: Ben Zweifel
+                                                                    Figure Design: Andrew Navaro
+                                                                    Interior Art: Javier Guzman and Bill Halliar
+      Cloak of Shadows                      Pain                    Production Manager: Eric Knight
+                                                                    Executive Game Designer: Corey Konieczka
+                                                                    Executive Producer: Michael Hurley
+     Immobile                                                       Publisher: Christian T. Petersen
+                                                                    Playtesters: Ian Allen, Gilbert Anderson Jr., Samuel
+                                                                    Bailey, Jaffer Batica, Clay Blankenship, Bryan Bornmueller,
+                                       Teleportation                Jonathan Bove, John Britton, Alex Davy, Sean Foster,
+                                                                    Paul Forman, Chris Gerber, Jason Glawe, Russell Hall,
+                                                                    David Helba, Mike Helba, Gregg Helmberger, Nathan
+          Boneyard                                                  Hajek, Emily Judd, James Kniffen, David Knepper, Kalar
+                                                                    Komarec, Andrew McClanahan, Matthew Newmann,
+                                                                    Chris Oberst, Chuck Pierce, Le Pitts, Daniel Phillips, Lori
+                                                                    Richards, David Sparks, Damon Stone, John Taillon, Zach
+                                                                    Tewalthomas, Nikki Valens, Clint Vogel, Jason Walden,
+                                                                    John Weier, Brendan Weiskotten, and Troy Zigler
+                                          Lethargy
+                                                                    © 2013 Fantasy Flight Publishing, Inc. No part of this product may be
+                                                                    reproduced without specific permission. Wiz-War and Fantasy Flight Supply
+       Skull Servant
+                                                                    are trademarks of Fantasy Flight Publishing, Inc. Fantasy Flight Games and the
+                                                                    FFG logo are registered trademarks of Fantasy Flight Publishing, Inc. Fantasy
+                                                                    Flight Games is located at 1995 West County Road B2, Roseville, Minnesota,
+                                                                    55113, USA, and can be reached by telephone at 651-639-1905. Retain this
+                                                                    information for your records.
+                                                                    Actual components may vary from
+                                                                    those shown. Made in China. THIS
+                                          A mnesia                  PRODUCT IS NOT A TOY.
+                                                                    NOT INTENDED FOR USE OF
+       Prismatic Mist                                               PERSONS 13 YEARS OF AGE
+                                                                    OR YOUNGER.
+
+
+
+                                                                4
+

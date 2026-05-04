@@ -1,0 +1,11 @@
+_—  —— —
+_ eee
+Attack target wizard or creature a
+number of squares away from you equal
+to this spell’s energy. This spell affects
+targets around corners, but not through
+=} objects that block movement. This attack
+inflicts physical damage equal to 1 die roll.
+If the target suffers damage, he must drop
+E 1 item or treasure of your choice in his
+e current square.

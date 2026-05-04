@@ -1,0 +1,10 @@
+f= ee ee eee ee
+mae) fire Cartes
+§ ° Shoot a number of fiery darts equal to this
+spell’s energy at target object, wizard, or =~
+creature. Each dart may have a different
+target, and/or multiple darts may strike the
+same target.
+@ Each dart deals 1 magical fire damage to its
+p target. Each dart is a separate damage source
+Fe and must be countered separately. j
