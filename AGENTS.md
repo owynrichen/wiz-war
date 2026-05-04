@@ -38,7 +38,7 @@ bd close <id>         # Complete work
    git status  # MUST show "up to date with origin"
    ```
 5. **Clean up** - Clear stashes, prune remote branches
-6. **Verify** - All changes committed AND pushed
+6. **Verify** - Use `gh` to confirm the latest push has passing CI checks before handoff
 7. **Hand off** - Provide context for next session
 
 **CRITICAL RULES:**
