@@ -1,0 +1,82 @@
+[
+  {
+    "id": "alchemy-boomstone-3-png",
+    "name": "Boomstone 3",
+    "transcriptionConfidence": 0.0,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Deal 3 damage to a target tile or target creature. Verify exact area/target rules.",
+    "suggestedParsedEffectAST": { "type": "Damage", "amount": 3, "targets": { "area": "tile_or_target" } },
+    "notes": "OCR empty file; inference from card name. Manual transcription required."
+  },
+  {
+    "id": "hexcraft-flash-energy-6-3-png",
+    "name": "Flash Energy 6 3",
+    "transcriptionConfidence": 0.0,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Provide 6 energy immediately (flash); usable during current resolution. Verify flash semantics.",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 6, "meta": { "timing": "flash" } },
+    "notes": "OCR empty file; inference from naming pattern 'Flash Energy'."
+  },
+  {
+    "id": "thaumaturgy-energy-5-png",
+    "name": "Energy 5",
+    "transcriptionConfidence": 0.0,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Gain 5 energy. Verify whether it's immediate or placed as token/post-resolution.",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 5 },
+    "notes": "OCR empty file; common Energy card semantics assumed."
+  },
+  {
+    "id": "draconic-flash-energy-5-2-png",
+    "name": "Flash Energy 5 2",
+    "transcriptionConfidence": 0.3789,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Provide 5 energy immediately (flash). Verify exact wording.",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 5, "meta": { "timing": "flash" } },
+    "notes": "Low OCR confidence; please verify text."
+  },
+  {
+    "id": "hexcraft-flash-energy-6-2-png",
+    "name": "Flash Energy 6 2",
+    "transcriptionConfidence": 0.4286,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Provide 6 energy immediately (flash). Verify flash semantics.",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 6, "meta": { "timing": "flash" } },
+    "notes": "Low OCR confidence; please verify text."
+  },
+  {
+    "id": "draconic-flash-energy-4-png",
+    "name": "Flash Energy 4",
+    "transcriptionConfidence": 0.4667,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Provide 4 energy immediately (flash).",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 4, "meta": { "timing": "flash" } },
+    "notes": "Low OCR confidence; verify."
+  },
+  {
+    "id": "draconic-flash-energy-5-png",
+    "name": "Flash Energy 5",
+    "transcriptionConfidence": 0.4966,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Provide 5 energy immediately (flash).",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 5, "meta": { "timing": "flash" } },
+    "notes": "Low OCR confidence; verify."
+  },
+  {
+    "id": "necromancy-flash-energy-5-2-png",
+    "name": "Flash Energy 5 2",
+    "transcriptionConfidence": 0.5143,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Provide 5 energy immediately (flash).",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 5, "meta": { "timing": "flash" } },
+    "notes": "Low OCR confidence; verify."
+  },
+  {
+    "id": "mentalism-energy-4-png",
+    "name": "Energy 4",
+    "transcriptionConfidence": 0.525,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Gain 4 energy.",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 4 },
+    "notes": "Low OCR confidence; verify exact presentation."
+  },
+  {
+    "id": "mythology-energy-5-png",
+    "name": "Energy 5",
+    "transcriptionConfidence": 0.525,
+    "suggestedCanonicalEffectText": "(TENTATIVE) Gain 5 energy.",
+    "suggestedParsedEffectAST": { "type": "ModifyAttribute", "entityId": "{player}", "attribute": "energy", "delta": 5 },
+    "notes": "Low OCR confidence; verify exact presentation."
+  }
+]

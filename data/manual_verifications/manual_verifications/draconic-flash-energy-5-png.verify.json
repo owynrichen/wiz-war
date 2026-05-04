@@ -1,0 +1,19 @@
+{
+  "cardId": "draconic-flash-energy-5-png",
+  "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/draconic-flash-energy-5-png.txt",
+  "status": "needs_review",
+  "notes": "Please copy OCR and transcribe canonical effect text and parsedEffectAST here.",
+  "confidence": 0.4966,
+  "ocrTextExcerpt": ". Sica\n=\nss\n= a a es :\n| {pa\n",
+  "suggestedCanonicalEffectText": "Provide 5 energy immediately (flash).",
+  "suggestedParsedEffectAST": {
+    "type": "ModifyAttribute",
+    "entityId": "{player}",
+    "attribute": "energy",
+    "delta": 5,
+    "meta": {
+      "timing": "flash"
+    }
+  },
+  "lastUpdated": "2026-03-02T02:26:13.877577Z"
+}
