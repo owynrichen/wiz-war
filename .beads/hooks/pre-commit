@@ -1,5 +1,12 @@
 #!/bin/sh
-exec gitleaks protect -v --staged
+set -eu
+
+gitleaks protect -v --staged
+
+# Run backend quality gate for local commits.
+if [ -x "scripts/check-backend-quality.sh" ]; then
+  sh scripts/check-backend-quality.sh
+fi
 
 # --- BEGIN BEADS INTEGRATION v1.0.3 ---
 # This section is managed by beads. Do not remove these markers.
