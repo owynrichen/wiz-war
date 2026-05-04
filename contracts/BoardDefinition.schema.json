@@ -2,14 +2,35 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "BoardDefinition",
   "type": "object",
-  "required": ["id","sectors","spawn_points"],
+  "required": ["id", "sectors", "spawn_points"],
   "properties": {
     "id": {"type": "string"},
     "sectors": {
       "type": "array",
-      "items": {"type": "object", "properties": {"id": {"type": "string"}, "coordinates": {"type": "array", "items": {"type": "integer"}}}, "required": ["id","coordinates"]}
+      "items": {
+        "type": "object",
+        "required": ["id", "coordinates"],
+        "properties": {
+          "id": {"type": "string"},
+          "coordinates": {"type": "array", "items": {"type": "integer"}},
+          "neighbors": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
     },
     "special_tiles": {"type": "array", "items": {"type": "object"}},
-    "spawn_points": {"type": "array", "items": {"type": "object"}}
-  }
+    "spawn_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "coordinates"],
+        "properties": {
+          "id": {"type": "string"},
+          "coordinates": {"type": "array", "items": {"type": "integer"}}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
 }
