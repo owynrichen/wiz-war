@@ -55,6 +55,8 @@ async function createFixture() {
       manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
     }
   ]));
+  fs.mkdirSync(path.join(root, 'assets', 'raw'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'assets', 'raw', 'asset-1.png'), 'PNG');
 
   return { root, app: createApp({ root }) };
 }
@@ -77,6 +79,10 @@ async function main() {
     res = await request(server, 'GET', '/api/health');
     assert.strictEqual(res.status, 200);
     assert.deepStrictEqual(JSON.parse(res.body), { ok: true });
+
+    res = await request(server, 'GET', '/api/assets/asset-1/image');
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body, 'PNG');
 
     res = await request(server, 'POST', '/api/assets/asset-1/metadata', { name: 'Card Name' });
     assert.strictEqual(res.status, 201);
@@ -110,6 +116,7 @@ async function main() {
   {
     const imageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wiz-war-backend-image-'));
     fs.mkdirSync(path.join(imageRoot, 'assets'), { recursive: true });
+    fs.mkdirSync(path.join(imageRoot, 'assets', 'raw'), { recursive: true });
     fs.writeFileSync(path.join(imageRoot, 'assets', 'manifest.json'), JSON.stringify([
       { id: 'asset-missing-image', image_path: 'assets/does-not-exist.png' }
     ]));

@@ -41,6 +41,26 @@ function createApp(options = {}) {
     }
   }
 
+  function findRawAssetImage(id) {
+    const rawDir = path.join(root, 'assets', 'raw');
+    const exts = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
+
+    for (const ext of exts) {
+      const candidate = path.join(rawDir, `${id}${ext}`);
+      if (fs.existsSync(candidate)) return candidate;
+    }
+
+    if (!fs.existsSync(rawDir)) return null;
+
+    const entries = fs.readdirSync(rawDir);
+    const match = entries.find(name => {
+      const ext = path.extname(name).toLowerCase();
+      return exts.includes(ext) && path.basename(name, ext) === id;
+    });
+
+    return match ? path.join(rawDir, match) : null;
+  }
+
   function saveAssetsMetadata(items) {
     ensureAssetsMetadataBackupDir();
 
@@ -63,6 +83,9 @@ function createApp(options = {}) {
 
   app.get('/api/assets/:id/image', (req, res) => {
     const id = req.params.id;
+    const rawImage = findRawAssetImage(id);
+    if (rawImage) return res.sendFile(rawImage);
+
     const manifest = loadManifest();
     const entry = manifest.find(e => e.id === id || e.card_id === id);
     if (!entry || !entry.image_path) return res.status(404).json({ error: 'asset or image not found' });
