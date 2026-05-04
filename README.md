@@ -10,6 +10,18 @@ Wiz War is a web-based asset and rules project for a multiplayer version of WizW
 
 ## Run Locally
 
+### Prepare Assets
+
+Generate the canonical manifest before starting the app:
+
+```sh
+python3 tools/asset-import/generate_manifest.py \
+  --spec-dir specs/001-wizwar-multiplayer/sources \
+  --out assets/manifest.json \
+  --assets-list assets/assets_list.txt \
+  --cards-json assets/cards.json
+```
+
 ### Backend
 
 ```sh
