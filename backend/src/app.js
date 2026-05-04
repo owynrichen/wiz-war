@@ -10,6 +10,8 @@ function createApp(options = {}) {
 
   const manifestPath = path.join(root, 'assets', 'manifest.json');
   const cardsPath = path.join(root, 'data', 'cards.json');
+  const assetsMetadataPath = path.join(root, 'data', 'assets_metadata.json');
+  const assetsMetadataBackupDir = path.join(root, 'assets', 'metadata-backups');
   const manualVerifDir = path.join(root, 'data', 'manual_verifications');
 
   function loadManifest() {
@@ -23,6 +25,32 @@ function createApp(options = {}) {
 
   function ensureManualVerifDir() {
     if (!fs.existsSync(manualVerifDir)) fs.mkdirSync(manualVerifDir, { recursive: true });
+  }
+
+  function ensureAssetsMetadataBackupDir() {
+    if (!fs.existsSync(assetsMetadataBackupDir)) {
+      fs.mkdirSync(assetsMetadataBackupDir, { recursive: true });
+    }
+  }
+
+  function loadAssetsMetadata() {
+    try {
+      return JSON.parse(fs.readFileSync(assetsMetadataPath, 'utf8'));
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveAssetsMetadata(items) {
+    ensureAssetsMetadataBackupDir();
+
+    if (fs.existsSync(assetsMetadataPath)) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const backupPath = path.join(assetsMetadataBackupDir, `${stamp}.json`);
+      fs.copyFileSync(assetsMetadataPath, backupPath);
+    }
+
+    fs.writeFileSync(assetsMetadataPath, JSON.stringify(items, null, 2), 'utf8');
   }
 
   app.get('/api/assets', (req, res) => {
@@ -90,6 +118,30 @@ function createApp(options = {}) {
       }
     } catch (err) {
       console.error('failed to update cards.json', err);
+    }
+
+    try {
+      const items = loadAssetsMetadata();
+      const idx = items.findIndex(item => item.id === id || item.card_id === id || item.id === cardId || item.card_id === cardId);
+      const next = Object.assign({}, payload, {
+        id: entry && entry.id ? entry.id : id,
+        card_id: cardId,
+        verified_at: timestamp,
+        manualVerification: Object.assign({}, payload.manualVerification || {}, {
+          verifyPath: path.relative(root, verifyPath).replace(/\\/g, '/')
+        })
+      });
+
+      if (idx !== -1) {
+        items[idx] = Object.assign({}, items[idx], next);
+      } else {
+        items.push(next);
+      }
+
+      saveAssetsMetadata(items);
+    } catch (err) {
+      console.error('failed to update assets_metadata.json', err);
+      return res.status(500).json({ error: 'failed_to_update_assets_metadata' });
     }
 
     res.status(201).json({ verifyPath: path.relative(root, verifyPath).replace(/\\/g, '/'), savedAt: timestamp });
