@@ -46,6 +46,15 @@ async function createFixture() {
     properties: { name: { type: 'string' } },
     additionalProperties: true
   }));
+  fs.writeFileSync(path.join(root, 'data', 'assets_metadata.json'), JSON.stringify([
+    {
+      id: 'asset-1',
+      card_id: 'asset-1',
+      name: 'Asset One',
+      verified_at: '2026-05-04T00:00:00.000Z',
+      manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
+    }
+  ]));
 
   return { root, app: createApp({ root }) };
 }
@@ -57,7 +66,13 @@ async function main() {
   try {
     let res = await request(server, 'GET', '/api/assets');
     assert.strictEqual(res.status, 200);
-    assert.deepStrictEqual(JSON.parse(res.body), [{ id: 'asset-1', image_path: 'assets/sample.png' }]);
+    assert.deepStrictEqual(JSON.parse(res.body), [{
+      id: 'asset-1',
+      card_id: 'asset-1',
+      name: 'Asset One',
+      verified_at: '2026-05-04T00:00:00.000Z',
+      manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
+    }]);
 
     res = await request(server, 'POST', '/api/assets/asset-1/metadata', { name: 'Card Name' });
     assert.strictEqual(res.status, 201);

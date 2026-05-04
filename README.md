@@ -22,6 +22,12 @@ python3 tools/asset-import/generate_manifest.py \
   --cards-json assets/cards.json
 ```
 
+Generate the full asset metadata after the manifest:
+
+```sh
+node tools/generate_asset_metadata.js
+```
+
 ### Backend
 
 ```sh

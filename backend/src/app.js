@@ -4,7 +4,7 @@ const path = require('path');
 const Ajv = require('ajv');
 
 function createApp(options = {}) {
-  const root = options.root || process.cwd();
+  const root = options.root || path.resolve(__dirname, '..', '..');
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
@@ -54,7 +54,7 @@ function createApp(options = {}) {
   }
 
   app.get('/api/assets', (req, res) => {
-    res.json(loadManifest());
+    res.json(loadAssetsMetadata());
   });
 
   app.get('/api/assets/:id/image', (req, res) => {
