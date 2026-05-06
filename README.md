@@ -35,7 +35,7 @@ cd backend
 npm install
 npm test
 npm run coverage
-npm start
+PORT=8081 npm start
 ```
 
 ### Frontend
@@ -46,6 +46,8 @@ npm install
 npm run build
 npm run dev
 ```
+
+The frontend dev server runs on `http://localhost:8080` and proxies `/api` to the backend on `http://localhost:8081`.
 
 ## Quality Gate
 
