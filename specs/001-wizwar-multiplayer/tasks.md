@@ -39,9 +39,9 @@ Independent Test: Start backend and frontend locally; visit Asset Review page, l
 - [ ] T011 [US1] Create backend API endpoint GET /api/assets that returns the asset list from /home/chq-owynr/code/wiz-war/data/assets_metadata.json — implement in /home/chq-owynr/code/wiz-war/backend/src/routes/assets.js
 - [ ] T012 [US1] Create backend API endpoint GET /api/assets/:id/image that serves images from /home/chq-owynr/code/wiz-war/assets/raw/:id.png or matching extension — implement in /home/chq-owynr/code/wiz-war/backend/src/routes/assets.js
 - [ ] T013 [US1] Create backend API endpoint POST /api/assets/:id/metadata to validate against contracts/AssetMetadata.schema.json and persist changes to /home/chq-owynr/code/wiz-war/data/assets_metadata.json (maintain a timestamped backup in /home/chq-owynr/code/wiz-war/assets/metadata-backups/) — implement in /home/chq-owynr/code/wiz-war/backend/src/routes/assets.js
-- [ ] T014 [P] [US1] Implement frontend Asset Review page that lists assets and navigates to an asset detail/editor at /home/chq-owynr/code/wiz-war/frontend/src/pages/AssetReview.tsx
-- [ ] T015 [US1] Implement frontend MetadataEditor component capable of editing name, school, cost, canonical_text, and custom fields; file: /home/chq-owynr/code/wiz-war/frontend/src/components/MetadataEditor.tsx
-- [ ] T016 [US1] Implement OCR vs metadata compare view component at /home/chq-owynr/code/wiz-war/frontend/src/components/OcrCompare.tsx that shows side-by-side OCR text (from specs sources) and current metadata
+- [ ] T014 [P] [US1] Implement frontend Asset Review page that lists assets and navigates to an asset detail/editor at /home/chq-owynr/code/wiz-war/frontend/src/pages/AssetReview.tsx; align it with the frontend architecture doc in /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/frontend_architecture.md
+- [ ] T015 [US1] Implement frontend MetadataEditor component capable of editing name, school, cost, canonical_text, and custom fields; file: /home/chq-owynr/code/wiz-war/frontend/src/components/MetadataEditor.tsx; this should be reusable by the editor and shared preview flows described in /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/frontend_architecture.md
+- [ ] T016 [US1] Implement OCR vs metadata compare view component at /home/chq-owynr/code/wiz-war/frontend/src/components/OcrCompare.tsx that shows side-by-side OCR text (from specs sources) and current metadata; keep the layout compatible with the shared editor/game shell described in /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/frontend_architecture.md
 - [ ] T017 [US1] Implement manual verification flow: UI action to mark an asset verified and save verification JSON to /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/manual_verifications/<asset-id>.verify.json with fields {verified_by, verified_at, notes} — backend route in /home/chq-owynr/code/wiz-war/backend/src/routes/verification.js and frontend button in AssetReview.tsx
 - [ ] T018 [US1] Add server-side validation unit tests for POST /api/assets/:id/metadata at /home/chq-owynr/code/wiz-war/backend/tests/test_assets_api.js
 - [ ] T019 [P] [US1] Add frontend component tests /home/chq-owynr/code/wiz-war/frontend/tests/AssetReview.test.tsx (snapshot and interaction for save flow)
@@ -68,9 +68,9 @@ Goal: Make metadata and UI extensible so additional fields/classes can be added 
 Independent Test: Add a new metadata field in contracts/AssetMetadata.schema.json, run migration script, and verify the frontend renders the new field without code changes to MetadataViewer plugin points.
 
 - [ ] T024 [US3] Design extensible AssetMetadata schema and write it to /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/contracts/AssetMetadata.schema.json
-- [ ] T025 [P] [US3] Implement plugin-capable MetadataViewer at /home/chq-owynr/code/wiz-war/frontend/src/components/MetadataViewer.tsx which renders fields dynamically based on the schema
+- [ ] T025 [P] [US3] Implement plugin-capable MetadataViewer at /home/chq-owynr/code/wiz-war/frontend/src/components/MetadataViewer.tsx which renders fields dynamically based on the schema and integrates with the frontend architecture doc at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/frontend_architecture.md
 - [ ] T026 [US3] Implement metadata migration script tools/asset-import/migrate_metadata.py that can transform older metadata to the latest schema and write migration logs to /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/migrations/
-- [ ] T027 [US3] Add mapping documentation for engine contract fields at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/engine_mapping.md
+- [ ] T027 [US3] Add mapping documentation for engine contract fields at /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/engine_mapping.md and keep it aligned with /home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/doc/frontend_architecture.md
 
 ---
 

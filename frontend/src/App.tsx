@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import MetadataEditor, { AssetMetadata } from './components/MetadataEditor';
+import { useEffect, useState } from 'react';
+import AssetReviewPage from './components/AssetReviewPage';
+import { AssetMetadata } from './components/MetadataEditor';
 
 const initialAsset: AssetMetadata = {
   id: 'demo-asset',
@@ -19,14 +20,37 @@ const initialAsset: AssetMetadata = {
 };
 
 export default function App() {
-  const [asset, setAsset] = useState(initialAsset);
+  const [assets, setAssets] = useState<AssetMetadata[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+
+    async function loadAssets() {
+      try {
+        const response = await fetch('/api/assets');
+        if (!response.ok) throw new Error(`Failed to load assets (${response.status})`);
+        const next = (await response.json()) as AssetMetadata[];
+        if (alive) setAssets(next);
+      } catch (err) {
+        if (alive) setError(err instanceof Error ? err.message : 'Failed to load assets');
+      }
+    }
+
+    loadAssets();
+
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   return (
     <main style={{ fontFamily: 'system-ui, sans-serif', padding: 24 }}>
       <h1>Wiz War</h1>
       <p>Frontend scaffold is ready.</p>
       <p>Backend API requests will proxy to <code>/api</code>.</p>
-      <MetadataEditor value={asset} onChange={setAsset} />
+      {error ? <p role="alert">{error}</p> : null}
+      {assets ? <AssetReviewPage assets={assets} /> : <p>Loading assets...</p>}
     </main>
   );
 }

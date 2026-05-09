@@ -1,11 +1,35 @@
 import { render, screen } from '@testing-library/react';
+import { beforeEach, vi } from 'vitest';
 import App from '../src/App';
 
+const assets = [
+  {
+    id: 'asset-1',
+    card_id: 'asset-1',
+    name: 'Loaded Asset',
+    school: 'Mentalism',
+    cost: 2,
+    canonical_text: 'Loaded text',
+    source: 'demo',
+    verified_at: '2026-05-04T00:00:00.000Z',
+    manualVerification: {
+      verified_by: null,
+      verified_at: null,
+      notes: null,
+      verifyPath: null,
+    },
+  },
+];
+
 describe('App', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(assets), { status: 200 })) as never);
+  });
+
   it('renders the project title and local run hint', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: 'Wiz War' })).toBeInTheDocument();
-    expect(screen.getByText(/Frontend scaffold is ready/i)).toBeInTheDocument();
+    expect(screen.getByText(/Loading assets/i)).toBeInTheDocument();
   });
 });

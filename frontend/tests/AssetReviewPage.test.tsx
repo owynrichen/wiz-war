@@ -1,0 +1,53 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import AssetReviewPage from '../src/components/AssetReviewPage';
+import { AssetMetadata } from '../src/components/MetadataEditor';
+
+const assets: AssetMetadata[] = [
+  {
+    id: 'asset-1',
+    card_id: 'asset-1',
+    name: 'First Asset',
+    school: 'Mentalism',
+    cost: 2,
+    canonical_text: 'First text',
+    source: 'demo',
+    verified_at: '2026-05-04T00:00:00.000Z',
+    manualVerification: {
+      verified_by: null,
+      verified_at: null,
+      notes: null,
+      verifyPath: null,
+    },
+  },
+  {
+    id: 'asset-2',
+    card_id: 'asset-2',
+    name: 'Second Asset',
+    school: 'Chaos',
+    cost: 3,
+    canonical_text: 'Second text',
+    source: 'demo',
+    verified_at: '2026-05-04T00:00:00.000Z',
+    manualVerification: {
+      verified_by: null,
+      verified_at: null,
+      notes: null,
+      verifyPath: null,
+    },
+  },
+];
+
+describe('AssetReviewPage', () => {
+  it('shows a selected asset and switches between assets', async () => {
+    const user = userEvent.setup();
+    render(<AssetReviewPage assets={assets} />);
+
+    expect(screen.getByRole('heading', { name: 'Asset Review' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /First Asset/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Second Asset/ }));
+    expect(screen.getByRole('button', { name: /Second Asset/ })).toHaveStyle('border: 2px solid rgb(51, 51, 51)');
+  });
+});
