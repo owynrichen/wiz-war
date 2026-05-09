@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AssetReviewPage from '../src/components/AssetReviewPage';
 import { AssetMetadata } from '../src/components/MetadataEditor';
 
@@ -40,12 +40,31 @@ const assets: AssetMetadata[] = [
 ];
 
 describe('AssetReviewPage', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input) => {
+        const url = String(input);
+        if (url.includes('/metadata')) return new Response('{}', { status: 201 });
+        return new Response(JSON.stringify(assets), { status: 200 });
+      }) as never
+    );
+  });
+
   it('shows a selected asset and switches between assets', async () => {
     const user = userEvent.setup();
     render(<AssetReviewPage assets={assets} />);
 
     expect(screen.getByRole('heading', { name: 'Asset Review' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /First Asset/ })).toBeInTheDocument();
+    expect(screen.getByText('Asset ID')).toBeInTheDocument();
+    expect(screen.getByText('Card ID')).toBeInTheDocument();
+    expect(screen.getByText('Source')).toBeInTheDocument();
+    expect(screen.getByText(/"name": "First Asset"/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    expect(screen.getByText(/"name": "First Asset"/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Second Asset/ }));
     expect(screen.getByRole('button', { name: /Second Asset/ })).toHaveStyle('border: 2px solid rgb(51, 51, 51)');

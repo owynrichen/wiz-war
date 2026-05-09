@@ -106,7 +106,7 @@ function createApp(options = {}) {
       return res.status(500).json({ error: 'server schema load error' });
     }
 
-    const ajv = new Ajv();
+    const ajv = new Ajv({ validateFormats: false });
     const validate = ajv.compile(schema);
     const valid = validate(payload);
     if (!valid) return res.status(400).json({ error: 'validation_failed', details: validate.errors });
