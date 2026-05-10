@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import CardPreview3D from './CardPreview3D';
 import MetadataEditor, { AssetMetadata } from './MetadataEditor';
 
 type Props = {
@@ -129,6 +130,8 @@ export default function AssetReviewPage({ assets }: Props) {
 
         <div style={{ display: 'grid', gap: 20 }}>
           <AssetPreview asset={selectedAsset} />
+
+          <CardPreview3D asset={selectedAsset} />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button type="button" onClick={saveSelectedAsset} disabled={saveState === 'saving'}>

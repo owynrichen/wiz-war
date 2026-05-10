@@ -6,7 +6,18 @@
     "source": "assets_import",
     "transcriptionConfidence": null,
     "notes": "",
-    "canonicalEffectText": null
+    "canonicalEffectText": null,
+    "card_id": "alchemy-acid-bath-2-png",
+    "school": "Alchemy",
+    "cost": 3,
+    "canonical_text": null,
+    "verified_at": "2026-05-09T19:52:23.173Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": "data/manual_verifications/alchemy-acid-bath-2-png.verify.json"
+    }
   },
   {
     "id": "alchemy-acid-bath-png",
@@ -49,7 +60,7 @@
     "name": "Boomstone 3",
     "imagePath": "assets/cards/Alchemy/Boomstone 3.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": "Deal 3 damage to targets in a tile and adjacent tiles.",
     "parsedEffectAST": {
@@ -286,7 +297,7 @@
     "name": "Energy 6",
     "imagePath": "assets/cards/Cantrip/Energy 6.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": null,
     "manualVerification": {
@@ -318,7 +329,7 @@
     "name": "Negate Neutral",
     "imagePath": "assets/cards/Cantrip/Negate Neutral.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": null,
     "manualVerification": {
@@ -520,7 +531,7 @@
     "name": "Random Energy +2 2",
     "imagePath": "assets/cards/Chaos/Random Energy +2 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": null,
     "manualVerification": {
@@ -646,7 +657,7 @@
     "name": "Energy 4 2",
     "imagePath": "assets/cards/Conjuring/Energy 4 2.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": null,
     "manualVerification": {
@@ -731,7 +742,7 @@
     "name": "Negate Neutral",
     "imagePath": "assets/cards/Conjuring/Negate Neutral.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": null,
     "manualVerification": {
@@ -979,7 +990,7 @@
     "name": "Flash Energy 6",
     "imagePath": "assets/cards/Draconic/Flash Energy 6.png",
     "source": "assets_import",
-    "transcriptionConfidence": 0.0,
+    "transcriptionConfidence": 0,
     "notes": "manual-verify-suggested",
     "canonicalEffectText": null,
     "manualVerification": {

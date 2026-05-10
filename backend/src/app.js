@@ -41,6 +41,20 @@ function createApp(options = {}) {
     }
   }
 
+  function findAssetMetadataImage(id) {
+    const items = loadAssetsMetadata();
+    const normalized = id.replace(/-png$/i, '');
+    const withSuffix = `${normalized}-png`;
+    const entry = items.find(item => {
+      const ids = [item.id, item.card_id];
+      return ids.includes(id) || ids.includes(normalized) || ids.includes(withSuffix);
+    });
+    if (!entry || !entry.imagePath) return null;
+
+    const abs = path.join(root, entry.imagePath);
+    return fs.existsSync(abs) ? abs : null;
+  }
+
   function findRawAssetImage(id) {
     const rawDir = path.join(root, 'assets', 'raw');
     const exts = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
@@ -83,6 +97,9 @@ function createApp(options = {}) {
 
   app.get('/api/assets/:id/image', (req, res) => {
     const id = req.params.id;
+    const metadataImage = findAssetMetadataImage(id);
+    if (metadataImage) return res.sendFile(metadataImage);
+
     const rawImage = findRawAssetImage(id);
     if (rawImage) return res.sendFile(rawImage);
 

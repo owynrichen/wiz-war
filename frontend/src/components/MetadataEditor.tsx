@@ -12,6 +12,7 @@ export type AssetMetadata = {
   school: string | null;
   cost: number | null;
   canonical_text: string | null;
+  imagePath: string | null;
   source: string | null;
   verified_at: string;
   manualVerification: ManualVerification;

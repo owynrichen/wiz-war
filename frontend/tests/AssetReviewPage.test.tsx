@@ -12,6 +12,7 @@ const assets: AssetMetadata[] = [
     school: 'Mentalism',
     cost: 2,
     canonical_text: 'First text',
+    imagePath: 'assets/cards/Mentalism/First Asset.png',
     source: 'demo',
     verified_at: '2026-05-04T00:00:00.000Z',
     manualVerification: {
@@ -28,6 +29,7 @@ const assets: AssetMetadata[] = [
     school: 'Chaos',
     cost: 3,
     canonical_text: 'Second text',
+    imagePath: 'assets/cards/Chaos/Second Asset.png',
     source: 'demo',
     verified_at: '2026-05-04T00:00:00.000Z',
     manualVerification: {
@@ -51,7 +53,7 @@ describe('AssetReviewPage', () => {
     );
   });
 
-  it('shows a selected asset and switches between assets', async () => {
+  it('shows the selected asset, preview, and save state', async () => {
     const user = userEvent.setup();
     render(<AssetReviewPage assets={assets} />);
 
@@ -61,12 +63,20 @@ describe('AssetReviewPage', () => {
     expect(screen.getByText('Card ID')).toBeInTheDocument();
     expect(screen.getByText('Source')).toBeInTheDocument();
     expect(screen.getByText(/"name": "First Asset"/)).toBeInTheDocument();
+    expect(screen.getByText('3D card preview')).toBeInTheDocument();
+    expect(screen.getByText('Shared card back used across the asset editor and game renderer.')).toBeInTheDocument();
+    expect(screen.getByAltText('First Asset')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('First Asset')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(screen.getByText('Saved')).toBeInTheDocument();
     expect(screen.getByText(/"name": "First Asset"/)).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Show back' }));
+    expect(screen.getByText('Shared card back')).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /Second Asset/ }));
     expect(screen.getByRole('button', { name: /Second Asset/ })).toHaveStyle('border: 2px solid rgb(51, 51, 51)');
+    expect(screen.getByDisplayValue('Second Asset')).toBeInTheDocument();
   });
 });

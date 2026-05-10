@@ -10,6 +10,7 @@ const asset: AssetMetadata = {
   school: 'Mentalism',
   cost: 2,
   canonical_text: 'Original text',
+  imagePath: 'assets/cards/Mentalism/Original Name.png',
   source: 'demo',
   verified_at: '2026-05-04T00:00:00.000Z',
   manualVerification: {

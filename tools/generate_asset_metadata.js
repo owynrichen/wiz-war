@@ -136,6 +136,7 @@ async function buildAssetMetadata() {
       school: deriveSchool(card),
       cost: deriveCost(card),
       canonical_text: card.canonicalEffectText ?? null,
+      imagePath: manifestEntry.image_path || card.imagePath || null,
       source: manifestEntry.source || card.source || 'assets_import',
       verified_at: verifiedAt,
       manualVerification: normalizeManualVerification(card),

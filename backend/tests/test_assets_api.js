@@ -51,6 +51,7 @@ async function createFixture() {
       id: 'asset-1',
       card_id: 'asset-1',
       name: 'Asset One',
+      imagePath: 'assets/raw/asset-1.png',
       verified_at: '2026-05-04T00:00:00.000Z',
       manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
     }
@@ -72,6 +73,7 @@ async function main() {
       id: 'asset-1',
       card_id: 'asset-1',
       name: 'Asset One',
+      imagePath: 'assets/raw/asset-1.png',
       verified_at: '2026-05-04T00:00:00.000Z',
       manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
     }]);
@@ -81,6 +83,10 @@ async function main() {
     assert.deepStrictEqual(JSON.parse(res.body), { ok: true });
 
     res = await request(server, 'GET', '/api/assets/asset-1/image');
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body, 'PNG');
+
+    res = await request(server, 'GET', '/api/assets/asset-1-png/image');
     assert.strictEqual(res.status, 200);
     assert.strictEqual(res.body, 'PNG');
 
@@ -97,6 +103,24 @@ async function main() {
     assert.strictEqual(res.status, 400);
   } finally {
     server.close();
+  }
+
+  // Every generated asset metadata imagePath should resolve to a file on disk.
+  {
+    const metadata = JSON.parse(fs.readFileSync(path.join('/home/owyn/code/wiz-war', 'data', 'assets_metadata.json'), 'utf8'));
+    for (const item of metadata) {
+      if (!item.imagePath) continue;
+      const abs = path.join('/home/owyn/code/wiz-war', item.imagePath);
+      assert.ok(fs.existsSync(abs), `missing imagePath on disk: ${item.imagePath}`);
+    }
+  }
+
+  // Canonical metadata image routes should resolve with and without the -png suffix.
+  {
+    const liveRoot = '/home/owyn/code/wiz-war';
+    const previewAsset = JSON.parse(fs.readFileSync(path.join(liveRoot, 'data', 'assets_metadata.json'), 'utf8')).find(item => item.id === 'alchemy-acid-bath-2-png');
+    assert.ok(previewAsset, 'expected acid bath preview asset');
+    assert.ok(previewAsset.imagePath && fs.existsSync(path.join(liveRoot, previewAsset.imagePath)), `missing preview image: ${previewAsset.imagePath}`);
   }
 
   // Missing manifest should fall back to an empty list.

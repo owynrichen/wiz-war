@@ -10,6 +10,7 @@ const assets = [
     school: 'Mentalism',
     cost: 2,
     canonical_text: 'Loaded text',
+    imagePath: 'assets/cards/Mentalism/Loaded Asset.png',
     source: 'demo',
     verified_at: '2026-05-04T00:00:00.000Z',
     manualVerification: {
