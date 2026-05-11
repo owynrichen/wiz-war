@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AssetMetadata } from './MetadataEditor';
+import Scene3D from './Scene3D';
 
 type Props = {
   asset: AssetMetadata;
@@ -41,33 +42,29 @@ export default function CardPreview3D({ asset }: Props) {
   const imageSrc = asset.id ? `/api/assets/${encodeURIComponent(asset.id)}/image` : null;
 
   return (
-    <section style={{ display: 'grid', gap: 12 }}>
-      <div style={{ fontSize: 12, color: '#666' }}>3D card preview</div>
-      <button
-        type="button"
-        onClick={() => setFlipped((current) => !current)}
-        style={{
-          alignSelf: 'start',
-          padding: '6px 10px',
-          borderRadius: 999,
-          border: '1px solid #bbb',
-          background: '#fff',
-        }}
-      >
-        {flipped ? 'Show front' : 'Show back'}
-      </button>
+    <Scene3D
+      title="3D card preview"
+      description="Shared scene shell for the editor and the in-game renderer."
+      controls={
+        <button
+          type="button"
+          onClick={() => setFlipped((current) => !current)}
+          style={{
+            padding: '6px 10px',
+            borderRadius: 999,
+            border: '1px solid #bbb',
+            background: '#fff',
+          }}
+        >
+          {flipped ? 'Show front' : 'Show back'}
+        </button>
+      }
+    >
       <div
-        style={{
-          perspective: '1600px',
-          width: '100%',
-          maxWidth: 360,
-        }}
-      >
-        <div
         style={{
           position: 'relative',
           width: '100%',
-          aspectRatio: '5 / 7',
+          height: '100%',
           transformStyle: 'preserve-3d',
           transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           transition: 'transform 300ms ease',
@@ -100,8 +97,7 @@ export default function CardPreview3D({ asset }: Props) {
               </div>
             </div>
           </CardFace>
-        </div>
       </div>
-    </section>
+    </Scene3D>
   );
 }
