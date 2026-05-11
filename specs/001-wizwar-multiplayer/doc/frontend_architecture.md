@@ -89,6 +89,8 @@ flowchart TB
 - Owns visual composition, animation timing, and interaction affordances for the board scene.
 - Should be isolated from the rules engine so rendering can evolve independently of game logic.
 - Can also render editor-selected assets so the manifest editor can preview the same visual layer used in-game.
+- Treats card and prop visuals as scene descriptors backed by reusable mesh assets.
+- Loads mesh metadata from `assets/models/**/card.scene.json`-style catalogs so card geometry, textures, and transforms stay decoupled from component code.
 
 ### Shared Data Layer
 
@@ -159,6 +161,7 @@ flowchart TB
 - The 3D layer should consume normalized scene data from the game UI rather than querying the backend directly.
 - Asset art used in 3D scenes should come from the same canonical asset metadata and manifest pipeline as the editor.
 - The editor can feed selected asset data into the 3D layer for preview without duplicating scene logic.
+- Canonical asset metadata should carry model and texture references so the scene layer can render the same card mesh in-editor and in-game.
 
 ## Open Questions
 

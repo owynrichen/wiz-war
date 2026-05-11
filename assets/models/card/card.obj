@@ -1,0 +1,28 @@
+o SharedCard
+mtllib card.mtl
+
+v -0.5 0.0 0.035
+v 0.5 0.0 0.035
+v 0.5 1.0 0.035
+v -0.5 1.0 0.035
+v -0.5 0.0 -0.035
+v 0.5 0.0 -0.035
+v 0.5 1.0 -0.035
+v -0.5 1.0 -0.035
+
+vt 0.0 0.0
+vt 1.0 0.0
+vt 1.0 1.0
+vt 0.0 1.0
+
+usemtl CardFront
+f 1/1 2/2 3/3 4/4
+
+usemtl CardBack
+f 6/2 5/1 8/4 7/3
+
+usemtl CardEdge
+f 5 6 2 1
+f 6 7 3 2
+f 7 8 4 3
+f 8 5 1 4

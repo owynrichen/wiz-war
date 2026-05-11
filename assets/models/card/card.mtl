@@ -1,0 +1,10 @@
+newmtl CardFront
+Kd 1.000 1.000 1.000
+map_Kd ../../cards/Shared/CardFront.png
+
+newmtl CardBack
+Kd 1.000 1.000 1.000
+map_Kd ../../boards/blue back.png
+
+newmtl CardEdge
+Kd 0.82 0.73 0.58

@@ -1,0 +1,12 @@
+{
+  "id": "shared-card",
+  "label": "Shared Card Mesh",
+  "modelPath": "assets/models/card/card.glb",
+  "textures": {
+    "front": "imagePath",
+    "back": "assets/boards/blue back.png"
+  },
+  "scale": [1, 1, 1],
+  "rotation": [0, 0, 0],
+  "notes": "Use the same mesh in editor previews and game scenes. Front texture comes from canonical asset metadata; the back texture is the shared deck back art."
+}

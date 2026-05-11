@@ -10,6 +10,9 @@
     "school": {"type": ["string", "null"]},
     "cost": {"type": ["integer", "null"], "minimum": 0},
     "canonical_text": {"type": ["string", "null"]},
+    "modelPath": {"type": ["string", "null"]},
+    "frontTexturePath": {"type": ["string", "null"]},
+    "backTexturePath": {"type": ["string", "null"]},
     "source": {"type": ["string", "null"]},
     "verified_at": {"type": "string", "format": "date-time"},
     "manualVerification": {

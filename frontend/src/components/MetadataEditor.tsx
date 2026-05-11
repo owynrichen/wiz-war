@@ -13,6 +13,9 @@ export type AssetMetadata = {
   cost: number | null;
   canonical_text: string | null;
   imagePath: string | null;
+  modelPath?: string | null;
+  frontTexturePath?: string | null;
+  backTexturePath?: string | null;
   source: string | null;
   verified_at: string;
   manualVerification: ManualVerification;

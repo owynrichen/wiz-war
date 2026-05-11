@@ -50,6 +50,7 @@ flowchart LR
 | `data/assets_metadata.json` | `Asset` metadata | Stores reviewed asset fields used by UI, validation, and release preparation. |
 | `data/cards.json` | Card definition input | Supplies normalized card names, school, and transcription-derived effect text. |
 | `assets/boards/*` | Board definition input | Supplies board identity and image references for match setup and previews. |
+| `assets/models/**/card.scene.json` | Scene catalog input | Maps canonical asset metadata to reusable 3D meshes and texture slots. |
 | `specs/001-wizwar-multiplayer/sources/*` | Canonical reference corpus | Provides the extracted rules text, OCR text, and supporting review material. |
 
 ## Engine-Facing Contracts
@@ -62,6 +63,9 @@ flowchart LR
 - `school`: card school or category
 - `cost`: numeric cost when applicable
 - `canonical_text`: normalized card text for rules processing
+- `modelPath`: reusable 3D mesh path for scene rendering
+- `frontTexturePath`: canonical front-face texture override when the mesh needs a direct image reference
+- `backTexturePath`: shared back-face texture path for the card back material
 - `source`: provenance reference back to the reviewed source set
 - `verified_at`: timestamp for the current canonical record
 - `manualVerification`: audit trail for reviewer confirmation
@@ -92,6 +96,7 @@ flowchart LR
 - Persists the updated canonical record.
 - Writes a verification file for auditability.
 - Exposes the reviewed metadata to the UI.
+- Keeps model and texture references aligned with the render catalog so reviewer edits do not desync scene assets.
 
 ### Rules engine
 
