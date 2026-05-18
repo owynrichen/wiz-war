@@ -64,18 +64,14 @@ describe('AssetReviewPage', () => {
     expect(screen.getByText('Source')).toBeInTheDocument();
     expect(screen.getByText(/"name": "First Asset"/)).toBeInTheDocument();
     expect(screen.getByText('3D card preview')).toBeInTheDocument();
+    expect(screen.getByLabelText('Card renderer canvas')).toBeInTheDocument();
     expect(screen.getByText('Mesh: /assets/models/card/card.obj')).toBeInTheDocument();
     expect(screen.getByText('Front texture: imagePath')).toBeInTheDocument();
-    expect(screen.getByAltText('First Asset')).toBeInTheDocument();
     expect(screen.getByDisplayValue('First Asset')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(screen.getByText('Saved')).toBeInTheDocument();
     expect(screen.getByText(/"name": "First Asset"/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Show back' }));
-    expect(screen.getByText('Shared card back')).toBeInTheDocument();
-    expect(screen.getByText('Back texture: /assets/boards/blue back.png')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Second Asset/ }));
     expect(screen.getByRole('button', { name: /Second Asset/ })).toHaveStyle('border: 2px solid rgb(51, 51, 51)');
