@@ -46,6 +46,19 @@ async function createFixture() {
     properties: { name: { type: 'string' } },
     additionalProperties: true
   }));
+  fs.writeFileSync(path.join(root, 'data', 'cards.json'), JSON.stringify([
+    {
+      id: 'asset-1',
+      card_id: 'asset-1',
+      name: 'Asset One',
+      imagePath: 'assets/raw/asset-1.png',
+      transcriptionConfidence: 0.88,
+      notes: 'fixture card',
+      canonicalEffectText: 'Deal 1 damage.',
+      canonical_text: 'Deal 1 damage.',
+      parsedEffectAST: { type: 'Damage', amount: 1 }
+    }
+  ]));
   fs.writeFileSync(path.join(root, 'data', 'assets_metadata.json'), JSON.stringify([
     {
       id: 'asset-1',
@@ -85,6 +98,12 @@ async function main() {
     res = await request(server, 'GET', '/api/assets/asset-1/image');
     assert.strictEqual(res.status, 200);
     assert.strictEqual(res.body, 'PNG');
+
+    res = await request(server, 'GET', '/api/assets/asset-1/ocr');
+    assert.strictEqual(res.status, 200);
+    const ocr = JSON.parse(res.body);
+    assert.strictEqual(ocr.id, 'asset-1');
+    assert.strictEqual(ocr.canonicalEffectText, 'Deal 1 damage.');
 
     res = await request(server, 'GET', '/api/assets/asset-1-png/image');
     assert.strictEqual(res.status, 200);
@@ -161,7 +180,10 @@ async function main() {
     fs.writeFileSync(path.join(schemaRoot, 'assets', 'manifest.json'), JSON.stringify([]));
     const schemaServer = createApp({ root: schemaRoot }).listen(0);
     try {
+      const originalError = console.error;
+      console.error = () => {};
       const res = await request(schemaServer, 'POST', '/api/assets/asset-2/metadata', { name: 'Card Name' });
+      console.error = originalError;
       assert.strictEqual(res.status, 500);
     } finally {
       schemaServer.close();

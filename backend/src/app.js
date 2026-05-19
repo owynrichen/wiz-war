@@ -41,6 +41,14 @@ function createApp(options = {}) {
     }
   }
 
+  function loadCards() {
+    try {
+      return JSON.parse(fs.readFileSync(cardsPath, 'utf8'));
+    } catch (err) {
+      return [];
+    }
+  }
+
   function findAssetMetadataImage(id) {
     const items = loadAssetsMetadata();
     const normalized = id.replace(/-png$/i, '');
@@ -73,6 +81,26 @@ function createApp(options = {}) {
     });
 
     return match ? path.join(rawDir, match) : null;
+  }
+
+  function findCardRecord(id) {
+    const cards = loadCards();
+    const normalized = id.replace(/-png$/i, '');
+    const withSuffix = `${normalized}-png`;
+    return cards.find(card => {
+      const ids = [card.id, card.card_id];
+      return ids.includes(id) || ids.includes(normalized) || ids.includes(withSuffix);
+    }) || null;
+  }
+
+  function findAssetMetadataRecord(id) {
+    const items = loadAssetsMetadata();
+    const normalized = id.replace(/-png$/i, '');
+    const withSuffix = `${normalized}-png`;
+    return items.find(item => {
+      const ids = [item.id, item.card_id];
+      return ids.includes(id) || ids.includes(normalized) || ids.includes(withSuffix);
+    }) || null;
   }
 
   function saveAssetsMetadata(items) {
@@ -109,6 +137,26 @@ function createApp(options = {}) {
     const abs = path.join(root, entry.image_path);
     if (!fs.existsSync(abs)) return res.status(404).json({ error: 'image file missing on disk', path: entry.image_path });
     res.sendFile(abs);
+  });
+
+  app.get('/api/assets/:id/ocr', (req, res) => {
+    const card = findCardRecord(req.params.id);
+    const asset = findAssetMetadataRecord(req.params.id);
+    if (!card && !asset) return res.status(404).json({ error: 'card not found' });
+
+    const source = card || asset;
+
+    res.json({
+      id: source.id,
+      card_id: source.card_id || source.id,
+      name: source.name || null,
+      imagePath: source.imagePath || null,
+      transcriptionConfidence: source.transcriptionConfidence ?? null,
+      notes: source.notes ?? null,
+      canonicalEffectText: source.canonicalEffectText ?? null,
+      canonical_text: source.canonical_text ?? null,
+      parsedEffectAST: source.parsedEffectAST ?? null,
+    });
   });
 
   app.post('/api/assets/:id/metadata', (req, res) => {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import CardPreview3D from './CardPreview3D';
+import OcrCompare from './OcrCompare';
 import MetadataEditor, { AssetMetadata } from './MetadataEditor';
 
 type Props = {
@@ -130,6 +131,8 @@ export default function AssetReviewPage({ assets }: Props) {
 
         <div style={{ display: 'grid', gap: 20 }}>
           <AssetPreview asset={selectedAsset} />
+
+          <OcrCompare assetId={selectedAsset.id} />
 
           <CardPreview3D asset={selectedAsset} />
 

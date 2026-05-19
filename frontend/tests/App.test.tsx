@@ -25,7 +25,16 @@ const assets = [
 
 describe('App', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(assets), { status: 200 })) as never);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input) => {
+        const url = String(input);
+        if (url.includes('/ocr')) {
+          return new Response(JSON.stringify({ id: 'asset-1', card_id: 'asset-1', name: 'Loaded Asset', canonicalEffectText: 'Loaded OCR text', canonical_text: 'Loaded text', transcriptionConfidence: 1, notes: null, imagePath: null, parsedEffectAST: null }), { status: 200 });
+        }
+        return new Response(JSON.stringify(assets), { status: 200 });
+      }) as never
+    );
   });
 
   it('renders the project title and local run hint', () => {
@@ -43,5 +52,13 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Game UI' })).toBeInTheDocument();
     expect(screen.getByLabelText('Shared card scene')).toBeInTheDocument();
+  });
+
+  it('shows OCR compare data in the editor', async () => {
+    render(<App />);
+
+    expect(await screen.findByText('OCR compare')).toBeInTheDocument();
+    expect(screen.getByText('Loaded OCR text')).toBeInTheDocument();
+    expect(screen.getByText('Canonical text:')).toBeInTheDocument();
   });
 });
