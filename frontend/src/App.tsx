@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AssetReviewPage from './components/AssetReviewPage';
+import GameShell from './components/GameShell';
 import { AssetMetadata } from './components/MetadataEditor';
 
 const initialAsset: AssetMetadata = {
@@ -22,6 +23,7 @@ const initialAsset: AssetMetadata = {
 export default function App() {
   const [assets, setAssets] = useState<AssetMetadata[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<'editor' | 'game'>('editor');
 
   useEffect(() => {
     let alive = true;
@@ -46,11 +48,23 @@ export default function App() {
 
   return (
     <main style={{ fontFamily: 'system-ui, sans-serif', padding: 24 }}>
-      <h1>Wiz War</h1>
-      <p>Frontend scaffold is ready.</p>
-      <p>Backend API requests will proxy to <code>/api</code>.</p>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <div>
+          <h1>Wiz War</h1>
+          <p>Frontend scaffold is ready.</p>
+          <p>Backend API requests will proxy to <code>/api</code>.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={() => setMode('editor')} disabled={mode === 'editor'}>
+            Editor
+          </button>
+          <button type="button" onClick={() => setMode('game')} disabled={mode === 'game'}>
+            Game
+          </button>
+        </div>
+      </div>
       {error ? <p role="alert">{error}</p> : null}
-      {assets ? <AssetReviewPage assets={assets} /> : <p>Loading assets...</p>}
+      {assets ? mode === 'editor' ? <AssetReviewPage assets={assets} /> : <GameShell /> : <p>Loading assets...</p>}
     </main>
   );
 }

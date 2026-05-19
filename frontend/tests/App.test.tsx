@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, vi } from 'vitest';
 import App from '../src/App';
 
@@ -32,5 +33,15 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Wiz War' })).toBeInTheDocument();
     expect(screen.getByText(/Loading assets/i)).toBeInTheDocument();
+  });
+
+  it('switches to the game shell', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Game' }));
+
+    expect(screen.getByRole('heading', { name: 'Game UI' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Shared card scene')).toBeInTheDocument();
   });
 });
