@@ -156,4 +156,43 @@ describe('App', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load assets (500)');
   });
+
+  it('surfaces a backend 502 when assets fail to load through the proxy', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input) => {
+        const url = String(input);
+        if (url.includes('/assets')) {
+          return new Response('bad gateway', { status: 502 });
+        }
+        return new Response(JSON.stringify({ id: 'asset-1', card_id: 'asset-1', name: 'Loaded Asset', canonicalEffectText: 'Loaded OCR text', canonical_text: 'Loaded text', transcriptionConfidence: 1, notes: null, imagePath: null, parsedEffectAST: null }), { status: 200 });
+      }) as never
+    );
+
+    render(<App />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('the frontend proxy could not reach the backend');
+  });
+
+  it('retries once after a transient backend 502', async () => {
+    let assetCalls = 0;
+    const fetchMock = vi.fn(async (input) => {
+      const url = String(input);
+      if (url === '/api/assets') {
+        assetCalls += 1;
+        if (assetCalls === 1) {
+          return new Response('bad gateway', { status: 502 });
+        }
+        return new Response(JSON.stringify(assets), { status: 200 });
+      }
+      return new Response(JSON.stringify({ id: 'asset-1', card_id: 'asset-1', name: 'Loaded Asset', canonicalEffectText: 'Loaded OCR text', canonical_text: 'Loaded text', transcriptionConfidence: 1, notes: null, imagePath: null, parsedEffectAST: null }), { status: 200 });
+    }) as never;
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+
+    expect((await screen.findAllByText('Loaded Asset')).length).toBeGreaterThan(0);
+    expect(assetCalls).toBe(2);
+  });
 });

@@ -25,21 +25,35 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<'editor' | 'game'>('editor');
 
+  async function loadAssets() {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await fetch('/api/assets');
+      if (response.ok) {
+        const next = (await response.json()) as AssetMetadata[];
+        setAssets(next);
+        return;
+      }
+
+      if (response.status !== 502 || attempt === 1) {
+        throw new Error(formatAssetLoadError(response.status));
+      }
+    }
+  }
+
+  function formatAssetLoadError(status: number) {
+    if (status === 502) {
+      return 'Failed to load assets: the frontend proxy could not reach the backend. Check that the backend is running on 127.0.0.1:8081. (502)';
+    }
+
+    return `Failed to load assets (${status})`;
+  }
+
   useEffect(() => {
     let alive = true;
 
-    async function loadAssets() {
-      try {
-        const response = await fetch('/api/assets');
-        if (!response.ok) throw new Error(`Failed to load assets (${response.status})`);
-        const next = (await response.json()) as AssetMetadata[];
-        if (alive) setAssets(next);
-      } catch (err) {
-        if (alive) setError(err instanceof Error ? err.message : 'Failed to load assets');
-      }
-    }
-
-    loadAssets();
+    loadAssets().catch((err) => {
+      if (alive) setError(err instanceof Error ? err.message : 'Failed to load assets');
+    });
 
     return () => {
       alive = false;
