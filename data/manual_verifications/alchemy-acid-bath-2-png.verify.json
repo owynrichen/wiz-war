@@ -1,0 +1,23 @@
+{
+  "cardId": "alchemy-acid-bath-2-png",
+  "metadata": {
+    "id": "alchemy-acid-bath-2-png",
+    "card_id": "alchemy-acid-bath-2-png",
+    "name": "Acid Bath 2",
+    "school": "Alchemy",
+    "cost": 3,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-09T19:52:23.173Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": "data/manual_verifications/alchemy-acid-bath-2-png.verify.json"
+    }
+  },
+  "verified_at": null,
+  "verified_by": null,
+  "notes": null,
+  "verifyPath": "data/manual_verifications/alchemy-acid-bath-2-png.verify.json"
+}

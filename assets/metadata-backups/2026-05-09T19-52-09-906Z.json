@@ -1,0 +1,4772 @@
+[
+  {
+    "id": "alchemy-acid-bath-2-png",
+    "card_id": "alchemy-acid-bath-2-png",
+    "name": "Acid Bath 2",
+    "school": "Alchemy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-09T19:51:39.829Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": "data/manual_verifications/alchemy-acid-bath-2-png.verify.json"
+    }
+  },
+  {
+    "id": "alchemy-acid-bath-png",
+    "card_id": "alchemy-acid-bath-png",
+    "name": "Acid Bath",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-add-png",
+    "card_id": "alchemy-add-png",
+    "name": "Add",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-bloodshard-png",
+    "card_id": "alchemy-bloodshard-png",
+    "name": "Bloodshard",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-boomstone-2-png",
+    "card_id": "alchemy-boomstone-2-png",
+    "name": "Boomstone 2",
+    "school": "Alchemy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-boomstone-3-png",
+    "card_id": "alchemy-boomstone-3-png",
+    "name": "Boomstone 3",
+    "school": "Alchemy",
+    "cost": 3,
+    "canonical_text": "Deal 3 damage to targets in a tile and adjacent tiles.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/alchemy-boomstone-3-png.verify.json"
+    }
+  },
+  {
+    "id": "alchemy-boomstone-png",
+    "card_id": "alchemy-boomstone-png",
+    "name": "Boomstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-brainstone-png",
+    "card_id": "alchemy-brainstone-png",
+    "name": "Brainstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-energy-4-png",
+    "card_id": "alchemy-energy-4-png",
+    "name": "Energy 4",
+    "school": "Alchemy",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-energy-5-png",
+    "card_id": "alchemy-energy-5-png",
+    "name": "Energy 5",
+    "school": "Alchemy",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-fool-s-gold-png",
+    "card_id": "alchemy-fool-s-gold-png",
+    "name": "Fool's Gold",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-homunculus-png",
+    "card_id": "alchemy-homunculus-png",
+    "name": "Homunculus",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-lifestone-png",
+    "card_id": "alchemy-lifestone-png",
+    "name": "Lifestone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-mightstone-png",
+    "card_id": "alchemy-mightstone-png",
+    "name": "Mightstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-null-powder-png",
+    "card_id": "alchemy-null-powder-png",
+    "name": "Null Powder",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-powerstone-2-png",
+    "card_id": "alchemy-powerstone-2-png",
+    "name": "Powerstone 2",
+    "school": "Alchemy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-powerstone-png",
+    "card_id": "alchemy-powerstone-png",
+    "name": "Powerstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-speedstone-2-png",
+    "card_id": "alchemy-speedstone-2-png",
+    "name": "Speedstone 2",
+    "school": "Alchemy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-speedstone-png",
+    "card_id": "alchemy-speedstone-png",
+    "name": "Speedstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-spellstone-png",
+    "card_id": "alchemy-spellstone-png",
+    "name": "Spellstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-stone-dead-png",
+    "card_id": "alchemy-stone-dead-png",
+    "name": "Stone Dead",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-universal-solvent-2-png",
+    "card_id": "alchemy-universal-solvent-2-png",
+    "name": "Universal Solvent 2",
+    "school": "Alchemy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-universal-solvent-png",
+    "card_id": "alchemy-universal-solvent-png",
+    "name": "Universal Solvent",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "alchemy-visionstone-png",
+    "card_id": "alchemy-visionstone-png",
+    "name": "Visionstone",
+    "school": "Alchemy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-around-the-corner-png",
+    "card_id": "cantrip-around-the-corner-png",
+    "name": "Around the Corner",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-create-wall-png",
+    "card_id": "cantrip-create-wall-png",
+    "name": "Create Wall",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-destroy-wall-png",
+    "card_id": "cantrip-destroy-wall-png",
+    "name": "Destroy Wall",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Destroy Wall'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-dispel-png",
+    "card_id": "cantrip-dispel-png",
+    "name": "Dispel",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-drop-object-png",
+    "card_id": "cantrip-drop-object-png",
+    "name": "Drop Object",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-energy-6-png",
+    "card_id": "cantrip-energy-6-png",
+    "name": "Energy 6",
+    "school": "Cantrip",
+    "cost": 6,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/cantrip-energy-6-png.verify.json"
+    }
+  },
+  {
+    "id": "cantrip-full-shield-png",
+    "card_id": "cantrip-full-shield-png",
+    "name": "Full Shield",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-large-rock-png",
+    "card_id": "cantrip-large-rock-png",
+    "name": "Large Rock",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-negate-neutral-png",
+    "card_id": "cantrip-negate-neutral-png",
+    "name": "Negate Neutral",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/cantrip-negate-neutral-png.verify.json"
+    }
+  },
+  {
+    "id": "cantrip-pick-lock-png",
+    "card_id": "cantrip-pick-lock-png",
+    "name": "Pick Lock",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-rotate-sector-png",
+    "card_id": "cantrip-rotate-sector-png",
+    "name": "Rotate Sector",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "cantrip-zot-png",
+    "card_id": "cantrip-zot-png",
+    "name": "Zot!",
+    "school": "Cantrip",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-chaos-claws-2-png",
+    "card_id": "chaos-chaos-claws-2-png",
+    "name": "Chaos Claws 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-chaos-claws-png",
+    "card_id": "chaos-chaos-claws-png",
+    "name": "Chaos Claws",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-chaos-shards-2-png",
+    "card_id": "chaos-chaos-shards-2-png",
+    "name": "Chaos Shards 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-chaos-shards-png",
+    "card_id": "chaos-chaos-shards-png",
+    "name": "Chaos Shards",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-dematerialize-2-png",
+    "card_id": "chaos-dematerialize-2-png",
+    "name": "Dematerialize 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-dematerialize-png",
+    "card_id": "chaos-dematerialize-png",
+    "name": "Dematerialize",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-dispelport-png",
+    "card_id": "chaos-dispelport-png",
+    "name": "Dispelport",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-flux-shield-png",
+    "card_id": "chaos-flux-shield-png",
+    "name": "Flux Shield",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-mind-meld-png",
+    "card_id": "chaos-mind-meld-png",
+    "name": "Mind Meld",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Mind Meld'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-nevermind-2-png",
+    "card_id": "chaos-nevermind-2-png",
+    "name": "Nevermind 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-nevermind-png",
+    "card_id": "chaos-nevermind-png",
+    "name": "Nevermind",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-prismatic-bolt-2-png",
+    "card_id": "chaos-prismatic-bolt-2-png",
+    "name": "Prismatic Bolt 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-prismatic-bolt-png",
+    "card_id": "chaos-prismatic-bolt-png",
+    "name": "Prismatic Bolt",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-prismatic-mist-2-png",
+    "card_id": "chaos-prismatic-mist-2-png",
+    "name": "Prismatic Mist 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-prismatic-mist-png",
+    "card_id": "chaos-prismatic-mist-png",
+    "name": "Prismatic Mist",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-prismatic-storm-2-png",
+    "card_id": "chaos-prismatic-storm-2-png",
+    "name": "Prismatic Storm 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-prismatic-storm-png",
+    "card_id": "chaos-prismatic-storm-png",
+    "name": "Prismatic Storm",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-random-energy-2-2-png",
+    "card_id": "chaos-random-energy-2-2-png",
+    "name": "Random Energy +2 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/chaos-random-energy-2-2-png.verify.json"
+    }
+  },
+  {
+    "id": "chaos-random-energy-2-3-png",
+    "card_id": "chaos-random-energy-2-3-png",
+    "name": "Random Energy +2 3",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-random-energy-2-png",
+    "card_id": "chaos-random-energy-2-png",
+    "name": "Random Energy +2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": "Effect derived from card name 'Random Energy +2'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-random-energy-3-png",
+    "card_id": "chaos-random-energy-3-png",
+    "name": "Random Energy +3",
+    "school": "Chaos",
+    "cost": 3,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-second-sight-2-png",
+    "card_id": "chaos-second-sight-2-png",
+    "name": "Second Sight 2",
+    "school": "Chaos",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-second-sight-png",
+    "card_id": "chaos-second-sight-png",
+    "name": "Second Sight",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "chaos-yank-png",
+    "card_id": "chaos-yank-png",
+    "name": "Yank!",
+    "school": "Chaos",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-around-the-corner-png",
+    "card_id": "conjuring-around-the-corner-png",
+    "name": "Around the Corner",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-booby-trap-png",
+    "card_id": "conjuring-booby-trap-png",
+    "name": "Booby Trap",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-create-door-png",
+    "card_id": "conjuring-create-door-png",
+    "name": "Create Door",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-create-wall-png",
+    "card_id": "conjuring-create-wall-png",
+    "name": "Create Wall",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-dispel-png",
+    "card_id": "conjuring-dispel-png",
+    "name": "Dispel",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-dust-cloud-png",
+    "card_id": "conjuring-dust-cloud-png",
+    "name": "Dust Cloud",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-energy-4-2-png",
+    "card_id": "conjuring-energy-4-2-png",
+    "name": "Energy 4 2",
+    "school": "Conjuring",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/conjuring-energy-4-2-png.verify.json"
+    }
+  },
+  {
+    "id": "conjuring-energy-4-png",
+    "card_id": "conjuring-energy-4-png",
+    "name": "Energy 4",
+    "school": "Conjuring",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-energy-5-png",
+    "card_id": "conjuring-energy-5-png",
+    "name": "Energy 5",
+    "school": "Conjuring",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-fire-darts-png",
+    "card_id": "conjuring-fire-darts-png",
+    "name": "Fire Darts",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-glue-png",
+    "card_id": "conjuring-glue-png",
+    "name": "Glue",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-handful-of-tacks-png",
+    "card_id": "conjuring-handful-of-tacks-png",
+    "name": "Handful of Tacks",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-ka-bong-2-png",
+    "card_id": "conjuring-ka-bong-2-png",
+    "name": "Ka-Bong! 2",
+    "school": "Conjuring",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-ka-bong-png",
+    "card_id": "conjuring-ka-bong-png",
+    "name": "Ka-Bong!",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-negate-neutral-png",
+    "card_id": "conjuring-negate-neutral-png",
+    "name": "Negate Neutral",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/conjuring-negate-neutral-png.verify.json"
+    }
+  },
+  {
+    "id": "conjuring-rosebush-2-png",
+    "card_id": "conjuring-rosebush-2-png",
+    "name": "Rosebush 2",
+    "school": "Conjuring",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-rosebush-png",
+    "card_id": "conjuring-rosebush-png",
+    "name": "Rosebush",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-shield-2-png",
+    "card_id": "conjuring-shield-2-png",
+    "name": "Shield 2",
+    "school": "Conjuring",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-shield-png",
+    "card_id": "conjuring-shield-png",
+    "name": "Shield",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": "Apply shield to target that prevents next N damage (consumed on damage).",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-swap-png",
+    "card_id": "conjuring-swap-png",
+    "name": "Swap",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-thornbush-2-png",
+    "card_id": "conjuring-thornbush-2-png",
+    "name": "Thornbush 2",
+    "school": "Conjuring",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-thornbush-png",
+    "card_id": "conjuring-thornbush-png",
+    "name": "Thornbush",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-wall-of-earth-png",
+    "card_id": "conjuring-wall-of-earth-png",
+    "name": "Wall of Earth",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "conjuring-ward-png",
+    "card_id": "conjuring-ward-png",
+    "name": "Ward",
+    "school": "Conjuring",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-adrenaline-png",
+    "card_id": "draconic-adrenaline-png",
+    "name": "Adrenaline",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-dragon-scales-2-png",
+    "card_id": "draconic-dragon-scales-2-png",
+    "name": "Dragon Scales 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-dragon-scales-png",
+    "card_id": "draconic-dragon-scales-png",
+    "name": "Dragon Scales",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Dragon Scales'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-fearsome-bite-2-png",
+    "card_id": "draconic-fearsome-bite-2-png",
+    "name": "Fearsome Bite 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-fearsome-bite-png",
+    "card_id": "draconic-fearsome-bite-png",
+    "name": "Fearsome Bite",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-flame-breath-2-png",
+    "card_id": "draconic-flame-breath-2-png",
+    "name": "Flame Breath 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": "Effect derived from card name 'Flame Breath 2'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-flame-breath-png",
+    "card_id": "draconic-flame-breath-png",
+    "name": "Flame Breath",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-flash-energy-4-png",
+    "card_id": "draconic-flash-energy-4-png",
+    "name": "Flash Energy 4",
+    "school": "Draconic",
+    "cost": 4,
+    "canonical_text": "Provide 4 energy immediately (flash).",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-4-png.verify.json"
+    }
+  },
+  {
+    "id": "draconic-flash-energy-5-2-png",
+    "card_id": "draconic-flash-energy-5-2-png",
+    "name": "Flash Energy 5 2",
+    "school": "Draconic",
+    "cost": 5,
+    "canonical_text": "Provide 5 energy immediately (flash).",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-5-2-png.verify.json"
+    }
+  },
+  {
+    "id": "draconic-flash-energy-5-png",
+    "card_id": "draconic-flash-energy-5-png",
+    "name": "Flash Energy 5",
+    "school": "Draconic",
+    "cost": 5,
+    "canonical_text": "Provide 5 energy immediately (flash).",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-5-png.verify.json"
+    }
+  },
+  {
+    "id": "draconic-flash-energy-6-png",
+    "card_id": "draconic-flash-energy-6-png",
+    "name": "Flash Energy 6",
+    "school": "Draconic",
+    "cost": 6,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-6-png.verify.json"
+    }
+  },
+  {
+    "id": "draconic-magic-resistance-2-png",
+    "card_id": "draconic-magic-resistance-2-png",
+    "name": "Magic Resistance 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-magic-resistance-png",
+    "card_id": "draconic-magic-resistance-png",
+    "name": "Magic Resistance",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Magic Resistance'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-planar-call-png",
+    "card_id": "draconic-planar-call-png",
+    "name": "Planar Call",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-raking-talons-2-png",
+    "card_id": "draconic-raking-talons-2-png",
+    "name": "Raking Talons 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-raking-talons-png",
+    "card_id": "draconic-raking-talons-png",
+    "name": "Raking Talons",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-regenation-2-png",
+    "card_id": "draconic-regenation-2-png",
+    "name": "Regenation 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-regeneration-png",
+    "card_id": "draconic-regeneration-png",
+    "name": "Regeneration",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-summon-drake-png",
+    "card_id": "draconic-summon-drake-png",
+    "name": "Summon Drake",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-tail-slap-2-png",
+    "card_id": "draconic-tail-slap-2-png",
+    "name": "Tail Slap 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-tail-slap-png",
+    "card_id": "draconic-tail-slap-png",
+    "name": "Tail Slap",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Tail Slap'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-treasure-lust-png",
+    "card_id": "draconic-treasure-lust-png",
+    "name": "Treasure Lust",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Treasure Lust'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-winged-strike-2-png",
+    "card_id": "draconic-winged-strike-2-png",
+    "name": "Winged Strike 2",
+    "school": "Draconic",
+    "cost": 2,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "draconic-winged-strike-png",
+    "card_id": "draconic-winged-strike-png",
+    "name": "Winged Strike",
+    "school": "Draconic",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Winged Strike'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-create-wall-2-png",
+    "card_id": "elemental-create-wall-2-png",
+    "name": "Create Wall 2",
+    "school": "Elemental",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-create-wall-png",
+    "card_id": "elemental-create-wall-png",
+    "name": "Create Wall",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-destroy-wall-png",
+    "card_id": "elemental-destroy-wall-png",
+    "name": "Destroy Wall",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-energy-4-2-png",
+    "card_id": "elemental-energy-4-2-png",
+    "name": "Energy 4 2",
+    "school": "Elemental",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-energy-4-png",
+    "card_id": "elemental-energy-4-png",
+    "name": "Energy 4",
+    "school": "Elemental",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-energy-5-png",
+    "card_id": "elemental-energy-5-png",
+    "name": "Energy 5",
+    "school": "Elemental",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-fire-cloak-png",
+    "card_id": "elemental-fire-cloak-png",
+    "name": "Fire Cloak",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": "Apply defensive status (reduces incoming magic damage or increases armor).",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-fireball-2-png",
+    "card_id": "elemental-fireball-2-png",
+    "name": "Fireball 2",
+    "school": "Elemental",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-fireball-3-png",
+    "card_id": "elemental-fireball-3-png",
+    "name": "Fireball 3",
+    "school": "Elemental",
+    "cost": 3,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-fireball-png",
+    "card_id": "elemental-fireball-png",
+    "name": "Fireball",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": "Deal 3 damage to all targets in target tile and adjacent tiles.",
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-flood-png",
+    "card_id": "elemental-flood-png",
+    "name": "Flood",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-fog-png",
+    "card_id": "elemental-fog-png",
+    "name": "Fog",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-lightning-bolt-2-png",
+    "card_id": "elemental-lightning-bolt-2-png",
+    "name": "Lightning Bolt 2",
+    "school": "Elemental",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-lightning-bolt-png",
+    "card_id": "elemental-lightning-bolt-png",
+    "name": "Lightning Bolt",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-mist-body-png",
+    "card_id": "elemental-mist-body-png",
+    "name": "Mist Body",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-stone-block-png",
+    "card_id": "elemental-stone-block-png",
+    "name": "Stone Block",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-stone-spikes-png",
+    "card_id": "elemental-stone-spikes-png",
+    "name": "Stone Spikes",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-wall-of-earth-2-png",
+    "card_id": "elemental-wall-of-earth-2-png",
+    "name": "Wall of Earth 2",
+    "school": "Elemental",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-wall-of-earth-png",
+    "card_id": "elemental-wall-of-earth-png",
+    "name": "Wall of Earth",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-wall-of-fire-png",
+    "card_id": "elemental-wall-of-fire-png",
+    "name": "Wall of Fire",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-waterbolt-2-png",
+    "card_id": "elemental-waterbolt-2-png",
+    "name": "Waterbolt 2",
+    "school": "Elemental",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-waterbolt-png",
+    "card_id": "elemental-waterbolt-png",
+    "name": "Waterbolt",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-windrider-2-png",
+    "card_id": "elemental-windrider-2-png",
+    "name": "Windrider 2",
+    "school": "Elemental",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "elemental-windrider-png",
+    "card_id": "elemental-windrider-png",
+    "name": "Windrider",
+    "school": "Elemental",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-beguile-png",
+    "card_id": "hexcraft-beguile-png",
+    "name": "Beguile",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-counter-curse-png",
+    "card_id": "hexcraft-counter-curse-png",
+    "name": "Counter Curse",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-curse-of-fire-2-png",
+    "card_id": "hexcraft-curse-of-fire-2-png",
+    "name": "Curse of Fire 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-curse-of-fire-png",
+    "card_id": "hexcraft-curse-of-fire-png",
+    "name": "Curse of Fire",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-curse-of-ice-2-png",
+    "card_id": "hexcraft-curse-of-ice-2-png",
+    "name": "Curse of Ice 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-curse-of-ice-png",
+    "card_id": "hexcraft-curse-of-ice-png",
+    "name": "Curse of Ice",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-flash-energy-6-2-png",
+    "card_id": "hexcraft-flash-energy-6-2-png",
+    "name": "Flash Energy 6 2",
+    "school": "Hexcraft",
+    "cost": 6,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-flash-energy-6-3-png",
+    "card_id": "hexcraft-flash-energy-6-3-png",
+    "name": "Flash Energy 6 3",
+    "school": "Hexcraft",
+    "cost": 6,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-flash-energy-6-png",
+    "card_id": "hexcraft-flash-energy-6-png",
+    "name": "Flash Energy 6",
+    "school": "Hexcraft",
+    "cost": 6,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-flux-shield-png",
+    "card_id": "hexcraft-flux-shield-png",
+    "name": "Flux Shield",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-amensia-2-png",
+    "card_id": "hexcraft-hex-of-amensia-2-png",
+    "name": "Hex of Amensia 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-amnesia-png",
+    "card_id": "hexcraft-hex-of-amnesia-png",
+    "name": "Hex of Amnesia",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-lethargy-2-png",
+    "card_id": "hexcraft-hex-of-lethargy-2-png",
+    "name": "Hex of Lethargy 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-lethargy-png",
+    "card_id": "hexcraft-hex-of-lethargy-png",
+    "name": "Hex of Lethargy",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-pain-2-png",
+    "card_id": "hexcraft-hex-of-pain-2-png",
+    "name": "Hex of Pain 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-pain-png",
+    "card_id": "hexcraft-hex-of-pain-png",
+    "name": "Hex of Pain",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-teleportation-2-png",
+    "card_id": "hexcraft-hex-of-teleportation-2-png",
+    "name": "Hex of Teleportation 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-hex-of-teleportation-png",
+    "card_id": "hexcraft-hex-of-teleportation-png",
+    "name": "Hex of Teleportation",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-scourge-2-png",
+    "card_id": "hexcraft-scourge-2-png",
+    "name": "Scourge 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-scourge-png",
+    "card_id": "hexcraft-scourge-png",
+    "name": "Scourge",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-stunning-gaze-2-png",
+    "card_id": "hexcraft-stunning-gaze-2-png",
+    "name": "Stunning Gaze 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-stunning-gaze-png",
+    "card_id": "hexcraft-stunning-gaze-png",
+    "name": "Stunning Gaze",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-terrify-2-png",
+    "card_id": "hexcraft-terrify-2-png",
+    "name": "Terrify 2",
+    "school": "Hexcraft",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "hexcraft-terrify-png",
+    "card_id": "hexcraft-terrify-png",
+    "name": "Terrify",
+    "school": "Hexcraft",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-add-2-png",
+    "card_id": "mentalism-add-2-png",
+    "name": "Add 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-add-png",
+    "card_id": "mentalism-add-png",
+    "name": "Add",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-astral-projection-2-png",
+    "card_id": "mentalism-astral-projection-2-png",
+    "name": "Astral Projection 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-astral-projection-png",
+    "card_id": "mentalism-astral-projection-png",
+    "name": "Astral Projection",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-brain-burn-2-png",
+    "card_id": "mentalism-brain-burn-2-png",
+    "name": "Brain Burn 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-brain-burn-png",
+    "card_id": "mentalism-brain-burn-png",
+    "name": "Brain Burn",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-energy-4-png",
+    "card_id": "mentalism-energy-4-png",
+    "name": "Energy 4",
+    "school": "Mentalism",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-featherweight-png",
+    "card_id": "mentalism-featherweight-png",
+    "name": "Featherweight",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-meditate-2-png",
+    "card_id": "mentalism-meditate-2-png",
+    "name": "Meditate 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-meditate-png",
+    "card_id": "mentalism-meditate-png",
+    "name": "Meditate",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-mental-force-2-png",
+    "card_id": "mentalism-mental-force-2-png",
+    "name": "Mental Force 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-mental-force-png",
+    "card_id": "mentalism-mental-force-png",
+    "name": "Mental Force",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-pain-link-2-png",
+    "card_id": "mentalism-pain-link-2-png",
+    "name": "Pain Link 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-pain-link-png",
+    "card_id": "mentalism-pain-link-png",
+    "name": "Pain Link",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-pick-lock-png",
+    "card_id": "mentalism-pick-lock-png",
+    "name": "Pick Lock",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-powerthirst-2-png",
+    "card_id": "mentalism-powerthirst-2-png",
+    "name": "Powerthirst 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-powerthirst-png",
+    "card_id": "mentalism-powerthirst-png",
+    "name": "Powerthirst",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-psychic-storm-png",
+    "card_id": "mentalism-psychic-storm-png",
+    "name": "Psychic Storm",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-share-life-png",
+    "card_id": "mentalism-share-life-png",
+    "name": "Share Life",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-shatter-png",
+    "card_id": "mentalism-shatter-png",
+    "name": "Shatter",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-shield-png",
+    "card_id": "mentalism-shield-png",
+    "name": "Shield",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-teleport-png",
+    "card_id": "mentalism-teleport-png",
+    "name": "Teleport",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": "Instantly move caster to any unoccupied tile within range, ignoring movement restrictions.",
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-thought-steal-2-png",
+    "card_id": "mentalism-thought-steal-2-png",
+    "name": "Thought Steal 2",
+    "school": "Mentalism",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mentalism-thought-steal-png",
+    "card_id": "mentalism-thought-steal-png",
+    "name": "Thought Steal",
+    "school": "Mentalism",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-absorb-spell-png",
+    "card_id": "mutation-absorb-spell-png",
+    "name": "Absorb Spell",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-adrenaline-2-png",
+    "card_id": "mutation-adrenaline-2-png",
+    "name": "Adrenaline 2",
+    "school": "Mutation",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-adrenaline-png",
+    "card_id": "mutation-adrenaline-png",
+    "name": "Adrenaline",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-big-man-form-png",
+    "card_id": "mutation-big-man-form-png",
+    "name": "Big Man Form",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-disease-png",
+    "card_id": "mutation-disease-png",
+    "name": "Disease",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-dispel-png",
+    "card_id": "mutation-dispel-png",
+    "name": "Dispel",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-energy-4-2-png",
+    "card_id": "mutation-energy-4-2-png",
+    "name": "Energy 4 2",
+    "school": "Mutation",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-energy-4-png",
+    "card_id": "mutation-energy-4-png",
+    "name": "Energy 4",
+    "school": "Mutation",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-energy-5-png",
+    "card_id": "mutation-energy-5-png",
+    "name": "Energy 5",
+    "school": "Mutation",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-extra-arms-2-png",
+    "card_id": "mutation-extra-arms-2-png",
+    "name": "Extra Arms 2",
+    "school": "Mutation",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-extra-arms-png",
+    "card_id": "mutation-extra-arms-png",
+    "name": "Extra Arms",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-featherweight-png",
+    "card_id": "mutation-featherweight-png",
+    "name": "Featherweight",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-gnome-form-png",
+    "card_id": "mutation-gnome-form-png",
+    "name": "Gnome Form",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-golem-form-png",
+    "card_id": "mutation-golem-form-png",
+    "name": "Golem Form",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-heave-ho-png",
+    "card_id": "mutation-heave-ho-png",
+    "name": "Heave-Ho",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-mad-dash-png",
+    "card_id": "mutation-mad-dash-png",
+    "name": "Mad Dash",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-mist-body-png",
+    "card_id": "mutation-mist-body-png",
+    "name": "Mist Body",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-slime-form-png",
+    "card_id": "mutation-slime-form-png",
+    "name": "Slime Form",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-strength-png",
+    "card_id": "mutation-strength-png",
+    "name": "Strength",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-stretch-2-png",
+    "card_id": "mutation-stretch-2-png",
+    "name": "Stretch 2",
+    "school": "Mutation",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-stretch-png",
+    "card_id": "mutation-stretch-png",
+    "name": "Stretch",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-wallivore-2-png",
+    "card_id": "mutation-wallivore-2-png",
+    "name": "Wallivore 2",
+    "school": "Mutation",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-wallivore-png",
+    "card_id": "mutation-wallivore-png",
+    "name": "Wallivore",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mutation-werewolf-form-png",
+    "card_id": "mutation-werewolf-form-png",
+    "name": "Werewolf Form",
+    "school": "Mutation",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-embrace-of-jorogumo-2-png",
+    "card_id": "mythology-embrace-of-jorogumo-2-png",
+    "name": "Embrace of Jorogumo 2",
+    "school": "Mythology",
+    "cost": 2,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-embrace-of-jorogumo-png",
+    "card_id": "mythology-embrace-of-jorogumo-png",
+    "name": "Embrace of Jorogumo",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-energy-4-2-png",
+    "card_id": "mythology-energy-4-2-png",
+    "name": "Energy 4 2",
+    "school": "Mythology",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-energy-4-png",
+    "card_id": "mythology-energy-4-png",
+    "name": "Energy 4",
+    "school": "Mythology",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-energy-5-png",
+    "card_id": "mythology-energy-5-png",
+    "name": "Energy 5",
+    "school": "Mythology",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-eye-of-horus-png",
+    "card_id": "mythology-eye-of-horus-png",
+    "name": "Eye of Horus",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-hermes-sandals-png",
+    "card_id": "mythology-hermes-sandals-png",
+    "name": "Hermes' Sandals",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-ilmarien-s-astrolabe-png",
+    "card_id": "mythology-ilmarien-s-astrolabe-png",
+    "name": "Ilmarien's Astrolabe",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-medusa-s-gaze-2-png",
+    "card_id": "mythology-medusa-s-gaze-2-png",
+    "name": "Medusa's Gaze 2",
+    "school": "Mythology",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-medusa-s-gaze-png",
+    "card_id": "mythology-medusa-s-gaze-png",
+    "name": "Medusa's Gaze",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-mercy-of-quetzalcoatl-png",
+    "card_id": "mythology-mercy-of-quetzalcoatl-png",
+    "name": "Mercy of Quetzalcoatl",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-phoenix-flames-png",
+    "card_id": "mythology-phoenix-flames-png",
+    "name": "Phoenix Flames",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Phoenix Flames'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-planar-call-2-png",
+    "card_id": "mythology-planar-call-2-png",
+    "name": "Planar Call 2",
+    "school": "Mythology",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-planar-call-png",
+    "card_id": "mythology-planar-call-png",
+    "name": "Planar Call",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Planar Call'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-siren-song-png",
+    "card_id": "mythology-siren-song-png",
+    "name": "Siren Song",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-spirit-song-png",
+    "card_id": "mythology-spirit-song-png",
+    "name": "Spirit Song",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Spirit Song'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-summon-boggart-png",
+    "card_id": "mythology-summon-boggart-png",
+    "name": "Summon Boggart",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-summon-gene-png",
+    "card_id": "mythology-summon-gene-png",
+    "name": "Summon Gene",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-summon-grendel-png",
+    "card_id": "mythology-summon-grendel-png",
+    "name": "Summon Grendel",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-summon-minotaur-png",
+    "card_id": "mythology-summon-minotaur-png",
+    "name": "Summon Minotaur",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-thor-s-hammer-png",
+    "card_id": "mythology-thor-s-hammer-png",
+    "name": "Thor's Hammer",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-wrath-of-quetzalcoatl-png",
+    "card_id": "mythology-wrath-of-quetzalcoatl-png",
+    "name": "Wrath of Quetzalcoatl",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-zeus-fury-2-png",
+    "card_id": "mythology-zeus-fury-2-png",
+    "name": "Zeus' Fury 2",
+    "school": "Mythology",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "mythology-zeus-fury-png",
+    "card_id": "mythology-zeus-fury-png",
+    "name": "Zeus' Fury",
+    "school": "Mythology",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-bone-armor-2-png",
+    "card_id": "necromancy-bone-armor-2-png",
+    "name": "Bone Armor 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-bone-armor-png",
+    "card_id": "necromancy-bone-armor-png",
+    "name": "Bone Armor",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-boneyard-2-png",
+    "card_id": "necromancy-boneyard-2-png",
+    "name": "Boneyard 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": "Effect derived from card name 'Boneyard 2'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-boneyard-png",
+    "card_id": "necromancy-boneyard-png",
+    "name": "Boneyard",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-cloak-of-shadows-png",
+    "card_id": "necromancy-cloak-of-shadows-png",
+    "name": "Cloak of Shadows",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-delay-death-png",
+    "card_id": "necromancy-delay-death-png",
+    "name": "Delay Death",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-drain-life-2-png",
+    "card_id": "necromancy-drain-life-2-png",
+    "name": "Drain Life 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-drain-life-png",
+    "card_id": "necromancy-drain-life-png",
+    "name": "Drain Life",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-enervate-2-png",
+    "card_id": "necromancy-enervate-2-png",
+    "name": "Enervate 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-enervate-png",
+    "card_id": "necromancy-enervate-png",
+    "name": "Enervate",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": "Effect derived from OCR: ''. Please verify and fill canonical text.",
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-flash-energy-4-2-png",
+    "card_id": "necromancy-flash-energy-4-2-png",
+    "name": "Flash Energy 4 2",
+    "school": "Necromancy",
+    "cost": 4,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-flash-energy-4-png",
+    "card_id": "necromancy-flash-energy-4-png",
+    "name": "Flash Energy 4",
+    "school": "Necromancy",
+    "cost": 4,
+    "canonical_text": "Effect derived from card name 'Flash Energy 4'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-flash-energy-5-2-png",
+    "card_id": "necromancy-flash-energy-5-2-png",
+    "name": "Flash Energy 5 2",
+    "school": "Necromancy",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-flash-energy-5-png",
+    "card_id": "necromancy-flash-energy-5-png",
+    "name": "Flash Energy 5",
+    "school": "Necromancy",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-ghost-shield-2-png",
+    "card_id": "necromancy-ghost-shield-2-png",
+    "name": "Ghost Shield 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-ghost-shield-png",
+    "card_id": "necromancy-ghost-shield-png",
+    "name": "Ghost Shield",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-screaming-skull-2-png",
+    "card_id": "necromancy-screaming-skull-2-png",
+    "name": "Screaming Skull 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-screaming-skull-png",
+    "card_id": "necromancy-screaming-skull-png",
+    "name": "Screaming Skull",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-skull-servant-png",
+    "card_id": "necromancy-skull-servant-png",
+    "name": "Skull Servant",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-spectral-grasp-2-png",
+    "card_id": "necromancy-spectral-grasp-2-png",
+    "name": "Spectral Grasp 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-spectral-grasp-png",
+    "card_id": "necromancy-spectral-grasp-png",
+    "name": "Spectral Grasp",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-wraith-strike-2-png",
+    "card_id": "necromancy-wraith-strike-2-png",
+    "name": "Wraith Strike 2",
+    "school": "Necromancy",
+    "cost": 2,
+    "canonical_text": "Effect derived from card name 'Wraith Strike 2'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-wraith-strike-png",
+    "card_id": "necromancy-wraith-strike-png",
+    "name": "Wraith Strike",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "necromancy-yank-png",
+    "card_id": "necromancy-yank-png",
+    "name": "Yank!",
+    "school": "Necromancy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-anti-anti-png",
+    "card_id": "thaumaturgy-anti-anti-png",
+    "name": "Anti-Anti",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-around-the-corner-png",
+    "card_id": "thaumaturgy-around-the-corner-png",
+    "name": "Around the Corner",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-backlash-png",
+    "card_id": "thaumaturgy-backlash-png",
+    "name": "Backlash",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-dispel-png",
+    "card_id": "thaumaturgy-dispel-png",
+    "name": "Dispel",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-drop-object-png",
+    "card_id": "thaumaturgy-drop-object-png",
+    "name": "Drop Object",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-energy-5-2-png",
+    "card_id": "thaumaturgy-energy-5-2-png",
+    "name": "Energy 5 2",
+    "school": "Thaumaturgy",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-energy-5-png",
+    "card_id": "thaumaturgy-energy-5-png",
+    "name": "Energy 5",
+    "school": "Thaumaturgy",
+    "cost": 5,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-fire-darts-2-png",
+    "card_id": "thaumaturgy-fire-darts-2-png",
+    "name": "Fire Darts 2",
+    "school": "Thaumaturgy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-fire-darts-png",
+    "card_id": "thaumaturgy-fire-darts-png",
+    "name": "Fire Darts",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-full-shield-png",
+    "card_id": "thaumaturgy-full-shield-png",
+    "name": "Full Shield",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-globe-of-pain-2-png",
+    "card_id": "thaumaturgy-globe-of-pain-2-png",
+    "name": "Globe of Pain 2",
+    "school": "Thaumaturgy",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-globe-of-pain-png",
+    "card_id": "thaumaturgy-globe-of-pain-png",
+    "name": "Globe of Pain",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-gravity-png",
+    "card_id": "thaumaturgy-gravity-png",
+    "name": "Gravity",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-invisible-png",
+    "card_id": "thaumaturgy-invisible-png",
+    "name": "Invisible",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-master-key-png",
+    "card_id": "thaumaturgy-master-key-png",
+    "name": "Master Key",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-negate-neutral-png",
+    "card_id": "thaumaturgy-negate-neutral-png",
+    "name": "Negate Neutral",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-pass-through-wall-png",
+    "card_id": "thaumaturgy-pass-through-wall-png",
+    "name": "Pass Through Wall",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-pick-lock-png",
+    "card_id": "thaumaturgy-pick-lock-png",
+    "name": "Pick Lock",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-powerthirst-png",
+    "card_id": "thaumaturgy-powerthirst-png",
+    "name": "Powerthirst",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-rotate-sector-png",
+    "card_id": "thaumaturgy-rotate-sector-png",
+    "name": "Rotate Sector",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-seal-door-png",
+    "card_id": "thaumaturgy-seal-door-png",
+    "name": "Seal Door",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-slow-death-png",
+    "card_id": "thaumaturgy-slow-death-png",
+    "name": "Slow Death",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-wizardblade-png",
+    "card_id": "thaumaturgy-wizardblade-png",
+    "name": "Wizardblade",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "thaumaturgy-yoink-png",
+    "card_id": "thaumaturgy-yoink-png",
+    "name": "Yoink",
+    "school": "Thaumaturgy",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-anti-anti-png",
+    "card_id": "totem-anti-anti-png",
+    "name": "Anti-Anti",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "/home/chq-owynr/code/wiz-war/specs/001-wizwar-multiplayer/sources",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-feral-strike-2-png",
+    "card_id": "totem-feral-strike-2-png",
+    "name": "Feral Strike 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-feral-strike-png",
+    "card_id": "totem-feral-strike-png",
+    "name": "Feral Strike",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-negate-neutral-png",
+    "card_id": "totem-negate-neutral-png",
+    "name": "Negate Neutral",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-planar-call-png",
+    "card_id": "totem-planar-call-png",
+    "name": "Planar Call",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Planar Call'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-primal-scream-2-png",
+    "card_id": "totem-primal-scream-2-png",
+    "name": "Primal Scream 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": "Effect derived from card name 'Primal Scream 2'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-primal-scream-png",
+    "card_id": "totem-primal-scream-png",
+    "name": "Primal Scream",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-bear-2-png",
+    "card_id": "totem-spirit-of-the-bear-2-png",
+    "name": "Spirit of the Bear 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-bear-png",
+    "card_id": "totem-spirit-of-the-bear-png",
+    "name": "Spirit of the Bear",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-cat-2-png",
+    "card_id": "totem-spirit-of-the-cat-2-png",
+    "name": "Spirit of the Cat 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-owl-2-png",
+    "card_id": "totem-spirit-of-the-owl-2-png",
+    "name": "Spirit of the Owl 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-owl-png",
+    "card_id": "totem-spirit-of-the-owl-png",
+    "name": "Spirit of the Owl",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-raven-2-png",
+    "card_id": "totem-spirit-of-the-raven-2-png",
+    "name": "Spirit of the Raven 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-raven-png",
+    "card_id": "totem-spirit-of-the-raven-png",
+    "name": "Spirit of the Raven",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-serpent-2-png",
+    "card_id": "totem-spirit-of-the-serpent-2-png",
+    "name": "Spirit of the Serpent 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": "Effect derived from card name 'Spirit of the Serpent 2'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-serpent-png",
+    "card_id": "totem-spirit-of-the-serpent-png",
+    "name": "Spirit of the Serpent",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": "Effect derived from card name 'Spirit of the Serpent'; verify manually.",
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-wolf-2-png",
+    "card_id": "totem-spirit-of-the-wolf-2-png",
+    "name": "Spirit of the Wolf 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spirit-of-the-wolf-png",
+    "card_id": "totem-spirit-of-the-wolf-png",
+    "name": "Spirit of the Wolf",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spiritual-infusion-png",
+    "card_id": "totem-spiritual-infusion-png",
+    "name": "Spiritual Infusion",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-sprit-of-the-cat-png",
+    "card_id": "totem-sprit-of-the-cat-png",
+    "name": "Sprit of the Cat",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-spritual-infusion-png",
+    "card_id": "totem-spritual-infusion-png",
+    "name": "Spritual Infusion",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-summon-totem-spirit-png",
+    "card_id": "totem-summon-totem-spirit-png",
+    "name": "Summon Totem Spirit",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-wrath-of-the-ancestors-2-png",
+    "card_id": "totem-wrath-of-the-ancestors-2-png",
+    "name": "Wrath of the Ancestors 2",
+    "school": "Totem",
+    "cost": 2,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  },
+  {
+    "id": "totem-wrath-of-the-ancestors-png",
+    "card_id": "totem-wrath-of-the-ancestors-png",
+    "name": "Wrath of the Ancestors",
+    "school": "Totem",
+    "cost": null,
+    "canonical_text": null,
+    "source": "assets_import",
+    "verified_at": "2026-05-04T03:43:24.665Z",
+    "manualVerification": {
+      "verified_by": null,
+      "verified_at": null,
+      "notes": null,
+      "verifyPath": null
+    }
+  }
+]

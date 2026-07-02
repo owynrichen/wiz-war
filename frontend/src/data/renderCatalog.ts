@@ -11,13 +11,19 @@ export type MeshBinding = {
   rotation: [number, number, number];
 };
 
+import sharedCardScene from '../../../assets/models/card/card.scene.json';
+
+function toRuntimePath(path: string) {
+  return path.startsWith('/') ? path : `/${path}`;
+}
+
 export const sharedCardBinding: MeshBinding = {
-  id: 'shared-card',
-  modelPath: '/assets/models/card/card.obj',
+  id: sharedCardScene.id,
+  modelPath: toRuntimePath(sharedCardScene.modelPath),
   textures: {
-    front: 'imagePath',
-    back: '/assets/boards/blue back.png',
+    front: sharedCardScene.textures.front,
+    back: toRuntimePath(sharedCardScene.textures.back),
   },
-  scale: [1, 1, 1],
-  rotation: [0, 0, 0],
+  scale: sharedCardScene.scale,
+  rotation: sharedCardScene.rotation,
 };

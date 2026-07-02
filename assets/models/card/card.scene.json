@@ -1,7 +1,7 @@
 {
   "id": "shared-card",
   "label": "Shared Card Mesh",
-  "modelPath": "assets/models/card/card.glb",
+  "modelPath": "assets/models/card/card.obj",
   "textures": {
     "front": "imagePath",
     "back": "assets/boards/blue back.png"

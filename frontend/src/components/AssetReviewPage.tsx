@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import CardPreview3D from './CardPreview3D';
-import OcrCompare from './OcrCompare';
+import OcrCompare, { OcrData } from './OcrCompare';
 import MetadataEditor, { AssetMetadata } from './MetadataEditor';
 
 type Props = {
@@ -49,6 +49,7 @@ export default function AssetReviewPage({ assets }: Props) {
   );
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [ocr, setOcr] = useState<OcrData | null>(null);
 
   const selectedAsset = drafts[selectedId] ?? assetList[0];
   const list = useMemo(() => assetList, [assetList]);
@@ -132,9 +133,9 @@ export default function AssetReviewPage({ assets }: Props) {
         <div style={{ display: 'grid', gap: 20 }}>
           <AssetPreview asset={selectedAsset} />
 
-          <OcrCompare assetId={selectedAsset.id} />
+          <OcrCompare assetId={selectedAsset.id} onLoaded={setOcr} />
 
-          <CardPreview3D asset={selectedAsset} />
+          <CardPreview3D asset={selectedAsset} ocr={ocr} />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button type="button" onClick={saveSelectedAsset} disabled={saveState === 'saving'}>
