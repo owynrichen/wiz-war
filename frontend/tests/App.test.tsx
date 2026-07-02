@@ -23,6 +23,36 @@ const assets = [
   },
 ];
 
+const ocrAsset1 = {
+  id: 'asset-1',
+  card_id: 'asset-1',
+  name: 'Loaded Asset',
+  canonicalEffectText: 'Loaded OCR text',
+  canonical_text: 'Loaded text',
+  transcriptionConfidence: 1,
+  notes: null,
+  imagePath: null,
+  parsedEffectAST: null,
+  rawOcrText: 'Loaded Asset\nMentalism\nCost 2\nLoaded OCR text',
+  rawOcrPath: 'specs/001-wizwar-multiplayer/sources/ocr/asset-1.txt',
+  fieldPresence: { name: true, school: true, cost: true, rulesText: true, art: false },
+};
+
+const ocrAsset2 = {
+  id: 'asset-2',
+  card_id: 'asset-2',
+  name: 'Second Asset',
+  canonicalEffectText: 'Second OCR text',
+  canonical_text: 'Second text',
+  transcriptionConfidence: 0.5,
+  notes: 'second',
+  imagePath: null,
+  parsedEffectAST: null,
+  rawOcrText: 'Second Asset\nChaos\nCost 3\nSecond OCR text',
+  rawOcrPath: 'specs/001-wizwar-multiplayer/sources/ocr/asset-2.txt',
+  fieldPresence: { name: true, school: true, cost: true, rulesText: true, art: false },
+};
+
 describe('App', () => {
   beforeEach(() => {
     vi.stubGlobal(
@@ -30,7 +60,7 @@ describe('App', () => {
       vi.fn(async (input) => {
         const url = String(input);
         if (url.includes('/ocr')) {
-          return new Response(JSON.stringify({ id: 'asset-1', card_id: 'asset-1', name: 'Loaded Asset', canonicalEffectText: 'Loaded OCR text', canonical_text: 'Loaded text', transcriptionConfidence: 1, notes: null, imagePath: null, parsedEffectAST: null }), { status: 200 });
+          return new Response(JSON.stringify(ocrAsset1), { status: 200 });
         }
         return new Response(JSON.stringify(assets), { status: 200 });
       }) as never
@@ -55,10 +85,75 @@ describe('App', () => {
   });
 
   it('shows OCR compare data in the editor', async () => {
+    const user = userEvent.setup();
     render(<App />);
 
+    await screen.findByText('Loaded OCR text');
+
     expect(await screen.findByText('OCR compare')).toBeInTheDocument();
-    expect(screen.getByText('Loaded OCR text')).toBeInTheDocument();
+    expect(await screen.findByText('Loaded OCR text')).toBeInTheDocument();
     expect(screen.getByText('Canonical text:')).toBeInTheDocument();
+    expect(screen.getAllByText('Name: captured').length).toBeGreaterThan(0);
+    expect(screen.getByText('Raw OCR transcript')).toBeInTheDocument();
+  });
+
+  it('refreshes the OCR compare panel when selecting a different card', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input) => {
+        const url = String(input);
+        if (url.includes('/ocr')) {
+          if (url.includes('asset-2')) {
+            return new Response(JSON.stringify(ocrAsset2), { status: 200 });
+          }
+          return new Response(JSON.stringify(ocrAsset1), { status: 200 });
+        }
+        return new Response(JSON.stringify([
+          ...assets,
+          {
+            id: 'asset-2',
+            card_id: 'asset-2',
+            name: 'Second Asset',
+            school: 'Chaos',
+            cost: 3,
+            canonical_text: 'Second text',
+            imagePath: 'assets/cards/Chaos/Second Asset.png',
+            source: 'demo',
+            verified_at: '2026-05-04T00:00:00.000Z',
+            manualVerification: {
+              verified_by: null,
+              verified_at: null,
+              notes: null,
+              verifyPath: null,
+            },
+          },
+        ]), { status: 200 });
+      }) as never
+    );
+
+    render(<App />);
+
+    await screen.findByText('Loaded OCR text');
+    expect(await screen.findByText('Loaded OCR text')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Second Asset/ }));
+    expect(await screen.findByText('Second OCR text')).toBeInTheDocument();
+  });
+
+  it('surfaces a backend 500 when assets fail to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input) => {
+        const url = String(input);
+        if (url.includes('/assets')) {
+          return new Response('server error', { status: 500 });
+        }
+        return new Response(JSON.stringify({ id: 'asset-1', card_id: 'asset-1', name: 'Loaded Asset', canonicalEffectText: 'Loaded OCR text', canonical_text: 'Loaded text', transcriptionConfidence: 1, notes: null, imagePath: null, parsedEffectAST: null }), { status: 200 });
+      }) as never
+    );
+
+    render(<App />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load assets (500)');
   });
 });

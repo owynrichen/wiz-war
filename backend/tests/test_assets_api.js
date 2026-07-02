@@ -64,11 +64,18 @@ async function createFixture() {
       id: 'asset-1',
       card_id: 'asset-1',
       name: 'Asset One',
+      school: 'Mentalism',
+      cost: 2,
       imagePath: 'assets/raw/asset-1.png',
       verified_at: '2026-05-04T00:00:00.000Z',
       manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
     }
   ]));
+  fs.mkdirSync(path.join(root, 'specs', '001-wizwar-multiplayer', 'sources', 'ocr'), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'specs', '001-wizwar-multiplayer', 'sources', 'ocr', 'asset-1.txt'),
+    'Asset One\nMentalism\nCost 2\nDeal 1 damage.'
+  );
   fs.mkdirSync(path.join(root, 'assets', 'raw'), { recursive: true });
   fs.writeFileSync(path.join(root, 'assets', 'raw', 'asset-1.png'), 'PNG');
 
@@ -86,6 +93,8 @@ async function main() {
       id: 'asset-1',
       card_id: 'asset-1',
       name: 'Asset One',
+      school: 'Mentalism',
+      cost: 2,
       imagePath: 'assets/raw/asset-1.png',
       verified_at: '2026-05-04T00:00:00.000Z',
       manualVerification: { verified_by: 'tester', verified_at: '2026-05-04T00:00:00.000Z', notes: 'ok' }
@@ -104,6 +113,15 @@ async function main() {
     const ocr = JSON.parse(res.body);
     assert.strictEqual(ocr.id, 'asset-1');
     assert.strictEqual(ocr.canonicalEffectText, 'Deal 1 damage.');
+    assert.strictEqual(ocr.rawOcrPath, 'specs/001-wizwar-multiplayer/sources/ocr/asset-1.txt');
+    assert.ok(ocr.fieldPresence);
+
+    res = await request(server, 'POST', '/api/assets/asset-1/ocr/recapture');
+    assert.strictEqual(res.status, 200);
+    const recaptured = JSON.parse(res.body);
+    assert.strictEqual(recaptured.id, 'asset-1');
+    assert.strictEqual(recaptured.canonicalEffectText, 'Deal 1 damage.');
+    assert.ok(recaptured.capturedAt);
 
     res = await request(server, 'GET', '/api/assets/asset-1-png/image');
     assert.strictEqual(res.status, 200);

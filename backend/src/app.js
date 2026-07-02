@@ -49,6 +49,79 @@ function createApp(options = {}) {
     }
   }
 
+  function normalizeText(value) {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function loadOcrTranscript(id) {
+    const normalized = id.replace(/-png$/i, '');
+    const manifest = loadManifest();
+    const entry = manifest.find(e => e.id === id || e.card_id === id || e.id === normalized || e.card_id === normalized);
+    const candidatePaths = [];
+
+    if (entry && entry.ocr_path) {
+      candidatePaths.push(path.join(root, entry.ocr_path));
+    }
+
+    candidatePaths.push(
+      path.join(root, 'specs', '001-wizwar-multiplayer', 'sources', 'ocr', `${id}.txt`),
+      path.join(root, 'specs', '001-wizwar-multiplayer', 'sources', 'ocr', `${normalized}.txt`)
+    );
+
+    for (const candidate of candidatePaths) {
+      if (!fs.existsSync(candidate)) continue;
+      return {
+        rawText: fs.readFileSync(candidate, 'utf8'),
+        sourcePath: path.relative(root, candidate).replace(/\\/g, '/'),
+      };
+    }
+
+    return { rawText: null, sourcePath: null };
+  }
+
+  function deriveOcrSignals(source, rawText) {
+    const normalizedTranscript = normalizeText(rawText);
+    const normalizedName = normalizeText(source.name);
+    const normalizedSchool = normalizeText(source.school);
+    const costText = source.cost == null ? '' : String(source.cost);
+    const canonicalText = normalizeText(source.canonicalEffectText || source.canonical_text);
+
+    return {
+      name: Boolean(normalizedName && normalizedTranscript.includes(normalizedName)),
+      school: Boolean(normalizedSchool && normalizedTranscript.includes(normalizedSchool)),
+      cost: Boolean(costText && new RegExp(`\\b${costText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(normalizedTranscript)),
+      rulesText: Boolean(canonicalText && normalizedTranscript.includes(canonicalText)),
+      art: false,
+    };
+  }
+
+  function buildOcrResponse(id) {
+    const card = findCardRecord(id);
+    const asset = findAssetMetadataRecord(id);
+    if (!card && !asset) return null;
+
+    const source = card || asset;
+    const transcript = loadOcrTranscript(id);
+
+    return {
+      id: source.id,
+      card_id: source.card_id || source.id,
+      name: source.name || null,
+      imagePath: source.imagePath || null,
+      transcriptionConfidence: source.transcriptionConfidence ?? null,
+      notes: source.notes ?? null,
+      canonicalEffectText: source.canonicalEffectText ?? null,
+      canonical_text: source.canonical_text ?? null,
+      parsedEffectAST: source.parsedEffectAST ?? null,
+      rawOcrText: transcript.rawText,
+      rawOcrPath: transcript.sourcePath,
+      fieldPresence: deriveOcrSignals(source, transcript.rawText),
+    };
+  }
+
   function findAssetMetadataImage(id) {
     const items = loadAssetsMetadata();
     const normalized = id.replace(/-png$/i, '');
@@ -140,22 +213,18 @@ function createApp(options = {}) {
   });
 
   app.get('/api/assets/:id/ocr', (req, res) => {
-    const card = findCardRecord(req.params.id);
-    const asset = findAssetMetadataRecord(req.params.id);
-    if (!card && !asset) return res.status(404).json({ error: 'card not found' });
+    const response = buildOcrResponse(req.params.id);
+    if (!response) return res.status(404).json({ error: 'card not found' });
+    res.json(response);
+  });
 
-    const source = card || asset;
+  app.post('/api/assets/:id/ocr/recapture', (req, res) => {
+    const response = buildOcrResponse(req.params.id);
+    if (!response) return res.status(404).json({ error: 'card not found' });
 
-    res.json({
-      id: source.id,
-      card_id: source.card_id || source.id,
-      name: source.name || null,
-      imagePath: source.imagePath || null,
-      transcriptionConfidence: source.transcriptionConfidence ?? null,
-      notes: source.notes ?? null,
-      canonicalEffectText: source.canonicalEffectText ?? null,
-      canonical_text: source.canonical_text ?? null,
-      parsedEffectAST: source.parsedEffectAST ?? null,
+    res.status(200).json({
+      ...response,
+      capturedAt: new Date().toISOString(),
     });
   });
 
