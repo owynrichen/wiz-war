@@ -1,0 +1,106 @@
+# Art Replacement Brief (wiz-war-830.1)
+
+The game currently renders **scanned images of the published Wiz-War (8th ed.)
+cards and boards** from `assets/`. These scans are for private/development use
+only. Spec Clarification 1 calls for **new original art** that matches the
+original game's style. The game elements themselves (card layout, icons, board
+geography, and rules text semantics) must stay faithful.
+
+This brief lists everything an artist would need to deliver, and how the new
+art plugs into the game.
+
+## Deliverables
+
+### 1. Card faces: 91 unique cards (156 cards in the base deck)
+
+| School | Unique cards | Notes |
+|--------|--------------|-------|
+| White Cantrip | 12 | Always in the deck |
+| Alchemy | 18 | Magic stones, items |
+| Conjuring | 19 | Creations (bushes, walls, traps) |
+| Elemental | 16 | Fire and water, walls |
+| Mentalism | 16 | Mind spells, energy |
+| Mutation | 19 | Transformations |
+| Thaumaturgy | 21 | Mixed classic spells |
+
+Some names appear in more than one school (for example Create Wall, Dispel,
+Energy cards); each school's copy uses that school's seal. Energy cards (values
+4, 5, and 6) can share one illustration per value.
+
+Each card needs an illustration plus a card frame showing:
+
+- the type icon (attack, counter, neutral, item, or energy)
+- the title
+- the range icon (caster, adjacent, LOS, or anywhere)
+- traits
+- the rules text box
+- the school seal
+- the energy value (when the card has one)
+- the duration icon (instant, temporary, or permanent)
+
+The rules text should be **re-typeset by us** from `data/cards/schools/*.json`,
+not taken from the scans. That way the frame can be a template and the text
+stays editable. Whether the wording itself can be reused is a licensing
+question; see `licensing-review.md`.
+
+**Format:** PNG, 670×1040 px (same aspect ratio as today's scans), with a
+layered source file. One frame template per card type, plus 91 illustrations.
+
+### 2. Sector boards: 5 colours × 2 sides = 10 boards
+
+Each board is a 5×5 grid. Walls, doors, the home base, and treasure-start
+squares must sit **exactly** where `data/boards/sectors.json` places them. That
+data drives the rules, and the art must agree with it.
+
+**Format:** square PNG at 1900×1900 px or larger. The grid must fill the image
+edge to edge, because the client stretches each image over 5×5 cells.
+
+### 3. Tokens and figures (currently drawn as simple shapes or emoji)
+
+- Wizard tokens in 5 colours, plus 6 transformed forms: Big Man, Golem,
+  Werewolf, Slime, Gnome, and Mist.
+- Treasures (one per player colour).
+- Object markers: Rosebush, Thornbush, Stone Block, Dust Cloud, Tacks,
+  Booby Trap (face down and face up), and the dropped item marker.
+- Edge overlays: created wall, destroyed wall, Wall of Fire, sealed door,
+  crack.
+- Status icons: stun, energy tokens, hat (ownership).
+
+**Format:** SVG preferred, or PNG at 128 px.
+
+### 4. UI chrome (optional)
+
+A logo/title treatment, a card back, and a parchment/stone panel texture.
+
+## Style guide (to agree with the artist)
+
+- The mood is a mystic underground labyrinth: dark stone corridors with
+  glowing runes. Cards use colourful, slightly cartoonish illustrations framed
+  by parchment.
+- Each school keeps a consistent colour and motif on its seal and frame accent.
+- Player colours must stay distinguishable for colour-blind players. We need to
+  pick a palette and verify it.
+- Card text must stay readable at 112 px wide in the hand view. Card hover
+  previews scale cards up 1.6×.
+
+## Integration plan (engineering)
+
+1. Add an `art` manifest, `data/art/manifest.json`, that maps each card id,
+   sector id, and token kind to an image path, with an approval status.
+2. In the client, resolve images through the manifest instead of
+   `CARD_DEFS[...].images[0]` and `assets/boards/<color> <side>.png`.
+   Unapproved items fall back to the scans in dev builds only.
+3. Gate production builds: fail the build if any manifest entry still points to
+   a scan, or isn't approved.
+4. Record art sign-off (FR-004) in the manifest: approver, date, and checklist
+   result. The asset review tool in `frontend/`/`backend/` can host this
+   review workflow.
+
+## Acceptance
+
+- [ ] All 91 cards, 10 boards, and the token set have been delivered and
+      approved in the manifest.
+- [ ] Board art has been checked against `sectors.json` using the board debug
+      overlay (wiz-war-3e3.6).
+- [ ] The production build contains no scanned assets.
+- [ ] Stakeholder sign-off has been recorded (SC-004).
