@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "dev": "concurrently -n server,client \"npm run dev -w @wizwar/server\" \"npm run dev -w @wizwar/client\"",
     "start": "npm run start -w @wizwar/server",
-    "e2e": "node packages/client/e2e/play.mjs"
+    "e2e": "node packages/client/e2e/play.mjs",
+    "coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
