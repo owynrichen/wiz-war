@@ -112,8 +112,8 @@ jobs:
       - name: Typecheck engine, AI, server, client
         run: npm run typecheck
 
-      - name: Game tests (engine, scenarios, AI, server)
-        run: npm test
+      - name: Game tests with coverage gate (engine, AI, server >= 90% lines)
+        run: npm run coverage
 
       - name: Build game client
         run: npm run build
