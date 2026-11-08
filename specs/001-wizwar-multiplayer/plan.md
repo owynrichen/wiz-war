@@ -85,3 +85,9 @@ the seven base-game schools, rendered with the scanned card/board art in
 | AI decision latency | p50 4.8 ms, p95 72 ms |
 | WebSocket action → state round trip (`tools/latency.ts`, 4-player match) | p95 5.4 ms (target < 300 ms) |
 | Browser E2E (`npm run e2e`, Playwright, 3-player vs Competitive AI) | Game played to a winner, no client errors |
+
+## Coverage policy (constitution principle II)
+
+`npm run coverage` runs in CI and fails the build if `packages/engine`, `packages/ai` or `packages/server` drop below 90% lines, statements or functions, or below 80% branches.
+
+**Deviation:** the React client (`packages/client`) is excluded from the unit-coverage gate. Its behavior is verified by the Playwright E2E (`npm run e2e`), which plays a full game in a real browser.
