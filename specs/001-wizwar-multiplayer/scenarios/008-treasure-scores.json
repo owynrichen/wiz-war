@@ -1,0 +1,40 @@
+{
+  "id": "008-treasure-scores",
+  "title": "An enemy treasure dropped in your home base scores a victory point",
+  "source": "Rulebook p.6 'Scoring Victory Points'",
+  "setup": {
+    "clearWalls": true,
+    "players": {
+      "p0": {
+        "pos": [
+          2,
+          2
+        ],
+        "carry": "p1"
+      },
+      "p1": {
+        "pos": [
+          8,
+          2
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "drop",
+        "treasure": true
+      }
+    }
+  ],
+  "expect": {
+    "players": {
+      "p0": {
+        "vp": 1,
+        "treasure": false
+      }
+    }
+  }
+}

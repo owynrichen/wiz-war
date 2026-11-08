@@ -1,0 +1,63 @@
+{
+  "id": "006-gnome-evade",
+  "title": "Gnome Form cast as a counter evades Fireball on a roll of 2",
+  "source": "Rulebook p.15 evade example",
+  "setup": {
+    "clearWalls": true,
+    "roll": [
+      2
+    ],
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          2
+        ],
+        "hand": [
+          "elemental-fireball"
+        ]
+      },
+      "p1": {
+        "pos": [
+          6,
+          2
+        ],
+        "hand": [
+          "mutation-gnome-form"
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "elemental-fireball",
+        "target": "p1"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "respond",
+        "card": "mutation-gnome-form",
+        "target": "p1"
+      }
+    },
+    {
+      "passAll": true
+    }
+  ],
+  "expect": {
+    "players": {
+      "p1": {
+        "life": 15
+      }
+    },
+    "attacks": 1,
+    "logIncludes": [
+      "evades"
+    ]
+  }
+}

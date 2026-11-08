@@ -1,33 +1,82 @@
-Ambiguities & Proposed Defaults
-================================
+Ambiguities, Interpretations & v1 Simplifications
+=================================================
 
-This document collects ambiguous rule points encountered during extraction and
-canonicalization and proposes engine defaults. Flagged items should be
-reviewed with the legal/FAQ or game designers before public publication.
+This document records rule points that needed an interpretation, and the
+simplifications made in v1. Every item should be reviewed against the
+rulebook/FAQ before public release.
 
-1) Interrupt tie-breaks
-- Ambiguity: The rulebook describes priority but some cases are unresolved
-  when multiple players declare interrupts simultaneously.
-- Proposed default: order interrupts by (ownerPriority desc, timestamp asc),
-  where ownerPriority is: acting player > active player allies > others. Expose
-  `engineConfig.interruptTiePolicy` so alternate behaviors can be tested.
+## Resolved by the rulebook / FAQ
 
-2) Movement collisions
-- Ambiguity: simultaneous movement into one tile — should players push, share,
-  or block? Some examples differ by expansion.
-- Proposed default: if multiple entities move into same tile at same resolution
-  step, reject moves that would exceed tile capacity (default 1) and instead
-  attempt to push according to order of resolution; document as configurable.
+1. **Counter priority:** when several players want to respond, they are asked in
+   turn order starting with the active player (FAQ v1.1). A player who plays a
+   counter may respond again after it resolves (rulebook p.15).
+2. **Movement collisions:** turns are sequential, and wizards may share
+   squares, so there are no simultaneous moves. The exception is Big Man Form,
+   which pushes wizards ahead of him and blocks entry to his square.
+3. **Stacking:** each Shield adds its reduction to one source. The reduction
+   carries across multiple hits from the same source, such as a Lightning Bolt
+   passing through twice (FAQ). Only one transformation is allowed at a time; a
+   new one ends the previous one.
+4. **Golden Rule:** card text overrides the general rules.
+5. **Adjacency:** squares are adjacent only if they share a border line, never
+   diagonally (FAQ errata).
+6. **Wall of Fire** blocks line of sight (FAQ).
+7. **Forced movement** (Featherweight, Waterbolt knockback) cannot open doors
+   (FAQ).
+8. **Mist Body** can't be attacked and takes no damage from attacks, but
+   non-attack effects still harm it (FAQ). It passes through doors and objects,
+   but not walls or stone blocks (errata).
+9. **Victory points for kills** are only scored when the killing damage comes
+   from an attack. Kills by Wall of Fire, Destroy Wall, Booby Trap, and similar
+   effects score nothing (FAQ).
+10. **Magic stones** are destroyed only if the carrier actually loses life to
+    fire damage (FAQ).
 
-3) Durative effect stacking
-- Ambiguity: stacking of shields and other duration effects (do they stack
-  additively or replace?)
-- Proposed default: effects with explicitly numeric stacking stack additively;
-  otherwise later effects replace earlier ones of the same source/type.
+## Interpretations
 
-4) Card text precedence
-- Ambiguity: conflicting interpretations of a card vs general rule.
-- Default: card text overrides general rules (Golden Rule). If card is vague,
-  use engine heuristics and flag in `ambiguities.md` for human review.
+- **Board layout:** each player gets the sector of their randomly assigned
+  colour, in a random orientation.
+  - 2 players: two sectors side by side.
+  - 3 players: an L shape.
+  - 4 players: a 2×2 square.
+- **Wrap-around and portals:** leaving an open side re-enters at the far end of
+  the same row or column. For the 3-player L shape this connects the inner edges
+  of the L, which stands in for the portal pairs. Both the exit and entry border
+  lines must be open.
+- **Range icons:** cards showing two range icons (e.g. "caster" + "LOS" on
+  forms) are treated as "target yourself" in v1, because there are no
+  creatures in the base game.
+- **Booby Trap:** the 4 tokens (1 real trap, 3 blanks) are placed on random
+  empty, non-home squares. The caster does not choose the squares.
+- **Fire Darts:** all darts go at a single target. Each dart is still a
+  separate damage source, so a Shield only reduces one dart.
+- **Waterbolt:** the options are full damage, full knockback, or a split with
+  knockback directed away from the caster.
+- **Featherweight:** the wizard is pushed away from the attacker, preferring a
+  straight line, then turns (chosen automatically) when blocked.
+- **Fool's Gold:** the caster chooses where to place the real treasure, which
+  can be any other square of their home sector.
+- **Holding doors open:** not modelled. Unlocked doors (Pick Lock, Master Key)
+  stay open for the current turn until you pass through them.
+- **Shield** can respond to any damaging frame aimed at you, including area
+  attacks and punches. **Full Shield, Backlash and Null Powder** require a
+  spell that targets you directly.
+- **Wall of Earth:** only offered where it would block line of sight between the
+  attacker and the target. A blocked attack is canceled.
 
-Next: update this file as more edge-cases are canonicalized.
+## v1 simplifications (deferred)
+
+- **Astral Projection** can't be played as a modifier; it can still be used for
+  its energy or discarded.
+- **Extra Arms** doesn't support "pick up all items for 1 movement point".
+  Other passive effects (items don't count against hand size, punching everyone
+  in reach, picking up treasure without ending the turn) are implemented.
+- **Strength** includes the tear-away attack. The FAQ's "(creature you
+  control)" targets don't apply, since the base game has no creatures.
+- **Rotate Sector:** rotating a sector repairs damaged walls on its border and
+  destroys created walls that straddle it. Portals don't move because they are
+  implicit in wrap-around.
+- **Optional rules** (Uncluttered Minds, Deadly Treasures, Extended Play, etc.)
+  aren't available yet. The victory-point target (2–4) can be configured.
+- **Expansions** (Bestial Forces, Malefic Curses), Black Cantrip, and
+  creatures/totems are not included.

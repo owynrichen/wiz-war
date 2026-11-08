@@ -1,0 +1,77 @@
+{
+  "id": "011-stunned-cannot-teleport",
+  "title": "A stunned wizard who attacked cannot leave his square with Teleport",
+  "source": "Rulebook p.15 'A Stunned Wizard' example",
+  "setup": {
+    "clearWalls": true,
+    "turn": {
+      "stunned": true
+    },
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          2
+        ],
+        "hand": [
+          "elemental-fireball",
+          "mentalism-teleport"
+        ]
+      },
+      "p1": {
+        "pos": [
+          6,
+          2
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "elemental-fireball",
+        "target": "p1"
+      }
+    },
+    {
+      "passAll": true
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "mentalism-teleport",
+        "target": {
+          "square": [
+            2,
+            2
+          ]
+        }
+      },
+      "expectError": "Illegal"
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      },
+      "expectError": "Stunned"
+    }
+  ],
+  "expect": {
+    "players": {
+      "p1": {
+        "life": 10
+      },
+      "p0": {
+        "pos": [
+          1,
+          2
+        ]
+      }
+    }
+  }
+}

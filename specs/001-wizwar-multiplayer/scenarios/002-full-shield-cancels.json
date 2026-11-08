@@ -1,0 +1,69 @@
+{
+  "id": "002-full-shield-cancels",
+  "title": "Full Shield cancels Fireball; the attack is still used",
+  "source": "Rulebook p.15 'Canceling, Reducing, and Evading Spells'",
+  "setup": {
+    "clearWalls": true,
+    "players": {
+      "p0": {
+        "pos": [
+          5,
+          2
+        ],
+        "hand": [
+          "elemental-fireball"
+        ]
+      },
+      "p1": {
+        "pos": [
+          6,
+          2
+        ],
+        "hand": [
+          "cantrip-full-shield"
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "elemental-fireball",
+        "target": "p1"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "respond",
+        "card": "cantrip-full-shield",
+        "target": "frame"
+      }
+    },
+    {
+      "passAll": true
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "punch",
+        "target": "p1"
+      },
+      "expectError": "cannot attack"
+    }
+  ],
+  "expect": {
+    "players": {
+      "p1": {
+        "life": 15,
+        "handSize": 0
+      }
+    },
+    "attacks": 1,
+    "logIncludes": [
+      "is canceled"
+    ]
+  }
+}

@@ -254,6 +254,7 @@ register('yoink', {
 // --- area / movement attacks ----------------------------------------------------
 
 register('psychic-storm', {
+  area: true,
   variants: (ctx) => squareTargets(ctx, 'los', () => true).map((t) => v(ctx.s, t)),
   resolve: (s, f) => {
     if (f.target.kind !== 'square') return;
@@ -289,6 +290,7 @@ function lightningPath(s: GameState, from: Pos, dir: Dir, n: number): Pos[] {
 }
 
 register('lightning-bolt', {
+  area: true,
   variants: (ctx) => DIRS.map((d) => v(ctx.s, { kind: 'none' }, `Shoot ${DIR_NAME[d]}`, { dir: d })),
   resolve: (s, f) => {
     const path = lightningPath(s, f.origin, f.params.dir, f.energy);
@@ -447,7 +449,7 @@ register('waterbolt', {
       if (f.params.damage > 0) hitWizard(s, f, t.id, f.params.damage, { element: 'water' });
       const kb = f.energy - (f.params.damage ?? 0);
       if (f.params.dir && kb > 0) {
-        for (let i = 0; i < kb && t.alive; i++) if (!moveOne(s, t, f.params.dir, { forced: true })) break;
+        for (let i = 0; i < kb && t.alive; i++) if (!moveOne(s, t, f.params.dir, { forced: true, noDoors: true })) break;
         log(s, 'move', `${t.name} is knocked back.`, t.id);
       }
       return;

@@ -1,0 +1,79 @@
+{
+  "id": "004-acid-bath-duration",
+  "title": "Acid Bath boosted to 4 burns for 2 each Time Passes and loses a token",
+  "source": "Rulebook p.11 'Maintaining Spells' example",
+  "setup": {
+    "clearWalls": true,
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          2
+        ],
+        "hand": [
+          "alchemy-acid-bath",
+          "elemental-energy-4"
+        ]
+      },
+      "p1": {
+        "pos": [
+          6,
+          2
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "alchemy-acid-bath",
+        "target": "p1",
+        "energy": [
+          "elemental-energy-4"
+        ]
+      }
+    },
+    {
+      "passAll": true
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    }
+  ],
+  "expect": {
+    "players": {
+      "p1": {
+        "life": 13
+      }
+    },
+    "effects": 1,
+    "logIncludes": [
+      "Acid burns P1"
+    ]
+  }
+}

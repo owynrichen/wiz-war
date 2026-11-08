@@ -82,6 +82,7 @@ function validateEnergyCards(s: GameState, p: PlayerState, ids: string[], exclud
 // ---------------------------------------------------------------------------
 
 export const MODIFIER_KEYS = new Set(['around-the-corner', 'astral-projection', 'add']);
+const SELF_MOVE = new Set(['teleport', 'windrider', 'pass-through-wall', 'swap', 'mad-dash']);
 
 export function canAttackNow(s: GameState, p: PlayerState): boolean {
   if (s.turnsTaken[p.id] <= 1) return false;
@@ -141,6 +142,8 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
   }
   const energy = spellEnergy(s, p, input.energyCardIds ?? []);
   const ctx = ctxFor(s, pid, input.cardId, energy, info.origin, info.around, (input.energyCardIds ?? []).length > 0);
+  // a stunned wizard who attacked may not leave his square, even by spells
+  if (s.turn.stunned && s.turn.attacked && SELF_MOVE.has(implKey(def.id))) return [];
   const variants = impl.variants(ctx);
   // attack restrictions
   return variants.filter((v) => {
@@ -484,8 +487,12 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
   const t = player(s, pid);
   if (!t.alive) return 0;
   const unevadable = !!opts.unevadable;
-  // Homunculus intercepts LOS attacks
-  const hom = f.isAttack && frameIsLos(s, f) ? effectsOn(s, pid, 'homunculus')[0] : undefined;
+  if ((opts.isAttack ?? f.isAttack) && form(s, t) === 'mist-body') {
+    log(s, 'mist', `The attack passes harmlessly through ${t.name}'s mist.`, pid);
+    return 0;
+  }
+  // Homunculus intercepts LOS attacks that target its owner
+  const hom = f.isAttack && frameIsLos(s, f) && frameTargets(f, pid) ? effectsOn(s, pid, 'homunculus')[0] : undefined;
   if (hom) {
     hom.data.life = (hom.data.life ?? hom.energy) - amount;
     log(s, 'homunculus', `${t.name}'s Homunculus leaps into the path!`, pid);
@@ -823,6 +830,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       });
       f.mods.aroundCorner = info.around;
       f.isAttack = impl.isAttack ? impl.isAttack(f) : def.type === 'attack';
+      if (impl.area) f.mods.area = true;
       removeFromHand(p, [a.cardId, ...energyIds, ...f.modifierCardIds]);
       if (f.isAttack) markAttack(s, p);
       log(s, 'cast', `${p.name} casts ${def.name}${energyIds.length ? ` (energy ${energy})` : ''}${v.target.kind !== 'none' && v.target.kind !== 'self' ? ` at ${targetLabel(s, v.target)}` : ''}.`, p.id, { cardId: a.cardId, defId: def.id });

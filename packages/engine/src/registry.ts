@@ -28,6 +28,8 @@ export interface CardImpl {
   counterVariants?(ctx: CastCtx, frame: Frame): Variant[];
   /** Whether a frame of this card is an attack (default: card type === 'attack'). */
   isAttack?(frame: Frame): boolean;
+  /** Area attack without a single wizard target (Shield may still respond). */
+  area?: boolean;
   /** Mundane actions cannot be countered. */
   mundane?: boolean;
   /** Cannot be canceled by counters (Anti-Anti). */
