@@ -38,7 +38,7 @@ bead id is shown in brackets. Keep checkbox state and bead status in sync.
 
 ## Phase 6: Server
 
-- [ ] T050 [wiz-war-1ad.19] Server: lobby API, WebSocket protocol, match hosting, AI seats, reconnect/AI takeover
+- [x] T050 [wiz-war-1ad.19] Server: lobby API, WebSocket protocol, match hosting, AI seats, reconnect/AI takeover
 
 ## Phase 7: Client
 
