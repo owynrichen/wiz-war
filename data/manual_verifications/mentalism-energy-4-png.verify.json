@@ -1,0 +1,16 @@
+{
+  "cardId": "mentalism-energy-4-png",
+  "ocrPath": "specs/001-wizwar-multiplayer/sources/ocr/mentalism-energy-4-png.txt",
+  "status": "needs_review",
+  "notes": "Please copy OCR and transcribe canonical effect text and parsedEffectAST here.",
+  "confidence": 0.525,
+  "ocrTextExcerpt": "oo epee. Se <—\n= —— —— ea bi if\n",
+  "suggestedCanonicalEffectText": "Gain 4 energy.",
+  "suggestedParsedEffectAST": {
+    "type": "ModifyAttribute",
+    "entityId": "{player}",
+    "attribute": "energy",
+    "delta": 4
+  },
+  "lastUpdated": "2026-03-02T02:26:13.877577Z"
+}
