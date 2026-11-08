@@ -48,6 +48,6 @@ bead id is shown in brackets. Keep checkbox state and bead status in sync.
 
 ## Phase 8: Verification & docs
 
-- [ ] T070 [wiz-war-1ad.23] 10 scenario integration tests + seeded AI-vs-AI fuzz to completion
-- [ ] T071 [wiz-war-1ad.24] End-to-end smoke test (browser vs AI), perf check
-- [ ] T072 [wiz-war-1ad.25] Docs: README run instructions, `docs/engine.md`
+- [x] T070 [wiz-war-1ad.23] 10 scenario integration tests + seeded AI-vs-AI fuzz to completion
+- [x] T071 [wiz-war-1ad.24] End-to-end smoke test (browser vs AI), perf check
+- [x] T072 [wiz-war-1ad.25] Docs: README run instructions, `docs/engine.md`
