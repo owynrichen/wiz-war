@@ -249,13 +249,18 @@ function straightLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions): boole
   const maxX = Math.max(a.x, b.x) + 1;
   const minY = Math.min(a.y, b.y);
   const maxY = Math.max(a.y, b.y) + 1;
-  for (const e of Object.values(board.edges)) {
-    if (!blocks(e)) continue;
-    const [s1, s2] = edgeSegment(e.key);
-    if (Math.max(s1.x, s2.x) < minX || Math.min(s1.x, s2.x) > maxX) continue;
-    if (Math.max(s1.y, s2.y) < minY || Math.min(s1.y, s2.y) > maxY) continue;
-    if (segIntersectsInterior(p1, p2, s1, s2)) return false;
-  }
+  // only edges inside the bounding box of the line can intersect it
+  for (let x = minX; x <= maxX; x++)
+    for (let y = minY; y <= maxY; y++) {
+      if (x < maxX) {
+        const e = board.edges[`h:${x},${y}`];
+        if (e && blocks(e) && segIntersectsInterior(p1, p2, { x, y }, { x: x + 1, y })) return false;
+      }
+      if (y < maxY) {
+        const e = board.edges[`v:${x},${y}`];
+        if (e && blocks(e) && segIntersectsInterior(p1, p2, { x, y }, { x, y: y + 1 })) return false;
+      }
+    }
   for (let vx = minX; vx <= maxX; vx++)
     for (let vy = minY; vy <= maxY; vy++) {
       if (pointOnSegment({ x: vx, y: vy }, p1, p2) && isColumn(board, vx, vy)) return false;
