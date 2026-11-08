@@ -49,17 +49,31 @@ export function inRange(ctx: CastCtx, pos: Pos, range: Range): boolean {
   }
 }
 
+const VISIBLE = new WeakMap<CastCtx, Set<string>>();
+
+/** Squares visible from the cast origin (memoized per cast context). */
+function visible(ctx: CastCtx): Set<string> {
+  let v = VISIBLE.get(ctx);
+  if (!v) {
+    v = new Set();
+    for (const k of Object.keys(ctx.s.board.squares)) {
+      const [x, y] = k.split(',').map(Number);
+      if (sees(ctx, { x, y })) v.add(k);
+    }
+    VISIBLE.set(ctx, v);
+  }
+  return v;
+}
+
 export function edgeInRange(ctx: CastCtx, key: string, range: Range): boolean {
   const { s } = ctx;
   if (range === 'anywhere') return true;
-  const [a, b] = edgeSquares(key);
+  const sides = edgeSquares(key).filter((q) => onBoard(s.board, q));
+  const vis = visible(ctx);
   if (range === 'adjacent' || range === 'caster') {
-    return [a, b].some((q) => onBoard(s.board, q) && samePos(q, ctx.origin)) ||
-      ([a, b].some((q) => onBoard(s.board, q) && isAdjacentSquare(s.board, ctx.origin, q)) && canSeeEdge(s, ctx.origin, key));
+    return sides.some((q) => samePos(q, ctx.origin)) || sides.some((q) => isAdjacentSquare(s.board, ctx.origin, q) && vis.has(`${q.x},${q.y}`));
   }
-  if (canSeeEdge(s, ctx.origin, key)) return true;
-  if (ctx.aroundCorner) return [a, b].some((q) => onBoard(s.board, q) && sees(ctx, q));
-  return false;
+  return sides.some((q) => vis.has(`${q.x},${q.y}`));
 }
 
 /** Wizards that may be targeted by a spell. */
