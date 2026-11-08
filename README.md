@@ -52,6 +52,10 @@ Environment variables:
 | `DATA_DIR` | `./var` | Where matches and guests are stored. Running matches survive a restart. |
 | `PERSIST` | `1` | Set to `0` to run without persistence |
 | `RETENTION_DAYS` | `30` | Finished matches and inactive guests older than this are deleted on startup |
+| `ALLOWED_ORIGINS` | *(none)* | Extra origins allowed to open WebSockets, comma-separated |
+| `TRUST_PROXY` | `0` | Set to `1` behind a reverse proxy, so per-IP limits use `X-Forwarded-For` |
+
+See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 
 ## How to play (UI)
 
