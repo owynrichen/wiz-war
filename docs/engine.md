@@ -113,6 +113,23 @@ the Tactical AI (`disconnectPolicy: 'ai'`) or the wizard concedes
 
 Unanswered counter-spell prompts auto-pass after `responseSeconds`.
 
+### Persistence
+
+A started match is stored as its settings, seats, seed, and the ordered list of
+accepted actions (`packages/server/src/store.ts`). Because the engine is
+deterministic, replaying the actions rebuilds the exact state.
+
+- **Storage:** `FileStore` writes `DATA_DIR/matches/<id>.json` and
+  `DATA_DIR/guests.json` atomically (temp file + rename). A match is saved when
+  it starts and after every action.
+- **Restart:** matches are rebuilt on startup. Human seats start disconnected,
+  so the usual reconnect window and disconnect policy apply. Guests reconnect
+  with their stored token.
+- **Lobbies** are not persisted.
+- **Retention:** finished matches and guests not seen for `RETENTION_DAYS` are
+  purged when the server loads. The only personal data stored is guest display
+  names and random tokens.
+
 ## Performance
 
 `tools/soak.ts` reports `applyAction` and AI decision latencies; the results are
