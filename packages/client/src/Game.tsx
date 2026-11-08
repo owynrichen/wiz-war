@@ -1,0 +1,542 @@
+import { CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
+import { useEffect, useMemo, useState } from 'react';
+import type { Api, St } from './App';
+import { Board, colorHex, targetId, type BoardTarget } from './Board';
+
+function defOf(view: GameView, cardId: string) {
+  const inst = view.cards[cardId];
+  return inst ? CARD_DEFS[inst.defId] : undefined;
+}
+
+export function CardImg({ view, cardId, className, onClick, title }: { view: GameView; cardId: string; className?: string; onClick?: () => void; title?: string }) {
+  const def = defOf(view, cardId);
+  if (!def) return <div className={`card back ${className ?? ''}`} />;
+  return (
+    <button type="button" className={`card ${className ?? ''}`} onClick={onClick} title={title ?? `${def.name} — ${def.text}`}>
+      <img src={encodeURI(`/${def.images[0]}`)} alt={def.name} loading="lazy" />
+      <span className="card-name">{def.name}</span>
+    </button>
+  );
+}
+
+function sameEnergy(a: string[] | undefined, b: string[] | undefined) {
+  return (a ?? []).join(',') === (b ?? []).join(',');
+}
+
+function actionCard(a: LegalAction): string | undefined {
+  return a.cardId;
+}
+
+export function Game({ st, api }: { st: St; api: Api }) {
+  const view = st.view!;
+  const me = st.seat;
+  const mine = view.players.find((p) => p.id === me) ?? null;
+  const actions = st.actions;
+  const [selected, setSelected] = useState<string | null>(null);
+  const [energy, setEnergy] = useState<string | null>(null);
+  const [menu, setMenu] = useState<LegalAction[] | null>(null);
+  const [discardSel, setDiscardSel] = useState<string[]>([]);
+
+  // reset selection whenever the state changes
+  useEffect(() => {
+    setMenu(null);
+    if (selected && !actions.some((a) => a.cardId === selected)) setSelected(null);
+    setDiscardSel((d) => d.filter((c) => mine?.hand?.includes(c)));
+  }, [st.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pending = view.pending[0];
+  const myDecision = pending && pending.playerId === me;
+  const active = view.players[view.turn.active];
+  const myTurn = active?.id === me && !pending && view.stack.length === 0;
+
+  // actions relevant to the current selection
+  const candidates = useMemo(() => {
+    if (myDecision) return [];
+    if (selected) {
+      return actions.filter((a) => actionCard(a) === selected && (a.kind === 'cast' || a.kind === 'use' || a.kind === 'item'));
+    }
+    return actions.filter((a) => a.kind === 'punch' || a.kind === 'pickup');
+  }, [actions, selected, myDecision]);
+
+  const energyKeys = useMemo(() => {
+    const keys = new Map<string, string>();
+    for (const a of candidates) {
+      const ids = (a.action as any).energyCardIds as string[] | undefined;
+      const k = (ids ?? []).join(',');
+      if (!keys.has(k)) keys.set(k, ids && ids.length ? ids.map((c) => defOf(view, c)?.name ?? '?').join(' + ') : 'No boost');
+    }
+    return keys;
+  }, [candidates, view]);
+  const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
+  const filtered = candidates.filter((a) => sameEnergy((a.action as any).energyCardIds, energyKey ? energyKey.split(',') : []) || !('energyCardIds' in a.action));
+
+  const highlights = useMemo(() => {
+    const h = new Set<string>();
+    for (const a of filtered) {
+      const t = (a.action as any).target;
+      if (t) {
+        const id = targetId(t);
+        if (id) h.add(id);
+      }
+      if (a.action.type === 'pickUp') {
+        const act = a.action;
+        if (act.treasureId) h.add(`tr:${act.treasureId}`);
+        if (act.objectId) h.add(`ob:${act.objectId}`);
+      }
+    }
+    return h;
+  }, [filtered]);
+
+  const moveSquares = useMemo(() => {
+    const m = new Map<string, Dir>();
+    if (selected || !myTurn || !mine) return m;
+    for (const a of actions) {
+      if (a.action.type !== 'move') continue;
+      const s = step(view.board, mine.pos, a.action.dir);
+      if (s) m.set(`${s.to.x},${s.to.y}`, a.action.dir);
+    }
+    return m;
+  }, [actions, selected, myTurn, mine, view.board]);
+
+  const run = (a: Action) => {
+    api.act(a);
+    setMenu(null);
+    if (a.type === 'cast' || a.type === 'useItem') setSelected(null);
+  };
+
+  const onTarget = (t: BoardTarget) => {
+    if (t.kind === 'square' && !selected) {
+      const dir = moveSquares.get(`${t.pos.x},${t.pos.y}`);
+      if (dir) return run({ type: 'move', dir });
+    }
+    const id = targetId(t);
+    let matches = filtered.filter((a) => {
+      const tt = (a.action as any).target;
+      if (tt && targetId(tt) === id) return true;
+      if (a.action.type === 'pickUp') return (t.kind === 'treasure' && a.action.treasureId === t.treasureId) || (t.kind === 'object' && a.action.objectId === t.objectId);
+      return false;
+    });
+    // clicking a wizard's square also counts as targeting the square / wizard there
+    if (!matches.length && t.kind === 'square') {
+      const wz = view.players.filter((p) => p.alive && p.pos.x === t.pos.x && p.pos.y === t.pos.y).map((p) => `wz:${p.id}`);
+      matches = filtered.filter((a) => {
+        const tt = (a.action as any).target;
+        return tt && wz.includes(targetId(tt) ?? '');
+      });
+    }
+    if (matches.length === 1) run(matches[0].action);
+    else if (matches.length > 1) setMenu(matches);
+  };
+
+  // keyboard movement
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      const dirs: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W', w: 'N', d: 'E', s: 'S', a: 'W' };
+      const d = dirs[e.key];
+      if (d && actions.some((a) => a.action.type === 'move' && a.action.dir === d)) {
+        e.preventDefault();
+        api.act({ type: 'move', dir: d });
+      }
+      if (e.key === 'Escape') {
+        setSelected(null);
+        setMenu(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [actions, api]);
+
+  const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
+  const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
+  const phaseText =
+    view.turn.phase === 'moveCast' ? 'Move & Cast' : view.turn.phase === 'discardDraw' ? 'Discard & Draw' : view.turn.phase === 'over' ? 'Game over' : 'Time passes';
+
+  const nonTargeted = filtered.filter((a) => {
+    const t = (a.action as any).target;
+    return !t || !targetId(t);
+  });
+
+  return (
+    <main className="game">
+      <section className="board-wrap">
+        <Board view={view} highlights={highlights} moveSquares={new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+        {menu && (
+          <div className="menu panel" role="menu">
+            <div className="row spread">
+              <strong>Choose</strong>
+              <button onClick={() => setMenu(null)} aria-label="Close">
+                ✕
+              </button>
+            </div>
+            {menu.map((a, i) => (
+              <button key={i} className="menu-item" onClick={() => run(a.action)}>
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <aside className="side">
+        <div className="panel turn">
+          <div className="row spread">
+            <span>
+              Turn {view.turn.number} · <strong style={{ color: colorHex(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}
+            </span>
+            <button className="small" onClick={() => confirm('Leave this match? You will forfeit if the game is in progress.') && api.leave()}>
+              Leave
+            </button>
+          </div>
+          {myTurn && view.turn.phase === 'moveCast' && (
+            <div className="muted small">
+              Movement left: <strong>{view.turn.movement}</strong> · Attacks: {view.turn.attacks}
+              {view.turn.stunned && ' · Stunned: move or attack, not both'}
+              <br />
+              Click a highlighted square or use arrow keys to move. Select a card to cast it.
+            </div>
+          )}
+          {!myTurn && !myDecision && !winner && (
+            <div className="muted small">{pending ? `Waiting for ${view.players.find((p) => p.id === pending.playerId)?.name}…` : `Waiting for ${active?.name}…`}</div>
+          )}
+          {myTurn && view.turn.phase === 'moveCast' && (
+            <div className="row wrap">
+              {actions
+                .filter((a) => a.kind === 'endPhase')
+                .map((a, i) => (
+                  <button key={i} className="primary" onClick={() => run(a.action)}>
+                    End Move & Cast
+                  </button>
+                ))}
+              {actions
+                .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch')
+                .map((a, i) => (
+                  <button key={`p${i}`} onClick={() => run(a.action)}>
+                    {a.label}
+                  </button>
+                ))}
+            </div>
+          )}
+          {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
+            <div className="discard-draw">
+              {!view.turn.flags.discarded && (
+                <p className="small">
+                  Click cards in your hand to mark them for discard, then draw.{' '}
+                  {discardSel.length > 0 && (
+                    <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>Discard {discardSel.length}</button>
+                  )}
+                </p>
+              )}
+              <div className="row wrap">
+                {actions
+                  .filter((a) => a.kind === 'draw')
+                  .map((a, i) => (
+                    <button key={i} className={i === 0 ? 'primary' : ''} onClick={() => run(a.action)}>
+                      {a.label}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {selected && (
+          <div className="panel">
+            <div className="row spread">
+              <strong>{defOf(view, selected)?.name}</strong>
+              <button className="small" onClick={() => setSelected(null)}>
+                Cancel
+              </button>
+            </div>
+            <p className="small card-text">{defOf(view, selected)?.text}</p>
+            {energyKeys.size > 1 && (
+              <div className="row wrap">
+                {[...energyKeys.entries()].map(([k, label]) => (
+                  <button key={k} className={`chip ${k === energyKey ? 'on' : ''}`} onClick={() => setEnergy(k)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {filtered.length === 0 && <p className="muted small">This card can’t be used right now.</p>}
+            {filtered.length > 0 && highlights.size > 0 && <p className="muted small">Click a highlighted target on the board.</p>}
+            <div className="options">
+              {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
+                <button key={i} className="menu-item" onClick={() => run(a.action)}>
+                  {a.label}
+                </button>
+              ))}
+              {highlights.size > 0 && filtered.length - nonTargeted.length > 0 && (
+                <details>
+                  <summary className="small muted">All {filtered.length - nonTargeted.length} targeted options</summary>
+                  {filtered
+                    .filter((a) => !nonTargeted.includes(a))
+                    .map((a, i) => (
+                      <button key={i} className="menu-item" onClick={() => run(a.action)}>
+                        {a.label}
+                      </button>
+                    ))}
+                </details>
+              )}
+            </div>
+            {myTurn &&
+              actions
+                .filter((a) => a.kind === 'boost' && a.cardId === selected)
+                .map((a, i) => (
+                  <button key={i} onClick={() => run(a.action)}>
+                    {a.label}
+                  </button>
+                ))}
+          </div>
+        )}
+
+        <div className="panel players">
+          {view.players.map((p) => {
+            const seat = seatInfo(p.id);
+            return (
+              <div key={p.id} className={`player ${p.alive ? '' : 'dead'} ${p.id === active?.id ? 'active' : ''}`}>
+                <span className="swatch" style={{ background: colorHex(p.color) }} />
+                <div className="grow">
+                  <div className="row spread">
+                    <strong>
+                      {p.name}
+                      {p.id === me && ' (you)'}
+                    </strong>
+                    <span title="Victory points">★ {p.vp}</span>
+                  </div>
+                  <div className="small muted">
+                    ♥ {Math.max(0, p.life)} · 🂠 {p.handSize}/{p.handLimit} · speed {p.baseSpeed}
+                    {p.stun > 0 && ` · stunned ${p.stun}`}
+                    {p.treasure && ' · carrying treasure'}
+                    {seat?.kind === 'ai' && ` · ${seat.style} AI`}
+                    {seat?.kind === 'human' && !seat.connected && ' · disconnected'}
+                    {seat?.aiTakeover && ' (AI controlling)'}
+                  </div>
+                  {(p.items.length > 0 || view.effects.some((e) => e.casterId === p.id)) && (
+                    <div className="small inplay">
+                      {p.items.map((c) => (
+                        <span key={c} className="tag item" title={defOf(view, c)?.text}>
+                          {defOf(view, c)?.name}
+                        </span>
+                      ))}
+                      {view.effects
+                        .filter((e) => e.casterId === p.id)
+                        .map((e) => (
+                          <span key={e.id} className="tag spell" title={defOf(view, e.cardId)?.text}>
+                            {defOf(view, e.cardId)?.name}
+                            {e.tokens !== null && ` (${e.tokens})`}
+                          </span>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <div className="small muted">
+            Deck {view.deckSize} · Discard {view.discard.length} · Schools: {view.schools.join(', ')}
+          </div>
+        </div>
+
+        <Log view={view} />
+      </aside>
+
+      <footer className="hand-row">
+        <div className="hand">
+          {mine?.hand?.map((c) => {
+            const usable = actions.some((a) => a.cardId === c && (a.kind === 'cast' || a.kind === 'item' || a.kind === 'boost'));
+            const marked = discardSel.includes(c);
+            const inDiscard = myTurn && view.turn.phase === 'discardDraw' && !view.turn.flags.discarded;
+            return (
+              <CardImg
+                key={c}
+                view={view}
+                cardId={c}
+                className={`${selected === c ? 'selected' : ''} ${usable ? 'usable' : ''} ${marked ? 'marked' : ''}`}
+                onClick={() => {
+                  if (inDiscard) setDiscardSel((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]));
+                  else if (usable) {
+                    setSelected(selected === c ? null : c);
+                    setEnergy(null);
+                  }
+                }}
+              />
+            );
+          })}
+        </div>
+        {mine && (mine.items.length > 0 || view.effects.some((e) => e.casterId === me)) && (
+          <div className="inplay-cards">
+            {mine.items.map((c) => (
+              <CardImg
+                key={c}
+                view={view}
+                cardId={c}
+                className={`small ${selected === c ? 'selected' : ''} ${actions.some((a) => a.cardId === c && a.kind === 'use') ? 'usable' : ''}`}
+                onClick={() => actions.some((a) => a.cardId === c && a.kind === 'use') && setSelected(selected === c ? null : c)}
+              />
+            ))}
+            {view.effects
+              .filter((e) => e.casterId === me)
+              .map((e) => (
+                <div key={e.id} className="effect-card">
+                  <CardImg
+                    view={view}
+                    cardId={e.cardId}
+                    className={`small ${actions.some((a) => a.cardId === e.cardId && a.kind === 'use') ? 'usable' : ''}`}
+                    onClick={() => actions.some((a) => a.cardId === e.cardId && a.kind === 'use') && setSelected(e.cardId)}
+                  />
+                  {e.tokens !== null && (
+                    <span className="tokens" title={`Maintained spell: ends at the start of your turn when its last token is removed (${e.tokens} turn${e.tokens === 1 ? '' : 's'} left). It counts toward your hand size until then.`}>
+                      {e.tokens}
+                    </span>
+                  )}
+                  {e.tokens === null && (
+                    <span className="tokens perm" title="Permanent spell: stays in play until you end it, it is dispelled, or you die. It counts toward your hand size.">
+                      ∞
+                    </span>
+                  )}
+                  {actions.some((a) => a.action.type === 'endEffect' && a.action.effectId === e.id) && (
+                    <button className="small end-effect" onClick={() => run({ type: 'endEffect', effectId: e.id })}>
+                      End
+                    </button>
+                  )}
+                </div>
+              ))}
+          </div>
+        )}
+      </footer>
+
+      {myDecision && <Prompt view={view} actions={actions} api={api} responseSeconds={st.match?.settings.responseSeconds ?? 0} version={st.version} />}
+
+      {winner && (
+        <div className="overlay">
+          <div className="panel endgame">
+            <h2 style={{ color: colorHex(winner.color) }}>{winner.id === me ? 'Victory!' : `${winner.name} wins!`}</h2>
+            <p>
+              {view.players
+                .map((p) => `${p.name}: ${p.vp} VP${p.alive ? '' : ' (slain)'}`)
+                .join(' · ')}
+            </p>
+            <button className="primary" onClick={api.leave}>
+              Back to lobby
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function Log({ view }: { view: GameView }) {
+  const entries = view.log.slice(-120).reverse();
+  return (
+    <div className="panel log" aria-live="polite">
+      {entries.map((e) => {
+        const p = e.playerId ? view.players.find((x) => x.id === e.playerId) : null;
+        return (
+          <div key={e.seq} className={`log-${e.type}`}>
+            {p && <span className="dot" style={{ background: colorHex(p.color) }} />}
+            {e.text}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Prompt({ view, actions, api, responseSeconds, version }: { view: GameView; actions: LegalAction[]; api: Api; responseSeconds: number; version: number }) {
+  const d = view.pending[0];
+  const me = view.players.find((p) => p.id === d.playerId)!;
+  const [sel, setSel] = useState<string[]>([]);
+  const [left, setLeft] = useState(responseSeconds);
+  useEffect(() => {
+    setSel([]);
+    setLeft(responseSeconds);
+  }, [version, responseSeconds]);
+  useEffect(() => {
+    if (d.kind !== 'respond' || !responseSeconds) return;
+    const t = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000);
+    return () => clearInterval(t);
+  }, [d.kind, version, responseSeconds]);
+
+  if (d.kind === 'respond') {
+    const frame = view.stack.find((f) => f.id === d.frameId);
+    const caster = frame ? view.players.find((p) => p.id === frame.casterId) : null;
+    const what = frame ? (frame.kind === 'punch' ? 'a punch' : frame.kind === 'pickup' ? 'picking up a treasure' : CARD_DEFS[frame.defId]?.name) : 'something';
+    const target = frame?.target.kind === 'wizard' ? view.players.find((p) => p.id === (frame.target as any).playerId)?.name : null;
+    return (
+      <div className="overlay">
+        <div className="panel prompt">
+          <h3>Respond?</h3>
+          <p>
+            <strong>{caster?.name}</strong> — {what}
+            {target ? ` targeting ${target}` : ''}.
+          </p>
+          {frame?.cardId && CARD_DEFS[frame.defId] && <p className="small card-text">{CARD_DEFS[frame.defId].text}</p>}
+          <div className="options">
+            {actions
+              .filter((a) => a.kind === 'counter')
+              .map((a, i) => (
+                <button key={i} className="menu-item" onClick={() => api.act(a.action)}>
+                  {a.label}
+                </button>
+              ))}
+          </div>
+          <div className="row end">
+            <button className="primary" onClick={() => api.act({ type: 'respond', cardId: null })}>
+              Pass{responseSeconds ? ` (${left}s)` : ''}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (d.kind === 'discardToLimit') {
+    return (
+      <div className="overlay">
+        <div className="panel prompt wide">
+          <h3>Discard {d.count} card(s)</h3>
+          <p className="small muted">You are over your hand limit.</p>
+          <div className="hand">
+            {me.hand?.map((c) => (
+              <CardImg key={c} view={view} cardId={c} className={sel.includes(c) ? 'marked' : 'usable'} onClick={() => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : s.length < d.count ? [...s, c] : s))} />
+            ))}
+          </div>
+          <div className="row end">
+            <button className="primary" disabled={sel.length !== d.count} onClick={() => api.act({ type: 'discard', cardIds: sel })}>
+              Discard {sel.length}/{d.count}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  // choice
+  const pick = d.pick ?? 1;
+  const min = d.min ?? pick;
+  return (
+    <div className="overlay">
+      <div className="panel prompt wide">
+        <h3>{d.prompt}</h3>
+        <div className="options">
+          {d.options.map((o) =>
+            view.cards[o.id] ? (
+              <CardImg key={o.id} view={view} cardId={o.id} className={sel.includes(o.id) ? 'marked' : 'usable'} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))} />
+            ) : (
+              <button key={o.id} className={`menu-item ${sel.includes(o.id) ? 'on' : ''}`} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))}>
+                {o.label}
+              </button>
+            ),
+          )}
+        </div>
+        {pick > 1 && (
+          <div className="row end">
+            <button className="primary" disabled={sel.length < min} onClick={() => api.act({ type: 'choose', optionIds: sel })}>
+              Confirm ({sel.length}/{pick})
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,121 @@
+# Engine, data contracts & protocol
+
+## Engine (`@wizwar/engine`)
+
+The engine is a pure, deterministic state machine. All randomness — shuffles and
+die rolls — comes from a seeded PRNG stored in `GameState.rng`, so a match can be
+replayed exactly from its `MatchConfig` and the ordered list of actions.
+
+```ts
+import { newGame, applyAction, applyActionMut, listActions, viewFor } from '@wizwar/engine';
+
+let s = newGame({ seed: 'abc', side: 'A', players: [{ id: 'p0', name: 'Ann' }, { id: 'p1', name: 'Bo' }] });
+const legal = listActions(s, 'p0');          // LegalAction[] with { action, label, kind, cardId? }
+s = applyAction(s, { playerId: 'p0', action: legal[0].action }); // returns a new state; throws RuleError if illegal
+const view = viewFor(s, 'p1');               // redacted per-player view (hidden hands, deck, RNG)
+```
+
+- `applyActionMut` mutates in place; it's faster and is what the server and AI use.
+- **Whose input is needed:** `s.pending[0]?.playerId`, or otherwise the active
+  player, `s.players[s.turn.active]`.
+- `s.winner` is set when the game ends.
+
+### State model (`types.ts`)
+
+- `board`: squares `"x,y"`, and edges keyed `h:x,y` (top side of square x,y) and
+  `v:x,y` (left side). Each edge is `open`, `wall`, or `door`, with a crack count,
+  `maxCracks` (`null` means indestructible), `homeOf` for doors, and optional
+  `overlay: 'fire'`.
+- `players`: position, life, hand, carried items, stun tokens, carried
+  treasure, kill victory points, and current transformation.
+- `effects`: maintained or persistent spells (temporary spells carry `tokens`).
+- `objects`: dropped items and created objects (rosebush, stone block, dust
+  cloud, tacks, trap tokens).
+- `stack`: frames being resolved. A frame is a spell, an item use, a punch, or
+  a treasure pickup.
+- `pending`: decisions the engine is waiting for:
+  - `respond`: a counter-spell window
+  - `discardToLimit`
+  - `choice`: a multi-step card, such as Thought Steal or Brain Burn
+- `turn`: phase (`moveCast` or `discardDraw`), movement points, attacks this
+  turn, the stunned flag, and per-turn flags.
+
+### Turn flow and counters
+
+1. Casting a spell, using an item, punching, or picking up a treasure pushes a
+   **frame**.
+2. Every other living player is asked in turn order, starting with the active
+   player. Players who have no legal response are skipped.
+3. A counter spell pushes its own frame, which can itself be countered. When the
+   counter resolves, the player who cast it may respond again.
+4. When nobody responds, the top frame resolves.
+
+`advance()` drives this loop plus the phase transitions until input is needed.
+
+### Cards
+
+`data/cards/schools/*.json` holds the printed data for each card: type, range,
+traits, duration, energy value, rules text, and image paths.
+
+Card behavior lives in `packages/engine/src/cards/*.ts`. Each behavior is
+registered under the card's name slug, so cards that appear in several schools
+share one implementation. An implementation provides:
+
+- `variants(ctx)`: every legal target/option combination for casting on your
+  turn.
+- `counterVariants(ctx, frame)`: legal responses to a frame.
+- `resolve(state, frame)`: applies the effect.
+- Optional item hooks: `itemUses`, `itemCounterUses`, `resolveUse`,
+  `onAcquire`, and `onLose`.
+
+Passive items and forms (Speedstone, Golem Form, …) are handled by rule queries
+in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
+
+## Data files
+
+- `data/cards/schools/<school>.json`: an array of
+  `{ id, name, school, type, range, traits[], duration, energyValue, text, copies, images[], notes }`.
+- `data/boards/sectors.json`: `{ size: 5, sectors: [{ id: "blue-A", color, side, image, home: [x,y], treasureStarts: [[x,y],…], hWalls[6][5], vWalls[5][6] }] }`.
+  - `hWalls[r][c]` is the edge above row `r` in column `c`.
+  - `vWalls[r][c]` is the edge to the left of column `c` in row `r`.
+  - To check a digitized sector against its image, run
+    `python3 tools/render_sectors.py`.
+- `specs/001-wizwar-multiplayer/scenarios/*.json`: canonical rules scenarios,
+  executed by `packages/engine/test/scenarios.test.ts`.
+
+## Network protocol (WebSocket `/ws`, JSON)
+
+Client → server:
+
+| `t` | Fields | Notes |
+|-----|--------|-------|
+| `auth` | `token?`, `name?` | Must be sent first. Reusing a stored token resumes the same guest and seat. |
+| `rename` | `name` | |
+| `create` | `settings` | `{ name, maxPlayers, side, schools (3 or null), victoryPoints, reconnectSeconds, disconnectPolicy: 'ai' \| 'forfeit', responseSeconds, aiFill }` |
+| `join` / `leave` | `matchId` | Joining a match that has started makes you a spectator. |
+| `configure` | `matchId`, `patch: { settings?, seats?: [{ index, seat: 'open' \| 'casual' \| 'tactical' \| 'competitive' }] }` | Host only |
+| `start` | `matchId` | Host only |
+| `action` | `matchId`, `action` | An engine `Action`, usually taken from `actions[i].action` |
+
+Server → client: `welcome { guestId, token, name }`, `lobby { matches }`,
+`match { match, seat }`, `state { matchId, view, actions, seat }`, and
+`error { message }`.
+
+HTTP: `GET /api/health`, `GET /api/matches`, and `/assets/*` (card and board
+art). Any other path serves the client from `packages/client/dist`.
+
+### Disconnects
+
+When a seated player's last socket closes during a game, a timer starts. If the
+player doesn't reconnect within `reconnectSeconds`, the seat is either handed to
+the Tactical AI (`disconnectPolicy: 'ai'`) or the wizard concedes
+(`'forfeit'`). Reconnecting with the same token restores control.
+
+Unanswered counter-spell prompts auto-pass after `responseSeconds`.
+
+## Performance
+
+`tools/soak.ts` reports `applyAction` and AI decision latencies; the results are
+recorded in `specs/001-wizwar-multiplayer/plan.md`. The server applies each
+action and broadcasts the result synchronously, so for a single match, network
+latency dominates the action round trip.

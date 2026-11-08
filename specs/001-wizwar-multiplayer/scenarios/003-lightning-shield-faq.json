@@ -1,0 +1,77 @@
+{
+  "id": "003-lightning-shield-faq",
+  "title": "Lightning Bolt hits twice; a Shield boosted by 3 absorbs 5 total",
+  "source": "FAQ v1.1 (Lightning Bolt and Shield)",
+  "setup": {
+    "clearWalls": true,
+    "walls": [
+      "v:3,2"
+    ],
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          2
+        ],
+        "hand": [
+          "elemental-lightning-bolt",
+          "elemental-energy-4"
+        ]
+      },
+      "p1": {
+        "pos": [
+          2,
+          2
+        ],
+        "hand": [
+          "conjuring-shield",
+          "cantrip-large-rock"
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "elemental-lightning-bolt",
+        "target": {
+          "kind": "none"
+        },
+        "params": {
+          "dir": "E"
+        },
+        "energy": [
+          "elemental-energy-4"
+        ]
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "respond",
+        "card": "conjuring-shield",
+        "target": "frame",
+        "energy": [
+          "cantrip-large-rock"
+        ]
+      }
+    },
+    {
+      "passAll": true
+    }
+  ],
+  "expect": {
+    "players": {
+      "p1": {
+        "life": 14,
+        "stun": 1
+      },
+      "p0": {
+        "life": 12,
+        "stun": 1
+      }
+    }
+  }
+}

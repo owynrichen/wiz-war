@@ -1,0 +1,230 @@
+import { edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
+import { CastCtx, implFor, implKey, Variant } from './registry.js';
+import { form, effectsOn, hasItem, canSee, canSeeEdge, globalEffect } from './rules.js';
+import { cardDef } from './state.js';
+import type { Effect, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
+
+// Targeting helpers shared by card implementations.
+
+export function ctxFor(s: GameState, casterId: PlayerId, cardId: string, energy: number, origin?: Pos, aroundCorner = false, boosted = false): CastCtx {
+  const p = s.players.find((x) => x.id === casterId)!;
+  return { s, casterId, cardId, def: cardDef(s, cardId), energy, origin: origin ?? p.pos, aroundCorner, boosted };
+}
+
+export function caster(ctx: CastCtx): PlayerState {
+  return ctx.s.players.find((p) => p.id === ctx.casterId)!;
+}
+
+function seeOpts(ctx: CastCtx) {
+  return { throughOneWall: hasItem(ctx.s, caster(ctx), 'visionstone') };
+}
+
+/** LOS from the cast origin, optionally bending around one corner. */
+export function sees(ctx: CastCtx, to: Pos): boolean {
+  const { s, origin } = ctx;
+  if (canSee(s, origin, to, seeOpts(ctx))) return true;
+  if (!ctx.aroundCorner) return false;
+  // around one corner: via an intermediate square visible in a straight line
+  for (const k of Object.keys(s.board.squares)) {
+    const [x, y] = k.split(',').map(Number);
+    const c = { x, y };
+    if (samePos(c, origin) || samePos(c, to)) continue;
+    if (c.x !== origin.x && c.y !== origin.y) continue;
+    if (c.x !== to.x && c.y !== to.y) continue;
+    if (canSee(s, origin, c) && canSee(s, c, to)) return true;
+  }
+  return false;
+}
+
+export function inRange(ctx: CastCtx, pos: Pos, range: Range): boolean {
+  switch (range) {
+    case 'caster':
+      return samePos(pos, ctx.origin);
+    case 'adjacent':
+      return isAdjacentSquare(ctx.s.board, ctx.origin, pos) && canSee(ctx.s, ctx.origin, pos);
+    case 'los':
+      return sees(ctx, pos);
+    default:
+      return true;
+  }
+}
+
+const VISIBLE = new WeakMap<CastCtx, Set<string>>();
+
+/** Squares visible from the cast origin (memoized per cast context). */
+function visible(ctx: CastCtx): Set<string> {
+  let v = VISIBLE.get(ctx);
+  if (!v) {
+    v = new Set();
+    for (const k of Object.keys(ctx.s.board.squares)) {
+      const [x, y] = k.split(',').map(Number);
+      if (sees(ctx, { x, y })) v.add(k);
+    }
+    VISIBLE.set(ctx, v);
+  }
+  return v;
+}
+
+export function edgeInRange(ctx: CastCtx, key: string, range: Range): boolean {
+  const { s } = ctx;
+  if (range === 'anywhere') return true;
+  const sides = edgeSquares(key).filter((q) => onBoard(s.board, q));
+  const vis = visible(ctx);
+  if (range === 'adjacent' || range === 'caster') {
+    return sides.some((q) => samePos(q, ctx.origin)) || sides.some((q) => isAdjacentSquare(s.board, ctx.origin, q) && vis.has(`${q.x},${q.y}`));
+  }
+  return sides.some((q) => vis.has(`${q.x},${q.y}`));
+}
+
+/** Wizards that may be targeted by a spell. */
+export function wizardTargets(ctx: CastCtx, range: Range, opts: { self?: boolean; others?: boolean; attack?: boolean } = {}): Target[] {
+  const { s } = ctx;
+  const others = opts.others ?? true;
+  return s.players
+    .filter((p) => p.alive)
+    .filter((p) => (p.id === ctx.casterId ? !!opts.self : others))
+    .filter((p) => !(opts.attack && form(s, p) === 'mist-body'))
+    .filter((p) => p.id === ctx.casterId || inRange(ctx, p.pos, range))
+    .map((p) => ({ kind: 'wizard', playerId: p.id }) as Target);
+}
+
+const DAMAGEABLE_OBJECTS = new Set(['stone-block', 'rosebush', 'thornbush']);
+
+/** Walls, doors and damageable objects as targets. */
+export function objectTargets(ctx: CastCtx, range: Range): Target[] {
+  const { s } = ctx;
+  const out: Target[] = [];
+  for (const e of Object.values(s.board.edges)) {
+    if (e.kind === 'open' || e.maxCracks === null) continue;
+    if (edgeInRange(ctx, e.key, range)) out.push({ kind: 'edge', key: e.key });
+  }
+  for (const o of s.objects) {
+    if (!DAMAGEABLE_OBJECTS.has(o.kind)) continue;
+    if (inRange(ctx, o.pos, range)) out.push({ kind: 'object', objectId: o.id });
+  }
+  return out;
+}
+
+export function squareTargets(ctx: CastCtx, range: Range, filter: (p: Pos) => boolean): Target[] {
+  return Object.keys(ctx.s.board.squares)
+    .map((k) => {
+      const [x, y] = k.split(',').map(Number);
+      return { x, y };
+    })
+    .filter((p) => filter(p) && inRange(ctx, p, range))
+    .map((pos) => ({ kind: 'square', pos }) as Target);
+}
+
+/** Border lines between two on-board squares. */
+export function borderTargets(ctx: CastCtx, range: Range, filter: (key: string) => boolean): Target[] {
+  const { s } = ctx;
+  const out: Target[] = [];
+  for (const e of Object.values(s.board.edges)) {
+    const [a, b] = edgeSquares(e.key);
+    if (!onBoard(s.board, a) || !onBoard(s.board, b)) continue;
+    if (!filter(e.key)) continue;
+    if (edgeInRange(ctx, e.key, range)) out.push({ kind: 'edge', key: e.key });
+  }
+  return out;
+}
+
+export function targetPos(s: GameState, t: Target): Pos | null {
+  switch (t.kind) {
+    case 'wizard':
+      return s.players.find((p) => p.id === t.playerId)!.pos;
+    case 'square':
+      return t.pos;
+    case 'object':
+      return s.objects.find((o) => o.id === t.objectId)?.pos ?? null;
+    case 'edge': {
+      const [a, b] = edgeSquares(t.key);
+      return onBoard(s.board, a) ? a : b;
+    }
+    default:
+      return null;
+  }
+}
+
+export function targetLabel(s: GameState, t: Target): string {
+  switch (t.kind) {
+    case 'wizard':
+      return s.players.find((p) => p.id === t.playerId)!.name;
+    case 'square':
+      return `square ${t.pos.x},${t.pos.y}`;
+    case 'object': {
+      const o = s.objects.find((x) => x.id === t.objectId);
+      return o ? o.kind.replace(/-/g, ' ') : 'object';
+    }
+    case 'edge': {
+      const e = s.board.edges[t.key];
+      return e && e.kind !== 'open' ? e.kind : 'border';
+    }
+    case 'spell': {
+      const f = s.stack.find((x) => x.id === t.frameId);
+      return f ? frameLabel(s, f) : 'spell';
+    }
+    case 'effect': {
+      const e = s.effects.find((x) => x.id === t.effectId);
+      return e ? `${cardDef(s, e.cardId).name} (${s.players.find((p) => p.id === e.casterId)?.name})` : 'spell';
+    }
+    case 'self':
+      return 'yourself';
+    default:
+      return '';
+  }
+}
+
+export function frameLabel(s: GameState, f: Frame): string {
+  const who = s.players.find((p) => p.id === f.casterId)?.name ?? '?';
+  if (f.kind === 'punch') return `${who}'s punch`;
+  if (f.kind === 'pickup') return `${who} picking up a treasure`;
+  return `${who}'s ${cardDef(s, f.cardId).name}`;
+}
+
+/** Does this frame target the given wizard? */
+export function frameTargets(f: Frame, pid: PlayerId): boolean {
+  if (f.target.kind === 'wizard' && f.target.playerId === pid) return true;
+  return Array.isArray(f.mods.targets) && f.mods.targets.includes(pid);
+}
+
+export function frameIsLos(s: GameState, f: Frame): boolean {
+  if (f.kind === 'punch') return true;
+  if (!f.cardId) return false;
+  const r = cardDef(s, f.cardId).range;
+  return r === 'los' || r === 'adjacent';
+}
+
+export function isFireCard(s: GameState, cardId: string): boolean {
+  return cardDef(s, cardId).traits.includes('Fire');
+}
+
+/** Whether a player may cast a card (form & global restrictions). */
+export function castRestricted(s: GameState, p: PlayerState, cardId: string, asCounter: boolean): string | null {
+  const def = cardDef(s, cardId);
+  const f = form(s, p);
+  if (!asCounter && (f === 'golem-form' || f === 'werewolf-form' || f === 'slime-form') && def.type !== 'item' && !def.traits.includes('Mundane'))
+    return 'only counter spells in this form';
+  if (globalEffect(s, 'flood') && def.traits.includes('Fire')) return 'Flood prevents Fire spells';
+  return null;
+}
+
+export function variantKey(v: { target: Target; params?: Record<string, any> }): string {
+  return stableStringify({ t: v.target, p: v.params ?? {} });
+}
+
+export function stableStringify(v: any): string {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
+  return `{${Object.keys(v)
+    .filter((k) => v[k] !== undefined)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${stableStringify(v[k])}`)
+    .join(',')}}`;
+}
+
+export function within(ctx: CastCtx, pos: Pos, n: number) {
+  return manhattan(ctx.origin, pos) <= n;
+}
+
+export type { Variant, Effect };
+export { implFor, implKey, effectsOn };

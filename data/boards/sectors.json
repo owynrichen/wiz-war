@@ -1,0 +1,265 @@
+{
+  "size": 5,
+  "sectors": [
+    {
+      "id": "blue-A",
+      "color": "blue",
+      "side": "A",
+      "image": "assets/boards/blue front.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [1, 1],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "wall", "open", "open"],
+        ["open", "open", "open", "wall", "open"],
+        ["open", "wall", "wall", "open", "open"],
+        ["open", "open", "wall", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "open", "open", "open", "wall", "wall"],
+        ["open", "open", "wall", "open", "wall", "open"],
+        ["wall", "wall", "open", "open", "door", "wall"],
+        ["wall", "open", "open", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "blue-B",
+      "color": "blue",
+      "side": "B",
+      "image": "assets/boards/blue back.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [3, 1],
+        [1, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "open", "open", "wall"],
+        ["open", "open", "open", "wall", "open"],
+        ["wall", "wall", "wall", "open", "open"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "door", "open", "wall"],
+        ["wall", "wall", "wall", "wall", "open", "wall"],
+        ["open", "wall", "wall", "open", "wall", "open"],
+        ["wall", "open", "open", "open", "wall", "wall"],
+        ["wall", "open", "open", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "green-A",
+      "color": "green",
+      "side": "A",
+      "image": "assets/boards/green front.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [1, 1],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["wall", "open", "open", "open", "door"],
+        ["open", "wall", "open", "open", "open"],
+        ["open", "open", "open", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "open", "wall", "open", "open", "wall"],
+        ["open", "open", "wall", "wall", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall", "wall"],
+        ["wall", "open", "wall", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "green-B",
+      "color": "green",
+      "side": "B",
+      "image": "assets/boards/green back.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [1, 1],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["wall", "wall", "wall", "open", "open"],
+        ["wall", "wall", "wall", "door", "open"],
+        ["open", "wall", "wall", "open", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "open", "open", "open", "wall", "wall"],
+        ["open", "open", "open", "open", "wall", "open"],
+        ["wall", "open", "open", "open", "wall", "wall"],
+        ["wall", "open", "open", "wall", "open", "wall"]
+      ]
+    },
+    {
+      "id": "purple-A",
+      "color": "purple",
+      "side": "A",
+      "image": "assets/boards/purple front.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [0, 0],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "open", "wall", "wall", "open"],
+        ["wall", "open", "open", "wall", "wall"],
+        ["open", "open", "wall", "door", "open"],
+        ["open", "wall", "open", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "wall", "open", "open", "open", "wall"],
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["open", "open", "wall", "open", "open", "open"],
+        ["wall", "wall", "open", "open", "wall", "wall"],
+        ["wall", "open", "open", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "purple-B",
+      "color": "purple",
+      "side": "B",
+      "image": "assets/boards/purple back.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [1, 1],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "open", "wall", "door"],
+        ["open", "wall", "open", "open", "open"],
+        ["open", "open", "open", "open", "wall"],
+        ["open", "open", "open", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "open", "wall", "wall", "open", "wall"],
+        ["open", "wall", "open", "wall", "wall", "open"],
+        ["wall", "wall", "wall", "wall", "open", "wall"],
+        ["wall", "open", "wall", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "red-A",
+      "color": "red",
+      "side": "A",
+      "image": "assets/boards/red front.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [0, 0],
+        [4, 4]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "open", "wall", "open", "open"],
+        ["wall", "open", "open", "wall", "open"],
+        ["open", "wall", "open", "open", "wall"],
+        ["open", "open", "wall", "open", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "wall", "open", "open", "open", "wall"],
+        ["wall", "open", "wall", "open", "wall", "wall"],
+        ["open", "open", "door", "open", "open", "open"],
+        ["wall", "wall", "open", "wall", "open", "wall"],
+        ["wall", "open", "open", "open", "wall", "wall"]
+      ]
+    },
+    {
+      "id": "red-B",
+      "color": "red",
+      "side": "B",
+      "image": "assets/boards/red back.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [1, 1],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["open", "open", "open", "wall", "wall"],
+        ["wall", "door", "open", "open", "door"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "wall", "wall", "open", "open", "wall"],
+        ["open", "open", "wall", "wall", "open", "open"],
+        ["wall", "open", "open", "open", "wall", "wall"],
+        ["wall", "open", "open", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "yellow-A",
+      "color": "yellow",
+      "side": "A",
+      "image": "assets/boards/yellow front.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [3, 1],
+        [1, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "open", "wall", "open"],
+        ["wall", "open", "open", "open", "open"],
+        ["open", "open", "wall", "wall", "open"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "open", "wall", "wall", "wall", "wall"],
+        ["open", "open", "wall", "open", "door", "open"],
+        ["wall", "wall", "open", "open", "open", "wall"],
+        ["wall", "open", "open", "open", "open", "wall"]
+      ]
+    },
+    {
+      "id": "yellow-B",
+      "color": "yellow",
+      "side": "B",
+      "image": "assets/boards/yellow back.png",
+      "home": [2, 2],
+      "treasureStarts": [
+        [1, 1],
+        [3, 3]
+      ],
+      "hWalls": [
+        ["wall", "wall", "open", "wall", "wall"],
+        ["open", "wall", "wall", "wall", "open"],
+        ["wall", "open", "open", "open", "wall"],
+        ["wall", "wall", "open", "open", "wall"],
+        ["open", "wall", "wall", "open", "open"],
+        ["wall", "wall", "open", "wall", "wall"]
+      ],
+      "vWalls": [
+        ["wall", "open", "open", "open", "open", "wall"],
+        ["wall", "open", "wall", "open", "open", "wall"],
+        ["open", "open", "wall", "wall", "open", "open"],
+        ["wall", "open", "open", "wall", "wall", "wall"],
+        ["wall", "open", "open", "door", "open", "wall"]
+      ]
+    }
+  ]
+}

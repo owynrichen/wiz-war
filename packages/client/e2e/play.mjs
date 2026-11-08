@@ -1,0 +1,101 @@
+// End-to-end smoke test: create a match vs AI in a real browser and play it to the end.
+// Usage: BASE=http://localhost:3000 node e2e/play.mjs
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const out = process.env.OUT;
+const limitMs = Number(process.env.LIMIT_MS ?? 8 * 60_000);
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+await page.goto(base);
+await page.getByLabel('Players').selectOption('3');
+await page.getByLabel('Fill empty seats with').selectOption('competitive');
+await page.getByRole('button', { name: 'Create match' }).click();
+await page.getByRole('button', { name: 'Start match' }).click();
+await page.locator('svg.board').waitFor();
+
+const start = Date.now();
+let casts = 0;
+let moves = 0;
+let turns = 0;
+let rng = 12345;
+const rand = () => ((rng = (rng * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+
+async function visible(locator) {
+  return (await locator.count()) > 0 && (await locator.first().isVisible());
+}
+
+while (Date.now() - start < limitMs) {
+  if (await visible(page.locator('.endgame'))) break;
+  const prompt = page.locator('.prompt');
+  if (await visible(prompt)) {
+    const title = (await prompt.locator('h3').textContent()) ?? '';
+    if (title.startsWith('Respond')) {
+      const counters = prompt.locator('.options .menu-item');
+      if ((await counters.count()) && rand() < 0.7) await counters.first().click();
+      else await prompt.getByRole('button', { name: /^Pass/ }).click();
+    } else if (title.startsWith('Discard')) {
+      const need = Number(title.match(/\d+/)[0]);
+      for (let i = 0; i < need; i++) await prompt.locator('.card').nth(i).click();
+      await prompt.getByRole('button', { name: /^Discard/ }).click();
+    } else {
+      const opts = prompt.locator('.options > *');
+      await opts.first().click();
+      const confirm = prompt.getByRole('button', { name: /^Confirm/ });
+      if (await visible(confirm)) await confirm.click();
+    }
+    await page.waitForTimeout(150);
+    continue;
+  }
+  const endBtn = page.getByRole('button', { name: 'End Move & Cast' });
+  if (await visible(endBtn)) {
+    // try casting a usable card at a highlighted target
+    const usable = page.locator('.hand .card.usable');
+    if ((await usable.count()) && rand() < 0.6) {
+      await usable.nth(Math.floor(rand() * (await usable.count()))).click();
+      await page.waitForTimeout(100);
+      const targets = page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
+      const opts = page.locator('.side .options > .menu-item');
+      if (await targets.count()) {
+        await targets.nth(Math.floor(rand() * (await targets.count()))).click({ force: true });
+        const menu = page.locator('.menu .menu-item');
+        if (await visible(menu)) await menu.first().click();
+        casts++;
+      } else if (await opts.count()) {
+        await opts.first().click();
+        casts++;
+      } else await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+      continue;
+    }
+    const mv = page.locator('svg .sq.mv');
+    if ((await mv.count()) && rand() < 0.7) {
+      await mv.nth(Math.floor(rand() * (await mv.count()))).click({ force: true });
+      moves++;
+      await page.waitForTimeout(120);
+      continue;
+    }
+    await endBtn.click();
+    turns++;
+    await page.waitForTimeout(150);
+    continue;
+  }
+  const draw = page.locator('.discard-draw button.primary');
+  if (await visible(draw)) {
+    await draw.first().click();
+    await page.waitForTimeout(150);
+    continue;
+  }
+  await page.waitForTimeout(200);
+}
+
+const done = await visible(page.locator('.endgame'));
+const heading = done ? await page.locator('.endgame h2').textContent() : null;
+if (out) await page.screenshot({ path: `${out}/e2e-end.png` });
+console.log(JSON.stringify({ finished: done, heading, casts, moves, turns, seconds: Math.round((Date.now() - start) / 1000), errors }));
+await browser.close();
+if (!done || errors.length) process.exit(1);
