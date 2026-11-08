@@ -74,3 +74,14 @@ the seven base-game schools, rendered with the scanned card/board art in
 - Card text transcription errors → each card's data includes the image path; cross-checked against OCR text.
 - Board digitization errors → render debug overlay in client and compare with images.
 - Rules ambiguities → record in `ambiguities.md` with chosen interpretation.
+
+## Verification results (2026-11-07)
+
+| Check | Result |
+|-------|--------|
+| Unit + scenario + AI + server tests (`npm test`) | 80 passing, incl. 12 canonical scenarios |
+| AI-vs-AI soak (`tools/soak.ts`, 150 games, 2–4 players, seeds 200–349) | 0 failures, 0 stalls, avg 27 turns |
+| Engine `applyAction` latency | p50 0.01 ms, p95 0.34 ms, p99 0.97 ms |
+| AI decision latency | p50 4.8 ms, p95 72 ms |
+| WebSocket action → state round trip (`tools/latency.ts`, 4-player match) | p95 5.4 ms (target < 300 ms) |
+| Browser E2E (`npm run e2e`, Playwright, 3-player vs Competitive AI) | Game played to a winner, no client errors |
