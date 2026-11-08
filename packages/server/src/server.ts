@@ -4,6 +4,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { MatchManager, type ServerMessage } from './match.js';
+import type { MatchStore } from './store.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 export const REPO_ROOT = resolve(here, '../../..');
@@ -44,13 +45,18 @@ interface ClientMessage {
   [k: string]: any;
 }
 
-export function startServer(port = Number(process.env.PORT ?? 3000)) {
+export interface ServerOptions {
+  /** persistence; omit for an in-memory server */
+  store?: MatchStore;
+}
+
+export function startServer(port = Number(process.env.PORT ?? 3000), opts: ServerOptions = {}) {
   const sockets = new Map<string, Set<WebSocket>>();
   const send = (guestId: string, msg: ServerMessage) => {
     const data = JSON.stringify(msg);
     for (const ws of sockets.get(guestId) ?? []) if (ws.readyState === ws.OPEN) ws.send(data);
   };
-  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600) });
+  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store });
 
   const http = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? '/', 'http://localhost');

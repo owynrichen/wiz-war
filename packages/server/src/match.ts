@@ -1,6 +1,7 @@
 import { applyActionMut, listActions, newGame, RuleError, viewFor, type Action, type GameState, type GameView, type LegalAction } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
+import type { MatchStore, StoredMatch } from './store.js';
 
 export type Seat =
   | { kind: 'open' }
@@ -32,6 +33,9 @@ export interface Match {
   state: GameState | null;
   createdAt: number;
   spectators: Set<string>;
+  /** seed and accepted actions: with the deterministic engine these rebuild `state` */
+  seed: string | number | null;
+  actions: { playerId: string; action: Action }[];
 }
 
 export interface MatchSummary {
@@ -56,6 +60,7 @@ export interface Guest {
   token: string;
   name: string;
   matchId: string | null;
+  lastSeen?: number;
 }
 
 const AI_NAMES = ['Mordrax', 'Zephyria', 'Grimbald', 'Ostara', 'Quill', 'Vesper', 'Thorne', 'Ysolde'];
@@ -79,6 +84,8 @@ export interface ManagerOptions {
   /** schedule (setTimeout-compatible); injectable for tests */
   schedule?: (fn: () => void, ms: number) => unknown;
   cancel?: (h: unknown) => void;
+  /** persistence; matches are restored from it on construction */
+  store?: MatchStore;
 }
 
 export class MatchManager {
@@ -87,7 +94,77 @@ export class MatchManager {
   private byToken = new Map<string, Guest>();
   private timers = new Map<string, unknown>();
   private busy = new Set<string>();
-  constructor(private opts: ManagerOptions) {}
+  constructor(private opts: ManagerOptions) {
+    if (opts.store) this.restore();
+  }
+
+  // --- persistence ---------------------------------------------------------------
+
+  private persistMatch(m: Match) {
+    if (!this.opts.store || m.status === 'lobby' || m.seed === null) return;
+    const rec: StoredMatch = {
+      version: 1,
+      id: m.id,
+      hostId: m.hostId,
+      status: m.status,
+      settings: m.settings,
+      seats: m.seats,
+      createdAt: m.createdAt,
+      updatedAt: Date.now(),
+      seed: m.seed,
+      actions: m.actions,
+    };
+    this.opts.store.saveMatch(rec);
+  }
+
+  private persistGuests() {
+    this.opts.store?.saveGuests(
+      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now() })),
+    );
+  }
+
+  /** Rebuild matches by replaying their action logs. */
+  private restore() {
+    const { matches, guests } = this.opts.store!.load();
+    for (const g of guests) {
+      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen };
+      this.guests.set(g.id, guest);
+      this.byToken.set(g.token, guest);
+    }
+    for (const rec of matches) {
+      try {
+        const state = newGame({
+          seed: rec.seed,
+          side: rec.settings.side,
+          schools: rec.settings.schools ?? undefined,
+          victoryPoints: rec.settings.victoryPoints,
+          players: rec.seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
+        });
+        for (const a of rec.actions) applyActionMut(state, a);
+        const m: Match = {
+          id: rec.id,
+          hostId: rec.hostId,
+          status: state.winner ? 'finished' : 'playing',
+          settings: rec.settings,
+          seats: rec.seats.map((s) => (s.kind === 'human' ? { ...s, connected: false, aiTakeover: false } : s)),
+          state,
+          createdAt: rec.createdAt,
+          spectators: new Set(),
+          seed: rec.seed,
+          actions: rec.actions,
+        };
+        this.matches.set(m.id, m);
+        if (m.status === 'playing') {
+          m.seats.forEach((s, idx) => {
+            if (s.kind === 'human') this.schedule(`dc:${m.id}:${idx}`, () => this.disconnectTimeout(m, idx), m.settings.reconnectSeconds * 1000);
+          });
+          this.kick(m);
+        }
+      } catch (e) {
+        console.warn(`Could not restore match ${rec.id}: ${(e as Error).message}`);
+      }
+    }
+  }
 
   private schedule(key: string, fn: () => void, ms: number) {
     this.clearTimer(key);
@@ -121,6 +198,8 @@ export class MatchManager {
       this.guests.set(g.id, g);
       this.byToken.set(g.token, g);
     } else if (name) g.name = name.slice(0, 24);
+    g.lastSeen = Date.now();
+    this.persistGuests();
     return g;
   }
 
@@ -138,6 +217,7 @@ export class MatchManager {
   rename(guestId: string, name: string) {
     const g = this.mustGuest(guestId);
     g.name = (name || g.name).slice(0, 24);
+    this.persistGuests();
     this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name });
   }
 
@@ -231,6 +311,8 @@ export class MatchManager {
       state: null,
       createdAt: Date.now(),
       spectators: new Set(),
+      seed: null,
+      actions: [],
     };
     m.seats[0] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false };
     g.matchId = m.id;
@@ -332,6 +414,10 @@ export class MatchManager {
       players: m.seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
     });
     m.status = 'playing';
+    m.seed = seed;
+    m.actions = [];
+    this.persistMatch(m);
+    this.persistGuests();
     this.broadcast(m);
     this.broadcastLobby();
     this.kick(m);
@@ -356,10 +442,12 @@ export class MatchManager {
       m.state = backup;
       throw e;
     }
+    m.actions.push({ playerId: pid, action });
     if (s.winner) {
       m.status = 'finished';
       this.broadcastLobby();
     }
+    this.persistMatch(m);
     this.broadcast(m);
     this.kick(m);
   }
