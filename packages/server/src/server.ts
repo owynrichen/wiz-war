@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
 import { RuleError } from '@wizwar/engine';
@@ -59,6 +60,8 @@ export interface ServerOptions {
   /** trust X-Forwarded-For for client IPs (behind a reverse proxy) */
   trustProxy?: boolean;
   limits?: Partial<Limits>;
+  /** override the reported version (default: derived from git, or APP_VERSION) */
+  version?: string;
 }
 
 export interface Limits {
@@ -93,7 +96,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     const data = JSON.stringify(msg);
     for (const ws of sockets.get(guestId) ?? []) if (ws.readyState === ws.OPEN) ws.send(data);
   };
-  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store });
+  const version = opts.version ?? getVersion();
+  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store, version });
 
   const limits: Limits = { ...DEFAULT_LIMITS, ...opts.limits };
   const allowlist = opts.allowedOrigins ?? (process.env.ALLOWED_ORIGINS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -109,7 +113,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     withHeaders(res);
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = decodeURIComponent(url.pathname);
-    if (path === '/api/health') return json(res, 200, { ok: true });
+    if (path === '/api/health') return json(res, 200, { ok: true, version });
+    if (path === '/api/version') return json(res, 200, { version });
     if (path === '/api/matches') return json(res, 200, manager.list());
     if (path.startsWith('/assets/')) {
       if (serveFile(res, ASSETS_DIR, path.slice('/assets/'.length))) return;
@@ -230,12 +235,13 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     });
   });
 
-  return new Promise<{ port: number; close: () => Promise<void>; manager: MatchManager }>((ok) => {
+  return new Promise<{ port: number; version: string; close: () => Promise<void>; manager: MatchManager }>((ok) => {
     http.listen(port, () => {
       const addr = http.address();
       const actual = typeof addr === 'object' && addr ? addr.port : port;
       ok({
         port: actual,
+        version,
         manager,
         close: () =>
           new Promise<void>((done) => {

@@ -153,6 +153,17 @@ h1 {
   border-bottom: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.3);
 }
+.version {
+  margin-left: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.update-banner {
+  background: #4a3412;
+  border-bottom: 1px solid var(--accent);
+  padding: 6px 16px;
+  text-align: center;
+}
 .toast {
   position: fixed;
   top: 12px;
