@@ -1,0 +1,353 @@
+[
+  {
+    "id": "thaumaturgy-anti-anti",
+    "name": "Anti-Anti",
+    "school": "Thaumaturgy",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Cancel 1 target counter spell targeting one of your spells.\nAnti-Anti cannot be canceled.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Anti-Anti.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-around-the-corner",
+    "name": "Around the Corner",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Aim one target LOS spell you cast around one corner (up to 180°).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Around the Corner.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-backlash",
+    "name": "Backlash",
+    "school": "Thaumaturgy",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 attack spell targeting you as it is cast. The caster of the canceled attack spell then suffers magical damage equal to the canceled spell’s energy. This spell is not an attack and cannot be evaded.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Backlash.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-dispel",
+    "name": "Dispel",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Dispel.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-drop-object",
+    "name": "Drop Object",
+    "school": "Thaumaturgy",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Force target wizard to drop 1 treasure or carried item of your choice.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Drop Object.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-energy-5",
+    "name": "Energy 5",
+    "school": "Thaumaturgy",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Thaumaturgy/Energy 5.png",
+      "assets/cards/Thaumaturgy/Energy 5 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-fire-darts",
+    "name": "Fire Darts",
+    "school": "Thaumaturgy",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Fire"
+    ],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Shoot a number of fiery darts equal to this spell’s energy at target object, wizard, or creature. Each dart may have a different target, and/or multiple darts may strike the same target.\nEach dart deals 1 magical fire damage to its target. Each dart is a separate damage source and must be countered separately.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Thaumaturgy/Fire Darts.png",
+      "assets/cards/Thaumaturgy/Fire Darts 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-full-shield",
+    "name": "Full Shield",
+    "school": "Thaumaturgy",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target spell targeting you as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Full Shield.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-globe-of-pain",
+    "name": "Globe of Pain",
+    "school": "Thaumaturgy",
+    "type": "attack",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Shoot a reddish globe of energy at target wizard or creature. The target must be within 6 movement of the caster. The globe can go around corners and ignores all objects (except those that stop movement).\nIf the globe enters the target wizard’s or creature’s square, it deals magical damage to the target equal to this spell’s energy. This spell only damages the target.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Thaumaturgy/Globe of Pain.png",
+      "assets/cards/Thaumaturgy/Globe of Pain 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-gravity",
+    "name": "Gravity",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [
+      "Global"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Increase the pull of gravity within the entire game board. All wizards and creatures immediately drop all carried items and treasures. While this spell lasts, wizards and creatures cannot pick up objects or treasures.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Gravity.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-invisible",
+    "name": "Invisible",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "You become invisible. While this spell lasts, roll a die each time you are attacked. You evade the attack on a result of 2–4.\nWhen attacked, you may cast this spell as a counter.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Invisible.png"
+    ],
+    "notes": "Dual type icons: neutral + counter; recorded as neutral."
+  },
+  {
+    "id": "thaumaturgy-master-key",
+    "name": "Master Key",
+    "school": "Thaumaturgy",
+    "type": "item",
+    "range": "adjacent",
+    "traits": [
+      "Trinket"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may unlock any target door. (Doors re-lock after you pass through them, although if you wish you may “hold the door open” for others while you are adjacent to the door.)",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Master Key.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-negate-neutral",
+    "name": "Negate Neutral",
+    "school": "Thaumaturgy",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target neutral spell as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Negate Neutral.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-pass-through-wall",
+    "name": "Pass Through Wall",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "adjacent",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Move through target wall once, ignoring any effects of the wall.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Pass Through Wall.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-pick-lock",
+    "name": "Pick Lock",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "adjacent",
+    "traits": [
+      "Mundane"
+    ],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may “hold the door open” for others while you are adjacent to the door.\nMundane actions cannot be countered.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Pick Lock.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-powerthrust",
+    "name": "Powerthrust",
+    "school": "Thaumaturgy",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "A telekinetic blow strikes target object, wizard, or creature, dealing magical damage equal to this spell’s energy plus 2.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Powerthirst.png"
+    ],
+    "notes": "Card title reads 'Powerthrust'; image filename is 'Powerthirst.png'."
+  },
+  {
+    "id": "thaumaturgy-rotate-sector",
+    "name": "Rotate Sector",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Rotate target sector board in either direction by 90° or 180°.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Rotate Sector.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-seal-door",
+    "name": "Seal Door",
+    "school": "Thaumaturgy",
+    "type": "neutral",
+    "range": "adjacent",
+    "traits": [],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "Create a seal on target door. The door cannot be unlocked or opened by anyone, but it may still be destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Seal Door.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-slow-death",
+    "name": "Slow Death",
+    "school": "Thaumaturgy",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Curse"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Curse target wizard to suffer a lingering death.\nWhile this spell lasts, target wizard suffers 1 magical damage each time he draws a card.\nThe target is not forced to draw cards.\nThis spell only counts as your attack on the turn it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Slow Death.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-wizardblade",
+    "name": "Wizardblade",
+    "school": "Thaumaturgy",
+    "type": "item",
+    "range": "adjacent",
+    "traits": [
+      "Weapon"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may use this sword to channel energy into a magical attack that targets an object, wizard, or creature. You may discard 1 Magic card to deal magical damage equal to the discarded Magic card’s energy value.\nWizardblade deals 1 crack per point of damage you inflict (rather than 1 crack per 3 points of damage).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Wizardblade.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thaumaturgy-yoink",
+    "name": "Yoink!",
+    "school": "Thaumaturgy",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Take 1 carried item (not a treasure) from target wizard and immediately place it in your play area. It is now 1 of your carried items.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Thaumaturgy/Yoink.png"
+    ],
+    "notes": ""
+  }
+]

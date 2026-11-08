@@ -1,0 +1,287 @@
+[
+  {
+    "id": "elemental-create-wall",
+    "name": "Create Wall",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there).",
+    "copies": 2,
+    "images": [
+      "assets/cards/Elemental/Create Wall.png",
+      "assets/cards/Elemental/Create Wall 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-destroy-wall",
+    "name": "Destroy Wall",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Destroy either a 1-square-long section of target wall or 1 target door.\nAny wizard or creature adjacent to target wall (or door) suffers 2 physical damage. This spell is not an attack and cannot be evaded.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Destroy Wall.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-energy-4",
+    "name": "Energy 4",
+    "school": "Elemental",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Elemental/Energy 4.png",
+      "assets/cards/Elemental/Energy 4 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-energy-5",
+    "name": "Energy 5",
+    "school": "Elemental",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Energy 5.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-fire-cloak",
+    "name": "Fire Cloak",
+    "school": "Elemental",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Fire"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "While carrying this item, you punch for an additional 2 magical fire damage.\nAny object, wizard, or creature that deals you damage from your square or an adjacent square suffers 2 magical fire damage after damaging you.\nIf you suffer any water damage, Fire Cloak is destroyed and does not damage your attacker.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Fire Cloak.png"
+    ],
+    "notes": "Range icon is wizard silhouette (caster)."
+  },
+  {
+    "id": "elemental-fireball",
+    "name": "Fireball",
+    "school": "Elemental",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Fire"
+    ],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Searing flames inflict 5 magical fire damage to target object, wizard, or creature.",
+    "copies": 3,
+    "images": [
+      "assets/cards/Elemental/Fireball.png",
+      "assets/cards/Elemental/Fireball 2.png",
+      "assets/cards/Elemental/Fireball 3.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-flood",
+    "name": "Flood",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [
+      "Global",
+      "Water"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Flood the entire game board with ankle-deep water, ending all Fire spells and destroying all Fire items and Fire objects. While this spell lasts, Fire spells and Fire items cannot be played.\nWhen attacked, you may cast this spell as a counter.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Flood.png"
+    ],
+    "notes": "Card shows two type icons: neutral AND counter; recorded primary type 'neutral'."
+  },
+  {
+    "id": "elemental-fog",
+    "name": "Fog",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [
+      "Global"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Blanket the entire game board with thick fog. While this spell lasts, wizards and creatures cannot trace LOS farther away than 1 square.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Fog.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-lightning-bolt",
+    "name": "Lightning Bolt",
+    "school": "Elemental",
+    "type": "attack",
+    "range": "anywhere",
+    "traits": [
+      "Lightning"
+    ],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Shoot a lightning bolt from your square in a straight, non-diagonal line for a number of squares equal to this spell's energy.\nThe bolt deals 3 magical lightning damage to all wizards and creatures it passes through each time it passes through them.\nIf the bolt strikes an object that blocks movement, such as a wall, it reverses direction, re-entering its current square, and keeps moving.\nIf a wizard or creature suffers any damage from this spell, it becomes stunned for 1 turn.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Elemental/Lightning Bolt.png",
+      "assets/cards/Elemental/Lightning Bolt 2.png"
+    ],
+    "notes": "Range icon appears to be crosshair (anywhere), though the bolt originates from caster's square."
+  },
+  {
+    "id": "elemental-mist-body",
+    "name": "Mist Body",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "You evaporate into mist. While this spell lasts, you can pass through anything but stone walls and stone blocks. You cannot attack or be attacked.\nTouched objects and treasures turn to mist, so you may pick up and carry objects and treasures as usual.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Mist Body.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-stone-block",
+    "name": "Stone Block",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create a solid stone block in 1 empty square. The stone block completely fills the square, blocking LOS and movement through the square. This block takes 8 cracks to destroy and is not a wall.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Stone Block.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-stone-spikes",
+    "name": "Stone Spikes",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": 2,
+    "text": "While this spell lasts, you have the ability to create stone spikes, which you can throw as an attack at any object, wizard, or creature in LOS for 3 physical damage. Spikes shatter and vanish after they hit.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Stone Spikes.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-wall-of-earth",
+    "name": "Wall of Earth",
+    "school": "Elemental",
+    "type": "counter",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Momentarily raise a 1-square-long wall of dirt on a target border line between 2 squares. The wall blocks 1 attack that hits it, and then it collapses. The wall cannot block non-LOS attacks.\nWall of Earth is immune to damage, and it blocks both LOS and movement.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Elemental/Wall of Earth.png",
+      "assets/cards/Elemental/Wall of Earth 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "elemental-wall-of-fire",
+    "name": "Wall of Fire",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Fire"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "Create a 1-square-long barrier of fire on a target border line between 2 squares.\nAny wizard or creature passing through Wall of Fire suffers 4 magical fire damage. This spell is not an attack and cannot be evaded.\n-or-\nCounter any target Water spell as it is cast, in which case the two spells cancel each other out.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Elemental/Wall of Fire.png"
+    ],
+    "notes": "Card shows two type icons: neutral AND counter; recorded primary type 'neutral'."
+  },
+  {
+    "id": "elemental-waterbolt",
+    "name": "Waterbolt",
+    "school": "Elemental",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Water"
+    ],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Shoot a bolt of water at yourself or target object, wizard, or creature. The bolt deals magical water damage to the target equal to this spell's energy, or knocks the target (if mobile) back a number of squares equal to this spell's energy, or any combination of the two (the caster decides the combination).\nAny Fire spells affecting the target end, and any Fire object affected by Waterbolt is destroyed.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Elemental/Waterbolt.png",
+      "assets/cards/Elemental/Waterbolt 2.png"
+    ],
+    "notes": "Card shows two range icons: caster AND LOS; recorded 'los'."
+  },
+  {
+    "id": "elemental-windrider",
+    "name": "Windrider",
+    "school": "Elemental",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Move in a straight line (not diagonally) as far as you like, ignoring any objects (except for walls, doors, and stone blocks) while moving.\nYou suffer the effects of any objects in the square where you end this move. Moving this way costs 0 movement points.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Elemental/Windrider.png",
+      "assets/cards/Elemental/Windrider 2.png"
+    ],
+    "notes": ""
+  }
+]

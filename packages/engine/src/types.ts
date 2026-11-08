@@ -1,0 +1,289 @@
+export type PlayerId = string;
+export type Dir = 'N' | 'E' | 'S' | 'W';
+export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
+
+export interface Pos {
+  x: number;
+  y: number;
+}
+
+export type EdgeKind = 'open' | 'wall' | 'door';
+
+export interface Edge {
+  key: string;
+  kind: EdgeKind;
+  /** board-printed walls/doors vs created by a spell */
+  createdBy?: string; // effect id
+  cracks: number;
+  /** cracks needed to destroy; null = indestructible */
+  maxCracks: number | null;
+  /** door belongs to this player's home sector (unlocked for them) */
+  homeOf?: PlayerId;
+  /** door forced open / sealed etc. */
+  sealed?: boolean;
+  /** created wall flavour: 'stone' | 'fire' | 'earth' */
+  material?: string;
+  outer?: boolean;
+  destroyed?: boolean;
+  /** non-blocking overlay on an open edge, e.g. Wall of Fire */
+  overlay?: 'fire';
+  overlayBy?: string;
+  sealedBy?: string;
+  /** previous state of an edge replaced by a created wall/door */
+  prev?: { kind: EdgeKind; cracks: number; maxCracks: number | null; homeOf?: PlayerId; destroyed?: boolean };
+}
+
+export type CardType = 'attack' | 'counter' | 'neutral' | 'item' | 'energy';
+export type Range = 'caster' | 'adjacent' | 'los' | 'anywhere' | null;
+export type Duration = 'instant' | 'temporary' | 'permanent' | null;
+
+export interface CardData {
+  id: string;
+  name: string;
+  school: string;
+  type: CardType;
+  range: Range;
+  traits: string[];
+  duration: Duration;
+  energyValue: number | null;
+  text: string;
+  copies: number;
+  images: string[];
+  notes?: string;
+}
+
+export interface CardInstance {
+  id: string; // unique instance id e.g. c17
+  defId: string;
+}
+
+export type Target =
+  | { kind: 'none' }
+  | { kind: 'self' }
+  | { kind: 'wizard'; playerId: PlayerId }
+  | { kind: 'square'; pos: Pos }
+  | { kind: 'edge'; key: string }
+  | { kind: 'object'; objectId: string }
+  | { kind: 'spell'; frameId: string }
+  | { kind: 'effect'; effectId: string }
+  | { kind: 'treasure'; treasureId: string }
+  | { kind: 'sector'; index: number }
+  | { kind: 'card'; cardId: string };
+
+export interface BoardObject {
+  id: string;
+  kind: string; // e.g. 'item', 'stone-block', 'rosebush'
+  pos: Pos;
+  /** card instance behind the object (dropped item or created object) */
+  cardId?: string;
+  /** effect that created it */
+  effectId?: string;
+  ownerId?: PlayerId;
+  cracks: number;
+  data?: Record<string, unknown>;
+}
+
+export interface Treasure {
+  id: string;
+  ownerId: PlayerId;
+  pos: Pos | null;
+  carriedBy: PlayerId | null;
+}
+
+/** A maintained spell or other persistent effect in play. */
+export interface Effect {
+  id: string;
+  cardId: string;
+  defId: string;
+  casterId: PlayerId;
+  target: Target;
+  energy: number;
+  /** remaining duration tokens for temporary spells; null for permanent */
+  tokens: number | null;
+  /** maintained effects count against hand size */
+  maintained: boolean;
+  data: Record<string, any>;
+}
+
+export interface PlayerState {
+  id: PlayerId;
+  name: string;
+  color: string;
+  seat: number;
+  pos: Pos;
+  life: number;
+  alive: boolean;
+  hand: string[];
+  items: string[]; // carried item card instance ids
+  stun: number;
+  treasure: string | null; // carried treasure id
+  killVP: number;
+  /** effect id of current transformation */
+  transformation: string | null;
+  eliminatedBy?: PlayerId | null;
+}
+
+export interface TurnState {
+  active: number; // index into players
+  number: number; // global turn counter (1-based)
+  phase: 'timePasses' | 'moveCast' | 'discardDraw' | 'over';
+  movement: number;
+  baseSpeed: number;
+  attacked: boolean;
+  /** attacks made this turn */
+  attacks: number;
+  boostUsed: boolean;
+  /** stunned wizard committed to 'move' or 'attack' */
+  stunChoice: 'move' | 'attack' | null;
+  stunned: boolean;
+  moved: boolean;
+  drew: boolean;
+  /** per-turn flags for cards */
+  flags: Record<string, any>;
+  /** squares/door edges held open this turn */
+  heldDoor: string | null;
+}
+
+/** A spell, item use, punch or other counterable event on the resolution stack. */
+export interface Frame {
+  id: string;
+  kind: 'card' | 'use' | 'punch' | 'pickup';
+  /** card being cast / item used ('' for punch/pickup) */
+  cardId: string;
+  defId: string;
+  casterId: PlayerId;
+  target: Target;
+  params: Record<string, any>;
+  energy: number;
+  energyCardIds: string[];
+  modifierCardIds: string[];
+  /** square the spell was cast from */
+  origin: Pos;
+  status: 'open' | 'resolve';
+  /** players still to be offered a response */
+  queue: PlayerId[];
+  isSpell: boolean;
+  isAttack: boolean;
+  canceled: boolean;
+  /** per-player damage reduction from Shield etc. */
+  reduce: Record<PlayerId, number>;
+  durationReduction: number;
+  /** extra modifiers set by counters / cards */
+  mods: Record<string, any>;
+  /** card should stay out of discard when resolved (became an effect/item) */
+  kept?: boolean;
+  /** counter frames: the frame being responded to */
+  respondsTo?: string;
+}
+
+export type Decision =
+  | {
+      kind: 'respond';
+      playerId: PlayerId;
+      frameId: string;
+    }
+  | {
+      kind: 'discardToLimit';
+      playerId: PlayerId;
+      count: number;
+    }
+  | {
+      kind: 'choice';
+      playerId: PlayerId;
+      prompt: string;
+      options: { id: string; label: string }[];
+      /** number of options to pick (default 1); `min` allows fewer */
+      pick?: number;
+      min?: number;
+      handler: string;
+      data: Record<string, any>;
+    };
+
+export interface GameEvent {
+  seq: number;
+  turn: number;
+  type: string;
+  playerId?: PlayerId;
+  text: string;
+  data?: Record<string, any>;
+}
+
+export interface PlayerConfig {
+  id: PlayerId;
+  name: string;
+}
+
+export interface MatchConfig {
+  seed: number | string;
+  players: PlayerConfig[];
+  side: 'A' | 'B';
+  schools?: string[];
+  victoryPoints?: number;
+}
+
+export interface SectorPlacement {
+  sectorId: string;
+  ownerId: PlayerId;
+  origin: Pos; // top-left square on the board
+  rotation: number; // quarter turns clockwise
+}
+
+export interface BoardState {
+  width: number;
+  height: number;
+  /** squares that exist on the board, "x,y" */
+  squares: Record<string, { sector: number }>;
+  edges: Record<string, Edge>;
+  sectors: SectorPlacement[];
+  homes: Record<PlayerId, Pos>;
+}
+
+export interface GameState {
+  config: MatchConfig;
+  rng: number;
+  seq: number;
+  idCounter: number;
+  board: BoardState;
+  players: PlayerState[];
+  cards: Record<string, CardInstance>;
+  deck: string[];
+  discard: string[];
+  objects: BoardObject[];
+  treasures: Treasure[];
+  effects: Effect[];
+  stack: Frame[];
+  pending: Decision[];
+  turn: TurnState;
+  log: GameEvent[];
+  winner: PlayerId | null;
+  victoryPoints: number;
+  schools: string[];
+  turnsTaken: Record<PlayerId, number>;
+}
+
+export type Action =
+  | { type: 'move'; dir: Dir }
+  | { type: 'boost'; cardId: string }
+  | { type: 'pickUp'; objectId?: string; treasureId?: string }
+  | { type: 'drop'; cardId?: string; treasure?: boolean }
+  | { type: 'punch'; target: Target }
+  | { type: 'cast'; cardId: string; target: Target; energyCardIds?: string[]; modifiers?: Modifier[]; params?: Record<string, any> }
+  | { type: 'useItem'; cardId: string; target: Target; energyCardIds?: string[]; params?: Record<string, any> }
+  | { type: 'endEffect'; effectId: string }
+  | { type: 'endMoveCast' }
+  | { type: 'discard'; cardIds: string[] }
+  | { type: 'draw'; count: number }
+  | { type: 'respond'; cardId?: string | null; target?: Target; energyCardIds?: string[]; params?: Record<string, any> }
+  | { type: 'choose'; optionIds: string[] }
+  | { type: 'concede' };
+
+export interface Modifier {
+  cardId: string;
+  /** Astral Projection: square to cast from */
+  pos?: Pos;
+}
+
+export interface ActionEnvelope {
+  playerId: PlayerId;
+  action: Action;
+}
