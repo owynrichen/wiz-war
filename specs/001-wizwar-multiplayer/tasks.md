@@ -34,7 +34,7 @@ bead id is shown in brackets. Keep checkbox state and bead status in sync.
 
 ## Phase 5: AI
 
-- [ ] T040 [wiz-war-1ad.18] AI players: Casual, Tactical, Competitive (+ counter-spell policy)
+- [x] T040 [wiz-war-1ad.18] AI players: Casual, Tactical, Competitive (+ counter-spell policy)
 
 ## Phase 6: Server
 
