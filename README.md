@@ -43,6 +43,22 @@ npm run e2e        # browser smoke test: plays a full game vs AI (server must be
 npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
 ```
 
+### Versioning
+
+Every commit has its own version, so there's nothing to bump by hand. The
+format is `<package.json version>+<commit count>.<short sha>`, for example
+`0.1.0+56.ab12cd3`. It's computed by `scripts/version.mjs` (and by
+`backend/src/version.js` for the asset tools backend).
+
+- The game server logs its version at startup, serves it at `/api/version`, and
+  sends it in the WebSocket `welcome` message.
+- Both web UIs show their own build version and the server's version. If the
+  two differ (a stale browser tab), the game client offers to reload.
+- To release a new major or minor version, change `version` in the root
+  `package.json`.
+- Set `APP_VERSION` to override the version when deploying without a `.git`
+  directory.
+
 Environment variables:
 
 | Variable | Default | Purpose |
