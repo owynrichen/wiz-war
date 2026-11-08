@@ -318,10 +318,12 @@ export class MatchManager {
     const m = this.mustMatch(matchId);
     if (m.hostId !== guestId) throw new RuleError('Only the host can start the match');
     if (m.status !== 'lobby') throw new RuleError('Already started');
-    if (m.settings.aiFill)
-      for (let i = 0; i < m.seats.length; i++) if (m.seats[i].kind === 'open') m.seats[i] = { kind: 'ai', style: m.settings.aiFill, name: this.aiName(m) };
-    m.seats = m.seats.filter((s) => s.kind !== 'open');
-    if (m.seats.length < 2) throw new RuleError('Need at least 2 players');
+    const seats = m.seats.map((s) =>
+      s.kind === 'open' && m.settings.aiFill ? ({ kind: 'ai', style: m.settings.aiFill, name: '' } as Seat) : s,
+    );
+    if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError('Need at least 2 players');
+    m.seats = seats.filter((s) => s.kind !== 'open');
+    for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
     m.state = newGame({
       seed,
       side: m.settings.side,
