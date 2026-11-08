@@ -48,29 +48,43 @@ function rand(state: { r: number }): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-/** Shortest path lengths (movement steps) from a wizard's square, honoring walls & doors. */
+/** Weighted path costs from a wizard's square (Dijkstra). Hazards and obstacles that could be
+ * removed (locked doors, breakable walls, bushes) cost extra instead of being impassable, so the
+ * AI always has a gradient toward its goal and values clearing the way. */
 function distances(s: GameState, p: PlayerState): Map<string, number> {
   const dist = new Map<string, number>([[posKey(p.pos), 0]]);
-  let frontier: Pos[] = [p.pos];
+  const hazard = new Map<string, number>();
+  for (const o of s.objects) {
+    const k = posKey(o.pos);
+    const c = o.kind === 'stone-block' ? 12 : o.kind === 'rosebush' || o.kind === 'tacks' ? 3 : o.kind === 'thornbush' ? 4 : 0;
+    hazard.set(k, (hazard.get(k) ?? 0) + c);
+  }
   const dirs: Dir[] = ['N', 'E', 'S', 'W'];
-  for (let d = 1; frontier.length && d < 60; d++) {
-    const next: Pos[] = [];
-    for (const q of frontier)
-      for (const dir of dirs) {
-        const st = step(s.board, q, dir);
-        if (!st) continue;
-        const blocked = st.edges.some((k) => {
-          const e = s.board.edges[k];
-          return e && (e.kind === 'wall' || (e.kind === 'door' && e.homeOf !== p.id));
-        });
-        if (blocked) continue;
-        if (s.objects.some((o) => o.kind === 'stone-block' && o.pos.x === st.to.x && o.pos.y === st.to.y)) continue;
-        const k = posKey(st.to);
-        if (dist.has(k)) continue;
-        dist.set(k, d);
-        next.push(st.to);
+  const queue: [number, Pos][] = [[0, p.pos]];
+  while (queue.length) {
+    queue.sort((a, b) => a[0] - b[0]);
+    const [d, q] = queue.shift()!;
+    if (d > (dist.get(posKey(q)) ?? Infinity) || d > 60) continue;
+    for (const dir of dirs) {
+      const st = step(s.board, q, dir);
+      if (!st) continue;
+      let cost = 1;
+      for (const k of st.edges) {
+        const e = s.board.edges[k];
+        if (!e) continue;
+        if (e.kind === 'wall') cost += e.maxCracks === null ? 1000 : 10;
+        else if (e.kind === 'door' && e.homeOf !== p.id) cost += 6;
+        if (e.overlay === 'fire') cost += 4;
       }
-    frontier = next;
+      if (cost >= 1000) continue;
+      cost += hazard.get(posKey(st.to)) ?? 0;
+      const k = posKey(st.to);
+      const nd = d + cost;
+      if (nd < (dist.get(k) ?? Infinity)) {
+        dist.set(k, nd);
+        queue.push([nd, st.to]);
+      }
+    }
   }
   return dist;
 }
@@ -212,7 +226,9 @@ export function chooseAction(s: GameState, meId: PlayerId, ai: AIContext): Actio
   }
 
   // Move and Cast
-  if (w.random && rand(rs) < w.random) {
+  // anti-stall: explore more as a game drags on
+  const explore = w.random + (s.turn.number > 300 ? 0.4 : s.turn.number > 120 ? 0.2 : 0);
+  if (explore && rand(rs) < explore) {
     const nonEnd = acts.filter((a) => a.kind !== 'endPhase' && a.kind !== 'drop' && a.kind !== 'end');
     if (nonEnd.length && rand(rs) < 0.7) return nonEnd[Math.floor(rand(rs) * nonEnd.length)].action;
   }
