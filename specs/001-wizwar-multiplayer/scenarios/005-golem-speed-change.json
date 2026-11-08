@@ -1,0 +1,53 @@
+{
+  "id": "005-golem-speed-change",
+  "title": "Golem Form with 1 movement left drops movement to 0",
+  "source": "Rulebook p.7 'Changing Base Speed'",
+  "setup": {
+    "clearWalls": true,
+    "turn": {
+      "movement": 1
+    },
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          2
+        ],
+        "hand": [
+          "mutation-golem-form"
+        ]
+      },
+      "p1": {
+        "pos": [
+          8,
+          2
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "mutation-golem-form",
+        "target": "p0"
+      }
+    },
+    {
+      "passAll": true
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      },
+      "expectError": "No movement"
+    }
+  ],
+  "expect": {
+    "movement": 0,
+    "effects": 1
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "012-pick-lock",
+  "title": "Doors are locked to enemies until Pick Lock opens them; they re-lock after passing",
+  "source": "Rulebook p.8 'Doors'",
+  "setup": {
+    "clearWalls": true,
+    "doors": [
+      {
+        "key": "v:2,1",
+        "homeOf": "p1"
+      },
+      {
+        "key": "v:3,1",
+        "homeOf": "p1"
+      }
+    ],
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          1
+        ],
+        "hand": [
+          "cantrip-pick-lock"
+        ]
+      },
+      "p1": {
+        "pos": [
+          8,
+          2
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      },
+      "expectError": "locked"
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "cantrip-pick-lock",
+        "target": {
+          "edge": "v:2,1"
+        }
+      }
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      },
+      "expectError": "locked"
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      },
+      "expectError": "locked"
+    }
+  ],
+  "expect": {
+    "players": {
+      "p0": {
+        "pos": [
+          2,
+          1
+        ]
+      }
+    }
+  }
+}

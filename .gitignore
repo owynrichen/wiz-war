@@ -11,3 +11,11 @@
 .dolt/
 *.db
 .beads-credential-key
+
+# game monorepo (packages/*)
+.beads/proxieddb/
+*.gate.lock*
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo

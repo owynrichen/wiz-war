@@ -1,0 +1,144 @@
+import { buildBoard, layoutOrigins } from './board.js';
+import { ALL_CARDS, CARD_DEFS, COLORS, SECTORS, SELECTABLE_SCHOOLS } from './data.js';
+import { hashSeed, randomInt, shuffle } from './rng.js';
+import type { CardData, GameEvent, GameState, MatchConfig, PlayerId, PlayerState, SectorPlacement } from './types.js';
+
+export const STARTING_LIFE = 15;
+export const MAX_LIFE = 20;
+export const HAND_LIMIT = 7;
+export const BASE_SPEED = 3;
+export const STARTING_HAND = 5;
+
+export function newId(s: GameState, prefix: string): string {
+  s.idCounter += 1;
+  return `${prefix}${s.idCounter}`;
+}
+
+export function log(s: GameState, type: string, text: string, playerId?: PlayerId, data?: Record<string, any>) {
+  s.seq += 1;
+  const ev: GameEvent = { seq: s.seq, turn: s.turn.number, type, text };
+  if (playerId) ev.playerId = playerId;
+  if (data) ev.data = data;
+  s.log.push(ev);
+}
+
+export function player(s: GameState, id: PlayerId): PlayerState {
+  const p = s.players.find((pl) => pl.id === id);
+  if (!p) throw new Error(`Unknown player ${id}`);
+  return p;
+}
+
+export function activePlayer(s: GameState): PlayerState {
+  return s.players[s.turn.active];
+}
+
+export function cardDef(s: GameState, cardId: string): CardData {
+  const inst = s.cards[cardId];
+  if (!inst) throw new Error(`Unknown card ${cardId}`);
+  return CARD_DEFS[inst.defId];
+}
+
+export function cardName(s: GameState, cardId: string): string {
+  return cardDef(s, cardId).name;
+}
+
+export function chooseSchools(s: { rng: number }, requested?: string[]): string[] {
+  if (requested && requested.length) {
+    const set = new Set(requested.filter((r) => r !== 'White Cantrip'));
+    return ['White Cantrip', ...SELECTABLE_SCHOOLS.filter((x) => set.has(x))];
+  }
+  return ['White Cantrip', ...shuffle(s, [...SELECTABLE_SCHOOLS]).slice(0, 3)];
+}
+
+export function createGame(config: MatchConfig): GameState {
+  const n = config.players.length;
+  if (n < 2 || n > 4) throw new Error('Wiz-War supports 2-4 players');
+  const rngHolder = { rng: hashSeed(config.seed) };
+
+  const colors = shuffle(rngHolder, [...COLORS]).slice(0, n);
+  const origins = layoutOrigins(n);
+  const placements: SectorPlacement[] = config.players.map((p, i) => ({
+    sectorId: `${colors[i]}-${config.side}`,
+    ownerId: p.id,
+    origin: origins[i],
+    rotation: randomInt(rngHolder, 4),
+  }));
+  const { board, treasureStarts } = buildBoard(placements, SECTORS);
+
+  const s: GameState = {
+    config,
+    rng: rngHolder.rng,
+    seq: 0,
+    idCounter: 0,
+    board,
+    players: [],
+    cards: {},
+    deck: [],
+    discard: [],
+    objects: [],
+    treasures: [],
+    effects: [],
+    stack: [],
+    pending: [],
+    turn: {
+      active: 0,
+      number: 0,
+      phase: 'timePasses',
+      movement: 0,
+      baseSpeed: BASE_SPEED,
+      attacked: false,
+      attacks: 0,
+      boostUsed: false,
+      stunChoice: null,
+      stunned: false,
+      moved: false,
+      drew: false,
+      flags: {},
+      heldDoor: null,
+    },
+    log: [],
+    winner: null,
+    victoryPoints: config.victoryPoints ?? 2,
+    schools: [],
+    turnsTaken: {},
+  };
+
+  s.players = config.players.map((p, i) => ({
+    id: p.id,
+    name: p.name,
+    color: colors[i],
+    seat: i,
+    pos: { ...board.homes[p.id] },
+    life: STARTING_LIFE,
+    alive: true,
+    hand: [],
+    items: [],
+    stun: 0,
+    treasure: null,
+    killVP: 0,
+    transformation: null,
+  }));
+  for (const p of s.players) {
+    s.turnsTaken[p.id] = 0;
+    treasureStarts[p.id].forEach((pos, i) => {
+      s.treasures.push({ id: `t-${p.id}-${i}`, ownerId: p.id, pos: { ...pos }, carriedBy: null });
+    });
+  }
+
+  s.schools = chooseSchools(s, config.schools);
+  const deck: string[] = [];
+  for (const def of ALL_CARDS) {
+    if (!s.schools.includes(def.school)) continue;
+    for (let c = 0; c < def.copies; c++) {
+      const id = newId(s, 'c');
+      s.cards[id] = { id, defId: def.id };
+      deck.push(id);
+    }
+  }
+  s.deck = shuffle(s, deck);
+  for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
+
+  s.turn.active = randomInt(s, n);
+  log(s, 'setup', `Schools: ${s.schools.join(', ')}. ${s.players[s.turn.active].name} goes first.`);
+  return s;
+}

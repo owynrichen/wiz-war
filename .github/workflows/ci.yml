@@ -94,3 +94,26 @@ jobs:
 
       - name: Frontend build
         run: npm run build
+
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install game workspace dependencies
+        run: npm ci
+
+      - name: Typecheck engine, AI, server, client
+        run: npm run typecheck
+
+      - name: Game tests (engine, scenarios, AI, server)
+        run: npm test
+
+      - name: Build game client
+        run: npm run build

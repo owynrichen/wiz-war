@@ -1,0 +1,74 @@
+{
+  "id": "001-move-fireball-move",
+  "title": "Move, cast Fireball, move again",
+  "source": "Rulebook p.8 'Moving, Attacking, and Causing Damage'",
+  "setup": {
+    "clearWalls": true,
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          2
+        ],
+        "hand": [
+          "elemental-fireball"
+        ]
+      },
+      "p1": {
+        "pos": [
+          6,
+          2
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "elemental-fireball",
+        "target": "p1"
+      }
+    },
+    {
+      "passAll": true
+    },
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    }
+  ],
+  "expect": {
+    "players": {
+      "p0": {
+        "pos": [
+          4,
+          2
+        ]
+      },
+      "p1": {
+        "life": 10
+      }
+    },
+    "movement": 0,
+    "attacks": 1
+  }
+}

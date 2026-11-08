@@ -1,0 +1,137 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Action, GameView, LegalAction } from '@wizwar/engine';
+
+export interface SeatInfo {
+  kind: 'open' | 'human' | 'ai';
+  playerId: string;
+  name?: string;
+  style?: string;
+  guestId?: string;
+  connected?: boolean;
+  aiTakeover?: boolean;
+}
+
+export interface MatchSettings {
+  name: string;
+  maxPlayers: number;
+  side: 'A' | 'B';
+  schools: string[] | null;
+  victoryPoints: number;
+  reconnectSeconds: number;
+  disconnectPolicy: 'ai' | 'forfeit';
+  responseSeconds: number;
+  aiFill: 'casual' | 'tactical' | 'competitive' | null;
+}
+
+export interface MatchSummary {
+  id: string;
+  name: string;
+  hostId: string;
+  status: 'lobby' | 'playing' | 'finished';
+  settings: MatchSettings;
+  seats: SeatInfo[];
+  winner: string | null;
+}
+
+export interface NetState {
+  connected: boolean;
+  guestId: string | null;
+  name: string;
+  lobby: MatchSummary[];
+  match: MatchSummary | null;
+  seat: string | null;
+  view: GameView | null;
+  actions: LegalAction[];
+  error: string | null;
+  /** increments whenever a new state arrives */
+  version: number;
+}
+
+const TOKEN_KEY = 'wizwar.token';
+const NAME_KEY = 'wizwar.name';
+
+export function useNet() {
+  const [st, setSt] = useState<NetState>({
+    connected: false,
+    guestId: null,
+    name: localStorage.getItem(NAME_KEY) ?? '',
+    lobby: [],
+    match: null,
+    seat: null,
+    view: null,
+    actions: [],
+    error: null,
+    version: 0,
+  });
+  const wsRef = useRef<WebSocket | null>(null);
+  const retry = useRef(0);
+
+  const connect = useCallback(() => {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    wsRef.current = ws;
+    ws.onopen = () => {
+      retry.current = 0;
+      setSt((s) => ({ ...s, connected: true }));
+      ws.send(JSON.stringify({ t: 'auth', token: localStorage.getItem(TOKEN_KEY) ?? undefined, name: localStorage.getItem(NAME_KEY) ?? undefined }));
+    };
+    ws.onclose = () => {
+      setSt((s) => ({ ...s, connected: false }));
+      const delay = Math.min(10000, 500 * 2 ** retry.current++);
+      setTimeout(connect, delay);
+    };
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      setSt((s) => {
+        switch (msg.t) {
+          case 'welcome':
+            localStorage.setItem(TOKEN_KEY, msg.token);
+            localStorage.setItem(NAME_KEY, msg.name);
+            return { ...s, guestId: msg.guestId, name: msg.name };
+          case 'lobby':
+            return { ...s, lobby: msg.matches, ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby' ? { match: null, view: null, seat: null } : {}) };
+          case 'match':
+            return { ...s, match: msg.match, seat: msg.seat };
+          case 'state':
+            return { ...s, view: msg.view, actions: msg.actions, seat: msg.seat, version: s.version + 1 };
+          case 'error':
+            return { ...s, error: msg.message };
+          default:
+            return s;
+        }
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    connect();
+    return () => {
+      wsRef.current?.close();
+    };
+  }, [connect]);
+
+  const send = useCallback((msg: Record<string, unknown>) => {
+    wsRef.current?.send(JSON.stringify(msg));
+  }, []);
+
+  const api = {
+    rename: (name: string) => {
+      localStorage.setItem(NAME_KEY, name);
+      send({ t: 'rename', name });
+    },
+    create: (settings: Partial<MatchSettings>) => send({ t: 'create', settings }),
+    join: (matchId: string) => send({ t: 'join', matchId }),
+    leave: () => {
+      send({ t: 'leave' });
+      setSt((s) => ({ ...s, match: null, view: null, seat: null, actions: [] }));
+    },
+    configure: (matchId: string, patch: unknown) => send({ t: 'configure', matchId, patch }),
+    start: (matchId: string) => send({ t: 'start', matchId }),
+    act: (action: Action) => {
+      setSt((s) => ({ ...s, error: null }));
+      if (st.match) send({ t: 'action', matchId: st.match.id, action });
+    },
+    clearError: () => setSt((s) => ({ ...s, error: null })),
+  };
+  return { st, api };
+}

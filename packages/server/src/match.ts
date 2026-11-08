@@ -1,0 +1,457 @@
+import { applyActionMut, listActions, newGame, RuleError, viewFor, type Action, type GameState, type GameView, type LegalAction } from '@wizwar/engine';
+import { chooseAction, type AIStyle } from '@wizwar/ai';
+import { randomUUID } from 'node:crypto';
+
+export type Seat =
+  | { kind: 'open' }
+  | { kind: 'human'; guestId: string; name: string; connected: boolean; aiTakeover: boolean }
+  | { kind: 'ai'; style: AIStyle; name: string };
+
+export interface MatchSettings {
+  name: string;
+  maxPlayers: number;
+  side: 'A' | 'B';
+  schools: string[] | null;
+  victoryPoints: number;
+  /** seconds a disconnected player has to come back */
+  reconnectSeconds: number;
+  /** what happens after the reconnect window: AI takes over or the wizard forfeits */
+  disconnectPolicy: 'ai' | 'forfeit';
+  /** seconds a human has to answer a counter-spell prompt before auto-passing */
+  responseSeconds: number;
+  /** fill open seats with AI when the match starts */
+  aiFill: AIStyle | null;
+}
+
+export interface Match {
+  id: string;
+  hostId: string;
+  status: 'lobby' | 'playing' | 'finished';
+  settings: MatchSettings;
+  seats: Seat[];
+  state: GameState | null;
+  createdAt: number;
+  spectators: Set<string>;
+}
+
+export interface MatchSummary {
+  id: string;
+  name: string;
+  hostId: string;
+  status: Match['status'];
+  settings: MatchSettings;
+  seats: (Seat & { playerId: string })[];
+  winner: string | null;
+}
+
+export type ServerMessage =
+  | { t: 'welcome'; guestId: string; token: string; name: string }
+  | { t: 'lobby'; matches: MatchSummary[] }
+  | { t: 'match'; match: MatchSummary; seat: string | null }
+  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null }
+  | { t: 'error'; message: string };
+
+export interface Guest {
+  id: string;
+  token: string;
+  name: string;
+  matchId: string | null;
+}
+
+const AI_NAMES = ['Mordrax', 'Zephyria', 'Grimbald', 'Ostara', 'Quill', 'Vesper', 'Thorne', 'Ysolde'];
+
+export const DEFAULT_SETTINGS: MatchSettings = {
+  name: 'Wiz-War',
+  maxPlayers: 4,
+  side: 'A',
+  schools: null,
+  victoryPoints: 2,
+  reconnectSeconds: 60,
+  disconnectPolicy: 'ai',
+  responseSeconds: 30,
+  aiFill: 'tactical',
+};
+
+export interface ManagerOptions {
+  send: (guestId: string, msg: ServerMessage) => void;
+  /** delay before an AI acts, ms */
+  aiDelay?: number;
+  /** schedule (setTimeout-compatible); injectable for tests */
+  schedule?: (fn: () => void, ms: number) => unknown;
+  cancel?: (h: unknown) => void;
+}
+
+export class MatchManager {
+  matches = new Map<string, Match>();
+  guests = new Map<string, Guest>();
+  private byToken = new Map<string, Guest>();
+  private timers = new Map<string, unknown>();
+  private busy = new Set<string>();
+  constructor(private opts: ManagerOptions) {}
+
+  private schedule(key: string, fn: () => void, ms: number) {
+    this.clearTimer(key);
+    const sch = this.opts.schedule ?? ((f, t) => setTimeout(f, t));
+    this.timers.set(
+      key,
+      sch(() => {
+        this.timers.delete(key);
+        fn();
+      }, ms),
+    );
+  }
+  private clearTimer(key: string) {
+    const h = this.timers.get(key);
+    if (h !== undefined) (this.opts.cancel ?? ((x) => clearTimeout(x as any)))(h);
+    this.timers.delete(key);
+  }
+
+  /** Cancel all timers (server shutdown). */
+  shutdown() {
+    for (const k of [...this.timers.keys()]) this.clearTimer(k);
+  }
+
+  // --- guests -----------------------------------------------------------------
+
+  /** Find a guest by token, or create a new one. Does not send anything. */
+  resolveGuest(token: string | undefined, name: string | undefined): Guest {
+    let g = token ? this.byToken.get(token) : undefined;
+    if (!g) {
+      g = { id: `g-${randomUUID().slice(0, 8)}`, token: randomUUID(), name: (name || 'Wizard').slice(0, 24), matchId: null };
+      this.guests.set(g.id, g);
+      this.byToken.set(g.token, g);
+    } else if (name) g.name = name.slice(0, 24);
+    return g;
+  }
+
+  /** Send welcome/lobby to a (re)connected guest and resume any match. */
+  greet(g: Guest) {
+    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name });
+    this.sendLobby(g.id);
+    if (g.matchId) {
+      const m = this.matches.get(g.matchId);
+      if (m) this.reconnect(m, g);
+      else g.matchId = null;
+    }
+  }
+
+  rename(guestId: string, name: string) {
+    const g = this.mustGuest(guestId);
+    g.name = (name || g.name).slice(0, 24);
+    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name });
+  }
+
+  disconnect(guestId: string) {
+    const g = this.guests.get(guestId);
+    if (!g?.matchId) return;
+    const m = this.matches.get(g.matchId);
+    if (!m) return;
+    m.spectators.delete(g.id);
+    const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === g.id);
+    if (idx < 0) return;
+    const seat = m.seats[idx] as Extract<Seat, { kind: 'human' }>;
+    seat.connected = false;
+    if (m.status === 'lobby') {
+      m.seats[idx] = { kind: 'open' };
+      g.matchId = null;
+      if (m.hostId === g.id) this.reassignHost(m);
+    } else if (m.status === 'playing') {
+      this.schedule(`dc:${m.id}:${idx}`, () => this.disconnectTimeout(m, idx), m.settings.reconnectSeconds * 1000);
+    }
+    this.broadcast(m);
+    this.broadcastLobby();
+  }
+
+  private disconnectTimeout(m: Match, idx: number) {
+    const seat = m.seats[idx];
+    if (seat.kind !== 'human' || seat.connected || m.status !== 'playing' || !m.state) return;
+    if (m.settings.disconnectPolicy === 'forfeit') {
+      this.apply(m, `s${idx}`, { type: 'concede' });
+    } else {
+      seat.aiTakeover = true;
+      this.broadcast(m);
+      this.kick(m);
+    }
+  }
+
+  private reconnect(m: Match, g: Guest) {
+    const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === g.id);
+    if (idx >= 0) {
+      const seat = m.seats[idx] as Extract<Seat, { kind: 'human' }>;
+      seat.connected = true;
+      seat.aiTakeover = false;
+      this.clearTimer(`dc:${m.id}:${idx}`);
+    }
+    this.broadcast(m);
+  }
+
+  private reassignHost(m: Match) {
+    const h = m.seats.find((s) => s.kind === 'human') as Extract<Seat, { kind: 'human' }> | undefined;
+    if (h) m.hostId = h.guestId;
+    else this.matches.delete(m.id);
+  }
+
+  // --- lobby ------------------------------------------------------------------
+
+  summary(m: Match): MatchSummary {
+    return {
+      id: m.id,
+      name: m.settings.name,
+      hostId: m.hostId,
+      status: m.status,
+      settings: m.settings,
+      seats: m.seats.map((s, i) => ({ ...s, playerId: `s${i}` })),
+      winner: m.state?.winner ?? null,
+    };
+  }
+
+  list(): MatchSummary[] {
+    return [...this.matches.values()].filter((m) => m.status !== 'finished' || Date.now() - m.createdAt < 3600_000).map((m) => this.summary(m));
+  }
+
+  private sendLobby(guestId: string) {
+    this.opts.send(guestId, { t: 'lobby', matches: this.list() });
+  }
+
+  broadcastLobby() {
+    const ms = this.list();
+    for (const g of this.guests.values()) if (!g.matchId) this.opts.send(g.id, { t: 'lobby', matches: ms });
+  }
+
+  create(guestId: string, settings: Partial<MatchSettings>): Match {
+    const g = this.mustGuest(guestId);
+    if (g.matchId) this.leave(guestId);
+    const s: MatchSettings = { ...DEFAULT_SETTINGS, ...sanitize(settings) };
+    const m: Match = {
+      id: randomUUID().slice(0, 6),
+      hostId: g.id,
+      status: 'lobby',
+      settings: s,
+      seats: Array.from({ length: s.maxPlayers }, () => ({ kind: 'open' }) as Seat),
+      state: null,
+      createdAt: Date.now(),
+      spectators: new Set(),
+    };
+    m.seats[0] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false };
+    g.matchId = m.id;
+    this.matches.set(m.id, m);
+    this.broadcast(m);
+    this.broadcastLobby();
+    return m;
+  }
+
+  join(guestId: string, matchId: string) {
+    const g = this.mustGuest(guestId);
+    const m = this.mustMatch(matchId);
+    if (m.seats.some((s) => s.kind === 'human' && s.guestId === g.id)) {
+      g.matchId = m.id;
+      this.reconnect(m, g);
+      return;
+    }
+    if (g.matchId && g.matchId !== m.id) this.leave(guestId);
+    g.matchId = m.id;
+    const idx = m.seats.findIndex((s) => s.kind === 'open');
+    if (m.status !== 'lobby' || idx < 0) {
+      m.spectators.add(g.id);
+    } else {
+      m.seats[idx] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false };
+    }
+    this.broadcast(m);
+    this.broadcastLobby();
+  }
+
+  leave(guestId: string) {
+    const g = this.mustGuest(guestId);
+    if (!g.matchId) return;
+    const m = this.matches.get(g.matchId);
+    g.matchId = null;
+    if (!m) return;
+    m.spectators.delete(g.id);
+    const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === g.id);
+    if (idx >= 0) {
+      if (m.status === 'lobby') {
+        m.seats[idx] = { kind: 'open' };
+        if (m.hostId === g.id) this.reassignHost(m);
+      } else if (m.status === 'playing' && m.state) {
+        const pid = `s${idx}`;
+        const p = m.state.players.find((x) => x.id === pid);
+        if (p?.alive) this.apply(m, pid, { type: 'concede' });
+        (m.seats[idx] as any).connected = false;
+      }
+    }
+    this.broadcast(m);
+    this.sendLobby(g.id);
+    this.broadcastLobby();
+  }
+
+  /** Host edits seats/settings while in the lobby. */
+  configure(guestId: string, matchId: string, patch: { settings?: Partial<MatchSettings>; seats?: { index: number; seat: 'open' | AIStyle }[] }) {
+    const m = this.mustMatch(matchId);
+    if (m.hostId !== guestId) throw new RuleError('Only the host can change the match');
+    if (m.status !== 'lobby') throw new RuleError('The match has started');
+    if (patch.settings) {
+      const next = { ...m.settings, ...sanitize(patch.settings) };
+      if (next.maxPlayers !== m.seats.length) {
+        const humans = m.seats.filter((s) => s.kind === 'human');
+        if (humans.length > next.maxPlayers) throw new RuleError('Too many players seated');
+        const kept: Seat[] = [...humans, ...m.seats.filter((s) => s.kind === 'ai')].slice(0, next.maxPlayers);
+        while (kept.length < next.maxPlayers) kept.push({ kind: 'open' });
+        m.seats = kept;
+      }
+      m.settings = next;
+    }
+    for (const { index, seat } of patch.seats ?? []) {
+      const cur = m.seats[index];
+      if (!cur || cur.kind === 'human') throw new RuleError('That seat is taken');
+      m.seats[index] = seat === 'open' ? { kind: 'open' } : { kind: 'ai', style: seat, name: this.aiName(m) };
+    }
+    this.broadcast(m);
+    this.broadcastLobby();
+  }
+
+  private aiName(m: Match) {
+    const used = new Set(m.seats.map((s) => (s.kind === 'open' ? '' : s.name)));
+    return AI_NAMES.find((n) => !used.has(n)) ?? 'Automaton';
+  }
+
+  start(guestId: string, matchId: string, seed: string | number = randomUUID()) {
+    const m = this.mustMatch(matchId);
+    if (m.hostId !== guestId) throw new RuleError('Only the host can start the match');
+    if (m.status !== 'lobby') throw new RuleError('Already started');
+    if (m.settings.aiFill)
+      for (let i = 0; i < m.seats.length; i++) if (m.seats[i].kind === 'open') m.seats[i] = { kind: 'ai', style: m.settings.aiFill, name: this.aiName(m) };
+    m.seats = m.seats.filter((s) => s.kind !== 'open');
+    if (m.seats.length < 2) throw new RuleError('Need at least 2 players');
+    m.state = newGame({
+      seed,
+      side: m.settings.side,
+      schools: m.settings.schools ?? undefined,
+      victoryPoints: m.settings.victoryPoints,
+      players: m.seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
+    });
+    m.status = 'playing';
+    this.broadcast(m);
+    this.broadcastLobby();
+    this.kick(m);
+  }
+
+  // --- gameplay -----------------------------------------------------------------
+
+  action(guestId: string, matchId: string, action: Action) {
+    const m = this.mustMatch(matchId);
+    if (m.status !== 'playing' || !m.state) throw new RuleError('The match is not in progress');
+    const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === guestId);
+    if (idx < 0) throw new RuleError('You are not seated in this match');
+    this.apply(m, `s${idx}`, action);
+  }
+
+  private apply(m: Match, pid: string, action: Action) {
+    const s = m.state!;
+    const backup = structuredClone(s);
+    try {
+      applyActionMut(s, { playerId: pid, action });
+    } catch (e) {
+      m.state = backup;
+      throw e;
+    }
+    if (s.winner) {
+      m.status = 'finished';
+      this.broadcastLobby();
+    }
+    this.broadcast(m);
+    this.kick(m);
+  }
+
+  /** Whose input the game is waiting for. */
+  actor(m: Match): string | null {
+    const s = m.state;
+    if (!s || s.winner) return null;
+    return s.pending[0]?.playerId ?? s.players[s.turn.active].id;
+  }
+
+  private aiControls(m: Match, pid: string): AIStyle | null {
+    const seat = m.seats[Number(pid.slice(1))];
+    if (!seat) return null;
+    if (seat.kind === 'ai') return seat.style;
+    if (seat.kind === 'human' && seat.aiTakeover) return 'tactical';
+    return null;
+  }
+
+  /** Schedule AI moves / response timeouts as needed. */
+  kick(m: Match) {
+    const pid = this.actor(m);
+    this.clearTimer(`ai:${m.id}`);
+    this.clearTimer(`resp:${m.id}`);
+    if (!pid || !m.state) return;
+    const style = this.aiControls(m, pid);
+    if (style) {
+      this.schedule(`ai:${m.id}`, () => this.aiStep(m, pid, style), this.opts.aiDelay ?? 500);
+      return;
+    }
+    const pend = m.state.pending[0];
+    if (pend?.kind === 'respond' && m.settings.responseSeconds > 0) {
+      const seq = m.state.seq;
+      this.schedule(
+        `resp:${m.id}`,
+        () => {
+          if (m.state && m.state.seq === seq && this.actor(m) === pid) this.apply(m, pid, { type: 'respond', cardId: null });
+        },
+        m.settings.responseSeconds * 1000,
+      );
+    }
+  }
+
+  private aiStep(m: Match, pid: string, style: AIStyle) {
+    if (m.status !== 'playing' || !m.state || this.actor(m) !== pid) return;
+    const a = chooseAction(m.state, pid, { style, seed: m.state.seq * 7919 + Number(pid.slice(1)) });
+    try {
+      if (a) this.apply(m, pid, a);
+    } catch (e) {
+      // fall back to the first legal action so the game never stalls
+      const acts = listActions(m.state, pid);
+      if (acts.length) this.apply(m, pid, acts[acts.length - 1].action);
+      else throw e;
+    }
+  }
+
+  broadcast(m: Match) {
+    const summary = this.summary(m);
+    const targets: { guestId: string; seat: string | null }[] = [];
+    m.seats.forEach((s, i) => {
+      if (s.kind === 'human' && s.connected) targets.push({ guestId: s.guestId, seat: `s${i}` });
+    });
+    for (const g of m.spectators) targets.push({ guestId: g, seat: null });
+    for (const t of targets) {
+      this.opts.send(t.guestId, { t: 'match', match: summary, seat: t.seat });
+      if (m.state) {
+        const actions = t.seat ? listActions(m.state, t.seat) : [];
+        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat });
+      }
+    }
+  }
+
+  private mustGuest(id: string): Guest {
+    const g = this.guests.get(id);
+    if (!g) throw new RuleError('Unknown guest');
+    return g;
+  }
+  private mustMatch(id: string): Match {
+    const m = this.matches.get(id);
+    if (!m) throw new RuleError('No such match');
+    return m;
+  }
+}
+
+function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
+  const out: Partial<MatchSettings> = {};
+  if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
+  if (p.maxPlayers !== undefined) out.maxPlayers = Math.min(4, Math.max(2, Math.floor(Number(p.maxPlayers))));
+  if (p.side === 'A' || p.side === 'B') out.side = p.side;
+  if (p.schools === null || Array.isArray(p.schools)) out.schools = p.schools && p.schools.length === 3 ? p.schools.map(String) : null;
+  if (p.victoryPoints !== undefined) out.victoryPoints = Math.min(4, Math.max(2, Math.floor(Number(p.victoryPoints))));
+  if (p.reconnectSeconds !== undefined) out.reconnectSeconds = Math.min(600, Math.max(5, Math.floor(Number(p.reconnectSeconds))));
+  if (p.disconnectPolicy === 'ai' || p.disconnectPolicy === 'forfeit') out.disconnectPolicy = p.disconnectPolicy;
+  if (p.responseSeconds !== undefined) out.responseSeconds = Math.min(300, Math.max(0, Math.floor(Number(p.responseSeconds))));
+  if (p.aiFill === null || p.aiFill === 'casual' || p.aiFill === 'tactical' || p.aiFill === 'competitive') out.aiFill = p.aiFill;
+  return out;
+}

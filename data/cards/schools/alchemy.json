@@ -1,0 +1,320 @@
+[
+  {
+    "id": "alchemy-acid-bath",
+    "name": "Acid Bath",
+    "school": "Alchemy",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Curse"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Drench target wizard or creature in acid.\nWhile this spell lasts, the target suffers 2 points of magical damage during your Time Passes phase.\nThis spell only counts as your attack on the turn it is cast.\nIf the target is affected by a Water spell, the acid washes off and this spell ends.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Alchemy/Acid Bath.png",
+      "assets/cards/Alchemy/Acid Bath 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-add",
+    "name": "Add",
+    "school": "Alchemy",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Combine the energy values of 2 Magic cards together and use them to boost 1 of your spells or actions. No further energy values can be added to them.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Add.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-bloodshard",
+    "name": "Bloodshard",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Trinket"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, reduce the damage by 1 each time you suffer damage from a source.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Bloodshard.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-boomstone",
+    "name": "Boomstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "los",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may throw Boomstone as an attack at a target object, wizard, or creature for 4 magical fire damage. Afterwards, discard Boomstone.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed. If Boomstone is destroyed in this way, you suffer 4 magical fire damage.",
+    "copies": 3,
+    "images": [
+      "assets/cards/Alchemy/Boomstone.png",
+      "assets/cards/Alchemy/Boomstone 2.png",
+      "assets/cards/Alchemy/Boomstone 3.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-brainstone",
+    "name": "Brainstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, your maximum hand size is increased by 2.\nThe first time you cast or acquire Brainstone, immediately draw 2 cards. If Brainstone leaves your possession, immediately discard 2 cards of your choice.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Brainstone.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-energy-4",
+    "name": "Energy 4",
+    "school": "Alchemy",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Energy 4.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-energy-5",
+    "name": "Energy 5",
+    "school": "Alchemy",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Energy 5.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-fools-gold",
+    "name": "Fool's Gold",
+    "school": "Alchemy",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cast when another wizard picks up 1 target treasure in your home sector. The treasure is a fake! That wizard's turn ends, and you take the treasure marker picked up by that wizard and drop it in any other square in your home sector. (The treasure marker now indicates where the real treasure is hidden.)",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Fool's Gold.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-homunculus",
+    "name": "Homunculus",
+    "school": "Alchemy",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create a Homunculus with life equal to this spell's energy.\nWhile this spell lasts, each time a LOS attack targets you, Homunculus leaps into its path, allowing you to automatically evade the attack (if possible).\nHomunculus suffers all damage from the attack, ignoring all other effects. If Homunculus intercepts an attack that cannot be evaded, you both suffer the damage and you suffer any other effects as normal.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Homunculus.png"
+    ],
+    "notes": "[LOS] = inline line-of-sight (eye) icon."
+  },
+  {
+    "id": "alchemy-lifestone",
+    "name": "Lifestone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you gain 1 life at the start of your turn. (You may never exceed 20 life.)\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Lifestone.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-mightstone",
+    "name": "Mightstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "While carrying this item, you punch for additional physical damage equal to the result of a die roll.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Mightstone.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-null-powder",
+    "name": "Null Powder",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may discard this item as a counter spell to cancel a LOS spell targeting you.\n-or-\nWhile carrying this item, you may discard this item during your turn to end a non-instant spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Null Powder.png"
+    ],
+    "notes": "[LOS] = inline line-of-sight (eye) icon."
+  },
+  {
+    "id": "alchemy-powerstone",
+    "name": "Powerstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you increase the energy value of all Magic cards you play to boost your speed or spells by 1.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Alchemy/Powerstone.png",
+      "assets/cards/Alchemy/Powerstone 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-speedstone",
+    "name": "Speedstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you increase your base move by 1.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Alchemy/Speedstone.png",
+      "assets/cards/Alchemy/Speedstone 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-spellstone",
+    "name": "Spellstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may draw 1 extra card each turn, although you still may not exceed your maximum hand size.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Spellstone.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-stone-dead",
+    "name": "Stone Dead",
+    "school": "Alchemy",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Strike target wizard with a glittering beam, causing magical damage equal to this spell's energy plus the number of Magic Stones the target is carrying.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Stone Dead.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-universal-solvent",
+    "name": "Universal Solvent",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "los",
+    "traits": [
+      "Thrown Weapon"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may throw this clear acid during your turn at any target object (such as a wall or Thornbush, but not a treasure). This is not an attack.\nBoth the target and Universal Solvent are destroyed.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Alchemy/Universal Solvent.png",
+      "assets/cards/Alchemy/Universal Solvent 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "alchemy-visionstone",
+    "name": "Visionstone",
+    "school": "Alchemy",
+    "type": "item",
+    "range": "caster",
+    "traits": [
+      "Magic Stone"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may cast LOS spells (but not throw items) through 1 wall or door. You may choose a different wall or door each time you cast a LOS spell.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Alchemy/Visionstone.png"
+    ],
+    "notes": "[LOS] = inline line-of-sight (eye) icon."
+  }
+]

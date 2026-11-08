@@ -1,0 +1,327 @@
+[
+  {
+    "id": "conjuring-around-the-corner",
+    "name": "Around the Corner",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Aim one target LOS spell you cast around one corner (up to 180°).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Around the Corner.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-booby-trap",
+    "name": "Booby Trap",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Look at the 4 trap tokens and place them facedown on 4 different empty squares on the game board.\nIf an enemy wizard or creature enters a square with a trap token, flip the token faceup. If it shows a trap, the wizard or creature suffers 4 magical damage (this is not an attack). Then, discard all trap tokens and this spell ends. If the trap token is blank, discard it.\nIf dispelled, each trap token must be dispelled separately.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Booby Trap.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-create-door",
+    "name": "Create Door",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "Create 1 door on a target stone wall or border line between 2 squares. Like a door in your home sector, it is locked for others, but not for you. If created adjacent to you, you may “hold it open” as it appears.\nCreate Door cannot be cast on any type of wall other than a stone wall.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Create Door.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-create-wall",
+    "name": "Create Wall",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Create Wall.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-dispel",
+    "name": "Dispel",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Dispel.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-dust-cloud",
+    "name": "Dust Cloud",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Fill 1 empty square with a cloud of dust that obscures sight. The Dust Cloud blocks LOS, and wizards and creatures in the square have no LOS except to themselves and the Dust Cloud itself.\nWizards and creatures may enter the square normally, but each one attempting to leave the square must roll a die to randomly determine in which direction it moves. A die result that causes the wizard or creature to bump into a wall costs 1 movement point, and the wizard or creature remains in the square. The target may try to move again as long as it has movement points to do so.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Dust Cloud.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-energy-4",
+    "name": "Energy 4",
+    "school": "Conjuring",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Conjuring/Energy 4.png",
+      "assets/cards/Conjuring/Energy 4 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-energy-5",
+    "name": "Energy 5",
+    "school": "Conjuring",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Energy 5.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-fire-darts",
+    "name": "Fire Darts",
+    "school": "Conjuring",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Fire"
+    ],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Shoot a number of fiery darts equal to this spell’s energy at target object, wizard, or creature. Each dart may have a different target, and/or multiple darts may strike the same target.\nEach dart deals 1 magical fire damage to its target. Each dart is a separate damage source and must be countered separately.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Fire Darts.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-glue",
+    "name": "Glue",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "los",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": 3,
+    "text": "Glue 1 target object or treasure in place. While this spell lasts, the glued target cannot be picked up or moved. This spell cannot be cast on a carried item or carried treasure.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Glue.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-handful-of-tacks",
+    "name": "Handful of Tacks",
+    "school": "Conjuring",
+    "type": "item",
+    "range": "adjacent",
+    "traits": [
+      "Trinket"
+    ],
+    "duration": "permanent",
+    "energyValue": 3,
+    "text": "Can be dropped in 1 empty square to fill that square with tacks. Any wizard or creature entering a square filled with tacks suffers 3 physical damage. This spell is not an attack and cannot be evaded.\nA wizard or creature starting its turn adjacent to a tack-filled square may spend its entire Move and Cast phase picking up the tacks to re-use later.\nIf dropped tacks are affected by a Water spell, they are washed away and destroyed.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Handful of Tacks.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-ka-bong",
+    "name": "Ka-Bong!",
+    "school": "Conjuring",
+    "type": "attack",
+    "range": "adjacent",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Momentarily create a heavy mallet to strike the target object, wizard, or creature for 4 physical damage.\nIf a wizard or creature suffers any damage from this spell, it becomes stunned for 1 turn.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Conjuring/Ka-Bong!.png",
+      "assets/cards/Conjuring/Ka-Bong! 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-negate-neutral",
+    "name": "Negate Neutral",
+    "school": "Conjuring",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target neutral spell as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Negate Neutral.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-rosebush",
+    "name": "Rosebush",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 fragrant Rosebush in target empty square.\nRosebushes block LOS and take 1 crack (or 1 fire damage) to destroy.\nAny wizard or creature who enters a square containing a Rosebush suffers 3 physical damage. This spell is not an attack and cannot be evaded.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Conjuring/Rosebush.png",
+      "assets/cards/Conjuring/Rosebush 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-shield",
+    "name": "Shield",
+    "school": "Conjuring",
+    "type": "counter",
+    "range": "caster",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Reduce damage being dealt to you from a single source by this spell’s energy plus 2.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Conjuring/Shield.png",
+      "assets/cards/Conjuring/Shield 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-swap",
+    "name": "Swap",
+    "school": "Conjuring",
+    "type": "attack",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Swap places with target wizard or creature. You may not move again this turn.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Swap.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-thornbush",
+    "name": "Thornbush",
+    "school": "Conjuring",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Thornbush in target empty square.\nThornbushes block LOS and take 1 crack (or 1 fire damage) to destroy.\nAny wizard or creature who enters a square containing a Thornbush immediately ends its turn, suffers 1 physical damage, and becomes stunned for 1 turn. This spell is not an attack and cannot be evaded.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Conjuring/Thornbush.png",
+      "assets/cards/Conjuring/Thornbush 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-wall-of-earth",
+    "name": "Wall of Earth",
+    "school": "Conjuring",
+    "type": "counter",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Momentarily raise a 1-square-long wall of dirt on a target border line between 2 squares. The wall blocks 1 attack that hits it, and then it collapses. The wall cannot block non-LOS attacks.\nWall of Earth is immune to damage, and it blocks both LOS and movement.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Wall of Earth.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "conjuring-ward",
+    "name": "Ward",
+    "school": "Conjuring",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cast when a target wizard picks up 1 of your treasures. Ward deals 3 magical damage to the target and forces him to roll a die. On a result of 1–2, he drops the treasure.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Conjuring/Ward.png"
+    ],
+    "notes": ""
+  }
+]

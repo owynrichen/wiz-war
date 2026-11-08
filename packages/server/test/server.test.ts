@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+import WebSocket from 'ws';
+import { MatchManager, type ServerMessage } from '../src/match.js';
+import { startServer } from '../src/server.js';
+
+/** Manager with a manual clock. */
+function harness() {
+  const inbox = new Map<string, ServerMessage[]>();
+  const timers: { fn: () => void; at: number; id: number }[] = [];
+  let now = 0;
+  let nextId = 1;
+  const mgr = new MatchManager({
+    send: (g, m) => {
+      if (!inbox.has(g)) inbox.set(g, []);
+      inbox.get(g)!.push(m);
+    },
+    aiDelay: 10,
+    schedule: (fn, ms) => {
+      const id = nextId++;
+      timers.push({ fn, at: now + ms, id });
+      return id;
+    },
+    cancel: (h) => {
+      const i = timers.findIndex((t) => t.id === h);
+      if (i >= 0) timers.splice(i, 1);
+    },
+  });
+  const advance = (ms: number) => {
+    const end = now + ms;
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at);
+      const t = timers[0];
+      if (!t || t.at > end) break;
+      timers.shift();
+      now = t.at;
+      t.fn();
+    }
+    now = end;
+  };
+  const last = (g: string, t: string) => [...(inbox.get(g) ?? [])].reverse().find((m) => m.t === t) as any;
+  return { mgr, advance, last, inbox };
+}
+
+describe('MatchManager', () => {
+  it('creates a match, fills with AI and plays to completion', () => {
+    const h = harness();
+    const g = h.mgr.resolveGuest(undefined, 'Alice');
+    h.mgr.greet(g);
+    const m = h.mgr.create(g.id, { maxPlayers: 3, aiFill: 'tactical' });
+    expect(h.last(g.id, 'match').match.seats[0].kind).toBe('human');
+    h.mgr.start(g.id, m.id, 'seed-1');
+    expect(m.status).toBe('playing');
+    expect(m.state!.players).toHaveLength(3);
+    // the human concedes immediately; AIs should finish the game
+    h.mgr.action(g.id, m.id, { type: 'concede' });
+    for (let i = 0; i < 4000 && m.status === 'playing'; i++) h.advance(50);
+    expect(m.status).toBe('finished');
+    expect(m.state!.winner).not.toBeNull();
+    const st = h.last(g.id, 'state');
+    expect(st.view.players[0].hand).not.toBeNull();
+  });
+
+  it('two humans can join; hidden hands are redacted', () => {
+    const h = harness();
+    const a = h.mgr.resolveGuest(undefined, 'A');
+    const b = h.mgr.resolveGuest(undefined, 'B');
+    const m = h.mgr.create(a.id, { maxPlayers: 2, aiFill: null });
+    h.mgr.join(b.id, m.id);
+    expect(m.seats.map((s) => s.kind)).toEqual(['human', 'human']);
+    expect(() => h.mgr.start(b.id, m.id)).toThrow(/host/);
+    h.mgr.start(a.id, m.id, 'x');
+    const va = h.last(a.id, 'state').view;
+    expect(va.players[0].hand).toHaveLength(5);
+    expect(va.players[1].hand).toBeNull();
+    expect(va.players[1].handSize).toBe(5);
+    expect((va as any).deck).toBeUndefined();
+    // only the active player gets actions
+    const active = m.state!.players[m.state!.turn.active].id;
+    const activeGuest = active === 's0' ? a.id : b.id;
+    const otherGuest = active === 's0' ? b.id : a.id;
+    expect(h.last(activeGuest, 'state').actions.length).toBeGreaterThan(0);
+    expect(h.last(otherGuest, 'state').actions).toHaveLength(0);
+    // illegal action is rejected without changing state
+    const seq = m.state!.seq;
+    expect(() => h.mgr.action(otherGuest, m.id, { type: 'endMoveCast' })).toThrow();
+    expect(m.state!.seq).toBe(seq);
+  });
+
+  it('AI takes over after the reconnect window', () => {
+    const h = harness();
+    const a = h.mgr.resolveGuest(undefined, 'A');
+    const b = h.mgr.resolveGuest(undefined, 'B');
+    const m = h.mgr.create(a.id, { maxPlayers: 2, aiFill: null, reconnectSeconds: 10 });
+    h.mgr.join(b.id, m.id);
+    h.mgr.start(a.id, m.id, 'y');
+    h.mgr.disconnect(b.id);
+    expect((m.seats[1] as any).connected).toBe(false);
+    h.advance(11_000);
+    expect((m.seats[1] as any).aiTakeover).toBe(true);
+    // reconnecting restores control
+    h.mgr.greet(h.mgr.resolveGuest(b.token, undefined));
+    expect((m.seats[1] as any).aiTakeover).toBe(false);
+    expect((m.seats[1] as any).connected).toBe(true);
+  });
+
+  it('auto-passes unanswered counter prompts', () => {
+    const h = harness();
+    const a = h.mgr.resolveGuest(undefined, 'A');
+    const b = h.mgr.resolveGuest(undefined, 'B');
+    const m = h.mgr.create(a.id, { maxPlayers: 2, aiFill: null, responseSeconds: 5 });
+    h.mgr.join(b.id, m.id);
+    h.mgr.start(a.id, m.id, 'z');
+    const s = m.state!;
+    s.pending.push({ kind: 'respond', playerId: 's1', frameId: 'nope' });
+    h.mgr.kick(m);
+    h.advance(6000);
+    expect(s.pending.length === 0 || s.pending[0].playerId !== 's1').toBe(true);
+  });
+});
+
+describe('WebSocket server', () => {
+  it('handles auth, create, start over a socket', async () => {
+    const srv = await startServer(0);
+    try {
+      const ws = new WebSocket(`ws://localhost:${srv.port}/ws`);
+      const msgs: any[] = [];
+      const waitFor = (t: string) =>
+        new Promise<any>((ok, bad) => {
+          const timer = setTimeout(() => bad(new Error(`timeout waiting for ${t}`)), 5000);
+          const check = () => {
+            const m = msgs.find((x) => x.t === t);
+            if (m) {
+              clearTimeout(timer);
+              msgs.splice(msgs.indexOf(m), 1);
+              ok(m);
+            } else setTimeout(check, 10);
+          };
+          check();
+        });
+      ws.on('message', (d) => msgs.push(JSON.parse(String(d))));
+      await new Promise((ok) => ws.on('open', ok));
+      ws.send(JSON.stringify({ t: 'auth', name: 'Tester' }));
+      const w = await waitFor('welcome');
+      expect(w.name).toBe('Tester');
+      ws.send(JSON.stringify({ t: 'create', settings: { maxPlayers: 2 } }));
+      const mm = await waitFor('match');
+      ws.send(JSON.stringify({ t: 'start', matchId: mm.match.id }));
+      const st = await waitFor('state');
+      expect(st.view.players).toHaveLength(2);
+      ws.send(JSON.stringify({ t: 'action', matchId: mm.match.id, action: { type: 'bogus' } }));
+      // assets are served
+      const res = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toBe('image/png');
+      ws.close();
+    } finally {
+      await srv.close();
+    }
+  });
+});

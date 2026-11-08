@@ -1,0 +1,24 @@
+import './cards/attacks.js';
+import './cards/counters.js';
+import './cards/neutral.js';
+import './cards/items.js';
+import { advance } from './engine.js';
+import { createGame } from './state.js';
+import type { MatchConfig, GameState } from './types.js';
+
+export * from './types.js';
+export * from './board.js';
+export { ALL_CARDS, CARD_DEFS, BASE_SCHOOLS, SELECTABLE_SCHOOLS, SECTORS } from './data.js';
+export { applyAction, applyActionMut, RuleError, castVariants, itemUseVariants, counterOptions, energyValueOf, maxDraw } from './engine.js';
+export { listActions, type LegalAction } from './legal.js';
+export { viewFor, type GameView, type PlayerView } from './view.js';
+export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './rules.js';
+export { IMPLS, implKey, slug } from './registry.js';
+export { hashSeed } from './rng.js';
+
+/** Create a match and advance to the first player's Move and Cast phase. */
+export function newGame(config: MatchConfig): GameState {
+  const s = createGame(config);
+  advance(s);
+  return s;
+}
