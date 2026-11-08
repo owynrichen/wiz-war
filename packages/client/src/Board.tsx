@@ -1,0 +1,281 @@
+import { CARD_DEFS, edgeSquares, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { useMemo } from 'react';
+
+export const CELL = 64;
+
+export type BoardTarget =
+  | { kind: 'square'; pos: Pos }
+  | { kind: 'wizard'; playerId: string }
+  | { kind: 'edge'; key: string }
+  | { kind: 'object'; objectId: string }
+  | { kind: 'treasure'; treasureId: string };
+
+export function targetId(t: Target | BoardTarget): string | null {
+  switch (t.kind) {
+    case 'square':
+      return `sq:${t.pos.x},${t.pos.y}`;
+    case 'wizard':
+      return `wz:${t.playerId}`;
+    case 'edge':
+      return `ed:${t.key}`;
+    case 'object':
+      return `ob:${t.objectId}`;
+    case 'treasure':
+      return `tr:${t.treasureId}`;
+    default:
+      return null;
+  }
+}
+
+const COLOR_HEX: Record<string, string> = {
+  red: '#d33b2c',
+  blue: '#2f6fd6',
+  green: '#2fa043',
+  yellow: '#e2b922',
+  purple: '#8a43c9',
+};
+
+export function colorHex(c: string) {
+  return COLOR_HEX[c] ?? '#999';
+}
+
+const OBJECT_GLYPH: Record<string, string> = {
+  rosebush: '🌹',
+  thornbush: '🌿',
+  'dust-cloud': '☁️',
+  tacks: '✴️',
+  trap: '❔',
+};
+
+const FORM_GLYPH: Record<string, string> = {
+  'big-man-form': '💪',
+  'golem-form': '🗿',
+  'werewolf-form': '🐺',
+  'slime-form': '🟢',
+  'gnome-form': '🍄',
+  'mist-body': '🌫️',
+};
+
+interface Props {
+  view: GameView;
+  /** highlighted targets, by targetId */
+  highlights: Set<string>;
+  /** squares to highlight as movement destinations */
+  moveSquares: Set<string>;
+  onTarget: (t: BoardTarget) => void;
+  me: string | null;
+}
+
+function edgeLine(key: string) {
+  const [t, rest] = key.split(':');
+  const [x, y] = rest.split(',').map(Number);
+  return t === 'h' ? { x1: x * CELL, y1: y * CELL, x2: (x + 1) * CELL, y2: y * CELL } : { x1: x * CELL, y1: y * CELL, x2: x * CELL, y2: (y + 1) * CELL };
+}
+
+export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
+  const { board } = view;
+  const W = board.width * CELL;
+  const H = board.height * CELL;
+  const squares = useMemo(
+    () =>
+      Object.keys(board.squares).map((k) => {
+        const [x, y] = k.split(',').map(Number);
+        return { x, y, k };
+      }),
+    [board.squares],
+  );
+  const colorOf = (pid: string) => view.players.find((p) => p.id === pid)?.color ?? 'gray';
+  const formOf = (pid: string) => {
+    const p = view.players.find((x) => x.id === pid);
+    const e = p?.transformation ? view.effects.find((x) => x.id === p.transformation) : null;
+    if (!e) return null;
+    const name = CARD_DEFS[e.defId]?.name ?? '';
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  };
+
+  // group wizards per square to offset them
+  const bySquare = new Map<string, string[]>();
+  for (const p of view.players) {
+    if (!p.alive) continue;
+    const k = `${p.pos.x},${p.pos.y}`;
+    bySquare.set(k, [...(bySquare.get(k) ?? []), p.id]);
+  }
+
+  return (
+    <svg className="board" viewBox={`-8 -8 ${W + 16} ${H + 16}`} role="img" aria-label="Game board">
+      <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
+      {board.sectors.map((sec, i) => {
+        const [color, side] = sec.sectorId.split('-');
+        const href = `/assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`;
+        const x = sec.origin.x * CELL;
+        const y = sec.origin.y * CELL;
+        const size = 5 * CELL;
+        return (
+          <image
+            key={i}
+            href={href}
+            x={x}
+            y={y}
+            width={size}
+            height={size}
+            preserveAspectRatio="none"
+            transform={`rotate(${sec.rotation * 90} ${x + size / 2} ${y + size / 2})`}
+          />
+        );
+      })}
+
+      {/* home bases */}
+      {Object.entries(board.homes).map(([pid, h]) => (
+        <rect key={pid} x={h.x * CELL + 3} y={h.y * CELL + 3} width={CELL - 6} height={CELL - 6} rx={8} fill="none" stroke={colorHex(colorOf(pid))} strokeWidth={3} opacity={0.9} />
+      ))}
+
+      {/* edges that differ from the printed board */}
+      {Object.values(board.edges).map((e) => {
+        const l = edgeLine(e.key);
+        const parts = [];
+        if (e.createdBy && e.kind === 'wall') parts.push(<line key="w" {...l} stroke="#9aa0a6" strokeWidth={9} strokeLinecap="round" />);
+        if (e.createdBy && e.kind === 'door') parts.push(<line key="d" {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />);
+        if (e.destroyed && e.kind === 'open') parts.push(<line key="x" {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />);
+        if (e.overlay === 'fire') parts.push(<line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />);
+        if (e.sealed) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
+        if (e.cracks > 0)
+          parts.push(
+            <text key="c" x={(l.x1 + l.x2) / 2} y={(l.y1 + l.y2) / 2 + 4} className="crack">
+              {'⚡'.repeat(Math.min(e.cracks, 5))}
+            </text>,
+          );
+        return parts.length ? <g key={e.key}>{parts}</g> : null;
+      })}
+
+      {/* square highlights & click targets */}
+      {squares.map(({ x, y, k }) => {
+        const hl = highlights.has(`sq:${k}`);
+        const mv = moveSquares.has(k);
+        return (
+          <rect
+            key={k}
+            x={x * CELL + 2}
+            y={y * CELL + 2}
+            width={CELL - 4}
+            height={CELL - 4}
+            rx={6}
+            className={`sq ${hl ? 'hl' : ''} ${mv ? 'mv' : ''}`}
+            onClick={() => onTarget({ kind: 'square', pos: { x, y } })}
+          >
+            <title>
+              {x},{y}
+            </title>
+          </rect>
+        );
+      })}
+
+      {/* objects */}
+      {view.objects.map((o) => {
+        const cx = o.pos.x * CELL + CELL / 2;
+        const cy = o.pos.y * CELL + CELL / 2;
+        const hl = highlights.has(`ob:${o.id}`);
+        const label = o.kind === 'item' && o.cardId ? CARD_DEFS[view.cards[o.cardId]?.defId]?.name ?? 'item' : o.kind.replace(/-/g, ' ');
+        return (
+          <g key={o.id} className={`obj ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'object', objectId: o.id }))}>
+            <title>{label}</title>
+            {o.kind === 'stone-block' ? (
+              <rect x={cx - 24} y={cy - 24} width={48} height={48} rx={4} fill="#6d6d6d" stroke="#333" strokeWidth={3} />
+            ) : o.kind === 'item' ? (
+              <circle cx={cx - 16} cy={cy + 16} r={9} fill="#d9b44a" stroke="#5c4310" strokeWidth={2} />
+            ) : (
+              <text x={o.kind === 'dust-cloud' ? cx : cx + 16} y={o.kind === 'dust-cloud' ? cy + 12 : cy - 10} className={`glyph ${o.kind}`}>
+                {OBJECT_GLYPH[o.kind] ?? '•'}
+              </text>
+            )}
+            {hl && <circle cx={cx} cy={cy} r={28} className="ring" />}
+          </g>
+        );
+      })}
+
+      {/* treasures on the ground */}
+      {view.treasures
+        .filter((t) => t.pos && !t.carriedBy)
+        .map((t, i) => {
+          const cx = t.pos!.x * CELL + 14 + (i % 2) * 6;
+          const cy = t.pos!.y * CELL + 14;
+          const hl = highlights.has(`tr:${t.id}`);
+          return (
+            <g key={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
+              <title>{`${colorOf(t.ownerId)} treasure`}</title>
+              <rect x={cx - 8} y={cy - 8} width={16} height={16} transform={`rotate(45 ${cx} ${cy})`} fill={colorHex(colorOf(t.ownerId))} stroke="#ffd54f" strokeWidth={2.5} />
+              {hl && <circle cx={cx} cy={cy} r={14} className="ring" />}
+            </g>
+          );
+        })}
+
+      {/* wizards */}
+      {[...bySquare.entries()].flatMap(([k, ids]) =>
+        ids.map((pid, i) => {
+          const p = view.players.find((x) => x.id === pid)!;
+          const [x, y] = k.split(',').map(Number);
+          const off = ids.length > 1 ? (i - (ids.length - 1) / 2) * 18 : 0;
+          const cx = x * CELL + CELL / 2 + off;
+          const cy = y * CELL + CELL / 2 + (ids.length > 1 ? 4 : 0);
+          const hl = highlights.has(`wz:${pid}`);
+          const f = formOf(pid);
+          const active = view.players[view.turn.active]?.id === pid;
+          return (
+            <g key={pid} className={`wiz ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
+              <title>{`${p.name} — ${p.life} life`}</title>
+              {active && <circle cx={cx} cy={cy} r={22} className="active-ring" />}
+              <circle cx={cx} cy={cy} r={16} fill={colorHex(p.color)} stroke={pid === me ? '#fff' : '#111'} strokeWidth={3} />
+              <text x={cx} y={cy + 5} className="wiz-initial">
+                {f ? FORM_GLYPH[f] ?? '?' : p.name.slice(0, 1).toUpperCase()}
+              </text>
+              {p.treasure && (
+                <rect
+                  x={cx + 8}
+                  y={cy - 20}
+                  width={10}
+                  height={10}
+                  transform={`rotate(45 ${cx + 13} ${cy - 15})`}
+                  fill={colorHex(colorOf(view.treasures.find((t) => t.id === p.treasure)?.ownerId ?? ''))}
+                  stroke="#ffd54f"
+                  strokeWidth={2}
+                />
+              )}
+              {p.stun > 0 && (
+                <text x={cx - 18} y={cy - 12} className="stun">
+                  💫
+                </text>
+              )}
+              {hl && <circle cx={cx} cy={cy} r={21} className="ring" />}
+            </g>
+          );
+        }),
+      )}
+
+      {/* clickable edges (only when targetable) */}
+      {Object.values(board.edges)
+        .filter((e) => highlights.has(`ed:${e.key}`))
+        .map((e) => {
+          const l = edgeLine(e.key);
+          return (
+            <line key={`hl-${e.key}`} {...l} className="edge-hl" onClick={() => onTarget({ kind: 'edge', key: e.key })}>
+              <title>{e.kind === 'open' ? 'border' : e.kind}</title>
+            </line>
+          );
+        })}
+    </svg>
+  );
+}
+
+export function targetSquare(view: GameView, t: Target): Pos | null {
+  switch (t.kind) {
+    case 'square':
+      return t.pos;
+    case 'wizard':
+      return view.players.find((p) => p.id === t.playerId)?.pos ?? null;
+    case 'object':
+      return view.objects.find((o) => o.id === t.objectId)?.pos ?? null;
+    case 'edge':
+      return edgeSquares(t.key)[1];
+    default:
+      return null;
+  }
+}
