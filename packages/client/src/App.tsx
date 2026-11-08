@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNet } from './net';
+import { CLIENT_VERSION } from './version';
 import { Lobby } from './Lobby';
 import { WaitingRoom } from './WaitingRoom';
 import { Game } from './Game';
@@ -24,7 +25,16 @@ export function App() {
       <header className="topbar">
         <h1>Wiz-War</h1>
         <span className="muted small">{st.connected ? `Playing as ${st.name}` : 'Reconnecting…'}</span>
+        <span className="version muted small" title="Client build / server version">
+          v{CLIENT_VERSION}
+          {st.serverVersion && st.serverVersion !== CLIENT_VERSION && ` · server ${st.serverVersion}`}
+        </span>
       </header>
+      {st.serverVersion && st.serverVersion !== CLIENT_VERSION && CLIENT_VERSION !== 'dev' && (
+        <div className="update-banner" role="status">
+          A new version of Wiz-War is available. <button onClick={() => location.reload()}>Reload</button>
+        </div>
+      )}
       {st.error && (
         <div className="toast" role="alert" onClick={api.clearError}>
           {st.error}

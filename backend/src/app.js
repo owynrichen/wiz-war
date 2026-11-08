@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const Ajv = require('ajv');
+const { getVersion } = require('./version');
 
 function createApp(options = {}) {
   const root = options.root || process.cwd();
@@ -52,6 +53,12 @@ function createApp(options = {}) {
 
     fs.writeFileSync(assetsMetadataPath, JSON.stringify(items, null, 2), 'utf8');
   }
+
+  const version = options.version || getVersion();
+
+  app.get('/api/version', (req, res) => {
+    res.json({ version });
+  });
 
   app.get('/api/assets', (req, res) => {
     res.json(loadManifest());

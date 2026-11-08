@@ -49,7 +49,7 @@ export interface MatchSummary {
 }
 
 export type ServerMessage =
-  | { t: 'welcome'; guestId: string; token: string; name: string }
+  | { t: 'welcome'; guestId: string; token: string; name: string; serverVersion?: string }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null }
@@ -86,6 +86,8 @@ export interface ManagerOptions {
   cancel?: (h: unknown) => void;
   /** persistence; matches are restored from it on construction */
   store?: MatchStore;
+  /** server version reported to clients */
+  version?: string;
   /** maximum matches in lobby or play at once */
   maxOpenMatches?: number;
 }
@@ -211,7 +213,7 @@ export class MatchManager {
 
   /** Send welcome/lobby to a (re)connected guest and resume any match. */
   greet(g: Guest) {
-    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name });
+    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version });
     this.sendLobby(g.id);
     if (g.matchId) {
       const m = this.matches.get(g.matchId);
@@ -224,7 +226,7 @@ export class MatchManager {
     const g = this.mustGuest(guestId);
     g.name = (name || g.name).slice(0, 24);
     this.persistGuests();
-    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name });
+    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version });
   }
 
   disconnect(guestId: string) {

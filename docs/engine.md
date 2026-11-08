@@ -97,11 +97,11 @@ Client → server:
 | `start` | `matchId` | Host only |
 | `action` | `matchId`, `action` | An engine `Action`, usually taken from `actions[i].action` |
 
-Server → client: `welcome { guestId, token, name }`, `lobby { matches }`,
+Server → client: `welcome { guestId, token, name, serverVersion }`, `lobby { matches }`,
 `match { match, seat }`, `state { matchId, view, actions, seat }`, and
 `error { message }`.
 
-HTTP: `GET /api/health`, `GET /api/matches`, and `/assets/*` (card and board
+HTTP: `GET /api/health`, `GET /api/version`, `GET /api/matches`, and `/assets/*` (card and board
 art). Any other path serves the client from `packages/client/dist`.
 
 ### Disconnects
