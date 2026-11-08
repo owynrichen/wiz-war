@@ -385,7 +385,16 @@ export function Game({ st, api }: { st: St; api: Api }) {
                     className={`small ${actions.some((a) => a.cardId === e.cardId && a.kind === 'use') ? 'usable' : ''}`}
                     onClick={() => actions.some((a) => a.cardId === e.cardId && a.kind === 'use') && setSelected(e.cardId)}
                   />
-                  {e.tokens !== null && <span className="tokens">{e.tokens}</span>}
+                  {e.tokens !== null && (
+                    <span className="tokens" title={`Maintained spell: ends at the start of your turn when its last token is removed (${e.tokens} turn${e.tokens === 1 ? '' : 's'} left). It counts toward your hand size until then.`}>
+                      {e.tokens}
+                    </span>
+                  )}
+                  {e.tokens === null && (
+                    <span className="tokens perm" title="Permanent spell: stays in play until you end it, it is dispelled, or you die. It counts toward your hand size.">
+                      ∞
+                    </span>
+                  )}
                   {actions.some((a) => a.action.type === 'endEffect' && a.action.effectId === e.id) && (
                     <button className="small end-effect" onClick={() => run({ type: 'endEffect', effectId: e.id })}>
                       End
