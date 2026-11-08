@@ -34,6 +34,8 @@ export interface DmgOpts extends HitOptions {
 
 /** Deal damage to a wizard, wall/door, or object target. Returns damage dealt to wizards. */
 export function damageTarget(s: GameState, f: Frame, t: Target, amount: number, opts: DmgOpts = {}): number {
+  // Strength: double any physical damage dealt by the wizard
+  if (opts.magical === false && effectsOn(s, f.casterId, 'strength').length) amount *= 2;
   if (t.kind === 'wizard') return hitWizard(s, f, t.playerId, amount, opts);
   const shatter = effectsOn(s, f.casterId, 'shatter').length > 0;
   if (t.kind === 'edge') damageEdge(s, t.key, amount, f.casterId, opts.perPoint || shatter);
