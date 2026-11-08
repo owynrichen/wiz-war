@@ -43,8 +43,15 @@ npm run e2e        # browser smoke test: plays a full game vs AI (server must be
 npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
 ```
 
-Environment variables: `PORT` (default `3000`) and `AI_DELAY` (milliseconds
-before each AI move, default `600`).
+Environment variables:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `PORT` | `3000` | HTTP/WebSocket port |
+| `AI_DELAY` | `600` | Milliseconds before each AI move |
+| `DATA_DIR` | `./var` | Where matches and guests are stored. Running matches survive a restart. |
+| `PERSIST` | `1` | Set to `0` to run without persistence |
+| `RETENTION_DAYS` | `30` | Finished matches and inactive guests older than this are deleted on startup |
 
 ## How to play (UI)
 
