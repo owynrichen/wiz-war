@@ -32,6 +32,44 @@ and has a known shape.
 - **Card data verification pass** [wiz-war-yiw.10]: re-check the cards whose range
   or type icons were uncertain against the images.
 
+## 1b. 3D game UI (alongside 2D) [wiz-war-7cc]
+
+An optional 3D view that players can switch to in-game, next to the existing
+2D SVG board. It is blocked by Rules fidelity v1.1, so the rules settle before a
+second renderer is built on them.
+
+Both views share one interaction layer. Both are driven by the server's
+legal-action list, so a rule change automatically shows up in both and only
+needs to be tested once.
+
+- **Spike: 3D stack and reuse** [wiz-war-7cc.1]: evaluate three.js with
+  react-three-fiber and drei. The 3D scene shell and card renderer on
+  `origin/001-wizwar-multiplayer` (`frontend/`) are reuse candidates.
+- **Extract the shared interaction layer** [wiz-war-7cc.2]: move the logic out
+  of the 2D `Game.tsx` into a `useGameInteraction` hook, with no change in
+  behavior.
+
+The spike and the extraction must be done before the following tasks:
+
+- **2D/3D view toggle** [wiz-war-7cc.3]: a per-user setting, with the 3D
+  bundle lazy-loaded only when chosen.
+- **3D board** [wiz-war-7cc.4]: sectors textured with the board art; walls,
+  columns, and doors extruded from the digitized data; created and destroyed
+  walls, Wall of Fire, and cracks.
+- **Camera controls** [wiz-war-7cc.5]: orbit, zoom, and pan; preset views;
+  keyboard support.
+- **Pieces** [wiz-war-7cc.6]: wizards, transformations, treasures, and objects.
+- **Picking and target highlights** [wiz-war-7cc.7]: raycast picking for every
+  kind of target.
+- **3D hand and cards** [wiz-war-7cc.8]: hover zoom, and drag a card onto a
+  target.
+- **Animations and spell effects** [wiz-war-7cc.9]: movement, fireball,
+  lightning, and damage numbers. Respects reduced-motion settings.
+- **Performance budget and fallback** [wiz-war-7cc.10]: 60 fps target, WebGL
+  detection with automatic fallback to 2D, and a bundle size budget.
+- **Accessibility and tests** [wiz-war-7cc.11]: keyboard play, plus a
+  Playwright E2E game and visual snapshots in 3D mode.
+
 ## 2. UX & presentation
 
 - **Clearer spell lifecycle** [wiz-war-3e3.1]: show duration on hover, show
@@ -99,8 +137,9 @@ and has a known shape.
 2. Persistence and replay.
 3. Deployment and security.
 4. Rules fidelity items.
-5. UX polish.
-6. Stronger AI.
-7. Expansions.
-8. Art replacement. This one is a hard blocker for any *public* release, so it
+5. 3D game UI (starting with the spike and shared interaction layer).
+6. UX polish.
+7. Stronger AI.
+8. Expansions.
+9. Art replacement. This one is a hard blocker for any *public* release, so it
    can be done in parallel by an artist.
