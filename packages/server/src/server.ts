@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
+import { RuleError } from '@wizwar/engine';
+import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, validateAction, ValidationError, WindowCounter } from './security.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 export const REPO_ROOT = resolve(here, '../../..');
@@ -22,6 +24,10 @@ const TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
+
+function withHeaders(res: ServerResponse) {
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+}
 
 function serveFile(res: ServerResponse, root: string, rel: string): boolean {
   const file = normalize(join(root, rel));
@@ -48,7 +54,38 @@ interface ClientMessage {
 export interface ServerOptions {
   /** persistence; omit for an in-memory server */
   store?: MatchStore;
+  /** extra allowed WebSocket origins (default: same host only) */
+  allowedOrigins?: string[];
+  /** trust X-Forwarded-For for client IPs (behind a reverse proxy) */
+  trustProxy?: boolean;
+  limits?: Partial<Limits>;
 }
+
+export interface Limits {
+  /** max WebSocket message size, bytes */
+  maxPayload: number;
+  /** messages per second per connection (sustained) and burst */
+  msgRate: number;
+  msgBurst: number;
+  /** dropped messages before the connection is closed */
+  maxDropped: number;
+  /** concurrent connections per IP */
+  connectionsPerIp: number;
+  /** new guest identities per IP per minute */
+  newGuestsPerMinute: number;
+  /** heartbeat interval, ms */
+  heartbeatMs: number;
+}
+
+export const DEFAULT_LIMITS: Limits = {
+  maxPayload: 16 * 1024,
+  msgRate: 20,
+  msgBurst: 40,
+  maxDropped: 100,
+  connectionsPerIp: 20,
+  newGuestsPerMinute: 10,
+  heartbeatMs: 30_000,
+};
 
 export function startServer(port = Number(process.env.PORT ?? 3000), opts: ServerOptions = {}) {
   const sockets = new Map<string, Set<WebSocket>>();
@@ -58,7 +95,18 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   };
   const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store });
 
+  const limits: Limits = { ...DEFAULT_LIMITS, ...opts.limits };
+  const allowlist = opts.allowedOrigins ?? (process.env.ALLOWED_ORIGINS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const trustProxy = opts.trustProxy ?? process.env.TRUST_PROXY === '1';
+  const ipOf = (req: IncomingMessage) => {
+    const fwd = trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : '';
+    return fwd || req.socket.remoteAddress || 'unknown';
+  };
+  const connectionsByIp = new Map<string, number>();
+  const newGuests = new WindowCounter(limits.newGuestsPerMinute, 60_000);
+
   const http = createServer((req: IncomingMessage, res: ServerResponse) => {
+    withHeaders(res);
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = decodeURIComponent(url.pathname);
     if (path === '/api/health') return json(res, 200, { ok: true });
@@ -73,11 +121,47 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Wiz-War server running. Build the client with `npm run build`, or run `npm run dev` for development.');
   });
 
-  const wss = new WebSocketServer({ server: http, path: '/ws' });
-  wss.on('connection', (ws) => {
+  const wss = new WebSocketServer({
+    server: http,
+    path: '/ws',
+    maxPayload: limits.maxPayload,
+    verifyClient: (info, cb) => {
+      if (!originAllowed(info.origin || undefined, info.req.headers.host, allowlist)) return cb(false, 403, 'Origin not allowed');
+      if ((connectionsByIp.get(ipOf(info.req)) ?? 0) >= limits.connectionsPerIp) return cb(false, 429, 'Too many connections');
+      cb(true);
+    },
+  });
+  const alive = new WeakMap<WebSocket, boolean>();
+  const heartbeat = setInterval(() => {
+    for (const ws of wss.clients) {
+      if (alive.get(ws) === false) {
+        ws.terminate();
+        continue;
+      }
+      alive.set(ws, false);
+      ws.ping();
+    }
+  }, limits.heartbeatMs);
+  heartbeat.unref();
+
+  wss.on('connection', (ws, req) => {
+    const ip = ipOf(req);
+    connectionsByIp.set(ip, (connectionsByIp.get(ip) ?? 0) + 1);
+    alive.set(ws, true);
+    ws.on('pong', () => alive.set(ws, true));
+    // e.g. oversized frames: ws closes the socket itself; just don't crash the process
+    ws.on('error', (err) => console.warn(`WebSocket error from ${ip}: ${err.message}`));
+    const bucket = new TokenBucket(limits.msgRate, limits.msgBurst);
+    let dropped = 0;
     let guestId: string | null = null;
     const reply = (msg: ServerMessage) => ws.send(JSON.stringify(msg));
     ws.on('message', (raw) => {
+      if (!bucket.take()) {
+        dropped++;
+        if (dropped === 1 || dropped % 20 === 0) reply({ t: 'error', message: 'Slow down' });
+        if (dropped >= limits.maxDropped) ws.close(1008, 'Rate limit exceeded');
+        return;
+      }
       let msg: ClientMessage;
       try {
         msg = JSON.parse(String(raw));
@@ -85,8 +169,12 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         return reply({ t: 'error', message: 'Bad message' });
       }
       try {
+        if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return reply({ t: 'error', message: 'Bad message' });
         if (msg.t === 'auth') {
-          const g = manager.resolveGuest(msg.token ? String(msg.token) : undefined, msg.name ? String(msg.name) : undefined);
+          const token = typeof msg.token === 'string' && msg.token.length <= 64 ? msg.token : undefined;
+          const known = token ? manager.hasToken(token) : false;
+          if (!known && !newGuests.hit(ip)) return reply({ t: 'error', message: 'Too many new players from your address; try again later' });
+          const g = manager.resolveGuest(token, cleanName(msg.name));
           if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
           guestId = g.id;
           if (!sockets.has(g.id)) sockets.set(g.id, new Set());
@@ -97,7 +185,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         if (!guestId) return reply({ t: 'error', message: 'Authenticate first' });
         switch (msg.t) {
           case 'create':
-            manager.create(guestId!, msg.settings ?? {});
+            manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {});
             return;
           case 'join':
             manager.join(guestId!, String(msg.matchId));
@@ -106,25 +194,32 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             manager.leave(guestId!);
             return;
           case 'configure':
-            manager.configure(guestId!, String(msg.matchId), msg.patch ?? {});
+            manager.configure(guestId!, String(msg.matchId), typeof msg.patch === 'object' && msg.patch ? msg.patch : {});
             return;
           case 'start':
             manager.start(guestId!, String(msg.matchId));
             return;
           case 'action':
-            manager.action(guestId!, String(msg.matchId), msg.action);
+            manager.action(guestId!, String(msg.matchId), validateAction(msg.action) as any);
             return;
           case 'rename':
-            manager.rename(guestId!, String(msg.name ?? ''));
+            manager.rename(guestId!, cleanName(msg.name) ?? '');
             return;
           default:
             reply({ t: 'error', message: `Unknown message ${msg.t}` });
         }
       } catch (e: any) {
-        reply({ t: 'error', message: e?.message ?? String(e) });
+        if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message });
+        else {
+          console.error('Unhandled error handling message', msg.t, e);
+          reply({ t: 'error', message: 'Something went wrong' });
+        }
       }
     });
     ws.on('close', () => {
+      const n = (connectionsByIp.get(ip) ?? 1) - 1;
+      if (n <= 0) connectionsByIp.delete(ip);
+      else connectionsByIp.set(ip, n);
       if (!guestId) return;
       const set = sockets.get(guestId);
       set?.delete(ws);
@@ -145,6 +240,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         close: () =>
           new Promise<void>((done) => {
             for (const c of wss.clients) c.terminate();
+            clearInterval(heartbeat);
             wss.close();
             manager.shutdown();
             http.close(() => done());
