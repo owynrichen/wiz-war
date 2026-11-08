@@ -72,8 +72,57 @@ before each AI move, default `600`).
 | `packages/client` | React + Vite web client |
 | `data/cards/schools/*.json` | Card data transcribed from the card images |
 | `data/boards/sectors.json` | Digitized sector boards (walls, doors, homes, treasure starts) |
+| `backend/`, `frontend/` | Asset import & review tooling (separate apps, see below) |
 | `specs/001-wizwar-multiplayer` | Spec, plan, tasks, rules notes, and canonical scenarios |
 | `docs/engine.md` | Engine API, data contracts, and network protocol |
 
 Task tracking uses [beads](https://github.com/gastownhall/beads) (`bd ready`,
 `bd list`). `specs/001-wizwar-multiplayer/tasks.md` mirrors the bead IDs.
+
+## Asset import & review tools
+
+A separate web app in `backend/` and `frontend/` is used to review the asset
+images, edit their metadata, and produce canonical asset data. Its tasks are in
+`specs/001-wizwar-multiplayer/tasks-asset-review.md`.
+
+### Prepare Assets
+
+Generate the canonical manifest before starting the app:
+
+```sh
+python3 tools/asset-import/generate_manifest.py \
+  --spec-dir specs/001-wizwar-multiplayer/sources \
+  --out assets/manifest.json \
+  --assets-list assets/assets_list.txt \
+  --cards-json assets/cards.json
+```
+
+### Backend
+
+```sh
+cd backend
+npm install
+npm test
+npm run coverage
+npm start
+```
+
+### Frontend
+
+```sh
+cd frontend
+npm install
+npm run build
+npm run dev
+```
+
+### Quality Gate
+
+The repository uses a local backend quality gate script and CI coverage checks.
+
+```sh
+sh scripts/check-backend-quality.sh
+```
+
+This must pass with at least 80% backend line coverage.
+

@@ -66,7 +66,7 @@
     },
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/alchemy-boomstone-3-png.verify.json",
+      "verifyPath": "data/manual_verifications/alchemy-boomstone-3-png.verify.json",
       "lastUpdated": "2026-03-02T02:26:13.877577Z"
     }
   },
@@ -291,7 +291,7 @@
     "canonicalEffectText": null,
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/cantrip-energy-6-png.verify.json",
+      "verifyPath": "data/manual_verifications/cantrip-energy-6-png.verify.json",
       "lastUpdated": null
     }
   },
@@ -323,7 +323,7 @@
     "canonicalEffectText": null,
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/cantrip-negate-neutral-png.verify.json",
+      "verifyPath": "data/manual_verifications/cantrip-negate-neutral-png.verify.json",
       "lastUpdated": null
     }
   },
@@ -525,7 +525,7 @@
     "canonicalEffectText": null,
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/chaos-random-energy-2-2-png.verify.json",
+      "verifyPath": "data/manual_verifications/chaos-random-energy-2-2-png.verify.json",
       "lastUpdated": null
     }
   },
@@ -651,7 +651,7 @@
     "canonicalEffectText": null,
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/conjuring-energy-4-2-png.verify.json",
+      "verifyPath": "data/manual_verifications/conjuring-energy-4-2-png.verify.json",
       "lastUpdated": null
     }
   },
@@ -736,7 +736,7 @@
     "canonicalEffectText": null,
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/conjuring-negate-neutral-png.verify.json",
+      "verifyPath": "data/manual_verifications/conjuring-negate-neutral-png.verify.json",
       "lastUpdated": null
     }
   },
@@ -924,7 +924,7 @@
     },
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-4-png.verify.json",
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-4-png.verify.json",
       "lastUpdated": "2026-03-02T02:26:13.877577Z"
     }
   },
@@ -947,7 +947,7 @@
     },
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-5-2-png.verify.json",
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-5-2-png.verify.json",
       "lastUpdated": "2026-03-02T02:26:13.877577Z"
     }
   },
@@ -970,7 +970,7 @@
     },
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-5-png.verify.json",
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-5-png.verify.json",
       "lastUpdated": "2026-03-02T02:26:13.877577Z"
     }
   },
@@ -984,7 +984,7 @@
     "canonicalEffectText": null,
     "manualVerification": {
       "status": "suggested_by_agent",
-      "verifyPath": "specs/001-wizwar-multiplayer/manual_verifications/draconic-flash-energy-6-png.verify.json",
+      "verifyPath": "data/manual_verifications/draconic-flash-energy-6-png.verify.json",
       "lastUpdated": null
     }
   },

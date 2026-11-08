@@ -2,5 +2,6 @@
   "database": "dolt",
   "backend": "dolt",
   "dolt_mode": "embedded",
-  "dolt_database": "wiz"
+  "dolt_database": "wiz_war",
+  "project_id": "04da8364-b930-44fe-a377-a8a9d1b7cae9"
 }

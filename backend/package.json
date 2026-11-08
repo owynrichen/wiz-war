@@ -1,0 +1,20 @@
+{
+  "name": "wizwar-backend",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "c8 node tests/run.js",
+    "test:assets": "node tests/test_assets_api.js",
+    "coverage": "c8 --reporter=text --reporter=lcov --reporter=json-summary node tests/run.js",
+    "coverage:check": "node -e \"const fs=require('fs');const p='coverage/coverage-summary.json';const data=JSON.parse(fs.readFileSync(p,'utf8'));const pct=data.total.lines.pct;if(pct<80){console.error('Coverage too low:',pct);process.exit(1)}console.log('Coverage OK:',pct)\""
+  },
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "c8": "^10.1.3"
+  }
+}
