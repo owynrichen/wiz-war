@@ -86,6 +86,8 @@ export interface ManagerOptions {
   cancel?: (h: unknown) => void;
   /** persistence; matches are restored from it on construction */
   store?: MatchStore;
+  /** maximum matches in lobby or play at once */
+  maxOpenMatches?: number;
 }
 
 export class MatchManager {
@@ -189,6 +191,10 @@ export class MatchManager {
   }
 
   // --- guests -----------------------------------------------------------------
+
+  hasToken(token: string): boolean {
+    return this.byToken.has(token);
+  }
 
   /** Find a guest by token, or create a new one. Does not send anything. */
   resolveGuest(token: string | undefined, name: string | undefined): Guest {
@@ -300,6 +306,8 @@ export class MatchManager {
 
   create(guestId: string, settings: Partial<MatchSettings>): Match {
     const g = this.mustGuest(guestId);
+    const open = [...this.matches.values()].filter((x) => x.status !== 'finished').length;
+    if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError('The server is full; please try again later');
     if (g.matchId) this.leave(guestId);
     const s: MatchSettings = { ...DEFAULT_SETTINGS, ...sanitize(settings) };
     const m: Match = {
@@ -371,6 +379,7 @@ export class MatchManager {
     const m = this.mustMatch(matchId);
     if (m.hostId !== guestId) throw new RuleError('Only the host can change the match');
     if (m.status !== 'lobby') throw new RuleError('The match has started');
+    if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError('Invalid settings');
     if (patch.settings) {
       const next = { ...m.settings, ...sanitize(patch.settings) };
       if (next.maxPlayers !== m.seats.length) {
@@ -382,7 +391,10 @@ export class MatchManager {
       }
       m.settings = next;
     }
+    if (patch.seats !== undefined && (!Array.isArray(patch.seats) || patch.seats.length > 4)) throw new RuleError('Invalid seats');
     for (const { index, seat } of patch.seats ?? []) {
+      if (!Number.isInteger(index) || index < 0 || index >= m.seats.length) throw new RuleError('Invalid seat');
+      if (!['open', 'casual', 'tactical', 'competitive'].includes(seat)) throw new RuleError('Invalid seat');
       const cur = m.seats[index];
       if (!cur || cur.kind === 'human') throw new RuleError('That seat is taken');
       m.seats[index] = seat === 'open' ? { kind: 'open' } : { kind: 'ai', style: seat, name: this.aiName(m) };
