@@ -238,7 +238,7 @@ export interface LosOptions {
 }
 
 function defaultEdgeBlocks(e: Edge) {
-  return e.kind !== 'open';
+  return e.kind !== 'open' || !!e.overlay;
 }
 
 function straightLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions): boolean {
@@ -320,9 +320,10 @@ export function losSquares(board: BoardState, a: Pos, opts: LosOptions = {}): Po
     .filter((p) => hasLos(board, a, p, opts));
 }
 
-/** Same square or (diagonally) adjacent, including across wrap edges. */
+/** Same square or orthogonally adjacent (sharing a border line), including across wrap edges.
+ * Per the FAQ errata, squares are never diagonally adjacent. */
 export function isAdjacentSquare(board: BoardState, a: Pos, b: Pos): boolean {
-  if (Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1) return true;
+  if (samePos(a, b)) return true;
   return neighbors(board, a).some((n) => samePos(n.step.to, b));
 }
 

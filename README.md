@@ -1,0 +1,79 @@
+# Wiz-War Online
+
+A web-based, multiplayer version of the board game **Wiz-War (8th edition)** for
+2–4 players, with Casual, Tactical, and Competitive computer opponents.
+
+This first version includes:
+
+- Base-game rules (rulebook v1.12 plus FAQ/errata v1.1).
+- The seven base-game schools: White Cantrip, Alchemy, Conjuring, Elemental,
+  Mentalism, Mutation, and Thaumaturgy (156 cards).
+- Board sides A and B for 2, 3, or 4 players.
+
+> **Art & licensing:** The card and board images in `assets/` are scans of the
+> published game and are for private/development use only. They must be
+> replaced before any public release (see `specs/001-wizwar-multiplayer/spec.md`).
+
+## Quick start
+
+Requires Node.js 22+.
+
+```bash
+npm install
+npm run build      # build the web client
+npm start          # serve game + API on http://localhost:3000
+```
+
+Open http://localhost:3000, enter a name, and create a match:
+
+- **Play against the AI:** choose the number of players and an AI style for the
+  empty seats, then click **Start match**.
+- **Play with friends:** create a match and share the invite link shown in the
+  waiting room (`http://<host>:3000/?join=<id>`). Anyone who opens it takes a
+  free seat. Seats you leave open are filled by the AI when the match starts,
+  unless you choose "Leave empty".
+
+### Development
+
+```bash
+npm run dev        # server with auto-reload (port 3000) + Vite client (port 5173)
+npm test           # unit, scenario, AI, and server tests (Vitest)
+npm run typecheck
+npm run e2e        # browser smoke test: plays a full game vs AI (server must be running; BASE=http://localhost:3000)
+npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
+```
+
+Environment variables: `PORT` (default `3000`) and `AI_DELAY` (milliseconds
+before each AI move, default `600`).
+
+## How to play (UI)
+
+- **Move:** click a highlighted square next to your wizard, or use the arrow
+  keys / WASD.
+- **Cast a spell or play an item:** click a card in your hand, then click a
+  highlighted target on the board. Spells without a board target (for example
+  Dispel, Lightning Bolt directions, or global spells) appear as buttons in the
+  side panel. Use the energy chips to boost a spell with an energy card.
+- **Carried items and maintained spells** are shown to the right of your hand.
+  Click one to use it, or click **End** to end a maintained spell.
+- **Counter spells:** when you are attacked, or someone picks up your treasure,
+  a prompt lists your possible responses. If you don't answer within 30 seconds
+  (configurable), the prompt passes automatically.
+- **Discard & Draw:** click cards to mark them for discard, then choose how many
+  cards to draw.
+
+## Repository layout
+
+| Path | Contents |
+|------|----------|
+| `packages/engine` | Deterministic rules engine and all card implementations (pure TypeScript, no I/O) |
+| `packages/ai` | AI players (`chooseAction`) |
+| `packages/server` | HTTP and WebSocket server: lobby, matches, AI seats, reconnect, static files |
+| `packages/client` | React + Vite web client |
+| `data/cards/schools/*.json` | Card data transcribed from the card images |
+| `data/boards/sectors.json` | Digitized sector boards (walls, doors, homes, treasure starts) |
+| `specs/001-wizwar-multiplayer` | Spec, plan, tasks, rules notes, and canonical scenarios |
+| `docs/engine.md` | Engine API, data contracts, and network protocol |
+
+Task tracking uses [beads](https://github.com/gastownhall/beads) (`bd ready`,
+`bd list`). `specs/001-wizwar-multiplayer/tasks.md` mirrors the bead IDs.

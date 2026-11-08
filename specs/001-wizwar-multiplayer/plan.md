@@ -23,8 +23,7 @@ the seven base-game schools, rendered with the scanned card/board art in
 
 - **Language**: TypeScript 5 (strict), Node 26 runtime.
 - **Monorepo**: npm workspaces.
-  - `packages/engine` — pure, deterministic rules engine (no I/O). Seeded RNG.
-  - `packages/cards` — card definitions + effect implementations for base schools (depends on engine types; registered into engine).
+  - `packages/engine` — pure, deterministic rules engine (no I/O). Seeded RNG. Card implementations live in `packages/engine/src/cards/` (they share the engine's rule hooks closely, so a separate package added no value).
   - `packages/ai` — AI players consuming `getLegalActions` / responding to prompts.
   - `packages/server` — Node HTTP + `ws` WebSocket server: lobby, match host, reconnection, AI seats; serves built client and `assets/`.
   - `packages/client` — React + Vite SPA: lobby, board, hand, prompts, log.

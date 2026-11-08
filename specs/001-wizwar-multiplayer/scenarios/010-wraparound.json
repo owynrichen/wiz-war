@@ -1,0 +1,42 @@
+{
+  "id": "010-wraparound",
+  "title": "Walking off an open side re-enters on the opposite side for 1 movement",
+  "source": "Rulebook p.7 'Leaving the Board'",
+  "setup": {
+    "clearWalls": true,
+    "players": {
+      "p0": {
+        "pos": [
+          0,
+          2
+        ]
+      },
+      "p1": {
+        "pos": [
+          5,
+          0
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    }
+  ],
+  "expect": {
+    "players": {
+      "p0": {
+        "pos": [
+          9,
+          2
+        ]
+      }
+    },
+    "movement": 2
+  }
+}

@@ -42,9 +42,9 @@ bead id is shown in brackets. Keep checkbox state and bead status in sync.
 
 ## Phase 7: Client
 
-- [ ] T060 [wiz-war-1ad.20] Client: lobby UI
-- [ ] T061 [wiz-war-1ad.21] Client: board rendering & player panels
-- [ ] T062 [wiz-war-1ad.22] Client: interactions (move, cast/target, prompts, discard/draw), log, end screen
+- [x] T060 [wiz-war-1ad.20] Client: lobby UI
+- [x] T061 [wiz-war-1ad.21] Client: board rendering & player panels
+- [x] T062 [wiz-war-1ad.22] Client: interactions (move, cast/target, prompts, discard/draw), log, end screen
 
 ## Phase 8: Verification & docs
 

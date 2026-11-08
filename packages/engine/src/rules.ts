@@ -148,7 +148,7 @@ export function canSee(s: GameState, from: Pos, to: Pos, opts: SeeOptions = {}):
       if (e.kind === 'open' || e.outer) continue;
       const ok = hasLos(s.board, from, to, {
         squareBlocks: (p) => squareBlocksLos(s, p),
-        edgeBlocks: (x) => x.kind !== 'open' && x.key !== e.key,
+        edgeBlocks: (x) => (x.kind !== 'open' || !!x.overlay) && x.key !== e.key,
       });
       if (ok) return true;
     }
@@ -166,7 +166,7 @@ export function canSeeEdge(s: GameState, from: Pos, key: string): boolean {
     if (globalEffect(s, 'fog') && !isAdjacentSquare(s.board, from, p)) return false;
     return hasLos(s.board, from, p, {
       squareBlocks: (q) => squareBlocksLos(s, q) && !samePos(q, p),
-      edgeBlocks: (x) => x.kind !== 'open' && x.key !== key,
+      edgeBlocks: (x) => (x.kind !== 'open' || !!x.overlay) && x.key !== key,
     }) && !crossesEdge(from, p, key);
   });
 }
@@ -194,7 +194,7 @@ export interface MoveCheck {
   reason?: string;
 }
 
-export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignoreWalls?: boolean; ignoreObjects?: boolean } = {}): MoveCheck {
+export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignoreWalls?: boolean; ignoreObjects?: boolean; noDoors?: boolean } = {}): MoveCheck {
   const st = step(s.board, p.pos, dir);
   if (!st) return { ok: false, reason: 'edge of board' };
   const f = form(s, p);
@@ -209,6 +209,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
     }
     if (e.kind === 'wall') return { ok: false, reason: 'wall' };
     if (e.kind === 'door') {
+      if (opts.noDoors && form(s, p) !== 'mist-body') return { ok: false, reason: 'closed door' };
       if (doorUnlockedFor(s, e, p.id)) continue;
       if ((mist || slime) && !e.sealed) continue;
       if (mist) continue;
@@ -236,11 +237,13 @@ export interface MoveOptions {
   ignoreWalls?: boolean;
   /** skip enter-square triggers (e.g. intermediate windrider squares) */
   skipEnter?: boolean;
+  /** cannot open doors (moved by Featherweight / knockback) */
+  noDoors?: boolean;
 }
 
 /** Move a wizard one step. Returns true if it moved. Applies crossing/entering effects. */
 export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOptions = {}): boolean {
-  const chk = checkStep(s, p, dir, { ignoreWalls: opts.ignoreWalls });
+  const chk = checkStep(s, p, dir, { ignoreWalls: opts.ignoreWalls, noDoors: opts.noDoors });
   if (!chk.ok || !chk.to) return false;
   const from = p.pos;
   // big man pushes
@@ -422,9 +425,9 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
     let last: Dir | null = dir;
     while (remaining > 0) {
       const options = (last ? [last, ...(['N', 'E', 'S', 'W'] as Dir[]).filter((d) => d !== last && d !== OPPOSITE[last!])] : (['N', 'E', 'S', 'W'] as Dir[]));
-      const d = options.find((o) => checkStep(s, p, o).ok);
+      const d = options.find((o) => checkStep(s, p, o, { noDoors: true }).ok);
       if (!d) break;
-      moveOne(s, p, d, { forced: true });
+      moveOne(s, p, d, { forced: true, noDoors: true });
       last = d;
       remaining--;
       if (!p.alive) return dmg;

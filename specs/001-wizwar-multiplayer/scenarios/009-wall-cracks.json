@@ -1,0 +1,52 @@
+{
+  "id": "009-wall-cracks",
+  "title": "5 damage to a stone wall inflicts 1 crack",
+  "source": "Rulebook p.13 'Damaging and Destroying Objects'",
+  "setup": {
+    "clearWalls": true,
+    "walls": [
+      "v:2,1",
+      "v:5,3"
+    ],
+    "players": {
+      "p0": {
+        "pos": [
+          1,
+          1
+        ],
+        "hand": [
+          "elemental-fireball"
+        ]
+      },
+      "p1": {
+        "pos": [
+          4,
+          3
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "player": "p0",
+      "action": {
+        "type": "cast",
+        "card": "elemental-fireball",
+        "target": {
+          "edge": "v:2,1"
+        }
+      }
+    },
+    {
+      "passAll": true
+    }
+  ],
+  "expect": {
+    "edges": {
+      "v:2,1": {
+        "kind": "wall",
+        "cracks": 1
+      }
+    }
+  }
+}
