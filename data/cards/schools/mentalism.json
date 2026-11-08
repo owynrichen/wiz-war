@@ -1,0 +1,268 @@
+[
+  {
+    "id": "mentalism-add",
+    "name": "Add",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Combine the energy values of 2 Magic cards together and use them to boost 1 of your spells or actions. No further energy values can be added to them.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Add.png",
+      "assets/cards/Mentalism/Add 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-astral-projection",
+    "name": "Astral Projection",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Choose 1 empty square within 3 squares of you (ignoring walls and other objects, but not counting diagonally) and cast 1 target spell as though you were in that square.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Astral Projection.png",
+      "assets/cards/Mentalism/Astral Projection 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-brain-burn",
+    "name": "Brain Burn",
+    "school": "Mentalism",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target wizard may discard any number of cards from his hand (including any of his maintained spells) that he desires. The target then suffers magical damage equal to the number of cards left in his hand (including any of his maintained spells, but excluding carried items).",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Brain Burn.png",
+      "assets/cards/Mentalism/Brain Burn 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-energy-4",
+    "name": "Energy 4",
+    "school": "Mentalism",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Energy 4.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-featherweight",
+    "name": "Featherweight",
+    "school": "Mentalism",
+    "type": "counter",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "When you are attacked, cast this spell as a counter to become as light as a feather.\nWhile this spell lasts, all damage done to you moves you back 1 square per point instead of doing damage. When this moves you through intersections, you choose which direction to move. You may move around corners, but if you become unable to move, you suffer any remaining damage normally.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Featherweight.png"
+    ],
+    "notes": "School seal on this card is a wolf/beast head (not the Mentalism brain) — may belong to another school (e.g. Shapeshifting) despite being in the Mentalism folder."
+  },
+  {
+    "id": "mentalism-meditate",
+    "name": "Meditate",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Draw 3 cards and then discard back down to your maximum hand size. This does not end your turn.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Meditate.png",
+      "assets/cards/Mentalism/Meditate 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-mental-force",
+    "name": "Mental Force",
+    "school": "Mentalism",
+    "type": "attack",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Force target wizard or creature to move up to a number of squares equal to this spell's energy plus 3. The target moves as normal, per your direction.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Mental Force.png",
+      "assets/cards/Mentalism/Mental Force 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-pain-link",
+    "name": "Pain Link",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "While this spell lasts, all damage dealt to you by a wizard or creature's attack is also inflicted on that wizard or creature. This spell is not an attack and cannot be evaded.\nWhen being attacked, you may cast this spell on yourself as a counter.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Pain Link.png",
+      "assets/cards/Mentalism/Pain Link 2.png"
+    ],
+    "notes": "Card shows two type icons: neutral and counter."
+  },
+  {
+    "id": "mentalism-pick-lock",
+    "name": "Pick Lock",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "adjacent",
+    "traits": [
+      "Mundane"
+    ],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may \"hold the door open\" for others while you are adjacent to the door.\nMundane actions cannot be countered.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Pick Lock.png"
+    ],
+    "notes": "Range icon (hand) inferred as adjacent."
+  },
+  {
+    "id": "mentalism-powerthrust",
+    "name": "Powerthrust",
+    "school": "Mentalism",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "A telekinetic blow strikes target object, wizard, or creature, dealing magical damage equal to this spell's energy plus 2.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Powerthirst.png",
+      "assets/cards/Mentalism/Powerthirst 2.png"
+    ],
+    "notes": "Card title reads 'Powerthrust'; image files are misnamed 'Powerthirst'."
+  },
+  {
+    "id": "mentalism-psychic-storm",
+    "name": "Psychic Storm",
+    "school": "Mentalism",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Strike target square and all adjacent squares (even through walls, but not diagonals) with a howling storm of power. The storm does not wrap around from one board edge to another and does not extend through portals.\nEach wizard or creature caught in the storm (including you and your creatures) suffers magical damage equal to this spell's energy. This spell cannot be evaded.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Psychic Storm.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-share-life",
+    "name": "Share Life",
+    "school": "Mentalism",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Add your current life and target wizard's current life together, and then divide the total life evenly between the two wizards. If there is an odd total, you receive the extra point of life.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Share Life.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-shatter",
+    "name": "Shatter",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": 3,
+    "text": "While this spell lasts, you deal 1 crack per point of damage you inflict to objects (rather than 1 crack per 3 points of damage).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Shatter.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-shield",
+    "name": "Shield",
+    "school": "Mentalism",
+    "type": "counter",
+    "range": "caster",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Reduce damage being dealt to you from a single source by this spell's energy plus 2.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Shield.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mentalism-teleport",
+    "name": "Teleport",
+    "school": "Mentalism",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Move up to 4 squares (not diagonally), ignoring walls, doors, and objects. You may not move again this turn.\n-or-\nWhen attacked, you may cast this spell as a counter. Teleport as described above. If LOS is broken after teleporting, any LOS attack is evaded.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mentalism/Teleport.png"
+    ],
+    "notes": "Card shows two type icons: neutral and counter. [LOS] = inline line-of-sight (eye) icon."
+  },
+  {
+    "id": "mentalism-thought-steal",
+    "name": "Thought Steal",
+    "school": "Mentalism",
+    "type": "attack",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Look at the target wizard's hand of cards. Take up to 2 cards of your choice from the target's hand and then discard back down to your maximum hand size. Maintained spells and carried items cannot be affected by this spell.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mentalism/Thought Steal.png",
+      "assets/cards/Mentalism/Thought Steal 2.png"
+    ],
+    "notes": ""
+  }
+]

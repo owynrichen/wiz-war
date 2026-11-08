@@ -1,0 +1,200 @@
+[
+  {
+    "id": "cantrip-around-the-corner",
+    "name": "Around the Corner",
+    "school": "White Cantrip",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Aim one target LOS spell you cast around one corner (up to 180°).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Around the Corner.png"
+    ],
+    "notes": "Text contains an eye (LOS) icon, rendered as 'LOS'."
+  },
+  {
+    "id": "cantrip-create-wall",
+    "name": "Create Wall",
+    "school": "White Cantrip",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Create Wall.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-destroy-wall",
+    "name": "Destroy Wall",
+    "school": "White Cantrip",
+    "type": "neutral",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Destroy either a 1-square-long section of target wall or 1 target door.\nAny wizard or creature adjacent to target wall (or door) suffers 2 physical damage. This spell is not an attack and cannot be evaded.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Destroy Wall.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-dispel",
+    "name": "Dispel",
+    "school": "White Cantrip",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Dispel.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-drop-object",
+    "name": "Drop Object",
+    "school": "White Cantrip",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Force target wizard to drop 1 treasure or carried item of your choice.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Drop Object.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-energy-6",
+    "name": "Energy 6",
+    "school": "White Cantrip",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 6,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Energy 6.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-full-shield",
+    "name": "Full Shield",
+    "school": "White Cantrip",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target spell targeting you as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Full Shield.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-large-rock",
+    "name": "Large Rock",
+    "school": "White Cantrip",
+    "type": "item",
+    "range": "los",
+    "traits": [
+      "Thrown Weapon"
+    ],
+    "duration": "permanent",
+    "energyValue": 3,
+    "text": "While carrying this item, you may throw this hefty rock as an attack at target object, wizard, or creature for 2 physical damage. After hitting the target, the rock falls to the ground in the target's square (if possible), where it can be picked up.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Large Rock.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-negate-neutral",
+    "name": "Negate Neutral",
+    "school": "White Cantrip",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target neutral spell as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Negate Neutral.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-pick-lock",
+    "name": "Pick Lock",
+    "school": "White Cantrip",
+    "type": "neutral",
+    "range": "adjacent",
+    "traits": [
+      "Mundane"
+    ],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may \"hold the door open\" for others while you are adjacent to the door.\nMundane actions cannot be countered.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Pick Lock.png"
+    ],
+    "notes": "Range icon is a curved arrow; inferred 'adjacent' (target door, adjacent wording)."
+  },
+  {
+    "id": "cantrip-rotate-sector",
+    "name": "Rotate Sector",
+    "school": "White Cantrip",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Rotate target sector board in either direction by 90° or 180°.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Rotate Sector.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "cantrip-zot",
+    "name": "Zot!",
+    "school": "White Cantrip",
+    "type": "attack",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Deal magical damage to target object, wizard, or creature equal to this spell's energy.\n-or-\nStun target wizard or creature for 2 turns.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Zot!.png"
+    ],
+    "notes": ""
+  }
+]

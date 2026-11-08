@@ -1,0 +1,72 @@
+import { CARD_DEFS } from './data.js';
+import type { CardData, Frame, GameState, PlayerId, Pos, Target } from './types.js';
+
+export interface Variant {
+  target: Target;
+  params?: Record<string, any>;
+  label: string;
+}
+
+export interface CastCtx {
+  s: GameState;
+  casterId: PlayerId;
+  cardId: string;
+  def: CardData;
+  energy: number;
+  /** square the spell is cast from (Astral Projection may change it) */
+  origin: Pos;
+  /** Around the Corner in use */
+  aroundCorner: boolean;
+  /** an energy card was spent on this cast/use */
+  boosted: boolean;
+}
+
+export interface CardImpl {
+  /** Variants castable on the caster's own turn (from hand, or as an item use). */
+  variants?(ctx: CastCtx): Variant[];
+  /** Variants castable in response to `frame` (counter spells / "may cast as a counter"). */
+  counterVariants?(ctx: CastCtx, frame: Frame): Variant[];
+  /** Whether a frame of this card is an attack (default: card type === 'attack'). */
+  isAttack?(frame: Frame): boolean;
+  /** Mundane actions cannot be countered. */
+  mundane?: boolean;
+  /** Cannot be canceled by counters (Anti-Anti). */
+  uncancelable?: boolean;
+  /** Apply the effect. */
+  resolve(s: GameState, frame: Frame): void;
+  /** Called when a maintained effect created by this card ends. */
+  onEnd?(s: GameState, effectId: string): void;
+  /** Item: called when put into play / picked up. */
+  onAcquire?(s: GameState, playerId: PlayerId, cardId: string, firstTime: boolean): void;
+  /** Item: called when it leaves a player's possession. */
+  onLose?(s: GameState, playerId: PlayerId, cardId: string): void;
+  /** Item: uses available while carried. Frames from uses have frame.fromItem = true. */
+  itemUses?(ctx: CastCtx): Variant[];
+  /** Item: counter uses while carried. */
+  itemCounterUses?(ctx: CastCtx, frame: Frame): Variant[];
+  resolveUse?(s: GameState, frame: Frame): void;
+  /** Item use counts as an attack */
+  useIsAttack?(frame: Frame): boolean;
+}
+
+export const IMPLS: Record<string, CardImpl> = {};
+
+export function slug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function implKey(defId: string): string {
+  const def = CARD_DEFS[defId];
+  return def ? slug(def.name) : defId;
+}
+
+export function register(key: string, impl: CardImpl) {
+  IMPLS[key] = impl;
+}
+
+export function implFor(defId: string): CardImpl | undefined {
+  return IMPLS[implKey(defId)];
+}

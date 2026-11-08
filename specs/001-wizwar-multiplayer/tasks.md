@@ -1,61 +1,53 @@
----
+# Tasks: 001-wizwar-multiplayer (v1 playable)
 
+**Input**: spec.md, plan.md. Each task is mirrored in beads (`bd list`); the
+bead id is shown in brackets. Keep checkbox state and bead status in sync.
 
----
+## Phase 1: Foundation
 
-# Tasks: 001-wizwar-multiplayer
+- [ ] T001 [wiz-war-1ad.1] Monorepo scaffold: npm workspaces, TypeScript strict, Vitest, root scripts (build/test/start)
 
-**Input**: spec.md, public assets from https://wizwar.net/public/wizwar/
+## Phase 2: Content data
 
-## Phase 1: Asset Import & Canonicalization
+- [ ] T010 [wiz-war-1ad.2] [P] Transcribe base-school cards (White Cantrip, Alchemy, Conjuring, Elemental, Mentalism, Mutation, Thaumaturgy) into `data/cards/base.json`
+- [ ] T011 [wiz-war-1ad.3] [P] Digitize sector boards sides A and B into `data/boards/sectors.json` (walls, doors, home, treasure starts)
+- [ ] T012 [wiz-war-1ad.4] Board layouts for 2/3/4 players with portals (`data/boards/layouts.json`)
 
-- [ ] T001 [P] Import public card images into `assets/cards/` and boards into
-  `assets/boards/` (preserve source structure). Add checksums and provenance
-  metadata.
-- [ ] T002 Create `data/cards/*.json` by extracting card names, school, cost,
-  and canonical effect descriptions from images/manuals. Each JSON MUST include
-  `id`, `name`, `school`, `cost`, `effect`, `targets`, `range`, `duration`,
-  `imagePath`.
-- [ ] T003 Create `data/boards/*.json` capturing sector layout, spawn points,
-  and special tile behavior.
-- [ ] T004 Implement a small CLI `tools/validate_assets.js` that validates the
-  generated JSON against JSON schemas.
+## Phase 3: Engine core
 
-## Phase 2: Rule Engine Core
+- [ ] T020 [wiz-war-1ad.5] State model, seeded RNG, setup (deck build, deal, placement)
+- [ ] T021 [wiz-war-1ad.6] Geometry: board assembly, adjacency, wrap/portals, doors, LOS
+- [ ] T022 [wiz-war-1ad.7] Turn structure: time passes, move & cast, discard & draw, stun, speed boost, hand size
+- [ ] T023 [wiz-war-1ad.8] Combat & objects: punch, damage, death, VP, treasures, items pickup/drop, cracks/destroy walls
+- [ ] T024 [wiz-war-1ad.9] Spell casting framework: targeting/range, boosting, durations/maintenance, pending decisions, counter-spell windows
+- [ ] T025 [wiz-war-1ad.10] Win detection, event log, replay, redacted player views
 
-- [ ] T010 Design `engine/` module API: `createMatch(definition)`, `applyAction(match, action)`,
-  `getLegalActions(match, playerId)`, `tickTimers(match)`.
-- [ ] T011 Implement core state model (`MatchState`) and serialization to JSON.
-- [ ] T012 Implement turn sequencing and timing (turn order, phases, timers,
-  interrupts).
-- [ ] T013 Implement movement rules and collision resolution primitives.
-- [ ] T014 Implement spell resolution primitives: target selection, effect
-  application, counters, duration handling.
-- [ ] T015 Implement event logging and replay export (`MatchState.eventLog`).
+## Phase 4: Cards
 
-## Phase 3: AI & Matchmaking Hooks
+- [ ] T030 [wiz-war-1ad.11] Implement White Cantrip cards
+- [ ] T031 [wiz-war-1ad.12] Implement Elemental cards
+- [ ] T032 [wiz-war-1ad.13] Implement Alchemy cards
+- [ ] T033 [wiz-war-1ad.14] Implement Mentalism cards
+- [ ] T034 [wiz-war-1ad.15] Implement Conjuring cards
+- [ ] T035 [wiz-war-1ad.16] Implement Mutation cards
+- [ ] T036 [wiz-war-1ad.17] Implement Thaumaturgy cards
 
-- [ ] T020 Implement AI adapters that consume `getLegalActions` and emit
-  `ActionEnvelope` (Casual, Tactical, Competitive heuristics).
-- [ ] T021 Implement lobby/matchmaker stubs to create matches with AI fill.
+## Phase 5: AI
 
-## Phase 4: Testing & Scenarios
+- [ ] T040 [wiz-war-1ad.18] AI players: Casual, Tactical, Competitive (+ counter-spell policy)
 
-- [ ] T030 Author unit tests for primitives (movement, damage, shielding,
-  counters).
-- [ ] T031 Create 10 canonical scenario integration tests derived from the
-  official rules (scripted play sessions) that the engine must reproduce.
-- [ ] T032 Add deterministic seed-based fuzz tests and CI integration.
+## Phase 6: Server
 
-## Phase 5: Developer Tooling
+- [ ] T050 [wiz-war-1ad.19] Server: lobby API, WebSocket protocol, match hosting, AI seats, reconnect/AI takeover
 
-- [ ] T040 Add `speckit` commands to generate a new match from JSON and run
-  a scripted scenario (useful for QA and debugging).
-- [ ] T041 Document the data contract and engine API in `docs/engine.md`.
+## Phase 7: Client
 
-## Cross-cutting
+- [ ] T060 [wiz-war-1ad.20] Client: lobby UI
+- [ ] T061 [wiz-war-1ad.21] Client: board rendering & player panels
+- [ ] T062 [wiz-war-1ad.22] Client: interactions (move, cast/target, prompts, discard/draw), log, end screen
 
-- [ ] T050 Add CI jobs to run unit + integration tests and enforce coverage
-  (per constitution).
-- [ ] T051 Security review for asset licensing and rules text use before public
-  release.
+## Phase 8: Verification & docs
+
+- [ ] T070 [wiz-war-1ad.23] 10 scenario integration tests + seeded AI-vs-AI fuzz to completion
+- [ ] T071 [wiz-war-1ad.24] End-to-end smoke test (browser vs AI), perf check
+- [ ] T072 [wiz-war-1ad.25] Docs: README run instructions, `docs/engine.md`

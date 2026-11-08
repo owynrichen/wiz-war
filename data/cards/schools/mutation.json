@@ -1,0 +1,327 @@
+[
+  {
+    "id": "mutation-absorb-spell",
+    "name": "Absorb Spell",
+    "school": "Mutation",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target spell being cast. Then take the canceled spell card and add it to your hand. Discard any Magic cards used to boost the canceled spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Absorb Spell.png"
+    ],
+    "notes": "School seal is covered by a hand-drawn mark with handwritten 'HAND'; assumed Mutation by folder."
+  },
+  {
+    "id": "mutation-adrenaline",
+    "name": "Adrenaline",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Target yourself, a wizard, or a creature. While this spell lasts, the target may attack twice per turn.\nIf the target is stunned, it may either attack once and move, or attack twice without moving.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mutation/Adrenaline.png",
+      "assets/cards/Mutation/Adrenaline 2.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-big-man-form",
+    "name": "Big Man Form",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Transform yourself or target creature you control into a big man. A big man’s base move is 3, and he fills the entire square he’s in, blocking LOS. No one can move past a big man, cast spells past him, or enter his square.\nWhen he moves, a big man pushes wizards and creatures (but not objects) down the corridor in front of him. At intersections, pushed wizards and creatures choose which direction to move.\nA big man punches for 3 physical damage.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Big Man Form.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-disease",
+    "name": "Disease",
+    "school": "Mutation",
+    "type": "attack",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "You become the carrier of a deadly disease! While this spell lasts, you deal 3 physical damage each time you enter a square to each other wizard or creature in that square. Each wizard or creature may only be damaged by this spell once per turn.\nThis spell only uses up your attack on the turn it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Disease.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-dispel",
+    "name": "Dispel",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Dispel.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-energy-4",
+    "name": "Energy 4",
+    "school": "Mutation",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mutation/Energy 4.png",
+      "assets/cards/Mutation/Energy 4 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-energy-5",
+    "name": "Energy 5",
+    "school": "Mutation",
+    "type": "energy",
+    "range": null,
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Energy 5.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-extra-arms",
+    "name": "Extra Arms",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": 3,
+    "text": "You grow extra arms! While this spell lasts, carried items do not count against your hand size, and for 1 movement point you may pick up any or all items in your square, including 1 treasure. Picking up a treasure does not end your turn, but you cannot carry more than 1 treasure at a time.\nWhen punching, your punch affects all wizards and creatures within your reach.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mutation/Extra Arms.png",
+      "assets/cards/Mutation/Extra Arms 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-featherweight",
+    "name": "Featherweight",
+    "school": "Mutation",
+    "type": "counter",
+    "range": "caster",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "When you are attacked, cast this spell as a counter to become as light as a feather.\nWhile this spell lasts, all damage done to you moves you back 1 square per point instead of doing damage. When this moves you through intersections, you choose which direction to move. You may move around corners, but if you become unable to move, you suffer any remaining damage normally.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Featherweight.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-gnome-form",
+    "name": "Gnome Form",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": 2,
+    "text": "Transform yourself or target creature you control to the size of a gnome. A gnome’s base move is 2. While transformed, roll a die each time you are attacked. You evade the attack on a result of 1–2.\nWhen you are attacked, you may cast this spell as a counter.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Gnome Form.png"
+    ],
+    "notes": "Dual type icons: neutral + counter; recorded as neutral. Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-golem-form",
+    "name": "Golem Form",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Transform yourself or target creature you control into a golem. A golem’s base move is 2, its punches inflict 2 physical damage, and all damage dealt to a golem is reduced by 2.\nGolems may only cast counter spells.\nPicking up a treasure costs 1 movement point instead of ending a golem’s turn.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Golem Form.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-heave-ho",
+    "name": "Heave-Ho",
+    "school": "Mutation",
+    "type": "attack",
+    "range": "los",
+    "traits": [
+      "Mundane"
+    ],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Throw a treasure you are carrying at target object, wizard, creature, or empty square.\nThe treasure deals physical damage equal to the number of squares it was thrown. If thrown diagonally, distance is measured as a wizard would move.\nMundane actions cannot be countered.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Heave-Ho.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-mad-dash",
+    "name": "Mad Dash",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target yourself or a creature you control. Double the target’s remaining movement points for the turn. The target immediately drops any treasure it is carrying and cannot pick up any treasures for the remainder of the turn.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Mad Dash.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-mist-body",
+    "name": "Mist Body",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "You evaporate into mist. While this spell lasts, you can pass through anything but stone walls and stone blocks. You cannot attack or be attacked.\nTouched objects and treasures turn to mist, so you may pick up and carry objects and treasures as usual.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Mist Body.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-slime-form",
+    "name": "Slime Form",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Transform yourself or target creature you control into a slime. A slime’s base move is 3, and it ignores doors and objects (except walls and stone blocks) when moving. Moving through a closed door forces a slime to drop any carried treasure.\nEach time a slime enters a square with any wizards or creatures in it, each wizard or creature in that square suffers 1 physical damage. This spell is not an attack and cannot be evaded.\nSlimes cannot attack and may only cast counter spells.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Slime Form.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-strength",
+    "name": "Strength",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Grant yourself or target creature you control great strength! While this spell lasts, double any physical damage dealt by the target.\nAs an attack, the target may try to physically tear a treasure or carried item of its choice from a wizard or creature in the same square. Roll a die. This attack succeeds on a result of 2–4. The target takes possession of the treasure or carried item. If the target is already carrying a treasure, he cannot tear another from someone’s grasp.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Strength.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  },
+  {
+    "id": "mutation-stretch",
+    "name": "Stretch",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "caster",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Stretch your arms like taffy. You may pick up any 1 uncarried item or treasure in your LOS. Picking up objects still costs movement points, and picking up a treasure still ends your turn.\n-or-\nDrop 1 item or treasure you are carrying in any square in your LOS.\n-or-\nAs an attack, punch any target in your LOS.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mutation/Stretch.png",
+      "assets/cards/Mutation/Stretch 2.png"
+    ],
+    "notes": "Dual type icons: neutral + attack; recorded as neutral."
+  },
+  {
+    "id": "mutation-wallivore",
+    "name": "Wallivore",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "adjacent",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Eat 1 stone wall.\nThe devoured wall is destroyed, and then you gain 2 life.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mutation/Wallivore.png",
+      "assets/cards/Mutation/Wallivore 2.png"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "mutation-werewolf-form",
+    "name": "Werewolf Form",
+    "school": "Mutation",
+    "type": "neutral",
+    "range": "los",
+    "traits": [
+      "Transformation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Transform yourself or target creature you control into a large, hairy werewolf. A werewolf’s base move is 4. A werewolf’s punches inflict physical damage equal to the result of a die roll.\nWerewolves can only cast counter spells.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Werewolf Form.png"
+    ],
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+  }
+]
