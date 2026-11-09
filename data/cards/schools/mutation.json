@@ -1,21 +1,5 @@
 [
   {
-    "id": "mutation-absorb-spell",
-    "name": "Absorb Spell",
-    "school": "Mutation",
-    "type": "counter",
-    "range": "anywhere",
-    "traits": [],
-    "duration": "instant",
-    "energyValue": null,
-    "text": "Cancel 1 target spell being cast. Then take the canceled spell card and add it to your hand. Discard any Magic cards used to boost the canceled spell.",
-    "copies": 1,
-    "images": [
-      "assets/cards/Mutation/Absorb Spell.png"
-    ],
-    "notes": "School seal is covered by a hand-drawn mark with handwritten 'HAND'; assumed Mutation by folder."
-  },
-  {
     "id": "mutation-adrenaline",
     "name": "Adrenaline",
     "school": "Mutation",
@@ -144,11 +128,12 @@
     "duration": "temporary",
     "energyValue": null,
     "text": "When you are attacked, cast this spell as a counter to become as light as a feather.\nWhile this spell lasts, all damage done to you moves you back 1 square per point instead of doing damage. When this moves you through intersections, you choose which direction to move. You may move around corners, but if you become unable to move, you suffer any remaining damage normally.",
-    "copies": 1,
+    "copies": 2,
     "images": [
-      "assets/cards/Mutation/Featherweight.png"
+      "assets/cards/Mutation/Featherweight.png",
+      "assets/cards/Mentalism/Featherweight.png"
     ],
-    "notes": ""
+    "notes": "Both copies show the Mutation (wolf) seal; one scan was filed in the Mentalism folder (assets/cards/Mentalism/Featherweight.png)."
   },
   {
     "id": "mutation-gnome-form",

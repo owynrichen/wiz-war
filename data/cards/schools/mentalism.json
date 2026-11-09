@@ -1,5 +1,21 @@
 [
   {
+    "id": "mentalism-absorb-spell",
+    "name": "Absorb Spell",
+    "school": "Mentalism",
+    "type": "counter",
+    "range": "anywhere",
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target spell being cast. Then take the canceled spell card and add it to your hand. Discard any Magic cards used to boost the canceled spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mutation/Absorb Spell.png"
+    ],
+    "notes": "School seal is covered by a handwritten 'HAND' mark on the scan. Assigned to Mentalism: the scan sits in the Mutation folder, but the Mentalism folder holds a mis-filed Mutation Featherweight, and this swap restores 24 cards per school."
+  },
+  {
     "id": "mentalism-add",
     "name": "Add",
     "school": "Mentalism",
@@ -65,22 +81,6 @@
       "assets/cards/Mentalism/Energy 4.png"
     ],
     "notes": ""
-  },
-  {
-    "id": "mentalism-featherweight",
-    "name": "Featherweight",
-    "school": "Mentalism",
-    "type": "counter",
-    "range": "caster",
-    "traits": [],
-    "duration": "temporary",
-    "energyValue": null,
-    "text": "When you are attacked, cast this spell as a counter to become as light as a feather.\nWhile this spell lasts, all damage done to you moves you back 1 square per point instead of doing damage. When this moves you through intersections, you choose which direction to move. You may move around corners, but if you become unable to move, you suffer any remaining damage normally.",
-    "copies": 1,
-    "images": [
-      "assets/cards/Mentalism/Featherweight.png"
-    ],
-    "notes": "School seal on this card is a wolf/beast head (not the Mentalism brain) — may belong to another school (e.g. Shapeshifting) despite being in the Mentalism folder."
   },
   {
     "id": "mentalism-meditate",

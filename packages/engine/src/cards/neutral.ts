@@ -313,6 +313,8 @@ register('shatter', selfEffect('shatter', 'channels shattering force.'));
 register('stone-spikes', {
   ...selfEffect('stone-spikes', 'can now hurl stone spikes.'),
   itemUses: (ctx: CastCtx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: `Throw a spike at ${x.label}` })),
+  // the spell targets the caster, but each spike is thrown at a target in LOS
+  los: (f: Frame) => f.kind === 'use',
   useIsAttack: () => true,
   resolveUse: (s: GameState, f: Frame) => {
     damageTarget(s, f, f.target, 3, { magical: false });
@@ -535,6 +537,8 @@ register('stretch', {
     return out;
   },
   isAttack: (f) => f.params.mode === 'punch',
+  // every Stretch mode reaches a target in LOS
+  los: () => true,
   resolve: (s, f) => {
     const me = player(s, f.casterId);
     if (f.params.mode === 'punch') {
