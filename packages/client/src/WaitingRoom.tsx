@@ -38,7 +38,7 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
                 </span>
               )}
               {seat.kind !== 'human' && host && (
-                <select value={seat.kind === 'ai' ? seat.style : 'open'} onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}>
+                <select aria-label={`Seat ${i + 1}`} value={seat.kind === 'ai' ? seat.style : 'open'} onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}>
                   <option value="open">Open for a human</option>
                   {STYLES.map(([v, l]) => (
                     <option key={v} value={v}>

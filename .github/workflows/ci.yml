@@ -65,3 +65,39 @@ jobs:
 
       - name: Validate compose file
         run: DOMAIN=example.com docker compose -f deploy/docker-compose.yml config -q
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies and browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build client
+        run: npm run build
+
+      - name: Start server
+        run: |
+          PORT=3000 AI_DELAY=100 PERSIST=0 npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
+
+      - name: Play a full game (and its replay) in the browser
+        run: BASE=http://localhost:3000 node packages/client/e2e/play.mjs
+
+      - name: Accessibility audit (WCAG 2.1 AA, desktop + tablet)
+        run: BASE=http://localhost:3000 node packages/client/e2e/a11y.mjs
+
+      - name: Server log
+        if: always()
+        run: cat server.log

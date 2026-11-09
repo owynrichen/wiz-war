@@ -1,0 +1,64 @@
+// Accessibility audit (axe-core, WCAG 2.1 A/AA) of every screen, plus tablet screenshots.
+// Usage: BASE=http://localhost:3000 [OUT=dir] node e2e/a11y.mjs
+import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const out = process.env.OUT;
+const browser = await chromium.launch();
+const results = [];
+
+async function audit(page, name) {
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  for (const v of r.violations)
+    results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
+}
+
+async function journey(viewport, label) {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  await page.goto(base);
+  await page.getByRole('button', { name: 'Create match' }).waitFor();
+  await audit(page, `${label} lobby`);
+  if (out) await page.screenshot({ path: `${out}/a11y-${label}-lobby.png` });
+  await page.getByRole('button', { name: 'Create match' }).click();
+  await page.getByRole('button', { name: 'Start match' }).waitFor();
+  await audit(page, `${label} waiting room`);
+  await page.getByRole('button', { name: 'Start match' }).click();
+  await page.locator('svg.board').waitFor();
+  // pass any counter prompts until it is our turn
+  for (let i = 0; i < 120; i++) {
+    if (await page.getByRole('button', { name: 'End Move & Cast' }).isVisible()) break;
+    const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
+    if (await pass.isVisible()) await pass.click();
+    await page.waitForTimeout(500);
+  }
+  if (out) await page.screenshot({ path: `${out}/a11y-${label}-turn.png` });
+  await page.getByRole('button', { name: 'End Move & Cast' }).waitFor({ timeout: 5000 });
+  await audit(page, `${label} game`);
+  if (out) await page.screenshot({ path: `${out}/a11y-${label}-game.png` });
+  const usable = page.locator('.hand .card.usable');
+  if (await usable.count()) {
+    await usable.first().click();
+    await audit(page, `${label} card selected`);
+    await page.keyboard.press('Escape');
+  }
+  await context.close();
+}
+
+await journey({ width: 1440, height: 900 }, 'desktop');
+await journey({ width: 1024, height: 768 }, 'tablet-landscape');
+await journey({ width: 768, height: 1024 }, 'tablet-portrait');
+
+const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');
+const byRule = {};
+for (const r of results) {
+  const k = `${r.impact} ${r.id}`;
+  byRule[k] ??= { help: r.help, screens: new Set(), nodes: 0, sample: r.sample };
+  byRule[k].screens.add(r.screen);
+  byRule[k].nodes += r.nodes;
+}
+for (const [k, v] of Object.entries(byRule)) console.log(`${k}: ${v.help} (${v.nodes} nodes; e.g. ${v.sample}) [${[...v.screens].join(', ')}]`);
+console.log(JSON.stringify({ violations: results.length, serious: serious.length }));
+await browser.close();
+if (serious.length) process.exit(1);

@@ -1,6 +1,6 @@
 import { CARD_DEFS, isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
-import { Board, colorHex } from './Board';
+import { Board, colorHex, colorText } from './Board';
 import { CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
 
@@ -151,7 +151,7 @@ export function ReplayViewer({ source, onClose }: { source: ReplaySource; onClos
           </div>
           <input type="range" min={0} max={player.total} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label="Replay position" />
           <div className="small">
-            Step {step}/{player.total} · Turn {view.turn.number} · <span style={{ color: colorHex(active?.color ?? '') }}>{active?.name}</span>
+            Step {step}/{player.total} · Turn {view.turn.number} · <span style={{ color: colorText(active?.color ?? '') }}>{active?.name}</span>
             {lastBy && ` · last: ${lastBy} ${last!.action.type}`}
           </div>
           <div className="row">
@@ -181,7 +181,7 @@ export function ReplayViewer({ source, onClose }: { source: ReplaySource; onClos
             </div>
           ))}
         </div>
-        <div className="panel log">
+        <div className="panel log" role="log" aria-label="Game log" tabIndex={0}>
           {view.log
             .slice(-80)
             .reverse()
