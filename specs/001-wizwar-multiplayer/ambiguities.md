@@ -64,6 +64,34 @@ rulebook/FAQ before public release.
 - **Wall of Earth:** only offered where it would block line of sight between the
   attacker and the target. A blocked attack is canceled.
 
+## Card data verification (wiz-war-yiw.10)
+
+All cards flagged during transcription were re-checked against the scans:
+
+- **Range icons:** the crosshair icon means "anywhere". Thought Steal, Full
+  Shield, Lightning Bolt, and Absorb Spell all show it. The hand and
+  curved-arrow icon on Pick Lock means "adjacent".
+- **Dual range icons** (caster + LOS on forms, Adrenaline, Mad Dash, Strength):
+  the card can target yourself or a creature you control in LOS. With no
+  creatures in the base game, the forms target the caster. Adrenaline may
+  target any wizard in LOS, as its text says.
+- **Dual type icons** (neutral + counter: Flood, Wall of Fire, Pain Link,
+  Teleport, Gnome Form, and Invisible): these can be cast normally, or as a
+  counter when the card text allows. Stretch (neutral + attack) counts as an
+  attack only in its punch mode.
+- **Line of sight differs from the range icon** for two cards. Stone Spikes
+  targets the caster, but each spike is thrown at a target in LOS. Every
+  Stretch mode reaches a target in LOS. Both now count as LOS effects for
+  Homunculus, Wall of Earth, and Null Powder.
+- **Mis-filed scans:**
+  - The Featherweight scan in the Mentalism folder has the Mutation (wolf)
+    seal, so Mutation has 2 copies.
+  - Absorb Spell's seal is covered by a handwritten "HAND" mark on the scan. It
+    is assigned to Mentalism, which restores 24 cards to both Mentalism and
+    Mutation. This is an inference and should be confirmed against a physical
+    copy.
+- "Powerthirst" image files hold the card **Powerthrust**. The card name is used.
+
 ## v1 simplifications (deferred)
 
 - **Astral Projection** can't be played as a modifier; it can still be used for
