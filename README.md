@@ -39,7 +39,8 @@ Open http://localhost:3000, enter a name, and create a match:
 npm run dev        # server with auto-reload (port 3000) + Vite client (port 5173)
 npm test           # unit, scenario, AI, and server tests (Vitest)
 npm run typecheck
-npm run e2e        # browser smoke test: plays a full game vs AI (server must be running; BASE=http://localhost:3000)
+npm run e2e        # browser smoke test: plays a full game vs AI and its replay (server must be running; BASE=http://localhost:3000)
+npm run a11y       # accessibility audit (axe-core, WCAG 2.1 AA) at desktop and tablet sizes; same requirements
 npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
 ```
 
@@ -103,6 +104,24 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   replay shows every player's hand; use ◀/▶ (or the arrow keys), Play (Space),
   or the slider. Replays are only available after a game has finished, so they
   can't be used to peek at hidden cards.
+
+## Accessibility & devices
+
+- The game is designed for desktop and tablet browsers.
+  - Under 1000 px wide (tablet portrait), the layout becomes a single column:
+    the board at full width, and your hand pinned to the bottom.
+  - On touch screens, tap a card to select it; its text appears in the side
+    panel.
+- Everything can be done with the keyboard:
+  - Arrow keys or WASD move your wizard.
+  - Cards, targets, and options are buttons. Every targeted option is also
+    listed in the side panel.
+  - Prompts take focus, and Escape cancels a selection.
+- Player names use high-contrast tints, and the game log is announced to
+  screen readers.
+- Animations stop when the system's reduced-motion setting is on.
+- CI runs an axe-core WCAG 2.1 AA audit of every screen, at desktop and tablet
+  sizes.
 
 ## Repository layout
 

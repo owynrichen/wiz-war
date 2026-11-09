@@ -672,16 +672,58 @@ label.file input {
 }
 
 @media (max-width: 1000px) {
+  /* tablets (portrait) and narrow windows: one scrolling column, board at full width */
   .game {
     grid-template-columns: 1fr;
-    grid-template-areas: 'board' 'hand' 'side';
+    grid-template-rows: auto auto auto;
+    grid-template-areas: 'board' 'side' 'hand';
     overflow: auto;
   }
+  .board-wrap {
+    display: block;
+    min-height: 0;
+  }
   .board {
+    display: block;
     height: auto;
     width: 100%;
+    max-height: none;
+  }
+  .side {
+    overflow: visible;
+  }
+  .log {
+    max-height: 40vh;
+  }
+  .hand-row {
+    min-height: 0;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: rgba(18, 16, 14, 0.95);
+    border-top: 1px solid var(--border);
+    padding: 6px 0;
+    --card-w: 84px;
   }
   .lobby {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (hover: none) {
+  /* touch screens: no hover zoom; tapping a card selects it and the side panel shows its text */
+  .card.usable:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .edge-hl,
+  .fire {
+    animation: none;
+  }
+  .card {
+    transition: none;
   }
 }
