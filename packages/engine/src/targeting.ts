@@ -190,6 +190,8 @@ export function frameTargets(f: Frame, pid: PlayerId): boolean {
 export function frameIsLos(s: GameState, f: Frame): boolean {
   if (f.kind === 'punch') return true;
   if (!f.cardId) return false;
+  const impl = implFor(f.defId);
+  if (impl?.los) return impl.los(f);
   const r = cardDef(s, f.cardId).range;
   return r === 'los' || r === 'adjacent';
 }
