@@ -30,6 +30,7 @@ import {
   checkStep,
   maintainedBy,
   alivePlayers,
+  squareEmpty,
 } from './rules.js';
 import { activePlayer, cardDef, cardName, log, newId, player } from './state.js';
 import {
@@ -102,6 +103,17 @@ export interface CastOptionsInput {
   modifiers?: Modifier[];
 }
 
+/** Empty squares within 3 (orthogonal distance, ignoring walls) that Astral Projection can cast from. */
+export function astralSquares(s: GameState, p: PlayerState): Pos[] {
+  const out: Pos[] = [];
+  for (const k of Object.keys(s.board.squares)) {
+    const [x, y] = k.split(',').map(Number);
+    const d = Math.abs(x - p.pos.x) + Math.abs(y - p.pos.y);
+    if (d >= 1 && d <= 3 && squareEmpty(s, { x, y })) out.push({ x, y });
+  }
+  return out;
+}
+
 function modifierInfo(s: GameState, p: PlayerState, mods: Modifier[]) {
   let origin = p.pos;
   let around = false;
@@ -114,8 +126,7 @@ function modifierInfo(s: GameState, p: PlayerState, mods: Modifier[]) {
     if (k === 'add') add = true;
     if (k === 'astral-projection') {
       if (!m.pos) fail('Astral Projection needs a square');
-      const d = Math.abs(m.pos.x - p.pos.x) + Math.abs(m.pos.y - p.pos.y);
-      if (d > 3 || !s.board.squares[`${m.pos.x},${m.pos.y}`]) fail('Astral Projection square out of range');
+      if (!astralSquares(s, p).some((q) => q.x === m.pos!.x && q.y === m.pos!.y)) fail('Astral Projection needs an empty square within 3');
       origin = m.pos;
     }
   }
@@ -808,11 +819,11 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
         requireHandLimit(s, p);
         break;
       }
+      const mods = a.modifiers ?? [];
+      const info = modifierInfo(s, p, mods);
       const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers });
       const v = matchVariant(variants, a.target, a.params);
       const impl = implFor(def.id)!;
-      const mods = a.modifiers ?? [];
-      const info = modifierInfo(s, p, mods);
       const energyIds = a.energyCardIds ?? [];
       const energy = spellEnergy(s, p, energyIds);
       const f = newFrame(s, {
