@@ -14,7 +14,7 @@ Inc. "Wiz-War" is a trademark of Tom Jolly.
 | 1 | Card scans (300 PNGs, 13 schools, ~476 MB) | `assets/cards/` | Downloaded from wizwar.net/public/wizwar/ | **Yes**: hand and card previews | Covered by the art replacement plan (wiz-war-830.1) |
 | 2 | Sector board scans (10 PNGs, ~177 MB) | `assets/boards/` | Same source | **Yes**: board rendering | Covered by the art replacement plan |
 | 3 | Rulebook and FAQ PDFs | `specs/001-wizwar-multiplayer/sources/*.pdf` | Same source | No (reference only) | Consider removing from a public repo |
-| 4 | Text extracted from the PDFs and OCR output | `specs/.../sources/pdf_text/`, `sources/ocr/`, `sources/excerpts/` | Derived from #1 and #3 | No | Verbatim copies; consider removing from a public repo |
+| 4 | Text extracted from the PDFs | `specs/.../sources/pdf_text/` | Derived from #3 | No | Verbatim copy. The OCR dumps of the cards were removed in the legacy cleanup but remain in git history. |
 | 5 | Card rules text (transcribed) | `data/cards/schools/*.json` (`text` field) | Transcribed from #1 | **Yes**: shown in tooltips and prompts | Verbatim card wording. Decide whether to keep, paraphrase, or license it. |
 | 6 | Card names, school names, game terms | `data/cards/...`, client UI | From the game | Yes | Titles and names: check the trademark angle |
 | 7 | Board layouts (wall geometry) | `data/boards/sectors.json` | Digitized from #2 | Yes | Layout data, not artwork |

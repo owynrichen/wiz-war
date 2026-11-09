@@ -92,14 +92,7 @@ text are stored under `specs/001-wizwar-multiplayer/sources/` (INTERNAL).
   or sole-survivor conditions). Generate MatchEnd event with final state and
   ReplayLog.
 
-Next actions (planned):
-- Produce `rule-primitives.md` mapping rulebook concepts to AST nodes and
-  include examples from cards.
-- Populate `cards.json` canonicalEffectText fields using OCR transcripts and
-  manual verification queue for low-confidence entries.
-- Author deterministic scenario files in `scenarios/` that reproduce rulebook
-  examples and edge-cases.
-
-If you'd like, I will now (1) populate `cards.json` with extracted card text
-for medium-confidence transcriptions, (2) write `rule-primitives.md`, and
-(3) generate the first batch of scenario tests (3–5). Proceed when ready.
+Implementation status:
+- These rules are implemented in `packages/engine` and verified by the
+  canonical scenarios in `scenarios/`.
+- Interpretations and v1 simplifications are recorded in `ambiguities.md`.

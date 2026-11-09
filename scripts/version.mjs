@@ -1,5 +1,5 @@
-// Single source of the application version, shared by the game server, the
-// asset review backend, and the client builds.
+// Single source of the application version, shared by the game server and the
+// client build.
 //
 //   <root package.json version>+<commit count>.<short sha>   e.g. 0.1.0+57.31b346b
 //
