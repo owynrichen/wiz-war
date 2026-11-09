@@ -1,0 +1,40 @@
+# Production stack: game server + Caddy (automatic HTTPS, WebSocket proxying).
+# Usage on the VM: DOMAIN=wizwar.example.com ./deploy/deploy.sh
+services:
+  game:
+    build:
+      context: ..
+      args:
+        APP_VERSION: ${APP_VERSION:-0.0.0+compose}
+    image: wizwar:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: '1'
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      AI_DELAY: ${AI_DELAY:-600}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    volumes:
+      - wizwar-data:/data
+    expose:
+      - '3000'
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - game
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to the public hostname, e.g. DOMAIN=wizwar.example.com}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  wizwar-data:
+  caddy-data:
+  caddy-config:

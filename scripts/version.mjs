@@ -27,3 +27,6 @@ export function getVersion(root = REPO_ROOT, env = process.env) {
     return `${base}+unknown`;
   }
 }
+
+// CLI: `node scripts/version.mjs` prints the version (used by deploy/deploy.sh).
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) console.log(getVersion());
