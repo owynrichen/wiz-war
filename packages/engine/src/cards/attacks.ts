@@ -167,7 +167,7 @@ registerChoice('brain-burn', (s, d, [opt]) => {
     t.hand = [];
   }
   if (opt === 'all') {
-    for (const e of s.effects.filter((x) => x.casterId === t.id && x.maintained)) endEffect(s, e.id);
+    for (const e of s.effects.filter((x) => x.casterId === t.id && x.maintained)) endEffect(s, e.id, 'ended by caster');
   }
   const count = t.hand.length + s.effects.filter((e) => e.casterId === t.id && e.maintained).length;
   const dmg = count - (d.data.reduce ?? 0);

@@ -61,7 +61,7 @@ register('universal-solvent', {
     if (f.target.kind === 'edge') destroyEdge(s, f.target.key);
     else if (f.target.kind === 'object') {
       const o = s.objects.find((x) => x.id === (f.target as any).objectId);
-      if (o?.effectId) endEffect(s, o.effectId);
+      if (o?.effectId) endEffect(s, o.effectId, 'destroyed');
       else if (o) removeObject(s, o.id);
     }
     log(s, 'solvent', 'The solvent eats it away.', f.casterId);
@@ -78,7 +78,7 @@ register('null-powder', {
   resolve: () => {},
   resolveUse: (s, f) => {
     consume(s, f);
-    if (f.target.kind === 'effect') endEffect(s, f.target.effectId);
+    if (f.target.kind === 'effect') endEffect(s, f.target.effectId, 'dispelled');
     if (f.target.kind === 'spell') {
       const id = f.target.frameId;
       const t = s.stack.find((x) => x.id === id);
