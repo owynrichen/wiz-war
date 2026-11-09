@@ -1,7 +1,0 @@
-( i) ENERVATE :
-While this spell lasts, each time you
-@ perform an attack that deals damage,
-deal 1 additional magical damage.
-If the target of your astack loses life,
-gain 1 life.
-sor

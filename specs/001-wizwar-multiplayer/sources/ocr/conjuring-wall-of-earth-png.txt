@@ -1,9 +1,0 @@
-AGP WALL OF Earth ©
-Momentarily zaise a 1-square-long |
-: wall of dirt on a target border line
-between 2 squares. The wail blocks 1 — :
-attack that hits it, and then it collapses. #
-The wall cannot block non-< attacks. J
-Wall of Earth is immune to damage,- ©
-and it blocks both <> and movement: |
-~~

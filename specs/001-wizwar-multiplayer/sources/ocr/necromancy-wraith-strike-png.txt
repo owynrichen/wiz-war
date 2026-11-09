@@ -1,3 +1,0 @@
-( a) WrAIth Strike
-: Deal 3 magical damage to target
-wizard or creature. = E

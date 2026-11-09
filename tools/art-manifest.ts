@@ -1,0 +1,42 @@
+// Generates/updates data/art/manifest.json from the card and board data.
+// Existing entries keep their source/status/approval; new items start as placeholders.
+// Usage: npx tsx tools/art-manifest.ts
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { REPO_ROOT } from '../scripts/version.mjs';
+
+interface Entry {
+  id: string;
+  kind: 'card' | 'board' | 'token';
+  image: string | null;
+  source: 'scan' | 'procedural' | 'original';
+  status: 'placeholder' | 'in-review' | 'approved';
+  approval: unknown;
+}
+
+const file = join(REPO_ROOT, 'data/art/manifest.json');
+const existing: Entry[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).entries : [];
+const keep = new Map(existing.map((e) => [`${e.kind}:${e.id}`, e]));
+
+const fresh: Entry[] = [];
+const add = (e: Entry) => fresh.push(keep.get(`${e.kind}:${e.id}`) ?? e);
+
+for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism', 'mutation', 'thaumaturgy']) {
+  const cards = JSON.parse(readFileSync(join(REPO_ROOT, `data/cards/schools/${school}.json`), 'utf8'));
+  for (const c of cards) add({ id: c.id, kind: 'card', image: c.images[0], source: 'scan', status: 'placeholder', approval: null });
+}
+const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.json'), 'utf8')).sectors;
+for (const s of sectors) add({ id: s.id, kind: 'board', image: s.image, source: 'scan', status: 'placeholder', approval: null });
+
+// Drawn by the client today (SVG shapes / emoji); listed so original art can be tracked.
+const TOKENS = [
+  'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
+  'treasure', 'rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'tacks', 'trap', 'dropped-item',
+  'created-wall', 'destroyed-wall', 'wall-of-fire', 'sealed-door', 'crack', 'stun', 'energy-token', 'card-back',
+];
+for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null });
+
+mkdirSync(join(REPO_ROOT, 'data/art'), { recursive: true });
+writeFileSync(file, JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n');
+const counts = fresh.reduce<Record<string, number>>((m, e) => ((m[e.kind] = (m[e.kind] ?? 0) + 1), m), {});
+console.log(`Wrote ${fresh.length} entries to data/art/manifest.json`, counts);

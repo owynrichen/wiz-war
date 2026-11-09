@@ -1,0 +1,1237 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "cantrip-around-the-corner",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Around the Corner.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-create-wall",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Create Wall.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-destroy-wall",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Destroy Wall.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-dispel",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Dispel.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-drop-object",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Drop Object.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-energy-6",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Energy 6.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-full-shield",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Full Shield.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-large-rock",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Large Rock.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-negate-neutral",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Negate Neutral.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-pick-lock",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Pick Lock.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-rotate-sector",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Rotate Sector.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "cantrip-zot",
+      "kind": "card",
+      "image": "assets/cards/Cantrip/Zot!.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-acid-bath",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Acid Bath.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-add",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Add.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-bloodshard",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Bloodshard.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-boomstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Boomstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-brainstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Brainstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-energy-4",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Energy 4.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-energy-5",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Energy 5.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-fools-gold",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Fool's Gold.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-homunculus",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Homunculus.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-lifestone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Lifestone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-mightstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Mightstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-null-powder",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Null Powder.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-powerstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Powerstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-speedstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Speedstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-spellstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Spellstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-stone-dead",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Stone Dead.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-universal-solvent",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Universal Solvent.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "alchemy-visionstone",
+      "kind": "card",
+      "image": "assets/cards/Alchemy/Visionstone.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-around-the-corner",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Around the Corner.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-booby-trap",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Booby Trap.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-create-door",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Create Door.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-create-wall",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Create Wall.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-dispel",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Dispel.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-dust-cloud",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Dust Cloud.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-energy-4",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Energy 4.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-energy-5",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Energy 5.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-fire-darts",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Fire Darts.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-glue",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Glue.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-handful-of-tacks",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Handful of Tacks.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-ka-bong",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Ka-Bong!.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-negate-neutral",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Negate Neutral.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-rosebush",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Rosebush.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-shield",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Shield.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-swap",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Swap.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-thornbush",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Thornbush.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-wall-of-earth",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Wall of Earth.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "conjuring-ward",
+      "kind": "card",
+      "image": "assets/cards/Conjuring/Ward.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-create-wall",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Create Wall.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-destroy-wall",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Destroy Wall.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-energy-4",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Energy 4.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-energy-5",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Energy 5.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-fire-cloak",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Fire Cloak.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-fireball",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Fireball.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-flood",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Flood.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-fog",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Fog.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-lightning-bolt",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Lightning Bolt.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-mist-body",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Mist Body.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-stone-block",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Stone Block.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-stone-spikes",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Stone Spikes.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-wall-of-earth",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Wall of Earth.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-wall-of-fire",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Wall of Fire.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-waterbolt",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Waterbolt.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "elemental-windrider",
+      "kind": "card",
+      "image": "assets/cards/Elemental/Windrider.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-add",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Add.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-astral-projection",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Astral Projection.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-brain-burn",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Brain Burn.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-energy-4",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Energy 4.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-featherweight",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Featherweight.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-meditate",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Meditate.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-mental-force",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Mental Force.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-pain-link",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Pain Link.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-pick-lock",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Pick Lock.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-powerthrust",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Powerthirst.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-psychic-storm",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Psychic Storm.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-share-life",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Share Life.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-shatter",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Shatter.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-shield",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Shield.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-teleport",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Teleport.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mentalism-thought-steal",
+      "kind": "card",
+      "image": "assets/cards/Mentalism/Thought Steal.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-absorb-spell",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Absorb Spell.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-adrenaline",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Adrenaline.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-big-man-form",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Big Man Form.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-disease",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Disease.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-dispel",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Dispel.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-energy-4",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Energy 4.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-energy-5",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Energy 5.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-extra-arms",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Extra Arms.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-featherweight",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Featherweight.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-gnome-form",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Gnome Form.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-golem-form",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Golem Form.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-heave-ho",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Heave-Ho.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-mad-dash",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Mad Dash.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-mist-body",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Mist Body.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-slime-form",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Slime Form.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-strength",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Strength.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-stretch",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Stretch.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-wallivore",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Wallivore.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "mutation-werewolf-form",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Werewolf Form.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-anti-anti",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Anti-Anti.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-around-the-corner",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Around the Corner.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-backlash",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Backlash.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-dispel",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Dispel.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-drop-object",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Drop Object.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-energy-5",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Energy 5.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-fire-darts",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Fire Darts.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-full-shield",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Full Shield.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-globe-of-pain",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Globe of Pain.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-gravity",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Gravity.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-invisible",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Invisible.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-master-key",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Master Key.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-negate-neutral",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Negate Neutral.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-pass-through-wall",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Pass Through Wall.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-pick-lock",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Pick Lock.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-powerthrust",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Powerthirst.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-rotate-sector",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Rotate Sector.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-seal-door",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Seal Door.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-slow-death",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Slow Death.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-wizardblade",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Wizardblade.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thaumaturgy-yoink",
+      "kind": "card",
+      "image": "assets/cards/Thaumaturgy/Yoink.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "blue-A",
+      "kind": "board",
+      "image": "assets/boards/blue front.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "blue-B",
+      "kind": "board",
+      "image": "assets/boards/blue back.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "green-A",
+      "kind": "board",
+      "image": "assets/boards/green front.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "green-B",
+      "kind": "board",
+      "image": "assets/boards/green back.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "purple-A",
+      "kind": "board",
+      "image": "assets/boards/purple front.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "purple-B",
+      "kind": "board",
+      "image": "assets/boards/purple back.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "red-A",
+      "kind": "board",
+      "image": "assets/boards/red front.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "red-B",
+      "kind": "board",
+      "image": "assets/boards/red back.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "yellow-A",
+      "kind": "board",
+      "image": "assets/boards/yellow front.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "yellow-B",
+      "kind": "board",
+      "image": "assets/boards/yellow back.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "wizard",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-big-man",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-golem",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-werewolf",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-slime",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-gnome",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-mist",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "treasure",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "rosebush",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thornbush",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "stone-block",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "dust-cloud",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "tacks",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "trap",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "dropped-item",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "created-wall",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "destroyed-wall",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "wall-of-fire",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "sealed-door",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "crack",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "stun",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "energy-token",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "card-back",
+      "kind": "token",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    }
+  ]
+}

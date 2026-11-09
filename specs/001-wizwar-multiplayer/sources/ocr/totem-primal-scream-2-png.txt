@@ -1,7 +1,0 @@
-Te)
-Each wizard (including yourself)
-
-® suffers magical damage equal to the
-
-@ number of Totems in his current sector.
-This damage cannot be reduced.

@@ -1,8 +1,0 @@
-lo oor
-! 3
-MSS) ORAGON SCAles ©
-Your skin hardens into thick dragon scales.
-Target yourself or a creature. While
-= this spell lasts, the target cannot suffer fire
-damage and all damage it suffers from any
-source is reduced by 1.

@@ -1,5 +1,0 @@
-(A 8) Around the CORNER
-va
-:
-; Aim one target <> spell you cast |
-E around one corner (up to 180°).

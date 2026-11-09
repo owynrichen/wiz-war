@@ -1,4 +1,4 @@
-import { CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
+import { artFor, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, targetId, type BoardTarget } from './Board';
@@ -13,7 +13,7 @@ export function CardImg({ view, cardId, className, onClick, title }: { view: Gam
   if (!def) return <div className={`card back ${className ?? ''}`} />;
   return (
     <button type="button" className={`card ${className ?? ''}`} onClick={onClick} title={title ?? `${def.name} — ${def.text}`}>
-      <img src={encodeURI(`/${def.images[0]}`)} alt={def.name} loading="lazy" />
+      <img src={encodeURI(`/${artFor('card', def.id)?.image ?? def.images[0]}`)} alt={def.name} loading="lazy" />
       <span className="card-name">{def.name}</span>
     </button>
   );
