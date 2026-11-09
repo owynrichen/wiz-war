@@ -39,6 +39,19 @@ export function colorHex(c: string) {
   return COLOR_HEX[c] ?? '#999';
 }
 
+/** Lighter tints of the player colours for text on dark panels (WCAG AA contrast >= 4.5:1). */
+const COLOR_TEXT: Record<string, string> = {
+  red: '#ff8a80',
+  blue: '#8ab4ff',
+  green: '#69db7c',
+  yellow: '#ffe066',
+  purple: '#d0a2ff',
+};
+
+export function colorText(c: string) {
+  return COLOR_TEXT[c] ?? '#ddd';
+}
+
 const OBJECT_GLYPH: Record<string, string> = {
   rosebush: '🌹',
   thornbush: '🌿',
@@ -102,7 +115,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
   }
 
   return (
-    <svg className="board" viewBox={`-8 -8 ${W + 16} ${H + 16}`} role="img" aria-label="Game board">
+    <svg className="board" viewBox={`-8 -8 ${W + 16} ${H + 16}`} style={{ aspectRatio: `${W + 16} / ${H + 16}` }} role="img" aria-label="Game board">
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
         const [color, side] = sec.sectorId.split('-');

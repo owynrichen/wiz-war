@@ -1,7 +1,7 @@
 import { artFor, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
-import { Board, colorHex, targetId, type BoardTarget } from './Board';
+import { Board, colorHex, colorText, targetId, type BoardTarget } from './Board';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
 
@@ -191,7 +191,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
         <div className="panel turn">
           <div className="row spread">
             <span>
-              Turn {view.turn.number} · <strong style={{ color: colorHex(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
+              Turn {view.turn.number} · <strong style={{ color: colorText(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
               {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? 'Your turn ends in' : 'Turn time left'} />}
             </span>
             <button className="small" onClick={() => confirm('Leave this match? You will forfeit if the game is in progress.') && api.leave()}>
@@ -297,7 +297,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
             )}
             {filtered.length === 0 && <p className="muted small">This card can’t be used right now.</p>}
             {filtered.length > 0 && highlights.size > 0 && <p className="muted small">Click a highlighted target on the board.</p>}
-            <div className="options">
+            <div className="options" role="group" aria-label="Options for this card" tabIndex={0}>
               {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
                 <button key={i} className="menu-item" onClick={() => run(a.action)}>
                   {a.label}
@@ -447,8 +447,8 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
 
       {winner && (
         <div className="overlay">
-          <div className="panel endgame">
-            <h2 style={{ color: colorHex(winner.color) }}>{winner.id === me ? 'Victory!' : `${winner.name} wins!`}</h2>
+          <div className="panel endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
+            <h2 id="endgame-title" style={{ color: colorText(winner.color) }}>{winner.id === me ? 'Victory!' : `${winner.name} wins!`}</h2>
             <p>
               {view.players
                 .map((p) => `${p.name}: ${p.vp} VP${p.alive ? '' : ' (slain)'}`)
@@ -472,10 +472,15 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
   );
 }
 
+/** Move keyboard focus into a dialog when it opens. */
+function focusFirst(el: HTMLDivElement | null) {
+  if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>('button, [tabindex]')?.focus();
+}
+
 function Log({ view }: { view: GameView }) {
   const entries = view.log.slice(-120).reverse();
   return (
-    <div className="panel log" aria-live="polite">
+    <div className="panel log" role="log" aria-live="polite" aria-label="Game log" tabIndex={0}>
       {entries.map((e) => {
         const p = e.playerId ? view.players.find((x) => x.id === e.playerId) : null;
         return (
@@ -505,14 +510,14 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
     const target = frame?.target.kind === 'wizard' ? view.players.find((p) => p.id === (frame.target as any).playerId)?.name : null;
     return (
       <div className="overlay">
-        <div className="panel prompt">
-          <h3>Respond?</h3>
+        <div className="panel prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
+          <h3 id="prompt-title">Respond?</h3>
           <p>
             <strong>{caster?.name}</strong> — {what}
             {target ? ` targeting ${target}` : ''}.
           </p>
           {frame?.cardId && CARD_DEFS[frame.defId] && <p className="small card-text">{CARD_DEFS[frame.defId].text}</p>}
-          <div className="options">
+          <div className="options" role="group" aria-label="Counter spells you can cast" tabIndex={0}>
             {actions
               .filter((a) => a.kind === 'counter')
               .map((a, i) => (
@@ -533,8 +538,8 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
   if (d.kind === 'discardToLimit') {
     return (
       <div className="overlay">
-        <div className="panel prompt wide">
-          <h3>
+        <div className="panel prompt wide" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
+          <h3 id="prompt-title">
             Discard {d.count} card(s) <Countdown deadline={deadline} label="Time to choose" />
           </h3>
           <p className="small muted">You are over your hand limit.</p>
@@ -557,11 +562,11 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
   const min = d.min ?? pick;
   return (
     <div className="overlay">
-      <div className="panel prompt wide">
-        <h3>
+      <div className="panel prompt wide" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
+        <h3 id="prompt-title">
           {d.prompt} <Countdown deadline={deadline} label="Time to choose" />
         </h3>
-        <div className="options">
+        <div className="options" role="group" aria-label="Choices" tabIndex={0}>
           {d.options.map((o) =>
             view.cards[o.id] ? (
               <CardImg key={o.id} view={view} cardId={o.id} className={sel.includes(o.id) ? 'marked' : 'usable'} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))} />
