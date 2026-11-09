@@ -330,7 +330,7 @@ function triggerTrap(s: GameState, p: PlayerState, trap: BoardObject) {
   const effectId = trap.effectId!;
   if (trap.data?.real) {
     log(s, 'trap', `${p.name} triggers a Booby Trap!`, p.id);
-    endEffect(s, effectId);
+    endEffect(s, effectId, 'spent');
     damageWizard(s, p.id, 4, { magical: true, sourceId: null, isAttack: false });
   } else {
     log(s, 'trap', `${p.name} finds a blank trap token.`, p.id);
@@ -506,7 +506,8 @@ export function killWizard(s: GameState, pid: PlayerId, killerId: PlayerId | nul
   for (const c of [...p.items]) dropItem(s, p, c);
   // end maintained spells and spells affecting him
   for (const e of [...s.effects]) {
-    if (e.casterId === pid || (e.target.kind === 'wizard' && e.target.playerId === pid)) endEffect(s, e.id);
+    if (e.casterId === pid) endEffect(s, e.id, 'caster died');
+    else if (e.target.kind === 'wizard' && e.target.playerId === pid) endEffect(s, e.id, 'target died');
   }
   // hand
   if (killerId && killerId !== pid) {
@@ -546,7 +547,7 @@ export function destroyEdge(s: GameState, key: string) {
   if (e.createdBy) {
     const eff = s.effects.find((x) => x.id === e.createdBy);
     if (eff) {
-      endEffect(s, eff.id);
+      endEffect(s, eff.id, 'destroyed');
       return;
     }
   }
@@ -596,7 +597,7 @@ export function removeObject(s: GameState, objectId: string) {
   if (!o) return;
   s.objects = s.objects.filter((x) => x.id !== objectId);
   log(s, 'destroy', `${o.kind.replace(/-/g, ' ')} is destroyed.`);
-  if (o.effectId && !s.objects.some((x) => x.effectId === o.effectId)) endEffect(s, o.effectId);
+  if (o.effectId && !s.objects.some((x) => x.effectId === o.effectId)) endEffect(s, o.effectId, 'destroyed');
   if (o.cardId && !o.effectId) s.discard.push(o.cardId);
 }
 
@@ -627,7 +628,19 @@ export function createEffect(
   return e;
 }
 
-export function endEffect(s: GameState, effectId: string) {
+export type EndReason =
+  | 'expired'
+  | 'ended by caster'
+  | 'dispelled'
+  | 'destroyed'
+  | 'replaced'
+  | 'caster died'
+  | 'target died'
+  | 'washed away'
+  | 'to make room'
+  | 'spent';
+
+export function endEffect(s: GameState, effectId: string, reason?: EndReason) {
   const e = s.effects.find((x) => x.id === effectId);
   if (!e) return;
   s.effects = s.effects.filter((x) => x.id !== effectId);
@@ -647,9 +660,16 @@ export function endEffect(s: GameState, effectId: string) {
   }
   for (const p of s.players) if (p.transformation === effectId) p.transformation = null;
   s.discard.push(e.cardId);
-  log(s, 'end', `${cardName(s, e.cardId)} ends.`, e.casterId);
+  const caster = s.players.find((p) => p.id === e.casterId)?.name ?? '?';
+  log(s, 'end', `${caster}'s ${cardName(s, e.cardId)} ends${reason ? ` (${reason})` : ''}.`, e.casterId, {
+    effectId: e.id,
+    cardId: e.cardId,
+    defId: e.defId,
+    reason: reason ?? null,
+    targetId: e.target.kind === 'wizard' ? e.target.playerId : null,
+  });
   // end spells affecting this spell
-  for (const x of [...s.effects]) if (x.target.kind === 'effect' && x.target.effectId === effectId) endEffect(s, x.id);
+  for (const x of [...s.effects]) if (x.target.kind === 'effect' && x.target.effectId === effectId) endEffect(s, x.id, reason);
 }
 
 function restoreEdge(edge: Edge) {

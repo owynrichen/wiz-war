@@ -63,7 +63,7 @@ export function lands(s: GameState, f: Frame, pid: PlayerId, unevadable = false)
 
 export function transform(s: GameState, f: Frame, pid: PlayerId, tokens?: number | null): Effect {
   const p = player(s, pid);
-  if (p.transformation) endEffect(s, p.transformation);
+  if (p.transformation) endEffect(s, p.transformation, 'replaced');
   const e = createEffect(s, f, { target: { kind: 'wizard', playerId: pid }, tokens });
   p.transformation = e.id;
   log(s, 'transform', `${p.name} transforms (${cardDef(s, f.cardId).name}).`, pid);
@@ -77,7 +77,7 @@ export function waterAffects(s: GameState, pid: PlayerId) {
   for (const e of [...s.effects]) {
     if (e.target.kind !== 'wizard' || e.target.playerId !== pid) continue;
     const def = cardDef(s, e.cardId);
-    if (def.traits.includes('Fire') || effectKey(e) === 'acid-bath') endEffect(s, e.id);
+    if (def.traits.includes('Fire') || effectKey(e) === 'acid-bath') endEffect(s, e.id, 'washed away');
   }
   for (const c of [...p.items]) {
     if (cardDef(s, c).traits.includes('Fire')) {
