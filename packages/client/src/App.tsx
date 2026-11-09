@@ -1,12 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { Lobby } from './Lobby';
 import { WaitingRoom } from './WaitingRoom';
 import { Game } from './Game';
+import { ReplayViewer, type ReplaySource } from './Replay';
 
 export function App() {
   const { st, api } = useNet();
+  const [replay, setReplay] = useState<ReplaySource | null>(() => {
+    const id = new URLSearchParams(location.search).get('replay');
+    return id ? { matchId: id } : null;
+  });
+  const closeReplay = () => {
+    setReplay(null);
+    if (location.search.includes('replay=')) history.replaceState(null, '', '/');
+  };
   // invite links: /?join=<matchId>
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('join');
@@ -16,10 +25,11 @@ export function App() {
     }
   }, [st.guestId]); // eslint-disable-line react-hooks/exhaustive-deps
   let body;
-  if (!st.guestId) body = <div className="center muted">{st.connected ? 'Entering the labyrinth…' : 'Connecting to server…'}</div>;
-  else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} />;
+  if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} />;
+  else if (!st.guestId) body = <div className="center muted">{st.connected ? 'Entering the labyrinth…' : 'Connecting to server…'}</div>;
+  else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} />;
   else if (st.match) body = <WaitingRoom st={st} api={api} />;
-  else body = <Lobby st={st} api={api} />;
+  else body = <Lobby st={st} api={api} onReplay={setReplay} />;
   return (
     <div className="app">
       <header className="topbar">

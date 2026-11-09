@@ -2,8 +2,7 @@ import './cards/attacks.js';
 import './cards/counters.js';
 import './cards/neutral.js';
 import './cards/items.js';
-import { advance } from './engine.js';
-import { createGame } from './state.js';
+import { newGameFromConfig } from './setup.js';
 import type { MatchConfig, GameState } from './types.js';
 
 export * from './types.js';
@@ -19,7 +18,7 @@ export { ART_MANIFEST, artFor, artReleaseProblems, type ArtEntry, type ArtManife
 
 /** Create a match and advance to the first player's Move and Cast phase. */
 export function newGame(config: MatchConfig): GameState {
-  const s = createGame(config);
-  advance(s);
-  return s;
+  return newGameFromConfig(config);
 }
+
+export { replayMatch, isReplayRecord, type ReplayRecord } from './replay.js';

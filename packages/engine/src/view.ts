@@ -29,10 +29,10 @@ export interface GameView extends Omit<GameState, 'players' | 'deck' | 'rng'> {
 }
 
 /** State as seen by one player (hidden information removed). */
-export function viewFor(s: GameState, viewer: PlayerId | null): GameView {
+export function viewFor(s: GameState, viewer: PlayerId | null, opts: { reveal?: boolean } = {}): GameView {
   const known = new Set<string>();
   const players: PlayerView[] = s.players.map((p) => {
-    const mine = p.id === viewer || s.winner !== null;
+    const mine = p.id === viewer || s.winner !== null || !!opts.reveal;
     if (mine) p.hand.forEach((c) => known.add(c));
     p.items.forEach((c) => known.add(c));
     return {
@@ -63,10 +63,10 @@ export function viewFor(s: GameState, viewer: PlayerId | null): GameView {
     f.energyCardIds.forEach((c) => known.add(c));
     f.modifierCardIds.forEach((c) => known.add(c));
   });
-  const pending = s.pending.map((d) => (d.playerId === viewer || d.kind !== 'choice' ? d : { ...d, options: [] }));
-  for (const d of s.pending) if (d.kind === 'choice' && d.playerId === viewer) d.options.forEach((o) => s.cards[o.id] && known.add(o.id));
+  const pending = s.pending.map((d) => (d.playerId === viewer || d.kind !== 'choice' || opts.reveal ? d : { ...d, options: [] }));
+  for (const d of s.pending) if (d.kind === 'choice' && (d.playerId === viewer || opts.reveal)) d.options.forEach((o) => s.cards[o.id] && known.add(o.id));
   const cards = Object.fromEntries([...known].map((c) => [c, s.cards[c]]));
-  const objects = s.objects.map((o) => (o.kind === 'trap' && o.ownerId !== viewer ? { ...o, data: {} } : o));
+  const objects = s.objects.map((o) => (o.kind === 'trap' && o.ownerId !== viewer && !opts.reveal ? { ...o, data: {} } : o));
   const { players: _p, deck, rng: _r, ...rest } = structuredClone(s);
   return { ...rest, objects: structuredClone(objects), cards, pending: structuredClone(pending), viewer, players, deckSize: deck.length };
 }

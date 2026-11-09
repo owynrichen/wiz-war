@@ -28,7 +28,7 @@ function actionCard(a: LegalAction): string | undefined {
   return a.cardId;
 }
 
-export function Game({ st, api }: { st: St; api: Api }) {
+export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matchId: string) => void }) {
   const view = st.view!;
   const me = st.seat;
   const mine = view.players.find((p) => p.id === me) ?? null;
@@ -440,9 +440,17 @@ export function Game({ st, api }: { st: St; api: Api }) {
                 .map((p) => `${p.name}: ${p.vp} VP${p.alive ? '' : ' (slain)'}`)
                 .join(' · ')}
             </p>
-            <button className="primary" onClick={api.leave}>
-              Back to lobby
-            </button>
+            <div className="row end wrap">
+              {st.match && onReplay && <button onClick={() => onReplay(st.match!.id)}>Watch replay</button>}
+              {st.match && (
+                <a className="button" href={`/api/matches/${st.match.id}/replay`} download>
+                  Download replay
+                </a>
+              )}
+              <button className="primary" onClick={api.leave}>
+                Back to lobby
+              </button>
+            </div>
           </div>
         </div>
       )}
