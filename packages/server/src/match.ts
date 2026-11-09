@@ -1,4 +1,4 @@
-import { applyActionMut, listActions, newGame, RuleError, viewFor, type Action, type GameState, type GameView, type LegalAction } from '@wizwar/engine';
+import { applyActionMut, listActions, newGame, RuleError, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type ReplayRecord } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
@@ -124,6 +124,40 @@ export class MatchManager {
     if (opts.store) this.restore();
   }
 
+  /** Engine config for a match (same in start, restore and replay). */
+  private configFor(settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
+    return {
+      seed,
+      side: settings.side,
+      schools: settings.schools ?? undefined,
+      victoryPoints: settings.victoryPoints,
+      players: seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
+    };
+  }
+
+  /** Replay record for a finished match. Unfinished matches are refused: the seed would reveal hidden cards. */
+  replayFor(matchId: string): ReplayRecord {
+    const m = this.mustMatch(matchId);
+    if (m.status !== 'finished' || m.seed === null) throw new RuleError('Replays are available once the match has finished');
+    return {
+      format: 'wizwar-replay',
+      version: 1,
+      id: m.id,
+      name: m.settings.name,
+      serverVersion: this.opts.version ?? 'unknown',
+      createdAt: m.createdAt,
+      config: this.configFor(m.settings, m.seats, m.seed),
+      seats: m.seats.map((s, i) => ({
+        playerId: `s${i}`,
+        name: s.kind === 'open' ? '?' : s.name,
+        kind: s.kind === 'ai' ? 'ai' : 'human',
+        ...(s.kind === 'ai' ? { style: s.style } : {}),
+      })),
+      actions: m.actions,
+      winner: m.state?.winner ?? null,
+    };
+  }
+
   // --- persistence ---------------------------------------------------------------
 
   private persistMatch(m: Match) {
@@ -159,13 +193,7 @@ export class MatchManager {
     }
     for (const rec of matches) {
       try {
-        const state = newGame({
-          seed: rec.seed,
-          side: rec.settings.side,
-          schools: rec.settings.schools ?? undefined,
-          victoryPoints: rec.settings.victoryPoints,
-          players: rec.seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
-        });
+        const state = newGame(this.configFor(rec.settings, rec.seats, rec.seed));
         for (const a of rec.actions) applyActionMut(state, a);
         const m: Match = {
           id: rec.id,
@@ -442,13 +470,7 @@ export class MatchManager {
     if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError('Need at least 2 players');
     m.seats = seats.filter((s) => s.kind !== 'open');
     for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
-    m.state = newGame({
-      seed,
-      side: m.settings.side,
-      schools: m.settings.schools ?? undefined,
-      victoryPoints: m.settings.victoryPoints,
-      players: m.seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
-    });
+    m.state = newGame(this.configFor(m.settings, m.seats, seed));
     m.status = 'playing';
     m.seed = seed;
     m.actions = [];

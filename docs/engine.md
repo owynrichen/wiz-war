@@ -106,7 +106,8 @@ Server → client:
   `{ playerId, kind: 'turn' | 'response', remainingMs }` or `null`
 - `error { message }`
 
-HTTP: `GET /api/health`, `GET /api/version`, `GET /api/matches`, and `/assets/*` (card and board
+HTTP: `GET /api/health`, `GET /api/version`, `GET /api/matches`,
+`GET /api/matches/:id/replay` (finished matches only; 409 otherwise), and `/assets/*` (card and board
 art). Any other path serves the client from `packages/client/dist`.
 
 ### Disconnects
@@ -128,6 +129,19 @@ the Tactical AI (`disconnectPolicy: 'ai'`) or the wizard concedes
 - **Away players:** after `MAX_TIMEOUTS` (3) consecutive timeouts, the player is
   treated as away and `disconnectPolicy` applies. Any action of their own
   resets the count.
+
+### Replays
+
+A replay record is `{ format: 'wizwar-replay', version: 1, id, name,
+serverVersion, createdAt, config, seats, actions, winner }`.
+
+- `config` is the engine `MatchConfig`, including the seed, and `actions` is
+  the ordered list of accepted actions.
+- `replayMatch(record, upTo?)` rebuilds the state after any number of actions.
+- `viewFor(state, null, { reveal: true })` shows all hands.
+- Records contain no guest IDs or tokens.
+- An engine change can make an old replay diverge. `replayMatch` then reports
+  the first action that fails, and the viewer stops there.
 
 ### Persistence
 
