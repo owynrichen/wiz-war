@@ -1,0 +1,30 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ALL_CARDS, SECTORS } from '../src/data.js';
+import { ART_MANIFEST, artFor, artReleaseProblems, type ArtManifest } from '../src/art.js';
+
+const ROOT = join(__dirname, '../../..');
+
+describe('art manifest', () => {
+  it('covers every card and sector board, with existing images', () => {
+    for (const c of ALL_CARDS) expect(artFor('card', c.id), c.id).toBeDefined();
+    for (const s of SECTORS) expect(artFor('board', s.id), s.id).toBeDefined();
+    for (const e of ART_MANIFEST.entries) if (e.image) expect(existsSync(join(ROOT, e.image)), e.image).toBe(true);
+    const keys = ART_MANIFEST.entries.map((e) => `${e.kind}:${e.id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('flags scanned and unapproved art for release', () => {
+    const m: ArtManifest = {
+      version: 1,
+      entries: [
+        { id: 'a', kind: 'card', image: 'x.png', source: 'scan', status: 'placeholder', approval: null },
+        { id: 'b', kind: 'card', image: 'y.png', source: 'original', status: 'in-review', approval: null },
+        { id: 'c', kind: 'token', image: 'z.svg', source: 'original', status: 'approved', approval: { by: 'Art lead', date: '2026-11-08', checklist: 'v1' } },
+      ],
+    };
+    expect(artReleaseProblems(m)).toEqual(['card:a still uses a scanned image', 'card:b is not approved']);
+    expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length); // nothing approved yet
+  });
+});

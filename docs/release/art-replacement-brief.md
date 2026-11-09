@@ -85,16 +85,17 @@ A logo/title treatment, a card back, and a parchment/stone panel texture.
 
 ## Integration plan (engineering)
 
-1. Add an `art` manifest, `data/art/manifest.json`, that maps each card id,
-   sector id, and token kind to an image path, with an approval status.
-2. In the client, resolve images through the manifest instead of
-   `CARD_DEFS[...].images[0]` and `assets/boards/<color> <side>.png`.
-   Unapproved items fall back to the scans in dev builds only.
-3. Gate production builds: fail the build if any manifest entry still points to
-   a scan, or isn't approved.
-4. Record art sign-off (FR-004) in the manifest: approver, date, and checklist
-   result. The asset review tool in `frontend/`/`backend/` can host this
-   review workflow.
+1. **Done (draft):** `data/art/manifest.json` maps each card id, sector id, and
+   token kind to an image, with `source` (`scan`, `procedural`, or `original`),
+   `status`, and `approval`. Run `npm run art:manifest` to regenerate it; this
+   keeps existing approvals.
+2. **Done:** the client resolves card and board images through the manifest
+   (`artFor()` in `packages/engine/src/art.ts`).
+3. **Available, not yet enforced:** `npm run art:check -- --production` fails
+   if any entry is still a scan or isn't approved. Add it to the release build
+   once the art work resumes.
+4. **Deferred** (wiz-war-830.6): record art sign-off (FR-004) by setting
+   `approval: { by, date, checklist }` per entry, with a small review UI.
 
 ## Acceptance
 
