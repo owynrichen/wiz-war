@@ -32,3 +32,36 @@ jobs:
 
       - name: Build game client
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute version
+        id: version
+        run: echo "value=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
+
+      - name: Build image
+        run: docker build --build-arg APP_VERSION="${{ steps.version.outputs.value }}" -t wizwar:ci .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name wizwar -p 3000:3000 wizwar:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3000/api/health && break
+            sleep 2
+          done
+          test "$(curl -fsS http://localhost:3000/api/version)" = '{"version":"${{ steps.version.outputs.value }}"}'
+          curl -fsS -o /dev/null "http://localhost:3000/assets/cards/Elemental/Fireball.png"
+          curl -fsS http://localhost:3000/ | grep -q '<div id="root">'
+          docker exec wizwar sh -c 'test -w /data && whoami' | grep -qx node
+
+      - name: Container logs
+        if: always()
+        run: docker logs wizwar || true
+
+      - name: Validate compose file
+        run: DOMAIN=example.com docker compose -f deploy/docker-compose.yml config -q
