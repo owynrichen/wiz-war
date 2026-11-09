@@ -35,6 +35,7 @@ export function Game({ st, api }: { st: St; api: Api }) {
   const actions = st.actions;
   const [selected, setSelected] = useState<string | null>(null);
   const [energy, setEnergy] = useState<string | null>(null);
+  const [astralMode, setAstralMode] = useState(false);
   const [menu, setMenu] = useState<LegalAction[] | null>(null);
   const [discardSel, setDiscardSel] = useState<string[]>([]);
 
@@ -59,17 +60,23 @@ export function Game({ st, api }: { st: St; api: Api }) {
     return actions.filter((a) => a.kind === 'punch' || a.kind === 'pickup');
   }, [actions, selected, myDecision]);
 
+  const isAstral = (a: LegalAction) => !!(a.action as any).modifiers?.some((m: any) => m.pos);
+  const hasAstral = candidates.some(isAstral);
+  const hasDirect = candidates.some((a) => !isAstral(a));
+  const useAstral = hasAstral && (astralMode || !hasDirect);
+  const originFiltered = candidates.filter((a) => isAstral(a) === useAstral);
+
   const energyKeys = useMemo(() => {
     const keys = new Map<string, string>();
-    for (const a of candidates) {
+    for (const a of originFiltered) {
       const ids = (a.action as any).energyCardIds as string[] | undefined;
       const k = (ids ?? []).join(',');
       if (!keys.has(k)) keys.set(k, ids && ids.length ? ids.map((c) => defOf(view, c)?.name ?? '?').join(' + ') : 'No boost');
     }
     return keys;
-  }, [candidates, view]);
+  }, [originFiltered, view]);
   const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
-  const filtered = candidates.filter((a) => sameEnergy((a.action as any).energyCardIds, energyKey ? energyKey.split(',') : []) || !('energyCardIds' in a.action));
+  const filtered = originFiltered.filter((a) => sameEnergy((a.action as any).energyCardIds, energyKey ? energyKey.split(',') : []) || !('energyCardIds' in a.action));
 
   const highlights = useMemo(() => {
     const h = new Set<string>();
@@ -254,6 +261,16 @@ export function Game({ st, api }: { st: St; api: Api }) {
               </button>
             </div>
             <p className="small card-text">{defOf(view, selected)?.text}</p>
+            {hasAstral && hasDirect && (
+              <div className="row wrap">
+                <button className={`chip ${!useAstral ? 'on' : ''}`} onClick={() => setAstralMode(false)}>
+                  Cast from here
+                </button>
+                <button className={`chip ${useAstral ? 'on' : ''}`} onClick={() => setAstralMode(true)} title="Discard Astral Projection to cast from an empty square within 3">
+                  Astral Projection
+                </button>
+              </div>
+            )}
             {energyKeys.size > 1 && (
               <div className="row wrap">
                 {[...energyKeys.entries()].map(([k, label]) => (
@@ -363,6 +380,7 @@ export function Game({ st, api }: { st: St; api: Api }) {
                   else if (usable) {
                     setSelected(selected === c ? null : c);
                     setEnergy(null);
+                    setAstralMode(false);
                   }
                 }}
               />

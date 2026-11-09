@@ -51,9 +51,26 @@ export function inRange(ctx: CastCtx, pos: Pos, range: Range): boolean {
 
 const VISIBLE = new WeakMap<CastCtx, Set<string>>();
 
+/** Optional cache shared across cast contexts while the state is known not to change (see withVisibilityCache). */
+let scopedCache: Map<string, Set<string>> | null = null;
+
+/** Run `fn` with visibility results shared between cast contexts. Only use when `fn` does not mutate state. */
+export function withVisibilityCache<T>(fn: () => T): T {
+  if (scopedCache) return fn();
+  scopedCache = new Map();
+  try {
+    return fn();
+  } finally {
+    scopedCache = null;
+  }
+}
+
 /** Squares visible from the cast origin (memoized per cast context). */
 function visible(ctx: CastCtx): Set<string> {
   let v = VISIBLE.get(ctx);
+  const key = `${ctx.casterId}|${ctx.origin.x},${ctx.origin.y}|${ctx.aroundCorner}`;
+  if (!v && scopedCache) v = scopedCache.get(key);
+  if (v) VISIBLE.set(ctx, v);
   if (!v) {
     v = new Set();
     for (const k of Object.keys(ctx.s.board.squares)) {
@@ -61,6 +78,7 @@ function visible(ctx: CastCtx): Set<string> {
       if (sees(ctx, { x, y })) v.add(k);
     }
     VISIBLE.set(ctx, v);
+    scopedCache?.set(key, v);
   }
   return v;
 }
