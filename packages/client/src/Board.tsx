@@ -1,4 +1,4 @@
-import { CARD_DEFS, edgeSquares, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { artFor, CARD_DEFS, edgeSquares, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useMemo } from 'react';
 
 export const CELL = 64;
@@ -106,7 +106,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
         const [color, side] = sec.sectorId.split('-');
-        const href = `/assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`;
+        const href = encodeURI(`/${artFor('board', sec.sectorId)?.image ?? `assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`}`);
         const x = sec.origin.x * CELL;
         const y = sec.origin.y * CELL;
         const size = 5 * CELL;

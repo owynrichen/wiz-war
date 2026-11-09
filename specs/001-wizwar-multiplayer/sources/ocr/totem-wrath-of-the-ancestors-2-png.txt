@@ -1,8 +1,0 @@
-( Gyip) WRATH OF The ANCESTORS >
-: . . a
-Cast this spell when a wizard picks
-up 1 treasure in your home sector.
-= hat wizard suffers magical damage
-
-equal to 2 plus the number of your
-maintained Totem spells.

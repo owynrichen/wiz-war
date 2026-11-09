@@ -1,7 +1,0 @@
-( i) Ocscroy WALL &
-| Destroy either a 1-square-long — ]
-section of target wall or 1 target door. |
-Any wizard or creature-adjacent |
-7 to target wall (or door) suffers 2
-_ physical damage. This spell is not an J
-attack and cannot be evaded.

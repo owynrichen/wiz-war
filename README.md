@@ -47,13 +47,12 @@ npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
 
 Every commit has its own version, so there's nothing to bump by hand. The
 format is `<package.json version>+<commit count>.<short sha>`, for example
-`0.1.0+56.ab12cd3`. It's computed by `scripts/version.mjs` (and by
-`backend/src/version.js` for the asset tools backend).
+`0.1.0+56.ab12cd3`. It's computed by `scripts/version.mjs`.
 
 - The game server logs its version at startup, serves it at `/api/version`, and
   sends it in the WebSocket `welcome` message.
-- Both web UIs show their own build version and the server's version. If the
-  two differ (a stale browser tab), the game client offers to reload.
+- The game client shows its own build version and the server's version. If
+  the two differ (a stale browser tab), it offers to reload.
 - To release a new major or minor version, change `version` in the root
   `package.json`.
 - Set `APP_VERSION` to override the version when deploying without a `.git`
@@ -99,57 +98,9 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 | `packages/client` | React + Vite web client |
 | `data/cards/schools/*.json` | Card data transcribed from the card images |
 | `data/boards/sectors.json` | Digitized sector boards (walls, doors, homes, treasure starts) |
-| `backend/`, `frontend/` | Asset import & review tooling (separate apps, see below) |
+| `data/art/manifest.json` | Art manifest: image, source, and approval status for every card, board, and token |
 | `specs/001-wizwar-multiplayer` | Spec, plan, tasks, rules notes, and canonical scenarios |
 | `docs/engine.md` | Engine API, data contracts, and network protocol |
 
 Task tracking uses [beads](https://github.com/gastownhall/beads) (`bd ready`,
 `bd list`). `specs/001-wizwar-multiplayer/tasks.md` mirrors the bead IDs.
-
-## Asset import & review tools
-
-A separate web app in `backend/` and `frontend/` is used to review the asset
-images, edit their metadata, and produce canonical asset data. Its tasks are in
-`specs/001-wizwar-multiplayer/tasks-asset-review.md`.
-
-### Prepare Assets
-
-Generate the canonical manifest before starting the app:
-
-```sh
-python3 tools/asset-import/generate_manifest.py \
-  --spec-dir specs/001-wizwar-multiplayer/sources \
-  --out assets/manifest.json \
-  --assets-list assets/assets_list.txt \
-  --cards-json assets/cards.json
-```
-
-### Backend
-
-```sh
-cd backend
-npm install
-npm test
-npm run coverage
-npm start
-```
-
-### Frontend
-
-```sh
-cd frontend
-npm install
-npm run build
-npm run dev
-```
-
-### Quality Gate
-
-The repository uses a local backend quality gate script and CI coverage checks.
-
-```sh
-sh scripts/check-backend-quality.sh
-```
-
-This must pass with at least 80% backend line coverage.
-

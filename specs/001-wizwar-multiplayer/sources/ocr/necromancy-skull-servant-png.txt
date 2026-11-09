@@ -1,9 +1,0 @@
-(@) Skull Servant &
-Creation }
-—__e2steso :
-Create 1 Skull Servant in target
-empty square.
-5 Skull Servant takes 1 crack to destroy.
-While this spell lasts, you may cast any
-<& spells from the target square as if your ¥
-wizard were standing in that square.

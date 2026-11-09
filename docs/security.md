@@ -1,7 +1,6 @@
 # Security: game server
 
-This covers the game server in `packages/server`. The asset review tools
-(`backend/`, `frontend/`) are out of scope here.
+This covers the game server in `packages/server`.
 
 ## Data classification
 

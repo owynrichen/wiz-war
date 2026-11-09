@@ -1,9 +1,0 @@
-Bete oan
-- = “Mundane a
-: 6255 FSS |
-Unlock target door momentarily. The |
-door re-locks after you pass through |
-it, although you may “hold the door
-open’ for others while you are adjacent _
-=a ~~ to the door. —€
-E Mundane actions cannot be countered. _

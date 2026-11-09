@@ -1,8 +1,0 @@
-Glue 1 target object or treasure in §
-@ place. While this spell lasts, the glued
-= target cannot be picked up or moved. $
-This spell cannot be cast on a carried ~ §
-
-§ item or carried treasure. |
-
-CaA ©

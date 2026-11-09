@@ -1,7 +1,6 @@
 # Tasks: 001-wizwar-multiplayer (v1 playable)
 
-> Asset import & review tooling tasks (the `backend/` + `frontend/` apps) are tracked in
-> [tasks-asset-review.md](./tasks-asset-review.md). Post-v1 work is in [roadmap.md](./roadmap.md).
+> Post-v1 work is in [roadmap.md](./roadmap.md) and tracked in beads.
 
 **Input**: spec.md, plan.md. Each task is mirrored in beads (`bd list`); the
 bead id is shown in brackets. Keep checkbox state and bead status in sync.

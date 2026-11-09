@@ -125,17 +125,24 @@ The spike and the extraction must be done before the following tasks:
 
 ## 6. Release readiness
 
-- **Replace the scanned art with original art** [wiz-war-830.1]: the art must
-  match the original style (spec Clarification 1). This also needs an art review
-  and sign-off workflow (FR-004).
-- **90% coverage gate in CI** [wiz-war-830.2]: required by the constitution.
-- **Licensing review of rules text and assets** [wiz-war-830.3].
+- **Done: 90% coverage gate in CI** [wiz-war-830.2].
+- **Done (draft): art manifest** [wiz-war-830.5]. `data/art/manifest.json`
+  tracks the image, source, and approval status of every card, board, and
+  token. The client resolves art through it, and `npm run art:check --
+  --production` is the release check for public builds.
+- **Deferred: replace the scanned art with original art** [wiz-war-830.1]. The
+  art must match the original style (spec Clarification 1). The brief is in
+  `docs/release/art-replacement-brief.md`.
+- **Deferred: art review workflow, FR-004** [wiz-war-830.6]. Approvals are
+  recorded in the art manifest.
+- **Deferred: licensing review of rules text and assets** [wiz-war-830.3]. See
+  `docs/release/licensing-review.md`.
 
 ## Suggested order
 
-1. Release readiness: the CI coverage gate.
-2. Persistence and replay.
-3. Deployment and security.
+1. ~~Release readiness: the CI coverage gate~~ (done).
+2. Persistence (done) and replay.
+3. Deployment. Security hardening is done.
 4. Rules fidelity items.
 5. 3D game UI (starting with the spike and shared interaction layer).
 6. UX polish.

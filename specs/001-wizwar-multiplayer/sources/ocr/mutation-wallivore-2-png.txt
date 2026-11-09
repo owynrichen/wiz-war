@@ -1,9 +1,0 @@
-a — eee
-‘e ) _WWALLIVoRE (%®
-HS
-
-| Eat 1 stone wall. |
-| ‘The devoured wall is destroyed, |
-and then you gain 2 life.
-
-3 {

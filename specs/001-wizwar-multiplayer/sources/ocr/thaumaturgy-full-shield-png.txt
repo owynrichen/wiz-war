@@ -1,4 +1,0 @@
-( *) Full Spied
-me 2
-| Cancei i target spell targeting you as
-é it is cast.

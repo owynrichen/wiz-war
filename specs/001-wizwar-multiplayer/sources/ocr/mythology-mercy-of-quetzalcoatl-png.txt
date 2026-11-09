@@ -1,7 +1,0 @@
-Say ata ANS RO
-| Reduce all damage being dealt to s
-you from a single source to 0. Then,
-
-gain life equal to half the amount of 4
-| damage reduced, rounded down. Ze
-OA Ow,

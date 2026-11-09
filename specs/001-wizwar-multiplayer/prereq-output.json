@@ -1,6 +1,0 @@
-{
-  "ok": false,
-  "error": "Not on a feature branch",
-  "branch": "feature/asset-import-schemas",
-  "expected_branch_pattern": "001-feature-name"
-}

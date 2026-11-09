@@ -1,7 +1,0 @@
-map, = POWeERTHNRUSt
-; : = |
-A telekinetic blow strikes target _ !
-object, wizard, or creature, dealing” §
-
-7 magical damage equal to this spell’s
-energy plus 2. :
