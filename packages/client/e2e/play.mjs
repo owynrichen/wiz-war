@@ -96,6 +96,28 @@ while (Date.now() - start < limitMs) {
 const done = await visible(page.locator('.endgame'));
 const heading = done ? await page.locator('.endgame h2').textContent() : null;
 if (out) await page.screenshot({ path: `${out}/e2e-end.png` });
-console.log(JSON.stringify({ finished: done, heading, casts, moves, turns, seconds: Math.round((Date.now() - start) / 1000), errors }));
+
+// Replay: the download serves a valid file, and the viewer can step through the game
+let replay = null;
+if (done) {
+  const href = await page.locator('.endgame a', { hasText: 'Download replay' }).getAttribute('href');
+  const rec = await (await page.request.get(new URL(href, base).toString())).json();
+  await page.getByRole('button', { name: 'Watch replay' }).click();
+  await page.locator('.replay-controls').waitFor();
+  const total = rec.actions.length;
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  const played = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
+  await page.locator('input[type=range]').fill(String(Math.floor(total / 2)));
+  const mid = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
+  await page.getByRole('button', { name: 'Last step', exact: true }).click();
+  const end = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
+  if (out) await page.screenshot({ path: `${out}/e2e-replay.png` });
+  const boards = await page.locator('svg.board image').count();
+  replay = { total, played, mid, end, boards, format: rec.format };
+  if (!end.startsWith(`Step ${total}/${total}`) || boards < 2) errors.push(`replay check failed: ${JSON.stringify(replay)}`);
+}
+console.log(JSON.stringify({ finished: done, heading, replay, casts, moves, turns, seconds: Math.round((Date.now() - start) / 1000), errors }));
 await browser.close();
 if (!done || errors.length) process.exit(1);

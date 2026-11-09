@@ -1,10 +1,25 @@
 import { useState } from 'react';
 import type { Api, St } from './App';
 import type { MatchSettings } from './net';
+import { isReplayRecord } from '@wizwar/engine';
+import type { ReplaySource } from './Replay';
 
 export const SCHOOLS = ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'];
 
-export function Lobby({ st, api }: { st: St; api: Api }) {
+export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src: ReplaySource) => void }) {
+  const [fileError, setFileError] = useState<string | null>(null);
+  const finished = st.lobby.filter((m) => m.status === 'finished');
+  const openFile = async (file: File | undefined) => {
+    if (!file || !onReplay) return;
+    try {
+      const rec = JSON.parse(await file.text());
+      if (!isReplayRecord(rec)) throw new Error('That file is not a Wiz-War replay');
+      setFileError(null);
+      onReplay({ record: rec });
+    } catch (e) {
+      setFileError((e as Error).message);
+    }
+  };
   const [name, setName] = useState(st.name);
   const [settings, setSettings] = useState<Partial<MatchSettings>>({ name: `${st.name || 'Wizard'}'s duel`, maxPlayers: 4, side: 'A', aiFill: 'tactical' });
   const open = st.lobby.filter((m) => m.status === 'lobby');
@@ -106,6 +121,33 @@ export function Lobby({ st, api }: { st: St; api: Api }) {
             </ul>
           </>
         )}
+      </section>
+
+      <section className="panel span-all">
+        <h2>Replays</h2>
+        {finished.length > 0 ? (
+          <ul className="matchlist">
+            {finished.map((m) => (
+              <li key={m.id}>
+                <div>
+                  <strong>{m.name}</strong>
+                  <div className="muted small">
+                    {m.seats.map((s) => s.name).join(', ')}
+                    {m.winner && ` · ${m.seats.find((s) => s.playerId === m.winner)?.name} won`}
+                  </div>
+                </div>
+                <button onClick={() => onReplay?.({ matchId: m.id })}>Watch replay</button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted small">Finished games from the last hour appear here.</p>
+        )}
+        <label className="file">
+          Open a downloaded replay
+          <input type="file" accept="application/json,.json" onChange={(e) => openFile(e.target.files?.[0])} />
+        </label>
+        {fileError && <p className="small error-text">{fileError}</p>}
       </section>
     </main>
   );

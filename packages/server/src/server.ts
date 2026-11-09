@@ -116,6 +116,17 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/health') return json(res, 200, { ok: true, version });
     if (path === '/api/version') return json(res, 200, { version });
     if (path === '/api/matches') return json(res, 200, manager.list());
+    const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
+    if (replay) {
+      if (!manager.matches.has(replay[1])) return json(res, 404, { error: 'No such match' });
+      try {
+        res.setHeader('Content-Disposition', `attachment; filename="wizwar-replay-${replay[1]}.json"`);
+        return json(res, 200, manager.replayFor(replay[1]));
+      } catch (e) {
+        res.removeHeader('Content-Disposition');
+        return json(res, 409, { error: (e as Error).message });
+      }
+    }
     if (path.startsWith('/assets/')) {
       if (serveFile(res, ASSETS_DIR, path.slice('/assets/'.length))) return;
       res.writeHead(404).end('not found');

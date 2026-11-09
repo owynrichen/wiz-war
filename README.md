@@ -98,6 +98,11 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   forfeits.
 - **Discard & Draw:** click cards to mark them for discard, then choose how many
   cards to draw.
+- **Replays:** when a game ends, choose **Watch replay** or **Download replay**.
+  The lobby also lists recent games and can open a downloaded replay file. A
+  replay shows every player's hand; use ◀/▶ (or the arrow keys), Play (Space),
+  or the slider. Replays are only available after a game has finished, so they
+  can't be used to peek at hidden cards.
 
 ## Repository layout
 
