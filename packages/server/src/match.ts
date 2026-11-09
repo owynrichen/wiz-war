@@ -18,8 +18,10 @@ export interface MatchSettings {
   reconnectSeconds: number;
   /** what happens after the reconnect window: AI takes over or the wizard forfeits */
   disconnectPolicy: 'ai' | 'forfeit';
-  /** seconds a human has to answer a counter-spell prompt before auto-passing */
+  /** seconds a human has to answer a prompt (counter spell, discard, choice) before it is auto-resolved */
   responseSeconds: number;
+  /** seconds a human has for a whole turn before it is ended for them (0 = no limit) */
+  turnSeconds: number;
   /** fill open seats with AI when the match starts */
   aiFill: AIStyle | null;
 }
@@ -36,7 +38,24 @@ export interface Match {
   /** seed and accepted actions: with the deterministic engine these rebuild `state` */
   seed: string | number | null;
   actions: { playerId: string; action: Action }[];
+  /** clock for the decision currently awaited from a human */
+  timer?: TimerInfo | null;
+  /** the active player's turn clock, kept while other players answer prompts */
+  turnClock?: TimerInfo | null;
+  /** consecutive timeouts per player (reset when they act themselves) */
+  timeouts?: Record<string, number>;
 }
+
+export interface TimerInfo {
+  playerId: string;
+  kind: 'turn' | 'response';
+  deadline: number;
+  /** turn number the clock belongs to (turn clocks don't reset within a turn) */
+  turn: number;
+}
+
+/** Consecutive timeouts before a player is treated as away (disconnect policy applies). */
+export const MAX_TIMEOUTS = 3;
 
 export interface MatchSummary {
   id: string;
@@ -52,7 +71,7 @@ export type ServerMessage =
   | { t: 'welcome'; guestId: string; token: string; name: string; serverVersion?: string }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
-  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null }
+  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null }
   | { t: 'error'; message: string };
 
 export interface Guest {
@@ -74,6 +93,7 @@ export const DEFAULT_SETTINGS: MatchSettings = {
   reconnectSeconds: 60,
   disconnectPolicy: 'ai',
   responseSeconds: 30,
+  turnSeconds: 120,
   aiFill: 'tactical',
 };
 
@@ -86,6 +106,8 @@ export interface ManagerOptions {
   cancel?: (h: unknown) => void;
   /** persistence; matches are restored from it on construction */
   store?: MatchStore;
+  /** clock (injectable for tests) */
+  now?: () => number;
   /** server version reported to clients */
   version?: string;
   /** maximum matches in lobby or play at once */
@@ -432,9 +454,9 @@ export class MatchManager {
     m.actions = [];
     this.persistMatch(m);
     this.persistGuests();
+    this.kick(m);
     this.broadcast(m);
     this.broadcastLobby();
-    this.kick(m);
   }
 
   // --- gameplay -----------------------------------------------------------------
@@ -445,6 +467,7 @@ export class MatchManager {
     const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === guestId);
     if (idx < 0) throw new RuleError('You are not seated in this match');
     this.apply(m, `s${idx}`, action);
+    if (m.timeouts) m.timeouts[`s${idx}`] = 0;
   }
 
   private apply(m: Match, pid: string, action: Action) {
@@ -462,8 +485,8 @@ export class MatchManager {
       this.broadcastLobby();
     }
     this.persistMatch(m);
-    this.broadcast(m);
     this.kick(m);
+    this.broadcast(m);
   }
 
   /** Whose input the game is waiting for. */
@@ -481,27 +504,71 @@ export class MatchManager {
     return null;
   }
 
-  /** Schedule AI moves / response timeouts as needed. */
+  private now() {
+    return (this.opts.now ?? Date.now)();
+  }
+
+  /** Schedule AI moves and human timeouts for whoever the game is waiting on. */
   kick(m: Match) {
     const pid = this.actor(m);
     this.clearTimer(`ai:${m.id}`);
-    this.clearTimer(`resp:${m.id}`);
+    this.clearTimer(`timer:${m.id}`);
+    m.timer = null;
     if (!pid || !m.state) return;
     const style = this.aiControls(m, pid);
     if (style) {
       this.schedule(`ai:${m.id}`, () => this.aiStep(m, pid, style), this.opts.aiDelay ?? 500);
       return;
     }
-    const pend = m.state.pending[0];
-    if (pend?.kind === 'respond' && m.settings.responseSeconds > 0) {
-      const seq = m.state.seq;
-      this.schedule(
-        `resp:${m.id}`,
-        () => {
-          if (m.state && m.state.seq === seq && this.actor(m) === pid) this.apply(m, pid, { type: 'respond', cardId: null });
-        },
-        m.settings.responseSeconds * 1000,
-      );
+    const s = m.state;
+    let timer: TimerInfo | null = null;
+    if (s.pending.length) {
+      // every new decision (counter spell, discard, choice) gets a fresh response clock
+      if (m.settings.responseSeconds > 0)
+        timer = { playerId: pid, kind: 'response', deadline: this.now() + m.settings.responseSeconds * 1000, turn: s.turn.number };
+    } else if (m.settings.turnSeconds > 0) {
+      // one clock for the whole turn: it keeps running across actions and other players' prompts
+      const c = m.turnClock;
+      timer = c && c.playerId === pid && c.turn === s.turn.number ? c : { playerId: pid, kind: 'turn', deadline: this.now() + m.settings.turnSeconds * 1000, turn: s.turn.number };
+      m.turnClock = timer;
+    }
+    if (!timer) return;
+    m.timer = timer;
+    const seq = s.seq;
+    const t = timer;
+    this.schedule(`timer:${m.id}`, () => this.timeout(m, t, seq), Math.max(0, t.deadline - this.now()));
+  }
+
+  /** The awaited human ran out of time: resolve their pending decisions for them (counts as one timeout). */
+  private timeout(m: Match, timer: TimerInfo, seq: number) {
+    const s = m.state;
+    if (!s || m.status !== 'playing' || s.seq !== seq || this.actor(m) !== timer.playerId) return;
+    const pid = timer.playerId;
+    m.timeouts ??= {};
+    m.timeouts[pid] = (m.timeouts[pid] ?? 0) + 1;
+    const seat = m.seats[Number(pid.slice(1))];
+    if (m.timeouts[pid] >= MAX_TIMEOUTS && seat?.kind === 'human' && !seat.aiTakeover) {
+      if (m.settings.disconnectPolicy === 'forfeit') {
+        this.apply(m, pid, { type: 'concede' });
+        return;
+      }
+      seat.aiTakeover = true;
+      this.kick(m);
+      this.broadcast(m);
+      return;
+    }
+    const startTurn = s.turn.number;
+    // Resolve this player's decisions until someone else is up (or the turn moves on).
+    for (let i = 0; i < 20 && m.status === 'playing' && this.actor(m) === pid; i++) {
+      const pend = s.pending[0];
+      let action: Action;
+      if (pend?.kind === 'respond') action = { type: 'respond', cardId: null };
+      else if (pend) action = chooseAction(s, pid, { style: 'tactical', seed: s.seq }) ?? listActions(s, pid)[0].action;
+      else if (timer.kind === 'response' || s.turn.number !== startTurn) break;
+      else if (s.turn.phase === 'moveCast') action = { type: 'endMoveCast' };
+      else action = listActions(s, pid).find((a) => a.action.type === 'draw')?.action ?? { type: 'draw', count: 0 };
+      this.apply(m, pid, action);
+      if (timer.kind === 'response') break;
     }
   }
 
@@ -529,7 +596,8 @@ export class MatchManager {
       this.opts.send(t.guestId, { t: 'match', match: summary, seat: t.seat });
       if (m.state) {
         const actions = t.seat ? listActions(m.state, t.seat) : [];
-        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat });
+        const timer = m.timer ? { playerId: m.timer.playerId, kind: m.timer.kind, remainingMs: Math.max(0, m.timer.deadline - this.now()) } : null;
+        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat, timer });
       }
     }
   }
@@ -556,6 +624,10 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
   if (p.reconnectSeconds !== undefined) out.reconnectSeconds = Math.min(600, Math.max(5, Math.floor(Number(p.reconnectSeconds))));
   if (p.disconnectPolicy === 'ai' || p.disconnectPolicy === 'forfeit') out.disconnectPolicy = p.disconnectPolicy;
   if (p.responseSeconds !== undefined) out.responseSeconds = Math.min(300, Math.max(0, Math.floor(Number(p.responseSeconds))));
+  if (p.turnSeconds !== undefined) {
+    const t = Math.floor(Number(p.turnSeconds));
+    out.turnSeconds = !t || t <= 0 ? 0 : Math.min(900, Math.max(30, t));
+  }
   if (p.aiFill === null || p.aiFill === 'casual' || p.aiFill === 'tactical' || p.aiFill === 'competitive') out.aiFill = p.aiFill;
   return out;
 }

@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { MatchManager, MAX_TIMEOUTS, type Match, type ServerMessage } from '../src/match.js';
+
+function harness() {
+  const inbox = new Map<string, ServerMessage[]>();
+  const timers: { fn: () => void; at: number; id: number }[] = [];
+  let now = 1_000_000;
+  let id = 1;
+  const m = new MatchManager({
+    send: (g, msg) => inbox.set(g, [...(inbox.get(g) ?? []), msg]),
+    aiDelay: 10,
+    now: () => now,
+    schedule: (fn, ms) => {
+      timers.push({ fn, at: now + ms, id: id++ });
+      return id - 1;
+    },
+    cancel: (h) => {
+      const i = timers.findIndex((t) => t.id === h);
+      if (i >= 0) timers.splice(i, 1);
+    },
+  });
+  const advance = (ms: number) => {
+    const end = now + ms;
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at);
+      const t = timers[0];
+      if (!t || t.at > end) break;
+      timers.shift();
+      now = t.at;
+      t.fn();
+    }
+    now = end;
+  };
+  const last = (g: string, t: string) => [...(inbox.get(g) ?? [])].reverse().find((x) => x.t === t) as any;
+  return { m, advance, last };
+}
+
+/** Human (s0) vs a casual AI; returns once it is the human's own turn with no prompt pending. */
+function humanTurn(settings: Record<string, unknown> = {}) {
+  const h = harness();
+  const g = h.m.resolveGuest(undefined, 'Hu');
+  const match = h.m.create(g.id, { maxPlayers: 2, aiFill: 'casual', turnSeconds: 60, responseSeconds: 10, ...settings });
+  h.m.start(g.id, match.id, 'timer-seed');
+  waitForHuman(h, match);
+  return { ...h, g, match };
+}
+
+function waitForHuman(h: ReturnType<typeof harness>, match: Match) {
+  for (let i = 0; i < 2000; i++) {
+    const s = match.state!;
+    if (s.winner) return;
+    if (h.m.actor(match) === 's0' && !s.pending.length && s.turn.phase === 'moveCast') return;
+    if (h.m.actor(match) === 's0') {
+      // answer any prompt quickly so we reach the human's own turn
+      const p = s.pending[0];
+      if (p?.kind === 'respond') h.m.action(match.seats[0].kind === 'human' ? (match.seats[0] as any).guestId : '', match.id, { type: 'respond', cardId: null });
+      else h.advance(20_000);
+      continue;
+    }
+    h.advance(20);
+  }
+  throw new Error('never reached the human turn');
+}
+
+describe('turn timer', () => {
+  it('ends an idle human turn after turnSeconds and reports the clock to clients', () => {
+    const h = humanTurn();
+    const turn = h.match.state!.turn.number;
+    const st = h.last(h.g.id, 'state');
+    expect(st.timer).toMatchObject({ playerId: 's0', kind: 'turn' });
+    expect(st.timer.remainingMs).toBe(60_000);
+    h.advance(59_000);
+    expect(h.match.state!.turn.number).toBe(turn);
+    h.advance(1_500);
+    expect(h.match.state!.turn.number).toBeGreaterThan(turn);
+    expect(h.match.timeouts!.s0).toBe(1);
+  });
+
+  it('does not reset the clock when the player acts during the turn', () => {
+    const h = humanTurn();
+    const turn = h.match.state!.turn.number;
+    h.advance(40_000);
+    h.m.action(h.g.id, h.match.id, { type: 'endMoveCast' }); // now in Discard & Draw, same turn
+    expect(h.last(h.g.id, 'state').timer.remainingMs).toBe(20_000);
+    h.advance(20_500);
+    expect(h.match.state!.turn.number).toBeGreaterThan(turn);
+    // acting yourself resets the consecutive-timeout count
+    expect(h.match.timeouts!.s0).toBe(1);
+  });
+
+  it(`hands an away player to the AI after ${MAX_TIMEOUTS} consecutive timeouts`, () => {
+    const h = humanTurn({ disconnectPolicy: 'ai' });
+    for (let i = 0; i < 30 && !(h.match.seats[0] as any).aiTakeover && !h.match.state!.winner; i++) h.advance(61_000);
+    expect((h.match.seats[0] as any).aiTakeover).toBe(true);
+    expect(h.match.timeouts!.s0).toBe(MAX_TIMEOUTS);
+  });
+
+  it('forfeits an away player when the policy is forfeit', () => {
+    const h = humanTurn({ disconnectPolicy: 'forfeit' });
+    for (let i = 0; i < 30 && !h.match.state!.winner; i++) h.advance(61_000);
+    expect(h.match.state!.winner).toBe('s1');
+    expect(h.match.state!.players[0].alive).toBe(false);
+  });
+
+  it('acting resets the consecutive timeout count', () => {
+    const h = humanTurn();
+    h.advance(61_000);
+    expect(h.match.timeouts!.s0).toBe(1);
+    waitForHuman(h, h.match);
+    h.m.action(h.g.id, h.match.id, { type: 'endMoveCast' });
+    expect(h.match.timeouts!.s0).toBe(0);
+  });
+
+  it('auto-resolves a pending discard after responseSeconds', () => {
+    const h = humanTurn();
+    const s = h.match.state!;
+    const p = s.players[0];
+    while (p.hand.length < 9) p.hand.push(s.deck.pop()!);
+    h.m.action(h.g.id, h.match.id, { type: 'endMoveCast' });
+    h.m.action(h.g.id, h.match.id, { type: 'draw', count: 0 });
+    expect(s.pending[0]).toMatchObject({ kind: 'discardToLimit', playerId: 's0' });
+    expect(h.last(h.g.id, 'state').timer).toMatchObject({ kind: 'response', remainingMs: 10_000 });
+    h.advance(10_500);
+    expect(s.pending.some((d) => d.kind === 'discardToLimit' && d.playerId === 's0')).toBe(false);
+    expect(s.log.some((l) => l.text === 'Hu discards 2 card(s).')).toBe(true);
+    expect(p.hand.length).toBeLessThanOrEqual(7);
+  });
+
+  it('can be disabled', () => {
+    const h = humanTurn({ turnSeconds: 0 });
+    const turn = h.match.state!.turn.number;
+    expect(h.last(h.g.id, 'state').timer).toBeNull();
+    h.advance(10 * 60_000);
+    expect(h.match.state!.turn.number).toBe(turn);
+  });
+
+  it('sanitizes turnSeconds', () => {
+    const h = harness();
+    const g = h.m.resolveGuest(undefined, 'S');
+    expect(h.m.create(g.id, { turnSeconds: 5 }).settings.turnSeconds).toBe(30);
+    expect(h.m.create(g.id, { turnSeconds: 99999 }).settings.turnSeconds).toBe(900);
+    expect(h.m.create(g.id, { turnSeconds: -1 }).settings.turnSeconds).toBe(0);
+  });
+});

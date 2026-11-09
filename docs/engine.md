@@ -91,15 +91,20 @@ Client → server:
 |-----|--------|-------|
 | `auth` | `token?`, `name?` | Must be sent first. Reusing a stored token resumes the same guest and seat. |
 | `rename` | `name` | |
-| `create` | `settings` | `{ name, maxPlayers, side, schools (3 or null), victoryPoints, reconnectSeconds, disconnectPolicy: 'ai' \| 'forfeit', responseSeconds, aiFill }` |
+| `create` | `settings` | `{ name, maxPlayers, side, schools (3 or null), victoryPoints, reconnectSeconds, disconnectPolicy: 'ai' \| 'forfeit', responseSeconds, turnSeconds, aiFill }` |
 | `join` / `leave` | `matchId` | Joining a match that has started makes you a spectator. |
 | `configure` | `matchId`, `patch: { settings?, seats?: [{ index, seat: 'open' \| 'casual' \| 'tactical' \| 'competitive' }] }` | Host only |
 | `start` | `matchId` | Host only |
 | `action` | `matchId`, `action` | An engine `Action`, usually taken from `actions[i].action` |
 
-Server → client: `welcome { guestId, token, name, serverVersion }`, `lobby { matches }`,
-`match { match, seat }`, `state { matchId, view, actions, seat }`, and
-`error { message }`.
+Server → client:
+
+- `welcome { guestId, token, name, serverVersion }`
+- `lobby { matches }`
+- `match { match, seat }`
+- `state { matchId, view, actions, seat, timer }`, where `timer` is
+  `{ playerId, kind: 'turn' | 'response', remainingMs }` or `null`
+- `error { message }`
 
 HTTP: `GET /api/health`, `GET /api/version`, `GET /api/matches`, and `/assets/*` (card and board
 art). Any other path serves the client from `packages/client/dist`.
@@ -111,7 +116,18 @@ player doesn't reconnect within `reconnectSeconds`, the seat is either handed to
 the Tactical AI (`disconnectPolicy: 'ai'`) or the wizard concedes
 (`'forfeit'`). Reconnecting with the same token restores control.
 
-Unanswered counter-spell prompts auto-pass after `responseSeconds`.
+### Timers
+
+- **Turn clock:** a human's whole turn is limited by `turnSeconds` (default
+  120; 0 means no limit). The clock keeps running across that player's actions
+  and other players' prompts during the turn. When it runs out, the server ends
+  Move & Cast and draws as many cards as allowed.
+- **Prompts:** counter-spell, discard, and choice prompts are limited by
+  `responseSeconds` (default 30). Counter prompts pass; discards and choices
+  are resolved the way the Tactical AI would.
+- **Away players:** after `MAX_TIMEOUTS` (3) consecutive timeouts, the player is
+  treated as away and `disconnectPolicy` applies. Any action of their own
+  resets the count.
 
 ### Persistence
 
