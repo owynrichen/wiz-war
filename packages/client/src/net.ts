@@ -20,6 +20,7 @@ export interface MatchSettings {
   reconnectSeconds: number;
   disconnectPolicy: 'ai' | 'forfeit';
   responseSeconds: number;
+  turnSeconds: number;
   aiFill: 'casual' | 'tactical' | 'competitive' | null;
 }
 
@@ -44,6 +45,8 @@ export interface NetState {
   view: GameView | null;
   actions: LegalAction[];
   error: string | null;
+  /** clock for the decision being awaited; deadline in local time */
+  timer: { playerId: string; kind: 'turn' | 'response'; deadline: number } | null;
   /** increments whenever a new state arrives */
   version: number;
 }
@@ -63,6 +66,7 @@ export function useNet() {
     view: null,
     actions: [],
     error: null,
+    timer: null,
     version: 0,
   });
   const wsRef = useRef<WebSocket | null>(null);
@@ -95,7 +99,14 @@ export function useNet() {
           case 'match':
             return { ...s, match: msg.match, seat: msg.seat };
           case 'state':
-            return { ...s, view: msg.view, actions: msg.actions, seat: msg.seat, version: s.version + 1 };
+            return {
+              ...s,
+              view: msg.view,
+              actions: msg.actions,
+              seat: msg.seat,
+              timer: msg.timer ? { playerId: msg.timer.playerId, kind: msg.timer.kind, deadline: Date.now() + msg.timer.remainingMs } : null,
+              version: s.version + 1,
+            };
           case 'error':
             return { ...s, error: msg.message };
           default:

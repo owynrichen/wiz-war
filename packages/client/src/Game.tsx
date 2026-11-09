@@ -2,6 +2,7 @@ import { artFor, CARD_DEFS, step, type Action, type Dir, type GameView, type Leg
 import { useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, targetId, type BoardTarget } from './Board';
+import { Countdown, useSecondsLeft } from './Countdown';
 
 function defOf(view: GameView, cardId: string) {
   const inst = view.cards[cardId];
@@ -182,7 +183,8 @@ export function Game({ st, api }: { st: St; api: Api }) {
         <div className="panel turn">
           <div className="row spread">
             <span>
-              Turn {view.turn.number} · <strong style={{ color: colorHex(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}
+              Turn {view.turn.number} · <strong style={{ color: colorHex(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
+              {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? 'Your turn ends in' : 'Turn time left'} />}
             </span>
             <button className="small" onClick={() => confirm('Leave this match? You will forfeit if the game is in progress.') && api.leave()}>
               Leave
@@ -197,7 +199,10 @@ export function Game({ st, api }: { st: St; api: Api }) {
             </div>
           )}
           {!myTurn && !myDecision && !winner && (
-            <div className="muted small">{pending ? `Waiting for ${view.players.find((p) => p.id === pending.playerId)?.name}…` : `Waiting for ${active?.name}…`}</div>
+            <div className="muted small">
+              {pending ? `Waiting for ${view.players.find((p) => p.id === pending.playerId)?.name}…` : `Waiting for ${active?.name}…`}{' '}
+              {st.timer?.kind === 'response' && <Countdown deadline={st.timer.deadline} label="Time to respond" />}
+            </div>
           )}
           {myTurn && view.turn.phase === 'moveCast' && (
             <div className="row wrap">
@@ -406,7 +411,7 @@ export function Game({ st, api }: { st: St; api: Api }) {
         )}
       </footer>
 
-      {myDecision && <Prompt view={view} actions={actions} api={api} responseSeconds={st.match?.settings.responseSeconds ?? 0} version={st.version} />}
+      {myDecision && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
 
       {winner && (
         <div className="overlay">
@@ -444,20 +449,14 @@ function Log({ view }: { view: GameView }) {
   );
 }
 
-function Prompt({ view, actions, api, responseSeconds, version }: { view: GameView; actions: LegalAction[]; api: Api; responseSeconds: number; version: number }) {
+function Prompt({ view, actions, api, deadline, version }: { view: GameView; actions: LegalAction[]; api: Api; deadline: number | null; version: number }) {
   const d = view.pending[0];
   const me = view.players.find((p) => p.id === d.playerId)!;
   const [sel, setSel] = useState<string[]>([]);
-  const [left, setLeft] = useState(responseSeconds);
+  const left = useSecondsLeft(deadline);
   useEffect(() => {
     setSel([]);
-    setLeft(responseSeconds);
-  }, [version, responseSeconds]);
-  useEffect(() => {
-    if (d.kind !== 'respond' || !responseSeconds) return;
-    const t = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000);
-    return () => clearInterval(t);
-  }, [d.kind, version, responseSeconds]);
+  }, [version]);
 
   if (d.kind === 'respond') {
     const frame = view.stack.find((f) => f.id === d.frameId);
@@ -484,7 +483,7 @@ function Prompt({ view, actions, api, responseSeconds, version }: { view: GameVi
           </div>
           <div className="row end">
             <button className="primary" onClick={() => api.act({ type: 'respond', cardId: null })}>
-              Pass{responseSeconds ? ` (${left}s)` : ''}
+              Pass{left !== null ? ` (${left}s)` : ''}
             </button>
           </div>
         </div>
@@ -495,7 +494,9 @@ function Prompt({ view, actions, api, responseSeconds, version }: { view: GameVi
     return (
       <div className="overlay">
         <div className="panel prompt wide">
-          <h3>Discard {d.count} card(s)</h3>
+          <h3>
+            Discard {d.count} card(s) <Countdown deadline={deadline} label="Time to choose" />
+          </h3>
           <p className="small muted">You are over your hand limit.</p>
           <div className="hand">
             {me.hand?.map((c) => (
@@ -517,7 +518,9 @@ function Prompt({ view, actions, api, responseSeconds, version }: { view: GameVi
   return (
     <div className="overlay">
       <div className="panel prompt wide">
-        <h3>{d.prompt}</h3>
+        <h3>
+          {d.prompt} <Countdown deadline={deadline} label="Time to choose" />
+        </h3>
         <div className="options">
           {d.options.map((o) =>
             view.cards[o.id] ? (
