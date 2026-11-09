@@ -19,7 +19,8 @@
     "e2e": "node packages/client/e2e/play.mjs",
     "coverage": "vitest run --coverage",
     "art:manifest": "tsx tools/art-manifest.ts",
-    "art:check": "tsx tools/art-check.ts"
+    "art:check": "tsx tools/art-check.ts",
+    "a11y": "node packages/client/e2e/a11y.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
