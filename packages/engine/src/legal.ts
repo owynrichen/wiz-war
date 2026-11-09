@@ -1,7 +1,7 @@
-import { castVariants, counterOptions, energyValueOf, itemUseVariants, maxDraw, MODIFIER_KEYS, punchTargets, canAttackNow, treasureGlued, objectGlued } from './engine.js';
+import { astralSquares, castVariants, counterOptions, energyValueOf, itemUseVariants, maxDraw, MODIFIER_KEYS, punchTargets, canAttackNow, treasureGlued, objectGlued } from './engine.js';
 import { checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
 import { activePlayer, cardDef, cardName, player } from './state.js';
-import { variantKey } from './targeting.js';
+import { variantKey, withVisibilityCache } from './targeting.js';
 import type { Action, Dir, GameState, PlayerId } from './types.js';
 
 export interface LegalAction {
@@ -41,7 +41,12 @@ function energyLabel(s: GameState, pid: PlayerId, ids: string[]): string {
   return ` [energy ${total}]`;
 }
 
+/** Legal actions for a player (read-only: does not mutate the state). */
 export function listActions(s: GameState, pid: PlayerId): LegalAction[] {
+  return withVisibilityCache(() => listActionsUncached(s, pid));
+}
+
+function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   if (s.winner) return [];
   const p = player(s, pid);
   if (!p.alive) return [];
@@ -152,6 +157,27 @@ export function listActions(s: GameState, pid: PlayerId): LegalAction[] {
     if (addCard) {
       const pair = bestPair(s, pid, [c, addCard]);
       if (pair) add(pair, [{ cardId: addCard }]);
+    }
+    // Astral Projection: cast from an empty square within 3, offering only targets you can't reach from here
+    const astral = p.hand.find((x) => keyOfCard(s, x) === 'astral-projection');
+    if (astral && cardDef(s, c).range !== 'anywhere') {
+      for (const e of energyChoices(s, pid, [c, astral])) {
+        const base = new Set(castVariants(s, pid, { cardId: c, energyCardIds: e }).map(variantKey));
+        for (const pos of astralSquares(s, p)) {
+          const modifiers = [{ cardId: astral, pos }];
+          for (const v of castVariants(s, pid, { cardId: c, energyCardIds: e, modifiers })) {
+            const key = variantKey(v);
+            if (base.has(key)) continue;
+            base.add(key);
+            out.push({
+              action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds: e, modifiers },
+              label: `${card}: ${v.label}${energyLabel(s, pid, e)} (astral, from ${pos.x},${pos.y})`,
+              kind: 'cast',
+              cardId: c,
+            });
+          }
+        }
+      }
     }
     const atc = p.hand.find((x) => keyOfCard(s, x) === 'around-the-corner');
     if (atc) {

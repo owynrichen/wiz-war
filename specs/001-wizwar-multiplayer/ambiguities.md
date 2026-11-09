@@ -92,10 +92,18 @@ All cards flagged during transcription were re-checked against the scans:
     copy.
 - "Powerthirst" image files hold the card **Powerthrust**. The card name is used.
 
+## Astral Projection
+
+Astral Projection works as a modifier on another spell: discard it to cast the
+spell from an empty square within 3 (orthogonal distance, ignoring walls). The
+caster doesn't move.
+
+To keep the option list small, only targets that can't be reached from the
+caster's own square are offered. Cards with "anywhere" range gain nothing, so
+they get no astral options.
+
 ## v1 simplifications (deferred)
 
-- **Astral Projection** can't be played as a modifier; it can still be used for
-  its energy or discarded.
 - **Extra Arms** doesn't support "pick up all items for 1 movement point".
   Other passive effects (items don't count against hand size, punching everyone
   in reach, picking up treasure without ending the turn) are implemented.
