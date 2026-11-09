@@ -522,6 +522,14 @@
       "approval": null
     },
     {
+      "id": "mentalism-absorb-spell",
+      "kind": "card",
+      "image": "assets/cards/Mutation/Absorb Spell.png",
+      "source": "scan",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
       "id": "mentalism-add",
       "kind": "card",
       "image": "assets/cards/Mentalism/Add.png",
@@ -549,14 +557,6 @@
       "id": "mentalism-energy-4",
       "kind": "card",
       "image": "assets/cards/Mentalism/Energy 4.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null
-    },
-    {
-      "id": "mentalism-featherweight",
-      "kind": "card",
-      "image": "assets/cards/Mentalism/Featherweight.png",
       "source": "scan",
       "status": "placeholder",
       "approval": null
@@ -645,14 +645,6 @@
       "id": "mentalism-thought-steal",
       "kind": "card",
       "image": "assets/cards/Mentalism/Thought Steal.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null
-    },
-    {
-      "id": "mutation-absorb-spell",
-      "kind": "card",
-      "image": "assets/cards/Mutation/Absorb Spell.png",
       "source": "scan",
       "status": "placeholder",
       "approval": null

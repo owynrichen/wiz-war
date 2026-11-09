@@ -28,6 +28,9 @@ export interface CardImpl {
   counterVariants?(ctx: CastCtx, frame: Frame): Variant[];
   /** Whether a frame of this card is an attack (default: card type === 'attack'). */
   isAttack?(frame: Frame): boolean;
+  /** Whether a frame is a line-of-sight effect, when that differs from the card's range icon
+   * (e.g. Stone Spikes are thrown at a target in LOS although the spell itself targets the caster). */
+  los?(frame: Frame): boolean;
   /** Area attack without a single wizard target (Shield may still respond). */
   area?: boolean;
   /** Mundane actions cannot be countered. */
