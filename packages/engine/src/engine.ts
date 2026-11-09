@@ -418,7 +418,7 @@ export function startTurn(s: GameState) {
   for (const e of [...s.effects]) {
     if (e.casterId !== p.id || e.tokens === null || !s.effects.includes(e)) continue;
     e.tokens -= 1;
-    if (e.tokens <= 0) endEffect(s, e.id);
+    if (e.tokens <= 0) endEffect(s, e.id, 'expired');
   }
   if (p.stun > 0) {
     p.stun -= 1;
@@ -507,7 +507,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
   if (hom) {
     hom.data.life = (hom.data.life ?? hom.energy) - amount;
     log(s, 'homunculus', `${t.name}'s Homunculus leaps into the path!`, pid);
-    if (hom.data.life <= 0) endEffect(s, hom.id);
+    if (hom.data.life <= 0) endEffect(s, hom.id, 'destroyed');
     if (!unevadable) return 0;
   }
   if (evades(s, f, pid, unevadable)) {
@@ -739,7 +739,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
           break;
         }
         const m = maintainedBy(s, p.id)[0];
-        if (m) endEffect(s, m.id);
+        if (m) endEffect(s, m.id, 'to make room');
         else if (p.items.length) dropItem(s, p, p.items[0]);
         else break;
       }
@@ -879,7 +879,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (activePlayer(s).id !== p.id) fail('Not your turn');
       const e = s.effects.find((x) => x.id === a.effectId);
       if (!e || e.casterId !== p.id) fail('Not your spell');
-      endEffect(s, e.id);
+      endEffect(s, e.id, 'ended by caster');
       break;
     }
     case 'endMoveCast':

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, targetId, type BoardTarget } from './Board';
 import { Countdown, useSecondsLeft } from './Countdown';
+import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
 
 function defOf(view: GameView, cardId: string) {
   const inst = view.cards[cardId];
@@ -211,6 +212,20 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
               {st.timer?.kind === 'response' && <Countdown deadline={st.timer.deadline} label="Time to respond" />}
             </div>
           )}
+          {me && (expiringSoon(view, me).length > 0 || recentlyEnded(view, me).length > 0) && !winner && (
+            <div className="spell-notes small">
+              {expiringSoon(view, me).length > 0 && (
+                <div title="One duration token is removed at the start of your turn; spells with none left end.">
+                  ⌛ Ends at the start of your next turn: {expiringSoon(view, me).map((e) => defOf(view, e.cardId)?.name).join(', ')}
+                </div>
+              )}
+              {recentlyEnded(view, me).map((x) => (
+                <div key={x.seq} className="muted">
+                  ✓ {x.text}
+                </div>
+              ))}
+            </div>
+          )}
           {myTurn && view.turn.phase === 'moveCast' && (
             <div className="row wrap">
               {actions
@@ -334,7 +349,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
                     {seat?.kind === 'human' && !seat.connected && ' · disconnected'}
                     {seat?.aiTakeover && ' (AI controlling)'}
                   </div>
-                  {(p.items.length > 0 || view.effects.some((e) => e.casterId === p.id)) && (
+                  {(p.items.length > 0 || view.effects.some((e) => e.casterId === p.id || (e.target.kind === 'wizard' && e.target.playerId === p.id))) && (
                     <div className="small inplay">
                       {p.items.map((c) => (
                         <span key={c} className="tag item" title={defOf(view, c)?.text}>
@@ -344,9 +359,15 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
                       {view.effects
                         .filter((e) => e.casterId === p.id)
                         .map((e) => (
-                          <span key={e.id} className="tag spell" title={defOf(view, e.cardId)?.text}>
-                            {defOf(view, e.cardId)?.name}
-                            {e.tokens !== null && ` (${e.tokens})`}
+                          <span key={e.id} className={`tag spell ${e.tokens === 1 ? 'expiring' : ''}`} title={effectTooltip(view, e, me)}>
+                            {defOf(view, e.cardId)?.name} · {durationShort(e)}
+                          </span>
+                        ))}
+                      {view.effects
+                        .filter((e) => e.casterId !== p.id && e.target.kind === 'wizard' && e.target.playerId === p.id)
+                        .map((e) => (
+                          <span key={e.id} className="tag affected" title={effectTooltip(view, e, me)}>
+                            ⚠ {defOf(view, e.cardId)?.name} (by {view.players.find((x) => x.id === e.casterId)?.name}) · {durationShort(e)}
                           </span>
                         ))}
                     </div>
@@ -408,16 +429,9 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
                     className={`small ${actions.some((a) => a.cardId === e.cardId && a.kind === 'use') ? 'usable' : ''}`}
                     onClick={() => actions.some((a) => a.cardId === e.cardId && a.kind === 'use') && setSelected(e.cardId)}
                   />
-                  {e.tokens !== null && (
-                    <span className="tokens" title={`Maintained spell: ends at the start of your turn when its last token is removed (${e.tokens} turn${e.tokens === 1 ? '' : 's'} left). It counts toward your hand size until then.`}>
-                      {e.tokens}
-                    </span>
-                  )}
-                  {e.tokens === null && (
-                    <span className="tokens perm" title="Permanent spell: stays in play until you end it, it is dispelled, or you die. It counts toward your hand size.">
-                      ∞
-                    </span>
-                  )}
+                  <span className={`tokens ${e.tokens === null ? 'perm' : ''} ${e.tokens === 1 ? 'expiring' : ''}`} title={effectTooltip(view, e, me)}>
+                    {e.tokens === null ? '∞' : e.tokens}
+                  </span>
                   {actions.some((a) => a.action.type === 'endEffect' && a.action.effectId === e.id) && (
                     <button className="small end-effect" onClick={() => run({ type: 'endEffect', effectId: e.id })}>
                       End

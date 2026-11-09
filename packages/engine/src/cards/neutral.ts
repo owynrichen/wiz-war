@@ -249,7 +249,7 @@ register('dispel', {
       .filter((e) => cardDef(ctx.s, e.cardId).type !== 'item')
       .map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, `Dispel ${targetLabel(ctx.s, { kind: 'effect', effectId: e.id })}`)),
   resolve: (s, f) => {
-    if (f.target.kind === 'effect') endEffect(s, f.target.effectId);
+    if (f.target.kind === 'effect') endEffect(s, f.target.effectId, 'dispelled');
   },
 });
 
@@ -274,7 +274,7 @@ register(
     'flood',
     (s) => {
       log(s, 'global', 'The labyrinth floods!');
-      for (const e of [...s.effects]) if (cardDef(s, e.cardId).traits.includes('Fire') && s.effects.includes(e)) endEffect(s, e.id);
+      for (const e of [...s.effects]) if (cardDef(s, e.cardId).traits.includes('Fire') && s.effects.includes(e)) endEffect(s, e.id, 'washed away');
       for (const fr of s.stack) if (fr.cardId && cardDef(s, fr.cardId).traits.includes('Fire')) fr.canceled = true;
       for (const p of s.players) for (const c of [...p.items]) if (cardDef(s, c).traits.includes('Fire')) loseItemToDiscard(s, p, c);
       for (const p of s.players) if (p.alive) waterAffects(s, p.id);
@@ -631,8 +631,8 @@ export function rotateSector(s: GameState, index: number, rot: number) {
           return inSector({ x, y }, o) || inSector({ x: x - 1, y }, o);
         })();
     if (!touches || moved[e.key]) continue;
-    if (e.createdBy) endEffect(s, e.createdBy);
-    if (e.overlayBy) endEffect(s, e.overlayBy);
+    if (e.createdBy) endEffect(s, e.createdBy, 'destroyed');
+    if (e.overlayBy) endEffect(s, e.overlayBy, 'destroyed');
     const cur = s.board.edges[e.key];
     if (cur.destroyed) {
       cur.kind = 'wall';

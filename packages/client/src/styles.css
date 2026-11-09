@@ -610,6 +610,20 @@ label.file input {
 .tag.spell {
   background: #2a3550;
 }
+.tag.spell.expiring,
+.tokens.expiring {
+  outline: 1px dashed var(--accent-2);
+}
+.tag.affected {
+  background: #4a1f1f;
+}
+.spell-notes {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-left: 3px solid var(--accent);
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
 
 .log {
   flex: 1;

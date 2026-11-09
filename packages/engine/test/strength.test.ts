@@ -59,3 +59,39 @@ describe('Strength doubling', () => {
     expect(P(s, 'p1').life).toBe(11);
   });
 });
+
+describe('spell end reasons', () => {
+  const ends = (s: any) => s.log.filter((l: any) => l.type === 'end');
+
+  it('logs why a spell ended, with metadata for the client', () => {
+    const s = setup();
+    clearWalls(s);
+    place(s, 'p1', { x: 8, y: 2 });
+    const str = give(s, 'p0', 'mutation-strength');
+    act(s, 'p0', { type: 'cast', cardId: str, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    endTurn(s, 'p0');
+    endTurn(s, 'p1');
+    const e = ends(s).at(-1);
+    expect(e.text).toBe("P0's Strength ends (expired).");
+    expect(e.data).toMatchObject({ reason: 'expired', cardId: str, targetId: 'p0' });
+
+    const wall = give(s, 'p0', 'cantrip-create-wall');
+    act(s, 'p0', { type: 'cast', cardId: wall, target: { kind: 'edge', key: 'v:4,1' } });
+    pass(s);
+    const d = give(s, 'p0', 'cantrip-dispel');
+    act(s, 'p0', { type: 'cast', cardId: d, target: { kind: 'effect', effectId: s.effects[0].id } });
+    pass(s);
+    expect(ends(s).at(-1).text).toBe("P0's Create Wall ends (dispelled).");
+
+    const ac = give(s, 'p0', 'alchemy-acid-bath');
+    act(s, 'p0', { type: 'endMoveCast' });
+    act(s, 'p0', { type: 'draw', count: 0 });
+    act(s, 'p1', { type: 'endMoveCast' });
+    act(s, 'p1', { type: 'draw', count: 0 });
+    act(s, 'p0', { type: 'cast', cardId: ac, target: { kind: 'wizard', playerId: 'p1' } });
+    pass(s);
+    act(s, 'p0', { type: 'endEffect', effectId: s.effects[0].id });
+    expect(ends(s).at(-1)).toMatchObject({ text: "P0's Acid Bath ends (ended by caster).", data: { targetId: 'p1' } });
+  });
+});
