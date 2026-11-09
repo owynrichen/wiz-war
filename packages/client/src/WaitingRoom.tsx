@@ -90,7 +90,18 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
             </select>
           </label>
           <label>
-            If a player disconnects
+            Turn time limit
+            <select disabled={!host} value={s.turnSeconds} onChange={(e) => set({ turnSeconds: Number(e.target.value) })}>
+              <option value={0}>No limit</option>
+              {[60, 90, 120, 180, 300].map((n) => (
+                <option key={n} value={n}>
+                  {n / 60 >= 1 && n % 60 === 0 ? `${n / 60} min` : `${n} s`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            If a player disconnects or is away
             <select disabled={!host} value={s.disconnectPolicy} onChange={(e) => set({ disconnectPolicy: e.target.value })}>
               <option value="ai">AI takes over</option>
               <option value="forfeit">Wizard forfeits</option>
