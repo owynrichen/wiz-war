@@ -88,8 +88,14 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 - **Carried items and maintained spells** are shown to the right of your hand.
   Click one to use it, or click **End** to end a maintained spell.
 - **Counter spells:** when you are attacked, or someone picks up your treasure,
-  a prompt lists your possible responses. If you don't answer within 30 seconds
-  (configurable), the prompt passes automatically.
+  a prompt lists your possible responses. If you don't answer within 30 seconds,
+  the prompt passes automatically. Discard and choice prompts are resolved for
+  you the same way.
+- **Turn timer:** each turn has a clock, 2 minutes by default (the host can
+  change it or turn it off). When it runs out, your turn ends and you draw as
+  many cards as allowed. After 3 timeouts in a row you're treated as away, and
+  the match's disconnect policy applies: the AI takes over, or your wizard
+  forfeits.
 - **Discard & Draw:** click cards to mark them for discard, then choose how many
   cards to draw.
 
