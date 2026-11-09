@@ -1,0 +1,6 @@
+# Caddy obtains and renews a TLS certificate for $DOMAIN automatically
+# and proxies HTTP + WebSockets to the game server.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy game:3000
+}

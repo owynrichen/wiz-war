@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1
+# Wiz-War game server + web client.
+# Build:  docker build --build-arg APP_VERSION="$(node scripts/version.mjs)" -t wizwar .
+# Run:    docker run -p 3000:3000 -v wizwar-data:/data wizwar
+
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/engine/package.json packages/engine/
+COPY packages/ai/package.json packages/ai/
+COPY packages/server/package.json packages/server/
+COPY packages/client/package.json packages/client/
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY scripts scripts
+COPY data data
+COPY packages packages
+ARG APP_VERSION=0.0.0+docker
+ENV APP_VERSION=${APP_VERSION}
+RUN npm run build \
+  && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
+  && rm -rf packages/*/test packages/client/e2e packages/client/src
+
+FROM node:22-bookworm-slim
+ARG APP_VERSION=0.0.0+docker
+ENV NODE_ENV=production \
+    PORT=3000 \
+    DATA_DIR=/data \
+    APP_VERSION=${APP_VERSION}
+WORKDIR /app
+COPY --from=build /app/package.json /app/tsconfig.base.json ./
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/scripts scripts
+COPY --from=build /app/data data
+COPY --from=build /app/packages packages
+# Card and board images (scans: private/dev use only, see docs/release/licensing-review.md)
+COPY assets assets
+RUN mkdir -p /data && chown node:node /data
+USER node
+EXPOSE 3000
+VOLUME ["/data"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node_modules/.bin/tsx", "packages/server/src/main.ts"]

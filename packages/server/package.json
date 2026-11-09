@@ -11,7 +11,10 @@
   "dependencies": {
     "@wizwar/engine": "0.1.0",
     "@wizwar/ai": "0.1.0",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "tsx": "^4.19.2"
   },
-  "devDependencies": { "@types/ws": "^8.5.13" }
+  "devDependencies": {
+    "@types/ws": "^8.5.13"
+  }
 }
