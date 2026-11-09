@@ -1,0 +1,15 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+var
+.beads
+.opencode
+.specify
+.claude
+.github
+docs
+specs
+tools
+*.md
+!packages/**/*.md

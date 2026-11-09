@@ -43,6 +43,11 @@ npm run e2e        # browser smoke test: plays a full game vs AI (server must be
 npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
 ```
 
+### Deploying
+
+To run on a VM with Docker and automatic HTTPS, use
+`DOMAIN=your.host ./deploy/deploy.sh`. See [docs/deploy.md](docs/deploy.md).
+
 ### Versioning
 
 Every commit has its own version, so there's nothing to bump by hand. The
