@@ -70,6 +70,31 @@ The spike and the extraction must be done before the following tasks:
 - **Accessibility and tests** [wiz-war-7cc.11]: keyboard play, plus a
   Playwright E2E game and visual snapshots in 3D mode.
 
+## 1c. 3D models & animation: tabletop presentation [wiz-war-8ew]
+
+This comes after the 3D game UI epic. It replaces the procedural 3D shapes
+with modeled, animated pieces styled after the card and board art, so the 3D
+view feels like the physical tabletop game: painted miniatures on coloured
+bases, chunky tokens, a wooden table, and warm lighting.
+
+**Who does what:** engineering can build the pipeline, the animation and
+lighting code, and stand-in models. The final sculpted models need a 3D artist
+or an approved asset source, under the same licensing rules as the 2D art
+(wiz-war-830.1, wiz-war-830.3).
+
+Tasks:
+- 3D art direction and model style guide
+- model pipeline: glTF with Meshopt and KTX2 compression, lazy loading, art
+  manifest entries, and size budgets
+- wizard miniatures with idle, walk, cast, hit, and death animations
+- transformed-form models
+- treasure, trap, and item models
+- created-object models
+- spell effects
+- tabletop presentation: table, thick tiles, lighting, dice, life dials
+- performance work: level of detail and instancing
+- art approval for models (FR-004)
+
 ## 2. UX & presentation
 
 - **Clearer spell lifecycle** [wiz-war-3e3.1]: show duration on hover, show
