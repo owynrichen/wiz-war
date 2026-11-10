@@ -3,29 +3,8 @@ import { useMemo } from 'react';
 
 export const CELL = 64;
 
-export type BoardTarget =
-  | { kind: 'square'; pos: Pos }
-  | { kind: 'wizard'; playerId: string }
-  | { kind: 'edge'; key: string }
-  | { kind: 'object'; objectId: string }
-  | { kind: 'treasure'; treasureId: string };
-
-export function targetId(t: Target | BoardTarget): string | null {
-  switch (t.kind) {
-    case 'square':
-      return `sq:${t.pos.x},${t.pos.y}`;
-    case 'wizard':
-      return `wz:${t.playerId}`;
-    case 'edge':
-      return `ed:${t.key}`;
-    case 'object':
-      return `ob:${t.objectId}`;
-    case 'treasure':
-      return `tr:${t.treasureId}`;
-    default:
-      return null;
-  }
-}
+export { targetId, type BoardTarget } from './interaction';
+import { targetId, type BoardTarget } from './interaction';
 
 const COLOR_HEX: Record<string, string> = {
   red: '#d33b2c',
