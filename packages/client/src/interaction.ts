@@ -1,0 +1,132 @@
+// Renderer-agnostic interaction logic shared by the 2D and 3D game views (wiz-war-7cc.2).
+// Pure functions only: no React, no DOM, so they can be unit-tested against real engine states.
+import { step, type BoardState, type Dir, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
+
+/** Board-clickable things. */
+export type BoardTarget =
+  | { kind: 'square'; pos: Pos }
+  | { kind: 'wizard'; playerId: string }
+  | { kind: 'edge'; key: string }
+  | { kind: 'object'; objectId: string }
+  | { kind: 'treasure'; treasureId: string };
+
+/** Stable id for a target, shared by highlights and click matching (null when not on the board). */
+export function targetId(t: Target | BoardTarget): string | null {
+  switch (t.kind) {
+    case 'square':
+      return `sq:${t.pos.x},${t.pos.y}`;
+    case 'wizard':
+      return `wz:${t.playerId}`;
+    case 'edge':
+      return `ed:${t.key}`;
+    case 'object':
+      return `ob:${t.objectId}`;
+    case 'treasure':
+      return `tr:${t.treasureId}`;
+    default:
+      return null;
+  }
+}
+
+const actionTarget = (a: LegalAction): Target | undefined => (a.action as { target?: Target }).target;
+const energyIds = (a: LegalAction): string[] => (a.action as { energyCardIds?: string[] }).energyCardIds ?? [];
+export const isAstral = (a: LegalAction) => !!(a.action as { modifiers?: { pos?: Pos }[] }).modifiers?.some((m) => m.pos);
+
+/** A pending choice whose options are all squares is answered by clicking the board. */
+export function squareChoiceOf(view: GameView, me: string | null) {
+  const d = view.pending[0];
+  if (!d || d.playerId !== me || d.kind !== 'choice' || !d.options.length) return null;
+  return d.options.every((o) => /^\d+,\d+$/.test(o.id)) ? d : null;
+}
+
+/** Actions the board should offer: the selected card's casts/uses, or punches and pick-ups. */
+export function candidateActions(actions: LegalAction[], selected: string | null, deciding: boolean): LegalAction[] {
+  if (deciding) return [];
+  if (selected) return actions.filter((a) => a.cardId === selected && (a.kind === 'cast' || a.kind === 'use' || a.kind === 'item'));
+  return actions.filter((a) => a.kind === 'punch' || a.kind === 'pickup');
+}
+
+/** Astral Projection: show either direct casts or astral casts (direct when both exist, unless asked). */
+export function splitByOrigin(cands: LegalAction[], astralMode: boolean) {
+  const hasAstral = cands.some(isAstral);
+  const hasDirect = cands.some((a) => !isAstral(a));
+  const useAstral = hasAstral && (astralMode || !hasDirect);
+  return { hasAstral, hasDirect, useAstral, actions: cands.filter((a) => isAstral(a) === useAstral) };
+}
+
+/** Distinct energy-boost options among actions, keyed by the joined energy card ids ('' = no boost). */
+export function energyOptions(actions: LegalAction[], nameOf: (cardId: string) => string): Map<string, string> {
+  const keys = new Map<string, string>();
+  for (const a of actions) {
+    const ids = energyIds(a);
+    const k = ids.join(',');
+    if (!keys.has(k)) keys.set(k, ids.length ? ids.map(nameOf).join(' + ') : 'No boost');
+  }
+  return keys;
+}
+
+export function filterByEnergy(actions: LegalAction[], key: string): LegalAction[] {
+  const want = key ? key.split(',') : [];
+  return actions.filter((a) => !('energyCardIds' in a.action) || energyIds(a).join(',') === want.join(','));
+}
+
+/** Target ids to highlight for the given actions (or the open squares of a square choice). */
+export function highlightsFor(actions: LegalAction[], squareChoice: { options: { id: string }[] } | null, picked: string[]): Set<string> {
+  const h = new Set<string>();
+  if (squareChoice) {
+    for (const o of squareChoice.options) if (!picked.includes(o.id)) h.add(`sq:${o.id}`);
+    return h;
+  }
+  for (const a of actions) {
+    const t = actionTarget(a);
+    const id = t && targetId(t);
+    if (id) h.add(id);
+    if (a.action.type === 'pickUp') {
+      if (a.action.treasureId) h.add(`tr:${a.action.treasureId}`);
+      if (a.action.objectId) h.add(`ob:${a.action.objectId}`);
+    }
+  }
+  return h;
+}
+
+/** Destination square ("x,y") -> direction, for the legal move actions. */
+export function moveSquaresFor(actions: LegalAction[], board: BoardState, from: Pos | null): Map<string, Dir> {
+  const m = new Map<string, Dir>();
+  if (!from) return m;
+  for (const a of actions) {
+    if (a.action.type !== 'move') continue;
+    const s = step(board, from, a.action.dir);
+    if (s) m.set(`${s.to.x},${s.to.y}`, a.action.dir);
+  }
+  return m;
+}
+
+/** Actions that a click on `t` would perform. A click on a square also matches wizards standing there. */
+export function matchesForTarget(actions: LegalAction[], t: BoardTarget, view: GameView): LegalAction[] {
+  const id = targetId(t);
+  let matches = actions.filter((a) => {
+    const tt = actionTarget(a);
+    if (tt && targetId(tt) === id) return true;
+    if (a.action.type === 'pickUp')
+      return (t.kind === 'treasure' && a.action.treasureId === t.treasureId) || (t.kind === 'object' && a.action.objectId === t.objectId);
+    return false;
+  });
+  if (!matches.length && t.kind === 'square') {
+    const wz = view.players.filter((p) => p.alive && p.pos.x === t.pos.x && p.pos.y === t.pos.y).map((p) => `wz:${p.id}`);
+    matches = actions.filter((a) => {
+      const tt = actionTarget(a);
+      return !!tt && wz.includes(targetId(tt) ?? '');
+    });
+  }
+  return matches;
+}
+
+/** Actions with no board target (listed as buttons instead). */
+export function untargeted(actions: LegalAction[]): LegalAction[] {
+  return actions.filter((a) => {
+    const t = actionTarget(a);
+    return !t || !targetId(t);
+  });
+}
+
+export const KEY_DIRS: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W', w: 'N', d: 'E', s: 'S', a: 'W' };

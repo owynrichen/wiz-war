@@ -1,7 +1,8 @@
 import { artFor, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
-import { Board, colorHex, colorText, targetId, type BoardTarget } from './Board';
+import { Board, colorHex, colorText } from './Board';
+import { useGameInteraction } from './useGameInteraction';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
 
@@ -25,177 +26,52 @@ export function CardImg({ view, cardId, className, onClick, title }: { view: Gam
   );
 }
 
-function sameEnergy(a: string[] | undefined, b: string[] | undefined) {
-  return (a ?? []).join(',') === (b ?? []).join(',');
-}
-
-function actionCard(a: LegalAction): string | undefined {
-  return a.cardId;
-}
-
 export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matchId: string) => void }) {
   const view = st.view!;
   const me = st.seat;
-  const mine = view.players.find((p) => p.id === me) ?? null;
   const actions = st.actions;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [energy, setEnergy] = useState<string | null>(null);
-  const [astralMode, setAstralMode] = useState(false);
-  const [menu, setMenu] = useState<LegalAction[] | null>(null);
-  const [discardSel, setDiscardSel] = useState<string[]>([]);
-
-  // reset selection whenever the state changes
-  useEffect(() => {
-    setMenu(null);
-    if (selected && !actions.some((a) => a.cardId === selected)) setSelected(null);
-    setDiscardSel((d) => d.filter((c) => mine?.hand?.includes(c)));
-  }, [st.version]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const pending = view.pending[0];
-  const myDecision = pending && pending.playerId === me;
-  // choices whose options are all board squares are made by clicking the board
-  const squareChoice = myDecision && pending.kind === 'choice' && pending.options.length > 0 && pending.options.every((o) => /^\d+,\d+$/.test(o.id)) ? pending : null;
-  const [picked, setPicked] = useState<string[]>([]);
-  useEffect(() => setPicked([]), [st.version]);
-  const active = view.players[view.turn.active];
-  const myTurn = active?.id === me && !pending && view.stack.length === 0;
-
-  // actions relevant to the current selection
-  const candidates = useMemo(() => {
-    if (myDecision) return [];
-    if (selected) {
-      return actions.filter((a) => actionCard(a) === selected && (a.kind === 'cast' || a.kind === 'use' || a.kind === 'item'));
-    }
-    return actions.filter((a) => a.kind === 'punch' || a.kind === 'pickup');
-  }, [actions, selected, myDecision]);
-
-  const isAstral = (a: LegalAction) => !!(a.action as any).modifiers?.some((m: any) => m.pos);
-  const hasAstral = candidates.some(isAstral);
-  const hasDirect = candidates.some((a) => !isAstral(a));
-  const useAstral = hasAstral && (astralMode || !hasDirect);
-  const originFiltered = candidates.filter((a) => isAstral(a) === useAstral);
-
-  const energyKeys = useMemo(() => {
-    const keys = new Map<string, string>();
-    for (const a of originFiltered) {
-      const ids = (a.action as any).energyCardIds as string[] | undefined;
-      const k = (ids ?? []).join(',');
-      if (!keys.has(k)) keys.set(k, ids && ids.length ? ids.map((c) => defOf(view, c)?.name ?? '?').join(' + ') : 'No boost');
-    }
-    return keys;
-  }, [originFiltered, view]);
-  const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
-  const filtered = originFiltered.filter((a) => sameEnergy((a.action as any).energyCardIds, energyKey ? energyKey.split(',') : []) || !('energyCardIds' in a.action));
-
-  const highlights = useMemo(() => {
-    const h = new Set<string>();
-    if (squareChoice) {
-      for (const o of squareChoice.options) if (!picked.includes(o.id)) h.add(`sq:${o.id}`);
-      return h;
-    }
-    for (const a of filtered) {
-      const t = (a.action as any).target;
-      if (t) {
-        const id = targetId(t);
-        if (id) h.add(id);
-      }
-      if (a.action.type === 'pickUp') {
-        const act = a.action;
-        if (act.treasureId) h.add(`tr:${act.treasureId}`);
-        if (act.objectId) h.add(`ob:${act.objectId}`);
-      }
-    }
-    return h;
-  }, [filtered, squareChoice, picked]);
-
-  const moveSquares = useMemo(() => {
-    const m = new Map<string, Dir>();
-    if (selected || !myTurn || !mine) return m;
-    for (const a of actions) {
-      if (a.action.type !== 'move') continue;
-      const s = step(view.board, mine.pos, a.action.dir);
-      if (s) m.set(`${s.to.x},${s.to.y}`, a.action.dir);
-    }
-    return m;
-  }, [actions, selected, myTurn, mine, view.board]);
-
-  const run = (a: Action) => {
-    api.act(a);
-    setMenu(null);
-    if (a.type === 'cast' || a.type === 'useItem') setSelected(null);
-  };
-
-  const onTarget = (t: BoardTarget) => {
-    if (squareChoice) {
-      if (t.kind !== 'square') return;
-      const id = `${t.pos.x},${t.pos.y}`;
-      if (!squareChoice.options.some((o) => o.id === id)) return;
-      const pick = squareChoice.pick ?? 1;
-      if (pick === 1) return run({ type: 'choose', optionIds: [id] });
-      setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < pick ? [...p, id] : p));
-      return;
-    }
-    if (t.kind === 'square' && !selected) {
-      const dir = moveSquares.get(`${t.pos.x},${t.pos.y}`);
-      if (dir) return run({ type: 'move', dir });
-    }
-    const id = targetId(t);
-    let matches = filtered.filter((a) => {
-      const tt = (a.action as any).target;
-      if (tt && targetId(tt) === id) return true;
-      if (a.action.type === 'pickUp') return (t.kind === 'treasure' && a.action.treasureId === t.treasureId) || (t.kind === 'object' && a.action.objectId === t.objectId);
-      return false;
-    });
-    // clicking a wizard's square also counts as targeting the square / wizard there
-    if (!matches.length && t.kind === 'square') {
-      const wz = view.players.filter((p) => p.alive && p.pos.x === t.pos.x && p.pos.y === t.pos.y).map((p) => `wz:${p.id}`);
-      matches = filtered.filter((a) => {
-        const tt = (a.action as any).target;
-        return tt && wz.includes(targetId(tt) ?? '');
-      });
-    }
-    if (matches.length === 1) run(matches[0].action);
-    else if (matches.length > 1) setMenu(matches);
-  };
-
-  // keyboard movement
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      const dirs: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W', w: 'N', d: 'E', s: 'S', a: 'W' };
-      const d = dirs[e.key];
-      if (d && actions.some((a) => a.action.type === 'move' && a.action.dir === d)) {
-        e.preventDefault();
-        api.act({ type: 'move', dir: d });
-      }
-      if (e.key === 'Escape') {
-        setSelected(null);
-        setMenu(null);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [actions, api]);
+  const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
+  const {
+    mine,
+    pending,
+    myDecision,
+    myTurn,
+    active,
+    squareChoice,
+    selected,
+    setSelected,
+    energyKeys,
+    energyKey,
+    setEnergy,
+    menu,
+    setMenu,
+    discardSel,
+    setDiscardSel,
+    picked,
+    setPicked,
+    highlights,
+    onTarget,
+    run,
+    filtered,
+    nonTargeted,
+  } = ix;
+  const { hasAstral, hasDirect, useAstral, setMode: setAstralMode } = ix.astral;
 
   const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
   const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
   const phaseText =
     view.turn.phase === 'moveCast' ? 'Move & Cast' : view.turn.phase === 'discardDraw' ? 'Discard & Draw' : view.turn.phase === 'over' ? 'Game over' : 'Time passes';
 
-  const nonTargeted = filtered.filter((a) => {
-    const t = (a.action as any).target;
-    return !t || !targetId(t);
-  });
 
   return (
     <main className="game">
       <section className="board-wrap">
         {use3D ? (
           <Suspense fallback={<div className="center muted">Loading 3D board…</div>}>
-            <Board3D view={view} highlights={highlights} moveSquares={squareChoice ? new Set(picked) : new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+            <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
           </Suspense>
         ) : (
-          <Board view={view} highlights={highlights} moveSquares={squareChoice ? new Set(picked) : new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+          <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
         )}
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
@@ -450,9 +326,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
                 onClick={() => {
                   if (inDiscard) setDiscardSel((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]));
                   else if (usable) {
-                    setSelected(selected === c ? null : c);
-                    setEnergy(null);
-                    setAstralMode(false);
+                    ix.selectCard(selected === c ? null : c);
                   }
                 }}
               />
