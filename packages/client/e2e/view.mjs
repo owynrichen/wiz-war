@@ -1,0 +1,37 @@
+// 2D/3D view toggle: switching, persistence, URL override and lazy loading of the 3D chunk.
+// Usage: BASE=http://localhost:3000 node e2e/view.mjs
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const context = await browser.newContext({ viewport: { width: 1300, height: 850 } });
+const page = await context.newPage();
+const errors = [];
+const chunks = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('request', (r) => r.url().includes('Board3D') && chunks.push(r.url()));
+const fail = (msg) => {
+  errors.push(msg);
+};
+
+await page.goto(base);
+await page.getByRole('button', { name: 'Create match' }).click();
+await page.getByRole('button', { name: 'Start match' }).click();
+await page.locator('svg.board').waitFor();
+if (chunks.length) fail('3D chunk loaded while in 2D view');
+
+await page.getByRole('button', { name: '3D', exact: true }).click();
+await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
+if (!chunks.length) fail('3D chunk was not loaded on demand');
+if ((await page.getByRole('button', { name: '3D', exact: true }).getAttribute('aria-pressed')) !== 'true') fail('3D button not pressed');
+
+await page.reload();
+await page.locator('.board3d canvas').waitFor({ timeout: 30000 }).catch(() => fail('3D choice did not persist across reload'));
+
+await page.goto(`${base}/?view=2d`);
+await page.locator('svg.board').waitFor({ timeout: 30000 }).catch(() => fail('?view=2d did not override'));
+
+const result = { chunksLoaded: chunks.length, errors };
+console.log(JSON.stringify(result));
+await browser.close();
+if (errors.length) process.exit(1);

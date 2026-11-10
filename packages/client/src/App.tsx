@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
+import { useViewMode } from './viewMode';
 import { Lobby } from './Lobby';
 import { WaitingRoom } from './WaitingRoom';
 import { Game } from './Game';
@@ -8,6 +9,7 @@ import { ReplayViewer, type ReplaySource } from './Replay';
 
 export function App() {
   const { st, api } = useNet();
+  const viewMode = useViewMode();
   const [replay, setReplay] = useState<ReplaySource | null>(() => {
     const id = new URLSearchParams(location.search).get('replay');
     return id ? { matchId: id } : null;
@@ -25,9 +27,9 @@ export function App() {
     }
   }, [st.guestId]); // eslint-disable-line react-hooks/exhaustive-deps
   let body;
-  if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} />;
+  if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
   else if (!st.guestId) body = <div className="center muted">{st.connected ? 'Entering the labyrinth…' : 'Connecting to server…'}</div>;
-  else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} />;
+  else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} />;
   else if (st.match) body = <WaitingRoom st={st} api={api} />;
   else body = <Lobby st={st} api={api} onReplay={setReplay} />;
   return (
@@ -35,6 +37,20 @@ export function App() {
       <header className="topbar">
         <h1>Wiz-War</h1>
         <span className="muted small">{st.connected ? `Playing as ${st.name}` : 'Reconnecting…'}</span>
+        <div className="view-toggle" role="group" aria-label="Board view">
+          {(['2d', '3d'] as const).map((m) => (
+            <button
+              key={m}
+              className={`chip ${viewMode.mode === m ? 'on' : ''}`}
+              aria-pressed={viewMode.mode === m}
+              disabled={m === '3d' && !viewMode.canUse3D}
+              title={m === '3d' && !viewMode.canUse3D ? 'Your browser does not support WebGL, so the 3D board is unavailable.' : `Show the ${m.toUpperCase()} board`}
+              onClick={() => viewMode.setMode(m)}
+            >
+              {m.toUpperCase()}
+            </button>
+          ))}
+        </div>
         <span className="version muted small" title="Client build / server version">
           v{CLIENT_VERSION}
           {st.serverVersion && st.serverVersion !== CLIENT_VERSION && ` · server ${st.serverVersion}`}
