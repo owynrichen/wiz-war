@@ -57,8 +57,12 @@ format is `<package.json version>+<commit count>.<short sha>`, for example
 
 - The game server logs its version at startup, serves it at `/api/version`, and
   sends it in the WebSocket `welcome` message.
-- The game client shows its own build version and the server's version. If
-  the two differ (a stale browser tab), it offers to reload.
+- The game client shows its own build version. If the server's version
+  differs, it's shown next to it.
+- A **Reload** banner appears only when the server is serving a newer client
+  build than the one in your tab, because reloading fixes exactly that case.
+  The build writes `dist/version.json`, and `/api/version` reports both
+  `version` (server) and `client` (the bundle being served).
 - To release a new major or minor version, change `version` in the root
   `package.json`.
 - Set `APP_VERSION` to override the version when deploying without a `.git`

@@ -40,6 +40,8 @@ export interface NetState {
   guestId: string | null;
   name: string;
   serverVersion: string | null;
+  /** version of the client bundle the server is serving now */
+  servedClientVersion: string | null;
   lobby: MatchSummary[];
   match: MatchSummary | null;
   seat: string | null;
@@ -60,6 +62,7 @@ export function useNet() {
     connected: false,
     guestId: null,
     serverVersion: null,
+    servedClientVersion: null,
     name: localStorage.getItem(NAME_KEY) ?? '',
     lobby: [],
     match: null,
@@ -94,7 +97,7 @@ export function useNet() {
           case 'welcome':
             localStorage.setItem(TOKEN_KEY, msg.token);
             localStorage.setItem(NAME_KEY, msg.name);
-            return { ...s, guestId: msg.guestId, name: msg.name, serverVersion: msg.serverVersion ?? s.serverVersion };
+            return { ...s, guestId: msg.guestId, name: msg.name, serverVersion: msg.serverVersion ?? s.serverVersion, servedClientVersion: msg.clientVersion ?? s.servedClientVersion };
           case 'lobby':
             return { ...s, lobby: msg.matches, ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby' ? { match: null, view: null, seat: null } : {}) };
           case 'match':
