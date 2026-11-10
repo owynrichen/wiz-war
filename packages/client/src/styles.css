@@ -372,6 +372,21 @@ label.file input {
   border-radius: var(--radius);
   overflow: hidden;
 }
+.board3d {
+  position: relative;
+}
+.camera-bar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: rgba(15, 12, 10, 0.75);
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
 .tip3d {
   background: rgba(15, 12, 10, 0.92);
   border: 1px solid var(--border);

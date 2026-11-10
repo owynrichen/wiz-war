@@ -1,8 +1,8 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
 import { Html, OrbitControls } from '@react-three/drei';
-import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber';
-import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { artFor, CARD_DEFS, isColumn, type Edge, type GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
@@ -552,15 +552,103 @@ function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; 
 }
 
 // ---------------------------------------------------------------------------
+// Camera (wiz-war-7cc.5)
+
+export type CameraPreset = 'top' | 'angle' | 'follow';
+const CAMERA_KEY = 'wizwar.camera';
+
+/** Desired camera position and target for a preset. */
+export function presetPose(preset: CameraPreset, board: { width: number; height: number }, focus: { x: number; y: number } | null) {
+  const cx = board.width / 2;
+  const cz = board.height / 2;
+  const size = Math.max(board.width, board.height);
+  if (preset === 'top') return { pos: new THREE.Vector3(cx, size * 1.3, cz + 0.01), target: new THREE.Vector3(cx, 0, cz) };
+  if (preset === 'follow' && focus) {
+    const t = new THREE.Vector3(focus.x + 0.5, 0, focus.y + 0.5);
+    return { pos: t.clone().add(new THREE.Vector3(0, 6, 5)), target: t };
+  }
+  return { pos: new THREE.Vector3(cx, size * 0.9, cz + size * 0.8), target: new THREE.Vector3(cx, 0, cz) };
+}
+
+/** Glides the camera to the preset pose (instantly with reduced motion) and handles keyboard camera control. */
+function CameraRig({ preset, focus, board, onPreset }: { preset: CameraPreset; focus: { x: number; y: number } | null; board: { width: number; height: number }; onPreset: (p: CameraPreset) => void }) {
+  const { camera, controls } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null };
+  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const fx = focus?.x;
+  const fy = focus?.y;
+  useEffect(() => {
+    goal.current = presetPose(preset, board, preset === 'follow' ? focus : null);
+  }, [preset, fx, fy, board.width, board.height]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || !controls) return;
+      const target = controls.target;
+      const offset = camera.position.clone().sub(target);
+      if (e.key === 'q' || e.key === 'e') offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), ((e.key === 'q' ? 1 : -1) * Math.PI) / 12);
+      else if (e.key === 'r' || e.key === 'f') offset.multiplyScalar(e.key === 'r' ? 0.85 : 1.18);
+      else if (e.key === '1' || e.key === '2' || e.key === '3') return onPreset((['top', 'angle', 'follow'] as const)[Number(e.key) - 1]);
+      else return;
+      if (offset.length() < 4 || offset.length() > 26) return;
+      goal.current = null;
+      camera.position.copy(target.clone().add(offset));
+      controls.update();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [camera, controls, onPreset]);
+
+  useFrame((_, dt) => {
+    const g = goal.current;
+    if (!g || !controls) return;
+    const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
+    camera.position.lerp(g.pos, k);
+    controls.target.lerp(g.target, k);
+    controls.update();
+    if (camera.position.distanceTo(g.pos) < 0.02 && controls.target.distanceTo(g.target) < 0.02) goal.current = null;
+  });
+  return null;
+}
+
+function CameraBar({ preset, onPreset }: { preset: CameraPreset; onPreset: (p: CameraPreset) => void }) {
+  const names: [CameraPreset, string][] = [
+    ['top', 'Top'],
+    ['angle', 'Angled'],
+    ['follow', 'Follow'],
+  ];
+  return (
+    <div className="camera-bar" role="group" aria-label="Camera">
+      {names.map(([p, label], i) => (
+        <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => onPreset(p)} title={`${label} view (key ${i + 1})`}>
+          {label}
+        </button>
+      ))}
+      <span className="muted small" title="Drag to orbit · scroll to zoom">
+        Q/E rotate · R/F zoom · 1–3 views
+      </span>
+    </div>
+  );
+}
 
 export default function Board3D(props: Props) {
   const { view, highlights, onTarget, me } = props;
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
   const edges = Object.values(view.board.edges).filter((e) => e.kind !== 'open' || e.overlay || e.destroyed || highlights.has(`ed:${e.key}`));
+  const [preset, setPresetState] = useState<CameraPreset>(() => (localStorage.getItem(CAMERA_KEY) as CameraPreset) || 'angle');
+  const setPreset = (p: CameraPreset) => {
+    localStorage.setItem(CAMERA_KEY, p);
+    setPresetState(p);
+  };
+  // follow the active wizard (or yourself when it isn't anyone's turn)
+  const activeP = view.players[view.turn.active];
+  const focus = activeP?.alive ? activeP.pos : (view.players.find((p) => p.id === me)?.pos ?? null);
+  const initial = presetPose(preset, view.board, focus);
   return (
     <div className="board3d" role="img" aria-label="Game board (3D)">
-      <Canvas shadows camera={{ position: [cx, 9, cz + 8], fov: 45 }} dpr={[1, 2]}>
+      <CameraBar preset={preset} onPreset={setPreset} />
+      <Canvas shadows camera={{ position: initial.pos.toArray() as [number, number, number], fov: 45 }} dpr={[1, 2]}>
         <color attach="background" args={['#0b0d12']} />
         <ambientLight intensity={0.7} />
         <directionalLight position={[cx + 4, 12, cz + 6]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />
@@ -581,7 +669,8 @@ export default function Board3D(props: Props) {
         ))}
         <Treasures view={view} highlights={highlights} onTarget={onTarget} />
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
-        <OrbitControls target={[cx, 0, cz]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={24} enableDamping={!reducedMotion} />
+        <OrbitControls makeDefault target={initial.target.toArray() as [number, number, number]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={26} enableDamping={!reducedMotion} />
+        <CameraRig preset={preset} focus={focus} board={view.board} onPreset={setPreset} />
       </Canvas>
     </div>
   );
