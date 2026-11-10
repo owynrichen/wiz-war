@@ -1,11 +1,12 @@
-// Spike prototype (wiz-war-7cc.1): 3D board rendered with react-three-fiber.
-// Same props contract as the 2D <Board>, so it can share the interaction layer.
-import { OrbitControls } from '@react-three/drei';
-import { Canvas, useLoader } from '@react-three/fiber';
-import { Suspense, useMemo } from 'react';
+// 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
+// via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
+import { Html, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber';
+import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { artFor, type GameView } from '@wizwar/engine';
-import { colorHex, targetId, type BoardTarget } from './Board';
+import { artFor, CARD_DEFS, isColumn, type Edge, type GameView } from '@wizwar/engine';
+import { colorHex } from './Board';
+import { targetId, type BoardTarget } from './interaction';
 
 interface Props {
   view: GameView;
@@ -15,8 +16,60 @@ interface Props {
   me: string | null;
 }
 
-const WALL_H = 0.35;
+const WALL_H = 0.42;
 const WALL_T = 0.12;
+const HL = '#f3c96b';
+const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Shared hover label + pointer cursor for clickable things. */
+function useHover(label: string | null, clickable: boolean) {
+  const [hover, setHover] = useState(false);
+  const handlers = {
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      setHover(true);
+      if (clickable) document.body.style.cursor = 'pointer';
+    },
+    onPointerOut: () => {
+      setHover(false);
+      document.body.style.cursor = '';
+    },
+  };
+  const tip =
+    hover && label ? (
+      <Html center position={[0, 1.1, 0]} className="tip3d" zIndexRange={[20, 0]}>
+        {label}
+      </Html>
+    ) : null;
+  return { handlers, tip, hover };
+}
+
+/** Pulsing ring under highlighted (targetable) things. */
+function Pulse({ radius = 0.42 }: { radius?: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current || reducedMotion) return;
+    const m = ref.current.material as THREE.MeshBasicMaterial;
+    m.opacity = 0.45 + 0.35 * Math.sin(clock.elapsedTime * 4);
+  });
+  return (
+    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+      <ringGeometry args={[radius * 0.82, radius, 40]} />
+      <meshBasicMaterial color={HL} transparent opacity={0.7} depthWrite={false} />
+    </mesh>
+  );
+}
+
+function click(t: BoardTarget, onTarget: Props['onTarget']) {
+  return (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    onTarget(t);
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Board
+// ---------------------------------------------------------------------------
 
 function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x: number; y: number }; rotation: number }) {
   const [color, side] = sectorId.split('-');
@@ -24,7 +77,6 @@ function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x:
   const tex = useLoader(THREE.TextureLoader, url);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  // board space: x right, y down -> world: x right, z down (toward the viewer)
   return (
     <mesh position={[origin.x + 2.5, 0, origin.y + 2.5]} rotation={[-Math.PI / 2, 0, -(rotation * Math.PI) / 2]} receiveShadow>
       <planeGeometry args={[5, 5]} />
@@ -33,53 +85,166 @@ function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x:
   );
 }
 
-function Walls({ view }: { view: GameView }) {
-  const items = useMemo(() => {
-    const out: { key: string; pos: [number, number, number]; size: [number, number, number]; color: string }[] = [];
-    for (const e of Object.values(view.board.edges)) {
-      if (e.kind === 'open' && !e.overlay) continue;
-      const [t, rest] = e.key.split(':');
-      const [x, y] = rest.split(',').map(Number);
-      const horizontal = t === 'h';
-      const pos: [number, number, number] = horizontal ? [x + 0.5, WALL_H / 2, y] : [x, WALL_H / 2, y + 0.5];
-      const size: [number, number, number] = horizontal ? [1 + WALL_T, WALL_H, WALL_T] : [WALL_T, WALL_H, 1 + WALL_T];
-      const color = e.overlay === 'fire' ? '#ff6d00' : e.kind === 'door' ? (e.heldBy ? '#7cd67c' : '#4fc3f7') : e.createdBy ? '#9aa0a6' : '#1b1b1f';
-      out.push({ key: e.key, pos, size, color });
-    }
+function edgeGeom(key: string) {
+  const [t, rest] = key.split(':');
+  const [x, y] = rest.split(',').map(Number);
+  const horizontal = t === 'h';
+  return {
+    horizontal,
+    center: (horizontal ? [x + 0.5, 0, y] : [x, 0, y + 0.5]) as [number, number, number],
+    along: (horizontal ? [1, 0, 0] : [0, 0, 1]) as [number, number, number],
+  };
+}
+
+function Fire({ size }: { size: [number, number, number] }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current || reducedMotion) return;
+    const t = clock.elapsedTime;
+    ref.current.scale.y = 0.85 + 0.2 * Math.sin(t * 9) * Math.sin(t * 3.7);
+    (ref.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.4 + 0.6 * Math.sin(t * 13);
+  });
+  return (
+    <mesh ref={ref} position={[0, size[1] / 2, 0]}>
+      <boxGeometry args={size} />
+      <meshStandardMaterial color="#ff6d00" emissive="#ff3d00" emissiveIntensity={1.6} transparent opacity={0.75} />
+    </mesh>
+  );
+}
+
+function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView; highlighted: boolean; onTarget: Props['onTarget'] }) {
+  const g = edgeGeom(e.key);
+  const len = 1 + WALL_T;
+  const size: [number, number, number] = g.horizontal ? [len, WALL_H, WALL_T] : [WALL_T, WALL_H, len];
+  const holder = e.heldBy ? view.players.find((p) => p.id === e.heldBy)?.name : null;
+  const label =
+    e.kind === 'door'
+      ? `Door${e.sealed ? ' (sealed)' : ''}${holder ? ` held open by ${holder}` : ''}${e.cracks ? ` · ${e.cracks} crack(s)` : ''}`
+      : e.kind === 'wall'
+        ? `${e.createdBy ? 'Created wall' : 'Wall'}${e.cracks ? ` · ${e.cracks}/${e.maxCracks ?? '∞'} cracks` : ''}`
+        : e.overlay === 'fire'
+          ? 'Wall of Fire'
+          : e.destroyed
+            ? 'Destroyed wall'
+            : 'Border';
+  const { handlers, tip } = useHover(label, highlighted);
+  const onClick = click({ kind: 'edge', key: e.key }, onTarget);
+  let body: ReactNode = null;
+  if (e.kind === 'wall') {
+    body = (
+      <mesh position={[0, WALL_H / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial color={e.createdBy ? '#8d939a' : '#1b1b1f'} roughness={0.8} />
+      </mesh>
+    );
+  } else if (e.kind === 'door') {
+    const open = !!e.heldBy;
+    body = (
+      <group rotation={[0, open ? Math.PI / 2.4 : 0, 0]}>
+        <mesh position={[0, WALL_H / 2 - 0.03, 0]} castShadow>
+          <boxGeometry args={g.horizontal ? [len * 0.9, WALL_H - 0.06, WALL_T * 0.7] : [WALL_T * 0.7, WALL_H - 0.06, len * 0.9]} />
+          <meshStandardMaterial
+            color={open ? '#7cd67c' : e.sealed ? '#9b6bff' : '#4fc3f7'}
+            emissive={e.sealed ? '#6a3dff' : '#000'}
+            emissiveIntensity={e.sealed ? 0.8 : 0}
+            transparent={open}
+            opacity={open ? 0.55 : 1}
+          />
+        </mesh>
+      </group>
+    );
+  } else if (e.overlay === 'fire') {
+    body = <Fire size={size} />;
+  } else if (e.destroyed) {
+    // rubble where a wall used to be
+    body = (
+      <group>
+        {[-0.35, -0.1, 0.15, 0.38].map((o, i) => (
+          <mesh key={i} position={g.horizontal ? [o, 0.05, (i % 2) * 0.06 - 0.03] : [(i % 2) * 0.06 - 0.03, 0.05, o]} rotation={[i, i * 2, 0]} castShadow>
+            <dodecahedronGeometry args={[0.07 + (i % 2) * 0.03]} />
+            <meshStandardMaterial color="#6d5a48" roughness={1} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  return (
+    <group position={g.center} {...handlers} onClick={highlighted ? onClick : undefined}>
+      {body}
+      {/* cracks: notches along the top */}
+      {e.cracks > 0 &&
+        Array.from({ length: Math.min(e.cracks, 8) }, (_, i) => {
+          const o = (i - (Math.min(e.cracks, 8) - 1) / 2) * 0.12;
+          return (
+            <mesh key={`c${i}`} position={g.horizontal ? [o, WALL_H + 0.01, 0] : [0, WALL_H + 0.01, o]}>
+              <boxGeometry args={[0.04, 0.03, 0.04]} />
+              <meshBasicMaterial color="#ffb74d" />
+            </mesh>
+          );
+        })}
+      {/* clickable highlight over targetable border lines */}
+      {highlighted && (
+        <mesh position={[0, WALL_H + 0.06, 0]} onClick={onClick}>
+          <boxGeometry args={g.horizontal ? [len, 0.08, 0.3] : [0.3, 0.08, len]} />
+          <meshBasicMaterial color={HL} transparent opacity={0.6} depthWrite={false} />
+        </mesh>
+      )}
+      {tip}
+    </group>
+  );
+}
+
+function Columns({ view }: { view: GameView }) {
+  const cols = useMemo(() => {
+    const out: [number, number][] = [];
+    for (let x = 0; x <= view.board.width; x++)
+      for (let y = 0; y <= view.board.height; y++) if (isColumn(view.board, x, y)) out.push([x, y]);
     return out;
-  }, [view.board.edges]);
+  }, [view.board]);
   return (
     <group>
-      {items.map((w) => (
-        <mesh key={w.key} position={w.pos} castShadow>
-          <boxGeometry args={w.size} />
-          <meshStandardMaterial color={w.color} roughness={0.7} />
+      {cols.map(([x, y]) => (
+        <mesh key={`${x},${y}`} position={[x, WALL_H / 2 + 0.02, y]} castShadow>
+          <cylinderGeometry args={[0.11, 0.11, WALL_H + 0.04, 16]} />
+          <meshStandardMaterial color="#141418" roughness={0.6} />
         </mesh>
       ))}
     </group>
   );
 }
 
-function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highlights' | 'me' | 'onTarget'>) {
+function Homes({ view }: { view: GameView }) {
   return (
     <group>
-      {view.players
-        .filter((p) => p.alive)
-        .map((p, i) => {
-          const hl = highlights.has(`wz:${p.id}`);
+      {Object.entries(view.board.homes).map(([pid, h]) => {
+        const p = view.players.find((x) => x.id === pid);
+        return (
+          <mesh key={pid} position={[h.x + 0.5, 0.015, h.y + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.36, 0.46, 48]} />
+            <meshBasicMaterial color={colorHex(p?.color ?? '')} transparent opacity={0.85} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+function Portals({ view }: { view: GameView }) {
+  return (
+    <group>
+      {(view.board.portals ?? []).flatMap((pt, i) =>
+        [pt.a, pt.b].map((end, j) => {
+          const d = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] }[end.dir];
+          const vertical = end.dir === 'N' || end.dir === 'S';
+          const color = pt.color === 'orange' ? '#ffa94d' : '#c77dff';
           return (
-            <group key={p.id} position={[p.pos.x + 0.5 + (i % 2) * 0.08, 0, p.pos.y + 0.5]}>
-              <mesh position={[0, 0.25, 0]} castShadow onClick={(e) => (e.stopPropagation(), onTarget({ kind: 'wizard', playerId: p.id }))}>
-                <cylinderGeometry args={[0.18, 0.26, 0.5, 24]} />
-                <meshStandardMaterial color={colorHex(p.color)} emissive={hl ? '#f3c96b' : '#000'} emissiveIntensity={hl ? 0.6 : 0} />
-              </mesh>
-              <mesh position={[0, 0.58, 0]} castShadow>
-                <coneGeometry args={[0.2, 0.32, 24]} />
-                <meshStandardMaterial color={p.id === me ? '#ffffff' : '#2b2b2b'} />
-              </mesh>
-            </group>
+            <mesh key={`${i}-${j}`} position={[end.pos.x + 0.5 + d[0], 0.4, end.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]}>
+              <torusGeometry args={[0.32, 0.06, 12, 40]} />
+              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
+            </mesh>
           );
-        })}
+        }),
+      )}
     </group>
   );
 }
@@ -94,12 +259,14 @@ function Squares({ view, highlights, moveSquares, onTarget }: Pick<Props, 'view'
         return (
           <mesh
             key={k}
-            position={[x + 0.5, 0.01, y + 0.5]}
+            position={[x + 0.5, 0.012, y + 0.5]}
             rotation={[-Math.PI / 2, 0, 0]}
-            onClick={(e) => (e.stopPropagation(), onTarget({ kind: 'square', pos: { x, y } }))}
+            onClick={click({ kind: 'square', pos: { x, y } }, onTarget)}
+            onPointerOver={() => (hl || mv) && (document.body.style.cursor = 'pointer')}
+            onPointerOut={() => (document.body.style.cursor = '')}
           >
             <planeGeometry args={[0.92, 0.92]} />
-            <meshBasicMaterial color={hl ? '#f3c96b' : '#7fc4ff'} transparent opacity={hl ? 0.35 : mv ? 0.3 : 0} depthWrite={false} />
+            <meshBasicMaterial color={hl ? HL : '#7fc4ff'} transparent opacity={hl ? 0.35 : mv ? 0.3 : 0} depthWrite={false} />
           </mesh>
         );
       })}
@@ -107,25 +274,314 @@ function Squares({ view, highlights, moveSquares, onTarget }: Pick<Props, 'view'
   );
 }
 
+// ---------------------------------------------------------------------------
+// Pieces
+// ---------------------------------------------------------------------------
+
+function formOf(view: GameView, pid: string): string | null {
+  const p = view.players.find((x) => x.id === pid);
+  const e = p?.transformation ? view.effects.find((x) => x.id === p.transformation) : null;
+  return e ? (CARD_DEFS[e.defId]?.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-') : null;
+}
+
+/** Wizard figure; transformed wizards get a distinct shape. */
+function Figure({ form, color, isMe }: { form: string | null; color: string; isMe: boolean }) {
+  const hat = isMe ? '#ffffff' : '#2b2b2b';
+  switch (form) {
+    case 'big-man-form':
+      return (
+        <group scale={1.45}>
+          <mesh position={[0, 0.3, 0]} castShadow>
+            <boxGeometry args={[0.42, 0.6, 0.3]} />
+            <meshStandardMaterial color={color} />
+          </mesh>
+          <mesh position={[0, 0.7, 0]} castShadow>
+            <sphereGeometry args={[0.15, 20, 16]} />
+            <meshStandardMaterial color="#d8b48a" />
+          </mesh>
+        </group>
+      );
+    case 'golem-form':
+      return (
+        <group>
+          <mesh position={[0, 0.3, 0]} castShadow>
+            <boxGeometry args={[0.5, 0.6, 0.38]} />
+            <meshStandardMaterial color="#7d7f86" roughness={1} />
+          </mesh>
+          <mesh position={[0, 0.7, 0]} castShadow>
+            <boxGeometry args={[0.28, 0.22, 0.24]} />
+            <meshStandardMaterial color={color} roughness={1} />
+          </mesh>
+        </group>
+      );
+    case 'werewolf-form':
+      return (
+        <group>
+          <mesh position={[0, 0.32, 0]} castShadow>
+            <capsuleGeometry args={[0.18, 0.3, 8, 16]} />
+            <meshStandardMaterial color="#6b4a2b" />
+          </mesh>
+          {[-0.08, 0.08].map((x) => (
+            <mesh key={x} position={[x, 0.7, 0]} castShadow>
+              <coneGeometry args={[0.05, 0.14, 8]} />
+              <meshStandardMaterial color={color} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case 'slime-form':
+      return (
+        <mesh position={[0, 0.16, 0]} scale={[1.2, 0.6, 1.2]} castShadow>
+          <sphereGeometry args={[0.3, 24, 16]} />
+          <meshStandardMaterial color="#59d36b" transparent opacity={0.75} roughness={0.2} emissive={color} emissiveIntensity={0.25} />
+        </mesh>
+      );
+    case 'gnome-form':
+      return (
+        <group scale={0.6}>
+          <mesh position={[0, 0.25, 0]} castShadow>
+            <cylinderGeometry args={[0.18, 0.26, 0.5, 24]} />
+            <meshStandardMaterial color={color} />
+          </mesh>
+          <mesh position={[0, 0.62, 0]} castShadow>
+            <coneGeometry args={[0.22, 0.45, 24]} />
+            <meshStandardMaterial color="#d32f2f" />
+          </mesh>
+        </group>
+      );
+    case 'mist-body':
+      return (
+        <mesh position={[0, 0.35, 0]}>
+          <sphereGeometry args={[0.32, 20, 16]} />
+          <meshStandardMaterial color="#e3f2fd" transparent opacity={0.35} emissive={color} emissiveIntensity={0.3} />
+        </mesh>
+      );
+    default:
+      return (
+        <group>
+          <mesh position={[0, 0.25, 0]} castShadow>
+            <cylinderGeometry args={[0.18, 0.26, 0.5, 24]} />
+            <meshStandardMaterial color={color} />
+          </mesh>
+          <mesh position={[0, 0.6, 0]} castShadow>
+            <coneGeometry args={[0.2, 0.36, 24]} />
+            <meshStandardMaterial color={hat} />
+          </mesh>
+        </group>
+      );
+  }
+}
+
+function StunStars() {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (ref.current && !reducedMotion) ref.current.rotation.y += dt * 2.5;
+  });
+  return (
+    <group ref={ref} position={[0, 0.95, 0]}>
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} position={[Math.cos((i * 2 * Math.PI) / 3) * 0.2, 0, Math.sin((i * 2 * Math.PI) / 3) * 0.2]}>
+          <octahedronGeometry args={[0.05]} />
+          <meshStandardMaterial color="#ffeb3b" emissive="#ffeb3b" emissiveIntensity={0.8} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Gem({ color, size = 0.12 }: { color: string; size?: number }) {
+  return (
+    <mesh castShadow>
+      <octahedronGeometry args={[size]} />
+      <meshStandardMaterial color={color} emissive="#ffd54f" emissiveIntensity={0.25} metalness={0.4} roughness={0.25} />
+    </mesh>
+  );
+}
+
+function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameView; pid: string; offset: number; highlighted: boolean; me: string | null; onTarget: Props['onTarget'] }) {
+  const p = view.players.find((x) => x.id === pid)!;
+  const form = formOf(view, pid);
+  const active = view.players[view.turn.active]?.id === pid;
+  const carried = p.treasure ? view.treasures.find((t) => t.id === p.treasure) : null;
+  const label = `${p.name}${p.id === me ? ' (you)' : ''} — ♥ ${Math.max(0, p.life)}${form ? ` · ${form.replace(/-/g, ' ')}` : ''}${p.stun ? ' · stunned' : ''}`;
+  const { handlers, tip } = useHover(label, highlighted);
+  return (
+    <group position={[p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5]} {...handlers} onClick={click({ kind: 'wizard', playerId: pid }, onTarget)}>
+      <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
+      {active && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[0.3, 0.34, 40]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
+        </mesh>
+      )}
+      {highlighted && <Pulse radius={0.4} />}
+      {p.stun > 0 && <StunStars />}
+      {carried && (
+        <group position={[0.22, 0.75, 0]}>
+          <Gem color={colorHex(view.players.find((x) => x.id === carried.ownerId)?.color ?? '')} size={0.08} />
+        </group>
+      )}
+      {tip}
+    </group>
+  );
+}
+
+function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highlights' | 'me' | 'onTarget'>) {
+  const bySquare = new Map<string, string[]>();
+  for (const p of view.players) if (p.alive) bySquare.set(`${p.pos.x},${p.pos.y}`, [...(bySquare.get(`${p.pos.x},${p.pos.y}`) ?? []), p.id]);
+  return (
+    <group>
+      {[...bySquare.values()].flatMap((ids) =>
+        ids.map((pid, i) => (
+          <Wizard key={pid} view={view} pid={pid} offset={ids.length > 1 ? (i - (ids.length - 1) / 2) * 0.28 : 0} highlighted={highlights.has(`wz:${pid}`)} me={me} onTarget={onTarget} />
+        )),
+      )}
+    </group>
+  );
+}
+
+function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlights' | 'onTarget'>) {
+  return (
+    <group>
+      {view.treasures
+        .filter((t) => t.pos && !t.carriedBy)
+        .map((t, i) => (
+          <TreasureGem key={t.id} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} index={i} highlighted={highlights.has(`tr:${t.id}`)} onTarget={onTarget} />
+        ))}
+    </group>
+  );
+}
+
+function TreasureGem({ view, id, pos, owner, index, highlighted, onTarget }: { view: GameView; id: string; pos: { x: number; y: number }; owner: string; index: number; highlighted: boolean; onTarget: Props['onTarget'] }) {
+  const ownerP = view.players.find((p) => p.id === owner);
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (ref.current && !reducedMotion) ref.current.rotation.y = clock.elapsedTime + index;
+  });
+  const { handlers, tip } = useHover(`${ownerP?.name ?? '?'}'s treasure`, highlighted);
+  return (
+    <group position={[pos.x + 0.25 + (index % 2) * 0.08, 0, pos.y + 0.25]} {...handlers} onClick={click({ kind: 'treasure', treasureId: id }, onTarget)}>
+      <group ref={ref} position={[0, 0.2, 0]}>
+        <Gem color={colorHex(ownerP?.color ?? '')} size={0.13} />
+      </group>
+      {highlighted && <Pulse radius={0.2} />}
+      {tip}
+    </group>
+  );
+}
+
+function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; id: string; highlighted: boolean; onTarget: Props['onTarget']; me: string | null }) {
+  const o = view.objects.find((x) => x.id === id)!;
+  const itemName = o.kind === 'item' && o.cardId ? (CARD_DEFS[view.cards[o.cardId]?.defId]?.name ?? 'item') : null;
+  const ownTrap = o.kind === 'trap' && o.ownerId === me;
+  const label =
+    itemName ??
+    (o.kind === 'trap' ? (ownTrap ? (o.data?.real ? 'Your booby trap (real)' : 'Your trap token (blank)') : 'Trap token (face down)') : o.kind.replace(/-/g, ' '));
+  const { handlers, tip } = useHover(label, highlighted);
+  let body: ReactNode;
+  switch (o.kind) {
+    case 'stone-block':
+      body = (
+        <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.86, 0.6, 0.86]} />
+          <meshStandardMaterial color="#6d6d6d" roughness={1} />
+        </mesh>
+      );
+      break;
+    case 'rosebush':
+    case 'thornbush':
+      body = (
+        <group>
+          {[
+            [0, 0.18, 0],
+            [0.15, 0.13, 0.08],
+            [-0.13, 0.12, 0.1],
+            [0.02, 0.13, -0.15],
+          ].map((p, i) => (
+            <mesh key={i} position={p as [number, number, number]} castShadow>
+              {o.kind === 'thornbush' ? <icosahedronGeometry args={[0.15, 0]} /> : <sphereGeometry args={[0.14, 12, 10]} />}
+              <meshStandardMaterial color={o.kind === 'rosebush' ? (i === 0 ? '#e53935' : '#2e7d32') : '#558b2f'} flatShading={o.kind === 'thornbush'} />
+            </mesh>
+          ))}
+        </group>
+      );
+      break;
+    case 'dust-cloud':
+      body = (
+        <mesh position={[0, 0.35, 0]}>
+          <sphereGeometry args={[0.45, 20, 14]} />
+          <meshStandardMaterial color="#cfc6b8" transparent opacity={0.6} depthWrite={false} />
+        </mesh>
+      );
+      break;
+    case 'tacks':
+      body = (
+        <group>
+          {Array.from({ length: 7 }, (_, i) => (
+            <mesh key={i} position={[Math.cos(i * 2.4) * 0.25, 0.04, Math.sin(i * 2.4) * 0.25]}>
+              <coneGeometry args={[0.03, 0.08, 6]} />
+              <meshStandardMaterial color="#b0bec5" metalness={0.8} roughness={0.3} />
+            </mesh>
+          ))}
+        </group>
+      );
+      break;
+    case 'trap':
+      body = (
+        <mesh position={[0, 0.03, 0]} castShadow>
+          <cylinderGeometry args={[0.22, 0.22, 0.05, 24]} />
+          <meshStandardMaterial color={ownTrap ? (o.data?.real ? '#c62828' : '#9e9e9e') : '#3e2723'} />
+        </mesh>
+      );
+      break;
+    default:
+      body = (
+        <mesh position={[-0.22, 0.08, 0.22]} castShadow>
+          <boxGeometry args={[0.18, 0.16, 0.18]} />
+          <meshStandardMaterial color="#d9b44a" metalness={0.3} />
+        </mesh>
+      );
+  }
+  return (
+    <group position={[o.pos.x + 0.5, 0, o.pos.y + 0.5]} {...handlers} onClick={click({ kind: 'object', objectId: o.id }, onTarget)}>
+      {body}
+      {highlighted && <Pulse radius={0.46} />}
+      {tip}
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
 export default function Board3D(props: Props) {
-  const { view } = props;
+  const { view, highlights, onTarget, me } = props;
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
+  const edges = Object.values(view.board.edges).filter((e) => e.kind !== 'open' || e.overlay || e.destroyed || highlights.has(`ed:${e.key}`));
   return (
     <div className="board3d" role="img" aria-label="Game board (3D)">
       <Canvas shadows camera={{ position: [cx, 9, cz + 8], fov: 45 }} dpr={[1, 2]}>
         <color attach="background" args={['#0b0d12']} />
         <ambientLight intensity={0.7} />
-        <directionalLight position={[cx + 4, 12, cz + 6]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} />
+        <directionalLight position={[cx + 4, 12, cz + 6]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />
         <Suspense fallback={null}>
           {view.board.sectors.map((s, i) => (
             <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
           ))}
         </Suspense>
-        <Walls view={view} />
+        <Homes view={view} />
+        <Columns view={view} />
+        {edges.map((e) => (
+          <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} />
+        ))}
+        <Portals view={view} />
         <Squares {...props} />
-        <Wizards {...props} />
-        <OrbitControls target={[cx, 0, cz]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={24} enableDamping />
+        {view.objects.map((o) => (
+          <ObjectPiece key={o.id} view={view} id={o.id} highlighted={highlights.has(`ob:${o.id}`)} onTarget={onTarget} me={me} />
+        ))}
+        <Treasures view={view} highlights={highlights} onTarget={onTarget} />
+        <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
+        <OrbitControls target={[cx, 0, cz]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={24} enableDamping={!reducedMotion} />
       </Canvas>
     </div>
   );
