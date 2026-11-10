@@ -165,8 +165,12 @@ h1 {
   background: var(--danger);
   color: #fff;
 }
-.version {
+.view-toggle {
   margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.version {
   font-family: ui-monospace, monospace;
   font-size: 12px;
 }

@@ -1,7 +1,7 @@
 import { CARD_DEFS, isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Board, colorHex, colorText } from './Board';
-import { CardImg } from './Game';
+import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
 
 export type ReplaySource = { matchId: string } | { record: ReplayRecord };
@@ -35,7 +35,7 @@ class ReplayPlayer {
   }
 }
 
-export function ReplayViewer({ source, onClose }: { source: ReplaySource; onClose: () => void }) {
+export function ReplayViewer({ source, onClose, view3d = false }: { source: ReplaySource; onClose: () => void; view3d?: boolean }) {
   const [rec, setRec] = useState<ReplayRecord | null>('record' in source ? source.record : null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
@@ -110,7 +110,13 @@ export function ReplayViewer({ source, onClose }: { source: ReplaySource; onClos
   return (
     <main className="game replay">
       <section className="board-wrap">
-        <Board view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
+        {view3d ? (
+          <Suspense fallback={<div className="center muted">Loading 3D board…</div>}>
+            <Board3D view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
+          </Suspense>
+        ) : (
+          <Board view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
+        )}
       </section>
       <aside className="side">
         <div className="panel">

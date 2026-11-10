@@ -6,9 +6,8 @@ import { useGameInteraction } from './useGameInteraction';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
 
-// 3D board (spike, wiz-war-7cc.1): loaded only when requested with ?view=3d
-const Board3D = lazy(() => import('./Board3D'));
-const use3D = typeof location !== 'undefined' && new URLSearchParams(location.search).get('view') === '3d';
+// 3D board: a separate chunk, loaded only when the 3D view is chosen
+export const Board3D = lazy(() => import('./Board3D'));
 
 function defOf(view: GameView, cardId: string) {
   const inst = view.cards[cardId];
@@ -26,7 +25,8 @@ export function CardImg({ view, cardId, className, onClick, title }: { view: Gam
   );
 }
 
-export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matchId: string) => void }) {
+export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; onReplay?: (matchId: string) => void; view3d?: boolean }) {
+  const use3D = view3d;
   const view = st.view!;
   const me = st.seat;
   const actions = st.actions;
