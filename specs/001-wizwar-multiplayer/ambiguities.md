@@ -52,8 +52,15 @@ rulebook/FAQ before public release.
   separate damage source, so a Shield only reduces one dart.
 - **Waterbolt:** the options are full damage, full knockback, or a split with
   knockback directed away from the caster.
-- **Featherweight:** the wizard is pushed away from the attacker, preferring a
-  straight line, then turns (chosen automatically) when blocked.
+- **Featherweight:** the wizard is pushed away from the attacker, never back
+  toward them.
+  - Where only one way is open, it continues automatically.
+  - At an intersection, the wizard chooses the direction.
+  - If it can't move any further, the remaining damage is suffered normally and
+    still counts as the attacker's.
+- **Big Man pushes:** a wizard in the square a Big Man enters is pushed onward
+  or to the side (never back). If there's more than one way, the pushed wizard
+  chooses.
 - **Fool's Gold:** the caster chooses where to place the real treasure, which
   can be any other square of their home sector.
 - **Holding doors open:** not modelled. Unlocked doors (Pick Lock, Master Key)
@@ -61,8 +68,13 @@ rulebook/FAQ before public release.
 - **Shield** can respond to any damaging frame aimed at you, including area
   attacks and punches. **Full Shield, Backlash and Null Powder** require a
   spell that targets you directly.
-- **Wall of Earth:** only offered where it would block line of sight between the
-  attacker and the target. A blocked attack is canceled.
+- **Wall of Earth** has two uses, per the FAQ:
+  - On a border line that blocks the attack's line of sight to its target: the
+    attack is canceled.
+  - On a border line in the path of movement the attack causes (a Lightning
+    Bolt's path, Waterbolt knockback): the wall stands while that attack
+    resolves, so the bolt bounces back and the knockback stops. Then it
+    collapses.
 
 ## Card data verification (wiz-war-yiw.10)
 

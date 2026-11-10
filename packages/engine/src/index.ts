@@ -2,6 +2,7 @@ import './cards/attacks.js';
 import './cards/counters.js';
 import './cards/neutral.js';
 import './cards/items.js';
+import './cards/movement.js';
 import { newGameFromConfig } from './setup.js';
 import type { MatchConfig, GameState } from './types.js';
 

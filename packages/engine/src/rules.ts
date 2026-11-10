@@ -223,9 +223,9 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
   const others = wizardsAt(s, st.to).filter((w) => w.id !== p.id);
   if (others.some((w) => isBigMan(s, w)) && !mist) return { ok: false, reason: 'big man' };
   if (isBigMan(s, p) && others.length) {
-    // big man pushes everyone in front of him; they need room to move
+    // big man pushes everyone in front of him down the corridor; they need somewhere to go
     for (const o of others) {
-      if (!checkStep(s, o, dir).ok) return { ok: false, reason: 'cannot push' };
+      if (!pushDirs(s, o, dir).length) return { ok: false, reason: 'cannot push' };
     }
   }
   return { ok: true, to: st.to, edges: st.edges };
@@ -246,9 +246,21 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
   const chk = checkStep(s, p, dir, { ignoreWalls: opts.ignoreWalls, noDoors: opts.noDoors });
   if (!chk.ok || !chk.to) return false;
   const from = p.pos;
-  // big man pushes
+  // big man pushes: onward if that's the only way, otherwise the pushed wizard chooses
   if (isBigMan(s, p)) {
-    for (const o of wizardsAt(s, chk.to).filter((w) => w.id !== p.id)) moveOne(s, o, dir, { forced: true });
+    for (const o of wizardsAt(s, chk.to).filter((w) => w.id !== p.id)) {
+      const ways = pushDirs(s, o, dir);
+      if (ways.length === 1) moveOne(s, o, ways[0], { forced: true });
+      else if (ways.length > 1)
+        s.pending.push({
+          kind: 'choice',
+          playerId: o.id,
+          prompt: `${p.name} the big man shoves you: choose which way to go`,
+          options: ways.map((d) => ({ id: d, label: `Go ${DIR_WORD[d]}` })),
+          handler: 'pushed',
+          data: {},
+        });
+    }
   }
   // slime dropping treasure through closed door
   for (const k of chk.edges!) {
@@ -421,20 +433,10 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
       const dy = p.pos.y - src.y;
       dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
     }
-    let remaining = dmg;
-    let last: Dir | null = dir;
-    while (remaining > 0) {
-      const options = (last ? [last, ...(['N', 'E', 'S', 'W'] as Dir[]).filter((d) => d !== last && d !== OPPOSITE[last!])] : (['N', 'E', 'S', 'W'] as Dir[]));
-      const d = options.find((o) => checkStep(s, p, o, { noDoors: true }).ok);
-      if (!d) break;
-      moveOne(s, p, d, { forced: true, noDoors: true });
-      last = d;
-      remaining--;
-      if (!p.alive) return dmg;
-    }
-    log(s, 'featherweight', `${p.name} floats away from ${dmg - remaining} damage.`, pid);
-    if (remaining <= 0) return 0;
-    dmg = remaining;
+    log(s, 'featherweight', `${p.name} is as light as a feather!`, pid);
+    const r = featherMove(s, pid, dmg, dir, info);
+    if (r.deferred || r.left <= 0 || !p.alive) return 0;
+    dmg = r.left;
   }
   p.life -= dmg;
   log(s, 'damage', `${p.name} suffers ${dmg} ${info.magical ? 'magical' : 'physical'}${info.element ? ' ' + info.element : ''} damage (life ${Math.max(p.life, 0)}).`, pid, { amount: dmg });
@@ -471,6 +473,42 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
     }
   }
   return dmg;
+}
+
+export const DIR_WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
+
+/**
+ * Move a Featherweight wizard up to `remaining` squares, continuing in `last` where that is the only way.
+ * Where there is more than one way to go (an intersection), the wizard chooses: a choice is queued and
+ * the movement resumes in the 'featherweight' handler. Returns squares left unmoved when blocked.
+ */
+export function featherMove(s: GameState, pid: PlayerId, remaining: number, last: Dir | null, info: DamageInfo): { left: number; deferred: boolean } {
+  const p = player(s, pid);
+  while (remaining > 0 && p.alive) {
+    const dirs = last ? [last, ...(['N', 'E', 'S', 'W'] as Dir[]).filter((d) => d !== last && d !== OPPOSITE[last!])] : (['N', 'E', 'S', 'W'] as Dir[]);
+    const open = dirs.filter((d) => checkStep(s, p, d, { noDoors: true }).ok);
+    if (!open.length) break;
+    if (open.length > 1) {
+      s.pending.push({
+        kind: 'choice',
+        playerId: pid,
+        prompt: `Featherweight: choose which way to float (${remaining} square${remaining > 1 ? 's' : ''} to go)`,
+        options: open.map((d) => ({ id: d, label: `Float ${DIR_WORD[d]}` })),
+        handler: 'featherweight',
+        data: { remaining, info },
+      });
+      return { left: remaining, deferred: true };
+    }
+    moveOne(s, p, open[0], { forced: true, noDoors: true });
+    last = open[0];
+    remaining--;
+  }
+  return { left: remaining, deferred: false };
+}
+
+/** Directions a wizard pushed by a Big Man moving `dir` may go: onward or to the side, never back. */
+export function pushDirs(s: GameState, w: PlayerState, dir: Dir): Dir[] {
+  return (['N', 'E', 'S', 'W'] as Dir[]).filter((d) => d !== OPPOSITE[dir] && checkStep(s, w, d).ok);
 }
 
 export function healWizard(s: GameState, pid: PlayerId, amount: number) {
