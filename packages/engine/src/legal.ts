@@ -1,5 +1,5 @@
-import { astralSquares, castVariants, counterOptions, energyValueOf, itemUseVariants, maxDraw, MODIFIER_KEYS, punchTargets, canAttackNow, treasureGlued, objectGlued } from './engine.js';
-import { checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
+import { astralSquares, extraArmsLoot, castVariants, counterOptions, energyValueOf, itemUseVariants, maxDraw, MODIFIER_KEYS, punchTargets, canAttackNow, treasureGlued, objectGlued } from './engine.js';
+import { canHoldDoor, checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
 import { activePlayer, cardDef, cardName, player } from './state.js';
 import { variantKey, withVisibilityCache } from './targeting.js';
 import type { Action, Dir, GameState, PlayerId } from './types.js';
@@ -120,6 +120,17 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     const elig: string[] = s.turn.flags.tacksEligible ?? [];
     if (!s.turn.moved && !s.turn.attacked && !s.turn.flags.acted)
       for (const o of s.objects) if (o.kind === 'tacks' && elig.includes(o.id)) out.push({ action: { type: 'pickUp', objectId: o.id }, label: 'Gather the tacks (ends Move and Cast)', kind: 'pickup' });
+  }
+  if (!globalEffect(s, 'gravity') && s.turn.movement >= 1 && effectsOn(s, pid, 'extra-arms').length) {
+    const loot = extraArmsLoot(s, p);
+    if (loot.items.length + (loot.treasure ? 1 : 0) > 1)
+      out.push({ action: { type: 'pickUp', all: true }, label: `Extra Arms: pick up everything here (${loot.items.length} item(s)${loot.treasure ? ' + treasure' : ''}, 1 movement)`, kind: 'pickup' });
+  }
+  // hold doors open (FAQ): doors you could open, in your square's borders
+  for (const e of Object.values(s.board.edges)) {
+    if (e.kind !== 'door' || !canHoldDoor(s, p, e)) continue;
+    if (e.heldBy === pid) out.push({ action: { type: 'holdDoor', key: e.key, hold: false }, label: `Let the door at ${e.key} close`, kind: 'door' });
+    else if (!e.heldBy) out.push({ action: { type: 'holdDoor', key: e.key, hold: true }, label: `Hold the door at ${e.key} open`, kind: 'door' });
   }
   if (p.treasure) out.push({ action: { type: 'drop', treasure: true }, label: 'Drop treasure', kind: 'drop' });
   for (const c of p.items) out.push({ action: { type: 'drop', cardId: c }, label: `Drop ${cardName(s, c)}`, kind: 'drop', cardId: c });

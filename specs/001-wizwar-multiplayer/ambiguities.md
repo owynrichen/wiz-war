@@ -40,9 +40,14 @@ rulebook/FAQ before public release.
   - 3 players: an L shape.
   - 4 players: a 2×2 square.
 - **Wrap-around and portals:** leaving an open side re-enters at the far end of
-  the same row or column. For the 3-player L shape this connects the inner edges
-  of the L, which stands in for the portal pairs. Both the exit and entry border
-  lines must be open.
+  the same row or column; both border lines must be open.
+  - The 3-player L layout uses the rulebook's 4 portal markers, as two pairs:
+    - the inner openings facing the missing quadrant connect to each other
+      (purple);
+    - the two outer openings that would otherwise lead into the missing
+      quadrant connect to each other (orange).
+  - Movement, line of sight, Lightning Bolts, knockback, Windrider, and
+    Featherweight continue in the new direction after passing through a portal.
 - **Range icons:** cards showing two range icons (e.g. "caster" + "LOS" on
   forms) are treated as "target yourself" in v1, because there are no
   creatures in the base game.
@@ -65,8 +70,13 @@ rulebook/FAQ before public release.
   chooses.
 - **Fool's Gold:** the caster chooses where to place the real treasure, which
   can be any other square of their home sector.
-- **Holding doors open:** not modelled. Unlocked doors (Pick Lock, Master Key)
-  stay open for the current turn until you pass through them.
+- **Holding doors open:** follows the FAQ. During your turn you may hold open
+  any door you could open, at no movement cost: a door in your home sector, or
+  one unlocked this turn by Pick Lock or Master Key.
+  - It stays open for everyone, and doesn't block line of sight, until the
+    start of your next turn.
+  - It swings shut and locks as soon as you're no longer beside it, or are
+    killed.
 - **Shield** can respond to any damaging frame aimed at you, including area
   attacks and punches. **Full Shield, Backlash and Null Powder** require a
   spell that targets you directly.
@@ -118,9 +128,6 @@ they get no astral options.
 
 ## v1 simplifications (deferred)
 
-- **Extra Arms** doesn't support "pick up all items for 1 movement point".
-  Other passive effects (items don't count against hand size, punching everyone
-  in reach, picking up treasure without ending the turn) are implemented.
 - **Strength** includes the tear-away attack. The FAQ's "(creature you
   control)" targets don't apply, since the base game has no creatures.
 - **Rotate Sector:** rotating a sector repairs damaged walls on its border and
