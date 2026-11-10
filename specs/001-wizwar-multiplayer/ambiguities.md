@@ -133,7 +133,9 @@ they get no astral options.
 - **Rotate Sector:** rotating a sector repairs damaged walls on its border and
   destroys created walls that straddle it. Portals don't move because they are
   implicit in wrap-around.
-- **Optional rules** (Uncluttered Minds, Deadly Treasures, Extended Play, etc.)
-  aren't available yet. The victory-point target (2–4) can be configured.
+- **Optional rules** are match settings: Uncluttered Minds, Deadly Treasures,
+  Heavy Items, Permanent Creations, Treasure Hunters, Giant Book of Spells (all
+  six base schools), and Extended Play (3–4 victory points). Custom Spellbook
+  is deferred with Black Cantrip (wiz-war-pjh.2).
 - **Expansions** (Bestial Forces, Malefic Curses), Black Cantrip, and
   creatures/totems are not included.

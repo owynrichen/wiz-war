@@ -98,7 +98,8 @@ export function createGame(config: MatchConfig): GameState {
     },
     log: [],
     winner: null,
-    victoryPoints: config.victoryPoints ?? 2,
+    victoryPoints: config.options?.treasureHunters ? 2 : config.victoryPoints ?? 2,
+    options: { ...(config.options ?? {}) },
     schools: [],
     turnsTaken: {},
   };

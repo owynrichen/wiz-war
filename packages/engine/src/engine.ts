@@ -33,6 +33,7 @@ import {
   squareEmpty,
   canHoldDoor,
   closeAbandonedDoors,
+  checkDeadlyTreasures,
 } from './rules.js';
 import { activePlayer, cardDef, cardName, log, newId, player } from './state.js';
 import {
@@ -320,6 +321,7 @@ export function advance(s: GameState) {
     // drop pending decisions for dead players
     s.pending = s.pending.filter((d) => player(s, d.playerId).alive);
     closeAbandonedDoors(s);
+    checkDeadlyTreasures(s);
     if (s.pending.length) return;
     if (s.stack.length) {
       const top = s.stack[s.stack.length - 1];
@@ -692,6 +694,7 @@ function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pick
       gainItem(s, p, o.cardId!, false);
     }
     log(s, 'pickup', `${p.name}'s extra arms scoop up ${items.length} item(s)${treasure ? ' and a treasure' : ''}.`, p.id);
+    if (s.options?.heavyItems && items.length) s.turn.flags.endMoveCast = true;
     if (treasure) {
       takeTreasure(s, p, treasure.id);
       pushFrame(s, newFrame(s, { kind: 'pickup', casterId: p.id, target: { kind: 'treasure', treasureId: treasure.id } }));
@@ -739,6 +742,7 @@ function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pick
   log(s, 'pickup', `${p.name} picks up ${cardName(s, o.cardId!)}.`, p.id);
   gainItem(s, p, o.cardId!, false);
   requireHandLimit(s, p);
+  if (s.options?.heavyItems) s.turn.flags.endMoveCast = true;
 }
 
 export function applyAction(state: GameState, env: ActionEnvelope): GameState {
@@ -924,6 +928,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (activePlayer(s).id !== p.id) fail('Not your turn');
       const e = s.effects.find((x) => x.id === a.effectId);
       if (!e || e.casterId !== p.id) fail('Not your spell');
+      if (s.options?.permanentCreations && cardDef(s, e.cardId).traits.includes('Creation')) fail('Permanent Creations: created objects cannot be ended');
       endEffect(s, e.id, 'ended by caster');
       break;
     }

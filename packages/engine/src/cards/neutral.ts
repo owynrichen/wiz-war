@@ -588,6 +588,7 @@ register('stretch', {
         s.objects = s.objects.filter((x) => x.id !== o.id);
         gainItem(s, me, o.cardId!, false);
         requireHandLimit(s, me);
+        if (s.options?.heavyItems) s.turn.flags.endMoveCast = true;
       } else if (f.target.kind === 'treasure') {
         takeTreasure(s, me, f.target.treasureId);
         s.turn.flags.endMoveCast = true;
