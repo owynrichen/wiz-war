@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { newGame } from '../src/index.js';
+import { listActions } from '../src/legal.js';
+import { handCount, victoryPoints } from '../src/rules.js';
+import { act, clearWalls, give, P, pass, place, setup } from './helpers.js';
+
+function withOptions(options: Record<string, boolean>, n = 2) {
+  const s = setup(n);
+  s.options = options;
+  return s;
+}
+
+describe('optional rules', () => {
+  it('Uncluttered Minds: maintained spells do not count toward hand size', () => {
+    const s = withOptions({ unclutteredMinds: true });
+    const c = give(s, 'p0', 'mutation-strength');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(s.effects).toHaveLength(1);
+    expect(handCount(s, P(s, 'p0'))).toBe(0);
+    s.options = {};
+    expect(handCount(s, P(s, 'p0'))).toBe(1);
+  });
+
+  it('Heavy Items: picking up an object ends Move and Cast', () => {
+    const s = withOptions({ heavyItems: true });
+    const c = give(s, 'p0', 'cantrip-large-rock');
+    P(s, 'p0').hand.splice(P(s, 'p0').hand.indexOf(c), 1);
+    s.objects.push({ id: 'o-rock', kind: 'item', pos: { ...P(s, 'p0').pos }, cardId: c, cracks: 0 });
+    act(s, 'p0', { type: 'pickUp', objectId: 'o-rock' });
+    expect(s.turn.phase).toBe('discardDraw');
+  });
+
+  it('Permanent Creations: created objects are not maintained and cannot be ended', () => {
+    const s = withOptions({ permanentCreations: true });
+    clearWalls(s);
+    place(s, 'p0', { x: 1, y: 1 });
+    const cw = give(s, 'p0', 'cantrip-create-wall');
+    act(s, 'p0', { type: 'cast', cardId: cw, target: { kind: 'edge', key: 'v:2,1' } });
+    pass(s);
+    expect(s.effects[0]).toMatchObject({ maintained: false, tokens: null });
+    expect(handCount(s, P(s, 'p0'))).toBe(0);
+    expect(listActions(s, 'p0').some((a) => a.action.type === 'endEffect')).toBe(false);
+    expect(() => act(s, 'p0', { type: 'endEffect', effectId: s.effects[0].id })).toThrow(/Permanent Creations/);
+  });
+
+  it('Deadly Treasures: losing both treasures to enemy bases kills the wizard, with no VP', () => {
+    const s = withOptions({ deadlyTreasures: true }, 3);
+    const [t1, t2] = s.treasures.filter((t) => t.ownerId === 'p1');
+    t1.pos = { ...s.board.homes.p0 };
+    t2.pos = { ...s.board.homes.p2 };
+    act(s, 'p0', { type: 'endMoveCast' });
+    expect(P(s, 'p1').alive).toBe(false);
+    expect(P(s, 'p0').killVP + P(s, 'p2').killVP).toBe(0);
+  });
+
+  it('Treasure Hunters: kills score nothing; two enemy treasures at home win', () => {
+    const s = withOptions({ treasureHunters: true }, 3);
+    P(s, 'p0').killVP = 1;
+    expect(victoryPoints(s, P(s, 'p0'))).toBe(0);
+    const [a, b] = s.treasures.filter((t) => t.ownerId !== 'p0');
+    a.pos = { ...s.board.homes.p0 };
+    b.pos = { ...s.board.homes.p0 };
+    act(s, 'p0', { type: 'endMoveCast' });
+    expect(s.winner).toBe('p0');
+  });
+
+  it('options are part of the match config (and fix the VP target for Treasure Hunters)', () => {
+    const s = newGame({ seed: 1, side: 'A', victoryPoints: 4, options: { treasureHunters: true }, players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] });
+    expect(s.options.treasureHunters).toBe(true);
+    expect(s.victoryPoints).toBe(2);
+  });
+});

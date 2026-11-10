@@ -99,6 +99,10 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   forfeits.
 - **Discard & Draw:** click cards to mark them for discard, then choose how many
   cards to draw.
+- **Optional rules:** the host can turn on the rulebook's optional rules in the
+  waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
+  Creations, Treasure Hunters, Giant Book of Spells (all schools), and
+  Extended Play (3–4 VP).
 - **Replays:** when a game ends, choose **Watch replay** or **Download replay**.
   The lobby also lists recent games and can open a downloaded replay file. A
   replay shows every player's hand; use ◀/▶ (or the arrow keys), Play (Space),

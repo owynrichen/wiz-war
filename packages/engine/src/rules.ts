@@ -76,7 +76,8 @@ export function maintainedBy(s: GameState, pid: PlayerId): Effect[] {
 
 export function handCount(s: GameState, p: PlayerState): number {
   const itemsCount = effectsOn(s, p.id, 'extra-arms').length ? 0 : p.items.length;
-  return p.hand.length + maintainedBy(s, p.id).length + itemsCount;
+  const maintained = s.options?.unclutteredMinds ? 0 : maintainedBy(s, p.id).length;
+  return p.hand.length + maintained + itemsCount;
 }
 
 export function victoryPoints(s: GameState, p: PlayerState): number {
@@ -84,7 +85,23 @@ export function victoryPoints(s: GameState, p: PlayerState): number {
   const stolen = s.treasures.filter(
     (t) => t.ownerId !== p.id && !t.carriedBy && t.pos && samePos(t.pos, home),
   ).length;
-  return p.killVP + stolen;
+  return (s.options?.treasureHunters ? 0 : p.killVP) + stolen;
+}
+
+/** Deadly Treasures: a wizard whose two treasures both lie in enemy home bases dies (no VP). */
+export function checkDeadlyTreasures(s: GameState) {
+  if (!s.options?.deadlyTreasures) return;
+  for (const p of s.players) {
+    if (!p.alive) continue;
+    const mine = s.treasures.filter((t) => t.ownerId === p.id);
+    const lost = mine.filter(
+      (t) => !t.carriedBy && t.pos && Object.entries(s.board.homes).some(([pid, h]) => pid !== p.id && samePos(h, t.pos!)),
+    );
+    if (mine.length && lost.length === mine.length) {
+      log(s, 'death', `Both of ${p.name}'s treasures are in enemy hands. Deadly Treasures!`, p.id);
+      killWizard(s, p.id, null);
+    }
+  }
 }
 
 export function wizardsAt(s: GameState, pos: Pos): PlayerState[] {
@@ -673,6 +690,7 @@ export function createEffect(
   opts: { target?: Target; tokens?: number | null; maintained?: boolean; data?: Record<string, any> } = {},
 ): Effect {
   const def = cardDef(s, frame.cardId);
+  if (s.options?.permanentCreations && def.traits.includes('Creation')) opts = { ...opts, tokens: null, maintained: false };
   const tokens = opts.tokens !== undefined ? opts.tokens : def.duration === 'temporary' ? Math.max(0, frame.energy - frame.durationReduction) : null;
   const e: Effect = {
     id: newId(s, 'e'),

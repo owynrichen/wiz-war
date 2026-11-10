@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import type { Api, St } from './App';
 import { SCHOOLS } from './Lobby';
 
+const OPTIONAL_RULES = [
+  ['unclutteredMinds', 'Uncluttered Minds', 'maintained spells do not count against your hand size'],
+  ['deadlyTreasures', 'Deadly Treasures', 'a wizard dies if both of their treasures are in enemy home bases'],
+  ['heavyItems', 'Heavy Items', 'picking up any object ends your Move and Cast phase'],
+  ['permanentCreations', 'Permanent Creations', 'created objects stay until destroyed and are not maintained'],
+  ['treasureHunters', 'Treasure Hunters', 'kills score nothing; win with two enemy treasures in your home base'],
+] as const;
+
 const STYLES = [
   ['casual', 'Casual AI'],
   ['tactical', 'Tactical AI'],
@@ -118,9 +126,12 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
             <input type="radio" checked={!s.schools} onChange={() => set({ schools: null })} /> 3 random schools
           </label>
           <label className="check">
-            <input type="radio" checked={!!s.schools} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> Choose 3:
+            <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> Choose 3:
           </label>
-          {s.schools &&
+          <label className="check" title="Optional rule: shuffle every base school into one enormous deck">
+            <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length} onChange={() => set({ schools: SCHOOLS })} /> All schools (Giant Book of Spells)
+          </label>
+          {s.schools && s.schools.length === 3 &&
             SCHOOLS.map((sc) => (
               <label key={sc} className="check">
                 <input
@@ -136,7 +147,21 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
                 {sc}
               </label>
             ))}
-          {s.schools && picked.length !== 3 && <span className="muted small">Pick exactly 3.</span>}
+          {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">Pick exactly 3.</span>}
+        </fieldset>
+        <fieldset className="schools" disabled={!host}>
+          <legend>Optional rules</legend>
+          {OPTIONAL_RULES.map(([key, name, help]) => (
+            <label key={key} className="check" title={help}>
+              <input
+                type="checkbox"
+                checked={!!s.optionalRules?.[key]}
+                onChange={(e) => set({ optionalRules: { ...s.optionalRules, [key]: e.target.checked } })}
+              />{' '}
+              {name}
+              <span className="muted small"> — {help}</span>
+            </label>
+          ))}
         </fieldset>
         <div className="row end">
           {host ? (
