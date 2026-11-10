@@ -7,6 +7,7 @@ import { registerChoice } from '../engine.js';
 import { borderTargets, frameIsLos, frameLabel, targetPos } from '../targeting.js';
 import type { Frame, GameState } from '../types.js';
 import { attackedBy, threatens } from './common.js';
+import { knockbackEdges, lightningEdges } from './attacks.js';
 
 function spellTarget(s: GameState, f: Frame, label?: string): Variant {
   return { target: { kind: 'spell', frameId: f.id }, label: label ?? `Counter ${frameLabel(s, f)}` };
@@ -112,19 +113,44 @@ function earthBlocks(s: GameState, f: Frame, key: string): boolean {
   return blocked;
 }
 
+/** Border lines an attack will move something across (Lightning Bolt path, Waterbolt knockback). */
+function movementEdges(s: GameState, f: Frame): string[] {
+  const key = f.defId.replace(/^[a-z]+-/, '');
+  if (key === 'lightning-bolt' && f.params.dir) return lightningEdges(s, f.origin, f.params.dir, f.energy);
+  if (key === 'waterbolt' && f.params.dir && f.target.kind === 'wizard') {
+    const kb = f.energy - (f.params.damage ?? 0);
+    const tid = f.target.playerId;
+    const t = s.players.find((p) => p.id === tid);
+    if (t && kb > 0) return knockbackEdges(s, t.pos, f.params.dir, kb);
+  }
+  return [];
+}
+
 register('wall-of-earth', {
   counterVariants: (ctx, f) => {
-    if (f.canceled || !f.isAttack || !frameIsLos(ctx.s, f) || f.casterId === ctx.casterId) return [];
-    if (f.target.kind !== 'wizard' && f.target.kind !== 'object') return [];
-    return borderTargets(ctx, 'los', (k) => ctx.s.board.edges[k].kind === 'open' && earthBlocks(ctx.s, f, k)).map((t) => ({
-      target: { kind: 'spell', frameId: f.id },
-      params: { edge: (t as any).key },
-      label: `Raise earth wall at ${(t as any).key}`,
-    }));
+    if (f.canceled || !f.isAttack || f.casterId === ctx.casterId) return [];
+    const out: Variant[] = [];
+    // block the attack's line of sight: the attack is stopped
+    if (frameIsLos(ctx.s, f) && (f.target.kind === 'wizard' || f.target.kind === 'object'))
+      for (const t of borderTargets(ctx, 'los', (k) => ctx.s.board.edges[k].kind === 'open' && earthBlocks(ctx.s, f, k)))
+        out.push({ target: { kind: 'spell', frameId: f.id }, params: { edge: (t as any).key }, label: `Raise earth wall at ${(t as any).key} (blocks the attack)` });
+    // block movement the attack causes (FAQ): the wall stands for the whole attack
+    const along = new Set(movementEdges(ctx.s, f));
+    if (along.size)
+      for (const t of borderTargets(ctx, 'los', (k) => along.has(k) && ctx.s.board.edges[k].kind === 'open'))
+        if (!out.some((o) => o.params!.edge === (t as any).key))
+          out.push({ target: { kind: 'spell', frameId: f.id }, params: { edge: (t as any).key, mode: 'move' }, label: `Raise earth wall at ${(t as any).key} (in the path)` });
+    return out;
   },
   resolve: (s, f) => {
     const t = frameById(s, f);
-    if (t && earthBlocks(s, t, f.params.edge)) {
+    if (!t) return;
+    if (f.params.mode === 'move') {
+      t.mods.earth = [...(t.mods.earth ?? []), f.params.edge];
+      log(s, 'block', 'A Wall of Earth rises in the path.', f.casterId);
+      return;
+    }
+    if (earthBlocks(s, t, f.params.edge)) {
       t.canceled = true;
       log(s, 'block', 'A Wall of Earth blocks the attack and collapses.', f.casterId);
     }
