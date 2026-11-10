@@ -43,7 +43,7 @@ import {
   targetPos,
   variantKey,
 } from './targeting.js';
-import type { Action, ActionEnvelope, Dir, Frame, GameState, Modifier, PlayerId, PlayerState, Pos, Target } from './types.js';
+import type { Action, ActionEnvelope, Dir, Edge, Frame, GameState, Modifier, PlayerId, PlayerState, Pos, Target } from './types.js';
 
 export class RuleError extends Error {}
 
@@ -270,12 +270,25 @@ function resolveFrame(s: GameState, f: Frame) {
   } else if (!caster.alive && f.kind !== 'pickup') {
     log(s, 'fizzle', `${frameLabel(s, f)} fizzles.`, f.casterId);
   } else {
-    if (f.kind === 'card') {
-      implFor(f.defId)!.resolve(s, f);
-    } else if (f.kind === 'use') {
-      implFor(f.defId)!.resolveUse!(s, f);
-    } else if (f.kind === 'punch') {
-      resolvePunch(s, f);
+    // Wall of Earth raised in the attack's path stands while the attack resolves (immune to damage)
+    const earth: { key: string; prev: Edge }[] = [];
+    for (const key of (f.mods.earth ?? []) as string[]) {
+      const e = s.board.edges[key];
+      if (!e || e.kind !== 'open') continue;
+      earth.push({ key, prev: { ...e } });
+      Object.assign(e, { kind: 'wall', maxCracks: null, material: 'earth' });
+    }
+    try {
+      if (f.kind === 'card') {
+        implFor(f.defId)!.resolve(s, f);
+      } else if (f.kind === 'use') {
+        implFor(f.defId)!.resolveUse!(s, f);
+      } else if (f.kind === 'punch') {
+        resolvePunch(s, f);
+      }
+    } finally {
+      for (const { key, prev } of earth) s.board.edges[key] = prev;
+      if (earth.length) log(s, 'block', 'The Wall of Earth collapses.');
     }
   }
   // card disposal

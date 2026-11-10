@@ -265,7 +265,27 @@ register('psychic-storm', {
   },
 });
 
-function lightningPath(s: GameState, from: Pos, dir: Dir, n: number): Pos[] {
+/** Border lines a Lightning Bolt crosses (used to offer Wall of Earth placements). */
+export function lightningEdges(s: GameState, from: Pos, dir: Dir, n: number): string[] {
+  const out: string[] = [];
+  lightningPath(s, from, dir, n, out);
+  return [...new Set(out)];
+}
+
+/** Border lines crossed by knocking `pos` back `n` squares in `dir` (stops at the first barrier). */
+export function knockbackEdges(s: GameState, pos: Pos, dir: Dir, n: number): string[] {
+  const out: string[] = [];
+  let cur = pos;
+  for (let i = 0; i < n; i++) {
+    const st = step(s.board, cur, dir);
+    if (!st || st.edges.some((k) => s.board.edges[k] && s.board.edges[k].kind !== 'open')) break;
+    out.push(st.edges[0]);
+    cur = st.to;
+  }
+  return out;
+}
+
+function lightningPath(s: GameState, from: Pos, dir: Dir, n: number, crossed?: string[]): Pos[] {
   const path: Pos[] = [];
   let cur = from;
   let d = dir;
@@ -283,6 +303,7 @@ function lightningPath(s: GameState, from: Pos, dir: Dir, n: number): Pos[] {
       path.push(cur); // re-enters its current square
       continue;
     }
+    crossed?.push(st!.edges[0]);
     cur = st!.to;
     path.push(cur);
   }
