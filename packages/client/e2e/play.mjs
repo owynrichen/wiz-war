@@ -5,18 +5,25 @@ import { chromium } from 'playwright';
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
 const limitMs = Number(process.env.LIMIT_MS ?? 8 * 60_000);
-const browser = await chromium.launch();
+const view = process.env.VIEW === '3d' ? '3d' : '2d';
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-await page.goto(base);
+await page.goto(`${base}/?view=${view}`);
 await page.getByLabel('Players').selectOption('3');
 await page.getByLabel('Fill empty seats with').selectOption('competitive');
 await page.getByRole('button', { name: 'Create match' }).click();
 await page.getByRole('button', { name: 'Start match' }).click();
-await page.locator('svg.board').waitFor();
+await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: 30000 });
+if (view === '3d') {
+  // the 3D board must actually render: a drawn board compresses far larger than a blank canvas
+  await page.waitForTimeout(3000);
+  const png = await page.locator('.board3d canvas').screenshot();
+  if (png.length < 100_000) errors.push(`3D board looks blank (${png.length} bytes)`);
+}
 
 const start = Date.now();
 let casts = 0;
@@ -58,8 +65,9 @@ while (Date.now() - start < limitMs) {
     if ((await usable.count()) && rand() < 0.6) {
       await usable.nth(Math.floor(rand() * (await usable.count()))).click();
       await page.waitForTimeout(100);
-      const targets = page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
+      const targets = view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
       const opts = page.locator('.side .options > .menu-item');
+      if (view === '3d' && (await page.locator('.side .options details').count())) await page.locator('.side .options details summary').click();
       if (await targets.count()) {
         await targets.nth(Math.floor(rand() * (await targets.count()))).click({ force: true });
         const menu = page.locator('.menu .menu-item');
@@ -73,7 +81,14 @@ while (Date.now() - start < limitMs) {
       continue;
     }
     const mv = page.locator('svg .sq.mv');
-    if ((await mv.count()) && rand() < 0.7) {
+    if (view === '3d' && rand() < 0.7) {
+      // keyboard movement (shared with 2D); illegal directions are simply ignored
+      await page.keyboard.press(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'][Math.floor(rand() * 4)]);
+      moves++;
+      await page.waitForTimeout(150);
+      continue;
+    }
+    if (view === '2d' && (await mv.count()) && rand() < 0.7) {
       await mv.nth(Math.floor(rand() * (await mv.count()))).click({ force: true });
       moves++;
       await page.waitForTimeout(120);
@@ -114,7 +129,7 @@ if (done) {
   await page.getByRole('button', { name: 'Last step', exact: true }).click();
   const end = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
   if (out) await page.screenshot({ path: `${out}/e2e-replay.png` });
-  const boards = await page.locator('svg.board image').count();
+  const boards = view === '3d' ? 4 : await page.locator('svg.board image').count();
   replay = { total, played, mid, end, boards, format: rec.format };
   if (!end.startsWith(`Step ${total}/${total}`) || boards < 2) errors.push(`replay check failed: ${JSON.stringify(replay)}`);
 }

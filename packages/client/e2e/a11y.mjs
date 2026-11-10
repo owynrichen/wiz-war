@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const results = [];
 
 async function audit(page, name) {
@@ -14,10 +14,10 @@ async function audit(page, name) {
     results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
 }
 
-async function journey(viewport, label) {
+async function journey(viewport, label, view = '2d') {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
-  await page.goto(base);
+  await page.goto(`${base}/?view=${view}`);
   await page.getByRole('button', { name: 'Create match' }).waitFor();
   await audit(page, `${label} lobby`);
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-lobby.png` });
@@ -25,7 +25,7 @@ async function journey(viewport, label) {
   await page.getByRole('button', { name: 'Start match' }).waitFor();
   await audit(page, `${label} waiting room`);
   await page.getByRole('button', { name: 'Start match' }).click();
-  await page.locator('svg.board').waitFor();
+  await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: 30000 });
   // pass any counter prompts until it is our turn
   for (let i = 0; i < 120; i++) {
     if (await page.getByRole('button', { name: 'End Move & Cast' }).isVisible()) break;
@@ -49,6 +49,8 @@ async function journey(viewport, label) {
 await journey({ width: 1440, height: 900 }, 'desktop');
 await journey({ width: 1024, height: 768 }, 'tablet-landscape');
 await journey({ width: 768, height: 1024 }, 'tablet-portrait');
+await journey({ width: 1440, height: 900 }, '3d-desktop', '3d');
+await journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d');
 
 const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');
 const byRule = {};
