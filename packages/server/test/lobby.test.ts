@@ -227,3 +227,23 @@ describe('HTTP & WebSocket edge cases', () => {
     }
   });
 });
+
+describe('optional rules settings', () => {
+  it('sanitizes optional rules and school lists and passes them to the game', () => {
+    const { m } = mgr();
+    const a = m.resolveGuest(undefined, 'Opt');
+    const match = m.create(a.id, {
+      maxPlayers: 2,
+      aiFill: 'casual',
+      optionalRules: { heavyItems: true, treasureHunters: true, bogus: true, deadlyTreasures: 'yes' } as any,
+      schools: ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'],
+    });
+    expect(match.settings.optionalRules).toEqual({ heavyItems: true, treasureHunters: true });
+    expect(match.settings.schools).toHaveLength(6);
+    expect(m.create(a.id, { schools: ['Alchemy', 'Nope', 'Elemental'] }).settings.schools).toBeNull();
+    const m2 = m.create(a.id, { maxPlayers: 2, aiFill: 'casual', optionalRules: { heavyItems: true }, schools: ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'] });
+    m.start(a.id, m2.id, 'opts');
+    expect(m2.state!.options).toEqual({ heavyItems: true });
+    expect(m2.state!.schools).toHaveLength(7);
+  });
+});

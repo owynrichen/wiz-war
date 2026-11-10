@@ -1,4 +1,4 @@
-import { applyActionMut, listActions, newGame, RuleError, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type ReplayRecord } from '@wizwar/engine';
+import { applyActionMut, listActions, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
@@ -24,6 +24,8 @@ export interface MatchSettings {
   turnSeconds: number;
   /** fill open seats with AI when the match starts */
   aiFill: AIStyle | null;
+  /** optional rules from the rulebook */
+  optionalRules: OptionalRules;
 }
 
 export interface Match {
@@ -95,6 +97,7 @@ export const DEFAULT_SETTINGS: MatchSettings = {
   responseSeconds: 30,
   turnSeconds: 120,
   aiFill: 'tactical',
+  optionalRules: {},
 };
 
 export interface ManagerOptions {
@@ -131,6 +134,7 @@ export class MatchManager {
       side: settings.side,
       schools: settings.schools ?? undefined,
       victoryPoints: settings.victoryPoints,
+      options: settings.optionalRules ?? {},
       players: seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
     };
   }
@@ -641,7 +645,15 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
   if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
   if (p.maxPlayers !== undefined) out.maxPlayers = Math.min(4, Math.max(2, Math.floor(Number(p.maxPlayers))));
   if (p.side === 'A' || p.side === 'B') out.side = p.side;
-  if (p.schools === null || Array.isArray(p.schools)) out.schools = p.schools && p.schools.length === 3 ? p.schools.map(String) : null;
+  // 3 chosen schools, or all 6 (Giant Book of Spells); anything else means 3 random schools
+  if (p.schools === null || Array.isArray(p.schools)) {
+    const valid = Array.isArray(p.schools) ? [...new Set(p.schools.map(String))].filter((x) => SELECTABLE_SCHOOLS.includes(x as any)) : [];
+    out.schools = valid.length === 3 || valid.length === SELECTABLE_SCHOOLS.length ? valid : null;
+  }
+  if (p.optionalRules !== undefined && typeof p.optionalRules === 'object' && p.optionalRules !== null) {
+    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters'] as const;
+    out.optionalRules = Object.fromEntries(keys.filter((k) => (p.optionalRules as any)[k] === true).map((k) => [k, true]));
+  }
   if (p.victoryPoints !== undefined) out.victoryPoints = Math.min(4, Math.max(2, Math.floor(Number(p.victoryPoints))));
   if (p.reconnectSeconds !== undefined) out.reconnectSeconds = Math.min(600, Math.max(5, Math.floor(Number(p.reconnectSeconds))));
   if (p.disconnectPolicy === 'ai' || p.disconnectPolicy === 'forfeit') out.disconnectPolicy = p.disconnectPolicy;

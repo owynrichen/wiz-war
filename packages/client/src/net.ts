@@ -22,6 +22,7 @@ export interface MatchSettings {
   responseSeconds: number;
   turnSeconds: number;
   aiFill: 'casual' | 'tactical' | 'competitive' | null;
+  optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters', boolean>>;
 }
 
 export interface MatchSummary {
