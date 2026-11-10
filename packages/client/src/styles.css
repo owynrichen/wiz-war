@@ -297,6 +297,7 @@ label.file input {
   color: var(--accent);
 }
 .schools {
+  flex-direction: row;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   margin: 12px 0;

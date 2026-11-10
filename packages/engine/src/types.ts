@@ -215,12 +215,27 @@ export interface PlayerConfig {
   name: string;
 }
 
+/** Optional rules from the rulebook (pp. 16-17). Giant Book of Spells = all schools in `schools`. */
+export interface OptionalRules {
+  /** maintained spells don't count against hand size */
+  unclutteredMinds?: boolean;
+  /** a wizard whose two treasures both lie in enemy home bases dies (no VP) */
+  deadlyTreasures?: boolean;
+  /** picking up any object ends the Move and Cast phase */
+  heavyItems?: boolean;
+  /** created objects are permanent once created, not maintained; the caster cannot end them */
+  permanentCreations?: boolean;
+  /** win by being sole survivor or having 2 enemy treasures in your home base; kills score nothing */
+  treasureHunters?: boolean;
+}
+
 export interface MatchConfig {
   seed: number | string;
   players: PlayerConfig[];
   side: 'A' | 'B';
   schools?: string[];
   victoryPoints?: number;
+  options?: OptionalRules;
 }
 
 export interface SectorPlacement {
@@ -273,6 +288,7 @@ export interface GameState {
   log: GameEvent[];
   winner: PlayerId | null;
   victoryPoints: number;
+  options: OptionalRules;
   schools: string[];
   turnsTaken: Record<PlayerId, number>;
 }

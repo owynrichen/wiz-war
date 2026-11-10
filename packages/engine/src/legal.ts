@@ -212,7 +212,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
         out.push({ action: { type: 'useItem', cardId: c, target: v.target, params: v.params, energyCardIds: e }, label: `${cardName(s, c)}: ${v.label}${energyLabel(s, pid, e)}`, kind: 'use', cardId: c });
     }
   }
-  for (const e of s.effects.filter((x) => x.casterId === pid))
+  for (const e of s.effects.filter((x) => x.casterId === pid && !(s.options?.permanentCreations && cardDef(s, x.cardId).traits.includes('Creation'))))
     out.push({ action: { type: 'endEffect', effectId: e.id }, label: `End ${cardName(s, e.cardId)}`, kind: 'end', cardId: e.cardId });
   out.push({ action: { type: 'endMoveCast' }, label: 'End Move and Cast', kind: 'endPhase' });
   return out;
