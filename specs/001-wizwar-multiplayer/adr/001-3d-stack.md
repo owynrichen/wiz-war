@@ -57,7 +57,24 @@ a scene catalog that maps assets to mesh and texture slots.
   (SwiftShader), with shadows on. Hardware GPUs will be far faster; the real
   target is measured in wiz-war-7cc.10.
 
-## Budgets (enforced in wiz-war-7cc.10)
+## Budgets (enforced since wiz-war-7cc.10)
+
+`node tools/check-bundle.mjs` runs in CI after every build and fails over
+budget:
+
+- 2D app: 150 KB gzipped (currently about 122 KB)
+- 3D board chunk: 300 KB gzipped (currently about 256 KB)
+- CSS: 8 KB gzipped
+
+At runtime:
+
+- Pixel density is capped at 1.5.
+- drei's `PerformanceMonitor` drops to a pixel density of 1 and turns off
+  shadows when the frame rate declines.
+- A failure to create the WebGL context, or a context lost mid-game, falls
+  back to the 2D board with a notice.
+
+The original targets:
 
 - The 3D chunk stays at or below **300 KB gzipped**.
 - The 2D bundle must not grow from 3D work.

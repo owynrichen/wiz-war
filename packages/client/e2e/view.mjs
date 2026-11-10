@@ -38,6 +38,15 @@ if ((await page.getByRole('button', { name: '3D', exact: true }).getAttribute('a
 await page.reload();
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 }).catch(() => fail('3D choice did not persist across reload'));
 
+// losing the WebGL context mid-game falls back to the 2D board with a notice
+await page.evaluate(() => {
+  const c = document.querySelector('.board3d canvas');
+  const gl = c && (c.getContext('webgl2') || c.getContext('webgl'));
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+});
+await page.locator('.board3d-fallback svg.board').waitFor({ timeout: 10000 }).catch(() => fail('no 2D fallback after context loss'));
+if (!(await page.locator('.board3d-fallback .notice').isVisible().catch(() => false))) fail('no fallback notice');
+
 await page.goto(`${base}/?view=2d`);
 await page.locator('svg.board').waitFor({ timeout: 30000 }).catch(() => fail('?view=2d did not override'));
 
