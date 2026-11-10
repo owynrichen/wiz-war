@@ -101,7 +101,9 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   cards to draw.
 - **3D view:** use the **2D / 3D** switch in the header to show the board in
   3D. Drag to orbit and scroll to zoom. Your choice is remembered, and the 3D
-  graphics only download when you pick it. Without WebGL support, the 3D option
+  graphics only download when you pick it. Camera views: **Top**, **Angled**,
+  or **Follow** (tracks the active wizard). Keyboard: 1–3 choose a view, Q/E
+  rotate, R/F zoom. Without WebGL support, the 3D option
   is disabled. Links can force a view with `?view=2d` or `?view=3d`.
 - **Optional rules:** the host can turn on the rulebook's optional rules in the
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
