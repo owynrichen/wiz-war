@@ -101,7 +101,7 @@ while (Date.now() - start < limitMs) {
   }
   const draw = page.locator('.discard-draw button.primary');
   if (await visible(draw)) {
-    await draw.first().click();
+    await draw.first().click({ timeout: 5000 }).catch(() => {}); // the panel may close as the turn moves on
     await page.waitForTimeout(150);
     continue;
   }
