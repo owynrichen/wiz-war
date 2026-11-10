@@ -1,11 +1,11 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
-import { Html, OrbitControls } from '@react-three/drei';
+import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { artFor, CARD_DEFS, isColumn, type Edge, type GameView } from '@wizwar/engine';
-import { colorHex } from './Board';
+import { Board, colorHex } from './Board';
 import { targetId, type BoardTarget } from './interaction';
 
 interface Props {
@@ -631,7 +631,42 @@ function CameraBar({ preset, onPreset }: { preset: CameraPreset; onPreset: (p: C
   );
 }
 
+// ---------------------------------------------------------------------------
+// Fallback to the 2D board (wiz-war-7cc.10)
+
+class WebGLBoundary extends Component<{ onError: (why: string) => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    this.props.onError(error.message || 'WebGL error');
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** 3D board; falls back to the 2D board if WebGL can't start or the GPU context is lost. */
 export default function Board3D(props: Props) {
+  const [failure, setFailure] = useState<string | null>(null);
+  if (failure)
+    return (
+      <div className="board3d-fallback">
+        <div className="notice small" role="status">
+          The 3D board stopped working ({failure}), so the 2D board is shown. Reload to try 3D again.
+        </div>
+        <Board {...props} />
+      </div>
+    );
+  return (
+    <WebGLBoundary onError={(why) => setFailure(why)}>
+      <Board3DScene {...props} onContextLost={() => setFailure('graphics context lost')} />
+    </WebGLBoundary>
+  );
+}
+
+function Board3DScene(props: Props & { onContextLost: () => void }) {
   const { view, highlights, onTarget, me } = props;
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
@@ -645,10 +680,23 @@ export default function Board3D(props: Props) {
   const activeP = view.players[view.turn.active];
   const focus = activeP?.alive ? activeP.pos : (view.players.find((p) => p.id === me)?.pos ?? null);
   const initial = presetPose(preset, view.board, focus);
+  // adaptive quality: drop resolution and shadows when the frame rate sags
+  const [low, setLow] = useState(false);
   return (
     <div className="board3d" role="img" aria-label="Game board (3D)">
       <CameraBar preset={preset} onPreset={setPreset} />
-      <Canvas shadows camera={{ position: initial.pos.toArray() as [number, number, number], fov: 45 }} dpr={[1, 2]}>
+      <Canvas
+        shadows={!low}
+        camera={{ position: initial.pos.toArray() as [number, number, number], fov: 45 }}
+        dpr={low ? 1 : [1, 1.5]}
+        onCreated={({ gl }) =>
+          gl.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            props.onContextLost();
+          })
+        }
+      >
+        <PerformanceMonitor onDecline={() => setLow(true)} onIncline={() => setLow(false)} flipflops={3} onFallback={() => setLow(true)} />
         <color attach="background" args={['#0b0d12']} />
         <ambientLight intensity={0.7} />
         <directionalLight position={[cx + 4, 12, cz + 6]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />

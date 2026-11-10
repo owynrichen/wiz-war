@@ -1,0 +1,28 @@
+// Bundle size budgets (ADR 001): fails if the gzipped client bundles grow past their budgets.
+// Usage: node tools/check-bundle.mjs   (after `npm run build`)
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const dir = new URL('../packages/client/dist/static/', import.meta.url).pathname;
+const KB = 1024;
+const budgets = [
+  { name: '2D app (index-*.js)', match: /^index-.*\.js$/, max: 150 * KB },
+  { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
+  { name: 'styles (index-*.css)', match: /^index-.*\.css$/, max: 8 * KB },
+];
+let failed = false;
+const files = readdirSync(dir);
+for (const b of budgets) {
+  const hits = files.filter((f) => b.match.test(f));
+  if (!hits.length) {
+    console.error(`✗ ${b.name}: no file found`);
+    failed = true;
+    continue;
+  }
+  const size = hits.reduce((n, f) => n + gzipSync(readFileSync(join(dir, f))).length, 0);
+  const ok = size <= b.max;
+  if (!ok) failed = true;
+  console.log(`${ok ? '✓' : '✗'} ${b.name}: ${(size / KB).toFixed(1)} KB gzipped (budget ${b.max / KB} KB)`);
+}
+process.exit(failed ? 1 : 0);
