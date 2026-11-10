@@ -98,6 +98,9 @@ jobs:
       - name: Accessibility audit (WCAG 2.1 AA, desktop + tablet)
         run: BASE=http://localhost:3000 node packages/client/e2e/a11y.mjs
 
+      - name: 2D/3D view toggle
+        run: BASE=http://localhost:3000 node packages/client/e2e/view.mjs
+
       - name: Server log
         if: always()
         run: cat server.log
