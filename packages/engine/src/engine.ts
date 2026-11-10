@@ -859,6 +859,8 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (f.isAttack) markAttack(s, p);
       log(s, 'cast', `${p.name} casts ${def.name}${energyIds.length ? ` (energy ${energy})` : ''}${v.target.kind !== 'none' && v.target.kind !== 'self' ? ` at ${targetLabel(s, v.target)}` : ''}.`, p.id, { cardId: a.cardId, defId: def.id });
       pushFrame(s, f);
+      // choices made as the spell is cast are settled before the response window opens
+      impl.onCast?.(s, f);
       s.turn.flags.acted = true;
       break;
     }
