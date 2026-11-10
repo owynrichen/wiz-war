@@ -372,6 +372,15 @@ label.file input {
   border-radius: var(--radius);
   overflow: hidden;
 }
+.tip3d {
+  background: rgba(15, 12, 10, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .sq {
   fill: transparent;
   cursor: default;
