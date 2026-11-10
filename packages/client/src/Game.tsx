@@ -277,7 +277,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
                   </button>
                 ))}
               {actions
-                .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch')
+                .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
                 .map((a, i) => (
                   <button key={`p${i}`} onClick={() => run(a.action)}>
                     {a.label}

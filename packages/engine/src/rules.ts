@@ -1,5 +1,6 @@
 import {
   DELTA,
+  edgeBlocksLos,
   edgeKeyOf,
   edgeSquares,
   getEdge,
@@ -148,7 +149,7 @@ export function canSee(s: GameState, from: Pos, to: Pos, opts: SeeOptions = {}):
       if (e.kind === 'open' || e.outer) continue;
       const ok = hasLos(s.board, from, to, {
         squareBlocks: (p) => squareBlocksLos(s, p),
-        edgeBlocks: (x) => (x.kind !== 'open' || !!x.overlay) && x.key !== e.key,
+        edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== e.key,
       });
       if (ok) return true;
     }
@@ -166,7 +167,7 @@ export function canSeeEdge(s: GameState, from: Pos, key: string): boolean {
     if (globalEffect(s, 'fog') && !isAdjacentSquare(s.board, from, p)) return false;
     return hasLos(s.board, from, p, {
       squareBlocks: (q) => squareBlocksLos(s, q) && !samePos(q, p),
-      edgeBlocks: (x) => (x.kind !== 'open' || !!x.overlay) && x.key !== key,
+      edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== key,
     }) && !crossesEdge(from, p, key);
   });
 }
@@ -182,6 +183,7 @@ function crossesEdge(from: Pos, to: Pos, key: string): boolean {
 
 export function doorUnlockedFor(s: GameState, e: Edge, pid: PlayerId): boolean {
   if (e.sealed) return false;
+  if (e.heldBy) return true;
   if (e.homeOf === pid) return true;
   const unlocked: string[] = s.turn.flags.unlocked ?? [];
   return unlocked.includes(e.key);
@@ -475,6 +477,27 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   return dmg;
 }
 
+/** Doors this wizard could open right now (home sector, unlocked this turn, or already held by them). */
+export function canHoldDoor(s: GameState, p: PlayerState, e: Edge): boolean {
+  if (e.kind !== 'door' || e.sealed || !p.alive) return false;
+  const [a, b] = edgeSquares(e.key);
+  if (!samePos(a, p.pos) && !samePos(b, p.pos)) return false;
+  return e.heldBy === p.id || e.homeOf === p.id || (s.turn.flags.unlocked ?? []).includes(e.key);
+}
+
+/** Doors close as soon as their holder is no longer next to them or is killed. */
+export function closeAbandonedDoors(s: GameState) {
+  for (const e of Object.values(s.board.edges)) {
+    if (!e.heldBy) continue;
+    const h = s.players.find((p) => p.id === e.heldBy);
+    const [a, b] = edgeSquares(e.key);
+    if (!h || !h.alive || (!samePos(a, h.pos) && !samePos(b, h.pos))) {
+      delete e.heldBy;
+      log(s, 'door', `The door swings shut and locks.`, h?.id);
+    }
+  }
+}
+
 export const DIR_WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 
 /**
@@ -499,8 +522,9 @@ export function featherMove(s: GameState, pid: PlayerId, remaining: number, last
       });
       return { left: remaining, deferred: true };
     }
+    const st = step(s.board, p.pos, open[0]);
     moveOne(s, p, open[0], { forced: true, noDoors: true });
-    last = open[0];
+    last = st?.dir ?? open[0];
     remaining--;
   }
   return { left: remaining, deferred: false };

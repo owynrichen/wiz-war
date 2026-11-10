@@ -1,4 +1,4 @@
-import type { BoardState, Dir, Edge, EdgeKind, Pos, PlayerId, SectorPlacement } from './types.js';
+import type { BoardState, Dir, Edge, EdgeKind, Portal, Pos, PlayerId, SectorPlacement } from './types.js';
 
 export interface SectorData {
   id: string;
@@ -159,7 +159,23 @@ export function buildBoard(placements: SectorPlacement[], sectorDefs: SectorData
       if (e.kind !== 'open') e.maxCracks = null;
     }
   }
-  return { board: { width, height, squares, edges, sectors: placements, homes }, treasureStarts };
+  const board: BoardState = { width, height, squares, edges, sectors: placements, homes };
+  if (placements.length === 3) board.portals = lShapePortals();
+  return { board, treasureStarts };
+}
+
+/**
+ * The 3-player L layout (missing bottom-right quadrant) uses two portal pairs (4 markers):
+ * the inner openings facing the missing quadrant connect to each other, and the two outer
+ * openings that would otherwise wrap into them connect to each other.
+ */
+export function lShapePortals(): Portal[] {
+  const mid = Math.floor(SECTOR_SIZE / 2);
+  const S = SECTOR_SIZE;
+  return [
+    { color: 'purple', a: { pos: { x: S - 1, y: S + mid }, dir: 'E' }, b: { pos: { x: S + mid, y: S - 1 }, dir: 'S' } },
+    { color: 'orange', a: { pos: { x: 0, y: S + mid }, dir: 'W' }, b: { pos: { x: S + mid, y: 0 }, dir: 'N' } },
+  ];
 }
 
 export function onBoard(board: BoardState, p: Pos): boolean {
@@ -172,9 +188,20 @@ export function getEdge(board: BoardState, key: string): Edge | undefined {
 
 export interface Step {
   to: Pos;
-  /** edges crossed (1 normally, 2 on wrap-around) */
+  /** edges crossed (1 normally, 2 on wrap-around or through a portal) */
   edges: string[];
   wrapped: boolean;
+  /** direction of travel after the step (changes when passing through a portal) */
+  dir: Dir;
+}
+
+/** Portal reached by stepping off `p` in `dir`, if any: returns the far end. */
+function portalExit(board: BoardState, p: Pos, dir: Dir) {
+  for (const pt of board.portals ?? []) {
+    if (samePos(pt.a.pos, p) && pt.a.dir === dir) return pt.b;
+    if (samePos(pt.b.pos, p) && pt.b.dir === dir) return pt.a;
+  }
+  return null;
 }
 
 /** Geometric step from p in dir, following wrap-around. Does not check passability. */
@@ -182,7 +209,10 @@ export function step(board: BoardState, p: Pos, dir: Dir): Step | null {
   const d = DELTA[dir];
   const n = { x: p.x + d.x, y: p.y + d.y };
   const exit = edgeKeyOf(p, dir);
-  if (onBoard(board, n)) return { to: n, edges: [exit], wrapped: false };
+  if (onBoard(board, n)) return { to: n, edges: [exit], wrapped: false, dir };
+  // through a portal: arrive at the matching portal, travelling away from it
+  const far = portalExit(board, p, dir);
+  if (far) return { to: { ...far.pos }, edges: [exit, edgeKeyOf(far.pos, far.dir)], wrapped: true, dir: OPPOSITE[far.dir] };
   // wrap: walk the opposite way to the far end of the row/column
   let q = { ...p };
   for (;;) {
@@ -191,7 +221,7 @@ export function step(board: BoardState, p: Pos, dir: Dir): Step | null {
     q = back;
   }
   if (samePos(q, p)) return null;
-  return { to: q, edges: [exit, edgeKeyOf(q, OPPOSITE[dir])], wrapped: true };
+  return { to: q, edges: [exit, edgeKeyOf(q, OPPOSITE[dir])], wrapped: true, dir };
 }
 
 /** Squares connected to p (orthogonal steps incl. wrap), ignoring walls. */
@@ -237,8 +267,15 @@ export interface LosOptions {
   squareBlocks?: (p: Pos) => boolean;
 }
 
+/** Whether an edge blocks line of sight: walls, closed doors and Walls of Fire do; doors held open don't. */
+export function edgeBlocksLos(e: Edge): boolean {
+  if (e.overlay) return true;
+  if (e.kind === 'door') return !e.heldBy;
+  return e.kind !== 'open';
+}
+
 function defaultEdgeBlocks(e: Edge) {
-  return e.kind !== 'open' || !!e.overlay;
+  return edgeBlocksLos(e);
 }
 
 function straightLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions): boolean {
@@ -285,13 +322,14 @@ export function hasLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions = {})
   if (samePos(a, b)) return true;
   if (straightLos(board, a, b, opts)) return true;
   // through wrap-around/portals: along a row/column, crossing the wrap
-  if (a.x === b.x || a.y === b.y) {
+  {
     const blocks = opts.edgeBlocks ?? defaultEdgeBlocks;
     for (const dir of ['N', 'E', 'S', 'W'] as Dir[]) {
       let p = a;
+      let d: Dir = dir;
       let wrappedOnce = false;
       for (let guard = 0; guard < 40; guard++) {
-        const s = step(board, p, dir);
+        const s = step(board, p, d);
         if (!s) break;
         if (s.edges.some((k) => board.edges[k] && blocks(board.edges[k]))) break;
         if (s.wrapped) {
@@ -299,6 +337,7 @@ export function hasLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions = {})
           wrappedOnce = true;
         }
         p = s.to;
+        d = s.dir;
         if (samePos(p, b)) {
           if (wrappedOnce) return true;
           break;

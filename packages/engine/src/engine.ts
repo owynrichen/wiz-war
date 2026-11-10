@@ -31,6 +31,8 @@ import {
   maintainedBy,
   alivePlayers,
   squareEmpty,
+  canHoldDoor,
+  closeAbandonedDoors,
 } from './rules.js';
 import { activePlayer, cardDef, cardName, log, newId, player } from './state.js';
 import {
@@ -317,6 +319,7 @@ export function advance(s: GameState) {
     }
     // drop pending decisions for dead players
     s.pending = s.pending.filter((d) => player(s, d.playerId).alive);
+    closeAbandonedDoors(s);
     if (s.pending.length) return;
     if (s.stack.length) {
       const top = s.stack[s.stack.length - 1];
@@ -411,6 +414,8 @@ export function startTurn(s: GameState) {
   s.turn.number += 1;
   s.turnsTaken[p.id] = (s.turnsTaken[p.id] ?? 0) + 1;
   log(s, 'turn', `${p.name}'s turn begins.`, p.id);
+  // doors held open last turn swing shut at the start of the holder's next turn
+  for (const e of Object.values(s.board.edges)) if (e.heldBy === p.id) delete e.heldBy;
   // 1. Time passes
   const lifestones = p.items.filter((c) => keyOfCard(s, c) === 'lifestone').length;
   if (lifestones) healWizard(s, p.id, lifestones);
@@ -667,8 +672,33 @@ export function takeTreasure(s: GameState, p: PlayerState, tid: string) {
   log(s, 'pickup', `${p.name} picks up ${t.ownerId === p.id ? 'their own' : `${player(s, t.ownerId).name}'s`} treasure.`, p.id);
 }
 
+/** Extra Arms: everything that could be picked up here for a single movement point. */
+export function extraArmsLoot(s: GameState, p: PlayerState) {
+  const items = objectsAt(s, p.pos).filter((o) => o.kind === 'item' && !objectGlued(s, o.id));
+  const treasure = canPickUpTreasure(s, p) ? treasuresAt(s, p.pos).find((t) => !treasureGlued(s, t.id)) : undefined;
+  return { items, treasure };
+}
+
 function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pickUp' }>) {
   if (globalEffect(s, 'gravity')) fail('Gravity prevents picking things up');
+  if (a.all) {
+    if (!effectsOn(s, p.id, 'extra-arms').length) fail('Only Extra Arms can pick up everything at once');
+    if (s.turn.movement < 1) fail('No movement points left');
+    const { items, treasure } = extraArmsLoot(s, p);
+    if (!items.length && !treasure) fail('Nothing to pick up');
+    s.turn.movement -= 1;
+    for (const o of items) {
+      s.objects = s.objects.filter((x) => x.id !== o.id);
+      gainItem(s, p, o.cardId!, false);
+    }
+    log(s, 'pickup', `${p.name}'s extra arms scoop up ${items.length} item(s)${treasure ? ' and a treasure' : ''}.`, p.id);
+    if (treasure) {
+      takeTreasure(s, p, treasure.id);
+      pushFrame(s, newFrame(s, { kind: 'pickup', casterId: p.id, target: { kind: 'treasure', treasureId: treasure.id } }));
+    }
+    requireHandLimit(s, p);
+    return;
+  }
   if (a.treasureId) {
     const t = treasuresAt(s, p.pos).find((x) => x.id === a.treasureId);
     if (!t) fail('No such treasure here');
@@ -901,6 +931,20 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       requireActiveMoveCast(s, p.id);
       s.turn.flags.endMoveCast = true;
       break;
+    case 'holdDoor': {
+      requireActiveMoveCast(s, p.id);
+      const e = s.board.edges[a.key];
+      if (!e || !canHoldDoor(s, p, e)) fail('You cannot hold that door');
+      if (a.hold) {
+        e.heldBy = p.id;
+        log(s, 'door', `${p.name} holds the door open.`, p.id);
+      } else {
+        if (e.heldBy !== p.id) fail('You are not holding that door');
+        delete e.heldBy;
+        log(s, 'door', `${p.name} lets the door swing shut.`, p.id);
+      }
+      break;
+    }
     case 'discard': {
       if (activePlayer(s).id !== p.id || s.turn.phase !== 'discardDraw') fail('You can only discard during your Discard and Draw phase');
       if (s.turn.flags.discarded) fail('Already discarded this turn');
