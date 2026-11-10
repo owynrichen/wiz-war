@@ -320,6 +320,7 @@ export function knockbackEdges(s: GameState, pos: Pos, dir: Dir, n: number): str
     if (!st || st.edges.some((k) => s.board.edges[k] && s.board.edges[k].kind !== 'open')) break;
     out.push(st.edges[0]);
     cur = st.to;
+    dir = st.dir;
   }
   return out;
 }
@@ -344,6 +345,7 @@ function lightningPath(s: GameState, from: Pos, dir: Dir, n: number, crossed?: s
     }
     crossed?.push(st!.edges[0]);
     cur = st!.to;
+    d = st!.dir;
     path.push(cur);
   }
   return path;
@@ -509,7 +511,12 @@ register('waterbolt', {
       if (f.params.damage > 0) hitWizard(s, f, t.id, f.params.damage, { element: 'water' });
       const kb = f.energy - (f.params.damage ?? 0);
       if (f.params.dir && kb > 0) {
-        for (let i = 0; i < kb && t.alive; i++) if (!moveOne(s, t, f.params.dir, { forced: true, noDoors: true })) break;
+        let kd: Dir = f.params.dir;
+        for (let i = 0; i < kb && t.alive; i++) {
+          const st = step(s.board, t.pos, kd);
+          if (!st || !moveOne(s, t, kd, { forced: true, noDoors: true })) break;
+          kd = st.dir;
+        }
         log(s, 'move', `${t.name} is knocked back.`, t.id);
       }
       return;

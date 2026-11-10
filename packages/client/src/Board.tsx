@@ -151,6 +151,12 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         if (e.destroyed && e.kind === 'open') parts.push(<line key="x" {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />);
         if (e.overlay === 'fire') parts.push(<line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />);
         if (e.sealed) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
+        if (e.heldBy)
+          parts.push(
+            <line key="h" {...l} stroke="#7cd67c" strokeWidth={6} strokeDasharray="10 6" strokeLinecap="round">
+              <title>Door held open by {view.players.find((p) => p.id === e.heldBy)?.name}</title>
+            </line>,
+          );
         if (e.cracks > 0)
           parts.push(
             <text key="c" x={(l.x1 + l.x2) / 2} y={(l.y1 + l.y2) / 2 + 4} className="crack">
@@ -159,6 +165,22 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           );
         return parts.length ? <g key={e.key}>{parts}</g> : null;
       })}
+
+      {/* portals (3-player layout): matching colours are connected */}
+      {(board.portals ?? []).flatMap((pt, i) =>
+        [pt.a, pt.b].map((end, j) => {
+          const d = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] }[end.dir];
+          const cx = (end.pos.x + 0.5 + d[0]) * CELL;
+          const cy = (end.pos.y + 0.5 + d[1]) * CELL;
+          return (
+            <g key={`portal-${i}-${j}`} className="portal">
+              <title>{`Portal: connects to the other ${pt.color} portal`}</title>
+              <circle cx={cx} cy={cy} r={12} fill="none" stroke={pt.color === 'orange' ? '#ffa94d' : '#c77dff'} strokeWidth={5} />
+              <circle cx={cx} cy={cy} r={5} fill={pt.color === 'orange' ? '#ffa94d' : '#c77dff'} />
+            </g>
+          );
+        }),
+      )}
 
       {/* square highlights & click targets */}
       {squares.map(({ x, y, k }) => {

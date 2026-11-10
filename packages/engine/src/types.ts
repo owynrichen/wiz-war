@@ -29,6 +29,8 @@ export interface Edge {
   overlay?: 'fire';
   overlayBy?: string;
   sealedBy?: string;
+  /** door held open by this wizard (FAQ): open for everyone until their next turn or until they leave it */
+  heldBy?: PlayerId;
   /** previous state of an edge replaced by a created wall/door */
   prev?: { kind: EdgeKind; cracks: number; maxCracks: number | null; homeOf?: PlayerId; destroyed?: boolean };
 }
@@ -228,6 +230,18 @@ export interface SectorPlacement {
   rotation: number; // quarter turns clockwise
 }
 
+export interface PortalEnd {
+  pos: Pos;
+  /** side of `pos` the portal is on */
+  dir: Dir;
+}
+
+export interface Portal {
+  color: string;
+  a: PortalEnd;
+  b: PortalEnd;
+}
+
 export interface BoardState {
   width: number;
   height: number;
@@ -236,6 +250,8 @@ export interface BoardState {
   edges: Record<string, Edge>;
   sectors: SectorPlacement[];
   homes: Record<PlayerId, Pos>;
+  /** portal pairs (3-player layout): stepping off `a` in `a.dir` arrives at `b`, and vice versa */
+  portals?: Portal[];
 }
 
 export interface GameState {
@@ -264,13 +280,14 @@ export interface GameState {
 export type Action =
   | { type: 'move'; dir: Dir }
   | { type: 'boost'; cardId: string }
-  | { type: 'pickUp'; objectId?: string; treasureId?: string }
+  | { type: 'pickUp'; objectId?: string; treasureId?: string; all?: boolean }
   | { type: 'drop'; cardId?: string; treasure?: boolean }
   | { type: 'punch'; target: Target }
   | { type: 'cast'; cardId: string; target: Target; energyCardIds?: string[]; modifiers?: Modifier[]; params?: Record<string, any> }
   | { type: 'useItem'; cardId: string; target: Target; energyCardIds?: string[]; params?: Record<string, any> }
   | { type: 'endEffect'; effectId: string }
   | { type: 'endMoveCast' }
+  | { type: 'holdDoor'; key: string; hold: boolean }
   | { type: 'discard'; cardIds: string[] }
   | { type: 'draw'; count: number }
   | { type: 'respond'; cardId?: string | null; target?: Target; energyCardIds?: string[]; params?: Record<string, any> }
