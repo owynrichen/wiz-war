@@ -5,7 +5,7 @@ with AI opponents, and a browser client. This document lists what could come
 next and the main tradeoffs. The actionable items are tracked as beads; the IDs
 are shown in brackets.
 
-## 1. Rules fidelity (v1.1)
+## 1. Rules fidelity (v1.1): done (PRs #12, #13, #17–#20)
 
 These close the simplifications listed in `ambiguities.md`. Each one is small
 and has a known shape.
