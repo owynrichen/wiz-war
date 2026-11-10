@@ -454,6 +454,11 @@ label.file input {
   flex-direction: column;
   gap: 4px;
 }
+.square-choice {
+  top: auto;
+  bottom: 12px;
+  max-width: 320px;
+}
 .menu-item {
   display: block;
   width: 100%;

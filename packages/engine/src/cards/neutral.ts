@@ -1,5 +1,5 @@
 import { DELTA, edgeKeyOf, isAdjacentSquare, manhattan, onBoard, posKey, samePos, sectorToBoard, SECTOR_SIZE, step } from '../board.js';
-import { adjustSpeed, drawCards, resolvePunch, takeTreasure, treasureGlued, objectGlued } from '../engine.js';
+import { adjustSpeed, drawCards, registerChoice, resolvePunch, takeTreasure, treasureGlued, objectGlued } from '../engine.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie, shuffle } from '../rng.js';
 import {
@@ -214,18 +214,50 @@ register('thornbush', creation('thornbush', 'A Thornbush'));
 register('stone-block', creation('stone-block', 'A Stone Block'));
 register('dust-cloud', creation('dust-cloud', 'A Dust Cloud'));
 
+function trapSquares(s: GameState): string[] {
+  return Object.keys(s.board.squares).filter((k) => {
+    const p = { x: +k.split(',')[0], y: +k.split(',')[1] };
+    return squareEmpty(s, p) && !isHome(s, p) && objectsAt(s, p).length === 0;
+  });
+}
+
 register('booby-trap', {
-  variants: (ctx) => [v(ctx.s, { kind: 'none' }, 'Scatter 4 trap tokens')],
+  variants: (ctx) => (trapSquares(ctx.s).length ? [v(ctx.s, { kind: 'none' }, 'Place 4 trap tokens')] : []),
   resolve: (s, f) => {
-    const empties = Object.keys(s.board.squares)
-      .map((k) => ({ x: +k.split(',')[0], y: +k.split(',')[1] }))
-      .filter((p) => squareEmpty(s, p) && !isHome(s, p) && objectsAt(s, p).length === 0);
-    const picks = shuffle(s, empties).slice(0, 4);
-    if (!picks.length) return;
+    const squares = trapSquares(s);
+    if (!squares.length) return;
     const eff = createEffect(s, f, { tokens: null });
-    picks.forEach((p, i) => s.objects.push({ id: newId(s, 'o'), kind: 'trap', pos: p, effectId: eff.id, ownerId: f.casterId, cracks: 0, data: { real: i === 0 } }));
-    log(s, 'create', 'Trap tokens are scattered across the labyrinth.', f.casterId);
+    const n = Math.min(4, squares.length);
+    s.pending.push({
+      kind: 'choice',
+      playerId: f.casterId,
+      prompt: `Booby Trap: choose ${n} empty squares for your face-down trap tokens`,
+      options: squares.map((k) => ({ id: k, label: `Square ${k}` })),
+      pick: n,
+      handler: 'booby-trap-squares',
+      data: { effectId: eff.id },
+    });
   },
+});
+
+registerChoice('booby-trap-squares', (s, d, ids) => {
+  s.pending.unshift({
+    kind: 'choice',
+    playerId: d.playerId,
+    prompt: 'Booby Trap: which token is the real trap? (the others are blank)',
+    options: ids.map((k) => ({ id: k, label: `Square ${k}` })),
+    handler: 'booby-trap-real',
+    data: { effectId: d.data.effectId, squares: ids },
+  });
+});
+
+registerChoice('booby-trap-real', (s, d, [real]) => {
+  if (!s.effects.some((e) => e.id === d.data.effectId)) return;
+  for (const k of d.data.squares as string[]) {
+    const [x, y] = k.split(',').map(Number);
+    s.objects.push({ id: newId(s, 'o'), kind: 'trap', pos: { x, y }, effectId: d.data.effectId, ownerId: d.playerId, cracks: 0, data: { real: k === real } });
+  }
+  log(s, 'create', 'Trap tokens are hidden in the labyrinth.', d.playerId);
 });
 
 register('glue', {

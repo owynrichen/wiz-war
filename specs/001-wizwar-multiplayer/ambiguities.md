@@ -46,10 +46,12 @@ rulebook/FAQ before public release.
 - **Range icons:** cards showing two range icons (e.g. "caster" + "LOS" on
   forms) are treated as "target yourself" in v1, because there are no
   creatures in the base game.
-- **Booby Trap:** the 4 tokens (1 real trap, 3 blanks) are placed on random
-  empty, non-home squares. The caster does not choose the squares.
-- **Fire Darts:** all darts go at a single target. Each dart is still a
-  separate damage source, so a Shield only reduces one dart.
+- **Booby Trap:** there are 4 tokens, 1 real trap and 3 blanks. The caster
+  chooses 4 empty, non-home squares, then which token is the real trap.
+- **Fire Darts:** the caster may aim every dart at one target, or split them.
+  Darts are aimed as the spell is cast, before anyone responds, so each
+  targeted wizard may counter. Each dart is a separate damage source, so a
+  Shield only reduces one dart per wizard.
 - **Waterbolt:** the options are full damage, full knockback, or a split with
   knockback directed away from the caster.
 - **Featherweight:** the wizard is pushed away from the attacker, never back
