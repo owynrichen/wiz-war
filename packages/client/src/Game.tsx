@@ -49,6 +49,10 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
 
   const pending = view.pending[0];
   const myDecision = pending && pending.playerId === me;
+  // choices whose options are all board squares are made by clicking the board
+  const squareChoice = myDecision && pending.kind === 'choice' && pending.options.length > 0 && pending.options.every((o) => /^\d+,\d+$/.test(o.id)) ? pending : null;
+  const [picked, setPicked] = useState<string[]>([]);
+  useEffect(() => setPicked([]), [st.version]);
   const active = view.players[view.turn.active];
   const myTurn = active?.id === me && !pending && view.stack.length === 0;
 
@@ -81,6 +85,10 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
 
   const highlights = useMemo(() => {
     const h = new Set<string>();
+    if (squareChoice) {
+      for (const o of squareChoice.options) if (!picked.includes(o.id)) h.add(`sq:${o.id}`);
+      return h;
+    }
     for (const a of filtered) {
       const t = (a.action as any).target;
       if (t) {
@@ -94,7 +102,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
       }
     }
     return h;
-  }, [filtered]);
+  }, [filtered, squareChoice, picked]);
 
   const moveSquares = useMemo(() => {
     const m = new Map<string, Dir>();
@@ -114,6 +122,15 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
   };
 
   const onTarget = (t: BoardTarget) => {
+    if (squareChoice) {
+      if (t.kind !== 'square') return;
+      const id = `${t.pos.x},${t.pos.y}`;
+      if (!squareChoice.options.some((o) => o.id === id)) return;
+      const pick = squareChoice.pick ?? 1;
+      if (pick === 1) return run({ type: 'choose', optionIds: [id] });
+      setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < pick ? [...p, id] : p));
+      return;
+    }
     if (t.kind === 'square' && !selected) {
       const dir = moveSquares.get(`${t.pos.x},${t.pos.y}`);
       if (dir) return run({ type: 'move', dir });
@@ -169,7 +186,31 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
   return (
     <main className="game">
       <section className="board-wrap">
-        <Board view={view} highlights={highlights} moveSquares={new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+        <Board view={view} highlights={highlights} moveSquares={squareChoice ? new Set(picked) : new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+        {squareChoice && (
+          <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
+            <strong id="square-choice-title">{squareChoice.prompt}</strong>
+            <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label="Time to choose" />
+            <p className="small muted">
+              Click highlighted squares on the board{(squareChoice.pick ?? 1) > 1 ? ` (${picked.length}/${squareChoice.pick} chosen)` : ''}.
+            </p>
+            {picked.length > 0 && <p className="small">Chosen: {picked.join(' · ')}</p>}
+            {(squareChoice.pick ?? 1) > 1 && (
+              <div className="row end">
+                <button onClick={() => setPicked([])} disabled={!picked.length}>
+                  Clear
+                </button>
+                <button
+                  className="primary"
+                  disabled={picked.length < (squareChoice.min ?? squareChoice.pick ?? 1)}
+                  onClick={() => run({ type: 'choose', optionIds: picked })}
+                >
+                  Confirm
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {menu && (
           <div className="menu panel" role="menu">
             <div className="row spread">
@@ -443,7 +484,7 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
         )}
       </footer>
 
-      {myDecision && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
+      {myDecision && !squareChoice && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
 
       {winner && (
         <div className="overlay">
