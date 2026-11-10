@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +62,8 @@ export interface ServerOptions {
   limits?: Partial<Limits>;
   /** override the reported version (default: derived from git, or APP_VERSION) */
   version?: string;
+  /** directory of the built client (default: packages/client/dist) */
+  clientDir?: string;
 }
 
 export interface Limits {
@@ -97,7 +99,16 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     for (const ws of sockets.get(guestId) ?? []) if (ws.readyState === ws.OPEN) ws.send(data);
   };
   const version = opts.version ?? getVersion();
-  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store, version });
+  const clientDir = opts.clientDir ?? CLIENT_DIR;
+  /** Version of the client bundle currently on disk (rebuilds are picked up without a restart). */
+  const clientVersion = () => {
+    try {
+      return JSON.parse(readFileSync(join(clientDir, 'version.json'), 'utf8')).version as string;
+    } catch {
+      return null;
+    }
+  };
+  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store, version, clientVersion });
 
   const limits: Limits = { ...DEFAULT_LIMITS, ...opts.limits };
   const allowlist = opts.allowedOrigins ?? (process.env.ALLOWED_ORIGINS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -114,7 +125,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = decodeURIComponent(url.pathname);
     if (path === '/api/health') return json(res, 200, { ok: true, version });
-    if (path === '/api/version') return json(res, 200, { version });
+    if (path === '/api/version') return json(res, 200, { version, client: clientVersion() });
     if (path === '/api/matches') return json(res, 200, manager.list());
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {
@@ -132,8 +143,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       res.writeHead(404).end('not found');
       return;
     }
-    if (path !== '/' && serveFile(res, CLIENT_DIR, path.slice(1))) return;
-    if (serveFile(res, CLIENT_DIR, 'index.html')) return;
+    if (path !== '/' && serveFile(res, clientDir, path.slice(1))) return;
+    if (serveFile(res, clientDir, 'index.html')) return;
     res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Wiz-War server running. Build the client with `npm run build`, or run `npm run dev` for development.');
   });
 

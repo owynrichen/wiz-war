@@ -56,7 +56,7 @@ export function App() {
           {st.serverVersion && st.serverVersion !== CLIENT_VERSION && ` · server ${st.serverVersion}`}
         </span>
       </header>
-      {st.serverVersion && st.serverVersion !== CLIENT_VERSION && CLIENT_VERSION !== 'dev' && (
+      {staleClient(st.servedClientVersion) && (
         <div className="update-banner" role="status">
           A new version of Wiz-War is available. <button onClick={() => location.reload()}>Reload</button>
         </div>
@@ -69,6 +69,11 @@ export function App() {
       {body}
     </div>
   );
+}
+
+/** Reloading only helps when the server now serves a different client build than the one running. */
+export function staleClient(served: string | null): boolean {
+  return !import.meta.env.DEV && CLIENT_VERSION !== 'dev' && !!served && served !== CLIENT_VERSION;
 }
 
 export type Api = ReturnType<typeof useNet>['api'];
