@@ -91,7 +91,10 @@ export function validateAction(v: unknown): Record<string, unknown> {
     case 'boost':
       return { type: 'boost', cardId: id(v.cardId, 'card') };
     case 'pickUp':
-      return { type: 'pickUp', objectId: optId(v.objectId, 'object'), treasureId: optId(v.treasureId, 'treasure') };
+      return { type: 'pickUp', objectId: optId(v.objectId, 'object'), treasureId: optId(v.treasureId, 'treasure'), ...(v.all === true ? { all: true } : {}) };
+    case 'holdDoor':
+      if (typeof v.key !== 'string' || !EDGE.test(v.key)) fail('Invalid door');
+      return { type: 'holdDoor', key: v.key, hold: v.hold === true };
     case 'drop':
       return { type: 'drop', cardId: optId(v.cardId, 'card'), treasure: v.treasure === true };
     case 'punch':

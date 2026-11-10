@@ -461,9 +461,10 @@ register('mad-dash', {
 function windriderStops(s: GameState, from: Pos, dir: Dir, pid: PlayerId): Pos[] {
   const out: Pos[] = [];
   let cur = from;
+  let d = dir;
   const me = player(s, pid);
   for (let i = 0; i < 40; i++) {
-    const st = step(s.board, cur, dir);
+    const st = step(s.board, cur, d);
     if (!st) break;
     if (st.edges.some((k) => {
       const e = s.board.edges[k];
@@ -472,6 +473,7 @@ function windriderStops(s: GameState, from: Pos, dir: Dir, pid: PlayerId): Pos[]
     if (objectsAt(s, st.to).some((o) => o.kind === 'stone-block')) break;
     if (samePos(st.to, from) || out.some((p) => samePos(p, st.to))) break;
     cur = st.to;
+    d = st.dir;
     out.push(cur);
   }
   void me;
