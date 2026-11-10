@@ -37,6 +37,8 @@ export interface CardImpl {
   mundane?: boolean;
   /** Cannot be canceled by counters (Anti-Anti). */
   uncancelable?: boolean;
+  /** Choices the caster must make as the spell is cast, before anyone may respond (e.g. splitting Fire Darts). */
+  onCast?(s: GameState, frame: Frame): void;
   /** Apply the effect. */
   resolve(s: GameState, frame: Frame): void;
   /** Called when a maintained effect created by this card ends. */

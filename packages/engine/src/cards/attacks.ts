@@ -22,7 +22,7 @@ import {
 } from '../rules.js';
 import { cardName, log, player } from '../state.js';
 import { registerChoice } from '../engine.js';
-import { inRange, objectTargets, squareTargets, targetPos, wizardTargets } from '../targeting.js';
+import { inRange, objectTargets, squareTargets, targetLabel as targetLabelFor, targetPos, wizardTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerState, Pos, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, v, waterAffects, wizardVariants } from './common.js';
 
@@ -92,14 +92,53 @@ register('ka-bong', {
 });
 
 register('fire-darts', {
-  variants: (ctx) => owcTargets(ctx, 'los'),
+  variants: (ctx) => {
+    const single = owcTargets(ctx, 'los');
+    // with 2+ darts and 2+ possible targets, the darts may be split between targets
+    return ctx.energy > 1 && single.length > 1 ? [...single, v(ctx.s, { kind: 'none' }, `Split ${ctx.energy} darts between targets`, { split: true })] : single;
+  },
+  onCast: (s, f) => {
+    if (!f.params.split) return;
+    const ctx = { s, casterId: f.casterId, cardId: f.cardId, energy: f.energy, origin: f.origin, aroundCorner: !!f.mods.aroundCorner, boosted: true, def: null as any };
+    const targets = owcTargets(ctx as CastCtx, 'los');
+    const options: { id: string; label: string }[] = [];
+    targets.forEach((t, i) => {
+      for (let d = 1; d <= f.energy; d++) options.push({ id: `${i}#${d}`, label: `${t.label} (dart ${d})` });
+    });
+    s.pending.push({
+      kind: 'choice',
+      playerId: f.casterId,
+      prompt: `Fire Darts: aim your ${f.energy} darts (several may hit the same target)`,
+      options,
+      pick: f.energy,
+      handler: 'fire-darts',
+      data: { frameId: f.id, targets: targets.map((t) => t.target) },
+    });
+  },
   resolve: (s, f) => {
-    // Each dart is a separate damage source: Shield-type reductions apply to one dart only.
-    for (let i = 0; i < f.energy; i++) {
-      damageTarget(s, f, f.target, 1, { element: 'fire' });
-      if (f.target.kind === 'wizard') f.reduce[f.target.playerId] = 0;
+    const darts: Target[] = f.params.split ? (f.mods.darts ?? []) : Array.from({ length: f.energy }, () => f.target);
+    // Each dart is a separate damage source: a Shield-type reduction applies to one dart only.
+    const shielded = new Set<string>();
+    for (const t of darts) {
+      damageTarget(s, f, t, 1, { element: 'fire' });
+      if (t.kind === 'wizard') {
+        if (shielded.has(t.playerId)) continue;
+        shielded.add(t.playerId);
+        f.reduce[t.playerId] = 0;
+      }
     }
   },
+});
+
+registerChoice('fire-darts', (s, d, ids) => {
+  const f = s.stack.find((x) => x.id === d.data.frameId);
+  if (!f) return;
+  const targets = d.data.targets as Target[];
+  f.mods.darts = ids.map((id) => targets[Number(id.split('#')[0])]);
+  f.mods.targets = [...new Set(f.mods.darts.filter((t: Target) => t.kind === 'wizard').map((t: any) => t.playerId))];
+  const counts = new Map<string, number>();
+  for (const t of f.mods.darts as Target[]) counts.set(targetLabelFor(s, t), (counts.get(targetLabelFor(s, t)) ?? 0) + 1);
+  log(s, 'cast', `Fire Darts fly: ${[...counts].map(([l, n]) => `${n} at ${l}`).join(', ')}.`, f.casterId);
 });
 
 // --- curses -------------------------------------------------------------------
