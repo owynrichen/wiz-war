@@ -1,9 +1,13 @@
 import { artFor, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, colorText, targetId, type BoardTarget } from './Board';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
+
+// 3D board (spike, wiz-war-7cc.1): loaded only when requested with ?view=3d
+const Board3D = lazy(() => import('./Board3D'));
+const use3D = typeof location !== 'undefined' && new URLSearchParams(location.search).get('view') === '3d';
 
 function defOf(view: GameView, cardId: string) {
   const inst = view.cards[cardId];
@@ -186,7 +190,13 @@ export function Game({ st, api, onReplay }: { st: St; api: Api; onReplay?: (matc
   return (
     <main className="game">
       <section className="board-wrap">
-        <Board view={view} highlights={highlights} moveSquares={squareChoice ? new Set(picked) : new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+        {use3D ? (
+          <Suspense fallback={<div className="center muted">Loading 3D board…</div>}>
+            <Board3D view={view} highlights={highlights} moveSquares={squareChoice ? new Set(picked) : new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+          </Suspense>
+        ) : (
+          <Board view={view} highlights={highlights} moveSquares={squareChoice ? new Set(picked) : new Set(moveSquares.keys())} onTarget={onTarget} me={me} />
+        )}
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
             <strong id="square-choice-title">{squareChoice.prompt}</strong>
