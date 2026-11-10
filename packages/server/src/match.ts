@@ -70,7 +70,7 @@ export interface MatchSummary {
 }
 
 export type ServerMessage =
-  | { t: 'welcome'; guestId: string; token: string; name: string; serverVersion?: string }
+  | { t: 'welcome'; guestId: string; token: string; name: string; serverVersion?: string; clientVersion?: string | null }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null }
@@ -113,6 +113,8 @@ export interface ManagerOptions {
   now?: () => number;
   /** server version reported to clients */
   version?: string;
+  /** version of the client bundle the server currently serves */
+  clientVersion?: () => string | null;
   /** maximum matches in lobby or play at once */
   maxOpenMatches?: number;
 }
@@ -267,7 +269,7 @@ export class MatchManager {
 
   /** Send welcome/lobby to a (re)connected guest and resume any match. */
   greet(g: Guest) {
-    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version });
+    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version, clientVersion: this.opts.clientVersion?.() ?? null });
     this.sendLobby(g.id);
     if (g.matchId) {
       const m = this.matches.get(g.matchId);
@@ -280,7 +282,7 @@ export class MatchManager {
     const g = this.mustGuest(guestId);
     g.name = (name || g.name).slice(0, 24);
     this.persistGuests();
-    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version });
+    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version, clientVersion: this.opts.clientVersion?.() ?? null });
   }
 
   disconnect(guestId: string) {
