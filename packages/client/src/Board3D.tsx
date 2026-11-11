@@ -411,6 +411,32 @@ function Gem({ color, size = 0.12 }: { color: string; size?: number }) {
   );
 }
 
+/** Where each wizard is currently drawn (mid-glide), so the follow camera tracks the figure, not the square. */
+const livePos = new Map<string, THREE.Vector3>();
+
+const WALK_SPEED = 3.5; // squares per second
+const TELEPORT = 4; // jumps longer than this (teleports, portals) snap instead of gliding
+
+/** Moves a group smoothly to `to` at walking pace with a little hop per square; snaps for teleports and reduced motion. */
+function useGlide(to: [number, number, number], id?: string) {
+  const ref = useRef<THREE.Group>(null);
+  const goal = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cur = useRef<THREE.Vector3 | null>(null);
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    if (!cur.current || reducedMotion || cur.current.distanceTo(goal) > TELEPORT) cur.current = goal.clone();
+    const c = cur.current;
+    const d = c.distanceTo(goal);
+    if (d > 1e-3) c.add(goal.clone().sub(c).multiplyScalar(Math.min(1, (WALK_SPEED * dt) / d)));
+    g.position.copy(c);
+    // hop: rises and falls once per square travelled
+    g.position.y = d > 1e-3 ? Math.abs(Math.sin(d * Math.PI)) * 0.12 : 0;
+    if (id) livePos.set(id, c);
+  });
+  return ref;
+}
+
 function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameView; pid: string; offset: number; highlighted: boolean; me: string | null; onTarget: Props['onTarget'] }) {
   const p = view.players.find((x) => x.id === pid)!;
   const form = formOf(view, pid);
@@ -418,8 +444,9 @@ function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameVi
   const carried = p.treasure ? view.treasures.find((t) => t.id === p.treasure) : null;
   const label = `${p.name}${p.id === me ? ' (you)' : ''} — ♥ ${Math.max(0, p.life)}${form ? ` · ${form.replace(/-/g, ' ')}` : ''}${p.stun ? ' · stunned' : ''}`;
   const { handlers, tip } = useHover(label, highlighted);
+  const ref = useGlide([p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5], pid);
   return (
-    <group position={[p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5]} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
+    <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
       <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
       {active && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
@@ -658,14 +685,29 @@ export function presetPose(preset: CameraPreset, board: { width: number; height:
 }
 
 /** Glides the camera to the preset pose (instantly with reduced motion) and handles keyboard camera control. */
-function CameraRig({ preset, focus, board, onPreset }: { preset: CameraPreset; focus: { x: number; y: number } | null; board: { width: number; height: number }; onPreset: (p: CameraPreset) => void }) {
+function CameraRig({
+  preset,
+  focus,
+  focusId,
+  board,
+  onPreset,
+}: {
+  preset: CameraPreset;
+  focus: { x: number; y: number } | null;
+  focusId: string | null;
+  board: { width: number; height: number };
+  onPreset: (p: CameraPreset) => void;
+}) {
   const { camera, controls } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null };
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const fx = focus?.x;
   const fy = focus?.y;
+  // a preset change glides to that preset's pose; in Follow, later moves are tracked continuously (below)
   useEffect(() => {
     goal.current = presetPose(preset, board, preset === 'follow' ? focus : null);
-  }, [preset, fx, fy, board.width, board.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [preset, board.width, board.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  void fx;
+  void fy;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -687,9 +729,25 @@ function CameraRig({ preset, focus, board, onPreset }: { preset: CameraPreset; f
   }, [camera, controls, onPreset]);
 
   useFrame((_, dt) => {
-    const g = goal.current;
-    if (!g || !controls) return;
+    if (!controls) return;
     const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
+    if (preset === 'follow' && focus) {
+      // track the figure as drawn (mid-glide), keeping whatever angle and zoom the player has set
+      const live = (focusId && livePos.get(focusId)) || new THREE.Vector3(focus.x + 0.5, 0, focus.y + 0.5);
+      const want = new THREE.Vector3(live.x, 0, live.z);
+      if (goal.current) {
+        goal.current.pos.add(want.clone().sub(goal.current.target));
+        goal.current.target.copy(want);
+      } else {
+        const delta = want.sub(controls.target).multiplyScalar(k);
+        controls.target.add(delta);
+        camera.position.add(delta);
+        controls.update();
+        return;
+      }
+    }
+    const g = goal.current;
+    if (!g) return;
     camera.position.lerp(g.pos, k);
     controls.target.lerp(g.target, k);
     controls.update();
@@ -765,7 +823,8 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   };
   // follow the active wizard (or yourself when it isn't anyone's turn)
   const activeP = view.players[view.turn.active];
-  const focus = activeP?.alive ? activeP.pos : (view.players.find((p) => p.id === me)?.pos ?? null);
+  const focusP = activeP?.alive ? activeP : view.players.find((p) => p.id === me);
+  const focus = focusP?.pos ?? null;
   const initial = presetPose(preset, view.board, focus);
   // adaptive quality: drop resolution and shadows when the frame rate sags
   const [low, setLow] = useState(false);
@@ -812,7 +871,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
         <PlayArea view={view} />
         <OrbitControls makeDefault target={initial.target.toArray() as [number, number, number]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={26} enableDamping={!reducedMotion} />
-        <CameraRig preset={preset} focus={focus} board={view.board} onPreset={setPreset} />
+        <CameraRig preset={preset} focus={focus} focusId={focusP?.id ?? null} board={view.board} onPreset={setPreset} />
       </Canvas>
       </div>
     </div>
