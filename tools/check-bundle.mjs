@@ -9,6 +9,7 @@ const KB = 1024;
 const budgets = [
   { name: '2D app (index-*.js)', match: /^index-.*\.js$/, max: 150 * KB },
   { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
+  { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   { name: 'styles (index-*.css)', match: /^index-.*\.css$/, max: 8 * KB },
 ];
 let failed = false;

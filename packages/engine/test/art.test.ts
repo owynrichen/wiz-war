@@ -27,4 +27,18 @@ describe('art manifest', () => {
     expect(artReleaseProblems(m)).toEqual(['card:a still uses a scanned image', 'card:b is not approved']);
     expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length); // nothing approved yet
   });
+
+  it('lists every 3D model and gates release on approved, real models (FR-004)', () => {
+    for (const id of ['wizard', 'form-golem', 'treasure', 'trap', 'stone-block', 'table', 'die']) expect(artFor('model', id), id).toBeDefined();
+    const approval = { by: 'Art lead', date: '2026-11-11', checklist: 'v1' };
+    const m: ArtManifest = {
+      version: 1,
+      entries: [
+        { id: 'wizard', kind: 'model', image: null, model: null, source: 'procedural', status: 'approved', approval },
+        { id: 'treasure', kind: 'model', image: null, model: 'assets/models/treasure.glb', source: 'original', status: 'in-review', approval: null },
+        { id: 'trap', kind: 'model', image: null, model: 'assets/models/trap.glb', source: 'original', status: 'approved', approval },
+      ],
+    };
+    expect(artReleaseProblems(m)).toEqual(['model:wizard still uses a procedural stand-in', 'model:treasure is not approved']);
+  });
 });

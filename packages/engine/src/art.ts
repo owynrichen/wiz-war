@@ -11,11 +11,13 @@ export interface ArtApproval {
 }
 
 export interface ArtEntry {
-  /** card definition id, sector id, or token kind */
+  /** card definition id, sector id, token kind, or 3D model id */
   id: string;
-  kind: 'card' | 'board' | 'token';
+  kind: 'card' | 'board' | 'token' | 'model';
   /** image path relative to the repo root (served under /assets), or null when drawn procedurally */
   image: string | null;
+  /** 3D models only: glTF binary relative to the repo root (assets/models/*.glb), or null to use the stand-in */
+  model?: string | null;
   source: ArtSource;
   status: 'placeholder' | 'in-review' | 'approved';
   approval: ArtApproval | null;
@@ -39,6 +41,7 @@ export function artReleaseProblems(m: ArtManifest = ART_MANIFEST): string[] {
   const out: string[] = [];
   for (const e of m.entries) {
     if (e.source === 'scan') out.push(`${e.kind}:${e.id} still uses a scanned image`);
+    else if (e.kind === 'model' && !e.model) out.push(`${e.kind}:${e.id} still uses a procedural stand-in`);
     else if (e.status !== 'approved' || !e.approval) out.push(`${e.kind}:${e.id} is not approved`);
   }
   return out;
