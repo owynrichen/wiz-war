@@ -419,6 +419,13 @@ label.file input {
   border-radius: 6px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
+.dmg3d {
+  color: #ff5252;
+  font-weight: 700;
+  font-size: 20px;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+  pointer-events: none;
+}
 .tokens3d {
   background: #1a1410;
   border: 1px solid var(--accent);

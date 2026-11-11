@@ -63,7 +63,8 @@ while (Date.now() - start < limitMs) {
     // try casting a usable card at a highlighted target
     const usable = page.locator('.hand .card.usable');
     if ((await usable.count()) && rand() < 0.6) {
-      await usable.nth(Math.floor(rand() * (await usable.count()))).click();
+      // the hand can change under us (an opponent's spell, the turn ending): skip and look again
+      if (!(await usable.nth(Math.floor(rand() * (await usable.count()))).click({ timeout: 5000 }).then(() => true, () => false))) continue;
       await page.waitForTimeout(100);
       const targets = view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
       const opts = page.locator('.side .options > .menu-item');
