@@ -42,18 +42,19 @@ while (Date.now() - start < limitMs) {
   if (await visible(prompt)) {
     const title = (await prompt.locator('h3').textContent()) ?? '';
     if (title.startsWith('Respond')) {
+      // prompts can close on their own (timers, other players), so in-game clicks never fail the run
       const counters = prompt.locator('.options .menu-item');
-      if ((await counters.count()) && rand() < 0.7) await counters.first().click();
-      else await prompt.getByRole('button', { name: /^Pass/ }).click();
+      if ((await counters.count()) && rand() < 0.7) await counters.first().click({ timeout: 5000 }).catch(() => {});
+      else await prompt.getByRole('button', { name: /^Pass/ }).click({ timeout: 5000 }).catch(() => {});
     } else if (title.startsWith('Discard')) {
       const need = Number(title.match(/\d+/)[0]);
-      for (let i = 0; i < need; i++) await prompt.locator('.card').nth(i).click();
-      await prompt.getByRole('button', { name: /^Discard/ }).click();
+      for (let i = 0; i < need; i++) await prompt.locator('.card').nth(i).click({ timeout: 5000 }).catch(() => {});
+      await prompt.getByRole('button', { name: /^Discard/ }).click({ timeout: 5000 }).catch(() => {});
     } else {
       const opts = prompt.locator('.options > *');
-      await opts.first().click();
+      await opts.first().click({ timeout: 5000 }).catch(() => {});
       const confirm = prompt.getByRole('button', { name: /^Confirm/ });
-      if (await visible(confirm)) await confirm.click();
+      if (await visible(confirm)) await confirm.click({ timeout: 5000 }).catch(() => {});
     }
     await page.waitForTimeout(150);
     continue;
@@ -68,14 +69,14 @@ while (Date.now() - start < limitMs) {
       await page.waitForTimeout(100);
       const targets = view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
       const opts = page.locator('.side .options > .menu-item');
-      if (view === '3d' && (await page.locator('.side .options details').count())) await page.locator('.side .options details summary').click();
+      if (view === '3d' && (await page.locator('.side .options details').count())) await page.locator('.side .options details summary').click({ timeout: 5000 }).catch(() => {});
       if (await targets.count()) {
         await targets.nth(Math.floor(rand() * (await targets.count()))).click({ force: true });
         const menu = page.locator('.menu .menu-item');
-        if (await visible(menu)) await menu.first().click();
+        if (await visible(menu)) await menu.first().click({ timeout: 5000 }).catch(() => {});
         casts++;
       } else if (await opts.count()) {
-        await opts.first().click();
+        await opts.first().click({ timeout: 5000 }).catch(() => {});
         casts++;
       } else await page.keyboard.press('Escape');
       await page.waitForTimeout(250);
@@ -95,7 +96,7 @@ while (Date.now() - start < limitMs) {
       await page.waitForTimeout(120);
       continue;
     }
-    await endBtn.click();
+    await endBtn.click({ timeout: 5000 }).catch(() => {});
     turns++;
     await page.waitForTimeout(150);
     continue;

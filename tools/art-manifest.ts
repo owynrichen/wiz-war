@@ -7,8 +7,9 @@ import { REPO_ROOT } from '../scripts/version.mjs';
 
 interface Entry {
   id: string;
-  kind: 'card' | 'board' | 'token';
+  kind: 'card' | 'board' | 'token' | 'model';
   image: string | null;
+  model?: string | null;
   source: 'scan' | 'procedural' | 'original';
   status: 'placeholder' | 'in-review' | 'approved';
   approval: unknown;
@@ -35,6 +36,15 @@ const TOKENS = [
   'created-wall', 'destroyed-wall', 'wall-of-fire', 'sealed-door', 'crack', 'stun', 'energy-token', 'card-back',
 ];
 for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null });
+
+// 3D models (wiz-war-8ew). The client draws a procedural stand-in until `model` points at an approved .glb.
+// Naming, animation clips and budgets: docs/3d-style-guide.md
+export const MODELS = [
+  'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
+  'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks', 'dust-cloud',
+  'wall', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
+];
+for (const m of MODELS) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 mkdirSync(join(REPO_ROOT, 'data/art'), { recursive: true });
 writeFileSync(file, JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n');
