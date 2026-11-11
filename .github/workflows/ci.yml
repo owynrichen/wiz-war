@@ -36,6 +36,9 @@ jobs:
       - name: Bundle size budgets (2D app, 3D board)
         run: node tools/check-bundle.mjs
 
+      - name: 3D model budgets
+        run: node tools/check-models.mjs
+
   docker:
     runs-on: ubuntu-latest
     steps:

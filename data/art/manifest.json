@@ -1224,6 +1224,222 @@
       "source": "procedural",
       "status": "placeholder",
       "approval": null
+    },
+    {
+      "id": "wizard",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-big-man",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-golem",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-werewolf",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-slime",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-gnome",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "form-mist",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "treasure",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "trap",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "dropped-item",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "rosebush",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "thornbush",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "stone-block",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "tacks",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "dust-cloud",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "wall",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "created-wall",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "rubble",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "door",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "column",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "portal",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "table",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "die",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "life-dial",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
     }
   ]
 }

@@ -1,0 +1,34 @@
+// 3D model budgets and manifest sanity (wiz-war-8ew.2): every model listed in data/art/manifest.json must
+// exist, be a glTF binary, and stay within its size budget. Usage: node tools/check-models.mjs
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = new URL('..', import.meta.url).pathname;
+const KB = 1024;
+// pieces with skeletal animation get more room than static props
+const BUDGET = { wizard: 1536 * KB, table: 1536 * KB, wall: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
+const TOTAL = 8 * 1024 * KB;
+const entries = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'model');
+let total = 0;
+let failed = false;
+const bad = (msg) => {
+  console.error(`✗ ${msg}`);
+  failed = true;
+};
+for (const e of entries) {
+  if (!e.model) continue;
+  const file = join(root, e.model);
+  if (!existsSync(file)) {
+    bad(`${e.id}: ${e.model} not found`);
+    continue;
+  }
+  const size = statSync(file).size;
+  total += size;
+  if (!e.model.endsWith('.glb') || readFileSync(file).subarray(0, 4).toString() !== 'glTF') bad(`${e.id}: ${e.model} is not a .glb (glTF binary)`);
+  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id] ?? BUDGET.default;
+  if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);
+}
+const modeled = entries.filter((e) => e.model).length;
+console.log(`${failed ? '✗' : '✓'} 3D models: ${modeled}/${entries.length} modeled (others use stand-ins), ${(total / KB).toFixed(0)} KB total (budget ${TOTAL / KB} KB)`);
+if (total > TOTAL) bad('total model size over budget');
+process.exit(failed ? 1 : 0);
