@@ -29,7 +29,7 @@ describe('art manifest', () => {
   });
 
   it('lists every 3D model and gates release on approved, real models (FR-004)', () => {
-    for (const id of ['wizard', 'form-golem', 'treasure', 'trap', 'stone-block', 'table', 'die']) expect(artFor('model', id), id).toBeDefined();
+    for (const id of ['wizard', 'form-golem', 'treasure', 'trap', 'stone-block', 'wall', 'column', 'door', 'portal', 'table', 'die']) expect(artFor('model', id), id).toBeDefined();
     const approval = { by: 'Art lead', date: '2026-11-11', checklist: 'v1' };
     const m: ArtManifest = {
       version: 1,

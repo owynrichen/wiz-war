@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
 const KB = 1024;
 // pieces with skeletal animation get more room than static props
-const BUDGET = { wizard: 1536 * KB, table: 1536 * KB, default: 512 * KB };
+const BUDGET = { wizard: 1536 * KB, table: 1536 * KB, wall: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
 const TOTAL = 8 * 1024 * KB;
 const entries = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'model');
 let total = 0;

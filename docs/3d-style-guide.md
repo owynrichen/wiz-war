@@ -45,6 +45,30 @@ on the printed sector boards, lit by a warm lamp.
 - **Board objects** (rosebush, thornbush, stone block, tacks, dust cloud,
   dropped item) fill at most one square and must not hide the walls around
   them.
+- **Walls, columns, doors and portals** are the bulk of what's on screen, so
+  they must be stylized, never flat solid colours or plain boxes:
+  - **Printed walls:** low dungeon walls of fitted, slightly irregular stone
+    blocks with chipped edges and mortar lines. Each sector's glow colour seeps
+    faintly through the cracks along the base, matching the board art. Use a
+    shared stone trim sheet, with a bevelled or crenellated top edge so they
+    read from above.
+  - **Created walls** (Create Wall, Wall of Stone and similar): rougher, freshly
+    conjured rock with faint runes glowing in the caster's school colour,
+    clearly different from printed walls. Cracks show as real fissures, with
+    rubble at the base, rather than markers.
+  - **Columns:** carved pillars with a base, a shaft and a capital (or a
+    stacked-stone post), with a little moss or soot. They should feel like the
+    corner posts of the board art, not cylinders.
+  - **Doors:** banded wooden doors with iron hinges, studs and a ring pull, in
+    a stone frame. They swing open when held. Sealed doors show glowing
+    purple runes and chains or wards across the planks.
+  - **Portals:** a carved stone arch or ring with orange or violet energy
+    swirling inside it, an animated shader with sparks. They should be visible
+    from every camera angle.
+  - **Walls of Fire and destroyed walls:** animated flame sheets, not glowing
+    boxes, and scattered rubble that matches the wall's stone.
+  - Walls, columns and doors share one stone or wood trim-sheet texture, so
+    every piece looks consistent and can be instanced (see Technical rules).
 - **Table pieces** (table, die, life dial) frame the board and must not
   compete with it for attention.
 
@@ -66,6 +90,7 @@ on the printed sector boards, lit by a warm lamp.
   | -------------------------- | --------- | --------- | ------------- |
   | Wizard and transformed forms | 1.5 MB  | 8k        | 1 × 1024²     |
   | Table                      | 1.5 MB    | 4k        | 1 × 2048²     |
+  | Wall, column, door, portal (instanced, many on screen) | 256 KB | 500 | shared 1024² trim sheet |
   | Everything else            | 512 KB    | 2k        | 1 × 512²      |
   | All models together        | 8 MB      |           |               |
 
