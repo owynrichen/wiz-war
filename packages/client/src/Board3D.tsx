@@ -4,7 +4,7 @@ import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { artFor, CARD_DEFS, isColumn, type Edge, type GameView } from '@wizwar/engine';
+import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { targetId, type BoardTarget } from './interaction';
@@ -592,6 +592,226 @@ function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; 
 }
 
 // ---------------------------------------------------------------------------
+// Spell effects and damage numbers, driven by new log events (wiz-war-7cc.9)
+
+type Vec = [number, number, number];
+type Fx =
+  | { id: number; kind: 'bolt'; from: Vec; to: Vec; color: string; size: number }
+  | { id: number; kind: 'lightning'; from: Vec; to: Vec }
+  | { id: number; kind: 'ring'; at: Vec; color: string; radius: number }
+  | { id: number; kind: 'number'; at: Vec; text: string }
+  | { id: number; kind: 'pillar'; at: Vec; color: string };
+
+const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f' };
+
+function wizardAt(view: GameView, pid: string | undefined): Vec | null {
+  if (!pid) return null;
+  const live = livePos.get(pid);
+  if (live) return [live.x, 0.45, live.z];
+  const p = view.players.find((x) => x.id === pid);
+  return p ? [p.pos.x + 0.5, 0.45, p.pos.y + 0.5] : null;
+}
+
+function targetAt(view: GameView, t: Target | undefined): Vec | null {
+  if (!t) return null;
+  if (t.kind === 'wizard') return wizardAt(view, t.playerId);
+  if (t.kind === 'square') return [t.pos.x + 0.5, 0.3, t.pos.y + 0.5];
+  if (t.kind === 'edge') {
+    const c = edgeGeom(t.key).center;
+    return [c[0], 0.3, c[2]];
+  }
+  if (t.kind === 'object') {
+    const o = view.objects.find((x) => x.id === t.objectId);
+    return o ? [o.pos.x + 0.5, 0.3, o.pos.y + 0.5] : null;
+  }
+  return null;
+}
+
+/** Effects for one log event (exported for tests). */
+export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[] {
+  if (ev.type === 'damage' && ev.data?.amount > 0) {
+    const at = wizardAt(view, ev.playerId);
+    return at ? [{ id: nextId(), kind: 'number', at: [at[0], 1.1, at[2]], text: `−${ev.data!.amount}` }] : [];
+  }
+  if (ev.type === 'death') {
+    const at = wizardAt(view, ev.playerId);
+    return at ? [{ id: nextId(), kind: 'pillar', at, color: '#e53935' }] : [];
+  }
+  if (ev.type !== 'cast' || !ev.data?.defId) return [];
+  const def = CARD_DEFS[ev.data.defId];
+  const from = wizardAt(view, ev.playerId);
+  const to = targetAt(view, ev.data.target);
+  if (!from) return [];
+  const id = ev.data.defId as string;
+  if (to && id === 'fireball') return [{ id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+  if (to && id === 'waterbolt') return [{ id: nextId(), kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
+  if (to && id === 'fire-darts') return [0, 1, 2].map((i) => ({ id: nextId(), kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as Vec, to, color: '#ffab40', size: 0.06 }));
+  if (to && id === 'lightning-bolt') return [{ id: nextId(), kind: 'lightning', from, to }];
+  if (id === 'psychic-storm') return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#c77dff', radius: 2.5 }];
+  const color = SCHOOL_FX[def?.school ?? ''] ?? '#f3c96b';
+  return [{ id: nextId(), kind: 'ring', at: to ?? from, color, radius: 0.7 }];
+}
+
+/** Runs `fn(t)` with t going 0→1 over `secs`, then calls `done`. */
+function useTimeline(secs: number, fn: (t: number) => void, done: () => void) {
+  const start = useRef<number | null>(null);
+  const finished = useRef(false);
+  useFrame(({ clock }) => {
+    if (finished.current) return;
+    start.current ??= clock.elapsedTime;
+    const t = reducedMotion ? 1 : Math.min(1, (clock.elapsedTime - start.current) / secs);
+    fn(t);
+    if (t >= 1 && (!reducedMotion || clock.elapsedTime - start.current > 1.2)) {
+      finished.current = true;
+      done();
+    }
+  });
+}
+
+function Bolt({ fx, done }: { fx: Extract<Fx, { kind: 'bolt' }>; done: () => void }) {
+  const ball = useRef<THREE.Mesh>(null);
+  const burst = useRef<THREE.Mesh>(null);
+  const a = useMemo(() => new THREE.Vector3(...fx.from), [fx]);
+  const b = useMemo(() => new THREE.Vector3(...fx.to), [fx]);
+  useTimeline(
+    0.9,
+    (t) => {
+      const fly = Math.min(1, t / 0.55);
+      if (ball.current) {
+        ball.current.position.lerpVectors(a, b, fly);
+        ball.current.position.y += Math.sin(fly * Math.PI) * 0.6;
+        ball.current.visible = fly < 1;
+      }
+      if (burst.current) {
+        const k = Math.max(0, (t - 0.55) / 0.45);
+        burst.current.visible = k > 0;
+        burst.current.scale.setScalar(0.2 + k * 3);
+        (burst.current.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - k);
+      }
+    },
+    done,
+  );
+  return (
+    <group>
+      <mesh ref={ball}>
+        <sphereGeometry args={[fx.size, 16, 12]} />
+        <meshBasicMaterial color={fx.color} />
+      </mesh>
+      <mesh ref={burst} position={fx.to} visible={false}>
+        <sphereGeometry args={[fx.size, 16, 12]} />
+        <meshBasicMaterial color={fx.color} transparent depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function Lightning({ fx, done }: { fx: Extract<Fx, { kind: 'lightning' }>; done: () => void }) {
+  const line = useMemo(() => {
+    const a = new THREE.Vector3(...fx.from);
+    const b = new THREE.Vector3(...fx.to);
+    const pts = Array.from({ length: 12 }, (_, i) => {
+      const p = a.clone().lerp(b, i / 11);
+      if (i > 0 && i < 11) p.add(new THREE.Vector3((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3));
+      return p;
+    });
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#b3e5fc', transparent: true }));
+  }, [fx]);
+  useTimeline(0.5, (t) => ((line.material as THREE.LineBasicMaterial).opacity = t < 0.6 ? (Math.floor(t * 20) % 2 ? 1 : 0.4) : 1 - (t - 0.6) / 0.4), done);
+  return <primitive object={line} />;
+}
+
+function Ring({ fx, done }: { fx: Extract<Fx, { kind: 'ring' }>; done: () => void }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useTimeline(
+    0.8,
+    (t) => {
+      if (!ref.current) return;
+      ref.current.scale.setScalar(0.2 + t * fx.radius);
+      ref.current.position.y = 0.05 + t * 0.4;
+      (ref.current.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - t);
+    },
+    done,
+  );
+  return (
+    <mesh ref={ref} position={fx.at} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.8, 1, 40]} />
+      <meshBasicMaterial color={fx.color} transparent depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
+
+function Pillar({ fx, done }: { fx: Extract<Fx, { kind: 'pillar' }>; done: () => void }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useTimeline(
+    1.2,
+    (t) => {
+      if (!ref.current) return;
+      ref.current.scale.set(1, 0.2 + t * 3, 1);
+      (ref.current.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - t);
+    },
+    done,
+  );
+  return (
+    <mesh ref={ref} position={[fx.at[0], 0.6, fx.at[2]]}>
+      <cylinderGeometry args={[0.35, 0.35, 1, 24, 1, true]} />
+      <meshBasicMaterial color={fx.color} transparent depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
+
+function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>; done: () => void }) {
+  const ref = useRef<THREE.Group>(null);
+  const [opacity, setOpacity] = useState(1);
+  useTimeline(
+    1.3,
+    (t) => {
+      if (ref.current) ref.current.position.y = fx.at[1] + t * 0.6;
+      setOpacity(reducedMotion ? 1 : 1 - Math.max(0, t - 0.6) / 0.4);
+    },
+    done,
+  );
+  return (
+    <group ref={ref} position={fx.at}>
+      <Html center className="dmg3d" style={{ opacity }} zIndexRange={[30, 0]}>
+        {fx.text}
+      </Html>
+    </group>
+  );
+}
+
+function Effects({ view }: { view: GameView }) {
+  const [fxs, setFxs] = useState<Fx[]>([]);
+  // start after the events already in the log, so joining or reloading doesn't replay old effects
+  const lastSeq = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
+  const counter = useRef(0);
+  useEffect(() => {
+    const fresh = view.log.filter((e) => e.seq > lastSeq.current);
+    if (!fresh.length) return;
+    lastSeq.current = fresh[fresh.length - 1].seq;
+    const add = fresh.flatMap((e) => fxFor(view, e, () => ++counter.current));
+    if (add.length) setFxs((cur) => [...cur, ...add].slice(-24));
+  }, [view]);
+  const remove = (id: number) => () => setFxs((cur) => cur.filter((f) => f.id !== id));
+  return (
+    <group>
+      {fxs.map((f) =>
+        f.kind === 'bolt' ? (
+          <Bolt key={f.id} fx={f} done={remove(f.id)} />
+        ) : f.kind === 'lightning' ? (
+          <Lightning key={f.id} fx={f} done={remove(f.id)} />
+        ) : f.kind === 'ring' ? (
+          <Ring key={f.id} fx={f} done={remove(f.id)} />
+        ) : f.kind === 'pillar' ? (
+          <Pillar key={f.id} fx={f} done={remove(f.id)} />
+        ) : (
+          <DamageNumber key={f.id} fx={f} done={remove(f.id)} />
+        ),
+      )}
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Play area: items and maintained spells laid on the table by each player's home (wiz-war-7cc.8)
 
 const CARD_W = 0.62;
@@ -870,6 +1090,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
         <Treasures view={view} highlights={highlights} onTarget={onTarget} />
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
         <PlayArea view={view} />
+        <Effects view={view} />
         <OrbitControls makeDefault target={initial.target.toArray() as [number, number, number]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={26} enableDamping={!reducedMotion} />
         <CameraRig preset={preset} focus={focus} focusId={focusP?.id ?? null} board={view.board} onPreset={setPreset} />
       </Canvas>
