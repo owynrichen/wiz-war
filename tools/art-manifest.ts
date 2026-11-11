@@ -42,7 +42,7 @@ for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'proced
 export const MODELS = [
   'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
   'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks', 'dust-cloud',
-  'created-wall', 'door', 'column', 'table', 'die', 'life-dial',
+  'wall', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
 ];
 for (const m of MODELS) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
