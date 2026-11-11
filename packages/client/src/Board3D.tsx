@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
+import { Model } from './Model3D';
 import { targetId, type BoardTarget } from './interaction';
 
 interface Props {
@@ -447,7 +448,11 @@ function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameVi
   const ref = useGlide([p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5], pid);
   return (
     <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
-      <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
+      <Model
+        id={form ? `form-${form.replace(/-(form|body)$/, '')}` : 'wizard'}
+        tint={colorHex(p.color)}
+        fallback={<Figure form={form} color={colorHex(p.color)} isMe={pid === me} />}
+      />
       {active && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[0.3, 0.34, 40]} />
@@ -502,7 +507,7 @@ function TreasureGem({ view, id, pos, owner, index, highlighted, onTarget }: { v
   return (
     <group position={[pos.x + 0.25 + (index % 2) * 0.08, 0, pos.y + 0.25]} {...handlers} {...pick({ kind: 'treasure', treasureId: id }, onTarget)}>
       <group ref={ref} position={[0, 0.2, 0]}>
-        <Gem color={colorHex(ownerP?.color ?? '')} size={0.13} />
+        <Model id="treasure" tint={colorHex(ownerP?.color ?? '')} fallback={<Gem color={colorHex(ownerP?.color ?? '')} size={0.13} />} />
       </group>
       {highlighted && <Pulse radius={0.2} />}
       {tip}
@@ -582,6 +587,8 @@ function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; 
         </mesh>
       );
   }
+  const modelId = o.kind === 'item' ? 'dropped-item' : o.kind;
+  body = <Model id={modelId} tint={ownTrap ? (o.data?.real ? '#c62828' : '#9e9e9e') : undefined} fallback={body} />;
   return (
     <group position={[o.pos.x + 0.5, 0, o.pos.y + 0.5]} {...handlers} {...pick({ kind: 'object', objectId: o.id }, onTarget)}>
       {body}
