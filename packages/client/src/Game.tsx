@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, colorText } from './Board';
 import { useGameInteraction } from './useGameInteraction';
+import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
 
@@ -14,12 +15,28 @@ function defOf(view: GameView, cardId: string) {
   return inst ? CARD_DEFS[inst.defId] : undefined;
 }
 
-export function CardImg({ view, cardId, className, onClick, title }: { view: GameView; cardId: string; className?: string; onClick?: () => void; title?: string }) {
+export function CardImg({
+  view,
+  cardId,
+  className,
+  onClick,
+  title,
+  onPointerDown,
+  style,
+}: {
+  view: GameView;
+  cardId: string;
+  className?: string;
+  onClick?: () => void;
+  title?: string;
+  onPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
+  style?: React.CSSProperties;
+}) {
   const def = defOf(view, cardId);
   if (!def) return <div className={`card back ${className ?? ''}`} />;
   return (
-    <button type="button" className={`card ${className ?? ''}`} onClick={onClick} title={title ?? `${def.name} — ${def.text}`}>
-      <img src={encodeURI(`/${artFor('card', def.id)?.image ?? def.images[0]}`)} alt={def.name} loading="lazy" />
+    <button type="button" className={`card ${className ?? ''}`} onClick={onClick} onPointerDown={onPointerDown} style={style} title={title ?? `${def.name} — ${def.text}`}>
+      <img src={encodeURI(`/${artFor('card', def.id)?.image ?? def.images[0]}`)} alt={def.name} loading="lazy" draggable={false} />
       <span className="card-name">{def.name}</span>
     </button>
   );
@@ -56,6 +73,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
     nonTargeted,
   } = ix;
   const { hasAstral, hasDirect, useAstral, setMode: setAstralMode } = ix.astral;
+  const drag = useCardDrag(ix.selectCard);
 
   const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
   const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
@@ -311,9 +329,10 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
         <Log view={view} />
       </aside>
 
+      {drag.ghost && <img className="drag-ghost" src={drag.ghost.img} alt="" style={{ left: drag.ghost.x, top: drag.ghost.y }} />}
       <footer className="hand-row">
-        <div className="hand">
-          {mine?.hand?.map((c) => {
+        <div className={`hand ${use3D ? 'hand3d' : ''}`}>
+          {mine?.hand?.map((c, i, all) => {
             const usable = actions.some((a) => a.cardId === c && (a.kind === 'cast' || a.kind === 'item' || a.kind === 'boost'));
             const marked = discardSel.includes(c);
             const inDiscard = myTurn && view.turn.phase === 'discardDraw' && !view.turn.flags.discarded;
@@ -323,7 +342,11 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 view={view}
                 cardId={c}
                 className={`${selected === c ? 'selected' : ''} ${usable ? 'usable' : ''} ${marked ? 'marked' : ''}`}
+                // 3D: cards fan out like a held hand and can be dragged onto the board
+                style={use3D ? ({ '--fan': (i - (all.length - 1) / 2) / Math.max(1, all.length - 1) } as React.CSSProperties) : undefined}
+                onPointerDown={use3D && usable && !inDiscard ? drag.onPointerDown(c) : undefined}
                 onClick={() => {
+                  if (cardDrag.active) return;
                   if (inDiscard) setDiscardSel((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]));
                   else if (usable) {
                     ix.selectCard(selected === c ? null : c);
