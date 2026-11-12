@@ -9,6 +9,8 @@
   --accent: #e0a43a;
   --accent-2: #f3c96b;
   --danger: #d9534f;
+  /* white text on red needs a darker red for 4.5:1 contrast (WCAG AA) */
+  --danger-strong: #a93226;
   --focus: #7fc4ff;
   --radius: 8px;
   --gap: 10px;
@@ -162,7 +164,7 @@ h1 {
   white-space: nowrap;
 }
 .clock.urgent {
-  background: var(--danger);
+  background: var(--danger-strong);
   color: #fff;
 }
 .view-toggle {
@@ -223,7 +225,7 @@ label.file input {
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--danger);
+  background: var(--danger-strong);
   color: white;
   padding: 8px 16px;
   border-radius: var(--radius);
