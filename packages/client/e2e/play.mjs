@@ -141,7 +141,18 @@ if (done) {
   replay = { total, played, mid, end, boards, format: rec.format };
   if (!end.startsWith(`Step ${total}/${total}`) || boards < 2) errors.push(`replay check failed: ${JSON.stringify(replay)}`);
 }
-console.log(JSON.stringify({ finished: done, heading, replay, casts, moves, turns, seconds: Math.round((Date.now() - start) / 1000), errors }));
+// one click on Back to lobby is enough (wiz-war-3e3.7)
+let lobbyOneClick = null;
+if (done) {
+  await page.getByRole('button', { name: 'Close', exact: true }).first().click({ timeout: 5000 }).catch(() => {});
+  const back = page.getByRole('button', { name: 'Back to lobby' });
+  if (await back.isVisible().catch(() => false)) {
+    await back.click();
+    lobbyOneClick = await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+    if (!lobbyOneClick) errors.push('Back to lobby needed more than one click');
+  }
+}
+console.log(JSON.stringify({ finished: done, lobbyOneClick, heading, replay, casts, moves, turns, seconds: Math.round((Date.now() - start) / 1000), errors }));
 await browser.close();
 const enough = maxTurns ? done || (turns >= maxTurns && moves + casts > 0) : done;
 if (!enough || errors.length) process.exit(1);

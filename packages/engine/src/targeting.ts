@@ -187,6 +187,11 @@ export function targetLabel(s: GameState, t: Target): string {
     }
     case 'self':
       return 'yourself';
+    case 'sector': {
+      const sec = s.board.sectors[t.index];
+      const owner = sec && s.players.find((p) => p.id === sec.ownerId);
+      return owner ? `the ${owner.color} sector` : 'a sector';
+    }
     default:
       return '';
   }

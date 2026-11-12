@@ -144,6 +144,22 @@ describe('MatchManager lobby management', () => {
     expect(() => m.action(a.id, match.id, { type: 'endMoveCast' })).toThrow(/not in progress/);
   });
 
+  it('one Back to lobby is enough after a game ends (wiz-war-3e3.7)', () => {
+    const { m, inbox, last } = mgr();
+    const a = m.resolveGuest(undefined, 'A');
+    const b = m.resolveGuest(undefined, 'B');
+    const match = m.create(a.id, { maxPlayers: 2, aiFill: null });
+    m.join(b.id, match.id);
+    m.start(a.id, match.id, 'leave');
+    m.leave(b.id); // b concedes: the game is over
+    expect(match.status).toBe('finished');
+    inbox.set(a.id, []);
+    m.leave(a.id); // the winner goes back to the lobby once
+    const after = inbox.get(a.id) ?? [];
+    expect(after.some((x) => x.t === 'state' || x.t === 'match')).toBe(false);
+    expect(last(a.id, 'lobby')).toBeDefined();
+  });
+
   it('forfeit policy concedes after the reconnect window', () => {
     const { m, advance } = mgr();
     const a = m.resolveGuest(undefined, 'A');
