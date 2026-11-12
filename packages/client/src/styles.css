@@ -393,6 +393,12 @@ label.file input {
   width: 100%;
   height: 100%;
 }
+.view3d .hand-row {
+  /* zoomed cards must rise over the board, not be clipped by the hand row's scroll box */
+  overflow: visible;
+  position: relative;
+  z-index: 5;
+}
 .hand3d {
   perspective: 900px;
   padding-top: 14px;
