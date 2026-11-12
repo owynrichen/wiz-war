@@ -390,7 +390,7 @@ register('strength', {
     const me = player(s, f.casterId);
     const w = player(s, f.target.playerId);
     const r = rollDie(s);
-    log(s, 'roll', `${me.name} rolls ${r} trying to tear it away.`, me.id);
+    log(s, 'roll', `${me.name} rolls ${r} trying to tear it away.`, me.id, { value: r });
     if (r < 2) return;
     if (f.params.treasure && w.treasure && !me.treasure) {
       const tid = w.treasure;
