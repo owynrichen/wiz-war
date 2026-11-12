@@ -68,6 +68,12 @@ budget:
 
 At runtime:
 
+- Draw calls: at most 350 per frame on the 4-player board, checked by
+  `e2e/camera.mjs`. Printed walls and columns are instanced (wiz-war-8ew.9);
+  it was about 385 before instancing and about 240 after.
+- Phones (coarse pointer) and devices with 4 or fewer cores start in low
+  quality.
+
 - Pixel density is capped at 1.5.
 - drei's `PerformanceMonitor` drops to a pixel density of 1 and turns off
   shadows when the frame rate declines.
