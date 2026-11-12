@@ -3,7 +3,7 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type { Clip } from './Model3D';
+import { LOOPING, resolveClip, type Clip } from './animation';
 
 export default function Gltf({ url, clip, tint }: { url: string; clip: Clip; tint?: string }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
@@ -25,12 +25,14 @@ export default function Gltf({ url, clip, tint }: { url: string; clip: Clip; tin
   }, [scene, tint]);
   const { actions, ref } = useAnimations(animations, object);
   useEffect(() => {
-    const action = actions[clip] ?? actions.idle;
+    const name = resolveClip(Object.keys(actions), clip);
+    const action = actions[name];
     if (!action) return;
     action.reset().fadeIn(0.2).play();
-    if (clip === 'death') {
+    if (!LOOPING.includes(name)) {
+      // one-shots play once; death holds its last frame
       action.setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = true;
+      action.clampWhenFinished = name === 'death';
     }
     return () => void action.fadeOut(0.2);
   }, [actions, clip]);

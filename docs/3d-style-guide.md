@@ -38,13 +38,35 @@ on the printed sector boards, lit by a warm lamp.
 - **Transformed forms** (Big Man, Golem, Werewolf, Slime, Gnome, Mist) use the
   same base. Big Man and Golem may overhang it; Gnome is about half height;
   Mist is translucent.
-- **Treasures** are a small chest or gem cluster, `team` coloured, about 0.3
-  squares.
-- **Trap tokens** are thick cardboard discs, about 0.45 squares across. The
-  face-down side is generic; the client tints your own real or blank traps.
-- **Board objects** (rosebush, thornbush, stone block, tacks, dust cloud,
-  dropped item) fill at most one square and must not hide the walls around
-  them.
+- **Treasures** are chests, or a heaped pile of gold and gems, big enough to
+  read at a glance: 0.4–0.5 of a square, with `team`-coloured paint or
+  banners. A carried treasure shows on the wizard: a small chest or sack on
+  their back, about 0.2 of a square. Treasures animate when dropped (bounce
+  and settle) and when picked up (lift and shrink onto the carrier).
+- **Traps** are models, not just tokens. Each trap card gets its own model in
+  the card art's style (base game: Booby Trap, a ring of spikes springing from
+  a pressure plate). Its manifest id is `trap-<card>`. Sizes go up to 0.7 of a
+  square, without hiding walls.
+  - **Hidden information comes first.** Opponents only ever see the generic
+    face-down token (`trap`), a thick parchment disc with a dark rune, about
+    0.45 of a square. The server never tells them which tokens are real. The
+    owner sees their real trap's model ghosted (semi-transparent) on its
+    token, and blank tokens as plain grey discs.
+  - **Animations:**
+    - `appear`: when cast, the model unfolds or rises out of its token.
+    - `trigger`: when sprung, the spikes snap up and the token flips to reveal
+      it.
+    - `vanish`: when dispelled or destroyed, the model dissolves or crumbles
+      back into the token, then the token sinks away.
+- **Dropped items** each get their own model in the card art's style: Large
+  Rock, Wizardblade, Master Key, Fire Cloak, each Magic Stone, Universal
+  Solvent, Null Powder, Handful of Tacks, Bloodshard, and the rest. Their ids
+  are `item-<card>`. `dropped-item` stays as the fallback. They are about 0.3
+  of a square, lying on the floor in a corner of the square.
+- **Board objects** (rosebush, thornbush, stone block, tacks, dust cloud) fill
+  at most one square and must not hide the walls around them. They grow in
+  when created (sprouting, rising, scattering), and wither, crumble or blow
+  away when destroyed.
 - **Walls, columns, doors and portals** are the bulk of what's on screen, so
   they must be stylized, never flat solid colours or plain boxes:
   - **Printed walls:** low dungeon walls of fitted, slightly irregular stone
@@ -60,11 +82,12 @@ on the printed sector boards, lit by a warm lamp.
     stacked-stone post), with a little moss or soot. They should feel like the
     corner posts of the board art, not cylinders.
   - **Doors:** banded wooden doors with iron hinges, studs and a ring pull, in
-    a stone frame. They swing open when held. Sealed doors show glowing
-    purple runes and chains or wards across the planks.
+    a stone frame. Animations: `open` (swing on the hinge), `close`, and `seal`
+    (chains wrap across and purple runes ignite). Sealed doors keep glowing.
   - **Portals:** a carved stone arch or ring with orange or violet energy
     swirling inside it, an animated shader with sparks. They should be visible
-    from every camera angle.
+    from every camera angle. Animations: `idle` (swirl) and `travel` (a flash
+    as a wizard passes through).
   - **Walls of Fire and destroyed walls:** animated flame sheets, not glowing
     boxes, and scattered rubble that matches the wall's stone.
   - Walls, columns and doors share one stone or wood trim-sheet texture, so
@@ -91,15 +114,51 @@ on the printed sector boards, lit by a warm lamp.
   | Wizard and transformed forms | 1.5 MB  | 8k        | 1 × 1024²     |
   | Table                      | 1.5 MB    | 4k        | 1 × 2048²     |
   | Wall, column, door, portal (instanced, many on screen) | 256 KB | 500 | shared 1024² trim sheet |
+  | Treasure, trap models      | 512 KB    | 3k        | 1 × 512²      |
+  | Dropped items              | 256 KB    | 1k        | 1 × 256²      |
   | Everything else            | 512 KB    | 2k        | 1 × 512²      |
   | All models together        | 8 MB      |           |               |
 
-- **Animations** (wizards and forms): clips named exactly `idle` (loop),
-  `walk` (loop, one step cycle per square), `cast`, `hit`, and `death` (plays
-  once and holds). Missing clips fall back to `idle`. Keep clips under 2
-  seconds, except `idle`.
+- **Animations:** see the next section. Wizard and form models are rejected
+  if a required clip is missing.
 - **Materials:** PBR metallic-roughness, mostly rough (painted plastic, stone,
   card). Only spell effects emit light.
+
+## Wizard and form animations
+
+Every wizard model and every transformed form (Big Man, Golem, Werewolf,
+Slime, Gnome, Mist) carries these clips, named exactly as shown. The list
+lives in `data/art/clips.json`, which both the game and the model check read.
+
+| Group | Clips |
+|---|---|
+| Locomotion | `idle`\*, `walk`\*, `walk-carrying`\* (treasure on the back), `knockback` (pushed or thrown back), `teleport-out`, `teleport-in`, `portal` (stepping through) |
+| Combat | `punch` (unarmed), `weapon-attack` (Wizardblade and similar), `kick`†, `throw` (Large Rock and other thrown items), `block`, `evade` |
+| Magic | `cast` (untargeted), `cast-target` (pointing at a target), `counterspell` (a warding gesture when countering), `dispel`, `boost` (an energy flourish), `maintain`\*† |
+| Interaction | `open-door`, `close-door`, `hold-door`\*, `pick-up`, `drop`, `use-item`, `read`† |
+| Reactions | `hit`, `hit-heavy` (4+ damage), `stunned`\*, `heal`, `transform-in`, `transform-out`, `death` (holds its last frame), `victory` |
+
+\* loops. † optional. Every other clip plays once.
+
+- **Fallbacks:** when an optional clip is missing, the game plays the next one
+  in its chain, ending at `idle`. For example: `kick` → `punch` →
+  `cast-target` → `cast` → `idle`; `counterspell` → `cast`; `walk-carrying` →
+  `walk`; `hit-heavy` → `hit`. The full table is in
+  `packages/client/src/animation.ts`.
+- **Timing:** one-shots run 0.6–0.9 s; `stunned` and `victory` 1.6 s; `death`
+  2.2 s; loops cycle cleanly. Blend time is 0.2 s.
+- **No root motion:** the game moves the piece between squares, so clips
+  animate in place. One `walk` cycle covers one square at 3.5 squares a
+  second.
+- **What triggers each clip:** game events. Movement plays `walk` or
+  `walk-carrying`; a punch plays `punch`; casting plays `cast`, `cast-target`,
+  `counterspell` or `dispel`; items play `weapon-attack`, `throw` or
+  `use-item`; doors play `open-door` or `close-door`; damage plays `hit` or
+  `hit-heavy`, and stuns play `stunned`; then `death` or `victory`.
+- **Stand-ins:** until models exist, the procedural stand-ins act out the same
+  states (lunge, bow, spin, shake, topple, and so on), so timings can be
+  judged in play now.
+- **Reduced motion:** the game shows each state's end pose without movement.
 
 ## Pipeline
 

@@ -425,22 +425,6 @@ label.file input {
   border-radius: 6px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
-.dmg3d {
-  color: #ff5252;
-  font-weight: 700;
-  font-size: 20px;
-  text-shadow: 0 0 4px #000, 0 0 2px #000;
-  pointer-events: none;
-}
-.tokens3d {
-  background: #1a1410;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  min-width: 20px;
-  text-align: center;
-  font-size: 12px;
-  pointer-events: none;
-}
 @media (prefers-reduced-motion: reduce) {
   .hand3d .card {
     transition: none;
@@ -457,15 +441,6 @@ label.file input {
   background: rgba(15, 12, 10, 0.75);
   padding: 4px 8px;
   border-radius: var(--radius);
-}
-.tip3d {
-  background: rgba(15, 12, 10, 0.92);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 13px;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .sq {
   fill: transparent;

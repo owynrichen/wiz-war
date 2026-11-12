@@ -27,7 +27,7 @@ const run = (name) =>
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
-    p.on('close', (code) => ok({ name, code, secs: Math.round((Date.now() - t0) / 1000), out: out.trim().split('\n').slice(-3).join('\n') }));
+    p.on('close', (code) => ok({ name, code, secs: Math.round((Date.now() - t0) / 1000), out: out.trim().split('\n').filter((l) => !/^\s+at /.test(l)).slice(-12).join('\n') }));
   });
 const results = await Promise.all(pick.map(run));
 server.kill();
