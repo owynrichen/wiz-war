@@ -918,7 +918,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       f.isAttack = impl.useIsAttack ? impl.useIsAttack(f) : false;
       removeFromHand(p, energyIds);
       if (f.isAttack) markAttack(s, p);
-      log(s, 'use', `${p.name} uses ${def.name}${v.target.kind !== 'none' && v.target.kind !== 'self' ? ` on ${targetLabel(s, v.target)}` : ''}.`, p.id);
+      log(s, 'use', `${p.name} uses ${def.name}${v.target.kind !== 'none' && v.target.kind !== 'self' ? ` on ${targetLabel(s, v.target)}` : ''}.`, p.id, { defId: def.id, target: v.target });
       pushFrame(s, f);
       s.turn.flags.acted = true;
       break;

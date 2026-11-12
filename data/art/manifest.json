@@ -1440,6 +1440,159 @@
       "source": "procedural",
       "status": "placeholder",
       "approval": null
+    },
+    {
+      "id": "item-large-rock",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-bloodshard",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-boomstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-brainstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-lifestone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-mightstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-null-powder",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-powerstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-speedstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-spellstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-universal-solvent",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-visionstone",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-handful-of-tacks",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-fire-cloak",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-master-key",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-wizardblade",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "trap-booby-trap",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
     }
   ]
 }

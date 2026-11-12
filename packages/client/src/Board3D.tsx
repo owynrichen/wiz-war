@@ -8,6 +8,8 @@ import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, 
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model } from './Model3D';
+import { clipForEvent, clipSeconds, type Clip } from './animation';
+import { Appear, Chest, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
@@ -405,8 +407,9 @@ const WALK_SPEED = 3.5; // squares per second
 const TELEPORT = 4; // jumps longer than this (teleports, portals) snap instead of gliding
 
 /** Moves a group smoothly to `to` at walking pace with a little hop per square; snaps for teleports and reduced motion. */
-function useGlide(to: [number, number, number], id?: string) {
+function useGlide(to: [number, number, number], id?: string, onMoving?: (moving: boolean) => void) {
   const ref = useRef<THREE.Group>(null);
+  const wasMoving = useRef(false);
   const goal = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = useRef<THREE.Vector3 | null>(null);
   useFrame((_, dt) => {
@@ -420,24 +423,58 @@ function useGlide(to: [number, number, number], id?: string) {
     // hop: rises and falls once per square travelled
     g.position.y = d > 1e-3 ? Math.abs(Math.sin(d * Math.PI)) * 0.12 : 0;
     if (id) livePos.set(id, c);
+    const moving = d > 1e-3;
+    if (moving !== wasMoving.current) {
+      wasMoving.current = moving;
+      onMoving?.(moving);
+    }
   });
   return ref;
 }
 
-function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameView; pid: string; offset: number; highlighted: boolean; me: string | null; onTarget: Props['onTarget'] }) {
+function Wizard({
+  view,
+  pid,
+  offset,
+  highlighted,
+  me,
+  onTarget,
+  action,
+}: {
+  view: GameView;
+  pid: string;
+  offset: number;
+  highlighted: boolean;
+  me: string | null;
+  onTarget: Props['onTarget'];
+  action: { clip: Clip; started: number } | undefined;
+}) {
   const p = view.players.find((x) => x.id === pid)!;
   const form = formOf(view, pid);
   const active = view.players[view.turn.active]?.id === pid;
   const carried = p.treasure ? view.treasures.find((t) => t.id === p.treasure) : null;
   const label = `${p.name}${p.id === me ? ' (you)' : ''} — ♥ ${Math.max(0, p.life)}${form ? ` · ${form.replace(/-/g, ' ')}` : ''}${p.stun ? ' · stunned' : ''}`;
   const { handlers, tip } = useHover(label, highlighted);
-  const ref = useGlide([p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5], pid);
+  const [moving, setMoving] = useState(false);
+  const [walkStart, setWalkStart] = useState(0);
+  const ref = useGlide([p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5], pid, (m) => {
+    setMoving(m);
+    setWalkStart(performance.now());
+  });
+  // one-shot actions (cast, punch, hit...) win over walking, which wins over idle
+  const clip: Clip = action?.clip ?? (moving ? (carried ? 'walk-carrying' : 'walk') : 'idle');
+  const started = action?.started ?? walkStart;
   return (
     <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
       <Model
         id={form ? `form-${form.replace(/-(form|body)$/, '')}` : 'wizard'}
         tint={colorHex(p.color)}
-        fallback={<Figure form={form} color={colorHex(p.color)} isMe={pid === me} />}
+        clip={clip}
+        fallback={
+          <StandInAnimator clip={clip} started={started}>
+            <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
+          </StandInAnimator>
+        }
       />
       {active && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
@@ -448,8 +485,9 @@ function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameVi
       {highlighted && <Pulse radius={0.4} />}
       {p.stun > 0 && <StunStars />}
       {carried && (
-        <group position={[0.22, 0.75, 0]}>
-          <Gem color={colorHex(view.players.find((x) => x.id === carried.ownerId)?.color ?? '')} size={0.08} />
+        // the treasure rides on the wizard's back
+        <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]}>
+          <Chest color={colorHex(view.players.find((x) => x.id === carried.ownerId)?.color ?? '')} size={0.22} />
         </group>
       )}
       {tip}
@@ -457,14 +495,38 @@ function Wizard({ view, pid, offset, highlighted, me, onTarget }: { view: GameVi
   );
 }
 
+/** Animation states triggered by new log events, per wizard; each lasts its clip's length. */
+function useWizardActions(view: GameView) {
+  const [actions, setActions] = useState<Record<string, { clip: Clip; started: number }>>({});
+  const lastSeq = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
+  useEffect(() => {
+    const fresh = view.log.filter((e) => e.seq > lastSeq.current);
+    if (!fresh.length) return;
+    lastSeq.current = fresh[fresh.length - 1].seq;
+    const add: Record<string, { clip: Clip; started: number }> = {};
+    for (const e of fresh) {
+      const a = clipForEvent(view, e);
+      if (a) add[a.playerId] = { clip: a.clip, started: performance.now() };
+    }
+    if (!Object.keys(add).length) return;
+    setActions((cur) => ({ ...cur, ...add }));
+    for (const [pid, a] of Object.entries(add))
+      setTimeout(() => setActions((cur) => (cur[pid] === a ? Object.fromEntries(Object.entries(cur).filter(([k]) => k !== pid)) : cur)), clipSeconds(a.clip) * 1000);
+  }, [view]);
+  return actions;
+}
+
 function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highlights' | 'me' | 'onTarget'>) {
+  const actions = useWizardActions(view);
   const bySquare = new Map<string, string[]>();
-  for (const p of view.players) if (p.alive) bySquare.set(`${p.pos.x},${p.pos.y}`, [...(bySquare.get(`${p.pos.x},${p.pos.y}`) ?? []), p.id]);
+  // a wizard who just died stays on the board while the death animation plays
+  for (const p of view.players)
+    if (p.alive || actions[p.id]?.clip === 'death') bySquare.set(`${p.pos.x},${p.pos.y}`, [...(bySquare.get(`${p.pos.x},${p.pos.y}`) ?? []), p.id]);
   return (
     <group>
       {[...bySquare.values()].flatMap((ids) =>
         ids.map((pid, i) => (
-          <Wizard key={pid} view={view} pid={pid} offset={ids.length > 1 ? (i - (ids.length - 1) / 2) * 0.28 : 0} highlighted={highlights.has(`wz:${pid}`)} me={me} onTarget={onTarget} />
+          <Wizard key={pid} view={view} pid={pid} offset={ids.length > 1 ? (i - (ids.length - 1) / 2) * 0.28 : 0} highlighted={highlights.has(`wz:${pid}`)} me={me} onTarget={onTarget} action={actions[pid]} />
         )),
       )}
     </group>
@@ -485,24 +547,68 @@ function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlig
 
 function TreasureGem({ view, id, pos, owner, index, highlighted, onTarget }: { view: GameView; id: string; pos: { x: number; y: number }; owner: string; index: number; highlighted: boolean; onTarget: Props['onTarget'] }) {
   const ownerP = view.players.find((p) => p.id === owner);
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (ref.current && !reducedMotion) ref.current.rotation.y = clock.elapsedTime + index;
-  });
   const { handlers, tip } = useHover(`${ownerP?.name ?? '?'}'s treasure`, highlighted);
+  // a chest 0.45 of a square, tucked into a corner so it doesn't hide a wizard on the same square
   return (
-    <group position={[pos.x + 0.25 + (index % 2) * 0.08, 0, pos.y + 0.25]} {...handlers} {...pick({ kind: 'treasure', treasureId: id }, onTarget)}>
-      <group ref={ref} position={[0, 0.2, 0]}>
-        <Model id="treasure" tint={colorHex(ownerP?.color ?? '')} fallback={<Gem color={colorHex(ownerP?.color ?? '')} size={0.13} />} />
-      </group>
-      {highlighted && <Pulse radius={0.2} />}
+    <group position={[pos.x + 0.3 + (index % 2) * 0.1, 0, pos.y + 0.3]} rotation={[0, 0.4 + index, 0]} {...handlers} {...pick({ kind: 'treasure', treasureId: id }, onTarget)}>
+      <Model id="treasure" tint={colorHex(ownerP?.color ?? '')} fallback={<Chest color={colorHex(ownerP?.color ?? '')} />} />
+      {highlighted && <Pulse radius={0.32} />}
       {tip}
     </group>
   );
 }
 
-function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; id: string; highlighted: boolean; onTarget: Props['onTarget']; me: string | null }) {
-  const o = view.objects.find((x) => x.id === id)!;
+type BoardObject = GameView['objects'][number];
+
+/** Manifest model id for a board object (per item card and trap card; opponents only see the token). */
+export function objectModelId(view: GameView, o: BoardObject, me: string | null): string {
+  if (o.kind === 'item') {
+    const defId = o.cardId ? view.cards[o.cardId]?.defId : undefined;
+    return defId ? `item-${slug(defId)}` : 'dropped-item';
+  }
+  if (o.kind === 'trap') {
+    if (o.ownerId !== me || !o.data?.real) return 'trap';
+    const defId = view.effects.find((e) => e.id === o.effectId)?.defId;
+    return defId ? `trap-${slug(defId)}` : 'trap';
+  }
+  return o.kind;
+}
+/** Card id without its school prefix: elemental-fireball -> fireball. */
+const slug = (defId: string) => defId.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
+
+/** Board objects: new ones grow in, removed ones (dispelled, destroyed, picked up) shrink away. */
+function ObjectPieces({ view, highlights, onTarget, me }: Pick<Props, 'view' | 'highlights' | 'onTarget' | 'me'>) {
+  const initial = useRef(new Set(view.objects.map((o) => o.id)));
+  const { leaving, done } = useLeaving(view.objects);
+  return (
+    <group>
+      {view.objects.map((o) => {
+        return <ObjectPiece key={o.id} view={view} o={o} highlighted={highlights.has(`ob:${o.id}`)} onTarget={onTarget} me={me} phase={initial.current.has(o.id) ? 'still' : 'appear'} />;
+      })}
+      {leaving.map((o) => (
+        <ObjectPiece key={`gone-${o.id}`} view={view} o={o} highlighted={false} onTarget={() => {}} me={me} phase="vanish" onGone={() => done(o.id)} />
+      ))}
+    </group>
+  );
+}
+
+function ObjectPiece({
+  view,
+  o,
+  highlighted,
+  onTarget,
+  me,
+  phase = 'still',
+  onGone,
+}: {
+  view: GameView;
+  o: BoardObject;
+  highlighted: boolean;
+  onTarget: Props['onTarget'];
+  me: string | null;
+  phase?: 'still' | 'appear' | 'vanish';
+  onGone?: () => void;
+}) {
   const itemName = o.kind === 'item' && o.cardId ? (CARD_DEFS[view.cards[o.cardId]?.defId]?.name ?? 'item') : null;
   const ownTrap = o.kind === 'trap' && o.ownerId === me;
   const label =
@@ -553,12 +659,7 @@ function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; 
       );
       break;
     case 'trap':
-      body = (
-        <mesh position={[0, 0.03, 0]} castShadow>
-          <cylinderGeometry args={[0.22, 0.22, 0.05, 24]} />
-          <meshStandardMaterial color={ownTrap ? (o.data?.real ? '#c62828' : '#9e9e9e') : '#3e2723'} />
-        </mesh>
-      );
+      body = <TrapStandIn mine={ownTrap} real={!!o.data?.real} />;
       break;
     default:
       body = (
@@ -568,8 +669,9 @@ function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; 
         </mesh>
       );
   }
-  const modelId = o.kind === 'item' ? 'dropped-item' : o.kind;
-  body = <Model id={modelId} tint={ownTrap ? (o.data?.real ? '#c62828' : '#9e9e9e') : undefined} fallback={body} />;
+  body = <Model id={objectModelId(view, o, me)} fallback={body} />;
+  if (phase === 'appear') body = <Appear>{body}</Appear>;
+  if (phase === 'vanish') body = <Vanish onDone={onGone ?? (() => {})}>{body}</Vanish>;
   return (
     <group position={[o.pos.x + 0.5, 0, o.pos.y + 0.5]} {...handlers} {...pick({ kind: 'object', objectId: o.id }, onTarget)}>
       {body}
@@ -1148,9 +1250,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
         ))}
         <Portals view={view} />
         <Squares {...props} />
-        {view.objects.map((o) => (
-          <ObjectPiece key={o.id} view={view} id={o.id} highlighted={highlights.has(`ob:${o.id}`)} onTarget={onTarget} me={me} />
-        ))}
+        <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
         <Treasures view={view} highlights={highlights} onTarget={onTarget} />
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
         <PlayArea view={view} />
