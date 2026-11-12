@@ -1,5 +1,6 @@
-// Runs every browser test against one local server, in parallel (the same scripts as CI).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera)
+// Runs every browser test against one local server, a few at a time (the same scripts as CI).
+// E2E_PARALLEL sets how many run at once (default 3).
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, library)
 import { spawn } from 'node:child_process';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -10,11 +11,12 @@ const SUITES = {
   play3d: { script: 'play', env: { VIEW: '3d', TURNS: '3', VIEWPORT: '1024x700' } },
   a11y: {},
   view: {},
+  library: {},
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' } },
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 
-const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(port), AI_DELAY: '100', PERSIST: '0' }, stdio: 'ignore' });
+const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(port), AI_DELAY: '100', PERSIST: '0', NEW_GUESTS_PER_MINUTE: '200', CONNECTIONS_PER_IP: '200' }, stdio: 'ignore' });
 for (let i = 0; i < 60; i++) {
   if (await fetch(`${BASE}/api/health`).then((r) => r.ok, () => false)) break;
   await new Promise((r) => setTimeout(r, 500));
@@ -29,7 +31,15 @@ const run = (name) =>
     p.stderr.on('data', (d) => (out += d));
     p.on('close', (code) => ok({ name, code, secs: Math.round((Date.now() - t0) / 1000), out: out.trim().split('\n').filter((l) => !/^\s+at /.test(l)).slice(-12).join('\n') }));
   });
-const results = await Promise.all(pick.map(run));
+// software WebGL is CPU-heavy: running every suite at once overloads a laptop and makes timings flaky
+const POOL = Number(process.env.E2E_PARALLEL ?? 3);
+const results = [];
+const queue = [...pick];
+await Promise.all(
+  Array.from({ length: Math.min(POOL, queue.length) }, async () => {
+    while (queue.length) results.push(await run(queue.shift()));
+  }),
+);
 server.kill();
 for (const r of results) console.log(`${r.code ? '✗' : '✓'} ${r.name} (${r.secs}s)${r.code ? `\n${r.out}` : ''}`);
 process.exit(results.some((r) => r.code) ? 1 : 0);

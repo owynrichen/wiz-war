@@ -26,7 +26,7 @@ await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ ti
 if (view === '3d') {
   // the 3D board must actually render: a drawn board compresses far larger than a blank canvas
   await page.waitForTimeout(3000);
-  const png = await page.locator('.board3d canvas').screenshot();
+  const png = await page.locator('.board3d canvas').screenshot({ timeout: 90000, animations: 'allow' });
   if (png.length < 100_000) errors.push(`3D board looks blank (${png.length} bytes)`);
 }
 

@@ -14,11 +14,27 @@ async function audit(page, name) {
     results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
 }
 
+/** The Library: a card with its art and status, a 3D wizard preview, and a board layout. */
+async function libraryJourney(viewport, label) {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  for (const [path, wait] of [
+    ['/library/cards/elemental-fireball', '.library-detail img.library-art'],
+    ['/library/wizards/wizard', '.library-stage canvas'],
+    ['/library/boards/layout-4', '.library-layout svg.board'],
+  ]) {
+    await page.goto(base + path);
+    await page.locator(wait).waitFor({ timeout: 20000 });
+    await audit(page, `${label} ${path}`);
+  }
+  await context.close();
+}
+
 async function journey(viewport, label, view = '2d') {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
   await page.goto(`${base}/?view=${view}`);
-  await page.getByRole('button', { name: 'Create match' }).waitFor();
+  await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 60000 });
   await audit(page, `${label} lobby`);
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-lobby.png` });
   await page.getByRole('button', { name: 'Create match' }).click();
@@ -58,6 +74,8 @@ await Promise.all([
   journey({ width: 768, height: 1024 }, 'tablet-portrait'),
   journey({ width: 1440, height: 900 }, '3d-desktop', '3d'),
   journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d'),
+  libraryJourney({ width: 1440, height: 900 }, 'library-desktop'),
+  libraryJourney({ width: 768, height: 1024 }, 'library-tablet'),
 ]);
 
 const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');
