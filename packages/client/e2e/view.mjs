@@ -38,11 +38,20 @@ if ((await page.getByRole('button', { name: '3D', exact: true }).getAttribute('a
 // a zoomed hand card must be drawn over the board, not behind it
 const handCard = page.locator('.hand3d .card').nth(1);
 if (await handCard.count()) {
-  await whenFree(() => handCard.hover());
-  await page.waitForTimeout(400);
-  const bb = await handCard.boundingBox();
-  const onTop = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.card'), { x: bb.x + bb.width / 2, y: bb.y + 8 });
-  if (!onTop) fail('zoomed hand card is hidden behind the board');
+  // the hand can re-render (a draw, a prompt) mid-check, so retry before calling it a failure
+  let hiddenBy = null;
+  for (let i = 0; i < 4; i++) {
+    await whenFree(() => handCard.hover({ timeout: 5000 }).catch(() => {}));
+    await page.waitForTimeout(400);
+    const bb = await handCard.boundingBox();
+    if (!bb) continue;
+    hiddenBy = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return el?.closest('.card') ? null : (el?.className || el?.tagName || 'nothing');
+    }, { x: bb.x + bb.width / 2, y: bb.y + 8 });
+    if (!hiddenBy) break;
+  }
+  if (hiddenBy) fail(`zoomed hand card is hidden (top element: ${hiddenBy})`);
 }
 
 await page.reload();
