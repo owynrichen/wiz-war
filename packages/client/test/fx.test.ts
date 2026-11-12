@@ -30,3 +30,25 @@ describe('3D spell effects', () => {
     expect(fxFor(v, { seq: 3, turn: 1, type: 'move', playerId: 'p1', text: '' }, next)).toEqual([]);
   });
 });
+
+describe('camera smoothing', () => {
+  it('eases in, never overshoots, respects the speed cap and settles', async () => {
+    const THREE = await import('three');
+    const { smoothDamp } = await import('../src/Board3D');
+    const cur = new THREE.Vector3(0, 0, 0);
+    const to = new THREE.Vector3(10, 0, 0);
+    const v = new THREE.Vector3();
+    const steps: number[] = [];
+    for (let i = 0; i < 200; i++) {
+      const x = cur.x;
+      smoothDamp(cur, to, v, 0.35, 7, 1 / 60);
+      steps.push(cur.x - x);
+      expect(cur.x).toBeLessThanOrEqual(10);
+    }
+    expect(steps[0]).toBeLessThan(steps[5]); // no instant full-speed start
+    expect(Math.max(...steps)).toBeLessThanOrEqual(7 / 60 + 1e-6);
+    // consecutive steps change gradually (no jerks)
+    for (let i = 1; i < steps.length; i++) expect(Math.abs(steps[i] - steps[i - 1])).toBeLessThan(0.02);
+    expect(10 - cur.x).toBeLessThan(0.05);
+  });
+});
