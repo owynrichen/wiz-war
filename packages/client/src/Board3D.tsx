@@ -897,6 +897,27 @@ const CAMERA_KEY = 'wizwar.camera';
 /** Fastest the camera may travel, in squares per second. */
 const CAMERA_SPEED = 7;
 
+/**
+ * Critically damped spring toward `to` (the "SmoothDamp" used by game cameras): `v` carries velocity between
+ * frames, so motion eases in and out with no sudden starts; speed is capped at `maxSpeed`.
+ */
+export function smoothDamp(cur: THREE.Vector3, to: THREE.Vector3, v: THREE.Vector3, smoothTime: number, maxSpeed: number, dt: number) {
+  const omega = 2 / smoothTime;
+  const x = omega * dt;
+  const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = cur.clone().sub(to).clampLength(0, maxSpeed * smoothTime);
+  const temp = v.clone().addScaledVector(change, omega).multiplyScalar(dt);
+  v.sub(temp.clone().multiplyScalar(omega)).multiplyScalar(exp);
+  const target = cur.clone().sub(change);
+  const out = target.clone().add(change.add(temp).multiplyScalar(exp));
+  // don't overshoot
+  if (to.clone().sub(cur).dot(out.clone().sub(to)) > 0) {
+    out.copy(to);
+    v.set(0, 0, 0);
+  }
+  cur.copy(out);
+}
+
 /** Desired camera position and target for a preset. */
 export function presetPose(preset: CameraPreset, board: { width: number; height: number }, focus: { x: number; y: number } | null) {
   const cx = board.width / 2;
@@ -958,11 +979,13 @@ function CameraRig({
     return () => window.removeEventListener('keydown', onKey);
   }, [camera, controls, onPreset]);
 
+  // velocities carried between frames, so moves ease in and out instead of starting at full speed
+  const vTarget = useRef(new THREE.Vector3());
+  const vPos = useRef(new THREE.Vector3());
   useFrame((_, rawDt) => {
     // a long frame (tab switch, GC pause) must not turn into one big camera jump
     const dt = Math.min(rawDt, 1 / 20);
     if (!controls) return;
-    const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
     if (preset === 'follow' && focus) {
       // track the figure as drawn (mid-glide), keeping whatever angle and zoom the player has set
       const live = (focusId && livePos.get(focusId)) || new THREE.Vector3(focus.x + 0.5, 0, focus.y + 0.5);
@@ -971,24 +994,23 @@ function CameraRig({
         goal.current.pos.add(want.clone().sub(goal.current.target));
         goal.current.target.copy(want);
       } else {
-        // damped, with a speed cap so passing the turn to a far wizard is a glide rather than a whip
-        const delta = want.sub(controls.target).multiplyScalar(k);
-        if (!reducedMotion) delta.clampLength(0, CAMERA_SPEED * dt);
-        controls.target.add(delta);
-        camera.position.add(delta);
+        const before = controls.target.clone();
+        if (reducedMotion) controls.target.copy(want);
+        else smoothDamp(controls.target, want, vTarget.current, 0.35, CAMERA_SPEED, dt);
+        camera.position.add(controls.target.clone().sub(before));
         controls.update();
         return;
       }
     }
     const g = goal.current;
     if (!g) return;
-    const step = (from: THREE.Vector3, to: THREE.Vector3) => {
-      const d = to.clone().sub(from).multiplyScalar(k);
-      if (!reducedMotion) d.clampLength(0, CAMERA_SPEED * 3 * dt);
-      from.add(d);
-    };
-    step(camera.position, g.pos);
-    step(controls.target, g.target);
+    if (reducedMotion) {
+      camera.position.copy(g.pos);
+      controls.target.copy(g.target);
+    } else {
+      smoothDamp(camera.position, g.pos, vPos.current, 0.4, CAMERA_SPEED * 3, dt);
+      smoothDamp(controls.target, g.target, vTarget.current, 0.4, CAMERA_SPEED * 3, dt);
+    }
     controls.update();
     if (camera.position.distanceTo(g.pos) < 0.02 && controls.target.distanceTo(g.target) < 0.02) goal.current = null;
   });
