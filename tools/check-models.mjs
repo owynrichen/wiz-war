@@ -6,9 +6,18 @@ import { join } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
 const KB = 1024;
 // pieces with skeletal animation get more room than static props
-const BUDGET = { wizard: 1536 * KB, table: 1536 * KB, wall: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
+const BUDGET = { wizard: 1536 * KB, table: 1536 * KB, wall: 256 * KB, item: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
 const TOTAL = 8 * 1024 * KB;
 const entries = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'model');
+// wizard and form models must carry every required animation clip (data/art/clips.json)
+const clips = JSON.parse(readFileSync(join(root, 'data/art/clips.json'), 'utf8'));
+const required = clips.clips.filter((c) => !clips.optional.includes(c));
+/** Animation names in a .glb (read from its JSON chunk). */
+function glbAnimations(buf) {
+  const len = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.subarray(20, 20 + len).toString('utf8'));
+  return (json.animations ?? []).map((a) => a.name);
+}
 let total = 0;
 let failed = false;
 const bad = (msg) => {
@@ -25,7 +34,12 @@ for (const e of entries) {
   const size = statSync(file).size;
   total += size;
   if (!e.model.endsWith('.glb') || readFileSync(file).subarray(0, 4).toString() !== 'glTF') bad(`${e.id}: ${e.model} is not a .glb (glTF binary)`);
-  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id] ?? BUDGET.default;
+  if (e.id === 'wizard' || e.id.startsWith('form-')) {
+    const have = new Set(glbAnimations(readFileSync(file)));
+    const missing = required.filter((c) => !have.has(c));
+    if (missing.length) bad(`${e.id}: missing animation clips ${missing.join(', ')}`);
+  }
+  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id] ?? BUDGET.default;
   if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);
 }
 const modeled = entries.filter((e) => e.model).length;

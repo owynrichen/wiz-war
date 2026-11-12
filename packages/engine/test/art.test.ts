@@ -28,6 +28,15 @@ describe('art manifest', () => {
     expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length); // nothing approved yet
   });
 
+  it('has a model entry for every item card and trap card (wiz-war-8ew.13)', () => {
+    const slug = (id: string) => id.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
+    const items = ALL_CARDS.filter((c) => c.type === 'item');
+    expect(items.length).toBeGreaterThan(10);
+    for (const c of items) expect(artFor('model', `item-${slug(c.id)}`), c.id).toBeDefined();
+    expect(artFor('model', 'trap-booby-trap')).toBeDefined();
+    for (const id of ['trap', 'dropped-item', 'treasure']) expect(artFor('model', id), id).toBeDefined();
+  });
+
   it('lists every 3D model and gates release on approved, real models (FR-004)', () => {
     for (const id of ['wizard', 'form-golem', 'treasure', 'trap', 'stone-block', 'wall', 'column', 'door', 'portal', 'table', 'die']) expect(artFor('model', id), id).toBeDefined();
     const approval = { by: 'Art lead', date: '2026-11-11', checklist: 'v1' };

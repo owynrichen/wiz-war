@@ -39,12 +39,22 @@ for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'proced
 
 // 3D models (wiz-war-8ew). The client draws a procedural stand-in until `model` points at an approved .glb.
 // Naming, animation clips and budgets: docs/3d-style-guide.md
+/** Cards that hide trap tokens on the board (base game: Booby Trap). */
+export const TRAP_CARDS = ['booby-trap'];
 export const MODELS = [
   'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
   'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks', 'dust-cloud',
   'wall', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
 ];
-for (const m of MODELS) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
+// one model per item card (dropped on the board) and per trap card (seen only by its owner)
+const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;
+for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism', 'mutation', 'thaumaturgy']) {
+  for (const c of JSON.parse(readFileSync(join(REPO_ROOT, `data/cards/schools/${school}.json`), 'utf8'))) {
+    if (c.type === 'item') MODELS.push(`item-${c.id.replace(SCHOOL, '')}`);
+  }
+}
+MODELS.push(...TRAP_CARDS.map((t) => `trap-${t}`));
+for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 mkdirSync(join(REPO_ROOT, 'data/art'), { recursive: true });
 writeFileSync(file, JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n');
