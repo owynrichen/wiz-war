@@ -20,7 +20,10 @@
     "coverage": "vitest run --coverage",
     "art:manifest": "tsx tools/art-manifest.ts",
     "art:check": "tsx tools/art-check.ts",
-    "a11y": "node packages/client/e2e/a11y.mjs"
+    "a11y": "node packages/client/e2e/a11y.mjs",
+    "test:changed": "vitest run --changed",
+    "e2e:all": "node tools/e2e-all.mjs",
+    "ci:timings": "node tools/ci-timings.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

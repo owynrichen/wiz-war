@@ -46,11 +46,14 @@ async function journey(viewport, label, view = '2d') {
   await context.close();
 }
 
-await journey({ width: 1440, height: 900 }, 'desktop');
-await journey({ width: 1024, height: 768 }, 'tablet-landscape');
-await journey({ width: 768, height: 1024 }, 'tablet-portrait');
-await journey({ width: 1440, height: 900 }, '3d-desktop', '3d');
-await journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d');
+// journeys are independent matches in separate browser contexts, so run them side by side
+await Promise.all([
+  journey({ width: 1440, height: 900 }, 'desktop'),
+  journey({ width: 1024, height: 768 }, 'tablet-landscape'),
+  journey({ width: 768, height: 1024 }, 'tablet-portrait'),
+  journey({ width: 1440, height: 900 }, '3d-desktop', '3d'),
+  journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d'),
+]);
 
 const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');
 const byRule = {};

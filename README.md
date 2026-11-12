@@ -38,6 +38,9 @@ Open http://localhost:3000, enter a name, and create a match:
 ```bash
 npm run dev        # server with auto-reload (port 3000) + Vite client (port 5173)
 npm test           # unit, scenario, AI, and server tests (Vitest)
+npm run test:changed  # only the tests affected by your uncommitted changes (fast inner loop)
+npm run e2e:all    # every browser test, in parallel, against its own local server (after npm run build)
+npm run ci:timings # per-job and per-step timings of the latest CI run for this branch
 npm run typecheck
 npm run e2e        # browser smoke test: plays a full game vs AI and its replay (server must be running; BASE=http://localhost:3000)
 npm run a11y       # accessibility audit (axe-core, WCAG 2.1 AA) at desktop and tablet sizes; same requirements
