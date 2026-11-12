@@ -5,7 +5,8 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1300, height: 850 } });
+const [vw, vh] = (process.env.VIEWPORT ?? '1300x850').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${base}/?view=3d&debug3d`);

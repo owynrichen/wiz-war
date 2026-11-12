@@ -10,7 +10,9 @@ const limitMs = Number(process.env.LIMIT_MS ?? 8 * 60_000);
 const view = process.env.VIEW === '3d' ? '3d' : '2d';
 const maxTurns = Number(process.env.TURNS ?? 0);
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+// VIEWPORT=WxH: CI's 3D run uses a smaller window, since software WebGL cost grows with pixel count
+const [vw, vh] = (process.env.VIEWPORT ?? '1440x900').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
