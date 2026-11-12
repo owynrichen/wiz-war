@@ -27,14 +27,19 @@ async function journey(viewport, label, view = '2d') {
   await page.getByRole('button', { name: 'Start match' }).click();
   await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: 30000 });
   // pass any counter prompts until it is our turn
-  for (let i = 0; i < 120; i++) {
-    if (await page.getByRole('button', { name: 'End Move & Cast' }).isVisible()) break;
+  // (time-based, not a fixed count: under parallel load a turn can take a while, and a prompt can open
+  // just after our turn starts and briefly hide the button again)
+  const endBtn = page.getByRole('button', { name: 'End Move & Cast' });
+  const deadline = Date.now() + 120_000;
+  let stable = 0;
+  while (Date.now() < deadline && stable < 2) {
+    stable = (await endBtn.isVisible().catch(() => false)) ? stable + 1 : 0;
     const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
-    if (await pass.isVisible()) await pass.click();
+    if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
     await page.waitForTimeout(500);
   }
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-turn.png` });
-  await page.getByRole('button', { name: 'End Move & Cast' }).waitFor({ timeout: 5000 });
+  await endBtn.waitFor({ timeout: 10000 });
   await audit(page, `${label} game`);
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-game.png` });
   const usable = page.locator('.hand .card.usable');
@@ -46,11 +51,14 @@ async function journey(viewport, label, view = '2d') {
   await context.close();
 }
 
-await journey({ width: 1440, height: 900 }, 'desktop');
-await journey({ width: 1024, height: 768 }, 'tablet-landscape');
-await journey({ width: 768, height: 1024 }, 'tablet-portrait');
-await journey({ width: 1440, height: 900 }, '3d-desktop', '3d');
-await journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d');
+// journeys are independent matches in separate browser contexts, so run them side by side
+await Promise.all([
+  journey({ width: 1440, height: 900 }, 'desktop'),
+  journey({ width: 1024, height: 768 }, 'tablet-landscape'),
+  journey({ width: 768, height: 1024 }, 'tablet-portrait'),
+  journey({ width: 1440, height: 900 }, '3d-desktop', '3d'),
+  journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d'),
+]);
 
 const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');
 const byRule = {};
