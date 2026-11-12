@@ -286,7 +286,7 @@ function formOf(view: GameView, pid: string): string | null {
 }
 
 /** Wizard figure; transformed wizards get a distinct shape. */
-function Figure({ form, color, isMe }: { form: string | null; color: string; isMe: boolean }) {
+export function Figure({ form, color, isMe }: { form: string | null; color: string; isMe: boolean }) {
   const hat = isMe ? '#ffffff' : '#2b2b2b';
   switch (form) {
     case 'big-man-form':
@@ -373,7 +373,7 @@ function Figure({ form, color, isMe }: { form: string | null; color: string; isM
   }
 }
 
-function StunStars() {
+export function StunStars() {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (ref.current && !reducedMotion) ref.current.rotation.y += dt * 2.5;
@@ -575,6 +575,65 @@ export function objectModelId(view: GameView, o: BoardObject, me: string | null)
 /** Card id without its school prefix: elemental-fireball -> fireball. */
 const slug = (defId: string) => defId.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
 
+/** Procedural stand-in for a board object kind (also used by the Library). */
+export function ObjectStandIn({ kind, mine = false, real = false }: { kind: string; mine?: boolean; real?: boolean }) {
+  let body: ReactNode;
+  switch (kind) {
+    case 'stone-block':
+      body = (
+        <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.86, 0.6, 0.86]} />
+          <meshStandardMaterial color="#6d6d6d" roughness={1} />
+        </mesh>
+      );
+      break;
+    case 'rosebush':
+    case 'thornbush':
+      body = (
+        <group>
+          {[
+            [0, 0.18, 0],
+            [0.15, 0.13, 0.08],
+            [-0.13, 0.12, 0.1],
+            [0.02, 0.13, -0.15],
+          ].map((p, i) => (
+            <mesh key={i} position={p as [number, number, number]} castShadow>
+              {kind === 'thornbush' ? <icosahedronGeometry args={[0.15, 0]} /> : <sphereGeometry args={[0.14, 12, 10]} />}
+              <meshStandardMaterial color={kind === 'rosebush' ? (i === 0 ? '#e53935' : '#2e7d32') : '#558b2f'} flatShading={kind === 'thornbush'} />
+            </mesh>
+          ))}
+        </group>
+      );
+      break;
+    case 'dust-cloud':
+      body = <DustCloud />;
+      break;
+    case 'tacks':
+      body = (
+        <group>
+          {Array.from({ length: 7 }, (_, i) => (
+            <mesh key={i} position={[Math.cos(i * 2.4) * 0.25, 0.04, Math.sin(i * 2.4) * 0.25]}>
+              <coneGeometry args={[0.03, 0.08, 6]} />
+              <meshStandardMaterial color="#b0bec5" metalness={0.8} roughness={0.3} />
+            </mesh>
+          ))}
+        </group>
+      );
+      break;
+    case 'trap':
+      body = <TrapStandIn mine={mine} real={real} />;
+      break;
+    default:
+      body = (
+        <mesh position={[-0.22, 0.08, 0.22]} castShadow>
+          <boxGeometry args={[0.18, 0.16, 0.18]} />
+          <meshStandardMaterial color="#d9b44a" metalness={0.3} />
+        </mesh>
+      );
+  }
+  return <>{body}</>;
+}
+
 /** Board objects: new ones grow in, removed ones (dispelled, destroyed, picked up) shrink away. */
 function ObjectPieces({ view, highlights, onTarget, me }: Pick<Props, 'view' | 'highlights' | 'onTarget' | 'me'>) {
   const initial = useRef(new Set(view.objects.map((o) => o.id)));
@@ -614,60 +673,7 @@ function ObjectPiece({
     itemName ??
     (o.kind === 'trap' ? (ownTrap ? (o.data?.real ? 'Your booby trap (real)' : 'Your trap token (blank)') : 'Trap token (face down)') : o.kind.replace(/-/g, ' '));
   const { handlers, tip } = useHover(label, highlighted);
-  let body: ReactNode;
-  switch (o.kind) {
-    case 'stone-block':
-      body = (
-        <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.86, 0.6, 0.86]} />
-          <meshStandardMaterial color="#6d6d6d" roughness={1} />
-        </mesh>
-      );
-      break;
-    case 'rosebush':
-    case 'thornbush':
-      body = (
-        <group>
-          {[
-            [0, 0.18, 0],
-            [0.15, 0.13, 0.08],
-            [-0.13, 0.12, 0.1],
-            [0.02, 0.13, -0.15],
-          ].map((p, i) => (
-            <mesh key={i} position={p as [number, number, number]} castShadow>
-              {o.kind === 'thornbush' ? <icosahedronGeometry args={[0.15, 0]} /> : <sphereGeometry args={[0.14, 12, 10]} />}
-              <meshStandardMaterial color={o.kind === 'rosebush' ? (i === 0 ? '#e53935' : '#2e7d32') : '#558b2f'} flatShading={o.kind === 'thornbush'} />
-            </mesh>
-          ))}
-        </group>
-      );
-      break;
-    case 'dust-cloud':
-      body = <DustCloud />;
-      break;
-    case 'tacks':
-      body = (
-        <group>
-          {Array.from({ length: 7 }, (_, i) => (
-            <mesh key={i} position={[Math.cos(i * 2.4) * 0.25, 0.04, Math.sin(i * 2.4) * 0.25]}>
-              <coneGeometry args={[0.03, 0.08, 6]} />
-              <meshStandardMaterial color="#b0bec5" metalness={0.8} roughness={0.3} />
-            </mesh>
-          ))}
-        </group>
-      );
-      break;
-    case 'trap':
-      body = <TrapStandIn mine={ownTrap} real={!!o.data?.real} />;
-      break;
-    default:
-      body = (
-        <mesh position={[-0.22, 0.08, 0.22]} castShadow>
-          <boxGeometry args={[0.18, 0.16, 0.18]} />
-          <meshStandardMaterial color="#d9b44a" metalness={0.3} />
-        </mesh>
-      );
-  }
+  let body: ReactNode = <ObjectStandIn kind={o.kind} mine={ownTrap} real={!!o.data?.real} />;
   body = <Model id={objectModelId(view, o, me)} fallback={body} />;
   if (phase === 'appear') body = <Appear>{body}</Appear>;
   if (phase === 'vanish') body = <Vanish onDone={onGone ?? (() => {})}>{body}</Vanish>;
@@ -684,7 +690,7 @@ function ObjectPiece({
 // Spell effects and damage numbers, driven by new log events (wiz-war-7cc.9)
 
 type Vec = [number, number, number];
-type Fx =
+export type Fx =
   | { id: number; kind: 'bolt'; from: Vec; to: Vec; color: string; size: number }
   | { id: number; kind: 'lightning'; from: Vec; to: Vec }
   | { id: number; kind: 'ring'; at: Vec; color: string; radius: number }
@@ -767,7 +773,7 @@ function useTimeline(secs: number, fn: (t: number) => void, done: () => void) {
   });
 }
 
-function Bolt({ fx, done }: { fx: Extract<Fx, { kind: 'bolt' }>; done: () => void }) {
+export function Bolt({ fx, done }: { fx: Extract<Fx, { kind: 'bolt' }>; done: () => void }) {
   const ball = useRef<THREE.Mesh>(null);
   const burst = useRef<THREE.Mesh>(null);
   const a = useMemo(() => new THREE.Vector3(...fx.from), [fx]);
@@ -804,7 +810,7 @@ function Bolt({ fx, done }: { fx: Extract<Fx, { kind: 'bolt' }>; done: () => voi
   );
 }
 
-function Lightning({ fx, done }: { fx: Extract<Fx, { kind: 'lightning' }>; done: () => void }) {
+export function Lightning({ fx, done }: { fx: Extract<Fx, { kind: 'lightning' }>; done: () => void }) {
   const line = useMemo(() => {
     const a = new THREE.Vector3(...fx.from);
     const b = new THREE.Vector3(...fx.to);
@@ -819,7 +825,7 @@ function Lightning({ fx, done }: { fx: Extract<Fx, { kind: 'lightning' }>; done:
   return <primitive object={line} />;
 }
 
-function Ring({ fx, done }: { fx: Extract<Fx, { kind: 'ring' }>; done: () => void }) {
+export function Ring({ fx, done }: { fx: Extract<Fx, { kind: 'ring' }>; done: () => void }) {
   const ref = useRef<THREE.Mesh>(null);
   useTimeline(
     0.8,
@@ -839,7 +845,7 @@ function Ring({ fx, done }: { fx: Extract<Fx, { kind: 'ring' }>; done: () => voi
   );
 }
 
-function Pillar({ fx, done }: { fx: Extract<Fx, { kind: 'pillar' }>; done: () => void }) {
+export function Pillar({ fx, done }: { fx: Extract<Fx, { kind: 'pillar' }>; done: () => void }) {
   const ref = useRef<THREE.Mesh>(null);
   useTimeline(
     1.2,
@@ -858,7 +864,7 @@ function Pillar({ fx, done }: { fx: Extract<Fx, { kind: 'pillar' }>; done: () =>
   );
 }
 
-function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>; done: () => void }) {
+export function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>; done: () => void }) {
   const ref = useRef<THREE.Group>(null);
   const [opacity, setOpacity] = useState(1);
   useTimeline(
@@ -876,6 +882,16 @@ function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>; done:
   );
 }
 
+/** Plays one spell effect; calls `done` when it has finished. */
+export function FxView({ fx: f, done }: { fx: Fx; done: () => void }) {
+  if (f.kind === 'bolt') return <Bolt fx={f} done={done} />;
+  if (f.kind === 'lightning') return <Lightning fx={f} done={done} />;
+  if (f.kind === 'ring') return <Ring fx={f} done={done} />;
+  if (f.kind === 'erupt') return <Erupt at={f.at} color={f.color} done={done} />;
+  if (f.kind === 'pillar') return <Pillar fx={f} done={done} />;
+  return <DamageNumber fx={f} done={done} />;
+}
+
 function Effects({ view }: { view: GameView }) {
   const [fxs, setFxs] = useState<Fx[]>([]);
   // start after the events already in the log, so joining or reloading doesn't replay old effects
@@ -891,21 +907,9 @@ function Effects({ view }: { view: GameView }) {
   const remove = (id: number) => () => setFxs((cur) => cur.filter((f) => f.id !== id));
   return (
     <group>
-      {fxs.map((f) =>
-        f.kind === 'bolt' ? (
-          <Bolt key={f.id} fx={f} done={remove(f.id)} />
-        ) : f.kind === 'lightning' ? (
-          <Lightning key={f.id} fx={f} done={remove(f.id)} />
-        ) : f.kind === 'ring' ? (
-          <Ring key={f.id} fx={f} done={remove(f.id)} />
-        ) : f.kind === 'erupt' ? (
-          <Erupt key={f.id} at={f.at} color={f.color} done={remove(f.id)} />
-        ) : f.kind === 'pillar' ? (
-          <Pillar key={f.id} fx={f} done={remove(f.id)} />
-        ) : (
-          <DamageNumber key={f.id} fx={f} done={remove(f.id)} />
-        ),
-      )}
+      {fxs.map((f) => (
+        <FxView key={f.id} fx={f} done={remove(f.id)} />
+      ))}
     </group>
   );
 }
