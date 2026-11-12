@@ -119,6 +119,13 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
   Creations, Treasure Hunters, Giant Book of Spells (all schools), and
   Extended Play (3–4 VP).
+- **Library:** the **Library** button in the header (outside a running game)
+  opens a catalogue of every card, wizard and transformed form, token and
+  object, board sector and layout, table piece, and spell effect. Entries
+  show art, 3D previews you can turn, every animation state, the game data
+  behind them, and their art status. Links like `/library/cards/elemental-fireball`
+  open an entry directly. Artists and reviewers can filter by *Needs art*,
+  *In review* or *Approved*.
 - **Replays:** when a game ends, choose **Watch replay** or **Download replay**.
   The lobby also lists recent games and can open a downloaded replay file. A
   replay shows every player's hand; use ◀/▶ (or the arrow keys), Play (Space),
