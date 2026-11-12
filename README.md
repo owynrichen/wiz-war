@@ -109,7 +109,8 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   or **Follow** (tracks the active wizard). Keyboard: 1–3 choose a view, Q/E
   rotate, R/F zoom. In 3D your hand fans out like held cards; drag a
   card onto a highlighted target to play it, or click as usual. Items and spells
-  in play lie on the table beside each player's home. Without WebGL support, the 3D option
+  in play lie on the table beside each player's home. The board sits on a wooden table under
+  a warm lamp, with a life dial per player and thrown dice for die rolls. Without WebGL support, the 3D option
   is disabled. Links can force a view with `?view=2d` or `?view=3d`.
 - **Optional rules:** the host can turn on the rulebook's optional rules in the
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
