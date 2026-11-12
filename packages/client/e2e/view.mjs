@@ -15,13 +15,22 @@ const fail = (msg) => {
 };
 /** Answer any open prompt (e.g. a counter-spell window) the way a player would, then run `fn`. */
 async function whenFree(fn) {
-  for (let i = 0; i < 60; i++) {
-    const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
-    if (await pass.isVisible().catch(() => false)) await pass.click().catch(() => {});
-    else if (!(await page.locator('.overlay').isVisible().catch(() => false))) break;
-    await page.waitForTimeout(300);
+  // a prompt can open between checking and acting (an AI counters at any time), so retry the action
+  let last;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    for (let i = 0; i < 60; i++) {
+      const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
+      if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
+      else if (!(await page.locator('.overlay').isVisible().catch(() => false))) break;
+      await page.waitForTimeout(300);
+    }
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+    }
   }
-  return fn();
+  throw last;
 }
 
 await page.goto(base);
@@ -30,7 +39,7 @@ await page.getByRole('button', { name: 'Start match' }).click();
 await page.locator('svg.board').waitFor();
 if (chunks.length) fail('3D chunk loaded while in 2D view');
 
-await whenFree(() => page.getByRole('button', { name: '3D', exact: true }).click());
+await whenFree(() => page.getByRole('button', { name: '3D', exact: true }).click({ timeout: 3000 }));
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
 if (!chunks.length) fail('3D chunk was not loaded on demand');
 if ((await page.getByRole('button', { name: '3D', exact: true }).getAttribute('aria-pressed')) !== 'true') fail('3D button not pressed');
