@@ -176,7 +176,7 @@ register('ward', {
     damageWizard(s, w.id, 3, { magical: true, sourceId: f.casterId, isAttack: false });
     if (!w.alive) return;
     const r = rollDie(s);
-    log(s, 'roll', `${w.name} rolls ${r}.`, w.id);
+    log(s, 'roll', `${w.name} rolls ${r}.`, w.id, { value: r });
     if (r <= 2 && w.treasure) dropTreasure(s, w);
   },
 });

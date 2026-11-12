@@ -432,6 +432,23 @@ label.file input {
   text-shadow: 0 0 4px #000, 0 0 2px #000;
   pointer-events: none;
 }
+.die3d,
+.life3d {
+  background: rgba(26, 20, 16, 0.9);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0 6px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.die3d {
+  font-size: 18px;
+  color: #ffe082;
+}
+.life3d {
+  font-size: 12px;
+}
 .tokens3d {
   background: #1a1410;
   border: 1px solid var(--accent);
