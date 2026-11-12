@@ -836,9 +836,10 @@ function TableCard({ url, label, tokens, position, rotation }: { url: string; la
   return (
     <group position={position} rotation={[0, rotation, 0]} {...handlers}>
       {/* lies on the table; lifts and grows on hover */}
-      <mesh rotation={[-Math.PI / 2 + (hover ? 0.5 : 0.12), 0, 0]} position={[0, hover ? 0.35 : 0.02, 0]} scale={hover ? 1.8 : 1} castShadow>
+      {/* a zoomed card is drawn over everything so walls and the board can't hide it */}
+      <mesh rotation={[-Math.PI / 2 + (hover ? 0.5 : 0.12), 0, 0]} position={[0, hover ? 0.35 : 0.02, 0]} scale={hover ? 1.8 : 1} castShadow renderOrder={hover ? 10 : 0}>
         <planeGeometry args={[CARD_W, CARD_H]} />
-        <meshStandardMaterial map={tex} side={THREE.DoubleSide} roughness={0.7} />
+        <meshStandardMaterial map={tex} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
       </mesh>
       {tokens !== undefined && (
         <Html center position={[CARD_W / 2, 0.1, -CARD_H / 2]} className="tokens3d" zIndexRange={[10, 0]}>
@@ -897,6 +898,8 @@ function PlayArea({ view }: { view: GameView }) {
 
 export type CameraPreset = 'top' | 'angle' | 'follow';
 const CAMERA_KEY = 'wizwar.camera';
+/** Fastest the camera may travel, in squares per second. */
+const CAMERA_SPEED = 7;
 
 /** Desired camera position and target for a preset. */
 export function presetPose(preset: CameraPreset, board: { width: number; height: number }, focus: { x: number; y: number } | null) {
@@ -927,6 +930,10 @@ function CameraRig({
 }) {
   const { camera, controls } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null };
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  // ?debug3d exposes the camera so tests can sample its motion frame by frame
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('debug3d')) (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls };
+  }, [camera, controls]);
   const fx = focus?.x;
   const fy = focus?.y;
   // a preset change glides to that preset's pose; in Follow, later moves are tracked continuously (below)
@@ -955,7 +962,9 @@ function CameraRig({
     return () => window.removeEventListener('keydown', onKey);
   }, [camera, controls, onPreset]);
 
-  useFrame((_, dt) => {
+  useFrame((_, rawDt) => {
+    // a long frame (tab switch, GC pause) must not turn into one big camera jump
+    const dt = Math.min(rawDt, 1 / 20);
     if (!controls) return;
     const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
     if (preset === 'follow' && focus) {
@@ -966,7 +975,9 @@ function CameraRig({
         goal.current.pos.add(want.clone().sub(goal.current.target));
         goal.current.target.copy(want);
       } else {
+        // damped, with a speed cap so passing the turn to a far wizard is a glide rather than a whip
         const delta = want.sub(controls.target).multiplyScalar(k);
+        if (!reducedMotion) delta.clampLength(0, CAMERA_SPEED * dt);
         controls.target.add(delta);
         camera.position.add(delta);
         controls.update();
@@ -975,8 +986,13 @@ function CameraRig({
     }
     const g = goal.current;
     if (!g) return;
-    camera.position.lerp(g.pos, k);
-    controls.target.lerp(g.target, k);
+    const step = (from: THREE.Vector3, to: THREE.Vector3) => {
+      const d = to.clone().sub(from).multiplyScalar(k);
+      if (!reducedMotion) d.clampLength(0, CAMERA_SPEED * 3 * dt);
+      from.add(d);
+    };
+    step(camera.position, g.pos);
+    step(controls.target, g.target);
     controls.update();
     if (camera.position.distanceTo(g.pos) < 0.02 && controls.target.distanceTo(g.target) < 0.02) goal.current = null;
   });
@@ -1052,7 +1068,9 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   const activeP = view.players[view.turn.active];
   const focusP = activeP?.alive ? activeP : view.players.find((p) => p.id === me);
   const focus = focusP?.pos ?? null;
-  const initial = presetPose(preset, view.board, focus);
+  // The starting pose only. Passing a fresh target to OrbitControls on every render made it snap the
+  // camera back whenever the game state updated (wiz-war-8ew.12); after mount the CameraRig owns the camera.
+  const [initial] = useState(() => presetPose(preset, view.board, focus));
   // adaptive quality: drop resolution and shadows when the frame rate sags
   const [low, setLow] = useState(false);
   return (
@@ -1070,7 +1088,8 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
           })
         }
       >
-        <PerformanceMonitor onDecline={() => setLow(true)} onIncline={() => setLow(false)} flipflops={3} onFallback={() => setLow(true)} />
+        {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
+        <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />
         <color attach="background" args={['#0b0d12']} />
         <ambientLight intensity={0.7} />
         <directionalLight position={[cx + 4, 12, cz + 6]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />
