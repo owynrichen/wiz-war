@@ -58,6 +58,8 @@ await page.reload();
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 }).catch(() => fail('3D choice did not persist across reload'));
 
 // losing the WebGL context mid-game falls back to the 2D board with a notice
+// (mid-game: let the board textures finish loading first, as they would have in a real game)
+await page.waitForLoadState('networkidle');
 await page.evaluate(() => {
   const c = document.querySelector('.board3d canvas');
   const gl = c && (c.getContext('webgl2') || c.getContext('webgl'));

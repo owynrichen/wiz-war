@@ -1,7 +1,7 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
 import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
-import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
@@ -88,18 +88,45 @@ function click(t: BoardTarget, onTarget: Props['onTarget']) {
 
 const TILE = 0.08;
 
+/**
+ * Loads a texture without suspending; null until loaded, and stays null if loading fails (a dropped
+ * connection or a page reload mid-load must not throw out of the scene).
+ */
+function useTexture(url: string): THREE.Texture | null {
+  const [tex, setTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    let live = true;
+    let loaded: THREE.Texture | null = null;
+    new THREE.TextureLoader().load(
+      url,
+      (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        loaded = t;
+        if (live) setTex(t);
+        else t.dispose();
+      },
+      undefined,
+      () => live && console.warn(`3D board: could not load ${url}`),
+    );
+    return () => {
+      live = false;
+      loaded?.dispose();
+    };
+  }, [url]);
+  return tex;
+}
+
 function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x: number; y: number }; rotation: number }) {
   const [color, side] = sectorId.split('-');
   const url = encodeURI(`/${artFor('board', sectorId)?.image ?? `assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`}`);
-  const tex = useLoader(THREE.TextureLoader, url);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  const tex = useTexture(url);
   return (
     // a thick board tile: printed top, dark pressed-board edges
     <mesh position={[origin.x + 2.5, -TILE / 2, origin.y + 2.5]} rotation={[0, -(rotation * Math.PI) / 2, 0]} receiveShadow castShadow>
       <boxGeometry args={[4.98, TILE, 4.98]} />
       {[0, 1, 2, 3, 4, 5].map((i) =>
-        i === 2 ? <meshStandardMaterial key={i} attach={`material-${i}`} map={tex} roughness={0.9} /> : <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />,
+        i === 2 ? <meshStandardMaterial key={i} attach={`material-${i}`} map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} /> : <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />,
       )}
     </mesh>
   );
@@ -836,8 +863,7 @@ export function cardImageUrl(defId: string): string | null {
 }
 
 function TableCard({ url, label, tokens, position, rotation }: { url: string; label: string; tokens: number | null | undefined; position: [number, number, number]; rotation: number }) {
-  const tex = useLoader(THREE.TextureLoader, url);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = useTexture(url);
   const { handlers, tip, hover } = useHover(label, false);
   return (
     <group position={position} rotation={[0, rotation, 0]} {...handlers}>
@@ -845,7 +871,7 @@ function TableCard({ url, label, tokens, position, rotation }: { url: string; la
       {/* a zoomed card is drawn over everything so walls and the board can't hide it */}
       <mesh rotation={[-Math.PI / 2 + (hover ? 0.5 : 0.12), 0, 0]} position={[0, hover ? 0.35 : 0.02, 0]} scale={hover ? 1.8 : 1} castShadow renderOrder={hover ? 10 : 0}>
         <planeGeometry args={[CARD_W, CARD_H]} />
-        <meshStandardMaterial map={tex} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
+        <meshStandardMaterial map={tex} color={tex ? '#ffffff' : '#e8d8b0'} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
       </mesh>
       {tokens !== undefined && (
         <Html center position={[CARD_W / 2, 0.1, -CARD_H / 2]} className="tokens3d" zIndexRange={[10, 0]}>
@@ -1048,19 +1074,27 @@ class WebGLBoundary extends Component<{ onError: (why: string) => void; children
 /** 3D board; falls back to the 2D board if WebGL can't start or the GPU context is lost. */
 export default function Board3D(props: Props) {
   const [failure, setFailure] = useState<string | null>(null);
-  if (failure)
-    return (
-      <div className="board3d-fallback">
-        <div className="notice small" role="status">
-          The 3D board stopped working ({failure}), so the 2D board is shown. Reload to try 3D again.
-        </div>
-        <Board {...props} />
+  const [lost, setLost] = useState(false);
+  const fallback = (why: string) => (
+    <div className="board3d-fallback">
+      <div className="notice small" role="status">
+        The 3D board stopped working ({why}), so the 2D board is shown. Reload to try 3D again.
       </div>
-    );
+      <Board {...props} />
+    </div>
+  );
+  if (failure) return fallback(failure);
+  // After a lost GPU context the scene stays mounted but hidden: tearing the canvas down mid-frame
+  // made its DOM overlays fail to unmount.
   return (
-    <WebGLBoundary onError={(why) => setFailure(why)}>
-      <Board3DScene {...props} onContextLost={() => setFailure('graphics context lost')} />
-    </WebGLBoundary>
+    <>
+      {lost && fallback('graphics context lost')}
+      <div style={lost ? { display: 'none' } : { display: 'contents' }}>
+        <WebGLBoundary onError={(why) => setFailure(why)}>
+          <Board3DScene {...props} onContextLost={() => setLost(true)} />
+        </WebGLBoundary>
+      </div>
+    </>
   );
 }
 

@@ -5,14 +5,20 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1300, height: 850 } });
+const [vw, vh] = (process.env.VIEWPORT ?? '1300x850').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${base}/?view=3d&debug3d`);
 await page.getByRole('button', { name: 'Create match' }).click();
 await page.getByRole('button', { name: 'Start match' }).click();
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
-await page.getByRole('button', { name: 'Follow', exact: true }).click();
+// an AI counter-spell prompt may cover the board: answer it first
+for (let i = 0; i < 40; i++) {
+  const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
+  if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
+  if (await page.getByRole('button', { name: 'Follow', exact: true }).click({ timeout: 2000 }).then(() => true, () => false)) break;
+}
 await page.waitForTimeout(3000);
 // record camera position and target every frame
 await page.evaluate(() => {

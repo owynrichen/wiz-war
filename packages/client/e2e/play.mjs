@@ -1,13 +1,18 @@
 // End-to-end smoke test: create a match vs AI in a real browser and play it to the end.
 // Usage: BASE=http://localhost:3000 node e2e/play.mjs
+// TURNS=n stops after n of your own turns instead of finishing the game (CI's 3D run: finishing a game and
+// the replay are covered by the 2D run, and rendering a whole game in software WebGL is slow).
 import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
 const limitMs = Number(process.env.LIMIT_MS ?? 8 * 60_000);
 const view = process.env.VIEW === '3d' ? '3d' : '2d';
+const maxTurns = Number(process.env.TURNS ?? 0);
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+// VIEWPORT=WxH: CI's 3D run uses a smaller window, since software WebGL cost grows with pixel count
+const [vw, vh] = (process.env.VIEWPORT ?? '1440x900').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -38,6 +43,7 @@ async function visible(locator) {
 
 while (Date.now() - start < limitMs) {
   if (await visible(page.locator('.endgame'))) break;
+  if (maxTurns && turns >= maxTurns) break;
   const prompt = page.locator('.prompt');
   if (await visible(prompt)) {
     const title = (await prompt.locator('h3').textContent()) ?? '';
@@ -137,4 +143,5 @@ if (done) {
 }
 console.log(JSON.stringify({ finished: done, heading, replay, casts, moves, turns, seconds: Math.round((Date.now() - start) / 1000), errors }));
 await browser.close();
-if (!done || errors.length) process.exit(1);
+const enough = maxTurns ? done || (turns >= maxTurns && moves + casts > 0) : done;
+if (!enough || errors.length) process.exit(1);

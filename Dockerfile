@@ -21,20 +21,22 @@ RUN npm run build \
   && rm -rf packages/*/test packages/client/e2e packages/client/src
 
 FROM node:22-bookworm-slim
-ARG APP_VERSION=0.0.0+docker
 ENV NODE_ENV=production \
     PORT=3000 \
-    DATA_DIR=/data \
-    APP_VERSION=${APP_VERSION}
+    DATA_DIR=/data
 WORKDIR /app
+# Card and board images first: they rarely change, so this large layer stays cached across code changes.
+# (Scans: private/dev use only, see docs/release/licensing-review.md)
+COPY assets assets
+RUN mkdir -p /data && chown node:node /data
 COPY --from=build /app/package.json /app/tsconfig.base.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/scripts scripts
 COPY --from=build /app/data data
 COPY --from=build /app/packages packages
-# Card and board images (scans: private/dev use only, see docs/release/licensing-review.md)
-COPY assets assets
-RUN mkdir -p /data && chown node:node /data
+# the version changes every commit, so it is set last
+ARG APP_VERSION=0.0.0+docker
+ENV APP_VERSION=${APP_VERSION}
 USER node
 EXPOSE 3000
 VOLUME ["/data"]
