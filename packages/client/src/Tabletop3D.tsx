@@ -1,7 +1,6 @@
 // Tabletop presentation for the 3D board (wiz-war-8ew.8): a wooden table, warm lamp lighting, thrown dice
 // for die rolls, and life dials beside each player's play area. Stand-ins until the table/die/life-dial
 // models exist (data/art/manifest.json); see docs/3d-style-guide.md.
-import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -88,6 +87,40 @@ export function Lighting({ cx, cz, shadows }: { cx: number; cz: number; shadows:
   );
 }
 
+/**
+ * A text label drawn into the scene (canvas texture sprite). Used for always-on labels instead of DOM
+ * overlays, which drei's Html removes after the canvas is gone when WebGL fails over to 2D.
+ */
+function Label({ text, color = '#ffe082', position, scale = 0.32 }: { text: string; color?: string; position: [number, number, number]; scale?: number }) {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 64;
+    const g = c.getContext('2d')!;
+    g.fillStyle = 'rgba(26, 20, 16, 0.9)';
+    g.strokeStyle = '#f3c96b';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.roundRect(3, 3, 122, 58, 12);
+    g.fill();
+    g.stroke();
+    g.fillStyle = color;
+    g.font = 'bold 36px Georgia, serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 64, 34);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [text, color]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <sprite position={position} scale={[scale * 2, scale, 1]} renderOrder={5}>
+      <spriteMaterial map={tex} depthTest={false} transparent />
+    </sprite>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Dice
 
@@ -127,11 +160,7 @@ function Die({ t, done }: { t: Throw; done: () => void }) {
           </mesh>
         }
       />
-      {settled && (
-        <Html center position={[0, 0.35, 0]} className="die3d" zIndexRange={[30, 0]}>
-          {t.value}
-        </Html>
-      )}
+      {settled && <Label text={String(t.value)} position={[0, 0.4, 0]} />}
     </group>
   );
 }
@@ -197,9 +226,8 @@ export function LifeDial({ life, color, name, position, rotation }: { life: numb
           </group>
         }
       />
-      <Html center position={[0, 0.25, 0]} className="life3d" zIndexRange={[15, 0]}>
-        <span title={`${name}: ${life} life`}>♥ {Math.max(0, life)}</span>
-      </Html>
+      <Label text={`♥ ${Math.max(0, life)}`} color="#ff8a80" position={[0, 0.3, 0]} scale={0.26} />
+      <group name={`${name}: ${life} life`} />
     </group>
   );
 }
