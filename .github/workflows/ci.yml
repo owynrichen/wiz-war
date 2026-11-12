@@ -108,6 +108,9 @@ jobs:
       - name: 2D/3D view toggle
         run: BASE=http://localhost:3000 node packages/client/e2e/view.mjs
 
+      - name: 3D camera smoothness
+        run: BASE=http://localhost:3000 SECONDS=30 node packages/client/e2e/camera.mjs
+
       - name: Full game in the 3D view
         run: VIEW=3d BASE=http://localhost:3000 node packages/client/e2e/play.mjs
 
