@@ -425,6 +425,9 @@ export class MatchManager {
         const p = m.state.players.find((x) => x.id === pid);
         if (p?.alive) this.apply(m, pid, { type: 'concede' });
         (m.seats[idx] as any).connected = false;
+      } else {
+        // finished: keep the seat (for the record) but stop sending this player the match
+        (m.seats[idx] as any).connected = false;
       }
     }
     this.broadcast(m);
@@ -619,8 +622,11 @@ export class MatchManager {
     m.seats.forEach((s, i) => {
       if (s.kind === 'human' && s.connected) targets.push({ guestId: s.guestId, seat: `s${i}` });
     });
+    // never pull someone who has left back into the match (wiz-war-3e3.7)
+    const here = (id: string) => this.guests.get(id)?.matchId === m.id;
     for (const g of m.spectators) targets.push({ guestId: g, seat: null });
     for (const t of targets) {
+      if (!here(t.guestId)) continue;
       this.opts.send(t.guestId, { t: 'match', match: summary, seat: t.seat });
       if (m.state) {
         const actions = t.seat ? listActions(m.state, t.seat) : [];
