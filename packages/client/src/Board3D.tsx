@@ -8,6 +8,7 @@ import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, 
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model } from './Model3D';
+import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
@@ -142,22 +143,6 @@ function edgeGeom(key: string) {
   };
 }
 
-function Fire({ size }: { size: [number, number, number] }) {
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
-    if (!ref.current || reducedMotion) return;
-    const t = clock.elapsedTime;
-    ref.current.scale.y = 0.85 + 0.2 * Math.sin(t * 9) * Math.sin(t * 3.7);
-    (ref.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.4 + 0.6 * Math.sin(t * 13);
-  });
-  return (
-    <mesh ref={ref} position={[0, size[1] / 2, 0]}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color="#ff6d00" emissive="#ff3d00" emissiveIntensity={1.6} transparent opacity={0.75} />
-    </mesh>
-  );
-}
-
 function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView; highlighted: boolean; onTarget: Props['onTarget'] }) {
   const g = edgeGeom(e.key);
   const len = 1 + WALL_T;
@@ -188,7 +173,7 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
   } else if (e.kind === 'door') {
     body = <Door horizontal={g.horizontal} open={!!e.heldBy} sealed={!!e.sealed} />;
   } else if (e.overlay === 'fire') {
-    body = <Fire size={size} />;
+    body = <FlameSheet length={len} horizontal={g.horizontal} />;
   } else if (e.destroyed) {
     // rubble where a wall used to be
     body = <Rubble horizontal={g.horizontal} />;
@@ -553,12 +538,7 @@ function ObjectPiece({ view, id, highlighted, onTarget, me }: { view: GameView; 
       );
       break;
     case 'dust-cloud':
-      body = (
-        <mesh position={[0, 0.35, 0]}>
-          <sphereGeometry args={[0.45, 20, 14]} />
-          <meshStandardMaterial color="#cfc6b8" transparent opacity={0.6} depthWrite={false} />
-        </mesh>
-      );
+      body = <DustCloud />;
       break;
     case 'tacks':
       body = (
@@ -608,7 +588,8 @@ type Fx =
   | { id: number; kind: 'lightning'; from: Vec; to: Vec }
   | { id: number; kind: 'ring'; at: Vec; color: string; radius: number }
   | { id: number; kind: 'number'; at: Vec; text: string }
-  | { id: number; kind: 'pillar'; at: Vec; color: string };
+  | { id: number; kind: 'pillar'; at: Vec; color: string }
+  | { id: number; kind: 'erupt'; at: Vec; color: string };
 
 const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f' };
 
@@ -650,7 +631,16 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   const from = wizardAt(view, ev.playerId);
   const to = targetAt(view, ev.data.target);
   if (!from) return [];
-  const id = ev.data.defId as string;
+  // card ids carry their school (elemental-fireball), and some spells exist in several schools
+  const defId = ev.data.defId as string;
+  const is = (name: string) => defId === name || defId.endsWith(`-${name}`);
+  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'psychic-storm'].find(is) ?? defId;
+  if (to && (is('wall-of-earth') || is('create-wall'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.05, to[2]], color: is('wall-of-earth') ? '#7a5a3a' : '#8d939a' }];
+  if (to && (is('destroy-wall') || is('wallivore'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.2, to[2]], color: '#5d5f66' }];
+  if (is('wall-of-fire')) return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#ff6d00', radius: 1.2 }];
+  if (is('dust-cloud')) return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#cdbb9a', radius: 1 }];
+  if (is('flood')) return [{ id: nextId(), kind: 'ring', at: from, color: '#2f7fc1', radius: 9 }];
+  if (is('fog')) return [{ id: nextId(), kind: 'ring', at: from, color: '#dfe6ee', radius: 9 }];
   if (to && id === 'fireball') return [{ id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
   if (to && id === 'waterbolt') return [{ id: nextId(), kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
   if (to && id === 'fire-darts') return [0, 1, 2].map((i) => ({ id: nextId(), kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as Vec, to, color: '#ffab40', size: 0.06 }));
@@ -809,6 +799,8 @@ function Effects({ view }: { view: GameView }) {
           <Lightning key={f.id} fx={f} done={remove(f.id)} />
         ) : f.kind === 'ring' ? (
           <Ring key={f.id} fx={f} done={remove(f.id)} />
+        ) : f.kind === 'erupt' ? (
+          <Erupt key={f.id} at={f.at} color={f.color} done={remove(f.id)} />
         ) : f.kind === 'pillar' ? (
           <Pillar key={f.id} fx={f} done={remove(f.id)} />
         ) : (
@@ -1141,6 +1133,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
         <PlayArea view={view} />
         <Effects view={view} />
+        <Ambience view={view} />
         <OrbitControls makeDefault target={initial.target.toArray() as [number, number, number]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={26} enableDamping={!reducedMotion} />
         <CameraRig preset={preset} focus={focus} focusId={focusP?.id ?? null} board={view.board} onPreset={setPreset} />
       </Canvas>
