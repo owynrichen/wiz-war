@@ -82,7 +82,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
 
 
   return (
-    <main className="game">
+    <main className={`game ${use3D ? 'view3d' : ''}`}>
       <section className="board-wrap">
         {use3D ? (
           <Suspense fallback={<div className="center muted">Loading 3D board…</div>}>

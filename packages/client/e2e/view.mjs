@@ -35,6 +35,16 @@ await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
 if (!chunks.length) fail('3D chunk was not loaded on demand');
 if ((await page.getByRole('button', { name: '3D', exact: true }).getAttribute('aria-pressed')) !== 'true') fail('3D button not pressed');
 
+// a zoomed hand card must be drawn over the board, not behind it
+const handCard = page.locator('.hand3d .card').nth(1);
+if (await handCard.count()) {
+  await whenFree(() => handCard.hover());
+  await page.waitForTimeout(400);
+  const bb = await handCard.boundingBox();
+  const onTop = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.card'), { x: bb.x + bb.width / 2, y: bb.y + 8 });
+  if (!onTop) fail('zoomed hand card is hidden behind the board');
+}
+
 await page.reload();
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 }).catch(() => fail('3D choice did not persist across reload'));
 
