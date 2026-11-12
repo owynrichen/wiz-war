@@ -170,7 +170,7 @@ jobs:
 
       - name: Start server
         run: |
-          PORT=3000 AI_DELAY=100 PERSIST=0 npm start > server.log 2>&1 &
+          PORT=3000 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 npm start > server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
 
       - name: Play a full game (and its replay) in the browser
@@ -181,6 +181,9 @@ jobs:
 
       - name: 2D/3D view toggle
         run: BASE=http://localhost:3000 node packages/client/e2e/view.mjs
+
+      - name: Library
+        run: BASE=http://localhost:3000 node packages/client/e2e/library.mjs
 
       - name: Server log
         if: always()
@@ -216,7 +219,7 @@ jobs:
 
       - name: Start server
         run: |
-          PORT=3000 AI_DELAY=100 PERSIST=0 npm start > server.log 2>&1 &
+          PORT=3000 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 npm start > server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
 
       - name: 3D camera smoothness

@@ -58,3 +58,11 @@ These need a review before public release:
 - **Chat moderation:** chat doesn't exist yet (wiz-war-s4v.4).
 - **Rights to the art and rules text:** a licensing question rather than a
   security one (wiz-war-830.3).
+
+## Test-server overrides
+
+Browser test runs open many sessions from one address at once. The server
+reads `NEW_GUESTS_PER_MINUTE` and `CONNECTIONS_PER_IP` to raise those two
+limits for test servers (CI and `npm run e2e:all` set both to 200).
+Production leaves them unset, so the defaults above apply.
+

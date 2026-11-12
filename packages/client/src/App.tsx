@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
@@ -7,9 +7,22 @@ import { WaitingRoom } from './WaitingRoom';
 import { Game } from './Game';
 import { ReplayViewer, type ReplaySource } from './Replay';
 
+const Library = lazy(() => import('./Library'));
+const inLibrary = () => location.pathname.startsWith('/library');
+
 export function App() {
   const { st, api } = useNet();
   const viewMode = useViewMode();
+  const [library, setLibrary] = useState(inLibrary);
+  useEffect(() => {
+    const onPop = () => setLibrary(inLibrary());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const openLibrary = (open: boolean) => {
+    history.pushState(null, '', open ? '/library/cards' : '/');
+    setLibrary(open);
+  };
   const [replay, setReplay] = useState<ReplaySource | null>(() => {
     const id = new URLSearchParams(location.search).get('replay');
     return id ? { matchId: id } : null;
@@ -27,7 +40,13 @@ export function App() {
     }
   }, [st.guestId]); // eslint-disable-line react-hooks/exhaustive-deps
   let body;
-  if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
+  if (library)
+    body = (
+      <Suspense fallback={<div className="center muted">Opening the library…</div>}>
+        <Library onClose={() => openLibrary(false)} />
+      </Suspense>
+    );
+  else if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
   else if (!st.guestId) body = <div className="center muted">{st.connected ? 'Entering the labyrinth…' : 'Connecting to server…'}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} />;
   else if (st.match) body = <WaitingRoom st={st} api={api} />;
@@ -37,6 +56,11 @@ export function App() {
       <header className="topbar">
         <h1>Wiz-War</h1>
         <span className="muted small">{st.connected ? `Playing as ${st.name}` : 'Reconnecting…'}</span>
+        {!(st.match && st.match.status === 'playing') && (
+          <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
+            Library
+          </button>
+        )}
         <div className="view-toggle" role="group" aria-label="Board view">
           {(['2d', '3d'] as const).map((m) => (
             <button

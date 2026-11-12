@@ -168,7 +168,7 @@ lives in `data/art/clips.json`, which both the game and the model check read.
    `status: "in-review"` on its manifest entry.
 3. `node tools/check-models.mjs` checks the file and its budget. The client
    loads it lazily, and falls back to the procedural stand-in if it fails.
-4. Review it in the game (`?view=3d`) against this guide and the art review
+4. Review it in the Library (`/library`, for example `/library/wizards/wizard`, which plays every animation) and in the game (`?view=3d`) against this guide and the art review
    checklist. On approval, set `status: "approved"` and fill in `approval`.
    `npx tsx tools/art-check.ts --production` blocks a public release while
    any model is still a stand-in or unapproved.
