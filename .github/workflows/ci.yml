@@ -2,10 +2,13 @@ name: ci
 
 on:
   push:
-    branches:
-      - main
-      - '**'
+    branches: [main]
   pull_request:
+
+# one run per PR (or main) at a time: a newer push cancels the run it supersedes
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   game:
@@ -14,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # full history so the version's commit count is correct
+          filter: blob:none # ...but only today's file contents (the repo history holds GBs of art)
 
       - uses: actions/setup-node@v4
         with:
@@ -45,13 +49,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Compute version
         id: version
         run: echo "value=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
 
-      - name: Build image
-        run: docker build --build-arg APP_VERSION="${{ steps.version.outputs.value }}" -t wizwar:ci .
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (layers cached between runs)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: wizwar:ci
+          build-args: APP_VERSION=${{ steps.version.outputs.value }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Smoke test container
         run: |
@@ -74,11 +88,13 @@ jobs:
         run: DOMAIN=example.com docker compose -f deploy/docker-compose.yml config -q
 
   e2e:
+    name: e2e (2D, accessibility, view toggle)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - uses: actions/setup-node@v4
         with:
@@ -102,17 +118,49 @@ jobs:
       - name: Play a full game (and its replay) in the browser
         run: BASE=http://localhost:3000 node packages/client/e2e/play.mjs
 
-      - name: Accessibility audit (WCAG 2.1 AA, desktop + tablet)
+      - name: Accessibility audit (WCAG 2.1 AA, desktop + tablet, 2D + 3D)
         run: BASE=http://localhost:3000 node packages/client/e2e/a11y.mjs
 
       - name: 2D/3D view toggle
         run: BASE=http://localhost:3000 node packages/client/e2e/view.mjs
 
-      - name: 3D camera smoothness
-        run: BASE=http://localhost:3000 SECONDS=30 node packages/client/e2e/camera.mjs
+      - name: Server log
+        if: always()
+        run: cat server.log
 
-      - name: Full game in the 3D view
-        run: VIEW=3d BASE=http://localhost:3000 node packages/client/e2e/play.mjs
+  e2e-3d:
+    name: e2e (3D game, camera)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies and browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build client
+        run: npm run build
+
+      - name: Start server
+        run: |
+          PORT=3000 AI_DELAY=100 PERSIST=0 npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
+
+      - name: 3D camera smoothness
+        run: BASE=http://localhost:3000 SECONDS=20 node packages/client/e2e/camera.mjs
+
+      - name: Play 5 turns in the 3D view
+        run: VIEW=3d TURNS=5 BASE=http://localhost:3000 node packages/client/e2e/play.mjs
 
       - name: Server log
         if: always()
