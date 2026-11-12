@@ -1,6 +1,7 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
-import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
+import { OrbitControls, PerformanceMonitor } from '@react-three/drei';
+import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
@@ -42,9 +43,7 @@ function useHover(label: string | null, clickable: boolean) {
   };
   const tip =
     hover && label ? (
-      <Html center position={[0, 1.1, 0]} className="tip3d" zIndexRange={[20, 0]}>
-        {label}
-      </Html>
+      <Label text={label} position={[0, 1.1, 0]} />
     ) : null;
   return { handlers, tip, hover };
 }
@@ -872,9 +871,7 @@ function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>; done:
   );
   return (
     <group ref={ref} position={fx.at}>
-      <Html center className="dmg3d" style={{ opacity }} zIndexRange={[30, 0]}>
-        {fx.text}
-      </Html>
+      <Label text={fx.text} position={[0, 0, 0]} height={0.32} color="#ff5252" background={false} opacity={opacity} />
     </group>
   );
 }
@@ -936,9 +933,7 @@ function TableCard({ url, label, tokens, position, rotation }: { url: string; la
         <meshStandardMaterial map={tex} color={tex ? '#ffffff' : '#e8d8b0'} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
       </mesh>
       {tokens !== undefined && (
-        <Html center position={[CARD_W / 2, 0.1, -CARD_H / 2]} className="tokens3d" zIndexRange={[10, 0]}>
-          {tokens === null ? '∞' : tokens}
-        </Html>
+        <Label text={tokens === null ? '∞' : String(tokens)} position={[CARD_W / 2, 0.15, -CARD_H / 2]} height={0.16} />
       )}
       {tip}
     </group>
