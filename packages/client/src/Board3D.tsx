@@ -8,6 +8,7 @@ import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, 
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model } from './Model3D';
+import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { targetId, type BoardTarget } from './interaction';
 
 interface Props {
@@ -85,6 +86,8 @@ function click(t: BoardTarget, onTarget: Props['onTarget']) {
 // Board
 // ---------------------------------------------------------------------------
 
+const TILE = 0.08;
+
 function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x: number; y: number }; rotation: number }) {
   const [color, side] = sectorId.split('-');
   const url = encodeURI(`/${artFor('board', sectorId)?.image ?? `assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`}`);
@@ -92,9 +95,12 @@ function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x:
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   return (
-    <mesh position={[origin.x + 2.5, 0, origin.y + 2.5]} rotation={[-Math.PI / 2, 0, -(rotation * Math.PI) / 2]} receiveShadow>
-      <planeGeometry args={[5, 5]} />
-      <meshStandardMaterial map={tex} roughness={0.9} />
+    // a thick board tile: printed top, dark pressed-board edges
+    <mesh position={[origin.x + 2.5, -TILE / 2, origin.y + 2.5]} rotation={[0, -(rotation * Math.PI) / 2, 0]} receiveShadow castShadow>
+      <boxGeometry args={[4.98, TILE, 4.98]} />
+      {[0, 1, 2, 3, 4, 5].map((i) =>
+        i === 2 ? <meshStandardMaterial key={i} attach={`material-${i}`} map={tex} roughness={0.9} /> : <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />,
+      )}
     </mesh>
   );
 }
@@ -876,18 +882,22 @@ function PlayArea({ view }: { view: GameView }) {
           ...p.items.map((c) => ({ key: c, defId: view.cards[c]?.defId, tokens: undefined as number | null | undefined, what: 'item' })),
           ...view.effects.filter((e) => e.casterId === p.id).map((e) => ({ key: e.id, defId: e.defId, tokens: e.tokens, what: 'spell in play' })),
         ].filter((c) => c.defId && cardImageUrl(c.defId));
-        const slots = playAreaSlots(view.board, home, cards.length);
-        return cards.map((c, i) => (
+        // the life dial comes first, then the cards
+        const slots = playAreaSlots(view.board, home, cards.length + 1);
+        const dial = (
+          <LifeDial key={`life-${p.id}`} life={p.life} color={colorHex(p.color)} name={p.name} position={slots[0].pos} rotation={slots[0].rot} />
+        );
+        return [dial, ...cards.map((c, i) => (
           <Suspense key={c.key} fallback={null}>
             <TableCard
               url={cardImageUrl(c.defId!)!}
               label={`${p.name}'s ${c.what}: ${CARD_DEFS[c.defId!]?.name}`}
               tokens={c.tokens}
-              position={slots[i].pos}
-              rotation={slots[i].rot}
+              position={slots[i + 1].pos}
+              rotation={slots[i + 1].rot}
             />
           </Suspense>
-        ));
+        ))];
       })}
     </group>
   );
@@ -1071,6 +1081,10 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   // The starting pose only. Passing a fresh target to OrbitControls on every render made it snap the
   // camera back whenever the game state updated (wiz-war-8ew.12); after mount the CameraRig owns the camera.
   const [initial] = useState(() => presetPose(preset, view.board, focus));
+  const posOf = (pid: string) => {
+    const v = wizardAt(view, pid);
+    return v ? new THREE.Vector3(v[0], 0, v[2]) : null;
+  };
   // adaptive quality: drop resolution and shadows when the frame rate sags
   const [low, setLow] = useState(false);
   return (
@@ -1090,19 +1104,16 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
       >
         {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
         <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />
-        <color attach="background" args={['#0b0d12']} />
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[cx + 4, 12, cz + 6]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />
+        <color attach="background" args={['#120d09']} />
+        <fog attach="fog" args={['#120d09', 26, 48]} />
+        <Lighting cx={cx} cz={cz} shadows={!low} />
         <Suspense fallback={null}>
           {view.board.sectors.map((s, i) => (
             <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
           ))}
         </Suspense>
-        {/* the table the board and play areas rest on */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -0.02, cz]} receiveShadow>
-          <planeGeometry args={[view.board.width + 8, view.board.height + 8]} />
-          <meshStandardMaterial color="#3a2a1d" roughness={0.95} />
-        </mesh>
+        <Table width={view.board.width} height={view.board.height} />
+        <Dice view={view} posOf={posOf} />
         <Homes view={view} />
         <Columns view={view} />
         {edges.map((e) => (

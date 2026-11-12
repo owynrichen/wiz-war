@@ -497,12 +497,12 @@ export function evades(s: GameState, f: Frame, pid: PlayerId, unevadable = false
     if (form(s, t) === 'gnome-form') {
       const r = rollDie(s);
       ev = r <= 2;
-      log(s, 'roll', `${t.name} (gnome) rolls ${r}${ev ? ' and evades!' : '.'}`, pid);
+      log(s, 'roll', `${t.name} (gnome) rolls ${r}${ev ? ' and evades!' : '.'}`, pid, { value: r });
     }
     if (!ev && effectsOn(s, pid, 'invisible').length) {
       const r = rollDie(s);
       ev = r >= 2;
-      log(s, 'roll', `${t.name} (invisible) rolls ${r}${ev ? ' and evades!' : '.'}`, pid);
+      log(s, 'roll', `${t.name} (invisible) rolls ${r}${ev ? ' and evades!' : '.'}`, pid, { value: r });
     }
   }
   f.mods.evade[pid] = ev;
@@ -577,12 +577,12 @@ export function resolvePunch(s: GameState, f: Frame) {
     if (fm === 'big-man-form') dmg = 3;
     if (fm === 'werewolf-form') {
       dmg = rollDie(s);
-      log(s, 'roll', `${p.name} the werewolf rolls ${dmg}.`, p.id);
+      log(s, 'roll', `${p.name} the werewolf rolls ${dmg}.`, p.id, { value: dmg });
     }
     for (const c of p.items) {
       if (keyOfCard(s, c) === 'mightstone') {
         const r = rollDie(s);
-        log(s, 'roll', `Mightstone adds ${r}.`, p.id);
+        log(s, 'roll', `Mightstone adds ${r}.`, p.id, { value: r });
         dmg += r;
       }
     }
