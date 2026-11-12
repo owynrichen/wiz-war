@@ -9,6 +9,7 @@ import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model } from './Model3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
+import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 
 interface Props {
@@ -19,8 +20,6 @@ interface Props {
   me: string | null;
 }
 
-const WALL_H = 0.42;
-const WALL_T = 0.12;
 const HL = '#f3c96b';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -177,43 +176,22 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
   const { handlers, tip } = useHover(label, highlighted);
   const onClick = click({ kind: 'edge', key: e.key }, onTarget);
   let body: ReactNode = null;
-  if (e.kind === 'wall') {
+  if (e.kind === 'wall' && e.createdBy) {
+    body = <CreatedWall horizontal={g.horizontal} />;
+  } else if (e.kind === 'wall') {
+    // drawn by the instanced PrintedWalls; this invisible box only takes the pointer for labels and picks
     body = (
-      <mesh position={[0, WALL_H / 2, 0]} castShadow receiveShadow>
+      <mesh position={[0, WALL_H / 2, 0]} visible={false}>
         <boxGeometry args={size} />
-        <meshStandardMaterial color={e.createdBy ? '#8d939a' : '#1b1b1f'} roughness={0.8} />
       </mesh>
     );
   } else if (e.kind === 'door') {
-    const open = !!e.heldBy;
-    body = (
-      <group rotation={[0, open ? Math.PI / 2.4 : 0, 0]}>
-        <mesh position={[0, WALL_H / 2 - 0.03, 0]} castShadow>
-          <boxGeometry args={g.horizontal ? [len * 0.9, WALL_H - 0.06, WALL_T * 0.7] : [WALL_T * 0.7, WALL_H - 0.06, len * 0.9]} />
-          <meshStandardMaterial
-            color={open ? '#7cd67c' : e.sealed ? '#9b6bff' : '#4fc3f7'}
-            emissive={e.sealed ? '#6a3dff' : '#000'}
-            emissiveIntensity={e.sealed ? 0.8 : 0}
-            transparent={open}
-            opacity={open ? 0.55 : 1}
-          />
-        </mesh>
-      </group>
-    );
+    body = <Door horizontal={g.horizontal} open={!!e.heldBy} sealed={!!e.sealed} />;
   } else if (e.overlay === 'fire') {
     body = <Fire size={size} />;
   } else if (e.destroyed) {
     // rubble where a wall used to be
-    body = (
-      <group>
-        {[-0.35, -0.1, 0.15, 0.38].map((o, i) => (
-          <mesh key={i} position={g.horizontal ? [o, 0.05, (i % 2) * 0.06 - 0.03] : [(i % 2) * 0.06 - 0.03, 0.05, o]} rotation={[i, i * 2, 0]} castShadow>
-            <dodecahedronGeometry args={[0.07 + (i % 2) * 0.03]} />
-            <meshStandardMaterial color="#6d5a48" roughness={1} />
-          </mesh>
-        ))}
-      </group>
-    );
+    body = <Rubble horizontal={g.horizontal} />;
   }
   return (
     <group position={g.center} {...handlers} onClick={highlighted ? onClick : undefined}>
@@ -248,16 +226,7 @@ function Columns({ view }: { view: GameView }) {
       for (let y = 0; y <= view.board.height; y++) if (isColumn(view.board, x, y)) out.push([x, y]);
     return out;
   }, [view.board]);
-  return (
-    <group>
-      {cols.map(([x, y]) => (
-        <mesh key={`${x},${y}`} position={[x, WALL_H / 2 + 0.02, y]} castShadow>
-          <cylinderGeometry args={[0.11, 0.11, WALL_H + 0.04, 16]} />
-          <meshStandardMaterial color="#141418" roughness={0.6} />
-        </mesh>
-      ))}
-    </group>
-  );
+  return <ColumnPillars points={cols} />;
 }
 
 function Homes({ view }: { view: GameView }) {
@@ -285,10 +254,9 @@ function Portals({ view }: { view: GameView }) {
           const vertical = end.dir === 'N' || end.dir === 'S';
           const color = pt.color === 'orange' ? '#ffa94d' : '#c77dff';
           return (
-            <mesh key={`${i}-${j}`} position={[end.pos.x + 0.5 + d[0], 0.4, end.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]}>
-              <torusGeometry args={[0.32, 0.06, 12, 40]} />
-              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
-            </mesh>
+            <group key={`${i}-${j}`} position={[end.pos.x + 0.5 + d[0], 0, end.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]}>
+              <Portal color={color} />
+            </group>
           );
         }),
       )}
@@ -964,12 +932,12 @@ function CameraRig({
   board: { width: number; height: number };
   onPreset: (p: CameraPreset) => void;
 }) {
-  const { camera, controls } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null };
+  const { camera, controls, gl } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null; gl: THREE.WebGLRenderer };
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   // ?debug3d exposes the camera so tests can sample its motion frame by frame
   useEffect(() => {
-    if (new URLSearchParams(location.search).has('debug3d')) (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls };
-  }, [camera, controls]);
+    if (new URLSearchParams(location.search).has('debug3d')) (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl };
+  }, [camera, controls, gl]);
   const fx = focus?.x;
   const fy = focus?.y;
   // a preset change glides to that preset's pose; in Follow, later moves are tracked continuously (below)
@@ -1103,6 +1071,15 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
   const edges = Object.values(view.board.edges).filter((e) => e.kind !== 'open' || e.overlay || e.destroyed || highlights.has(`ed:${e.key}`));
+  const wallKeys = edges
+    .filter((e) => e.kind === 'wall' && !e.createdBy)
+    .map((e) => e.key)
+    .sort()
+    .join('|');
+  const printedWalls = useMemo<WallSpot[]>(
+    () => (wallKeys ? wallKeys.split('|') : []).map((key) => ({ key, ...edgeGeom(key) })),
+    [wallKeys],
+  );
   const [preset, setPresetState] = useState<CameraPreset>(() => (localStorage.getItem(CAMERA_KEY) as CameraPreset) || 'angle');
   const setPreset = (p: CameraPreset) => {
     localStorage.setItem(CAMERA_KEY, p);
@@ -1120,7 +1097,8 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
     return v ? new THREE.Vector3(v[0], 0, v[2]) : null;
   };
   // adaptive quality: drop resolution and shadows when the frame rate sags
-  const [low, setLow] = useState(false);
+  // phones and low-core devices start in low quality (no shadows, 1x pixels) rather than waiting to sag
+  const [low, setLow] = useState(() => matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4);
   return (
     <div className="board3d">
       <CameraBar preset={preset} onPreset={setPreset} />
@@ -1150,6 +1128,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
         <Dice view={view} posOf={posOf} />
         <Homes view={view} />
         <Columns view={view} />
+        <PrintedWalls walls={printedWalls} board={view.board} />
         {edges.map((e) => (
           <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} />
         ))}
