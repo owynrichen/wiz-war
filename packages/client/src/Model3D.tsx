@@ -7,7 +7,8 @@ import { artFor } from '@wizwar/engine';
 
 const Gltf = lazy(() => import('./Gltf'));
 
-export type Clip = 'idle' | 'walk' | 'cast' | 'hit' | 'death';
+export type { Clip } from './animation';
+import type { Clip } from './animation';
 
 /** URL of the approved/in-review model for a manifest id, or null to use the stand-in. */
 export function modelUrl(id: string): string | null {
