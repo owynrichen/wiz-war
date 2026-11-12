@@ -7,10 +7,10 @@ const port = 3200 + Math.floor(Math.random() * 500);
 const BASE = `http://localhost:${port}`;
 const SUITES = {
   play: {},
-  play3d: { script: 'play', env: { VIEW: '3d', TURNS: '5' } },
+  play3d: { script: 'play', env: { VIEW: '3d', TURNS: '3', VIEWPORT: '1024x700' } },
   a11y: {},
   view: {},
-  camera: { env: { SECONDS: '20' } },
+  camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' } },
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 

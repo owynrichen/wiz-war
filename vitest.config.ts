@@ -1,8 +1,13 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
     testTimeout: 60000,
+    // Vitest leaves one CPU idle by default; on 2-CPU CI runners that meant running every file in series.
+    // Several suites also spend time waiting on servers and timers, so use every CPU (at least 2).
+    maxWorkers: Math.max(2, availableParallelism()),
+    minWorkers: 1,
     include: ['packages/*/src/**/*.test.ts', 'packages/*/test/**/*.test.ts'],
     coverage: {
       provider: 'v8',
