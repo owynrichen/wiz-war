@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   game:
+    name: typecheck, build, budgets
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +32,6 @@ jobs:
       - name: Typecheck engine, AI, server, client
         run: npm run typecheck
 
-      - name: Game tests with coverage gate (engine, AI, server >= 90% lines)
-        run: |
-          echo "CPUs: $(nproc)"
-          npm run coverage
 
       - name: Build game client
         run: npm run build
@@ -44,6 +41,65 @@ jobs:
 
       - name: 3D model budgets
         run: node tools/check-models.mjs
+
+  # The 2-CPU runners give vitest one worker, so the unit tests are split across runners and the
+  # coverage gate is checked on the merged result.
+  test:
+    name: tests (shard ${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install game workspace dependencies
+        run: npm ci
+
+      - name: Game tests (shard ${{ matrix.shard }}/2)
+        run: npx vitest run --coverage --coverage.thresholds.lines=0 --coverage.thresholds.statements=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --shard=${{ matrix.shard }}/2 --reporter=default --reporter=blob
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitest-blob-${{ matrix.shard }}
+          path: .vitest-reports
+          include-hidden-files: true
+          retention-days: 1
+
+  coverage:
+    name: coverage gate (engine, AI, server >= 90% lines)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install game workspace dependencies
+        run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vitest-blob-*
+          path: .vitest-reports
+          merge-multiple: true
+
+      - name: Merge shard results and check coverage thresholds
+        run: npx vitest --merge-reports --coverage
 
   docker:
     runs-on: ubuntu-latest
