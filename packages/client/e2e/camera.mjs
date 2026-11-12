@@ -66,7 +66,20 @@ for (let i = 0; i < steps.length; i++) {
   const around = Math.max(steps[i - 1]?.d ?? 0, steps[i + 1]?.d ?? 0);
   if (d > CAP || (d > 0.3 && d > 4 * around)) jumps.push({ at, dist: +d.toFixed(2) });
 }
-const result = { frames: samples.length, maxStepUnits: Math.max(0, ...jumps.map((j) => j.dist)), jumps: jumps.slice(0, 10), errors };
+// draw-call budget (wiz-war-8ew.9): instancing keeps the board well under this
+const DRAW_CALL_BUDGET = 350;
+const callsPerFrame = await page.evaluate(
+  () =>
+    new Promise((ok) => {
+      const { gl } = window.__wizwar3d;
+      gl.info.autoReset = false;
+      gl.info.reset();
+      const f0 = gl.info.render.frame;
+      setTimeout(() => ok(Math.round(gl.info.render.calls / Math.max(1, gl.info.render.frame - f0))), 1500);
+    }),
+);
+if (callsPerFrame > DRAW_CALL_BUDGET) errors.push(`draw calls per frame ${callsPerFrame} > budget ${DRAW_CALL_BUDGET}`);
+const result = { frames: samples.length, callsPerFrame, maxStepUnits: Math.max(0, ...jumps.map((j) => j.dist)), jumps: jumps.slice(0, 10), errors };
 console.log(JSON.stringify(result));
 await browser.close();
 if (jumps.length || errors.length) process.exit(1);
