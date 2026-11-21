@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { LOOPING, resolveClip, type Clip } from './animation';
 
-export default function Gltf({ url, clip, tint }: { url: string; clip: Clip; tint?: string }) {
+export default function Gltf({ url, clip, tint, glow }: { url: string; clip: Clip; tint?: string; glow?: string }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   const object = useMemo(() => {
@@ -20,9 +20,15 @@ export default function Gltf({ url, clip, tint }: { url: string; clip: Clip; tin
         mesh.material = mat.clone();
         (mesh.material as THREE.MeshStandardMaterial).color.set(tint);
       }
+      if (glow && mat?.name === 'sector-glow') {
+        const m = mat.clone();
+        m.color.set(glow);
+        m.emissive.set(glow);
+        mesh.material = m;
+      }
     });
     return o;
-  }, [scene, tint]);
+  }, [scene, tint, glow]);
   const { actions, ref } = useAnimations(animations, object);
   useEffect(() => {
     const name = resolveClip(Object.keys(actions), clip);

@@ -226,7 +226,7 @@ export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board
       <group>
         {walls.map((w) => (
           <group key={w.key} position={[w.center[0], 0, w.center[2]]} rotation={[0, w.horizontal ? 0 : Math.PI / 2, 0]}>
-            <Model id="wall" fallback={null} />
+            <Model id="wall" fallback={null} glow={sectorGlowAt(board, w.center[0], w.center[2])} />
           </group>
         ))}
       </group>

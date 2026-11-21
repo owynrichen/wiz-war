@@ -1,7 +1,8 @@
 // glTF model loading for the 3D board (wiz-war-8ew.2). Every piece has a procedural stand-in; a model from
 // the art manifest replaces it when one is set, and any loading error falls back to the stand-in.
 // Conventions (docs/3d-style-guide.md): 1 unit = 1 square, origin at the base centre, +Z faces forward,
-// clips named idle/walk/cast/hit/death, and materials named "team" take the owning player's colour.
+// clips named idle/walk/cast/hit/death, materials named "team" take the owning player's colour, and
+// materials named "sector-glow" take the sector's glow colour.
 import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { artFor } from '@wizwar/engine';
 
@@ -30,13 +31,13 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 }
 
 /** A modeled piece, or its procedural stand-in until a model is available. */
-export function Model({ id, fallback, clip = 'idle', tint }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string }) {
+export function Model({ id, fallback, clip = 'idle', tint, glow }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string }) {
   const url = modelUrl(id);
   if (!url) return <>{fallback}</>;
   return (
     <ModelBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
-        <Gltf url={url} clip={clip} tint={tint} />
+        <Gltf url={url} clip={clip} tint={tint} glow={glow} />
       </Suspense>
     </ModelBoundary>
   );
