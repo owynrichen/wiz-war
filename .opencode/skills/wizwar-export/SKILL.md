@@ -38,6 +38,7 @@ Never use Draco or KTX2 (their decoders load from a CDN that the site's security
 
 ```sh
 npm run art:sync -- models
+npm run art:sync -- source
 node tools/check-models.mjs
 ```
 

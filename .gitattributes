@@ -1,0 +1,2 @@
+# Blender sources and painted textures for the 3D/2D art (data/art/share.json, npm run art:sync -- source)
+art-source/** filter=lfs diff=lfs merge=lfs -text

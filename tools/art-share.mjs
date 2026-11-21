@@ -1,9 +1,9 @@
 // Shared art folder between the Blender machine and this repo (data/art/share.json).
 // Usage:
 //   node tools/art-share.mjs paths              print both sides' paths as JSON
-//   node tools/art-share.mjs sync [kind] [--dry-run]   copy exports into the repo (kind: models, boards, cards, tokens)
+//   node tools/art-share.mjs sync [kind] [--dry-run]   copy into the repo (kind: source, models, boards, cards, tokens)
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname, dirname, join, relative } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const cfg = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
@@ -14,6 +14,16 @@ const devRoot = process.env.WIZWAR_ART_SHARE_DEV ?? cfg.roots.dev;
 function side(base) {
   const top = `${base.replace(/[\\/]+$/, '')}/${cfg.folder}`;
   return { root: top, ...Object.fromEntries(Object.entries(cfg.layout).map(([k, v]) => [k, `${top}/${v}`])) };
+}
+
+/** Relative paths of every file under `dir`, skipping dotfiles and Blender's .blend1 backups. */
+function walk(dir) {
+  const out = [];
+  for (const e of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (!e.isFile() || e.name.startsWith('.')) continue;
+    out.push(relative(dir, join(e.parentPath, e.name)));
+  }
+  return out;
 }
 
 const [cmd = 'paths', ...rest] = process.argv.slice(2);
@@ -38,14 +48,14 @@ if (cmd === 'paths') {
     const from = dev[kind];
     if (!existsSync(from)) continue;
     const to = join(root, rule.to);
-    for (const name of readdirSync(from)) {
+    for (const name of walk(from)) {
       if (!rule.ext.includes(extname(name).toLowerCase())) continue;
       const src = join(from, name);
       const dst = join(to, name);
       if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
       console.log(`${dry ? '(dry run) ' : ''}${kind}: ${name} → ${rule.to}/`);
       if (!dry) {
-        mkdirSync(to, { recursive: true });
+        mkdirSync(dirname(dst), { recursive: true });
         copyFileSync(src, dst);
       }
       copied++;
