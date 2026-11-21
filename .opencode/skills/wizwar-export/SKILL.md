@@ -29,8 +29,10 @@ Set the asset's collection active first. Check `get_python_api_docs` for `bpy.op
 ## 3. Optimise (on the Mac, on the share)
 
 ```sh
-npx @gltf-transform/cli optimize "<dev models path>/<id>.raw.glb" "<dev models path>/<id>.glb" --compress meshopt --texture-compress webp
+npx @gltf-transform/cli optimize "<dev models path>/<id>.raw.glb" "<dev models path>/<id>.glb" --compress meshopt --texture-compress webp --palette false
 ```
+
+`--palette false` matters: by default `optimize` merges flat-coloured materials into one palette material, which loses names like `team` that the client tints. It also merges identical materials (see the `sector-glow-b` note in `wizwar-blender-conventions`).
 
 Never use Draco or KTX2 (their decoders load from a CDN that the site's security policy blocks). Only `<id>.glb` is synced; the `.raw.glb` stays on the share.
 
