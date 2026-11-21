@@ -11,7 +11,7 @@ Source of truth: `docs/3d-style-guide.md` (3D) and `docs/release/art-replacement
 
 Blender runs on a separate Windows PC, reached through the `blendermcp` MCP server. It cannot see this repo, and this repo cannot see its disk. Files move through a shared NAS folder configured in `data/art/share.json`.
 
-- Run `npm run art:paths` to get both sides' paths. Use the `blender` paths inside `execute_blender_code` and the `dev` paths in shell commands. Never hard-code `Y:/` or `/Volumes/Shared`.
+- Run `npm run art:paths` to get both sides' paths. Use the `blender` paths inside `execute_blender_code` and the `dev` paths in shell commands. Never hard-code `Y:/` or `/Volumes/Shared_Drive`.
 - Layout: `source/` for `.blend` files, `export/{models,boards,cards,tokens}/` for deliverables, `review/` for screenshots and renders.
 - `npm run art:sync [-- kind] [--dry-run]` copies newer exports into the repo. If it says the share is missing, ask the user to mount it (Finder → Go → Connect to Server) or set `WIZWAR_ART_SHARE_DEV`.
 - Save every asset as `source/<id>.blend` so work survives between sessions.
