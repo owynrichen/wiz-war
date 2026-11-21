@@ -1,12 +1,18 @@
-# Wizard miniature: mesh, rig and every animation clip (docs/3d-style-guide.md, wizwar-model and
-# wizwar-rig-animate skills). Run inside Blender; deterministic. Builds collection "wizard" with an armature
-# "wizard-rig" and a skinned mesh "wizard". Blender axes: the wizard faces -Y (exports as glTF +Z), Z up,
-# 1 unit = 1 board square, origin at the centre of the base on the floor.
+# Wizard miniature kit: one rig, every animation clip, and interchangeable parts (docs/3d-style-guide.md,
+# wizwar-model and wizwar-rig-animate skills). Run inside Blender; deterministic.
 #
-# Materials: team (tinted by the client: base, robe trim, hat), robe, skin, beard, gold, eye.
-# Every part is weighted rigidly to one bone (the robe blends between hips and spine), so poses stay clean.
-# Poses below are written in armature axes (X = the wizard's left, -Y = forward, Z = up) and converted to
-# each bone's local axes, so "x: 30" always means "tilt forward/back about the left-right axis".
+# Builds collection "wizard" with armature "wizard-rig" and one skinned mesh object per part. Parts are
+# named <slot>-<variant>; the client shows one variant per slot (WizardLook). Shared parts are always shown.
+#   shared: base, head, hands, boots
+#   body:   body-male (beard, moustache, big nose), body-female (long hair, braid, side locks)
+#   hat:    hat-pointed (tall, crumpled, curled tip), hat-floppy (flops to one side), hat-mushroom (wide dome)
+#   robe:   robe-long (folds to the floor), robe-cloak (robe and a cloak), robe-belted (tunic, belt, pouches)
+# The variant lists are also in data/art/wizard-kit.json, which the game reads.
+#
+# Chibi proportions (about 2.5 heads tall, oversized hat and head) after tabletop wizard miniatures.
+# Blender axes: the wizard faces -Y (exports as glTF +Z), Z up, 1 unit = 1 board square, origin at the
+# centre of the base on the floor. Poses (clips, below) are written in armature axes (X = the wizard's left,
+# -Y = forward, Z = up) and converted to each bone's local axes.
 import math
 
 import bmesh
@@ -19,10 +25,17 @@ NAME = "wizard"
 # ---------------------------------------------------------------------------------------------- materials
 
 
-def material(name, rgb, rough=0.75, metal=0.0):
+def srgb(h):
+    """'#rrggbb' to linear RGB (Blender colour sockets are linear)."""
+    c = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def material(name, hexc, rough=0.75, metal=0.0):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
+    rgb = srgb(hexc)
     b.inputs["Base Color"].default_value = (*rgb, 1)
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
@@ -30,122 +43,360 @@ def material(name, rgb, rough=0.75, metal=0.0):
     return m
 
 
-def srgb(h):
-    """'#rrggbb' to linear RGB (Blender colour sockets are linear)."""
-    c = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
-
-
 MATS = [
-    material("team", srgb("#e8e8e8"), 0.7),
-    material("robe", srgb("#6d73a3"), 0.85),
-    material("skin", srgb("#efbd93"), 0.7),
-    material("beard", srgb("#ece8df"), 0.9),
-    material("gold", srgb("#d6a23c"), 0.4, 1.0),
-    material("eye", srgb("#1a1a1f"), 0.4),
+    material("team", "#e8e8e8", 0.7),
+    material("robe", "#6d73a3", 0.85),
+    material("cloth-dark", "#3f3a55", 0.9),
+    material("skin", "#efbd93", 0.7),
+    material("beard", "#ece8df", 0.9),
+    material("hair", "#b8572e", 0.8),
+    material("gold", "#d6a23c", 0.4, 1.0),
+    material("eye", "#1a1a1f", 0.4),
+    material("leather", "#7a4b2a", 0.8),
+    material("stone", "#8d9097", 0.9),
+    material("earth", "#4b3d2f", 0.95),
+    material("grass", "#5e8f3c", 0.85),
+    material("mushroom", "#c8473a", 0.7),
 ]
-TEAM, ROBE, SKIN, BEARD, GOLD, EYE = range(6)
+MI = {m.name: i for i, m in enumerate(MATS)}
 
 # ------------------------------------------------------------------------------------------------- bones
-# name: (head, tail, parent)
+# name: (head, tail, parent). Chibi: short body, big head.
 BONES = {
     "root": ((0, 0, 0), (0, 0, 0.06), None),
-    "hips": ((0, 0, 0.16), (0, 0, 0.27), "root"),
-    "spine": ((0, 0, 0.27), (0, 0, 0.40), "hips"),
-    "head": ((0, 0, 0.40), (0, 0, 0.52), "spine"),
-    "hat": ((0, 0, 0.53), (0, 0, 0.70), "head"),
+    "hips": ((0, 0, 0.13), (0, 0, 0.22), "root"),
+    "spine": ((0, 0, 0.22), (0, 0, 0.33), "hips"),
+    "head": ((0, 0, 0.33), (0, 0, 0.47), "spine"),
+    "hat": ((0, 0, 0.48), (0, 0, 0.62), "head"),
 }
 for s, x in (("L", 1), ("R", -1)):
-    BONES[f"upperarm.{s}"] = ((0.11 * x, 0, 0.38), (0.125 * x, 0, 0.285), "spine")
-    BONES[f"forearm.{s}"] = ((0.125 * x, 0, 0.285), (0.13 * x, 0, 0.195), f"upperarm.{s}")
-    BONES[f"hand.{s}"] = ((0.13 * x, 0, 0.195), (0.13 * x, 0, 0.15), f"forearm.{s}")
-    BONES[f"foot.{s}"] = ((0.06 * x, -0.09, 0.06), (0.06 * x, -0.17, 0.04), "hips")
+    BONES[f"upperarm.{s}"] = ((0.1 * x, 0, 0.31), (0.12 * x, 0, 0.24), "spine")
+    BONES[f"forearm.{s}"] = ((0.12 * x, 0, 0.24), (0.13 * x, -0.01, 0.17), f"upperarm.{s}")
+    BONES[f"hand.{s}"] = ((0.13 * x, -0.01, 0.17), (0.13 * x, -0.015, 0.13), f"forearm.{s}")
+    BONES[f"foot.{s}"] = ((0.055 * x, -0.08, 0.05), (0.055 * x, -0.15, 0.035), "hips")
 GROUPS = list(BONES)
 
-# ------------------------------------------------------------------------------------------------- mesh
-
-bm = bmesh.new()
-deform = bm.verts.layers.deform.verify()
+# ---------------------------------------------------------------------------------------------- geometry
 
 
-def weigh(verts, weights):
-    for v in verts:
-        w = weights(v.co) if callable(weights) else {weights: 1.0}
-        for g, x in w.items():
-            if x > 0:
-                v[deform][GROUPS.index(g)] = x
+def wobble(a, z, k):
+    """Deterministic 'hand-made' irregularity: a few sines of angle and height."""
+    return math.sin(3 * a + 7 * z + k) * 0.5 + math.sin(5 * a - 11 * z + 2 * k) * 0.3 + math.sin(2 * a + 23 * z + 3 * k) * 0.2
 
 
-def lathe(profile, segs, mat, weights, transform=Matrix.Identity(4), cap_top=True, cap_bottom=True, bend=None):
-    """Surface of revolution about Z from [(radius, z)], then transformed. bend(z) -> (dx, dy) offsets rings."""
-    rings = []
-    for r, z in profile:
-        dx, dy = bend(z) if bend else (0, 0)
-        ring = []
-        for i in range(segs):
-            a = 2 * math.pi * i / segs
-            ring.append(bm.verts.new(transform @ Vector((r * math.cos(a) + dx, r * math.sin(a) + dy, z))))
-        rings.append(ring)
-    faces = []
-    for r0, r1 in zip(rings, rings[1:]):
-        for i in range(segs):
-            faces.append(bm.faces.new((r0[i], r0[(i + 1) % segs], r1[(i + 1) % segs], r1[i])))
-    for ring, on in ((rings[0], cap_bottom), (rings[-1], cap_top)):
-        if on and profile[rings.index(ring)][0] > 1e-4:
-            faces.append(bm.faces.new(ring[::-1] if ring is rings[0] else ring))
-    for f in faces:
-        f.material_index = mat
-    weigh({v for ring in rings for v in ring}, weights)
-    return faces
+class Part:
+    """One mesh object: a bmesh with vertex-group weights, built from primitives."""
+
+    def __init__(self, name):
+        self.name = name
+        self.bm = bmesh.new()
+        self.deform = self.bm.verts.layers.deform.verify()
+
+    def weigh(self, verts, weights):
+        for v in verts:
+            w = weights(v.co) if callable(weights) else {weights: 1.0}
+            for g, x in w.items():
+                if x > 0:
+                    v[self.deform][GROUPS.index(g)] = x
+
+    def lathe(self, profile, segs, mat, weights, at=Matrix.Identity(4), rmod=None, zmod=None, path=None, arc=None, cap_bottom=False, cap_top=False):
+        """Rings from [(radius, z)] about Z. rmod(a, z, r) / zmod(a, z, r) reshape each vertex; path(z) offsets
+        each ring's centre (dx, dy, dz) for bends and curls; arc=(a0, a1) makes an open sheet instead of a ring."""
+        rings = []
+        n = segs + 1 if arc else segs
+        for r, z in profile:
+            c = path(z) if path else (0, 0, 0)
+            ring = []
+            for i in range(n):
+                a = (arc[0] + (arc[1] - arc[0]) * i / segs) if arc else 2 * math.pi * i / segs
+                rr = rmod(a, z, r) if rmod else r
+                zz = z + (zmod(a, z, r) if zmod else 0)
+                ring.append(self.bm.verts.new(at @ Vector((rr * math.cos(a) + c[0], rr * math.sin(a) + c[1], zz + c[2]))))
+            rings.append(ring)
+        faces = []
+        for r0, r1 in zip(rings, rings[1:]):
+            for i in range(segs):
+                j = i + 1 if arc else (i + 1) % segs
+                if r0[i] is r1[i]:
+                    continue
+                faces.append(self.bm.faces.new((r0[i], r0[j], r1[j], r1[i])))
+        if cap_bottom and not arc:
+            faces.append(self.bm.faces.new(rings[0][::-1]))
+        if cap_top and not arc:
+            faces.append(self.bm.faces.new(rings[-1]))
+        for f in faces:
+            f.material_index = MI[mat]
+        self.weigh({v for ring in rings for v in ring}, weights)
+        return rings
+
+    def blob(self, center, radius, mat, weights, scale=(1, 1, 1), segs=10, rings=7, rot=None):
+        m = Matrix.Translation(center) @ (rot.to_4x4() if rot else Matrix.Identity(4)) @ Matrix.Diagonal((*scale, 1))
+        r = bmesh.ops.create_uvsphere(self.bm, u_segments=segs, v_segments=rings, radius=radius, matrix=m)
+        for f in {f for v in r["verts"] for f in v.link_faces}:
+            f.material_index = MI[mat]
+        self.weigh(r["verts"], weights)
+
+    def spike(self, base, tip, r0, mat, weights, segs=7, bend=(0, 0, 0), steps=5, r1=0.0):
+        """A tapered, optionally bent cone from base to tip: beard clumps, locks, grass, curled hat tips."""
+        base, tip, bend = Vector(base), Vector(tip), Vector(bend)
+        axis = tip - base
+        q = axis.to_track_quat("Z", "Y")
+        rings = []
+        for k in range(steps + 1):
+            t = k / steps
+            c = base + axis * t + bend * math.sin(math.pi * t) * t
+            r = r0 + (r1 - r0) * t
+            ring = []
+            for i in range(segs):
+                a = 2 * math.pi * i / segs
+                ring.append(self.bm.verts.new(c + q @ Vector((r * math.cos(a), r * math.sin(a), 0))))
+            rings.append(ring)
+        tip_v = self.bm.verts.new(base + axis * 1.02 + bend * 0)
+        faces = [self.bm.faces.new(rings[0][::-1])]
+        for r0_, r1_ in zip(rings, rings[1:]):
+            for i in range(segs):
+                faces.append(self.bm.faces.new((r0_[i], r0_[(i + 1) % segs], r1_[(i + 1) % segs], r1_[i])))
+        if r1 == 0.0:
+            for i in range(segs):
+                faces.append(self.bm.faces.new((rings[-1][i], rings[-1][(i + 1) % segs], tip_v)))
+        else:
+            self.bm.verts.remove(tip_v)
+            faces.append(self.bm.faces.new(rings[-1]))
+        for f in faces:
+            f.material_index = MI[mat]
+        self.weigh({v for ring in rings for v in ring} | ({tip_v} if r1 == 0.0 else set()), weights)
+
+    def prism(self, pts, z0, z1, mat, weights):
+        """A flat stone: polygon pts [(x, y)] extruded from z0 to z1, with a slightly smaller top."""
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        lo = [self.bm.verts.new((x, y, z0)) for x, y in pts]
+        hi = [self.bm.verts.new((cx + (x - cx) * 0.85, cy + (y - cy) * 0.85, z1)) for x, y in pts]
+        faces = [self.bm.faces.new(hi)]
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            faces.append(self.bm.faces.new((lo[i], lo[j], hi[j], hi[i])))
+        for f in faces:
+            f.material_index = MI[mat]
+        self.weigh(lo + hi, weights)
 
 
-def sphere(center, radius, mat, group, scale=(1, 1, 1), segs=12, rings=8):
-    m = Matrix.Translation(center) @ Matrix.Diagonal((*scale, 1))
-    r = bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=radius, matrix=m)
-    for f in {f for v in r["verts"] for f in v.link_faces}:
-        f.material_index = mat
-    weigh(r["verts"], group)
+def body_weights(lo=0.15, hi=0.27):
+    """Robe and cloak: hips below, spine above, blended between."""
+
+    def w(co):
+        t = min(max((co.z - lo) / (hi - lo), 0), 1)
+        return {"hips": 1 - t, "spine": t}
+
+    return w
 
 
-def robe_weights(co):
-    t = min(max((co.z - 0.2) / 0.12, 0), 1)
-    return {"hips": 1 - t, "spine": t}
+def arm_parts(p, sleeve_r, cuff_mat="team"):
+    """Sleeves for a robe: upper sleeve and a flared forearm sleeve with a trimmed cuff."""
+    for s, x in (("L", 1), ("R", -1)):
+        p.lathe([(sleeve_r[0], 0.315), (sleeve_r[1], 0.24)], 10, "robe", f"upperarm.{s}", at=Matrix.Translation((0.105 * x, 0, 0)))
+        fore = Matrix.Translation((0.125 * x, -0.005, 0))
+        p.lathe([(sleeve_r[1], 0.245), (sleeve_r[2], 0.2), (sleeve_r[3], 0.175)], 10, "robe", f"forearm.{s}", at=fore)
+        p.lathe([(sleeve_r[3], 0.175), (sleeve_r[3] + 0.004, 0.163), (sleeve_r[3] - 0.012, 0.16)], 10, cuff_mat, f"forearm.{s}", at=fore)
 
 
-# base: a chunky round plinth, team coloured
-lathe([(0.0, 0.0), (0.3, 0.0), (0.3, 0.032), (0.285, 0.045), (0.0, 0.045)], 28, TEAM, "root", cap_top=False, cap_bottom=False)
-# robe: flared cone, trimmed in team colour at the hem
-lathe([(0.175, 0.045), (0.178, 0.075)], 16, TEAM, "hips", cap_top=False, cap_bottom=True)
-lathe([(0.17, 0.075), (0.155, 0.13), (0.135, 0.2), (0.115, 0.27), (0.1, 0.34), (0.085, 0.39), (0.045, 0.415), (0.0, 0.42)], 16, ROBE, robe_weights, cap_bottom=False)
-# collar trim
-lathe([(0.088, 0.375), (0.095, 0.392), (0.07, 0.405)], 16, TEAM, "spine", cap_top=False, cap_bottom=False)
-# feet peeking out under the hem
-for s, x in (("L", 1), ("R", -1)):
-    sphere((0.06 * x, -0.14, 0.055), 0.04, ROBE, f"foot.{s}", scale=(0.8, 1.3, 0.55), segs=8, rings=6)
-# arms: bell sleeves with team trim, hands
-for s, x in (("L", 1), ("R", -1)):
-    up = Matrix.Translation((0.11 * x, 0, 0.385))
-    lathe([(0.032, 0.0), (0.04, -0.1)], 10, ROBE, f"upperarm.{s}", transform=up, cap_top=False, cap_bottom=False)
-    fore = Matrix.Translation((0.125 * x, 0, 0.285))
-    lathe([(0.04, 0.0), (0.05, -0.06), (0.062, -0.085)], 10, ROBE, f"forearm.{s}", transform=fore, cap_top=False, cap_bottom=False)
-    lathe([(0.062, -0.085), (0.066, -0.098), (0.05, -0.1)], 10, TEAM, f"forearm.{s}", transform=fore, cap_top=False, cap_bottom=False)
-    sphere((0.13 * x, -0.005, 0.175), 0.03, SKIN, f"hand.{s}", scale=(0.9, 1.0, 1.1), segs=8, rings=6)
-# head: big and readable, with a nose, eyes and a long beard
-sphere((0, 0, 0.475), 0.075, SKIN, "head", segs=14, rings=10)
-sphere((0, -0.074, 0.468), 0.017, SKIN, "head", segs=8, rings=6)
-for x in (0.028, -0.028):
-    sphere((x, -0.064, 0.49), 0.011, EYE, "head", segs=6, rings=4)
-beard = Matrix.Translation((0, -0.045, 0.455)) @ Matrix.Rotation(math.radians(200), 4, "X")
-lathe([(0.0, -0.01), (0.062, 0.0), (0.05, 0.06), (0.03, 0.12), (0.0, 0.16)], 12, BEARD, "head", transform=beard, cap_top=False, cap_bottom=False)
-# hat: a wide brim and a tall, slightly drooping cone, team coloured, with a gold band
-lathe([(0.0, 0.525), (0.165, 0.52), (0.17, 0.535), (0.0, 0.545)], 20, TEAM, "hat", cap_top=False, cap_bottom=False)
-lathe([(0.093, 0.54), (0.094, 0.575)], 16, GOLD, "hat", cap_top=False, cap_bottom=False)
-lathe([(0.09, 0.545), (0.075, 0.6), (0.058, 0.66), (0.04, 0.72), (0.022, 0.77), (0.0, 0.81)], 16, TEAM, "hat",
-      cap_bottom=False, bend=lambda z: (0, max(0, z - 0.62) ** 1.6 * 1.4))
+# --- shared parts -------------------------------------------------------------------------------------
 
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-for f in bm.faces:
-    f.smooth = True
+
+def build_base():
+    p = Part("base")
+    rim = lambda a, z, r: r  # noqa: E731
+    p.lathe([(0.3, 0.0), (0.3, 0.034), (0.288, 0.048)], 32, "team", "root", rmod=rim)
+    p.lathe([(0.288, 0.048), (0.0, 0.05)], 32, "earth", "root", cap_top=False)
+    # flagstones round the edge (feet stand on the earth in the middle)
+    stones = [(-2.4, 0.07), (-1.5, 0.06), (-0.4, 0.075), (0.6, 0.065), (1.6, 0.07), (2.6, 0.06)]
+    for i, (a, s) in enumerate(stones):
+        cx, cy, d = 0.2 * math.cos(a), 0.2 * math.sin(a), s
+        pts = [(cx + d * math.cos(t + i) * (0.8 + 0.3 * math.sin(3 * t + i)), cy + d * 0.75 * math.sin(t + i)) for t in [k * 2 * math.pi / 6 for k in range(6)]]
+        p.prism(pts, 0.048, 0.062 + 0.004 * (i % 2), "stone", "root")
+    # two little mushrooms and a few grass tufts
+    for (x, y, h) in ((0.2, 0.12, 0.05), (0.235, 0.06, 0.035)):
+        p.lathe([(0.008, 0.05), (0.007, 0.05 + h)], 6, "beard", "root", at=Matrix.Translation((x, y, 0)))
+        p.lathe([(0.0, 0.05 + h - 0.006), (0.028 * h / 0.05, 0.05 + h - 0.004), (0.02 * h / 0.05, 0.05 + h + 0.008), (0.0, 0.05 + h + 0.014)], 8, "mushroom", "root", at=Matrix.Translation((x, y, 0)))
+    for (x, y) in ((-0.21, 0.1), (-0.16, -0.18), (0.12, -0.2), (-0.24, -0.05)):
+        for k in range(3):
+            a = k * 2.1 + x * 10
+            p.spike((x + 0.008 * math.cos(a), y + 0.008 * math.sin(a), 0.05), (x + 0.03 * math.cos(a), y + 0.03 * math.sin(a), 0.1 + 0.015 * k), 0.007, "grass", "root", segs=4, steps=2)
+    return p
+
+
+def build_head():
+    p = Part("head")
+    p.blob((0, 0, 0.405), 0.09, "skin", "head", scale=(1, 0.95, 1), segs=16, rings=10)
+    for x in (0.032, -0.032):
+        p.blob((x, -0.078, 0.418), 0.012, "eye", "head", segs=8, rings=5)
+        p.blob((x * 2.85, 0, 0.405), 0.022, "skin", "head", scale=(0.5, 1, 1.2), segs=8, rings=5)  # ears
+    return p
+
+
+def build_hands():
+    p = Part("hands")
+    for s, x in (("L", 1), ("R", -1)):
+        p.blob((0.132 * x, -0.015, 0.145), 0.03, "skin", f"hand.{s}", scale=(0.85, 1.0, 1.15), segs=8, rings=6)
+        p.blob((0.118 * x, -0.035, 0.155), 0.012, "skin", f"hand.{s}", segs=6, rings=4)  # thumb
+    return p
+
+
+def build_boots():
+    p = Part("boots")
+    for s, x in (("L", 1), ("R", -1)):
+        p.blob((0.055 * x, -0.1, 0.07), 0.04, "leather", f"foot.{s}", scale=(0.85, 1.35, 0.6), segs=10, rings=6)
+    return p
+
+
+# --- bodies ---------------------------------------------------------------------------------------------
+
+
+def build_body_male():
+    p = Part("body-male")
+    p.blob((0, -0.09, 0.392), 0.022, "skin", "head", scale=(1, 1, 1.15), segs=8, rings=6)  # big nose
+    # brows
+    for x in (0.035, -0.035):
+        p.spike((x, -0.08, 0.437), (x + 0.03 * (1 if x > 0 else -1), -0.07, 0.447), 0.009, "beard", "head", segs=5, steps=2)
+    # moustache: two curls
+    for x in (1, -1):
+        p.spike((0.008 * x, -0.092, 0.372), (0.07 * x, -0.07, 0.355), 0.014, "beard", "head", segs=6, steps=4, bend=(0, 0, -0.02))
+    # beard: overlapping tapered clumps from the chin down over the chest
+    for k, (x, length, ang) in enumerate(((0.0, 0.2, 0), (0.035, 0.17, 0.25), (-0.035, 0.17, -0.25), (0.06, 0.12, 0.5), (-0.06, 0.12, -0.5), (0.018, 0.19, 0.1), (-0.018, 0.19, -0.1))):
+        top = (x * 1.1, -0.06 - 0.01 * (k % 2), 0.37)
+        tip = (x + math.sin(ang) * 0.05, -0.1 - 0.02 * math.cos(ang), 0.37 - length)
+        p.spike(top, tip, 0.038 - 0.004 * (k % 3), "beard", "head", segs=7, steps=5, bend=(0, -0.025, 0.0))
+    return p
+
+
+def build_body_female():
+    p = Part("body-female")
+    p.blob((0, -0.088, 0.398), 0.014, "skin", "head", segs=8, rings=5)  # small nose
+    for x in (0.045, -0.045):
+        p.blob((x, -0.074, 0.385), 0.012, "mushroom", "head", scale=(1, 0.4, 0.7), segs=6, rings=4)  # rosy cheeks
+        p.spike((x * 0.75, -0.08, 0.437), (x * 1.35, -0.07, 0.442), 0.006, "hair", "head", segs=4, steps=2)  # brows
+    # hair: a cap over the back and top of the head, side locks, and a long braid down the back
+    p.blob((0, 0.012, 0.418), 0.097, "hair", "head", scale=(1.02, 1.0, 1.0), segs=16, rings=10)
+    for x in (1, -1):
+        p.spike((0.075 * x, -0.04, 0.43), (0.085 * x, -0.055, 0.29), 0.025, "hair", "head", segs=7, steps=5, bend=(0.01 * x, -0.01, 0))
+    y, z = 0.08, 0.37
+    for k in range(7):
+        r = 0.03 - k * 0.0025
+        p.blob((0, y, z), r, "hair", "spine" if k > 2 else "head", scale=(1, 0.9, 1.25), segs=8, rings=6)
+        y, z = y + 0.012, z - 0.033
+    p.blob((0, y - 0.006, z + 0.022), 0.014, "gold", "spine", segs=8, rings=5)  # braid tie
+    p.spike((0, y - 0.006, z + 0.015), (0, y + 0.01, z - 0.03), 0.018, "hair", "spine", segs=6, steps=3)
+    return p
+
+
+# --- hats (team coloured, gold band) ----------------------------------------------------------------------
+
+
+def brim(p, r, z, droop, waves=3, k=0.0):
+    zmod = lambda a, zz, rr: -droop * (rr / r) ** 2 * (0.6 + 0.4 * math.sin(waves * a + k))  # noqa: E731
+    p.lathe([(0.0, z + 0.012), (r * 0.55, z + 0.01), (r, z), (r + 0.006, z + 0.012), (r * 0.55, z + 0.02), (0.0, z + 0.022)], 28, "team", "hat", zmod=zmod)
+
+
+def build_hat_pointed():
+    p = Part("hat-pointed")
+    brim(p, 0.185, 0.47, 0.018)
+    p.lathe([(0.098, 0.488), (0.1, 0.515)], 18, "gold", "hat")
+    crumple = lambda a, z, r: r * (1 + 0.1 * wobble(a, z, 1.0))  # noqa: E731
+    curl = lambda z: (0, 3.2 * max(0, z - 0.6) ** 1.7, -2.4 * max(0, z - 0.7) ** 1.3)  # noqa: E731
+    prof = [(0.096, 0.49), (0.09, 0.53), (0.078, 0.58), (0.062, 0.63), (0.046, 0.675), (0.032, 0.71), (0.021, 0.74), (0.013, 0.765), (0.006, 0.785), (0.0, 0.8)]
+    p.lathe(prof, 16, "team", "hat", rmod=crumple, path=curl)
+    return p
+
+
+def build_hat_floppy():
+    p = Part("hat-floppy")
+    brim(p, 0.175, 0.47, 0.035, waves=2, k=1.2)
+    p.lathe([(0.096, 0.485), (0.097, 0.51)], 18, "gold", "hat")
+    crumple = lambda a, z, r: r * (1 + 0.12 * wobble(a, z, 2.0))  # noqa: E731
+    flop = lambda z: (-2.6 * max(0, z - 0.55) ** 1.4, 0.4 * max(0, z - 0.55) ** 1.5, -3.6 * max(0, z - 0.62) ** 1.3)  # noqa: E731
+    prof = [(0.094, 0.488), (0.09, 0.53), (0.08, 0.57), (0.066, 0.61), (0.05, 0.645), (0.035, 0.675), (0.022, 0.7), (0.011, 0.72), (0.0, 0.735)]
+    p.lathe(prof, 16, "team", "hat", rmod=crumple, path=flop)
+    return p
+
+
+def build_hat_mushroom():
+    p = Part("hat-mushroom")
+    dome = lambda a, z, r: r * (1 + 0.03 * wobble(a, z, 3.0))  # noqa: E731
+    p.lathe([(0.0, 0.462), (0.21, 0.455), (0.222, 0.47), (0.205, 0.505), (0.175, 0.545), (0.13, 0.58), (0.075, 0.602), (0.0, 0.612)], 30, "team", "hat", rmod=dome)
+    p.lathe([(0.098, 0.468), (0.1, 0.49)], 18, "gold", "hat")
+    # pale spots on the cap
+    for k, (a, z, s) in enumerate(((0.3, 0.57, 0.022), (1.4, 0.54, 0.018), (2.5, 0.585, 0.02), (3.6, 0.55, 0.024), (4.7, 0.575, 0.017), (5.6, 0.53, 0.02), (1.0, 0.6, 0.015))):
+        rr = 0.205 - (z - 0.5) * 1.4
+        p.blob((rr * math.cos(a), rr * math.sin(a), z + 0.004), s, "beard", "hat", scale=(1, 1, 0.35), segs=8, rings=4,
+               rot=Vector((math.cos(a), math.sin(a), 1.2)).to_track_quat("Z", "Y").to_matrix())
+    # a tiny mushroom sprouting from the top
+    p.lathe([(0.007, 0.605), (0.006, 0.64)], 6, "beard", "hat")
+    p.lathe([(0.0, 0.632), (0.024, 0.635), (0.018, 0.65), (0.0, 0.656)], 8, "mushroom", "hat")
+    return p
+
+
+# --- robes (team trim) ------------------------------------------------------------------------------------
+
+
+def folds(n, depth, hem_wave, k):
+    rmod = lambda a, z, r: r * (1 + depth * math.sin(n * a + k) * max(0, 1 - (z - 0.05) / 0.22) + 0.02 * wobble(a, z, k))  # noqa: E731
+    zmod = lambda a, z, r: hem_wave * math.sin(5 * a + k) if z < 0.07 else 0  # noqa: E731
+    return rmod, zmod
+
+
+def robe_body(p, hem, mat="robe", flare=0.17, k=0.0):
+    rmod, zmod = folds(9, 0.07, 0.01, k)
+    p.lathe([(flare + 0.004, hem), (flare + 0.004, hem + 0.022)], 28, "team", body_weights(), rmod=rmod, zmod=zmod)
+    prof = [(flare, hem + 0.022), (flare - 0.02, 0.11), (0.125, 0.17), (0.108, 0.22), (0.096, 0.27), (0.085, 0.305), (0.06, 0.33), (0.0, 0.34)]
+    prof = [(r, z) for r, z in prof if z >= hem + 0.022 or r == flare]
+    p.lathe(prof, 28, mat, body_weights(), rmod=rmod, zmod=zmod)
+    p.lathe([(0.072, 0.315), (0.08, 0.33), (0.055, 0.345)], 16, "team", "spine")  # collar
+
+
+def build_robe_long():
+    p = Part("robe-long")
+    robe_body(p, 0.05)
+    arm_parts(p, (0.03, 0.04, 0.052, 0.062))
+    return p
+
+
+def build_robe_cloak():
+    p = Part("robe-cloak")
+    robe_body(p, 0.055, flare=0.155, k=1.0)
+    arm_parts(p, (0.03, 0.038, 0.046, 0.054))
+    # cloak: an open sheet over the shoulders and back, hanging to the floor, lined in team colour
+    back = (math.pi / 2 - 2.1, math.pi / 2 + 2.1)  # centred on +Y (behind)
+    rmod = lambda a, z, r: r * (1 + 0.08 * math.sin(7 * a) * max(0, 1 - (z - 0.06) / 0.2))  # noqa: E731
+    prof = [(0.2, 0.055), (0.17, 0.12), (0.14, 0.2), (0.12, 0.27), (0.1, 0.32), (0.085, 0.345)]
+    p.lathe(prof, 20, "cloth-dark", body_weights(0.12, 0.3), rmod=rmod, arc=back)
+    p.lathe([(0.205, 0.05), (0.2, 0.06)], 20, "team", body_weights(0.12, 0.3), rmod=rmod, arc=back)
+    # a gathered hood at the neck
+    p.lathe([(0.075, 0.33), (0.1, 0.35), (0.095, 0.375), (0.07, 0.385)], 16, "cloth-dark", "spine", arc=(math.pi / 2 - 1.6, math.pi / 2 + 1.6))
+    p.blob((0, -0.085, 0.33), 0.016, "gold", "spine", segs=8, rings=5)  # clasp
+    return p
+
+
+def build_robe_belted():
+    p = Part("robe-belted")
+    # trousers to the boots, then a tunic-length robe
+    for s, x in (("L", 1), ("R", -1)):
+        p.lathe([(0.032, 0.06), (0.036, 0.13)], 8, "cloth-dark", f"foot.{s}", at=Matrix.Translation((0.055 * x, -0.03, 0)))
+    rmod, zmod = folds(7, 0.06, 0.008, 2.0)
+    p.lathe([(0.15, 0.115), (0.152, 0.135)], 24, "team", body_weights(), rmod=rmod)
+    p.lathe([(0.148, 0.135), (0.13, 0.17), (0.11, 0.22), (0.097, 0.27), (0.085, 0.305), (0.06, 0.33), (0.0, 0.34)], 24, "robe", body_weights(), rmod=rmod)
+    p.lathe([(0.072, 0.315), (0.08, 0.33), (0.055, 0.345)], 16, "team", "spine")
+    # belt, buckle and two pouches
+    p.lathe([(0.118, 0.19), (0.12, 0.215)], 24, "leather", body_weights())
+    p.blob((0, -0.12, 0.202), 0.02, "gold", "hips", scale=(1.2, 0.4, 1), segs=8, rings=4)
+    for x in (1, -1):
+        p.blob((0.1 * x, -0.07, 0.17), 0.03, "leather", "hips", scale=(0.8, 0.6, 1), segs=8, rings=6)
+        p.blob((0.1 * x, -0.085, 0.192), 0.012, "gold", "hips", segs=6, rings=4)
+    arm_parts(p, (0.028, 0.034, 0.038, 0.042), cuff_mat="leather")
+    return p
+
+
+PARTS = [build_base, build_head, build_hands, build_boots, build_body_male, build_body_female,
+         build_hat_pointed, build_hat_floppy, build_hat_mushroom, build_robe_long, build_robe_cloak, build_robe_belted]
 
 # ------------------------------------------------------------------------------------------- objects
 
@@ -154,26 +405,12 @@ if col.name not in bpy.context.scene.collection.children:
     bpy.context.scene.collection.children.link(col)
 for o in list(col.objects):
     bpy.data.objects.remove(o)
-
-me = bpy.data.meshes.get(NAME) or bpy.data.meshes.new(NAME)
-me.materials.clear()
-for m in MATS:
-    me.materials.append(m)
-bm.to_mesh(me)
-bm.free()
-me.calc_loop_triangles()
+for me in [m for m in bpy.data.meshes if m.users == 0]:
+    bpy.data.meshes.remove(me)
 
 arm_data = bpy.data.armatures.get(NAME + "-rig") or bpy.data.armatures.new(NAME + "-rig")
 rig = bpy.data.objects.new(NAME + "-rig", arm_data)
 col.objects.link(rig)
-mesh = bpy.data.objects.new(NAME, me)
-col.objects.link(mesh)
-for g in GROUPS:
-    mesh.vertex_groups.new(name=g)
-mesh.parent = rig
-mod = mesh.modifiers.new("rig", "ARMATURE")
-mod.object = rig
-
 bpy.context.view_layer.objects.active = rig
 for o in bpy.context.view_layer.objects:
     o.select_set(o == rig)
@@ -188,6 +425,26 @@ for name, (h, t, parent) in BONES.items():
 bpy.ops.object.mode_set(mode="OBJECT")
 for pb in rig.pose.bones:
     pb.rotation_mode = "QUATERNION"
+
+TRIS = {}
+for build in PARTS:
+    part = build()
+    bmesh.ops.recalc_face_normals(part.bm, faces=part.bm.faces)
+    for f in part.bm.faces:
+        f.smooth = True
+    me = bpy.data.meshes.new(part.name)
+    for m in MATS:
+        me.materials.append(m)
+    part.bm.to_mesh(me)
+    part.bm.free()
+    me.calc_loop_triangles()
+    TRIS[part.name] = len(me.loop_triangles)
+    ob = bpy.data.objects.new(part.name, me)
+    col.objects.link(ob)
+    for g in GROUPS:
+        ob.vertex_groups.new(name=g)
+    ob.parent = rig
+    ob.modifiers.new("rig", "ARMATURE").object = rig
 
 # ---------------------------------------------------------------------------------------------- clips
 # Each clip: (frames, loop, {frame: {bone: spec}}). spec keys: r = rotation in degrees about armature
@@ -347,4 +604,8 @@ for pb in rig.pose.bones:
     apply(pb, {})
 
 bpy.context.scene.render.fps = FPS
-result = {"tris": len(me.loop_triangles), "bones": len(BONES), "clips": len(CLIPS), "verts": len(me.vertices)}
+
+SLOTS = {"body": ["male", "female"], "hat": ["pointed", "floppy", "mushroom"], "robe": ["long", "cloak", "belted"]}
+shared = sum(TRIS[n] for n in ("base", "head", "hands", "boots"))
+worst = shared + sum(max(TRIS[f"{s}-{v}"] for v in vs) for s, vs in SLOTS.items())
+result = {"tris": TRIS, "worst_combo": worst, "bones": len(BONES), "clips": len(CLIPS)}

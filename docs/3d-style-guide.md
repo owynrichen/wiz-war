@@ -40,6 +40,16 @@ on the printed sector boards, lit by a warm lamp.
 - **Wizards** are tabletop miniatures, about 0.8 squares tall, on a round
   base 0.6 squares across. The base and robe trim are `team` coloured. Make
   them readable from above: a big hat and a clear silhouette.
+- **The wizard is a kit:** one model (`wizard.glb`, built by
+  `tools/blender/wizard.py`), one rig and one set of clips, with
+  interchangeable parts as separate meshes named `<slot>-<variant>`
+  (`body-female`, `hat-floppy`, `robe-cloak`...). The game shows one variant
+  per slot, plus the shared parts (`base`, `head`, `hands`, `boots`). The
+  list lives in `data/art/wizard-kit.json`; `check-models` fails if a part is
+  missing from the model. Any one combination stays within the 8k triangle
+  budget. Proportions are chibi (about 2.5 heads tall), after painted
+  fantasy miniatures: crumpled hats, flowing beards, layered robes, and a
+  base with flagstones, grass and mushrooms.
 - **Transformed forms** (Big Man, Golem, Werewolf, Slime, Gnome, Mist) use the
   same base. Big Man and Golem may overhang it; Gnome is about half height;
   Mist is translucent.

@@ -4,15 +4,23 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { LOOPING, resolveClip, type Clip } from './animation';
+import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 
-export default function Gltf({ url, clip, tint, glow }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string] }) {
+// without a look, a kit model shows the first variant of each slot (never all of them at once)
+const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
+
+export default function Gltf({ url, clip, tint, glow, parts }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[] }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
   const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
+  const partsKey = (parts ?? FIRST_PARTS).join('|');
   const object = useMemo(() => {
     const o = cloneSkinned(scene);
+    const show = new Set(partsKey.split('|'));
     o.traverse((n) => {
+      // interchangeable parts (wizard kit): only the chosen variant of each slot is shown
+      if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
       const mesh = n as THREE.Mesh;
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
@@ -38,7 +46,7 @@ export default function Gltf({ url, clip, tint, glow }: { url: string; clip: Cli
       }
     });
     return o;
-  }, [scene, tint, front, back]);
+  }, [scene, tint, front, back, partsKey]);
   const { actions, ref } = useAnimations(animations, object);
   useEffect(() => {
     const name = resolveClip(Object.keys(actions), clip);
