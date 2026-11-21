@@ -47,3 +47,10 @@ bd close <id>         # Complete work
 - NEVER say "ready to push when you are" - YOU must push
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
+
+## Active Technologies
+- TypeScript 5 (Node 22 server, browser client), npm workspaces + engine (`@wizwar/engine`), server (Node `ws`), client (React 18, react-three-fiber, drei) (002-wizard-appearance-picker)
+- existing JSON file store for guests and matches (`packages/server/src/store.ts`) (002-wizard-appearance-picker)
+
+## Recent Changes
+- 002-wizard-appearance-picker: Added TypeScript 5 (Node 22 server, browser client), npm workspaces + engine (`@wizwar/engine`), server (Node `ws`), client (React 18, react-three-fiber, drei)
