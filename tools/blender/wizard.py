@@ -407,32 +407,47 @@ def build_robe_belted():
 
 
 # --- props (held) -----------------------------------------------------------------------------------------
-HAND_R = (-0.132, -0.02)
+# A prop is rigid on its hand bone. Each is built where it should be in its holding pose, then moved back to
+# the rest pose of the hand: p_rest = hand + R_hold^-1 (p_held - hand). The clips (see HOLD below) turn the
+# hand so that the prop ends up exactly there.
+HAND_R = Vector((-0.13, -0.01, 0.17))  # hand bone heads
+HAND_L = Vector((0.13, -0.01, 0.17))
+STAFF_TILT = 17  # degrees outward, so the top clears the widest hat brim
+
+
+def hold(p, hand, x_deg=0.0, y_deg=0.0):
+    """Move everything built so far from its holding pose back to the hand's rest pose."""
+    r = (Euler((math.radians(x_deg), math.radians(y_deg), 0), "XYZ").to_matrix()).inverted().to_4x4()
+    m = Matrix.Translation(hand) @ r @ Matrix.Translation(-hand)
+    bmesh.ops.transform(p.bm, matrix=m, verts=list(p.bm.verts))
 
 
 def staff_shaft(p, top):
+    """A twisted staff standing straight up through the right hand (tilted outward by hold())."""
+    x, y = HAND_R.x - 0.002, HAND_R.y - 0.01
     twist = lambda a, z, r: r * (1 + 0.25 * math.sin(3 * a + z * 40))  # noqa: E731
     sway = lambda z: (0.006 * math.sin(z * 22), 0.005 * math.cos(z * 17), 0)  # noqa: E731
-    p.lathe([(0.012, 0.055), (0.013, 0.2), (0.011, 0.4), (0.012, top)], 8, "wood", "hand.R", at=Matrix.Translation((*HAND_R, 0)), rmod=twist, path=sway, cap_bottom=True, cap_top=True)
+    p.lathe([(0.012, 0.055), (0.013, 0.2), (0.011, 0.4), (0.012, top)], 8, "wood", "hand.R", at=Matrix.Translation((x, y, 0)), rmod=twist, path=sway, cap_bottom=True, cap_top=True)
+    return x, y
 
 
 def build_prop_staff():
     p = Part("prop-staff")
-    x, y = HAND_R
-    staff_shaft(p, 0.6)
+    x, y = staff_shaft(p, 0.6)
     # three carved prongs curling up round an orb
     for k in range(3):
         a = k * 2 * math.pi / 3 + 0.4
         p.spike((x, y, 0.595), (x + 0.03 * math.cos(a), y + 0.03 * math.sin(a), 0.69), 0.01, "wood", "hand.R", segs=5, steps=4,
                 bend=(0.025 * math.cos(a), 0.025 * math.sin(a), -0.01))
     p.blob((x, y, 0.64), 0.03, "orb", "hand.R", segs=12, rings=8)
+    # leaning outward: rotating about Y by -tilt tips the top toward -X, away from the body
+    hold(p, HAND_R + Vector((0, 0, -0.025)), y_deg=STAFF_TILT)
     return p
 
 
 def build_prop_lantern():
     p = Part("prop-lantern")
-    x, y = HAND_R
-    staff_shaft(p, 0.6)
+    x, y = staff_shaft(p, 0.6)
     # a crook curling forward, with a lantern hanging from it
     p.spike((x, y, 0.595), (x, y - 0.09, 0.62), 0.011, "wood", "hand.R", segs=6, steps=5, bend=(0, 0, 0.05), r1=0.008)
     p.spike((x, y - 0.088, 0.615), (x, y - 0.088, 0.565), 0.003, "gold", "hand.R", segs=4, steps=1, r1=0.003)
@@ -441,29 +456,39 @@ def build_prop_lantern():
     p.lathe([(0.026, 0.555), (0.026, 0.51)], 4, "flame", "hand.R", at=box)
     p.lathe([(0.03, 0.51), (0.022, 0.503), (0.0, 0.5)], 4, "gold", "hand.R", at=box)
     for k in range(4):
-        a = k * math.pi / 2 + math.pi / 4
-        p.spike((x + 0.029 * math.cos(a + math.pi / 4), y - 0.088 + 0.029 * math.sin(a + math.pi / 4), 0.508), (x + 0.029 * math.cos(a + math.pi / 4), y - 0.088 + 0.029 * math.sin(a + math.pi / 4), 0.557), 0.004, "gold", "hand.R", segs=4, steps=1, r1=0.004)
+        a = k * math.pi / 2 + math.pi / 2
+        p.spike((x + 0.029 * math.cos(a), y - 0.088 + 0.029 * math.sin(a), 0.508), (x + 0.029 * math.cos(a), y - 0.088 + 0.029 * math.sin(a), 0.557), 0.004, "gold", "hand.R", segs=4, steps=1, r1=0.004)
+    hold(p, HAND_R + Vector((0, 0, -0.025)), y_deg=STAFF_TILT)
     return p
 
 
+# The flame and the book are held up in front of the chest: the left forearm raised forward (see HOLD), the
+# palm turned up. Built in that pose, relative to the hand, then moved back to rest.
 def build_prop_flame():
     p = Part("prop-flame")
-    cx, cy, cz = 0.135, -0.06, 0.185
-    p.blob((cx, cy, cz), 0.022, "flame", "hand.L", segs=10, rings=7)
+    c = HAND_L + Vector((0.0, -0.035, 0.045))  # just above the upturned palm
+    p.blob(c, 0.022, "flame", "hand.L", segs=10, rings=7)
     for k, (dx, dy, h) in enumerate(((0, 0, 0.075), (0.014, 0.006, 0.05), (-0.012, -0.008, 0.055), (0.004, -0.014, 0.045))):
-        p.spike((cx + dx * 0.5, cy + dy * 0.5, cz), (cx + dx, cy + dy, cz + h), 0.016, "flame", "hand.L", segs=7, steps=4, bend=(0.006 * (k - 1.5), 0, 0))
+        p.spike(c + Vector((dx * 0.5, dy * 0.5, 0)), c + Vector((dx, dy, h)), 0.016, "flame", "hand.L", segs=7, steps=4, bend=(0.006 * (k - 1.5), 0, 0))
+    hold(p, HAND_L, x_deg=HOLD["flame"][1])
     return p
 
 
 def build_prop_book():
     p = Part("prop-book")
-    cx, cy, cz = 0.152, -0.03, 0.15
-    w, d, h = 0.022, 0.075, 0.09  # thickness (x), width (y), height (z)
-    rect = lambda hw, hd: [(cx - hw, cy - hd), (cx + hw, cy - hd), (cx + hw, cy + hd), (cx - hw, cy + hd)]  # noqa: E731
-    p.prism(rect(w / 2, d / 2), cz - h / 2, cz + h / 2, "leather", "hand.L")
-    p.prism(rect(w / 2 - 0.004, d / 2 - 0.002), cz - h / 2 + 0.004, cz + h / 2 - 0.002, "page", "hand.L")
-    p.blob((cx + w / 2 + 0.002, cy, cz + 0.01), 0.012, "gold", "hand.L", scale=(0.3, 1, 1), segs=8, rings=4)  # clasp
+    c = HAND_L + Vector((-0.012, -0.045, 0.03))  # resting on the palm, in front of the belly
+    w, t, h = 0.08, 0.024, 0.095  # width (x), thickness (y), height (z)
+    rect = lambda hw, ht: [(c.x - hw, c.y - ht), (c.x + hw, c.y - ht), (c.x + hw, c.y + ht), (c.x - hw, c.y + ht)]  # noqa: E731
+    p.prism(rect(w / 2, t / 2), c.z - h / 2, c.z + h / 2, "leather", "hand.L")
+    p.prism(rect(w / 2 - 0.002, t / 2 - 0.003), c.z - h / 2 + 0.004, c.z + h / 2 + 0.002, "page", "hand.L")
+    p.blob((c.x, c.y - t / 2 - 0.002, c.z + 0.01), 0.012, "gold", "hand.L", scale=(1, 0.3, 1), segs=8, rings=4)  # clasp
+    hold(p, HAND_L, x_deg=HOLD["book"][1])
     return p
+
+
+# How each prop is held: (hand side, hand angle about X in the holding pose, forearm raise added to clips
+# that leave that arm down). Staffs stay upright (0); the flame and book sit on an upturned palm.
+HOLD = {"staff": ("R", 0, 0), "lantern": ("R", 0, 0), "flame": ("L", -80, -70), "book": ("L", -70, -60)}
 
 
 PARTS = [build_base, build_head, build_hands, build_boots, build_body_male, build_body_female,
@@ -638,7 +663,7 @@ CLIPS = {
 
 # Prop variants of clips (<clip>@<prop>). The staff and lantern are in the right hand, the flame and book in
 # the left. Unlisted clips play as usual with the prop simply held.
-staff_smash = {0: {}, 7: merge({"spine": R(r=(-12, 0, 0)), "staff": -50}, arms(-175, 0, -10, side="R"), arms(-150, 20, -20, side="L")),
+staff_smash = {0: {}, 7: merge({"spine": R(r=(-12, 0, -12)), "staff": -25}, arms(-125, 45, -10, side="R"), arms(-90, 20, -20, side="L")),
                12: merge({"spine": R(r=(22, 0, 0)), "hips": R(l=(0, -0.02, 0)), "staff": 75}, arms(-60, 0, 0, side="R"), arms(-50, 15, 0, side="L")),
                16: merge({"spine": R(r=(18, 0, 0)), "staff": 65}, arms(-55, side="R"), arms(-45, 10, side="L")), 24: {}}
 CLIPS.update({
@@ -663,19 +688,24 @@ CLIPS.update({
 # Held props stay upright: the holding hand cancels the arm's rotation, plus an optional extra tilt per pose
 # ("staff": degrees, + tips the top forward). Applied to the explicit prop clips above, and generated for
 # every other clip that lifts the holding arm a lot, so a staff or flame never turns upside down.
-UPRIGHT = {"staff": "R", "lantern": "R", "flame": "L"}
-
-
-def upright(keys, side):
+def held(keys, prop):
+    """A clip with a prop held: the holding hand turns so the prop keeps its holding angle (HOLD), whatever
+    the arm does; for the flame and book, an arm left hanging raises its forearm to hold the prop up."""
+    side, angle, raise_fore = HOLD[prop]
+    low = lift(keys, side) < 35
     out = {}
     for f, pose in keys.items():
         pose = {k: (dict(v) if isinstance(v, dict) else v) for k, v in pose.items()}
         extra = pose.pop("staff", 0)
+        if raise_fore and low:
+            fore = pose.setdefault(f"forearm.{side}", {})
+            fr = fore.get("r", (0, 0, 0))
+            fore["r"] = (fr[0] + raise_fore, fr[1], fr[2])
         ur = pose.get(f"upperarm.{side}", {}).get("r", (0, 0, 0))
         fr = pose.get(f"forearm.{side}", {}).get("r", (0, 0, 0))
         hand = pose.setdefault(f"hand.{side}", {})
         hr = hand.get("r", (0, 0, 0))
-        hand["r"] = (hr[0] - ur[0] - fr[0] + extra, hr[1] - ur[1] - fr[1], hr[2])
+        hand["r"] = (hr[0] + angle - ur[0] - fr[0] + extra, hr[1] - ur[1] - fr[1], hr[2])
         out[f] = pose
     return out
 
@@ -684,15 +714,15 @@ def lift(keys, side):
     return max((abs(p.get(f"upperarm.{side}", {}).get("r", (0, 0, 0))[0] + p.get(f"forearm.{side}", {}).get("r", (0, 0, 0))[0]) for p in keys.values()), default=0)
 
 
-for name in [n for n in CLIPS if "@" in n and n.split("@")[1] in UPRIGHT]:
+for name in [n for n in CLIPS if "@" in n]:
     frames, loop, keys = CLIPS[name]
-    CLIPS[name] = (frames, loop, upright(keys, UPRIGHT[name.split("@")[1]]))
+    CLIPS[name] = (frames, loop, held(keys, name.split("@")[1]))
 for name in [n for n in list(CLIPS) if "@" not in n]:
     frames, loop, keys = CLIPS[name]
-    for prop, side in UPRIGHT.items():
-        if f"{name}@{prop}" not in CLIPS and lift(keys, side) > 35:
-            CLIPS[f"{name}@{prop}"] = (frames, loop, upright(keys, side))
-
+    for prop, (side, angle, raise_fore) in HOLD.items():
+        # staffs only need their own clip when the arm moves a lot; a palm-held prop needs every clip
+        if f"{name}@{prop}" not in CLIPS and (raise_fore or lift(keys, side) > 35):
+            CLIPS[f"{name}@{prop}"] = (frames, loop, held(keys, prop))
 
 def apply(pb, spec):
     B = pb.bone.matrix_local.to_3x3()
