@@ -232,6 +232,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           case 'rename':
             manager.rename(guestId!, cleanName(msg.name) ?? '');
             return;
+          case 'look':
+            manager.setLook(guestId!, msg.look);
+            return;
           default:
             reply({ t: 'error', message: `Unknown message ${msg.t}` });
         }

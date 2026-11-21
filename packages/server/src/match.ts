@@ -1,7 +1,8 @@
-import { applyActionMut, listActions, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord } from '@wizwar/engine';
+import { applyActionMut, defaultLook, isValidLook, listActions, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
+import { ValidationError } from './security.js';
 
 export type Seat =
   | { kind: 'open' }
@@ -70,7 +71,7 @@ export interface MatchSummary {
 }
 
 export type ServerMessage =
-  | { t: 'welcome'; guestId: string; token: string; name: string; serverVersion?: string; clientVersion?: string | null }
+  | { t: 'welcome'; guestId: string; token: string; name: string; look: WizardLook; lookChosen: boolean; serverVersion?: string; clientVersion?: string | null }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null }
@@ -80,6 +81,8 @@ export interface Guest {
   id: string;
   token: string;
   name: string;
+  /** chosen wizard appearance (spec 002); absent until the guest chooses */
+  look?: WizardLook;
   matchId: string | null;
   lastSeen?: number;
 }
@@ -185,7 +188,7 @@ export class MatchManager {
 
   private persistGuests() {
     this.opts.store?.saveGuests(
-      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now() })),
+      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), ...(g.look ? { look: g.look } : {}) })),
     );
   }
 
@@ -193,7 +196,7 @@ export class MatchManager {
   private restore() {
     const { matches, guests } = this.opts.store!.load();
     for (const g of guests) {
-      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen };
+      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, ...(isValidLook(g.look) ? { look: g.look } : {}) };
       this.guests.set(g.id, guest);
       this.byToken.set(g.token, guest);
     }
@@ -269,7 +272,7 @@ export class MatchManager {
 
   /** Send welcome/lobby to a (re)connected guest and resume any match. */
   greet(g: Guest) {
-    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version, clientVersion: this.opts.clientVersion?.() ?? null });
+    this.welcome(g);
     this.sendLobby(g.id);
     if (g.matchId) {
       const m = this.matches.get(g.matchId);
@@ -278,11 +281,38 @@ export class MatchManager {
     }
   }
 
+  private welcome(g: Guest) {
+    this.opts.send(g.id, {
+      t: 'welcome',
+      guestId: g.id,
+      token: g.token,
+      name: g.name,
+      look: this.lookOf(g),
+      lookChosen: !!g.look,
+      serverVersion: this.opts.version,
+      clientVersion: this.opts.clientVersion?.() ?? null,
+    });
+  }
+
+  /** A guest's look: their choice, or the stable default for their identity. */
+  lookOf(g: Guest): WizardLook {
+    return g.look ?? defaultLook(g.id);
+  }
+
+  /** Save a guest's chosen look (spec 002). Anything but exactly one known option per slot is rejected. */
+  setLook(guestId: string, look: unknown) {
+    const g = this.mustGuest(guestId);
+    if (!isValidLook(look)) throw new ValidationError('Unknown appearance option');
+    g.look = { body: look.body, hat: look.hat, robe: look.robe, prop: look.prop };
+    this.persistGuests();
+    this.welcome(g);
+  }
+
   rename(guestId: string, name: string) {
     const g = this.mustGuest(guestId);
     g.name = (name || g.name).slice(0, 24);
     this.persistGuests();
-    this.opts.send(g.id, { t: 'welcome', guestId: g.id, token: g.token, name: g.name, serverVersion: this.opts.version, clientVersion: this.opts.clientVersion?.() ?? null });
+    this.welcome(g);
   }
 
   disconnect(guestId: string) {
