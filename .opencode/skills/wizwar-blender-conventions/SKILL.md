@@ -21,6 +21,7 @@ Blender runs on a separate Windows PC, reached through the `blendermcp` MCP serv
 - 1 Blender unit = 1 board square. Origin at the centre of the base, at floor level. Blender is Z-up; the glTF exporter converts to +Y up. Model facing -Y in Blender (exports as +Z forward).
 - Asset ids come from `tools/art-manifest.ts` (for example `wizard`, `wall`, `trap-booby-trap`, `item-<card>`, `dropped-item`). Check the id in `data/art/manifest.json` before starting. One collection per asset, named with the id.
 - Any surface that shows player colour uses a material named exactly `team`, left a neutral light base colour. The client tints it. Never bake player colours into textures.
+- Sector glow (cracks along printed walls and similar) uses a material named exactly `sector-glow`: white base and white emission. The client tints it with the sector's colour.
 
 ## Colours
 
