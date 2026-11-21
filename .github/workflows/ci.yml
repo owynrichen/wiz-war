@@ -185,6 +185,9 @@ jobs:
       - name: Library
         run: BASE=http://localhost:3000 node packages/client/e2e/library.mjs
 
+      - name: Wizard appearance (spec 002)
+        run: BASE=http://localhost:3000 node packages/client/e2e/look.mjs
+
       - name: Server log
         if: always()
         run: cat server.log

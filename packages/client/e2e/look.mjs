@@ -1,0 +1,76 @@
+// Wizard appearance (spec 002): choose a look in the lobby, start a match with a second player, and check
+// that both players' clients receive both looks in the game state and that the 3D view renders without errors.
+// Usage: BASE=http://localhost:3000 node e2e/look.mjs
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const errors = [];
+
+async function player(name) {
+  const context = await browser.newContext({ viewport: { width: 1300, height: 900 } });
+  const page = await context.newPage();
+  const states = [];
+  page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+  page.on('websocket', (ws) =>
+    ws.on('framereceived', (f) => {
+      try {
+        const msg = JSON.parse(f.payload);
+        if (msg.t === 'state') states.push(msg.view);
+      } catch {}
+    }),
+  );
+  await page.goto(base);
+  await page.getByLabel('Name', { exact: true }).fill(name);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  return { page, states };
+}
+
+async function choose(page, look) {
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  for (const [slot, value] of Object.entries(look)) await page.getByRole('group', { name: slot, exact: true }).getByRole('button', { name: value, exact: true }).click();
+  await page.waitForFunction((l) => document.querySelector('.look-picker [aria-live]')?.textContent?.includes(l), `${look.Body}, ${look.Hat} hat`);
+  await page.getByRole('button', { name: 'Done' }).click();
+}
+
+try {
+  const ann = await player('Ann');
+  const bo = await player('Bo');
+  await choose(ann.page, { Body: 'female', Hat: 'mushroom', Robe: 'cloak', 'Held item': 'lantern' });
+  await choose(bo.page, { Body: 'male', Hat: 'floppy', Robe: 'belted', 'Held item': 'book' });
+  // the choice survives a reload
+  await ann.page.reload();
+  await ann.page.getByRole('button', { name: 'Appearance' }).click();
+  const kept = await ann.page.locator('.look-picker [aria-live]').innerText();
+  if (!kept.includes('female, mushroom hat, cloak robe, lantern')) errors.push(`look not kept after reload: ${kept}`);
+  await ann.page.getByRole('button', { name: 'Done' }).click();
+
+  await ann.page.getByRole('button', { name: 'Create match' }).click();
+  await ann.page.getByText('Start match').waitFor();
+  await bo.page.getByRole('button', { name: /^Join/ }).first().click();
+  await bo.page.getByText('Waiting').first().waitFor().catch(() => {});
+  await ann.page.getByRole('button', { name: 'Start match' }).click();
+  await ann.page.locator('svg.board').waitFor();
+  await bo.page.locator('svg.board').waitFor();
+  await ann.page.waitForTimeout(1000);
+
+  for (const [who, p] of [
+    ['Ann', ann],
+    ['Bo', bo],
+  ]) {
+    const view = p.states.at(-1);
+    const byName = Object.fromEntries((view?.players ?? []).map((x) => [x.name, x.look]));
+    if (byName.Ann?.hat !== 'mushroom' || byName.Ann?.prop !== 'lantern') errors.push(`${who} sees Ann as ${JSON.stringify(byName.Ann)}`);
+    if (byName.Bo?.hat !== 'floppy' || byName.Bo?.prop !== 'book') errors.push(`${who} sees Bo as ${JSON.stringify(byName.Bo)}`);
+    if ((view?.players ?? []).some((x) => !x.look)) errors.push(`${who}: a seat has no look`);
+  }
+
+  await ann.page.getByRole('button', { name: '3D', exact: true }).click();
+  await ann.page.locator('canvas').first().waitFor({ timeout: 20000 });
+  await ann.page.waitForTimeout(3000);
+} catch (e) {
+  errors.push(e.message);
+}
+console.log(JSON.stringify({ errors }));
+await browser.close();
+process.exit(errors.length ? 1 : 0);
