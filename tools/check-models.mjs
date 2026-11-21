@@ -1,5 +1,6 @@
 // 3D model budgets and manifest sanity (wiz-war-8ew.2): every model listed in data/art/manifest.json must
 // exist, be a glTF binary, and stay within its size budget. Usage: node tools/check-models.mjs
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -41,6 +42,9 @@ for (const e of entries) {
   }
   const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id] ?? BUDGET.default;
   if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);
+  // the client adds ?v=<rev> to the URL; a stale rev would let browsers keep an old copy cached
+  const rev = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+  if (e.rev !== rev) bad(`${e.id}: manifest rev ${e.rev ?? '(none)'} doesn't match the file (${rev}); run npm run art:manifest`);
 }
 const modeled = entries.filter((e) => e.model).length;
 console.log(`${failed ? '✗' : '✓'} 3D models: ${modeled}/${entries.length} modeled (others use stand-ins), ${(total / KB).toFixed(0)} KB total (budget ${TOTAL / KB} KB)`);

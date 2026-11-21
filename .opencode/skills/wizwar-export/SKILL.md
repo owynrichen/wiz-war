@@ -44,6 +44,8 @@ node tools/check-models.mjs
 
 Fix any budget or missing-clip failures in Blender and repeat.
 
+`art:sync` reruns `npm run art:manifest` after copying into `assets/`. That refreshes each entry's `rev` (a content hash the client adds as `?v=`, so browsers never keep a stale copy). If you copy files any other way, run `npm run art:manifest` yourself; `check-models` fails on a stale `rev`.
+
 ## 5. Manifest
 
 In `data/art/manifest.json`, set the entry for `<id>`: `"model": "assets/models/<id>.glb"`, `"source": "original"`, `"status": "in-review"`. Leave `approval` alone. `npm run art:manifest` keeps these values.

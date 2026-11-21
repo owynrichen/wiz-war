@@ -5,7 +5,7 @@
 // materials named "sector-glow" take the sector's glow colour ("sector-glow-a"/"-b": the front and back faces'
 // sectors), drawn additively as light.
 import { Component, lazy, Suspense, type ReactNode } from 'react';
-import { artFor } from '@wizwar/engine';
+import { artFor, artUrl } from '@wizwar/engine';
 
 const Gltf = lazy(() => import('./Gltf'));
 const GltfInstances = lazy(() => import('./GltfInstances'));
@@ -18,8 +18,8 @@ import type { Clip } from './animation';
 
 /** URL of the approved/in-review model for a manifest id, or null to use the stand-in. */
 export function modelUrl(id: string): string | null {
-  const m = artFor('model', id)?.model;
-  return m ? encodeURI(`/${m}`) : null;
+  const a = artFor('model', id);
+  return a?.model ? artUrl(a.model, a) : null;
 }
 
 class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

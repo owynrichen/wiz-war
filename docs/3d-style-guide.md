@@ -177,8 +177,9 @@ lives in `data/art/clips.json`, which both the game and the model check read.
    through `gltf-transform optimize`.
 2. Add it to `assets/models/` and set `model`, `source: "original"` and
    `status: "in-review"` on its manifest entry.
-3. `node tools/check-models.mjs` checks the file and its budget. The client
-   loads it lazily, and falls back to the procedural stand-in if it fails.
+3. `node tools/check-models.mjs` checks the file, its budget, and its `rev`
+   (content hash; `npm run art:manifest` writes it, and the client adds it to
+   the URL so an updated model is never served stale from a cache). The client loads it lazily, and falls back to the procedural stand-in if it fails.
 4. Review it in the Library (`/library`, for example `/library/wizards/wizard`, which plays every animation) and in the game (`?view=3d`) against this guide and the art review
    checklist. On approval, set `status: "approved"` and fill in `approval`.
    `npx tsx tools/art-check.ts --production` blocks a public release while
