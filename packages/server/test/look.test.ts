@@ -42,3 +42,53 @@ describe('wizard looks on the server (spec 002, US1)', () => {
     expect(m.guests.get(g.id)!.look).toEqual(LOOK);
   });
 });
+
+describe('wizard looks in matches (spec 002, US2)', () => {
+  const OTHER: WizardLook = { body: 'male', hat: 'floppy', robe: 'belted', prop: 'book' };
+  function started() {
+    const env = mgr();
+    const a = env.m.resolveGuest(undefined, 'Ann');
+    const b = env.m.resolveGuest(undefined, 'Bo');
+    env.m.setLook(a.id, LOOK);
+    const match = env.m.create(a.id, { maxPlayers: 3, aiFill: 'tactical' });
+    env.m.join(b.id, match.id);
+    return { ...env, a, b, match };
+  }
+
+  it('copies each player look onto their seat, and gives AI seats a stable look', () => {
+    const { m, a, b, match } = started();
+    const seats = m.summary(match).seats as any[];
+    expect(seats[0].look).toEqual(LOOK);
+    expect(seats[1].look).toEqual(defaultLook(b.id));
+    expect(seats[0].guestId).toBe(a.id);
+  });
+
+  it('fixes the looks into the match at start, for every viewer', () => {
+    const { m, a, b, match, last } = started();
+    m.start(a.id, match.id, 'seed-1');
+    for (const g of [a, b]) {
+      const players = last(g.id, 'state').view.players;
+      expect(players[0].look).toEqual(LOOK);
+      expect(players[1].look).toEqual(defaultLook(b.id));
+      expect(players[2].look).toBeDefined(); // the AI filled seat
+    }
+    const ai = last(a.id, 'state').view.players[2].look;
+    expect(last(b.id, 'state').view.players[2].look).toEqual(ai);
+  });
+
+  it('keeps the start-of-match look when a player changes theirs mid-match', () => {
+    const { m, a, match, last } = started();
+    m.start(a.id, match.id, 'seed-1');
+    m.setLook(a.id, OTHER);
+    expect(m.matches.get(match.id)!.state!.players[0].look).toEqual(LOOK);
+    expect((m.summary(match).seats as any[])[0].look).toEqual(LOOK);
+    expect(last(a.id, 'welcome').look).toEqual(OTHER);
+  });
+
+  it('records the looks in the match config, so replays show them', () => {
+    const { m, a, match } = started();
+    m.start(a.id, match.id, 'seed-1');
+    const cfg = m.matches.get(match.id)!.state!.config;
+    expect(cfg.players.map((p) => p.look?.hat)).toEqual([LOOK.hat, expect.any(String), expect.any(String)]);
+  });
+});

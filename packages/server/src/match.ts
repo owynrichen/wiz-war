@@ -1,4 +1,4 @@
-import { applyActionMut, defaultLook, isValidLook, listActions, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook } from '@wizwar/engine';
+import { applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
@@ -6,7 +6,7 @@ import { ValidationError } from './security.js';
 
 export type Seat =
   | { kind: 'open' }
-  | { kind: 'human'; guestId: string; name: string; connected: boolean; aiTakeover: boolean }
+  | { kind: 'human'; guestId: string; name: string; connected: boolean; aiTakeover: boolean; look?: WizardLook }
   | { kind: 'ai'; style: AIStyle; name: string };
 
 export interface MatchSettings {
@@ -133,14 +133,24 @@ export class MatchManager {
   }
 
   /** Engine config for a match (same in start, restore and replay). */
-  private configFor(settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
+  /** A seat's wizard look (spec 002): the player's choice, or for AI a stable look for this match and seat. */
+  private seatLook(matchId: string, s: Seat, i: number): WizardLook | undefined {
+    if (s.kind === 'human') return s.look;
+    if (s.kind === 'ai') return defaultLook(`${matchId}:${i}`);
+    return undefined;
+  }
+
+  private configFor(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
     return {
       seed,
       side: settings.side,
       schools: settings.schools ?? undefined,
       victoryPoints: settings.victoryPoints,
       options: settings.optionalRules ?? {},
-      players: seats.map((s, i) => ({ id: `s${i}`, name: s.kind === 'open' ? '?' : s.name })),
+      players: seats.map((s, i) => {
+        const look = this.seatLook(matchId, s, i);
+        return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
+      }),
     };
   }
 
@@ -155,7 +165,7 @@ export class MatchManager {
       name: m.settings.name,
       serverVersion: this.opts.version ?? 'unknown',
       createdAt: m.createdAt,
-      config: this.configFor(m.settings, m.seats, m.seed),
+      config: this.configFor(m.id, m.settings, m.seats, m.seed),
       seats: m.seats.map((s, i) => ({
         playerId: `s${i}`,
         name: s.kind === 'open' ? '?' : s.name,
@@ -202,7 +212,7 @@ export class MatchManager {
     }
     for (const rec of matches) {
       try {
-        const state = newGame(this.configFor(rec.settings, rec.seats, rec.seed));
+        const state = newGame(this.configFor(rec.id, rec.settings, rec.seats, rec.seed));
         for (const a of rec.actions) applyActionMut(state, a);
         const m: Match = {
           id: rec.id,
@@ -374,7 +384,10 @@ export class MatchManager {
       hostId: m.hostId,
       status: m.status,
       settings: m.settings,
-      seats: m.seats.map((s, i) => ({ ...s, playerId: `s${i}` })),
+      seats: m.seats.map((s, i) => {
+        const look = this.seatLook(m.id, s, i);
+        return { ...s, playerId: `s${i}`, ...(look ? { look } : {}) };
+      }),
       winner: m.state?.winner ?? null,
     };
   }
@@ -410,7 +423,7 @@ export class MatchManager {
       seed: null,
       actions: [],
     };
-    m.seats[0] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false };
+    m.seats[0] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false, look: sanitizeLook(this.lookOf(g), g.id) };
     g.matchId = m.id;
     this.matches.set(m.id, m);
     this.broadcast(m);
@@ -432,7 +445,7 @@ export class MatchManager {
     if (m.status !== 'lobby' || idx < 0) {
       m.spectators.add(g.id);
     } else {
-      m.seats[idx] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false };
+      m.seats[idx] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false, look: sanitizeLook(this.lookOf(g), g.id) };
     }
     this.broadcast(m);
     this.broadcastLobby();
@@ -509,7 +522,7 @@ export class MatchManager {
     if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError('Need at least 2 players');
     m.seats = seats.filter((s) => s.kind !== 'open');
     for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
-    m.state = newGame(this.configFor(m.settings, m.seats, seed));
+    m.state = newGame(this.configFor(m.id, m.settings, m.seats, seed));
     m.status = 'playing';
     m.seed = seed;
     m.actions = [];

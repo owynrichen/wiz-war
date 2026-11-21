@@ -28,10 +28,10 @@
 
 ## Phase 3: User Story 2 — everyone sees the looks in the match (P1) — beads: `wiz-war-8ew.21.3`
 
-- [ ] T012 [P] [US2] Write manager tests: seat copies the look on join; start freezes looks into the config; later changes don't affect a running match; AI seats get stable looks; replay config carries looks in packages/server/test/look.test.ts
-- [ ] T013 [US2] Add Seat.look (human copies guest look on join; sanitized) and pass looks into MatchConfig in configFor (AI: defaultLook(seed:index)) in packages/server/src/match.ts
-- [ ] T014 [US2] Render each wizard with view.players[i].look (fallback defaultLook) in packages/client/src/Board3D.tsx
-- [ ] T015 [US2] Write the e2e: choose a look, start a match, check the 3D wizard shows it, open the replay, in packages/client/e2e/look.mjs and add it to .github/workflows/ci.yml
+- [x] T012 [P] [US2] Write manager tests: seat copies the look on join; start freezes looks into the config; later changes don't affect a running match; AI seats get stable looks; replay config carries looks in packages/server/test/look.test.ts
+- [x] T013 [US2] Add Seat.look (human copies guest look on join; sanitized) and pass looks into MatchConfig in configFor (AI: defaultLook(seed:index)) in packages/server/src/match.ts
+- [x] T014 [US2] Render each wizard with view.players[i].look (fallback defaultLook) in packages/client/src/Board3D.tsx
+- [x] T015 [US2] Write the e2e: choose a look, start a match, check the 3D wizard shows it, open the replay, in packages/client/e2e/look.mjs and add it to .github/workflows/ci.yml
 
 **Checkpoint**: looks are visible to all and in replays (spec US2).
 

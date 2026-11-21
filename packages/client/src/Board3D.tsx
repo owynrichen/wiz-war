@@ -9,7 +9,7 @@ import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type Ga
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl } from './Model3D';
-import { defaultLook, lookParts } from './wizardLook';
+import { lookOf, lookParts } from './wizardLook';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
 import { Appear, Chest, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
@@ -471,7 +471,7 @@ function Wizard({
         id={form ? `form-${form.replace(/-(form|body)$/, '')}` : 'wizard'}
         tint={colorHex(p.color)}
         clip={clip}
-        parts={form ? undefined : lookParts(defaultLook(pid))}
+        parts={form ? undefined : lookParts(lookOf(p))}
         fallback={
           <StandInAnimator clip={clip} started={started}>
             <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
