@@ -51,8 +51,12 @@ await check('board sector and layout', async () => {
   await page.locator('.library-layout svg.board').waitFor({ timeout: 15000 });
 });
 await check('art filter', async () => {
+  // on the Board section, approved art is the three printed wall models (wiz-war-8ew.16)
   await page.getByLabel('Art status').selectOption('approved');
-  if ((await page.locator('.library-item').count()) !== 0) throw new Error('approved filter should be empty (no approved art yet)');
+  const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
+  const want = ['Printed wall,', 'cracked', 'broken'];
+  if ((await page.locator('.library-item').count()) !== 3 || want.some((w) => !approved.includes(w)))
+    throw new Error(`approved filter should list the three printed walls; got ${JSON.stringify(approved)}`);
   await page.getByLabel('Art status').selectOption('all');
 });
 await check('deep link', async () => {
