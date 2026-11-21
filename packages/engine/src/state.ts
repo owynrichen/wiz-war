@@ -118,6 +118,7 @@ export function createGame(config: MatchConfig): GameState {
     treasure: null,
     killVP: 0,
     transformation: null,
+    ...(p.look ? { look: { ...p.look } } : {}),
   }));
   for (const p of s.players) {
     s.turnsTaken[p.id] = 0;
