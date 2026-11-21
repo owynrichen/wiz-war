@@ -4,6 +4,8 @@
   "slots": {
     "body": ["male", "female"],
     "hat": ["pointed", "floppy", "mushroom"],
-    "robe": ["long", "cloak", "belted"]
-  }
+    "robe": ["long", "cloak", "belted"],
+    "prop": ["staff", "lantern", "flame", "book"]
+  },
+  "_clips": "Clips that change with the held prop are extra animations named <clip>@<prop> (cast@staff); the client plays them when that prop is shown, and the plain clip otherwise."
 }

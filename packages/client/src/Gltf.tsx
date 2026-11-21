@@ -48,9 +48,11 @@ export default function Gltf({ url, clip, tint, glow, parts }: { url: string; cl
     return o;
   }, [scene, tint, front, back, partsKey]);
   const { actions, ref } = useAnimations(animations, object);
+  // the held prop (wizard kit), whose clip variants (<clip>@<prop>) win over the plain clip
+  const prop = partsKey.split('|').find((p) => p.startsWith('prop-'))?.slice('prop-'.length);
   useEffect(() => {
     const name = resolveClip(Object.keys(actions), clip);
-    const action = actions[name];
+    const action = (prop && actions[`${name}@${prop}`]) || actions[name];
     if (!action) return;
     action.reset().fadeIn(0.2).play();
     if (!LOOPING.includes(name)) {
@@ -59,6 +61,6 @@ export default function Gltf({ url, clip, tint, glow, parts }: { url: string; cl
       action.clampWhenFinished = name === 'death';
     }
     return () => void action.fadeOut(0.2);
-  }, [actions, clip]);
+  }, [actions, clip, prop]);
   return <primitive ref={ref} object={object} />;
 }

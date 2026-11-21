@@ -3,7 +3,7 @@
 // slot; every shared part is always shown.
 import kit from '../../../data/art/wizard-kit.json';
 
-export type LookSlot = 'body' | 'hat' | 'robe';
+export type LookSlot = 'body' | 'hat' | 'robe' | 'prop';
 export type WizardLook = Record<LookSlot, string>;
 
 export const LOOK_SLOTS = Object.keys(kit.slots) as LookSlot[];
