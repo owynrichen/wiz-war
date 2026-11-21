@@ -1,6 +1,7 @@
 import { CARD_DEFS } from './data.js';
 import { handCount, handLimit, victoryPoints, baseSpeed } from './rules.js';
 import type { GameState, PlayerId } from './types.js';
+import type { WizardLook } from './look.js';
 
 export interface PlayerView {
   id: PlayerId;
@@ -20,6 +21,8 @@ export interface PlayerView {
   vp: number;
   transformation: string | null;
   baseSpeed: number;
+  /** cosmetic appearance (spec 002); absent in matches from before looks existed */
+  look?: WizardLook;
 }
 
 export interface GameView extends Omit<GameState, 'players' | 'deck' | 'rng'> {
@@ -53,6 +56,7 @@ export function viewFor(s: GameState, viewer: PlayerId | null, opts: { reveal?: 
       vp: victoryPoints(s, p),
       transformation: p.transformation,
       baseSpeed: baseSpeed(s, p),
+      ...(p.look ? { look: { ...p.look } } : {}),
     };
   });
   s.discard.forEach((c) => known.add(c));

@@ -7,10 +7,10 @@
 
 ## Phase 1: Foundational (shared look model) — beads: `wiz-war-8ew.21.1`
 
-- [ ] T001 [P] Write tests for look helpers (valid/invalid looks, stable defaults, per-slot sanitize, random always valid) in packages/engine/test/look.test.ts
-- [ ] T002 Implement WizardLook, LOOK_SLOTS, LOOK_OPTIONS, isValidLook, sanitizeLook, defaultLook, randomLook from data/art/wizard-kit.json in packages/engine/src/look.ts and export from packages/engine/src/index.ts
-- [ ] T003 Add optional `look` to PlayerConfig and PlayerState and copy it at setup in packages/engine/src/types.ts and packages/engine/src/setup.ts (views include it; rules ignore it)
-- [ ] T004 Make packages/client/src/wizardLook.ts re-export the engine helpers (keep part-name helpers) and update packages/client/test/wizardLook.test.ts
+- [x] T001 [P] Write tests for look helpers (valid/invalid looks, stable defaults, per-slot sanitize, random always valid) in packages/engine/test/look.test.ts
+- [x] T002 Implement WizardLook, LOOK_SLOTS, LOOK_OPTIONS, isValidLook, sanitizeLook, defaultLook, randomLook from data/art/wizard-kit.json in packages/engine/src/look.ts and export from packages/engine/src/index.ts
+- [x] T003 Add optional `look` to PlayerConfig and PlayerState and copy it at setup in packages/engine/src/types.ts and packages/engine/src/setup.ts (views include it; rules ignore it)
+- [x] T004 Make packages/client/src/wizardLook.ts re-export the engine helpers (keep part-name helpers) and update packages/client/test/wizardLook.test.ts
 
 **Checkpoint**: one shared option list and validation for engine, server and client.
 

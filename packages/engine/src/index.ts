@@ -15,6 +15,7 @@ export { viewFor, type GameView, type PlayerView } from './view.js';
 export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './rules.js';
 export { IMPLS, implKey, slug } from './registry.js';
 export { hashSeed } from './rng.js';
+export { defaultLook, isValidLook, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type LookSlot, type WizardLook } from './look.js';
 export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';
 
 /** Create a match and advance to the first player's Move and Cast phase. */

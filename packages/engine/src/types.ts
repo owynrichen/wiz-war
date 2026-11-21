@@ -1,4 +1,5 @@
 export type PlayerId = string;
+import type { WizardLook } from './look.js';
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
 
@@ -110,6 +111,8 @@ export interface Effect {
 export interface PlayerState {
   id: PlayerId;
   name: string;
+  /** cosmetic appearance from the match config; never read by the rules */
+  look?: WizardLook;
   color: string;
   seat: number;
   pos: Pos;
@@ -213,6 +216,8 @@ export interface GameEvent {
 export interface PlayerConfig {
   id: PlayerId;
   name: string;
+  /** the wizard's chosen appearance (cosmetic; spec 002) */
+  look?: WizardLook;
 }
 
 /** Optional rules from the rulebook (pp. 16-17). Giant Book of Spells = all schools in `schools`. */
