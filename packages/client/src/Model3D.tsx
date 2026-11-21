@@ -8,6 +8,10 @@ import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { artFor } from '@wizwar/engine';
 
 const Gltf = lazy(() => import('./Gltf'));
+const GltfInstances = lazy(() => import('./GltfInstances'));
+
+export type { Instance } from './GltfInstances';
+import type { Instance } from './GltfInstances';
 
 export type { Clip } from './animation';
 import type { Clip } from './animation';
@@ -39,6 +43,19 @@ export function Model({ id, fallback, clip = 'idle', tint, glow }: { id: string;
     <ModelBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
         <Gltf url={url} clip={clip} tint={tint} glow={glow} />
+      </Suspense>
+    </ModelBoundary>
+  );
+}
+
+/** Many copies of a static model in one draw call per part (instanced), or the fallback until it loads. */
+export function ModelInstances({ id, items, fallback }: { id: string; items: Instance[]; fallback: ReactNode }) {
+  const url = modelUrl(id);
+  if (!url || !items.length) return <>{fallback}</>;
+  return (
+    <ModelBoundary fallback={fallback}>
+      <Suspense fallback={fallback}>
+        <GltfInstances url={url} items={items} />
       </Suspense>
     </ModelBoundary>
   );
