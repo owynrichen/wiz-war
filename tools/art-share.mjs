@@ -1,0 +1,58 @@
+// Shared art folder between the Blender machine and this repo (data/art/share.json).
+// Usage:
+//   node tools/art-share.mjs paths              print both sides' paths as JSON
+//   node tools/art-share.mjs sync [kind] [--dry-run]   copy exports into the repo (kind: models, boards, cards, tokens)
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+
+const root = new URL('..', import.meta.url).pathname;
+const cfg = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
+const blenderRoot = process.env.WIZWAR_ART_SHARE_BLENDER ?? cfg.roots.blender;
+const devRoot = process.env.WIZWAR_ART_SHARE_DEV ?? cfg.roots.dev;
+
+/** Folder paths for one side. Blender paths use forward slashes, which Windows accepts. */
+function side(base) {
+  const top = `${base.replace(/[\\/]+$/, '')}/${cfg.folder}`;
+  return { root: top, ...Object.fromEntries(Object.entries(cfg.layout).map(([k, v]) => [k, `${top}/${v}`])) };
+}
+
+const [cmd = 'paths', ...rest] = process.argv.slice(2);
+const dry = rest.includes('--dry-run');
+const kinds = rest.filter((a) => !a.startsWith('--'));
+
+if (cmd === 'paths') {
+  console.log(JSON.stringify({ blender: side(blenderRoot), dev: side(devRoot) }, null, 2));
+} else if (cmd === 'sync') {
+  const dev = side(devRoot);
+  if (!existsSync(dev.root)) {
+    console.error(`✗ share not found at ${dev.root}; mount it or set WIZWAR_ART_SHARE_DEV`);
+    process.exit(1);
+  }
+  let copied = 0;
+  for (const kind of kinds.length ? kinds : Object.keys(cfg.sync)) {
+    const rule = cfg.sync[kind];
+    if (!rule) {
+      console.error(`✗ unknown kind "${kind}"`);
+      process.exit(1);
+    }
+    const from = dev[kind];
+    if (!existsSync(from)) continue;
+    const to = join(root, rule.to);
+    for (const name of readdirSync(from)) {
+      if (!rule.ext.includes(extname(name).toLowerCase())) continue;
+      const src = join(from, name);
+      const dst = join(to, name);
+      if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
+      console.log(`${dry ? '(dry run) ' : ''}${kind}: ${name} → ${rule.to}/`);
+      if (!dry) {
+        mkdirSync(to, { recursive: true });
+        copyFileSync(src, dst);
+      }
+      copied++;
+    }
+  }
+  console.log(`✓ ${copied} file(s) ${dry ? 'would be ' : ''}copied`);
+} else {
+  console.error(`✗ unknown command "${cmd}" (use paths or sync)`);
+  process.exit(1);
+}

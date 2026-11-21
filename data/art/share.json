@@ -1,0 +1,22 @@
+{
+  "_doc": "Shared art folder between the Blender machine and the dev machine (see .opencode/skills/wizwar-blender-conventions). Each side sees the same folder under its own root. Override a root with WIZWAR_ART_SHARE_BLENDER or WIZWAR_ART_SHARE_DEV.",
+  "folder": "wiz-war-art",
+  "roots": {
+    "blender": "Y:/",
+    "dev": "/Volumes/Shared"
+  },
+  "layout": {
+    "source": "source",
+    "models": "export/models",
+    "boards": "export/boards",
+    "cards": "export/cards",
+    "tokens": "export/tokens",
+    "review": "review"
+  },
+  "sync": {
+    "models": { "to": "assets/models", "ext": [".glb"] },
+    "boards": { "to": "assets/boards/original", "ext": [".png"] },
+    "cards": { "to": "assets/cards/original", "ext": [".png"] },
+    "tokens": { "to": "assets/tokens", "ext": [".svg", ".png"] }
+  }
+}
