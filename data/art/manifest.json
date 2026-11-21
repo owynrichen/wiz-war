@@ -1361,8 +1361,13 @@
       "image": null,
       "model": "assets/models/wizard.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-21",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Kit silhouette pass approved (wiz-war-8ew.18). Needs a later pass so it looks less blocky (smoother forms, see follow-up issue)."
+      },
       "rev": "227ef43999"
     },
     {
