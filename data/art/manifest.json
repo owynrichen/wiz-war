@@ -1359,10 +1359,11 @@
       "id": "wizard",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/wizard.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "447d92d38a"
     },
     {
       "id": "form-big-man",

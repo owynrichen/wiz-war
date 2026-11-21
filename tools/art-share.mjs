@@ -17,6 +17,11 @@ function side(base) {
   return { root: top, ...Object.fromEntries(Object.entries(cfg.layout).map(([k, v]) => [k, `${top}/${v}`])) };
 }
 
+/** Same contents? (Timestamps can't be trusted: the NAS clock may differ from this machine's.) */
+function same(a, b) {
+  return statSync(a).size === statSync(b).size && readFileSync(a).equals(readFileSync(b));
+}
+
 /** Relative paths of every file under `dir`, skipping dotfiles and Blender's .blend1 backups. */
 function walk(dir) {
   const out = [];
@@ -55,7 +60,7 @@ if (cmd === 'paths') {
       if (rule.skip?.some((s) => name.toLowerCase().endsWith(s))) continue;
       const src = join(from, name);
       const dst = join(to, name);
-      if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
+      if (existsSync(dst) && same(src, dst)) continue;
       console.log(`${dry ? '(dry run) ' : ''}${kind}: ${name} → ${rule.to}/`);
       if (!dry) {
         mkdirSync(dirname(dst), { recursive: true });
