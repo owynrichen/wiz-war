@@ -1364,9 +1364,9 @@
       "id": "wall",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
+      "model": "assets/models/wall.glb",
+      "source": "original",
+      "status": "in-review",
       "approval": null
     },
     {
