@@ -13,3 +13,4 @@ specs
 tools
 *.md
 !packages/**/*.md
+art-source

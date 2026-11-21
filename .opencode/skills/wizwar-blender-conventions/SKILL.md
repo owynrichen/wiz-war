@@ -15,6 +15,7 @@ Blender runs on a separate Windows PC, reached through the `blendermcp` MCP serv
 - Layout: `source/` for `.blend` files, `export/{models,boards,cards,tokens}/` for deliverables, `review/` for screenshots and renders.
 - `npm run art:sync [-- kind] [--dry-run]` copies newer exports into the repo. If it says the share is missing, ask the user to mount it (Finder → Go → Connect to Server) or set `WIZWAR_ART_SHARE_DEV`.
 - Save every asset as `source/<id>.blend` so work survives between sessions.
+- Record sources in the repo: `npm run art:sync -- source` copies `source/` into `art-source/`, which Git LFS stores (`.gitattributes`). Commit it with the asset's export. On a fresh clone, run `git lfs install --local`; if the beads `pre-push` hook blocks that, add `git lfs pre-push "$@"` to the hook by hand, before the beads section, replaying stdin as `.git/hooks/pre-push` does in the main checkout.
 
 ## Units, orientation, naming
 
