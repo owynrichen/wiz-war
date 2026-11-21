@@ -35,3 +35,14 @@
   choices. The constitution's security and performance notes are included as requirements.
 - Defaults chosen without asking (see Assumptions): looks are part of the player profile like the name; colour
   stays seat-assigned; hair colour is out of scope.
+
+## Security review (T022, 2026-11-21)
+
+- [x] `look` is handled only after `auth` (the server answers "Authenticate first" otherwise).
+- [x] Payload size: covered by the WebSocket `maxPayload` (16 KB) in `packages/server/src/server.ts`.
+- [x] Rate: covered by the per-connection token bucket (`msgRate`/`msgBurst`).
+- [x] Validation: `isValidLook` accepts exactly the four slots with string values from `data/art/wizard-kit.json`;
+      anything else throws `ValidationError` ("Unknown appearance option") and leaves the stored look unchanged
+      (`packages/server/test/look.test.ts`).
+- [x] Persistence: only validated looks are stored; on restore, stored looks are re-validated and dropped if invalid.
+- [x] No free text, so no injection or moderation risk; looks never reach rules, hidden information or the 2D view.
