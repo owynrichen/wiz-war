@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
-import { Model } from './Model3D';
+import { Model, modelUrl } from './Model3D';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
 import { Appear, Chest, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
@@ -182,8 +182,9 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
   return (
     <group position={g.center} {...handlers} onClick={highlighted ? onClick : undefined}>
       {body}
-      {/* cracks: notches along the top */}
+      {/* cracks: notches along the top, unless a damaged-wall model already shows them */}
       {e.cracks > 0 &&
+        !(e.kind === 'wall' && !e.createdBy && modelUrl('wall-cracked')) &&
         Array.from({ length: Math.min(e.cracks, 8) }, (_, i) => {
           const o = (i - (Math.min(e.cracks, 8) - 1) / 2) * 0.12;
           return (
@@ -1186,13 +1187,18 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
   const edges = Object.values(view.board.edges).filter((e) => e.kind !== 'open' || e.overlay || e.destroyed || highlights.has(`ed:${e.key}`));
+  // key, cracks and max cracks per printed wall, so damage changes rebuild the list
   const wallKeys = edges
     .filter((e) => e.kind === 'wall' && !e.createdBy)
-    .map((e) => e.key)
+    .map((e) => `${e.key}#${e.cracks}#${e.maxCracks ?? ''}`)
     .sort()
     .join('|');
   const printedWalls = useMemo<WallSpot[]>(
-    () => (wallKeys ? wallKeys.split('|') : []).map((key) => ({ key, ...edgeGeom(key) })),
+    () =>
+      (wallKeys ? wallKeys.split('|') : []).map((s) => {
+        const [key, cracks, max] = s.split('#');
+        return { key, ...edgeGeom(key), cracks: Number(cracks), maxCracks: max ? Number(max) : null };
+      }),
     [wallKeys],
   );
   const [preset, setPresetState] = useState<CameraPreset>(() => (localStorage.getItem(CAMERA_KEY) as CameraPreset) || 'angle');

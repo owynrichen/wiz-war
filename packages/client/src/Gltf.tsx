@@ -5,9 +5,11 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { LOOPING, resolveClip, type Clip } from './animation';
 
-export default function Gltf({ url, clip, tint, glow }: { url: string; clip: Clip; tint?: string; glow?: string }) {
+export default function Gltf({ url, clip, tint, glow }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string] }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
+  // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
+  const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
   const object = useMemo(() => {
     const o = cloneSkinned(scene);
     o.traverse((n) => {
@@ -20,15 +22,23 @@ export default function Gltf({ url, clip, tint, glow }: { url: string; clip: Cli
         mesh.material = mat.clone();
         (mesh.material as THREE.MeshStandardMaterial).color.set(tint);
       }
-      if (glow && mat?.name === 'sector-glow') {
+      if (mat?.name?.startsWith('sector-glow')) {
+        // light, not surface: added on top of what's behind it, so the uplight fades into the stone
         const m = mat.clone();
-        m.color.set(glow);
-        m.emissive.set(glow);
+        m.blending = THREE.AdditiveBlending;
+        m.depthWrite = false;
+        const colour = mat.name === 'sector-glow-b' ? back : front;
+        if (colour) {
+          m.color.set(colour);
+          m.emissive.set(colour);
+        }
         mesh.material = m;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
       }
     });
     return o;
-  }, [scene, tint, glow]);
+  }, [scene, tint, front, back]);
   const { actions, ref } = useAnimations(animations, object);
   useEffect(() => {
     const name = resolveClip(Object.keys(actions), clip);

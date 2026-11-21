@@ -1370,6 +1370,24 @@
       "approval": null
     },
     {
+      "id": "wall-cracked",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-cracked.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "wall-broken",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-broken.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
       "id": "created-wall",
       "kind": "model",
       "image": null,

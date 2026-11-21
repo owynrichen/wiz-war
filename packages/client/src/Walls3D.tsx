@@ -177,16 +177,40 @@ const SECTOR_GLOW: Record<string, string> = { red: '#ff3d2e', yellow: '#ffd23f',
 
 /** Glow colour of the sector a board point lies in (walls on a sector seam take either side's). */
 export function sectorGlowAt(board: Board, x: number, y: number): string {
+  return sectorGlowIn(board, x, y) ?? '#f3c96b';
+}
+
+function sectorGlowIn(board: Board, x: number, y: number): string | null {
   for (const s of board.sectors) {
     if (x >= s.origin.x && x <= s.origin.x + 5 && y >= s.origin.y && y <= s.origin.y + 5) return SECTOR_GLOW[s.sectorId.split('-')[0]] ?? '#f3c96b';
   }
-  return '#f3c96b';
+  return null;
+}
+
+/**
+ * Glow colours for the two faces of a wall: [front (+Z in the model), back]. Each face takes the colour of
+ * the sector it faces, so a wall between two sectors glows in both; an outer wall uses its inner side's.
+ */
+export function wallSideGlows(board: Board, w: Pick<WallSpot, 'center' | 'horizontal'>): [string, string] {
+  const [x, , z] = w.center;
+  // the model's +Z faces +z for horizontal walls and +x for vertical ones (turned a quarter about Y)
+  const front = w.horizontal ? sectorGlowIn(board, x, z + 0.5) : sectorGlowIn(board, x + 0.5, z);
+  const back = w.horizontal ? sectorGlowIn(board, x, z - 0.5) : sectorGlowIn(board, x - 0.5, z);
+  return [front ?? back ?? '#f3c96b', back ?? front ?? '#f3c96b'];
+}
+
+/** Model for a printed wall's damage: cracked below half its cracks, broken from half until it falls. */
+export function wallModelId(cracks = 0, maxCracks: number | null = null): 'wall' | 'wall-cracked' | 'wall-broken' {
+  if (cracks <= 0) return 'wall';
+  return maxCracks && cracks / maxCracks >= 0.5 ? 'wall-broken' : 'wall-cracked';
 }
 
 export interface WallSpot {
   key: string;
   center: [number, number, number];
   horizontal: boolean;
+  cracks?: number;
+  maxCracks?: number | null;
 }
 
 export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
@@ -224,11 +248,15 @@ export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board
   if (modelUrl('wall'))
     return (
       <group>
-        {walls.map((w) => (
-          <group key={w.key} position={[w.center[0], 0, w.center[2]]} rotation={[0, w.horizontal ? 0 : Math.PI / 2, 0]}>
-            <Model id="wall" fallback={null} glow={sectorGlowAt(board, w.center[0], w.center[2])} />
-          </group>
-        ))}
+        {walls.map((w) => {
+          const damaged = wallModelId(w.cracks, w.maxCracks);
+          const id = modelUrl(damaged) ? damaged : 'wall';
+          return (
+            <group key={w.key} position={[w.center[0], 0, w.center[2]]} rotation={[0, w.horizontal ? 0 : Math.PI / 2, 0]}>
+              <Model id={id} fallback={null} glow={wallSideGlows(board, w)} />
+            </group>
+          );
+        })}
       </group>
     );
   const n = Math.max(1, walls.length);

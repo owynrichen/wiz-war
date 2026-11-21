@@ -30,7 +30,10 @@ on the printed sector boards, lit by a warm lamp.
 - **Player colours** come from the game (`colorHex` in `Board.tsx`). Don't
   bake them into textures: name the material `team` and the client tints it.
 - **Sector glow** works the same way: name the glow material `sector-glow`
-  (white, emissive) and the client tints it with the sector's colour.
+  (white, emissive) and the client tints it with the sector's colour. A piece
+  with two faces that can sit between sectors (walls) uses `sector-glow-a`
+  for its front (+Z) and `sector-glow-b` for its back, and each takes the
+  colour of the sector it faces. Glow materials are drawn additively, as light.
 
 ## Miniatures and tokens
 
@@ -76,6 +79,11 @@ on the printed sector boards, lit by a warm lamp.
     faintly through the cracks along the base, matching the board art. Use a
     shared stone trim sheet, with a bevelled or crenellated top edge so they
     read from above.
+    Each face is uplit by the sector it faces: a glow strip along the base
+    and a panel whose light fades upward over the lower stones. Damage shows
+    before a wall falls: `wall-cracked` (1–2 of its 5 cracks: shifted and
+    chipped blocks, a little rubble) and `wall-broken` (3–4: missing top
+    stones, a rubble pile). All three are built by `tools/blender/wall.py`.
   - **Created walls** (Create Wall, Wall of Stone and similar): rougher, freshly
     conjured rock with faint runes glowing in the caster's school colour,
     clearly different from printed walls. Cracks show as real fissures, with

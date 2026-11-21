@@ -23,7 +23,16 @@ const FORM_OF: Record<string, string> = {
   'form-gnome': 'gnome-form',
   'form-mist': 'mist-body',
 };
-const BOARD = { width: 3, height: 3, sectors: [{ sectorId: 'blue-A', origin: { x: -1, y: -1 }, rotation: 0, ownerId: 'p0' }] } as never;
+// two sectors meeting along z = 0, so a wall at the origin glows blue on its front (+z) and red behind
+const BOARD = {
+  width: 3,
+  height: 3,
+  sectors: [
+    { sectorId: 'blue-A', origin: { x: -2, y: 0 }, rotation: 0, ownerId: 'p0' },
+    { sectorId: 'red-A', origin: { x: -2, y: -5 }, rotation: 0, ownerId: 'p1' },
+  ],
+} as never;
+const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
 
 function Piece({ piece, model, clip, started, color }: { piece: string; model?: string; clip: Clip; started: number; color: string }) {
   const tint = colorHex(color);
@@ -39,7 +48,8 @@ function Piece({ piece, model, clip, started, color }: { piece: string; model?: 
     if (piece === 'trap') return <TrapStandIn mine={false} real={false} />;
     if (piece === 'trap-booby-trap') return <TrapStandIn mine real />;
     if (piece === 'dust-cloud') return <DustCloud />;
-    if (piece === 'wall') return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true }]} board={BOARD} />;
+    if (piece in WALL_CRACKS)
+      return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece], maxCracks: 5 }]} board={BOARD} />;
     if (piece === 'created-wall') return <CreatedWall horizontal />;
     if (piece === 'column') return <Columns points={[[0, 0]]} />;
     if (piece === 'door') return <Door horizontal open={clip === 'open-door'} sealed={clip === 'cast'} />;
@@ -64,6 +74,8 @@ function Piece({ piece, model, clip, started, color }: { piece: string; model?: 
       );
     return <ObjectStandIn kind={piece === 'dropped-item' ? 'item' : piece} />;
   })();
+  // printed walls pick their own damage model and sector glows
+  if (model && piece in WALL_CRACKS) return standIn;
   return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} /> : standIn;
 }
 
