@@ -5,7 +5,7 @@ import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { artFor, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
+import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl } from './Model3D';
@@ -120,7 +120,7 @@ function useTexture(url: string): THREE.Texture | null {
 
 function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x: number; y: number }; rotation: number }) {
   const [color, side] = sectorId.split('-');
-  const url = encodeURI(`/${artFor('board', sectorId)?.image ?? `assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`}`);
+  const url = artUrl(artFor('board', sectorId)?.image ?? `assets/boards/${color} ${side === 'A' ? 'front' : 'back'}.png`, artFor('board', sectorId));
   const tex = useTexture(url);
   return (
     // a thick board tile: printed top, dark pressed-board edges
@@ -923,7 +923,7 @@ const CARD_H = 0.87;
 
 export function cardImageUrl(defId: string): string | null {
   const def = CARD_DEFS[defId];
-  return def ? encodeURI(`/${artFor('card', def.id)?.image ?? def.images[0]}`) : null;
+  return def ? artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id)) : null;
 }
 
 function TableCard({ url, label, tokens, position, rotation }: { url: string; label: string; tokens: number | null | undefined; position: [number, number, number]; rotation: number }) {

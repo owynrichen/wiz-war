@@ -2,6 +2,7 @@
 // Usage:
 //   node tools/art-share.mjs paths              print both sides' paths as JSON
 //   node tools/art-share.mjs sync [kind] [--dry-run]   copy into the repo (kind: source, models, boards, cards, tokens)
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, dirname, join, relative } from 'node:path';
 
@@ -39,6 +40,7 @@ if (cmd === 'paths') {
     process.exit(1);
   }
   let copied = 0;
+  let assetsChanged = false;
   for (const kind of kinds.length ? kinds : Object.keys(cfg.sync)) {
     const rule = cfg.sync[kind];
     if (!rule) {
@@ -60,9 +62,12 @@ if (cmd === 'paths') {
         copyFileSync(src, dst);
       }
       copied++;
+      if (kind !== 'source') assetsChanged = true;
     }
   }
   console.log(`✓ ${copied} file(s) ${dry ? 'would be ' : ''}copied`);
+  // new or changed art needs fresh content hashes in the manifest (cache busting)
+  if (assetsChanged && !dry) execFileSync('npx', ['tsx', 'tools/art-manifest.ts'], { cwd: root, stdio: 'inherit' });
 } else {
   console.error(`✗ unknown command "${cmd}" (use paths or sync)`);
   process.exit(1);

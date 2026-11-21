@@ -1,6 +1,7 @@
 // Generates/updates data/art/manifest.json from the card and board data.
 // Existing entries keep their source/status/approval; new items start as placeholders.
 // Usage: npx tsx tools/art-manifest.ts
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../scripts/version.mjs';
@@ -13,6 +14,12 @@ interface Entry {
   source: 'scan' | 'procedural' | 'original';
   status: 'placeholder' | 'in-review' | 'approved';
   approval: unknown;
+  rev?: string;
+}
+
+/** Short content hash of an art file (also checked by tools/check-models.mjs). */
+export function artRev(file: string): string {
+  return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
 }
 
 const file = join(REPO_ROOT, 'data/art/manifest.json');
@@ -55,6 +62,14 @@ for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism
 }
 MODELS.push(...TRAP_CARDS.map((t) => `trap-${t}`));
 for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
+
+// content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
+for (const e of fresh) {
+  const path = e.model ?? e.image;
+  const abs = path ? join(REPO_ROOT, path) : null;
+  if (abs && existsSync(abs)) e.rev = artRev(abs);
+  else delete e.rev;
+}
 
 mkdirSync(join(REPO_ROOT, 'data/art'), { recursive: true });
 writeFileSync(file, JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n');

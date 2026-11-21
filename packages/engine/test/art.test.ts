@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_CARDS, SECTORS } from '../src/data.js';
-import { ART_MANIFEST, artFor, artReleaseProblems, type ArtManifest } from '../src/art.js';
+import { ART_MANIFEST, artFor, artReleaseProblems, artUrl, type ArtEntry, type ArtManifest } from '../src/art.js';
 
 const ROOT = join(__dirname, '../../..');
 
@@ -25,7 +25,21 @@ describe('art manifest', () => {
       ],
     };
     expect(artReleaseProblems(m)).toEqual(['card:a still uses a scanned image', 'card:b is not approved']);
-    expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length); // nothing approved yet
+    // only approved, original art (with a real model, for models) is release-ready
+    const ready = ART_MANIFEST.entries.filter((e) => e.source === 'original' && e.status === 'approved' && e.approval && (e.kind !== 'model' || e.model));
+    expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length - ready.length);
+    expect(ready.map((e) => e.id)).toEqual(expect.arrayContaining(['wall', 'wall-cracked', 'wall-broken']));
+  });
+
+  it('tags art URLs with their content hash, so updated files bypass caches', () => {
+    const e = (x: Partial<ArtEntry>): ArtEntry => ({ id: 'x', kind: 'model', image: null, source: 'original', status: 'approved', approval: null, ...x });
+    expect(artUrl('assets/models/wall.glb', e({ model: 'assets/models/wall.glb', rev: 'abc123' }))).toBe('/assets/models/wall.glb?v=abc123');
+    expect(artUrl('assets/boards/red front.png')).toBe('/assets/boards/red%20front.png');
+    expect(artUrl('assets/cards/a.png', e({ kind: 'card', image: 'assets/cards/a.png' }))).toBe('/assets/cards/a.png');
+    // never another file's hash (a fallback path)
+    expect(artUrl('assets/cards/b.png', e({ kind: 'card', image: 'assets/cards/a.png', rev: 'abc123' }))).toBe('/assets/cards/b.png');
+    // every tracked model carries a hash
+    for (const m of ART_MANIFEST.entries.filter((x) => x.model)) expect(m.rev, m.id).toMatch(/^[0-9a-f]{10}$/);
   });
 
   it('has a model entry for every item card and trap card (wiz-war-8ew.13)', () => {
