@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
 
 type Board = GameView['board'];
-import { Model, modelUrl } from './Model3D';
+import { Model, ModelInstances, modelUrl, type Instance } from './Model3D';
 
 export const WALL_H = 0.42;
 export const WALL_T = 0.12;
@@ -245,18 +245,25 @@ export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board
     g.scale(1, 1, 1);
     return g;
   }, [len]);
+  // with models: walls grouped by damage model, each group instanced (one draw call per model part)
+  const groups = useMemo(() => {
+    const out = new Map<string, Instance[]>();
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+    for (const w of walls) {
+      const damaged = wallModelId(w.cracks, w.maxCracks);
+      const id = modelUrl(damaged) ? damaged : 'wall';
+      const [front, back] = wallSideGlows(board, w);
+      const matrix = new THREE.Matrix4().compose(new THREE.Vector3(w.center[0], 0, w.center[2]), w.horizontal ? new THREE.Quaternion() : turn, new THREE.Vector3(1, 1, 1));
+      out.set(id, [...(out.get(id) ?? []), { matrix, front, back }]);
+    }
+    return [...out];
+  }, [walls, board]);
   if (modelUrl('wall'))
     return (
       <group>
-        {walls.map((w) => {
-          const damaged = wallModelId(w.cracks, w.maxCracks);
-          const id = modelUrl(damaged) ? damaged : 'wall';
-          return (
-            <group key={w.key} position={[w.center[0], 0, w.center[2]]} rotation={[0, w.horizontal ? 0 : Math.PI / 2, 0]}>
-              <Model id={id} fallback={null} glow={wallSideGlows(board, w)} />
-            </group>
-          );
-        })}
+        {groups.map(([id, items]) => (
+          <ModelInstances key={id} id={id} items={items} fallback={null} />
+        ))}
       </group>
     );
   const n = Math.max(1, walls.length);
