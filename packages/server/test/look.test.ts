@@ -92,3 +92,17 @@ describe('wizard looks in matches (spec 002, US2)', () => {
     expect(cfg.players.map((p) => p.look?.hat)).toEqual([LOOK.hat, expect.any(String), expect.any(String)]);
   });
 });
+
+describe('changing looks in the waiting room (spec 002, US4)', () => {
+  it('updates the seat and tells everyone in the room', () => {
+    const env = mgr();
+    const a = env.m.resolveGuest(undefined, 'Ann');
+    const b = env.m.resolveGuest(undefined, 'Bo');
+    const match = env.m.create(a.id, { maxPlayers: 2, aiFill: null });
+    env.m.join(b.id, match.id);
+    const NEW: WizardLook = { body: 'male', hat: 'pointed', robe: 'long', prop: 'flame' };
+    env.m.setLook(b.id, NEW);
+    expect((env.last(a.id, 'match').match.seats as any[])[1].look).toEqual(NEW);
+    expect((env.last(b.id, 'match').match.seats as any[])[1].look).toEqual(NEW);
+  });
+});

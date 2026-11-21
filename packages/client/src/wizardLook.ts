@@ -21,3 +21,15 @@ export function lookParts(look: WizardLook): string[] {
 export function lookOf(p: { id: string; look?: WizardLook }): WizardLook {
   return p.look ?? defaultLook(p.id);
 }
+
+/** A look with one part changed. */
+export function withSlot(look: WizardLook, slot: LookSlot, value: string): WizardLook {
+  return { ...look, [slot]: value };
+}
+
+export const SLOT_LABEL: Record<LookSlot, string> = { body: 'Body', hat: 'Hat', robe: 'Robe', prop: 'Held item' };
+
+/** A short description of a look, e.g. "female, mushroom hat, cloak robe, lantern". */
+export function describeLook(l: WizardLook): string {
+  return `${l.body}, ${l.hat} hat, ${l.robe} robe, ${l.prop}`;
+}

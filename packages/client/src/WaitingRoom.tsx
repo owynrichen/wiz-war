@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Api, St } from './App';
 import { SCHOOLS } from './Lobby';
+import { describeLook } from './wizardLook';
+
+const LookPicker = lazy(() => import('./LookPicker'));
 
 const OPTIONAL_RULES = [
   ['unclutteredMinds', 'Uncluttered Minds', 'maintained spells do not count against your hand size'],
@@ -23,6 +26,8 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
   const set = (patch: Record<string, unknown>) => api.configure(m.id, { settings: patch });
   const link = `${location.origin}/?join=${m.id}`;
   const [picked, setPicked] = useState<string[]>(s.schools ?? []);
+  const [picking, setPicking] = useState(false);
+  const mySeat = m.seats.findIndex((x) => x.kind === 'human' && x.guestId === st.guestId);
   useEffect(() => setPicked(s.schools ?? []), [s.schools?.join()]);
 
   return (
@@ -43,6 +48,12 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
               {seat.kind === 'human' && (
                 <span>
                   {seat.name} {seat.guestId === m.hostId && <em className="muted">(host)</em>} {seat.guestId === st.guestId && <em className="muted">(you)</em>}
+                  {seat.look && <span className="muted small"> · {describeLook(seat.look)}</span>}
+                  {seat.guestId === st.guestId && (
+                    <button type="button" className="small" aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
+                      Change look
+                    </button>
+                  )}
                 </span>
               )}
               {seat.kind !== 'human' && host && (
@@ -60,6 +71,11 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
             </li>
           ))}
         </ul>
+        {picking && mySeat >= 0 && st.look && (
+          <Suspense fallback={<p className="muted small">Loading the picker…</p>}>
+            <LookPicker look={m.seats[mySeat].look ?? st.look} onChange={api.setLook} onClose={() => setPicking(false)} />
+          </Suspense>
+        )}
 
         <h3>Rules</h3>
         <div className="grid2">

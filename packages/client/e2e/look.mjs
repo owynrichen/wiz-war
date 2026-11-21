@@ -49,6 +49,15 @@ try {
   await ann.page.getByText('Start match').waitFor();
   await bo.page.getByRole('button', { name: /^Join/ }).first().click();
   await bo.page.getByText('Waiting').first().waitFor().catch(() => {});
+  // US4: Bo changes look in the waiting room (Randomise, then a fixed choice); Ann sees it within 2 s
+  await bo.page.getByRole('button', { name: 'Change look' }).click();
+  await bo.page.getByRole('button', { name: 'Randomise' }).click();
+  await bo.page.getByRole('group', { name: 'Hat', exact: true }).getByRole('button', { name: 'pointed', exact: true }).click();
+  await ann.page.locator('.seats').getByText('pointed hat').waitFor({ timeout: 2000 }).catch(() => errors.push("Ann didn't see Bo's new hat within 2 s"));
+  await bo.page.getByRole('group', { name: 'Hat', exact: true }).getByRole('button', { name: 'floppy', exact: true }).click();
+  for (const [slot, v] of [['Body', 'male'], ['Robe', 'belted'], ['Held item', 'book']])
+    await bo.page.getByRole('group', { name: slot, exact: true }).getByRole('button', { name: v, exact: true }).click();
+  await ann.page.locator('.seats').getByText('male, floppy hat, belted robe, book').waitFor({ timeout: 2000 }).catch(() => errors.push("Ann didn't see Bo's final look"));
   await ann.page.getByRole('button', { name: 'Start match' }).click();
   await ann.page.locator('svg.board').waitFor();
   await bo.page.locator('svg.board').waitFor();

@@ -37,14 +37,14 @@
 
 ## Phase 4: User Story 3 — Randomise (P2) — beads: `wiz-war-8ew.21.4`
 
-- [ ] T016 [P] [US3] Write a picker test: 50 randomisations give valid looks; changing one slot after randomising changes only that slot in packages/client/test/lookPicker.test.ts
-- [ ] T017 [US3] Add the Randomise button to packages/client/src/LookPicker.tsx
+- [x] T016 [P] [US3] Write a picker test: 50 randomisations give valid looks; changing one slot after randomising changes only that slot in packages/client/test/lookPicker.test.ts
+- [x] T017 [US3] Add the Randomise button to packages/client/src/LookPicker.tsx
 
 ## Phase 5: User Story 4 — change look in the waiting room (P3) — beads: `wiz-war-8ew.21.5`
 
-- [ ] T018 [P] [US4] Write a manager test: a look change in a lobby-status match updates the seat and re-broadcasts the match in packages/server/test/look.test.ts
-- [ ] T019 [US4] Update the seat and broadcast on setLook while in a lobby-status match in packages/server/src/match.ts
-- [ ] T020 [US4] Show each seat's look and a "Change look" button in packages/client/src/WaitingRoom.tsx
+- [x] T018 [P] [US4] Write a manager test: a look change in a lobby-status match updates the seat and re-broadcasts the match in packages/server/test/look.test.ts
+- [x] T019 [US4] Update the seat and broadcast on setLook while in a lobby-status match in packages/server/src/match.ts
+- [x] T020 [US4] Show each seat's look and a "Change look" button in packages/client/src/WaitingRoom.tsx
 
 ## Phase 6: Polish — beads: `wiz-war-8ew.21.6`
 

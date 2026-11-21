@@ -7,16 +7,10 @@ import type { WizardLook } from '@wizwar/engine';
 import { colorHex } from './Board';
 import { Model } from './Model3D';
 import { Lighting } from './Tabletop3D';
-import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type LookSlot } from './wizardLook';
+import { describeLook, LOOK_SLOTS, LOOK_VARIANTS, lookParts, randomLook, SLOT_LABEL, withSlot } from './wizardLook';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
-export const SLOT_LABEL: Record<LookSlot, string> = { body: 'Body', hat: 'Hat', robe: 'Robe', prop: 'Held item' };
-
-/** A short description of a look, e.g. "female, mushroom hat, cloak robe, lantern". */
-export function describeLook(l: WizardLook): string {
-  return `${l.body}, ${l.hat} hat, ${l.robe} robe, ${l.prop}`;
-}
 
 function hasWebGL(): boolean {
   try {
@@ -40,6 +34,9 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
     <section className="panel look-picker" aria-label="Wizard appearance">
       <div className="row">
         <h2 className="grow">Your miniature</h2>
+        <button type="button" onClick={() => pick(randomLook())}>
+          Randomise
+        </button>
         {onClose && (
           <button type="button" onClick={onClose}>
             Done
@@ -70,7 +67,7 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
           <legend>{SLOT_LABEL[s]}</legend>
           <div className="row" role="group" aria-label={SLOT_LABEL[s]}>
             {LOOK_VARIANTS[s].map((v) => (
-              <button key={v} type="button" className={`chip ${draft[s] === v ? 'on' : ''}`} aria-pressed={draft[s] === v} onClick={() => pick({ ...draft, [s]: v })}>
+              <button key={v} type="button" className={`chip ${draft[s] === v ? 'on' : ''}`} aria-pressed={draft[s] === v} onClick={() => pick(withSlot(draft, s, v))}>
                 {v}
               </button>
             ))}
@@ -79,7 +76,7 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
       ))}
       {!seatColor && (
         <div className="row" role="group" aria-label="Preview colour">
-          <span className="muted small">Preview colour (yours is set by your seat):</span>
+          <span className="muted small">Preview colour (yours is given out when the match starts):</span>
           {COLORS.map((c) => (
             <button key={c} type="button" className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
               {c}
