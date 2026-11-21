@@ -1,0 +1,40 @@
+---
+name: wizwar-blender-conventions
+description: Base rules for any Wiz-War art work done through the blendermcp server - shared folder paths, units, naming, the team material, colours, and safe scene handling. Load before any other wizwar-* skill.
+---
+
+# Wiz-War Blender conventions
+
+Source of truth: `docs/3d-style-guide.md` (3D) and `docs/release/art-replacement-brief.md` (2D). Re-read the relevant section when unsure; this skill summarises them.
+
+## Machines and the shared folder
+
+Blender runs on a separate Windows PC, reached through the `blendermcp` MCP server. It cannot see this repo, and this repo cannot see its disk. Files move through a shared NAS folder configured in `data/art/share.json`.
+
+- Run `npm run art:paths` to get both sides' paths. Use the `blender` paths inside `execute_blender_code` and the `dev` paths in shell commands. Never hard-code `Y:/` or `/Volumes/Shared`.
+- Layout: `source/` for `.blend` files, `export/{models,boards,cards,tokens}/` for deliverables, `review/` for screenshots and renders.
+- `npm run art:sync [-- kind] [--dry-run]` copies newer exports into the repo. If it says the share is missing, ask the user to mount it (Finder → Go → Connect to Server) or set `WIZWAR_ART_SHARE_DEV`.
+- Save every asset as `source/<id>.blend` so work survives between sessions.
+
+## Units, orientation, naming
+
+- 1 Blender unit = 1 board square. Origin at the centre of the base, at floor level. Blender is Z-up; the glTF exporter converts to +Y up. Model facing -Y in Blender (exports as +Z forward).
+- Asset ids come from `tools/art-manifest.ts` (for example `wizard`, `wall`, `trap-booby-trap`, `item-<card>`, `dropped-item`). Check the id in `data/art/manifest.json` before starting. One collection per asset, named with the id.
+- Any surface that shows player colour uses a material named exactly `team`, left a neutral light base colour. The client tints it. Never bake player colours into textures.
+
+## Colours
+
+School accents: Elemental `#ff8a3d`, Mentalism `#c77dff`, Mutation `#7cd67c`, Conjuring `#4fc3f7`, Thaumaturgy `#ffd54f`, Cantrip `#f3c96b`. Sector glow colours: red, yellow, purple, blue, green (match the board art). Player colours must stay distinguishable for colour-blind players.
+
+## Working with blendermcp safely
+
+- Inspect first: `get_objects_summary`, `get_blendfile_summary_datablocks`, then `get_object_detail_summary`. Don't modify or delete existing objects without asking.
+- Prefer dedicated tools; use `execute_blender_code` for building geometry. It must assign a dict to `result`.
+- Work in small steps and check visually with `get_screenshot_of_area_as_image` (`VIEW_3D`) after each step.
+- Use `search_api_docs` / `get_python_api_docs` instead of guessing `bpy` signatures (Blender is 5.x).
+
+## Workflow and tracking
+
+Asset flow: conventions → `wizwar-model` → `wizwar-texture` → `wizwar-rig-animate` (wizards and forms, plus animated props) → `wizwar-export` → `wizwar-art-review`. 2D deliverables use `wizwar-2d-render`.
+
+Track each asset as a beads issue under `wiz-war-8ew` (3D) or `wiz-war-830` (2D). Claim it with `bd update <id> --claim`, and close it only after review.
