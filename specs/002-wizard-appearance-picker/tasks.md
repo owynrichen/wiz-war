@@ -16,13 +16,13 @@
 
 ## Phase 2: User Story 1 — choose my wizard's look (P1) 🎯 MVP — beads: `wiz-war-8ew.21.2`
 
-- [ ] T005 [P] [US1] Write manager tests: setLook saves and persists, rejects unknown options keeping the old look, welcome carries the look in packages/server/test/look.test.ts
-- [ ] T006 [US1] Add Guest.look, MatchManager.setLook (validate, persist, re-send welcome) in packages/server/src/match.ts
-- [ ] T007 [US1] Handle the `look` message (schema check, error reply) in packages/server/src/server.ts
-- [ ] T008 [US1] Add state.look from welcome and api.setLook in packages/client/src/net.ts
-- [ ] T009 [US1] Build the lazy LookPicker (labelled option groups, aria-pressed, live 3D preview in the player's colour, text fallback without WebGL, reduced motion) in packages/client/src/LookPicker.tsx
-- [ ] T010 [US1] Add an "Appearance" button beside the name that opens the picker in packages/client/src/Lobby.tsx
-- [ ] T011 [US1] Check the lobby bundle stays within budget (picker in its own chunk) with tools/check-bundle.mjs
+- [x] T005 [P] [US1] Write manager tests: setLook saves and persists, rejects unknown options keeping the old look, welcome carries the look in packages/server/test/look.test.ts
+- [x] T006 [US1] Add Guest.look, MatchManager.setLook (validate, persist, re-send welcome) in packages/server/src/match.ts
+- [x] T007 [US1] Handle the `look` message (schema check, error reply) in packages/server/src/server.ts
+- [x] T008 [US1] Add state.look from welcome and api.setLook in packages/client/src/net.ts
+- [x] T009 [US1] Build the lazy LookPicker (labelled option groups, aria-pressed, live 3D preview in the player's colour, text fallback without WebGL, reduced motion) in packages/client/src/LookPicker.tsx
+- [x] T010 [US1] Add an "Appearance" button beside the name that opens the picker in packages/client/src/Lobby.tsx
+- [x] T011 [US1] Check the lobby bundle stays within budget (picker in its own chunk) with tools/check-bundle.mjs
 
 **Checkpoint**: a player can choose and keep a look (spec US1).
 

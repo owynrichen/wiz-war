@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Action, GameView, LegalAction } from '@wizwar/engine';
+import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
 
 export interface SeatInfo {
   kind: 'open' | 'human' | 'ai';
@@ -9,6 +9,8 @@ export interface SeatInfo {
   guestId?: string;
   connected?: boolean;
   aiTakeover?: boolean;
+  /** the seat's wizard appearance (spec 002) */
+  look?: WizardLook;
 }
 
 export interface MatchSettings {
@@ -39,6 +41,9 @@ export interface NetState {
   connected: boolean;
   guestId: string | null;
   name: string;
+  /** this player's wizard appearance (their choice, or their default); null until welcomed */
+  look: WizardLook | null;
+  lookChosen: boolean;
   serverVersion: string | null;
   /** version of the client bundle the server is serving now */
   servedClientVersion: string | null;
@@ -64,6 +69,8 @@ export function useNet() {
     serverVersion: null,
     servedClientVersion: null,
     name: localStorage.getItem(NAME_KEY) ?? '',
+    look: null,
+    lookChosen: false,
     lobby: [],
     match: null,
     seat: null,
@@ -97,7 +104,7 @@ export function useNet() {
           case 'welcome':
             localStorage.setItem(TOKEN_KEY, msg.token);
             localStorage.setItem(NAME_KEY, msg.name);
-            return { ...s, guestId: msg.guestId, name: msg.name, serverVersion: msg.serverVersion ?? s.serverVersion, servedClientVersion: msg.clientVersion ?? s.servedClientVersion };
+            return { ...s, guestId: msg.guestId, name: msg.name, look: msg.look ?? s.look, lookChosen: !!msg.lookChosen, serverVersion: msg.serverVersion ?? s.serverVersion, servedClientVersion: msg.clientVersion ?? s.servedClientVersion };
           case 'lobby':
             return { ...s, lobby: msg.matches, ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby' ? { match: null, view: null, seat: null } : {}) };
           case 'match':
@@ -136,6 +143,8 @@ export function useNet() {
       localStorage.setItem(NAME_KEY, name);
       send({ t: 'rename', name });
     },
+    /** Save this player's look; the server confirms with a new welcome (or replies with an error). */
+    setLook: (look: WizardLook) => send({ t: 'look', look }),
     create: (settings: Partial<MatchSettings>) => send({ t: 'create', settings }),
     join: (matchId: string) => send({ t: 'join', matchId }),
     leave: () => {
