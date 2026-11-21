@@ -1,0 +1,9 @@
+{
+  "_doc": "Interchangeable parts of the wizard model (assets/models/wizard.glb, built by tools/blender/wizard.py). Each variant is a mesh node named <slot>-<variant>; a wizard shows exactly one variant per slot, plus every shared part. Keep in sync with the Blender script.",
+  "shared": ["base", "head", "hands", "boots"],
+  "slots": {
+    "body": ["male", "female"],
+    "hat": ["pointed", "floppy", "mushroom"],
+    "robe": ["long", "cloak", "belted"]
+  }
+}

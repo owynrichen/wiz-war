@@ -12,6 +12,7 @@ import { DustCloud, FlameSheet } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
+import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
@@ -34,7 +35,7 @@ const BOARD = {
 } as never;
 const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
 
-function Piece({ piece, model, clip, started, color }: { piece: string; model?: string; clip: Clip; started: number; color: string }) {
+function Piece({ piece, model, clip, started, color, parts }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[] }) {
   const tint = colorHex(color);
   const standIn = (() => {
     if (piece === 'wizard' || piece.startsWith('form-'))
@@ -76,7 +77,7 @@ function Piece({ piece, model, clip, started, color }: { piece: string; model?: 
   })();
   // printed walls pick their own damage model and sector glows
   if (model && piece in WALL_CRACKS) return standIn;
-  return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} /> : standIn;
+  return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' ? parts : undefined} /> : standIn;
 }
 
 /** A sample of each effect, cast from the left of the stage to the right. */
@@ -138,6 +139,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const [clip, setClip] = useState<Clip>('idle');
   const [started, setStarted] = useState(0);
   const [color, setColor] = useState('blue');
+  const [look, setLook] = useState<WizardLook>(() => Object.fromEntries(LOOK_SLOTS.map((s) => [s, LOOK_VARIANTS[s][0]])) as WizardLook);
   const [shot, setShot] = useState(1);
   const [fxs, setFxs] = useState<Fx[]>([]);
   const play = (c: Clip) => {
@@ -162,7 +164,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
             <circleGeometry args={[1.6, 48]} />
             <meshStandardMaterial color="#2a2b30" roughness={0.95} />
           </mesh>
-          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} />}
+          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} />}
           {effect && <Lasting effect={effect} />}
           {fxs.map((f) => (
             <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
@@ -184,6 +186,16 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           ))}
         </div>
       )}
+      {isPiece && preview.piece === 'wizard' && hasModel &&
+        LOOK_SLOTS.map((s) => (
+          <div key={s} className="row" role="group" aria-label={`Wizard ${s}`}>
+            {LOOK_VARIANTS[s].map((v) => (
+              <button key={v} className={`chip ${look[s] === v ? 'on' : ''}`} aria-pressed={look[s] === v} onClick={() => setLook({ ...look, [s]: v })}>
+                {s}: {v}
+              </button>
+            ))}
+          </div>
+        ))}
       {isPiece && preview.clips && (
         <div className="library-clips" role="group" aria-label="Animations">
           {CLIPS.map((c) => (
