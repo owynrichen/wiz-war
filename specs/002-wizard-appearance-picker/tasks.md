@@ -48,9 +48,9 @@
 
 ## Phase 6: Polish — beads: `wiz-war-8ew.21.6`
 
-- [ ] T021 [P] Document looks in docs/3d-style-guide.md and the wizwar skills (looks are player choices; the kit list drives the picker)
-- [ ] T022 Security review of the `look` message against message validation and rate limits (record in specs/002-wizard-appearance-picker/checklists/requirements.md)
-- [ ] T023 Run quickstart.md end to end and the full CI suite; fix regressions
+- [x] T021 [P] Document looks in docs/3d-style-guide.md and the wizwar skills (looks are player choices; the kit list drives the picker)
+- [x] T022 Security review of the `look` message against message validation and rate limits (record in specs/002-wizard-appearance-picker/checklists/requirements.md)
+- [x] T023 Run quickstart.md end to end and the full CI suite; fix regressions
 
 ## Dependencies
 
