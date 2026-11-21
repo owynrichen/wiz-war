@@ -316,6 +316,13 @@ export class MatchManager {
     g.look = { body: look.body, hat: look.hat, robe: look.robe, prop: look.prop };
     this.persistGuests();
     this.welcome(g);
+    // in a waiting room the seat follows (and everyone there sees it); a running match keeps its looks
+    const m = g.matchId ? this.matches.get(g.matchId) : undefined;
+    const seat = m?.status === 'lobby' ? m.seats.find((x) => x.kind === 'human' && x.guestId === g.id) : undefined;
+    if (m && seat?.kind === 'human') {
+      seat.look = g.look;
+      this.broadcast(m);
+    }
   }
 
   rename(guestId: string, name: string) {
