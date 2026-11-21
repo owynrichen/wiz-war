@@ -16,6 +16,7 @@ The required list is `data/art/clips.json` (`clips`, minus `optional`). Read it 
 - No root motion: animate in place. One `walk` cycle covers one square at 3.5 squares per second (~0.29 s, about 9 frames).
 - The game blends clips over 0.2 s, so start and end near a neutral pose (except loops and `death`).
 - Optional clips can be skipped; the client falls back (`kick` → `punch` → `cast-target` → `cast` → `idle`, and so on, see `packages/client/src/animation.ts`).
+- Held props (wizard kit `prop-*` parts): a clip that should look different with a prop gets an extra action `<clip>@<prop>` (`weapon-attack@staff`). The client plays it when that prop is shown, and the plain clip otherwise. A rigid prop on a hand bone turns with the arm, so `tools/blender/wizard.py` keeps staffs, lanterns and flames upright by counter-rotating the hand, and generates `@prop` versions of every clip that lifts the holding arm more than 35°.
 
 ## Rig
 
