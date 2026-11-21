@@ -50,6 +50,7 @@ if (cmd === 'paths') {
     const to = join(root, rule.to);
     for (const name of walk(from)) {
       if (!rule.ext.includes(extname(name).toLowerCase())) continue;
+      if (rule.skip?.some((s) => name.toLowerCase().endsWith(s))) continue;
       const src = join(from, name);
       const dst = join(to, name);
       if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
