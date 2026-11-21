@@ -2,7 +2,8 @@
 // the art manifest replaces it when one is set, and any loading error falls back to the stand-in.
 // Conventions (docs/3d-style-guide.md): 1 unit = 1 square, origin at the base centre, +Z faces forward,
 // clips named idle/walk/cast/hit/death, materials named "team" take the owning player's colour, and
-// materials named "sector-glow" take the sector's glow colour.
+// materials named "sector-glow" take the sector's glow colour ("sector-glow-a"/"-b": the front and back faces'
+// sectors), drawn additively as light.
 import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { artFor } from '@wizwar/engine';
 
@@ -31,7 +32,7 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 }
 
 /** A modeled piece, or its procedural stand-in until a model is available. */
-export function Model({ id, fallback, clip = 'idle', tint, glow }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string }) {
+export function Model({ id, fallback, clip = 'idle', tint, glow }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string] }) {
   const url = modelUrl(id);
   if (!url) return <>{fallback}</>;
   return (

@@ -22,7 +22,9 @@ Blender runs on a separate Windows PC, reached through the `blendermcp` MCP serv
 - 1 Blender unit = 1 board square. Origin at the centre of the base, at floor level. Blender is Z-up; the glTF exporter converts to +Y up. Model facing -Y in Blender (exports as +Z forward).
 - Asset ids come from `tools/art-manifest.ts` (for example `wizard`, `wall`, `trap-booby-trap`, `item-<card>`, `dropped-item`). Check the id in `data/art/manifest.json` before starting. One collection per asset, named with the id.
 - Any surface that shows player colour uses a material named exactly `team`, left a neutral light base colour. The client tints it. Never bake player colours into textures.
-- Sector glow (cracks along printed walls and similar) uses a material named exactly `sector-glow`: white base and white emission. The client tints it with the sector's colour.
+- Sector glow (cracks along printed walls and similar) uses a material named exactly `sector-glow`: white base and white emission. The client tints it with the sector's colour. Two-sided pieces (walls) use `sector-glow-a` (front, Blender -Y / glTF +Z) and `sector-glow-b` (back), each tinted with the sector that face looks into. Keep the two materials slightly different (for example roughness 1.0 vs 0.99): `gltf-transform optimize` merges identical materials and would lose the `-b` name.
+- Mesh material slots: set them before `bm.to_mesh()`. In Blender 5, `me.materials.clear()` afterwards resets every face to slot 0.
+- Prefer a script in `tools/blender/` over one-off edits, so pieces can be rebuilt (see `trim_sheet.py`, `wall.py`). Copy it to the share's `scripts/` folder and run it with `exec(open(...).read(), g)`.
 
 ## Colours
 

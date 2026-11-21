@@ -39,7 +39,7 @@ for (const e of entries) {
     const missing = required.filter((c) => !have.has(c));
     if (missing.length) bad(`${e.id}: missing animation clips ${missing.join(', ')}`);
   }
-  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id] ?? BUDGET.default;
+  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id] ?? BUDGET.default;
   if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);
 }
 const modeled = entries.filter((e) => e.model).length;
