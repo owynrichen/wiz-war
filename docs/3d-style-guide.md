@@ -106,7 +106,8 @@ on the printed sector boards, lit by a warm lamp.
   the base, at floor level. +Y up, +Z facing forward.
 - **Compression:** Meshopt geometry compression (`EXT_meshopt_compression`)
   and WebP textures (`EXT_texture_webp`). Don't use Draco or KTX2: their
-  decoders load from a CDN, which the site's security policy blocks. For
+  decoders load from a CDN, which the site's security policy blocks. (The
+  Meshopt decoder is bundled; it needs `'wasm-unsafe-eval'` in the policy.) For
   example:
   `npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp`
 - **Budgets** (enforced by `tools/check-models.mjs` in CI):
