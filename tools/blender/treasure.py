@@ -42,7 +42,7 @@ MATS = [
     flat("team", "#e8e8e8", 0.6),
     flat("wood", "#7a5634", 0.85),
     flat("wood-dark", "#4e3420", 0.9),
-    flat("iron", "#5a5c64", 0.45, metal=0.8),
+    flat("iron", "#3a3c42", 0.6, metal=0.8),  # dark and rough, so it reads as forged iron, not chrome
     flat("gold", "#e8bb52", 0.25, metal=1.0),
     flat("stone", "#8d9097", 0.9),
     flat("stone-dark", "#5d6067", 0.95),

@@ -210,7 +210,7 @@ wizards and forms use the same chibi proportions, big hats and soft shapes (see
   | Wizard and transformed forms | 1.5 MB  | 8k        | 1 × 1024² colour (greyscale shade, so `team` tints) + 1 × 1024² normal |
   | Table                      | 1.5 MB    | 4k        | 1 × 2048²     |
   | Wall, column, door, portal (instanced, many on screen) | 256 KB | 500 | shared 1024² trim sheet |
-  | Treasure, trap models      | 512 KB    | 3k        | 1 × 512²      |
+  | Treasure, trap models      | 512 KB    | 3k        | 1 × 1024² shade + 1 × 1024² normal (treasure: one baked atlas for all chest styles) |
   | Dropped items              | 256 KB    | 1k        | 1 × 256²      |
   | Everything else            | 512 KB    | 2k        | 1 × 512²      |
   | All models together        | 8 MB      |           |               |
