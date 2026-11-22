@@ -57,11 +57,30 @@ on the printed sector boards, lit by a warm lamp.
 - **Transformed forms** (Big Man, Golem, Werewolf, Slime, Gnome, Mist) use the
   same base. Big Man and Golem may overhang it; Gnome is about half height;
   Mist is translucent.
-- **Treasures** are chests, or a heaped pile of gold and gems, big enough to
-  read at a glance: 0.4–0.5 of a square, with `team`-coloured paint or
-  banners. A carried treasure shows on the wizard: a small chest or sack on
-  their back, about 0.2 of a square. Treasures animate when dropped (bounce
-  and settle) and when picked up (lift and shrink onto the carrier).
+- **Treasures** are chests, big enough to read at a glance: 0.4–0.5 of a
+  square, with `team`-coloured paint, bands or banners. Like the wizard, the
+  treasure is a kit: one model (`treasure.glb`) with interchangeable chest
+  styles as separate meshes named `chest-<style>`, so each player's treasure
+  has its own character as well as their colour:
+  - `chest-banded`: a classic domed wooden chest with iron bands, studs and a
+    hasp; team-coloured lid panels.
+  - `chest-gilded`: an ornate chest with gold corners, feet and filigree,
+    painted in the team colour.
+  - `chest-runic`: a squat stone coffer carved with runes that glow faintly
+    in the team colour.
+  - `chest-strongbox`: a heavy riveted iron strongbox with a big padlock and a
+    team-coloured seal.
+  - `chest-hoard`: no lid at all, a heaped pile of gold coins and gems spilling
+    from a team-coloured sack.
+
+  Each style is recognisable from above (the 2D board draws it top-down) by
+  shape as well as colour. Players choose their chest style in the lobby's
+  appearance picker, next to their wizard's look, and AI seats get a stable
+  style per match, as wizard looks do. Any one style stays within the
+  treasure budget. A carried treasure shows on the wizard as a small version
+  of the same chest (or a sack for the hoard) on their back, about 0.2 of a
+  square. Treasures animate when dropped (bounce and settle) and when picked up
+  (lift and shrink onto the carrier).
 - **Traps** are models, not just tokens. Each trap card gets its own model in
   the card art's style (base game: Booby Trap, a ring of spikes springing from
   a pressure plate). Its manifest id is `trap-<card>`. Sizes go up to 0.7 of a

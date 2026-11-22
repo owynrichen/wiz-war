@@ -52,6 +52,13 @@ Each board is a 5×5 grid. Walls, doors, the home base, and treasure-start
 squares must sit **exactly** where `data/boards/sectors.json` places them. That
 data drives the rules, and the art must agree with it.
 
+The boards are **floors only**. Walls, doors, columns and portals are 3D models
+drawn on top in both the 3D and 2D views, so the board art paints the floor
+under and around them: grey flagstones crossed by cracks glowing in the sector
+colour, the home base and treasure-start markings, and the sector's character
+(a faint wash of its colour, worn paths, scorch or moss). Where a wall stands
+the floor can show its footing, but not the wall itself.
+
 **Format:** square PNG at 1900×1900 px or larger. The grid must fill the image
 edge to edge, because the client stretches each image over 5×5 cells.
 

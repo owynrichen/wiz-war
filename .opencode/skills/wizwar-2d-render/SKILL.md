@@ -9,7 +9,7 @@ Load `wizwar-blender-conventions` first. Spec: `docs/release/art-replacement-bri
 
 ## Sector boards (10: 5 colours × 2 sides)
 
-- Read the sector from `data/boards/sectors.json` and build its 5×5 layout in Blender: grey flagstone floor with glowing cracks in the sector colour, walls, doors, home base and treasure-start squares exactly where the data puts them. Reuse the trim-sheet wall pieces so 2D and 3D match.
+- Read the sector from `data/boards/sectors.json` and build its 5×5 floor in Blender: grey flagstones with cracks glowing in the sector colour, the home base and treasure-start squares exactly where the data puts them. Floors only: walls, doors, columns and portals are models drawn on top in both views, so don't paint them (a wall's footing on the floor is fine).
 - `tools/render_sectors.py` may already do part of this; read it before starting.
 - Top-down orthographic camera, ortho scale exactly 5 (the grid fills the frame edge to edge), square output, at least 1900×1900 px, PNG.
 - Render to `<blender boards path>/<sector id>.png` with `bpy.ops.render.render(write_still=True)`.
