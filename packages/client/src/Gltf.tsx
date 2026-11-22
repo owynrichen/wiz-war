@@ -1,5 +1,6 @@
 // glTF loader and animation player (wiz-war-8ew.2): a separate chunk, loaded only once a real model exists.
 import { useAnimations, useGLTF } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -8,8 +9,10 @@ import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 
 // without a look, a kit model shows the first variant of each slot (never all of them at once)
 const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
+const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Gltf({ url, clip, tint, glow, parts }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[] }) {
+/** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal". */
+export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
@@ -57,6 +60,29 @@ export default function Gltf({ url, clip, tint, glow, parts }: { url: string; cl
       }
     });
   }, [object, tint, front, back, partsKey]);
+  // driven nodes (door model): the hinge eases toward its angle; the seal grows in and shrinks away
+  const driven = useMemo(() => {
+    const seal = object.getObjectByName('seal');
+    // the node's own scale (meshopt quantization keeps a scale there), and the grow-in amount (0..1), which
+    // starts in the current state so a model that loads unsealed doesn't shrink its seal away
+    const base = seal?.scale.clone() ?? new THREE.Vector3(1, 1, 1);
+    const grow = { s: sealed ? 1 : 0 };
+    if (seal) {
+      seal.scale.copy(base).multiplyScalar(Math.max(grow.s, 1e-4));
+      seal.visible = grow.s > 0.01;
+    }
+    return { hinge: object.getObjectByName('hinge'), seal, base, grow };
+  }, [object]);
+  useFrame((_, dt) => {
+    const { hinge, seal, base, grow } = driven;
+    const k = reducedMotion ? 1 : Math.min(1, dt * 6);
+    if (hinge) hinge.rotation.y += ((swing ?? 0) - hinge.rotation.y) * k;
+    if (seal) {
+      grow.s += ((sealed ? 1 : 0) - grow.s) * k;
+      seal.scale.copy(base).multiplyScalar(Math.max(grow.s, 1e-4));
+      seal.visible = grow.s > 0.01;
+    }
+  });
   const { actions, ref } = useAnimations(animations, object);
   // the held prop (wizard kit), whose clip variants (<clip>@<prop>) win over the plain clip
   const prop = partsKey.split('|').find((p) => p.startsWith('prop-'))?.slice('prop-'.length);

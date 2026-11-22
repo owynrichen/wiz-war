@@ -360,8 +360,11 @@ export function Door({ horizontal, open, sealed }: { horizontal: boolean; open: 
   const h = WALL_H - 0.04;
   return (
     <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
+      {modelUrl('door') && sealed && <pointLight color="#9b6bff" intensity={0.6} distance={1.2} position={[0, h / 2, 0.15]} />}
       <Model
         id="door"
+        swing={goal}
+        sealed={sealed}
         fallback={
           // hinged at the left end so it swings like a real door
           <group ref={hinge} position={[-w / 2, 0, 0]}>

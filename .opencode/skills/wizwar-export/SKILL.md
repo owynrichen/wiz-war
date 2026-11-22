@@ -36,6 +36,8 @@ npx @gltf-transform/cli optimize "<dev models path>/<id>.raw.glb" "<dev models p
 
 Never use Draco or KTX2 (their decoders load from a CDN that the site's security policy blocks). Only `<id>.glb` is synced; the `.raw.glb` stays on the share.
 
+Models with nodes the client drives by name (the door's `hinge` and `seal`) also need `--flatten false`, otherwise `optimize` collapses the hierarchy and drops the `hinge` empty.
+
 ## 4. Bring into the repo
 
 ```sh

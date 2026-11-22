@@ -1563,10 +1563,11 @@
       "id": "door",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/door.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "60f6a71f3e"
     },
     {
       "id": "column",

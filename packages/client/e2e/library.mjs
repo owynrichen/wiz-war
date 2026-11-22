@@ -51,12 +51,12 @@ await check('board sector and layout', async () => {
   await page.locator('.library-layout svg.board').waitFor({ timeout: 15000 });
 });
 await check('art filter', async () => {
-  // on the Board section, approved art is the three printed wall models (wiz-war-8ew.16)
+  // on the Board section, approved art is the three printed wall models (wiz-war-8ew.16) and the column (.25)
   await page.getByLabel('Art status').selectOption('approved');
   const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
-  const want = ['Printed wall,', 'cracked', 'broken'];
-  if ((await page.locator('.library-item').count()) !== 3 || want.some((w) => !approved.includes(w)))
-    throw new Error(`approved filter should list the three printed walls; got ${JSON.stringify(approved)}`);
+  const want = ['Printed wall,', 'cracked', 'broken', 'Column'];
+  if ((await page.locator('.library-item').count()) !== 4 || want.some((w) => !approved.includes(w)))
+    throw new Error(`approved filter should list the three printed walls and the column; got ${JSON.stringify(approved)}`);
   await page.getByLabel('Art status').selectOption('all');
 });
 await check('deep link', async () => {
