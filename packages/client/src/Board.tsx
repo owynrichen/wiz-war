@@ -7,7 +7,7 @@ export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
 import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
-import { casterColor, doorAway, doorSwing, objectModelId, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
+import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import type { ReactNode } from 'react';
 
@@ -298,7 +298,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
               <title>{`${colorOf(t.ownerId)} treasure`}</title>
               <ModelImage
                 id="treasure"
-                spec={{ extent: 0.6, tint: colorHex(colorOf(t.ownerId)) }}
+                spec={{ extent: 0.6, tint: colorHex(colorOf(t.ownerId)), glow: colorHex(colorOf(t.ownerId)), parts: treasureModel(view, t.ownerId).parts }}
                 cx={cx}
                 cy={cy}
                 w={0.6 * CELL}
@@ -341,18 +341,22 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
                 }
               />
               {pid === me && modelUrl(wm.id) && <circle cx={cx} cy={cy} r={ids.length > 1 ? 15 : 19} fill="none" stroke="#fff" strokeWidth={1.5} opacity={0.8} />}
-              {p.treasure && (
-                <rect
-                  x={cx + 8}
-                  y={cy - 20}
-                  width={10}
-                  height={10}
-                  transform={`rotate(45 ${cx + 13} ${cy - 15})`}
-                  fill={colorHex(colorOf(view.treasures.find((t) => t.id === p.treasure)?.ownerId ?? ''))}
-                  stroke="#ffd54f"
-                  strokeWidth={2}
-                />
-              )}
+              {p.treasure &&
+                (() => {
+                  const owner = view.treasures.find((t) => t.id === p.treasure)?.ownerId ?? '';
+                  const tm = treasureModel(view, owner, true);
+                  // the carried treasure, small, at the wizard's shoulder
+                  return (
+                    <ModelImage
+                      id="treasure"
+                      spec={{ extent: 0.6, tint: tm.tint, glow: tm.glow, parts: tm.parts }}
+                      cx={cx + 14}
+                      cy={cy - 14}
+                      w={CELL * 0.38}
+                      fallback={<rect x={cx + 8} y={cy - 20} width={10} height={10} transform={`rotate(45 ${cx + 13} ${cy - 15})`} fill={tm.tint} stroke="#ffd54f" strokeWidth={2} />}
+                    />
+                  );
+                })()}
               {p.stun > 0 && (
                 <text x={cx - 18} y={cy - 12} className="stun">
                   💫

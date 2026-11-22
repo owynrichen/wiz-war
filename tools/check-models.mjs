@@ -23,6 +23,7 @@ function glbAnimations(buf) {
   return (glbJson(buf).animations ?? []).map((a) => a.name);
 }
 const kit = JSON.parse(readFileSync(join(root, 'data/art/wizard-kit.json'), 'utf8'));
+const treasureKit = JSON.parse(readFileSync(join(root, 'data/art/treasure-kit.json'), 'utf8'));
 let total = 0;
 let failed = false;
 const bad = (msg) => {
@@ -50,6 +51,13 @@ for (const e of entries) {
     const parts = [...kit.shared, ...Object.entries(kit.slots).flatMap(([s, vs]) => vs.map((v) => `${s}-${v}`))];
     const missing = parts.filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing kit parts ${missing.join(', ')} (data/art/wizard-kit.json)`);
+  }
+  if (e.id === 'treasure') {
+    // every chest style (and carried-only part) the game can show must be a mesh node in the model
+    const nodes = new Set(glbJson(readFileSync(file)).nodes?.filter((n) => n.mesh !== undefined).map((n) => n.name));
+    const parts = [...treasureKit.styles.map((s) => `chest-${s}`), ...Object.values(treasureKit.carried)];
+    const missing = parts.filter((p) => !nodes.has(p));
+    if (missing.length) bad(`${e.id}: missing chest parts ${missing.join(', ')} (data/art/treasure-kit.json)`);
   }
   const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id] ?? BUDGET.default;
   if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);

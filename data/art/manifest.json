@@ -1446,10 +1446,11 @@
       "id": "treasure",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/treasure.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0b2fc00b6b"
     },
     {
       "id": "trap",

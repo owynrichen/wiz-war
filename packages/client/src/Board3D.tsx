@@ -9,9 +9,9 @@ import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type Ga
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl } from './Model3D';
-import { casterColor, doorAway, formOf, objectModelId, wizardModel } from './pieceModels';
+import { casterColor, doorAway, formOf, objectModelId, treasureModel, wizardModel } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
-import { Appear, Chest, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
+import { Appear, Chest, Drop, Lift, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
@@ -453,6 +453,7 @@ function Wizard({
   const form = formOf(view, pid);
   const active = view.players[view.turn.active]?.id === pid;
   const carried = p.treasure ? view.treasures.find((t) => t.id === p.treasure) : null;
+  const carriedModel = carried ? treasureModel(view, carried.ownerId, true) : null;
   const label = `${p.name}${p.id === me ? ' (you)' : ''} — ♥ ${Math.max(0, p.life)}${form ? ` · ${form.replace(/-/g, ' ')}` : ''}${p.stun ? ' · stunned' : ''}`;
   const { handlers, tip } = useHover(label, highlighted);
   const [moving, setMoving] = useState(false);
@@ -483,10 +484,10 @@ function Wizard({
       )}
       {highlighted && <Pulse radius={0.4} />}
       {p.stun > 0 && <StunStars />}
-      {carried && (
+      {carriedModel && (
         // the treasure rides on the wizard's back
-        <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]}>
-          <Chest color={colorHex(view.players.find((x) => x.id === carried.ownerId)?.color ?? '')} size={0.22} />
+        <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]} scale={0.5}>
+          <Model {...carriedModel} fallback={<Chest color={carriedModel.tint} />} />
         </group>
       )}
       {tip}
@@ -532,25 +533,54 @@ function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highl
   );
 }
 
+/** Treasures on the floor: dropped ones fall and bounce, picked-up ones lift away onto the carrier. */
 function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlights' | 'onTarget'>) {
+  const ground = useMemo(() => view.treasures.filter((t) => t.pos && !t.carriedBy), [view.treasures]);
+  const initial = useRef(new Set(ground.map((t) => t.id)));
+  const { leaving, done } = useLeaving(ground);
   return (
     <group>
-      {view.treasures
-        .filter((t) => t.pos && !t.carriedBy)
-        .map((t, i) => (
-          <TreasureGem key={t.id} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} index={i} highlighted={highlights.has(`tr:${t.id}`)} onTarget={onTarget} />
-        ))}
+      {ground.map((t, i) => (
+        <TreasureGem key={t.id} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} index={i} highlighted={highlights.has(`tr:${t.id}`)} onTarget={onTarget} phase={initial.current.has(t.id) ? 'still' : 'drop'} />
+      ))}
+      {leaving.map((t, i) => (
+        <TreasureGem key={`gone-${t.id}`} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} index={i} highlighted={false} onTarget={() => {}} phase="lift" onGone={() => done(t.id)} />
+      ))}
     </group>
   );
 }
 
-function TreasureGem({ view, id, pos, owner, index, highlighted, onTarget }: { view: GameView; id: string; pos: { x: number; y: number }; owner: string; index: number; highlighted: boolean; onTarget: Props['onTarget'] }) {
+function TreasureGem({
+  view,
+  id,
+  pos,
+  owner,
+  index,
+  highlighted,
+  onTarget,
+  phase = 'still',
+  onGone,
+}: {
+  view: GameView;
+  id: string;
+  pos: { x: number; y: number };
+  owner: string;
+  index: number;
+  highlighted: boolean;
+  onTarget: Props['onTarget'];
+  phase?: 'still' | 'drop' | 'lift';
+  onGone?: () => void;
+}) {
   const ownerP = view.players.find((p) => p.id === owner);
   const { handlers, tip } = useHover(`${ownerP?.name ?? '?'}'s treasure`, highlighted);
+  const tm = treasureModel(view, owner);
+  let body: ReactNode = <Model {...tm} fallback={<Chest color={tm.tint} />} />;
+  if (phase === 'drop') body = <Drop>{body}</Drop>;
+  if (phase === 'lift') body = <Lift onDone={onGone ?? (() => {})}>{body}</Lift>;
   // a chest 0.45 of a square, tucked into a corner so it doesn't hide a wizard on the same square
   return (
     <group position={[pos.x + 0.3 + (index % 2) * 0.1, 0, pos.y + 0.3]} rotation={[0, 0.4 + index, 0]} {...handlers} {...pick({ kind: 'treasure', treasureId: id }, onTarget)}>
-      <Model id="treasure" tint={colorHex(ownerP?.color ?? '')} fallback={<Chest color={colorHex(ownerP?.color ?? '')} />} />
+      {body}
       {highlighted && <Pulse radius={0.32} />}
       {tip}
     </group>

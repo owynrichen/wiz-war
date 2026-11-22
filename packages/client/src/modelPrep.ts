@@ -3,11 +3,16 @@
 //   materials: "team" takes the player colour; "sector-glow"/"-a"/"-b" the sector glow (front/back), drawn as
 //     light; "portal-energy" and "rune-glow" glow in the glow colour; "wall-energy" is translucent crystal in
 //     the player colour
-//   nodes: "<slot>-<variant>" kit parts show only when chosen; "crack-n" shows from n cracks and "whole-n" until
+//   nodes: kit parts ("<slot>-<variant>" for the wizard, "chest-<style>" and "sack" for the treasure) show only
+//     when chosen; "crack-n" shows from n cracks and "whole-n" until
 //     then; "hinge" swings (doors); "seal" shows when sealed
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { TREASURE_PARTS } from './treasureKit';
 import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
+
+/** Interchangeable parts of kit models: the wizard's look and the treasure's chest styles. */
+const KIT_PARTS = new Set([...VARIANT_PARTS, ...TREASURE_PARTS]);
 
 /** Without a look, a kit model shows the first variant of each slot (never all of them at once). */
 export const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
@@ -17,7 +22,7 @@ export interface PieceLook {
   tint?: string;
   /** glow colour, or [front, back] for two-sided pieces */
   glow?: string | [string, string];
-  /** chosen kit parts (wizard); defaults to FIRST_PARTS */
+  /** chosen kit parts (wizard look, treasure chest style); defaults to the wizard's FIRST_PARTS */
   parts?: string[];
   /** damage taken: cracks */
   stage?: number;
@@ -49,10 +54,13 @@ export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
       return;
     }
     if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
-      // light seen from both sides, tinted with the glow colour; a portal's spiral turns about the map's centre
+      // glowing, seen from both sides, tinted with the glow colour. Portal energy is added as light (and its
+      // spiral turns about the map's centre); runes are solid colour, since added light washes out to white
+      // on pale stone
       const map = mat.map?.clone() ?? null;
       map?.center.set(0.5, 0.5);
-      const m = new THREE.MeshBasicMaterial({ name: mat.name, map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      const light = mat.name === 'portal-energy';
+      const m = new THREE.MeshBasicMaterial({ name: mat.name, map, transparent: light, blending: light ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !light, side: THREE.DoubleSide, toneMapped: false });
       m.userData.base = [m.color.clone(), m.color.clone()];
       mesh.material = m;
       mesh.castShadow = false;
@@ -79,8 +87,8 @@ export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0
   const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
   const show = new Set(parts ?? FIRST_PARTS);
   object.traverse((n) => {
-    // interchangeable parts (wizard kit): only the chosen variant of each slot is shown
-    if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
+    // interchangeable parts (wizard look, treasure style): only the chosen ones are shown
+    if (KIT_PARTS.has(n.name)) n.visible = show.has(n.name);
     // damage stages (created wall): crack-n shows once the piece has taken n cracks...
     const crack = /^crack-(\d+)$/.exec(n.name);
     if (crack) n.visible = stage >= Number(crack[1]);

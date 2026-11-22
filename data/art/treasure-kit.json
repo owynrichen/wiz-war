@@ -1,0 +1,5 @@
+{
+  "_doc": "Chest styles of the treasure model (assets/models/treasure.glb, built by tools/blender/treasure.py; docs/3d-style-guide.md, Treasures). Each style is a mesh node named chest-<style>; a treasure shows exactly one. A carried treasure shows the same chest, smaller, on the carrier's back, except styles listed under 'carried', which show that node instead (the hoard travels in a sack). Keep in sync with the Blender script.",
+  "styles": ["banded", "gilded", "runic", "strongbox", "hoard"],
+  "carried": { "hoard": "sack" }
+}

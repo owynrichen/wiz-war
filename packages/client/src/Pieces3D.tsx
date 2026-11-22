@@ -182,6 +182,40 @@ export function TrapStandIn({ mine, real }: { mine: boolean; real: boolean }) {
   );
 }
 
+/** A treasure dropped on the floor: falls from about knee height and bounces twice before it settles. */
+export function Drop({ children }: { children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const t0 = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    const g = ref.current;
+    if (!g) return;
+    t0.current ??= clock.elapsedTime;
+    const t = reducedMotion ? 1 : Math.min(1, (clock.elapsedTime - t0.current) / 0.7);
+    // a fall, then two shrinking hops: |cos| of a decaying wave
+    g.position.y = t >= 1 ? 0 : 0.45 * Math.abs(Math.cos(t * Math.PI * 2.5)) * (1 - t) ** 2;
+    // a little squash on each landing
+    const land = Math.max(0, 1 - g.position.y / 0.02);
+    g.scale.set(1 + land * 0.06 * (1 - t), 1 - land * 0.1 * (1 - t), 1 + land * 0.06 * (1 - t));
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+/** A treasure picked up: lifts off the floor and shrinks away toward the carrier's back. */
+export function Lift({ children, onDone }: { children: ReactNode; onDone: () => void }) {
+  const ref = useRef<THREE.Group>(null);
+  const t0 = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    const g = ref.current;
+    if (!g) return;
+    t0.current ??= clock.elapsedTime;
+    const t = reducedMotion ? 1 : Math.min(1, (clock.elapsedTime - t0.current) / 0.45);
+    g.position.y = ease(t) * 0.35;
+    g.scale.setScalar(Math.max(0.01, 1 - ease(t) * 0.95));
+    if (t >= 1) onDone();
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 /** Grows a piece in when it first appears (created objects, traps, dropped items). */
 export function Appear({ children }: { children: ReactNode }) {
   const ref = useRef<THREE.Group>(null);

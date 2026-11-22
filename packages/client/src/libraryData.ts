@@ -68,7 +68,7 @@ const FORMS = ['big-man', 'golem', 'werewolf', 'slime', 'gnome', 'mist'];
 const FORM_CARDS: Record<string, string> = { 'big-man': 'big-man-form', golem: 'golem-form', werewolf: 'werewolf-form', slime: 'slime-form', gnome: 'gnome-form', mist: 'mist-body' };
 
 const OBJECTS: { id: string; name: string; summary: string; cards: string[]; token?: string }[] = [
-  { id: 'treasure', name: 'Treasure', summary: 'A chest in its owner’s colour, 0.45 of a square. Carried treasure rides on the wizard’s back.', cards: [], token: 'treasure' },
+  { id: 'treasure', name: 'Treasure', summary: 'A chest in its owner’s colour and style (banded, gilded, runic, strongbox or hoard), 0.45 of a square. Dropped, it falls and bounces; picked up, it lifts onto the carrier’s back.', cards: [], token: 'treasure' },
   { id: 'trap', name: 'Trap token (face down)', summary: 'All anyone else sees of a trap: real and blank tokens look the same.', cards: ['booby-trap'], token: 'trap' },
   { id: 'trap-booby-trap', name: 'Booby Trap', summary: 'A ring of spikes. Only its owner sees it, ghosted, until it is sprung.', cards: ['booby-trap'] },
   { id: 'rosebush', name: 'Rosebush', summary: 'Blocks line of sight; 3 physical damage to anyone who enters; 1 crack destroys it.', cards: ['rosebush'], token: 'rosebush' },

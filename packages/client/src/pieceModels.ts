@@ -2,6 +2,7 @@
 // board's top-down renders, so both always show the same art. Light: no three.js here.
 import { CARD_DEFS, type GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
+import { treasureParts, treasureStyle } from './treasureKit';
 import { lookOf, lookParts } from './wizardLook';
 
 type BoardObject = GameView['objects'][number];
@@ -104,4 +105,11 @@ export interface WallSpot {
   horizontal: boolean;
   cracks?: number;
   maxCracks?: number | null;
+}
+
+/** A treasure's model, its owner's colour and chest style (smaller and maybe a sack when carried). */
+export function treasureModel(view: GameView, ownerId: string, carried = false): { id: string; tint: string; glow: string; parts: string[] } {
+  const tint = colorHex(view.players.find((p) => p.id === ownerId)?.color ?? '');
+  // glow: the runic coffer's runes shine in the owner's colour too
+  return { id: 'treasure', tint, glow: tint, parts: treasureParts(treasureStyle(ownerId), carried) };
 }

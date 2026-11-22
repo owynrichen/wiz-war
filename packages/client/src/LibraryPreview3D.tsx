@@ -16,6 +16,7 @@ import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardL
 import { PORTAL_COLORS, portalColor } from './portalColors';
 import { doorSwing, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
+import { TREASURE_STYLES, treasureParts } from './treasureKit';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
@@ -38,7 +39,7 @@ const BOARD = {
 } as never;
 const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
 
-function Piece({ piece, model, clip, started, color, parts, portal = 'purple', cracks = 0 }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[]; portal?: string; cracks?: number }) {
+function Piece({ piece, model, clip, started, color, parts, portal = 'purple', cracks = 0, chest = TREASURE_STYLES[0] }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[]; portal?: string; cracks?: number; chest?: string }) {
   const tint = colorHex(color);
   const standIn = (() => {
     if (piece === 'wizard' || piece.startsWith('form-'))
@@ -48,7 +49,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
           {clip === 'stunned' && <StunStars />}
         </StandInAnimator>
       );
-    if (piece === 'treasure') return <Chest color={tint} />;
+    if (piece === 'treasure') return <Model id="treasure" tint={tint} glow={tint} parts={treasureParts(chest)} fallback={<Chest color={tint} />} />;
     if (piece === 'trap') return <TrapStandIn mine={false} real={false} />;
     if (piece === 'trap-booby-trap') return <TrapStandIn mine real />;
     if (piece === 'dust-cloud') return <DustCloud />;
@@ -81,7 +82,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // printed walls pick their own damage model and sector glows
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble')) return standIn;
+  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure')) return standIn;
   return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' ? parts : undefined} /> : standIn;
 }
 
@@ -141,10 +142,10 @@ function Lasting({ effect }: { effect: string }) {
 }
 
 /** How the 2D board draws a piece from above (wiz-war-8ew.31): the render spec for its current state here. */
-function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: string; cracks: number; clip: Clip }): TopDownSpec | null {
+function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: string; cracks: number; clip: Clip; chest: string }): TopDownSpec | null {
   if (piece === 'wizard') return { extent: 1, tint: s.tint, parts: s.parts };
   if (piece.startsWith('form-')) return { extent: 1, tint: s.tint };
-  if (piece === 'treasure') return { extent: 0.6, tint: s.tint };
+  if (piece === 'treasure') return { extent: 0.6, tint: s.tint, glow: s.tint, parts: treasureParts(s.chest) };
   if (piece in WALL_CRACKS) return { extent: 1.2, glow: wallSideGlows(BOARD, { center: [0, 0, 0], horizontal: true }) };
   if (piece === 'created-wall') return { extent: 1.2, tint: s.tint, glow: s.tint, stage: s.cracks };
   if (piece === 'door') return { extent: 1.2, tilt: UPRIGHT_TILT, swing: doorSwing(s.clip === 'open-door' || s.clip === 'hold-door', s.clip === 'hold-door' ? 'back' : 'front'), sealed: s.clip === 'cast' };
@@ -181,6 +182,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const [color, setColor] = useState('blue');
   const [portal, setPortal] = useState('purple');
   const [cracks, setCracks] = useState(0);
+  const [chest, setChest] = useState(TREASURE_STYLES[0]);
   const [look, setLook] = useState<WizardLook>(() => Object.fromEntries(LOOK_SLOTS.map((s) => [s, LOOK_VARIANTS[s][0]])) as WizardLook);
   const [shot, setShot] = useState(1);
   const [fxs, setFxs] = useState<Fx[]>([]);
@@ -191,7 +193,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const isPiece = preview.type === 'piece';
   const hasModel = isPiece && preview.model ? !!modelUrl(preview.model) : false;
   const effect = preview.type === 'effect' ? preview.effect : null;
-  const spec2d = isPiece ? topDownSpec(preview.piece, { tint: colorHex(color), parts: lookParts(look), portal, cracks, clip }) : null;
+  const spec2d = isPiece ? topDownSpec(preview.piece, { tint: colorHex(color), parts: lookParts(look), portal, cracks, clip, chest }) : null;
   const replay = () => {
     if (!effect) return;
     setShot((n) => n + 1);
@@ -207,7 +209,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
             <circleGeometry args={[1.6, 48]} />
             <meshStandardMaterial color="#2a2b30" roughness={0.95} />
           </mesh>
-          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} />}
+          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} chest={chest} />}
           {effect && <Lasting effect={effect} />}
           {fxs.map((f) => (
             <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
@@ -226,6 +228,15 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
         <div className="row" role="group" aria-label="Player colour">
           {COLORS.map((c) => (
             <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+      {isPiece && preview.piece === 'treasure' && (
+        <div className="row" role="group" aria-label="Chest style">
+          {TREASURE_STYLES.map((c) => (
+            <button key={c} className={`chip ${chest === c ? 'on' : ''}`} aria-pressed={chest === c} onClick={() => setChest(c)}>
               {c}
             </button>
           ))}
