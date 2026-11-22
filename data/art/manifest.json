@@ -1565,8 +1565,13 @@
       "image": null,
       "model": "assets/models/door.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Banded oak door, opens both ways, handle and seal on both faces (wiz-war-8ew.26)."
+      },
       "rev": "37cf7babe4"
     },
     {

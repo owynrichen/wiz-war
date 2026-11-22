@@ -51,7 +51,8 @@ await check('board sector and layout', async () => {
   await page.locator('.library-layout svg.board').waitFor({ timeout: 15000 });
 });
 await check('art filter', async () => {
-  // on the Board section, approved art is the three printed wall models (wiz-war-8ew.16) and the column (.25)
+  // on the Board section, approved art is the three printed wall models (wiz-war-8ew.16) and the column (.25); the door's
+  // model is approved (.26) but it also lists the 2D sealed-door token, which isn't yet
   await page.getByLabel('Art status').selectOption('approved');
   const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
   const want = ['Printed wall,', 'cracked', 'broken', 'Column'];
