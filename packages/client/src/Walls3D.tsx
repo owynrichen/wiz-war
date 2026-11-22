@@ -456,20 +456,23 @@ export function Portal({ color }: { color: string }) {
   );
 }
 
+/** What's left of a destroyed wall: low stumps, fallen blocks and chunks along the open edge. */
 export function Rubble({ horizontal }: { horizontal: boolean }) {
   const mats = wallMaterials();
   return (
-    <Model
-      id="rubble"
-      fallback={
-        <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
-          {[-0.38, -0.2, -0.04, 0.12, 0.3, 0.42].map((o, i) => (
-            <mesh key={i} position={[o, 0.04 + (i % 3) * 0.015, ((i * 37) % 7) / 60 - 0.05]} rotation={[i, i * 2, i * 0.5]} material={mats.rubble} castShadow>
-              <dodecahedronGeometry args={[0.05 + (i % 3) * 0.025]} />
-            </mesh>
-          ))}
-        </group>
-      }
-    />
+    <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
+      <Model
+        id="rubble"
+        fallback={
+          <group>
+            {[-0.38, -0.2, -0.04, 0.12, 0.3, 0.42].map((o, i) => (
+              <mesh key={i} position={[o, 0.04 + (i % 3) * 0.015, ((i * 37) % 7) / 60 - 0.05]} rotation={[i, i * 2, i * 0.5]} material={mats.rubble} castShadow>
+                <dodecahedronGeometry args={[0.05 + (i % 3) * 0.025]} />
+              </mesh>
+            ))}
+          </group>
+        }
+      />
+    </group>
   );
 }

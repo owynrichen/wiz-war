@@ -1560,10 +1560,11 @@
       "id": "rubble",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/rubble.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "744ed72584"
     },
     {
       "id": "door",
