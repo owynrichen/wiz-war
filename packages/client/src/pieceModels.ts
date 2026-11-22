@@ -44,6 +44,11 @@ export function casterColor(view: GameView, effectId: string | undefined): strin
   return caster ? colorHex(caster.color) : undefined;
 }
 
+/** The 2D board's raised view for upright edge pieces whose face identifies them (doors, portals): the
+ * camera leans this far (radians) from straight down toward the piece's front, so from above they read as a
+ * door or an archway rather than a short wall. On a vertical edge the image is turned to lie along it. */
+export const UPRIGHT_TILT = 0.85;
+
 /** Which way a held door opens: away from its holder, toward its back (local -Z) when they stand in front.
  * `center` is the edge's centre in board units (x, z), `horizontal` whether it runs along x. */
 export function doorAway(view: GameView, heldBy: string | undefined, horizontal: boolean, center: [number, number]): 'front' | 'back' {

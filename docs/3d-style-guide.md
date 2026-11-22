@@ -163,8 +163,11 @@ The 2D board draws every modelled piece as its model seen from straight above,
 rendered live in the browser (wiz-war-8ew.31), so each model is also its own
 2D token. Model with that view in mind: a clear silhouette from above, the
 `team` colour visible from above, and nothing important hidden under an
-overhang (where it must be, like a door's seal under its lintel or a portal's
-colour inside its arch, the 2D board adds a small marker). Card figures of
+overhang. Upright edge pieces whose face is what identifies them (doors,
+portals) are drawn in a raised view instead, the camera leaning about 50°
+toward their front (`UPRIGHT_TILT` in `packages/client/src/pieceModels.ts`), so
+they read as a door or an archway rather than a short wall; their faces must
+read from there, on both sides. Card figures of
 wizards and forms use the same chibi proportions, big hats and soft shapes (see
 `docs/release/art-replacement-brief.md`).
 

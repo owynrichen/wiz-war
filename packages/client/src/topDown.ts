@@ -15,6 +15,9 @@ export interface TopDownRequest extends PieceLook {
   extent: number;
   /** turn about the vertical axis, radians (an edge piece on a vertical edge) */
   turn?: number;
+  /** lean the camera from straight down toward the model's front (+Z), radians: a raised view for upright
+   * pieces whose face is what identifies them (doors, portals); 0 is straight down */
+  tilt?: number;
   /** door: hinge angle, and whether its seal shows */
   swing?: number;
   sealed?: boolean;
@@ -84,11 +87,14 @@ async function render(req: TopDownRequest): Promise<string> {
   const scene = new THREE.Scene();
   scene.add(object, ...lights());
   const h = req.extent / 2;
-  // looking straight down; screen up is -Z (board north), so a model's +Z front faces down the page
+  // looking straight down; screen up is -Z (board north), so a model's +Z front faces down the page. A tilt
+  // leans the camera toward the front, aimed a little up the piece so it still sits on its edge line.
+  const t = req.tilt ?? 0;
+  const aim = new THREE.Vector3(0, t ? 0.12 : 0, 0);
   const camera = new THREE.OrthographicCamera(-h, h, h, -h, 0.1, 20);
-  camera.position.set(0, 10, 0);
-  camera.up.set(0, 0, -1);
-  camera.lookAt(0, 0, 0);
+  camera.position.copy(aim).add(new THREE.Vector3(0, Math.cos(t), Math.sin(t)).multiplyScalar(10));
+  camera.up.set(0, Math.sin(t), -Math.cos(t));
+  camera.lookAt(aim);
   const r = getRenderer(size);
   r.render(scene, camera);
   const blob = await new Promise<Blob | null>((ok) => r.domElement.toBlob(ok, 'image/png'));
@@ -103,7 +109,7 @@ async function render(req: TopDownRequest): Promise<string> {
 
 /** Key for a request: the same piece in the same state is rendered once. */
 export function topDownKey(req: TopDownRequest): string {
-  return JSON.stringify([req.url, req.extent, req.turn ?? 0, req.tint, req.glow, req.parts, req.stage ?? 0, req.swing ?? 0, !!req.sealed, req.size ?? 256]);
+  return JSON.stringify([req.url, req.extent, req.turn ?? 0, req.tilt ?? 0, req.tint, req.glow, req.parts, req.stage ?? 0, req.swing ?? 0, !!req.sealed, req.size ?? 256]);
 }
 
 /** An image URL of the piece seen from above (rendered once per piece and state, in order). */

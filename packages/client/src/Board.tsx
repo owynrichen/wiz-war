@@ -7,7 +7,7 @@ export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
 import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
-import { casterColor, doorAway, doorSwing, objectModelId, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
+import { casterColor, doorAway, doorSwing, objectModelId, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import type { ReactNode } from 'react';
 
@@ -71,9 +71,13 @@ function edgeLine(key: string) {
 
 /** A piece drawn as its model seen from above (wiz-war-8ew.31), `w` board pixels across centred on (cx, cy),
  * or the fallback shape while there's no model or it's still rendering. */
-function ModelImage({ id, spec, cx, cy, w, fallback }: { id: string | null; spec: TopDownSpec; cx: number; cy: number; w: number; fallback: ReactNode }) {
+function ModelImage({ id, spec, cx, cy, w, rotate = 0, fallback }: { id: string | null; spec: TopDownSpec; cx: number; cy: number; w: number; rotate?: number; fallback: ReactNode }) {
   const src = useTopDown(id, spec);
-  return src ? <image href={src} x={cx - w / 2} y={cy - w / 2} width={w} height={w} className="model-img" /> : <>{fallback}</>;
+  return src ? (
+    <image href={src} x={cx - w / 2} y={cy - w / 2} width={w} height={w} className="model-img" transform={rotate ? `rotate(${rotate} ${cx} ${cy})` : undefined} />
+  ) : (
+    <>{fallback}</>
+  );
 }
 
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
@@ -149,6 +153,10 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         const edge = (id: string, spec: Omit<TopDownSpec, 'extent' | 'turn'>, fallback: ReactNode) => (
           <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, turn: horizontal ? 0 : Math.PI / 2, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} fallback={fallback} />
         );
+        // doors show their face in a raised view, turned to lie along a vertical edge (see UPRIGHT_TILT)
+        const upright = (id: string, spec: Omit<TopDownSpec, 'extent'>, fallback: ReactNode) => (
+          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} rotate={horizontal ? 0 : -90} fallback={fallback} />
+        );
         const parts = [];
         let modelShowsCracks = false;
         if (!e.createdBy && e.kind === 'wall') {
@@ -165,15 +173,14 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         if (e.kind === 'door') {
           const away = doorAway(view, e.heldBy, horizontal, [mx / CELL, my / CELL]);
           parts.push(
-            edge(
+            upright(
               'door',
               { swing: doorSwing(!!e.heldBy, away), sealed: !!e.sealed },
               e.createdBy && <line {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />,
             ),
           );
         }
-        // from straight above the lintel hides a door's chains and ward, so the seal keeps its marker
-        if (e.sealed) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
+        if (e.sealed && !modelUrl('door')) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
         if (e.destroyed && e.kind === 'open') parts.push(edge('rubble', {}, <line {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />));
         if (e.overlay === 'fire') parts.push(<line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />);
         if (e.heldBy)
@@ -205,16 +212,21 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           return (
             <g key={`portal-${i}-${j}`} className="portal">
               <title>{`Portal: connects to the other ${pt.color} portal`}</title>
+              {/* a raised view, like doors, so the archway and its energy (whose colour pairs the portals) show */}
               <ModelImage
                 id="portal"
-                spec={{ extent: EDGE_EXTENT, turn: end.dir === 'N' || end.dir === 'S' ? 0 : Math.PI / 2, glow: portalColor(pt.color) }}
+                spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, glow: portalColor(pt.color) }}
                 cx={cx}
                 cy={cy}
                 w={EDGE_EXTENT * CELL}
-                fallback={<circle cx={cx} cy={cy} r={12} fill="none" stroke={portalColor(pt.color)} strokeWidth={5} />}
+                rotate={end.dir === 'N' || end.dir === 'S' ? 0 : -90}
+                fallback={
+                  <>
+                    <circle cx={cx} cy={cy} r={12} fill="none" stroke={portalColor(pt.color)} strokeWidth={5} />
+                    <circle cx={cx} cy={cy} r={5} fill={portalColor(pt.color)} />
+                  </>
+                }
               />
-              {/* from straight above the arch hides the energy, so its colour (which pair it is) keeps a marker */}
-              <circle cx={cx} cy={cy} r={6} fill={portalColor(pt.color)} stroke="#0b0d12" strokeWidth={1.5} />
             </g>
           );
         }),
