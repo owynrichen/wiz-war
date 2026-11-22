@@ -46,6 +46,7 @@ def material(name, hexc, rough=0.75, metal=0.0, emit=0.0):
     b.inputs["Emission Color"].default_value = (*rgb, 1)
     b.inputs["Emission Strength"].default_value = emit
     m.diffuse_color = (*rgb, 1)
+    m["flat"] = (*rgb, 1)  # the flat colour; wizard_bake.py multiplies its shade map over it
     return m
 
 

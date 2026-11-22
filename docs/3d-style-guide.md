@@ -136,7 +136,7 @@ on the printed sector boards, lit by a warm lamp.
 
   | Piece                      | File size | Triangles | Textures      |
   | -------------------------- | --------- | --------- | ------------- |
-  | Wizard and transformed forms | 1.5 MB  | 8k        | 1 × 1024²     |
+  | Wizard and transformed forms | 1.5 MB  | 8k        | 1 × 1024² colour (greyscale shade, so `team` tints) + 1 × 1024² normal |
   | Table                      | 1.5 MB    | 4k        | 1 × 2048²     |
   | Wall, column, door, portal (instanced, many on screen) | 256 KB | 500 | shared 1024² trim sheet |
   | Treasure, trap models      | 512 KB    | 3k        | 1 × 512²      |

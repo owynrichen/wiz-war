@@ -25,7 +25,7 @@ Load `wizwar-blender-conventions` first.
 
 | Piece | Texture |
 |---|---|
-| Wizard and forms | 1 × 1024² |
+| Wizard and forms | 1 × 1024² (+ 1 × 1024² normal; see `tools/blender/wizard_bake.py`) |
 | Table | 1 × 2048² |
 | Walls, columns, doors, portals | shared 1024² trim sheet |
 | Treasure, trap | 1 × 512² |
