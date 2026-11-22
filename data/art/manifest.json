@@ -1595,8 +1595,13 @@
       "image": null,
       "model": "assets/models/portal.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Carved stone arch with a tinted, turning energy spiral; colour per portal pair (wiz-war-8ew.27)."
+      },
       "rev": "11884950d5"
     },
     {
