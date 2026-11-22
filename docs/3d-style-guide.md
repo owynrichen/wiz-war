@@ -119,6 +119,45 @@ on the printed sector boards, lit by a warm lamp.
 - **Table pieces** (table, die, life dial) frame the board and must not
   compete with it for attention.
 
+## Miniature look (chibi)
+
+Decided while building the wizard kit (wiz-war-8ew.18, .22, .23). Transformed
+forms, and any other figure, should follow the same rules.
+
+- **Proportions:** chibi, about 2.5 heads tall. The head is big; the body is
+  short and wide at the hem; hands and boots are chunky mittens and stubs. The
+  hat is the biggest shape and is about as tall as the body, so the figure
+  reads from above at a glance.
+- **Soft, rounded forms, not faceted ones.** Use smooth shading everywhere.
+  Shapes are swept along curves (robes, sleeves, hats, beards) with gently
+  eased tapers, not stacks of straight cylinders.
+- **Parts look like one piece.** No open tube ends, no steps or gaps between
+  parts, at rest or posed. For example, a sleeve is one curved tube from inside
+  the shoulder to the cuff. Its top is a closed, rounded cap that leans in and
+  sinks into the robe, and it is weighted partly to the spine, so the shoulder
+  stays attached when the arm moves. The elbow blends between the upper arm and
+  the forearm, so it bends instead of creasing.
+- **Spend triangles where the silhouette is.** If something looks blocky, fix
+  that shape (curves, joins) rather than raising segment counts everywhere.
+  Global smoothing was tried and backed out: it nearly used up the budget
+  without fixing the sleeves.
+- **Hand-made irregularity:** small wobbles in hems, brims and beard clumps,
+  crumpled hat tips, so pieces look sculpted rather than machine-turned.
+- **Colour is flat; detail is baked.** Each material keeps one flat colour.
+  Fine detail comes from two baked maps shared by the whole model
+  (`tools/blender/wizard_bake.py`): a greyscale shade map (soft occlusion
+  within each part, darker hollows in folds and strands) multiplied over the
+  flat colour, and a normal map (hanging cloth folds, beard and hair strands,
+  wood grain). The shade map stays greyscale so `team` parts still tint. Each
+  part is shaded on its own, because swappable parts must never cast baked
+  shadows on each other. Eyes, glowing orbs and flames stay flat.
+- **Subtle at game zoom.** Painted detail should reward a close look in the
+  Library without adding noise at table distance.
+
+The 2D art should match this look: tokens and card figures of wizards and
+forms use the same chibi proportions, big hats and soft shapes (see
+`docs/release/art-replacement-brief.md`).
+
 ## Technical rules
 
 - **Format:** glTF 2.0 binary (`.glb`) in `assets/models/`, listed in

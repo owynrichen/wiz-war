@@ -68,6 +68,12 @@ edge to edge, because the client stretches each image over 5×5 cells.
 
 **Format:** SVG preferred, or PNG at 128 px.
 
+**Look:** wizard and form tokens show the 3D miniatures' chibi style: about
+2.5 heads tall, a big head under an oversized hat, soft rounded shapes, flat
+colour with soft painted shading, and the player colour on the hat band, trim
+and base. Rendering the token from the 3D model keeps the two consistent. See
+"Miniature look" in `docs/3d-style-guide.md`.
+
 ### 4. UI chrome (optional)
 
 A logo/title treatment, a card back, and a parchment/stone panel texture.
@@ -76,7 +82,8 @@ A logo/title treatment, a card back, and a parchment/stone panel texture.
 
 - The mood is a mystic underground labyrinth: dark stone corridors with
   glowing runes. Cards use colourful, slightly cartoonish illustrations framed
-  by parchment.
+  by parchment. Figures (wizards, transformed forms) are chibi, matching the 3D
+  miniatures.
 - Each school keeps a consistent colour and motif on its seal and frame accent.
 - Player colours must stay distinguishable for colour-blind players. We need to
   pick a palette and verify it.

@@ -26,7 +26,7 @@ Painted tabletop miniatures, not realism: simple bold forms, strong silhouettes,
 
 | Piece | Triangles | Textures | File |
 |---|---|---|---|
-| Wizard and forms | 8k | 1 × 1024² | 1.5 MB |
+| Wizard and forms | 8k | 1 × 1024² (+ 1 × 1024² normal) | 1.5 MB |
 | Table | 4k | 1 × 2048² | 1.5 MB |
 | Wall, column, door, portal | 500 | shared 1024² trim sheet | 256 KB |
 | Treasure, trap | 3k | 1 × 512² | 512 KB |
@@ -47,7 +47,7 @@ result = {"tris": tris}
 
 ## Recipes
 
-- **Wizard:** block out base, robe (cone/lathe), head, oversized hat, hands. Keep the mesh one piece with clean loops at shoulders, elbows, hips and neck for rigging. Robe trim and base faces get the `team` material.
+- **Wizard:** block out base, robe (cone/lathe), head, oversized hat, hands. Keep the mesh one piece with clean loops at shoulders, elbows, hips and neck for rigging. Robe trim and base faces get the `team` material. Follow "Miniature look (chibi)" in `docs/3d-style-guide.md` for wizards and forms: ~2.5 heads tall, soft swept shapes, parts that join without gaps (closed shoulder caps, blended elbows), detail baked rather than modelled.
 - **Printed walls:** low walls of fitted, slightly irregular stone blocks, chipped edges, bevelled or crenellated top. Created walls: rougher conjured rock with rune areas and real crack fissures, with a rubble variant.
 - **Columns:** base, shaft, capital (or stacked stones), never a plain cylinder.
 - **Doors:** banded planks, iron hinges, studs, ring pull, stone frame. Pivot on the hinge edge so `open` can rotate it.
