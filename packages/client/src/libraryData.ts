@@ -1,7 +1,7 @@
 // Library catalogue (wiz-war-3e3.10): every card, wizard and form, token and object, board piece, table
 // piece and spell effect, with its art status and backing data. Pure data, so tests can check that
 // nothing in the game or the art manifest is missing from it.
-import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, type ArtEntry } from '@wizwar/engine';
+import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
 import { CLIPS } from './animation';
 
 export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects';
@@ -42,7 +42,8 @@ export interface LibEntry {
 const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;
 const slug = (id: string) => id.replace(SCHOOL, '');
 const model = (id: string) => artFor('model', id);
-const present = <T,>(xs: (T | undefined)[]) => xs.filter((x): x is T => !!x);
+/** An entry's art: tokens drawn from a model count as that model (listed once). */
+const arts = (xs: (ArtEntry | undefined)[]): ArtEntry[] => [...new Map(xs.filter((x): x is ArtEntry => !!x).map((a) => sourceArt(a)).map((a) => [`${a.kind}:${a.id}`, a])).values()];
 const title = (s: string) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Spell effects with a dedicated visual, by card name (without school). */
@@ -130,7 +131,7 @@ export function libraryEntries(): LibEntry[] {
       group: c.school,
       summary: c.text || `${c.type} card`,
       preview: { type: 'image', src: `/${art?.image ?? c.images[0]}` },
-      art: present([art]),
+      art: arts([art]),
       data: { ...c, implemented: !!IMPLS[implKey(c.id)] },
       related,
     });
@@ -142,7 +143,7 @@ export function libraryEntries(): LibEntry[] {
     group: 'Wizard',
     summary: `Tabletop miniature in the player’s colour. ${CLIPS.length} animation states.`,
     preview: { type: 'piece', piece: 'wizard', model: 'wizard', clips: true },
-    art: present([model('wizard'), artFor('token', 'wizard')]),
+    art: arts([model('wizard'), artFor('token', 'wizard')]),
     data: { clips: CLIPS },
     related: [],
   });
@@ -155,7 +156,7 @@ export function libraryEntries(): LibEntry[] {
       group: 'Transformed forms',
       summary: card?.text ?? '',
       preview: { type: 'piece', piece: `form-${f}`, model: `form-${f}`, clips: true },
-      art: present([model(`form-${f}`), artFor('token', `form-${f}`)]),
+      art: arts([model(`form-${f}`), artFor('token', `form-${f}`)]),
       data: { clips: CLIPS, card: card?.id },
       related: card ? [{ section: 'cards', id: card.id, label: card.name }] : [],
     });
@@ -168,7 +169,7 @@ export function libraryEntries(): LibEntry[] {
       group: o.id.startsWith('trap') ? 'Traps' : o.id === 'treasure' ? 'Treasure' : 'Created objects',
       summary: o.summary,
       preview: { type: 'piece', piece: o.id, model: o.id },
-      art: present([model(o.id), o.token ? artFor('token', o.token) : undefined]),
+      art: arts([model(o.id), o.token ? artFor('token', o.token) : undefined]),
       data: { kind: o.id },
       related: o.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map((c) => ({ section: 'cards' as const, id: c.id, label: c.name }))),
     });
@@ -181,7 +182,7 @@ export function libraryEntries(): LibEntry[] {
       group: 'Dropped items',
       summary: `${c.name}, dropped on the board.`,
       preview: { type: 'piece', piece: 'dropped-item', model: id },
-      art: present([model(id)]),
+      art: arts([model(id)]),
       data: { card: c.id, traits: c.traits },
       related: [{ section: 'cards', id: c.id, label: c.name }],
     });
@@ -195,7 +196,7 @@ export function libraryEntries(): LibEntry[] {
       group: 'Sector tiles',
       summary: `Home ${s.home[0]},${s.home[1]} · ${s.hWalls.length + s.vWalls.length} wall segments · ${s.treasureStarts.length} treasure starts`,
       preview: { type: 'image', src: `/${art?.image ?? s.image}` },
-      art: present([art]),
+      art: arts([art]),
       data: s,
       related: [],
     });
@@ -220,7 +221,7 @@ export function libraryEntries(): LibEntry[] {
       group: '3D board pieces',
       summary: p.summary,
       preview: { type: 'piece', piece: p.id, model: p.id },
-      art: present([model(p.id), p.token ? artFor('token', p.token) : undefined]),
+      art: arts([model(p.id), p.token ? artFor('token', p.token) : undefined]),
       data: { piece: p.id },
       related: [],
     });
@@ -232,7 +233,7 @@ export function libraryEntries(): LibEntry[] {
       group: p.model ? 'Table' : 'Tokens',
       summary: p.summary,
       preview: p.model ? { type: 'piece', piece: p.id, model: p.model } : { type: 'piece', piece: p.id },
-      art: present([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined]),
+      art: arts([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined]),
       data: { piece: p.id },
       related: [],
     });
@@ -270,7 +271,8 @@ export function matches(e: LibEntry, query: string, filter: ArtFilter): boolean 
 
 /** Overall art progress across the whole manifest. */
 export function artProgress() {
-  const all = ART_MANIFEST.entries;
+  // tokens drawn from a model aren't separate art; their models are counted
+  const all = ART_MANIFEST.entries.filter((a) => !(a.kind === 'token' && a.from));
   const problems = new Set(artReleaseProblems().map((p) => p.split(' ')[0]));
   return {
     total: all.length,

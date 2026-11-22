@@ -10,6 +10,7 @@ import type { GameView } from '@wizwar/engine';
 
 type Board = GameView['board'];
 import { Model, ModelInstances, modelUrl, type Instance } from './Model3D';
+import { doorSwing } from './pieceModels';
 
 export const WALL_H = 0.42;
 export const WALL_T = 0.12;
@@ -359,8 +360,7 @@ export function CreatedWall({ horizontal, color = '#f3c96b', cracks = 0 }: { hor
 export function Door({ horizontal, open, sealed, away = 'front' }: { horizontal: boolean; open: boolean; sealed: boolean; away?: 'front' | 'back' }) {
   const mats = wallMaterials();
   const hinge = useRef<THREE.Group>(null);
-  // a negative turn about Y swings the leaf toward +Z (the front)
-  const goal = open ? (away === 'back' ? Math.PI / 2.2 : -Math.PI / 2.2) : 0;
+  const goal = doorSwing(open, away);
   useFrame((_, dt) => {
     const h = hinge.current;
     if (!h) return;

@@ -1,0 +1,58 @@
+// Which model (and look) stands for each game piece (wiz-war-8ew.31). Shared by the 3D board and the 2D
+// board's top-down renders, so both always show the same art. Light: no three.js here.
+import { CARD_DEFS, type GameView } from '@wizwar/engine';
+import { colorHex } from './Board';
+import { lookOf, lookParts } from './wizardLook';
+
+type BoardObject = GameView['objects'][number];
+type Player = GameView['players'][number];
+
+/** The form a wizard is transformed into (card name as a slug: "golem-form"), or null. */
+export function formOf(view: GameView, pid: string): string | null {
+  const p = view.players.find((x) => x.id === pid);
+  const e = p?.transformation ? view.effects.find((x) => x.id === p.transformation) : null;
+  return e ? (CARD_DEFS[e.defId]?.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-') : null;
+}
+
+/** A wizard's model, colour and kit parts: the form's model when transformed, else their chosen look. */
+export function wizardModel(view: GameView, p: Player): { id: string; tint: string; parts?: string[] } {
+  const form = formOf(view, p.id);
+  return form ? { id: `form-${form.replace(/-(form|body)$/, '')}`, tint: colorHex(p.color) } : { id: 'wizard', tint: colorHex(p.color), parts: lookParts(lookOf(p)) };
+}
+
+/** Card id without its school prefix: elemental-fireball -> fireball. */
+export const slug = (defId: string) => defId.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
+
+/** A board object's model: its kind, a dropped item's own model, or a trap (real only to its owner). */
+export function objectModelId(view: GameView, o: BoardObject, me: string | null): string {
+  if (o.kind === 'item') {
+    const defId = o.cardId ? view.cards[o.cardId]?.defId : undefined;
+    return defId ? `item-${slug(defId)}` : 'dropped-item';
+  }
+  if (o.kind === 'trap') {
+    if (o.ownerId !== me || !o.data?.real) return 'trap';
+    const defId = view.effects.find((e) => e.id === o.effectId)?.defId;
+    return defId ? `trap-${slug(defId)}` : 'trap';
+  }
+  return o.kind;
+}
+
+/** The colour of the wizard who created a wall (or other effect), for its glow. */
+export function casterColor(view: GameView, effectId: string | undefined): string | undefined {
+  const fx = effectId ? view.effects.find((x) => x.id === effectId) : undefined;
+  const caster = fx ? view.players.find((x) => x.id === fx.casterId) : undefined;
+  return caster ? colorHex(caster.color) : undefined;
+}
+
+/** Which way a held door opens: away from its holder, toward its back (local -Z) when they stand in front.
+ * `center` is the edge's centre in board units (x, z), `horizontal` whether it runs along x. */
+export function doorAway(view: GameView, heldBy: string | undefined, horizontal: boolean, center: [number, number]): 'front' | 'back' {
+  const p = heldBy ? view.players.find((x) => x.id === heldBy)?.pos : undefined;
+  const front = p ? (horizontal ? p.y + 0.5 > center[1] : p.x + 0.5 > center[0]) : false;
+  return front ? 'back' : 'front';
+}
+
+/** A door's hinge angle: closed, or open toward `away` (a negative turn about Y swings it toward +Z). */
+export function doorSwing(open: boolean, away: 'front' | 'back'): number {
+  return open ? (away === 'back' ? Math.PI / 2.2 : -Math.PI / 2.2) : 0;
+}

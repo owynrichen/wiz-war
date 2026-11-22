@@ -51,14 +51,13 @@ await check('board sector and layout', async () => {
   await page.locator('.library-layout svg.board').waitFor({ timeout: 15000 });
 });
 await check('art filter', async () => {
-  // on the Board section, approved art is the three printed wall models (wiz-war-8ew.16), the column (.25)
-  // and the portal (.27); the door's model is approved (.26) but it also lists the 2D sealed-door token,
-  // which isn't yet
+  // on the Board section every 3D piece is approved; tokens drawn from a model (sealed door, created wall,
+  // rubble) share its approval (wiz-war-8ew.31)
   await page.getByLabel('Art status').selectOption('approved');
   const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
-  const want = ['Printed wall,', 'cracked', 'broken', 'Column', 'Portal'];
-  if ((await page.locator('.library-item').count()) !== 5 || want.some((w) => !approved.includes(w)))
-    throw new Error(`approved filter should list the three printed walls, the column and the portal; got ${JSON.stringify(approved)}`);
+  const want = ['Printed wall,', 'cracked', 'broken', 'Column', 'Portal', 'Door', 'Created wall', 'Rubble'];
+  if ((await page.locator('.library-item').count()) !== 8 || want.some((w) => !approved.includes(w)))
+    throw new Error(`approved filter should list all eight 3D board pieces; got ${JSON.stringify(approved)}`);
   await page.getByLabel('Art status').selectOption('all');
 });
 await check('deep link', async () => {

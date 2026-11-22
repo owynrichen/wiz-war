@@ -1,0 +1,115 @@
+// Shared model preparation (wiz-war-8ew.31.1): the conventions that turn a loaded glTF into a game piece, used
+// by the 3D view (Gltf.tsx) and the 2D view's top-down renders (topDown.ts), so both always look the same.
+//   materials: "team" takes the player colour; "sector-glow"/"-a"/"-b" the sector glow (front/back), drawn as
+//     light; "portal-energy" and "rune-glow" glow in the glow colour; "wall-energy" is translucent crystal in
+//     the player colour
+//   nodes: "<slot>-<variant>" kit parts show only when chosen; "crack-n" shows from n cracks and "whole-n" until
+//     then; "hinge" swings (doors); "seal" shows when sealed
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
+
+/** Without a look, a kit model shows the first variant of each slot (never all of them at once). */
+export const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
+
+export interface PieceLook {
+  /** player colour, for "team" and "wall-energy" */
+  tint?: string;
+  /** glow colour, or [front, back] for two-sided pieces */
+  glow?: string | [string, string];
+  /** chosen kit parts (wizard); defaults to FIRST_PARTS */
+  parts?: string[];
+  /** damage taken: cracks */
+  stage?: number;
+}
+
+/** A per-use copy of a loaded scene, with the materials that get tinted or drawn as light made its own. */
+export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
+  const o = cloneSkinned(scene);
+  o.traverse((n) => {
+    const mesh = n as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    if (mat?.name === 'team') {
+      mesh.material = mat.clone();
+      mesh.material.userData.base = mat.color.clone();
+    }
+    if (mat?.name === 'wall-energy') {
+      // translucent, glowing crystal (created wall): seen through, lit from within, both sides
+      const m = mat.clone();
+      m.transparent = true;
+      m.opacity = 0.55;
+      m.depthWrite = false;
+      m.side = THREE.DoubleSide;
+      m.userData.base = [mat.color.clone(), mat.emissive.clone()];
+      mesh.material = m;
+      mesh.castShadow = false;
+      return;
+    }
+    if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
+      // light seen from both sides, tinted with the glow colour; a portal's spiral turns about the map's centre
+      const map = mat.map?.clone() ?? null;
+      map?.center.set(0.5, 0.5);
+      const m = new THREE.MeshBasicMaterial({ name: mat.name, map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      m.userData.base = [m.color.clone(), m.color.clone()];
+      mesh.material = m;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      return;
+    }
+    if (mat?.name?.startsWith('sector-glow')) {
+      // light, not surface: added on top of what's behind it, so the uplight fades into the stone
+      const m = mat.clone();
+      m.blending = THREE.AdditiveBlending;
+      m.depthWrite = false;
+      m.userData.base = [mat.color.clone(), mat.emissive.clone()];
+      mesh.material = m;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+    }
+  });
+  return o;
+}
+
+/** Apply colours, kit parts and damage stage to a prepared piece (cheap; call again whenever they change). */
+export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0 }: PieceLook): void {
+  // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
+  const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
+  const show = new Set(parts ?? FIRST_PARTS);
+  object.traverse((n) => {
+    // interchangeable parts (wizard kit): only the chosen variant of each slot is shown
+    if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
+    // damage stages (created wall): crack-n shows once the piece has taken n cracks...
+    const crack = /^crack-(\d+)$/.exec(n.name);
+    if (crack) n.visible = stage >= Number(crack[1]);
+    // ...and whole-n (a part that breaks off at n cracks) shows only until then
+    const whole = /^whole-(\d+)$/.exec(n.name);
+    if (whole) n.visible = stage < Number(whole[1]);
+    const mat = (n as THREE.Mesh).isMesh ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : undefined;
+    if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
+    if (mat?.name === 'wall-energy') {
+      const [c, e] = mat.userData.base as THREE.Color[];
+      mat.color.copy(tint ? new THREE.Color(tint) : c);
+      mat.emissive.copy(tint ? new THREE.Color(tint) : e);
+      return;
+    }
+    if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
+      mat.color.copy(front ? new THREE.Color(front) : (mat.userData.base as THREE.Color[])[0]);
+      return;
+    }
+    if (mat?.name?.startsWith('sector-glow')) {
+      const colour = mat.name === 'sector-glow-b' ? back : front;
+      const [c, e] = mat.userData.base as [THREE.Color, THREE.Color];
+      mat.color.copy(colour ? new THREE.Color(colour) : c);
+      mat.emissive.copy(colour ? new THREE.Color(colour) : e);
+    }
+  });
+}
+
+/** Brightness of a created wall's crystal for its damage (flicker, 0..1, multiplies it when badly cracked). */
+export function energyLevel(stage: number, flicker = 1): { emissiveIntensity: number; opacity: number } {
+  const d = Math.min(stage, 3);
+  return { emissiveIntensity: (0.9 - 0.2 * d) * flicker, opacity: 0.6 - 0.07 * d };
+}

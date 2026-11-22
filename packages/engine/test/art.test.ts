@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_CARDS, SECTORS } from '../src/data.js';
-import { ART_MANIFEST, artFor, artReleaseProblems, artUrl, type ArtEntry, type ArtManifest } from '../src/art.js';
+import { ART_MANIFEST, artFor, artReleaseProblems, artUrl, sourceArt, type ArtEntry, type ArtManifest } from '../src/art.js';
 
 const ROOT = join(__dirname, '../../..');
 
@@ -27,8 +27,25 @@ describe('art manifest', () => {
     expect(artReleaseProblems(m)).toEqual(['card:a still uses a scanned image', 'card:b is not approved']);
     // only approved, original art (with a real model, for models) is release-ready
     const ready = ART_MANIFEST.entries.filter((e) => e.source === 'original' && e.status === 'approved' && e.approval && (e.kind !== 'model' || e.model));
-    expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length - ready.length);
+    const derived = ART_MANIFEST.entries.filter((e) => e.kind === 'token' && e.from);
+    expect(artReleaseProblems().length).toBe(ART_MANIFEST.entries.length - derived.length - ready.length);
     expect(ready.map((e) => e.id)).toEqual(expect.arrayContaining(['wall', 'wall-cracked', 'wall-broken']));
+  });
+
+  it('treats a token drawn from a model as that model (wiz-war-8ew.31)', () => {
+    const model: ArtEntry = { id: 'door', kind: 'model', image: null, model: 'assets/models/door.glb', source: 'original', status: 'approved', approval: { by: 'Art lead', date: '2026-11-22', checklist: 'v1' } };
+    const token: ArtEntry = { id: 'sealed-door', kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null, from: 'door' };
+    const m: ArtManifest = { version: 1, entries: [model, token] };
+    expect(sourceArt(token, m)).toBe(model);
+    expect(artReleaseProblems(m)).toEqual([]);
+    // a placeholder model still blocks release, once, under its own name
+    const stand: ArtManifest = { version: 1, entries: [{ ...model, model: null, source: 'procedural', status: 'placeholder', approval: null }, token] };
+    expect(artReleaseProblems(stand)).toEqual(['model:door still uses a procedural stand-in']);
+    // every token for a modelled piece is drawn from it; the rest stay separate art
+    const tokens = ART_MANIFEST.entries.filter((e) => e.kind === 'token');
+    expect(tokens.filter((e) => e.from).map((e) => e.id)).toEqual(expect.arrayContaining(['wizard', 'sealed-door', 'created-wall', 'destroyed-wall']));
+    for (const t of tokens.filter((e) => e.from)) expect(artFor('model', t.from!), t.id).toBeDefined();
+    expect(tokens.filter((e) => !e.from).map((e) => e.id).sort()).toEqual(['card-back', 'crack', 'energy-token', 'stun', 'wall-of-fire']);
   });
 
   it('tags art URLs with their content hash, so updated files bypass caches', () => {

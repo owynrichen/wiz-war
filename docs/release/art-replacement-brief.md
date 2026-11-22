@@ -68,11 +68,20 @@ edge to edge, because the client stretches each image over 5×5 cells.
 
 **Format:** SVG preferred, or PNG at 128 px.
 
-**Look:** wizard and form tokens show the 3D miniatures' chibi style: about
-2.5 heads tall, a big head under an oversized hat, soft rounded shapes, flat
-colour with soft painted shading, and the player colour on the hat band, trim
-and base. Rendering the token from the 3D model keeps the two consistent. See
-"Miniature look" in `docs/3d-style-guide.md`.
+**Drawn from the 3D models:** every token for a piece that has a 3D model is not
+delivered as 2D art. The 2D board draws the model as seen from straight above,
+rendered live in the browser (wiz-war-8ew.31), so 2D always matches 3D in every
+player colour, wizard look, form and state. That covers wizards and forms,
+treasures, object markers, traps, dropped items, created and destroyed walls
+and sealed doors. In the manifest these tokens name their model (`from`) and
+share its approval. Only the Wall of Fire, crack marker, stun, energy token and
+card back still need 2D art.
+
+**Look:** wizard and form tokens are the 3D miniatures themselves, seen from
+above (see below), so they have the chibi style of "Miniature look" in
+`docs/3d-style-guide.md`. Any 2D figure art (card illustrations) should match
+it: about 2.5 heads tall, a big head under an oversized hat, soft rounded
+shapes, flat colour with soft painted shading.
 
 ### 4. UI chrome (optional)
 

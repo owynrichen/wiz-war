@@ -1,6 +1,6 @@
 ---
 name: wizwar-2d-render
-description: Produce Wiz-War 2D deliverables from Blender via blendermcp - sector board images that match data/boards/sectors.json, 128 px token images, and card illustrations - and bring them into the repo.
+description: Produce Wiz-War 2D deliverables from Blender via blendermcp - sector board images that match data/boards/sectors.json, card illustrations, and the few tokens with no 3D model (modelled pieces are drawn on the 2D board as live top-down renders of their models) - and bring them into the repo.
 ---
 
 # 2D renders
@@ -17,10 +17,12 @@ Load `wizwar-blender-conventions` first. Spec: `docs/release/art-replacement-bri
 
 ## Tokens
 
-Wizards (5 colours) and the 6 forms, treasures, object markers (Rosebush, Thornbush, Stone Block, Dust Cloud, Tacks, Booby Trap face down and face up, dropped item), edge overlays (created wall, destroyed wall, Wall of Fire, sealed door, crack), status icons (stun, energy, hat).
+The 2D board draws every piece that has a 3D model as that model **seen from straight above, rendered live in the browser** (`packages/client/src/topDown.ts`, wiz-war-8ew.31). So these tokens are never rendered in Blender or delivered as files: wizards and forms, treasure, rosebush, thornbush, stone block, dust cloud, tacks, traps, dropped items, created wall, destroyed wall (rubble) and sealed door. In `data/art/manifest.json` each has `"from": "<model id>"` and shares the model's status and approval, so getting the model right is the whole job. Check the result on the 2D board (`?view=2d`).
 
-- Render the matching 3D model top-down or at 3/4 view, transparent background (`film_transparent = True`), 128×128 PNG, to `<blender tokens path>/<token id>.png`. Use the ids in `data/art/manifest.json` (`kind: "token"`).
-- For player colours, render once per colour by setting the `team` material colour, unless the client tints tokens. Check first.
+- Model so the top-down view reads: a clear silhouette from above, the `team` colour visible from above, nothing important hidden under an overhang. Where it can't be (a door's seal is under its lintel, a portal's colour is inside its arch), the 2D board adds a small marker.
+- New modelled piece: add its token to `TOKEN_MODEL` in `tools/art-manifest.ts` and draw it with `ModelImage` in `packages/client/src/Board.tsx`.
+
+Only tokens without a model are 2D art: Wall of Fire, crack marker, stun, energy token, card back. Deliver those as SVG (preferred) or 128×128 transparent PNG to `<blender tokens path>/<token id>.png`.
 
 ## Card illustrations (91)
 

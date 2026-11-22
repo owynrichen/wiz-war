@@ -9,7 +9,7 @@ import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type Ga
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl } from './Model3D';
-import { lookOf, lookParts } from './wizardLook';
+import { casterColor, doorAway, formOf, objectModelId, wizardModel } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
 import { Appear, Chest, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
@@ -166,9 +166,7 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
   let body: ReactNode = null;
   if (e.kind === 'wall' && e.createdBy) {
     // glowing in the colour of the wizard who cast it
-    const fx = view.effects.find((x) => x.id === e.createdBy);
-    const caster = fx ? view.players.find((x) => x.id === fx.casterId) : undefined;
-    body = <CreatedWall horizontal={g.horizontal} color={caster ? colorHex(caster.color) : undefined} cracks={e.cracks} />;
+    body = <CreatedWall horizontal={g.horizontal} color={casterColor(view, e.createdBy)} cracks={e.cracks} />;
   } else if (e.kind === 'wall') {
     // drawn by the instanced PrintedWalls; this invisible box only takes the pointer for labels and picks
     body = (
@@ -177,10 +175,8 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
       </mesh>
     );
   } else if (e.kind === 'door') {
-    // the door opens away from whoever holds it: toward the door's back (local -Z) when they stand in front
-    const p = e.heldBy ? view.players.find((x) => x.id === e.heldBy)?.pos : undefined;
-    const front = p ? (g.horizontal ? p.y + 0.5 > g.center[2] : p.x + 0.5 > g.center[0]) : false;
-    body = <Door horizontal={g.horizontal} open={!!e.heldBy} away={front ? 'back' : 'front'} sealed={!!e.sealed} />;
+    // the door opens away from whoever holds it
+    body = <Door horizontal={g.horizontal} open={!!e.heldBy} away={doorAway(view, e.heldBy, g.horizontal, [g.center[0], g.center[2]])} sealed={!!e.sealed} />;
   } else if (e.overlay === 'fire') {
     body = <FlameSheet length={len} horizontal={g.horizontal} />;
   } else if (e.destroyed) {
@@ -289,11 +285,6 @@ function Squares({ view, highlights, moveSquares, onTarget }: Pick<Props, 'view'
 // Pieces
 // ---------------------------------------------------------------------------
 
-function formOf(view: GameView, pid: string): string | null {
-  const p = view.players.find((x) => x.id === pid);
-  const e = p?.transformation ? view.effects.find((x) => x.id === p.transformation) : null;
-  return e ? (CARD_DEFS[e.defId]?.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-') : null;
-}
 
 /** Wizard figure; transformed wizards get a distinct shape. */
 export function Figure({ form, color, isMe }: { form: string | null; color: string; isMe: boolean }) {
@@ -476,10 +467,8 @@ function Wizard({
   return (
     <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
       <Model
-        id={form ? `form-${form.replace(/-(form|body)$/, '')}` : 'wizard'}
-        tint={colorHex(p.color)}
+        {...wizardModel(view, p)}
         clip={clip}
-        parts={form ? undefined : lookParts(lookOf(p))}
         fallback={
           <StandInAnimator clip={clip} started={started}>
             <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
@@ -571,20 +560,6 @@ function TreasureGem({ view, id, pos, owner, index, highlighted, onTarget }: { v
 type BoardObject = GameView['objects'][number];
 
 /** Manifest model id for a board object (per item card and trap card; opponents only see the token). */
-export function objectModelId(view: GameView, o: BoardObject, me: string | null): string {
-  if (o.kind === 'item') {
-    const defId = o.cardId ? view.cards[o.cardId]?.defId : undefined;
-    return defId ? `item-${slug(defId)}` : 'dropped-item';
-  }
-  if (o.kind === 'trap') {
-    if (o.ownerId !== me || !o.data?.real) return 'trap';
-    const defId = view.effects.find((e) => e.id === o.effectId)?.defId;
-    return defId ? `trap-${slug(defId)}` : 'trap';
-  }
-  return o.kind;
-}
-/** Card id without its school prefix: elemental-fireball -> fireball. */
-const slug = (defId: string) => defId.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
 
 /** Procedural stand-in for a board object kind (also used by the Library). */
 export function ObjectStandIn({ kind, mine = false, real = false }: { kind: string; mine?: boolean; real?: boolean }) {

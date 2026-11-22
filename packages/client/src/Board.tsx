@@ -5,7 +5,11 @@ export const CELL = 64;
 
 export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
+import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
+import { casterColor, doorAway, doorSwing, objectModelId, wizardModel } from './pieceModels';
+import { useTopDown, type TopDownSpec } from './useTopDown';
+import type { ReactNode } from 'react';
 
 const COLOR_HEX: Record<string, string> = {
   red: '#d33b2c',
@@ -65,6 +69,15 @@ function edgeLine(key: string) {
   return t === 'h' ? { x1: x * CELL, y1: y * CELL, x2: (x + 1) * CELL, y2: y * CELL } : { x1: x * CELL, y1: y * CELL, x2: x * CELL, y2: (y + 1) * CELL };
 }
 
+/** A piece drawn as its model seen from above (wiz-war-8ew.31), `w` board pixels across centred on (cx, cy),
+ * or the fallback shape while there's no model or it's still rendering. */
+function ModelImage({ id, spec, cx, cy, w, fallback }: { id: string | null; spec: TopDownSpec; cx: number; cy: number; w: number; fallback: ReactNode }) {
+  const src = useTopDown(id, spec);
+  return src ? <image href={src} x={cx - w / 2} y={cy - w / 2} width={w} height={w} className="model-img" /> : <>{fallback}</>;
+}
+
+const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
+
 export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
   const { board } = view;
   const W = board.width * CELL;
@@ -122,24 +135,45 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         <rect key={pid} x={h.x * CELL + 3} y={h.y * CELL + 3} width={CELL - 6} height={CELL - 6} rx={8} fill="none" stroke={colorHex(colorOf(pid))} strokeWidth={3} opacity={0.9} />
       ))}
 
-      {/* edges that differ from the printed board */}
+      {/* edges that differ from the printed board, drawn with their models where there are some */}
       {Object.values(board.edges).map((e) => {
         const l = edgeLine(e.key);
+        const horizontal = e.key.startsWith('h');
+        const mx = (l.x1 + l.x2) / 2;
+        const my = (l.y1 + l.y2) / 2;
+        const edge = (id: string, spec: Omit<TopDownSpec, 'extent' | 'turn'>, fallback: ReactNode) => (
+          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, turn: horizontal ? 0 : Math.PI / 2, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} fallback={fallback} />
+        );
         const parts = [];
-        if (e.createdBy && e.kind === 'wall') parts.push(<line key="w" {...l} stroke="#9aa0a6" strokeWidth={9} strokeLinecap="round" />);
-        if (e.createdBy && e.kind === 'door') parts.push(<line key="d" {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />);
-        if (e.destroyed && e.kind === 'open') parts.push(<line key="x" {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />);
-        if (e.overlay === 'fire') parts.push(<line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />);
+        let modelShowsCracks = false;
+        if (e.createdBy && e.kind === 'wall') {
+          const c = casterColor(view, e.createdBy);
+          parts.push(edge('created-wall', { tint: c, glow: c, stage: e.cracks }, <line {...l} stroke="#9aa0a6" strokeWidth={9} strokeLinecap="round" />));
+          modelShowsCracks = !!modelUrl('created-wall');
+        }
+        if (e.kind === 'door' && (e.createdBy || e.sealed || e.heldBy)) {
+          const away = doorAway(view, e.heldBy, horizontal, [mx / CELL, my / CELL]);
+          parts.push(
+            edge(
+              'door',
+              { swing: doorSwing(!!e.heldBy, away), sealed: !!e.sealed },
+              e.createdBy && <line {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />,
+            ),
+          );
+        }
+        // from straight above the lintel hides a door's chains and ward, so the seal keeps its marker
         if (e.sealed) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
+        if (e.destroyed && e.kind === 'open') parts.push(edge('rubble', {}, <line {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />));
+        if (e.overlay === 'fire') parts.push(<line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />);
         if (e.heldBy)
           parts.push(
-            <line key="h" {...l} stroke="#7cd67c" strokeWidth={6} strokeDasharray="10 6" strokeLinecap="round">
+            <line key="h" {...l} stroke="#7cd67c" strokeWidth={6} strokeDasharray="10 6" strokeLinecap="round" opacity={modelUrl('door') ? 0 : 1}>
               <title>Door held open by {view.players.find((p) => p.id === e.heldBy)?.name}</title>
             </line>,
           );
-        if (e.cracks > 0)
+        if (e.cracks > 0 && !modelShowsCracks)
           parts.push(
-            <text key="c" x={(l.x1 + l.x2) / 2} y={(l.y1 + l.y2) / 2 + 4} className="crack">
+            <text key="c" x={mx} y={my + 4} className="crack">
               {'⚡'.repeat(Math.min(e.cracks, 5))}
             </text>,
           );
@@ -155,8 +189,16 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           return (
             <g key={`portal-${i}-${j}`} className="portal">
               <title>{`Portal: connects to the other ${pt.color} portal`}</title>
-              <circle cx={cx} cy={cy} r={12} fill="none" stroke={portalColor(pt.color)} strokeWidth={5} />
-              <circle cx={cx} cy={cy} r={5} fill={portalColor(pt.color)} />
+              <ModelImage
+                id="portal"
+                spec={{ extent: EDGE_EXTENT, turn: end.dir === 'N' || end.dir === 'S' ? 0 : Math.PI / 2, glow: portalColor(pt.color) }}
+                cx={cx}
+                cy={cy}
+                w={EDGE_EXTENT * CELL}
+                fallback={<circle cx={cx} cy={cy} r={12} fill="none" stroke={portalColor(pt.color)} strokeWidth={5} />}
+              />
+              {/* from straight above the arch hides the energy, so its colour (which pair it is) keeps a marker */}
+              <circle cx={cx} cy={cy} r={6} fill={portalColor(pt.color)} stroke="#0b0d12" strokeWidth={1.5} />
             </g>
           );
         }),
@@ -193,15 +235,24 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         return (
           <g key={o.id} className={`obj ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'object', objectId: o.id }))}>
             <title>{label}</title>
-            {o.kind === 'stone-block' ? (
-              <rect x={cx - 24} y={cy - 24} width={48} height={48} rx={4} fill="#6d6d6d" stroke="#333" strokeWidth={3} />
-            ) : o.kind === 'item' ? (
-              <circle cx={cx - 16} cy={cy + 16} r={9} fill="#d9b44a" stroke="#5c4310" strokeWidth={2} />
-            ) : (
-              <text x={o.kind === 'dust-cloud' ? cx : cx + 16} y={o.kind === 'dust-cloud' ? cy + 12 : cy - 10} className={`glyph ${o.kind}`}>
-                {OBJECT_GLYPH[o.kind] ?? '•'}
-              </text>
-            )}
+            <ModelImage
+              id={objectModelId(view, o, me)}
+              spec={{ extent: 1 }}
+              cx={cx}
+              cy={cy}
+              w={CELL}
+              fallback={
+                o.kind === 'stone-block' ? (
+                  <rect x={cx - 24} y={cy - 24} width={48} height={48} rx={4} fill="#6d6d6d" stroke="#333" strokeWidth={3} />
+                ) : o.kind === 'item' ? (
+                  <circle cx={cx - 16} cy={cy + 16} r={9} fill="#d9b44a" stroke="#5c4310" strokeWidth={2} />
+                ) : (
+                  <text x={o.kind === 'dust-cloud' ? cx : cx + 16} y={o.kind === 'dust-cloud' ? cy + 12 : cy - 10} className={`glyph ${o.kind}`}>
+                    {OBJECT_GLYPH[o.kind] ?? '•'}
+                  </text>
+                )
+              }
+            />
             {hl && <circle cx={cx} cy={cy} r={28} className="ring" />}
           </g>
         );
@@ -217,7 +268,14 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           return (
             <g key={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
               <title>{`${colorOf(t.ownerId)} treasure`}</title>
-              <rect x={cx - 8} y={cy - 8} width={16} height={16} transform={`rotate(45 ${cx} ${cy})`} fill={colorHex(colorOf(t.ownerId))} stroke="#ffd54f" strokeWidth={2.5} />
+              <ModelImage
+                id="treasure"
+                spec={{ extent: 0.6, tint: colorHex(colorOf(t.ownerId)) }}
+                cx={cx}
+                cy={cy}
+                w={0.6 * CELL}
+                fallback={<rect x={cx - 8} y={cy - 8} width={16} height={16} transform={`rotate(45 ${cx} ${cy})`} fill={colorHex(colorOf(t.ownerId))} stroke="#ffd54f" strokeWidth={2.5} />}
+              />
               {hl && <circle cx={cx} cy={cy} r={14} className="ring" />}
             </g>
           );
@@ -233,15 +291,28 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           const cy = y * CELL + CELL / 2 + (ids.length > 1 ? 4 : 0);
           const hl = highlights.has(`wz:${pid}`);
           const f = formOf(pid);
+          const wm = wizardModel(view, p);
           const active = view.players[view.turn.active]?.id === pid;
           return (
             <g key={pid} className={`wiz ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
               <title>{`${p.name} — ${p.life} life`}</title>
               {active && <circle cx={cx} cy={cy} r={22} className="active-ring" />}
-              <circle cx={cx} cy={cy} r={16} fill={colorHex(p.color)} stroke={pid === me ? '#fff' : '#111'} strokeWidth={3} />
-              <text x={cx} y={cy + 5} className="wiz-initial">
-                {f ? FORM_GLYPH[f] ?? '?' : p.name.slice(0, 1).toUpperCase()}
-              </text>
+              <ModelImage
+                id={wm.id}
+                spec={{ extent: 1, tint: wm.tint, parts: wm.parts }}
+                cx={cx}
+                cy={cy}
+                w={ids.length > 1 ? CELL * 0.8 : CELL}
+                fallback={
+                  <>
+                    <circle cx={cx} cy={cy} r={16} fill={colorHex(p.color)} stroke={pid === me ? '#fff' : '#111'} strokeWidth={3} />
+                    <text x={cx} y={cy + 5} className="wiz-initial">
+                      {f ? FORM_GLYPH[f] ?? '?' : p.name.slice(0, 1).toUpperCase()}
+                    </text>
+                  </>
+                }
+              />
+              {pid === me && modelUrl(wm.id) && <circle cx={cx} cy={cy} r={ids.length > 1 ? 15 : 19} fill="none" stroke="#fff" strokeWidth={1.5} opacity={0.8} />}
               {p.treasure && (
                 <rect
                   x={cx + 8}

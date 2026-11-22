@@ -29,6 +29,8 @@ npm run art:check
 
 Start the dev server and open `/library/<group>/<id>` (for example `/library/wizards/wizard` plays every clip) and the game with `?view=3d`. Check clip timing, blending, the fallback when optional clips are missing, and reduced-motion end poses. For boards, turn on the debug overlay and compare with `sectors.json`.
 
+Also check the piece on the 2D board (`?view=2d`): it's drawn as the model seen from straight above (wiz-war-8ew.31), so it must read clearly from there too, in each player colour and state.
+
 ## Record
 
 - Problems: note them on the asset's beads issue and send it back to the right skill.

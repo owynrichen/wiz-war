@@ -23,6 +23,9 @@ export interface ArtEntry {
   approval: ArtApproval | null;
   /** short hash of the file's contents (model, else image), written by tools/art-manifest.ts; busts caches */
   rev?: string;
+  /** tokens only: the 3D model this token is drawn from. The 2D view renders the model top-down, so the
+   * token is not separate art: its status and approval are the model's (wiz-war-8ew.31). */
+  from?: string;
 }
 
 export interface ArtManifest {
@@ -38,6 +41,11 @@ export function artFor(kind: ArtEntry['kind'], id: string): ArtEntry | undefined
   return byKey.get(`${kind}:${id}`);
 }
 
+/** The art that actually stands for an entry: a token drawn from a model is that model's entry. */
+export function sourceArt(e: ArtEntry, m: ArtManifest = ART_MANIFEST): ArtEntry {
+  return e.kind === 'token' && e.from ? (m.entries.find((x) => x.kind === 'model' && x.id === e.from) ?? e) : e;
+}
+
 /**
  * Served URL of an art file (repo-relative path), tagged with the entry's content hash so an updated file
  * gets a new URL and is never served stale from a cache.
@@ -51,6 +59,8 @@ export function artUrl(path: string, entry?: ArtEntry): string {
 export function artReleaseProblems(m: ArtManifest = ART_MANIFEST): string[] {
   const out: string[] = [];
   for (const e of m.entries) {
+    // a token drawn from a model ships when its model does; the model's own entry reports its problems
+    if (e.kind === 'token' && e.from) continue;
     if (e.source === 'scan') out.push(`${e.kind}:${e.id} still uses a scanned image`);
     else if (e.kind === 'model' && !e.model) out.push(`${e.kind}:${e.id} still uses a procedural stand-in`);
     else if (e.status !== 'approved' || !e.approval) out.push(`${e.kind}:${e.id} is not approved`);

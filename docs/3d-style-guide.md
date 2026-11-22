@@ -159,8 +159,13 @@ forms, and any other figure, should follow the same rules.
 - **Subtle at game zoom.** Painted detail should reward a close look in the
   Library without adding noise at table distance.
 
-The 2D art should match this look: tokens and card figures of wizards and
-forms use the same chibi proportions, big hats and soft shapes (see
+The 2D board draws every modelled piece as its model seen from straight above,
+rendered live in the browser (wiz-war-8ew.31), so each model is also its own
+2D token. Model with that view in mind: a clear silhouette from above, the
+`team` colour visible from above, and nothing important hidden under an
+overhang (where it must be, like a door's seal under its lintel or a portal's
+colour inside its arch, the 2D board adds a small marker). Card figures of
+wizards and forms use the same chibi proportions, big hats and soft shapes (see
 `docs/release/art-replacement-brief.md`).
 
 ## Technical rules

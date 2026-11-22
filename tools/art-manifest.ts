@@ -15,6 +15,7 @@ interface Entry {
   status: 'placeholder' | 'in-review' | 'approved';
   approval: unknown;
   rev?: string;
+  from?: string;
 }
 
 /** Short content hash of an art file (also checked by tools/check-models.mjs). */
@@ -36,13 +37,26 @@ for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism
 const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.json'), 'utf8')).sectors;
 for (const s of sectors) add({ id: s.id, kind: 'board', image: s.image, source: 'scan', status: 'placeholder', approval: null });
 
-// Drawn by the client today (SVG shapes / emoji); listed so original art can be tracked.
+// 2D board tokens. A token whose piece has a 3D model is drawn as that model seen from above (rendered in
+// the browser, wiz-war-8ew.31), so it isn't separate art: `from` names the model, whose status it shares.
+// The rest are drawn by the client as SVG shapes or emoji until original art replaces them.
+export const TOKEN_MODEL: Record<string, string> = {
+  wizard: 'wizard', 'form-big-man': 'form-big-man', 'form-golem': 'form-golem', 'form-werewolf': 'form-werewolf',
+  'form-slime': 'form-slime', 'form-gnome': 'form-gnome', 'form-mist': 'form-mist', treasure: 'treasure',
+  rosebush: 'rosebush', thornbush: 'thornbush', 'stone-block': 'stone-block', 'dust-cloud': 'dust-cloud', tacks: 'tacks',
+  trap: 'trap', 'dropped-item': 'dropped-item', 'created-wall': 'created-wall', 'destroyed-wall': 'rubble', 'sealed-door': 'door',
+};
 const TOKENS = [
   'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
   'treasure', 'rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'tacks', 'trap', 'dropped-item',
   'created-wall', 'destroyed-wall', 'wall-of-fire', 'sealed-door', 'crack', 'stun', 'energy-token', 'card-back',
 ];
 for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null });
+for (const e of fresh) {
+  if (e.kind !== 'token') continue;
+  if (TOKEN_MODEL[e.id]) e.from = TOKEN_MODEL[e.id];
+  else delete e.from;
+}
 
 // 3D models (wiz-war-8ew). The client draws a procedural stand-in until `model` points at an approved .glb.
 // Naming, animation clips and budgets: docs/3d-style-guide.md

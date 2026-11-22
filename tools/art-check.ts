@@ -6,7 +6,8 @@ import { ART_MANIFEST, artReleaseProblems } from '../packages/engine/src/art.js'
 const production = process.argv.includes('--production');
 const tally = new Map<string, number>();
 for (const e of ART_MANIFEST.entries) {
-  const k = `${e.kind}/${e.source}/${e.status}`;
+  // tokens drawn from a model share its status (wiz-war-8ew.31); count them on their own line
+  const k = e.kind === 'token' && e.from ? 'token/from-model' : `${e.kind}/${e.source}/${e.status}`;
   tally.set(k, (tally.get(k) ?? 0) + 1);
 }
 console.log('Art manifest status (kind/source/status: count)');

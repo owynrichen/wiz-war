@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_CARDS, ART_MANIFEST, SECTORS } from '@wizwar/engine';
+import { ALL_CARDS, ART_MANIFEST, SECTORS, sourceArt } from '@wizwar/engine';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS } from '../src/libraryData';
 
 describe('Library catalogue', () => {
@@ -12,7 +12,8 @@ describe('Library catalogue', () => {
 
   it('shows every art manifest entry somewhere (no orphans)', () => {
     const shown = new Set(entries.flatMap((e) => e.art.map((a) => `${a.kind}:${a.id}`)));
-    const orphans = ART_MANIFEST.entries.map((a) => `${a.kind}:${a.id}`).filter((k) => !shown.has(k));
+    // a token drawn from a model is shown as that model
+    const orphans = ART_MANIFEST.entries.map((a) => sourceArt(a)).map((a) => `${a.kind}:${a.id}`).filter((k) => !shown.has(k));
     expect(orphans).toEqual([]);
   });
 
@@ -33,7 +34,7 @@ describe('Library catalogue', () => {
     expect(artStatus(fireball)).toBe('needs-art'); // still a scan
     expect(matches(fireball, '', 'approved')).toBe(false);
     const p = artProgress();
-    expect(p.total).toBe(ART_MANIFEST.entries.length);
+    expect(p.total).toBe(ART_MANIFEST.entries.filter((a) => !(a.kind === 'token' && a.from)).length);
     expect(p.scans).toBeGreaterThan(100);
   });
 });

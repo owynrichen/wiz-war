@@ -1177,7 +1177,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "wizard"
     },
     {
       "id": "form-big-man",
@@ -1185,7 +1186,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "form-big-man"
     },
     {
       "id": "form-golem",
@@ -1193,7 +1195,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "form-golem"
     },
     {
       "id": "form-werewolf",
@@ -1201,7 +1204,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "form-werewolf"
     },
     {
       "id": "form-slime",
@@ -1209,7 +1213,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "form-slime"
     },
     {
       "id": "form-gnome",
@@ -1217,7 +1222,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "form-gnome"
     },
     {
       "id": "form-mist",
@@ -1225,7 +1231,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "form-mist"
     },
     {
       "id": "treasure",
@@ -1233,7 +1240,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "treasure"
     },
     {
       "id": "rosebush",
@@ -1241,7 +1249,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "rosebush"
     },
     {
       "id": "thornbush",
@@ -1249,7 +1258,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "thornbush"
     },
     {
       "id": "stone-block",
@@ -1257,7 +1267,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "stone-block"
     },
     {
       "id": "dust-cloud",
@@ -1265,7 +1276,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "dust-cloud"
     },
     {
       "id": "tacks",
@@ -1273,7 +1285,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "tacks"
     },
     {
       "id": "trap",
@@ -1281,7 +1294,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "trap"
     },
     {
       "id": "dropped-item",
@@ -1289,7 +1303,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "dropped-item"
     },
     {
       "id": "created-wall",
@@ -1297,7 +1312,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "created-wall"
     },
     {
       "id": "destroyed-wall",
@@ -1305,7 +1321,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "rubble"
     },
     {
       "id": "wall-of-fire",
@@ -1321,7 +1338,8 @@
       "image": null,
       "source": "procedural",
       "status": "placeholder",
-      "approval": null
+      "approval": null,
+      "from": "door"
     },
     {
       "id": "crack",
