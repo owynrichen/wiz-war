@@ -76,8 +76,9 @@ function Piece({ piece, model, clip, started, color, parts }: { piece: string; m
     return <ObjectStandIn kind={piece === 'dropped-item' ? 'item' : piece} />;
   })();
   // printed walls pick their own damage model and sector glows
-  // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column')) return standIn;
+  // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
+  // portal's colour)
+  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal')) return standIn;
   return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' ? parts : undefined} /> : standIn;
 }
 

@@ -32,6 +32,17 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
         mesh.material = mat.clone();
         mesh.material.userData.base = mat.color.clone();
       }
+      if (mat?.name === 'portal-energy') {
+        // light seen from both sides, tinted with the glow colour; its spiral turns about the map's centre
+        const map = mat.map?.clone() ?? null;
+        map?.center.set(0.5, 0.5);
+        const m = new THREE.MeshBasicMaterial({ name: mat.name, map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+        m.userData.base = [m.color.clone(), m.color.clone()];
+        mesh.material = m;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        return;
+      }
       if (mat?.name?.startsWith('sector-glow')) {
         // light, not surface: added on top of what's behind it, so the uplight fades into the stone
         const m = mat.clone();
@@ -52,6 +63,10 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
       if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
       const mat = (n as THREE.Mesh).isMesh ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : undefined;
       if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
+      if (mat?.name === 'portal-energy') {
+        mat.color.copy(front ? new THREE.Color(front) : (mat.userData.base as THREE.Color[])[0]);
+        return;
+      }
       if (mat?.name?.startsWith('sector-glow')) {
         const colour = mat.name === 'sector-glow-b' ? back : front;
         const [c, e] = mat.userData.base as [THREE.Color, THREE.Color];
@@ -60,7 +75,8 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
       }
     });
   }, [object, tint, front, back, partsKey]);
-  // driven nodes (door model): the hinge eases toward its angle; the seal grows in and shrinks away
+  // driven parts: a door's hinge eases toward its angle and its seal grows in and shrinks away; a portal's
+  // energy spiral turns
   const driven = useMemo(() => {
     const seal = object.getObjectByName('seal');
     // the node's own scale (meshopt quantization keeps a scale there), and the grow-in amount (0..1), which
@@ -71,10 +87,16 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
       seal.scale.copy(base).multiplyScalar(Math.max(grow.s, 1e-4));
       seal.visible = grow.s > 0.01;
     }
-    return { hinge: object.getObjectByName('hinge'), seal, base, grow };
+    const spin: THREE.Texture[] = [];
+    object.traverse((n) => {
+      const m = (n as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+      if (m?.name === 'portal-energy' && m.map && !spin.includes(m.map)) spin.push(m.map);
+    });
+    return { hinge: object.getObjectByName('hinge'), seal, base, grow, spin };
   }, [object]);
   useFrame((_, dt) => {
-    const { hinge, seal, base, grow } = driven;
+    const { hinge, seal, base, grow, spin } = driven;
+    if (!reducedMotion) for (const t of spin) t.rotation -= dt * 1.6;
     const k = reducedMotion ? 1 : Math.min(1, dt * 6);
     if (hinge) hinge.rotation.y += ((swing ?? 0) - hinge.rotation.y) * k;
     if (seal) {

@@ -426,21 +426,25 @@ export function Portal({ color }: { color: string }) {
     if (swirl.current && !reducedMotion) swirl.current.rotation.z -= dt * 1.6;
   });
   return (
-    <Model
-      id="portal"
-      fallback={
-        <group>
-          <mesh position={[0, 0.4, 0]} material={mats.stone} castShadow>
-            <torusGeometry args={[0.34, 0.07, 10, 32]} />
-          </mesh>
-          <mesh ref={swirl} position={[0, 0.4, 0]}>
-            <circleGeometry args={[0.3, 32]} />
-            <meshBasicMaterial map={mats.swirl} color={color} transparent depthWrite={false} side={THREE.DoubleSide} toneMapped={false} blending={THREE.AdditiveBlending} />
-          </mesh>
-          <pointLight color={color} intensity={1.2} distance={2} position={[0, 0.4, 0]} />
-        </group>
-      }
-    />
+    <>
+      {modelUrl('portal') && <pointLight color={color} intensity={1.2} distance={2} position={[0, 0.4, 0]} />}
+      <Model
+        id="portal"
+        glow={color}
+        fallback={
+          <group>
+            <mesh position={[0, 0.4, 0]} material={mats.stone} castShadow>
+              <torusGeometry args={[0.34, 0.07, 10, 32]} />
+            </mesh>
+            <mesh ref={swirl} position={[0, 0.4, 0]}>
+              <circleGeometry args={[0.3, 32]} />
+              <meshBasicMaterial map={mats.swirl} color={color} transparent depthWrite={false} side={THREE.DoubleSide} toneMapped={false} blending={THREE.AdditiveBlending} />
+            </mesh>
+            <pointLight color={color} intensity={1.2} distance={2} position={[0, 0.4, 0]} />
+          </group>
+        }
+      />
+    </>
   );
 }
 

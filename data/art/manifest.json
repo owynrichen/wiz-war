@@ -1593,10 +1593,11 @@
       "id": "portal",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/portal.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "11884950d5"
     },
     {
       "id": "table",
