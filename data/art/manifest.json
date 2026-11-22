@@ -1495,8 +1495,13 @@
       "image": null,
       "model": "assets/models/stone-block.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Fitted stone block filling the square (wiz-war-8ew.6)."
+      },
       "rev": "d7b68de35d"
     },
     {
@@ -1505,8 +1510,13 @@
       "image": null,
       "model": "assets/models/tacks.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Brass-headed tacks strewn over the square (wiz-war-8ew.6)."
+      },
       "rev": "df70e313e1"
     },
     {
