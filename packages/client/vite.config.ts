@@ -1,12 +1,50 @@
-import { defineConfig } from 'vite';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { getVersion } from '../../scripts/version.mjs';
 
 const CLIENT_VERSION = getVersion();
+const ASSETS_DIR = fileURLToPath(new URL('../../assets', import.meta.url));
+const ASSET_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.glb': 'model/gltf-binary',
+  '.json': 'application/json',
+};
+
+/**
+ * Dev only: serve /assets straight from the repo, so art (models, boards, cards) keeps loading while the game
+ * server restarts (tsx watch), and freshly synced files show at once (no caching). Production serves them
+ * from the game server (packages/server/src/server.ts).
+ */
+function devAssets(): Plugin {
+  return {
+    name: 'wizwar-dev-assets',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/assets', (req, res) => {
+        const rel = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\/+/, '');
+        const file = normalize(join(ASSETS_DIR, rel));
+        if (!file.startsWith(ASSETS_DIR + sep) || !existsSync(file) || !statSync(file).isFile()) {
+          // a real 404, not the app's index page, so a wrong art path shows up as an error
+          res.statusCode = 404;
+          return res.end('not found');
+        }
+        res.writeHead(200, { 'Content-Type': ASSET_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
+        createReadStream(file).pipe(res);
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
+    devAssets(),
     {
       // dist/version.json: lets the server report which client build it is serving
       name: 'wizwar-version-file',
@@ -21,7 +59,6 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:3000',
-      '/assets': 'http://localhost:3000',
       '/ws': { target: 'ws://localhost:3000', ws: true },
     },
   },

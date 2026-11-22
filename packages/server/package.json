@@ -5,7 +5,7 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch --exclude '../../data/art/**' src/main.ts",
     "start": "tsx src/main.ts"
   },
   "dependencies": {
