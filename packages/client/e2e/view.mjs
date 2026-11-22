@@ -37,6 +37,12 @@ await page.goto(base);
 await page.getByRole('button', { name: 'Create match' }).click();
 await page.getByRole('button', { name: 'Start match' }).click();
 await page.locator('svg.board').waitFor();
+// the 2D board draws modelled pieces (walls, columns, wizards) as their models seen from above (wiz-war-8ew.31)
+await page
+  .locator('svg.board image.model-img')
+  .nth(20)
+  .waitFor({ state: 'attached', timeout: 30000 })
+  .catch(() => fail('2D board has no top-down model images'));
 if (chunks.length) fail('3D chunk loaded while in 2D view');
 
 await whenFree(() => page.getByRole('button', { name: '3D', exact: true }).click({ timeout: 3000 }));

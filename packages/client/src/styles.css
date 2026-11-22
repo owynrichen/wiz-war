@@ -946,3 +946,30 @@ label.file input {
 .look-picker .look-stage { height: 260px; }
 .look-slot { border: none; padding: 0; margin: 0.4rem 0; }
 .look-slot legend { font-weight: 600; padding: 0; margin-bottom: 0.2rem; }
+.library-2d {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.library-2d-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 6px;
+  /* the 2D board's flagstone floor, roughly */
+  background: #3a3d38;
+}
+.library-2d-square {
+  position: absolute;
+  outline: 1px dashed #8a7658;
+}
+.library-2d-tile img {
+  position: relative;
+  flex: none;
+}
+.library-2d-marker {
+  position: absolute;
+}

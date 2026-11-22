@@ -1,4 +1,4 @@
-import { artFor, artUrl, CARD_DEFS, edgeSquares, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { artFor, artUrl, CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useMemo } from 'react';
 
 export const CELL = 64;
@@ -7,7 +7,7 @@ export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
 import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
-import { casterColor, doorAway, doorSwing, objectModelId, wizardModel } from './pieceModels';
+import { casterColor, doorAway, doorSwing, objectModelId, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import type { ReactNode } from 'react';
 
@@ -90,6 +90,11 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
       }),
     [board.squares],
   );
+  const columns = useMemo(() => {
+    const out: [number, number][] = [];
+    for (let x = 0; x <= board.width; x++) for (let y = 0; y <= board.height; y++) if (isColumn(board, x, y)) out.push([x, y]);
+    return out;
+  }, [board]);
   const colorOf = (pid: string) => view.players.find((p) => p.id === pid)?.color ?? 'gray';
   const formOf = (pid: string) => {
     const p = view.players.find((x) => x.id === pid);
@@ -135,7 +140,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         <rect key={pid} x={h.x * CELL + 3} y={h.y * CELL + 3} width={CELL - 6} height={CELL - 6} rx={8} fill="none" stroke={colorHex(colorOf(pid))} strokeWidth={3} opacity={0.9} />
       ))}
 
-      {/* edges that differ from the printed board, drawn with their models where there are some */}
+      {/* walls, doors and other edges, drawn with their models where there are some */}
       {Object.values(board.edges).map((e) => {
         const l = edgeLine(e.key);
         const horizontal = e.key.startsWith('h');
@@ -146,12 +151,18 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         );
         const parts = [];
         let modelShowsCracks = false;
+        if (!e.createdBy && e.kind === 'wall') {
+          // printed wall: its damage model, each face glowing in the colour of the sector it faces
+          const id = wallModelId(e.cracks, e.maxCracks);
+          parts.push(edge(modelUrl(id) ? id : 'wall', { glow: wallSideGlows(board, { center: [mx / CELL, 0, my / CELL], horizontal }) }, null));
+          modelShowsCracks = !!modelUrl('wall-cracked');
+        }
         if (e.createdBy && e.kind === 'wall') {
           const c = casterColor(view, e.createdBy);
           parts.push(edge('created-wall', { tint: c, glow: c, stage: e.cracks }, <line {...l} stroke="#9aa0a6" strokeWidth={9} strokeLinecap="round" />));
           modelShowsCracks = !!modelUrl('created-wall');
         }
-        if (e.kind === 'door' && (e.createdBy || e.sealed || e.heldBy)) {
+        if (e.kind === 'door') {
           const away = doorAway(view, e.heldBy, horizontal, [mx / CELL, my / CELL]);
           parts.push(
             edge(
@@ -179,6 +190,11 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           );
         return parts.length ? <g key={e.key}>{parts}</g> : null;
       })}
+
+      {/* columns at wall ends and corners, each turned a quarter turn like on the 3D board */}
+      {columns.map(([x, y]) => (
+        <ModelImage key={`col-${x},${y}`} id="column" spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2) }} cx={x * CELL} cy={y * CELL} w={0.4 * CELL} fallback={null} />
+      ))}
 
       {/* portals (3-player layout): matching colours are connected */}
       {(board.portals ?? []).flatMap((pt, i) =>

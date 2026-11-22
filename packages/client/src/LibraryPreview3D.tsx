@@ -2,7 +2,7 @@
 // animation player, or replays a spell effect. Loaded only when a 3D entry is opened.
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CLIPS, OPTIONAL, type Clip } from './animation';
 import { Figure, FxView, ObjectStandIn, StunStars, type Fx } from './Board3D';
 import { colorHex } from './Board';
@@ -14,6 +14,8 @@ import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Wall
 import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
 import { PORTAL_COLORS, portalColor } from './portalColors';
+import { doorSwing, wallSideGlows } from './pieceModels';
+import { useTopDown, type TopDownSpec } from './useTopDown';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
@@ -138,6 +140,40 @@ function Lasting({ effect }: { effect: string }) {
   return null;
 }
 
+/** How the 2D board draws a piece from above (wiz-war-8ew.31): the render spec for its current state here. */
+function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: string; cracks: number; clip: Clip }): TopDownSpec | null {
+  if (piece === 'wizard') return { extent: 1, tint: s.tint, parts: s.parts };
+  if (piece.startsWith('form-')) return { extent: 1, tint: s.tint };
+  if (piece === 'treasure') return { extent: 0.6, tint: s.tint };
+  if (piece in WALL_CRACKS) return { extent: 1.2, glow: wallSideGlows(BOARD, { center: [0, 0, 0], horizontal: true }) };
+  if (piece === 'created-wall') return { extent: 1.2, tint: s.tint, glow: s.tint, stage: s.cracks };
+  if (piece === 'door') return { extent: 1.2, swing: doorSwing(s.clip === 'open-door' || s.clip === 'hold-door', s.clip === 'hold-door' ? 'back' : 'front'), sealed: s.clip === 'cast' };
+  if (piece === 'portal') return { extent: 1.2, glow: portalColor(s.portal) };
+  if (piece === 'rubble') return { extent: 1.2 };
+  if (piece === 'column') return { extent: 0.4 };
+  if (['table', 'die', 'life-dial'].includes(piece)) return null; // around the board, not on it
+  return { extent: 1 };
+}
+
+/** The piece as the 2D board draws it: its model from straight above, with one board square outlined for
+ * scale (edge pieces are a little longer than a square). */
+function TopDownPreview({ model, spec, marker }: { model: string; spec: TopDownSpec; marker?: ReactNode }) {
+  const src = useTopDown(model, spec);
+  const frame = 150;
+  const square = frame / 1.25;
+  const w = square * spec.extent;
+  return (
+    <figure className="library-2d">
+      <div className="library-2d-tile" style={{ width: frame, height: frame }}>
+        <div className="library-2d-square" style={{ width: square, height: square }} />
+        {src ? <img src={src} alt="" width={w} height={w} /> : <span className="small muted">Rendering…</span>}
+        {src && marker}
+      </div>
+      <figcaption className="small muted">On the 2D board: the model seen from above. The dashed outline is one square.</figcaption>
+    </figure>
+  );
+}
+
 export default function LibraryPreview3D({ preview, name }: { preview: Preview; name: string }) {
   const [clip, setClip] = useState<Clip>('idle');
   const [started, setStarted] = useState(0);
@@ -154,6 +190,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const isPiece = preview.type === 'piece';
   const hasModel = isPiece && preview.model ? !!modelUrl(preview.model) : false;
   const effect = preview.type === 'effect' ? preview.effect : null;
+  const spec2d = isPiece ? topDownSpec(preview.piece, { tint: colorHex(color), parts: lookParts(look), portal, cracks, clip }) : null;
   const replay = () => {
     if (!effect) return;
     setShot((n) => n + 1);
@@ -182,6 +219,21 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           {hasModel ? 'Showing the model.' : 'Showing the procedural stand-in: no model yet.'} Drag to turn it, scroll to zoom.
         </p>
       )}
+      {isPiece && hasModel && preview.model && spec2d && (
+        <TopDownPreview
+          model={preview.model}
+          spec={spec2d}
+          // the markers the 2D board adds where the view from above hides something (Board.tsx)
+          marker={
+            preview.piece === 'portal' ? (
+              <span className="library-2d-marker" style={{ width: 12, height: 12, borderRadius: 6, background: portalColor(portal) }} />
+            ) : preview.piece === 'door' && clip === 'cast' ? (
+              <span className="library-2d-marker" style={{ width: 120, height: 0, borderTop: '4px dashed #b388ff' }} />
+            ) : undefined
+          }
+        />
+      )}
+      {isPiece && !hasModel && spec2d && <p className="small muted">2D board: a simple shape until there's a model, then the model seen from above.</p>}
       {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'created-wall') && (
         <div className="row" role="group" aria-label="Player colour">
           {COLORS.map((c) => (

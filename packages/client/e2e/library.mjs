@@ -42,6 +42,8 @@ await check('wizard animation', async () => {
   await page.waitForTimeout(1000);
   const png = await page.locator('.library-stage canvas').screenshot();
   if (png.length < 4_000) throw new Error(`preview looks blank (${png.length} bytes)`);
+  // ...and how the 2D board draws it: the model seen from above (wiz-war-8ew.31)
+  await page.locator('.library-2d img').waitFor({ timeout: 20000 });
 });
 await check('board sector and layout', async () => {
   await page.getByRole('button', { name: /^Board/ }).click();

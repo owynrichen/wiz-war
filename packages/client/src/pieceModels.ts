@@ -56,3 +56,47 @@ export function doorAway(view: GameView, heldBy: string | undefined, horizontal:
 export function doorSwing(open: boolean, away: 'front' | 'back'): number {
   return open ? (away === 'back' ? Math.PI / 2.2 : -Math.PI / 2.2) : 0;
 }
+
+// ---------------------------------------------------------------------------
+// Printed walls: the sector glow at their base, and their damage models
+
+type Board = GameView['board'];
+const SECTOR_GLOW: Record<string, string> = { red: '#ff3d2e', yellow: '#ffd23f', blue: '#3d8bff', green: '#3ddc6a', purple: '#b04dff' };
+
+/** Glow colour of the sector a board point lies in (walls on a sector seam take either side's). */
+export function sectorGlowAt(board: Board, x: number, y: number): string {
+  return sectorGlowIn(board, x, y) ?? '#f3c96b';
+}
+
+function sectorGlowIn(board: Board, x: number, y: number): string | null {
+  for (const s of board.sectors) {
+    if (x >= s.origin.x && x <= s.origin.x + 5 && y >= s.origin.y && y <= s.origin.y + 5) return SECTOR_GLOW[s.sectorId.split('-')[0]] ?? '#f3c96b';
+  }
+  return null;
+}
+
+/**
+ * Glow colours for the two faces of a wall: [front (+Z in the model), back]. Each face takes the colour of
+ * the sector it faces, so a wall between two sectors glows in both; an outer wall uses its inner side's.
+ */
+export function wallSideGlows(board: Board, w: Pick<WallSpot, 'center' | 'horizontal'>): [string, string] {
+  const [x, , z] = w.center;
+  // the model's +Z faces +z for horizontal walls and +x for vertical ones (turned a quarter about Y)
+  const front = w.horizontal ? sectorGlowIn(board, x, z + 0.5) : sectorGlowIn(board, x + 0.5, z);
+  const back = w.horizontal ? sectorGlowIn(board, x, z - 0.5) : sectorGlowIn(board, x - 0.5, z);
+  return [front ?? back ?? '#f3c96b', back ?? front ?? '#f3c96b'];
+}
+
+/** Model for a printed wall's damage: cracked below half its cracks, broken from half until it falls. */
+export function wallModelId(cracks = 0, maxCracks: number | null = null): 'wall' | 'wall-cracked' | 'wall-broken' {
+  if (cracks <= 0) return 'wall';
+  return maxCracks && cracks / maxCracks >= 0.5 ? 'wall-broken' : 'wall-cracked';
+}
+
+export interface WallSpot {
+  key: string;
+  center: [number, number, number];
+  horizontal: boolean;
+  cracks?: number;
+  maxCracks?: number | null;
+}
