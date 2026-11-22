@@ -1,6 +1,6 @@
 // glTF loader and animation player (wiz-war-8ew.2): a separate chunk, loaded only once a real model exists.
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { LOOPING, resolveClip, type Clip } from './animation';
@@ -15,38 +15,48 @@ export default function Gltf({ url, clip, tint, glow, parts }: { url: string; cl
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
   const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
   const partsKey = (parts ?? FIRST_PARTS).join('|');
+  // Cloned once per model: useAnimations binds its actions to the first object it sees, so tint, glow and
+  // part changes are applied to this same object below rather than to a fresh clone (wiz-war-8ew.24).
   const object = useMemo(() => {
     const o = cloneSkinned(scene);
-    const show = new Set(partsKey.split('|'));
     o.traverse((n) => {
-      // interchangeable parts (wizard kit): only the chosen variant of each slot is shown
-      if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
       const mesh = n as THREE.Mesh;
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       const mat = mesh.material as THREE.MeshStandardMaterial;
-      if (tint && mat?.name === 'team') {
+      if (mat?.name === 'team') {
         mesh.material = mat.clone();
-        (mesh.material as THREE.MeshStandardMaterial).color.set(tint);
+        mesh.material.userData.base = mat.color.clone();
       }
       if (mat?.name?.startsWith('sector-glow')) {
         // light, not surface: added on top of what's behind it, so the uplight fades into the stone
         const m = mat.clone();
         m.blending = THREE.AdditiveBlending;
         m.depthWrite = false;
-        const colour = mat.name === 'sector-glow-b' ? back : front;
-        if (colour) {
-          m.color.set(colour);
-          m.emissive.set(colour);
-        }
+        m.userData.base = [mat.color.clone(), mat.emissive.clone()];
         mesh.material = m;
         mesh.castShadow = false;
         mesh.receiveShadow = false;
       }
     });
     return o;
-  }, [scene, tint, front, back, partsKey]);
+  }, [scene]);
+  useLayoutEffect(() => {
+    const show = new Set(partsKey.split('|'));
+    object.traverse((n) => {
+      // interchangeable parts (wizard kit): only the chosen variant of each slot is shown
+      if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
+      const mat = (n as THREE.Mesh).isMesh ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : undefined;
+      if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
+      if (mat?.name?.startsWith('sector-glow')) {
+        const colour = mat.name === 'sector-glow-b' ? back : front;
+        const [c, e] = mat.userData.base as [THREE.Color, THREE.Color];
+        mat.color.copy(colour ? new THREE.Color(colour) : c);
+        mat.emissive.copy(colour ? new THREE.Color(colour) : e);
+      }
+    });
+  }, [object, tint, front, back, partsKey]);
   const { actions, ref } = useAnimations(animations, object);
   // the held prop (wizard kit), whose clip variants (<clip>@<prop>) win over the plain clip
   const prop = partsKey.split('|').find((p) => p.startsWith('prop-'))?.slice('prop-'.length);
