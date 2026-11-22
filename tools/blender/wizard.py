@@ -94,6 +94,30 @@ def wobble(a, z, k):
     return math.sin(3 * a + 7 * z + k) * 0.5 + math.sin(5 * a - 11 * z + 2 * k) * 0.3 + math.sin(2 * a + 23 * z + 3 * k) * 0.2
 
 
+# Smoothness (wiz-war-8ew.23): more segments round every shape, and lathe outlines drawn through a smooth
+# curve (Catmull-Rom) instead of straight steps between their few points. Square shapes (4 segments) and
+# short trims (under 4 points) keep their hard edges. Tuned so any one combination stays under 8k triangles.
+SEG = 1.5  # segment multiplier round lathes, blobs and spikes
+SUB = 2  # extra outline points between each pair of lathe profile points
+
+
+def smooth_profile(profile, sub=SUB):
+    """Catmull-Rom through [(r, z)] points, adding `sub` points per span; ends are kept."""
+    if len(profile) < 4 or sub < 1:
+        return profile
+    pts = [profile[0]] + list(profile) + [profile[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        out.append(p1)
+        for k in range(1, sub + 1):
+            t = k / (sub + 1)
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    out.append(profile[-1])
+    return [(max(0.0, r), z) for r, z in out]
+
+
 class Part:
     """One mesh object: a bmesh with vertex-group weights, built from primitives."""
 
@@ -112,6 +136,9 @@ class Part:
     def lathe(self, profile, segs, mat, weights, at=Matrix.Identity(4), rmod=None, zmod=None, path=None, arc=None, cap_bottom=False, cap_top=False):
         """Rings from [(radius, z)] about Z. rmod(a, z, r) / zmod(a, z, r) reshape each vertex; path(z) offsets
         each ring's centre (dx, dy, dz) for bends and curls; arc=(a0, a1) makes an open sheet instead of a ring."""
+        if segs > 4:
+            segs = round(segs * SEG)
+        profile = smooth_profile(profile)
         rings = []
         n = segs + 1 if arc else segs
         for r, z in profile:
@@ -140,6 +167,7 @@ class Part:
         return rings
 
     def blob(self, center, radius, mat, weights, scale=(1, 1, 1), segs=10, rings=7, rot=None):
+        segs, rings = round(segs * SEG), round(rings * SEG)
         m = Matrix.Translation(center) @ (rot.to_4x4() if rot else Matrix.Identity(4)) @ Matrix.Diagonal((*scale, 1))
         r = bmesh.ops.create_uvsphere(self.bm, u_segments=segs, v_segments=rings, radius=radius, matrix=m)
         for f in {f for v in r["verts"] for f in v.link_faces}:
@@ -149,6 +177,8 @@ class Part:
     def spike(self, base, tip, r0, mat, weights, segs=7, bend=(0, 0, 0), steps=5, r1=0.0):
         """A tapered, optionally bent cone from base to tip: beard clumps, locks, grass, curled hat tips."""
         base, tip, bend = Vector(base), Vector(tip), Vector(bend)
+        if segs > 4:
+            segs, steps = round(segs * SEG), steps + steps // 2
         axis = tip - base
         q = axis.to_track_quat("Z", "Y")
         rings = []
