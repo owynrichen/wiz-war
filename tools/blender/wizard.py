@@ -94,37 +94,11 @@ def wobble(a, z, k):
     return math.sin(3 * a + 7 * z + k) * 0.5 + math.sin(5 * a - 11 * z + 2 * k) * 0.3 + math.sin(2 * a + 23 * z + 3 * k) * 0.2
 
 
-# Smoothness (wiz-war-8ew.23): more segments round every shape, and lathe outlines drawn through a smooth
-# curve (Catmull-Rom) instead of straight steps between their few points. Square shapes (4 segments) and
-# short trims (under 4 points) keep their hard edges. Tuned so any one combination stays under 8k triangles.
-SEG = 1.15  # segment multiplier round lathes, blobs and spikes
-SUB = 1  # extra outline points between each pair of lathe profile points
-SEG_BLOB = 1.1  # the same for spheres (heads, hair, hands), which need fewer extra segments
-
-
-def smooth_profile(profile, sub=SUB):
-    """Catmull-Rom through [(r, z)] points, adding `sub` points per span; ends are kept."""
-    if len(profile) < 4 or sub < 1:
-        return profile
-    pts = [profile[0]] + list(profile) + [profile[-1]]
-    out = []
-    for i in range(1, len(pts) - 2):
-        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
-        out.append(p1)
-        for k in range(1, sub + 1):
-            t = k / (sub + 1)
-            t2, t3 = t * t, t * t * t
-            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
-    out.append(profile[-1])
-    return [(max(0.0, r), z) for r, z in out]
-
-
 class Part:
     """One mesh object: a bmesh with vertex-group weights, built from primitives."""
 
-    def __init__(self, name, detail=1.0):
+    def __init__(self, name):
         self.name = name
-        self.detail = detail  # scales the extra smoothness (SEG) for parts seen mostly from afar
         self.bm = bmesh.new()
         self.deform = self.bm.verts.layers.deform.verify()
 
@@ -138,9 +112,6 @@ class Part:
     def lathe(self, profile, segs, mat, weights, at=Matrix.Identity(4), rmod=None, zmod=None, path=None, arc=None, cap_bottom=False, cap_top=False):
         """Rings from [(radius, z)] about Z. rmod(a, z, r) / zmod(a, z, r) reshape each vertex; path(z) offsets
         each ring's centre (dx, dy, dz) for bends and curls; arc=(a0, a1) makes an open sheet instead of a ring."""
-        if segs > 4:
-            segs = round(segs * (1 + (SEG - 1) * self.detail))
-        profile = smooth_profile(profile) if self.detail >= 1 else profile
         rings = []
         n = segs + 1 if arc else segs
         for r, z in profile:
@@ -169,8 +140,6 @@ class Part:
         return rings
 
     def blob(self, center, radius, mat, weights, scale=(1, 1, 1), segs=10, rings=7, rot=None):
-        k = 1 + (SEG_BLOB - 1) * self.detail
-        segs, rings = round(segs * k), round(rings * k)
         m = Matrix.Translation(center) @ (rot.to_4x4() if rot else Matrix.Identity(4)) @ Matrix.Diagonal((*scale, 1))
         r = bmesh.ops.create_uvsphere(self.bm, u_segments=segs, v_segments=rings, radius=radius, matrix=m)
         for f in {f for v in r["verts"] for f in v.link_faces}:
@@ -180,9 +149,6 @@ class Part:
     def spike(self, base, tip, r0, mat, weights, segs=7, bend=(0, 0, 0), steps=5, r1=0.0):
         """A tapered, optionally bent cone from base to tip: beard clumps, locks, grass, curled hat tips."""
         base, tip, bend = Vector(base), Vector(tip), Vector(bend)
-        if segs > 4:
-            segs = round(segs * (1 + (SEG - 1) * self.detail))
-            steps = steps + (steps // 2 if self.detail >= 1 else 0)
         axis = tip - base
         q = axis.to_track_quat("Z", "Y")
         rings = []
@@ -236,19 +202,45 @@ def body_weights(lo=0.15, hi=0.27):
 
 
 def arm_parts(p, sleeve_r, cuff_mat="team"):
-    """Sleeves for a robe: upper sleeve and a flared forearm sleeve with a trimmed cuff."""
+    """Sleeves for a robe: one smooth tube from inside the shoulder, along a curve through the elbow, flaring
+    to a trimmed cuff. sleeve_r are radii at the shoulder, elbow, mid-forearm and cuff."""
+    keys = [(0.33, sleeve_r[0]), (0.315, sleeve_r[0]), (0.24, sleeve_r[1]), (0.2, sleeve_r[2]), (0.175, sleeve_r[3])]
+
+    def radius(z):
+        for (z0, r0), (z1, r1) in zip(keys, keys[1:]):
+            if z >= z1:
+                t = (z0 - z) / (z0 - z1)
+                return r0 + (r1 - r0) * (0.5 - 0.5 * math.cos(math.pi * t))
+        return keys[-1][1]
+
+    def elbow_weights(co):
+        t = min(max((0.26 - co.z) / 0.04, 0), 1)
+        return t
+
+    zs = [0.33, 0.315, 0.3, 0.285, 0.27, 0.255, 0.24, 0.225, 0.21, 0.2, 0.19, 0.175]
     for s, x in (("L", 1), ("R", -1)):
-        p.lathe([(sleeve_r[0], 0.315), (sleeve_r[1], 0.24)], 10, "robe", f"upperarm.{s}", at=Matrix.Translation((0.105 * x, 0, 0)))
-        fore = Matrix.Translation((0.125 * x, -0.005, 0))
-        p.lathe([(sleeve_r[1], 0.245), (sleeve_r[2], 0.2), (sleeve_r[3], 0.175)], 10, "robe", f"forearm.{s}", at=fore)
-        p.lathe([(sleeve_r[3], 0.175), (sleeve_r[3] + 0.004, 0.163), (sleeve_r[3] - 0.012, 0.16)], 10, cuff_mat, f"forearm.{s}", at=fore)
+        # quadratic Bezier, shoulder -> elbow (control) -> wrist, by height; the shoulder end stays put above it
+        p0, p1, p2 = Vector((0.1 * x, 0, 0)), Vector((0.12 * x, 0, 0)), Vector((0.13 * x, -0.01, 0))
+
+        def path(z, p0=p0, p1=p1, p2=p2):
+            t = min(max((0.31 - z) / 0.14, 0), 1)
+            c = p0 * (1 - t) ** 2 + p1 * 2 * t * (1 - t) + p2 * t * t
+            return (c.x, c.y, 0)
+
+        def w(co, s=s):
+            t = elbow_weights(co)
+            return {f"upperarm.{s}": 1 - t, f"forearm.{s}": t}
+
+        p.lathe([(radius(z), z) for z in zs], 14, "robe", w, path=path)
+        r = sleeve_r[3]
+        p.lathe([(r, 0.175), (r + 0.004, 0.163), (r - 0.012, 0.16)], 14, cuff_mat, f"forearm.{s}", path=path)
 
 
 # --- shared parts -------------------------------------------------------------------------------------
 
 
 def build_base():
-    p = Part("base", detail=0.3)
+    p = Part("base")
     rim = lambda a, z, r: r  # noqa: E731
     p.lathe([(0.3, 0.0), (0.3, 0.034), (0.288, 0.048)], 32, "team", "root", rmod=rim)
     p.lathe([(0.288, 0.048), (0.0, 0.05)], 32, "earth", "root", cap_top=False)
@@ -539,7 +531,7 @@ def build_prop_lantern():
 
 
 def build_prop_flame():
-    p = Part("prop-flame", detail=0.0)
+    p = Part("prop-flame")
     g = Grip("flame")
     c = g.palm + Vector((0, 0, 0.035))  # just above the upturned palm
     p.blob(c, 0.022, "flame", "hand.L", segs=10, rings=7)
