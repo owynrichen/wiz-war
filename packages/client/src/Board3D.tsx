@@ -16,6 +16,7 @@ import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
+import { portalColor } from './portalColors';
 
 interface Props {
   view: GameView;
@@ -243,7 +244,7 @@ function Portals({ view }: { view: GameView }) {
         [pt.a, pt.b].map((end, j) => {
           const d = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] }[end.dir];
           const vertical = end.dir === 'N' || end.dir === 'S';
-          const color = pt.color === 'orange' ? '#ffa94d' : '#c77dff';
+          const color = portalColor(pt.color);
           return (
             <group key={`${i}-${j}`} position={[end.pos.x + 0.5 + d[0], 0, end.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]}>
               <Portal color={color} />

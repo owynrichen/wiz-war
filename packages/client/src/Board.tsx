@@ -5,6 +5,7 @@ export const CELL = 64;
 
 export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
+import { portalColor } from './portalColors';
 
 const COLOR_HEX: Record<string, string> = {
   red: '#d33b2c',
@@ -154,8 +155,8 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           return (
             <g key={`portal-${i}-${j}`} className="portal">
               <title>{`Portal: connects to the other ${pt.color} portal`}</title>
-              <circle cx={cx} cy={cy} r={12} fill="none" stroke={pt.color === 'orange' ? '#ffa94d' : '#c77dff'} strokeWidth={5} />
-              <circle cx={cx} cy={cy} r={5} fill={pt.color === 'orange' ? '#ffa94d' : '#c77dff'} />
+              <circle cx={cx} cy={cy} r={12} fill="none" stroke={portalColor(pt.color)} strokeWidth={5} />
+              <circle cx={cx} cy={cy} r={5} fill={portalColor(pt.color)} />
             </g>
           );
         }),

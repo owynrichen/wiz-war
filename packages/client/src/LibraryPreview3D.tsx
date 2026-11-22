@@ -13,6 +13,7 @@ import { LifeDial, Lighting } from './Tabletop3D';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
+import { PORTAL_COLORS, portalColor } from './portalColors';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
@@ -35,7 +36,7 @@ const BOARD = {
 } as never;
 const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
 
-function Piece({ piece, model, clip, started, color, parts }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[] }) {
+function Piece({ piece, model, clip, started, color, parts, portal = 'purple' }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[]; portal?: string }) {
   const tint = colorHex(color);
   const standIn = (() => {
     if (piece === 'wizard' || piece.startsWith('form-'))
@@ -54,7 +55,7 @@ function Piece({ piece, model, clip, started, color, parts }: { piece: string; m
     if (piece === 'created-wall') return <CreatedWall horizontal />;
     if (piece === 'column') return <Columns points={[[0, 0]]} />;
     if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
-    if (piece === 'portal') return <Portal color="#c77dff" />;
+    if (piece === 'portal') return <Portal color={portalColor(portal)} />;
     if (piece === 'rubble') return <Rubble horizontal />;
     if (piece === 'life-dial') return <LifeDial life={12} color={tint} name="Player" position={[0, 0, 0]} rotation={0} />;
     if (piece === 'die')
@@ -141,6 +142,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const [clip, setClip] = useState<Clip>('idle');
   const [started, setStarted] = useState(0);
   const [color, setColor] = useState('blue');
+  const [portal, setPortal] = useState('purple');
   const [look, setLook] = useState<WizardLook>(() => Object.fromEntries(LOOK_SLOTS.map((s) => [s, LOOK_VARIANTS[s][0]])) as WizardLook);
   const [shot, setShot] = useState(1);
   const [fxs, setFxs] = useState<Fx[]>([]);
@@ -166,7 +168,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
             <circleGeometry args={[1.6, 48]} />
             <meshStandardMaterial color="#2a2b30" roughness={0.95} />
           </mesh>
-          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} />}
+          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} />}
           {effect && <Lasting effect={effect} />}
           {fxs.map((f) => (
             <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
@@ -183,6 +185,15 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
         <div className="row" role="group" aria-label="Player colour">
           {COLORS.map((c) => (
             <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+      {isPiece && preview.piece === 'portal' && (
+        <div className="row" role="group" aria-label="Portal colour">
+          {Object.keys(PORTAL_COLORS).map((c) => (
+            <button key={c} className={`chip ${portal === c ? 'on' : ''}`} aria-pressed={portal === c} onClick={() => setPortal(c)}>
               {c}
             </button>
           ))}
