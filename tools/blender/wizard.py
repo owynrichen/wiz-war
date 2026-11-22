@@ -207,6 +207,8 @@ def arm_parts(p, sleeve_r, cuff_mat="team"):
     keys = [(0.33, sleeve_r[0]), (0.315, sleeve_r[0]), (0.24, sleeve_r[1]), (0.2, sleeve_r[2]), (0.175, sleeve_r[3])]
 
     def radius(z):
+        if z > 0.33:  # rounded shoulder cap, closed at the top and sunk into the robe
+            return sleeve_r[0] * math.sqrt(max(0.0, 1 - ((z - 0.33) / 0.024) ** 2))
         for (z0, r0), (z1, r1) in zip(keys, keys[1:]):
             if z >= z1:
                 t = (z0 - z) / (z0 - z1)
@@ -217,7 +219,7 @@ def arm_parts(p, sleeve_r, cuff_mat="team"):
         t = min(max((0.26 - co.z) / 0.04, 0), 1)
         return t
 
-    zs = [0.33, 0.315, 0.3, 0.285, 0.27, 0.255, 0.24, 0.225, 0.21, 0.2, 0.19, 0.175]
+    zs = [0.3538, 0.35, 0.344, 0.336, 0.33, 0.315, 0.3, 0.285, 0.27, 0.255, 0.24, 0.225, 0.21, 0.2, 0.19, 0.175]
     for s, x in (("L", 1), ("R", -1)):
         # quadratic Bezier, shoulder -> elbow (control) -> wrist, by height; the shoulder end stays put above it
         p0, p1, p2 = Vector((0.1 * x, 0, 0)), Vector((0.12 * x, 0, 0)), Vector((0.13 * x, -0.01, 0))
@@ -225,13 +227,15 @@ def arm_parts(p, sleeve_r, cuff_mat="team"):
         def path(z, p0=p0, p1=p1, p2=p2):
             t = min(max((0.31 - z) / 0.14, 0), 1)
             c = p0 * (1 - t) ** 2 + p1 * 2 * t * (1 - t) + p2 * t * t
-            return (c.x, c.y, 0)
+            lean = max(0.0, z - 0.31) * 1.3  # the shoulder cap leans in toward the neck, into the robe
+            return (c.x - lean * math.copysign(1, c.x), c.y, 0)
 
         def w(co, s=s):
             t = elbow_weights(co)
-            return {f"upperarm.{s}": 1 - t, f"forearm.{s}": t}
+            sp = min(max((co.z - 0.31) / 0.035, 0), 1) * 0.6  # shoulder cap partly follows the body
+            return {f"upperarm.{s}": (1 - t) * (1 - sp), f"forearm.{s}": t, "spine": sp}
 
-        p.lathe([(radius(z), z) for z in zs], 14, "robe", w, path=path)
+        p.lathe([(radius(z), z) for z in zs], 14, "robe", w, path=path, cap_top=True)
         r = sleeve_r[3]
         p.lathe([(r, 0.175), (r + 0.004, 0.163), (r - 0.012, 0.16)], 14, cuff_mat, f"forearm.{s}", path=path)
 
