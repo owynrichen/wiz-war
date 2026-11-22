@@ -82,7 +82,7 @@ const BOARD_PIECES: { id: string; name: string; summary: string; token?: string 
   { id: 'wall', name: 'Printed wall', summary: 'Fitted stone; each face is uplit by the glow of the sector it faces. Instanced.' },
   { id: 'wall-cracked', name: 'Printed wall, cracked', summary: 'A printed wall with 1–2 of its 5 cracks: shifted and chipped blocks, a little rubble.' },
   { id: 'wall-broken', name: 'Printed wall, broken', summary: 'A printed wall with 3–4 cracks: missing top stones and a rubble pile. One more and it falls.' },
-  { id: 'created-wall', name: 'Created wall', summary: 'Rough conjured stone with glowing runes; takes cracks.', token: 'created-wall' },
+  { id: 'created-wall', name: 'Created wall', summary: 'Translucent crystal in the caster colour, glowing runes inside; crystals shear and snap as it takes cracks.', token: 'created-wall' },
   { id: 'column', name: 'Column', summary: 'Carved pillar at wall ends. Instanced.' },
   { id: 'door', name: 'Door', summary: 'Banded oak; swings open when held; chained and warded when sealed.', token: 'sealed-door' },
   { id: 'portal', name: 'Portal', summary: 'Stone arch with swirling energy (3-player layout).' },

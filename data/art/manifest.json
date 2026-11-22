@@ -1562,8 +1562,13 @@
       "image": null,
       "model": "assets/models/rubble.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Low stumps, fallen blocks and chunks in the printed walls stone (wiz-war-8ew.29)."
+      },
       "rev": "744ed72584"
     },
     {
