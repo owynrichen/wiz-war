@@ -1574,8 +1574,13 @@
       "image": null,
       "model": "assets/models/column.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Stacked-stone corner post (wiz-war-8ew.25)."
+      },
       "rev": "a254d7754f"
     },
     {
