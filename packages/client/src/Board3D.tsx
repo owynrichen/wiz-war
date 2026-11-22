@@ -165,7 +165,10 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
   const onClick = click({ kind: 'edge', key: e.key }, onTarget);
   let body: ReactNode = null;
   if (e.kind === 'wall' && e.createdBy) {
-    body = <CreatedWall horizontal={g.horizontal} />;
+    // runes glow in the school colour of the spell that made the wall
+    const fx = view.effects.find((x) => x.id === e.createdBy);
+    const school = fx ? CARD_DEFS[fx.defId]?.school : undefined;
+    body = <CreatedWall horizontal={g.horizontal} glow={SCHOOL_FX[school ?? ''] ?? '#f3c96b'} cracks={e.cracks} />;
   } else if (e.kind === 'wall') {
     // drawn by the instanced PrintedWalls; this invisible box only takes the pointer for labels and picks
     body = (
@@ -190,6 +193,7 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
       {/* cracks: notches along the top, unless a damaged-wall model already shows them */}
       {e.cracks > 0 &&
         !(e.kind === 'wall' && !e.createdBy && modelUrl('wall-cracked')) &&
+        !(e.kind === 'wall' && e.createdBy && modelUrl('created-wall')) &&
         Array.from({ length: Math.min(e.cracks, 8) }, (_, i) => {
           const o = (i - (Math.min(e.cracks, 8) - 1) / 2) * 0.12;
           return (

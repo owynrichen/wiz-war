@@ -330,19 +330,24 @@ export function Columns({ points }: { points: [number, number][] }) {
 // ---------------------------------------------------------------------------
 // Single pieces
 
-export function CreatedWall({ horizontal }: { horizontal: boolean }) {
+/** Conjured rock with runes in the caster's school colour (`glow`); fissures open as it takes cracks. */
+export function CreatedWall({ horizontal, glow = '#f3c96b', cracks = 0 }: { horizontal: boolean; glow?: string; cracks?: number }) {
   const mats = wallMaterials();
   const len = 1 + WALL_T;
   return (
+    <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
     <Model
       id="created-wall"
+      glow={glow}
+      stage={cracks}
       fallback={
-        <mesh position={[0, WALL_H / 2 + 0.02, 0]} rotation={[0, horizontal ? 0 : Math.PI / 2, 0]} material={mats.rough} castShadow receiveShadow>
+        <mesh position={[0, WALL_H / 2 + 0.02, 0]} material={mats.rough} castShadow receiveShadow>
           {/* rougher and a touch taller and thicker than printed walls */}
           <boxGeometry args={[len, WALL_H + 0.04, WALL_T * 1.25]} />
         </mesh>
       }
     />
+    </group>
   );
 }
 

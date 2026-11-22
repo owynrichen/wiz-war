@@ -36,13 +36,13 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 }
 
 /** A modeled piece, or its procedural stand-in until a model is available. */
-export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, sealed }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean }) {
+export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, sealed, stage }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number }) {
   const url = modelUrl(id);
   if (!url) return <>{fallback}</>;
   return (
     <ModelBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
-        <Gltf url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} />
+        <Gltf url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} />
       </Suspense>
     </ModelBoundary>
   );

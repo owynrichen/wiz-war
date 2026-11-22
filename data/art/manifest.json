@@ -1545,10 +1545,11 @@
       "id": "created-wall",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/created-wall.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "924cbfe680"
     },
     {
       "id": "rubble",

@@ -11,8 +11,9 @@ import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal". */
-export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean }) {
+/** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal";
+ * stage: shows nodes named "crack-1".."crack-n" (damage). */
+export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
@@ -32,8 +33,8 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
         mesh.material = mat.clone();
         mesh.material.userData.base = mat.color.clone();
       }
-      if (mat?.name === 'portal-energy') {
-        // light seen from both sides, tinted with the glow colour; its spiral turns about the map's centre
+      if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
+        // light seen from both sides, tinted with the glow colour; a portal's spiral turns about the map's centre
         const map = mat.map?.clone() ?? null;
         map?.center.set(0.5, 0.5);
         const m = new THREE.MeshBasicMaterial({ name: mat.name, map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -61,9 +62,12 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
     object.traverse((n) => {
       // interchangeable parts (wizard kit): only the chosen variant of each slot is shown
       if (VARIANT_PARTS.has(n.name)) n.visible = show.has(n.name);
+      // damage stages (created wall): crack-n shows once the piece has taken n cracks
+      const crack = /^crack-(\d+)$/.exec(n.name);
+      if (crack) n.visible = (stage ?? 0) >= Number(crack[1]);
       const mat = (n as THREE.Mesh).isMesh ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : undefined;
       if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
-      if (mat?.name === 'portal-energy') {
+      if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
         mat.color.copy(front ? new THREE.Color(front) : (mat.userData.base as THREE.Color[])[0]);
         return;
       }
@@ -74,7 +78,7 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed }: { 
         mat.emissive.copy(colour ? new THREE.Color(colour) : e);
       }
     });
-  }, [object, tint, front, back, partsKey]);
+  }, [object, tint, front, back, partsKey, stage]);
   // driven parts: a door's hinge eases toward its angle and its seal grows in and shrinks away; a portal's
   // energy spiral turns
   const driven = useMemo(() => {
