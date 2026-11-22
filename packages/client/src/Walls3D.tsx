@@ -313,16 +313,17 @@ export function Columns({ points }: { points: [number, number][] }) {
     r.instanceMatrix.needsUpdate = true;
     r.computeBoundingSphere();
   }, [points]);
-  if (modelUrl('column'))
-    return (
-      <group>
-        {points.map(([x, y]) => (
-          <group key={`${x},${y}`} position={[x, 0, y]}>
-            <Model id="column" fallback={null} />
-          </group>
-        ))}
-      </group>
-    );
+  // with the model: one instanced draw per part, each post turned by a fixed quarter turn for variety
+  const items = useMemo<Instance[]>(
+    () =>
+      points.map(([x, y]) => ({
+        matrix: new THREE.Matrix4().makeRotationY(((x * 7 + y * 3) % 4) * (Math.PI / 2)).setPosition(x, 0, y),
+        front: '',
+        back: '',
+      })),
+    [points],
+  );
+  if (modelUrl('column')) return <ModelInstances id="column" items={items} fallback={null} />;
   return <instancedMesh ref={ref} args={[geom, mats.stone, Math.max(1, points.length)]} castShadow receiveShadow />;
 }
 

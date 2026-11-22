@@ -1572,10 +1572,11 @@
       "id": "column",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/column.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a254d7754f"
     },
     {
       "id": "portal",
