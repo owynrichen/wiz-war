@@ -173,7 +173,10 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
       </mesh>
     );
   } else if (e.kind === 'door') {
-    body = <Door horizontal={g.horizontal} open={!!e.heldBy} sealed={!!e.sealed} />;
+    // the door opens away from whoever holds it: toward the door's back (local -Z) when they stand in front
+    const p = e.heldBy ? view.players.find((x) => x.id === e.heldBy)?.pos : undefined;
+    const front = p ? (g.horizontal ? p.y + 0.5 > g.center[2] : p.x + 0.5 > g.center[0]) : false;
+    body = <Door horizontal={g.horizontal} open={!!e.heldBy} away={front ? 'back' : 'front'} sealed={!!e.sealed} />;
   } else if (e.overlay === 'fire') {
     body = <FlameSheet length={len} horizontal={g.horizontal} />;
   } else if (e.destroyed) {

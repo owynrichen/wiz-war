@@ -53,7 +53,7 @@ function Piece({ piece, model, clip, started, color, parts }: { piece: string; m
       return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece], maxCracks: 5 }]} board={BOARD} />;
     if (piece === 'created-wall') return <CreatedWall horizontal />;
     if (piece === 'column') return <Columns points={[[0, 0]]} />;
-    if (piece === 'door') return <Door horizontal open={clip === 'open-door'} sealed={clip === 'cast'} />;
+    if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
     if (piece === 'portal') return <Portal color="#c77dff" />;
     if (piece === 'rubble') return <Rubble horizontal />;
     if (piece === 'life-dial') return <LifeDial life={12} color={tint} name="Player" position={[0, 0, 0]} rotation={0} />;
@@ -212,7 +212,8 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           {(
             [
               ['idle', 'Closed'],
-              ['open-door', 'Open'],
+              ['open-door', 'Open (front)'],
+              ['hold-door', 'Open (back)'],
               ['cast', 'Sealed'],
             ] as const
           ).map(([c, label]) => (

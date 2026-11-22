@@ -346,11 +346,13 @@ export function CreatedWall({ horizontal }: { horizontal: boolean }) {
   );
 }
 
-/** Banded wooden door; swings open on its hinge when held, wards and chains when sealed. */
-export function Door({ horizontal, open, sealed }: { horizontal: boolean; open: boolean; sealed: boolean }) {
+/** Banded wooden door; swings open on its hinge when held (toward `away`, the side away from the holder),
+ * wards and chains when sealed. Local +Z is the door's front. */
+export function Door({ horizontal, open, sealed, away = 'front' }: { horizontal: boolean; open: boolean; sealed: boolean; away?: 'front' | 'back' }) {
   const mats = wallMaterials();
   const hinge = useRef<THREE.Group>(null);
-  const goal = open ? -Math.PI / 2.2 : 0;
+  // a negative turn about Y swings the leaf toward +Z (the front)
+  const goal = open ? (away === 'back' ? Math.PI / 2.2 : -Math.PI / 2.2) : 0;
   useFrame((_, dt) => {
     const h = hinge.current;
     if (!h) return;
@@ -360,7 +362,7 @@ export function Door({ horizontal, open, sealed }: { horizontal: boolean; open: 
   const h = WALL_H - 0.04;
   return (
     <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
-      {modelUrl('door') && sealed && <pointLight color="#9b6bff" intensity={0.6} distance={1.2} position={[0, h / 2, 0.15]} />}
+      {modelUrl('door') && sealed && <pointLight color="#9b6bff" intensity={0.6} distance={1.2} position={[0, h / 2, 0]} />}
       <Model
         id="door"
         swing={goal}
@@ -384,22 +386,28 @@ export function Door({ horizontal, open, sealed }: { horizontal: boolean; open: 
                   <boxGeometry args={[0.03, 0.03, 0.02]} />
                 </mesh>
               ))}
-              <mesh position={[0.3, h / 2 - 0.04, WALL_T * 0.36]} material={mats.iron}>
-                <torusGeometry args={[0.035, 0.008, 4, 10]} />
-              </mesh>
+              {/* ring pulls on both faces */}
+              {[1, -1].map((f) => (
+                <mesh key={f} position={[0.3, h / 2 - 0.04, f * WALL_T * 0.36]} material={mats.iron}>
+                  <torusGeometry args={[0.035, 0.008, 4, 10]} />
+                </mesh>
+              ))}
               {sealed && (
                 <group>
                   {/* crossed chains and a glowing ward */}
-                  {[1, -1].map((s) => (
-                    <mesh key={s} position={[0, h / 2, WALL_T * 0.36]} rotation={[0, 0, s * 0.42]} material={mats.iron}>
-                      <boxGeometry args={[w * 1.02, 0.025, 0.02]} />
-                    </mesh>
-                  ))}
-                  <mesh position={[0, h / 2, WALL_T * 0.4]}>
-                    <ringGeometry args={[0.08, 0.11, 6]} />
-                    <meshBasicMaterial color="#b388ff" toneMapped={false} side={THREE.DoubleSide} />
-                  </mesh>
-                  <pointLight color="#9b6bff" intensity={0.6} distance={1.2} position={[0, h / 2, 0.15]} />
+                  {/* on both faces */}
+                  {[1, -1].flatMap((f) => [
+                    ...[1, -1].map((s) => (
+                      <mesh key={`${f}${s}`} position={[0, h / 2, f * WALL_T * 0.36]} rotation={[0, 0, s * 0.42]} material={mats.iron}>
+                        <boxGeometry args={[w * 1.02, 0.025, 0.02]} />
+                      </mesh>
+                    )),
+                    <mesh key={`${f}w`} position={[0, h / 2, f * WALL_T * 0.4]}>
+                      <ringGeometry args={[0.08, 0.11, 6]} />
+                      <meshBasicMaterial color="#b388ff" toneMapped={false} side={THREE.DoubleSide} />
+                    </mesh>,
+                  ])}
+                  <pointLight color="#9b6bff" intensity={0.6} distance={1.2} position={[0, h / 2, 0]} />
                 </group>
               )}
             </group>

@@ -164,56 +164,78 @@ def leaf(hinge):
     m.box(0.01, w - 0.01, -LEAF_T / 2 + 0.008, LEAF_T / 2 - 0.008, 0.02, LEAF_H - 0.02, "iron")
     for z in (0.07, LEAF_H - 0.08):
         m.box(-0.004, w + 0.004, -LEAF_T / 2 - 0.006, LEAF_T / 2 + 0.006, z, z + 0.032, "iron")
-        # studs along each band, front face
+        # studs along each band, both faces: low four-sided pyramids
         for x in (0.12, 0.3, 0.48, 0.66):
-            m.box(x - 0.011, x + 0.011, -LEAF_T / 2 - 0.016, -LEAF_T / 2 - 0.006, z + 0.005, z + 0.027, "iron")
-    # hinge straps reaching across from the hinge edge
+            for side in (-1, 1):
+                stud(m, Vector((x, side * (LEAF_T / 2 + 0.006), z + 0.016)), side)
+    # hinge straps reaching across from the hinge edge, both faces
     for z in (0.11, LEAF_H - 0.12):
-        m.box(-0.012, 0.2, -LEAF_T / 2 - 0.009, -LEAF_T / 2 - 0.002, z, z + 0.024, "iron")
-    # ring pull near the latch edge: a low-poly torus standing on the front face
-    c = Vector((w - 0.1, -LEAF_T / 2 - 0.016, LEAF_H * 0.48))
-    verts = []
-    for i in range(8):
-        a = 2 * math.pi * i / 8
-        ring_c = c + Vector((math.cos(a) * 0.035, 0, math.sin(a) * 0.035))
-        verts.append([m.bm.verts.new(ring_c + Vector((math.cos(a) * math.cos(b) * 0.008, math.sin(b) * 0.008, math.sin(a) * math.cos(b) * 0.008))) for b in (0, math.pi / 2, math.pi, 3 * math.pi / 2)])
-    for i in range(8):
-        r0, r1 = verts[i], verts[(i + 1) % 8]
-        for j in range(4):
-            f = m.bm.faces.new((r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j]))
-            f.material_index = 0
-            for l in f.loops:
-                l[m.uv].uv = (0.5, (IRON_V[0] + 30) / S)
-    # ring mount plate
-    m.box(c.x - 0.022, c.x + 0.022, -LEAF_T / 2 - 0.01, -LEAF_T / 2 - 0.002, c.z + 0.02, c.z + 0.06, "iron")
+        for side in (-1, 1):
+            y0, y1 = sorted((side * (LEAF_T / 2 + 0.002), side * (LEAF_T / 2 + 0.009)))
+            m.box(-0.012, 0.2, y0, y1, z, z + 0.024, "iron")
+    # ring pulls near the latch edge, one on each face, each on a mount plate
+    for side in (-1, 1):
+        c = Vector((w - 0.1, side * (LEAF_T / 2 + 0.016), LEAF_H * 0.48))
+        ring(m, c, segs=6)
+        y0, y1 = sorted((side * (LEAF_T / 2 + 0.002), side * (LEAF_T / 2 + 0.01)))
+        m.box(c.x - 0.022, c.x + 0.022, y0, y1, c.z + 0.02, c.z + 0.06, "iron")
     return m.finish("door-leaf", [stone, glow], parent=hinge)
 
 
+def stud(m, c, side, r=0.011, h=0.01):
+    base = [m.bm.verts.new(c + Vector((dx, 0, dz))) for dx, dz in ((-r, -r), (r, -r), (r, r), (-r, r))]
+    tip = m.bm.verts.new(c + Vector((0, side * h, 0)))
+    for i in range(4):
+        f = m.bm.faces.new((base[i], base[(i + 1) % 4], tip))
+        f.material_index = 0
+        for l in f.loops:
+            l[m.uv].uv = (0.5, (IRON_V[0] + 40) / S)
+
+
+def ring(m, c, segs=6, R=0.035, r=0.007):
+    """A low-poly torus standing upright (in the XZ plane), centred at c: segs x 3 sides."""
+    rings = []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        rc = c + Vector((math.cos(a) * R, 0, math.sin(a) * R))
+        rings.append([m.bm.verts.new(rc + Vector((math.cos(a) * math.cos(b) * r, math.sin(b) * r, math.sin(a) * math.cos(b) * r))) for b in (0, 2 * math.pi / 3, 4 * math.pi / 3)])
+    for i in range(segs):
+        r0, r1 = rings[i], rings[(i + 1) % segs]
+        for j in range(3):
+            f = m.bm.faces.new((r0[j], r0[(j + 1) % 3], r1[(j + 1) % 3], r1[j]))
+            f.material_index = 0
+            for l in f.loops:
+                l[m.uv].uv = (0.5, (IRON_V[0] + 30) / S)
+
+
 def seal():
-    """Crossed chains in front of the closed door, a padlock where they cross, and a glowing ward behind."""
+    """Crossed chains on both faces of the closed door, a padlock where they cross, and a glowing ward."""
     m = Mesh(23)
-    y = -LEAF_T / 2 - 0.03
     cz = LEAF_H / 2
-    for s in (1, -1):
-        ang = s * math.atan2(LEAF_H * 0.8, 2 * HALF)
-        d = Vector((math.cos(ang), 0, math.sin(ang)))
-        n_links = 9
-        span = (2 * HALF) / math.cos(ang) * 0.98
-        for i in range(n_links):
-            t = (i + 0.5) / n_links - 0.5
-            p = Vector((0, y - 0.004 * s, cz)) + d * (t * span)
-            # alternate links face the camera and edge-on, like real chain
-            flat = i % 2 == 0
-            hw, hh, hd = span / n_links * 0.6, (0.016 if flat else 0.006), (0.006 if flat else 0.016)
+    for side in (-1, 1):
+        y = side * (LEAF_T / 2 + 0.03)
+        for s in (1, -1):
+            ang = s * math.atan2(LEAF_H * 0.8, 2 * HALF)
+            d = Vector((math.cos(ang), 0, math.sin(ang)))
+            n_links = 7
+            span = (2 * HALF) / math.cos(ang) * 0.98
             rot = Matrix.Rotation(-ang, 4, "Y")
-            vs = [m.bm.verts.new(p + (rot @ Vector((x, yy, z)))) for z in (-hh, hh) for x, yy in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]
-            for idx in ((4, 5, 6, 7), (0, 3, 2, 1), (0, 1, 5, 4), (2, 3, 7, 6)):
-                f = m.bm.faces.new([vs[n] for n in idx])
-                f.material_index = 0
-                for l in f.loops:
-                    l[m.uv].uv = (0.3 + 0.4 * (i % 2), (IRON_V[0] + 20) / S)
-    # padlock
-    m.box(-0.03, 0.03, y - 0.03, y - 0.005, cz - 0.055, cz - 0.005, "iron", bottom=True)
+            for i in range(n_links):
+                t = (i + 0.5) / n_links - 0.5
+                p = Vector((0, y - 0.004 * s * side, cz)) + d * (t * span)
+                # alternate links face out and edge-on, like real chain; each shows its outer face and top
+                flat = i % 2 == 0
+                hw, hh, hd = span / n_links * 0.6, (0.016 if flat else 0.006), (0.006 if flat else 0.016)
+                vs = [m.bm.verts.new(p + (rot @ Vector((x, yy, z)))) for z in (-hh, hh) for x, yy in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]
+                outer = (0, 1, 5, 4) if side < 0 else (2, 3, 7, 6)
+                for idx in ((4, 5, 6, 7), outer):
+                    f = m.bm.faces.new([vs[n] for n in idx])
+                    f.material_index = 0
+                    for l in f.loops:
+                        l[m.uv].uv = (0.3 + 0.4 * (i % 2), (IRON_V[0] + 20) / S)
+        # padlock where the chains cross
+        y0, y1 = sorted((side * (LEAF_T / 2 + 0.035), side * (LEAF_T / 2 + 0.06)))
+        m.box(-0.03, 0.03, y0, y1, cz - 0.055, cz - 0.005, "iron")
     # ward: a hexagonal rune ring on the face of the door, both sides glowing
     for side in (-1, 1):
         yy = side * (LEAF_T / 2 + 0.012)
