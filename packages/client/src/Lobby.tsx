@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { Api, St } from './App';
 import type { MatchSettings } from './net';
 import { isReplayRecord } from '@wizwar/engine';
 import type { ReplaySource } from './Replay';
+import { defaultLook } from './wizardLook';
+
+const LookPicker = lazy(() => import('./LookPicker'));
 
 export const SCHOOLS = ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'];
 
@@ -21,6 +24,8 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
     }
   };
   const [name, setName] = useState(st.name);
+  const [picking, setPicking] = useState(false);
+  const look = st.look ?? (st.guestId ? defaultLook(st.guestId) : null);
   const [settings, setSettings] = useState<Partial<MatchSettings>>({ name: `${st.name || 'Wizard'}'s duel`, maxPlayers: 4, side: 'A', aiFill: 'tactical' });
   const open = st.lobby.filter((m) => m.status === 'lobby');
   const playing = st.lobby.filter((m) => m.status === 'playing');
@@ -41,7 +46,15 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
             <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
           </label>
           <button type="submit">Save</button>
+          <button type="button" aria-expanded={picking} disabled={!look} onClick={() => setPicking((p) => !p)}>
+            Appearance
+          </button>
         </form>
+        {picking && look && (
+          <Suspense fallback={<p className="muted small">Loading the picker…</p>}>
+            <LookPicker look={look} onChange={api.setLook} onClose={() => setPicking(false)} />
+          </Suspense>
+        )}
       </section>
 
       <section className="panel">

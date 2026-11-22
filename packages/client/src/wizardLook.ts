@@ -1,31 +1,35 @@
-// Wizard appearance (wiz-war-8ew.20): the wizard model is a kit of interchangeable parts, mesh nodes named
-// <slot>-<variant> (data/art/wizard-kit.json, built by tools/blender/wizard.py). A look picks one variant per
-// slot; every shared part is always shown.
-import kit from '../../../data/art/wizard-kit.json';
+// Wizard appearance in the client (spec 002). The look model (slots, options, validation, defaults) is shared
+// with the server through the engine; this adds the 3D model's part names. The wizard model is a kit of
+// interchangeable parts, mesh nodes named <slot>-<variant> (data/art/wizard-kit.json, tools/blender/wizard.py).
+import { defaultLook, LOOK_OPTIONS, LOOK_SLOTS, type LookSlot, type WizardLook } from '@wizwar/engine';
 
-export type LookSlot = 'body' | 'hat' | 'robe' | 'prop';
-export type WizardLook = Record<LookSlot, string>;
-
-export const LOOK_SLOTS = Object.keys(kit.slots) as LookSlot[];
-export const LOOK_VARIANTS = kit.slots as Record<LookSlot, string[]>;
+export { defaultLook, isValidLook, randomLook, sanitizeLook } from '@wizwar/engine';
+export type { LookSlot, WizardLook };
+export { LOOK_SLOTS };
+/** Options per slot (kept under the old name for the Library). */
+export const LOOK_VARIANTS = LOOK_OPTIONS;
 
 /** Every variant part's node name, e.g. "hat-floppy". */
-export const VARIANT_PARTS = new Set(LOOK_SLOTS.flatMap((s) => LOOK_VARIANTS[s].map((v) => `${s}-${v}`)));
-
-/** A stable look derived from an id (a player id), used until the player picks one. */
-export function defaultLook(seed: string): WizardLook {
-  // FNV-1a, then a different slice of the hash per slot
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
-  const look = {} as WizardLook;
-  LOOK_SLOTS.forEach((s, i) => {
-    const vs = LOOK_VARIANTS[s];
-    look[s] = vs[(h >>> (i * 5)) % vs.length];
-  });
-  return look;
-}
+export const VARIANT_PARTS = new Set(LOOK_SLOTS.flatMap((s) => LOOK_OPTIONS[s].map((v) => `${s}-${v}`)));
 
 /** Node names of the variant parts a look shows. */
 export function lookParts(look: WizardLook): string[] {
   return LOOK_SLOTS.map((s) => `${s}-${look[s]}`);
+}
+
+/** The look to show for a player: their match look, or their stable default (older matches). */
+export function lookOf(p: { id: string; look?: WizardLook }): WizardLook {
+  return p.look ?? defaultLook(p.id);
+}
+
+/** A look with one part changed. */
+export function withSlot(look: WizardLook, slot: LookSlot, value: string): WizardLook {
+  return { ...look, [slot]: value };
+}
+
+export const SLOT_LABEL: Record<LookSlot, string> = { body: 'Body', hat: 'Hat', robe: 'Robe', prop: 'Held item' };
+
+/** A short description of a look, e.g. "female, mushroom hat, cloak robe, lantern". */
+export function describeLook(l: WizardLook): string {
+  return `${l.body}, ${l.hat} hat, ${l.robe} robe, ${l.prop}`;
 }

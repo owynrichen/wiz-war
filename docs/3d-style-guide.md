@@ -49,7 +49,11 @@ on the printed sector boards, lit by a warm lamp.
   missing from the model. Any one combination stays within the 8k triangle
   budget. Proportions are chibi (about 2.5 heads tall), after painted
   fantasy miniatures: crumpled hats, flowing beards, layered robes, and a
-  base with flagstones, grass and mushrooms.
+  base with flagstones, grass and mushrooms. Players choose their look in the
+  lobby's appearance picker (spec 002): it is saved on their profile, copied
+  into each match when it starts, and AI seats get a stable look per match.
+  The picker lists whatever `wizard-kit.json` lists, so a new variant needs
+  only the model part and a new entry there.
 - **Transformed forms** (Big Man, Golem, Werewolf, Slime, Gnome, Mist) use the
   same base. Big Man and Golem may overhang it; Gnome is about half height;
   Mist is translucent.

@@ -941,3 +941,8 @@ label.file input {
 .library-detail a {
   color: var(--accent);
 }
+
+/* wizard appearance picker (spec 002) */
+.look-picker .look-stage { height: 260px; }
+.look-slot { border: none; padding: 0; margin: 0.4rem 0; }
+.look-slot legend { font-weight: 600; padding: 0; margin-bottom: 0.2rem; }

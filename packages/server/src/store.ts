@@ -23,6 +23,8 @@ export interface StoredGuest {
   name: string;
   matchId: string | null;
   lastSeen: number;
+  /** chosen wizard appearance (spec 002) */
+  look?: { body: string; hat: string; robe: string; prop: string };
 }
 
 export interface MatchStore {
