@@ -1547,8 +1547,13 @@
       "image": null,
       "model": "assets/models/created-wall.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Translucent glowing crystal in the caster colour; structural damage stages; lights its surroundings (wiz-war-8ew.28)."
+      },
       "rev": "f7bed5e9ca"
     },
     {
