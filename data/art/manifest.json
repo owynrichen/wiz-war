@@ -1475,8 +1475,13 @@
       "image": null,
       "model": "assets/models/rosebush.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Leafy dome with cupped roses and thorny canes (wiz-war-8ew.6)."
+      },
       "rev": "e5a16484c8"
     },
     {
@@ -1485,8 +1490,13 @@
       "image": null,
       "model": "assets/models/thornbush.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Thicket of arching, crossing thorny vines (wiz-war-8ew.6)."
+      },
       "rev": "4a31019880"
     },
     {
