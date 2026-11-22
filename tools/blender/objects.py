@@ -101,6 +101,24 @@ class Mesh:
             fs.append(self.bm.faces.new((ring1[i], ring1[j], t)))
         return self.faces(fs, mat)
 
+    def tube(self, pts, radii, mat, segs=3):
+        """A continuous stem through pts (a vine or cane), tapering through radii, open at both ends."""
+        rings = []
+        for k, p in enumerate(pts):
+            d = (pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]).normalized()
+            q = d.to_track_quat("Z", "Y")
+            rings.append([self.bm.verts.new(p + q @ Vector((math.cos(a) * radii[k], math.sin(a) * radii[k], 0))) for a in (2 * math.pi * i / segs for i in range(segs))])
+        fs = [self.bm.faces.new((r0[i], r0[(i + 1) % segs], r1[(i + 1) % segs], r1[i])) for r0, r1 in zip(rings, rings[1:]) for i in range(segs)]
+        return self.faces(fs, mat)
+
+    def thorn(self, base, tip, r, mat):
+        """A thorn: three triangles meeting at a point (the base sits inside the stem)."""
+        base, tip = Vector(base), Vector(tip)
+        q = (tip - base).normalized().to_track_quat("Z", "Y")
+        ring = [self.bm.verts.new(base + q @ Vector((math.cos(a) * r, math.sin(a) * r, 0))) for a in (2 * math.pi * i / 3 for i in range(3))]
+        t = self.bm.verts.new(tip)
+        return self.faces([self.bm.faces.new((ring[i], ring[(i + 1) % 3], t)) for i in range(3)], mat)
+
     def finish(self):
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         me = bpy.data.meshes.get(self.name) or bpy.data.meshes.new(self.name)
@@ -188,10 +206,36 @@ def stone_block():
 # ---------------------------------------------------------------------------------------------------- bushes
 
 
+def rose(m, p, out, size=1.0):
+    """A rose: three rings of cupped petals rising and curling outward round a tight bud, on green sepals.
+    `out` is the way the bloom faces."""
+    q = out.to_track_quat("Z", "Y")
+    at = lambda x, y, z: p + q @ (Vector((x, y, z)) * size)  # noqa: E731
+    rnd = m.rnd
+    # sepals: a green star under the bloom
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        v = [m.bm.verts.new(at(0, 0, -0.004)), m.bm.verts.new(at(math.cos(a - 0.3) * 0.03, math.sin(a - 0.3) * 0.03, 0.0)), m.bm.verts.new(at(math.cos(a) * 0.06, math.sin(a) * 0.06, -0.012)), m.bm.verts.new(at(math.cos(a + 0.3) * 0.03, math.sin(a + 0.3) * 0.03, 0.0))]
+        m.faces([m.bm.faces.new(v)], "leaf-dark")
+    # petals: each a two-part curved strip from the heart (base) up to a lip that curls outward; outer rings
+    # are wider, lower and more open; colours darken toward the heart
+    for ring, (n, r, h, mat, spread) in enumerate(((5, 0.06, 0.03, "rose", 1.0), (4, 0.045, 0.04, "rose", 0.8), (3, 0.03, 0.045, "rose-dark", 0.6))):
+        for k in range(n):
+            a = 2 * math.pi * k / n + ring * 0.7 + rnd.uniform(-0.1, 0.1)
+            w = math.pi / n * 1.15 * spread + 0.25
+            pts = []
+            for t, (rr, hh) in enumerate(((r * 0.25, 0.0), (r * 0.8, h * 0.75), (r * 1.15, h))):
+                pts.append([m.bm.verts.new(at(math.cos(a + d) * rr, math.sin(a + d) * rr, hh)) for d in (-w * (0.5 + 0.25 * t), w * (0.5 + 0.25 * t))])
+            for (l0, r0), (l1, r1) in zip(pts, pts[1:]):
+                m.faces([m.bm.faces.new((l0, r0, r1, l1))], mat)
+    # the bud: a small closed spiral at the heart
+    m.blob(at(0, 0, 0.035), Vector((0.016, 0.016, 0.022)) * size, "rose-dark", subdiv=1, jit=0.08, smooth=True, squash_bottom=False)
+
+
 def rosebush():
-    """A round, fragrant rosebush filling most of the square: leafy clumps in two greens, red roses dotted
-    over it, and a few thorny canes at the base."""
-    mats = [flat("leaf", "#3f7d3a", 0.85), flat("leaf-dark", "#2a5a2c", 0.9), flat("rose", "#c8283a", 0.6), flat("rose-dark", "#8e1426", 0.7), flat("cane", "#5a4a2a", 0.9)]
+    """A round, fragrant rosebush filling most of the square: leafy clumps in two greens, cupped red roses
+    dotted over it, thorns poking out of the leaves, and thorny canes arching out at the base."""
+    mats = [flat("leaf", "#3f7d3a", 0.85), flat("leaf-dark", "#2a5a2c", 0.9), flat("rose", "#d12f42", 0.6), flat("rose-dark", "#8e1426", 0.7), flat("cane", "#5a4a2a", 0.9), flat("rose-thorn", "#3a2a18", 0.7)]
     m = Mesh("rosebush", mats, 61)
     rnd = m.rnd
     clumps = []
@@ -203,71 +247,79 @@ def rosebush():
             s = size * rnd.uniform(0.9, 1.15)
             m.blob(c, Vector((s, s, s * 0.85)), "leaf" if (i + ring) % 3 else "leaf-dark", jit=0.16, smooth=True)
             clumps.append((c, s))
-    # roses: a cupped bloom of two rings of petals, on the outside of the dome
     for i, (c, s) in enumerate(clumps):
-        if i % 3 == 2:
-            continue
         out = Vector((c.x, c.y, c.z + 0.05)).normalized() if c.length > 0.01 else Vector((0, 0, 1))
-        p = c + out * s * 0.95
-        q = out.to_track_quat("Z", "Y")
-        for ring, (r, h, mat) in enumerate(((0.07, 0.0, "rose-dark"), (0.046, 0.022, "rose"))):
-            petals = 5
-            for k in range(petals):
-                a = 2 * math.pi * k / petals + ring * 0.6
-                a2 = a + 2 * math.pi / petals * 0.9
-                v0 = m.bm.verts.new(p + q @ Vector((0, 0, h)))
-                v1 = m.bm.verts.new(p + q @ Vector((math.cos(a) * r, math.sin(a) * r, h + 0.02)))
-                v2 = m.bm.verts.new(p + q @ Vector((math.cos(a2) * r, math.sin(a2) * r, h + 0.02)))
-                m.faces([m.bm.faces.new((v0, v1, v2))], mat)
-        m.blob(p + q @ Vector((0, 0, 0.026)), Vector((0.024, 0.024, 0.018)), "rose", subdiv=1, jit=0.1, smooth=True, squash_bottom=False)
-    # canes at the base, poking out between the low clumps, with a thorn or two
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + 0.3
-        base = Vector((math.cos(a) * 0.2, math.sin(a) * 0.2, 0.0))
-        tip = Vector((math.cos(a) * 0.36, math.sin(a) * 0.36, 0.14))
-        m.cone(base, tip, 0.012, "cane", segs=4)
-        t0 = base.lerp(tip, 0.6)
-        m.cone(t0, t0 + Vector((-math.sin(a), math.cos(a), 0.4)).normalized() * 0.03, 0.005, "cane", segs=3)
+        # roses on two clumps in three, facing outward from the bush
+        if i % 3 != 2:
+            rose(m, c + out * s * 0.9, out, size=rnd.uniform(0.9, 1.15))
+        # thorns poking out of every clump, beside the blooms
+        for k in range(2):
+            d = (out + Vector((rnd.uniform(-0.8, 0.8), rnd.uniform(-0.8, 0.8), rnd.uniform(-0.3, 0.6)))).normalized()
+            base = c + d * s * 0.8
+            m.thorn(base, base + d * 0.045, 0.009, "rose-thorn")
+    # canes arching out at the base, each with a row of thorns
+    for i in range(8):
+        a = 2 * math.pi * i / 8 + 0.3
+        base = Vector((math.cos(a) * 0.18, math.sin(a) * 0.18, 0.0))
+        tip = Vector((math.cos(a) * 0.4, math.sin(a) * 0.4, rnd.uniform(0.1, 0.2)))
+        bend = Vector((0, 0, 0.06))
+        pts = [base.lerp(tip, t) + bend * math.sin(t * math.pi) for t in (0, 0.33, 0.66, 1)]
+        m.tube(pts, [0.014, 0.012, 0.009, 0.004], "cane", segs=4)
+        side = Vector((-math.sin(a), math.cos(a), 0))
+        for t, sgn in ((0.3, 1), (0.5, -1), (0.72, 1)):
+            at = base.lerp(tip, t) + bend * math.sin(t * math.pi)
+            m.thorn(at, at + (side * sgn + Vector((0, 0, 0.5))).normalized() * 0.035, 0.007, "rose-thorn")
     return m.finish()
 
 
 def thornbush():
-    """A tangle of dark, thorny branches arching out of the ground, so the square reads as 'don't step here':
-    no flowers, just brambles and long thorns."""
+    """A thicket: many dark, thorny vines arching out of the ground and crossing over each other, some
+    looping back down, with a few ragged leaves, so the square reads as 'don't step here'."""
     mats = [flat("bramble", "#3b3320", 0.9), flat("bramble-green", "#4a5a26", 0.85), flat("thorn", "#8f7f58", 0.6), flat("bramble-leaf", "#2f4a22", 0.9)]
     m = Mesh("thornbush", mats, 71)
     rnd = m.rnd
 
-    def branch(base, d, length, r, depth):
-        # a branch is a few bent segments; each joint may fork, and every segment carries thorns
-        p = Vector(base)
-        for seg in range(3):
-            d = (d + Vector((rnd.uniform(-0.35, 0.35), rnd.uniform(-0.35, 0.35), rnd.uniform(-0.25, 0.15)))).normalized()
-            q = p + d * length / 3
-            q.z = max(q.z, 0.02)
-            # keep it inside the square (clear of the walls)
-            q.x, q.y = max(-0.42, min(0.42, q.x)), max(-0.42, min(0.42, q.y))
-            m.cone(p, q, r * (1 - seg * 0.25), "bramble" if depth == 0 else "bramble-green", segs=4)
-            at = p.lerp(q, 0.55)
-            side = d.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))).normalized()
-            m.cone(at, at + side * 0.04 + d * 0.012, 0.008, "thorn", segs=3)
-            if depth < 1 and seg == 1:
-                branch(q, (d + Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0.3))).normalized(), length * 0.6, r * 0.7, depth + 1)
-            p = q
+    def clamp(p):
+        # keep everything inside the square, clear of the walls
+        p.x, p.y = max(-0.43, min(0.43, p.x)), max(-0.43, min(0.43, p.y))
+        p.z = max(p.z, 0.015)
+        return p
 
-    for i in range(12):
-        a = 2 * math.pi * i / 12 + rnd.uniform(-0.2, 0.2)
-        base = Vector((math.cos(a) * 0.08, math.sin(a) * 0.08, 0.0))
-        d = Vector((math.cos(a) * 0.9, math.sin(a) * 0.9, 0.8)).normalized()
-        branch(base, d, rnd.uniform(0.4, 0.5), 0.03, 0)
-    # dark, ragged leaf clumps tangled in the branches give the thicket its mass (it blocks sight)
-    for i in range(7):
-        a = 2 * math.pi * i / 7 + 0.4
-        rad = 0.2 if i % 2 else 0.12
-        c = Vector((math.cos(a) * rad, math.sin(a) * rad, rnd.uniform(0.12, 0.28)))
-        sz = rnd.uniform(0.09, 0.13)
-        m.blob(c, Vector((sz, sz, sz * 0.7)), "bramble-leaf", jit=0.35)
-    # a knot of roots where the branches meet the ground
+    def vine(base, a, reach, height, r, mat):
+        """An arching vine: up from the ground and over, coming down again at `reach` along direction a, as a
+        chain of bent segments with thorns along it."""
+        d = Vector((math.cos(a), math.sin(a), 0))
+        side = Vector((-d.y, d.x, 0))
+        wob = rnd.uniform(-0.12, 0.12)
+        pts = []
+        steps = 6
+        for k in range(steps + 1):
+            t = k / steps
+            p = base + d * reach * t + side * math.sin(t * math.pi * 2) * wob
+            p.z = height * math.sin(t * math.pi) * (1 - 0.35 * t)
+            pts.append(clamp(p))
+        m.tube(pts, [r * (1 - 0.08 * k) for k in range(len(pts))], mat)
+        for k, (p, q) in enumerate(zip(pts, pts[1:])):
+            at = p.lerp(q, 0.5)
+            n = (q - p).cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))).normalized()
+            m.thorn(at, at + n * 0.04 + (q - p).normalized() * 0.012, 0.008, "thorn")
+
+    # big arches from the middle out to every side, crossing each other
+    for i in range(14):
+        a = 2 * math.pi * i / 14 + rnd.uniform(-0.2, 0.2)
+        base = Vector((math.cos(a + 2.4) * 0.12, math.sin(a + 2.4) * 0.12, 0))
+        vine(base, a, rnd.uniform(0.38, 0.5), rnd.uniform(0.28, 0.42), 0.022, "bramble")
+    # smaller loops low down, filling the gaps between the arches
+    for i in range(10):
+        a = 2 * math.pi * i / 10 + 0.3
+        base = Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, 0))
+        vine(base, a + math.pi * rnd.uniform(0.6, 1.4), rnd.uniform(0.2, 0.3), rnd.uniform(0.12, 0.2), 0.014, "bramble-green")
+    # a few ragged leaves caught in it, and the knot of roots in the middle
+    for i in range(3):
+        a = 2 * math.pi * i / 3 + 0.7
+        c = Vector((math.cos(a) * 0.16, math.sin(a) * 0.16, rnd.uniform(0.15, 0.25)))
+        sz = rnd.uniform(0.07, 0.1)
+        m.blob(c, Vector((sz, sz, sz * 0.6)), "bramble-leaf", jit=0.35)
     m.blob(Vector((0, 0, 0.02)), Vector((0.1, 0.1, 0.05)), "bramble", jit=0.25)
     return m.finish()
 
