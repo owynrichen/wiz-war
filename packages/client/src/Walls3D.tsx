@@ -336,6 +336,8 @@ export function CreatedWall({ horizontal, color = '#f3c96b', cracks = 0 }: { hor
   const len = 1 + WALL_T;
   return (
     <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
+      {/* the wall lights its surroundings in the caster's colour, less as it is damaged */}
+      <pointLight color={color} intensity={3.5 * (1 - 0.2 * Math.min(cracks, 3))} distance={3} decay={1.2} position={[0, 0.25, 0]} />
       <Model
         id="created-wall"
         tint={color}

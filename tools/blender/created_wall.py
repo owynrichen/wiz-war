@@ -3,28 +3,31 @@
 # on the floor. A row of tall pointed crystal prisms, about as long and high as a printed wall, so it reads
 # as magic rather than masonry. No textures: the client colours it.
 #
-# Nodes the client drives (packages/client/src/Gltf.tsx), by damage (cracks taken):
-#   crack-1  dark fracture lines across both faces
-#   crack-2  more fractures, the snapped stump of one crystal, and shards of it on the floor
-#   crack-3  more again, a second stump and its shards
-#   whole-2, whole-3  the crystal tops that snap off at 2 and 3 cracks; shown only below that
+# Damage is structural, not painted on: crystals shear (the top tilts and slides off a slanted break) or snap
+# (a jagged stump, the top in shards on the floor), and every break shows the glowing core. Nodes the client
+# drives (packages/client/src/Gltf.tsx), by cracks taken:
+#   whole-n  the intact crystals that break at n cracks; shown only below n
+#   crack-n  those crystals broken, and their shards; shown from n on
+#     1: one crystal shears
+#     2: one snaps, another shears
+#     3: another snaps, and one shears hard (the client also dims the wall and makes it flicker)
 #
 # Materials (all tinted by the client with the casting wizard's colour):
 #   wall-energy  translucent crystal, glowing from within; dims and flickers as the wall is damaged
-#   rune-glow    runes on both faces and the glow along the base, drawn as light
-#   fissure      the dark inside of a fracture
+#   rune-glow    runes, the glow along the base and the exposed core at every break, drawn as light
 import math
 import random
 
 import bmesh
 import bpy
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 NAME = "created-wall"
 L, T = 1.12, 0.14
 N = 7  # crystals along the wall
-BREAK = {2: 2, 3: 5}  # crack stage -> which crystal snaps
+# crack stage -> crystals that break then: (index, "shear" or "snap", break height as a fraction, tilt in degrees)
+DAMAGE = {1: [(4, "shear", 0.5, 9)], 2: [(2, "snap", 0.6, 0), (0, "shear", 0.45, 12)], 3: [(5, "snap", 0.55, 0), (6, "shear", 0.4, 20)]}
+BREAKS = {i: n for n, ds in DAMAGE.items() for i, *_ in ds}  # crystal -> the stage it breaks at
 
 
 def flat_material(name, rgb, rough, emit=0.0, alpha=1.0):
@@ -122,41 +125,103 @@ def crystals():
     return out
 
 
-SNAP = 0.62  # crystals that break snap at this fraction of their height
+def ring_at(m, k, z_of):
+    """A hexagonal ring round crystal k, each vertex at the height z_of(x) (a flat or slanted cut). The
+    crystal tapers to 0.82 of its width at 0.8 of its height and leans with height."""
+    vs = []
+    for i in range(6):
+        a = i * math.pi / 3 + k["spin"]
+        z = z_of(k["c"].x + math.cos(a) * k["rx"])
+        t = min(z / (0.8 * k["h"]), 1)
+        c = k["c"] + k["lean"] * t
+        sc = 1 - 0.18 * t
+        vs.append(m.bm.verts.new((c.x + math.cos(a) * k["rx"] * sc, c.y + math.sin(a) * k["ry"] * sc, z)))
+    return vs
+
+
+def cap(m, ring, mat, apex=None):
+    """Close a ring: a flat fan (a cut face), or up to an apex point."""
+    centre = m.bm.verts.new(apex if apex is not None else sum((v.co for v in ring), Vector()) / len(ring))
+    for i in range(6):
+        f = m.bm.faces.new((ring[i], ring[(i + 1) % 6], centre))
+        f.material_index = mat
+        f.smooth = False
+    return centre
+
+
+def crystal(m, k):
+    """An intact crystal: base ring, shoulder ring at 0.8 of its height, point at the top."""
+    lo = ring_at(m, k, lambda x: 0.0)
+    hi = ring_at(m, k, lambda x: 0.8 * k["h"])
+    m.prism(lo, hi)
+    cap(m, hi, 0, apex=k["c"] + k["lean"] * 1.25 + Vector((0, 0, k["h"])))
+
+
+def shear(m, k, frac, tilt):
+    """Broken through on a slanted line: the top tilts away about the high end of the break and slides
+    down it, opening a wedge; both broken faces show the glowing core."""
+    z0, slope = frac * k["h"], 0.35 * (1 if k["c"].x < 0 else -1)
+    cut = lambda x: z0 + slope * (x - k["c"].x)  # noqa: E731
+    lo = ring_at(m, k, lambda x: 0.0)
+    a = ring_at(m, k, cut)
+    m.prism(lo, a)
+    cap(m, a, 1)
+    # the top piece, built in place, then turned about the break's high edge
+    b = ring_at(m, k, cut)
+    hi = ring_at(m, k, lambda x: 0.8 * k["h"])
+    m.prism(b, hi)
+    apex = cap(m, hi, 0, apex=k["c"] + k["lean"] * 1.25 + Vector((0, 0, k["h"])))
+    core = cap(m, b, 1)
+    piece = set(b) | set(hi) | {apex, core}
+    hinge = max((v.co for v in b), key=lambda p: p.z)
+    ang = math.radians(tilt) * (1 if slope < 0 else -1)
+    c, s_ = math.cos(ang), math.sin(ang)
+    slide = Vector((-slope, 0, -0.012)).normalized() * 0.018
+    for v in piece:
+        d = v.co - hinge
+        v.co = hinge + Vector((d.x * c - d.z * s_, d.y, d.x * s_ + d.z * c)) + slide
+
+
+def snap(m, k, frac):
+    """Snapped off: a stump with a jagged, glowing break, and the top in shards at its foot."""
+    lo = ring_at(m, k, lambda x: 0.0)
+    rnd = random.Random(int(k["c"].x * 1000))
+    top = ring_at(m, k, lambda x: frac * k["h"] + rnd.uniform(-0.03, 0.03))
+    m.prism(lo, top)
+    cap(m, top, 1, apex=k["c"] + k["lean"] * frac + Vector((k["rx"] * 0.4, 0, frac * k["h"] + 0.04)))
+    for j in range(4):
+        side = -1 if j % 2 == 0 else 1
+        c = Vector((k["c"].x + rnd.uniform(-0.14, 0.14), side * (T / 2 + rnd.uniform(0.04, 0.14)), 0.012))
+        m.shard(c, rnd.uniform(0.04, 0.07), rnd.uniform(0, math.pi))
 
 
 def body(cs):
     m = Mesh(42)
     for i, k in enumerate(cs):
-        lo = m.ring(k["c"], k["rx"], k["ry"], 0.0, k["spin"])
-        top_c = k["c"] + k["lean"]
-        if i in BREAK.values():
-            # only the lower part here; the top (whole-n) and its broken stump (crack-n) are separate nodes
-            hi = m.ring(k["c"] + k["lean"] * SNAP, k["rx"] * 0.9, k["ry"] * 0.9, k["h"] * SNAP, k["spin"])
-            m.prism(lo, hi)
-            k["snap_ring"] = [v.co.copy() for v in hi]
-            continue
-        hi = m.ring(top_c, k["rx"] * 0.82, k["ry"] * 0.82, k["h"] * 0.8, k["spin"])
-        m.prism(lo, hi, cap=top_c + Vector((0, 0, k["h"])))
+        if i not in BREAKS:
+            crystal(m, k)
     # glow along the base, both sides
     for side in (-1, 1):
-        y0, y1 = side * (T / 2 + 0.005), side * (T / 2 + 0.04)
+        y0, y1 = side * (T / 2 + 0.005), side * (T / 2 + 0.05)
         m.quad([Vector((-L / 2, y0, 0.003)), Vector((L / 2, y0, 0.003)), Vector((L / 2, y1, 0.003)), Vector((-L / 2, y1, 0.003))], 1)
-    ob, tris = m.finish(NAME)
-    return ob, tris
+    return m.finish(NAME)
 
 
-def tops(cs, parent):
-    """whole-n: the crystal that snaps at n cracks, from the snap line to its point."""
+def stages(cs, parent):
     out = {}
-    for n, i in BREAK.items():
-        k = cs[i]
-        m = Mesh(50 + n)
-        lo = [m.bm.verts.new(p) for p in k["snap_ring"]]
-        top_c = k["c"] + k["lean"]
-        hi = m.ring(top_c, k["rx"] * 0.82, k["ry"] * 0.82, k["h"] * 0.8, k["spin"])
-        m.prism(lo, hi, cap=top_c + Vector((0, 0, k["h"])))
-        out[n] = m.finish(f"whole-{n}", parent)[1]
+    for n, ds in DAMAGE.items():
+        whole, broken = Mesh(50 + n), Mesh(60 + n)
+        for i, kind, frac, tilt in ds:
+            crystal(whole, cs[i])
+            if kind == "shear":
+                shear(broken, cs[i], frac, tilt)
+                for j in range(2):  # a few chips knocked off
+                    c = Vector((cs[i]["c"].x + broken.rnd.uniform(-0.08, 0.08), (-1) ** j * (T / 2 + broken.rnd.uniform(0.03, 0.08)), 0.01))
+                    broken.shard(c, broken.rnd.uniform(0.025, 0.04), broken.rnd.uniform(0, math.pi))
+            else:
+                snap(broken, cs[i], frac)
+        out[f"whole-{n}"] = whole.finish(f"whole-{n}", parent)[1]
+        out[f"crack-{n}"] = broken.finish(f"crack-{n}", parent)[1]
     return out
 
 
@@ -176,84 +241,24 @@ def runes(m, ks):
             m.quad([a - w, b - w, b + w, a + w], 1)
 
 
-def fracture(m, bvh, side, x, z_top, z_bot, wdt, rnd):
-    """A dark zigzag fracture down a face, kept on the crystal surface."""
-    pts = []
-    z = z_top
-    while z > z_bot:
-        pts.append((x, z))
-        x += rnd.uniform(-0.035, 0.035)
-        z -= rnd.uniform(0.04, 0.07)
-    pts.append((x, z_bot))
-    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
-        q = [Vector((x0 - wdt, 0, z0)), Vector((x1 - wdt, 0, z1)), Vector((x1 + wdt, 0, z1)), Vector((x0 + wdt, 0, z0))]
-        ys = []
-        for p in q:
-            hit = bvh.ray_cast(Vector((p.x, side * 1.0, p.z)), Vector((0, -side, 0)))[0]
-            ys.append(hit.y if hit else None)
-        if None in ys:
-            continue
-        for p, y in zip(q, ys):
-            p.y = y + side * 0.003
-        m.quad(q, 2, side=side)
-        # short branches off the main line
-        if rnd.random() < 0.4:
-            bx, bz = x1 + rnd.choice((-1, 1)) * 0.04, z1 - 0.03
-            hit = bvh.ray_cast(Vector((bx, side * 1.0, bz)), Vector((0, -side, 0)))[0]
-            if hit is not None:
-                a, b = Vector((x1, ys[1], z1)), Vector((bx, hit.y + side * 0.003, bz))
-                d = (b - a).normalized()
-                n = Vector((-d.z, 0, d.x)) * wdt * 0.7
-                m.quad([a - n, b - n, b + n, a + n], 2, side=side)
-
-
-def cracks(cs, wall):
-    out = {}
-    bpy.context.view_layer.update()
-    bvh = BVHTree.FromObject(wall, bpy.context.evaluated_depsgraph_get())
-    lines = {1: [(0.05, 0.4)], 2: [(-0.3, 0.36), (0.36, 0.3)], 3: [(-0.12, 0.42), (0.22, 0.38), (-0.44, 0.3)]}
-    for n in (1, 2, 3):
-        m = Mesh(60 + n)
-        wdt = 0.008 + 0.003 * n  # wider fractures as the damage grows
-        for side in (-1, 1):
-            for x, zt in lines[n]:
-                fracture(m, bvh, side, x, zt, 0.02, wdt, random.Random(100 * n + int(x * 100)))  # same line on both faces
-        if n in BREAK:
-            k = cs[BREAK[n]]
-            # the jagged stump where the crystal snapped, and the broken top in pieces at its foot
-            lo = [m.bm.verts.new(p) for p in k["snap_ring"]]
-            mid = k["c"] + k["lean"] * SNAP + Vector((k["rx"] * 0.4, 0, k["h"] * SNAP + 0.05))
-            # duplicate ring so the stump is its own closed piece over the body's open top
-            hi = [m.bm.verts.new(p + Vector((0, 0, m.rnd.uniform(0.0, 0.03)))) for p in k["snap_ring"]]
-            m.prism(lo, hi, jag=mid)
-            for j in range(4):
-                side = -1 if j % 2 == 0 else 1
-                c = Vector((k["c"].x + m.rnd.uniform(-0.12, 0.12), side * (T / 2 + m.rnd.uniform(0.05, 0.13)), 0.012))
-                m.shard(c, m.rnd.uniform(0.04, 0.065), m.rnd.uniform(0, math.pi))
-        out[n] = m.finish(f"crack-{n}", wall)[1]
-    return out
-
-
 mats = [
     flat_material("wall-energy", (0.75, 0.85, 1.0), 0.2, emit=0.6, alpha=0.55),
     flat_material("rune-glow", (1, 1, 1), 1.0, emit=1.5),
-    flat_material("fissure", (0.02, 0.02, 0.03), 1.0),
 ]
-for nm in (NAME, "runes", "crack-1", "crack-2", "crack-3", "whole-2", "whole-3"):
+for nm in (NAME, "runes", "crack-1", "crack-2", "crack-3", "whole-1", "whole-2", "whole-3"):
     o = bpy.data.objects.get(nm)
     if o:
         bpy.data.objects.remove(o, do_unlink=True)
-for nm in ("stone-trim",):
+for nm in ("stone-trim", "fissure"):
     mt = bpy.data.materials.get(nm)
     if mt and mt.users == 0:
         bpy.data.materials.remove(mt)
 cs = crystals()
 wall, t_body = body(cs)
 counts = {"wall": t_body}
-counts.update({f"whole-{n}": t for n, t in tops(cs, wall).items()})
-# runes inside the crystals, below where any of them snap
+counts.update(stages(cs, wall))
+# runes inside the two crystals that never break, and low in the stump of one that snaps
 rm = Mesh(70)
-runes(rm, [(-0.33, 0.17), (0.0, 0.2), (0.3, 0.15)])
+runes(rm, [(cs[1]["c"].x, 0.18), (cs[3]["c"].x, 0.2), ((cs[1]["c"].x + cs[2]["c"].x) / 2, 0.09)])
 counts["runes"] = rm.finish("runes", wall)[1]
-counts.update({f"crack-{n}": t for n, t in cracks(cs, wall).items()})
 result = {"tris": counts, "total": sum(counts.values())}

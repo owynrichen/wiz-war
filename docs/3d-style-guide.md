@@ -101,10 +101,12 @@ on the printed sector boards, lit by a warm lamp.
   - **Created walls** (Create Wall, Wall of Stone and similar): plainly magic,
     not masonry. A row of tall, pointed crystals of translucent, glowing energy
     in the colour of the wizard who cast it, with runes floating inside and a
-    glow along the base. Damage shows in clear stages: fractures at 1 crack;
-    more fractures, a snapped crystal and shards on the floor at 2; a second
-    snapped crystal at 3, when the wall also dims and flickers. Built by
-    `tools/blender/created_wall.py`.
+    glow along the base, lighting the floor around it. Damage is structural,
+    not painted on, and every break shows the glowing core: one crystal
+    shears (its top tilts and slides off a slanted break) at 1 crack; one
+    snaps to a jagged stump with shards on the floor and another shears at 2;
+    another snaps and one shears hard at 3, when the wall also dims and
+    flickers. Built by `tools/blender/created_wall.py`.
   - **Columns:** carved pillars with a base, a shaft and a capital (or a
     stacked-stone post), with a little moss or soot. They should feel like the
     corner posts of the board art, not cylinders.
