@@ -1473,37 +1473,41 @@
       "id": "rosebush",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/rosebush.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5d7ce797e7"
     },
     {
       "id": "thornbush",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/thornbush.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2aa668c318"
     },
     {
       "id": "stone-block",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/stone-block.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d7b68de35d"
     },
     {
       "id": "tacks",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/tacks.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "df70e313e1"
     },
     {
       "id": "dust-cloud",
