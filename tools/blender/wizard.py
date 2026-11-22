@@ -97,8 +97,9 @@ def wobble(a, z, k):
 # Smoothness (wiz-war-8ew.23): more segments round every shape, and lathe outlines drawn through a smooth
 # curve (Catmull-Rom) instead of straight steps between their few points. Square shapes (4 segments) and
 # short trims (under 4 points) keep their hard edges. Tuned so any one combination stays under 8k triangles.
-SEG = 1.5  # segment multiplier round lathes, blobs and spikes
-SUB = 2  # extra outline points between each pair of lathe profile points
+SEG = 1.15  # segment multiplier round lathes, blobs and spikes
+SUB = 1  # extra outline points between each pair of lathe profile points
+SEG_BLOB = 1.1  # the same for spheres (heads, hair, hands), which need fewer extra segments
 
 
 def smooth_profile(profile, sub=SUB):
@@ -121,8 +122,9 @@ def smooth_profile(profile, sub=SUB):
 class Part:
     """One mesh object: a bmesh with vertex-group weights, built from primitives."""
 
-    def __init__(self, name):
+    def __init__(self, name, detail=1.0):
         self.name = name
+        self.detail = detail  # scales the extra smoothness (SEG) for parts seen mostly from afar
         self.bm = bmesh.new()
         self.deform = self.bm.verts.layers.deform.verify()
 
@@ -137,8 +139,8 @@ class Part:
         """Rings from [(radius, z)] about Z. rmod(a, z, r) / zmod(a, z, r) reshape each vertex; path(z) offsets
         each ring's centre (dx, dy, dz) for bends and curls; arc=(a0, a1) makes an open sheet instead of a ring."""
         if segs > 4:
-            segs = round(segs * SEG)
-        profile = smooth_profile(profile)
+            segs = round(segs * (1 + (SEG - 1) * self.detail))
+        profile = smooth_profile(profile) if self.detail >= 1 else profile
         rings = []
         n = segs + 1 if arc else segs
         for r, z in profile:
@@ -167,7 +169,8 @@ class Part:
         return rings
 
     def blob(self, center, radius, mat, weights, scale=(1, 1, 1), segs=10, rings=7, rot=None):
-        segs, rings = round(segs * SEG), round(rings * SEG)
+        k = 1 + (SEG_BLOB - 1) * self.detail
+        segs, rings = round(segs * k), round(rings * k)
         m = Matrix.Translation(center) @ (rot.to_4x4() if rot else Matrix.Identity(4)) @ Matrix.Diagonal((*scale, 1))
         r = bmesh.ops.create_uvsphere(self.bm, u_segments=segs, v_segments=rings, radius=radius, matrix=m)
         for f in {f for v in r["verts"] for f in v.link_faces}:
@@ -178,7 +181,8 @@ class Part:
         """A tapered, optionally bent cone from base to tip: beard clumps, locks, grass, curled hat tips."""
         base, tip, bend = Vector(base), Vector(tip), Vector(bend)
         if segs > 4:
-            segs, steps = round(segs * SEG), steps + steps // 2
+            segs = round(segs * (1 + (SEG - 1) * self.detail))
+            steps = steps + (steps // 2 if self.detail >= 1 else 0)
         axis = tip - base
         q = axis.to_track_quat("Z", "Y")
         rings = []
@@ -244,7 +248,7 @@ def arm_parts(p, sleeve_r, cuff_mat="team"):
 
 
 def build_base():
-    p = Part("base")
+    p = Part("base", detail=0.3)
     rim = lambda a, z, r: r  # noqa: E731
     p.lathe([(0.3, 0.0), (0.3, 0.034), (0.288, 0.048)], 32, "team", "root", rmod=rim)
     p.lathe([(0.288, 0.048), (0.0, 0.05)], 32, "earth", "root", cap_top=False)
@@ -535,7 +539,7 @@ def build_prop_lantern():
 
 
 def build_prop_flame():
-    p = Part("prop-flame")
+    p = Part("prop-flame", detail=0.0)
     g = Grip("flame")
     c = g.palm + Vector((0, 0, 0.035))  # just above the upturned palm
     p.blob(c, 0.022, "flame", "hand.L", segs=10, rings=7)
