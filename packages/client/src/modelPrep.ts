@@ -7,6 +7,7 @@
 //     when chosen; "crack-n" shows from n cracks and "whole-n" until
 //     then; "hinge" swings (doors); "seal" shows when sealed
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { TREASURE_PARTS } from './treasureKit';
 import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
@@ -120,4 +121,36 @@ export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0
 export function energyLevel(stage: number, flicker = 1): { emissiveIntensity: number; opacity: number } {
   const d = Math.min(stage, 3);
   return { emissiveIntensity: (0.9 - 0.2 * d) * flicker, opacity: 0.6 - 0.07 * d };
+}
+
+// ---------------------------------------------------------------------------
+// Reflections for metals: fully metallic surfaces show only what they reflect, so with nothing to reflect
+// they render near-black. Metals get a soft studio environment (one per renderer); nothing else changes.
+
+const envs = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+
+/** A soft, neutral studio reflection for this renderer (made once). */
+export function metalEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+  let env = envs.get(renderer);
+  if (!env) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    envs.set(renderer, env);
+  }
+  return env;
+}
+
+/** Give a piece's metallic materials (gold, iron) the studio reflection. */
+export function applyMetalEnvironment(object: THREE.Object3D, env: THREE.Texture, intensity = 0.9): void {
+  object.traverse((n) => {
+    const mesh = n as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[]) {
+      if (m?.isMeshStandardMaterial && m.metalness >= 0.5) {
+        m.envMap = env;
+        m.envMapIntensity = intensity;
+      }
+    }
+  });
 }

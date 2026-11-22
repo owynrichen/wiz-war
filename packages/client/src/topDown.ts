@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { resolveClip } from './animation';
-import { applyLook, energyLevel, preparePiece, type PieceLook } from './modelPrep';
+import { applyLook, applyMetalEnvironment, energyLevel, metalEnvironment, preparePiece, type PieceLook } from './modelPrep';
 
 export interface TopDownRequest extends PieceLook {
   url: string;
@@ -63,6 +63,7 @@ async function render(req: TopDownRequest): Promise<string> {
   const size = req.size ?? 256;
   const object = preparePiece(gltf.scene);
   applyLook(object, req);
+  applyMetalEnvironment(object, metalEnvironment(getRenderer(size)));
   object.traverse((n) => {
     const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
     if (m?.name === 'wall-energy') Object.assign(m, energyLevel(req.stage ?? 0));

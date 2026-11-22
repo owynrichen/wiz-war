@@ -4,13 +4,15 @@
 # material "team" (tinted by the client); the runic coffer's runes use "rune-glow" (tinted the same).
 #
 # Collection "treasure", one mesh object per style, named chest-<style>, plus "sack" (the hoard, carried).
-# Metals are only partly metallic: fully metallic renders near-black without reflections to show.
+# Run treasure_bake.py afterwards for the fine detail (grain, hammering, engraving, chisel marks, weave).
+# Gold and iron are properly metallic: the client gives metals a soft studio reflection to show
+# (packages/client/src/modelPrep.ts), in the 3D view and the 2D top-down renders.
 import math
 import random
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 NAME = "treasure"
 STYLES = ["banded", "gilded", "runic", "strongbox", "hoard"]
@@ -32,6 +34,7 @@ def flat(name, hexc, rough=0.8, metal=0.0, emit=0.0):
     b.inputs["Emission Color"].default_value = (*rgb, 1)
     b.inputs["Emission Strength"].default_value = emit
     m.diffuse_color = (*rgb, 1)
+    m["flat"] = (*rgb, 1)  # the flat colour; treasure_bake.py multiplies its shade map over it
     return m
 
 
@@ -39,8 +42,8 @@ MATS = [
     flat("team", "#e8e8e8", 0.6),
     flat("wood", "#7a5634", 0.85),
     flat("wood-dark", "#4e3420", 0.9),
-    flat("iron", "#4a4c54", 0.45, metal=0.3),
-    flat("gold", "#e0b54e", 0.35, metal=0.3),
+    flat("iron", "#5a5c64", 0.45, metal=0.8),
+    flat("gold", "#e8bb52", 0.25, metal=1.0),
     flat("stone", "#8d9097", 0.9),
     flat("stone-dark", "#5d6067", 0.95),
     flat("rune-glow", "#ffffff", 1.0, emit=1.5),
@@ -114,6 +117,24 @@ class Part:
         fs = [self.bm.faces.new((ring[i], ring[(i + 1) % 4], top)) for i in range(4)] + [self.bm.faces.new((ring[(i + 1) % 4], ring[i], bot)) for i in range(4)]
         return self.mat(fs, mat)
 
+    def rune(self, c, u, v, size, mat, k):
+        """A small glowing rune of 2-3 strokes on a face: c its centre, u/v the face's right and up."""
+        shapes = [
+            [((0, -1), (0, 1)), ((0, 0.3), (0.7, 0.9))],
+            [((-0.6, -1), (0, 1)), ((0, 1), (0.6, -1))],
+            [((0, -1), (0, 1)), ((-0.6, 0.5), (0.6, -0.5)), ((-0.6, -0.5), (0.6, 0.5))],
+            [((-0.5, -1), (-0.5, 1)), ((-0.5, 1), (0.5, 0.3)), ((0.5, 0.3), (-0.5, -0.3))],
+            [((-0.6, -1), (0.6, -1)), ((0, -1), (0, 1)), ((-0.5, 0.6), (0.5, 0.6))],
+            [((-0.6, 1), (0.6, -1)), ((-0.6, -1), (0.6, 1))],
+        ]
+        u, v = Vector(u).normalized(), Vector(v).normalized()
+        n = u.cross(v).normalized() * 0.002
+        for (x0, y0), (x1, y1) in shapes[k % len(shapes)]:
+            a = Vector(c) + (u * x0 + v * y0) * size + n
+            b = Vector(c) + (u * x1 + v * y1) * size + n
+            w = (b - a).normalized().cross(n).normalized() * size * 0.16
+            self.quad([a - w, b - w, b + w, a + w], mat)
+
     def quad(self, pts, mat):
         return self.mat([self.bm.faces.new([self.bm.verts.new(p) for p in pts])], mat)
 
@@ -139,16 +160,35 @@ W, D = 0.42, 0.28  # chest footprint (x, y)
 
 
 def banded():
-    """A classic domed wooden chest: wood body, team-coloured lid, iron bands over both, studs and a hasp."""
+    """A classic domed wooden chest: wooden body and a smooth round wooden lid, iron bands over both, a gold
+    hasp and studs. The owner's colour is in the accents: an enamel plaque on the lid, corner caps, a trim."""
     p = Part("chest-banded", 1)
     h = 0.17
     p.box(-W / 2, W / 2, -D / 2, D / 2, 0.0, h, "wood")
-    p.halfcyl(-W / 2, W / 2, 0, h, D / 2, "team", segs=8)
+    p.halfcyl(-W / 2, W / 2, 0, h, D / 2, "wood", segs=16)
     for x in (-W * 0.3, W * 0.3):
         p.box(x - 0.022, x + 0.022, -D / 2 - 0.006, D / 2 + 0.006, 0.0, h + 0.003, "iron")
-        p.halfcyl(x - 0.022, x + 0.022, 0, h, D / 2 + 0.008, "iron", segs=8)
-    # a band along the lid's front edge and the hasp hanging over it
+        p.halfcyl(x - 0.022, x + 0.022, 0, h, D / 2 + 0.008, "iron", segs=16)
+    # the lid's front edge: an iron band with a team-coloured trim under it
     p.box(-W / 2 - 0.004, W / 2 + 0.004, -D / 2 - 0.008, -D / 2 + 0.01, h - 0.025, h + 0.005, "iron")
+    p.box(-W / 2 + 0.01, W / 2 - 0.01, -D / 2 - 0.006, -D / 2 + 0.004, h - 0.045, h - 0.027, "team")
+    # an enamel plaque curving over the top of the lid, between the bands
+    pl = [(math.cos(a) * (D / 2 + 0.003), h + math.sin(a) * (D / 2 + 0.003)) for a in (math.pi * (0.25 + 0.5 * i / 6) for i in range(7))]
+    for (y0, z0), (y1, z1) in zip(pl, pl[1:]):
+        p.quad([Vector((-0.07, y0, z0)), Vector((0.07, y0, z0)), Vector((0.07, y1, z1)), Vector((-0.07, y1, z1))], "team")
+    for x in (-0.074, 0.074):
+        for (y0, z0), (y1, z1) in zip(pl, pl[1:]):
+            p.quad([Vector((x - 0.006, y0 * 1.01, z0 * 1.0 + 0.001)), Vector((x + 0.006, y0 * 1.01, z0 + 0.001)), Vector((x + 0.006, y1 * 1.01, z1 + 0.001)), Vector((x - 0.006, y1 * 1.01, z1 + 0.001))], "gold")
+    # team-coloured corner caps on the body
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * W / 2, sy * D / 2
+            # a cap wrapping the corner: from just outside it, 0.026 inward along both faces
+            x0, x1 = sorted((x + 0.003 * sx, x - 0.026 * sx))
+            y0, y1 = sorted((y + 0.003 * sy, y - 0.026 * sy))
+            p.box(x0, x1, y0, y1, h - 0.04, h + 0.004, "team")
+            p.box(x0, x1, y0, y1, 0.0, 0.04, "team")
+    # the hasp and studs in gold
     p.box(-0.03, 0.03, -D / 2 - 0.016, -D / 2 - 0.004, h - 0.07, h + 0.04, "gold")
     for x in (-W * 0.42, -W * 0.15, W * 0.15, W * 0.42):
         p.cyl((x, -D / 2 - 0.004, h * 0.45), 0.011, 0.01, (0, -1, 0), "gold", segs=6)
@@ -179,29 +219,61 @@ def gilded():
 
 
 def runic():
-    """A squat stone coffer: a heavy slab lid, carved runes on the front and lid glowing in the team colour."""
+    """An ornate stone coffer: a stepped plinth, carved frames round every face, corner pillars with caps, a
+    stepped lid with a finial, and dozens of small runes glowing in the owner's colour."""
     p = Part("chest-runic", 3)
-    w, d, h = 0.44, 0.3, 0.15
-    p.box(-w / 2, w / 2, -d / 2, d / 2, 0.0, h, "stone", bevel=0.01)
-    p.box(-w / 2 - 0.02, w / 2 + 0.02, -d / 2 - 0.02, d / 2 + 0.02, h, h + 0.055, "stone-dark", bevel=0.014)
-    # chunky corner stones, standing proud of the body, so the coffer's outline differs from the chests'
+    rnd = p.rnd
+    w, d, h = 0.4, 0.27, 0.15
+    z0 = 0.03
+    # plinth, a step wider than the body
+    p.box(-w / 2 - 0.03, w / 2 + 0.03, -d / 2 - 0.03, d / 2 + 0.03, 0.0, z0, "stone-dark", bevel=0.008)
+    p.box(-w / 2, w / 2, -d / 2, d / 2, z0, z0 + h, "stone")
+    # carved frames: raised borders round the front, back and ends
+    t, f = 0.018, 0.006
+    for y in (-d / 2 - f, d / 2):
+        p.box(-w / 2, w / 2, y, y + f, z0, z0 + t, "stone-dark")
+        p.box(-w / 2, w / 2, y, y + f, z0 + h - t, z0 + h, "stone-dark")
+    for x in (-w / 2 - f, w / 2):
+        p.box(x, x + f, -d / 2, d / 2, z0, z0 + t, "stone-dark")
+        p.box(x, x + f, -d / 2, d / 2, z0 + h - t, z0 + h, "stone-dark")
+    # corner pillars with caps
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x, y = sx * (w / 2 - 0.01), sy * (d / 2 - 0.01)
-            p.box(x - 0.04, x + 0.04, y - 0.04, y + 0.04, 0.0, h + 0.075, "stone-dark", bevel=0.012)
-    # rune strokes on the front, and a ring of them on the lid
-    strokes = [((-0.14, 0.04), (-0.14, 0.11)), ((-0.14, 0.08), (-0.1, 0.11)), ((-0.04, 0.04), (0.0, 0.11)), ((0.0, 0.11), (0.04, 0.04)), ((-0.025, 0.07), (0.025, 0.07)), ((0.1, 0.04), (0.1, 0.11)), ((0.1, 0.075), (0.14, 0.05)), ((0.1, 0.075), (0.14, 0.1))]
-    for (x0, z0), (x1, z1) in strokes:
-        a, b = Vector((x0, -d / 2 - 0.003, z0)), Vector((x1, -d / 2 - 0.003, z1))
-        n = Vector((-(z1 - z0), 0, x1 - x0)).normalized() * 0.006
-        p.quad([a - n, b - n, b + n, a + n], "rune-glow")
-    top = h + 0.056
-    for k in range(6):
-        a0 = 2 * math.pi * k / 6
-        c = Vector((math.cos(a0) * 0.1, math.sin(a0) * 0.06, top))
-        t = Vector((-math.sin(a0), math.cos(a0) * 0.6, 0)).normalized() * 0.022
-        n = Vector((-t.y, t.x, 0)).normalized() * 0.006
-        p.quad([c - t - n, c + t - n, c + t + n, c - t + n], "rune-glow")
+            x, y = sx * (w / 2), sy * (d / 2)
+            p.box(x - 0.03, x + 0.03, y - 0.03, y + 0.03, z0, z0 + h + 0.02, "stone-dark", bevel=0.008)
+            p.box(x - 0.036, x + 0.036, y - 0.036, y + 0.036, z0 + h + 0.02, z0 + h + 0.035, "stone-dark", bevel=0.006)
+            p.gem((x, y, z0 + h + 0.05), 0.014, "gold", spin=0.785)
+    # stepped lid and a finial
+    top = z0 + h
+    p.box(-w / 2 - 0.012, w / 2 + 0.012, -d / 2 - 0.012, d / 2 + 0.012, top, top + 0.03, "stone-dark", bevel=0.008)
+    p.box(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.03, d / 2 - 0.03, top + 0.03, top + 0.055, "stone", bevel=0.008)
+    p.blob((0, 0, top + 0.075), (0.03, 0.03, 0.03), "stone-dark", subdiv=1, jit=0.0)
+    p.gem((0, 0, top + 0.11), 0.02, "gold", spin=0.785)
+    # runes: rows inside the frames on every face, round the lid's border, and on the lid's top panel
+    k = 0
+    for side in (-1, 1):
+        y = side * (d / 2 + 0.003)
+        for row, zz in enumerate((z0 + h * 0.38, z0 + h * 0.68)):
+            for i in range(7):
+                x = -w / 2 + 0.05 + i * (w - 0.1) / 6 + (0.012 if row else 0)
+                p.rune((x, y, zz), (-side, 0, 0), (0, 0, 1), 0.016, "rune-glow", k)
+                k += 1
+    for side in (-1, 1):
+        x = side * (w / 2 + 0.003)
+        for i in range(4):
+            yy = -d / 2 + 0.05 + i * (d - 0.1) / 3
+            p.rune((x, yy, z0 + h * 0.5), (0, side, 0), (0, 0, 1), 0.016, "rune-glow", k)
+            k += 1
+    lz = top + 0.031
+    for i in range(10):
+        x = -w / 2 + 0.02 + i * (w + 0.0 - 0.04) / 9
+        p.rune((x, -d / 2 + 0.01, lz), (1, 0, 0), (0, 1, 0), 0.008, "rune-glow", k)
+        p.rune((x, d / 2 - 0.01, lz), (1, 0, 0), (0, 1, 0), 0.008, "rune-glow", k + 1)
+        k += 2
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        p.rune((math.cos(a) * 0.08, math.sin(a) * 0.05, top + 0.056), (math.cos(a + 1.57), math.sin(a + 1.57), 0), (math.cos(a), math.sin(a), 0), 0.012, "rune-glow", k)
+        k += 1
     return p
 
 
@@ -226,34 +298,69 @@ def strongbox():
     return p
 
 
+def coin(p, c, tilt, r=0.02):
+    """One coin: a thin six-sided disc with a rim."""
+    p.cyl(c, r, 0.006, tilt, "gold", segs=6)
+
+
 def hoard():
-    """No lid at all: a heap of gold coins and gems spilling from a team-coloured sack lying on its side."""
+    """No lid at all: an open sack lying on its side, its mouth spilling a mound of coins, gems and a few stacks."""
     p = Part("chest-hoard", 5)
     rnd = p.rnd
-    # the sack, lying on its side, open toward the front
-    p.blob((0.06, 0.06, 0.09), (0.15, 0.11, 0.09), "team", subdiv=2, jit=0.08, floor=0.004)
-    p.cyl((0.18, 0.1, 0.08), 0.04, 0.03, (1, 0.3, 0), "rope", segs=8)
-    # the spill: a low mound of gold, then coins and gems on and round it
-    p.blob((-0.07, -0.04, 0.0), (0.17, 0.13, 0.13), "gold", subdiv=2, jit=0.12, floor=0.004)
-    for k in range(14):
+    # the sack: a bag shape turned about its own axis (bottom, belly, gathered neck, then a flared, folded lip
+    # with an inside wall, so the mouth reads as open), lying on its side, mouth toward the front left
+    prof = [(0.0, -0.02), (0.08, 0.0), (0.12, 0.06), (0.125, 0.12), (0.1, 0.18), (0.055, 0.22), (0.05, 0.24), (0.075, 0.27), (0.08, 0.28)]
+    inner = [(0.07, 0.275), (0.062, 0.26), (0.045, 0.235), (0.05, 0.2)]
+    # bag-up (+Z) turned to lie on its side with the mouth toward the front left, at the coins
+    axis = Matrix.Translation((0.1, 0.08, 0.095)) @ Matrix.Rotation(-0.5, 4, "Z") @ Matrix.Rotation(math.radians(98), 4, "X") @ Matrix.Diagonal((0.85, 0.85, 0.85, 1))
+    folds = lambda r, z, a: r * (1 + 0.06 * math.sin(7 * a + z * 20))  # noqa: E731
+    rings = []
+    segs = 14
+    for r, z in prof + inner:
+        rings.append([p.bm.verts.new(axis @ Vector((math.cos(a) * folds(r, z, a), math.sin(a) * folds(r, z, a), z))) for a in (2 * math.pi * i / segs for i in range(segs))])
+    fs = [p.bm.faces.new((r0[i], r0[(i + 1) % segs], r1[(i + 1) % segs], r1[i])) for r0, r1 in zip(rings, rings[1:]) for i in range(segs) if (r0[i].co - r1[i].co).length > 1e-6]
+    p.mat(fs, "team", smooth=True)
+    # the inside of the mouth, dark
+    p.mat([p.bm.faces.new(rings[-1][::-1])], "wood-dark")
+    # a loosened rope round the neck
+    p.cyl(axis @ Vector((0, 0, 0.215)), 0.06, 0.025, (axis.to_3x3() @ Vector((0, 0, 1))), "rope", segs=12)
+    # the spill: coins in a mound in front of the mouth, each tipped at random, then a few stacks and gems
+    mouth = axis @ Vector((0, 0, 0.28))
+    centre = Vector((-0.08, -0.06, 0))
+    for i in range(46):
         a = rnd.uniform(0, 2 * math.pi)
-        r = rnd.uniform(0.05, 0.2)
-        c = Vector((-0.08 + math.cos(a) * r, -0.05 + math.sin(a) * r * 0.8, 0.0))
-        c.z = max(0.004, 0.12 * (1 - (r / 0.2) ** 2)) + 0.002
-        tilt = Vector((rnd.uniform(-0.4, 0.4), rnd.uniform(-0.4, 0.4), 1))
-        p.cyl(c, 0.022, 0.006, tilt, "gold", segs=8)
-    for k, mat in enumerate(("gem-red", "gem-blue", "gem-green", "gem-red", "gem-blue")):
-        a = 2 * math.pi * k / 5 + 0.4
-        p.gem((-0.07 + math.cos(a) * 0.08, -0.04 + math.sin(a) * 0.06, 0.1 + rnd.uniform(0, 0.03)), 0.026, mat, spin=a)
+        r = rnd.uniform(0, 1) ** 0.6 * 0.17
+        x, y = centre.x + math.cos(a) * r, centre.y + math.sin(a) * r * 0.8
+        z = 0.004 + 0.075 * max(0.0, 1 - (r / 0.17) ** 2) + rnd.uniform(0, 0.01)
+        coin(p, (x, y, z), (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), 1))
+    # a trail of coins from the mouth down to the mound
+    for i in range(8):
+        t = i / 7
+        c = mouth.lerp(centre + Vector((0.05, 0.03, 0.07)), t) + Vector((rnd.uniform(-0.02, 0.02), rnd.uniform(-0.02, 0.02), 0))
+        coin(p, c, (rnd.uniform(-0.8, 0.8), rnd.uniform(-0.8, 0.8), 1))
+    # a gold core under the coins so no floor shows between them
+    p.blob((centre.x, centre.y, 0.0), (0.13, 0.1, 0.06), "gold", subdiv=1, jit=0.1, floor=0.004)
+    # stacks
+    for sx, sy, n in ((0.05, -0.15, 5), (-0.2, 0.02, 4), (0.12, -0.08, 3)):
+        for k in range(n):
+            coin(p, (sx + rnd.uniform(-0.003, 0.003), sy + rnd.uniform(-0.003, 0.003), 0.004 + k * 0.0062), (rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), 1))
+    for k, mat in enumerate(("gem-red", "gem-blue", "gem-green", "gem-red", "gem-blue", "gem-green")):
+        a = 2 * math.pi * k / 6 + 0.4
+        r = 0.05 + (k % 2) * 0.06
+        p.gem((centre.x + math.cos(a) * r, centre.y + math.sin(a) * r * 0.8, 0.07 - r * 0.25), 0.022, mat, spin=a)
     return p
 
 
 def sack():
-    """The hoard when carried: a tied, team-coloured sack sitting upright."""
+    """The hoard when carried: the same sack, upright and tied shut."""
     p = Part("sack", 6)
-    p.blob((0, 0, 0.12), (0.12, 0.11, 0.12), "team", subdiv=2, jit=0.07, floor=0.004)
-    p.blob((0, 0, 0.255), (0.035, 0.035, 0.03), "team", subdiv=1, jit=0.1)
-    p.cyl((0, 0, 0.225), 0.042, 0.02, (0, 0, 1), "rope", segs=8)
+    prof = [(0.0, 0.004), (0.09, 0.01), (0.12, 0.07), (0.115, 0.15), (0.07, 0.22), (0.03, 0.245), (0.045, 0.27), (0.03, 0.295), (0.0, 0.3)]
+    folds = lambda r, z, a: r * (1 + 0.05 * math.sin(6 * a + z * 25))  # noqa: E731
+    segs = 12
+    rings = [[p.bm.verts.new((math.cos(a) * folds(r, z, a), math.sin(a) * folds(r, z, a), z)) for a in (2 * math.pi * i / segs for i in range(segs))] for r, z in prof]
+    fs = [p.bm.faces.new((r0[i], r0[(i + 1) % segs], r1[(i + 1) % segs], r1[i])) for r0, r1 in zip(rings, rings[1:]) for i in range(segs)]
+    p.mat(fs, "team", smooth=True)
+    p.cyl((0, 0, 0.235), 0.036, 0.018, (0, 0, 1), "rope", segs=10)
     return p
 
 

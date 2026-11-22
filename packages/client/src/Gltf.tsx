@@ -1,10 +1,10 @@
 // glTF loader and animation player (wiz-war-8ew.2): a separate chunk, loaded only once a real model exists.
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { LOOPING, resolveClip, type Clip } from './animation';
-import { applyLook, energyLevel, FIRST_PARTS, preparePiece } from './modelPrep';
+import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnvironment, preparePiece } from './modelPrep';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal";
@@ -18,6 +18,9 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
   // Cloned once per model: useAnimations binds its actions to the first object it sees, so tint, glow and
   // part changes are applied to this same object below rather than to a fresh clone (wiz-war-8ew.24).
   const object = useMemo(() => preparePiece(scene), [scene]);
+  // metals (gold, iron) reflect a soft studio environment, so they read as metal rather than black
+  const gl = useThree((s) => s.gl);
+  useLayoutEffect(() => applyMetalEnvironment(object, metalEnvironment(gl)), [object, gl]);
   useLayoutEffect(() => applyLook(object, { tint, glow: front ? [front, back ?? front] : undefined, parts: partsKey.split('|'), stage }), [object, tint, front, back, partsKey, stage]);
   // driven parts: a door's hinge eases toward its angle and its seal grows in and shrinks away; a portal's
   // energy spiral turns
