@@ -330,23 +330,24 @@ export function Columns({ points }: { points: [number, number][] }) {
 // ---------------------------------------------------------------------------
 // Single pieces
 
-/** Conjured rock with runes in the caster's school colour (`glow`); fissures open as it takes cracks. */
-export function CreatedWall({ horizontal, glow = '#f3c96b', cracks = 0 }: { horizontal: boolean; glow?: string; cracks?: number }) {
-  const mats = wallMaterials();
+/** Conjured wall of translucent, glowing crystal in the casting wizard's colour; fractures open and
+ * crystals snap as it takes cracks. */
+export function CreatedWall({ horizontal, color = '#f3c96b', cracks = 0 }: { horizontal: boolean; color?: string; cracks?: number }) {
   const len = 1 + WALL_T;
   return (
     <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
-    <Model
-      id="created-wall"
-      glow={glow}
-      stage={cracks}
-      fallback={
-        <mesh position={[0, WALL_H / 2 + 0.02, 0]} material={mats.rough} castShadow receiveShadow>
-          {/* rougher and a touch taller and thicker than printed walls */}
-          <boxGeometry args={[len, WALL_H + 0.04, WALL_T * 1.25]} />
-        </mesh>
-      }
-    />
+      <Model
+        id="created-wall"
+        tint={color}
+        glow={color}
+        stage={cracks}
+        fallback={
+          <mesh position={[0, WALL_H / 2 + 0.02, 0]}>
+            <boxGeometry args={[len, WALL_H + 0.04, WALL_T * 1.25]} />
+            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.6} transparent opacity={0.55} depthWrite={false} />
+          </mesh>
+        }
+      />
     </group>
   );
 }

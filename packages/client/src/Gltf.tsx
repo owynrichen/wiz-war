@@ -12,7 +12,7 @@ const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal";
- * stage: shows nodes named "crack-1".."crack-n" (damage). */
+ * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy". */
 export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
@@ -32,6 +32,18 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
       if (mat?.name === 'team') {
         mesh.material = mat.clone();
         mesh.material.userData.base = mat.color.clone();
+      }
+      if (mat?.name === 'wall-energy') {
+        // translucent, glowing crystal (created wall): seen through, lit from within, both sides
+        const m = mat.clone();
+        m.transparent = true;
+        m.opacity = 0.55;
+        m.depthWrite = false;
+        m.side = THREE.DoubleSide;
+        m.userData.base = [mat.color.clone(), mat.emissive.clone()];
+        mesh.material = m;
+        mesh.castShadow = false;
+        return;
       }
       if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
         // light seen from both sides, tinted with the glow colour; a portal's spiral turns about the map's centre
@@ -65,8 +77,17 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
       // damage stages (created wall): crack-n shows once the piece has taken n cracks
       const crack = /^crack-(\d+)$/.exec(n.name);
       if (crack) n.visible = (stage ?? 0) >= Number(crack[1]);
+      // ...and whole-n (a part that breaks off at n cracks) shows only until then
+      const whole = /^whole-(\d+)$/.exec(n.name);
+      if (whole) n.visible = (stage ?? 0) < Number(whole[1]);
       const mat = (n as THREE.Mesh).isMesh ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : undefined;
       if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
+      if (mat?.name === 'wall-energy') {
+        const [c, e] = mat.userData.base as THREE.Color[];
+        mat.color.copy(tint ? new THREE.Color(tint) : c);
+        mat.emissive.copy(tint ? new THREE.Color(tint) : e);
+        return;
+      }
       if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
         mat.color.copy(front ? new THREE.Color(front) : (mat.userData.base as THREE.Color[])[0]);
         return;
@@ -92,15 +113,26 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
       seal.visible = grow.s > 0.01;
     }
     const spin: THREE.Texture[] = [];
+    const energy: THREE.MeshStandardMaterial[] = [];
     object.traverse((n) => {
-      const m = (n as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+      const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       if (m?.name === 'portal-energy' && m.map && !spin.includes(m.map)) spin.push(m.map);
+      if (m?.name === 'wall-energy' && !energy.includes(m)) energy.push(m);
     });
-    return { hinge: object.getObjectByName('hinge'), seal, base, grow, spin };
+    return { hinge: object.getObjectByName('hinge'), seal, base, grow, spin, energy };
   }, [object]);
-  useFrame((_, dt) => {
-    const { hinge, seal, base, grow, spin } = driven;
+  useFrame(({ clock }, dt) => {
+    const { hinge, seal, base, grow, spin, energy } = driven;
     if (!reducedMotion) for (const t of spin) t.rotation -= dt * 1.6;
+    if (energy.length) {
+      // a damaged created wall dims with each crack, and flickers once badly cracked
+      const d = Math.min(stage ?? 0, 3);
+      const flicker = d >= 3 && !reducedMotion ? 0.75 + 0.25 * Math.sin(clock.elapsedTime * 13) * Math.sin(clock.elapsedTime * 3.1) : 1;
+      for (const m of energy) {
+        m.emissiveIntensity = (0.9 - 0.2 * d) * flicker;
+        m.opacity = 0.6 - 0.07 * d;
+      }
+    }
     const k = reducedMotion ? 1 : Math.min(1, dt * 6);
     if (hinge) hinge.rotation.y += ((swing ?? 0) - hinge.rotation.y) * k;
     if (seal) {

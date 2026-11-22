@@ -98,10 +98,13 @@ on the printed sector boards, lit by a warm lamp.
     before a wall falls: `wall-cracked` (1–2 of its 5 cracks: shifted and
     chipped blocks, a little rubble) and `wall-broken` (3–4: missing top
     stones, a rubble pile). All three are built by `tools/blender/wall.py`.
-  - **Created walls** (Create Wall, Wall of Stone and similar): rougher, freshly
-    conjured rock with faint runes glowing in the caster's school colour,
-    clearly different from printed walls. Cracks show as real fissures, with
-    rubble at the base, rather than markers.
+  - **Created walls** (Create Wall, Wall of Stone and similar): plainly magic,
+    not masonry. A row of tall, pointed crystals of translucent, glowing energy
+    in the colour of the wizard who cast it, with runes floating inside and a
+    glow along the base. Damage shows in clear stages: fractures at 1 crack;
+    more fractures, a snapped crystal and shards on the floor at 2; a second
+    snapped crystal at 3, when the wall also dims and flickers. Built by
+    `tools/blender/created_wall.py`.
   - **Columns:** carved pillars with a base, a shaft and a capital (or a
     stacked-stone post), with a little moss or soot. They should feel like the
     corner posts of the board art, not cylinders.

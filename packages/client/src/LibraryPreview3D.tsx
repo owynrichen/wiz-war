@@ -35,10 +35,8 @@ const BOARD = {
   ],
 } as never;
 const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
-// school accent colours (docs/3d-style-guide.md), to preview a created wall's runes
-const SCHOOL_COLORS: Record<string, string> = { Conjuring: '#4fc3f7', Elemental: '#ff8a3d', Thaumaturgy: '#ffd54f', Mentalism: '#c77dff', Mutation: '#7cd67c' };
 
-function Piece({ piece, model, clip, started, color, parts, portal = 'purple', school = 'Conjuring', cracks = 0 }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[]; portal?: string; school?: string; cracks?: number }) {
+function Piece({ piece, model, clip, started, color, parts, portal = 'purple', cracks = 0 }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[]; portal?: string; cracks?: number }) {
   const tint = colorHex(color);
   const standIn = (() => {
     if (piece === 'wizard' || piece.startsWith('form-'))
@@ -54,7 +52,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', s
     if (piece === 'dust-cloud') return <DustCloud />;
     if (piece in WALL_CRACKS)
       return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece], maxCracks: 5 }]} board={BOARD} />;
-    if (piece === 'created-wall') return <CreatedWall horizontal glow={SCHOOL_COLORS[school]} cracks={cracks} />;
+    if (piece === 'created-wall') return <CreatedWall horizontal color={tint} cracks={cracks} />;
     if (piece === 'column') return <Columns points={[[0, 0]]} />;
     if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
     if (piece === 'portal') return <Portal color={portalColor(portal)} />;
@@ -145,7 +143,6 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const [started, setStarted] = useState(0);
   const [color, setColor] = useState('blue');
   const [portal, setPortal] = useState('purple');
-  const [school, setSchool] = useState('Conjuring');
   const [cracks, setCracks] = useState(0);
   const [look, setLook] = useState<WizardLook>(() => Object.fromEntries(LOOK_SLOTS.map((s) => [s, LOOK_VARIANTS[s][0]])) as WizardLook);
   const [shot, setShot] = useState(1);
@@ -172,7 +169,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
             <circleGeometry args={[1.6, 48]} />
             <meshStandardMaterial color="#2a2b30" roughness={0.95} />
           </mesh>
-          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} school={school} cracks={cracks} />}
+          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} />}
           {effect && <Lasting effect={effect} />}
           {fxs.map((f) => (
             <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
@@ -185,7 +182,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           {hasModel ? 'Showing the model.' : 'Showing the procedural stand-in: no model yet.'} Drag to turn it, scroll to zoom.
         </p>
       )}
-      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial') && (
+      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'created-wall') && (
         <div className="row" role="group" aria-label="Player colour">
           {COLORS.map((c) => (
             <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
@@ -196,13 +193,6 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && preview.piece === 'created-wall' && (
         <>
-          <div className="row" role="group" aria-label="Caster's school">
-            {Object.keys(SCHOOL_COLORS).map((c) => (
-              <button key={c} className={`chip ${school === c ? 'on' : ''}`} aria-pressed={school === c} onClick={() => setSchool(c)}>
-                {c}
-              </button>
-            ))}
-          </div>
           <div className="row" role="group" aria-label="Cracks">
             {[0, 1, 2, 3].map((n) => (
               <button key={n} className={`chip ${cracks === n ? 'on' : ''}`} aria-pressed={cracks === n} onClick={() => setCracks(n)}>
