@@ -574,7 +574,13 @@ function TreasureGem({
   const ownerP = view.players.find((p) => p.id === owner);
   const { handlers, tip } = useHover(`${ownerP?.name ?? '?'}'s treasure`, highlighted);
   const tm = treasureModel(view, owner);
-  let body: ReactNode = <Model {...tm} fallback={<Chest color={tm.tint} />} />;
+  let body: ReactNode = (
+    <>
+      <Model {...tm} fallback={<Chest color={tm.tint} />} />
+      {/* the runic coffer's runes glow onto the floor round it */}
+      {tm.parts.includes('chest-runic') && <pointLight color={tm.tint} intensity={0.8} distance={0.9} decay={1.5} position={[0, 0.15, 0]} />}
+    </>
+  );
   if (phase === 'drop') body = <Drop>{body}</Drop>;
   if (phase === 'lift') body = <Lift onDone={onGone ?? (() => {})}>{body}</Lift>;
   // a chest 0.45 of a square, tucked into a corner so it doesn't hide a wizard on the same square

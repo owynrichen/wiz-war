@@ -47,6 +47,7 @@ MATS = [
     flat("stone", "#8d9097", 0.9),
     flat("stone-dark", "#5d6067", 0.95),
     flat("rune-glow", "#ffffff", 1.0, emit=1.5),
+    flat("rune-halo", "#ffffff", 1.0, emit=1.0),
     flat("gem-red", "#d8283c", 0.2),
     flat("gem-blue", "#2f7de0", 0.2),
     flat("gem-green", "#2fbf6a", 0.2),
@@ -132,8 +133,14 @@ class Part:
         for (x0, y0), (x1, y1) in shapes[k % len(shapes)]:
             a = Vector(c) + (u * x0 + v * y0) * size + n
             b = Vector(c) + (u * x1 + v * y1) * size + n
-            w = (b - a).normalized().cross(n).normalized() * size * 0.16
+            d = (b - a).normalized()
+            w = d.cross(n).normalized() * size * 0.16
             self.quad([a - w, b - w, b + w, a + w], mat)
+            if mat == "rune-glow":
+                # a soft halo round each stroke, wider and just in front, drawn as light by the client
+                e = d * size * 0.25
+                hw = w * 3.2
+                self.quad([a - e - hw + n, b + e - hw + n, b + e + hw + n, a - e + hw + n], "rune-halo")
 
     def quad(self, pts, mat):
         return self.mat([self.bm.faces.new([self.bm.verts.new(p) for p in pts])], mat)

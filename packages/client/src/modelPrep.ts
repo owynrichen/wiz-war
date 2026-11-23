@@ -1,7 +1,8 @@
 // Shared model preparation (wiz-war-8ew.31.1): the conventions that turn a loaded glTF into a game piece, used
 // by the 3D view (Gltf.tsx) and the 2D view's top-down renders (topDown.ts), so both always look the same.
 //   materials: "team" takes the player colour; "sector-glow"/"-a"/"-b" the sector glow (front/back), drawn as
-//     light; "portal-energy" and "rune-glow" glow in the glow colour; "wall-energy" is translucent crystal in
+//     light; "portal-energy" and "rune-glow" glow in the glow colour (runes with a lighter core), "rune-halo" is
+//     a rune's soft glow, drawn as light; "wall-energy" is translucent crystal in
 //     the player colour
 //   nodes: kit parts ("<slot>-<variant>" for the wizard, "chest-<style>" and "sack" for the treasure) show only
 //     when chosen; "crack-n" shows from n cracks and "whole-n" until
@@ -54,6 +55,15 @@ export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
       mesh.castShadow = false;
       return;
     }
+    if (mat?.name === 'rune-halo') {
+      // the soft glow round a rune's strokes: light added over what's behind it, in the glow colour
+      const m = new THREE.MeshBasicMaterial({ name: mat.name, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      m.userData.base = [m.color.clone(), m.color.clone()];
+      mesh.material = m;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      return;
+    }
     if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
       // glowing, seen from both sides, tinted with the glow colour. Portal energy is added as light (and its
       // spiral turns about the map's centre); runes are solid colour, since added light washes out to white
@@ -104,7 +114,12 @@ export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0
       mat.emissive.copy(tint ? new THREE.Color(tint) : e);
       return;
     }
-    if (mat?.name === 'portal-energy' || mat?.name === 'rune-glow') {
+    if (mat?.name === 'rune-glow') {
+      // a hot core: the glow colour, lightened toward white, so the rune reads as lit from within
+      mat.color.copy(front ? new THREE.Color(front).lerp(new THREE.Color('#ffffff'), 0.45) : (mat.userData.base as THREE.Color[])[0]);
+      return;
+    }
+    if (mat?.name === 'portal-energy' || mat?.name === 'rune-halo') {
       mat.color.copy(front ? new THREE.Color(front) : (mat.userData.base as THREE.Color[])[0]);
       return;
     }

@@ -49,7 +49,13 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
           {clip === 'stunned' && <StunStars />}
         </StandInAnimator>
       );
-    if (piece === 'treasure') return <Model id="treasure" tint={tint} glow={tint} parts={treasureParts(chest)} fallback={<Chest color={tint} />} />;
+    if (piece === 'treasure')
+      return (
+        <>
+          <Model id="treasure" tint={tint} glow={tint} parts={treasureParts(chest)} fallback={<Chest color={tint} />} />
+          {chest === 'runic' && <pointLight color={tint} intensity={0.8} distance={0.9} decay={1.5} position={[0, 0.15, 0]} />}
+        </>
+      );
     if (piece === 'trap') return <TrapStandIn mine={false} real={false} />;
     if (piece === 'trap-booby-trap') return <TrapStandIn mine real />;
     if (piece === 'dust-cloud') return <DustCloud />;
