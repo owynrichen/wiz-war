@@ -1463,8 +1463,13 @@
       "image": null,
       "model": "assets/models/trap.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Face-down parchment token rimmed in the owner colour; flips to a spike face when sprung (wiz-war-8ew.5.3)."
+      },
       "rev": "86277a921a"
     },
     {
@@ -1842,8 +1847,13 @@
       "image": null,
       "model": "assets/models/trap-booby-trap.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Iron pressure plate and spikes; ghosted for the owner, springs when triggered (wiz-war-8ew.5.3)."
+      },
       "rev": "0732e439ca"
     }
   ]
