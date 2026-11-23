@@ -61,6 +61,7 @@ class Part:
         self.name = name
         self.bm = bmesh.new()
         self.rnd = random.Random(seed)
+        self.fixed = set()  # faces whose facing is set explicitly (see quad)
 
     def mat(self, fs, mat, smooth=False):
         for f in fs:
@@ -135,18 +136,26 @@ class Part:
             b = Vector(c) + (u * x1 + v * y1) * size + n
             d = (b - a).normalized()
             w = d.cross(n).normalized() * size * 0.16
-            self.quad([a - w, b - w, b + w, a + w], mat)
+            self.quad([a - w, b - w, b + w, a + w], mat, out=n)
             if mat == "rune-glow":
                 # a soft halo round each stroke, wider and just in front, drawn as light by the client
                 e = d * size * 0.25
                 hw = w * 3.2
-                self.quad([a - e - hw + n, b + e - hw + n, b + e + hw + n, a - e + hw + n], "rune-halo")
+                self.quad([a - e - hw + n, b + e - hw + n, b + e + hw + n, a - e + hw + n], "rune-halo", out=n)
 
-    def quad(self, pts, mat):
-        return self.mat([self.bm.faces.new([self.bm.verts.new(p) for p in pts])], mat)
+    def quad(self, pts, mat, out=None):
+        """A flat face; `out` (a direction) fixes which way it faces. Thin overlays (plaques, runes, trims)
+        need it: the automatic normal fix can turn them inward, and the bake then shades them black."""
+        f = self.bm.faces.new([self.bm.verts.new(p) for p in pts])
+        if out is not None:
+            f.normal_update()
+            if f.normal.dot(Vector(out)) < 0:
+                f.normal_flip()
+            self.fixed.add(f)
+        return self.mat([f], mat)
 
     def finish(self, col):
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.fixed])
         me = bpy.data.meshes.get(self.name) or bpy.data.meshes.new(self.name)
         me.materials.clear()  # slots before to_mesh: clearing afterwards resets every face to slot 0
         for m in MATS:
@@ -182,10 +191,10 @@ def banded():
     # an enamel plaque curving over the top of the lid, between the bands
     pl = [(math.cos(a) * (D / 2 + 0.003), h + math.sin(a) * (D / 2 + 0.003)) for a in (math.pi * (0.25 + 0.5 * i / 6) for i in range(7))]
     for (y0, z0), (y1, z1) in zip(pl, pl[1:]):
-        p.quad([Vector((-0.07, y0, z0)), Vector((0.07, y0, z0)), Vector((0.07, y1, z1)), Vector((-0.07, y1, z1))], "team")
+        p.quad([Vector((-0.07, y0, z0)), Vector((0.07, y0, z0)), Vector((0.07, y1, z1)), Vector((-0.07, y1, z1))], "team", out=(0, y0 + y1, z0 + z1 - 2 * h))
     for x in (-0.074, 0.074):
         for (y0, z0), (y1, z1) in zip(pl, pl[1:]):
-            p.quad([Vector((x - 0.006, y0 * 1.01, z0 * 1.0 + 0.001)), Vector((x + 0.006, y0 * 1.01, z0 + 0.001)), Vector((x + 0.006, y1 * 1.01, z1 + 0.001)), Vector((x - 0.006, y1 * 1.01, z1 + 0.001))], "gold")
+            p.quad([Vector((x - 0.006, y0 * 1.01, z0 + 0.001)), Vector((x + 0.006, y0 * 1.01, z0 + 0.001)), Vector((x + 0.006, y1 * 1.01, z1 + 0.001)), Vector((x - 0.006, y1 * 1.01, z1 + 0.001))], "gold", out=(0, y0 + y1, z0 + z1 - 2 * h))
     # team-coloured corner caps on the body
     for sx in (-1, 1):
         for sy in (-1, 1):

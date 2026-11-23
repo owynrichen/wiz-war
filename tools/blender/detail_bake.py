@@ -7,6 +7,7 @@
 #   FLAT        materials left flat (glossy or glowing, nothing to paint)
 #   DETAIL      material -> (kind, size, bump strength, shade contrast); kinds below
 #   AO_DISTANCE how far the baked occlusion reaches (default 0.04)
+#   AO_FLOOR    the darkest the occlusion may make a surface (default 0.45)
 # Maps:
 #   <PREFIX>-shade  - greyscale painted shading (ambient occlusion within each part, plus the detail's hollows),
 #                     multiplied over each material's flat colour. Greyscale so "team" still tints.
@@ -22,6 +23,7 @@
 #   "weave"   (scale)                 a fine criss-cross: sack cloth
 import math
 
+import bmesh
 import bpy
 
 g = globals()
@@ -32,6 +34,7 @@ SIZE = g.get("SIZE", 1024)
 FLAT = set(g.get("FLAT", ()))
 DETAIL = g["DETAIL"]
 AO_DISTANCE = g.get("AO_DISTANCE", 0.04)
+AO_FLOOR = g.get("AO_FLOOR", 0.45)
 
 col = bpy.data.collections[COLLECTION]
 rig = next((o for o in col.objects if o.type == "ARMATURE"), None)
@@ -55,23 +58,55 @@ with bpy.context.temp_override(area=view, region=region):
         o.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
+    # only faces that get baked detail take room in the atlas: flat ones (glow, gems) collapse to one corner
+    # texel, so the rest get more pixels each
+    for o in parts:
+        bm = bmesh.from_edit_mesh(o.data)
+        uvl = bm.loops.layers.uv.verify()
+        names = [m.name if m else "" for m in o.data.materials]
+        for f in bm.faces:
+            flat = names[f.material_index] in FLAT if f.material_index < len(names) else False
+            f.select = not flat
+            if flat:
+                for l in f.loops:
+                    l[uvl].uv = (0.001, 0.001)
+        bmesh.update_edit_mesh(o.data)
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False)
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(margin=0.003, rotate=True)
+    bpy.ops.uv.pack_islands(margin=0.008, rotate=True)  # room for the bake margin, so islands don't bleed
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-# ---- images
+def texel_density():
+    """Atlas pixels per unit of surface (one board square), over the baked faces: tune detail sizes to it."""
+    world = uv = 0.0
+    for o in parts:
+        me = o.data
+        names = [m.name if m else "" for m in me.materials]
+        layer = me.uv_layers.active.data
+        for poly in me.polygons:
+            if names[poly.material_index] in FLAT:
+                continue
+            world += poly.area
+            pts = [layer[i].uv for i in poly.loop_indices]
+            uv += abs(sum(pts[i].x * pts[i - 1].y - pts[i - 1].x * pts[i].y for i in range(len(pts)))) / 2
+    return round(SIZE * math.sqrt(uv / world)) if world else 0
+
+
+DENSITY = texel_density()
+
+
+# ---- images: made fresh every run. Re-saving an image that's already packed into the .blend leaves the old
+# packed copy in place, and the glTF exporter embeds that copy, pairing a stale texture with the new UV layout.
 def image(name, colour, data):
     img = bpy.data.images.get(name)
-    if img and tuple(img.size) != (SIZE, SIZE):
+    if img:
         bpy.data.images.remove(img)
-        img = None
-    img = img or bpy.data.images.new(name, SIZE, SIZE, alpha=False)
+    img = bpy.data.images.new(name, SIZE, SIZE, alpha=False)
     img.colorspace_settings.name = "Non-Color" if data else "sRGB"
     img.generated_color = colour
-    img.source = "GENERATED"
+    # start from the neutral colour everywhere (the bake doesn't clear, see below)
+    img.pixels.foreach_set(list(colour) * (SIZE * SIZE))
     return img
 
 
@@ -174,8 +209,8 @@ for name, m in mats.items():
     ao.only_local = True
     ao.samples = 16
     ao.inputs["Distance"].default_value = AO_DISTANCE
-    lift = nt.nodes.new("ShaderNodeMapRange")  # AO 0..1 -> 0.45..1, so hollows read but never go black
-    lift.inputs["To Min"].default_value = 0.45
+    lift = nt.nodes.new("ShaderNodeMapRange")  # AO 0..1 -> AO_FLOOR..1, so hollows read but never go black
+    lift.inputs["To Min"].default_value = AO_FLOOR
     nt.links.new(ao.outputs["AO"], lift.inputs["Value"])
     dv = nt.nodes.new("ShaderNodeMapRange")  # detail 0.3..0.7 -> (1 - contrast)..1
     dv.inputs["From Min"].default_value = 0.3
@@ -200,8 +235,10 @@ scene.cycles.samples = 64
 if rig:
     rig.data.pose_position = "REST"
 bake = scene.render.bake
-bake.margin = 6
-bake.use_clear = True
+bake.margin = 4
+# the images start neutral (white shade, flat normal) and aren't cleared to black, so the space between
+# islands bleeds nothing dark into their edges or the distant mipmaps
+bake.use_clear = False
 bake.use_selected_to_active = False
 
 
@@ -270,4 +307,4 @@ for img in (shade, normal):
     img.save()
     img.pack()
 
-result = {"parts": len(parts), "materials": len(mats), "baked": [n for n, m in mats.items() if m["bake"]]}
+result = {"parts": len(parts), "materials": len(mats), "baked": [n for n, m in mats.items() if m["bake"]], "px_per_unit": DENSITY}

@@ -78,6 +78,9 @@ export function Lighting({ cx, cz, shadows }: { cx: number; cz: number; shadows:
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
+        // offsets the lookup along the surface normal: stops small, bump-mapped pieces shadowing themselves in
+        // stripes (shadow acne), since each covers few shadow-map texels
+        shadow-normalBias={0.03}
         shadow-camera-left={-14}
         shadow-camera-right={14}
         shadow-camera-top={14}
