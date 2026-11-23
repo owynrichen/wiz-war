@@ -136,8 +136,8 @@ STONE_COLOURS = {"boomstone": "#ff7a2a", "brainstone": "#9b5de5", "lifestone": "
 def magic_stone(kind, seed):
     it = Item(f"item-{kind}", seed)
     col = STONE_COLOURS[kind]
-    body = it.m(f"stone-{kind}", col, 0.45)
-    glow = it.m(f"glow-{kind}", "#ffffff", 1.0, emit=2.0)
+    body = it.m(f"stone-{kind}", col, 0.45, emit=0.8)
+    glow = it.m(f"glow-{kind}", "#ffffff", 1.0, emit=4.0)
     # a rounded, faceted pebble, flattened on top so the glyph sits on a face
     it.blob((0, 0, 0.045), (0.085, 0.07, 0.05), body, subdiv=2, jit=0.06)
     top = max(v.co.z for v in it.bm.verts) - 0.008
@@ -153,7 +153,7 @@ def magic_stone(kind, seed):
 def bloodshard():
     """A cluster of dark-red crystals growing from a shard, glowing faintly from inside."""
     it = Item("item-bloodshard", 21)
-    shard = it.m("bloodshard", "#7a0f1e", 0.25, emit=0.5)
+    shard = it.m("bloodshard", "#b0182c", 0.25, emit=1.6)
     rnd = it.rnd
 
     def crystal(base, tip, r):
