@@ -11,7 +11,8 @@ import { cardDrag } from './cardDrag';
 import { Model, modelUrl } from './Model3D';
 import { casterColor, doorAway, formOf, objectModelId, treasureModel, wizardModel } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
-import { Appear, Chest, Drop, Lift, StandInAnimator, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
+import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
+import { TRAP_FACE } from './modelPrep';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
@@ -665,9 +666,12 @@ function ObjectPieces({ view, highlights, onTarget, me }: Pick<Props, 'view' | '
       {view.objects.map((o) => {
         return <ObjectPiece key={o.id} view={view} o={o} highlighted={highlights.has(`ob:${o.id}`)} onTarget={onTarget} me={me} phase={initial.current.has(o.id) ? 'still' : 'appear'} />;
       })}
-      {leaving.map((o) => (
-        <ObjectPiece key={`gone-${o.id}`} view={view} o={o} highlighted={false} onTarget={() => {}} me={me} phase="vanish" onGone={() => done(o.id)} />
-      ))}
+      {leaving.map((o) => {
+        // a trap token someone stepped on springs (or shows it was blank) rather than just vanishing
+        const sprung = o.kind === 'trap' ? [...view.log].reverse().find((e) => e.type === 'trap' && e.data?.objectId === o.id) : undefined;
+        const phase = sprung ? (sprung.data!.real ? 'spring' : 'blank') : 'vanish';
+        return <ObjectPiece key={`gone-${o.id}`} view={view} o={o} highlighted={false} onTarget={() => {}} me={me} phase={phase} onGone={() => done(o.id)} />;
+      })}
     </group>
   );
 }
@@ -686,7 +690,7 @@ function ObjectPiece({
   highlighted: boolean;
   onTarget: Props['onTarget'];
   me: string | null;
-  phase?: 'still' | 'appear' | 'vanish';
+  phase?: 'still' | 'appear' | 'vanish' | 'spring' | 'blank';
   onGone?: () => void;
 }) {
   const itemName = o.kind === 'item' && o.cardId ? (CARD_DEFS[view.cards[o.cardId]?.defId]?.name ?? 'item') : null;
@@ -696,7 +700,23 @@ function ObjectPiece({
     (o.kind === 'trap' ? (ownTrap ? (o.data?.real ? 'Your booby trap (real)' : 'Your trap token (blank)') : 'Trap token (face down)') : o.kind.replace(/-/g, ' '));
   const { handlers, tip } = useHover(label, highlighted);
   let body: ReactNode = <ObjectStandIn kind={o.kind} mine={ownTrap} real={!!o.data?.real} />;
-  body = <Model id={objectModelId(view, o, me)} fallback={body} />;
+  if (o.kind === 'trap') {
+    // everyone sees the face-down token, rimmed in its owner's colour; the owner sees their blanks grey and
+    // their real trap's spikes ghosted over it (the server hides which is which from everyone else)
+    const tint = colorHex(view.players.find((p) => p.id === o.ownerId)?.color ?? '');
+    const standIn = body;
+    const token = (faceUp: boolean) => <Model id="trap" tint={ownTrap && !o.data?.real ? '#8a8a8a' : tint} parts={faceUp ? [TRAP_FACE] : undefined} fallback={standIn} />;
+    const trap = <Model id="trap-booby-trap" tint={tint} fallback={null} />;
+    body =
+      phase === 'spring' || phase === 'blank' ? (
+        <TrapReveal real={phase === 'spring'} token={token} trap={trap} onDone={onGone ?? (() => {})} />
+      ) : (
+        <>
+          {token(false)}
+          {ownTrap && o.data?.real && modelUrl('trap-booby-trap') && <Model id="trap-booby-trap" tint={tint} ghost={0.4} fallback={null} />}
+        </>
+      );
+  } else body = <Model id={objectModelId(view, o, me)} fallback={body} />;
   if (phase === 'appear') body = <Appear>{body}</Appear>;
   if (phase === 'vanish') body = <Vanish onDone={onGone ?? (() => {})}>{body}</Vanish>;
   return (

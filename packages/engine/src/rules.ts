@@ -360,11 +360,12 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
 function triggerTrap(s: GameState, p: PlayerState, trap: BoardObject) {
   const effectId = trap.effectId!;
   if (trap.data?.real) {
-    log(s, 'trap', `${p.name} triggers a Booby Trap!`, p.id);
+    // which token, and that it was real (public now: the client springs that token's trap)
+    log(s, 'trap', `${p.name} triggers a Booby Trap!`, p.id, { objectId: trap.id, real: true });
     endEffect(s, effectId, 'spent');
     damageWizard(s, p.id, 4, { magical: true, sourceId: null, isAttack: false });
   } else {
-    log(s, 'trap', `${p.name} finds a blank trap token.`, p.id);
+    log(s, 'trap', `${p.name} finds a blank trap token.`, p.id, { objectId: trap.id, real: false });
     s.objects = s.objects.filter((o) => o.id !== trap.id);
   }
 }

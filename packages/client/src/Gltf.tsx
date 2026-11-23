@@ -8,8 +8,9 @@ import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnviro
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal";
- * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy". */
-export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number }) {
+ * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy";
+ * ghost: see-through, with this opacity. */
+export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage, ghost }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
@@ -21,7 +22,7 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
   // metals (gold, iron) reflect a soft studio environment, so they read as metal rather than black
   const gl = useThree((s) => s.gl);
   useLayoutEffect(() => applyMetalEnvironment(object, metalEnvironment(gl)), [object, gl]);
-  useLayoutEffect(() => applyLook(object, { tint, glow: front ? [front, back ?? front] : undefined, parts: partsKey.split('|'), stage }), [object, tint, front, back, partsKey, stage]);
+  useLayoutEffect(() => applyLook(object, { tint, glow: front ? [front, back ?? front] : undefined, parts: partsKey.split('|'), stage, ghost }), [object, tint, front, back, partsKey, stage, ghost]);
   // driven parts: a door's hinge eases toward its angle and its seal grows in and shrinks away; a portal's
   // energy spiral turns
   const driven = useMemo(() => {

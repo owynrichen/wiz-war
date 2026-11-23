@@ -264,8 +264,13 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           <g key={o.id} className={`obj ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'object', objectId: o.id }))}>
             <title>{label}</title>
             <ModelImage
-              id={objectModelId(view, o, me)}
-              spec={{ extent: 1 }}
+              id={o.kind === 'trap' ? 'trap' : objectModelId(view, o, me)}
+              spec={
+                o.kind === 'trap'
+                  ? // a trap token rimmed in its owner's colour; the owner sees their blanks grey
+                    { extent: 1, tint: o.ownerId === me && !o.data?.real ? '#8a8a8a' : colorHex(colorOf(o.ownerId ?? '')) }
+                  : { extent: 1 }
+              }
               cx={cx}
               cy={cy}
               w={CELL}
@@ -281,6 +286,12 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
                 )
               }
             />
+            {/* the owner's real trap, ghosted over its token */}
+            {o.kind === 'trap' && o.ownerId === me && !!o.data?.real && (
+              <g opacity={0.5}>
+                <ModelImage id="trap-booby-trap" spec={{ extent: 1, tint: colorHex(colorOf(o.ownerId)) }} cx={cx} cy={cy} w={CELL} fallback={null} />
+              </g>
+            )}
             {hl && <circle cx={cx} cy={cy} r={28} className="ring" />}
           </g>
         );

@@ -1461,10 +1461,11 @@
       "id": "trap",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/trap.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "86277a921a"
     },
     {
       "id": "dropped-item",
@@ -1839,10 +1840,11 @@
       "id": "trap-booby-trap",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/trap-booby-trap.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0732e439ca"
     }
   ]
 }

@@ -182,6 +182,48 @@ export function TrapStandIn({ mine, real }: { mine: boolean; real: boolean }) {
   );
 }
 
+/**
+ * A trap token stepped on (style guide, Traps): it flips over, and a real trap's spikes burst up out of the
+ * floor in front of everyone, then it all sinks away; a blank just shows its plain face and fades.
+ * `token` and `trap` render the token and the Booby Trap's plate and spikes.
+ */
+export function TrapReveal({ real, token, trap, onDone }: { real: boolean; token: (faceUp: boolean) => ReactNode; trap: ReactNode; onDone: () => void }) {
+  const flip = useRef<THREE.Group>(null);
+  const spikes = useRef<THREE.Group>(null);
+  const all = useRef<THREE.Group>(null);
+  const t0 = useRef<number | null>(null);
+  const length = real ? 1.6 : 1.0;
+  useFrame(({ clock }) => {
+    t0.current ??= clock.elapsedTime;
+    const t = reducedMotion ? length : clock.elapsedTime - t0.current;
+    // 0-0.3 s: the token hops and turns over
+    const f = ease(Math.min(1, t / 0.3));
+    if (flip.current) {
+      flip.current.rotation.x = Math.PI * f;
+      // turned over, the token's top sits where its bottom was: lift by its thickness as it turns
+      flip.current.position.y = Math.sin(Math.PI * f) * 0.12 + 0.05 * f;
+    }
+    // real: 0.25-0.4 s the spikes snap up (a little overshoot), then hold
+    if (spikes.current) {
+      const s = Math.min(1, Math.max(0, (t - 0.25) / 0.15));
+      spikes.current.scale.y = Math.max(0.01, s >= 1 ? 1 : s * 1.15);
+    }
+    // the last 0.4 s: everything shrinks and sinks away
+    const out = ease(Math.min(1, Math.max(0, (t - (length - 0.4)) / 0.4)));
+    if (all.current) {
+      all.current.scale.setScalar(Math.max(0.01, 1 - out));
+      all.current.position.y = -0.08 * out;
+    }
+    if (t >= length) onDone();
+  });
+  return (
+    <group ref={all}>
+      <group ref={flip}>{token(real)}</group>
+      {real && <group ref={spikes}>{trap}</group>}
+    </group>
+  );
+}
+
 /** A treasure dropped on the floor: falls from about knee height and bounces twice before it settles. */
 export function Drop({ children }: { children: ReactNode }) {
   const ref = useRef<THREE.Group>(null);

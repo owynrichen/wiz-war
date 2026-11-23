@@ -7,7 +7,8 @@ import { CLIPS, OPTIONAL, type Clip } from './animation';
 import { Figure, FxView, ObjectStandIn, StunStars, type Fx } from './Board3D';
 import { colorHex } from './Board';
 import { modelUrl, Model } from './Model3D';
-import { Chest, StandInAnimator, TrapStandIn } from './Pieces3D';
+import { Chest, StandInAnimator, TrapReveal, TrapStandIn } from './Pieces3D';
+import { TRAP_FACE } from './modelPrep';
 import { DustCloud, FlameSheet } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
@@ -56,7 +57,13 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
           {chest === 'runic' && <pointLight color={tint} intensity={0.8} distance={0.9} decay={1.5} position={[0, 0.15, 0]} />}
         </>
       );
-    if (piece === 'trap') return <TrapStandIn mine={false} real={false} />;
+    if (piece === 'trap') {
+      const tok = (faceUp: boolean) => <Model id="trap" tint={tint} parts={faceUp ? [TRAP_FACE] : undefined} fallback={<TrapStandIn mine={false} real={false} />} />;
+      // replays the reveal each time its button is pressed (`started` remounts it)
+      if (clip === 'cast' || clip === 'dispel')
+        return <TrapReveal key={started} real={clip === 'cast'} token={tok} trap={<Model id="trap-booby-trap" tint={tint} fallback={null} />} onDone={() => {}} />;
+      return tok(false);
+    }
     if (piece === 'trap-booby-trap') return <TrapStandIn mine real />;
     if (piece === 'dust-cloud') return <DustCloud />;
     if (piece in WALL_CRACKS)
@@ -88,7 +95,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // printed walls pick their own damage model and sector glows
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure')) return standIn;
+  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap')) return standIn;
   return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' ? parts : undefined} /> : standIn;
 }
 
@@ -158,6 +165,7 @@ function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: 
   if (piece === 'portal') return { extent: 1.2, tilt: UPRIGHT_TILT, glow: portalColor(s.portal) };
   if (piece === 'rubble') return { extent: 1.2 };
   if (piece === 'column') return { extent: 0.4 };
+  if (piece === 'trap' || piece === 'trap-booby-trap') return { extent: 1, tint: s.tint };
   if (['table', 'die', 'life-dial'].includes(piece)) return null; // around the board, not on it
   return { extent: 1 };
 }
@@ -230,7 +238,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && hasModel && preview.model && spec2d && <TopDownPreview model={preview.model} spec={spec2d} />}
       {isPiece && !hasModel && spec2d && <p className="small muted">2D board: a simple shape until there's a model, then the model seen from above.</p>}
-      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'created-wall') && (
+      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'created-wall' || preview.piece === 'trap' || preview.piece === 'trap-booby-trap') && (
         <div className="row" role="group" aria-label="Player colour">
           {COLORS.map((c) => (
             <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
@@ -284,6 +292,21 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
             <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)} title={OPTIONAL.includes(c) ? 'Optional clip (falls back if missing)' : undefined}>
               {c}
               {OPTIONAL.includes(c) ? ' †' : ''}
+            </button>
+          ))}
+        </div>
+      )}
+      {isPiece && preview.piece === 'trap' && (
+        <div className="row" role="group" aria-label="Trap token">
+          {(
+            [
+              ['idle', 'Face down'],
+              ['cast', 'Spring (real)'],
+              ['dispel', 'Turn over (blank)'],
+            ] as const
+          ).map(([c, label]) => (
+            <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)}>
+              {label}
             </button>
           ))}
         </div>

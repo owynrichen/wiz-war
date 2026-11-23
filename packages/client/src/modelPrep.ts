@@ -13,8 +13,12 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { TREASURE_PARTS } from './treasureKit';
 import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 
-/** Interchangeable parts of kit models: the wizard's look and the treasure's chest styles. */
-const KIT_PARTS = new Set([...VARIANT_PARTS, ...TREASURE_PARTS]);
+/** A trap token's underside: shown only when a real trap is flipped over (tools/blender/traps.py). */
+export const TRAP_FACE = 'face-real';
+
+/** Optional parts of models, shown only when asked for: the wizard's look, the treasure's chest styles, the
+ * trap token's revealed face. */
+const KIT_PARTS = new Set([...VARIANT_PARTS, ...TREASURE_PARTS, TRAP_FACE]);
 
 /** Without a look, a kit model shows the first variant of each slot (never all of them at once). */
 export const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);
@@ -28,6 +32,8 @@ export interface PieceLook {
   parts?: string[];
   /** damage taken: cracks */
   stage?: number;
+  /** see-through, 0..1 opacity (the owner's view of their own hidden trap) */
+  ghost?: number;
 }
 
 /** A per-use copy of a loaded scene, with the materials that get tinted or drawn as light made its own. */
@@ -93,7 +99,7 @@ export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
 }
 
 /** Apply colours, kit parts and damage stage to a prepared piece (cheap; call again whenever they change). */
-export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0 }: PieceLook): void {
+export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0, ghost }: PieceLook): void {
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
   const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
   const show = new Set(parts ?? FIRST_PARTS);
@@ -106,7 +112,20 @@ export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0
     // ...and whole-n (a part that breaks off at n cracks) shows only until then
     const whole = /^whole-(\d+)$/.exec(n.name);
     if (whole) n.visible = stage < Number(whole[1]);
-    const mat = (n as THREE.Mesh).isMesh ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : undefined;
+    const mesh = n as THREE.Mesh;
+    if (ghost !== undefined && mesh.isMesh) {
+      // see-through: give the mesh its own material once, then set its opacity
+      if (!mesh.userData.ghosted) {
+        mesh.material = (mesh.material as THREE.Material).clone();
+        mesh.userData.ghosted = true;
+      }
+      const m = mesh.material as THREE.Material;
+      m.transparent = true;
+      m.opacity = ghost;
+      m.depthWrite = false;
+      mesh.castShadow = false;
+    }
+    const mat = mesh.isMesh ? (mesh.material as THREE.MeshStandardMaterial) : undefined;
     if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
     if (mat?.name === 'wall-energy') {
       const [c, e] = mat.userData.base as THREE.Color[];

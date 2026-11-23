@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { counterOptions } from '../src/engine.js';
+import { enterSquare } from '../src/rules.js';
 import { act, clearWalls, give, P, pass, place, setup } from './helpers.js';
 
 describe('Fire Darts split between targets', () => {
@@ -57,6 +58,20 @@ describe('Booby Trap placement', () => {
     expect(traps.map((t) => `${t.pos.x},${t.pos.y}`).sort()).toEqual([...squares].sort());
     expect(traps.filter((t) => t.data?.real).map((t) => `${t.pos.x},${t.pos.y}`)).toEqual([squares[2]]);
     expect(s.effects).toHaveLength(1);
+    // stepping on a token logs which token it was and whether it was real, so clients can spring it (wiz-war-8ew.5.3)
+    const at = (k: string) => {
+      const [x, y] = k.split(',').map(Number);
+      return { x, y };
+    };
+    const blank = traps.find((t) => !t.data?.real)!;
+    const p1 = P(s, 'p1');
+    p1.pos = { ...blank.pos };
+    enterSquare(s, p1, p1.pos);
+    expect(s.log.at(-1)).toMatchObject({ type: 'trap', playerId: 'p1', data: { objectId: blank.id, real: false } });
+    const real = traps.find((t) => t.data?.real)!;
+    p1.pos = at(squares[2]);
+    enterSquare(s, p1, p1.pos);
+    expect(s.log.filter((e) => e.type === 'trap').at(-1)).toMatchObject({ playerId: 'p1', data: { objectId: real.id, real: true } });
   });
 
   it('cannot be placed on home bases or occupied squares', () => {
