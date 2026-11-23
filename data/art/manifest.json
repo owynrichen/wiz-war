@@ -1476,10 +1476,11 @@
       "id": "dropped-item",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/dropped-item.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "080d7567d6"
     },
     {
       "id": "rosebush",
@@ -1701,145 +1702,161 @@
       "id": "item-large-rock",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-large-rock.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0e8c508653"
     },
     {
       "id": "item-bloodshard",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-bloodshard.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "49f4cb3e24"
     },
     {
       "id": "item-boomstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-boomstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5784ad606d"
     },
     {
       "id": "item-brainstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-brainstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "df6fa37ea4"
     },
     {
       "id": "item-lifestone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-lifestone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "41e85b7d48"
     },
     {
       "id": "item-mightstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-mightstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1bbd22dbc2"
     },
     {
       "id": "item-null-powder",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-null-powder.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f613cd89a4"
     },
     {
       "id": "item-powerstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-powerstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "295a228d0c"
     },
     {
       "id": "item-speedstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-speedstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6dcd867bbb"
     },
     {
       "id": "item-spellstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-spellstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b91cb2a2e0"
     },
     {
       "id": "item-universal-solvent",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-universal-solvent.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "dddceed741"
     },
     {
       "id": "item-visionstone",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-visionstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8eb4c481e1"
     },
     {
       "id": "item-handful-of-tacks",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-handful-of-tacks.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3d3fe75d56"
     },
     {
       "id": "item-fire-cloak",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-fire-cloak.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "93db2d8ab5"
     },
     {
       "id": "item-master-key",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-master-key.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "dc22136fdd"
     },
     {
       "id": "item-wizardblade",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/item-wizardblade.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "9c07f34b7d"
     },
     {
       "id": "trap-booby-trap",
