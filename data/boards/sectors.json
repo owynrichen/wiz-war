@@ -21,7 +21,7 @@
       ],
       "vWalls": [
         ["wall", "open", "open", "open", "open", "wall"],
-        ["wall", "open", "open", "open", "wall", "wall"],
+        ["wall", "wall", "open", "open", "wall", "wall"],
         ["open", "open", "wall", "open", "wall", "open"],
         ["wall", "wall", "open", "open", "door", "wall"],
         ["wall", "open", "open", "open", "open", "wall"]

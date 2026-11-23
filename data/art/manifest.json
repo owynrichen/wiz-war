@@ -1478,8 +1478,13 @@
       "image": null,
       "model": "assets/models/dropped-item.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "080d7567d6"
     },
     {
@@ -1704,8 +1709,13 @@
       "image": null,
       "model": "assets/models/item-large-rock.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "0e8c508653"
     },
     {
@@ -1714,8 +1724,13 @@
       "image": null,
       "model": "assets/models/item-bloodshard.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "506c7588ec"
     },
     {
@@ -1724,8 +1739,13 @@
       "image": null,
       "model": "assets/models/item-boomstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "dd9c5b8e62"
     },
     {
@@ -1734,8 +1754,13 @@
       "image": null,
       "model": "assets/models/item-brainstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "dbd1c7ed89"
     },
     {
@@ -1744,8 +1769,13 @@
       "image": null,
       "model": "assets/models/item-lifestone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "cd74c98c22"
     },
     {
@@ -1754,8 +1784,13 @@
       "image": null,
       "model": "assets/models/item-mightstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "38a9bdbf6c"
     },
     {
@@ -1764,8 +1799,13 @@
       "image": null,
       "model": "assets/models/item-null-powder.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "f613cd89a4"
     },
     {
@@ -1774,8 +1814,13 @@
       "image": null,
       "model": "assets/models/item-powerstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "9f87139889"
     },
     {
@@ -1784,8 +1829,13 @@
       "image": null,
       "model": "assets/models/item-speedstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "0f4696ab11"
     },
     {
@@ -1794,8 +1844,13 @@
       "image": null,
       "model": "assets/models/item-spellstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "b68998091c"
     },
     {
@@ -1804,8 +1859,13 @@
       "image": null,
       "model": "assets/models/item-universal-solvent.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "dddceed741"
     },
     {
@@ -1814,8 +1874,13 @@
       "image": null,
       "model": "assets/models/item-visionstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "691d4b4db8"
     },
     {
@@ -1824,8 +1889,13 @@
       "image": null,
       "model": "assets/models/item-handful-of-tacks.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "3d3fe75d56"
     },
     {
@@ -1834,8 +1904,13 @@
       "image": null,
       "model": "assets/models/item-fire-cloak.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "93db2d8ab5"
     },
     {
@@ -1844,8 +1919,13 @@
       "image": null,
       "model": "assets/models/item-master-key.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "dc22136fdd"
     },
     {
@@ -1854,8 +1934,13 @@
       "image": null,
       "model": "assets/models/item-wizardblade.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Dropped item model; glowing items cast coloured light (wiz-war-8ew.5.4)."
+      },
       "rev": "9c07f34b7d"
     },
     {
