@@ -1448,9 +1448,14 @@
       "image": null,
       "model": "assets/models/treasure.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "5e18df5544"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-22",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Five chest styles with a baked detail pass (wiz-war-8ew.5.1). Texture quality to revisit later (wiz-war-8ew.35)."
+      },
+      "rev": "591f195e7f"
     },
     {
       "id": "trap",

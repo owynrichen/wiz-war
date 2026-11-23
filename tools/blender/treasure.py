@@ -186,8 +186,10 @@ def banded():
         p.box(x - 0.022, x + 0.022, -D / 2 - 0.006, D / 2 + 0.006, 0.0, h + 0.003, "iron")
         p.halfcyl(x - 0.022, x + 0.022, 0, h, D / 2 + 0.008, "iron", segs=16)
     # the lid's front edge: an iron band with a team-coloured trim under it
-    p.box(-W / 2 - 0.004, W / 2 + 0.004, -D / 2 - 0.008, -D / 2 + 0.01, h - 0.025, h + 0.005, "iron")
-    p.box(-W / 2 + 0.01, W / 2 - 0.01, -D / 2 - 0.006, -D / 2 + 0.004, h - 0.045, h - 0.027, "team")
+    # front layers, each 2 mm or more proud of the one behind it so none fight for depth: the team trim (4 mm)
+    # under the vertical bands (6 mm) under the lid's edge band (11 mm, over the bands' curved ends at 8 mm)
+    p.box(-W / 2 - 0.004, W / 2 + 0.004, -D / 2 - 0.011, -D / 2 + 0.01, h - 0.025, h + 0.005, "iron")
+    p.box(-W / 2 + 0.01, W / 2 - 0.01, -D / 2 - 0.004, -D / 2 + 0.004, h - 0.045, h - 0.027, "team")
     # an enamel plaque curving over the top of the lid, between the bands
     pl = [(math.cos(a) * (D / 2 + 0.003), h + math.sin(a) * (D / 2 + 0.003)) for a in (math.pi * (0.25 + 0.5 * i / 6) for i in range(7))]
     for (y0, z0), (y1, z1) in zip(pl, pl[1:]):
