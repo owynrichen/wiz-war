@@ -42,7 +42,9 @@ export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, s
   return (
     <ModelBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
-        <Gltf url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} />
+        {/* keyed by model: switching models (a wizard transforming) must start a fresh animation player, or
+            the old model's cached clips and bone bindings play on the new skeleton and distort it */}
+        <Gltf key={url} url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} />
       </Suspense>
     </ModelBoundary>
   );
