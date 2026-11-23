@@ -1392,55 +1392,61 @@
       "id": "form-big-man",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/form-big-man.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4fa8c4c4c3"
     },
     {
       "id": "form-golem",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/form-golem.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d0dafaacc3"
     },
     {
       "id": "form-werewolf",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/form-werewolf.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5783165d98"
     },
     {
       "id": "form-slime",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/form-slime.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "69a10e58c1"
     },
     {
       "id": "form-gnome",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/form-gnome.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "287db45be6"
     },
     {
       "id": "form-mist",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/form-mist.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "dc6fbc8bc0"
     },
     {
       "id": "treasure",

@@ -3,7 +3,7 @@
 //   materials: "team" takes the player colour; "sector-glow"/"-a"/"-b" the sector glow (front/back), drawn as
 //     light; "portal-energy" and "rune-glow" glow in the glow colour (runes with a lighter core), "rune-halo" is
 //     a rune's soft glow, drawn as light; "wall-energy" is translucent crystal in
-//     the player colour
+//     the player colour; "team-glow" glows in the player colour
 //   nodes: kit parts ("<slot>-<variant>" for the wizard, "chest-<style>" and "sack" for the treasure) show only
 //     when chosen; "crack-n" shows from n cracks and "whole-n" until
 //     then; "hinge" swings (doors); "seal" shows when sealed
@@ -49,6 +49,12 @@ export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
       mesh.material = mat.clone();
       mesh.material.userData.base = mat.color.clone();
     }
+    if (mat?.name === 'team-glow') {
+      mesh.material = mat.clone();
+      mesh.material.userData.base = [mat.color.clone(), mat.emissive.clone()];
+      mesh.castShadow = false;
+    }
+    if (mat?.transparent) mesh.castShadow = false;
     if (mat?.name === 'wall-energy') {
       // translucent, glowing crystal (created wall): seen through, lit from within, both sides
       const m = mat.clone();
@@ -127,6 +133,12 @@ export function applyLook(object: THREE.Object3D, { tint, glow, parts, stage = 0
     }
     const mat = mesh.isMesh ? (mesh.material as THREE.MeshStandardMaterial) : undefined;
     if (mat?.name === 'team') mat.color.copy(tint ? new THREE.Color(tint) : mat.userData.base);
+    if (mat?.name === 'team-glow') {
+      // glows in the player colour, with a lighter core (a golem's eyes and runes, the mist's ribbon)
+      const [c, e] = mat.userData.base as THREE.Color[];
+      mat.color.copy(tint ? new THREE.Color(tint).lerp(new THREE.Color('#ffffff'), 0.4) : c);
+      mat.emissive.copy(tint ? new THREE.Color(tint) : e);
+    }
     if (mat?.name === 'wall-energy') {
       const [c, e] = mat.userData.base as THREE.Color[];
       mat.color.copy(tint ? new THREE.Color(tint) : c);
