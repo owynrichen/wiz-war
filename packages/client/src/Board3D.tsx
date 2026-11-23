@@ -9,7 +9,7 @@ import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type Ga
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl } from './Model3D';
-import { casterColor, doorAway, formOf, objectModelId, treasureModel, wizardModel } from './pieceModels';
+import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, wizardModel } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
@@ -716,7 +716,16 @@ function ObjectPiece({
           {ownTrap && o.data?.real && modelUrl('trap-booby-trap') && <Model id="trap-booby-trap" tint={tint} ghost={0.4} fallback={null} />}
         </>
       );
-  } else body = <Model id={objectModelId(view, o, me)} fallback={body} />;
+  } else {
+    const id = objectModelId(view, o, me);
+    const glow = modelUrl(id) ? ITEM_GLOW[id] : undefined;
+    body = (
+      <>
+        <Model id={id} fallback={body} />
+        {glow && <pointLight color={glow} intensity={1.2} distance={1.4} decay={1.5} position={ITEM_GLOW_AT} />}
+      </>
+    );
+  }
   if (phase === 'appear') body = <Appear>{body}</Appear>;
   if (phase === 'vanish') body = <Vanish onDone={onGone ?? (() => {})}>{body}</Vanish>;
   return (

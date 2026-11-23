@@ -38,6 +38,21 @@ export function objectModelId(view: GameView, o: BoardObject, me: string | null)
   return o.kind;
 }
 
+/** Glowing dropped items (tools/blender/items.py): the colour of the light they cast on the floor and on
+ * pieces nearby. Items lie in the square's front-left corner. */
+export const ITEM_GLOW: Record<string, string> = {
+  'item-boomstone': '#ff7a2a',
+  'item-brainstone': '#9b5de5',
+  'item-lifestone': '#3ddc84',
+  'item-mightstone': '#d0402e',
+  'item-powerstone': '#f1c40f',
+  'item-speedstone': '#4fc3f7',
+  'item-spellstone': '#3d6bfe',
+  'item-visionstone': '#a7f3eb',
+  'item-bloodshard': '#ff3048',
+};
+export const ITEM_GLOW_AT: [number, number, number] = [-0.22, 0.12, 0.22];
+
 /** The colour of the wizard who created a wall (or other effect), for its glow. */
 export function casterColor(view: GameView, effectId: string | undefined): string | undefined {
   const fx = effectId ? view.effects.find((x) => x.id === effectId) : undefined;

@@ -15,7 +15,7 @@ import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Wall
 import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
 import { PORTAL_COLORS, portalColor } from './portalColors';
-import { doorSwing, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
+import { doorSwing, ITEM_GLOW, ITEM_GLOW_AT, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { TREASURE_STYLES, treasureParts } from './treasureKit';
 
@@ -96,6 +96,13 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
   if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap')) return standIn;
+  if (model && ITEM_GLOW[model])
+    return (
+      <>
+        <Model id={model} fallback={standIn} />
+        <pointLight color={ITEM_GLOW[model]} intensity={1.2} distance={1.4} decay={1.5} position={ITEM_GLOW_AT} />
+      </>
+    );
   return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' ? parts : undefined} /> : standIn;
 }
 
