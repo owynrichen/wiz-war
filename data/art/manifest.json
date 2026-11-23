@@ -1396,7 +1396,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "4fa8c4c4c3"
+      "rev": "f3ef2d4516"
     },
     {
       "id": "form-golem",
@@ -1406,7 +1406,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "d0dafaacc3"
+      "rev": "1c69bb6ead"
     },
     {
       "id": "form-werewolf",
@@ -1416,7 +1416,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "5783165d98"
+      "rev": "c43a78da07"
     },
     {
       "id": "form-slime",
@@ -1426,7 +1426,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "69a10e58c1"
+      "rev": "3460b6f763"
     },
     {
       "id": "form-gnome",
@@ -1436,7 +1436,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "287db45be6"
+      "rev": "8ee330c3f0"
     },
     {
       "id": "form-mist",
@@ -1446,7 +1446,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "dc6fbc8bc0"
+      "rev": "2b7ac3f721"
     },
     {
       "id": "treasure",

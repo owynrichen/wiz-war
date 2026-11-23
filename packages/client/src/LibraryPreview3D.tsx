@@ -103,7 +103,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
         <pointLight color={ITEM_GLOW[model]} intensity={1.2} distance={1.4} decay={1.5} position={ITEM_GLOW_AT} />
       </>
     );
-  return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' ? parts : undefined} /> : standIn;
+  return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' || piece.startsWith('form-') ? parts : undefined} /> : standIn;
 }
 
 /** A sample of each effect, cast from the left of the stage to the right. */
@@ -283,8 +283,8 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           ))}
         </div>
       )}
-      {isPiece && preview.piece === 'wizard' && hasModel &&
-        LOOK_SLOTS.map((s) => (
+      {isPiece && (preview.piece === 'wizard' || preview.piece === 'form-big-man') && hasModel &&
+        LOOK_SLOTS.filter((s) => preview.piece === 'wizard' || s === 'body').map((s) => (
           <div key={s} className="row" role="group" aria-label={`Wizard ${s}`}>
             {LOOK_VARIANTS[s].map((v) => (
               <button key={v} className={`chip ${look[s] === v ? 'on' : ''}`} aria-pressed={look[s] === v} onClick={() => setLook({ ...look, [s]: v })}>

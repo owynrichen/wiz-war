@@ -18,7 +18,8 @@ export function formOf(view: GameView, pid: string): string | null {
 /** A wizard's model, colour and kit parts: the form's model when transformed, else their chosen look. */
 export function wizardModel(view: GameView, p: Player): { id: string; tint: string; parts?: string[] } {
   const form = formOf(view, p.id);
-  return form ? { id: `form-${form.replace(/-(form|body)$/, '')}`, tint: colorHex(p.color) } : { id: 'wizard', tint: colorHex(p.color), parts: lookParts(lookOf(p)) };
+  // a form keeps the wizard's look parts, so a form with body variants (Big Man) matches the wizard's body
+  return form ? { id: `form-${form.replace(/-(form|body)$/, '')}`, tint: colorHex(p.color), parts: lookParts(lookOf(p)) } : { id: 'wizard', tint: colorHex(p.color), parts: lookParts(lookOf(p)) };
 }
 
 /** Card id without its school prefix: elemental-fireball -> fireball. */
