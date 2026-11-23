@@ -18,8 +18,10 @@ DETAIL = {
     "tunic": ("folds", 11, 1.0, 0.35),
     "beard": ("folds", 110, 0.9, 0.3),
     "hair": ("folds", 110, 0.9, 0.3),
-    "fur": ("folds", 90, 0.9, 0.3),
-    "fur-light": ("folds", 90, 0.9, 0.3),
+    # wild fur: hanging strands bent every which way by a strong noise warp, not even stripes
+    "fur": ("wave", ("X", 30, 9), 1.0, 0.4),
+    "fur-light": ("wave", ("X", 30, 9), 1.0, 0.4),
+    "fur-dark": ("wave", ("X", 30, 9), 1.0, 0.4),
     "golem-stone": ("voronoi", 30, 0.7, 0.3),
     "golem-dark": ("voronoi", 30, 0.7, 0.3),
     "skin": ("noise", (40, 40, 40), 0.05, 0.03),

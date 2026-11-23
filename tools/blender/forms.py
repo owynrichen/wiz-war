@@ -12,6 +12,7 @@
 #
 # Team colour: "team" (tinted by the client) and "team-glow" (glows in the owner's colour).
 import math
+import random
 
 import bmesh
 import bpy
@@ -26,6 +27,7 @@ MATS += [
     material("team-glow", "#ffffff", 0.5, emit=2.0),
     material("fur", "#6b4a2e", 0.95),
     material("fur-light", "#b8946a", 0.95),
+    material("fur-dark", "#45301e", 0.95),
     material("claw", "#ece3cf", 0.5),
     material("wolf-eye", "#ffd23a", 0.4, emit=2.0),
     material("golem-stone", "#8a8b8f", 0.95),
@@ -199,7 +201,7 @@ WOLF_ARM = ((0.15, 0.0, 0.3), (0.175, 0.0, 0.23), (0.178, -0.012, 0.16))
 
 def werewolf(p):
     """Hunched, shaggy wolf-man: snout, ears, yellow eyes, claws, a tail, and a torn team cloak and cuffs."""
-    shag = lambda a, z, r: r * (1 + 0.06 * math.sin(11 * a + z * 40) + 0.03 * wobble(a, z, 3))  # noqa: E731
+    shag = lambda a, z, r: r * (1 + 0.07 * math.sin(11 * a + z * 40) + 0.05 * math.sin(17 * a - z * 65) + 0.05 * wobble(a, z, 3))  # noqa: E731
     for s, x in (("L", 1), ("R", -1)):
         p.blob((0.065 * x, 0.0, 0.12), 0.055, "fur", "hips", scale=(1, 1.1, 1.1), segs=10, rings=7)
         p.blob((0.065 * x, -0.055, 0.065), 0.045, "fur", f"foot.{s}", scale=(0.9, 1.5, 0.55), segs=9, rings=6)
@@ -219,8 +221,47 @@ def werewolf(p):
     for k in range(9):
         a = math.pi * (0.1 + 0.8 * k / 8)
         p.spike((0.08 * math.cos(a), 0.05 * math.sin(a) - 0.02, 0.34), (0.11 * math.cos(a), 0.08 * math.sin(a) - 0.01, 0.31), 0.03, "fur", "head", segs=5, steps=2)
-    # tail
+    # tail, bushy: a few clumps fanning off it
     p.spike((0, 0.1, 0.15), (0, 0.24, 0.1), 0.04, "fur", "hips", segs=7, steps=5, bend=(0, 0, 0.05))
+    for k in range(4):
+        t = 0.3 + 0.18 * k
+        c = (0, 0.1 + 0.14 * t, 0.15 - 0.05 * t + 0.05 * math.sin(math.pi * t))
+        p.spike(c, (0.035 * (1 if k % 2 else -1), c[1] + 0.06, c[2] + 0.015 * (k % 3) - 0.01), 0.022, "fur-dark" if k % 2 else "fur", "hips", segs=5, steps=2)
+    # wild, shaggy tufts all over the body: uneven lengths, angles and shades, thickest on the shoulders and back
+    rnd = random.Random(7)
+    prof = [(0.11, 0.12), (0.2, 0.15), (0.27, 0.16), (0.32, 0.14)]
+
+    def body_r(z):
+        for (z0, r0), (z1, r1) in zip(prof, prof[1:]):
+            if z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+        return prof[-1][1]
+
+    for k in range(46):
+        z = rnd.uniform(0.13, 0.33)
+        a = rnd.uniform(0, 2 * math.pi)
+        if math.sin(a) < -0.6 and 0.18 < z < 0.31 and rnd.random() < 0.7:
+            continue  # keep the lighter chest mostly clear
+        r = body_r(z) * 0.93
+        base = Vector((math.cos(a) * r, math.sin(a) * r * 0.85, z))
+        out = Vector((math.cos(a), math.sin(a) * 0.85, 0)).normalized()
+        length = rnd.uniform(0.03, 0.065) * (1.3 if z > 0.27 else 1.0)
+        tip = base + out * length * 0.8 + Vector((rnd.uniform(-0.015, 0.015), rnd.uniform(-0.015, 0.015), -length * rnd.uniform(0.3, 0.8)))
+        mat = rnd.choice(("fur", "fur", "fur-dark", "fur-light"))
+        p.spike(base, tip, rnd.uniform(0.014, 0.022), mat, body_weights(0.16, 0.3), segs=4, steps=2, bend=(0, 0, rnd.uniform(-0.01, 0.01)))
+    # tufts on the arms, flaring at the elbows and wrists
+    sh, el, wr = (Vector(v) for v in WOLF_ARM)
+    for side, x in (("L", 1), ("R", -1)):
+        for k in range(9):
+            t = rnd.uniform(0.15, 1.0)
+            c = sh.lerp(el, t * 2) if t < 0.5 else el.lerp(wr, (t - 0.5) * 2)
+            c = Vector((c.x * x, c.y, c.z))
+            a = rnd.uniform(-1.2, 1.2)
+            out = Vector((math.cos(a) * x, math.sin(a), 0))
+            base = c + out * 0.035
+            tip = base + out * rnd.uniform(0.025, 0.045) + Vector((0, 0.01, -0.025))
+            wgt = (lambda co, side=side: {f"upperarm.{side}": 1.0}) if t < 0.5 else (lambda co, side=side: {f"forearm.{side}": 1.0})
+            p.spike(base, tip, rnd.uniform(0.012, 0.018), rnd.choice(("fur", "fur-dark")), wgt, segs=4, steps=2)
     # arms: long and shaggy, clawed hands
     limb(p, WOLF_ARM, (0.062, 0.046, 0.037), "fur", fist=(0.04, "fur", (1, 1.1, 1.1)), rmod=shag, segs=12)
     for s, x in (("L", 1), ("R", -1)):
