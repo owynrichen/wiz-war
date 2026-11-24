@@ -19,6 +19,8 @@ export function fxUrl(id: string): string | null {
 
 /** Fewer particles, no camera shake and no extra lights on low-power devices (set by the 3D board). */
 export const fxQuality = { low: false };
+/** Slow motion for reviewing effects: add ?fxslow=4 to the URL to play them four times slower. */
+const FX_SLOW = typeof location !== 'undefined' ? Math.max(1, Number(new URLSearchParams(location.search).get('fxslow')) || 1) : 1;
 
 type FxMoment = 'start' | 'impact' | 'end';
 /** Named effect moments, for sound (and tests) to listen to. */
@@ -91,6 +93,8 @@ interface Particle {
   /** frames of the sheet to play over the particle's life: [first, last] */
   span: [number, number];
   opacity: number;
+  /** seconds to fade in from clear */
+  fadeIn: number;
 }
 
 /** A pool of flipbook sprites driven by the effect's timeline. */
@@ -98,7 +102,7 @@ class Sprites {
   readonly group = new THREE.Group();
   private parts: Particle[] = [];
 
-  add(sheet: Sheet, o: { at: THREE.Vector3; vel?: THREE.Vector3; gravity?: number; drag?: number; size: [number, number]; life: number; additive: boolean; span?: [number, number]; opacity?: number; spin?: number }) {
+  add(sheet: Sheet, o: { at: THREE.Vector3; vel?: THREE.Vector3; gravity?: number; drag?: number; size: [number, number]; life: number; additive: boolean; span?: [number, number]; opacity?: number; spin?: number; delay?: number; fadeIn?: number }) {
     const map = sheet.texture.clone(); // shares the image; only its offset differs
     map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     const mat = new THREE.SpriteMaterial({
@@ -110,15 +114,19 @@ class Sprites {
       toneMapped: !o.additive,
     });
     const sprite = new THREE.Sprite(mat);
-    sprite.renderOrder = o.additive ? 3 : 2;
+    // smoke draws over fire: it swallows the flames as they die down, instead of the flames shining through it
+    sprite.renderOrder = o.additive ? 2 : 3;
+    sprite.visible = !o.delay;
     this.group.add(sprite);
-    this.parts.push({ sprite, sheet, pos: o.at.clone(), vel: o.vel?.clone() ?? new THREE.Vector3(), gravity: o.gravity ?? 0, drag: o.drag ?? 0, size: o.size, life: o.life, age: 0, span: o.span ?? [0, sheet.frames - 1], opacity: o.opacity ?? 1 });
+    this.parts.push({ sprite, sheet, pos: o.at.clone(), vel: o.vel?.clone() ?? new THREE.Vector3(), gravity: o.gravity ?? 0, drag: o.drag ?? 0, size: o.size, life: o.life, age: -(o.delay ?? 0), span: o.span ?? [0, sheet.frames - 1], opacity: o.opacity ?? 1, fadeIn: o.fadeIn ?? 0 });
   }
 
   update(dt: number) {
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i];
       p.age += dt;
+      if (p.age < 0) continue; // not started yet (delayed)
+      p.sprite.visible = true;
       const t = Math.min(1, p.age / p.life);
       if (t >= 1) {
         this.group.remove(p.sprite);
@@ -135,7 +143,7 @@ class Sprites {
       const f = Math.min(p.sheet.frames - 1, Math.round(p.span[0] + (p.span[1] - p.span[0]) * t));
       const map = p.sprite.material.map!;
       map.offset.set((f % p.sheet.cols) / p.sheet.cols, 1 - (Math.floor(f / p.sheet.cols) + 1) / p.sheet.rows);
-      p.sprite.material.opacity = p.opacity;
+      p.sprite.material.opacity = p.opacity * (p.fadeIn > 0 ? Math.min(1, p.age / p.fadeIn) : 1);
     }
   }
 
@@ -212,7 +220,7 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
 
   useEffect(() => moment('fireball', 'start'), []);
   useFrame((_, dtRaw) => {
-    const dt = Math.min(dtRaw, 0.05);
+    const dt = Math.min(dtRaw, 0.05) / FX_SLOW;
     const s = state.current;
     s.t += dt;
     sprites.update(dt);
@@ -243,7 +251,7 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
       if (s.t - s.lastPuff > (low ? 0.07 : 0.035)) {
         s.lastPuff = s.t;
         sprites.add(fire, { at: p.clone().add(randomDir().multiplyScalar(0.04)), size: [0.32, 0.18], life: 0.25, additive: true, span: [4, 10] });
-        sprites.add(smoke, { at: p.clone(), vel: new THREE.Vector3(0, 0.35, 0), drag: 1.5, size: [0.12, 0.4], life: 0.7, additive: false, span: [2, 14], opacity: 0.7 });
+        sprites.add(smoke, { at: p.clone(), vel: new THREE.Vector3(0, 0.35, 0), drag: 1.5, size: [0.12, 0.4], life: 0.7, additive: false, span: [2, 14], opacity: 0.7, delay: 0.06, fadeIn: 0.1 });
       }
       if (l) {
         l.position.copy(p);
@@ -259,7 +267,8 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
       sprites.add(fire, { at: c, size: [0.4, 1.5], life: 0.75, additive: true });
       sprites.add(fire, { at: c.clone().add(new THREE.Vector3(0.1, 0.1, 0)), size: [0.3, 1.1], life: 0.6, additive: true, span: [1, 14] });
       for (let k = 0; k < (low ? 2 : 4); k++)
-        sprites.add(smoke, { at: c.clone().add(randomDir().multiplyScalar(0.15)), vel: new THREE.Vector3(rand(-0.2, 0.2), rand(0.35, 0.6), rand(-0.2, 0.2)), drag: 0.8, size: [0.4, 1.2], life: rand(1.2, 1.6), additive: false, span: [3, 14], opacity: 0.85 });
+        // the smoke rolls out of the burst as it peaks, and covers the dying flames
+        sprites.add(smoke, { at: c.clone().add(randomDir().multiplyScalar(0.15)), vel: new THREE.Vector3(rand(-0.2, 0.2), rand(0.35, 0.6), rand(-0.2, 0.2)), drag: 0.8, size: [0.6, 1.3], life: rand(1.2, 1.6), additive: false, span: [4, 14], opacity: 0.85, delay: rand(0.22, 0.32), fadeIn: 0.25 });
       const sparks = glow();
       for (let k = 0; k < (low ? 10 : 26); k++) {
         const d = randomDir();
