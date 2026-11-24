@@ -157,3 +157,6 @@ export function clipForEvent(view: GameView, ev: GameEvent): { playerId: string;
       return null;
   }
 }
+
+/** Walking speed on the board, in squares per second; one walk cycle covers one square (style guide). */
+export const WALK_SPEED = 3.5;

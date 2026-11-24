@@ -3,7 +3,7 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { LOOPING, resolveClip, type Clip } from './animation';
+import { LOOPING, resolveClip, WALK_SPEED, type Clip } from './animation';
 import { loadedModels } from './modelCache';
 import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnvironment, preparePiece } from './modelPrep';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +96,8 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
     const name = resolveClip(Object.keys(actions), clip);
     const action = (prop && actions[`${name}@${prop}`]) || actions[name];
     if (!action) return;
+    // walk cycles last exactly one square at walk speed, so the feet don't skate
+    action.timeScale = name.startsWith('walk') ? action.getClip().duration * WALK_SPEED : 1;
     action.reset().fadeIn(0.2).play();
     if (!LOOPING.includes(name)) {
       // one-shots play once; death holds its last frame

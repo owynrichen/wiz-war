@@ -10,7 +10,7 @@ import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl, preloadModels } from './Model3D';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, wizardModel } from './pieceModels';
-import { clipForEvent, clipSeconds, type Clip } from './animation';
+import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
@@ -404,33 +404,72 @@ function Gem({ color, size = 0.12 }: { color: string; size?: number }) {
 /** Where each wizard is currently drawn (mid-glide), so the follow camera tracks the figure, not the square. */
 const livePos = new Map<string, THREE.Vector3>();
 
-const WALK_SPEED = 3.5; // squares per second
 const TELEPORT = 4; // jumps longer than this (teleports, portals) snap instead of gliding
 
 /** Moves a group smoothly to `to` at walking pace with a little hop per square; snaps for teleports and reduced motion. */
-function useGlide(to: [number, number, number], id?: string, onMoving?: (moving: boolean) => void) {
+const TURN_SPEED = 14; // radians per second
+const TURN_FIRST = 0.6; // turn on the spot until within this many radians of the step's direction, then walk
+
+/**
+ * Moves a wizard between squares (wiz-war-8ew.36): it slides along each step in turn at walk speed (the walk
+ * clip plays meanwhile; no hop), turning on the spot to face each step before setting off, and keeps facing
+ * that way when it stops. Steps that arrive while it is still walking queue up, so it follows the squares
+ * rather than cutting corners. Long jumps (teleports, portals) snap. `noTurn` slides without turning (pushed
+ * back by knockback). Returns the group to move and, inside it, the group to turn (the figure and anything it
+ * carries).
+ */
+function useGlide(to: [number, number, number], id?: string, onMoving?: (moving: boolean) => void, noTurn = false) {
   const ref = useRef<THREE.Group>(null);
+  const face = useRef<THREE.Group>(null);
   const wasMoving = useRef(false);
   const goal = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = useRef<THREE.Vector3 | null>(null);
+  const path = useRef<THREE.Vector3[]>([]);
+  const yaw = useRef(0);
+  const turnLock = useRef(noTurn);
+  turnLock.current = noTurn;
+  // each new goal is a step on the path, unless it is a long jump, which snaps
+  useEffect(() => {
+    const last = path.current.at(-1) ?? cur.current;
+    if (!last || reducedMotion || last.distanceTo(goal) > TELEPORT) {
+      path.current = [];
+      cur.current = goal.clone();
+    } else if (last.distanceTo(goal) > 1e-3) path.current.push(goal.clone());
+  }, [goal]);
   useFrame((_, dt) => {
     const g = ref.current;
     if (!g) return;
-    if (!cur.current || reducedMotion || cur.current.distanceTo(goal) > TELEPORT) cur.current = goal.clone();
+    cur.current ??= goal.clone();
     const c = cur.current;
-    const d = c.distanceTo(goal);
-    if (d > 1e-3) c.add(goal.clone().sub(c).multiplyScalar(Math.min(1, (WALK_SPEED * dt) / d)));
+    const next = path.current[0];
+    let moving = false;
+    if (next) {
+      const step = next.clone().sub(c);
+      const d = step.length();
+      // face the step (not for small shuffles within a square, or when pushed back)
+      let turning = false;
+      if (d > 0.3 && !turnLock.current) {
+        const want = Math.atan2(step.x, step.z);
+        const diff = Math.atan2(Math.sin(want - yaw.current), Math.cos(want - yaw.current));
+        yaw.current += Math.sign(diff) * Math.min(Math.abs(diff), TURN_SPEED * dt);
+        turning = Math.abs(diff) > TURN_FIRST;
+      }
+      if (!turning) c.add(step.multiplyScalar(Math.min(1, (WALK_SPEED * dt) / Math.max(d, 1e-6))));
+      if (c.distanceTo(next) < 1e-3) {
+        c.copy(next);
+        path.current.shift();
+      }
+      moving = true;
+    }
     g.position.copy(c);
-    // hop: rises and falls once per square travelled
-    g.position.y = d > 1e-3 ? Math.abs(Math.sin(d * Math.PI)) * 0.12 : 0;
+    if (face.current) face.current.rotation.y = yaw.current;
     if (id) livePos.set(id, c);
-    const moving = d > 1e-3;
     if (moving !== wasMoving.current) {
       wasMoving.current = moving;
       onMoving?.(moving);
     }
   });
-  return ref;
+  return { ref, face };
 }
 
 function Wizard({
@@ -459,24 +498,37 @@ function Wizard({
   const { handlers, tip } = useHover(label, highlighted);
   const [moving, setMoving] = useState(false);
   const [walkStart, setWalkStart] = useState(0);
-  const ref = useGlide([p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5], pid, (m) => {
-    setMoving(m);
-    setWalkStart(performance.now());
-  });
+  const { ref, face } = useGlide(
+    [p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5],
+    pid,
+    (m) => {
+      setMoving(m);
+      setWalkStart(performance.now());
+    },
+    action?.clip === 'knockback',
+  );
   // one-shot actions (cast, punch, hit...) win over walking, which wins over idle
   const clip: Clip = action?.clip ?? (moving ? (carried ? 'walk-carrying' : 'walk') : 'idle');
   const started = action?.started ?? walkStart;
   return (
     <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
-      <Model
-        {...wizardModel(view, p)}
-        clip={clip}
-        fallback={
-          <StandInAnimator clip={clip} started={started}>
-            <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
-          </StandInAnimator>
-        }
-      />
+      <group ref={face}>
+        <Model
+          {...wizardModel(view, p)}
+          clip={clip}
+          fallback={
+            <StandInAnimator clip={clip} started={started}>
+              <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
+            </StandInAnimator>
+          }
+        />
+        {carriedModel && (
+          // the treasure rides on the wizard's back
+          <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]} scale={0.5}>
+            <Model {...carriedModel} fallback={<Chest color={carriedModel.tint} />} />
+          </group>
+        )}
+      </group>
       {active && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[0.3, 0.34, 40]} />
@@ -485,12 +537,6 @@ function Wizard({
       )}
       {highlighted && <Pulse radius={0.4} />}
       {p.stun > 0 && <StunStars />}
-      {carriedModel && (
-        // the treasure rides on the wizard's back
-        <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]} scale={0.5}>
-          <Model {...carriedModel} fallback={<Chest color={carriedModel.tint} />} />
-        </group>
-      )}
       {tip}
     </group>
   );

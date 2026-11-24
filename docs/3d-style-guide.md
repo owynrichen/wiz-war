@@ -245,7 +245,10 @@ lives in `data/art/clips.json`, which both the game and the model check read.
   2.2 s; loops cycle cleanly. Blend time is 0.2 s.
 - **No root motion:** the game moves the piece between squares, so clips
   animate in place. One `walk` cycle covers one square at 3.5 squares a
-  second.
+  second (the game scales the walk clips to match). The game slides the
+  figure along each step in turn (no hop), first turning it on the spot to
+  face the step, and it keeps facing that way when it stops. Knockback slides
+  it back without turning; teleports and portals snap.
 - **What triggers each clip:** game events. Movement plays `walk` or
   `walk-carrying`; a punch plays `punch`; casting plays `cast`, `cast-target`,
   `counterspell` or `dispel`; items play `weapon-attack`, `throw` or
