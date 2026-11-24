@@ -117,6 +117,13 @@ class Sprites {
     // smoke draws over fire: it swallows the flames as they die down, instead of the flames shining through it
     sprite.renderOrder = o.additive ? 2 : 3;
     sprite.visible = !o.delay;
+    // placed at once: a sprite added after this frame's update would otherwise be drawn for one frame at the
+    // effect's origin (the floor) at full size, flickering as a flame on the ground
+    const span = o.span ?? [0, sheet.frames - 1];
+    sprite.position.copy(o.at);
+    sprite.scale.setScalar(o.size[0]);
+    map.offset.set((span[0] % sheet.cols) / sheet.cols, 1 - (Math.floor(span[0] / sheet.cols) + 1) / sheet.rows);
+    mat.opacity = o.fadeIn ? 0 : (o.opacity ?? 1);
     this.group.add(sprite);
     this.parts.push({ sprite, sheet, pos: o.at.clone(), vel: o.vel?.clone() ?? new THREE.Vector3(), gravity: o.gravity ?? 0, drag: o.drag ?? 0, size: o.size, life: o.life, age: -(o.delay ?? 0), span: o.span ?? [0, sheet.frames - 1], opacity: o.opacity ?? 1, fadeIn: o.fadeIn ?? 0 });
   }
