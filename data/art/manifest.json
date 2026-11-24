@@ -1718,8 +1718,13 @@
       "image": null,
       "model": "assets/models/table.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Carved oak table with baked grain, scaled to fit the board (wiz-war-8ew.33)."
+      },
       "rev": "4cfeeb05de"
     },
     {
@@ -1728,8 +1733,13 @@
       "image": null,
       "model": "assets/models/die.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Ivory d4 that lands showing the rolled number (wiz-war-8ew.33)."
+      },
       "rev": "b19579511d"
     },
     {
@@ -1738,8 +1748,13 @@
       "image": null,
       "model": "assets/models/life-dial.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wooden dial, team ring, pointer turns to life (wiz-war-8ew.33)."
+      },
       "rev": "428661a50f"
     },
     {
