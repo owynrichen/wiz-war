@@ -72,21 +72,32 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
   // held from mount: once this model counts as loaded, the parent stops passing the stand-in
   const [fadeFrom] = useState(() => (reducedMotion ? undefined : standIn));
   const fading = fadeFrom !== undefined;
-  const fade = useRef({ t: 0, done: !fading });
+  const fade = useRef<{ t: number; model: Fader | null; standIn: Fader | null } | null>(null);
   const standInRef = useRef<THREE.Group>(null);
   useLayoutEffect(() => {
     loadedModels.add(url);
-    if (fading) setOpacity(object, 0);
+    if (!fading) return;
+    fade.current = { t: 0, model: new Fader(object), standIn: null };
+    fade.current.model!.set(0);
+    return () => {
+      // unmounted mid-fade: hand the real materials back
+      fade.current?.model?.end();
+      fade.current?.standIn?.end();
+      fade.current = null;
+    };
   }, [url, object, fading]);
   useFrame((_, dt) => {
     const f = fade.current;
-    if (f.done) return;
+    if (!f) return;
+    if (!f.standIn && standInRef.current) f.standIn = new Fader(standInRef.current);
     f.t = Math.min(1, f.t + dt / FADE_SECONDS);
-    setOpacity(object, f.t);
-    if (standInRef.current) setOpacity(standInRef.current, 1 - f.t);
+    f.model?.set(f.t);
+    f.standIn?.set(1 - f.t);
     if (f.t >= 1) {
-      f.done = true;
+      f.model?.end();
+      f.standIn?.end();
       if (standInRef.current) standInRef.current.visible = false;
+      fade.current = null;
     }
   });
   const { actions, ref } = useAnimations(animations, object);
@@ -115,31 +126,44 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
 }
 
 const FADE_SECONDS = 0.4;
-/** Each material's own opacity and transparency, saved before a fade first touches it. */
-const original = new WeakMap<THREE.Material, { opacity: number; transparent: boolean; depthWrite: boolean }>();
+/**
+ * Fades one copy of a model (or a stand-in): while fading, each of its meshes draws with its own transparent
+ * copy of its material, so copies that share materials (every wizard shares the robe, skin, gold...) never fade
+ * or snap each other; end() hands the real materials back. Only the opacity is faded; colours set on the real
+ * materials before the fade (team tint, glow) are copied over.
+ */
+class Fader {
+  private meshes: { mesh: THREE.Mesh; real: THREE.Material | THREE.Material[]; fades: THREE.Material[]; opacity: number[] }[] = [];
 
-/** Fade every material under `root` to `k` of its own opacity (1 restores it exactly). Materials can be shared
- * between copies of a model, but copies that load together fade together, and later copies don't fade. */
-function setOpacity(root: THREE.Object3D, k: number) {
-  root.traverse((n) => {
-    const mesh = n as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-      if (!original.has(m)) original.set(m, { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite });
-      const o = original.get(m)!;
-      if (k >= 1) {
-        Object.assign(m, o);
-        original.delete(m);
-        // three.js compiles opaque materials to ignore opacity: switching transparency needs a recompile
-        m.needsUpdate = true;
-      } else {
-        if (!m.transparent) m.needsUpdate = true;
-        m.transparent = true;
-        m.depthWrite = false;
-        m.opacity = o.opacity * k;
-      }
+  constructor(root: THREE.Object3D) {
+    root.traverse((n) => {
+      const mesh = n as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const real = mesh.material;
+      const list = Array.isArray(real) ? real : [real];
+      const fades = list.map((m) => {
+        const c = m.clone();
+        c.userData = m.userData; // keep its references (base colours), which clone() would flatten
+        c.transparent = true;
+        c.depthWrite = false;
+        return c;
+      });
+      mesh.material = Array.isArray(real) ? fades : fades[0];
+      this.meshes.push({ mesh, real, fades, opacity: list.map((m) => m.opacity) });
+    });
+  }
+
+  set(k: number) {
+    for (const { fades, opacity } of this.meshes) fades.forEach((m, i) => (m.opacity = opacity[i] * k));
+  }
+
+  end() {
+    for (const { mesh, real, fades } of this.meshes) {
+      mesh.material = real;
+      fades.forEach((m) => m.dispose());
     }
-  });
+    this.meshes = [];
+  }
 }
 
 /** Start loading a model file in the background (same loader settings as above, so it shares the cache). */
