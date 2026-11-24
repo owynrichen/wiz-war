@@ -114,7 +114,7 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
   );
 }
 
-const FADE_SECONDS = 0.25;
+const FADE_SECONDS = 0.4;
 /** Each material's own opacity and transparency, saved before a fade first touches it. */
 const original = new WeakMap<THREE.Material, { opacity: number; transparent: boolean; depthWrite: boolean }>();
 
@@ -130,7 +130,10 @@ function setOpacity(root: THREE.Object3D, k: number) {
       if (k >= 1) {
         Object.assign(m, o);
         original.delete(m);
+        // three.js compiles opaque materials to ignore opacity: switching transparency needs a recompile
+        m.needsUpdate = true;
       } else {
+        if (!m.transparent) m.needsUpdate = true;
         m.transparent = true;
         m.depthWrite = false;
         m.opacity = o.opacity * k;
