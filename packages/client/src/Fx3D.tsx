@@ -216,6 +216,8 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
   const TRAVEL = reducedMotion ? 0 : THREE.MathUtils.clamp(dist / 7, 0.35, 0.9);
   const AFTER = 1.6;
   const low = fxQuality.low;
+  const GLOW = low ? 0 : 0.7;
+  const LIFT = new THREE.Vector3(0, 0.3, 0);
   const at = (u: number) => a.clone().lerp(b, u).add(new THREE.Vector3(0, Math.sin(Math.PI * u) * Math.min(1.2, dist * 0.18), 0));
 
   useEffect(() => moment('fireball', 'start'), []);
@@ -232,8 +234,9 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
         sprites.add(fire, { at: a.clone().add(randomDir().multiplyScalar(0.06)), size: [0.1, 0.3], life: 0.3, additive: true, span: [3, 8] });
       }
       if (l) {
-        l.position.copy(a);
-        l.intensity = 3 * (s.t / CHARGE);
+        // a soft glow only: a bright light this low pools on the floor and reads as fire on the ground
+        l.position.copy(a).add(LIFT);
+        l.intensity = GLOW * (s.t / CHARGE);
       }
     }
     // 2. travel: the core arcs over, trailing fire and smoke
@@ -254,8 +257,8 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
         sprites.add(smoke, { at: p.clone(), vel: new THREE.Vector3(0, 0.35, 0), drag: 1.5, size: [0.12, 0.4], life: 0.7, additive: false, span: [2, 14], opacity: 0.7, delay: 0.06, fadeIn: 0.1 });
       }
       if (l) {
-        l.position.copy(p);
-        l.intensity = 4;
+        l.position.copy(p).add(LIFT);
+        l.intensity = GLOW * (1 + 0.6 * u);
       }
     }
     // 3. impact
