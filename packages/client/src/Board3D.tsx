@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
-import { Model, modelUrl } from './Model3D';
+import { Model, modelUrl, preloadModels } from './Model3D';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, wizardModel } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
@@ -1209,6 +1209,9 @@ class WebGLBoundary extends Component<{ onError: (why: string) => void; children
 export default function Board3D(props: Props) {
   const [failure, setFailure] = useState<string | null>(null);
   const [lost, setLost] = useState(false);
+  // fetch every model in the background as the board opens, so pieces (and forms, items, effects that turn up
+  // mid-game) show their model rather than a stand-in
+  useEffect(() => preloadModels(), []);
   const fallback = (why: string) => (
     <div className="board3d-fallback">
       <div className="notice small" role="status">

@@ -1,17 +1,19 @@
 // glTF loader and animation player (wiz-war-8ew.2): a separate chunk, loaded only once a real model exists.
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { LOOPING, resolveClip, type Clip } from './animation';
+import { loadedModels } from './modelCache';
 import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnvironment, preparePiece } from './modelPrep';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** swing: target angle (radians) for a node named "hinge" (doors); dial: the same for a node named "pointer"
  * (the life dial); sealed: grows in a node named "seal";
  * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy";
- * ghost: see-through, with this opacity. */
-export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage, ghost, dial }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number }) {
+ * ghost: see-through, with this opacity;
+ * standIn: the stand-in that was showing while this loaded: it fades out as the model fades in (wiz-war-8ew.34). */
+export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage, ghost, dial, standIn }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number; standIn?: ReactNode }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
@@ -66,6 +68,27 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
       seal.visible = grow.s > 0.01;
     }
   });
+  // crossfade from the stand-in: the model's materials fade up from clear while the stand-in fades away
+  // held from mount: once this model counts as loaded, the parent stops passing the stand-in
+  const [fadeFrom] = useState(() => (reducedMotion ? undefined : standIn));
+  const fading = fadeFrom !== undefined;
+  const fade = useRef({ t: 0, done: !fading });
+  const standInRef = useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    loadedModels.add(url);
+    if (fading) setOpacity(object, 0);
+  }, [url, object, fading]);
+  useFrame((_, dt) => {
+    const f = fade.current;
+    if (f.done) return;
+    f.t = Math.min(1, f.t + dt / FADE_SECONDS);
+    setOpacity(object, f.t);
+    if (standInRef.current) setOpacity(standInRef.current, 1 - f.t);
+    if (f.t >= 1) {
+      f.done = true;
+      if (standInRef.current) standInRef.current.visible = false;
+    }
+  });
   const { actions, ref } = useAnimations(animations, object);
   // the held prop (wizard kit), whose clip variants (<clip>@<prop>) win over the plain clip
   const prop = partsKey.split('|').find((p) => p.startsWith('prop-'))?.slice('prop-'.length);
@@ -81,5 +104,40 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
     }
     return () => void action.fadeOut(0.2);
   }, [actions, clip, prop]);
-  return <primitive ref={ref} object={object} />;
+  return (
+    <>
+      <primitive ref={ref} object={object} />
+      {fading && <group ref={standInRef}>{fadeFrom}</group>}
+    </>
+  );
+}
+
+const FADE_SECONDS = 0.25;
+/** Each material's own opacity and transparency, saved before a fade first touches it. */
+const original = new WeakMap<THREE.Material, { opacity: number; transparent: boolean; depthWrite: boolean }>();
+
+/** Fade every material under `root` to `k` of its own opacity (1 restores it exactly). Materials can be shared
+ * between copies of a model, but copies that load together fade together, and later copies don't fade. */
+function setOpacity(root: THREE.Object3D, k: number) {
+  root.traverse((n) => {
+    const mesh = n as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!original.has(m)) original.set(m, { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite });
+      const o = original.get(m)!;
+      if (k >= 1) {
+        Object.assign(m, o);
+        original.delete(m);
+      } else {
+        m.transparent = true;
+        m.depthWrite = false;
+        m.opacity = o.opacity * k;
+      }
+    }
+  });
+}
+
+/** Start loading a model file in the background (same loader settings as above, so it shares the cache). */
+export function preloadModel(url: string): void {
+  useGLTF.preload(url, false, true);
 }

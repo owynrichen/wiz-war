@@ -4,8 +4,9 @@
 // clips named idle/walk/cast/hit/death, materials named "team" take the owning player's colour, and
 // materials named "sector-glow" take the sector's glow colour ("sector-glow-a"/"-b": the front and back faces'
 // sectors), drawn additively as light.
-import { Component, lazy, Suspense, type ReactNode } from 'react';
-import { artFor, artUrl } from '@wizwar/engine';
+import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { ART_MANIFEST, artFor, artUrl } from '@wizwar/engine';
+import { loadedModels } from './modelCache';
 
 const Gltf = lazy(() => import('./Gltf'));
 const GltfInstances = lazy(() => import('./GltfInstances'));
@@ -38,13 +39,15 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 /** A modeled piece, or its procedural stand-in until a model is available. */
 export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, sealed, stage, ghost, dial }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number }) {
   const url = modelUrl(id);
+  // the stand-in shows while the model loads; when the model arrives it fades in over the stand-in
+  const [waited] = useState(() => !!url && !loadedModels.has(url));
   if (!url) return <>{fallback}</>;
   return (
     <ModelBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
         {/* keyed by model: switching models (a wizard transforming) must start a fresh animation player, or
             the old model's cached clips and bone bindings play on the new skeleton and distort it */}
-        <Gltf key={url} url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} dial={dial} />
+        <Gltf key={url} url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} dial={dial} standIn={waited && !loadedModels.has(url) ? fallback : undefined} />
       </Suspense>
     </ModelBoundary>
   );
@@ -61,4 +64,12 @@ export function ModelInstances({ id, items, fallback }: { id: string; items: Ins
       </Suspense>
     </ModelBoundary>
   );
+}
+
+/** Start loading these models in the background (by manifest id; all models when omitted), so pieces show their
+ * model rather than a stand-in when they first appear. */
+export function preloadModels(ids?: string[]): void {
+  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model').map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
+  if (!urls.length) return;
+  void import('./Gltf').then((m) => urls.forEach((u) => m.preloadModel(u)));
 }

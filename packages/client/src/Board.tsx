@@ -1,5 +1,5 @@
 import { artFor, artUrl, CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 export const CELL = 64;
 
@@ -73,10 +73,29 @@ function edgeLine(key: string) {
  * or the fallback shape while there's no model or it's still rendering. */
 function ModelImage({ id, spec, cx, cy, w, rotate = 0, fallback }: { id: string | null; spec: TopDownSpec; cx: number; cy: number; w: number; rotate?: number; fallback: ReactNode }) {
   const src = useTopDown(id, spec);
-  return src ? (
-    <image href={src} x={cx - w / 2} y={cy - w / 2} width={w} height={w} className="model-img" transform={rotate ? `rotate(${rotate} ${cx} ${cy})` : undefined} />
-  ) : (
-    <>{fallback}</>
+  // a render that arrives after the stand-in was drawn crossfades over it (wiz-war-8ew.34); one that is ready
+  // at once just appears
+  const [waited] = useState(() => !src);
+  const [faded, setFaded] = useState(false);
+  if (!src) return <>{fallback}</>;
+  const crossfade = waited && !faded;
+  return (
+    <>
+      {crossfade && (
+        <g className="model-fade-out" onAnimationEnd={() => setFaded(true)}>
+          {fallback}
+        </g>
+      )}
+      <image
+        href={src}
+        x={cx - w / 2}
+        y={cy - w / 2}
+        width={w}
+        height={w}
+        className={`model-img${waited ? ' model-fade-in' : ''}`}
+        transform={rotate ? `rotate(${rotate} ${cx} ${cy})` : undefined}
+      />
+    </>
   );
 }
 

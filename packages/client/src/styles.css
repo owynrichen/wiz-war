@@ -970,3 +970,24 @@ label.file input {
   position: relative;
   flex: none;
 }
+
+/* 2D board: a piece's top-down model render crossfades over its stand-in when it arrives (wiz-war-8ew.34) */
+.model-fade-in {
+  animation: model-fade-in 0.25s ease-out both;
+}
+.model-fade-out {
+  animation: model-fade-out 0.25s ease-in both;
+  pointer-events: none;
+}
+@keyframes model-fade-in {
+  from { opacity: 0; }
+}
+@keyframes model-fade-out {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-fade-in,
+  .model-fade-out {
+    animation-duration: 0.01s;
+  }
+}
