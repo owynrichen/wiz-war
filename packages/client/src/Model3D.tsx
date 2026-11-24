@@ -36,7 +36,7 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 }
 
 /** A modeled piece, or its procedural stand-in until a model is available. */
-export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, sealed, stage, ghost }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number }) {
+export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, sealed, stage, ghost, dial }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number }) {
   const url = modelUrl(id);
   if (!url) return <>{fallback}</>;
   return (
@@ -44,7 +44,7 @@ export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, s
       <Suspense fallback={fallback}>
         {/* keyed by model: switching models (a wizard transforming) must start a fresh animation player, or
             the old model's cached clips and bone bindings play on the new skeleton and distort it */}
-        <Gltf key={url} url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} />
+        <Gltf key={url} url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} dial={dial} />
       </Suspense>
     </ModelBoundary>
   );

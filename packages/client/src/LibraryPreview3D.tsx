@@ -74,13 +74,16 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
     if (piece === 'portal') return <Portal color={portalColor(portal)} />;
     if (piece === 'rubble') return <Rubble horizontal />;
     if (piece === 'life-dial') return <LifeDial life={12} color={tint} name="Player" position={[0, 0, 0]} rotation={0} />;
-    if (piece === 'die')
-      return (
+    if (piece === 'die') {
+      const tetra = (
         <mesh position={[0, 0.16, 0]} rotation={[0.6, 0.4, 0]} castShadow>
           <tetrahedronGeometry args={[0.2]} />
           <meshStandardMaterial color="#f2e6c9" roughness={0.45} />
         </mesh>
       );
+      // resting on a face, as it lands after a roll
+      return modelUrl('die') ? <group position={[0, 0.06, 0]}><Model id="die" fallback={tetra} /></group> : tetra;
+    }
     if (piece === 'wall-of-fire') return <FlameSheet length={1.1} horizontal />;
     if (piece === 'stun') return <group position={[0, -0.6, 0]}><StunStars /></group>;
     if (piece === 'table')
@@ -95,7 +98,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // printed walls pick their own damage model and sector glows
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap')) return standIn;
+  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap' || piece === 'life-dial' || piece === 'die')) return standIn;
   if (model && ITEM_GLOW[model])
     return (
       <>

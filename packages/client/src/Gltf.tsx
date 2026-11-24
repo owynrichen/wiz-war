@@ -7,10 +7,11 @@ import { LOOPING, resolveClip, type Clip } from './animation';
 import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnvironment, preparePiece } from './modelPrep';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** swing: target angle (radians) for a node named "hinge" (doors); sealed: grows in a node named "seal";
+/** swing: target angle (radians) for a node named "hinge" (doors); dial: the same for a node named "pointer"
+ * (the life dial); sealed: grows in a node named "seal";
  * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy";
  * ghost: see-through, with this opacity. */
-export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage, ghost }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number }) {
+export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage, ghost, dial }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
@@ -42,10 +43,13 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
       if (m?.name === 'portal-energy' && m.map && !spin.includes(m.map)) spin.push(m.map);
       if (m?.name === 'wall-energy' && !energy.includes(m)) energy.push(m);
     });
-    return { hinge: object.getObjectByName('hinge'), seal, base, grow, spin, energy };
+    const pointer = object.getObjectByName('pointer');
+    // starts at its value, so a dial that loads mid-game doesn't sweep round from zero
+    if (pointer && dial !== undefined) pointer.rotation.y = dial;
+    return { hinge: object.getObjectByName('hinge'), pointer, seal, base, grow, spin, energy };
   }, [object]);
   useFrame(({ clock }, dt) => {
-    const { hinge, seal, base, grow, spin, energy } = driven;
+    const { hinge, pointer, seal, base, grow, spin, energy } = driven;
     if (!reducedMotion) for (const t of spin) t.rotation -= dt * 1.6;
     if (energy.length) {
       // a damaged created wall dims with each crack, and flickers once badly cracked
@@ -55,6 +59,7 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
     }
     const k = reducedMotion ? 1 : Math.min(1, dt * 6);
     if (hinge) hinge.rotation.y += ((swing ?? 0) - hinge.rotation.y) * k;
+    if (pointer && dial !== undefined) pointer.rotation.y += (dial - pointer.rotation.y) * Math.min(1, k * 0.8);
     if (seal) {
       grow.s += ((sealed ? 1 : 0) - grow.s) * k;
       seal.scale.copy(base).multiplyScalar(Math.max(grow.s, 1e-4));

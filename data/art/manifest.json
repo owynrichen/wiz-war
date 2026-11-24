@@ -1716,28 +1716,31 @@
       "id": "table",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/table.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4cfeeb05de"
     },
     {
       "id": "die",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/die.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b19579511d"
     },
     {
       "id": "life-dial",
       "kind": "model",
       "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "model": "assets/models/life-dial.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "428661a50f"
     },
     {
       "id": "item-large-rock",

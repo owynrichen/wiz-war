@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
 import { Label } from './Label3D';
-import { Model } from './Model3D';
+import { Model, modelUrl } from './Model3D';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -46,22 +46,28 @@ function woodTexture(): THREE.Texture {
   return t;
 }
 
+const TABLE_SIZE = 36;
+
 export function Table({ width, height }: { width: number; height: number }) {
   const tex = useMemo(() => {
     const t = woodTexture();
     t.repeat.set((width + 10) / 6, (height + 10) / 6);
     return t;
   }, [width, height]);
+  // the table model (tools/blender/tabletop.py) is TABLE_SIZE squares across, top at its origin: centred under
+  // the board, grown for boards too big for it, and set just below the board like the stand-in
+  const fit = Math.max(1, (Math.max(width, height) + 10) / TABLE_SIZE);
+  const standIn = (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[width / 2, -0.1, height / 2]} receiveShadow>
+      <planeGeometry args={[width + 10, height + 10]} />
+      <meshStandardMaterial map={tex} roughness={0.75} />
+    </mesh>
+  );
+  if (!modelUrl('table')) return standIn;
   return (
-    <Model
-      id="table"
-      fallback={
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[width / 2, -0.1, height / 2]} receiveShadow>
-          <planeGeometry args={[width + 10, height + 10]} />
-          <meshStandardMaterial map={tex} roughness={0.75} />
-        </mesh>
-      }
-    />
+    <group position={[width / 2, -0.1, height / 2]} scale={fit}>
+      <Model id="table" fallback={<group scale={1 / fit} position={[-width / 2, 0.1, -height / 2]}>{standIn}</group>} />
+    </group>
   );
 }
 
@@ -100,22 +106,44 @@ interface Throw {
   from: THREE.Vector3;
 }
 
+/** The d4 model's corners (tools/blender/tabletop.py), in model space: it rests on the face opposite corner 1,
+ * which points straight up; corner k is numbered k + 1. */
+const D4_CORNERS = [
+  [0, 1, 0],
+  [0.91068, -0.33333, 0.24402],
+  [-0.24402, -0.33333, -0.91068],
+  [-0.66667, -0.33333, 0.66667],
+].map(([x, y, z]) => new THREE.Vector3(x, y, z));
+/** Height of the d4's centre when resting on a face. */
+const DIE_REST = 0.06;
+
+/** The die's resting turn for a roll: a half turn about the axis between corner 1 and the rolled corner swaps
+ * them (a symmetry of the tetrahedron), so the rolled number's corner points up and a face stays flat down. */
+function dieLanding(value: number): THREE.Quaternion {
+  const k = Math.min(4, Math.max(1, Math.round(value))) - 1;
+  if (k === 0) return new THREE.Quaternion();
+  const axis = D4_CORNERS[0].clone().add(D4_CORNERS[k]).normalize();
+  return new THREE.Quaternion().setFromAxisAngle(axis, Math.PI);
+}
+
 /** A d4 thrown onto the table next to the roller, tumbling then settling with its result shown. */
 function Die({ t, done }: { t: Throw; done: () => void }) {
   const ref = useRef<THREE.Group>(null);
   const start = useRef<number | null>(null);
   const spin = useMemo(() => new THREE.Vector3(7 + (t.id % 3), 5, 9 - (t.id % 4)), [t.id]);
   const [settled, setSettled] = useState(reducedMotion);
+  const landing = useMemo(() => dieLanding(t.value), [t.value]);
   useFrame(({ clock }) => {
     const g = ref.current;
     if (!g) return;
     start.current ??= clock.elapsedTime;
     const age = clock.elapsedTime - start.current;
     const roll = reducedMotion ? 1 : Math.min(1, age / 0.9);
-    // arc from above the roller, bouncing to a stop half a square away
-    g.position.set(t.from.x + roll * 0.6, 0.12 + Math.abs(Math.sin(roll * Math.PI * 2.5)) * (1 - roll) * 0.9, t.from.z + roll * 0.4);
+    // arc from above the roller, bouncing to a stop half a square away, flat on a face with the rolled number's
+    // corner on top
+    g.position.set(t.from.x + roll * 0.6, DIE_REST + Math.abs(Math.sin(roll * Math.PI * 2.5)) * (1 - roll) * 0.9, t.from.z + roll * 0.4);
     const slow = 1 - roll;
-    g.rotation.set(spin.x * slow, spin.y * slow, spin.z * slow);
+    g.quaternion.setFromEuler(new THREE.Euler(spin.x * slow, spin.y * slow, spin.z * slow)).multiply(landing);
     if (roll >= 1 && !settled) setSettled(true);
     if (age > 2.6) done();
   });
@@ -163,6 +191,9 @@ export function Dice({ view, posOf }: { view: GameView; posOf: (pid: string) => 
 // ---------------------------------------------------------------------------
 // Life dials
 
+/** The life dial model's pointer angle for a life total: 0-20 round the face, anticlockwise from the back. */
+const dialAngle = (life: number) => (Math.max(0, Math.min(life, 20)) / 21) * Math.PI * 2;
+
 export function LifeDial({ life, color, name, position, rotation }: { life: number; color: string; name: string; position: [number, number, number]; rotation: number }) {
   const ref = useRef<THREE.Group>(null);
   const goal = (Math.max(0, Math.min(life, 20)) / 20) * Math.PI * 2;
@@ -177,6 +208,7 @@ export function LifeDial({ life, color, name, position, rotation }: { life: numb
       <Model
         id="life-dial"
         tint={color}
+        dial={dialAngle(life)}
         fallback={
           <group>
             <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
