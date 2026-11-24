@@ -177,7 +177,8 @@ export function wallMaterials() {
 export { sectorGlowAt, wallModelId, wallSideGlows, type WallSpot } from './pieceModels';
 import { doorSwing, sectorGlowAt, wallModelId, wallSideGlows, type WallSpot } from './pieceModels';
 
-export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
+/** The procedural printed walls (instanced): used when there is no wall model, and while it loads. */
+function StandInWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
   const mats = wallMaterials();
   const body = useRef<THREE.InstancedMesh>(null);
   const glow = useRef<THREE.InstancedMesh>(null);
@@ -203,33 +204,7 @@ export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board
       r.computeBoundingSphere();
     }
   }, [walls, board]);
-  const geom = useMemo(() => {
-    const g = new THREE.BoxGeometry(len, WALL_H, WALL_T);
-    // bevel-ish top: scale the texture so blocks keep their proportions on long faces
-    g.scale(1, 1, 1);
-    return g;
-  }, [len]);
-  // with models: walls grouped by damage model, each group instanced (one draw call per model part)
-  const groups = useMemo(() => {
-    const out = new Map<string, Instance[]>();
-    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
-    for (const w of walls) {
-      const damaged = wallModelId(w.cracks, w.maxCracks);
-      const id = modelUrl(damaged) ? damaged : 'wall';
-      const [front, back] = wallSideGlows(board, w);
-      const matrix = new THREE.Matrix4().compose(new THREE.Vector3(w.center[0], 0, w.center[2]), w.horizontal ? new THREE.Quaternion() : turn, new THREE.Vector3(1, 1, 1));
-      out.set(id, [...(out.get(id) ?? []), { matrix, front, back }]);
-    }
-    return [...out];
-  }, [walls, board]);
-  if (modelUrl('wall'))
-    return (
-      <group>
-        {groups.map(([id, items]) => (
-          <ModelInstances key={id} id={id} items={items} fallback={null} />
-        ))}
-      </group>
-    );
+  const geom = useMemo(() => new THREE.BoxGeometry(len, WALL_H, WALL_T), [len]);
   const n = Math.max(1, walls.length);
   return (
     <group>
@@ -239,6 +214,34 @@ export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board
         <boxGeometry args={[len * 0.96, 0.04, WALL_T + 0.05]} />
         <meshBasicMaterial toneMapped={false} transparent opacity={0.55} />
       </instancedMesh>
+    </group>
+  );
+}
+
+export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
+  // with models: walls grouped by damage model, each group instanced (one draw call per model part); each
+  // group shows its procedural walls until its model has loaded
+  const groups = useMemo(() => {
+    const out = new Map<string, { items: Instance[]; spots: WallSpot[] }>();
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+    for (const w of walls) {
+      const damaged = wallModelId(w.cracks, w.maxCracks);
+      const id = modelUrl(damaged) ? damaged : 'wall';
+      const [front, back] = wallSideGlows(board, w);
+      const matrix = new THREE.Matrix4().compose(new THREE.Vector3(w.center[0], 0, w.center[2]), w.horizontal ? new THREE.Quaternion() : turn, new THREE.Vector3(1, 1, 1));
+      const g = out.get(id) ?? { items: [], spots: [] };
+      g.items.push({ matrix, front, back });
+      g.spots.push(w);
+      out.set(id, g);
+    }
+    return [...out];
+  }, [walls, board]);
+  if (!modelUrl('wall')) return <StandInWalls walls={walls} board={board} />;
+  return (
+    <group>
+      {groups.map(([id, g]) => (
+        <ModelInstances key={id} id={id} items={g.items} fallback={<StandInWalls walls={g.spots} board={board} />} />
+      ))}
     </group>
   );
 }
@@ -264,7 +267,8 @@ function pillarGeometry() {
   );
 }
 
-export function Columns({ points }: { points: [number, number][] }) {
+/** The procedural pillars (instanced): used when there is no column model, and while it loads. */
+function StandInColumns({ points }: { points: [number, number][] }) {
   const mats = wallMaterials();
   const ref = useRef<THREE.InstancedMesh>(null);
   const geom = useMemo(pillarGeometry, []);
@@ -277,6 +281,10 @@ export function Columns({ points }: { points: [number, number][] }) {
     r.instanceMatrix.needsUpdate = true;
     r.computeBoundingSphere();
   }, [points]);
+  return <instancedMesh ref={ref} args={[geom, mats.stone, Math.max(1, points.length)]} castShadow receiveShadow />;
+}
+
+export function Columns({ points }: { points: [number, number][] }) {
   // with the model: one instanced draw per part, each post turned by a fixed quarter turn for variety
   const items = useMemo<Instance[]>(
     () =>
@@ -287,8 +295,8 @@ export function Columns({ points }: { points: [number, number][] }) {
       })),
     [points],
   );
-  if (modelUrl('column')) return <ModelInstances id="column" items={items} fallback={null} />;
-  return <instancedMesh ref={ref} args={[geom, mats.stone, Math.max(1, points.length)]} castShadow receiveShadow />;
+  const standIn = <StandInColumns points={points} />;
+  return modelUrl('column') ? <ModelInstances id="column" items={items} fallback={standIn} /> : standIn;
 }
 
 // ---------------------------------------------------------------------------
