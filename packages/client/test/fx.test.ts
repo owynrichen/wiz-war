@@ -13,7 +13,7 @@ describe('3D spell effects', () => {
   const next = () => ++n;
   it('matches school-prefixed card ids to their effects', () => {
     const v = view();
-    expect(fxFor(v, cast('elemental-fireball', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'bolt', color: '#ff6d00' });
+    expect(fxFor(v, cast('elemental-fireball', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'fireball' }); // the painted fireball (wiz-war-txh.1); the old bolt plays only without its assets
     expect(fxFor(v, cast('elemental-lightning-bolt', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'lightning' });
     expect(fxFor(v, cast('elemental-fire-darts', { kind: 'wizard', playerId: 'p1' }), next)).toHaveLength(3);
     expect(fxFor(v, cast('mentalism-psychic-storm', { kind: 'none' }), next)[0]).toMatchObject({ kind: 'ring', radius: 2.5 });

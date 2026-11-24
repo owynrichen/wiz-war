@@ -259,6 +259,25 @@ lives in `data/art/clips.json`, which both the game and the model check read.
   judged in play now.
 - **Reduced motion:** the game shows each state's end pose without movement.
 
+## Effects
+
+Spell effects follow `specs/003-special-effects/spec.md` (wiz-war-txh). In short:
+
+- **Mixed media.** Solid things (rocks, shards, bolts, the fireball's core) are small modelled meshes in the
+  miniatures' style. Soft things (fire, smoke, dust, mist, splashes, glows) are painted flipbooks: sprite
+  sheets of 4 x 4 frames, 256 px each, rendered in Blender by `tools/blender/fx_*.py` and run through a
+  Kuwahara (oil paint) filter, so they read as brushwork rather than renders. Additive sheets (fire, glows)
+  are light on black; smoke-like sheets use straight alpha. Sheets ship as WebP in `assets/fx/`, listed in the
+  art manifest as `kind: "fx"`.
+- **Dramatic but readable.** Big spells wind up on the caster, travel, and hit with a flash of light (a point
+  light that lights nearby pieces), sparks, lingering smoke and a short camera shake; the squares involved are
+  clear again within about a second.
+- **Toolkit** (`packages/client/src/Fx3D.tsx`): flipbook sprites with motion, growth and frame spans; spark
+  glows; light flashes; `shake()`; named moments (`fxEvents`: start, impact, end) for sound later. Low-power
+  mode thins particles and drops shakes and lights; reduced motion skips travel and shakes.
+- **Budgets:** all effect assets together under 3 MB; three big effects at once must hold 60 fps.
+- **Review:** in the Library's Spell effects section ("Play effect"), like models.
+
 ## Pipeline
 
 1. The artist exports a `.glb` that follows the rules above and runs it

@@ -8,7 +8,7 @@ import { REPO_ROOT } from '../scripts/version.mjs';
 
 interface Entry {
   id: string;
-  kind: 'card' | 'board' | 'token' | 'model';
+  kind: 'card' | 'board' | 'token' | 'model' | 'fx';
   image: string | null;
   model?: string | null;
   source: 'scan' | 'procedural' | 'original';
@@ -76,6 +76,12 @@ for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism
 }
 MODELS.push(...TRAP_CARDS.map((t) => `trap-${t}`));
 for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
+
+// Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets
+// (`image`, .webp in assets/fx) and small effect meshes (`model`, .glb in assets/fx). Made by tools/blender/fx_*.py.
+// The client draws its procedural effects until an entry points at an approved file.
+export const FX = ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'];
+for (const f of FX) add({ id: f, kind: 'fx', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
 for (const e of fresh) {

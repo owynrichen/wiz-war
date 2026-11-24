@@ -9,6 +9,7 @@ import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type Ga
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl, preloadModels } from './Model3D';
+import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, wizardModel } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
@@ -789,6 +790,7 @@ function ObjectPiece({
 type Vec = [number, number, number];
 export type Fx =
   | { id: number; kind: 'bolt'; from: Vec; to: Vec; color: string; size: number }
+  | { id: number; kind: 'fireball'; from: Vec; to: Vec }
   | { id: number; kind: 'lightning'; from: Vec; to: Vec }
   | { id: number; kind: 'ring'; at: Vec; color: string; radius: number }
   | { id: number; kind: 'number'; at: Vec; text: string }
@@ -845,7 +847,7 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   if (is('dust-cloud')) return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#cdbb9a', radius: 1 }];
   if (is('flood')) return [{ id: nextId(), kind: 'ring', at: from, color: '#2f7fc1', radius: 9 }];
   if (is('fog')) return [{ id: nextId(), kind: 'ring', at: from, color: '#dfe6ee', radius: 9 }];
-  if (to && id === 'fireball') return [{ id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+  if (to && id === 'fireball') return [fxUrl('fx-fire-burst') ? { id: nextId(), kind: 'fireball', from, to } : { id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
   if (to && id === 'waterbolt') return [{ id: nextId(), kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
   if (to && id === 'fire-darts') return [0, 1, 2].map((i) => ({ id: nextId(), kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as Vec, to, color: '#ffab40', size: 0.06 }));
   if (to && id === 'lightning-bolt') return [{ id: nextId(), kind: 'lightning', from, to }];
@@ -981,6 +983,12 @@ export function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>
 
 /** Plays one spell effect; calls `done` when it has finished. */
 export function FxView({ fx: f, done }: { fx: Fx; done: () => void }) {
+  if (f.kind === 'fireball')
+    return (
+      <Suspense fallback={null}>
+        <Fireball from={f.from} to={f.to} done={done} />
+      </Suspense>
+    );
   if (f.kind === 'bolt') return <Bolt fx={f} done={done} />;
   if (f.kind === 'lightning') return <Lightning fx={f} done={done} />;
   if (f.kind === 'ring') return <Ring fx={f} done={done} />;
@@ -1257,7 +1265,10 @@ export default function Board3D(props: Props) {
   const [lost, setLost] = useState(false);
   // fetch every model in the background as the board opens, so pieces (and forms, items, effects that turn up
   // mid-game) show their model rather than a stand-in
-  useEffect(() => preloadModels(), []);
+  useEffect(() => {
+    preloadModels();
+    preloadFx();
+  }, []);
   const fallback = (why: string) => (
     <div className="board3d-fallback">
       <div className="notice small" role="status">
@@ -1319,6 +1330,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   // adaptive quality: drop resolution and shadows when the frame rate sags
   // phones and low-core devices start in low quality (no shadows, 1x pixels) rather than waiting to sag
   const [low, setLow] = useState(() => matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4);
+  fxQuality.low = low;
   return (
     <div className="board3d">
       <CameraBar preset={preset} onPreset={setPreset} />
@@ -1336,6 +1348,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
       >
         {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
         <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />
+        <CameraShake />
         <color attach="background" args={['#120d09']} />
         <fog attach="fog" args={['#120d09', 26, 48]} />
         <Lighting cx={cx} cz={cz} shadows={!low} />

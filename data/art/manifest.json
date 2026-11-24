@@ -2011,6 +2011,36 @@
         "notes": "Iron pressure plate and spikes; ghosted for the owner, springs when triggered (wiz-war-8ew.5.3)."
       },
       "rev": "0732e439ca"
+    },
+    {
+      "id": "fx-fire-burst",
+      "kind": "fx",
+      "image": "assets/fx/fx-fire-burst.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c2c9b67da8"
+    },
+    {
+      "id": "fx-smoke-puff",
+      "kind": "fx",
+      "image": "assets/fx/fx-smoke-puff.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e0a0770428"
+    },
+    {
+      "id": "fx-fireball",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-fireball.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4283f3a0fb"
     }
   ]
 }

@@ -11,6 +11,7 @@ import { Chest, StandInAnimator, TrapReveal, TrapStandIn } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
 import { DustCloud, FlameSheet } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
+import { CameraShake, fxUrl } from './Fx3D';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
@@ -115,7 +116,7 @@ function sampleFx(effect: string, id: number): Fx[] {
   const to: [number, number, number] = [1, 0.45, 0];
   switch (effect) {
     case 'fireball':
-      return [{ id, kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+      return [fxUrl('fx-fire-burst') ? { id, kind: 'fireball', from, to } : { id, kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
     case 'waterbolt':
       return [{ id, kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
     case 'fire-darts':
@@ -239,6 +240,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
             <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
           ))}
           <OrbitControls target={[0, 0.35, 0]} autoRotate={!reducedMotion && !effect} autoRotateSpeed={1.2} minDistance={1.2} maxDistance={6} />
+          <CameraShake />
         </Canvas>
       </div>
       {isPiece && (

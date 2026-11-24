@@ -64,6 +64,9 @@ export const EFFECTS: { id: string; name: string; cards: string[]; summary: stri
   { id: 'death', name: 'Death', cards: [], summary: 'A red pillar where a wizard falls.' },
 ];
 
+/** The effects assets (flipbooks, meshes) each effect is made of (specs/003-special-effects). */
+const EFFECT_ART: Record<string, string[]> = { fireball: ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'] };
+
 const FORMS = ['big-man', 'golem', 'werewolf', 'slime', 'gnome', 'mist'];
 const FORM_CARDS: Record<string, string> = { 'big-man': 'big-man-form', golem: 'golem-form', werewolf: 'werewolf-form', slime: 'slime-form', gnome: 'gnome-form', mist: 'mist-body' };
 
@@ -245,7 +248,7 @@ export function libraryEntries(): LibEntry[] {
       group: 'Spell effects',
       summary: e.summary,
       preview: { type: 'effect', effect: e.id },
-      art: [],
+      art: arts((EFFECT_ART[e.id] ?? []).map((id) => artFor('fx', id))),
       data: { cards: e.cards },
       related: e.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map((c) => ({ section: 'cards' as const, id: c.id, label: c.name }))),
     });

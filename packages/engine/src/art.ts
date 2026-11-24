@@ -13,7 +13,7 @@ export interface ArtApproval {
 export interface ArtEntry {
   /** card definition id, sector id, token kind, or 3D model id */
   id: string;
-  kind: 'card' | 'board' | 'token' | 'model';
+  kind: 'card' | 'board' | 'token' | 'model' | 'fx';
   /** image path relative to the repo root (served under /assets), or null when drawn procedurally */
   image: string | null;
   /** 3D models only: glTF binary relative to the repo root (assets/models/*.glb), or null to use the stand-in */

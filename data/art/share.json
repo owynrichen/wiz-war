@@ -11,13 +11,58 @@
     "boards": "export/boards",
     "cards": "export/cards",
     "tokens": "export/tokens",
-    "review": "review"
+    "review": "review",
+    "fx": "export/fx"
   },
   "sync": {
-    "source": { "to": "art-source", "ext": [".blend", ".png", ".jpg", ".exr", ".psd", ".kra"] },
-    "models": { "to": "assets/models", "ext": [".glb"], "skip": [".raw.glb"] },
-    "boards": { "to": "assets/boards/original", "ext": [".png"] },
-    "cards": { "to": "assets/cards/original", "ext": [".png"] },
-    "tokens": { "to": "assets/tokens", "ext": [".svg", ".png"] }
+    "source": {
+      "to": "art-source",
+      "ext": [
+        ".blend",
+        ".png",
+        ".jpg",
+        ".exr",
+        ".psd",
+        ".kra"
+      ]
+    },
+    "models": {
+      "to": "assets/models",
+      "ext": [
+        ".glb"
+      ],
+      "skip": [
+        ".raw.glb"
+      ]
+    },
+    "boards": {
+      "to": "assets/boards/original",
+      "ext": [
+        ".png"
+      ]
+    },
+    "cards": {
+      "to": "assets/cards/original",
+      "ext": [
+        ".png"
+      ]
+    },
+    "tokens": {
+      "to": "assets/tokens",
+      "ext": [
+        ".svg",
+        ".png"
+      ]
+    },
+    "fx": {
+      "to": "assets/fx",
+      "ext": [
+        ".webp",
+        ".glb"
+      ],
+      "skip": [
+        ".raw.glb"
+      ]
+    }
   }
 }

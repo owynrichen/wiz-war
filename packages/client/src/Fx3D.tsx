@@ -1,0 +1,301 @@
+// Effects toolkit (specs/003-special-effects, wiz-war-txh.1): painted flipbook sprites (sheets rendered by
+// tools/blender/fx_*.py), small effect meshes, a light flash and a camera shake, and the effects built from
+// them. Every effect is one component that runs its own timeline in useFrame and calls `done` when finished.
+// Named moments (start, impact, end) go through `fxEvents`, for sound to hook into later (wiz-war-3e3.3).
+import { useGLTF } from '@react-three/drei';
+import { useFrame, useLoader, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { artFor, artUrl } from '@wizwar/engine';
+
+const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** URL of an effects asset (flipbook sheet or mesh) once it has one, else null (the old effect plays). */
+export function fxUrl(id: string): string | null {
+  const a = artFor('fx', id);
+  const path = a?.model ?? a?.image;
+  return path ? artUrl(path, a) : null;
+}
+
+/** Fewer particles, no camera shake and no extra lights on low-power devices (set by the 3D board). */
+export const fxQuality = { low: false };
+
+type FxMoment = 'start' | 'impact' | 'end';
+/** Named effect moments, for sound (and tests) to listen to. */
+export const fxEvents = new EventTarget();
+function moment(effect: string, what: FxMoment) {
+  fxEvents.dispatchEvent(new CustomEvent(what, { detail: { effect } }));
+}
+
+// ---------------------------------------------------------------------------------------- camera shake
+
+const shakes: { amp: number; until: number; length: number }[] = [];
+/** Shake the camera (amplitude in squares, for `seconds`); skipped with reduced motion or low power. */
+export function shake(amp: number, seconds: number) {
+  if (reducedMotion || fxQuality.low) return;
+  const now = performance.now() / 1000;
+  shakes.push({ amp, until: now + seconds, length: seconds });
+}
+
+/** Applies shakes to the camera; mount once inside the canvas, after the camera controls. */
+export function CameraShake() {
+  const camera = useThree((s) => s.camera);
+  const last = useRef(new THREE.Vector3());
+  useFrame(() => {
+    // undo last frame's offset first, so the controls keep their own idea of the camera
+    camera.position.sub(last.current);
+    last.current.set(0, 0, 0);
+    const now = performance.now() / 1000;
+    for (let i = shakes.length - 1; i >= 0; i--) if (shakes[i].until < now) shakes.splice(i, 1);
+    let a = 0;
+    for (const s of shakes) a = Math.max(a, s.amp * ((s.until - now) / s.length) ** 2);
+    if (a > 0) {
+      last.current.set((Math.random() - 0.5) * 2 * a, (Math.random() - 0.5) * a, (Math.random() - 0.5) * 2 * a);
+      camera.position.add(last.current);
+    }
+    // default priority: a positive one would take over rendering from react-three-fiber (a blank canvas);
+    // the camera controls update at a lower priority, so this still runs after them
+  });
+  return null;
+}
+
+// ---------------------------------------------------------------------------------------- flipbook sprites
+
+/** A painted flipbook sheet: frames in a grid, read left to right, top to bottom. */
+interface Sheet {
+  texture: THREE.Texture;
+  cols: number;
+  rows: number;
+  frames: number;
+}
+
+function useSheet(id: string, frames = 15, cols = 4, rows = 4): Sheet {
+  const texture = useLoader(THREE.TextureLoader, fxUrl(id)!);
+  useMemo(() => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+  }, [texture]);
+  return { texture, cols, rows, frames };
+}
+
+/** One sprite of a particle: where it is, how it moves and grows, which sheet it plays. */
+interface Particle {
+  sprite: THREE.Sprite;
+  sheet: Sheet;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  gravity: number;
+  drag: number;
+  size: [number, number];
+  life: number;
+  age: number;
+  /** frames of the sheet to play over the particle's life: [first, last] */
+  span: [number, number];
+  opacity: number;
+}
+
+/** A pool of flipbook sprites driven by the effect's timeline. */
+class Sprites {
+  readonly group = new THREE.Group();
+  private parts: Particle[] = [];
+
+  add(sheet: Sheet, o: { at: THREE.Vector3; vel?: THREE.Vector3; gravity?: number; drag?: number; size: [number, number]; life: number; additive: boolean; span?: [number, number]; opacity?: number; spin?: number }) {
+    const map = sheet.texture.clone(); // shares the image; only its offset differs
+    map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+    const mat = new THREE.SpriteMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      blending: o.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      rotation: o.spin ?? Math.random() * Math.PI * 2,
+      toneMapped: !o.additive,
+    });
+    const sprite = new THREE.Sprite(mat);
+    sprite.renderOrder = o.additive ? 3 : 2;
+    this.group.add(sprite);
+    this.parts.push({ sprite, sheet, pos: o.at.clone(), vel: o.vel?.clone() ?? new THREE.Vector3(), gravity: o.gravity ?? 0, drag: o.drag ?? 0, size: o.size, life: o.life, age: 0, span: o.span ?? [0, sheet.frames - 1], opacity: o.opacity ?? 1 });
+  }
+
+  update(dt: number) {
+    for (let i = this.parts.length - 1; i >= 0; i--) {
+      const p = this.parts[i];
+      p.age += dt;
+      const t = Math.min(1, p.age / p.life);
+      if (t >= 1) {
+        this.group.remove(p.sprite);
+        (p.sprite.material.map as THREE.Texture).dispose();
+        p.sprite.material.dispose();
+        this.parts.splice(i, 1);
+        continue;
+      }
+      p.vel.multiplyScalar(Math.max(0, 1 - p.drag * dt));
+      p.vel.y -= p.gravity * dt;
+      p.pos.addScaledVector(p.vel, dt);
+      p.sprite.position.copy(p.pos);
+      p.sprite.scale.setScalar(p.size[0] + (p.size[1] - p.size[0]) * Math.sqrt(t));
+      const f = Math.min(p.sheet.frames - 1, Math.round(p.span[0] + (p.span[1] - p.span[0]) * t));
+      const map = p.sprite.material.map!;
+      map.offset.set((f % p.sheet.cols) / p.sheet.cols, 1 - (Math.floor(f / p.sheet.cols) + 1) / p.sheet.rows);
+      p.sprite.material.opacity = p.opacity;
+    }
+  }
+
+  get empty() {
+    return this.parts.length === 0;
+  }
+
+  dispose() {
+    for (const p of this.parts) {
+      (p.sprite.material.map as THREE.Texture).dispose();
+      p.sprite.material.dispose();
+    }
+    this.parts = [];
+  }
+}
+
+/** A soft round glow, drawn once (sparks and embers). */
+let glowSheet: Sheet | null = null;
+function glow(): Sheet {
+  if (glowSheet) return glowSheet;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,250,220,1)');
+  grad.addColorStop(0.3, 'rgba(255,190,90,0.9)');
+  grad.addColorStop(1, 'rgba(255,90,10,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  glowSheet = { texture, cols: 1, rows: 1, frames: 1 };
+  return glowSheet;
+}
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const randomDir = () => new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize();
+
+// ---------------------------------------------------------------------------------------- Fireball
+
+type Vec = [number, number, number];
+
+/**
+ * Fireball (wiz-war-txh.1, the sample effect): the caster's hand flares; a molten ball of flame with a
+ * streaming smoke trail arcs to the target; it bursts in a painted fireball that lights the pieces and board
+ * around it, throws sparks, shakes the camera, and leaves smoke curling up and away.
+ */
+export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => void }) {
+  const fire = useSheet('fx-fire-burst');
+  const smoke = useSheet('fx-smoke-puff');
+  const core = useGLTF(fxUrl('fx-fireball')!, false, true).scene;
+  const ball = useMemo(() => {
+    const o = core.clone();
+    o.traverse((n) => {
+      const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m) m.toneMapped = false;
+    });
+    return o;
+  }, [core]);
+  const sprites = useMemo(() => new Sprites(), []);
+  useEffect(() => () => sprites.dispose(), [sprites]);
+  const coreRef = useRef<THREE.Group>(null);
+  const light = useRef<THREE.PointLight>(null);
+  const state = useRef({ t: 0, lastPuff: 0, impact: false, ended: false });
+
+  const a = useMemo(() => new THREE.Vector3(...from), [from]);
+  const b = useMemo(() => new THREE.Vector3(...to), [to]);
+  const dist = a.distanceTo(b);
+  const CHARGE = reducedMotion ? 0 : 0.25;
+  const TRAVEL = reducedMotion ? 0 : THREE.MathUtils.clamp(dist / 7, 0.35, 0.9);
+  const AFTER = 1.6;
+  const low = fxQuality.low;
+  const at = (u: number) => a.clone().lerp(b, u).add(new THREE.Vector3(0, Math.sin(Math.PI * u) * Math.min(1.2, dist * 0.18), 0));
+
+  useEffect(() => moment('fireball', 'start'), []);
+  useFrame((_, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.05);
+    const s = state.current;
+    s.t += dt;
+    sprites.update(dt);
+    const l = light.current;
+    // 1. charge: flame gathers at the caster's hand
+    if (s.t < CHARGE) {
+      if (s.t - s.lastPuff > 0.05) {
+        s.lastPuff = s.t;
+        sprites.add(fire, { at: a.clone().add(randomDir().multiplyScalar(0.06)), size: [0.1, 0.3], life: 0.3, additive: true, span: [3, 8] });
+      }
+      if (l) {
+        l.position.copy(a);
+        l.intensity = 3 * (s.t / CHARGE);
+      }
+    }
+    // 2. travel: the core arcs over, trailing fire and smoke
+    const u = (s.t - CHARGE) / Math.max(TRAVEL, 1e-3);
+    if (u >= 0 && u < 1 && TRAVEL > 0) {
+      const p = at(u);
+      const ahead = at(Math.min(1, u + 0.02));
+      if (coreRef.current) {
+        coreRef.current.visible = true;
+        coreRef.current.position.copy(p);
+        coreRef.current.lookAt(ahead);
+        coreRef.current.rotateY(Math.PI); // the model's flames stream back along +Z; face it the right way
+        coreRef.current.scale.setScalar(1 + 0.08 * Math.sin(s.t * 40));
+      }
+      if (s.t - s.lastPuff > (low ? 0.07 : 0.035)) {
+        s.lastPuff = s.t;
+        sprites.add(fire, { at: p.clone().add(randomDir().multiplyScalar(0.04)), size: [0.32, 0.18], life: 0.25, additive: true, span: [4, 10] });
+        sprites.add(smoke, { at: p.clone(), vel: new THREE.Vector3(0, 0.35, 0), drag: 1.5, size: [0.12, 0.4], life: 0.7, additive: false, span: [2, 14], opacity: 0.7 });
+      }
+      if (l) {
+        l.position.copy(p);
+        l.intensity = 4;
+      }
+    }
+    // 3. impact
+    if (!s.impact && s.t >= CHARGE + TRAVEL) {
+      s.impact = true;
+      moment('fireball', 'impact');
+      if (coreRef.current) coreRef.current.visible = false;
+      const c = b.clone();
+      sprites.add(fire, { at: c, size: [0.4, 1.5], life: 0.75, additive: true });
+      sprites.add(fire, { at: c.clone().add(new THREE.Vector3(0.1, 0.1, 0)), size: [0.3, 1.1], life: 0.6, additive: true, span: [1, 14] });
+      for (let k = 0; k < (low ? 2 : 4); k++)
+        sprites.add(smoke, { at: c.clone().add(randomDir().multiplyScalar(0.15)), vel: new THREE.Vector3(rand(-0.2, 0.2), rand(0.35, 0.6), rand(-0.2, 0.2)), drag: 0.8, size: [0.4, 1.2], life: rand(1.2, 1.6), additive: false, span: [3, 14], opacity: 0.85 });
+      const sparks = glow();
+      for (let k = 0; k < (low ? 10 : 26); k++) {
+        const d = randomDir();
+        d.y = Math.abs(d.y) + 0.2;
+        sprites.add(sparks, { at: c.clone(), vel: d.multiplyScalar(rand(1.5, 3.2)), gravity: 4, drag: 1.2, size: [0.07, 0.02], life: rand(0.4, 0.8), additive: true });
+      }
+      shake(0.09, 0.35);
+    }
+    if (s.impact && l) {
+      const k = s.t - (CHARGE + TRAVEL);
+      l.position.copy(b).add(new THREE.Vector3(0, 0.3, 0));
+      l.intensity = low ? 0 : 22 * Math.exp(-k * 5);
+    }
+    if (!s.ended && s.t >= CHARGE + TRAVEL + AFTER && sprites.empty) {
+      s.ended = true;
+      moment('fireball', 'end');
+      done();
+    }
+  });
+  return (
+    <group>
+      <primitive object={sprites.group} />
+      <group ref={coreRef} visible={false}>
+        <primitive object={ball} />
+      </group>
+      <pointLight ref={light} color="#ff8a2a" intensity={0} distance={4} decay={1.6} />
+    </group>
+  );
+}
+
+/** Starts loading the fire effects' assets, so the first fireball doesn't wait for them. */
+export function preloadFx() {
+  for (const id of ['fx-fire-burst', 'fx-smoke-puff']) {
+    const u = fxUrl(id);
+    if (u) useLoader.preload(THREE.TextureLoader, u);
+  }
+  const m = fxUrl('fx-fireball');
+  if (m) useGLTF.preload(m, false, true);
+}
