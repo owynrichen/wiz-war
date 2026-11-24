@@ -19,9 +19,10 @@ DETAIL = {
     "beard": ("folds", 110, 0.9, 0.3),
     "hair": ("folds", 110, 0.9, 0.3),
     # wild fur: hanging strands bent every which way by a strong noise warp, not even stripes
-    "fur": ("wave", ("X", 30, 9), 1.0, 0.4),
-    "fur-light": ("wave", ("X", 30, 9), 1.0, 0.4),
-    "fur-dark": ("wave", ("X", 30, 9), 1.0, 0.4),
+    # shallow, and different per shade (strand width, warp, depth) so the depth isn't one even pattern
+    "fur": ("wave", ("X", 30, 9), 0.45, 0.2),
+    "fur-light": ("wave", ("X", 40, 6), 0.3, 0.14),
+    "fur-dark": ("wave", ("X", 22, 12), 0.55, 0.24),
     "golem-stone": ("voronoi", 30, 0.7, 0.3),
     "golem-dark": ("voronoi", 30, 0.7, 0.3),
     "skin": ("noise", (40, 40, 40), 0.05, 0.03),

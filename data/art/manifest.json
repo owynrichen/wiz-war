@@ -1394,8 +1394,13 @@
       "image": null,
       "model": "assets/models/form-big-man.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Transformed form on the wizard rig with all clips, baked detail (wiz-war-8ew.4)."
+      },
       "rev": "a8e876463c"
     },
     {
@@ -1404,8 +1409,13 @@
       "image": null,
       "model": "assets/models/form-golem.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Transformed form on the wizard rig with all clips, baked detail (wiz-war-8ew.4)."
+      },
       "rev": "4c137c7d3d"
     },
     {
@@ -1414,9 +1424,14 @@
       "image": null,
       "model": "assets/models/form-werewolf.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "f4ee9c196d"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Transformed form on the wizard rig with all clips, baked detail (wiz-war-8ew.4)."
+      },
+      "rev": "b6044c64e9"
     },
     {
       "id": "form-slime",
@@ -1424,8 +1439,13 @@
       "image": null,
       "model": "assets/models/form-slime.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Transformed form on the wizard rig with all clips, baked detail (wiz-war-8ew.4)."
+      },
       "rev": "32bd4f4bd2"
     },
     {
@@ -1434,8 +1454,13 @@
       "image": null,
       "model": "assets/models/form-gnome.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Transformed form on the wizard rig with all clips, baked detail (wiz-war-8ew.4)."
+      },
       "rev": "a7077d17e8"
     },
     {
@@ -1444,8 +1469,13 @@
       "image": null,
       "model": "assets/models/form-mist.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-23",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Transformed form on the wizard rig with all clips, baked detail (wiz-war-8ew.4)."
+      },
       "rev": "77ce1ca22c"
     },
     {
