@@ -254,8 +254,8 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
       if (coreRef.current) {
         coreRef.current.visible = true;
         coreRef.current.position.copy(p);
+        // lookAt turns the model's +Z toward where it's heading; its flame tongues stream back along -Z
         coreRef.current.lookAt(ahead);
-        coreRef.current.rotateY(Math.PI); // the model's flames stream back along +Z; face it the right way
         coreRef.current.scale.setScalar(1 + 0.08 * Math.sin(s.t * 40));
       }
       if (s.t - s.lastPuff > (low ? 0.07 : 0.035)) {
