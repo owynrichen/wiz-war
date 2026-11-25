@@ -1,0 +1,256 @@
+# Card illustration staging (wiz-war-830.7.2 pilot): builds a scene per card from the game's own models, lights
+# it dramatically and renders it, as the base for the painted card illustration (the render is then repainted,
+# keeping its composition and characters). Run inside Blender from a timer job. Deterministic.
+# Renders go to <share>/review/cards/<card>.png at 1360 x 800 (the card's illustration band is about 1.7:1).
+#
+# Scenes are made of: wizards (the wizard kit: look parts chosen per wizard, own team colour, posed on a frame of
+# one of the kit's clips), forms, walls, the fireball effect's core, simple stone floors and glows.
+import math
+import os
+
+import bpy
+from mathutils import Euler, Vector
+
+SHARE = globals().get("SHARE", "Y:/wiz-war-art")
+SRC = f"{SHARE}/source"
+OUT = f"{SHARE}/review/cards"
+os.makedirs(OUT, exist_ok=True)
+
+
+def srgb(h):
+    c = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def reset():
+    # a timer job empties the file on the tick before (Blender loses its window context right after a reload)
+    if not globals().get("FRESH"):
+        bpy.ops.wm.read_homefile(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.render.resolution_x, sc.render.resolution_y = 1360, 800
+    sc.render.film_transparent = False
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Punchy" if "AgX - Punchy" in [i.identifier for i in sc.view_settings.bl_rna.properties["look"].enum_items] else "None"
+    sc.world = bpy.data.worlds.new("world")
+    sc.world.use_nodes = True
+    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*srgb("#0d0a12"), 1)
+    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
+    return sc
+
+
+def append(blend, collection):
+    """Append a collection from a source file; returns its new objects."""
+    with bpy.data.libraries.load(f"{SRC}/{blend}", link=False) as (src, dst):
+        dst.collections = [collection]
+    col = dst.collections[0]
+    bpy.context.scene.collection.children.link(col)
+    return col
+
+
+def recolour(col, team_hex, tag):
+    """Give a model its own team material in this colour (copies, so two wizards can differ)."""
+    mats = {}
+    for o in col.all_objects:
+        if o.type != "MESH":
+            continue
+        for slot in o.material_slots:
+            m = slot.material
+            if m and m.name.split(".")[0] in ("team", "team-glow"):
+                key = m.name
+                if key not in mats:
+                    c = m.copy()
+                    c.name = f"{m.name.split('.')[0]}-{tag}"
+                    b = c.node_tree.nodes.get("Principled BSDF")
+                    if b:
+                        if c.name.startswith("team-glow"):
+                            b.inputs["Emission Color"].default_value = (*srgb(team_hex), 1)
+                        else:
+                            # the baked shade multiplies over the flat colour, held in the Mix node's colour input
+                            for n in c.node_tree.nodes:
+                                if n.type == "MIX":
+                                    for i in n.inputs:
+                                        if i.name == "A" and not i.is_linked and i.type == "RGBA":
+                                            i.default_value = (*srgb(team_hex), 1)
+                            if not b.inputs["Base Color"].is_linked:
+                                b.inputs["Base Color"].default_value = (*srgb(team_hex), 1)
+                    mats[key] = c
+                slot.material = mats[key]
+
+
+def pose(col, clip, frame, tag):
+    rig = next(o for o in col.all_objects if o.type == "ARMATURE")
+    act = bpy.data.actions.get(clip) or bpy.data.actions.get(f"{tag}:{clip}")
+    rig.animation_data_create()
+    for t in rig.animation_data.nla_tracks:
+        t.mute = True
+    rig.animation_data.action = act
+    if hasattr(rig.animation_data, "action_slot") and act and act.slots:
+        rig.animation_data.action_slot = act.slots[0]
+    bpy.context.scene.frame_set(frame)
+    return rig
+
+
+def wizard(tag, team, look, clip, frame, at, turn):
+    col = append("wizard.blend", "wizard")
+    col.name = f"wizard-{tag}"
+    keep = {"head", "hands", "boots"} | {f"{s}-{v}" for s, v in look.items()}  # no base: figures stand in the scene
+    for o in col.all_objects:
+        if o.type == "MESH":
+            o.hide_render = o.hide_viewport = o.name.split(".")[0] not in keep
+    recolour(col, team, tag)
+    rig = pose(col, clip, frame, tag)
+    rig.location = at
+    rig.rotation_euler = (0, 0, math.radians(turn))
+    return col
+
+
+def floor(size=12, hexc="#5d5a63"):
+    bpy.ops.mesh.primitive_plane_add(size=size)
+    f = bpy.context.object
+    m = bpy.data.materials.new("floor")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = 3.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*srgb("#2b2830"), 1)
+    ramp.color_ramp.elements[1].color = (*srgb(hexc), 1)
+    ramp.color_ramp.elements[0].position = 0.02
+    ramp.color_ramp.elements[1].position = 0.08
+    nt.links.new(vor.outputs["Distance"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.9
+    f.data.materials.append(m)
+    return f
+
+
+def walls(spots):
+    """Printed walls from the wall model: spots are (x, y, angle in degrees)."""
+    col = append("wall.blend", "wall")
+    bpy.context.scene.collection.children.unlink(col)  # not drawn itself; the instances below draw it
+    out = []
+    for x, y, a in spots:
+        e = bpy.data.objects.new("wall-inst", None)
+        e.instance_type = "COLLECTION"
+        e.instance_collection = col
+        e.location = (x, y, 0)
+        e.rotation_euler = (0, 0, math.radians(a))
+        bpy.context.scene.collection.objects.link(e)
+        out.append(e)
+    return out
+
+
+def light(kind, at, colour, energy, size=0.3, aim=None):
+    l = bpy.data.objects.new(f"{kind}-light", bpy.data.lights.new(f"{kind}-light", kind))
+    l.data.color = srgb(colour)
+    l.data.energy = energy
+    if kind in ("POINT", "SPOT", "AREA"):
+        l.data.shadow_soft_size = size
+    l.location = at
+    if aim:
+        l.rotation_euler = (Vector(aim) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(l)
+    return l
+
+
+def glow_ball(at, radius, colour, strength):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=radius, location=at, segments=24, ring_count=12)
+    o = bpy.context.object
+    m = bpy.data.materials.new("glow")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Emission Color"].default_value = (*srgb(colour), 1)
+    b.inputs["Emission Strength"].default_value = strength
+    b.inputs["Base Color"].default_value = (*srgb(colour), 1)
+    o.data.materials.append(m)
+    return o
+
+
+def camera(at, aim, lens=40):
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.lens = lens
+    cam.location = at
+    cam.rotation_euler = (Vector(aim) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(cam)
+    bpy.context.scene.camera = cam
+
+
+def render(name):
+    sc = bpy.context.scene
+    sc.render.filepath = f"{OUT}/{name}.png"
+    bpy.ops.render.render(write_still=True)
+    return sc.render.filepath
+
+
+# ---------------------------------------------------------------------------------------------- scenes
+
+
+def fireball():
+    reset()
+    floor()
+    walls([(-0.5, 1.6, 0), (0.5, 1.6, 0), (1.5, 1.6, 0), (2.0, 1.1, 90), (-1.0, 1.1, 90)])
+    # the caster, flinging the fireball; the target recoiling across the corridor
+    wizard("a", "#c0392b", {"body": "male", "hat": "pointed", "robe": "cloak", "prop": "staff"}, "cast-target", 13, (-0.65, 0, 0), 70)
+    wizard("b", "#2e6fd8", {"body": "female", "hat": "floppy", "robe": "long", "prop": "book"}, "hit-heavy", 4, (1.05, 0.3, 0), -110)
+    with bpy.data.libraries.load(f"{SRC}/fx-fire.blend", link=False) as (src, dst):
+        dst.objects = ["fx-fireball"]
+    ball = dst.objects[0]
+    bpy.context.scene.collection.objects.link(ball)
+    ball.location = (0.35, 0.15, 0.5)
+    ball.scale = (1.1, 1.1, 1.1)
+    ball.rotation_euler = (0, 0, math.radians(-100))
+    glow_ball((0.35, 0.15, 0.5), 0.12, "#ffb347", 25)
+    light("POINT", (0.35, 0.0, 0.6), "#ff8a2a", 120, 0.2)
+    light("SUN", (0, 0, 5), "#8fa6ff", 0.6, aim=(0.5, 1, 0))
+    light("AREA", (-2, -2, 2.5), "#ffd9a8", 60, 2.0, aim=(0, 0.3, 0.3))
+    camera((0.1, -2.1, 0.75), (0.2, 0.3, 0.38), 34)
+    return render("elemental-fireball")
+
+
+def create_wall():
+    reset()
+    floor()
+    walls([(-1.5, 1.6, 0), (2.5, 1.6, 0)])
+    wizard("a", "#27ae60", {"body": "female", "hat": "mushroom", "robe": "belted", "prop": "lantern"}, "cast", 9, (-0.8, -0.2, 0), 60)
+    # the wall, rising out of the floor in a burst of magic
+    col = append("wall.blend", "wall")
+    for o in col.all_objects:
+        o.location.z -= 0.12
+        o.location.x += 0.6
+        o.location.y += 0.3
+        o.rotation_euler.z = math.radians(90)
+    for k, (x, y, z) in enumerate(((0.45, 0.0, 0.05), (0.7, 0.6, 0.08), (0.55, -0.3, 0.03), (0.8, 0.1, 0.15))):
+        glow_ball((x, y, z), 0.04 + 0.015 * k, "#7fd4ff", 15)
+    light("POINT", (0.4, 0.0, 0.4), "#6fc3ff", 90, 0.4)
+    light("SUN", (0, 0, 5), "#ffd6a0", 1.2, aim=(1, 1, 0))
+    light("AREA", (-2, -2, 2.5), "#ffe2c0", 50, 2.0, aim=(0, 0.3, 0.3))
+    camera((-0.6, -2.4, 0.9), (0.2, 0.3, 0.35), 36)
+    return render("conjuring-create-wall")
+
+
+def golem_form():
+    reset()
+    floor(hexc="#5f6658")
+    walls([(-1.0, 1.4, 0), (0.0, 1.4, 0), (1.0, 1.4, 0)])
+    col = append("forms-golem.blend", "form-golem")
+    for o in col.all_objects:
+        if o.name.split(".")[0].endswith("base"):
+            o.hide_render = o.hide_viewport = True
+    recolour(col, "#d68910", "g")
+    pose(col, "victory", 10, "golem")
+    # transformation magic swirling round it
+    for k in range(10):
+        a = k * 2 * math.pi / 10
+        glow_ball((math.cos(a) * 0.45, math.sin(a) * 0.45, 0.15 + 0.06 * k), 0.025, "#b8f27a", 18)
+    light("POINT", (0, -0.4, 0.5), "#9cff6a", 80, 0.5)
+    light("SUN", (0, 0, 5), "#ffd6a0", 1.0, aim=(0.5, 1, 0))
+    light("AREA", (1.5, -2, 2.5), "#ffe2c0", 60, 2.0, aim=(0, 0, 0.4))
+    camera((0.6, -2.2, 0.55), (0, 0.1, 0.45), 40)
+    return render("mutation-golem-form")
+
+
+SCENES = {"fireball": fireball, "create-wall": create_wall, "golem-form": golem_form}
+ONLY = globals().get("ONLY")
+result = {k: fn() for k, fn in SCENES.items() if not ONLY or k in ONLY}
