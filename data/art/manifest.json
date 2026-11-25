@@ -2018,8 +2018,13 @@
       "image": "assets/fx/fx-fire-burst.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-24",
+        "checklist": "docs/3d-style-guide.md#effects",
+        "notes": "Fireball sample effect: painted flipbooks + modelled core (wiz-war-txh.1)."
+      },
       "rev": "c2c9b67da8"
     },
     {
@@ -2028,8 +2033,13 @@
       "image": "assets/fx/fx-smoke-puff.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-24",
+        "checklist": "docs/3d-style-guide.md#effects",
+        "notes": "Fireball sample effect: painted flipbooks + modelled core (wiz-war-txh.1)."
+      },
       "rev": "e0a0770428"
     },
     {
@@ -2038,8 +2048,13 @@
       "image": null,
       "model": "assets/fx/fx-fireball.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-24",
+        "checklist": "docs/3d-style-guide.md#effects",
+        "notes": "Fireball sample effect: painted flipbooks + modelled core (wiz-war-txh.1)."
+      },
       "rev": "4283f3a0fb"
     }
   ]
