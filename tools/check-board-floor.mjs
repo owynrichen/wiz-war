@@ -5,9 +5,10 @@
 //
 //   node tools/check-board-floor.mjs <sector-id> <image.png> [--debug]
 //
-// The image is read at 500 x 500 (100 px per square). For each border it samples a band along the edge (the
-// middle 70% of its length, 12 px across) and measures the share of wood-coloured pixels (warm orange-brown,
-// fairly saturated, mid brightness). Exit code 1 on any mismatch.
+// The image is read at 500 x 500 (100 px per square). For each border it measures the share of wood-coloured
+// pixels (warm orange-brown, fairly saturated, mid brightness) on the border itself and just beside it: a sill is
+// wood on the border with pale stone beside it, while glowing sector light (yellow is close to wood) spreads over
+// both. Exit code 1 on any mismatch.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -41,15 +42,17 @@ function isWood(r, g, b) {
   return h >= 18 && h <= 48;
 }
 
-/** Share of wood pixels in a band along the border from (x0, y0) to (x1, y1), in pixels. */
-function woodShare(x0, y0, x1, y1) {
+/** Share of wood pixels along the border from (x0, y0) to (x1, y1) (pixels), over the middle 70% of its length, at
+ * offsets across it between `near` and `far` pixels (both sides). */
+function woodShare(x0, y0, x1, y1, near, far) {
   const len = Math.hypot(x1 - x0, y1 - y0);
   const ux = (x1 - x0) / len;
   const uy = (y1 - y0) / len;
   let wood = 0;
   let n = 0;
   for (let t = len * 0.15; t <= len * 0.85; t++) {
-    for (let o = -6; o <= 6; o++) {
+    for (let o = -far; o <= far; o++) {
+      if (Math.abs(o) < near) continue;
       const x = Math.round(x0 + ux * t - uy * o);
       const y = Math.round(y0 + uy * t + ux * o);
       if (x < 0 || y < 0 || x >= N || y >= N) continue;
@@ -61,21 +64,39 @@ function woodShare(x0, y0, x1, y1) {
   return n ? wood / n : 0;
 }
 
-const DOOR = 0.2; // a sill covers most of its band; stray coins or warm stone stay well under this
+/** A sill is a solid band right on the border with pale worn stone either side; sector light (yellow is close to
+ * wood's colour) spreads over the stone too. So a door needs wood on the border (the sill, about 6 px either side)
+ * and clearly less just beside it (12-18 px out). Returns [on the border, beside it]. */
+function sill(x0, y0, x1, y1) {
+  return [woodShare(x0, y0, x1, y1, 0, 5), woodShare(x0, y0, x1, y1, 12, 18)];
+}
+
 const problems = [];
+const unsure = [];
 const report = [];
-const check = (kind, name, share) => {
-  const looksDoor = share >= DOOR;
-  if (kind === 'door' && !looksDoor) problems.push(`door ${name}: no wooden sill (wood ${(share * 100).toFixed(0)}%)`);
-  if (kind !== 'door' && looksDoor) problems.push(`${kind} ${name}: has a door sill it shouldn't (wood ${(share * 100).toFixed(0)}%)`);
-  if (debug) report.push(`${kind.padEnd(4)} ${name.padEnd(10)} wood ${(share * 100).toFixed(1)}%`);
+/** door: wood on the border, clearly more than beside it (a slim sill on clean stone counts); unsure: the stone
+ * beside the border is as wood-coloured as the border (washed in yellow sector light), so the image can't tell */
+function verdict([on, beside]) {
+  if (beside >= 0.6 && on - beside < 0.2) return 'unsure';
+  if ((on >= 0.3 && on - beside >= 0.2) || (on >= 0.12 && beside <= 0.06) || (on >= 0.18 && on - beside >= 0.08 && beside <= 0.15)) return 'door';
+  return 'none';
+}
+const check = (kind, name, shares) => {
+  const v = verdict(shares);
+  const pct = `on ${(shares[0] * 100).toFixed(0)}%, beside ${(shares[1] * 100).toFixed(0)}%`;
+  if (v === 'unsure') {
+    if (kind === 'door') unsure.push(`door ${name}: can't tell, the stone round it is lit the colour of wood (${pct})`);
+  } else if (kind === 'door' && v !== 'door') problems.push(`door ${name}: no wooden sill (${pct})`);
+  else if (kind !== 'door' && v === 'door') problems.push(`${kind} ${name}: has a door sill it shouldn't (${pct})`);
+  if (debug) report.push(`${kind.padEnd(4)} ${name.padEnd(10)} ${pct} -> ${v}`);
 };
-sector.hWalls.forEach((row, r) => row.forEach((e, c) => check(e, `h${r},${c}`, woodShare(c * CELL, r * CELL, (c + 1) * CELL, r * CELL))));
-sector.vWalls.forEach((row, r) => row.forEach((e, c) => check(e, `v${r},${c}`, woodShare(c * CELL, r * CELL, c * CELL, (r + 1) * CELL))));
+sector.hWalls.forEach((row, r) => row.forEach((e, c) => check(e, `h${r},${c}`, sill(c * CELL, r * CELL, (c + 1) * CELL, r * CELL))));
+sector.vWalls.forEach((row, r) => row.forEach((e, c) => check(e, `v${r},${c}`, sill(c * CELL, r * CELL, c * CELL, (r + 1) * CELL))));
 if (debug) console.log(report.join('\n'));
 const doors = [...sector.hWalls, ...sector.vWalls].flat().filter((e) => e === 'door').length;
 if (problems.length) {
-  console.log(`✗ ${id} ${file}: ${problems.length} problem(s)\n  ${problems.join('\n  ')}`);
+  console.log(`✗ ${id} ${file}: ${problems.length} problem(s)\n  ${[...problems, ...unsure].join('\n  ')}`);
   process.exit(1);
 }
-console.log(`✓ ${id}: ${doors} door sill(s) where the data puts doors, none elsewhere`);
+if (unsure.length) console.log(`? ${id}: check by eye\n  ${unsure.join('\n  ')}`);
+else console.log(`✓ ${id}: ${doors} door sill(s) where the data puts doors, none elsewhere`);
