@@ -27,6 +27,13 @@ def srgb(h):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
+def mix(a, b, t):
+    """Blend two '#rrggbb' colours (t = 0 gives a, 1 gives b)."""
+    ca = [int(a[i : i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i : i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(ca, cb))
+
+
 def material(name, hexc, rough=0.85, emit=0.0, noise=None):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
@@ -71,6 +78,21 @@ class Floor:
         lo = [self.bm.verts.new((cx + sx * half, cy + sy * half, top - 0.1)) for sx, sy in corners]
         mid = [self.bm.verts.new((cx + sx * half, cy + sy * half, top - bevel + d)) for (sx, sy), d in zip(corners, dz)]
         hi = [self.bm.verts.new((cx + sx * (half - bevel), cy + sy * (half - bevel), top + d)) for (sx, sy), d in zip(corners, dz)]
+        fs = [self.bm.faces.new(hi)]
+        for i in range(4):
+            j = (i + 1) % 4
+            fs.append(self.bm.faces.new((lo[i], lo[j], mid[j], mid[i])))
+            fs.append(self.bm.faces.new((mid[i], mid[j], hi[j], hi[i])))
+        for f in fs:
+            f.material_index = self.mi(mat)
+
+    def slab_rect(self, cx, cy, hx, hy, top, mat, bevel=0.035, tilt=0.008):
+        """A rectangular flagstone (half sizes hx, hy)."""
+        dz = [self.rnd.uniform(-tilt, tilt) for _ in range(4)]
+        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        lo = [self.bm.verts.new((cx + sx * hx, cy + sy * hy, top - 0.1)) for sx, sy in corners]
+        mid = [self.bm.verts.new((cx + sx * hx, cy + sy * hy, top - bevel + d)) for (sx, sy), d in zip(corners, dz)]
+        hi = [self.bm.verts.new((cx + sx * (hx - bevel), cy + sy * (hy - bevel), top + d)) for (sx, sy), d in zip(corners, dz)]
         fs = [self.bm.faces.new(hi)]
         for i in range(4):
             j = (i + 1) % 4
@@ -126,19 +148,37 @@ class Floor:
 def build(sector):
     s = next(x for x in SECTORS if x["id"] == sector)
     glow = GLOW[s["color"]]
-    stone = material("floor-stone", "#4b5258", 0.9, noise=("#3a4046", "#646c70", 4.0))
-    grout = material("floor-grout", "#16181b", 1.0)
-    crack = material("floor-crack", glow, 0.5, emit=4.0)
-    rune = material("floor-rune", glow, 0.4, emit=6.0)
-    footing = material("floor-footing", "#22262a", 1.0)
-    pad = material("floor-pad", "#3c6b55", 0.6, emit=0.6)
+    # stone washed toward the sector's colour, in three tones so the slabs vary
+    stones = [material(f"floor-stone-{k}", mix(base, glow, w), 0.9, noise=(mix(dark, glow, w * 0.8), mix(light, glow, w), 3.0 + k))
+              for k, (base, dark, light, w) in enumerate((("#4b5258", "#2e343a", "#5d666c", 0.08), ("#454b52", "#2a2f35", "#575f66", 0.14), ("#525a5e", "#343a3f", "#68706f", 0.04)))]
+    grout = material("floor-grout", mix("#121416", glow, 0.08), 1.0)
+    crack = material("floor-crack", glow, 0.5, emit=1.6)
+    rune = material("floor-rune", glow, 0.4, emit=2.2)
+    footing = material("floor-footing", "#3a3530", 1.0)
+    pad = material("floor-pad", "#3c6b55", 0.6, emit=0.4)
     f = Floor(sum(ord(ch) * (i + 1) for i, ch in enumerate(sector)))  # stable across runs (hash() is not)
     # grout under everything, then one flagstone per square (with a seam halfway on some, for variety)
     f.slab(2.5, 2.5, 2.5, -0.02, grout, bevel=0.0, tilt=0.0)
     for r in range(5):
         for c in range(5):
             p = cell(c, r)
-            f.slab(p.x, p.y, 0.47, 0.0, stone)
+            if (c, r) == tuple(s["home"]) or [c, r] in s["treasureStarts"]:
+                f.slab(p.x, p.y, 0.47, 0.0, stones[0])  # marked squares stay one whole stone
+                continue
+            split = f.rnd.choice((1, 1, 2, 2, 4))
+            if split == 1:
+                f.slab(p.x, p.y, 0.47, 0.0, f.rnd.choice(stones))
+            elif split == 2:  # two long slabs, side by side or one above the other
+                across = f.rnd.random() < 0.5
+                for k in (-1, 1):
+                    if across:
+                        f.slab_rect(p.x + k * 0.235, p.y, 0.225, 0.47, 0.0, f.rnd.choice(stones))
+                    else:
+                        f.slab_rect(p.x, p.y + k * 0.235, 0.47, 0.225, 0.0, f.rnd.choice(stones))
+            else:
+                for kx in (-1, 1):
+                    for ky in (-1, 1):
+                        f.slab(p.x + kx * 0.235, p.y + ky * 0.235, 0.225, 0.0, f.rnd.choice(stones), bevel=0.03)
     # footings: where a wall or door stands on a border, a dark worn strip (the model covers the rest)
     z = 0.006
     for r, row in enumerate(s["hWalls"]):
@@ -156,14 +196,23 @@ def build(sector):
     for k in range(10):
         a = 2 * math.pi * k / 10
         f.crack(home + Vector((math.cos(a) * 0.45, math.sin(a) * 0.45, 0)), 9, crack, z + 0.001)
-    for k in range(14):
+    for k in range(18):
         f.crack((f.rnd.uniform(0.2, 4.8), f.rnd.uniform(0.2, 4.8), 0), 6, crack, z + 0.001)
     # the home base: a rune circle with a triangle and a hexagram of lines
-    for r0, r1 in ((0.38, 0.41), (0.3, 0.315), (0.08, 0.1)):
-        f.ring(home, r0, r1, z + 0.002, rune)
-    tri = [home + Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, 0)) for a in (math.pi / 2 + 2 * math.pi * i / 3 for i in range(3))]
-    for i in range(3):
-        f.strip(tri[i], tri[(i + 1) % 3], 0.012, z + 0.002, rune)
+    zr = z + 0.002
+    for r0, r1 in ((0.4, 0.42), (0.33, 0.34), (0.2, 0.21), (0.07, 0.09)):
+        f.ring(home, r0, r1, zr, rune)
+    for k in range(24):  # rune ticks between the outer rings
+        a = 2 * math.pi * k / 24
+        d = Vector((math.cos(a), math.sin(a), 0))
+        f.strip(home + d * 0.345, home + d * (0.395 if k % 3 else 0.4), 0.012 if k % 3 else 0.02, zr, rune)
+    for rot in (math.pi / 2, -math.pi / 2):  # a hexagram: two triangles
+        tri = [home + Vector((math.cos(a) * 0.33, math.sin(a) * 0.33, 0)) for a in (rot + 2 * math.pi * i / 3 for i in range(3))]
+        for i in range(3):
+            f.strip(tri[i], tri[(i + 1) % 3], 0.012, zr, rune)
+    for k in range(6):  # small circles on the hexagram's points
+        a = math.pi / 2 + k * math.pi / 3
+        f.ring(home + Vector((math.cos(a) * 0.33, math.sin(a) * 0.33, 0)), 0.02, 0.03, zr, rune)
     # treasure starts: a carved square pad with a ring in it
     for t in s["treasureStarts"]:
         p = cell(*t)
@@ -187,9 +236,24 @@ def render(sector):
     sc.collection.objects.link(cam)
     sc.camera = cam
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 3.0
+    sun.data.energy = 2.2
     sun.rotation_euler = (math.radians(35), 0, math.radians(-40))  # raking light from the top left
     sc.collection.objects.link(sun)
+    # the sector's light pooling round the home base, and a faint wash over the whole floor
+    s = next(x for x in SECTORS if x["id"] == sector)
+    home = cell(*s["home"])
+    pool = bpy.data.objects.new("pool", bpy.data.lights.new("pool", "POINT"))
+    pool.data.color = srgb(GLOW[s["color"]])
+    pool.data.energy = 300
+    pool.data.shadow_soft_size = 1.0
+    pool.location = (home.x, home.y, 1.4)
+    sc.collection.objects.link(pool)
+    wash = bpy.data.objects.new("wash", bpy.data.lights.new("wash", "AREA"))
+    wash.data.color = srgb(GLOW[s["color"]])
+    wash.data.energy = 40
+    wash.data.size = 6
+    wash.location = (2.5, 2.5, 4)
+    sc.collection.objects.link(wash)
     sc.render.filepath = f"{OUT}/{sector}.png"
     bpy.ops.render.render(write_still=True)
     return sc.render.filepath
