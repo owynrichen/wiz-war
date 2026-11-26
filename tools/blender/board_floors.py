@@ -175,12 +175,13 @@ def build(sector):
     grout = material("floor-grout", mix("#121416", glow, 0.08), 1.0)
     fissure = material("floor-fissure", mix("#0c0d0f", glow, 0.12), 1.0)
     crack = material("floor-crack", glow, 0.5, emit=2.0)
-    sill = material("floor-sill", "#5a3d24", 0.8)
+    sill = material("floor-sill", "#8a5a2e", 0.7)
+    worn = material("floor-worn", "#6b6a66", 0.95)
     bronze = material("floor-bronze", "#b08440", 0.4)
     gold = material("floor-gold", "#e8bb52", 0.3)
     gems = [material(f"floor-gem-{k}", hexc, 0.2, emit=0.3) for k, hexc in enumerate(("#d8283c", "#2f7de0", "#2fbf71", "#9b5de5"))]
     rune = material("floor-rune", glow, 0.4, emit=2.2)
-    footing = material("floor-footing", "#3a3530", 1.0)
+    footing = material("floor-footing", mix("#1b1e22", glow, 0.05), 1.0)  # cool dark stone groove (doors alone get wood)
     pad = material("floor-pad", "#3c6b55", 0.6, emit=0.4)
     f = Floor(sum(ord(ch) * (i + 1) for i, ch in enumerate(sector)))  # stable across runs (hash() is not)
     # grout under everything, then one flagstone per square (with a seam halfway on some, for variety)
@@ -210,9 +211,9 @@ def build(sector):
     def threshold(a, b):
         """A door's threshold: a wooden sill with bronze studs, on a worn strip of stone."""
         a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
-        f.strip(a, b, 0.2, z, footing)
+        f.strip(a, b, 0.22, z, worn)
         d = (b - a).normalized()
-        f.strip(a + d * 0.06, b - d * 0.06, 0.09, z + 0.004, sill)
+        f.strip(a + d * 0.05, b - d * 0.05, 0.12, z + 0.004, sill)
         for t in (0.15, 0.5, 0.85):
             c = a.lerp(b, t)
             f.ring(c, 0.0, 0.014, z + 0.006, bronze, segs=10)
