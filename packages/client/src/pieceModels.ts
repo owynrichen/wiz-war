@@ -129,3 +129,36 @@ export function treasureModel(view: GameView, ownerId: string, carried = false):
   // glow: the runic coffer's runes shine in the owner's colour too
   return { id: 'treasure', tint, glow: tint, parts: treasureParts(treasureStyle(ownerId), carried) };
 }
+
+export interface TreasureSpot {
+  /** offset within the square, in squares from its top-left corner */
+  dx: number;
+  dz: number;
+  /** a little turn, fixed per treasure, so chests don't all face the same way */
+  turn: number;
+}
+
+/**
+ * Where each treasure on the floor sits within its square: centred on the square (the painted treasure pad), or
+ * tucked into a corner while a wizard stands there so it doesn't hide the wizard; several on one square spread
+ * apart. Shared by the 3D and 2D boards.
+ */
+export function treasureSpots(view: GameView, ground: { id: string; pos?: { x: number; y: number } | null }[]): Map<string, TreasureSpot> {
+  const out = new Map<string, TreasureSpot>();
+  const bySquare = new Map<string, string[]>();
+  for (const t of ground) {
+    if (!t.pos) continue;
+    const k = `${t.pos.x},${t.pos.y}`;
+    bySquare.set(k, [...(bySquare.get(k) ?? []), t.id]);
+  }
+  for (const [k, ids] of bySquare) {
+    const [x, y] = k.split(',').map(Number);
+    const occupied = view.players.some((p) => p.alive && p.pos.x === x && p.pos.y === y);
+    ids.forEach((id, i) => {
+      const turn = 0.4 + ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 7) * 0.35;
+      const spread = ids.length > 1 ? (i - (ids.length - 1) / 2) * 0.24 : 0;
+      out.set(id, occupied ? { dx: 0.27 + spread * 0.6, dz: 0.27, turn } : { dx: 0.5 + spread, dz: 0.5, turn });
+    });
+  }
+  return out;
+}

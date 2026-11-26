@@ -7,7 +7,7 @@ export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
 import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
-import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
+import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import type { ReactNode } from 'react';
 
@@ -319,9 +319,11 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
       {/* treasures on the ground */}
       {view.treasures
         .filter((t) => t.pos && !t.carriedBy)
-        .map((t, i) => {
-          const cx = t.pos!.x * CELL + 14 + (i % 2) * 6;
-          const cy = t.pos!.y * CELL + 14;
+        .map((t, _i, ground) => {
+          // on the square's treasure pad, or in its corner while a wizard stands there (same as the 3D board)
+          const spot = treasureSpots(view, ground).get(t.id)!;
+          const cx = (t.pos!.x + spot.dx) * CELL;
+          const cy = (t.pos!.y + spot.dz) * CELL;
           const hl = highlights.has(`tr:${t.id}`);
           return (
             <g key={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>

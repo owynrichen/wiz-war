@@ -10,7 +10,7 @@ import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl, preloadModels } from './Model3D';
 import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
-import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, wizardModel } from './pieceModels';
+import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
@@ -588,13 +588,14 @@ function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlig
   const ground = useMemo(() => view.treasures.filter((t) => t.pos && !t.carriedBy), [view.treasures]);
   const initial = useRef(new Set(ground.map((t) => t.id)));
   const { leaving, done } = useLeaving(ground);
+  const spots = treasureSpots(view, ground);
   return (
     <group>
-      {ground.map((t, i) => (
-        <TreasureGem key={t.id} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} index={i} highlighted={highlights.has(`tr:${t.id}`)} onTarget={onTarget} phase={initial.current.has(t.id) ? 'still' : 'drop'} />
+      {ground.map((t) => (
+        <TreasureGem key={t.id} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} spot={spots.get(t.id)!} highlighted={highlights.has(`tr:${t.id}`)} onTarget={onTarget} phase={initial.current.has(t.id) ? 'still' : 'drop'} />
       ))}
-      {leaving.map((t, i) => (
-        <TreasureGem key={`gone-${t.id}`} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} index={i} highlighted={false} onTarget={() => {}} phase="lift" onGone={() => done(t.id)} />
+      {leaving.map((t) => (
+        <TreasureGem key={`gone-${t.id}`} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} spot={spots.get(t.id) ?? { dx: 0.5, dz: 0.5, turn: 0.4 }} highlighted={false} onTarget={() => {}} phase="lift" onGone={() => done(t.id)} />
       ))}
     </group>
   );
@@ -605,7 +606,7 @@ function TreasureGem({
   id,
   pos,
   owner,
-  index,
+  spot,
   highlighted,
   onTarget,
   phase = 'still',
@@ -615,7 +616,7 @@ function TreasureGem({
   id: string;
   pos: { x: number; y: number };
   owner: string;
-  index: number;
+  spot: TreasureSpot;
   highlighted: boolean;
   onTarget: Props['onTarget'];
   phase?: 'still' | 'drop' | 'lift';
@@ -633,9 +634,9 @@ function TreasureGem({
   );
   if (phase === 'drop') body = <Drop>{body}</Drop>;
   if (phase === 'lift') body = <Lift onDone={onGone ?? (() => {})}>{body}</Lift>;
-  // a chest 0.45 of a square, tucked into a corner so it doesn't hide a wizard on the same square
+  // a chest 0.45 of a square, on the square's treasure pad (see treasureSpots)
   return (
-    <group position={[pos.x + 0.3 + (index % 2) * 0.1, 0, pos.y + 0.3]} rotation={[0, 0.4 + index, 0]} {...handlers} {...pick({ kind: 'treasure', treasureId: id }, onTarget)}>
+    <group position={[pos.x + spot.dx, 0, pos.y + spot.dz]} rotation={[0, spot.turn, 0]} {...handlers} {...pick({ kind: 'treasure', treasureId: id }, onTarget)}>
       {body}
       {highlighted && <Pulse radius={0.32} />}
       {tip}
