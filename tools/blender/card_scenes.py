@@ -7,6 +7,7 @@
 #
 # Scenes are made of: wizards (the wizard kit: look parts chosen per wizard, own team colour, posed on a frame of
 # one of the kit's clips), forms, walls, the fireball effect's core, simple stone floors and glows.
+import json
 import math
 import os
 
@@ -54,7 +55,7 @@ def append(blend, collection):
 def recolour(col, team_hex, tag):
     """Give a model its own team material in this colour (copies, so two wizards can differ)."""
     mats = {}
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         if o.type != "MESH":
             continue
         for slot in o.material_slots:
@@ -98,7 +99,7 @@ def wizard(tag, team, look, clip, frame, at, turn):
     col = append("wizard.blend", "wizard")
     col.name = f"wizard-{tag}"
     keep = {"head", "hands", "boots"} | {f"{s}-{v}" for s, v in look.items()}  # no base: figures stand in the scene
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         if o.type == "MESH":
             o.hide_render = o.hide_viewport = o.name.split(".")[0] not in keep
     recolour(col, team, tag)
@@ -219,7 +220,7 @@ def create_wall():
     wizard("a", "#27ae60", {"body": "female", "hat": "mushroom", "robe": "belted", "prop": "lantern"}, "cast", 9, (-0.8, -0.2, 0), 60)
     # the wall, rising out of the floor in a burst of magic
     col = append("wall.blend", "wall")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         o.location.z -= 0.12
         o.location.x += 0.6
         o.location.y += 0.3
@@ -238,7 +239,7 @@ def golem_form():
     floor(hexc="#5f6658")
     walls([(-1.0, 1.4, 0), (0.0, 1.4, 0), (1.0, 1.4, 0)])
     col = append("forms-golem.blend", "form-golem")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         if o.name.split(".")[0].endswith("base"):
             o.hide_render = o.hide_viewport = True
     recolour(col, "#d68910", "g")
@@ -304,7 +305,7 @@ def create_wall_ground():
     floor(16)
     wizard("a", "#27ae60", {"body": "female", "hat": "mushroom", "robe": "belted", "prop": "lantern"}, "cast", 9, (-0.75, 1.7, 0), 200)
     col = append("wall.blend", "wall")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         o.location = (0.35, 0.75, -0.08)
         o.rotation_euler = (0, math.radians(4), math.radians(8))
     light("POINT", (0.1, 0.3, 0.15), "#6fc3ff", 70, 0.4)
@@ -321,7 +322,7 @@ def create_wall_overhead():
     wizard("a", "#27ae60", {"body": "female", "hat": "mushroom", "robe": "belted", "prop": "lantern"}, "cast", 9, (0.0, -0.5, 0), 0)
     wizard("b", "#8e44ad", {"body": "male", "hat": "floppy", "robe": "cloak", "prop": "flame"}, "walk", 3, (0.1, 1.3, 0), 180)
     col = append("wall.blend", "wall")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         o.location = (0.0, 0.4, -0.1)
     light("POINT", (0.0, 0.4, 0.3), "#6fc3ff", 80, 0.4)
     light("SUN", (0, 0, 5), "#ffd6a0", 1.4, aim=(0.4, 0.8, 0))
@@ -334,7 +335,7 @@ def golem_towering():
     reset()
     floor(16, hexc="#5f6658")
     col = append("forms-golem.blend", "form-golem")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         if o.name.split(".")[0].endswith("base"):
             o.hide_render = o.hide_viewport = True
     recolour(col, "#d68910", "g")
@@ -353,12 +354,12 @@ def golem_scale():
     reset()
     floor(16, hexc="#5f6658")
     col = append("forms-golem.blend", "form-golem")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         if o.name.split(".")[0].endswith("base"):
             o.hide_render = o.hide_viewport = True
     recolour(col, "#d68910", "g")
     pose(col, "victory", 10, "golem")
-    for o in col.all_objects:
+    for o in [x for x in col.all_objects if x is not None]:
         if o.type == "ARMATURE":
             o.location = (0.4, 1.1, 0)
             o.scale = (1.5, 1.5, 1.5)
@@ -373,9 +374,115 @@ def golem_scale():
     return render("golem-scale")
 
 
+# ---------------------------------------------------------------------------------------------- every card
+# stage_card(key, spec) builds a card's scene from its spec in data/art/card-illustrations.json ("illustrations"):
+# a layout (duel, solo, item, wall, door, form), a camera preset, the caster (and target) looks, colours and
+# clips, and props from the game's .blend files. Renders review/cards/ill-<slug>.png.
+
+KIT_KEEP = {"treasure": {"chest-banded"}, "door": set(), "created-wall": set()}
+KIT_HIDE = {"treasure": ("chest-", "sack"), "door": ("seal",), "created-wall": ("crack-",)}
+
+
+def face(at, to):
+    """Turn (degrees) for a figure at `at` to face `to` (figures face -Y at rest)."""
+    return math.degrees(math.atan2(to[0] - at[0], -(to[1] - at[1])))
+
+
+def mid_frame(clip, tag="wizard"):
+    act = bpy.data.actions.get(clip) or bpy.data.actions.get(f"{tag}:{clip}")
+    return int(act.frame_range[1] * 0.5) if act else 1
+
+
+def prop(blend, collection, x, y, rot, scale):
+    """A prop from a game model: forms are appended and posed (instances don't carry poses); the rest are instances."""
+    if collection.startswith("form-"):
+        col = append(blend, collection)
+        for o in [x for x in col.all_objects if x is not None]:
+            if o.name.split(".")[0].endswith("base"):
+                o.hide_render = o.hide_viewport = True
+            if o.type == "ARMATURE":
+                o.location, o.rotation_euler, o.scale = (x, y, 0), (0, 0, math.radians(rot)), (scale, scale, scale)
+        return col
+    col = bpy.data.collections.get(collection) or append(blend, collection)
+    if col.name in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.unlink(col)
+    hide = KIT_HIDE.get(collection, ())
+    for o in [x for x in col.all_objects if x is not None]:
+        n = o.name.split(".")[0]
+        if any(n.startswith(h) for h in hide) and n not in KIT_KEEP.get(collection, set()):
+            o.hide_render = o.hide_viewport = True
+    e = bpy.data.objects.new(f"prop-{collection}", None)
+    e.instance_type = "COLLECTION"
+    e.instance_collection = col
+    if collection.startswith("item-") or collection == "dropped-item":
+        # dropped items are modelled in their square's front-left corner (-0.22, -0.22): centre them on (x, y)
+        a = math.radians(rot)
+        dx, dy = 0.22 * scale, 0.22 * scale
+        x, y = x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a)
+    e.location, e.rotation_euler, e.scale = (x, y, 0), (0, 0, math.radians(rot)), (scale, scale, scale)
+    bpy.context.scene.collection.objects.link(e)
+    return e
+
+
+CAMERAS = {
+    # name: (location, aim, lens); figures stand round the origin, the duel's target up the +Y axis
+    "duel": {"over": ((-1.15, -0.45, 0.55), (0.9, 1.6, 0.3), 30), "side": ((-1.45, 0.95, 0.4), (0.5, 1.05, 0.33), 34),
+             "incoming": ((-0.15, -0.8, 0.22), (0.25, 1.3, 0.4), 28), "wide": ((0.35, -2.4, 0.95), (0.45, 1.0, 0.32), 30),
+             "close": ((0.6, -0.9, 0.45), (0.3, 0.9, 0.35), 34)},
+    "solo": {"low": ((0.25, -0.85, 0.08), (0.0, 0.0, 0.42), 22), "side": ((-1.2, -0.6, 0.4), (0.15, 0.25, 0.35), 30),
+             "close": ((0.15, -0.72, 0.42), (0.0, 0.0, 0.35), 35), "wide": ((0.4, -2.4, 0.9), (0.0, 0.5, 0.3), 30),
+             "overhead": ((0.9, -1.5, 2.6), (0.0, 0.45, 0.0), 30), "over": ((-0.8, -0.8, 0.55), (0.3, 0.6, 0.3), 30),
+             "incoming": ((-0.15, -0.8, 0.22), (0.1, 0.8, 0.4), 28)},
+    "item": {"close": ((0.05, -1.0, 0.2), (0.0, -0.05, 0.26), 28), "low": ((0.2, -0.95, 0.08), (0.0, 0.1, 0.35), 24),
+             "overhead": ((0.7, -1.3, 2.2), (0.0, 0.35, 0.0), 30)},
+}
+
+
+def stage_card(key, spec):
+    reset()
+    floor(16)
+    layout = spec["layout"]
+    cast = spec["caster"]
+    if layout == "duel":
+        a_at, b_at = (0.0, 0.0), (1.0, 2.2)
+        if spec["camera"] == "incoming":  # the caster faces the viewer from far; the target near, seen from behind
+            a_at, b_at = (0.5, 2.0), (-0.45, -0.1)
+        tgt = spec["target"]
+        wizard("a", cast["colour"], cast["look"], cast["clip"], mid_frame(cast["clip"]), (*a_at, 0), face(a_at, b_at))
+        wizard("b", tgt["colour"], tgt["look"], tgt["clip"], mid_frame(tgt["clip"]), (*b_at, 0), face(b_at, a_at))
+        cams = CAMERAS["duel"]
+    elif layout == "form":
+        cams = CAMERAS["solo"]
+    else:
+        props_at = [(p[2], p[3]) for p in spec["props"]] or [(0.3, 0.6)]
+        a_at = (0.0, 0.55) if layout == "item" else (-0.35, -0.1)
+        target = props_at[0] if layout in ("wall", "door") else (0.0, -2.0)
+        wizard("a", cast["colour"], cast["look"], cast["clip"], mid_frame(cast["clip"]), (*a_at, 0), face(a_at, target))
+        cams = CAMERAS["item"] if layout == "item" else CAMERAS["solo"]
+    for blend, collection, x, y, rot, scale in spec["props"]:
+        col = prop(blend, collection, x, y, rot, scale)
+        if collection.startswith("form-"):
+            fid = collection[len("form-"):]
+            recolour(col, cast["colour"], "f")
+            pose(col, cast["clip"], mid_frame(cast["clip"], fid), fid)
+    loc, aim, lens = cams.get(spec["camera"]) or next(iter(cams.values()))
+    # key light, a cool fill and a warm rim, plus a glow in the caster's colour at their hands
+    light("AREA", (loc[0] - 1.2, loc[1] - 0.5, 2.2), "#ffe2c0", 160, 2.0, aim=aim)
+    light("AREA", (1.6, 2.6, 1.6), "#9fb6ff", 70, 2.0, aim=(0, 0.5, 0.3))
+    light("POINT", (0.0, 0.25, 0.45), cast["colour"], 40, 0.4)
+    camera(loc, aim, lens)
+    slug = "".join(ch if ch.isalnum() else "-" for ch in key.lower()).strip("-")
+    return render(f"ill-{slug}")
+
+
 SCENES = {"fireball": fireball, "create-wall": create_wall, "golem-form": golem_form,
           "fireball-over-shoulder": fireball_over_shoulder, "fireball-incoming": fireball_incoming,
           "create-wall-ground": create_wall_ground, "create-wall-overhead": create_wall_overhead,
           "golem-towering": golem_towering, "golem-scale": golem_scale}
 ONLY = globals().get("ONLY")
-result = {k: fn() for k, fn in SCENES.items() if not ONLY or k in ONLY}
+CARD = globals().get("CARD")
+if CARD:  # one card illustration's staging, from data/art/card-illustrations.json (copied to scripts/)
+    SPECS = json.load(open(f"{SHARE}/scripts/card-illustrations.json"))["illustrations"]
+    result = {CARD: stage_card(CARD, SPECS[CARD])}
+else:
+    result = {k: fn() for k, fn in SCENES.items() if not ONLY or k in ONLY}
