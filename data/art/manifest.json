@@ -1086,8 +1086,13 @@
       "kind": "board",
       "image": "assets/boards/original/blue-A.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "59dc90038a"
     },
     {
@@ -1095,8 +1100,13 @@
       "kind": "board",
       "image": "assets/boards/original/blue-B.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "27bbefcc5b"
     },
     {
@@ -1104,8 +1114,13 @@
       "kind": "board",
       "image": "assets/boards/original/green-A.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "7f54db12e4"
     },
     {
@@ -1113,8 +1128,13 @@
       "kind": "board",
       "image": "assets/boards/original/green-B.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "17617a206d"
     },
     {
@@ -1122,8 +1142,13 @@
       "kind": "board",
       "image": "assets/boards/original/purple-A.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "9c3a0b8cb4"
     },
     {
@@ -1131,8 +1156,13 @@
       "kind": "board",
       "image": "assets/boards/original/purple-B.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "8b1dcf3bc0"
     },
     {
@@ -1140,8 +1170,13 @@
       "kind": "board",
       "image": "assets/boards/original/red-A.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "02d170fb61"
     },
     {
@@ -1149,8 +1184,13 @@
       "kind": "board",
       "image": "assets/boards/original/red-B.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "c230e18657"
     },
     {
@@ -1158,8 +1198,13 @@
       "kind": "board",
       "image": "assets/boards/original/yellow-A.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "cce25e98fd"
     },
     {
@@ -1167,8 +1212,13 @@
       "kind": "board",
       "image": "assets/boards/original/yellow-B.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-26",
+        "checklist": "docs/release/art-replacement-brief.md#2-sector-boards",
+        "notes": "Painted sector floor (Blender staging + ComfyUI repaint), checked against sectors.json (wiz-war-830.7.1)."
+      },
       "rev": "ee1109d6c3"
     },
     {

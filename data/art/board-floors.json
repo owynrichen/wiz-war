@@ -5,52 +5,52 @@
     "blue-A": {
       "seed": 559172771031,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "blue-B": {
       "seed": 824382721535,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "green-A": {
       "seed": 242038878878,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "green-B": {
       "seed": 1072175502165,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "purple-A": {
       "seed": 78935193706,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "purple-B": {
       "seed": 44736310622,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "red-A": {
       "seed": 307284051865,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "red-B": {
       "seed": 878401425047,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "yellow-A": {
       "seed": 405695725851,
       "check": "by eye: door lit by yellow glow, sill visible",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     },
     "yellow-B": {
       "seed": 950898147279,
       "check": "pass",
-      "review": "pending"
+      "review": "approved 2026-11-26"
     }
   }
 }
