@@ -35,3 +35,12 @@ npm run art:sync -- boards     # or cards, tokens
 ```
 
 Then update each entry in `data/art/manifest.json` (`image`, `source: "original"`, `status: "in-review"`), and review with `wizwar-art-review`.
+
+## Card illustrations and ComfyUI
+
+Card illustrations are staged in Blender and repainted with ComfyUI on the art PC. Setup, the flow and the
+lessons from the pilot (dynamic staging, open settings, the 1.88:1 card window, clean renders, explicit prompts)
+are in `docs/art-pipeline.md`. Scenes: `tools/blender/card_scenes.py`; prompts, seeds and verdicts:
+`data/art/card-illustrations.json`; driver: `npm run art:comfy -- check | run ...` (`tools/comfy.mjs`, workflows in
+`tools/comfy/`).
+

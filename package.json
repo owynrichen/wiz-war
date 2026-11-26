@@ -25,7 +25,8 @@
     "a11y": "node packages/client/e2e/a11y.mjs",
     "test:changed": "vitest run --changed",
     "e2e:all": "node tools/e2e-all.mjs",
-    "ci:timings": "node tools/ci-timings.mjs"
+    "ci:timings": "node tools/ci-timings.mjs",
+    "art:comfy": "node tools/comfy.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

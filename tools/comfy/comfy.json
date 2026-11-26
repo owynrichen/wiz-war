@@ -1,0 +1,11 @@
+{
+  "_doc": "ComfyUI setup for the art pipeline (docs/art-pipeline-comfyui.md). url: the ComfyUI server (override with WIZWAR_COMFY_URL). Each workflow is an API-format export in tools/comfy/workflows/, plus the ids of the nodes tools/comfy.mjs fills in: image (LoadImage), prompt (a string primitive), seed (the sampler), save (SaveImage).",
+  "url": "http://192.168.1.9:8188",
+  "workflows": {
+    "card-repaint": {
+      "file": "tools/comfy/workflows/card-repaint.api.json",
+      "about": "FLUX 3 klein (int8) image edit: repaints a Blender staging render as a card illustration, keeping its composition. Reference image resized to 1 MP, output about 4 MP at the input's aspect ratio, 16 steps, cfg 1. The prompt upsampler is off.",
+      "nodes": { "image": "133", "prompt": "28", "seed": "128:107", "save": "9" }
+    }
+  }
+}

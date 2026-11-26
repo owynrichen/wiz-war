@@ -1,7 +1,9 @@
 # Card illustration staging (wiz-war-830.7.2 pilot): builds a scene per card from the game's own models, lights
 # it dramatically and renders it, as the base for the painted card illustration (the render is then repainted,
 # keeping its composition and characters). Run inside Blender from a timer job. Deterministic.
-# Renders go to <share>/review/cards/<card>.png at 1360 x 800 (the card's illustration band is about 1.7:1).
+# Renders go to <share>/review/cards/<name>.png at 1600 x 850 (the card's illustration window is 670 x 357,
+# about 1.88:1). Variant scenes vary the camera (angle, distance), the scale of the subjects and leave the
+# setting open (no walls), so the repaint can place the scene anywhere.
 #
 # Scenes are made of: wizards (the wizard kit: look parts chosen per wizard, own team colour, posed on a frame of
 # one of the kit's clips), forms, walls, the fireball effect's core, simple stone floors and glows.
@@ -28,7 +30,8 @@ def reset():
         bpy.ops.wm.read_homefile(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
-    sc.render.resolution_x, sc.render.resolution_y = 1360, 800
+    # the card's illustration window is about 670 x 357 (1.88:1); keep subjects inside its middle ~90%
+    sc.render.resolution_x, sc.render.resolution_y = 1600, 850
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Punchy" if "AgX - Punchy" in [i.identifier for i in sc.view_settings.bl_rna.properties["look"].enum_items] else "None"
@@ -200,7 +203,7 @@ def fireball():
     bpy.context.scene.collection.objects.link(ball)
     ball.location = (0.35, 0.15, 0.5)
     ball.scale = (1.1, 1.1, 1.1)
-    ball.rotation_euler = (0, 0, math.radians(-100))
+    ball.rotation_euler = (Vector((-0.65, 0, 0.45)) - Vector(ball.location)).to_track_quat("Y", "Z").to_euler()  # tongues trail back to the caster
     glow_ball((0.35, 0.15, 0.5), 0.12, "#ffb347", 25)
     light("POINT", (0.35, 0.0, 0.6), "#ff8a2a", 120, 0.2)
     light("SUN", (0, 0, 5), "#8fa6ff", 0.6, aim=(0.5, 1, 0))
@@ -251,6 +254,128 @@ def golem_form():
     return render("mutation-golem-form")
 
 
-SCENES = {"fireball": fireball, "create-wall": create_wall, "golem-form": golem_form}
+# ---------------------------------------------------------------------------------------------- variants
+# Dynamic compositions: strong camera angles, near/far scale contrast, open settings.
+
+
+def fireball_core(at, trail_to, scale=1.0, glow=False):
+    """The fireball effect's core at `at`, its flame tongues streaming back toward `trail_to` (where it came from)."""
+    with bpy.data.libraries.load(f"{SRC}/fx-fire.blend", link=False) as (src, dst):
+        dst.objects = ["fx-fireball"]
+    ball = dst.objects[0]
+    bpy.context.scene.collection.objects.link(ball)
+    ball.location = at
+    ball.scale = (scale, scale, scale)
+    # the model's tongues trail along its local +Y
+    ball.rotation_euler = (Vector(trail_to) - Vector(at)).to_track_quat("Y", "Z").to_euler()
+    if glow:  # an opaque glowing sphere; leave it off when it would hide what's behind the ball
+        glow_ball(at, 0.1 * scale, "#ffb347", 25)
+    return ball
+
+
+def fireball_over_shoulder():
+    """Over the caster's shoulder: the caster huge in the near left, the fireball mid-frame, the target small and far."""
+    reset()
+    floor(16)
+    wizard("a", "#c0392b", {"body": "male", "hat": "pointed", "robe": "cloak", "prop": "staff"}, "cast-target", 13, (0, 0, 0), 40)
+    wizard("b", "#2e6fd8", {"body": "female", "hat": "floppy", "robe": "long", "prop": "book"}, "block", 8, (1.6, 2.6, 0), -150)
+    fireball_core((0.75, 1.05, 0.45), (0.15, 0.25, 0.4), 1.4)
+    light("POINT", (0.75, 0.95, 0.5), "#ff8a2a", 150, 0.2)
+    light("AREA", (-1.5, -1.5, 2.0), "#9fb6ff", 40, 2.0, aim=(0.5, 1, 0.3))
+    camera((-1.15, -0.45, 0.55), (0.9, 1.6, 0.3), 30)
+    return render("fireball-over-shoulder")
+
+
+def fireball_incoming():
+    """Low and in front: the fireball rushing at the viewer, big in the foreground, the caster behind it."""
+    reset()
+    floor(16)
+    wizard("a", "#c0392b", {"body": "male", "hat": "pointed", "robe": "cloak", "prop": "staff"}, "cast-target", 13, (0.55, 2.0, 0), 200)
+    fireball_core((-0.2, 0.6, 0.36), (0.45, 1.85, 0.42), 1.6)
+    light("POINT", (0.05, 0.4, 0.45), "#ff8a2a", 160, 0.2)
+    light("AREA", (1.5, 3.5, 2.0), "#9fb6ff", 50, 2.0, aim=(0.3, 2.2, 0.3))
+    camera((-0.15, -0.75, 0.22), (0.2, 1.3, 0.4), 28)
+    return render("fireball-incoming")
+
+
+def create_wall_ground():
+    """Worm's-eye view at floor level: the wall bursting up right in front of the viewer, the caster small behind it."""
+    reset()
+    floor(16)
+    wizard("a", "#27ae60", {"body": "female", "hat": "mushroom", "robe": "belted", "prop": "lantern"}, "cast", 9, (-0.75, 1.7, 0), 200)
+    col = append("wall.blend", "wall")
+    for o in col.all_objects:
+        o.location = (0.35, 0.75, -0.08)
+        o.rotation_euler = (0, math.radians(4), math.radians(8))
+    light("POINT", (0.1, 0.3, 0.15), "#6fc3ff", 70, 0.4)
+    light("AREA", (-1.5, 3.0, 2.0), "#ffe2c0", 50, 2.0, aim=(-0.4, 1.8, 0.3))
+    camera((0.2, -0.7, 0.07), (-0.2, 1.3, 0.3), 24)
+    return render("create-wall-ground")
+
+
+def create_wall_overhead():
+    """High overhead: the wall rising across a corridor between the caster and a rival charging at them."""
+    reset()
+    floor(16)
+    walls([(-1.0, 1.0, 90), (-1.0, 0.0, 90), (1.0, 1.0, 90), (1.0, 0.0, 90)])
+    wizard("a", "#27ae60", {"body": "female", "hat": "mushroom", "robe": "belted", "prop": "lantern"}, "cast", 9, (0.0, -0.5, 0), 0)
+    wizard("b", "#8e44ad", {"body": "male", "hat": "floppy", "robe": "cloak", "prop": "flame"}, "walk", 3, (0.1, 1.3, 0), 180)
+    col = append("wall.blend", "wall")
+    for o in col.all_objects:
+        o.location = (0.0, 0.4, -0.1)
+    light("POINT", (0.0, 0.4, 0.3), "#6fc3ff", 80, 0.4)
+    light("SUN", (0, 0, 5), "#ffd6a0", 1.4, aim=(0.4, 0.8, 0))
+    camera((0.9, -1.5, 2.6), (0.0, 0.45, 0.0), 30)
+    return render("create-wall-overhead")
+
+
+def golem_towering():
+    """Extreme low angle: the golem towering over the viewer, fists raised against the sky."""
+    reset()
+    floor(16, hexc="#5f6658")
+    col = append("forms-golem.blend", "form-golem")
+    for o in col.all_objects:
+        if o.name.split(".")[0].endswith("base"):
+            o.hide_render = o.hide_viewport = True
+    recolour(col, "#d68910", "g")
+    pose(col, "victory", 10, "golem")
+    for k in range(14):
+        a = k * 2 * math.pi / 14
+        glow_ball((math.cos(a) * (0.35 + 0.02 * k), math.sin(a) * (0.35 + 0.02 * k), 0.1 + 0.05 * k), 0.022, "#b8f27a", 18)
+    light("POINT", (0, -0.4, 0.3), "#9cff6a", 90, 0.5)
+    light("AREA", (1.2, -1.5, 1.5), "#ffe2c0", 60, 2.0, aim=(0, 0, 0.5))
+    camera((0.25, -0.75, 0.05), (0.0, 0.0, 0.55), 22)
+    return render("golem-towering")
+
+
+def golem_scale():
+    """Scale contrast: a small wizard in the near foreground looking up at the newly made golem looming behind."""
+    reset()
+    floor(16, hexc="#5f6658")
+    col = append("forms-golem.blend", "form-golem")
+    for o in col.all_objects:
+        if o.name.split(".")[0].endswith("base"):
+            o.hide_render = o.hide_viewport = True
+    recolour(col, "#d68910", "g")
+    pose(col, "victory", 10, "golem")
+    for o in col.all_objects:
+        if o.type == "ARMATURE":
+            o.location = (0.4, 1.1, 0)
+            o.scale = (1.5, 1.5, 1.5)
+            o.rotation_euler = (0, 0, math.radians(-15))
+    wizard("a", "#2e86c1", {"body": "male", "hat": "pointed", "robe": "long", "prop": "staff"}, "stunned", 6, (-0.45, 0.0, 0), 150)
+    for k in range(12):
+        a = k * 2 * math.pi / 12
+        glow_ball((0.4 + math.cos(a) * 0.6, 1.1 + math.sin(a) * 0.6, 0.2 + 0.07 * k), 0.025, "#b8f27a", 18)
+    light("POINT", (0.4, 0.7, 0.6), "#9cff6a", 120, 0.6)
+    light("AREA", (-1.5, -1.0, 2.0), "#ffe2c0", 50, 2.0, aim=(0, 0.5, 0.4))
+    camera((-0.75, -0.75, 0.3), (0.25, 1.0, 0.6), 26)
+    return render("golem-scale")
+
+
+SCENES = {"fireball": fireball, "create-wall": create_wall, "golem-form": golem_form,
+          "fireball-over-shoulder": fireball_over_shoulder, "fireball-incoming": fireball_incoming,
+          "create-wall-ground": create_wall_ground, "create-wall-overhead": create_wall_overhead,
+          "golem-towering": golem_towering, "golem-scale": golem_scale}
 ONLY = globals().get("ONLY")
 result = {k: fn() for k, fn in SCENES.items() if not ONLY or k in ONLY}

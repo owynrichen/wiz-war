@@ -1,0 +1,57 @@
+{
+  "_doc": "Card illustrations (wiz-war-830.7.2): for each card, its Blender staging scene (tools/blender/card_scenes.py) and the repaint prompt for ComfyUI (tools/comfy.mjs, workflow card-repaint). `style` is prepended to every prompt. variants: dynamic re-stagings (pilot round 2, 2026-11-26) with the seed of the reviewed result and Owyn's verdict (pick / runner-up / tried); results in the share's review/comfy/<variant>-<seed>.png.",
+  "style": "Repaint this 3D render as a fantasy card-game illustration: a bold, saturated, slightly cartoonish digital painting with confident brushwork, flat graphic shapes, strong rim lighting and swirling stylised magic lines.",
+  "cards": {
+    "elemental-fireball": {
+      "scene": "fireball",
+      "prompt": "Keep the composition, poses and characters: on the left a chibi wizard (big head, white beard, tall crumpled red pointed hat, dark cloak with red trim) flinging a blazing fireball with a staff; the fireball streaks across the middle trailing curling orange flames; on the right a chibi wizard in a blue floppy hat and blue robes recoiling as it is about to hit. Setting: a dark underground stone labyrinth corridor, mossy flagstone floor, stone block walls with faintly glowing runes, deep blue shadows against warm orange firelight. Wide landscape framing, no text, no border."
+    },
+    "conjuring-create-wall": {
+      "scene": "create-wall",
+      "prompt": "Keep the composition and characters: on the left a chibi wizard (big head, wide green mushroom-shaped hat, blue belted robes with green trim) casting with a staff; in the middle-right a section of grey stone block wall magically rising out of the cracked floor, with bursting chunks of earth, dust and swirling pale-blue conjuring magic around its base. Setting: a dark underground stone labyrinth, flagstone floor, another wall in the background, cool blue magic light against warm torchlight. Wide landscape framing, no text, no border."
+    },
+    "mutation-golem-form": {
+      "scene": "golem-form",
+      "prompt": "Keep the composition and character: a chunky chibi stone golem (rough grey boulder body with moss on its shoulders, small head sunk between huge shoulders, glowing amber eyes and a glowing amber rune on its chest, an orange cloth loincloth) raising both huge stone fists in triumph, as green transformation magic spirals around it in glowing motes and ribbons. Setting: a dark underground stone labyrinth, stone block wall behind, mossy flagstone floor, eerie green magic light against deep shadows. Wide landscape framing, no text, no border."
+    }
+  },
+  "style_varied": "Repaint this 3D render as a fantasy card-game illustration: a bold, saturated, slightly cartoonish digital painting with confident brushwork, flat graphic shapes, dramatic lighting and swirling stylised magic lines. Keep the characters, their poses and the camera angle, but repaint the setting and mood as described, with depth and atmosphere.",
+  "variants": {
+    "fireball-over-shoulder": {
+      "card": "elemental-fireball",
+      "prompt": "Over the shoulder of a chibi wizard in a tall crumpled red pointed hat and dark cloak (near the viewer on the right), who has just hurled a blazing fireball; the fireball flies away from him across the frame, its flames streaming backwards behind it toward the caster, at a small chibi wizard in blue robes and a blue hat far away who braces for the hit. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind whipping the cloak, embers on the wind.",
+      "seed": 450980389266,
+      "review": "pick"
+    },
+    "fireball-incoming": {
+      "card": "elemental-fireball",
+      "prompt": "A huge blazing fireball rushing toward the viewer in the foreground, its flames streaming backwards behind it toward the chibi wizard in a red pointed hat and dark cloak who cast it, standing behind it with his staff thrust forward. Setting: a vast arcane library, towering bookshelves, loose pages swirling in the blast, warm firelight on everything.",
+      "seed": 808606251547,
+      "review": "runner-up"
+    },
+    "create-wall-ground": {
+      "card": "conjuring-create-wall",
+      "prompt": "Seen from ground level: a section of mossy stone block wall bursting up out of the earth right in front of the viewer, chunks of soil and stone flying, swirling pale-blue conjuring magic; behind it a chibi wizard in a wide green mushroom-shaped hat and blue belted robes conjures it with a raised staff. Setting: a misty forest ruin at dawn, roots and ferns, soft shafts of light.",
+      "seed": 317231704657,
+      "review": "tried"
+    },
+    "create-wall-overhead": {
+      "card": "conjuring-create-wall",
+      "prompt": "Seen from high above: in a corridor of a stone labyrinth, a chibi wizard in a wide green mushroom-shaped hat raises a stone wall that bursts up out of the floor across the corridor, blocking a chibi wizard in a purple hat and cloak charging from the other side with a flame in hand; pale-blue magic and dust swirl round the new wall. Setting: a torchlit underground labyrinth, deep shadows.",
+      "seed": 620757889764,
+      "review": "pick"
+    },
+    "golem-towering": {
+      "card": "mutation-golem-form",
+      "prompt": "Seen from far below: a chunky chibi stone golem (rough grey boulder body, moss on its shoulders, small head between huge shoulders, glowing amber eyes and a glowing amber rune on its chest, orange cloth loincloth) towering over the viewer with both huge fists raised, green transformation magic spiralling round it in glowing motes and ribbons. Setting: a windswept mountain pass under a dramatic stormy sky split by lightning.",
+      "seed": 529209355199,
+      "review": "runner-up"
+    },
+    "golem-scale": {
+      "card": "mutation-golem-form",
+      "prompt": "A small chibi wizard in a tall teal pointed hat and dark robes (near the viewer, seen from behind) staggers back, looking up at a huge chunky chibi stone golem (grey boulder body, moss, glowing amber eyes and chest rune, orange loincloth) looming behind, fists raised, wrapped in swirling green transformation magic. Setting: a sunlit castle courtyard with fluttering banners and scattering pigeons.",
+      "seed": 237137245710,
+      "review": "pick"
+    }
+  }
+}
