@@ -123,16 +123,37 @@ class Floor:
                 f.normal_flip()
             f.material_index = self.mi(mat)
 
-    def crack(self, start, steps, mat, z):
-        """A wandering crack: a chain of short strips, thinning as it goes."""
-        p = Vector(start)
-        ang = self.rnd.uniform(0, 2 * math.pi)
+    def crack(self, start, steps, mat, z, fissure=None, width=0.022, ang=None, wander=0.7):
+        """A wandering crack cut into the stone: a dark fissure with a thin glowing core, thinning as it goes."""
+        p = Vector((start[0], start[1], 0))
+        ang = self.rnd.uniform(0, 2 * math.pi) if ang is None else ang
         for k in range(steps):
-            ang += self.rnd.uniform(-0.7, 0.7)
+            ang += self.rnd.uniform(-wander, wander)
             q = p + Vector((math.cos(ang), math.sin(ang), 0)) * self.rnd.uniform(0.08, 0.16)
             q.x, q.y = min(max(q.x, 0.02), 4.98), min(max(q.y, 0.02), 4.98)
-            self.strip(p, q, 0.022 * (1 - k / (steps + 2)) + 0.006, z, mat)
+            w = width * (1 - k / (steps + 2)) + 0.006
+            if fissure is not None:
+                self.strip(p, q, w * 1.8, z, fissure)
+            self.strip(p, q, w * 0.45, z + 0.0005, mat)
             p = q
+
+    def coin(self, c, r, z, mat, segs=10):
+        """A gold coin lying flat: a short disc."""
+        c = Vector((c[0], c[1], 0))
+        lo = [self.bm.verts.new(c + Vector((math.cos(t) * r, math.sin(t) * r, z))) for t in (2 * math.pi * i / segs for i in range(segs))]
+        hi = [self.bm.verts.new(c + Vector((math.cos(t) * r, math.sin(t) * r, z + 0.006))) for t in (2 * math.pi * i / segs for i in range(segs))]
+        fs = [self.bm.faces.new(hi), self.bm.faces.new(lo[::-1])]
+        fs += [self.bm.faces.new((lo[i], lo[(i + 1) % segs], hi[(i + 1) % segs], hi[i])) for i in range(segs)]
+        for f in fs:
+            f.material_index = self.mi(mat)
+
+    def gem(self, c, r, z, mat):
+        """A cut gem: an octahedron, a little flattened."""
+        r_ = bmesh.ops.create_cone(self.bm, cap_ends=True, segments=6, radius1=r, radius2=0, depth=r * 1.2)
+        for v in r_["verts"]:
+            v.co = Vector((c[0], c[1], z)) + Vector((v.co.x, v.co.y, v.co.z + r * 0.6))
+        for f in {f for v in r_["verts"] for f in v.link_faces}:
+            f.material_index = self.mi(mat)
 
     def finish(self, name):
         me = bpy.data.meshes.new(name)
@@ -150,9 +171,14 @@ def build(sector):
     glow = GLOW[s["color"]]
     # stone washed toward the sector's colour, in three tones so the slabs vary
     stones = [material(f"floor-stone-{k}", mix(base, glow, w), 0.9, noise=(mix(dark, glow, w * 0.8), mix(light, glow, w), 3.0 + k))
-              for k, (base, dark, light, w) in enumerate((("#4b5258", "#2e343a", "#5d666c", 0.08), ("#454b52", "#2a2f35", "#575f66", 0.14), ("#525a5e", "#343a3f", "#68706f", 0.04)))]
+              for k, (base, dark, light, w) in enumerate((("#4b5258", "#2e343a", "#5d666c", 0.09), ("#484f55", "#2c3237", "#5a6268", 0.12), ("#4e555a", "#30363b", "#60686c", 0.07)))]
     grout = material("floor-grout", mix("#121416", glow, 0.08), 1.0)
-    crack = material("floor-crack", glow, 0.5, emit=1.6)
+    fissure = material("floor-fissure", mix("#0c0d0f", glow, 0.12), 1.0)
+    crack = material("floor-crack", glow, 0.5, emit=2.0)
+    sill = material("floor-sill", "#5a3d24", 0.8)
+    bronze = material("floor-bronze", "#b08440", 0.4)
+    gold = material("floor-gold", "#e8bb52", 0.3)
+    gems = [material(f"floor-gem-{k}", hexc, 0.2, emit=0.3) for k, hexc in enumerate(("#d8283c", "#2f7de0", "#2fbf71", "#9b5de5"))]
     rune = material("floor-rune", glow, 0.4, emit=2.2)
     footing = material("floor-footing", "#3a3530", 1.0)
     pad = material("floor-pad", "#3c6b55", 0.6, emit=0.4)
@@ -181,23 +207,40 @@ def build(sector):
                         f.slab(p.x + kx * 0.235, p.y + ky * 0.235, 0.225, 0.0, f.rnd.choice(stones), bevel=0.03)
     # footings: where a wall or door stands on a border, a dark worn strip (the model covers the rest)
     z = 0.006
+    def threshold(a, b):
+        """A door's threshold: a wooden sill with bronze studs, on a worn strip of stone."""
+        a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+        f.strip(a, b, 0.2, z, footing)
+        d = (b - a).normalized()
+        f.strip(a + d * 0.06, b - d * 0.06, 0.09, z + 0.004, sill)
+        for t in (0.15, 0.5, 0.85):
+            c = a.lerp(b, t)
+            f.ring(c, 0.0, 0.014, z + 0.006, bronze, segs=10)
+
     for r, row in enumerate(s["hWalls"]):
         for c, e in enumerate(row):
-            if e != "open":
-                y = 5 - r
-                f.strip((c, y), (c + 1, y), 0.14 if e == "wall" else 0.1, z, footing)
+            y = 5 - r
+            if e == "wall":
+                f.strip((c, y), (c + 1, y), 0.14, z, footing)
+            elif e == "door":
+                threshold((c, y), (c + 1, y))
     for r, row in enumerate(s["vWalls"]):
         for c, e in enumerate(row):
-            if e != "open":
-                y = 4.5 - r
-                f.strip((c, y + 0.5), (c, y - 0.5), 0.14 if e == "wall" else 0.1, z, footing)
+            y = 4.5 - r
+            if e == "wall":
+                f.strip((c, y + 0.5), (c, y - 0.5), 0.14, z, footing)
+            elif e == "door":
+                threshold((c, y + 0.5), (c, y - 0.5))
     # cracks glowing in the sector colour: thicker round the home base, a few across the rest
     home = cell(*s["home"])
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        f.crack(home + Vector((math.cos(a) * 0.45, math.sin(a) * 0.45, 0)), 9, crack, z + 0.001)
-    for k in range(18):
-        f.crack((f.rnd.uniform(0.2, 4.8), f.rnd.uniform(0.2, 4.8), 0), 6, crack, z + 0.001)
+    for k in range(8):  # cracks radiating from the home base
+        a = 2 * math.pi * k / 8 + f.rnd.uniform(-0.2, 0.2)
+        f.crack(home + Vector((math.cos(a) * 0.45, math.sin(a) * 0.45, 0)), 8, crack, z + 0.001, fissure, ang=a, wander=0.5)
+    for k in range(3):  # a few long fractures running across the floor
+        a = f.rnd.uniform(0, 2 * math.pi)
+        f.crack(home + Vector((math.cos(a) * 0.5, math.sin(a) * 0.5, 0)), 20, crack, z + 0.001, fissure, width=0.03, ang=a, wander=0.35)
+    for k in range(6):  # short stray cracks
+        f.crack((f.rnd.uniform(0.2, 4.8), f.rnd.uniform(0.2, 4.8), 0), 4, crack, z + 0.001, fissure, width=0.016)
     # the home base: a rune circle with a triangle and a hexagram of lines
     zr = z + 0.002
     for r0, r1 in ((0.4, 0.42), (0.33, 0.34), (0.2, 0.21), (0.07, 0.09)):
@@ -218,6 +261,17 @@ def build(sector):
         p = cell(*t)
         f.slab(p.x, p.y, 0.17, 0.012, pad, bevel=0.02, tilt=0.0)
         f.ring(p + Vector((0, 0, 0)), 0.06, 0.075, 0.02, rune)
+        # treasure strewn round the pad: coins (some in little piles) and a few gems
+        for k in range(18):
+            a = f.rnd.uniform(0, 2 * math.pi)
+            d = f.rnd.uniform(0.2, 0.4)
+            q = p + Vector((math.cos(a) * d, math.sin(a) * d, 0))
+            for h in range(f.rnd.choice((1, 1, 1, 2, 3))):
+                f.coin(q + Vector((f.rnd.uniform(-0.01, 0.01), f.rnd.uniform(-0.01, 0.01), 0)), 0.03, z + 0.004 + 0.008 * h, gold)
+        for k in range(4):
+            a = f.rnd.uniform(0, 2 * math.pi)
+            d = f.rnd.uniform(0.22, 0.38)
+            f.gem(p + Vector((math.cos(a) * d, math.sin(a) * d, 0)), 0.028, z + 0.02, f.rnd.choice(gems))
     return f.finish(f"floor-{sector}")
 
 
