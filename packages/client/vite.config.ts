@@ -54,6 +54,13 @@ export default defineConfig({
     },
   ],
   build: { assetsDir: 'static' },
+  // Dev: the 3D libraries are only imported by the lazily loaded 3D board, so Vite used to discover them late and
+  // re-optimise mid-session, leaving modules on two copies of react-three-fiber ("R3F: Hooks can only be used
+  // within the Canvas component!", and the board fell back to 2D). Pre-bundle them up front, one copy each.
+  optimizeDeps: {
+    include: ['three', '@react-three/fiber', '@react-three/drei', 'three/examples/jsm/utils/SkeletonUtils.js', 'three/examples/jsm/environments/RoomEnvironment.js'],
+  },
+  resolve: { dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'] },
   define: { __APP_VERSION__: JSON.stringify(CLIENT_VERSION) },
   server: {
     port: 5173,
