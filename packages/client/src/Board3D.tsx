@@ -131,7 +131,9 @@ function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x:
     <mesh position={[origin.x + 2.5, -TILE / 2, origin.y + 2.5]} rotation={[0, -(rotation * Math.PI) / 2, 0]} receiveShadow castShadow>
       <boxGeometry args={[4.98, TILE, 4.98]} />
       {[0, 1, 2, 3, 4, 5].map((i) =>
-        i === 2 ? <meshStandardMaterial key={i} attach={`material-${i}`} map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} /> : <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />,
+        // keyed on the texture: a material compiled without a map ignores one added later (three.js needs a
+        // shader rebuild), which left every board plain white
+        i === 2 ? <meshStandardMaterial key={`${i}-${tex ? tex.uuid : 'none'}`} attach={`material-${i}`} map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} /> : <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />,
       )}
     </mesh>
   );

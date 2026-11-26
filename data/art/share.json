@@ -38,7 +38,8 @@
     "boards": {
       "to": "assets/boards/original",
       "ext": [
-        ".png"
+        ".png",
+        ".webp"
       ]
     },
     "cards": {

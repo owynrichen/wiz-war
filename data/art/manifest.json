@@ -1084,92 +1084,92 @@
     {
       "id": "blue-A",
       "kind": "board",
-      "image": "assets/boards/blue front.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/blue-A.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "5ffc6f22e6"
+      "rev": "59dc90038a"
     },
     {
       "id": "blue-B",
       "kind": "board",
-      "image": "assets/boards/blue back.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/blue-B.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "66a9d4ea81"
+      "rev": "27bbefcc5b"
     },
     {
       "id": "green-A",
       "kind": "board",
-      "image": "assets/boards/green front.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/green-A.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "ec1685099b"
+      "rev": "7f54db12e4"
     },
     {
       "id": "green-B",
       "kind": "board",
-      "image": "assets/boards/green back.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/green-B.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "f2f5667a07"
+      "rev": "17617a206d"
     },
     {
       "id": "purple-A",
       "kind": "board",
-      "image": "assets/boards/purple front.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/purple-A.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "05cbe4f835"
+      "rev": "9c3a0b8cb4"
     },
     {
       "id": "purple-B",
       "kind": "board",
-      "image": "assets/boards/purple back.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/purple-B.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "d7d2579d0d"
+      "rev": "8b1dcf3bc0"
     },
     {
       "id": "red-A",
       "kind": "board",
-      "image": "assets/boards/red front.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/red-A.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "538aec86a0"
+      "rev": "02d170fb61"
     },
     {
       "id": "red-B",
       "kind": "board",
-      "image": "assets/boards/red back.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/red-B.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "a42f2d7718"
+      "rev": "c230e18657"
     },
     {
       "id": "yellow-A",
       "kind": "board",
-      "image": "assets/boards/yellow front.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/yellow-A.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "e9745802e7"
+      "rev": "cce25e98fd"
     },
     {
       "id": "yellow-B",
       "kind": "board",
-      "image": "assets/boards/yellow back.png",
-      "source": "scan",
-      "status": "placeholder",
+      "image": "assets/boards/original/yellow-B.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "rev": "5cf1650347"
+      "rev": "ee1109d6c3"
     },
     {
       "id": "wizard",
