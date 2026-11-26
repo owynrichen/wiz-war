@@ -120,6 +120,27 @@ What we learned in the pilot (2026-11-26):
 - The int8 FLUX 3 klein edit workflow, 16 steps, reference image at 1 MP, gives good brushwork and colour; the
   prompt upsampler is off.
 
+### Sector board floors (wiz-war-830.7.1)
+
+1. **Stage** each sector from `data/boards/sectors.json` with `tools/blender/board_floors.py` (`SECTOR = "<id>"`;
+   copy `sectors.json` to the share's `scripts/` too): a 5 x 5 grid of flagstones (whole, halved or quartered at
+   random, in subtly varied sector-tinted tones), fissures with glowing cores radiating from the home base, the
+   home rune circle, the treasure pads with coins and gems strewn round them, cool dark stone grooves where walls
+   stand and wooden sills on pale worn stone where doors stand. It renders `review/boards/<id>.png` straight down,
+   edge to edge (orthographic, 2048 x 2048), and saves `source/board-<id>.blend`.
+2. **Repaint** with the `card-repaint` workflow and the prompt in `data/art/board-floors.json` (`{colour}`,
+   `{doors}` filled in per sector).
+3. **Check** with `node tools/check-board-floor.mjs <id> <image>`: it measures wood colour along every border and
+   fails if a door lacks its sill or a wall or open border grew one (the repaint sometimes copies a door's look onto
+   a similar edge). Doors measure about 70-90% wood, everything else under 3%. If it fails, try another seed.
+4. **Review** with an overlay of the grid and the walls from the data (yellow walls, magenta doors) to confirm
+   nothing moved, then record the chosen seed in `data/art/board-floors.json`.
+
+What we learned: the repaint keeps the grid, walls, rune and pads exactly in place, but it reads colour as
+meaning: brown footings all became wooden beams, so walls are dark stone and only doors are wood. Keep the glow in
+the staging soft (strong emission renders white and loses the sector colour); cut cracks into the stone (dark
+fissure, thin glowing core) rather than drawing lines on top.
+
 ## Troubleshooting
 
 - *Share not found*: mount it, or set `WIZWAR_ART_SHARE_DEV`. The Mac's SMB client can show stale file contents;
