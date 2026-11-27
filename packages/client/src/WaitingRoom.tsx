@@ -2,22 +2,13 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Api, St } from './App';
 import { SCHOOLS } from './Lobby';
 import { describeLook } from './wizardLook';
+import { t } from './i18n';
 
 const LookPicker = lazy(() => import('./LookPicker'));
 
-const OPTIONAL_RULES = [
-  ['unclutteredMinds', 'Uncluttered Minds', 'maintained spells do not count against your hand size'],
-  ['deadlyTreasures', 'Deadly Treasures', 'a wizard dies if both of their treasures are in enemy home bases'],
-  ['heavyItems', 'Heavy Items', 'picking up any object ends your Move and Cast phase'],
-  ['permanentCreations', 'Permanent Creations', 'created objects stay until destroyed and are not maintained'],
-  ['treasureHunters', 'Treasure Hunters', 'kills score nothing; win with two enemy treasures in your home base'],
-] as const;
+const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters'] as const;
 
-const STYLES = [
-  ['casual', 'Casual AI'],
-  ['tactical', 'Tactical AI'],
-  ['competitive', 'Competitive AI'],
-] as const;
+const STYLES = ['casual', 'tactical', 'competitive'] as const;
 
 export function WaitingRoom({ st, api }: { st: St; api: Api }) {
   const m = st.match!;
@@ -35,52 +26,52 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
       <section className="panel span-all">
         <div className="row spread">
           <h2>{s.name}</h2>
-          <button onClick={api.leave}>Leave</button>
+          <button onClick={api.leave}>{t('wait.leave')}</button>
         </div>
         <p className="muted small">
-          Invite friends: <code className="selectable">{link}</code>
+          {t('wait.invite')} <code className="selectable">{link}</code>
         </p>
-        <h3>Seats</h3>
+        <h3>{t('wait.seats')}</h3>
         <ul className="seats">
           {m.seats.map((seat, i) => (
             <li key={i} className={`seat ${seat.kind}`}>
               <span className="seatno">{i + 1}</span>
               {seat.kind === 'human' && (
                 <span>
-                  {seat.name} {seat.guestId === m.hostId && <em className="muted">(host)</em>} {seat.guestId === st.guestId && <em className="muted">(you)</em>}
+                  {seat.name} {seat.guestId === m.hostId && <em className="muted">{t('wait.host')}</em>} {seat.guestId === st.guestId && <em className="muted">{t('wait.you')}</em>}
                   {seat.look && <span className="muted small"> · {describeLook(seat.look)}</span>}
                   {seat.guestId === st.guestId && (
                     <button type="button" className="small" aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
-                      Change look
+                      {t('wait.changeLook')}
                     </button>
                   )}
                 </span>
               )}
               {seat.kind !== 'human' && host && (
-                <select aria-label={`Seat ${i + 1}`} value={seat.kind === 'ai' ? seat.style : 'open'} onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}>
-                  <option value="open">Open for a human</option>
-                  {STYLES.map(([v, l]) => (
+                <select aria-label={t('wait.seatLabel', { n: i + 1 })} value={seat.kind === 'ai' ? seat.style : 'open'} onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}>
+                  <option value="open">{t('wait.seatOpenHuman')}</option>
+                  {STYLES.map((v) => (
                     <option key={v} value={v}>
-                      {l}
+                      {t(`ai.${v}`)}
                     </option>
                   ))}
                 </select>
               )}
-              {seat.kind === 'ai' && !host && <span>{seat.name} ({seat.style} AI)</span>}
-              {seat.kind === 'open' && !host && <span className="muted">Open</span>}
+              {seat.kind === 'ai' && !host && <span>{t('wait.aiSeat', { name: seat.name, style: seat.style })}</span>}
+              {seat.kind === 'open' && !host && <span className="muted">{t('wait.open')}</span>}
             </li>
           ))}
         </ul>
         {picking && mySeat >= 0 && st.look && (
-          <Suspense fallback={<p className="muted small">Loading the picker…</p>}>
+          <Suspense fallback={<p className="muted small">{t('lobby.wizard.loadingPicker')}</p>}>
             <LookPicker look={m.seats[mySeat].look ?? st.look} onChange={api.setLook} onClose={() => setPicking(false)} />
           </Suspense>
         )}
 
-        <h3>Rules</h3>
+        <h3>{t('wait.rules')}</h3>
         <div className="grid2">
           <label>
-            Players
+            {t('lobby.create.players')}
             <select disabled={!host} value={s.maxPlayers} onChange={(e) => set({ maxPlayers: Number(e.target.value) })}>
               {[2, 3, 4].map((n) => (
                 <option key={n}>{n}</option>
@@ -88,14 +79,14 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
             </select>
           </label>
           <label>
-            Board side
+            {t('lobby.create.side')}
             <select disabled={!host} value={s.side} onChange={(e) => set({ side: e.target.value })}>
-              <option value="A">A – new layouts</option>
-              <option value="B">B – classic layouts</option>
+              <option value="A">{t('lobby.create.sideA')}</option>
+              <option value="B">{t('lobby.create.sideB')}</option>
             </select>
           </label>
           <label>
-            Victory points to win
+            {t('wait.victoryPoints')}
             <select disabled={!host} value={s.victoryPoints} onChange={(e) => set({ victoryPoints: Number(e.target.value) })}>
               {[2, 3, 4].map((n) => (
                 <option key={n}>{n}</option>
@@ -103,49 +94,49 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
             </select>
           </label>
           <label>
-            Empty seats at start
+            {t('wait.emptySeats')}
             <select disabled={!host} value={s.aiFill ?? 'none'} onChange={(e) => set({ aiFill: e.target.value === 'none' ? null : e.target.value })}>
-              {STYLES.map(([v, l]) => (
+              {STYLES.map((v) => (
                 <option key={v} value={v}>
-                  Fill with {l}
+                  {t('wait.fillWith', { style: t(`ai.${v}`) })}
                 </option>
               ))}
-              <option value="none">Leave empty</option>
+              <option value="none">{t('wait.leaveEmpty')}</option>
             </select>
           </label>
           <label>
-            Turn time limit
+            {t('wait.turnLimit')}
             <select disabled={!host} value={s.turnSeconds} onChange={(e) => set({ turnSeconds: Number(e.target.value) })}>
-              <option value={0}>No limit</option>
+              <option value={0}>{t('wait.noLimit')}</option>
               {[60, 90, 120, 180, 300].map((n) => (
                 <option key={n} value={n}>
-                  {n / 60 >= 1 && n % 60 === 0 ? `${n / 60} min` : `${n} s`}
+                  {n / 60 >= 1 && n % 60 === 0 ? t('wait.minutes', { n: n / 60 }) : t('wait.seconds', { n })}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            If a player disconnects or is away
+            {t('wait.disconnect')}
             <select disabled={!host} value={s.disconnectPolicy} onChange={(e) => set({ disconnectPolicy: e.target.value })}>
-              <option value="ai">AI takes over</option>
-              <option value="forfeit">Wizard forfeits</option>
+              <option value="ai">{t('wait.disconnectAi')}</option>
+              <option value="forfeit">{t('wait.disconnectForfeit')}</option>
             </select>
           </label>
           <label>
-            Reconnect window (seconds)
+            {t('wait.reconnect')}
             <input disabled={!host} type="number" min={5} max={600} value={s.reconnectSeconds} onChange={(e) => set({ reconnectSeconds: Number(e.target.value) })} />
           </label>
         </div>
         <fieldset className="schools" disabled={!host}>
-          <legend>Schools of magic (White Cantrip is always included)</legend>
+          <legend>{t('wait.schools')}</legend>
           <label className="check">
-            <input type="radio" checked={!s.schools} onChange={() => set({ schools: null })} /> 3 random schools
+            <input type="radio" checked={!s.schools} onChange={() => set({ schools: null })} /> {t('wait.schoolsRandom')}
           </label>
           <label className="check">
-            <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> Choose 3:
+            <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> {t('wait.schoolsChoose')}
           </label>
-          <label className="check" title="Optional rule: shuffle every base school into one enormous deck">
-            <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length} onChange={() => set({ schools: SCHOOLS })} /> All schools (Giant Book of Spells)
+          <label className="check" title={t('wait.schoolsAllTitle')}>
+            <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length} onChange={() => set({ schools: SCHOOLS })} /> {t('wait.schoolsAll')}
           </label>
           {s.schools && s.schools.length === 3 &&
             SCHOOLS.map((sc) => (
@@ -160,32 +151,32 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
                     if (next.length === 3) set({ schools: next });
                   }}
                 />{' '}
-                {sc}
+                {t(`school.${sc}`)}
               </label>
             ))}
-          {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">Pick exactly 3.</span>}
+          {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">{t('wait.pick3')}</span>}
         </fieldset>
         <fieldset className="schools" disabled={!host}>
-          <legend>Optional rules</legend>
-          {OPTIONAL_RULES.map(([key, name, help]) => (
-            <label key={key} className="check" title={help}>
+          <legend>{t('wait.optional')}</legend>
+          {OPTIONAL_RULES.map((key) => (
+            <label key={key} className="check" title={t(`rule.${key}.help`)}>
               <input
                 type="checkbox"
                 checked={!!s.optionalRules?.[key]}
                 onChange={(e) => set({ optionalRules: { ...s.optionalRules, [key]: e.target.checked } })}
               />{' '}
-              {name}
-              <span className="muted small"> — {help}</span>
+              {t(`rule.${key}`)}
+              <span className="muted small"> — {t(`rule.${key}.help`)}</span>
             </label>
           ))}
         </fieldset>
         <div className="row end">
           {host ? (
             <button className="primary" onClick={() => api.start(m.id)}>
-              Start match
+              {t('wait.start')}
             </button>
           ) : (
-            <span className="muted">Waiting for the host to start…</span>
+            <span className="muted">{t('wait.waiting')}</span>
           )}
         </div>
       </section>
