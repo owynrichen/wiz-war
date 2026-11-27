@@ -150,3 +150,13 @@ fissure, thin glowing core) rather than drawing lines on top.
   `curl http://<ip>:8188/system_stats`.
 - *A workflow fails to queue*: re-export it in API format after any change in the editor, and re-check the node
   ids in `comfy.json`.
+
+## Card icons, seals and card back
+
+1. `node tools/icon-bases.mjs` draws each base (the game's own `drawIconBase`) on parchment;
+   `node tools/icon-bases.mjs --masks` draws the same shapes on transparency (`review/icons/masks/`).
+2. `node tools/paint-icons.mjs --seeds 2` paints them in ComfyUI (`review/icons/painted/<id>-<seed>.png`).
+3. Record the chosen seed as `pick` in `data/art/card-icons.json`.
+4. `node tools/import-icons.mjs` cuts each pick out and writes `assets/cards/icons/<id>.webp` with real transparency.
+   Icons and seals keep what a background-removal model finds (`tools/cutout.py`, BiRefNet through `uv`), plus any
+   darker or saturated part of the base shape it missed. The card back is cut to its card shape.

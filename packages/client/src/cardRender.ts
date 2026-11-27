@@ -462,7 +462,8 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
 export type IconKind = 'school' | 'type' | 'range' | 'trait' | 'duration' | 'energy' | 'back';
 
 /** Draw an icon's base into a size x size square (the card back into 670 x 1052 units, scaled to `size` wide). */
-export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: string, size: number): void {
+/** `background: false` draws the shape alone on a transparent canvas: the mask for its painting. */
+export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: string, size: number, opts: { background?: boolean } = {}): void {
   if (kind === 'back') {
     const s = size / CARD_W;
     g.save();
@@ -500,7 +501,7 @@ export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: s
     g.restore();
     return;
   }
-  parchment(g, 0, 0, size, size, size);
+  if (opts.background !== false) parchment(g, 0, 0, size, size, size);
   const c = size / 2;
   const r = size * 0.4;
   if (kind === 'school') schoolSeal(g, key, c, c, r, false); // no letter: the painting adds the school's motif
