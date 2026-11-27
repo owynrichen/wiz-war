@@ -6,6 +6,7 @@ import { Lobby } from './Lobby';
 import { WaitingRoom } from './WaitingRoom';
 import { Game } from './Game';
 import { ReplayViewer, type ReplaySource } from './Replay';
+import { t } from './i18n';
 
 const Library = lazy(() => import('./Library'));
 const inLibrary = () => location.pathname.startsWith('/library');
@@ -42,12 +43,12 @@ export function App() {
   let body;
   if (library)
     body = (
-      <Suspense fallback={<div className="center muted">Opening the library…</div>}>
+      <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
         <Library onClose={() => openLibrary(false)} />
       </Suspense>
     );
   else if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
-  else if (!st.guestId) body = <div className="center muted">{st.connected ? 'Entering the labyrinth…' : 'Connecting to server…'}</div>;
+  else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} />;
   else if (st.match) body = <WaitingRoom st={st} api={api} />;
   else body = <Lobby st={st} api={api} onReplay={setReplay} />;
@@ -55,34 +56,34 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <h1>Wiz-War</h1>
-        <span className="muted small">{st.connected ? `Playing as ${st.name}` : 'Reconnecting…'}</span>
+        <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
         {!(st.match && st.match.status === 'playing') && (
           <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
-            Library
+            {t('app.library')}
           </button>
         )}
-        <div className="view-toggle" role="group" aria-label="Board view">
+        <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
           {(['2d', '3d'] as const).map((m) => (
             <button
               key={m}
               className={`chip ${viewMode.mode === m ? 'on' : ''}`}
               aria-pressed={viewMode.mode === m}
               disabled={m === '3d' && !viewMode.canUse3D}
-              title={m === '3d' && !viewMode.canUse3D ? 'Your browser does not support WebGL, so the 3D board is unavailable.' : `Show the ${m.toUpperCase()} board`}
+              title={m === '3d' && !viewMode.canUse3D ? t('app.no3d') : t('app.showBoard', { mode: m.toUpperCase() })}
               onClick={() => viewMode.setMode(m)}
             >
               {m.toUpperCase()}
             </button>
           ))}
         </div>
-        <span className="version muted small" title="Client build / server version">
+        <span className="version muted small" title={t('app.versionTitle')}>
           v{CLIENT_VERSION}
-          {st.serverVersion && st.serverVersion !== CLIENT_VERSION && ` · server ${st.serverVersion}`}
+          {st.serverVersion && st.serverVersion !== CLIENT_VERSION && t('app.serverVersion', { version: st.serverVersion })}
         </span>
       </header>
       {staleClient(st.servedClientVersion) && (
         <div className="update-banner" role="status">
-          A new version of Wiz-War is available. <button onClick={() => location.reload()}>Reload</button>
+          {t('app.newVersion')} <button onClick={() => location.reload()}>{t('app.reload')}</button>
         </div>
       )}
       {st.error && (

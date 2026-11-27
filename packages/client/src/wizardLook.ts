@@ -2,6 +2,7 @@
 // with the server through the engine; this adds the 3D model's part names. The wizard model is a kit of
 // interchangeable parts, mesh nodes named <slot>-<variant> (data/art/wizard-kit.json, tools/blender/wizard.py).
 import { defaultLook, LOOK_OPTIONS, LOOK_SLOTS, type LookSlot, type WizardLook } from '@wizwar/engine';
+import { t } from './i18n';
 
 export { defaultLook, isValidLook, randomLook, sanitizeLook } from '@wizwar/engine';
 export type { LookSlot, WizardLook };
@@ -27,9 +28,11 @@ export function withSlot(look: WizardLook, slot: LookSlot, value: string): Wizar
   return { ...look, [slot]: value };
 }
 
-export const SLOT_LABEL: Record<LookSlot, string> = { body: 'Body', hat: 'Hat', robe: 'Robe', prop: 'Held item' };
+/** A slot's name and an option's name, in the player's language. */
+export const slotLabel = (s: LookSlot) => t(`look.slot.${s}`);
+export const optionLabel = (s: LookSlot, v: string) => t(`look.${s}.${v}`);
 
 /** A short description of a look, e.g. "female, mushroom hat, cloak robe, lantern". */
 export function describeLook(l: WizardLook): string {
-  return `${l.body}, ${l.hat} hat, ${l.robe} robe, ${l.prop}`;
+  return t('look.describe', { body: optionLabel('body', l.body), hat: optionLabel('hat', l.hat), robe: optionLabel('robe', l.robe), prop: optionLabel('prop', l.prop) });
 }

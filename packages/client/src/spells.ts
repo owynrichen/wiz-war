@@ -1,23 +1,23 @@
 import { CARD_DEFS, type Effect, type GameView } from '@wizwar/engine';
+import { cardName, cardRulesText, t } from './i18n';
 
 export function effectName(view: GameView, e: Effect): string {
-  return CARD_DEFS[e.defId]?.name ?? 'Spell';
+  return CARD_DEFS[e.defId] ? cardName(e.defId) : t('spell.fallback');
 }
 
 /** Short duration label for tags, e.g. "2 turns" or "∞". */
 export function durationShort(e: Effect): string {
   if (e.tokens === null) return '∞';
-  return `${e.tokens} turn${e.tokens === 1 ? '' : 's'}`;
+  return t('spell.turns', { n: e.tokens });
 }
 
 /** Full sentence explaining when a maintained spell ends. */
 export function durationText(view: GameView, e: Effect, me: string | null): string {
-  const caster = view.players.find((p) => p.id === e.casterId);
-  const whose = e.casterId === me ? 'your' : `${caster?.name ?? '?'}'s`;
-  if (e.tokens === null)
-    return `Permanent: stays in play until ${e.casterId === me ? 'you end it' : `${caster?.name} ends it`}, it is dispelled, or the caster dies.`;
-  if (e.tokens === 1) return `Ends at the start of ${whose} next turn.`;
-  return `Ends at the start of ${whose} turn in ${e.tokens} turns (one token is removed each time ${whose} turn begins).`;
+  const name = view.players.find((p) => p.id === e.casterId)?.name ?? '?';
+  const mine = e.casterId === me;
+  if (e.tokens === null) return mine ? t('spell.permanentMine') : t('spell.permanentOther', { name });
+  if (e.tokens === 1) return mine ? t('spell.endsNextMine') : t('spell.endsNextOther', { name });
+  return mine ? t('spell.endsInMine', { n: e.tokens }) : t('spell.endsInOther', { name, n: e.tokens });
 }
 
 /** Who the spell is on, for display. */
@@ -26,19 +26,19 @@ export function effectTargetName(view: GameView, e: Effect): string | null {
     const id = e.target.playerId;
     return view.players.find((p) => p.id === id)?.name ?? null;
   }
-  if (e.target.kind === 'none') return 'the whole board';
+  if (e.target.kind === 'none') return t('spell.wholeBoard');
   return null;
 }
 
 export function effectTooltip(view: GameView, e: Effect, me: string | null): string {
-  const def = CARD_DEFS[e.defId];
+  const card = effectName(view, e);
   const caster = view.players.find((p) => p.id === e.casterId)?.name ?? '?';
   const on = effectTargetName(view, e);
   return [
-    `${def?.name ?? 'Spell'}: cast by ${caster}${on && on !== caster ? ` on ${on}` : ''}.`,
+    on && on !== caster ? t('spell.castByOn', { card, caster, target: on }) : t('spell.castBy', { card, caster }),
     durationText(view, e, me),
-    e.maintained ? `Counts toward ${e.casterId === me ? 'your' : `${caster}'s`} hand size while it lasts.` : '',
-    def?.text ?? '',
+    e.maintained ? (e.casterId === me ? t('spell.handMine') : t('spell.handOther', { name: caster })) : '',
+    CARD_DEFS[e.defId] ? cardRulesText(e.defId) : '',
   ]
     .filter(Boolean)
     .join('\n\n');

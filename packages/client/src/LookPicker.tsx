@@ -7,7 +7,8 @@ import type { WizardLook } from '@wizwar/engine';
 import { colorHex } from './Board';
 import { Model } from './Model3D';
 import { Lighting } from './Tabletop3D';
-import { describeLook, LOOK_SLOTS, LOOK_VARIANTS, lookParts, randomLook, SLOT_LABEL, withSlot } from './wizardLook';
+import { describeLook, LOOK_SLOTS, LOOK_VARIANTS, lookParts, randomLook, slotLabel, optionLabel, withSlot } from './wizardLook';
+import { t } from './i18n';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
@@ -31,20 +32,20 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
     onChange(next);
   };
   return (
-    <section className="panel look-picker" aria-label="Wizard appearance">
+    <section className="panel look-picker" aria-label={t('look.title')}>
       <div className="row">
-        <h2 className="grow">Your miniature</h2>
+        <h2 className="grow">{t('look.heading')}</h2>
         <button type="button" onClick={() => pick(randomLook())}>
-          Randomise
+          {t('look.randomise')}
         </button>
         {onClose && (
           <button type="button" onClick={onClose}>
-            Done
+            {t('look.done')}
           </button>
         )}
       </div>
       {webgl ? (
-        <div className="library-stage look-stage" role="img" aria-label={`Preview: ${describeLook(draft)}`}>
+        <div className="library-stage look-stage" role="img" aria-label={t('look.preview', { look: describeLook(draft) })}>
           <Canvas shadows camera={{ position: [0.9, 0.8, 1.3], fov: 40 }} dpr={[1, 1.5]}>
             <color attach="background" args={['#15100c']} />
             <Lighting cx={0} cz={0} shadows />
@@ -57,29 +58,29 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
           </Canvas>
         </div>
       ) : (
-        <p className="muted small">3D preview isn't available on this device; your choices still apply in the game.</p>
+        <p className="muted small">{t('look.no3d')}</p>
       )}
       <p aria-live="polite" className="small">
-        Your wizard: {describeLook(draft)}
+        {t('look.yours', { look: describeLook(draft) })}
       </p>
       {LOOK_SLOTS.map((s) => (
         <fieldset key={s} className="look-slot">
-          <legend>{SLOT_LABEL[s]}</legend>
-          <div className="row" role="group" aria-label={SLOT_LABEL[s]}>
+          <legend>{slotLabel(s)}</legend>
+          <div className="row" role="group" aria-label={slotLabel(s)}>
             {LOOK_VARIANTS[s].map((v) => (
               <button key={v} type="button" className={`chip ${draft[s] === v ? 'on' : ''}`} aria-pressed={draft[s] === v} onClick={() => pick(withSlot(draft, s, v))}>
-                {v}
+                {optionLabel(s, v)}
               </button>
             ))}
           </div>
         </fieldset>
       ))}
       {!seatColor && (
-        <div className="row" role="group" aria-label="Preview colour">
-          <span className="muted small">Preview colour (yours is given out when the match starts):</span>
+        <div className="row" role="group" aria-label={t('look.previewColour')}>
+          <span className="muted small">{t('look.previewColourHint')}</span>
           {COLORS.map((c) => (
             <button key={c} type="button" className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
-              {c}
+              {t(`colour.${c}`)}
             </button>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { useEffect, useState } from 'react';
 
 /** Seconds left until `deadline` (local ms), re-rendering every second. */
@@ -20,7 +21,7 @@ export function Countdown({ deadline, label }: { deadline: number | null | undef
   const left = useSecondsLeft(deadline);
   if (left === null) return null;
   return (
-    <span className={`clock ${left <= 10 ? 'urgent' : ''}`} title={label} aria-label={`${label ?? 'Time left'}: ${left} seconds`}>
+    <span className={`clock ${left <= 10 ? 'urgent' : ''}`} title={label} aria-label={t('clock.aria', { label: label ?? t('clock.timeLeft'), n: left })}>
       ⏱ {formatClock(left)}
     </span>
   );
