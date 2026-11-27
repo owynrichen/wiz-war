@@ -29,3 +29,43 @@ describe('card text by language', () => {
     expect(textParts('Cast through {icon:los} walls')).toEqual([{ text: 'Cast through ' }, { icon: 'los' }, { text: ' walls' }]);
   });
 });
+
+// specs/005-localization FR-001: interface messages with ICU-style placeholders, plurals and select
+import { format, keyProblems, t } from '../src/i18n';
+import enUi from '../../../data/locales/en.ui.json';
+
+describe('interface messages', () => {
+  it('fills placeholders and formats numbers', () => {
+    expect(format('{name} casts {card}', { name: 'Mordrax', card: 'Fireball' })).toBe('Mordrax casts Fireball');
+    expect(format('{n} points', { n: 1234 })).toBe('1,234 points');
+  });
+
+  it('picks plural forms by the language rules, with exact matches first', () => {
+    const msg = 'The wall takes {n, plural, =0 {no cracks} one {# crack} other {# cracks}}.';
+    expect(format(msg, { n: 0 })).toBe('The wall takes no cracks.');
+    expect(format(msg, { n: 1 })).toBe('The wall takes 1 crack.');
+    expect(format(msg, { n: 3 })).toBe('The wall takes 3 cracks.');
+  });
+
+  it('selects by value, with nested placeholders', () => {
+    const msg = '{kind, select, door {{who} opens the door} other {{who} moves}}';
+    expect(format(msg, { kind: 'door', who: 'Zephyria' })).toBe('Zephyria opens the door');
+    expect(format(msg, { kind: 'step', who: 'Zephyria' })).toBe('Zephyria moves');
+  });
+
+  it('falls back to English and to the key, and pseudo-translates the result', () => {
+    setLocale('xx');
+    expect(t('lang.label')).toBe('Language');
+    expect(t('no.such.key')).toBe('no.such.key');
+    setLocale('pseudo');
+    expect(t('lang.label')).toMatch(/^⟦Láñgüágé/);
+    setLocale('en');
+  });
+
+  it('reports missing, extra and changed keys against English', () => {
+    const english = Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_'))) as Record<string, string>;
+    expect(keyProblems({ ...english })).toEqual([]);
+    const { 'lang.name': _gone, ...rest } = english;
+    expect(keyProblems({ ...rest, 'lang.label': 'Sprache {x}', extra: 'x' })).toEqual(['placeholders differ in lang.label', 'missing lang.name', 'extra extra']);
+  });
+});

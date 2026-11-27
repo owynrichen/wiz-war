@@ -3,8 +3,13 @@
 // ("pseudo", ?lang=pseudo) lengthens and accents every string, to prove layouts cope with other languages.
 import type { Locale } from '@wizwar/engine';
 import en from '../../../data/locales/en.json';
+import enUi from '../../../data/locales/en.ui.json';
 
 const ENGLISH = en as Locale;
+/** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
+export type Messages = Record<string, string>;
+const ENGLISH_UI: Messages = Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_')));
+const UI_BUNDLES: Record<string, Messages> = { en: ENGLISH_UI };
 
 /** Pseudo-translation of a string: accented letters, about 35% longer, bracketed so clipping shows; placeholders
  * ({icon:los}) are kept as they are. */
@@ -45,15 +50,144 @@ function chosen(): string {
 }
 
 let current: Locale | null = null;
+let currentTag: string | null = null;
 /** The active locale bundle (unknown languages fall back to English). */
 export function locale(): Locale {
-  current ??= (BUNDLES[chosen()] ?? BUNDLES.en)();
-  return current;
+  if (!current) setLocale(chosen());
+  return current!;
 }
 
-/** For tests: switch language. */
+/** The active language's tag ("en", "pseudo", ...). */
+export function lang(): string {
+  locale();
+  return currentTag!;
+}
+
+/** Switch language (also sets <html lang dir>, and is remembered). */
 export function setLocale(tag: string): void {
-  current = (BUNDLES[tag] ?? BUNDLES.en)();
+  currentTag = BUNDLES[tag] ? tag : 'en';
+  current = BUNDLES[currentTag]();
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = currentTag === 'pseudo' ? 'en-XA' : currentTag;
+    document.documentElement.dir = current.direction;
+  }
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem('wizwar.lang', currentTag);
+  } catch {
+    /* private mode: not remembered */
+  }
+}
+
+/** Languages a player can choose (the pseudo-locale only with ?lang=pseudo). */
+export function languages(): { tag: string; name: string }[] {
+  return Object.keys(BUNDLES)
+    .filter((t) => t !== 'pseudo' || currentTag === 'pseudo')
+    .map((tag) => ({ tag, name: BUNDLES[tag]().name }));
+}
+
+// ---------------------------------------------------------------------------------------------- messages
+
+type Node = string | { arg: string; kind?: 'plural' | 'select'; cases?: Record<string, Node[]> };
+
+/** Parse an ICU-style message: text, {arg}, {arg, plural, one {...} other {...}}, {arg, select, a {...} other {...}}. */
+function parse(msg: string): Node[] {
+  let i = 0;
+  const nodes = (): Node[] => {
+    const out: Node[] = [];
+    let text = '';
+    while (i < msg.length && msg[i] !== '}') {
+      if (msg[i] === '{') {
+        if (text) out.push(text);
+        text = '';
+        i++;
+        out.push(argument());
+      } else text += msg[i++];
+    }
+    if (text) out.push(text);
+    return out;
+  };
+  const argument = (): Node => {
+    const head = msg.slice(i).match(/^\s*([\w.]+)\s*(?:,\s*(plural|select)\s*,)?/)!;
+    i += head[0].length;
+    if (!head[2]) {
+      i = msg.indexOf('}', i) + 1;
+      return { arg: head[1] };
+    }
+    const cases: Record<string, Node[]> = {};
+    for (;;) {
+      const m = msg.slice(i).match(/^\s*(=?[\w-]+)\s*\{/);
+      if (!m) break;
+      i += m[0].length;
+      cases[m[1]] = nodes();
+      i++; // the case's }
+    }
+    i = msg.indexOf('}', i) + 1;
+    return { arg: head[1], kind: head[2] as 'plural' | 'select', cases };
+  };
+  return nodes();
+}
+
+const parsed = new Map<string, Node[]>();
+const plurals = new Map<string, Intl.PluralRules>();
+
+/** Format a message with params, for language `tag` (plural categories from Intl.PluralRules). */
+export function format(msg: string, params: Record<string, unknown> = {}, tag = 'en'): string {
+  let ast = parsed.get(msg);
+  if (!ast) parsed.set(msg, (ast = parse(msg)));
+  const rules = plurals.get(tag) ?? new Intl.PluralRules(tag === 'pseudo' ? 'en' : tag);
+  plurals.set(tag, rules);
+  const render = (ns: Node[], hash?: string): string =>
+    ns
+      .map((n) => {
+        if (typeof n === 'string') return hash !== undefined ? n.replace(/#/g, hash) : n;
+        const v = params[n.arg];
+        if (!n.kind) return v === undefined ? `{${n.arg}}` : typeof v === 'number' ? formatNumber(v) : String(v);
+        const cases = n.cases ?? {};
+        if (n.kind === 'plural') {
+          const num = Number(v);
+          const c = cases[`=${num}`] ?? cases[rules.select(num)] ?? cases.other ?? [];
+          return render(c, formatNumber(num));
+        }
+        return render(cases[String(v)] ?? cases.other ?? [], hash);
+      })
+      .join('');
+  return render(ast);
+}
+
+/**
+ * Interface text: the message for `key` in the active language (English if missing), with `params` filled in.
+ * In the pseudo-locale the English result is accented and lengthened, so untranslated text stands out.
+ */
+export function t(key: string, params?: Record<string, unknown>): string {
+  const tag = lang();
+  const msg = (UI_BUNDLES[tag] ?? {})[key] ?? ENGLISH_UI[key];
+  if (msg === undefined) return key;
+  const out = format(msg, params, tag);
+  return tag === 'pseudo' ? pseudo(out) : out;
+}
+
+/** Number, date and list formatting for the active language. */
+export function formatNumber(n: number): string {
+  return new Intl.NumberFormat(intlTag()).format(n);
+}
+export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }): string {
+  return new Intl.DateTimeFormat(intlTag(), opts).format(d);
+}
+export function formatList(items: string[], type: 'conjunction' | 'disjunction' = 'conjunction'): string {
+  return new Intl.ListFormat(intlTag(), { style: 'long', type }).format(items);
+}
+const intlTag = () => (currentTag && currentTag !== 'pseudo' ? currentTag : 'en');
+
+/** Keys and placeholders in `messages` that differ from English (for the key-sync check). */
+export function keyProblems(messages: Messages): string[] {
+  const out: string[] = [];
+  const names = (m: string) => [...m.matchAll(/\{\s*([\w.]+)/g)].map((x) => x[1]).sort().join(',');
+  for (const k of Object.keys(ENGLISH_UI)) {
+    if (!(k in messages)) out.push(`missing ${k}`);
+    else if (names(messages[k]) !== names(ENGLISH_UI[k])) out.push(`placeholders differ in ${k}`);
+  }
+  for (const k of Object.keys(messages)) if (!k.startsWith('_') && !(k in ENGLISH_UI)) out.push(`extra ${k}`);
+  return out;
 }
 
 export function cardName(defId: string): string {
