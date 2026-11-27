@@ -1,8 +1,9 @@
-import { CARD_DEFS, isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Board, colorHex, colorText } from './Board';
 import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
+import { cardName, formatDate, formatList, t } from './i18n';
 
 export type ReplaySource = { matchId: string } | { record: ReplayRecord };
 
@@ -13,6 +14,7 @@ class ReplayPlayer {
   snapshots: GameState[] = [];
   total: number;
   error: string | null = null;
+  failedAt = -1;
   constructor(readonly rec: ReplayRecord) {
     const s = replayMatch(rec, 0).state;
     this.snapshots.push(structuredClone(s));
@@ -20,12 +22,13 @@ class ReplayPlayer {
       try {
         applyActionMut(s, rec.actions[i]);
       } catch (e) {
-        this.error = `Step ${i + 1} could not be replayed (${(e as Error).message}). The replay may come from a different game version.`;
+        this.error = t('replay.stepFailed', { n: i + 1, error: (e as Error).message });
+        this.failedAt = i;
         break;
       }
       if ((i + 1) % SNAPSHOT_EVERY === 0) this.snapshots.push(structuredClone(s));
     }
-    this.total = this.error ? Number(this.error.match(/Step (\d+)/)![1]) - 1 : rec.actions.length;
+    this.total = this.failedAt >= 0 ? this.failedAt : rec.actions.length;
   }
   stateAt(step: number): GameState {
     const k = Math.min(Math.floor(step / SNAPSHOT_EVERY), this.snapshots.length - 1);
@@ -48,7 +51,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
       .then(async (r) => {
         const body = await r.json();
         if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
-        if (!isReplayRecord(body)) throw new Error('Not a Wiz-War replay');
+        if (!isReplayRecord(body)) throw new Error(t('replay.notReplay'));
         setRec(body);
       })
       .catch((e) => setLoadError(e.message));
@@ -85,13 +88,13 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
     return (
       <main className="lobby">
         <section className="panel span-all">
-          <h2>Replay unavailable</h2>
+          <h2>{t('replay.unavailable')}</h2>
           <p>{loadError}</p>
-          <button onClick={onClose}>Back</button>
+          <button onClick={onClose}>{t('common.back')}</button>
         </section>
       </main>
     );
-  if (!rec || !player || !state) return <div className="center muted">Loading replay…</div>;
+  if (!rec || !player || !state) return <div className="center muted">{t('replay.loading')}</div>;
 
   const view = viewFor(state, null, { reveal: true });
   const active = view.players[view.turn.active];
@@ -111,7 +114,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
     <main className="game replay">
       <section className="board-wrap">
         {view3d ? (
-          <Suspense fallback={<div className="center muted">Loading 3D board…</div>}>
+          <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
             <Board3D view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
           </Suspense>
         ) : (
@@ -121,48 +124,48 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
       <aside className="side">
         <div className="panel">
           <div className="row spread">
-            <strong>Replay: {rec.name}</strong>
+            <strong>{t('replay.title', { name: rec.name })}</strong>
             <button className="small" onClick={onClose}>
-              Close
+              {t('common.close')}
             </button>
           </div>
           <div className="small muted">
-            {new Date(rec.createdAt).toLocaleString()} · {winner ? `${winner} won` : 'no winner'} · recorded on v{rec.serverVersion}
-            {rec.serverVersion !== CLIENT_VERSION && ' (different from this version)'}
+            {formatDate(new Date(rec.createdAt))} · {winner ? t('replay.won', { name: winner }) : t('replay.noWinner')} · {t('replay.recordedOn', { version: rec.serverVersion })}
+            {rec.serverVersion !== CLIENT_VERSION && t('replay.otherVersion')}
           </div>
           {player.error && <p className="small error-text">{player.error}</p>}
           <div className="row wrap replay-controls">
-            <button onClick={() => setStep(0)} aria-label="First step">
+            <button onClick={() => setStep(0)} aria-label={t('replay.first')}>
               ⏮
             </button>
-            <button onClick={() => setStep((x) => Math.max(0, x - 1))} aria-label="Previous step">
+            <button onClick={() => setStep((x) => Math.max(0, x - 1))} aria-label={t('replay.prev')}>
               ◀
             </button>
-            <button className="primary" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause' : 'Play'}>
+            <button className="primary" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('replay.pause') : t('replay.play')}>
               {playing ? '⏸' : '▶'}
             </button>
-            <button onClick={() => setStep((x) => Math.min(player.total, x + 1))} aria-label="Next step">
+            <button onClick={() => setStep((x) => Math.min(player.total, x + 1))} aria-label={t('replay.next')}>
               ▶|
             </button>
-            <button onClick={() => setStep(player.total)} aria-label="Last step">
+            <button onClick={() => setStep(player.total)} aria-label={t('replay.last')}>
               ⏭
             </button>
-            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Playback speed">
+            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label={t('replay.speed')}>
               {[1, 2, 4, 8].map((n) => (
                 <option key={n} value={n}>
-                  {n}×
+                  {t('replay.speedValue', { n })}
                 </option>
               ))}
             </select>
           </div>
-          <input type="range" min={0} max={player.total} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label="Replay position" />
+          <input type="range" min={0} max={player.total} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label={t('replay.position')} />
           <div className="small">
-            Step {step}/{player.total} · Turn {view.turn.number} · <span style={{ color: colorText(active?.color ?? '') }}>{active?.name}</span>
-            {lastBy && ` · last: ${lastBy} ${last!.action.type}`}
+            {t('replay.status', { step, total: player.total, turn: view.turn.number })}<span style={{ color: colorText(active?.color ?? '') }}>{active?.name}</span>
+            {lastBy && t('replay.lastAction', { name: lastBy, action: last!.action.type })}
           </div>
           <div className="row">
             <button className="small" onClick={download}>
-              Download replay
+              {t('replay.download')}
             </button>
           </div>
         </div>
@@ -176,7 +179,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
                   <span>★ {p.vp}</span>
                 </div>
                 <div className="small muted">
-                  ♥ {Math.max(0, p.life)} {p.items.length > 0 && `· carrying ${p.items.map((c) => CARD_DEFS[view.cards[c]?.defId]?.name).join(', ')}`}
+                  ♥ {Math.max(0, p.life)} {p.items.length > 0 && t('game.carrying', { items: formatList(p.items.map((c) => cardName(view.cards[c]?.defId))) })}
                 </div>
                 <div className="replay-hand">
                   {(p.hand ?? []).map((c) => (
@@ -187,7 +190,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
             </div>
           ))}
         </div>
-        <div className="panel log" role="log" aria-label="Game log" tabIndex={0}>
+        <div className="panel log" role="log" aria-label={t('game.log')} tabIndex={0}>
           {view.log
             .slice(-80)
             .reverse()
