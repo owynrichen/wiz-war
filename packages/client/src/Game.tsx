@@ -7,13 +7,16 @@ import { useGameInteraction } from './useGameInteraction';
 import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
+import { cardName, cardRulesText, formatList, t } from './i18n';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
 
 function defOf(view: GameView, cardId: string) {
   const inst = view.cards[cardId];
-  return inst ? CARD_DEFS[inst.defId] : undefined;
+  const def = inst ? CARD_DEFS[inst.defId] : undefined;
+  // the card's name and rules text in the player's language
+  return def && { ...def, name: cardName(def.id), text: cardRulesText(def.id) };
 }
 
 export function CardImg({
@@ -83,14 +86,14 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
   const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
   const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
   const phaseText =
-    view.turn.phase === 'moveCast' ? 'Move & Cast' : view.turn.phase === 'discardDraw' ? 'Discard & Draw' : view.turn.phase === 'over' ? 'Game over' : 'Time passes';
+    t(view.turn.phase === 'moveCast' ? 'game.phase.moveCast' : view.turn.phase === 'discardDraw' ? 'game.phase.discardDraw' : view.turn.phase === 'over' ? 'game.phase.over' : 'game.phase.timePasses');
 
 
   return (
     <main className={`game ${use3D ? 'view3d' : ''}`}>
       <section className="board-wrap">
         {use3D ? (
-          <Suspense fallback={<div className="center muted">Loading 3D board…</div>}>
+          <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
             <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
           </Suspense>
         ) : (
@@ -99,22 +102,22 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
             <strong id="square-choice-title">{squareChoice.prompt}</strong>
-            <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label="Time to choose" />
+            <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label={t('game.timeToChoose')} />
             <p className="small muted">
-              Click highlighted squares on the board{(squareChoice.pick ?? 1) > 1 ? ` (${picked.length}/${squareChoice.pick} chosen)` : ''}.
+              {(squareChoice.pick ?? 1) > 1 ? t('game.clickSquaresN', { n: picked.length, pick: squareChoice.pick }) : t('game.clickSquares')}
             </p>
-            {picked.length > 0 && <p className="small">Chosen: {picked.join(' · ')}</p>}
+            {picked.length > 0 && <p className="small">{t('game.chosen', { list: picked.join(' · ') })}</p>}
             {(squareChoice.pick ?? 1) > 1 && (
               <div className="row end">
                 <button onClick={() => setPicked([])} disabled={!picked.length}>
-                  Clear
+                  {t('common.clear')}
                 </button>
                 <button
                   className="primary"
                   disabled={picked.length < (squareChoice.min ?? squareChoice.pick ?? 1)}
                   onClick={() => run({ type: 'choose', optionIds: picked })}
                 >
-                  Confirm
+                  {t('common.confirm')}
                 </button>
               </div>
             )}
@@ -123,8 +126,8 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
         {menu && (
           <div className="menu panel" role="menu">
             <div className="row spread">
-              <strong>Choose</strong>
-              <button onClick={() => setMenu(null)} aria-label="Close">
+              <strong>{t('game.choose')}</strong>
+              <button onClick={() => setMenu(null)} aria-label={t('common.close')}>
                 ✕
               </button>
             </div>
@@ -141,32 +144,32 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
         <div className="panel turn">
           <div className="row spread">
             <span>
-              Turn {view.turn.number} · <strong style={{ color: colorText(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
-              {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? 'Your turn ends in' : 'Turn time left'} />}
+              {t('game.turnLine', { n: view.turn.number })}<strong style={{ color: colorText(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
+              {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
             </span>
-            <button className="small" onClick={() => confirm('Leave this match? You will forfeit if the game is in progress.') && api.leave()}>
-              Leave
+            <button className="small" onClick={() => confirm(t('game.leaveConfirm')) && api.leave()}>
+              {t('game.leave')}
             </button>
           </div>
           {myTurn && view.turn.phase === 'moveCast' && (
             <div className="muted small">
-              Movement left: <strong>{view.turn.movement}</strong> · Attacks: {view.turn.attacks}
-              {view.turn.stunned && ' · Stunned: move or attack, not both'}
+              {t('game.movement')}<strong>{view.turn.movement}</strong>{t('game.attacks', { n: view.turn.attacks })}
+              {view.turn.stunned && t('game.stunnedHint')}
               <br />
-              Click a highlighted square or use arrow keys to move. Select a card to cast it.
+              {t('game.moveHint')}
             </div>
           )}
           {!myTurn && !myDecision && !winner && (
             <div className="muted small">
-              {pending ? `Waiting for ${view.players.find((p) => p.id === pending.playerId)?.name}…` : `Waiting for ${active?.name}…`}{' '}
-              {st.timer?.kind === 'response' && <Countdown deadline={st.timer.deadline} label="Time to respond" />}
+              {t('game.waitingFor', { name: pending ? view.players.find((p) => p.id === pending.playerId)?.name : active?.name })}{' '}
+              {st.timer?.kind === 'response' && <Countdown deadline={st.timer.deadline} label={t('game.timeToRespond')} />}
             </div>
           )}
           {me && (expiringSoon(view, me).length > 0 || recentlyEnded(view, me).length > 0) && !winner && (
             <div className="spell-notes small">
               {expiringSoon(view, me).length > 0 && (
-                <div title="One duration token is removed at the start of your turn; spells with none left end.">
-                  ⌛ Ends at the start of your next turn: {expiringSoon(view, me).map((e) => defOf(view, e.cardId)?.name).join(', ')}
+                <div title={t('game.durationHelp')}>
+                  {t('game.endsNextTurn', { list: formatList(expiringSoon(view, me).map((e) => defOf(view, e.cardId)?.name ?? '')) })}
                 </div>
               )}
               {recentlyEnded(view, me).map((x) => (
@@ -182,7 +185,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 .filter((a) => a.kind === 'endPhase')
                 .map((a, i) => (
                   <button key={i} className="primary" onClick={() => run(a.action)}>
-                    End Move & Cast
+                    {t('game.endMoveCast')}
                   </button>
                 ))}
               {actions
@@ -198,9 +201,9 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             <div className="discard-draw">
               {!view.turn.flags.discarded && (
                 <p className="small">
-                  Click cards in your hand to mark them for discard, then draw.{' '}
+                  {t('game.discardHint')}{' '}
                   {discardSel.length > 0 && (
-                    <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>Discard {discardSel.length}</button>
+                    <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>{t('game.discardN', { n: discardSel.length })}</button>
                   )}
                 </p>
               )}
@@ -222,17 +225,17 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             <div className="row spread">
               <strong>{defOf(view, selected)?.name}</strong>
               <button className="small" onClick={() => setSelected(null)}>
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
             <p className="small card-text">{defOf(view, selected)?.text}</p>
             {hasAstral && hasDirect && (
               <div className="row wrap">
                 <button className={`chip ${!useAstral ? 'on' : ''}`} onClick={() => setAstralMode(false)}>
-                  Cast from here
+                  {t('game.castHere')}
                 </button>
-                <button className={`chip ${useAstral ? 'on' : ''}`} onClick={() => setAstralMode(true)} title="Discard Astral Projection to cast from an empty square within 3">
-                  Astral Projection
+                <button className={`chip ${useAstral ? 'on' : ''}`} onClick={() => setAstralMode(true)} title={t('game.astralHelp')}>
+                  {t('game.astral')}
                 </button>
               </div>
             )}
@@ -245,9 +248,9 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 ))}
               </div>
             )}
-            {filtered.length === 0 && <p className="muted small">This card can’t be used right now.</p>}
-            {filtered.length > 0 && highlights.size > 0 && <p className="muted small">Click a highlighted target on the board.</p>}
-            <div className="options" role="group" aria-label="Options for this card" tabIndex={0}>
+            {filtered.length === 0 && <p className="muted small">{t('game.cantUse')}</p>}
+            {filtered.length > 0 && highlights.size > 0 && <p className="muted small">{t('game.clickTarget')}</p>}
+            <div className="options" role="group" aria-label={t('game.cardOptions')} tabIndex={0}>
               {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
                 <button key={i} className="menu-item" onClick={() => run(a.action)}>
                   {a.label}
@@ -255,7 +258,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
               ))}
               {highlights.size > 0 && filtered.length - nonTargeted.length > 0 && (
                 <details>
-                  <summary className="small muted">All {filtered.length - nonTargeted.length} targeted options</summary>
+                  <summary className="small muted">{t('game.allTargeted', { n: filtered.length - nonTargeted.length })}</summary>
                   {filtered
                     .filter((a) => !nonTargeted.includes(a))
                     .map((a, i) => (
@@ -287,17 +290,17 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                   <div className="row spread">
                     <strong>
                       {p.name}
-                      {p.id === me && ' (you)'}
+                      {p.id === me && t('game.you')}
                     </strong>
-                    <span title="Victory points">★ {p.vp}</span>
+                    <span title={t('game.vp')}>★ {p.vp}</span>
                   </div>
                   <div className="small muted">
-                    ♥ {Math.max(0, p.life)} · 🂠 {p.handSize}/{p.handLimit} · speed {p.baseSpeed}
-                    {p.stun > 0 && ` · stunned ${p.stun}`}
-                    {p.treasure && ' · carrying treasure'}
-                    {seat?.kind === 'ai' && ` · ${seat.style} AI`}
-                    {seat?.kind === 'human' && !seat.connected && ' · disconnected'}
-                    {seat?.aiTakeover && ' (AI controlling)'}
+                    {t('game.stats', { life: Math.max(0, p.life), hand: p.handSize, limit: p.handLimit, speed: p.baseSpeed })}
+                    {p.stun > 0 && t('game.stunned', { n: p.stun })}
+                    {p.treasure && t('game.carryingTreasure')}
+                    {seat?.kind === 'ai' && t('game.aiStyle', { style: t(`ai.${seat.style}`) })}
+                    {seat?.kind === 'human' && !seat.connected && t('game.disconnected')}
+                    {seat?.aiTakeover && t('game.aiControlling')}
                   </div>
                   {(p.items.length > 0 || view.effects.some((e) => e.casterId === p.id || (e.target.kind === 'wizard' && e.target.playerId === p.id))) && (
                     <div className="small inplay">
@@ -317,7 +320,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                         .filter((e) => e.casterId !== p.id && e.target.kind === 'wizard' && e.target.playerId === p.id)
                         .map((e) => (
                           <span key={e.id} className="tag affected" title={effectTooltip(view, e, me)}>
-                            ⚠ {defOf(view, e.cardId)?.name} (by {view.players.find((x) => x.id === e.casterId)?.name}) · {durationShort(e)}
+                            {t('game.affectedBy', { card: defOf(view, e.cardId)?.name, name: view.players.find((x) => x.id === e.casterId)?.name, duration: durationShort(e) })}
                           </span>
                         ))}
                     </div>
@@ -327,7 +330,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             );
           })}
           <div className="small muted">
-            Deck {view.deckSize} · Discard {view.discard.length} · Schools: {view.schools.join(', ')}
+            {t('game.deckLine', { deck: view.deckSize, discard: view.discard.length, schools: formatList(view.schools.map((sc) => t(`school.${sc}`))) })}
           </div>
         </div>
 
@@ -387,7 +390,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                   </span>
                   {actions.some((a) => a.action.type === 'endEffect' && a.action.effectId === e.id) && (
                     <button className="small end-effect" onClick={() => run({ type: 'endEffect', effectId: e.id })}>
-                      End
+                      {t('game.end')}
                     </button>
                   )}
                 </div>
@@ -401,21 +404,21 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
       {winner && (
         <div className="overlay">
           <div className="panel endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
-            <h2 id="endgame-title" style={{ color: colorText(winner.color) }}>{winner.id === me ? 'Victory!' : `${winner.name} wins!`}</h2>
+            <h2 id="endgame-title" style={{ color: colorText(winner.color) }}>{winner.id === me ? t('game.victory') : t('game.wins', { name: winner.name })}</h2>
             <p>
               {view.players
-                .map((p) => `${p.name}: ${p.vp} VP${p.alive ? '' : ' (slain)'}`)
+                .map((p) => t(p.alive ? 'game.score' : 'game.scoreSlain', { name: p.name, vp: p.vp }))
                 .join(' · ')}
             </p>
             <div className="row end wrap">
-              {st.match && onReplay && <button onClick={() => onReplay(st.match!.id)}>Watch replay</button>}
+              {st.match && onReplay && <button onClick={() => onReplay(st.match!.id)}>{t('lobby.replays.watch')}</button>}
               {st.match && (
                 <a className="button" href={`/api/matches/${st.match.id}/replay`} download>
-                  Download replay
+                  {t('replay.download')}
                 </a>
               )}
               <button className="primary" onClick={api.leave}>
-                Back to lobby
+                {t('game.backToLobby')}
               </button>
             </div>
           </div>
@@ -433,7 +436,7 @@ function focusFirst(el: HTMLDivElement | null) {
 function Log({ view }: { view: GameView }) {
   const entries = view.log.slice(-120).reverse();
   return (
-    <div className="panel log" role="log" aria-live="polite" aria-label="Game log" tabIndex={0}>
+    <div className="panel log" role="log" aria-live="polite" aria-label={t('game.log')} tabIndex={0}>
       {entries.map((e) => {
         const p = e.playerId ? view.players.find((x) => x.id === e.playerId) : null;
         return (
@@ -459,18 +462,18 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
   if (d.kind === 'respond') {
     const frame = view.stack.find((f) => f.id === d.frameId);
     const caster = frame ? view.players.find((p) => p.id === frame.casterId) : null;
-    const what = frame ? (frame.kind === 'punch' ? 'a punch' : frame.kind === 'pickup' ? 'picking up a treasure' : CARD_DEFS[frame.defId]?.name) : 'something';
+    const what = frame ? (frame.kind === 'punch' ? t('prompt.aPunch') : frame.kind === 'pickup' ? t('prompt.pickup') : cardName(frame.defId)) : t('prompt.something');
     const target = frame?.target.kind === 'wizard' ? view.players.find((p) => p.id === (frame.target as any).playerId)?.name : null;
     return (
       <div className="overlay">
         <div className="panel prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
-          <h3 id="prompt-title">Respond?</h3>
+          <h3 id="prompt-title">{t('prompt.respond')}</h3>
           <p>
             <strong>{caster?.name}</strong> — {what}
-            {target ? ` targeting ${target}` : ''}.
+            {target ? t('prompt.targeting', { name: target }) : ''}
           </p>
-          {frame?.cardId && CARD_DEFS[frame.defId] && <p className="small card-text">{CARD_DEFS[frame.defId].text}</p>}
-          <div className="options" role="group" aria-label="Counter spells you can cast" tabIndex={0}>
+          {frame?.cardId && CARD_DEFS[frame.defId] && <p className="small card-text">{cardRulesText(frame.defId)}</p>}
+          <div className="options" role="group" aria-label={t('prompt.counters')} tabIndex={0}>
             {actions
               .filter((a) => a.kind === 'counter')
               .map((a, i) => (
@@ -481,7 +484,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
           </div>
           <div className="row end">
             <button className="primary" onClick={() => api.act({ type: 'respond', cardId: null })}>
-              Pass{left !== null ? ` (${left}s)` : ''}
+              {left !== null ? t('prompt.passSeconds', { n: left }) : t('prompt.pass')}
             </button>
           </div>
         </div>
@@ -493,9 +496,9 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
       <div className="overlay">
         <div className="panel prompt wide" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
           <h3 id="prompt-title">
-            Discard {d.count} card(s) <Countdown deadline={deadline} label="Time to choose" />
+            {t('prompt.discardTitle', { n: d.count })} <Countdown deadline={deadline} label={t('game.timeToChoose')} />
           </h3>
-          <p className="small muted">You are over your hand limit.</p>
+          <p className="small muted">{t('prompt.overLimit')}</p>
           <div className="hand">
             {me.hand?.map((c) => (
               <CardImg key={c} view={view} cardId={c} className={sel.includes(c) ? 'marked' : 'usable'} onClick={() => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : s.length < d.count ? [...s, c] : s))} />
@@ -503,7 +506,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
           </div>
           <div className="row end">
             <button className="primary" disabled={sel.length !== d.count} onClick={() => api.act({ type: 'discard', cardIds: sel })}>
-              Discard {sel.length}/{d.count}
+              {t('prompt.discardCount', { sel: sel.length, n: d.count })}
             </button>
           </div>
         </div>
@@ -517,9 +520,9 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
     <div className="overlay">
       <div className="panel prompt wide" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
         <h3 id="prompt-title">
-          {d.prompt} <Countdown deadline={deadline} label="Time to choose" />
+          {d.prompt} <Countdown deadline={deadline} label={t('game.timeToChoose')} />
         </h3>
-        <div className="options" role="group" aria-label="Choices" tabIndex={0}>
+        <div className="options" role="group" aria-label={t('prompt.choices')} tabIndex={0}>
           {d.options.map((o) =>
             view.cards[o.id] ? (
               <CardImg key={o.id} view={view} cardId={o.id} className={sel.includes(o.id) ? 'marked' : 'usable'} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))} />
@@ -533,7 +536,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
         {pick > 1 && (
           <div className="row end">
             <button className="primary" disabled={sel.length < min} onClick={() => api.act({ type: 'choose', optionIds: sel })}>
-              Confirm ({sel.length}/{pick})
+              {t('prompt.confirmCount', { sel: sel.length, pick })}
             </button>
           </div>
         )}

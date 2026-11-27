@@ -162,8 +162,8 @@ export function t(key: string, params?: Record<string, unknown>): string {
   const tag = lang();
   const msg = (UI_BUNDLES[tag] ?? {})[key] ?? ENGLISH_UI[key];
   if (msg === undefined) return key;
-  const out = format(msg, params, tag);
-  return tag === 'pseudo' ? pseudo(out) : out;
+  // pseudo: accent the message itself, not the names and numbers filled into it (nor nested messages)
+  return format(tag === 'pseudo' ? pseudo(msg) : msg, params, tag);
 }
 
 /** Number, date and list formatting for the active language. */
