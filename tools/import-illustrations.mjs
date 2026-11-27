@@ -30,8 +30,10 @@ for (const [key, spec] of Object.entries(data.illustrations)) {
   const entry = manifest.entries.find((e) => e.kind === 'illustration' && e.id === s);
   if (!entry) continue;
   if (entry.status === 'approved' && !force) continue;
-  const mine = results.filter((f) => f.startsWith(`ill-${s}-`) && /-\d+\.png$/.test(f)).sort();
-  const file = spec.pick ? mine.find((f) => f === `ill-${s}-${spec.pick}.png`) : mine[0];
+  // results: ill-<slug>-<seed>.png (main passes) and ill-<slug>-<variant>-<seed>.png (restaged passes); `pick`
+  // names one by what follows the slug (a seed, or e.g. "v3-1234"); until then, the first main-pass result
+  const mine = results.filter((f) => new RegExp(`^ill-${s}-(v\\d+-)?\\d+\\.png$`).test(f)).sort();
+  const file = spec.pick ? mine.find((f) => f === `ill-${s}-${spec.pick}.png`) : mine.find((f) => new RegExp(`^ill-${s}-\\d+\\.png$`).test(f));
   if (!file) {
     missing.push(key);
     continue;
@@ -39,7 +41,7 @@ for (const [key, spec] of Object.entries(data.illustrations)) {
   const out = join(to, `${s}.webp`);
   execFileSync('cwebp', ['-quiet', '-q', '86', '-resize', '1340', '714', join(from, file), '-o', out]);
   Object.assign(entry, { image: `assets/cards/illustrations/${s}.webp`, source: 'original', status: 'in-review' });
-  spec.imported = Number(file.match(/-(\d+)\.png$/)[1]);
+  spec.imported = file.slice(`ill-${s}-`.length, -'.png'.length);
   imported++;
 }
 writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');

@@ -4,7 +4,10 @@
 // tools/blender/card_scenes.py) with the `card-repaint` workflow, until it has `--seeds` results in review/comfy/.
 // Resumable: cards that already have enough results are skipped, so it can be stopped and run again.
 //
-//   node tools/paint-cards.mjs [--seeds 1] [--only "<name or key>"]
+//   node tools/paint-cards.mjs [--seeds 1] [--only "<name or key>"] [--variants]
+//
+// --variants paints the restaged passes instead (each illustration's `variants`, e.g. v3 and v4: render
+// ill-<slug>-<v>.png, results ill-<slug>-<v>-<seed>.png), `--seeds` results per variant.
 //
 // A failed run is retried once; progress goes to stdout and review/comfy/cards-log.txt.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -21,6 +24,7 @@ const opt = (name, dflt) => {
 };
 const seeds = Number(opt('seeds', 1));
 const only = opt('only', null);
+const variants = argv.includes('--variants');
 const data = JSON.parse(readFileSync(join(root, 'data/art/card-illustrations.json'), 'utf8'));
 const share = JSON.parse(execFileSync('node', [join(root, 'tools/art-share.mjs'), 'paths'], { encoding: 'utf8' })).dev;
 const renders = join(share.review, 'cards');
@@ -38,27 +42,32 @@ const say = (msg) => {
 };
 
 const entries = Object.entries(data.illustrations).filter(([k, v]) => !only || k === only || v.name === only);
-say(`painting ${entries.length} illustration(s), ${seeds} seed(s) each`);
+say(`painting ${entries.length} illustration(s)${variants ? ' (restaged variants)' : ''}, ${seeds} seed(s) each`);
 let done = 0;
-for (const [key, spec] of entries) {
-  const s = slug(key);
-  const image = join(renders, `ill-${s}.png`);
+/** Each job: one render to repaint, the name its results get, and its prompt. */
+const jobs = entries.flatMap(([key, spec]) =>
+  variants
+    ? (spec.variants ?? []).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))
+    : [{ key, name: `ill-${slug(key)}`, prompt: spec.prompt }],
+);
+for (const job of jobs) {
+  const image = join(renders, `${job.name}.png`);
   if (!existsSync(image)) {
-    say(`✗ ${key}: no staging render (${image})`);
+    say(`✗ ${job.key}: no staging render (${image})`);
     continue;
   }
-  const have = readdirSync(out).filter((f) => f.startsWith(`ill-${s}-`) && f.endsWith('.png')).length;
-  const prompt = join(tmpdir(), `wizwar-prompt-${s}.txt`);
-  writeFileSync(prompt, `${data.style_varied} ${spec.prompt}`);
+  const have = readdirSync(out).filter((f) => new RegExp(`^${job.name}-\\d+\\.png$`).test(f)).length;
+  const prompt = join(tmpdir(), `wizwar-prompt-${job.name}.txt`);
+  writeFileSync(prompt, `${data.style_varied} ${job.prompt}`);
   for (let n = have; n < seeds; n++) {
     let ok = false;
     for (let attempt = 0; attempt < 2 && !ok; attempt++) {
-      const r = spawnSync('node', [join(root, 'tools/comfy.mjs'), 'run', 'card-repaint', '--image', image, '--prompt-file', prompt, '--seeds', '1', '--out', out, '--name', `ill-${s}`], { encoding: 'utf8' });
+      const r = spawnSync('node', [join(root, 'tools/comfy.mjs'), 'run', 'card-repaint', '--image', image, '--prompt-file', prompt, '--seeds', '1', '--out', out, '--name', job.name], { encoding: 'utf8' });
       ok = r.status === 0;
-      say(ok ? `✓ ${key}: ${r.stdout.trim()}` : `✗ ${key} (attempt ${attempt + 1}): ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
+      say(ok ? `✓ ${job.key}: ${r.stdout.trim()}` : `✗ ${job.key} (attempt ${attempt + 1}): ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
     }
   }
   done++;
-  if (done % 10 === 0) say(`… ${done}/${entries.length}`);
+  if (done % 10 === 0) say(`… ${done}/${jobs.length}`);
 }
-say(`finished ${done}/${entries.length}`);
+say(`finished ${done}/${jobs.length}`);

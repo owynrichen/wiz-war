@@ -438,7 +438,22 @@ CAMERAS = {
 }
 
 
-def stage_card(key, spec):
+def free_camera(focus, cam, facing=(0.0, -1.0), scale=1.0):
+    """A camera `dist` (x `scale`) from `focus`, at `az` degrees round it measured from `facing` (0 = in front of
+    the caster) and `el` above the horizon, with a `lens` and the frame tilted by `roll` degrees."""
+    base = math.atan2(facing[0], -facing[1])
+    az, el = base + math.radians(cam["az"]), math.radians(cam["el"])
+    f = Vector(focus)
+    d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
+    loc = f + d * cam["dist"] * scale
+    loc.z = max(loc.z, 0.03)
+    camera(tuple(loc), tuple(f), cam["lens"])
+    c = bpy.context.scene.camera
+    c.rotation_euler = (c.rotation_euler.to_matrix() @ Euler((0, 0, math.radians(cam["roll"]))).to_matrix()).to_euler()
+    return loc
+
+
+def stage_card(key, spec, variant=None):
     reset()
     floor(16)
     layout = spec["layout"]
@@ -466,13 +481,28 @@ def stage_card(key, spec):
             recolour(col, cast["colour"], "f")
             pose(col, cast["clip"], mid_frame(cast["clip"], fid), fid)
     loc, aim, lens = cams.get(spec["camera"]) or next(iter(cams.values()))
+    if variant:
+        # the restaged passes: a free camera round the caster, the target or the middle of the scene
+        cam = variant["camera"]
+        caster_at = a_at if layout != "form" else (0.0, 0.0)
+        target_at = b_at if layout == "duel" else caster_at
+        focus = {"caster": (*caster_at, 0.4), "target": (*target_at, 0.4)}.get(cam["focus"], ((caster_at[0] + target_at[0]) / 2, (caster_at[1] + target_at[1]) / 2, 0.3))
+        loc = tuple(Vector(focus) + Vector((0, -1, 0.5)))
+        aim = focus
     # key light, a cool fill and a warm rim, plus a glow in the caster's colour at their hands
     light("AREA", (loc[0] - 1.2, loc[1] - 0.5, 2.2), "#ffe2c0", 160, 2.0, aim=aim)
     light("AREA", (1.6, 2.6, 1.6), "#9fb6ff", 70, 2.0, aim=(0, 0.5, 0.3))
     light("POINT", (0.0, 0.25, 0.45), cast["colour"], 40, 0.4)
-    camera(loc, aim, lens)
+    if variant:
+        cam = variant["camera"]
+        # 0 degrees is in front of the caster: toward the target in a duel, toward -Y otherwise
+        facing = (b_at[0] - a_at[0], b_at[1] - a_at[1]) if layout == "duel" else (0.0, -1.0)
+        wide = layout == "duel" and cam["shot"] != "close-up"  # two figures 2.4 squares apart need more room
+        free_camera(aim, cam, facing, 1.5 if wide else 1.0)
+    else:
+        camera(loc, aim, lens)
     slug = "".join(ch if ch.isalnum() else "-" for ch in key.lower()).strip("-")
-    return render(f"ill-{slug}")
+    return render(f"ill-{slug}-{variant['id']}" if variant else f"ill-{slug}")
 
 
 SCENES = {"fireball": fireball, "create-wall": create_wall, "golem-form": golem_form,
@@ -483,6 +513,8 @@ ONLY = globals().get("ONLY")
 CARD = globals().get("CARD")
 if CARD:  # one card illustration's staging, from data/art/card-illustrations.json (copied to scripts/)
     SPECS = json.load(open(f"{SHARE}/scripts/card-illustrations.json"))["illustrations"]
-    result = {CARD: stage_card(CARD, SPECS[CARD])}
+    V = globals().get("VARIANT")
+    variant = next((v for v in SPECS[CARD].get("variants", []) if v["id"] == V), None) if V else None
+    result = {CARD: stage_card(CARD, SPECS[CARD], variant)}
 else:
     result = {k: fn() for k, fn in SCENES.items() if not ONLY or k in ONLY}
