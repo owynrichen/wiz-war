@@ -315,7 +315,7 @@ function painted(g: CanvasRenderingContext2D, icons: Icons | undefined, id: stri
 function iconsOf(def: CardData): string[] {
   const ids = [iconId.school(def.school), ...(def.ranges ?? []).map(iconId.range), ...(def.types ?? [def.type]).map(iconId.type), ...def.traits.map(iconId.trait)];
   if (def.duration) ids.push(iconId.duration(def.duration));
-  if (def.type === 'energy') ids.push(iconId.energy());
+  if (def.type === 'energy' || def.energyValue != null) ids.push(iconId.energy());
   for (const m of cardRulesText(def.id).matchAll(/\{icon:([a-z]+)\}/g)) ids.push(iconId.range(m[1]));
   return ids;
 }
@@ -454,6 +454,23 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
   }
   // bottom: type seal(s) and the duration
   (def.types ?? [def.type]).forEach((t, i) => painted(g, icons, iconId.type(t), 86 + i * 92, 980, 40, () => typeSeal(g, t, 86 + i * 92, 980, 40)));
+  // a spell or item that can also be spent as energy: its value on the gold badge, bottom centre
+  if (def.type !== 'energy' && def.energyValue != null) {
+    painted(g, icons, iconId.energy(), CARD_W / 2, 980, 38, () => {
+      g.fillStyle = '#c9a24a';
+      g.strokeStyle = INK;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(CARD_W / 2, 980, 34, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    });
+    g.fillStyle = INK;
+    g.font = `bold 46px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(String(def.energyValue), CARD_W / 2, 983);
+  }
   if (def.duration) painted(g, icons, iconId.duration(def.duration), CARD_W - 90, 980, 34, () => durationIcon(g, def.duration!, CARD_W - 90, 980, 34));
   g.restore();
   return fitted;
