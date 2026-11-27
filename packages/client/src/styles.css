@@ -629,6 +629,10 @@ label.file input {
   height: calc(var(--card-w) * 1.45);
   background: #3b2a18;
 }
+.card.back.painted {
+  height: calc(var(--card-w) * 1052 / 670);
+  background: url('/assets/cards/icons/back-card.webp') center / contain no-repeat;
+}
 .effect-card {
   position: relative;
 }

@@ -286,6 +286,40 @@ function schoolSeal(g: CanvasRenderingContext2D, school: string, cx: number, cy:
   g.restore();
 }
 
+// ---------------------------------------------------------------------------------------------- painted icons
+// The painted icons, seals and card back (wiz-war-830.7.9; tools/import-icons.mjs): cut-out paintings in
+// assets/cards/icons/<id>.webp. A card draws them when loaded, else the simple shapes above.
+
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const iconId = {
+  school: (school: string) => `school-${slugOf(school)}`,
+  type: (type: string) => `type-${type}`,
+  range: (range: string) => `range-${range}`,
+  duration: (d: string) => `duration-${d}`,
+  trait: (trait: string) => `trait-${slugOf(trait)}`,
+  energy: () => 'energy-badge',
+  back: () => 'back-card',
+};
+export const iconUrl = (id: string) => `/assets/cards/icons/${id}.webp`;
+/** Loaded painted icons by id (missing ones fall back to the drawn shapes). */
+export type Icons = (id: string) => CanvasImageSource | null | undefined;
+
+/** A painted icon centred on (cx, cy): its base filled a circle of radius 0.4 of the square, so the square is 2.5 r. */
+function painted(g: CanvasRenderingContext2D, icons: Icons | undefined, id: string, cx: number, cy: number, r: number, fallback: () => void) {
+  const img = icons?.(id);
+  if (img) g.drawImage(img, cx - 1.25 * r, cy - 1.25 * r, 2.5 * r, 2.5 * r);
+  else fallback();
+}
+
+/** Every icon a card shows. */
+function iconsOf(def: CardData): string[] {
+  const ids = [iconId.school(def.school), ...(def.ranges ?? []).map(iconId.range), ...(def.types ?? [def.type]).map(iconId.type), ...def.traits.map(iconId.trait)];
+  if (def.duration) ids.push(iconId.duration(def.duration));
+  if (def.type === 'energy') ids.push(iconId.energy());
+  for (const m of cardRulesText(def.id).matchAll(/\{icon:([a-z]+)\}/g)) ids.push(iconId.range(m[1]));
+  return ids;
+}
+
 /** Placeholder illustration: a painted wash in the school's colour, until the card's painting is approved. */
 function placeholderArt(g: CanvasRenderingContext2D, def: CardData) {
   const { x, y, w, h } = ART;
@@ -297,7 +331,7 @@ function placeholderArt(g: CanvasRenderingContext2D, def: CardData) {
   g.fillRect(x, y, w, h);
 }
 
-function rulesText(g: CanvasRenderingContext2D, def: CardData, measure: Measure) {
+function rulesText(g: CanvasRenderingContext2D, def: CardData, measure: Measure, icons?: Icons) {
   const text = cardRulesText(def.id);
   const fitted = fitRules(text, measure);
   g.fillStyle = INK;
@@ -312,7 +346,8 @@ function rulesText(g: CanvasRenderingContext2D, def: CardData, measure: Measure)
     line.runs.forEach((run, i) => {
       if (i) x += space;
       if ('icon' in run) {
-        rangeIcon(g, run.icon, x + fitted.size * 0.52, y - fitted.size * 0.32, fitted.size * 0.5);
+        const [cx, cy, r] = [x + fitted.size * 0.52, y - fitted.size * 0.32, fitted.size * 0.5];
+        painted(g, icons, iconId.range(run.icon), cx, cy, r, () => rangeIcon(g, run.icon, cx, cy, r));
         x += fitted.size * 1.05;
       } else {
         g.font = `${fitted.size}px ${FONT}`;
@@ -327,7 +362,7 @@ function rulesText(g: CanvasRenderingContext2D, def: CardData, measure: Measure)
 }
 
 /** Draw a card face at `scale` (1 = 670 x 1052). Returns whether its rules text fits. */
-export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: CanvasImageSource | null): Fitted | null {
+export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: CanvasImageSource | null, icons?: Icons): Fitted | null {
   const def = CARD_DEFS[defId];
   if (!def) return null;
   const measure: Measure = (text, size, italic) => {
@@ -348,10 +383,13 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
   g.strokeStyle = INK;
   g.lineWidth = 3;
   g.strokeRect(12, 40, CARD_W - 24, 104);
-  schoolSeal(g, def.school, 84, 92, 60);
+  painted(g, icons, iconId.school(def.school), 84, 92, 60, () => schoolSeal(g, def.school, 84, 92, 60));
   const ranges = def.ranges ?? [];
   // in printed order, left to right (e.g. caster, then LOS), ending at the right edge
-  ranges.forEach((r, i) => rangeIcon(g, r, CARD_W - 70 - (ranges.length - 1 - i) * 64, 92, 26));
+  ranges.forEach((r, i) => {
+    const x = CARD_W - 70 - (ranges.length - 1 - i) * 64;
+    painted(g, icons, iconId.range(r), x, 92, 26, () => rangeIcon(g, r, x, 92, 26));
+  });
   // title: small caps feel, fitted to the bar
   const name = cardName(def.id);
   let ts = 46;
@@ -371,7 +409,8 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
   g.strokeRect(ART.x, ART.y, ART.w, ART.h);
   let fitted: Fitted | null = null;
   if (def.type === 'energy') {
-    // energy: the value, large
+    // energy: the value, large, on its badge
+    painted(g, icons, iconId.energy(), CARD_W / 2, 750, 130, () => {});
     g.fillStyle = INK;
     g.font = `bold 240px ${FONT}`;
     g.textAlign = 'center';
@@ -385,7 +424,23 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
     g.font = `italic bold 30px ${FONT}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    if (def.traits.length) g.fillText(def.traits.map(traitName).join(' · '), CARD_W / 2, 560);
+    if (def.traits.length) {
+      // each trait's painted medallion (when there is one) before its name, the row centred
+      const names = def.traits.map(traitName);
+      const gap = 18;
+      const imgs = def.traits.map((t) => icons?.(iconId.trait(t)) ?? null);
+      g.font = `italic bold 30px ${FONT}`;
+      const widths = names.map((n, i) => (imgs[i] ? 48 : 0) + g.measureText(n).width);
+      let x = CARD_W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (names.length - 1)) / 2;
+      g.textAlign = 'left';
+      names.forEach((n, i) => {
+        const img = imgs[i];
+        if (img) g.drawImage(img, x - 5, 560 - 25, 50, 50);
+        g.fillText(n, x + (img ? 48 : 0), 560);
+        x += widths[i] + gap;
+      });
+      g.textAlign = 'center';
+    }
     g.strokeStyle = INK;
     g.lineWidth = 2;
     g.beginPath();
@@ -395,11 +450,11 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
     g.beginPath();
     g.arc(CARD_W / 2, 590, 6, 0, Math.PI * 2);
     g.fill();
-    fitted = rulesText(g, def, measure);
+    fitted = rulesText(g, def, measure, icons);
   }
   // bottom: type seal(s) and the duration
-  (def.types ?? [def.type]).forEach((t, i) => typeSeal(g, t, 86 + i * 92, 980, 40));
-  if (def.duration) durationIcon(g, def.duration, CARD_W - 90, 980, 34);
+  (def.types ?? [def.type]).forEach((t, i) => painted(g, icons, iconId.type(t), 86 + i * 92, 980, 40, () => typeSeal(g, t, 86 + i * 92, 980, 40)));
+  if (def.duration) painted(g, icons, iconId.duration(def.duration), CARD_W - 90, 980, 34, () => durationIcon(g, def.duration!, CARD_W - 90, 980, 34));
   g.restore();
   return fitted;
 }
@@ -440,14 +495,16 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
     p = (async () => {
       if (typeof document !== 'undefined' && document.fonts) await document.fonts.ready;
       const art = illustrationUrl(defId);
-      const img = art ? await loadImage(art) : null;
+      const def = CARD_DEFS[defId];
+      const [img, ...loaded] = await Promise.all([art ? loadImage(art) : null, ...(def ? iconsOf(def) : []).map((id) => loadImage(iconUrl(id)).then((i) => [id, i] as const))]);
+      const got = new Map(loaded as (readonly [string, HTMLImageElement | null])[]);
       const c = document.createElement('canvas');
       const scale = width / CARD_W;
       c.width = width;
       c.height = Math.round(CARD_H * scale);
       const g = c.getContext('2d')!;
       g.scale(scale, scale);
-      drawCard(g, defId, img);
+      drawCard(g, defId, img, (id) => got.get(id));
       return c.toDataURL('image/png');
     })();
     cache.set(key, p);

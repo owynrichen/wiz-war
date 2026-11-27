@@ -37,7 +37,8 @@ export function CardImg({
   style?: React.CSSProperties;
 }) {
   const def = defOf(view, cardId);
-  if (!def) return <div className={`card back ${className ?? ''}`} />;
+  // face down: the painted card back (drawn cards), else the plain back
+  if (!def) return <div className={`card back ${drawnCards() ? 'painted' : ''} ${className ?? ''}`} />;
   return (
     <button type="button" className={`card ${className ?? ''}`} onClick={onClick} onPointerDown={onPointerDown} style={style} title={title ?? `${def.name} — ${def.text}`}>
       {drawnCards() ? (
