@@ -1,3 +1,4 @@
+import type { Msg } from './msg.js';
 export type PlayerId = string;
 import type { WizardLook } from './look.js';
 export type Dir = 'N' | 'E' | 'S' | 'W';
@@ -206,7 +207,8 @@ export type Decision =
       kind: 'choice';
       playerId: PlayerId;
       prompt: string;
-      options: { id: string; label: string }[];
+      promptMsg?: Msg;
+      options: { id: string; label: string; msg?: Msg }[];
       /** number of options to pick (default 1); `min` allows fewer */
       pick?: number;
       min?: number;
@@ -220,6 +222,8 @@ export interface GameEvent {
   type: string;
   playerId?: PlayerId;
   text: string;
+  /** the text as a message, for showing in each player's language (English `text` kept alongside) */
+  msg?: Msg;
   data?: Record<string, any>;
 }
 

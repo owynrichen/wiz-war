@@ -1,3 +1,4 @@
+import { both, type Msg, type Text } from './msg.js';
 import { samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
@@ -48,10 +49,18 @@ import {
 } from './targeting.js';
 import type { Action, ActionEnvelope, Dir, Edge, Frame, GameState, Modifier, PlayerId, PlayerState, Pos, Target } from './types.js';
 
-export class RuleError extends Error {}
+/** A move the rules don't allow: `message` in English, `msg` for showing in the player's language. */
+export class RuleError extends Error {
+  msg?: Msg;
+  constructor(text: Text) {
+    const b = both(text);
+    super(b.text);
+    this.msg = b.msg;
+  }
+}
 
-function fail(msg: string): never {
-  throw new RuleError(msg);
+function fail(text: Text): never {
+  throw new RuleError(text);
 }
 
 // ---------------------------------------------------------------------------

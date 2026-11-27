@@ -2,6 +2,7 @@ import { edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './bo
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
 import { form, effectsOn, hasItem, canSee, canSeeEdge, globalEffect } from './rules.js';
 import { cardDef } from './state.js';
+import { card, m, type Msg, type Text } from './msg.js';
 import type { Effect, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
 
 // Targeting helpers shared by card implementations.
@@ -163,45 +164,45 @@ export function targetPos(s: GameState, t: Target): Pos | null {
   }
 }
 
-export function targetLabel(s: GameState, t: Target): string {
+export function targetLabel(s: GameState, t: Target): Text {
   switch (t.kind) {
     case 'wizard':
       return s.players.find((p) => p.id === t.playerId)!.name;
     case 'square':
-      return `square ${t.pos.x},${t.pos.y}`;
+      return m('target.square', { x: String(t.pos.x), y: String(t.pos.y) });
     case 'object': {
       const o = s.objects.find((x) => x.id === t.objectId);
-      return o ? o.kind.replace(/-/g, ' ') : 'object';
+      return o ? m('object', { kind: o.kind }) : m('target.object');
     }
     case 'edge': {
       const e = s.board.edges[t.key];
-      return e && e.kind !== 'open' ? e.kind : 'border';
+      return m('target.edge', { kind: e && e.kind !== 'open' ? e.kind : 'open' });
     }
     case 'spell': {
       const f = s.stack.find((x) => x.id === t.frameId);
-      return f ? frameLabel(s, f) : 'spell';
+      return f ? frameLabel(s, f) : m('target.spell');
     }
     case 'effect': {
       const e = s.effects.find((x) => x.id === t.effectId);
-      return e ? `${cardDef(s, e.cardId).name} (${s.players.find((p) => p.id === e.casterId)?.name})` : 'spell';
+      return e ? m('target.effect', { card: card(cardDef(s, e.cardId).id), name: s.players.find((p) => p.id === e.casterId)?.name ?? 'undefined' }) : m('target.spell');
     }
     case 'self':
-      return 'yourself';
+      return m('target.self');
     case 'sector': {
       const sec = s.board.sectors[t.index];
       const owner = sec && s.players.find((p) => p.id === sec.ownerId);
-      return owner ? `the ${owner.color} sector` : 'a sector';
+      return owner ? m('target.sector', { colour: m('colour', { c: owner.color }) }) : m('target.aSector');
     }
     default:
       return '';
   }
 }
 
-export function frameLabel(s: GameState, f: Frame): string {
-  const who = s.players.find((p) => p.id === f.casterId)?.name ?? '?';
-  if (f.kind === 'punch') return `${who}'s punch`;
-  if (f.kind === 'pickup') return `${who} picking up a treasure`;
-  return `${who}'s ${cardDef(s, f.cardId).name}`;
+export function frameLabel(s: GameState, f: Frame): Msg {
+  const name = s.players.find((p) => p.id === f.casterId)?.name ?? '?';
+  if (f.kind === 'punch') return m('frame.punch', { name });
+  if (f.kind === 'pickup') return m('frame.pickup', { name });
+  return m('frame.card', { name, card: card(cardDef(s, f.cardId).id) });
 }
 
 /** Does this frame target the given wizard? */
@@ -224,12 +225,12 @@ export function isFireCard(s: GameState, cardId: string): boolean {
 }
 
 /** Whether a player may cast a card (form & global restrictions). */
-export function castRestricted(s: GameState, p: PlayerState, cardId: string, asCounter: boolean): string | null {
+export function castRestricted(s: GameState, p: PlayerState, cardId: string, asCounter: boolean): Msg | null {
   const def = cardDef(s, cardId);
   const f = form(s, p);
   if (!asCounter && (f === 'golem-form' || f === 'werewolf-form' || f === 'slime-form') && def.type !== 'item' && !def.traits.includes('Mundane'))
-    return 'only counter spells in this form';
-  if (globalEffect(s, 'flood') && def.traits.includes('Fire')) return 'Flood prevents Fire spells';
+    return m('restrict.form');
+  if (globalEffect(s, 'flood') && def.traits.includes('Fire')) return m('restrict.flood');
   return null;
 }
 

@@ -2,13 +2,15 @@
 // locale bundle (data/locales/<lang>.json), falling back to English for anything missing. The pseudo-locale
 // ("pseudo", ?lang=pseudo) lengthens and accents every string, to prove layouts cope with other languages.
 import type { Locale } from '@wizwar/engine';
+import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine';
 import en from '../../../data/locales/en.json';
 import enUi from '../../../data/locales/en.ui.json';
 
 const ENGLISH = en as Locale;
 /** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
 export type Messages = Record<string, string>;
-const ENGLISH_UI: Messages = Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_')));
+// interface text plus the engine's messages (log lines, action labels, rule errors: data/locales/engine/*.json)
+const ENGLISH_UI: Messages = { ...Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_'))), ...ENGINE_MESSAGES };
 const UI_BUNDLES: Record<string, Messages> = { en: ENGLISH_UI };
 
 /** Pseudo-translation of a string: accented letters, about 35% longer, bracketed so clipping shows; placeholders
@@ -87,71 +89,9 @@ export function languages(): { tag: string; name: string }[] {
 
 // ---------------------------------------------------------------------------------------------- messages
 
-type Node = string | { arg: string; kind?: 'plural' | 'select'; cases?: Record<string, Node[]> };
-
-/** Parse an ICU-style message: text, {arg}, {arg, plural, one {...} other {...}}, {arg, select, a {...} other {...}}. */
-function parse(msg: string): Node[] {
-  let i = 0;
-  const nodes = (): Node[] => {
-    const out: Node[] = [];
-    let text = '';
-    while (i < msg.length && msg[i] !== '}') {
-      if (msg[i] === '{') {
-        if (text) out.push(text);
-        text = '';
-        i++;
-        out.push(argument());
-      } else text += msg[i++];
-    }
-    if (text) out.push(text);
-    return out;
-  };
-  const argument = (): Node => {
-    const head = msg.slice(i).match(/^\s*([\w.]+)\s*(?:,\s*(plural|select)\s*,)?/)!;
-    i += head[0].length;
-    if (!head[2]) {
-      i = msg.indexOf('}', i) + 1;
-      return { arg: head[1] };
-    }
-    const cases: Record<string, Node[]> = {};
-    for (;;) {
-      const m = msg.slice(i).match(/^\s*(=?[\w-]+)\s*\{/);
-      if (!m) break;
-      i += m[0].length;
-      cases[m[1]] = nodes();
-      i++; // the case's }
-    }
-    i = msg.indexOf('}', i) + 1;
-    return { arg: head[1], kind: head[2] as 'plural' | 'select', cases };
-  };
-  return nodes();
-}
-
-const parsed = new Map<string, Node[]>();
-const plurals = new Map<string, Intl.PluralRules>();
-
 /** Format a message with params, for language `tag` (plural categories from Intl.PluralRules). */
 export function format(msg: string, params: Record<string, unknown> = {}, tag = 'en'): string {
-  let ast = parsed.get(msg);
-  if (!ast) parsed.set(msg, (ast = parse(msg)));
-  const rules = plurals.get(tag) ?? new Intl.PluralRules(tag === 'pseudo' ? 'en' : tag);
-  plurals.set(tag, rules);
-  const render = (ns: Node[], hash?: string): string =>
-    ns
-      .map((n) => {
-        if (typeof n === 'string') return hash !== undefined ? n.replace(/#/g, hash) : n;
-        const v = params[n.arg];
-        if (!n.kind) return v === undefined ? `{${n.arg}}` : typeof v === 'number' ? formatNumber(v) : String(v);
-        const cases = n.cases ?? {};
-        if (n.kind === 'plural') {
-          const num = Number(v);
-          const c = cases[`=${num}`] ?? cases[rules.select(num)] ?? cases.other ?? [];
-          return render(c, formatNumber(num));
-        }
-        return render(cases[String(v)] ?? cases.other ?? [], hash);
-      })
-      .join('');
-  return render(ast);
+  return formatMessage(msg, params, tag === 'pseudo' ? 'en' : tag, formatNumber);
 }
 
 /**
@@ -237,4 +177,20 @@ export function objectName(kind: string, cardDefId?: string): string {
   if (hasKey(`object.${kind}`)) return t(`object.${kind}`);
   if (ENGLISH.cards[kind]) return cardName(kind);
   return kind.replace(/-/g, ' ');
+}
+
+/** An engine message (log line, action label, prompt, rule error) in the active language; nested messages and
+ * card references ({ key: 'card', params: { id } }) are rendered first. */
+export function msgText(m: Msg): string {
+  if (m.key === 'card') return cardName(String(m.params?.id));
+  if (m.key === 'object') return objectName(String(m.params?.kind));
+  if (m.key === 'list') return formatList(Object.values(m.params ?? {}).map((x) => (typeof x === 'object' ? msgText(x) : String(x))));
+  const params: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(m.params ?? {})) params[k] = typeof v === 'object' && v !== null ? msgText(v) : v;
+  return hasKey(m.key) ? t(m.key, params) : m.key;
+}
+
+/** Engine text: its message when it has one, else the English text it came with. */
+export function engineText(x: { text?: string; label?: string; prompt?: string; msg?: Msg }): string {
+  return x.msg ? msgText(x.msg) : (x.text ?? x.label ?? x.prompt ?? '');
 }

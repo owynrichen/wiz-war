@@ -22,6 +22,7 @@ import {
 } from '../rules.js';
 import { cardName, log, player } from '../state.js';
 import { registerChoice } from '../engine.js';
+import { english } from '../msg.js';
 import { inRange, objectTargets, squareTargets, targetLabel as targetLabelFor, targetPos, wizardTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerState, Pos, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, v, waterAffects, wizardVariants } from './common.js';
@@ -137,7 +138,7 @@ registerChoice('fire-darts', (s, d, ids) => {
   f.mods.darts = ids.map((id) => targets[Number(id.split('#')[0])]);
   f.mods.targets = [...new Set(f.mods.darts.filter((t: Target) => t.kind === 'wizard').map((t: any) => t.playerId))];
   const counts = new Map<string, number>();
-  for (const t of f.mods.darts as Target[]) counts.set(targetLabelFor(s, t), (counts.get(targetLabelFor(s, t)) ?? 0) + 1);
+  for (const t of f.mods.darts as Target[]) counts.set(english(targetLabelFor(s, t)), (counts.get(english(targetLabelFor(s, t))) ?? 0) + 1);
   log(s, 'cast', `Fire Darts fly: ${[...counts].map(([l, n]) => `${n} at ${l}`).join(', ')}.`, f.casterId);
 });
 

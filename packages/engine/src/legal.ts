@@ -1,12 +1,15 @@
 import { astralSquares, extraArmsLoot, castVariants, counterOptions, energyValueOf, itemUseVariants, maxDraw, MODIFIER_KEYS, punchTargets, canAttackNow, treasureGlued, objectGlued } from './engine.js';
 import { canHoldDoor, checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
-import { activePlayer, cardDef, cardName, player } from './state.js';
+import { activePlayer, cardDef, player } from './state.js';
+import { both, card, list, m, type Msg, type Text } from './msg.js';
 import { variantKey, withVisibilityCache } from './targeting.js';
 import type { Action, Dir, GameState, PlayerId } from './types.js';
 
 export interface LegalAction {
   action: Action;
+  /** English label; `msg` is the same as a message for showing in the player's language */
   label: string;
+  msg?: Msg;
   /** grouping key for UIs: 'move' | 'cast' | 'item' | ... */
   kind: string;
   /** primary card involved */
@@ -34,11 +37,20 @@ function bestPair(s: GameState, pid: PlayerId, exclude: string[]): string[] | nu
   return cards.length >= 2 ? cards.slice(0, 2) : null;
 }
 
-function energyLabel(s: GameState, pid: PlayerId, ids: string[]): string {
+function energyLabel(s: GameState, pid: PlayerId, ids: string[]): Text {
   if (!ids.length) return '';
   const p = player(s, pid);
   const total = ids.reduce((n, c) => n + (energyValueOf(s, p, c) ?? 0), 0);
-  return ` [energy ${total}]`;
+  return m('action.energy', { n: total });
+}
+
+/** A card instance's name as a message. */
+const cardOf = (s: GameState, cardId: string) => card(cardDef(s, cardId).id);
+
+/** Every action gets its English label and message from one `label` text. */
+function act(a: Omit<LegalAction, 'label' | 'msg'> & { label: Text }): LegalAction {
+  const { text, msg } = both(a.label);
+  return msg ? { ...a, label: text, msg } : { ...a, label: text };
 }
 
 /** Legal actions for a player (read-only: does not mutate the state). */
@@ -56,32 +68,34 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     if (pend.playerId !== pid) return [];
     if (pend.kind === 'respond') {
       const frame = s.stack.find((f) => f.id === pend.frameId)!;
-      out.push({ action: { type: 'respond', cardId: null }, label: 'Pass', kind: 'pass' });
+      out.push(act({ action: { type: 'respond', cardId: null }, label: m('action.pass'), kind: 'pass' }));
       for (const opt of counterOptions(s, pid, frame)) {
         const energies = opt.fromItem ? [[]] : energyChoices(s, pid, [opt.cardId]);
         for (const e of energies) {
           const vs = e.length ? counterOptions(s, pid, frame, e).find((o) => o.cardId === opt.cardId)?.variants ?? [] : opt.variants;
           for (const v of vs)
-            out.push({
-              action: { type: 'respond', cardId: opt.cardId, target: v.target, params: v.params, energyCardIds: e },
-              label: `${cardName(s, opt.cardId)}: ${v.label}${energyLabel(s, pid, e)}`,
-              kind: 'counter',
-              cardId: opt.cardId,
-            });
+            out.push(
+              act({
+                action: { type: 'respond', cardId: opt.cardId, target: v.target, params: v.params, energyCardIds: e },
+                label: m('action.cardTarget', { card: cardOf(s, opt.cardId), target: v.label, energy: energyLabel(s, pid, e) }),
+                kind: 'counter',
+                cardId: opt.cardId,
+              }),
+            );
         }
       }
       return out;
     }
     if (pend.kind === 'discardToLimit') {
       // enumerate single-card choices only when one card is needed; otherwise UIs pick freely
-      if (pend.count === 1) for (const c of p.hand) out.push({ action: { type: 'discard', cardIds: [c] }, label: `Discard ${cardName(s, c)}`, kind: 'discard', cardId: c });
-      else out.push({ action: { type: 'discard', cardIds: p.hand.slice(0, pend.count) }, label: `Discard ${pend.count} cards`, kind: 'discard' });
+      if (pend.count === 1) for (const c of p.hand) out.push(act({ action: { type: 'discard', cardIds: [c] }, label: m('action.discard', { card: cardOf(s, c) }), kind: 'discard', cardId: c }));
+      else out.push(act({ action: { type: 'discard', cardIds: p.hand.slice(0, pend.count) }, label: m('action.discardN', { n: pend.count }), kind: 'discard' }));
       return out;
     }
     if (pend.kind === 'choice') {
       const pick = pend.pick ?? 1;
-      if (pick === 1) for (const o of pend.options) out.push({ action: { type: 'choose', optionIds: [o.id] }, label: o.label, kind: 'choice' });
-      else out.push({ action: { type: 'choose', optionIds: pend.options.slice(0, pick).map((o) => o.id) }, label: 'Choose', kind: 'choice' });
+      if (pick === 1) for (const o of pend.options) out.push(act({ action: { type: 'choose', optionIds: [o.id] }, label: o.msg ?? o.label, kind: 'choice' }));
+      else out.push(act({ action: { type: 'choose', optionIds: pend.options.slice(0, pick).map((o) => o.id) }, label: m('action.choose'), kind: 'choice' }));
       return out;
     }
   }
@@ -90,8 +104,8 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
 
   if (s.turn.phase === 'discardDraw') {
     const n = maxDraw(s, p);
-    for (let i = n; i >= 0; i--) out.push({ action: { type: 'draw', count: i }, label: `Draw ${i} card(s)`, kind: 'draw' });
-    if (!s.turn.flags.discarded) for (const c of p.hand) out.push({ action: { type: 'discard', cardIds: [c] }, label: `Discard ${cardName(s, c)}`, kind: 'discard', cardId: c });
+    for (let i = n; i >= 0; i--) out.push(act({ action: { type: 'draw', count: i }, label: m('action.draw', { n: i }), kind: 'draw' }));
+    if (!s.turn.flags.discarded) for (const c of p.hand) out.push(act({ action: { type: 'discard', cardIds: [c] }, label: m('action.discard', { card: cardOf(s, c) }), kind: 'discard', cardId: c }));
     return out;
   }
   if (s.turn.phase !== 'moveCast') return [];
@@ -101,51 +115,51 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   if (s.turn.movement >= 1 && !stunBlock && !s.turn.flags.noMove) {
     const inDust = objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body';
     for (const d of ['N', 'E', 'S', 'W'] as Dir[])
-      if (inDust || checkStep(s, p, d).ok) out.push({ action: { type: 'move', dir: d }, label: `Move ${d}`, kind: 'move' });
+      if (inDust || checkStep(s, p, d).ok) out.push(act({ action: { type: 'move', dir: d }, label: m('action.move', { dir: d }), kind: 'move' }));
   }
   if (!s.turn.boostUsed)
     for (const c of p.hand) {
       const v = energyValueOf(s, p, c);
-      if (v !== null) out.push({ action: { type: 'boost', cardId: c }, label: `Boost speed +${v} (${cardName(s, c)})`, kind: 'boost', cardId: c });
+      if (v !== null) out.push(act({ action: { type: 'boost', cardId: c }, label: m('action.boost', { n: v, card: cardOf(s, c) }), kind: 'boost', cardId: c }));
     }
   // pick up / drop
   if (!globalEffect(s, 'gravity')) {
     if (s.turn.movement >= 1)
       for (const o of objectsAt(s, p.pos))
-        if (o.kind === 'item' && !objectGlued(s, o.id)) out.push({ action: { type: 'pickUp', objectId: o.id }, label: `Pick up ${cardName(s, o.cardId!)}`, kind: 'pickup' });
+        if (o.kind === 'item' && !objectGlued(s, o.id)) out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.pickUp', { card: cardOf(s, o.cardId!) }), kind: 'pickup' }));
     const treasureCostsMove = form(s, p) === 'golem-form' || effectsOn(s, pid, 'extra-arms').length > 0;
     if (!p.treasure && !s.turn.flags.noTreasure && (!treasureCostsMove || s.turn.movement >= 1))
       for (const t of treasuresAt(s, p.pos))
-        if (!treasureGlued(s, t.id)) out.push({ action: { type: 'pickUp', treasureId: t.id }, label: `Pick up ${player(s, t.ownerId).color} treasure`, kind: 'pickup' });
+        if (!treasureGlued(s, t.id)) out.push(act({ action: { type: 'pickUp', treasureId: t.id }, label: m('action.pickUpTreasure', { colour: m('colour', { c: player(s, t.ownerId).color }) }), kind: 'pickup' }));
     const elig: string[] = s.turn.flags.tacksEligible ?? [];
     if (!s.turn.moved && !s.turn.attacked && !s.turn.flags.acted)
-      for (const o of s.objects) if (o.kind === 'tacks' && elig.includes(o.id)) out.push({ action: { type: 'pickUp', objectId: o.id }, label: 'Gather the tacks (ends Move and Cast)', kind: 'pickup' });
+      for (const o of s.objects) if (o.kind === 'tacks' && elig.includes(o.id)) out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.gatherTacks'), kind: 'pickup' }));
   }
   if (!globalEffect(s, 'gravity') && s.turn.movement >= 1 && effectsOn(s, pid, 'extra-arms').length) {
     const loot = extraArmsLoot(s, p);
     if (loot.items.length + (loot.treasure ? 1 : 0) > 1)
-      out.push({ action: { type: 'pickUp', all: true }, label: `Extra Arms: pick up everything here (${loot.items.length} item(s)${loot.treasure ? ' + treasure' : ''}, 1 movement)`, kind: 'pickup' });
+      out.push(act({ action: { type: 'pickUp', all: true }, label: m('action.extraArms', { n: loot.items.length, treasure: loot.treasure ? 'yes' : 'no' }), kind: 'pickup' }));
   }
   // hold doors open (FAQ): doors you could open, in your square's borders
   for (const e of Object.values(s.board.edges)) {
     if (e.kind !== 'door' || !canHoldDoor(s, p, e)) continue;
-    if (e.heldBy === pid) out.push({ action: { type: 'holdDoor', key: e.key, hold: false }, label: `Let the door at ${e.key} close`, kind: 'door' });
-    else if (!e.heldBy) out.push({ action: { type: 'holdDoor', key: e.key, hold: true }, label: `Hold the door at ${e.key} open`, kind: 'door' });
+    if (e.heldBy === pid) out.push(act({ action: { type: 'holdDoor', key: e.key, hold: false }, label: m('action.doorClose', { key: e.key }), kind: 'door' }));
+    else if (!e.heldBy) out.push(act({ action: { type: 'holdDoor', key: e.key, hold: true }, label: m('action.doorHold', { key: e.key }), kind: 'door' }));
   }
-  if (p.treasure) out.push({ action: { type: 'drop', treasure: true }, label: 'Drop treasure', kind: 'drop' });
-  for (const c of p.items) out.push({ action: { type: 'drop', cardId: c }, label: `Drop ${cardName(s, c)}`, kind: 'drop', cardId: c });
+  if (p.treasure) out.push(act({ action: { type: 'drop', treasure: true }, label: m('action.dropTreasure'), kind: 'drop' }));
+  for (const c of p.items) out.push(act({ action: { type: 'drop', cardId: c }, label: m('action.drop', { card: cardOf(s, c) }), kind: 'drop', cardId: c }));
   // punch
   if (canAttackNow(s, p))
-    for (const t of punchTargets(s, p)) out.push({ action: { type: 'punch', target: { kind: 'wizard', playerId: t.id } }, label: `Punch ${t.name}`, kind: 'punch' });
+    for (const t of punchTargets(s, p)) out.push(act({ action: { type: 'punch', target: { kind: 'wizard', playerId: t.id } }, label: m('action.punch', { name: t.name }), kind: 'punch' }));
   // cast spells / play items
   for (const c of p.hand) {
     const k = keyOfCard(s, c);
     if (MODIFIER_KEYS.has(k)) continue;
-    const card = cardName(s, c);
+    const name = cardOf(s, c);
     const type = cardDef(s, c).type;
     if (type === 'item') {
       if (!(globalEffect(s, 'flood') && cardDef(s, c).traits.includes('Fire')))
-        out.push({ action: { type: 'cast', cardId: c, target: { kind: 'none' } }, label: `Play ${card}`, kind: 'item', cardId: c });
+        out.push(act({ action: { type: 'cast', cardId: c, target: { kind: 'none' } }, label: m('action.play', { card: name }), kind: 'item', cardId: c }));
       continue;
     }
     if (type !== 'attack' && type !== 'neutral') continue;
@@ -155,12 +169,15 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
         const key = variantKey(v) + '|' + energyCardIds.join(',');
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({
-          action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds, modifiers: modifiers.length ? modifiers : undefined },
-          label: `${card}: ${v.label}${energyLabel(s, pid, energyCardIds)}${modifiers.length ? ` (+${modifiers.map((m) => cardName(s, m.cardId)).join(', ')})` : ''}`,
-          kind: 'cast',
-          cardId: c,
-        });
+        const target = { card: name, target: v.label, energy: energyLabel(s, pid, energyCardIds) };
+        out.push(
+          act({
+            action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds, modifiers: modifiers.length ? modifiers : undefined },
+            label: modifiers.length ? m('action.cardTargetMods', { ...target, mods: list(modifiers.map((x) => cardOf(s, x.cardId))) }) : m('action.cardTarget', target),
+            kind: 'cast',
+            cardId: c,
+          }),
+        );
       }
     };
     for (const e of energyChoices(s, pid, [c])) add(e, []);
@@ -180,12 +197,14 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
             const key = variantKey(v);
             if (base.has(key)) continue;
             base.add(key);
-            out.push({
-              action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds: e, modifiers },
-              label: `${card}: ${v.label}${energyLabel(s, pid, e)} (astral, from ${pos.x},${pos.y})`,
-              kind: 'cast',
-              cardId: c,
-            });
+            out.push(
+              act({
+                action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds: e, modifiers },
+                label: m('action.cardTargetAstral', { card: name, target: v.label, energy: energyLabel(s, pid, e), x: String(pos.x), y: String(pos.y) }),
+                kind: 'cast',
+                cardId: c,
+              }),
+            );
           }
         }
       }
@@ -195,12 +214,14 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
       const base = new Set(castVariants(s, pid, { cardId: c }).map(variantKey));
       for (const v of castVariants(s, pid, { cardId: c, modifiers: [{ cardId: atc }] })) {
         if (base.has(variantKey(v))) continue;
-        out.push({
-          action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds: [], modifiers: [{ cardId: atc }] },
-          label: `${card}: ${v.label} (around the corner)`,
-          kind: 'cast',
-          cardId: c,
-        });
+        out.push(
+          act({
+            action: { type: 'cast', cardId: c, target: v.target, params: v.params, energyCardIds: [], modifiers: [{ cardId: atc }] },
+            label: m('action.cardTargetCorner', { card: name, target: v.label }),
+            kind: 'cast',
+            cardId: c,
+          }),
+        );
       }
     }
   }
@@ -209,12 +230,12 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   for (const c of usable) {
     for (const e of energyChoices(s, pid, [c])) {
       for (const v of itemUseVariants(s, pid, c, e))
-        out.push({ action: { type: 'useItem', cardId: c, target: v.target, params: v.params, energyCardIds: e }, label: `${cardName(s, c)}: ${v.label}${energyLabel(s, pid, e)}`, kind: 'use', cardId: c });
+        out.push(act({ action: { type: 'useItem', cardId: c, target: v.target, params: v.params, energyCardIds: e }, label: m('action.cardTarget', { card: cardOf(s, c), target: v.label, energy: energyLabel(s, pid, e) }), kind: 'use', cardId: c }));
     }
   }
   for (const e of s.effects.filter((x) => x.casterId === pid && !(s.options?.permanentCreations && cardDef(s, x.cardId).traits.includes('Creation'))))
-    out.push({ action: { type: 'endEffect', effectId: e.id }, label: `End ${cardName(s, e.cardId)}`, kind: 'end', cardId: e.cardId });
-  out.push({ action: { type: 'endMoveCast' }, label: 'End Move and Cast', kind: 'endPhase' });
+    out.push(act({ action: { type: 'endEffect', effectId: e.id }, label: m('action.end', { card: cardOf(s, e.cardId) }), kind: 'end', cardId: e.cardId }));
+  out.push(act({ action: { type: 'endMoveCast' }, label: m('action.endMoveCast'), kind: 'endPhase' }));
   return out;
 }
 

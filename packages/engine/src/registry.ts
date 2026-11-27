@@ -1,10 +1,12 @@
+import type { Text } from './msg.js';
 import { CARD_DEFS } from './data.js';
 import type { CardData, Frame, GameState, PlayerId, Pos, Target } from './types.js';
 
 export interface Variant {
   target: Target;
   params?: Record<string, any>;
-  label: string;
+  /** what the option targets or does, e.g. a wizard's name or m('target.square', ...) */
+  label: Text;
 }
 
 export interface CastCtx {

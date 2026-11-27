@@ -1,3 +1,4 @@
+import { both, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
 import { ALL_CARDS, CARD_DEFS, COLORS, SECTORS, SELECTABLE_SCHOOLS } from './data.js';
 import { hashSeed, randomInt, shuffle } from './rng.js';
@@ -14,9 +15,12 @@ export function newId(s: GameState, prefix: string): string {
   return `${prefix}${s.idCounter}`;
 }
 
-export function log(s: GameState, type: string, text: string, playerId?: PlayerId, data?: Record<string, any>) {
+/** Add a log line: `text` is a message (shown in each player's language) or, until keyed, plain English. */
+export function log(s: GameState, type: string, text: Text, playerId?: PlayerId, data?: Record<string, any>) {
   s.seq += 1;
-  const ev: GameEvent = { seq: s.seq, turn: s.turn.number, type, text };
+  const { text: en, msg } = both(text);
+  const ev: GameEvent = { seq: s.seq, turn: s.turn.number, type, text: en };
+  if (msg) ev.msg = msg;
   if (playerId) ev.playerId = playerId;
   if (data) ev.data = data;
   s.log.push(ev);
