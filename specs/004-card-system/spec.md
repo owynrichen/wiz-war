@@ -2,7 +2,7 @@
 
 **Feature Branch**: `004-card-system` (work lands on `main`)
 **Created**: 2026-11-26
-**Status**: Draft
+**Status**: Approved by Owyn (2026-11-27)
 **Tracking**: beads `wiz-war-830.7.7` (planning); builds into `wiz-war-830.7.3` (frames and typesetting) and
 `wiz-war-830.7.4` (illustrations); epic `wiz-war-830.7`
 **Input**: Owyn: "rebuild the frame itself in a way that new cards can be created, and the text can be translated
@@ -95,6 +95,33 @@ client; each school's accent recolours the seal and trim.
 **Independent Test**: the Library shows each frame type with each school; the art manifest lists each layer with a
 review status.
 
+### User Story 5 - Create and edit cards in the app (Priority: P4, after the rest)
+
+A designer opens a card editor in the app: they fill in the card's fields (name, school, type and type icons,
+range icons, traits, duration, energy value, rules text with inline icons, copies) and see the card drawn live
+beside the form, in any language, with the fit check and the schema validator reporting problems as they type.
+They choose its illustration (an existing painting, or a new one queued through the art pipeline from a scene
+description) and save the card to a draft set, export it as card data (JSON for `data/cards`, plus its English
+locale strings), or open it for review.
+
+**Why this priority**: it makes new cards and expansions easy to author, but the game needs the data-driven cards
+themselves first.
+
+**Note on rules**: a card's rules are engine code (card implementations in `packages/engine/src/cards`). The first
+version is a design tool: drafts are drawn, validated and exported, and can be played only when they reuse an
+existing card's implementation (a re-skin or a variant with different numbers). Authoring new rules from the editor
+(a library of reusable effect building blocks) is later work.
+
+**Independent Test**: create a card in the editor, see it drawn and validated live, export it, add the export to
+`data/cards` in a test fixture, and the card renders everywhere like any other.
+
+**Acceptance Scenarios**:
+
+1. **Given** the editor, **When** a field is invalid or the text overflows, **Then** the problem is shown beside the
+   field and in the live card.
+2. **Given** a finished draft, **When** it is exported, **Then** the card data passes `validateCard` and the locale
+   strings use placeholders for inline icons.
+
 ### Edge Cases
 
 - Cards with two ranges, no range, no duration, or no energy value (energy cards show their value large instead).
@@ -165,3 +192,4 @@ review status.
 3. Wire it into the hand, previews, Library and 3D table (texture cache); card back for hidden cards.
 4. Paint the frame layers with the pipeline (staging script + workflow), review, approve.
 5. Illustrations (`wiz-war-830.7.4`) dropped in as they are approved.
+6. Later (P4): the in-app card editor (User Story 5), first as a design and export tool.
