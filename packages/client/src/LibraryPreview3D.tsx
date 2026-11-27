@@ -19,6 +19,8 @@ import { PORTAL_COLORS, portalColor } from './portalColors';
 import { doorSwing, ITEM_GLOW, ITEM_GLOW_AT, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { TREASURE_STYLES, treasureParts } from './treasureKit';
+import { t } from './i18n';
+import { optionLabel, slotLabel } from './wizardLook';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
@@ -192,10 +194,10 @@ function TopDownPreview({ model, spec }: { model: string; spec: TopDownSpec }) {
     <figure className="library-2d">
       <div className="library-2d-tile" style={{ width: frame, height: frame }}>
         <div className="library-2d-square" style={{ width: square, height: square }} />
-        {src ? <img src={src} alt="" width={w} height={w} /> : <span className="small muted">Rendering…</span>}
+        {src ? <img src={src} alt="" width={w} height={w} /> : <span className="small muted">{t('preview.rendering')}</span>}
       </div>
       <figcaption className="small muted">
-        On the 2D board: the model seen from above{spec.tilt ? ', raised so its face shows' : ''}. The dashed outline is one square.
+        {t(spec.tilt ? 'preview.topDownTilt' : 'preview.topDown')}
       </figcaption>
     </figure>
   );
@@ -226,7 +228,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   };
   return (
     <div>
-      <div className="library-stage" role="img" aria-label={`${name}: 3D preview${isPiece && preview.clips ? `, playing ${clip}` : ''}`}>
+      <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip }) : t('preview.aria', { name })}>
         <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => effect && setFxs(sampleFx(effect, 1))}>
           <color attach="background" args={['#15100c']} />
           <Lighting cx={0} cz={0} shadows />
@@ -245,22 +247,22 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       </div>
       {isPiece && (
         <p className="small muted">
-          {hasModel ? 'Showing the model.' : 'Showing the procedural stand-in: no model yet.'} Drag to turn it, scroll to zoom.
+          {t(hasModel ? 'preview.model' : 'preview.standIn')}
         </p>
       )}
       {isPiece && hasModel && preview.model && spec2d && <TopDownPreview model={preview.model} spec={spec2d} />}
-      {isPiece && !hasModel && spec2d && <p className="small muted">2D board: a simple shape until there's a model, then the model seen from above.</p>}
+      {isPiece && !hasModel && spec2d && <p className="small muted">{t('preview.no2d')}</p>}
       {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'created-wall' || preview.piece === 'trap' || preview.piece === 'trap-booby-trap') && (
-        <div className="row" role="group" aria-label="Player colour">
+        <div className="row" role="group" aria-label={t('preview.playerColour')}>
           {COLORS.map((c) => (
             <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
-              {c}
+              {t(`colour.${c}`)}
             </button>
           ))}
         </div>
       )}
       {isPiece && preview.piece === 'treasure' && (
-        <div className="row" role="group" aria-label="Chest style">
+        <div className="row" role="group" aria-label={t('preview.chest')}>
           {TREASURE_STYLES.map((c) => (
             <button key={c} className={`chip ${chest === c ? 'on' : ''}`} aria-pressed={chest === c} onClick={() => setChest(c)}>
               {c}
@@ -270,17 +272,17 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && preview.piece === 'created-wall' && (
         <>
-          <div className="row" role="group" aria-label="Cracks">
+          <div className="row" role="group" aria-label={t('preview.cracks')}>
             {[0, 1, 2, 3].map((n) => (
               <button key={n} className={`chip ${cracks === n ? 'on' : ''}`} aria-pressed={cracks === n} onClick={() => setCracks(n)}>
-                {n} {n === 1 ? 'crack' : 'cracks'}
+                {t('preview.crackCount', { n })}
               </button>
             ))}
           </div>
         </>
       )}
       {isPiece && preview.piece === 'portal' && (
-        <div className="row" role="group" aria-label="Portal colour">
+        <div className="row" role="group" aria-label={t('preview.portalColour')}>
           {Object.keys(PORTAL_COLORS).map((c) => (
             <button key={c} className={`chip ${portal === c ? 'on' : ''}`} aria-pressed={portal === c} onClick={() => setPortal(c)}>
               {c}
@@ -290,18 +292,18 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && (preview.piece === 'wizard' || preview.piece === 'form-big-man') && hasModel &&
         LOOK_SLOTS.filter((s) => preview.piece === 'wizard' || s === 'body').map((s) => (
-          <div key={s} className="row" role="group" aria-label={`Wizard ${s}`}>
+          <div key={s} className="row" role="group" aria-label={t('preview.wizardSlot', { slot: slotLabel(s) })}>
             {LOOK_VARIANTS[s].map((v) => (
               <button key={v} className={`chip ${look[s] === v ? 'on' : ''}`} aria-pressed={look[s] === v} onClick={() => setLook({ ...look, [s]: v })}>
-                {s}: {v}
+                {t('preview.slotOption', { slot: slotLabel(s), option: optionLabel(s, v) })}
               </button>
             ))}
           </div>
         ))}
       {isPiece && preview.clips && (
-        <div className="library-clips" role="group" aria-label="Animations">
+        <div className="library-clips" role="group" aria-label={t('preview.animations')}>
           {CLIPS.map((c) => (
-            <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)} title={OPTIONAL.includes(c) ? 'Optional clip (falls back if missing)' : undefined}>
+            <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)} title={OPTIONAL.includes(c) ? t('preview.optionalClip') : undefined}>
               {c}
               {OPTIONAL.includes(c) ? ' †' : ''}
             </button>
@@ -309,39 +311,39 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
         </div>
       )}
       {isPiece && preview.piece === 'trap' && (
-        <div className="row" role="group" aria-label="Trap token">
+        <div className="row" role="group" aria-label={t('preview.trap')}>
           {(
             [
-              ['idle', 'Face down'],
-              ['cast', 'Spring (real)'],
-              ['dispel', 'Turn over (blank)'],
+              'idle',
+              'cast',
+              'dispel',
             ] as const
-          ).map(([c, label]) => (
+          ).map((c) => (
             <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)}>
-              {label}
+              {t(`preview.trap.${c}`)}
             </button>
           ))}
         </div>
       )}
       {isPiece && preview.piece === 'door' && (
-        <div className="row" role="group" aria-label="Door state">
+        <div className="row" role="group" aria-label={t('preview.door')}>
           {(
             [
-              ['idle', 'Closed'],
-              ['open-door', 'Open (front)'],
-              ['hold-door', 'Open (back)'],
-              ['cast', 'Sealed'],
+              'idle',
+              'open-door',
+              'hold-door',
+              'cast',
             ] as const
-          ).map(([c, label]) => (
+          ).map((c) => (
             <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)}>
-              {label}
+              {t(`preview.door.${c}`)}
             </button>
           ))}
         </div>
       )}
       {effect && sampleFx(effect, 0).length > 0 && (
         <button className="primary" onClick={replay}>
-          Play effect
+          {t('preview.playEffect')}
         </button>
       )}
     </div>

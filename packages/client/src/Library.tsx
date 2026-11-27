@@ -7,6 +7,7 @@ import { newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
+import { t } from './i18n';
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
 
@@ -16,7 +17,7 @@ function parsePath(): { section: LibSection; id: string | null } {
   return { section: valid ? (section as LibSection) : 'cards', id: valid && id ? decodeURIComponent(id) : null };
 }
 
-const STATUS_TEXT: Record<string, string> = { 'needs-art': 'Needs art', 'in-review': 'In review', approved: 'Approved', none: 'No asset' };
+const sectionTitle = (id: LibSection) => t(`library.section.${id}`);
 
 export default function Library({ onClose }: { onClose: () => void }) {
   const [{ section, id }, setRoute] = useState(parsePath);
@@ -43,40 +44,40 @@ export default function Library({ onClose }: { onClose: () => void }) {
 
   return (
     <main className="library">
-      <nav className="panel library-nav" aria-label="Library sections">
+      <nav className="panel library-nav" aria-label={t('library.sections')}>
         <div className="row spread">
-          <h2>Library</h2>
-          <button onClick={onClose}>Back</button>
+          <h2>{t('library.title')}</h2>
+          <button onClick={onClose}>{t('common.back')}</button>
         </div>
         <ul>
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <button className={`menu-item ${s.id === section ? 'on' : ''}`} aria-current={s.id === section ? 'page' : undefined} onClick={() => go(s.id, null)}>
-                {s.title} <span className="small">({all.filter((e) => e.section === s.id).length})</span>
+                {sectionTitle(s.id)} <span className="small">({all.filter((e) => e.section === s.id).length})</span>
               </button>
             </li>
           ))}
         </ul>
         <label className="small">
-          Search
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, school, rules…" />
+          {t('library.search')}
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('library.searchHint')} />
         </label>
         <label className="small">
-          Art status
+          {t('library.artStatus')}
           <select value={filter} onChange={(e) => setFilter(e.target.value as ArtFilter)}>
-            <option value="all">All</option>
-            <option value="needs-art">Needs art</option>
-            <option value="in-review">In review</option>
-            <option value="approved">Approved</option>
+            <option value="all">{t('library.status.all')}</option>
+            <option value="needs-art">{t('library.status.needs-art')}</option>
+            <option value="in-review">{t('library.status.in-review')}</option>
+            <option value="approved">{t('library.status.approved')}</option>
           </select>
         </label>
-        <p className="small muted" aria-label="Art progress">
-          Art: {progress.approved}/{progress.total} release-ready · {progress.inReview} in review · {progress.scans} scans · {progress.standIns} stand-ins
+        <p className="small muted" aria-label={t('library.progressLabel')}>
+          {t('library.progress', progress)}
         </p>
       </nav>
 
-      <section className="panel library-list" aria-label={`${SECTIONS.find((s) => s.id === section)?.title} (${list.length})`}>
-        {!list.length && <p className="muted">Nothing matches.</p>}
+      <section className="panel library-list" aria-label={t('library.listLabel', { section: sectionTitle(section), n: list.length })}>
+        {!list.length && <p className="muted">{t('library.nothing')}</p>}
         {groups.map(([group, items]) => (
           <div key={group}>
             <h3>{group}</h3>
@@ -86,7 +87,7 @@ export default function Library({ onClose }: { onClose: () => void }) {
                   <button className={`library-item ${entry?.id === e.id ? 'on' : ''}`} aria-current={entry?.id === e.id ? 'true' : undefined} onClick={() => go(section, e.id)}>
                     {e.preview.type === 'image' ? <img src={encodeURI(e.preview.src)} alt="" loading="lazy" /> : <span className="library-icon" aria-hidden="true">{iconFor(e)}</span>}
                     <span>{e.name}</span>
-                    <span className={`badge ${artStatus(e)}`}>{STATUS_TEXT[artStatus(e)]}</span>
+                    <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
                   </button>
                 </li>
               ))}
@@ -96,7 +97,7 @@ export default function Library({ onClose }: { onClose: () => void }) {
       </section>
 
       <section className="panel library-detail" aria-live="polite">
-        {entry ? <Detail entry={entry} go={go} /> : <p className="muted">Choose an entry to see its art, model, animations and data.</p>}
+        {entry ? <Detail entry={entry} go={go} /> : <p className="muted">{t('library.choose')}</p>}
       </section>
     </main>
   );
@@ -115,18 +116,18 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
     <article>
       <h2>{e.name}</h2>
       <p className="muted small">
-        {SECTIONS.find((s) => s.id === e.section)?.title} · {e.group}
+        {sectionTitle(e.section)} · {e.group}
       </p>
       {e.section === 'cards' ? (
         // the scan beside the card as the game draws it from data (specs/004-card-system)
         <div className="row library-card-compare">
           <figure>
             <PreviewView entry={e} />
-            <figcaption className="small muted">Scan</figcaption>
+            <figcaption className="small muted">{t('library.scan')}</figcaption>
           </figure>
           <figure>
             <CardFace defId={e.id} width={300} />
-            <figcaption className="small muted">Drawn from data</figcaption>
+            <figcaption className="small muted">{t('library.drawn')}</figcaption>
           </figure>
         </div>
       ) : (
@@ -135,7 +136,7 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
       {e.summary && <p>{e.summary}</p>}
       {e.related.length > 0 && (
         <p className="small">
-          See also:{' '}
+          {t('library.seeAlso')}{' '}
           {e.related.map((r, i) => (
             <span key={`${r.section}/${r.id}`}>
               {i > 0 && ' · '}
@@ -152,16 +153,16 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
           ))}
         </p>
       )}
-      <h3>Art status</h3>
+      <h3>{t('library.artStatus')}</h3>
       {e.art.length ? (
         <table className="art-table small">
           <thead>
             <tr>
-              <th scope="col">Asset</th>
-              <th scope="col">Source</th>
-              <th scope="col">Status</th>
-              <th scope="col">File</th>
-              <th scope="col">Approval</th>
+              <th scope="col">{t('library.col.asset')}</th>
+              <th scope="col">{t('library.col.source')}</th>
+              <th scope="col">{t('library.col.status')}</th>
+              <th scope="col">{t('library.col.file')}</th>
+              <th scope="col">{t('library.col.approval')}</th>
             </tr>
           </thead>
           <tbody>
@@ -170,7 +171,7 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
                 <td>
                   {a.kind}:{a.id}
                 </td>
-                <td>{a.kind === 'model' && !a.model ? 'stand-in' : a.source}</td>
+                <td>{a.kind === 'model' && !a.model ? t('library.standIn') : a.source}</td>
                 <td>{a.status}</td>
                 <td>{a.model ?? a.image ?? '—'}</td>
                 <td>{a.approval ? `${a.approval.by}, ${a.approval.date}` : '—'}</td>
@@ -179,10 +180,10 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
           </tbody>
         </table>
       ) : (
-        <p className="small muted">Drawn by the game; no separate asset.</p>
+        <p className="small muted">{t('library.noAsset')}</p>
       )}
       <details>
-        <summary>Game data</summary>
+        <summary>{t('library.gameData')}</summary>
         <pre className="library-data">{JSON.stringify(e.data, null, 2)}</pre>
       </details>
     </article>
@@ -191,11 +192,11 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
 
 function PreviewView({ entry: e }: { entry: LibEntry }) {
   const p = e.preview;
-  if (p.type === 'image') return <img className="library-art" src={encodeURI(p.src)} alt={`${e.name} art`} />;
+  if (p.type === 'image') return <img className="library-art" src={encodeURI(p.src)} alt={t('library.artAlt', { name: e.name })} />;
   if (p.type === 'layout') return <Layout players={p.players} />;
-  if (!webglAvailable()) return <p className="muted small">3D previews need WebGL, which this browser doesn’t support.</p>;
+  if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   return (
-    <Suspense fallback={<div className="library-stage muted">Loading 3D preview…</div>}>
+    <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
       <Preview3D preview={p} name={e.name} />
     </Suspense>
   );
@@ -204,11 +205,11 @@ function PreviewView({ entry: e }: { entry: LibEntry }) {
 /** A full board as the game sets it up for 3 or 4 players. */
 function Layout({ players }: { players: 3 | 4 }) {
   const view = useMemo(() => {
-    const s = newGame({ seed: 7, side: 'A', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `Player ${i + 1}` })) });
+    const s = newGame({ seed: 7, side: 'A', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: t('library.player', { n: i + 1 }) })) });
     return viewFor(s, null);
   }, [players]);
   return (
-    <div className="library-layout" role="img" aria-label={`${players}-player board layout`}>
+    <div className="library-layout" role="img" aria-label={t('library.layout', { n: players })}>
       <Board view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
     </div>
   );

@@ -225,3 +225,16 @@ export function untranslated(loc: Locale): string[] {
   }
   return out;
 }
+
+/** Whether interface text has `key` (in English, so every language falls back to it). */
+export function hasKey(key: string): boolean {
+  return key in ENGLISH_UI;
+}
+
+/** A board object's name: its own message, the card it comes from, or its kind spelled out. */
+export function objectName(kind: string, cardDefId?: string): string {
+  if (cardDefId) return cardName(cardDefId);
+  if (hasKey(`object.${kind}`)) return t(`object.${kind}`);
+  if (ENGLISH.cards[kind]) return cardName(kind);
+  return kind.replace(/-/g, ' ');
+}

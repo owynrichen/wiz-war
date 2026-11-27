@@ -19,6 +19,7 @@ import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 import { portalColor } from './portalColors';
+import { cardName, objectName, t } from './i18n';
 
 interface Props {
   view: GameView;
@@ -157,14 +158,14 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
   const holder = e.heldBy ? view.players.find((p) => p.id === e.heldBy)?.name : null;
   const label =
     e.kind === 'door'
-      ? `Door${e.sealed ? ' (sealed)' : ''}${holder ? ` held open by ${holder}` : ''}${e.cracks ? ` · ${e.cracks} crack(s)` : ''}`
+      ? `${t(e.sealed ? 'board.doorSealed' : 'board.door')}${holder ? t('board.heldBy', { name: holder }) : ''}${e.cracks ? t('board.cracks', { n: e.cracks }) : ''}`
       : e.kind === 'wall'
-        ? `${e.createdBy ? 'Created wall' : 'Wall'}${e.cracks ? ` · ${e.cracks}/${e.maxCracks ?? '∞'} cracks` : ''}`
+        ? `${t(e.createdBy ? 'board.createdWall' : 'board.wall')}${e.cracks ? t('board.wallCracks', { n: e.cracks, max: e.maxCracks ?? '∞' }) : ''}`
         : e.overlay === 'fire'
-          ? 'Wall of Fire'
+          ? t('board.wallOfFire')
           : e.destroyed
-            ? 'Destroyed wall'
-            : 'Border';
+            ? t('board.destroyedWall')
+            : t('board.border');
   const { handlers, tip } = useHover(label, highlighted);
   const onClick = click({ kind: 'edge', key: e.key }, onTarget);
   let body: ReactNode = null;
@@ -497,7 +498,7 @@ function Wizard({
   const active = view.players[view.turn.active]?.id === pid;
   const carried = p.treasure ? view.treasures.find((t) => t.id === p.treasure) : null;
   const carriedModel = carried ? treasureModel(view, carried.ownerId, true) : null;
-  const label = `${p.name}${p.id === me ? ' (you)' : ''} — ♥ ${Math.max(0, p.life)}${form ? ` · ${form.replace(/-/g, ' ')}` : ''}${p.stun ? ' · stunned' : ''}`;
+  const label = `${t('board.wizardTip', { name: `${p.name}${p.id === me ? t('board.you') : ''}`, life: Math.max(0, p.life) })}${form ? t('board.form', { form: objectName(form) }) : ''}${p.stun ? t('board.stunned') : ''}`;
   const { handlers, tip } = useHover(label, highlighted);
   const [moving, setMoving] = useState(false);
   const [walkStart, setWalkStart] = useState(0);
@@ -623,7 +624,7 @@ function TreasureGem({
   onGone?: () => void;
 }) {
   const ownerP = view.players.find((p) => p.id === owner);
-  const { handlers, tip } = useHover(`${ownerP?.name ?? '?'}'s treasure`, highlighted);
+  const { handlers, tip } = useHover(t('board.treasure', { name: ownerP?.name ?? '?' }), highlighted);
   const tm = treasureModel(view, owner);
   let body: ReactNode = (
     <>
@@ -743,11 +744,11 @@ function ObjectPiece({
   phase?: 'still' | 'appear' | 'vanish' | 'spring' | 'blank';
   onGone?: () => void;
 }) {
-  const itemName = o.kind === 'item' && o.cardId ? (CARD_DEFS[view.cards[o.cardId]?.defId]?.name ?? 'item') : null;
+  const itemName = o.kind === 'item' && o.cardId ? objectName('item', view.cards[o.cardId]?.defId) : null;
   const ownTrap = o.kind === 'trap' && o.ownerId === me;
   const label =
     itemName ??
-    (o.kind === 'trap' ? (ownTrap ? (o.data?.real ? 'Your booby trap (real)' : 'Your trap token (blank)') : 'Trap token (face down)') : o.kind.replace(/-/g, ' '));
+    (o.kind === 'trap' ? t(ownTrap ? (o.data?.real ? 'board.yourBoobyTrap' : 'board.yourBlankTrap') : 'board.trapDown') : objectName(o.kind));
   const { handlers, tip } = useHover(label, highlighted);
   let body: ReactNode = <ObjectStandIn kind={o.kind} mine={ownTrap} real={!!o.data?.real} />;
   if (o.kind === 'trap') {
@@ -1074,8 +1075,8 @@ function PlayArea({ view }: { view: GameView }) {
         const home = view.board.homes[p.id];
         if (!home) return null;
         const cards = [
-          ...p.items.map((c) => ({ key: c, defId: view.cards[c]?.defId, tokens: undefined as number | null | undefined, what: 'item' })),
-          ...view.effects.filter((e) => e.casterId === p.id).map((e) => ({ key: e.id, defId: e.defId, tokens: e.tokens, what: 'spell in play' })),
+          ...p.items.map((c) => ({ key: c, defId: view.cards[c]?.defId, tokens: undefined as number | null | undefined, what: 'board.tableItem' })),
+          ...view.effects.filter((e) => e.casterId === p.id).map((e) => ({ key: e.id, defId: e.defId, tokens: e.tokens, what: 'board.tableSpell' })),
         ].filter((c) => c.defId && cardImageUrl(c.defId));
         // the life dial comes first, then the cards
         const slots = playAreaSlots(view.board, home, cards.length + 1);
@@ -1086,7 +1087,7 @@ function PlayArea({ view }: { view: GameView }) {
           <Suspense key={c.key} fallback={null}>
             <TableCard
               url={cardImageUrl(c.defId!)!}
-              label={`${p.name}'s ${c.what}: ${CARD_DEFS[c.defId!]?.name}`}
+              label={t(c.what, { name: p.name, card: cardName(c.defId!) })}
               tokens={c.tokens}
               position={slots[i + 1].pos}
               rotation={slots[i + 1].rot}
@@ -1228,19 +1229,19 @@ function CameraRig({
 
 function CameraBar({ preset, onPreset }: { preset: CameraPreset; onPreset: (p: CameraPreset) => void }) {
   const names: [CameraPreset, string][] = [
-    ['top', 'Top'],
-    ['angle', 'Angled'],
-    ['follow', 'Follow'],
+    ['top', t('camera.top')],
+    ['angle', t('camera.angle')],
+    ['follow', t('camera.follow')],
   ];
   return (
-    <div className="camera-bar" role="group" aria-label="Camera">
+    <div className="camera-bar" role="group" aria-label={t('camera.label')}>
       {names.map(([p, label], i) => (
-        <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => onPreset(p)} title={`${label} view (key ${i + 1})`}>
+        <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => onPreset(p)} title={t('camera.viewKey', { view: label, n: i + 1 })}>
           {label}
         </button>
       ))}
-      <span className="muted small" title="Drag to orbit · scroll to zoom">
-        Q/E rotate · R/F zoom · 1–3 views
+      <span className="muted small" title={t('camera.dragHint')}>
+        {t('camera.keys')}
       </span>
     </div>
   );
@@ -1275,7 +1276,7 @@ export default function Board3D(props: Props) {
   const fallback = (why: string) => (
     <div className="board3d-fallback">
       <div className="notice small" role="status">
-        The 3D board stopped working ({why}), so the 2D board is shown. Reload to try 3D again.
+        {t('board.3dFailed', { why })}
       </div>
       <Board {...props} />
     </div>
@@ -1337,7 +1338,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   return (
     <div className="board3d">
       <CameraBar preset={preset} onPreset={setPreset} />
-      <div className="board3d-canvas" role="img" aria-label="Game board (3D)">
+      <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
       <Canvas
         shadows={!low}
         camera={{ position: initial.pos.toArray() as [number, number, number], fov: 45 }}

@@ -10,6 +10,7 @@ import { portalColor } from './portalColors';
 import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import type { ReactNode } from 'react';
+import { objectName, t, t as tr } from './i18n';
 
 const COLOR_HEX: Record<string, string> = {
   red: '#d33b2c',
@@ -136,7 +137,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
   }
 
   return (
-    <svg className="board" viewBox={`-8 -8 ${W + 16} ${H + 16}`} style={{ aspectRatio: `${W + 16} / ${H + 16}` }} role="img" aria-label="Game board">
+    <svg className="board" viewBox={`-8 -8 ${W + 16} ${H + 16}`} style={{ aspectRatio: `${W + 16} / ${H + 16}` }} role="img" aria-label={t('board.label')}>
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
         const [color, side] = sec.sectorId.split('-');
@@ -205,7 +206,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         if (e.heldBy)
           parts.push(
             <line key="h" {...l} stroke="#7cd67c" strokeWidth={6} strokeDasharray="10 6" strokeLinecap="round" opacity={modelUrl('door') ? 0 : 1}>
-              <title>Door held open by {view.players.find((p) => p.id === e.heldBy)?.name}</title>
+              <title>{t('board.doorHeld', { name: view.players.find((p) => p.id === e.heldBy)?.name })}</title>
             </line>,
           );
         if (e.cracks > 0 && !modelShowsCracks)
@@ -230,7 +231,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           const cy = (end.pos.y + 0.5 + d[1]) * CELL;
           return (
             <g key={`portal-${i}-${j}`} className="portal">
-              <title>{`Portal: connects to the other ${pt.color} portal`}</title>
+              <title>{t('board.portal', { colour: t(`colour.${pt.color}`) })}</title>
               {/* a raised view, like doors, so the archway and its energy (whose colour pairs the portals) show */}
               <ModelImage
                 id="portal"
@@ -278,7 +279,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         const cx = o.pos.x * CELL + CELL / 2;
         const cy = o.pos.y * CELL + CELL / 2;
         const hl = highlights.has(`ob:${o.id}`);
-        const label = o.kind === 'item' && o.cardId ? CARD_DEFS[view.cards[o.cardId]?.defId]?.name ?? 'item' : o.kind.replace(/-/g, ' ');
+        const label = objectName(o.kind, o.kind === 'item' && o.cardId ? view.cards[o.cardId]?.defId : undefined);
         return (
           <g key={o.id} className={`obj ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'object', objectId: o.id }))}>
             <title>{label}</title>
@@ -327,7 +328,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           const hl = highlights.has(`tr:${t.id}`);
           return (
             <g key={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
-              <title>{`${colorOf(t.ownerId)} treasure`}</title>
+              <title>{tr('board.treasureOf', { colour: tr(`colour.${colorOf(t.ownerId)}`) })}</title>
               <ModelImage
                 id="treasure"
                 spec={{ extent: 0.6, tint: colorHex(colorOf(t.ownerId)), glow: colorHex(colorOf(t.ownerId)), parts: treasureModel(view, t.ownerId).parts }}
@@ -355,7 +356,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           const active = view.players[view.turn.active]?.id === pid;
           return (
             <g key={pid} className={`wiz ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
-              <title>{`${p.name} — ${p.life} life`}</title>
+              <title>{t('board.wizardLife', { name: p.name, life: p.life })}</title>
               {active && <circle cx={cx} cy={cy} r={22} className="active-ring" />}
               <ModelImage
                 id={wm.id}
@@ -407,7 +408,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           const l = edgeLine(e.key);
           return (
             <line key={`hl-${e.key}`} {...l} className="edge-hl" onClick={() => onTarget({ kind: 'edge', key: e.key })}>
-              <title>{e.kind === 'open' ? 'border' : e.kind}</title>
+              <title>{t(`edge.${e.kind}`)}</title>
             </line>
           );
         })}
