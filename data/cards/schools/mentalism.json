@@ -4,7 +4,13 @@
     "name": "Absorb Spell",
     "school": "Mentalism",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -13,14 +19,21 @@
     "images": [
       "assets/cards/Mutation/Absorb Spell.png"
     ],
-    "notes": "School seal is covered by a handwritten 'HAND' mark on the scan. Assigned to Mentalism: the scan sits in the Mutation folder, but the Mentalism folder holds a mis-filed Mutation Featherweight, and this swap restores 24 cards per school."
+    "notes": "School seal is covered by a handwritten 'HAND' mark on the scan. Assigned to Mentalism: the scan sits in the Mutation folder, but the Mentalism folder holds a mis-filed Mutation Featherweight, and this swap restores 24 cards per school.",
+    "illustration": "Absorb Spell"
   },
   {
     "id": "mentalism-add",
     "name": "Add",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 3,
@@ -30,14 +43,21 @@
       "assets/cards/Mentalism/Add.png",
       "assets/cards/Mentalism/Add 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Add"
   },
   {
     "id": "mentalism-astral-projection",
     "name": "Astral Projection",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -47,14 +67,21 @@
       "assets/cards/Mentalism/Astral Projection.png",
       "assets/cards/Mentalism/Astral Projection 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Astral Projection"
   },
   {
     "id": "mentalism-brain-burn",
     "name": "Brain Burn",
     "school": "Mentalism",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -64,14 +91,19 @@
       "assets/cards/Mentalism/Brain Burn.png",
       "assets/cards/Mentalism/Brain Burn 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Brain Burn"
   },
   {
     "id": "mentalism-energy-4",
     "name": "Energy 4",
     "school": "Mentalism",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 4,
@@ -80,14 +112,21 @@
     "images": [
       "assets/cards/Mentalism/Energy 4.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-4"
   },
   {
     "id": "mentalism-meditate",
     "name": "Meditate",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 3,
@@ -97,14 +136,21 @@
       "assets/cards/Mentalism/Meditate.png",
       "assets/cards/Mentalism/Meditate 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Meditate"
   },
   {
     "id": "mentalism-mental-force",
     "name": "Mental Force",
     "school": "Mentalism",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -114,14 +160,22 @@
       "assets/cards/Mentalism/Mental Force.png",
       "assets/cards/Mentalism/Mental Force 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Mental Force"
   },
   {
     "id": "mentalism-pain-link",
     "name": "Pain Link",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": null,
@@ -131,14 +185,21 @@
       "assets/cards/Mentalism/Pain Link.png",
       "assets/cards/Mentalism/Pain Link 2.png"
     ],
-    "notes": "Card shows two type icons: neutral and counter."
+    "notes": "Card shows two type icons: neutral and counter.",
+    "illustration": "Pain Link"
   },
   {
     "id": "mentalism-pick-lock",
     "name": "Pick Lock",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [
       "Mundane"
     ],
@@ -149,14 +210,21 @@
     "images": [
       "assets/cards/Mentalism/Pick Lock.png"
     ],
-    "notes": "Range icon (hand) inferred as adjacent."
+    "notes": "Range icon (hand) inferred as adjacent.",
+    "illustration": "Pick Lock"
   },
   {
     "id": "mentalism-powerthrust",
     "name": "Powerthrust",
     "school": "Mentalism",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -166,14 +234,21 @@
       "assets/cards/Mentalism/Powerthirst.png",
       "assets/cards/Mentalism/Powerthirst 2.png"
     ],
-    "notes": "Card title reads 'Powerthrust'; image files are misnamed 'Powerthirst'."
+    "notes": "Card title reads 'Powerthrust'; image files are misnamed 'Powerthirst'.",
+    "illustration": "Powerthrust"
   },
   {
     "id": "mentalism-psychic-storm",
     "name": "Psychic Storm",
     "school": "Mentalism",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -182,14 +257,21 @@
     "images": [
       "assets/cards/Mentalism/Psychic Storm.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Psychic Storm"
   },
   {
     "id": "mentalism-share-life",
     "name": "Share Life",
     "school": "Mentalism",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -198,14 +280,21 @@
     "images": [
       "assets/cards/Mentalism/Share Life.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Share Life"
   },
   {
     "id": "mentalism-shatter",
     "name": "Shatter",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": 3,
@@ -214,14 +303,21 @@
     "images": [
       "assets/cards/Mentalism/Shatter.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Shatter"
   },
   {
     "id": "mentalism-shield",
     "name": "Shield",
     "school": "Mentalism",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -230,14 +326,22 @@
     "images": [
       "assets/cards/Mentalism/Shield.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Shield"
   },
   {
     "id": "mentalism-teleport",
     "name": "Teleport",
     "school": "Mentalism",
     "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -246,14 +350,21 @@
     "images": [
       "assets/cards/Mentalism/Teleport.png"
     ],
-    "notes": "Card shows two type icons: neutral and counter. [LOS] = inline line-of-sight (eye) icon."
+    "notes": "Card shows two type icons: neutral and counter. [LOS] = inline line-of-sight (eye) icon.",
+    "illustration": "Teleport"
   },
   {
     "id": "mentalism-thought-steal",
     "name": "Thought Steal",
     "school": "Mentalism",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -263,6 +374,7 @@
       "assets/cards/Mentalism/Thought Steal.png",
       "assets/cards/Mentalism/Thought Steal 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Thought Steal"
   }
 ]

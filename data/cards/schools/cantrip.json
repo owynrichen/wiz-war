@@ -4,7 +4,13 @@
     "name": "Around the Corner",
     "school": "White Cantrip",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -13,14 +19,21 @@
     "images": [
       "assets/cards/Cantrip/Around the Corner.png"
     ],
-    "notes": "Text contains an eye (LOS) icon, rendered as 'LOS'."
+    "notes": "Text contains an eye (LOS) icon, rendered as 'LOS'.",
+    "illustration": "Around the Corner"
   },
   {
     "id": "cantrip-create-wall",
     "name": "Create Wall",
     "school": "White Cantrip",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -31,14 +44,21 @@
     "images": [
       "assets/cards/Cantrip/Create Wall.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Create Wall"
   },
   {
     "id": "cantrip-destroy-wall",
     "name": "Destroy Wall",
     "school": "White Cantrip",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -47,14 +67,21 @@
     "images": [
       "assets/cards/Cantrip/Destroy Wall.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Destroy Wall"
   },
   {
     "id": "cantrip-dispel",
     "name": "Dispel",
     "school": "White Cantrip",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -63,14 +90,21 @@
     "images": [
       "assets/cards/Cantrip/Dispel.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Dispel"
   },
   {
     "id": "cantrip-drop-object",
     "name": "Drop Object",
     "school": "White Cantrip",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -79,14 +113,19 @@
     "images": [
       "assets/cards/Cantrip/Drop Object.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Drop Object"
   },
   {
     "id": "cantrip-energy-6",
     "name": "Energy 6",
     "school": "White Cantrip",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 6,
@@ -95,14 +134,21 @@
     "images": [
       "assets/cards/Cantrip/Energy 6.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-6"
   },
   {
     "id": "cantrip-full-shield",
     "name": "Full Shield",
     "school": "White Cantrip",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -111,14 +157,21 @@
     "images": [
       "assets/cards/Cantrip/Full Shield.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Full Shield"
   },
   {
     "id": "cantrip-large-rock",
     "name": "Large Rock",
     "school": "White Cantrip",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Thrown Weapon"
     ],
@@ -129,14 +182,21 @@
     "images": [
       "assets/cards/Cantrip/Large Rock.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Large Rock"
   },
   {
     "id": "cantrip-negate-neutral",
     "name": "Negate Neutral",
     "school": "White Cantrip",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -145,14 +205,21 @@
     "images": [
       "assets/cards/Cantrip/Negate Neutral.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Negate Neutral"
   },
   {
     "id": "cantrip-pick-lock",
     "name": "Pick Lock",
     "school": "White Cantrip",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [
       "Mundane"
     ],
@@ -163,14 +230,21 @@
     "images": [
       "assets/cards/Cantrip/Pick Lock.png"
     ],
-    "notes": "Range icon is a curved arrow; inferred 'adjacent' (target door, adjacent wording)."
+    "notes": "Range icon is a curved arrow; inferred 'adjacent' (target door, adjacent wording).",
+    "illustration": "Pick Lock"
   },
   {
     "id": "cantrip-rotate-sector",
     "name": "Rotate Sector",
     "school": "White Cantrip",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -179,14 +253,21 @@
     "images": [
       "assets/cards/Cantrip/Rotate Sector.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Rotate Sector"
   },
   {
     "id": "cantrip-zot",
     "name": "Zot!",
     "school": "White Cantrip",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -195,6 +276,7 @@
     "images": [
       "assets/cards/Cantrip/Zot!.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Zot!"
   }
 ]

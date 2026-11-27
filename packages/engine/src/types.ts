@@ -40,17 +40,27 @@ export type CardType = 'attack' | 'counter' | 'neutral' | 'item' | 'energy';
 export type Range = 'caster' | 'adjacent' | 'los' | 'anywhere' | null;
 export type Duration = 'instant' | 'temporary' | 'permanent' | null;
 
+/** A card definition (data/cards/schools/*.json; schema and validation in cardSchema.ts). The English `name`,
+ * `text` and `traits` are the source text; display text for every language comes from data/locales. */
 export interface CardData {
   id: string;
   name: string;
   school: string;
+  /** the type the rules use */
   type: CardType;
+  /** every type icon the card shows (some show two, e.g. neutral + counter) */
+  types: CardType[];
+  /** the range the rules use */
   range: Range;
+  /** every range icon the card shows (some show two, e.g. caster + LOS); empty for energy cards */
+  ranges: NonNullable<Range>[];
   traits: string[];
   duration: Duration;
   energyValue: number | null;
   text: string;
   copies: number;
+  /** key of its painting in data/art/card-illustrations.json (cards in several schools share one) */
+  illustration: string;
   images: string[];
   notes?: string;
 }

@@ -4,7 +4,13 @@
     "name": "Acid Bath",
     "school": "Alchemy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Curse"
     ],
@@ -16,14 +22,21 @@
       "assets/cards/Alchemy/Acid Bath.png",
       "assets/cards/Alchemy/Acid Bath 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Acid Bath"
   },
   {
     "id": "alchemy-add",
     "name": "Add",
     "school": "Alchemy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 3,
@@ -32,14 +45,21 @@
     "images": [
       "assets/cards/Alchemy/Add.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Add"
   },
   {
     "id": "alchemy-bloodshard",
     "name": "Bloodshard",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Trinket"
     ],
@@ -50,14 +70,21 @@
     "images": [
       "assets/cards/Alchemy/Bloodshard.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Bloodshard"
   },
   {
     "id": "alchemy-boomstone",
     "name": "Boomstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -70,14 +97,21 @@
       "assets/cards/Alchemy/Boomstone 2.png",
       "assets/cards/Alchemy/Boomstone 3.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Boomstone"
   },
   {
     "id": "alchemy-brainstone",
     "name": "Brainstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -88,14 +122,19 @@
     "images": [
       "assets/cards/Alchemy/Brainstone.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Brainstone"
   },
   {
     "id": "alchemy-energy-4",
     "name": "Energy 4",
     "school": "Alchemy",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 4,
@@ -104,14 +143,19 @@
     "images": [
       "assets/cards/Alchemy/Energy 4.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-4"
   },
   {
     "id": "alchemy-energy-5",
     "name": "Energy 5",
     "school": "Alchemy",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 5,
@@ -120,14 +164,21 @@
     "images": [
       "assets/cards/Alchemy/Energy 5.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-5"
   },
   {
     "id": "alchemy-fools-gold",
     "name": "Fool's Gold",
     "school": "Alchemy",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -136,14 +187,21 @@
     "images": [
       "assets/cards/Alchemy/Fool's Gold.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Fool's Gold"
   },
   {
     "id": "alchemy-homunculus",
     "name": "Homunculus",
     "school": "Alchemy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Creation"
     ],
@@ -154,14 +212,21 @@
     "images": [
       "assets/cards/Alchemy/Homunculus.png"
     ],
-    "notes": "[LOS] = inline line-of-sight (eye) icon."
+    "notes": "[LOS] = inline line-of-sight (eye) icon.",
+    "illustration": "Homunculus"
   },
   {
     "id": "alchemy-lifestone",
     "name": "Lifestone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -172,14 +237,21 @@
     "images": [
       "assets/cards/Alchemy/Lifestone.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Lifestone"
   },
   {
     "id": "alchemy-mightstone",
     "name": "Mightstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -190,14 +262,21 @@
     "images": [
       "assets/cards/Alchemy/Mightstone.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Mightstone"
   },
   {
     "id": "alchemy-null-powder",
     "name": "Null Powder",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "permanent",
     "energyValue": null,
@@ -206,14 +285,21 @@
     "images": [
       "assets/cards/Alchemy/Null Powder.png"
     ],
-    "notes": "[LOS] = inline line-of-sight (eye) icon."
+    "notes": "[LOS] = inline line-of-sight (eye) icon.",
+    "illustration": "Null Powder"
   },
   {
     "id": "alchemy-powerstone",
     "name": "Powerstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -225,14 +311,21 @@
       "assets/cards/Alchemy/Powerstone.png",
       "assets/cards/Alchemy/Powerstone 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Powerstone"
   },
   {
     "id": "alchemy-speedstone",
     "name": "Speedstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -244,14 +337,21 @@
       "assets/cards/Alchemy/Speedstone.png",
       "assets/cards/Alchemy/Speedstone 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Speedstone"
   },
   {
     "id": "alchemy-spellstone",
     "name": "Spellstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -262,14 +362,21 @@
     "images": [
       "assets/cards/Alchemy/Spellstone.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Spellstone"
   },
   {
     "id": "alchemy-stone-dead",
     "name": "Stone Dead",
     "school": "Alchemy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 3,
@@ -278,14 +385,21 @@
     "images": [
       "assets/cards/Alchemy/Stone Dead.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Stone Dead"
   },
   {
     "id": "alchemy-universal-solvent",
     "name": "Universal Solvent",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Thrown Weapon"
     ],
@@ -297,14 +411,21 @@
       "assets/cards/Alchemy/Universal Solvent.png",
       "assets/cards/Alchemy/Universal Solvent 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Universal Solvent"
   },
   {
     "id": "alchemy-visionstone",
     "name": "Visionstone",
     "school": "Alchemy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Magic Stone"
     ],
@@ -315,6 +436,7 @@
     "images": [
       "assets/cards/Alchemy/Visionstone.png"
     ],
-    "notes": "[LOS] = inline line-of-sight (eye) icon."
+    "notes": "[LOS] = inline line-of-sight (eye) icon.",
+    "illustration": "Visionstone"
   }
 ]

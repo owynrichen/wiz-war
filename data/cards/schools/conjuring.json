@@ -4,7 +4,13 @@
     "name": "Around the Corner",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -13,14 +19,21 @@
     "images": [
       "assets/cards/Conjuring/Around the Corner.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Around the Corner"
   },
   {
     "id": "conjuring-booby-trap",
     "name": "Booby Trap",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [
       "Creation"
     ],
@@ -31,14 +44,21 @@
     "images": [
       "assets/cards/Conjuring/Booby Trap.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Booby Trap"
   },
   {
     "id": "conjuring-create-door",
     "name": "Create Door",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -49,14 +69,21 @@
     "images": [
       "assets/cards/Conjuring/Create Door.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Create Door"
   },
   {
     "id": "conjuring-create-wall",
     "name": "Create Wall",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -67,14 +94,21 @@
     "images": [
       "assets/cards/Conjuring/Create Wall.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Create Wall"
   },
   {
     "id": "conjuring-dispel",
     "name": "Dispel",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -83,14 +117,21 @@
     "images": [
       "assets/cards/Conjuring/Dispel.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Dispel"
   },
   {
     "id": "conjuring-dust-cloud",
     "name": "Dust Cloud",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -101,14 +142,19 @@
     "images": [
       "assets/cards/Conjuring/Dust Cloud.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Dust Cloud"
   },
   {
     "id": "conjuring-energy-4",
     "name": "Energy 4",
     "school": "Conjuring",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 4,
@@ -118,14 +164,19 @@
       "assets/cards/Conjuring/Energy 4.png",
       "assets/cards/Conjuring/Energy 4 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-4"
   },
   {
     "id": "conjuring-energy-5",
     "name": "Energy 5",
     "school": "Conjuring",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 5,
@@ -134,14 +185,21 @@
     "images": [
       "assets/cards/Conjuring/Energy 5.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-5"
   },
   {
     "id": "conjuring-fire-darts",
     "name": "Fire Darts",
     "school": "Conjuring",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Fire"
     ],
@@ -152,14 +210,21 @@
     "images": [
       "assets/cards/Conjuring/Fire Darts.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Fire Darts"
   },
   {
     "id": "conjuring-glue",
     "name": "Glue",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": 3,
@@ -168,14 +233,21 @@
     "images": [
       "assets/cards/Conjuring/Glue.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Glue"
   },
   {
     "id": "conjuring-handful-of-tacks",
     "name": "Handful of Tacks",
     "school": "Conjuring",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [
       "Trinket"
     ],
@@ -186,14 +258,21 @@
     "images": [
       "assets/cards/Conjuring/Handful of Tacks.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Handful of Tacks"
   },
   {
     "id": "conjuring-ka-bong",
     "name": "Ka-Bong!",
     "school": "Conjuring",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -203,14 +282,21 @@
       "assets/cards/Conjuring/Ka-Bong!.png",
       "assets/cards/Conjuring/Ka-Bong! 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Ka-Bong!"
   },
   {
     "id": "conjuring-negate-neutral",
     "name": "Negate Neutral",
     "school": "Conjuring",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -219,14 +305,21 @@
     "images": [
       "assets/cards/Conjuring/Negate Neutral.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Negate Neutral"
   },
   {
     "id": "conjuring-rosebush",
     "name": "Rosebush",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -238,14 +331,21 @@
       "assets/cards/Conjuring/Rosebush.png",
       "assets/cards/Conjuring/Rosebush 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Rosebush"
   },
   {
     "id": "conjuring-shield",
     "name": "Shield",
     "school": "Conjuring",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -255,14 +355,21 @@
       "assets/cards/Conjuring/Shield.png",
       "assets/cards/Conjuring/Shield 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Shield"
   },
   {
     "id": "conjuring-swap",
     "name": "Swap",
     "school": "Conjuring",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -271,14 +378,21 @@
     "images": [
       "assets/cards/Conjuring/Swap.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Swap"
   },
   {
     "id": "conjuring-thornbush",
     "name": "Thornbush",
     "school": "Conjuring",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -290,14 +404,21 @@
       "assets/cards/Conjuring/Thornbush.png",
       "assets/cards/Conjuring/Thornbush 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Thornbush"
   },
   {
     "id": "conjuring-wall-of-earth",
     "name": "Wall of Earth",
     "school": "Conjuring",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -306,14 +427,21 @@
     "images": [
       "assets/cards/Conjuring/Wall of Earth.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Wall of Earth"
   },
   {
     "id": "conjuring-ward",
     "name": "Ward",
     "school": "Conjuring",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -322,6 +450,7 @@
     "images": [
       "assets/cards/Conjuring/Ward.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Ward"
   }
 ]

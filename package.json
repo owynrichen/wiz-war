@@ -26,7 +26,8 @@
     "test:changed": "vitest run --changed",
     "e2e:all": "node tools/e2e-all.mjs",
     "ci:timings": "node tools/ci-timings.mjs",
-    "art:comfy": "node tools/comfy.mjs"
+    "art:comfy": "node tools/comfy.mjs",
+    "locale:extract": "tsx tools/locale-extract.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

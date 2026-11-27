@@ -4,7 +4,14 @@
     "name": "Adrenaline",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": null,
@@ -14,14 +21,22 @@
       "assets/cards/Mutation/Adrenaline.png",
       "assets/cards/Mutation/Adrenaline 2.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Adrenaline"
   },
   {
     "id": "mutation-big-man-form",
     "name": "Big Man Form",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -32,14 +47,21 @@
     "images": [
       "assets/cards/Mutation/Big Man Form.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Big Man Form"
   },
   {
     "id": "mutation-disease",
     "name": "Disease",
     "school": "Mutation",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": null,
@@ -48,14 +70,21 @@
     "images": [
       "assets/cards/Mutation/Disease.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Disease"
   },
   {
     "id": "mutation-dispel",
     "name": "Dispel",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -64,14 +93,19 @@
     "images": [
       "assets/cards/Mutation/Dispel.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Dispel"
   },
   {
     "id": "mutation-energy-4",
     "name": "Energy 4",
     "school": "Mutation",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 4,
@@ -81,14 +115,19 @@
       "assets/cards/Mutation/Energy 4.png",
       "assets/cards/Mutation/Energy 4 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-4"
   },
   {
     "id": "mutation-energy-5",
     "name": "Energy 5",
     "school": "Mutation",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 5,
@@ -97,14 +136,21 @@
     "images": [
       "assets/cards/Mutation/Energy 5.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-5"
   },
   {
     "id": "mutation-extra-arms",
     "name": "Extra Arms",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -116,14 +162,21 @@
       "assets/cards/Mutation/Extra Arms.png",
       "assets/cards/Mutation/Extra Arms 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Extra Arms"
   },
   {
     "id": "mutation-featherweight",
     "name": "Featherweight",
     "school": "Mutation",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": null,
@@ -133,14 +186,23 @@
       "assets/cards/Mutation/Featherweight.png",
       "assets/cards/Mentalism/Featherweight.png"
     ],
-    "notes": "Both copies show the Mutation (wolf) seal; one scan was filed in the Mentalism folder (assets/cards/Mentalism/Featherweight.png)."
+    "notes": "Both copies show the Mutation (wolf) seal; one scan was filed in the Mentalism folder (assets/cards/Mentalism/Featherweight.png).",
+    "illustration": "Featherweight"
   },
   {
     "id": "mutation-gnome-form",
     "name": "Gnome Form",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -151,14 +213,22 @@
     "images": [
       "assets/cards/Mutation/Gnome Form.png"
     ],
-    "notes": "Dual type icons: neutral + counter; recorded as neutral. Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual type icons: neutral + counter; recorded as neutral. Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Gnome Form"
   },
   {
     "id": "mutation-golem-form",
     "name": "Golem Form",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -169,14 +239,21 @@
     "images": [
       "assets/cards/Mutation/Golem Form.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Golem Form"
   },
   {
     "id": "mutation-heave-ho",
     "name": "Heave-Ho",
     "school": "Mutation",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Mundane"
     ],
@@ -187,14 +264,22 @@
     "images": [
       "assets/cards/Mutation/Heave-Ho.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Heave-Ho"
   },
   {
     "id": "mutation-mad-dash",
     "name": "Mad Dash",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -203,14 +288,21 @@
     "images": [
       "assets/cards/Mutation/Mad Dash.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Mad Dash"
   },
   {
     "id": "mutation-mist-body",
     "name": "Mist Body",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -221,14 +313,22 @@
     "images": [
       "assets/cards/Mutation/Mist Body.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Mist Body"
   },
   {
     "id": "mutation-slime-form",
     "name": "Slime Form",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -239,14 +339,22 @@
     "images": [
       "assets/cards/Mutation/Slime Form.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Slime Form"
   },
   {
     "id": "mutation-strength",
     "name": "Strength",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": null,
@@ -255,14 +363,21 @@
     "images": [
       "assets/cards/Mutation/Strength.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Strength"
   },
   {
     "id": "mutation-stretch",
     "name": "Stretch",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -272,14 +387,21 @@
       "assets/cards/Mutation/Stretch.png",
       "assets/cards/Mutation/Stretch 2.png"
     ],
-    "notes": "Dual type icons: neutral + attack; recorded as neutral."
+    "notes": "Dual type icons: neutral + attack; recorded as neutral.",
+    "illustration": "Stretch"
   },
   {
     "id": "mutation-wallivore",
     "name": "Wallivore",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -289,14 +411,22 @@
       "assets/cards/Mutation/Wallivore.png",
       "assets/cards/Mutation/Wallivore 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Wallivore"
   },
   {
     "id": "mutation-werewolf-form",
     "name": "Werewolf Form",
     "school": "Mutation",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -307,6 +437,7 @@
     "images": [
       "assets/cards/Mutation/Werewolf Form.png"
     ],
-    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los."
+    "notes": "Dual range icons on card: caster (wizard silhouette) + LOS; recorded as los.",
+    "illustration": "Werewolf Form"
   }
 ]

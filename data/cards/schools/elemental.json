@@ -4,7 +4,13 @@
     "name": "Create Wall",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -16,14 +22,21 @@
       "assets/cards/Elemental/Create Wall.png",
       "assets/cards/Elemental/Create Wall 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Create Wall"
   },
   {
     "id": "elemental-destroy-wall",
     "name": "Destroy Wall",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -32,14 +45,19 @@
     "images": [
       "assets/cards/Elemental/Destroy Wall.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Destroy Wall"
   },
   {
     "id": "elemental-energy-4",
     "name": "Energy 4",
     "school": "Elemental",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 4,
@@ -49,14 +67,19 @@
       "assets/cards/Elemental/Energy 4.png",
       "assets/cards/Elemental/Energy 4 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-4"
   },
   {
     "id": "elemental-energy-5",
     "name": "Energy 5",
     "school": "Elemental",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 5,
@@ -65,14 +88,21 @@
     "images": [
       "assets/cards/Elemental/Energy 5.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-5"
   },
   {
     "id": "elemental-fire-cloak",
     "name": "Fire Cloak",
     "school": "Elemental",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Fire"
     ],
@@ -83,14 +113,21 @@
     "images": [
       "assets/cards/Elemental/Fire Cloak.png"
     ],
-    "notes": "Range icon is wizard silhouette (caster)."
+    "notes": "Range icon is wizard silhouette (caster).",
+    "illustration": "Fire Cloak"
   },
   {
     "id": "elemental-fireball",
     "name": "Fireball",
     "school": "Elemental",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Fire"
     ],
@@ -103,14 +140,22 @@
       "assets/cards/Elemental/Fireball 2.png",
       "assets/cards/Elemental/Fireball 3.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Fireball"
   },
   {
     "id": "elemental-flood",
     "name": "Flood",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [
       "Global",
       "Water"
@@ -122,14 +167,21 @@
     "images": [
       "assets/cards/Elemental/Flood.png"
     ],
-    "notes": "Card shows two type icons: neutral AND counter; recorded primary type 'neutral'."
+    "notes": "Card shows two type icons: neutral AND counter; recorded primary type 'neutral'.",
+    "illustration": "Flood"
   },
   {
     "id": "elemental-fog",
     "name": "Fog",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [
       "Global"
     ],
@@ -140,14 +192,21 @@
     "images": [
       "assets/cards/Elemental/Fog.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Fog"
   },
   {
     "id": "elemental-lightning-bolt",
     "name": "Lightning Bolt",
     "school": "Elemental",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [
       "Lightning"
     ],
@@ -159,14 +218,21 @@
       "assets/cards/Elemental/Lightning Bolt.png",
       "assets/cards/Elemental/Lightning Bolt 2.png"
     ],
-    "notes": "Range icon appears to be crosshair (anywhere), though the bolt originates from caster's square."
+    "notes": "Range icon appears to be crosshair (anywhere), though the bolt originates from caster's square.",
+    "illustration": "Lightning Bolt"
   },
   {
     "id": "elemental-mist-body",
     "name": "Mist Body",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [
       "Transformation"
     ],
@@ -177,14 +243,21 @@
     "images": [
       "assets/cards/Elemental/Mist Body.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Mist Body"
   },
   {
     "id": "elemental-stone-block",
     "name": "Stone Block",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Creation"
     ],
@@ -195,14 +268,21 @@
     "images": [
       "assets/cards/Elemental/Stone Block.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Stone Block"
   },
   {
     "id": "elemental-stone-spikes",
     "name": "Stone Spikes",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": 2,
@@ -211,14 +291,21 @@
     "images": [
       "assets/cards/Elemental/Stone Spikes.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Stone Spikes"
   },
   {
     "id": "elemental-wall-of-earth",
     "name": "Wall of Earth",
     "school": "Elemental",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -228,14 +315,22 @@
       "assets/cards/Elemental/Wall of Earth.png",
       "assets/cards/Elemental/Wall of Earth 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Wall of Earth"
   },
   {
     "id": "elemental-wall-of-fire",
     "name": "Wall of Fire",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Fire"
     ],
@@ -246,14 +341,22 @@
     "images": [
       "assets/cards/Elemental/Wall of Fire.png"
     ],
-    "notes": "Card shows two type icons: neutral AND counter; recorded primary type 'neutral'."
+    "notes": "Card shows two type icons: neutral AND counter; recorded primary type 'neutral'.",
+    "illustration": "Wall of Fire"
   },
   {
     "id": "elemental-waterbolt",
     "name": "Waterbolt",
     "school": "Elemental",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "caster",
+      "los"
+    ],
     "traits": [
       "Water"
     ],
@@ -265,14 +368,21 @@
       "assets/cards/Elemental/Waterbolt.png",
       "assets/cards/Elemental/Waterbolt 2.png"
     ],
-    "notes": "Card shows two range icons: caster AND LOS; recorded 'los'."
+    "notes": "Card shows two range icons: caster AND LOS; recorded 'los'.",
+    "illustration": "Waterbolt"
   },
   {
     "id": "elemental-windrider",
     "name": "Windrider",
     "school": "Elemental",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -282,6 +392,7 @@
       "assets/cards/Elemental/Windrider.png",
       "assets/cards/Elemental/Windrider 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Windrider"
   }
 ]

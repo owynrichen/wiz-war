@@ -1,0 +1,522 @@
+{
+  "locale": "en",
+  "name": "English",
+  "direction": "ltr",
+  "labels": {
+    "type": {
+      "attack": "Attack",
+      "counter": "Counter",
+      "neutral": "Neutral",
+      "item": "Item",
+      "energy": "Energy"
+    },
+    "range": {
+      "caster": "Caster",
+      "adjacent": "Adjacent",
+      "los": "Line of sight",
+      "anywhere": "Anywhere"
+    },
+    "duration": {
+      "instant": "Instant",
+      "temporary": "Temporary",
+      "permanent": "Permanent"
+    },
+    "energy": "Energy"
+  },
+  "traits": {
+    "Creation": "Creation",
+    "Curse": "Curse",
+    "Fire": "Fire",
+    "Global": "Global",
+    "Lightning": "Lightning",
+    "Magic Stone": "Magic Stone",
+    "Mundane": "Mundane",
+    "Thrown Weapon": "Thrown Weapon",
+    "Transformation": "Transformation",
+    "Trinket": "Trinket",
+    "Water": "Water",
+    "Weapon": "Weapon"
+  },
+  "cards": {
+    "cantrip-around-the-corner": {
+      "name": "Around the Corner",
+      "text": "Aim one target LOS spell you cast around one corner (up to 180°)."
+    },
+    "cantrip-create-wall": {
+      "name": "Create Wall",
+      "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there)."
+    },
+    "cantrip-destroy-wall": {
+      "name": "Destroy Wall",
+      "text": "Destroy either a 1-square-long section of target wall or 1 target door.\nAny wizard or creature adjacent to target wall (or door) suffers 2 physical damage. This spell is not an attack and cannot be evaded."
+    },
+    "cantrip-dispel": {
+      "name": "Dispel",
+      "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell."
+    },
+    "cantrip-drop-object": {
+      "name": "Drop Object",
+      "text": "Force target wizard to drop 1 treasure or carried item of your choice."
+    },
+    "cantrip-energy-6": {
+      "name": "Energy 6",
+      "text": ""
+    },
+    "cantrip-full-shield": {
+      "name": "Full Shield",
+      "text": "Cancel 1 target spell targeting you as it is cast."
+    },
+    "cantrip-large-rock": {
+      "name": "Large Rock",
+      "text": "While carrying this item, you may throw this hefty rock as an attack at target object, wizard, or creature for 2 physical damage. After hitting the target, the rock falls to the ground in the target's square (if possible), where it can be picked up."
+    },
+    "cantrip-negate-neutral": {
+      "name": "Negate Neutral",
+      "text": "Cancel 1 target neutral spell as it is cast."
+    },
+    "cantrip-pick-lock": {
+      "name": "Pick Lock",
+      "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may \"hold the door open\" for others while you are adjacent to the door.\nMundane actions cannot be countered."
+    },
+    "cantrip-rotate-sector": {
+      "name": "Rotate Sector",
+      "text": "Rotate target sector board in either direction by 90° or 180°."
+    },
+    "cantrip-zot": {
+      "name": "Zot!",
+      "text": "Deal magical damage to target object, wizard, or creature equal to this spell's energy.\n-or-\nStun target wizard or creature for 2 turns."
+    },
+    "alchemy-acid-bath": {
+      "name": "Acid Bath",
+      "text": "Drench target wizard or creature in acid.\nWhile this spell lasts, the target suffers 2 points of magical damage during your Time Passes phase.\nThis spell only counts as your attack on the turn it is cast.\nIf the target is affected by a Water spell, the acid washes off and this spell ends."
+    },
+    "alchemy-add": {
+      "name": "Add",
+      "text": "Combine the energy values of 2 Magic cards together and use them to boost 1 of your spells or actions. No further energy values can be added to them."
+    },
+    "alchemy-bloodshard": {
+      "name": "Bloodshard",
+      "text": "While carrying this item, reduce the damage by 1 each time you suffer damage from a source."
+    },
+    "alchemy-boomstone": {
+      "name": "Boomstone",
+      "text": "While carrying this item, you may throw Boomstone as an attack at a target object, wizard, or creature for 4 magical fire damage. Afterwards, discard Boomstone.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed. If Boomstone is destroyed in this way, you suffer 4 magical fire damage."
+    },
+    "alchemy-brainstone": {
+      "name": "Brainstone",
+      "text": "While carrying this item, your maximum hand size is increased by 2.\nThe first time you cast or acquire Brainstone, immediately draw 2 cards. If Brainstone leaves your possession, immediately discard 2 cards of your choice.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "alchemy-energy-4": {
+      "name": "Energy 4",
+      "text": ""
+    },
+    "alchemy-energy-5": {
+      "name": "Energy 5",
+      "text": ""
+    },
+    "alchemy-fools-gold": {
+      "name": "Fool's Gold",
+      "text": "Cast when another wizard picks up 1 target treasure in your home sector. The treasure is a fake! That wizard's turn ends, and you take the treasure marker picked up by that wizard and drop it in any other square in your home sector. (The treasure marker now indicates where the real treasure is hidden.)"
+    },
+    "alchemy-homunculus": {
+      "name": "Homunculus",
+      "text": "Create a Homunculus with life equal to this spell's energy.\nWhile this spell lasts, each time a LOS attack targets you, Homunculus leaps into its path, allowing you to automatically evade the attack (if possible).\nHomunculus suffers all damage from the attack, ignoring all other effects. If Homunculus intercepts an attack that cannot be evaded, you both suffer the damage and you suffer any other effects as normal."
+    },
+    "alchemy-lifestone": {
+      "name": "Lifestone",
+      "text": "While carrying this item, you gain 1 life at the start of your turn. (You may never exceed 20 life.)\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "alchemy-mightstone": {
+      "name": "Mightstone",
+      "text": "While carrying this item, you punch for additional physical damage equal to the result of a die roll.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "alchemy-null-powder": {
+      "name": "Null Powder",
+      "text": "While carrying this item, you may discard this item as a counter spell to cancel a LOS spell targeting you.\n-or-\nWhile carrying this item, you may discard this item during your turn to end a non-instant spell."
+    },
+    "alchemy-powerstone": {
+      "name": "Powerstone",
+      "text": "While carrying this item, you increase the energy value of all Magic cards you play to boost your speed or spells by 1.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "alchemy-speedstone": {
+      "name": "Speedstone",
+      "text": "While carrying this item, you increase your base move by 1.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "alchemy-spellstone": {
+      "name": "Spellstone",
+      "text": "While carrying this item, you may draw 1 extra card each turn, although you still may not exceed your maximum hand size.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "alchemy-stone-dead": {
+      "name": "Stone Dead",
+      "text": "Strike target wizard with a glittering beam, causing magical damage equal to this spell's energy plus the number of Magic Stones the target is carrying."
+    },
+    "alchemy-universal-solvent": {
+      "name": "Universal Solvent",
+      "text": "While carrying this item, you may throw this clear acid during your turn at any target object (such as a wall or Thornbush, but not a treasure). This is not an attack.\nBoth the target and Universal Solvent are destroyed."
+    },
+    "alchemy-visionstone": {
+      "name": "Visionstone",
+      "text": "While carrying this item, you may cast LOS spells (but not throw items) through 1 wall or door. You may choose a different wall or door each time you cast a LOS spell.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed."
+    },
+    "conjuring-around-the-corner": {
+      "name": "Around the Corner",
+      "text": "Aim one target LOS spell you cast around one corner (up to 180°)."
+    },
+    "conjuring-booby-trap": {
+      "name": "Booby Trap",
+      "text": "Look at the 4 trap tokens and place them facedown on 4 different empty squares on the game board.\nIf an enemy wizard or creature enters a square with a trap token, flip the token faceup. If it shows a trap, the wizard or creature suffers 4 magical damage (this is not an attack). Then, discard all trap tokens and this spell ends. If the trap token is blank, discard it.\nIf dispelled, each trap token must be dispelled separately."
+    },
+    "conjuring-create-door": {
+      "name": "Create Door",
+      "text": "Create 1 door on a target stone wall or border line between 2 squares. Like a door in your home sector, it is locked for others, but not for you. If created adjacent to you, you may “hold it open” as it appears.\nCreate Door cannot be cast on any type of wall other than a stone wall."
+    },
+    "conjuring-create-wall": {
+      "name": "Create Wall",
+      "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there)."
+    },
+    "conjuring-dispel": {
+      "name": "Dispel",
+      "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell."
+    },
+    "conjuring-dust-cloud": {
+      "name": "Dust Cloud",
+      "text": "Fill 1 empty square with a cloud of dust that obscures sight. The Dust Cloud blocks LOS, and wizards and creatures in the square have no LOS except to themselves and the Dust Cloud itself.\nWizards and creatures may enter the square normally, but each one attempting to leave the square must roll a die to randomly determine in which direction it moves. A die result that causes the wizard or creature to bump into a wall costs 1 movement point, and the wizard or creature remains in the square. The target may try to move again as long as it has movement points to do so."
+    },
+    "conjuring-energy-4": {
+      "name": "Energy 4",
+      "text": ""
+    },
+    "conjuring-energy-5": {
+      "name": "Energy 5",
+      "text": ""
+    },
+    "conjuring-fire-darts": {
+      "name": "Fire Darts",
+      "text": "Shoot a number of fiery darts equal to this spell’s energy at target object, wizard, or creature. Each dart may have a different target, and/or multiple darts may strike the same target.\nEach dart deals 1 magical fire damage to its target. Each dart is a separate damage source and must be countered separately."
+    },
+    "conjuring-glue": {
+      "name": "Glue",
+      "text": "Glue 1 target object or treasure in place. While this spell lasts, the glued target cannot be picked up or moved. This spell cannot be cast on a carried item or carried treasure."
+    },
+    "conjuring-handful-of-tacks": {
+      "name": "Handful of Tacks",
+      "text": "Can be dropped in 1 empty square to fill that square with tacks. Any wizard or creature entering a square filled with tacks suffers 3 physical damage. This spell is not an attack and cannot be evaded.\nA wizard or creature starting its turn adjacent to a tack-filled square may spend its entire Move and Cast phase picking up the tacks to re-use later.\nIf dropped tacks are affected by a Water spell, they are washed away and destroyed."
+    },
+    "conjuring-ka-bong": {
+      "name": "Ka-Bong!",
+      "text": "Momentarily create a heavy mallet to strike the target object, wizard, or creature for 4 physical damage.\nIf a wizard or creature suffers any damage from this spell, it becomes stunned for 1 turn."
+    },
+    "conjuring-negate-neutral": {
+      "name": "Negate Neutral",
+      "text": "Cancel 1 target neutral spell as it is cast."
+    },
+    "conjuring-rosebush": {
+      "name": "Rosebush",
+      "text": "Create 1 fragrant Rosebush in target empty square.\nRosebushes block LOS and take 1 crack (or 1 fire damage) to destroy.\nAny wizard or creature who enters a square containing a Rosebush suffers 3 physical damage. This spell is not an attack and cannot be evaded."
+    },
+    "conjuring-shield": {
+      "name": "Shield",
+      "text": "Reduce damage being dealt to you from a single source by this spell’s energy plus 2."
+    },
+    "conjuring-swap": {
+      "name": "Swap",
+      "text": "Swap places with target wizard or creature. You may not move again this turn."
+    },
+    "conjuring-thornbush": {
+      "name": "Thornbush",
+      "text": "Create 1 Thornbush in target empty square.\nThornbushes block LOS and take 1 crack (or 1 fire damage) to destroy.\nAny wizard or creature who enters a square containing a Thornbush immediately ends its turn, suffers 1 physical damage, and becomes stunned for 1 turn. This spell is not an attack and cannot be evaded."
+    },
+    "conjuring-wall-of-earth": {
+      "name": "Wall of Earth",
+      "text": "Momentarily raise a 1-square-long wall of dirt on a target border line between 2 squares. The wall blocks 1 attack that hits it, and then it collapses. The wall cannot block non-LOS attacks.\nWall of Earth is immune to damage, and it blocks both LOS and movement."
+    },
+    "conjuring-ward": {
+      "name": "Ward",
+      "text": "Cast when a target wizard picks up 1 of your treasures. Ward deals 3 magical damage to the target and forces him to roll a die. On a result of 1–2, he drops the treasure."
+    },
+    "elemental-create-wall": {
+      "name": "Create Wall",
+      "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there)."
+    },
+    "elemental-destroy-wall": {
+      "name": "Destroy Wall",
+      "text": "Destroy either a 1-square-long section of target wall or 1 target door.\nAny wizard or creature adjacent to target wall (or door) suffers 2 physical damage. This spell is not an attack and cannot be evaded."
+    },
+    "elemental-energy-4": {
+      "name": "Energy 4",
+      "text": ""
+    },
+    "elemental-energy-5": {
+      "name": "Energy 5",
+      "text": ""
+    },
+    "elemental-fire-cloak": {
+      "name": "Fire Cloak",
+      "text": "While carrying this item, you punch for an additional 2 magical fire damage.\nAny object, wizard, or creature that deals you damage from your square or an adjacent square suffers 2 magical fire damage after damaging you.\nIf you suffer any water damage, Fire Cloak is destroyed and does not damage your attacker."
+    },
+    "elemental-fireball": {
+      "name": "Fireball",
+      "text": "Searing flames inflict 5 magical fire damage to target object, wizard, or creature."
+    },
+    "elemental-flood": {
+      "name": "Flood",
+      "text": "Flood the entire game board with ankle-deep water, ending all Fire spells and destroying all Fire items and Fire objects. While this spell lasts, Fire spells and Fire items cannot be played.\nWhen attacked, you may cast this spell as a counter.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them."
+    },
+    "elemental-fog": {
+      "name": "Fog",
+      "text": "Blanket the entire game board with thick fog. While this spell lasts, wizards and creatures cannot trace LOS farther away than 1 square.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them."
+    },
+    "elemental-lightning-bolt": {
+      "name": "Lightning Bolt",
+      "text": "Shoot a lightning bolt from your square in a straight, non-diagonal line for a number of squares equal to this spell's energy.\nThe bolt deals 3 magical lightning damage to all wizards and creatures it passes through each time it passes through them.\nIf the bolt strikes an object that blocks movement, such as a wall, it reverses direction, re-entering its current square, and keeps moving.\nIf a wizard or creature suffers any damage from this spell, it becomes stunned for 1 turn."
+    },
+    "elemental-mist-body": {
+      "name": "Mist Body",
+      "text": "You evaporate into mist. While this spell lasts, you can pass through anything but stone walls and stone blocks. You cannot attack or be attacked.\nTouched objects and treasures turn to mist, so you may pick up and carry objects and treasures as usual."
+    },
+    "elemental-stone-block": {
+      "name": "Stone Block",
+      "text": "Create a solid stone block in 1 empty square. The stone block completely fills the square, blocking LOS and movement through the square. This block takes 8 cracks to destroy and is not a wall."
+    },
+    "elemental-stone-spikes": {
+      "name": "Stone Spikes",
+      "text": "While this spell lasts, you have the ability to create stone spikes, which you can throw as an attack at any object, wizard, or creature in LOS for 3 physical damage. Spikes shatter and vanish after they hit."
+    },
+    "elemental-wall-of-earth": {
+      "name": "Wall of Earth",
+      "text": "Momentarily raise a 1-square-long wall of dirt on a target border line between 2 squares. The wall blocks 1 attack that hits it, and then it collapses. The wall cannot block non-LOS attacks.\nWall of Earth is immune to damage, and it blocks both LOS and movement."
+    },
+    "elemental-wall-of-fire": {
+      "name": "Wall of Fire",
+      "text": "Create a 1-square-long barrier of fire on a target border line between 2 squares.\nAny wizard or creature passing through Wall of Fire suffers 4 magical fire damage. This spell is not an attack and cannot be evaded.\n-or-\nCounter any target Water spell as it is cast, in which case the two spells cancel each other out."
+    },
+    "elemental-waterbolt": {
+      "name": "Waterbolt",
+      "text": "Shoot a bolt of water at yourself or target object, wizard, or creature. The bolt deals magical water damage to the target equal to this spell's energy, or knocks the target (if mobile) back a number of squares equal to this spell's energy, or any combination of the two (the caster decides the combination).\nAny Fire spells affecting the target end, and any Fire object affected by Waterbolt is destroyed."
+    },
+    "elemental-windrider": {
+      "name": "Windrider",
+      "text": "Move in a straight line (not diagonally) as far as you like, ignoring any objects (except for walls, doors, and stone blocks) while moving.\nYou suffer the effects of any objects in the square where you end this move. Moving this way costs 0 movement points."
+    },
+    "mentalism-absorb-spell": {
+      "name": "Absorb Spell",
+      "text": "Cancel 1 target spell being cast. Then take the canceled spell card and add it to your hand. Discard any Magic cards used to boost the canceled spell."
+    },
+    "mentalism-add": {
+      "name": "Add",
+      "text": "Combine the energy values of 2 Magic cards together and use them to boost 1 of your spells or actions. No further energy values can be added to them."
+    },
+    "mentalism-astral-projection": {
+      "name": "Astral Projection",
+      "text": "Choose 1 empty square within 3 squares of you (ignoring walls and other objects, but not counting diagonally) and cast 1 target spell as though you were in that square."
+    },
+    "mentalism-brain-burn": {
+      "name": "Brain Burn",
+      "text": "Target wizard may discard any number of cards from his hand (including any of his maintained spells) that he desires. The target then suffers magical damage equal to the number of cards left in his hand (including any of his maintained spells, but excluding carried items)."
+    },
+    "mentalism-energy-4": {
+      "name": "Energy 4",
+      "text": ""
+    },
+    "mentalism-meditate": {
+      "name": "Meditate",
+      "text": "Draw 3 cards and then discard back down to your maximum hand size. This does not end your turn."
+    },
+    "mentalism-mental-force": {
+      "name": "Mental Force",
+      "text": "Force target wizard or creature to move up to a number of squares equal to this spell's energy plus 3. The target moves as normal, per your direction."
+    },
+    "mentalism-pain-link": {
+      "name": "Pain Link",
+      "text": "While this spell lasts, all damage dealt to you by a wizard or creature's attack is also inflicted on that wizard or creature. This spell is not an attack and cannot be evaded.\nWhen being attacked, you may cast this spell on yourself as a counter."
+    },
+    "mentalism-pick-lock": {
+      "name": "Pick Lock",
+      "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may \"hold the door open\" for others while you are adjacent to the door.\nMundane actions cannot be countered."
+    },
+    "mentalism-powerthrust": {
+      "name": "Powerthrust",
+      "text": "A telekinetic blow strikes target object, wizard, or creature, dealing magical damage equal to this spell's energy plus 2."
+    },
+    "mentalism-psychic-storm": {
+      "name": "Psychic Storm",
+      "text": "Strike target square and all adjacent squares (even through walls, but not diagonals) with a howling storm of power. The storm does not wrap around from one board edge to another and does not extend through portals.\nEach wizard or creature caught in the storm (including you and your creatures) suffers magical damage equal to this spell's energy. This spell cannot be evaded."
+    },
+    "mentalism-share-life": {
+      "name": "Share Life",
+      "text": "Add your current life and target wizard's current life together, and then divide the total life evenly between the two wizards. If there is an odd total, you receive the extra point of life."
+    },
+    "mentalism-shatter": {
+      "name": "Shatter",
+      "text": "While this spell lasts, you deal 1 crack per point of damage you inflict to objects (rather than 1 crack per 3 points of damage)."
+    },
+    "mentalism-shield": {
+      "name": "Shield",
+      "text": "Reduce damage being dealt to you from a single source by this spell's energy plus 2."
+    },
+    "mentalism-teleport": {
+      "name": "Teleport",
+      "text": "Move up to 4 squares (not diagonally), ignoring walls, doors, and objects. You may not move again this turn.\n-or-\nWhen attacked, you may cast this spell as a counter. Teleport as described above. If LOS is broken after teleporting, any LOS attack is evaded."
+    },
+    "mentalism-thought-steal": {
+      "name": "Thought Steal",
+      "text": "Look at the target wizard's hand of cards. Take up to 2 cards of your choice from the target's hand and then discard back down to your maximum hand size. Maintained spells and carried items cannot be affected by this spell."
+    },
+    "mutation-adrenaline": {
+      "name": "Adrenaline",
+      "text": "Target yourself, a wizard, or a creature. While this spell lasts, the target may attack twice per turn.\nIf the target is stunned, it may either attack once and move, or attack twice without moving."
+    },
+    "mutation-big-man-form": {
+      "name": "Big Man Form",
+      "text": "Transform yourself or target creature you control into a big man. A big man’s base move is 3, and he fills the entire square he’s in, blocking LOS. No one can move past a big man, cast spells past him, or enter his square.\nWhen he moves, a big man pushes wizards and creatures (but not objects) down the corridor in front of him. At intersections, pushed wizards and creatures choose which direction to move.\nA big man punches for 3 physical damage."
+    },
+    "mutation-disease": {
+      "name": "Disease",
+      "text": "You become the carrier of a deadly disease! While this spell lasts, you deal 3 physical damage each time you enter a square to each other wizard or creature in that square. Each wizard or creature may only be damaged by this spell once per turn.\nThis spell only uses up your attack on the turn it is cast."
+    },
+    "mutation-dispel": {
+      "name": "Dispel",
+      "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell."
+    },
+    "mutation-energy-4": {
+      "name": "Energy 4",
+      "text": ""
+    },
+    "mutation-energy-5": {
+      "name": "Energy 5",
+      "text": ""
+    },
+    "mutation-extra-arms": {
+      "name": "Extra Arms",
+      "text": "You grow extra arms! While this spell lasts, carried items do not count against your hand size, and for 1 movement point you may pick up any or all items in your square, including 1 treasure. Picking up a treasure does not end your turn, but you cannot carry more than 1 treasure at a time.\nWhen punching, your punch affects all wizards and creatures within your reach."
+    },
+    "mutation-featherweight": {
+      "name": "Featherweight",
+      "text": "When you are attacked, cast this spell as a counter to become as light as a feather.\nWhile this spell lasts, all damage done to you moves you back 1 square per point instead of doing damage. When this moves you through intersections, you choose which direction to move. You may move around corners, but if you become unable to move, you suffer any remaining damage normally."
+    },
+    "mutation-gnome-form": {
+      "name": "Gnome Form",
+      "text": "Transform yourself or target creature you control to the size of a gnome. A gnome’s base move is 2. While transformed, roll a die each time you are attacked. You evade the attack on a result of 1–2.\nWhen you are attacked, you may cast this spell as a counter."
+    },
+    "mutation-golem-form": {
+      "name": "Golem Form",
+      "text": "Transform yourself or target creature you control into a golem. A golem’s base move is 2, its punches inflict 2 physical damage, and all damage dealt to a golem is reduced by 2.\nGolems may only cast counter spells.\nPicking up a treasure costs 1 movement point instead of ending a golem’s turn."
+    },
+    "mutation-heave-ho": {
+      "name": "Heave-Ho",
+      "text": "Throw a treasure you are carrying at target object, wizard, creature, or empty square.\nThe treasure deals physical damage equal to the number of squares it was thrown. If thrown diagonally, distance is measured as a wizard would move.\nMundane actions cannot be countered."
+    },
+    "mutation-mad-dash": {
+      "name": "Mad Dash",
+      "text": "Target yourself or a creature you control. Double the target’s remaining movement points for the turn. The target immediately drops any treasure it is carrying and cannot pick up any treasures for the remainder of the turn."
+    },
+    "mutation-mist-body": {
+      "name": "Mist Body",
+      "text": "You evaporate into mist. While this spell lasts, you can pass through anything but stone walls and stone blocks. You cannot attack or be attacked.\nTouched objects and treasures turn to mist, so you may pick up and carry objects and treasures as usual."
+    },
+    "mutation-slime-form": {
+      "name": "Slime Form",
+      "text": "Transform yourself or target creature you control into a slime. A slime’s base move is 3, and it ignores doors and objects (except walls and stone blocks) when moving. Moving through a closed door forces a slime to drop any carried treasure.\nEach time a slime enters a square with any wizards or creatures in it, each wizard or creature in that square suffers 1 physical damage. This spell is not an attack and cannot be evaded.\nSlimes cannot attack and may only cast counter spells."
+    },
+    "mutation-strength": {
+      "name": "Strength",
+      "text": "Grant yourself or target creature you control great strength! While this spell lasts, double any physical damage dealt by the target.\nAs an attack, the target may try to physically tear a treasure or carried item of its choice from a wizard or creature in the same square. Roll a die. This attack succeeds on a result of 2–4. The target takes possession of the treasure or carried item. If the target is already carrying a treasure, he cannot tear another from someone’s grasp."
+    },
+    "mutation-stretch": {
+      "name": "Stretch",
+      "text": "Stretch your arms like taffy. You may pick up any 1 uncarried item or treasure in your LOS. Picking up objects still costs movement points, and picking up a treasure still ends your turn.\n-or-\nDrop 1 item or treasure you are carrying in any square in your LOS.\n-or-\nAs an attack, punch any target in your LOS."
+    },
+    "mutation-wallivore": {
+      "name": "Wallivore",
+      "text": "Eat 1 stone wall.\nThe devoured wall is destroyed, and then you gain 2 life."
+    },
+    "mutation-werewolf-form": {
+      "name": "Werewolf Form",
+      "text": "Transform yourself or target creature you control into a large, hairy werewolf. A werewolf’s base move is 4. A werewolf’s punches inflict physical damage equal to the result of a die roll.\nWerewolves can only cast counter spells."
+    },
+    "thaumaturgy-anti-anti": {
+      "name": "Anti-Anti",
+      "text": "Cancel 1 target counter spell targeting one of your spells.\nAnti-Anti cannot be canceled."
+    },
+    "thaumaturgy-around-the-corner": {
+      "name": "Around the Corner",
+      "text": "Aim one target LOS spell you cast around one corner (up to 180°)."
+    },
+    "thaumaturgy-backlash": {
+      "name": "Backlash",
+      "text": "Cancel 1 attack spell targeting you as it is cast. The caster of the canceled attack spell then suffers magical damage equal to the canceled spell’s energy. This spell is not an attack and cannot be evaded."
+    },
+    "thaumaturgy-dispel": {
+      "name": "Dispel",
+      "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell."
+    },
+    "thaumaturgy-drop-object": {
+      "name": "Drop Object",
+      "text": "Force target wizard to drop 1 treasure or carried item of your choice."
+    },
+    "thaumaturgy-energy-5": {
+      "name": "Energy 5",
+      "text": ""
+    },
+    "thaumaturgy-fire-darts": {
+      "name": "Fire Darts",
+      "text": "Shoot a number of fiery darts equal to this spell’s energy at target object, wizard, or creature. Each dart may have a different target, and/or multiple darts may strike the same target.\nEach dart deals 1 magical fire damage to its target. Each dart is a separate damage source and must be countered separately."
+    },
+    "thaumaturgy-full-shield": {
+      "name": "Full Shield",
+      "text": "Cancel 1 target spell targeting you as it is cast."
+    },
+    "thaumaturgy-globe-of-pain": {
+      "name": "Globe of Pain",
+      "text": "Shoot a reddish globe of energy at target wizard or creature. The target must be within 6 movement of the caster. The globe can go around corners and ignores all objects (except those that stop movement).\nIf the globe enters the target wizard’s or creature’s square, it deals magical damage to the target equal to this spell’s energy. This spell only damages the target."
+    },
+    "thaumaturgy-gravity": {
+      "name": "Gravity",
+      "text": "Increase the pull of gravity within the entire game board. All wizards and creatures immediately drop all carried items and treasures. While this spell lasts, wizards and creatures cannot pick up objects or treasures.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them."
+    },
+    "thaumaturgy-invisible": {
+      "name": "Invisible",
+      "text": "You become invisible. While this spell lasts, roll a die each time you are attacked. You evade the attack on a result of 2–4.\nWhen attacked, you may cast this spell as a counter."
+    },
+    "thaumaturgy-master-key": {
+      "name": "Master Key",
+      "text": "While carrying this item, you may unlock any target door. (Doors re-lock after you pass through them, although if you wish you may “hold the door open” for others while you are adjacent to the door.)"
+    },
+    "thaumaturgy-negate-neutral": {
+      "name": "Negate Neutral",
+      "text": "Cancel 1 target neutral spell as it is cast."
+    },
+    "thaumaturgy-pass-through-wall": {
+      "name": "Pass Through Wall",
+      "text": "Move through target wall once, ignoring any effects of the wall."
+    },
+    "thaumaturgy-pick-lock": {
+      "name": "Pick Lock",
+      "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may “hold the door open” for others while you are adjacent to the door.\nMundane actions cannot be countered."
+    },
+    "thaumaturgy-powerthrust": {
+      "name": "Powerthrust",
+      "text": "A telekinetic blow strikes target object, wizard, or creature, dealing magical damage equal to this spell’s energy plus 2."
+    },
+    "thaumaturgy-rotate-sector": {
+      "name": "Rotate Sector",
+      "text": "Rotate target sector board in either direction by 90° or 180°."
+    },
+    "thaumaturgy-seal-door": {
+      "name": "Seal Door",
+      "text": "Create a seal on target door. The door cannot be unlocked or opened by anyone, but it may still be destroyed."
+    },
+    "thaumaturgy-slow-death": {
+      "name": "Slow Death",
+      "text": "Curse target wizard to suffer a lingering death.\nWhile this spell lasts, target wizard suffers 1 magical damage each time he draws a card.\nThe target is not forced to draw cards.\nThis spell only counts as your attack on the turn it is cast."
+    },
+    "thaumaturgy-wizardblade": {
+      "name": "Wizardblade",
+      "text": "While carrying this item, you may use this sword to channel energy into a magical attack that targets an object, wizard, or creature. You may discard 1 Magic card to deal magical damage equal to the discarded Magic card’s energy value.\nWizardblade deals 1 crack per point of damage you inflict (rather than 1 crack per 3 points of damage)."
+    },
+    "thaumaturgy-yoink": {
+      "name": "Yoink!",
+      "text": "Take 1 carried item (not a treasure) from target wizard and immediately place it in your play area. It is now 1 of your carried items."
+    }
+  }
+}

@@ -4,7 +4,13 @@
     "name": "Anti-Anti",
     "school": "Thaumaturgy",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 3,
@@ -13,14 +19,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Anti-Anti.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Anti-Anti"
   },
   {
     "id": "thaumaturgy-around-the-corner",
     "name": "Around the Corner",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -29,14 +42,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Around the Corner.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Around the Corner"
   },
   {
     "id": "thaumaturgy-backlash",
     "name": "Backlash",
     "school": "Thaumaturgy",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -45,14 +65,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Backlash.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Backlash"
   },
   {
     "id": "thaumaturgy-dispel",
     "name": "Dispel",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -61,14 +88,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Dispel.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Dispel"
   },
   {
     "id": "thaumaturgy-drop-object",
     "name": "Drop Object",
     "school": "Thaumaturgy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -77,14 +111,19 @@
     "images": [
       "assets/cards/Thaumaturgy/Drop Object.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Drop Object"
   },
   {
     "id": "thaumaturgy-energy-5",
     "name": "Energy 5",
     "school": "Thaumaturgy",
     "type": "energy",
+    "types": [
+      "energy"
+    ],
     "range": null,
+    "ranges": [],
     "traits": [],
     "duration": null,
     "energyValue": 5,
@@ -94,14 +133,21 @@
       "assets/cards/Thaumaturgy/Energy 5.png",
       "assets/cards/Thaumaturgy/Energy 5 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "energy-5"
   },
   {
     "id": "thaumaturgy-fire-darts",
     "name": "Fire Darts",
     "school": "Thaumaturgy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Fire"
     ],
@@ -113,14 +159,21 @@
       "assets/cards/Thaumaturgy/Fire Darts.png",
       "assets/cards/Thaumaturgy/Fire Darts 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Fire Darts"
   },
   {
     "id": "thaumaturgy-full-shield",
     "name": "Full Shield",
     "school": "Thaumaturgy",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -129,14 +182,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Full Shield.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Full Shield"
   },
   {
     "id": "thaumaturgy-globe-of-pain",
     "name": "Globe of Pain",
     "school": "Thaumaturgy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 3,
@@ -146,14 +206,21 @@
       "assets/cards/Thaumaturgy/Globe of Pain.png",
       "assets/cards/Thaumaturgy/Globe of Pain 2.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Globe of Pain"
   },
   {
     "id": "thaumaturgy-gravity",
     "name": "Gravity",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [
       "Global"
     ],
@@ -164,14 +231,22 @@
     "images": [
       "assets/cards/Thaumaturgy/Gravity.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Gravity"
   },
   {
     "id": "thaumaturgy-invisible",
     "name": "Invisible",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
     "range": "caster",
+    "ranges": [
+      "caster"
+    ],
     "traits": [],
     "duration": "temporary",
     "energyValue": null,
@@ -180,14 +255,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Invisible.png"
     ],
-    "notes": "Dual type icons: neutral + counter; recorded as neutral."
+    "notes": "Dual type icons: neutral + counter; recorded as neutral.",
+    "illustration": "Invisible"
   },
   {
     "id": "thaumaturgy-master-key",
     "name": "Master Key",
     "school": "Thaumaturgy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [
       "Trinket"
     ],
@@ -198,14 +280,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Master Key.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Master Key"
   },
   {
     "id": "thaumaturgy-negate-neutral",
     "name": "Negate Neutral",
     "school": "Thaumaturgy",
     "type": "counter",
+    "types": [
+      "counter"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -214,14 +303,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Negate Neutral.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Negate Neutral"
   },
   {
     "id": "thaumaturgy-pass-through-wall",
     "name": "Pass Through Wall",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -230,14 +326,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Pass Through Wall.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Pass Through Wall"
   },
   {
     "id": "thaumaturgy-pick-lock",
     "name": "Pick Lock",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [
       "Mundane"
     ],
@@ -248,14 +351,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Pick Lock.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Pick Lock"
   },
   {
     "id": "thaumaturgy-powerthrust",
     "name": "Powerthrust",
     "school": "Thaumaturgy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": 2,
@@ -264,14 +374,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Powerthirst.png"
     ],
-    "notes": "Card title reads 'Powerthrust'; image filename is 'Powerthirst.png'."
+    "notes": "Card title reads 'Powerthrust'; image filename is 'Powerthirst.png'.",
+    "illustration": "Powerthrust"
   },
   {
     "id": "thaumaturgy-rotate-sector",
     "name": "Rotate Sector",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -280,14 +397,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Rotate Sector.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Rotate Sector"
   },
   {
     "id": "thaumaturgy-seal-door",
     "name": "Seal Door",
     "school": "Thaumaturgy",
     "type": "neutral",
+    "types": [
+      "neutral"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [],
     "duration": "permanent",
     "energyValue": 2,
@@ -296,14 +420,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Seal Door.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Seal Door"
   },
   {
     "id": "thaumaturgy-slow-death",
     "name": "Slow Death",
     "school": "Thaumaturgy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [
       "Curse"
     ],
@@ -314,14 +445,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Slow Death.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Slow Death"
   },
   {
     "id": "thaumaturgy-wizardblade",
     "name": "Wizardblade",
     "school": "Thaumaturgy",
     "type": "item",
+    "types": [
+      "item"
+    ],
     "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
     "traits": [
       "Weapon"
     ],
@@ -332,14 +470,21 @@
     "images": [
       "assets/cards/Thaumaturgy/Wizardblade.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Wizardblade"
   },
   {
     "id": "thaumaturgy-yoink",
     "name": "Yoink!",
     "school": "Thaumaturgy",
     "type": "attack",
+    "types": [
+      "attack"
+    ],
     "range": "los",
+    "ranges": [
+      "los"
+    ],
     "traits": [],
     "duration": "instant",
     "energyValue": null,
@@ -348,6 +493,7 @@
     "images": [
       "assets/cards/Thaumaturgy/Yoink.png"
     ],
-    "notes": ""
+    "notes": "",
+    "illustration": "Yoink!"
   }
 ]
