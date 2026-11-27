@@ -31,7 +31,7 @@ describe('Library catalogue', () => {
     const fireball = entries.find((e) => e.name === 'Fireball' && e.section === 'cards')!;
     expect(matches(fireball, 'fire', 'all')).toBe(true);
     expect(matches(fireball, 'zzz', 'all')).toBe(false);
-    expect(artStatus(fireball)).toBe('needs-art'); // still a scan
+    expect(artStatus(fireball)).toBe('in-review'); // its painted illustration is in review (the scan is still used until drawn cards are the default)
     expect(matches(fireball, '', 'approved')).toBe(false);
     const p = artProgress();
     expect(p.total).toBe(ART_MANIFEST.entries.filter((a) => !(a.kind === 'token' && a.from)).length);
