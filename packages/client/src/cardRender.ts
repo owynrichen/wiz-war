@@ -261,7 +261,7 @@ function durationIcon(g: CanvasRenderingContext2D, d: string, cx: number, cy: nu
 }
 
 /** The school seal: a ring in the school's colour with its initial (placeholder for the painted seals). */
-function schoolSeal(g: CanvasRenderingContext2D, school: string, cx: number, cy: number, r: number) {
+function schoolSeal(g: CanvasRenderingContext2D, school: string, cx: number, cy: number, r: number, initial = true) {
   const colour = SCHOOL_COLOUR[school] ?? '#888';
   g.save();
   g.fillStyle = '#3b3a33';
@@ -276,11 +276,13 @@ function schoolSeal(g: CanvasRenderingContext2D, school: string, cx: number, cy:
   g.beginPath();
   g.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#fff6dc';
-  g.font = `bold ${r * 0.9}px ${FONT}`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(school === 'White Cantrip' ? 'C' : school[0], cx, cy + r * 0.05);
+  if (initial) {
+    g.fillStyle = '#fff6dc';
+    g.font = `bold ${r * 0.9}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(school === 'White Cantrip' ? 'C' : school[0], cx, cy + r * 0.05);
+  }
   g.restore();
 }
 
@@ -451,4 +453,71 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
     cache.set(key, p);
   }
   return p;
+}
+
+// ---------------------------------------------------------------------------------------------- icon bases
+// Simple bases for the painted icons and card back (wiz-war-830.7.9; tools/icon-bases.mjs renders them and
+// tools/paint-icons.mjs repaints them with ComfyUI): each on parchment, centred, filling most of a square.
+
+export type IconKind = 'school' | 'type' | 'range' | 'trait' | 'duration' | 'energy' | 'back';
+
+/** Draw an icon's base into a size x size square (the card back into 670 x 1052 units, scaled to `size` wide). */
+export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: string, size: number): void {
+  if (kind === 'back') {
+    const s = size / CARD_W;
+    g.save();
+    g.scale(s, s);
+    roundRect(g, 0, 0, CARD_W, CARD_H, 34);
+    g.fillStyle = '#1d1a16';
+    g.fill();
+    roundRect(g, 24, 24, CARD_W - 48, CARD_H - 48, 22);
+    g.fillStyle = '#2e2a3a';
+    g.fill();
+    g.strokeStyle = '#b08a3c';
+    g.lineWidth = 6;
+    g.stroke();
+    // a labyrinth of nested squares and a rune circle at the heart
+    g.lineWidth = 10;
+    for (let i = 0; i < 4; i++) {
+      const m = 90 + i * 55;
+      g.strokeRect(m, m + 190, CARD_W - 2 * m, CARD_H - 2 * m - 380);
+    }
+    const cx = CARD_W / 2;
+    const cy = CARD_H / 2;
+    for (const r of [150, 120, 40]) {
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.stroke();
+    }
+    for (const rot of [Math.PI / 2, -Math.PI / 2]) {
+      g.beginPath();
+      for (let k = 0; k <= 3; k++) {
+        const a = rot + (k * 2 * Math.PI) / 3;
+        g.lineTo(cx + Math.cos(a) * 120, cy - Math.sin(a) * 120);
+      }
+      g.stroke();
+    }
+    g.restore();
+    return;
+  }
+  parchment(g, 0, 0, size, size, size);
+  const c = size / 2;
+  const r = size * 0.4;
+  if (kind === 'school') schoolSeal(g, key, c, c, r, false); // no letter: the painting adds the school's motif
+  else if (kind === 'type') typeSeal(g, key, c, c, r);
+  else if (kind === 'range') rangeIcon(g, key, c, c, r);
+  else if (kind === 'duration') durationIcon(g, key, c, c, r);
+  else {
+    // trait medallion / energy badge: a ringed disc left plain for the painting to fill
+    g.fillStyle = kind === 'energy' ? '#c9a24a' : '#d8c79a';
+    g.strokeStyle = INK;
+    g.lineWidth = size * 0.03;
+    g.beginPath();
+    g.arc(c, c, r, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.arc(c, c, r * 0.8, 0, Math.PI * 2);
+    g.stroke();
+  }
 }

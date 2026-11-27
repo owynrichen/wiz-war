@@ -1,0 +1,171 @@
+{
+ "_doc": "Painted card icons and the card back (wiz-war-830.7.9): each repaints a simple base drawn by packages/client/src/cardRender.ts drawIconBase(kind, key) (rendered by tools/icon-bases.mjs to the share's review/icons/<id>.png) with the ComfyUI card-repaint workflow (tools/paint-icons.mjs). `style` is prepended to every prompt except the card back's.",
+ "style": "Repaint this as a small hand-painted emblem for a fantasy card game, in a bold, saturated, slightly cartoonish painted style with confident brushwork, crisp readable shapes, strong contrast and a subtle rim light, on a plain parchment background. Keep it centred and the same size, simple and readable when tiny. No text, no letters, no numbers.",
+ "icons": {
+  "school-white-cantrip": {
+   "kind": "school",
+   "key": "White Cantrip",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a pale gold wand trailing a swirl of sparkles."
+  },
+  "school-alchemy": {
+   "kind": "school",
+   "key": "Alchemy",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a bubbling round-bottomed flask with orange liquid."
+  },
+  "school-conjuring": {
+   "kind": "school",
+   "key": "Conjuring",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a glowing blue summoning circle with a hand rising from it."
+  },
+  "school-elemental": {
+   "kind": "school",
+   "key": "Elemental",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a roaring red-orange flame over a wave."
+  },
+  "school-mentalism": {
+   "kind": "school",
+   "key": "Mentalism",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a glowing purple all-seeing eye."
+  },
+  "school-mutation": {
+   "kind": "school",
+   "key": "Mutation",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a snarling green beast's head."
+  },
+  "school-thaumaturgy": {
+   "kind": "school",
+   "key": "Thaumaturgy",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a radiant golden eight-pointed star."
+  },
+  "type-attack": {
+   "kind": "type",
+   "key": "attack",
+   "prompt": "A round red wax seal with a raised a sword pressed into it, slightly irregular edges."
+  },
+  "type-counter": {
+   "kind": "type",
+   "key": "counter",
+   "prompt": "A round red wax seal with a raised a shield pressed into it, slightly irregular edges."
+  },
+  "type-neutral": {
+   "kind": "type",
+   "key": "neutral",
+   "prompt": "A round red wax seal with a raised a magic wand pressed into it, slightly irregular edges."
+  },
+  "type-item": {
+   "kind": "type",
+   "key": "item",
+   "prompt": "A round red wax seal with a raised a drawstring pouch pressed into it, slightly irregular edges."
+  },
+  "type-energy": {
+   "kind": "type",
+   "key": "energy",
+   "prompt": "A round red wax seal with a raised a lightning bolt pressed into it, slightly irregular edges."
+  },
+  "range-caster": {
+   "kind": "range",
+   "key": "caster",
+   "prompt": "A small dark ink icon of a tiny wizard in a pointed hat, drawn with bold brush strokes."
+  },
+  "range-adjacent": {
+   "kind": "range",
+   "key": "adjacent",
+   "prompt": "A small dark ink icon of a curved arrow around a dot, drawn with bold brush strokes."
+  },
+  "range-los": {
+   "kind": "range",
+   "key": "los",
+   "prompt": "A small dark ink icon of an open eye, drawn with bold brush strokes."
+  },
+  "range-anywhere": {
+   "kind": "range",
+   "key": "anywhere",
+   "prompt": "A small dark ink icon of a crosshair target, drawn with bold brush strokes."
+  },
+  "trait-creation": {
+   "kind": "trait",
+   "key": "Creation",
+   "prompt": "A small round medallion showing a sprouting seedling and stone block."
+  },
+  "trait-curse": {
+   "kind": "trait",
+   "key": "Curse",
+   "prompt": "A small round medallion showing a dark skull with purple smoke."
+  },
+  "trait-fire": {
+   "kind": "trait",
+   "key": "Fire",
+   "prompt": "A small round medallion showing a flame."
+  },
+  "trait-global": {
+   "kind": "trait",
+   "key": "Global",
+   "prompt": "A small round medallion showing a glowing globe."
+  },
+  "trait-lightning": {
+   "kind": "trait",
+   "key": "Lightning",
+   "prompt": "A small round medallion showing a jagged lightning bolt."
+  },
+  "trait-magic-stone": {
+   "kind": "trait",
+   "key": "Magic Stone",
+   "prompt": "A small round medallion showing a faceted glowing gemstone."
+  },
+  "trait-mundane": {
+   "kind": "trait",
+   "key": "Mundane",
+   "prompt": "A small round medallion showing a plain iron hammer."
+  },
+  "trait-thrown-weapon": {
+   "kind": "trait",
+   "key": "Thrown Weapon",
+   "prompt": "A small round medallion showing a throwing rock with motion lines."
+  },
+  "trait-transformation": {
+   "kind": "trait",
+   "key": "Transformation",
+   "prompt": "A small round medallion showing a swirl turning a wizard hat into a paw."
+  },
+  "trait-trinket": {
+   "kind": "trait",
+   "key": "Trinket",
+   "prompt": "A small round medallion showing a golden amulet."
+  },
+  "trait-water": {
+   "kind": "trait",
+   "key": "Water",
+   "prompt": "A small round medallion showing a water droplet with a wave."
+  },
+  "trait-weapon": {
+   "kind": "trait",
+   "key": "Weapon",
+   "prompt": "A small round medallion showing a crossed sword and axe."
+  },
+  "duration-instant": {
+   "kind": "duration",
+   "key": "instant",
+   "prompt": "A small dark ink icon of a lightning flash, drawn with bold brush strokes."
+  },
+  "duration-temporary": {
+   "kind": "duration",
+   "key": "temporary",
+   "prompt": "A small dark ink icon of an hourglass, drawn with bold brush strokes."
+  },
+  "duration-permanent": {
+   "kind": "duration",
+   "key": "permanent",
+   "prompt": "A small dark ink icon of an infinity loop, drawn with bold brush strokes."
+  },
+  "energy-badge": {
+   "kind": "energy",
+   "key": "badge",
+   "prompt": "A round gold energy badge: a polished gold coin-like disc with a glowing crackling magical rim, its centre left plain and smooth for a number to be printed on it."
+  },
+  "back-card": {
+   "kind": "back",
+   "key": "card",
+   "prompt": "Repaint as the ornate painted back of a fantasy card: deep indigo and violet with gold filigree borders, a mystical stone labyrinth pattern spiralling in, and a glowing arcane rune circle with a hexagram at its heart, faint magical light and stars. Symmetrical, rich and painterly. No text, no letters."
+  }
+ }
+}
