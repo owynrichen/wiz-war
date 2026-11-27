@@ -3,7 +3,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Board, colorHex, colorText } from './Board';
 import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
-import { cardName, formatDate, formatList, t } from './i18n';
+import { cardName, engineText, formatDate, formatList, t } from './i18n';
 
 export type ReplaySource = { matchId: string } | { record: ReplayRecord };
 
@@ -196,7 +196,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
             .reverse()
             .map((e) => (
               <div key={e.seq} className={`log-${e.type}`}>
-                {e.text}
+                {engineText(e)}
               </div>
             ))}
         </div>

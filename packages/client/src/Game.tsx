@@ -7,7 +7,7 @@ import { useGameInteraction } from './useGameInteraction';
 import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
-import { cardName, cardRulesText, formatList, t } from './i18n';
+import { cardName, cardRulesText, engineText, formatList, t } from './i18n';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
@@ -101,7 +101,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
         )}
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
-            <strong id="square-choice-title">{squareChoice.prompt}</strong>
+            <strong id="square-choice-title">{engineText({ prompt: squareChoice.prompt, msg: squareChoice.promptMsg })}</strong>
             <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label={t('game.timeToChoose')} />
             <p className="small muted">
               {(squareChoice.pick ?? 1) > 1 ? t('game.clickSquaresN', { n: picked.length, pick: squareChoice.pick }) : t('game.clickSquares')}
@@ -133,7 +133,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             </div>
             {menu.map((a, i) => (
               <button key={i} className="menu-item" onClick={() => run(a.action)}>
-                {a.label}
+                {engineText(a)}
               </button>
             ))}
           </div>
@@ -192,7 +192,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
                 .map((a, i) => (
                   <button key={`p${i}`} onClick={() => run(a.action)}>
-                    {a.label}
+                    {engineText(a)}
                   </button>
                 ))}
             </div>
@@ -212,7 +212,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                   .filter((a) => a.kind === 'draw')
                   .map((a, i) => (
                     <button key={i} className={i === 0 ? 'primary' : ''} onClick={() => run(a.action)}>
-                      {a.label}
+                      {engineText(a)}
                     </button>
                   ))}
               </div>
@@ -253,7 +253,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             <div className="options" role="group" aria-label={t('game.cardOptions')} tabIndex={0}>
               {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
                 <button key={i} className="menu-item" onClick={() => run(a.action)}>
-                  {a.label}
+                  {engineText(a)}
                 </button>
               ))}
               {highlights.size > 0 && filtered.length - nonTargeted.length > 0 && (
@@ -263,7 +263,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                     .filter((a) => !nonTargeted.includes(a))
                     .map((a, i) => (
                       <button key={i} className="menu-item" onClick={() => run(a.action)}>
-                        {a.label}
+                        {engineText(a)}
                       </button>
                     ))}
                 </details>
@@ -274,7 +274,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 .filter((a) => a.kind === 'boost' && a.cardId === selected)
                 .map((a, i) => (
                   <button key={i} onClick={() => run(a.action)}>
-                    {a.label}
+                    {engineText(a)}
                   </button>
                 ))}
           </div>
@@ -442,7 +442,7 @@ function Log({ view }: { view: GameView }) {
         return (
           <div key={e.seq} className={`log-${e.type}`}>
             {p && <span className="dot" style={{ background: colorHex(p.color) }} />}
-            {e.text}
+            {engineText(e)}
           </div>
         );
       })}
@@ -478,7 +478,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
               .filter((a) => a.kind === 'counter')
               .map((a, i) => (
                 <button key={i} className="menu-item" onClick={() => api.act(a.action)}>
-                  {a.label}
+                  {engineText(a)}
                 </button>
               ))}
           </div>
@@ -520,7 +520,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
     <div className="overlay">
       <div className="panel prompt wide" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
         <h3 id="prompt-title">
-          {d.prompt} <Countdown deadline={deadline} label={t('game.timeToChoose')} />
+          {engineText({ prompt: d.prompt, msg: d.promptMsg })} <Countdown deadline={deadline} label={t('game.timeToChoose')} />
         </h3>
         <div className="options" role="group" aria-label={t('prompt.choices')} tabIndex={0}>
           {d.options.map((o) =>
@@ -528,7 +528,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
               <CardImg key={o.id} view={view} cardId={o.id} className={sel.includes(o.id) ? 'marked' : 'usable'} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))} />
             ) : (
               <button key={o.id} className={`menu-item ${sel.includes(o.id) ? 'on' : ''}`} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))}>
-                {o.label}
+                {engineText(o)}
               </button>
             ),
           )}

@@ -1,5 +1,5 @@
 import { CARD_DEFS, type Effect, type GameView } from '@wizwar/engine';
-import { cardName, cardRulesText, t } from './i18n';
+import { cardName, cardRulesText, engineText, t } from './i18n';
 
 export function effectName(view: GameView, e: Effect): string {
   return CARD_DEFS[e.defId] ? cardName(e.defId) : t('spell.fallback');
@@ -60,5 +60,5 @@ export function recentlyEnded(view: GameView, me: string, maxTurnsBack = view.pl
   return view.log
     .filter((l) => l.type === 'end' && l.turn >= since && (l.playerId === me || l.data?.targetId === me))
     .slice(-4)
-    .map((l) => ({ seq: l.seq, text: l.text }));
+    .map((l) => ({ seq: l.seq, text: engineText(l) }));
 }

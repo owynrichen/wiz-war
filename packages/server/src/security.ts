@@ -1,9 +1,17 @@
+import { english, type Msg, type Text } from '@wizwar/engine';
 // Input validation and abuse limits for the public WebSocket/HTTP surface.
 
 const DIRS = new Set(['N', 'E', 'S', 'W']);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-export class ValidationError extends Error {}
+/** Malformed or disallowed input: `message` in English, `msg` (when keyed) for the player's language. */
+export class ValidationError extends Error {
+  msg?: Msg;
+  constructor(text: Text) {
+    super(english(text));
+    if (typeof text !== 'string') this.msg = text;
+  }
+}
 
 function fail(msg: string): never {
   throw new ValidationError(msg);

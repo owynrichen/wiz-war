@@ -1,1 +1,18 @@
-{}
+{
+  "_doc": "Engine item texts (cards/items.ts) and shared card helpers (cards/common.ts). {target} is a rendered target name, {card} a card name, {name} a player name.",
+  "items.throw": "Throw at {target}",
+  "items.rockThuds": "The rock thuds to the ground.",
+  "items.throwBoomstone": "Throw Boomstone at {target}",
+  "items.dissolve": "Dissolve {target}",
+  "items.solvent": "The solvent eats it away.",
+  "items.end": "End {target}",
+  "items.nullPowder": "Throw Null Powder to cancel the spell",
+  "items.strike": "Strike {target} for {n}",
+  "items.scatterAt": "Scatter tacks at {key}",
+  "items.scatters": "{name} scatters tacks.",
+  "items.brainstone": "Brainstone grants 2 cards.",
+  "common.homunculus": "{name}'s Homunculus intercepts the spell!",
+  "common.evades": "{name} evades the spell.",
+  "common.transforms": "{name} transforms ({card}).",
+  "common.extinguished": "{card} is extinguished."
+}

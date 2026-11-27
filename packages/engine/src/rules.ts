@@ -12,6 +12,7 @@ import {
   samePos,
   step,
 } from './board.js';
+import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
 import { BASE_SPEED, cardDef, cardName, HAND_LIMIT, log, MAX_LIFE, newId, player } from './state.js';
@@ -98,7 +99,7 @@ export function checkDeadlyTreasures(s: GameState) {
       (t) => !t.carriedBy && t.pos && Object.entries(s.board.homes).some(([pid, h]) => pid !== p.id && samePos(h, t.pos!)),
     );
     if (mine.length && lost.length === mine.length) {
-      log(s, 'death', `Both of ${p.name}'s treasures are in enemy hands. Deadly Treasures!`, p.id);
+      log(s, 'death', m('log.deadlyTreasures', { name: p.name }), p.id);
       killWizard(s, p.id, null);
     }
   }
@@ -274,8 +275,9 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
         s.pending.push({
           kind: 'choice',
           playerId: o.id,
-          prompt: `${p.name} the big man shoves you: choose which way to go`,
-          options: ways.map((d) => ({ id: d, label: `Go ${DIR_WORD[d]}` })),
+          prompt: english(m('prompt.bigManShove', { name: p.name })),
+          promptMsg: m('prompt.bigManShove', { name: p.name }),
+          options: ways.map((d) => ({ id: d, label: english(m('option.go', { dir: d })), msg: m('option.go', { dir: d }) })),
           handler: 'pushed',
           data: {},
         });
@@ -300,7 +302,7 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
   for (const k of chk.edges!) {
     const e = getEdge(s.board, k);
     if (e?.overlay === 'fire' && form(s, p) !== 'mist-body') {
-      log(s, 'damage', `${p.name} passes through the Wall of Fire.`, p.id);
+      log(s, 'damage', m('log.wallOfFire', { name: p.name }), p.id);
       damageWizard(s, p.id, 4, { magical: true, element: 'fire', sourceId: null, isAttack: false });
       if (!p.alive) return true;
     }
@@ -318,17 +320,17 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
     for (const o of objectsAt(s, here)) {
       if (!p.alive) return;
       if (o.kind === 'rosebush') {
-        log(s, 'damage', `${p.name} blunders into a Rosebush.`, p.id);
+        log(s, 'damage', m('log.rosebush', { name: p.name }), p.id);
         damageWizard(s, p.id, 3, { magical: false, sourceId: null, isAttack: false });
       } else if (o.kind === 'thornbush') {
-        log(s, 'damage', `${p.name} is caught in a Thornbush.`, p.id);
+        log(s, 'damage', m('log.thornbush', { name: p.name }), p.id);
         damageWizard(s, p.id, 1, { magical: false, sourceId: null, isAttack: false });
         if (p.alive) {
           p.stun += 1;
           if (s.players[s.turn.active].id === p.id && s.turn.phase === 'moveCast') s.turn.flags.endMoveCast = true;
         }
       } else if (o.kind === 'tacks') {
-        log(s, 'damage', `${p.name} steps on tacks.`, p.id);
+        log(s, 'damage', m('log.tacks', { name: p.name }), p.id);
         damageWizard(s, p.id, 3, { magical: false, sourceId: null, isAttack: false });
       } else if (o.kind === 'trap' && o.ownerId !== p.id) {
         triggerTrap(s, p, o);
@@ -342,7 +344,7 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
     for (const o of wizardsAt(s, here)) {
       if (o.id === p.id || hit.includes(o.id)) continue;
       hit.push(o.id);
-      log(s, 'damage', `${o.name} catches ${p.name}'s disease.`, o.id);
+      log(s, 'damage', m('log.disease', { name: p.name, other: o.name }), o.id);
       damageWizard(s, o.id, 3, { magical: false, sourceId: p.id, isAttack: false });
     }
     e.data.hit = hit;
@@ -351,7 +353,7 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
   if (f === 'slime-form') {
     for (const o of wizardsAt(s, here)) {
       if (o.id === p.id) continue;
-      log(s, 'damage', `${p.name}'s slime engulfs ${o.name}.`, o.id);
+      log(s, 'damage', m('log.slime', { name: p.name, other: o.name }), o.id);
       damageWizard(s, o.id, 1, { magical: false, sourceId: p.id, isAttack: false });
     }
   }
@@ -361,11 +363,11 @@ function triggerTrap(s: GameState, p: PlayerState, trap: BoardObject) {
   const effectId = trap.effectId!;
   if (trap.data?.real) {
     // which token, and that it was real (public now: the client springs that token's trap)
-    log(s, 'trap', `${p.name} triggers a Booby Trap!`, p.id, { objectId: trap.id, real: true });
+    log(s, 'trap', m('log.boobyTrap', { name: p.name }), p.id, { objectId: trap.id, real: true });
     endEffect(s, effectId, 'spent');
     damageWizard(s, p.id, 4, { magical: true, sourceId: null, isAttack: false });
   } else {
-    log(s, 'trap', `${p.name} finds a blank trap token.`, p.id, { objectId: trap.id, real: false });
+    log(s, 'trap', m('log.blankTrap', { name: p.name }), p.id, { objectId: trap.id, real: false });
     s.objects = s.objects.filter((o) => o.id !== trap.id);
   }
 }
@@ -385,7 +387,7 @@ export function dropTreasure(s: GameState, p: PlayerState) {
   t.carriedBy = null;
   t.pos = { ...p.pos };
   p.treasure = null;
-  log(s, 'drop', `${p.name} drops a ${player(s, t.ownerId).color} treasure.`, p.id);
+  log(s, 'drop', m('log.dropTreasure', { name: p.name, colour: m('colour', { c: player(s, t.ownerId).color }) }), p.id);
 }
 
 export function dropItem(s: GameState, p: PlayerState, cardId: string, at?: Pos) {
@@ -401,7 +403,7 @@ export function dropItem(s: GameState, p: PlayerState, cardId: string, at?: Pos)
     cardId,
     cracks: 0,
   });
-  log(s, 'drop', `${p.name} drops ${cardName(s, cardId)}.`, p.id);
+  log(s, 'drop', m('log.drop', { name: p.name, card: card(s.cards[cardId].defId) }), p.id);
   implFor(s.cards[cardId].defId)?.onLose?.(s, p.id, cardId);
 }
 
@@ -441,7 +443,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   if (form(s, p) === 'golem-form') dmg -= 2;
   dmg -= p.items.filter((c) => keyOfCard(s, c) === 'bloodshard').length;
   if (dmg <= 0) {
-    log(s, 'damage', `${p.name} shrugs off the damage.`, pid);
+    log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
     return 0;
   }
   // Featherweight: damage becomes knockback
@@ -453,13 +455,13 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
       const dy = p.pos.y - src.y;
       dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
     }
-    log(s, 'featherweight', `${p.name} is as light as a feather!`, pid);
+    log(s, 'featherweight', m('log.featherweight', { name: p.name }), pid);
     const r = featherMove(s, pid, dmg, dir, info);
     if (r.deferred || r.left <= 0 || !p.alive) return 0;
     dmg = r.left;
   }
   p.life -= dmg;
-  log(s, 'damage', `${p.name} suffers ${dmg} ${info.magical ? 'magical' : 'physical'}${info.element ? ' ' + info.element : ''} damage (life ${Math.max(p.life, 0)}).`, pid, { amount: dmg });
+  log(s, 'damage', m('log.suffers', { name: p.name, n: dmg, magical: info.magical ? 'yes' : 'no', element: info.element || 'none', life: Math.max(p.life, 0) }), pid, { amount: dmg });
 
   // Pain Link
   if (info.isAttack && info.sourceId && info.sourceId !== pid) {
@@ -467,7 +469,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
       void e;
       const src = player(s, info.sourceId);
       if (src.alive) {
-        log(s, 'damage', `Pain Link reflects the pain to ${src.name}.`, src.id);
+        log(s, 'damage', m('log.painLink', { name: src.name }), src.id);
         damageWizard(s, src.id, dmg, { magical: true, sourceId: null, isAttack: false });
       }
     }
@@ -479,7 +481,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   if (info.element === 'fire') destroyMagicStones(s, p);
   if (info.element === 'water') {
     for (const c of [...p.items]) if (keyOfCard(s, c) === 'fire-cloak') {
-      log(s, 'item', `${p.name}'s Fire Cloak is extinguished.`, pid);
+      log(s, 'item', m('log.fireCloakOut', { name: p.name }), pid);
       loseItemToDiscard(s, p, c);
     }
   }
@@ -488,7 +490,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
     const src = player(s, info.sourceId);
     const cloaks = p.items.filter((c) => keyOfCard(s, c) === 'fire-cloak').length;
     if (cloaks && src.alive && isAdjacentSquare(s.board, src.pos, p.pos)) {
-      log(s, 'damage', `${p.name}'s Fire Cloak burns ${src.name}.`, src.id);
+      log(s, 'damage', m('log.fireCloakBurns', { name: p.name, other: src.name }), src.id);
       damageWizard(s, src.id, 2 * cloaks, { magical: true, element: 'fire', sourceId: null, isAttack: false });
     }
   }
@@ -511,7 +513,7 @@ export function closeAbandonedDoors(s: GameState) {
     const [a, b] = edgeSquares(e.key);
     if (!h || !h.alive || (!samePos(a, h.pos) && !samePos(b, h.pos))) {
       delete e.heldBy;
-      log(s, 'door', `The door swings shut and locks.`, h?.id);
+      log(s, 'door', m('log.doorLocks'), h?.id);
     }
   }
 }
@@ -533,8 +535,9 @@ export function featherMove(s: GameState, pid: PlayerId, remaining: number, last
       s.pending.push({
         kind: 'choice',
         playerId: pid,
-        prompt: `Featherweight: choose which way to float (${remaining} square${remaining > 1 ? 's' : ''} to go)`,
-        options: open.map((d) => ({ id: d, label: `Float ${DIR_WORD[d]}` })),
+        prompt: english(m('prompt.featherweight', { n: remaining })),
+        promptMsg: m('prompt.featherweight', { n: remaining }),
+        options: open.map((d) => ({ id: d, label: english(m('option.float', { dir: d })), msg: m('option.float', { dir: d }) })),
         handler: 'featherweight',
         data: { remaining, info },
       });
@@ -567,9 +570,9 @@ export function destroyMagicStones(s: GameState, p: PlayerState) {
     if (keyOfCard(s, c) === 'boomstone') boom++;
     loseItemToDiscard(s, p, c);
   }
-  log(s, 'item', `${p.name}'s Magic Stones shatter in the heat.`, p.id);
+  log(s, 'item', m('log.magicStonesShatter', { name: p.name }), p.id);
   for (let i = 0; i < boom && p.alive; i++) {
-    log(s, 'damage', `A Boomstone explodes!`, p.id);
+    log(s, 'damage', m('log.boomstone'), p.id);
     damageWizard(s, p.id, 4, { magical: true, element: 'fire', sourceId: null, isAttack: false });
   }
 }
@@ -580,7 +583,7 @@ export function killWizard(s: GameState, pid: PlayerId, killerId: PlayerId | nul
   p.alive = false;
   p.life = Math.min(p.life, 0);
   p.eliminatedBy = killerId;
-  log(s, 'death', `${p.name} has been slain${killerId ? ` by ${player(s, killerId).name}` : ''}!`, pid);
+  log(s, 'death', killerId ? m('log.slainBy', { name: p.name, killer: player(s, killerId).name }) : m('log.slain', { name: p.name }), pid);
   // drop items & treasure where he died
   if (p.treasure) dropTreasure(s, p);
   for (const c of [...p.items]) dropItem(s, p, c);
@@ -636,7 +639,7 @@ export function destroyEdge(s: GameState, key: string) {
   e.cracks = 0;
   e.destroyed = true;
   e.sealed = false;
-  log(s, 'destroy', `A ${was === 'door' ? 'door' : 'wall'} is destroyed.`);
+  log(s, 'destroy', m('log.edgeDestroyed', { kind: was }));
 }
 
 export function damageEdge(s: GameState, key: string, amount: number, sourceId: PlayerId | null, perPoint = false) {
@@ -644,11 +647,11 @@ export function damageEdge(s: GameState, key: string, amount: number, sourceId: 
   if (!e || e.kind === 'open' || e.maxCracks === null) return;
   const cracks = cracksFor(s, sourceId, amount, perPoint);
   if (cracks <= 0) {
-    log(s, 'damage', `The ${e.kind} is unharmed.`);
+    log(s, 'damage', m('log.edgeUnharmed', { kind: e.kind }));
     return;
   }
   e.cracks += cracks;
-  log(s, 'damage', `The ${e.kind} takes ${cracks} crack${cracks > 1 ? 's' : ''} (${e.cracks}/${e.maxCracks}).`);
+  log(s, 'damage', m('log.edgeCracks', { kind: e.kind, n: cracks, cracks: e.cracks, max: e.maxCracks }));
   if (e.cracks >= e.maxCracks) destroyEdge(s, key);
 }
 
@@ -676,7 +679,7 @@ export function removeObject(s: GameState, objectId: string) {
   const o = s.objects.find((x) => x.id === objectId);
   if (!o) return;
   s.objects = s.objects.filter((x) => x.id !== objectId);
-  log(s, 'destroy', `${o.kind.replace(/-/g, ' ')} is destroyed.`);
+  log(s, 'destroy', m('log.objectDestroyed', { object: objectMsg(o.kind) }));
   if (o.effectId && !s.objects.some((x) => x.effectId === o.effectId)) endEffect(s, o.effectId, 'destroyed');
   if (o.cardId && !o.effectId) s.discard.push(o.cardId);
 }
@@ -742,7 +745,7 @@ export function endEffect(s: GameState, effectId: string, reason?: EndReason) {
   for (const p of s.players) if (p.transformation === effectId) p.transformation = null;
   s.discard.push(e.cardId);
   const caster = s.players.find((p) => p.id === e.casterId)?.name ?? '?';
-  log(s, 'end', `${caster}'s ${cardName(s, e.cardId)} ends${reason ? ` (${reason})` : ''}.`, e.casterId, {
+  log(s, 'end', reason ? m('log.effectEndsReason', { name: caster, card: card(s.cards[e.cardId].defId), reason: reason.replace(/ /g, '-') }) : m('log.effectEnds', { name: caster, card: card(s.cards[e.cardId].defId) }), e.casterId, {
     effectId: e.id,
     cardId: e.cardId,
     defId: e.defId,

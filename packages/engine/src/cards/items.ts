@@ -3,6 +3,7 @@ import { drawCards } from '../engine.js';
 import { register } from '../registry.js';
 import { canCreateAt, destroyEdge, endEffect, loseItemToDiscard, removeObject, objectsAt } from '../rules.js';
 import { log, newId, player } from '../state.js';
+import { m } from '../msg.js';
 import { frameIsLos, inRange, objectTargets, squareTargets, targetLabel, targetPos } from '../targeting.js';
 import type { Frame, GameState } from '../types.js';
 import { damageTarget, owcTargets, threatens, v } from './common.js';
@@ -13,7 +14,7 @@ function consume(s: GameState, f: Frame) {
 }
 
 register('large-rock', {
-  itemUses: (ctx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: `Throw at ${x.label}` })),
+  itemUses: (ctx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: m('items.throw', { target: x.label }) })),
   useIsAttack: () => true,
   resolve: () => {},
   resolveUse: (s, f) => {
@@ -32,13 +33,13 @@ register('large-rock', {
     if (i >= 0) {
       me.items.splice(i, 1);
       s.objects.push({ id: newId(s, 'o'), kind: 'item', pos: { ...land }, cardId: f.cardId, cracks: 0 });
-      log(s, 'throw', 'The rock thuds to the ground.', me.id);
+      log(s, 'throw', m('items.rockThuds'), me.id);
     }
   },
 });
 
 register('boomstone', {
-  itemUses: (ctx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: `Throw Boomstone at ${x.label}` })),
+  itemUses: (ctx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: m('items.throwBoomstone', { target: x.label }) })),
   useIsAttack: () => true,
   resolve: () => {},
   resolveUse: (s, f) => {
@@ -49,10 +50,10 @@ register('boomstone', {
 
 register('universal-solvent', {
   itemUses: (ctx) => {
-    const out = objectTargets(ctx, 'los').map((t) => v(ctx.s, t, `Dissolve ${targetLabel(ctx.s, t)}`));
+    const out = objectTargets(ctx, 'los').map((t) => v(ctx.s, t, m('items.dissolve', { target: targetLabel(ctx.s, t) })));
     for (const o of ctx.s.objects)
       if ((o.kind === 'item' || o.kind === 'dust-cloud' || o.kind === 'tacks') && inRange(ctx, o.pos, 'los'))
-        out.push(v(ctx.s, { kind: 'object', objectId: o.id }, `Dissolve ${o.kind}`));
+        out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('items.dissolve', { target: o.kind })));
     return out;
   },
   resolve: () => {},
@@ -64,16 +65,16 @@ register('universal-solvent', {
       if (o?.effectId) endEffect(s, o.effectId, 'destroyed');
       else if (o) removeObject(s, o.id);
     }
-    log(s, 'solvent', 'The solvent eats it away.', f.casterId);
+    log(s, 'solvent', m('items.solvent'), f.casterId);
   },
 });
 
 register('null-powder', {
   itemUses: (ctx) =>
-    ctx.s.effects.map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, `End ${targetLabel(ctx.s, { kind: 'effect', effectId: e.id })}`)),
+    ctx.s.effects.map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, m('items.end', { target: targetLabel(ctx.s, { kind: 'effect', effectId: e.id }) }))),
   itemCounterUses: (ctx, f) =>
     !f.canceled && f.isSpell && f.casterId !== ctx.casterId && frameIsLos(ctx.s, f) && threatens(ctx.s, f, ctx.casterId) && !f.mods.area
-      ? [{ target: { kind: 'spell', frameId: f.id }, label: 'Throw Null Powder to cancel the spell' }]
+      ? [{ target: { kind: 'spell', frameId: f.id }, label: m('items.nullPowder') }]
       : [],
   resolve: () => {},
   resolveUse: (s, f) => {
@@ -88,7 +89,7 @@ register('null-powder', {
 });
 
 register('wizardblade', {
-  itemUses: (ctx) => (ctx.boosted ? owcTargets(ctx, 'adjacent').map((x) => ({ ...x, label: `Strike ${x.label} for ${ctx.energy}` })) : []),
+  itemUses: (ctx) => (ctx.boosted ? owcTargets(ctx, 'adjacent').map((x) => ({ ...x, label: m('items.strike', { target: x.label, n: ctx.energy }) })) : []),
   useIsAttack: () => true,
   resolve: () => {},
   resolveUse: (s, f) => {
@@ -99,7 +100,7 @@ register('wizardblade', {
 register('handful-of-tacks', {
   itemUses: (ctx) =>
     squareTargets(ctx, 'adjacent', (p) => canCreateAt(ctx.s, p) || (objectsAt(ctx.s, p).length === 0 && isAdjacentSquare(ctx.s.board, ctx.origin, p) && !ctx.s.players.some((w) => w.alive && posKey(w.pos) === posKey(p))))
-      .map((t) => v(ctx.s, t, `Scatter tacks at ${posKey((t as any).pos)}`)),
+      .map((t) => v(ctx.s, t, m('items.scatterAt', { key: posKey((t as any).pos) }))),
   resolve: () => {},
   resolveUse: (s, f) => {
     if (f.target.kind !== 'square') return;
@@ -108,7 +109,7 @@ register('handful-of-tacks', {
     if (i < 0) return;
     me.items.splice(i, 1);
     s.objects.push({ id: newId(s, 'o'), kind: 'tacks', pos: { ...f.target.pos }, cardId: f.cardId, ownerId: me.id, cracks: 0 });
-    log(s, 'tacks', `${me.name} scatters tacks.`, me.id);
+    log(s, 'tacks', m('items.scatters', { name: me.name }), me.id);
   },
 });
 
@@ -118,7 +119,7 @@ register('brainstone', {
     const flag = `brainstone:${cardId}`;
     if (!firstTime || s.turn.flags[flag]) return;
     const p = player(s, pid);
-    log(s, 'draw', 'Brainstone grants 2 cards.', pid);
+    log(s, 'draw', m('items.brainstone'), pid);
     drawCards(s, p, 2);
   },
   onLose: (s, pid) => {

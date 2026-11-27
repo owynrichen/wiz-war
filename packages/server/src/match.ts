@@ -1,4 +1,4 @@
-import { applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook } from '@wizwar/engine';
+import { m as msg, applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook, type Msg } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
@@ -75,7 +75,7 @@ export type ServerMessage =
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null }
-  | { t: 'error'; message: string };
+  | { t: 'error'; message: string; msg?: Msg };
 
 export interface Guest {
   id: string;
@@ -157,7 +157,7 @@ export class MatchManager {
   /** Replay record for a finished match. Unfinished matches are refused: the seed would reveal hidden cards. */
   replayFor(matchId: string): ReplayRecord {
     const m = this.mustMatch(matchId);
-    if (m.status !== 'finished' || m.seed === null) throw new RuleError('Replays are available once the match has finished');
+    if (m.status !== 'finished' || m.seed === null) throw new RuleError(msg('server.replays-are-available-once-the-match-has'));
     return {
       format: 'wizwar-replay',
       version: 1,
@@ -312,7 +312,7 @@ export class MatchManager {
   /** Save a guest's chosen look (spec 002). Anything but exactly one known option per slot is rejected. */
   setLook(guestId: string, look: unknown) {
     const g = this.mustGuest(guestId);
-    if (!isValidLook(look)) throw new ValidationError('Unknown appearance option');
+    if (!isValidLook(look)) throw new ValidationError(msg('server.unknown-appearance-option'));
     g.look = { body: look.body, hat: look.hat, robe: look.robe, prop: look.prop };
     this.persistGuests();
     this.welcome(g);
@@ -415,7 +415,7 @@ export class MatchManager {
   create(guestId: string, settings: Partial<MatchSettings>): Match {
     const g = this.mustGuest(guestId);
     const open = [...this.matches.values()].filter((x) => x.status !== 'finished').length;
-    if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError('The server is full; please try again later');
+    if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError(msg('server.the-server-is-full-please-try-again-late'));
     if (g.matchId) this.leave(guestId);
     const s: MatchSettings = { ...DEFAULT_SETTINGS, ...sanitize(settings) };
     const m: Match = {
@@ -488,26 +488,26 @@ export class MatchManager {
   /** Host edits seats/settings while in the lobby. */
   configure(guestId: string, matchId: string, patch: { settings?: Partial<MatchSettings>; seats?: { index: number; seat: 'open' | AIStyle }[] }) {
     const m = this.mustMatch(matchId);
-    if (m.hostId !== guestId) throw new RuleError('Only the host can change the match');
-    if (m.status !== 'lobby') throw new RuleError('The match has started');
-    if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError('Invalid settings');
+    if (m.hostId !== guestId) throw new RuleError(msg('server.only-the-host-can-change-the-match'));
+    if (m.status !== 'lobby') throw new RuleError(msg('server.the-match-has-started'));
+    if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError(msg('server.invalid-settings'));
     if (patch.settings) {
       const next = { ...m.settings, ...sanitize(patch.settings) };
       if (next.maxPlayers !== m.seats.length) {
         const humans = m.seats.filter((s) => s.kind === 'human');
-        if (humans.length > next.maxPlayers) throw new RuleError('Too many players seated');
+        if (humans.length > next.maxPlayers) throw new RuleError(msg('server.too-many-players-seated'));
         const kept: Seat[] = [...humans, ...m.seats.filter((s) => s.kind === 'ai')].slice(0, next.maxPlayers);
         while (kept.length < next.maxPlayers) kept.push({ kind: 'open' });
         m.seats = kept;
       }
       m.settings = next;
     }
-    if (patch.seats !== undefined && (!Array.isArray(patch.seats) || patch.seats.length > 4)) throw new RuleError('Invalid seats');
+    if (patch.seats !== undefined && (!Array.isArray(patch.seats) || patch.seats.length > 4)) throw new RuleError(msg('server.invalid-seats'));
     for (const { index, seat } of patch.seats ?? []) {
-      if (!Number.isInteger(index) || index < 0 || index >= m.seats.length) throw new RuleError('Invalid seat');
-      if (!['open', 'casual', 'tactical', 'competitive'].includes(seat)) throw new RuleError('Invalid seat');
+      if (!Number.isInteger(index) || index < 0 || index >= m.seats.length) throw new RuleError(msg('server.invalid-seat'));
+      if (!['open', 'casual', 'tactical', 'competitive'].includes(seat)) throw new RuleError(msg('server.invalid-seat'));
       const cur = m.seats[index];
-      if (!cur || cur.kind === 'human') throw new RuleError('That seat is taken');
+      if (!cur || cur.kind === 'human') throw new RuleError(msg('server.that-seat-is-taken'));
       m.seats[index] = seat === 'open' ? { kind: 'open' } : { kind: 'ai', style: seat, name: this.aiName(m) };
     }
     this.broadcast(m);
@@ -521,12 +521,12 @@ export class MatchManager {
 
   start(guestId: string, matchId: string, seed: string | number = randomUUID()) {
     const m = this.mustMatch(matchId);
-    if (m.hostId !== guestId) throw new RuleError('Only the host can start the match');
-    if (m.status !== 'lobby') throw new RuleError('Already started');
+    if (m.hostId !== guestId) throw new RuleError(msg('server.only-the-host-can-start-the-match'));
+    if (m.status !== 'lobby') throw new RuleError(msg('server.already-started'));
     const seats = m.seats.map((s) =>
       s.kind === 'open' && m.settings.aiFill ? ({ kind: 'ai', style: m.settings.aiFill, name: '' } as Seat) : s,
     );
-    if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError('Need at least 2 players');
+    if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError(msg('server.need-at-least-2-players'));
     m.seats = seats.filter((s) => s.kind !== 'open');
     for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
     m.state = newGame(this.configFor(m.id, m.settings, m.seats, seed));
@@ -544,9 +544,9 @@ export class MatchManager {
 
   action(guestId: string, matchId: string, action: Action) {
     const m = this.mustMatch(matchId);
-    if (m.status !== 'playing' || !m.state) throw new RuleError('The match is not in progress');
+    if (m.status !== 'playing' || !m.state) throw new RuleError(msg('server.the-match-is-not-in-progress'));
     const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === guestId);
-    if (idx < 0) throw new RuleError('You are not seated in this match');
+    if (idx < 0) throw new RuleError(msg('server.you-are-not-seated-in-this-match'));
     this.apply(m, `s${idx}`, action);
     if (m.timeouts) m.timeouts[`s${idx}`] = 0;
   }
@@ -688,12 +688,12 @@ export class MatchManager {
 
   private mustGuest(id: string): Guest {
     const g = this.guests.get(id);
-    if (!g) throw new RuleError('Unknown guest');
+    if (!g) throw new RuleError(msg('server.unknown-guest'));
     return g;
   }
   private mustMatch(id: string): Match {
     const m = this.matches.get(id);
-    if (!m) throw new RuleError('No such match');
+    if (!m) throw new RuleError(msg('server.no-such-match'));
     return m;
   }
 }

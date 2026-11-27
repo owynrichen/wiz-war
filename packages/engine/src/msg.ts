@@ -8,6 +8,7 @@ import attacks from '../../../data/locales/engine/en.attacks.json';
 import counters from '../../../data/locales/engine/en.counters.json';
 import items from '../../../data/locales/engine/en.items.json';
 import neutral from '../../../data/locales/engine/en.neutral.json';
+import server from '../../../data/locales/engine/en.server.json';
 import { CARD_DEFS } from './data.js';
 
 export type MsgArg = string | number | Msg;
@@ -20,7 +21,7 @@ export type Text = string | Msg;
 
 /** All English engine messages by key. */
 export const ENGINE_MESSAGES: Record<string, string> = Object.fromEntries(
-  [core, actions, attacks, counters, items, neutral].flatMap((f) => Object.entries(f as Record<string, string>)).filter(([k]) => !k.startsWith('_')),
+  [core, actions, attacks, counters, items, neutral, server].flatMap((f) => Object.entries(f as Record<string, string>)).filter(([k]) => !k.startsWith('_')),
 );
 
 /** A message. */
@@ -116,7 +117,7 @@ const parsed = new Map<string, Node[]>();
 const plurals = new Map<string, Intl.PluralRules>();
 
 /** Format an ICU-style message: {arg}, {n, plural, =0 {...} one {# x} other {# xs}}, {x, select, a {...} other {...}}. */
-export function formatMessage(msg: string, params: Record<string, unknown>, tag: string, num: (n: number) => string): string {
+export function formatMessage(msg: string, params: Record<string, unknown>, tag: string, num: (n: number) => string, lit: (text: string) => string = (x) => x): string {
   let ast = parsed.get(msg);
   if (!ast) parsed.set(msg, (ast = parse(msg)));
   let rules = plurals.get(tag);
@@ -124,7 +125,7 @@ export function formatMessage(msg: string, params: Record<string, unknown>, tag:
   const render = (ns: Node[], hash?: string): string =>
     ns
       .map((n) => {
-        if (typeof n === 'string') return hash !== undefined ? n.replace(/#/g, hash) : n;
+        if (typeof n === 'string') return hash !== undefined ? lit(n).replace(/#/g, hash) : lit(n);
         const v = params[n.arg];
         if (!n.kind) return v === undefined ? `{${n.arg}}` : typeof v === 'number' ? num(v) : String(v);
         const cases = n.cases ?? {};

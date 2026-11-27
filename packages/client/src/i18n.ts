@@ -5,16 +5,26 @@ import type { Locale } from '@wizwar/engine';
 import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine';
 import en from '../../../data/locales/en.json';
 import enUi from '../../../data/locales/en.ui.json';
+import enLibrary from '../../../data/locales/en.library.json';
 
 const ENGLISH = en as Locale;
 /** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
 export type Messages = Record<string, string>;
 // interface text plus the engine's messages (log lines, action labels, rule errors: data/locales/engine/*.json)
-const ENGLISH_UI: Messages = { ...Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_'))), ...ENGINE_MESSAGES };
+const ENGLISH_UI: Messages = { ...Object.fromEntries(Object.entries({ ...enUi, ...enLibrary }).filter(([k]) => !k.startsWith('_'))), ...ENGINE_MESSAGES };
 const UI_BUNDLES: Record<string, Messages> = { en: ENGLISH_UI };
 
 /** Pseudo-translation of a string: accented letters, about 35% longer, bracketed so clipping shows; placeholders
  * ({icon:los}) are kept as they are. */
+const ACCENTS: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', n: 'ñ', A: 'Å', E: 'É', I: 'Î', O: 'Ø', U: 'Ü', C: 'Ç', N: 'Ñ', y: 'ý', s: 'š' };
+const accent = (x: string) => x.replace(/[a-zA-Z]/g, (ch) => ACCENTS[ch] ?? ch);
+/** Bracket a pseudo-translated message and lengthen it by ~35% of its template's words. */
+function pseudoWrap(out: string, template: string): string {
+  const words = template.replace(/\{[^{}]*\}/g, '').split(/\s+/).filter(Boolean).length;
+  const pad = Array.from({ length: Math.ceil(words * 0.35) }, (_, i) => ['lörém', 'ípsüm', 'dölör', 'šít'][i % 4]).join(' ');
+  return `⟦${out}${pad ? ' ' + pad : ''}⟧`;
+}
+
 export function pseudo(s: string): string {
   const ACCENT: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', n: 'ñ', A: 'Å', E: 'É', I: 'Î', O: 'Ø', U: 'Ü', C: 'Ç', N: 'Ñ', y: 'ý', s: 'š' };
   const parts = s.split(/(\{[^}]+\})/);
@@ -103,7 +113,10 @@ export function t(key: string, params?: Record<string, unknown>): string {
   const msg = (UI_BUNDLES[tag] ?? {})[key] ?? ENGLISH_UI[key];
   if (msg === undefined) return key;
   // pseudo: accent the message itself, not the names and numbers filled into it (nor nested messages)
-  return format(tag === 'pseudo' ? pseudo(msg) : msg, params, tag);
+  if (tag !== 'pseudo') return format(msg, params, tag);
+  // accent only the message's own words (not names, numbers or nested messages), then bracket and lengthen
+  const out = formatMessage(msg, params ?? {}, 'en', formatNumber, accent);
+  return pseudoWrap(out, msg);
 }
 
 /** Number, date and list formatting for the active language. */

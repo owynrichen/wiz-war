@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
+import { msgText } from './i18n';
 
 export interface SeatInfo {
   kind: 'open' | 'human' | 'ai';
@@ -119,7 +120,7 @@ export function useNet() {
               version: s.version + 1,
             };
           case 'error':
-            return { ...s, error: msg.message };
+            return { ...s, error: msg.msg ? msgText(msg.msg) : msg.message };
           default:
             return s;
         }

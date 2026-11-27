@@ -6,7 +6,10 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
-import { RuleError } from '@wizwar/engine';
+import { english, m, RuleError, type Msg } from '@wizwar/engine';
+
+/** An error reply: English `message` plus `msg` for the player's language. */
+const errorMsg = (x: Msg) => ({ t: 'error' as const, message: english(x), msg: x });
 import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, validateAction, ValidationError, WindowCounter } from './security.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -131,7 +134,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/matches') return json(res, 200, manager.list());
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {
-      if (!manager.matches.has(replay[1])) return json(res, 404, { error: 'No such match' });
+      if (!manager.matches.has(replay[1])) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
       try {
         res.setHeader('Content-Disposition', `attachment; filename="wizwar-replay-${replay[1]}.json"`);
         return json(res, 200, manager.replayFor(replay[1]));
@@ -187,7 +190,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     ws.on('message', (raw) => {
       if (!bucket.take()) {
         dropped++;
-        if (dropped === 1 || dropped % 20 === 0) reply({ t: 'error', message: 'Slow down' });
+        if (dropped === 1 || dropped % 20 === 0) reply(errorMsg(m('server.slow-down')));
         if (dropped >= limits.maxDropped) ws.close(1008, 'Rate limit exceeded');
         return;
       }
@@ -195,14 +198,14 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       try {
         msg = JSON.parse(String(raw));
       } catch {
-        return reply({ t: 'error', message: 'Bad message' });
+        return reply(errorMsg(m('server.bad-message')));
       }
       try {
-        if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return reply({ t: 'error', message: 'Bad message' });
+        if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return reply(errorMsg(m('server.bad-message')));
         if (msg.t === 'auth') {
           const token = typeof msg.token === 'string' && msg.token.length <= 64 ? msg.token : undefined;
           const known = token ? manager.hasToken(token) : false;
-          if (!known && !newGuests.hit(ip)) return reply({ t: 'error', message: 'Too many new players from your address; try again later' });
+          if (!known && !newGuests.hit(ip)) return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
           const g = manager.resolveGuest(token, cleanName(msg.name));
           if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
           guestId = g.id;
@@ -211,7 +214,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           manager.greet(g);
           return;
         }
-        if (!guestId) return reply({ t: 'error', message: 'Authenticate first' });
+        if (!guestId) return reply(errorMsg(m('server.authenticate-first')));
         switch (msg.t) {
           case 'create':
             manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {});
@@ -238,13 +241,13 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             manager.setLook(guestId!, msg.look);
             return;
           default:
-            reply({ t: 'error', message: `Unknown message ${msg.t}` });
+            reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
         }
       } catch (e: any) {
-        if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message });
+        if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message, ...((e as RuleError).msg ? { msg: (e as RuleError).msg } : {}) });
         else {
           console.error('Unhandled error handling message', msg.t, e);
-          reply({ t: 'error', message: 'Something went wrong' });
+          reply(errorMsg(m('server.something-went-wrong')));
         }
       }
     });

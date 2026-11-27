@@ -3,6 +3,7 @@
 // nothing in the game or the art manifest is missing from it.
 import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
 import { CLIPS } from './animation';
+import { cardName, cardRulesText, lang, t } from './i18n';
 
 export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects';
 
@@ -45,23 +46,24 @@ const model = (id: string) => artFor('model', id);
 /** An entry's art: tokens drawn from a model count as that model (listed once). */
 const arts = (xs: (ArtEntry | undefined)[]): ArtEntry[] => [...new Map(xs.filter((x): x is ArtEntry => !!x).map((a) => sourceArt(a)).map((a) => [`${a.kind}:${a.id}`, a])).values()];
 const title = (s: string) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const cardLink = (c: { id: string }) => ({ section: 'cards' as const, id: c.id, label: cardName(c.id) });
 
 /** Spell effects with a dedicated visual, by card name (without school). */
-export const EFFECTS: { id: string; name: string; cards: string[]; summary: string }[] = [
-  { id: 'fireball', name: 'Fireball', cards: ['fireball'], summary: 'An arcing ball of fire that bursts on impact.' },
-  { id: 'waterbolt', name: 'Waterbolt', cards: ['waterbolt'], summary: 'A bolt of water that arcs to its target.' },
-  { id: 'fire-darts', name: 'Fire Darts', cards: ['fire-darts'], summary: 'Three darts of flame.' },
-  { id: 'lightning-bolt', name: 'Lightning Bolt', cards: ['lightning-bolt'], summary: 'A flickering, jagged bolt.' },
-  { id: 'psychic-storm', name: 'Psychic Storm', cards: ['psychic-storm'], summary: 'A wide purple shockwave.' },
-  { id: 'erupt-earth', name: 'Rising walls', cards: ['wall-of-earth', 'create-wall'], summary: 'Rocks and dust erupt where a wall rises.' },
-  { id: 'erupt-debris', name: 'Smashed walls', cards: ['destroy-wall', 'wallivore'], summary: 'Debris flies when a wall is destroyed.' },
-  { id: 'wall-of-fire', name: 'Wall of Fire', cards: ['wall-of-fire'], summary: 'Flickering flame sheets along a border.' },
-  { id: 'dust-cloud', name: 'Dust Cloud', cards: ['dust-cloud'], summary: 'Churning puffs of grit filling a square.' },
-  { id: 'fog', name: 'Fog', cards: ['fog'], summary: 'Mist banks drifting across the board.' },
-  { id: 'flood', name: 'Flood', cards: ['flood'], summary: 'Water rising over the board.' },
-  { id: 'school-ring', name: 'Other spells', cards: [], summary: 'A ring in the school’s colour at the target.' },
-  { id: 'damage', name: 'Damage number', cards: [], summary: 'Floating red damage.' },
-  { id: 'death', name: 'Death', cards: [], summary: 'A red pillar where a wizard falls.' },
+export const EFFECTS: { id: string; cards: string[] }[] = [
+  { id: 'fireball', cards: ['fireball'] },
+  { id: 'waterbolt', cards: ['waterbolt'] },
+  { id: 'fire-darts', cards: ['fire-darts'] },
+  { id: 'lightning-bolt', cards: ['lightning-bolt'] },
+  { id: 'psychic-storm', cards: ['psychic-storm'] },
+  { id: 'erupt-earth', cards: ['wall-of-earth', 'create-wall'] },
+  { id: 'erupt-debris', cards: ['destroy-wall', 'wallivore'] },
+  { id: 'wall-of-fire', cards: ['wall-of-fire'] },
+  { id: 'dust-cloud', cards: ['dust-cloud'] },
+  { id: 'fog', cards: ['fog'] },
+  { id: 'flood', cards: ['flood'] },
+  { id: 'school-ring', cards: [] },
+  { id: 'damage', cards: [] },
+  { id: 'death', cards: [] },
 ];
 
 /** The effects assets (flipbooks, meshes) each effect is made of (specs/003-special-effects). */
@@ -70,38 +72,38 @@ const EFFECT_ART: Record<string, string[]> = { fireball: ['fx-fire-burst', 'fx-s
 const FORMS = ['big-man', 'golem', 'werewolf', 'slime', 'gnome', 'mist'];
 const FORM_CARDS: Record<string, string> = { 'big-man': 'big-man-form', golem: 'golem-form', werewolf: 'werewolf-form', slime: 'slime-form', gnome: 'gnome-form', mist: 'mist-body' };
 
-const OBJECTS: { id: string; name: string; summary: string; cards: string[]; token?: string }[] = [
-  { id: 'treasure', name: 'Treasure', summary: 'A chest in its owner’s colour and style (banded, gilded, runic, strongbox or hoard), 0.45 of a square. Dropped, it falls and bounces; picked up, it lifts onto the carrier’s back.', cards: [], token: 'treasure' },
-  { id: 'trap', name: 'Trap token (face down)', summary: 'All anyone else sees of a trap: real and blank tokens look the same.', cards: ['booby-trap'], token: 'trap' },
-  { id: 'trap-booby-trap', name: 'Booby Trap', summary: 'A ring of spikes. Only its owner sees it, ghosted, until it is sprung.', cards: ['booby-trap'] },
-  { id: 'rosebush', name: 'Rosebush', summary: 'Blocks line of sight; 3 physical damage to anyone who enters; 1 crack destroys it.', cards: ['rosebush'], token: 'rosebush' },
-  { id: 'thornbush', name: 'Thornbush', summary: 'Blocks line of sight and catches anyone who enters.', cards: ['thornbush'], token: 'thornbush' },
-  { id: 'stone-block', name: 'Stone Block', summary: 'Fills a square like a wall.', cards: ['stone-block'], token: 'stone-block' },
-  { id: 'tacks', name: 'Tacks', summary: 'Damages wizards who step on them; can be gathered up.', cards: ['handful-of-tacks'], token: 'tacks' },
-  { id: 'dust-cloud', name: 'Dust Cloud', summary: 'Blocks line of sight.', cards: ['dust-cloud'], token: 'dust-cloud' },
-  { id: 'dropped-item', name: 'Dropped item (generic)', summary: 'Fallback for an item without its own model.', cards: [], token: 'dropped-item' },
+const OBJECTS: { id: string; cards: string[]; token?: string }[] = [
+  { id: 'treasure', cards: [], token: 'treasure' },
+  { id: 'trap', cards: ['booby-trap'], token: 'trap' },
+  { id: 'trap-booby-trap', cards: ['booby-trap'] },
+  { id: 'rosebush', cards: ['rosebush'], token: 'rosebush' },
+  { id: 'thornbush', cards: ['thornbush'], token: 'thornbush' },
+  { id: 'stone-block', cards: ['stone-block'], token: 'stone-block' },
+  { id: 'tacks', cards: ['handful-of-tacks'], token: 'tacks' },
+  { id: 'dust-cloud', cards: ['dust-cloud'], token: 'dust-cloud' },
+  { id: 'dropped-item', cards: [], token: 'dropped-item' },
 ];
 
-const BOARD_PIECES: { id: string; name: string; summary: string; token?: string }[] = [
-  { id: 'wall', name: 'Printed wall', summary: 'Fitted stone; each face is uplit by the glow of the sector it faces. Instanced.' },
-  { id: 'wall-cracked', name: 'Printed wall, cracked', summary: 'A printed wall with 1–2 of its 5 cracks: shifted and chipped blocks, a little rubble.' },
-  { id: 'wall-broken', name: 'Printed wall, broken', summary: 'A printed wall with 3–4 cracks: missing top stones and a rubble pile. One more and it falls.' },
-  { id: 'created-wall', name: 'Created wall', summary: 'Translucent crystal in the caster colour, glowing runes inside; crystals shear and snap as it takes cracks.', token: 'created-wall' },
-  { id: 'column', name: 'Column', summary: 'Carved pillar at wall ends. Instanced.' },
-  { id: 'door', name: 'Door', summary: 'Banded oak; swings open when held; chained and warded when sealed.', token: 'sealed-door' },
-  { id: 'portal', name: 'Portal', summary: 'Stone arch with swirling energy (3-player layout).' },
-  { id: 'rubble', name: 'Rubble', summary: 'What is left of a destroyed wall.', token: 'destroyed-wall' },
+const BOARD_PIECES: { id: string; token?: string }[] = [
+  { id: 'wall' },
+  { id: 'wall-cracked' },
+  { id: 'wall-broken' },
+  { id: 'created-wall', token: 'created-wall' },
+  { id: 'column' },
+  { id: 'door', token: 'sealed-door' },
+  { id: 'portal' },
+  { id: 'rubble', token: 'destroyed-wall' },
 ];
 
-const TABLE_PIECES: { id: string; name: string; summary: string; model?: string; token?: string }[] = [
-  { id: 'table', name: 'Table', summary: 'Oak planks under warm lamp light.', model: 'table' },
-  { id: 'die', name: 'Die (d4)', summary: 'Thrown beside the roller for every die roll.', model: 'die' },
-  { id: 'life-dial', name: 'Life dial', summary: 'One per player; the pointer turns with life.', model: 'life-dial' },
-  { id: 'card-back', name: 'Card back', summary: 'Hidden cards.', token: 'card-back' },
-  { id: 'energy-token', name: 'Energy token', summary: 'Energy marker.', token: 'energy-token' },
-  { id: 'crack', name: 'Crack marker', summary: 'Cracks on walls and doors.', token: 'crack' },
-  { id: 'stun', name: 'Stun marker', summary: 'Stars over a stunned wizard.', token: 'stun' },
-  { id: 'wall-of-fire', name: 'Wall of Fire', summary: 'Flame overlay on a border.', token: 'wall-of-fire' },
+const TABLE_PIECES: { id: string; model?: string; token?: string }[] = [
+  { id: 'table', model: 'table' },
+  { id: 'die', model: 'die' },
+  { id: 'life-dial', model: 'life-dial' },
+  { id: 'card-back', token: 'card-back' },
+  { id: 'energy-token', token: 'energy-token' },
+  { id: 'crack', token: 'crack' },
+  { id: 'stun', token: 'stun' },
+  { id: 'wall-of-fire', token: 'wall-of-fire' },
 ];
 
 function effectForCard(cardId: string): string | undefined {
@@ -109,30 +111,30 @@ function effectForCard(cardId: string): string | undefined {
   return EFFECTS.find((e) => e.cards.includes(s))?.id;
 }
 
-let cache: LibEntry[] | null = null;
+let cache: { lang: string; entries: LibEntry[] } | null = null;
 
-/** Every library entry, in display order. */
+/** Every library entry, in display order, with text in the active language. */
 export function libraryEntries(): LibEntry[] {
-  if (cache) return cache;
+  if (cache?.lang === lang()) return cache.entries;
   const out: LibEntry[] = [];
   for (const c of ALL_CARDS) {
     const s = slug(c.id);
     const related: LibEntry['related'] = [];
-    if (c.type === 'item') related.push({ section: 'objects', id: `item-${s}`, label: 'Dropped item model' });
+    if (c.type === 'item') related.push({ section: 'objects', id: `item-${s}`, label: t('library.related.droppedItem') });
     const obj = OBJECTS.find((o) => o.cards.includes(s));
-    if (obj) related.push({ section: 'objects', id: obj.id, label: obj.name });
-    if (s === 'booby-trap') related.push({ section: 'objects', id: 'trap-booby-trap', label: 'Trap model' });
+    if (obj) related.push({ section: 'objects', id: obj.id, label: t(`library.entry.object.${obj.id}`) });
+    if (s === 'booby-trap') related.push({ section: 'objects', id: 'trap-booby-trap', label: t('library.related.trap') });
     const fx = effectForCard(c.id);
-    if (fx) related.push({ section: 'effects', id: fx, label: 'Spell effect' });
+    if (fx) related.push({ section: 'effects', id: fx, label: t('library.related.effect') });
     const form = Object.entries(FORM_CARDS).find(([, card]) => card === s)?.[0];
-    if (form) related.push({ section: 'wizards', id: `form-${form}`, label: 'Form model' });
+    if (form) related.push({ section: 'wizards', id: `form-${form}`, label: t('library.related.form') });
     const art = artFor('card', c.id);
     out.push({
       section: 'cards',
       id: c.id,
-      name: c.name,
-      group: c.school,
-      summary: c.text || `${c.type} card`,
+      name: cardName(c.id),
+      group: t(`school.${c.school}`),
+      summary: cardRulesText(c.id) || t(`library.summary.card.${c.type}`),
       preview: { type: 'image', src: `/${art?.image ?? c.images[0]}` },
       art: arts([art, artFor('illustration', c.illustration.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''))]),
       data: { ...c, implemented: !!IMPLS[implKey(c.id)] },
@@ -142,9 +144,9 @@ export function libraryEntries(): LibEntry[] {
   out.push({
     section: 'wizards',
     id: 'wizard',
-    name: 'Wizard',
-    group: 'Wizard',
-    summary: `Tabletop miniature in the player’s colour. ${CLIPS.length} animation states.`,
+    name: t('library.entry.wizard'),
+    group: t('library.group.wizard'),
+    summary: t('library.summary.wizard', { n: CLIPS.length }),
     preview: { type: 'piece', piece: 'wizard', model: 'wizard', clips: true },
     art: arts([model('wizard'), artFor('token', 'wizard')]),
     data: { clips: CLIPS },
@@ -155,39 +157,39 @@ export function libraryEntries(): LibEntry[] {
     out.push({
       section: 'wizards',
       id: `form-${f}`,
-      name: card?.name ?? title(f),
-      group: 'Transformed forms',
-      summary: card?.text ?? '',
+      name: card ? cardName(card.id) : title(f),
+      group: t('library.group.forms'),
+      summary: card ? cardRulesText(card.id) : '',
       preview: { type: 'piece', piece: `form-${f}`, model: `form-${f}`, clips: true },
       art: arts([model(`form-${f}`), artFor('token', `form-${f}`)]),
       data: { clips: CLIPS, card: card?.id },
-      related: card ? [{ section: 'cards', id: card.id, label: card.name }] : [],
+      related: card ? [cardLink(card)] : [],
     });
   }
   for (const o of OBJECTS)
     out.push({
       section: 'objects',
       id: o.id,
-      name: o.name,
-      group: o.id.startsWith('trap') ? 'Traps' : o.id === 'treasure' ? 'Treasure' : 'Created objects',
-      summary: o.summary,
+      name: t(`library.entry.object.${o.id}`),
+      group: t(o.id.startsWith('trap') ? 'library.group.traps' : o.id === 'treasure' ? 'library.group.treasure' : 'library.group.createdObjects'),
+      summary: t(`library.summary.object.${o.id}`),
       preview: { type: 'piece', piece: o.id, model: o.id },
       art: arts([model(o.id), o.token ? artFor('token', o.token) : undefined]),
       data: { kind: o.id },
-      related: o.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map((c) => ({ section: 'cards' as const, id: c.id, label: c.name }))),
+      related: o.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
     });
   for (const c of ALL_CARDS.filter((x) => x.type === 'item')) {
     const id = `item-${slug(c.id)}`;
     out.push({
       section: 'objects',
       id,
-      name: c.name,
-      group: 'Dropped items',
-      summary: `${c.name}, dropped on the board.`,
+      name: cardName(c.id),
+      group: t('library.group.droppedItems'),
+      summary: t('library.summary.droppedItem', { name: cardName(c.id) }),
       preview: { type: 'piece', piece: 'dropped-item', model: id },
       art: arts([model(id)]),
       data: { card: c.id, traits: c.traits },
-      related: [{ section: 'cards', id: c.id, label: c.name }],
+      related: [cardLink(c)],
     });
   }
   for (const s of SECTORS) {
@@ -195,9 +197,9 @@ export function libraryEntries(): LibEntry[] {
     out.push({
       section: 'boards',
       id: s.id,
-      name: `${title(s.color)} sector, side ${s.side}`,
-      group: 'Sector tiles',
-      summary: `Home ${s.home[0]},${s.home[1]} · ${s.hWalls.length + s.vWalls.length} wall segments · ${s.treasureStarts.length} treasure starts`,
+      name: t('library.entry.sector', { color: t(`library.color.${s.color}`), side: s.side }),
+      group: t('library.group.sectors'),
+      summary: t('library.summary.sector', { x: s.home[0], y: s.home[1], walls: s.hWalls.length + s.vWalls.length, treasures: s.treasureStarts.length }),
       preview: { type: 'image', src: `/${art?.image ?? s.image}` },
       art: arts([art]),
       data: s,
@@ -208,9 +210,9 @@ export function libraryEntries(): LibEntry[] {
     out.push({
       section: 'boards',
       id: `layout-${n}`,
-      name: `${n}-player layout`,
-      group: 'Layouts',
-      summary: n === 3 ? 'Three sectors plus portals linking the open edges.' : 'Four sectors in a square.',
+      name: t('library.entry.layout', { n }),
+      group: t('library.group.layouts'),
+      summary: t(`library.summary.layout.${n}`),
       preview: { type: 'layout', players: n },
       art: [],
       data: { players: n },
@@ -220,9 +222,9 @@ export function libraryEntries(): LibEntry[] {
     out.push({
       section: 'boards',
       id: p.id,
-      name: p.name,
-      group: '3D board pieces',
-      summary: p.summary,
+      name: t(`library.entry.board.${p.id}`),
+      group: t('library.group.boardPieces'),
+      summary: t(`library.summary.board.${p.id}`),
       preview: { type: 'piece', piece: p.id, model: p.id },
       art: arts([model(p.id), p.token ? artFor('token', p.token) : undefined]),
       data: { piece: p.id },
@@ -232,9 +234,9 @@ export function libraryEntries(): LibEntry[] {
     out.push({
       section: 'table',
       id: p.id,
-      name: p.name,
-      group: p.model ? 'Table' : 'Tokens',
-      summary: p.summary,
+      name: t(`library.entry.table.${p.id}`),
+      group: t(p.model ? 'library.group.table' : 'library.group.tokens'),
+      summary: t(`library.summary.table.${p.id}`),
       preview: p.model ? { type: 'piece', piece: p.id, model: p.model } : { type: 'piece', piece: p.id },
       art: arts([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined]),
       data: { piece: p.id },
@@ -244,15 +246,15 @@ export function libraryEntries(): LibEntry[] {
     out.push({
       section: 'effects',
       id: e.id,
-      name: e.name,
-      group: 'Spell effects',
-      summary: e.summary,
+      name: t(`library.entry.effect.${e.id}`),
+      group: t('library.group.effects'),
+      summary: t(`library.summary.effect.${e.id}`),
       preview: { type: 'effect', effect: e.id },
       art: arts((EFFECT_ART[e.id] ?? []).map((id) => artFor('fx', id))),
       data: { cards: e.cards },
-      related: e.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map((c) => ({ section: 'cards' as const, id: c.id, label: c.name }))),
+      related: e.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
     });
-  cache = out;
+  cache = { lang: lang(), entries: out };
   return out;
 }
 

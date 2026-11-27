@@ -1,4 +1,4 @@
-import { both, type Text } from './msg.js';
+import { ENGINE_MESSAGES, both, list, m, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
 import { ALL_CARDS, CARD_DEFS, COLORS, SECTORS, SELECTABLE_SCHOOLS } from './data.js';
 import { hashSeed, randomInt, shuffle } from './rng.js';
@@ -145,6 +145,6 @@ export function createGame(config: MatchConfig): GameState {
   for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
 
   s.turn.active = randomInt(s, n);
-  log(s, 'setup', `Schools: ${s.schools.join(', ')}. ${s.players[s.turn.active].name} goes first.`);
+  log(s, 'setup', m('log.setup', { schools: list(s.schools.map((x) => (ENGINE_MESSAGES[`school.${x}`] ? m(`school.${x}`) : x))), name: s.players[s.turn.active].name }));
   return s;
 }

@@ -20,15 +20,21 @@ import {
   isHome,
   endEffect,
 } from '../rules.js';
-import { cardName, log, player } from '../state.js';
+import { log, player } from '../state.js';
 import { registerChoice } from '../engine.js';
-import { english } from '../msg.js';
+import { both, card, english, list, m, type Msg, type Text } from '../msg.js';
 import { inRange, objectTargets, squareTargets, targetLabel as targetLabelFor, targetPos, wizardTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerState, Pos, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, v, waterAffects, wizardVariants } from './common.js';
 
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
 const DIR_NAME: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
+const dirMsg = (d: Dir) => m('attacks.dir', { d: DIR_NAME[d] });
+const cardOf = (s: GameState, cardId: string) => card(s.cards[cardId].defId);
+/** A variant with a message label. */
+const vm = (s: GameState, target: Target, label: Text, params?: Record<string, any>): Variant => ({ ...v(s, target, undefined, params), label });
+const option = (id: string, label: Msg) => ({ id, label: both(label).text, msg: label });
+const prompt = (msg: Msg) => ({ prompt: both(msg).text, promptMsg: msg });
 
 // --- simple damage attacks --------------------------------------------------
 
@@ -63,14 +69,14 @@ register('zot', {
       out.push(v(ctx.s, t, undefined, { mode: 'stun' }));
     }
     for (const t of objectTargets(ctx, 'los')) out.push(v(ctx.s, t, undefined, { mode: 'damage' }));
-    return out.map((x) => ({ ...x, label: `${x.params!.mode === 'stun' ? 'Stun' : 'Damage'} ${x.label}` }));
+    return out.map((x) => ({ ...x, label: m('attacks.zot.variant', { mode: x.params!.mode === 'stun' ? 'stun' : 'damage', target: x.label }) }));
   },
   resolve: (s, f) => {
     if (f.params.mode === 'stun' && f.target.kind === 'wizard') {
       if (lands(s, f, f.target.playerId)) {
         const t = player(s, f.target.playerId);
         t.stun += 2;
-        log(s, 'stun', `${t.name} is stunned for 2 turns.`, t.id);
+        log(s, 'stun', m('attacks.stunned2', { name: t.name }), t.id);
       }
       return;
     }
@@ -86,7 +92,7 @@ register('ka-bong', {
       const t = player(s, f.target.playerId);
       if (t.alive) {
         t.stun += 1;
-        log(s, 'stun', `${t.name} is stunned.`, t.id);
+        log(s, 'stun', m('attacks.stunned', { name: t.name }), t.id);
       }
     }
   },
@@ -96,20 +102,20 @@ register('fire-darts', {
   variants: (ctx) => {
     const single = owcTargets(ctx, 'los');
     // with 2+ darts and 2+ possible targets, the darts may be split between targets
-    return ctx.energy > 1 && single.length > 1 ? [...single, v(ctx.s, { kind: 'none' }, `Split ${ctx.energy} darts between targets`, { split: true })] : single;
+    return ctx.energy > 1 && single.length > 1 ? [...single, vm(ctx.s, { kind: 'none' }, m('attacks.fireDarts.split', { n: ctx.energy }), { split: true })] : single;
   },
   onCast: (s, f) => {
     if (!f.params.split) return;
     const ctx = { s, casterId: f.casterId, cardId: f.cardId, energy: f.energy, origin: f.origin, aroundCorner: !!f.mods.aroundCorner, boosted: true, def: null as any };
     const targets = owcTargets(ctx as CastCtx, 'los');
-    const options: { id: string; label: string }[] = [];
+    const options: { id: string; label: string; msg?: Msg }[] = [];
     targets.forEach((t, i) => {
-      for (let d = 1; d <= f.energy; d++) options.push({ id: `${i}#${d}`, label: `${t.label} (dart ${d})` });
+      for (let d = 1; d <= f.energy; d++) options.push(option(`${i}#${d}`, m('attacks.fireDarts.dart', { target: t.label, d })));
     });
     s.pending.push({
       kind: 'choice',
       playerId: f.casterId,
-      prompt: `Fire Darts: aim your ${f.energy} darts (several may hit the same target)`,
+      ...prompt(m('attacks.fireDarts.prompt', { card: cardOf(s, f.cardId), n: f.energy })),
       options,
       pick: f.energy,
       handler: 'fire-darts',
@@ -137,9 +143,15 @@ registerChoice('fire-darts', (s, d, ids) => {
   const targets = d.data.targets as Target[];
   f.mods.darts = ids.map((id) => targets[Number(id.split('#')[0])]);
   f.mods.targets = [...new Set(f.mods.darts.filter((t: Target) => t.kind === 'wizard').map((t: any) => t.playerId))];
-  const counts = new Map<string, number>();
-  for (const t of f.mods.darts as Target[]) counts.set(english(targetLabelFor(s, t)), (counts.get(english(targetLabelFor(s, t))) ?? 0) + 1);
-  log(s, 'cast', `Fire Darts fly: ${[...counts].map(([l, n]) => `${n} at ${l}`).join(', ')}.`, f.casterId);
+  const counts = new Map<string, { label: Text; n: number }>();
+  for (const t of f.mods.darts as Target[]) {
+    const label = targetLabelFor(s, t);
+    const c = counts.get(english(label)) ?? { label, n: 0 };
+    c.n++;
+    counts.set(english(label), c);
+  }
+  const at = [...counts.values()].map((c) => m('attacks.fireDarts.at', { n: c.n, target: c.label }));
+  log(s, 'cast', m('attacks.fireDarts.fly', { card: cardOf(s, f.cardId), list: list(at) }), f.casterId);
 });
 
 // --- curses -------------------------------------------------------------------
@@ -149,7 +161,7 @@ register('acid-bath', {
   resolve: (s, f) => {
     if (f.target.kind === 'wizard' && lands(s, f, f.target.playerId)) {
       createEffect(s, f);
-      log(s, 'curse', `${player(s, f.target.playerId).name} is drenched in acid.`, f.target.playerId);
+      log(s, 'curse', m('attacks.acid', { name: player(s, f.target.playerId).name }), f.target.playerId);
     }
   },
 });
@@ -159,7 +171,7 @@ register('slow-death', {
   resolve: (s, f) => {
     if (f.target.kind === 'wizard' && lands(s, f, f.target.playerId)) {
       createEffect(s, f, { tokens: null });
-      log(s, 'curse', `${player(s, f.target.playerId).name} is cursed with Slow Death.`, f.target.playerId);
+      log(s, 'curse', m('attacks.slowDeath', { name: player(s, f.target.playerId).name, card: cardOf(s, f.cardId) }), f.target.playerId);
     }
   },
 });
@@ -175,7 +187,7 @@ register('share-life', {
     const total = me.life + t.life;
     me.life = Math.min(20, Math.ceil(total / 2));
     t.life = Math.min(20, Math.floor(total / 2));
-    log(s, 'life', `${me.name} and ${t.name} share life (${me.life} / ${t.life}).`, me.id);
+    log(s, 'life', m('attacks.shareLife', { a: me.name, b: t.name, la: me.life, lb: t.life }), me.id);
   },
 });
 
@@ -188,11 +200,11 @@ register('brain-burn', {
     s.pending.push({
       kind: 'choice',
       playerId: t.id,
-      prompt: 'Brain Burn: discard cards before suffering damage equal to the cards you keep.',
+      ...prompt(m('attacks.brainBurn.prompt', { card: cardOf(s, f.cardId) })),
       options: [
-        { id: 'keep', label: `Keep everything (${t.hand.length + maint} damage)` },
-        { id: 'hand', label: `Discard your hand (${maint} damage)` },
-        { id: 'all', label: 'Discard hand and end maintained spells (0 damage)' },
+        option('keep', m('attacks.brainBurn.keep', { n: t.hand.length + maint })),
+        option('hand', m('attacks.brainBurn.hand', { n: maint })),
+        option('all', m('attacks.brainBurn.all')),
       ],
       handler: 'brain-burn',
       data: { casterId: f.casterId, reduce: f.reduce[t.id] ?? 0 },
@@ -211,7 +223,7 @@ registerChoice('brain-burn', (s, d, [opt]) => {
   }
   const count = t.hand.length + s.effects.filter((e) => e.casterId === t.id && e.maintained).length;
   const dmg = count - (d.data.reduce ?? 0);
-  log(s, 'brain-burn', `${t.name}'s mind burns.`, t.id);
+  log(s, 'brain-burn', m('attacks.brainBurn.log', { name: t.name }), t.id);
   if (dmg > 0) damageWizard(s, t.id, dmg, { magical: true, sourceId: d.data.casterId, isAttack: true });
 });
 
@@ -224,8 +236,8 @@ register('thought-steal', {
     s.pending.push({
       kind: 'choice',
       playerId: f.casterId,
-      prompt: `Thought Steal: take up to 2 cards from ${t.name}'s hand.`,
-      options: t.hand.map((c) => ({ id: c, label: cardName(s, c) })),
+      ...prompt(m('attacks.thoughtSteal.prompt', { card: cardOf(s, f.cardId), name: t.name })),
+      options: t.hand.map((c) => option(c, cardOf(s, c))),
       pick: Math.min(2, t.hand.length),
       min: 0,
       handler: 'thought-steal',
@@ -244,7 +256,7 @@ registerChoice('thought-steal', (s, d, ids) => {
       me.hand.push(c);
     }
   }
-  log(s, 'steal', `${me.name} steals ${ids.length} card(s) from ${t.name}.`, me.id);
+  log(s, 'steal', m('attacks.steal', { name: me.name, n: ids.length, from: t.name }), me.id);
   requireHandLimit(s, me);
 });
 
@@ -254,8 +266,8 @@ register('drop-object', {
     for (const t of wizardTargets(ctx, 'los', { attack: true })) {
       if (t.kind !== 'wizard') continue;
       const w = player(ctx.s, t.playerId);
-      if (w.treasure) out.push(v(ctx.s, t, `${w.name}: drop treasure`, { treasure: true }));
-      for (const c of w.items) out.push(v(ctx.s, t, `${w.name}: drop ${cardName(ctx.s, c)}`, { item: c }));
+      if (w.treasure) out.push(vm(ctx.s, t, m('attacks.dropTreasure', { name: w.name }), { treasure: true }));
+      for (const c of w.items) out.push(vm(ctx.s, t, m('attacks.dropItem', { name: w.name, card: cardOf(ctx.s, c) }), { item: c }));
     }
     return out;
   },
@@ -273,7 +285,7 @@ register('yoink', {
     for (const t of wizardTargets(ctx, 'los', { attack: true })) {
       if (t.kind !== 'wizard') continue;
       const w = player(ctx.s, t.playerId);
-      for (const c of w.items) out.push(v(ctx.s, t, `${w.name}: take ${cardName(ctx.s, c)}`, { item: c }));
+      for (const c of w.items) out.push(vm(ctx.s, t, m('attacks.takeItem', { name: w.name, card: cardOf(ctx.s, c) }), { item: c }));
     }
     return out;
   },
@@ -286,7 +298,7 @@ register('yoink', {
     t.items.splice(i, 1);
     const me = player(s, f.casterId);
     gainItem(s, me, c, false);
-    log(s, 'yoink', `${me.name} yoinks ${cardName(s, c)} from ${t.name}.`, me.id);
+    log(s, 'yoink', m('attacks.yoink', { name: me.name, card: cardOf(s, c), from: t.name }), me.id);
     requireHandLimit(s, me);
   },
 });
@@ -300,7 +312,7 @@ register('psychic-storm', {
     if (f.target.kind !== 'square') return;
     const c = f.target.pos;
     const squares = [c, ...DIRS.map((d) => ({ x: c.x + DELTA[d].x, y: c.y + DELTA[d].y }))].filter((p) => onBoard(s.board, p));
-    log(s, 'storm', 'A psychic storm howls!', f.casterId);
+    log(s, 'storm', m('attacks.storm'), f.casterId);
     for (const q of squares) for (const w of wizardsAt(s, q)) hitWizard(s, f, w.id, f.energy, { unevadable: true });
   },
 });
@@ -354,7 +366,7 @@ function lightningPath(s: GameState, from: Pos, dir: Dir, n: number, crossed?: s
 
 register('lightning-bolt', {
   area: true,
-  variants: (ctx) => DIRS.map((d) => v(ctx.s, { kind: 'none' }, `Shoot ${DIR_NAME[d]}`, { dir: d })),
+  variants: (ctx) => DIRS.map((d) => vm(ctx.s, { kind: 'none' }, m('attacks.shoot', { dir: dirMsg(d) }), { dir: d })),
   resolve: (s, f) => {
     const path = lightningPath(s, f.origin, f.params.dir, f.energy);
     const stunned = new Set<string>();
@@ -368,7 +380,7 @@ register('lightning-bolt', {
       const w = player(s, id);
       if (w.alive) {
         w.stun += 1;
-        log(s, 'stun', `${w.name} is stunned by the lightning.`, id);
+        log(s, 'stun', m('attacks.lightningStun', { name: w.name }), id);
       }
     }
   },
@@ -409,7 +421,7 @@ register('mental-force', {
       const w = player(ctx.s, t.playerId);
       for (const [k, path] of reachable(ctx.s, w, ctx.energy + 3)) {
         if (!path.length) continue;
-        out.push(v(ctx.s, t, `Push ${w.name} to ${k}`, { path }));
+        out.push(vm(ctx.s, t, m('attacks.push', { name: w.name, pos: k }), { path }));
       }
     }
     return out;
@@ -420,7 +432,7 @@ register('mental-force', {
     for (const d of f.params.path as Dir[]) {
       if (!w.alive || !moveOne(s, w, d, { forced: true })) break;
     }
-    log(s, 'move', `${w.name} is forced to move.`, w.id);
+    log(s, 'move', m('attacks.forced', { name: w.name }), w.id);
   },
 });
 
@@ -433,7 +445,7 @@ register('swap', {
     const a = me.pos;
     me.pos = t.pos;
     t.pos = a;
-    log(s, 'swap', `${me.name} swaps places with ${t.name}.`, me.id);
+    log(s, 'swap', m('attacks.swap', { name: me.name, with: t.name }), me.id);
     s.turn.flags.noMove = true;
     enterSquare(s, me, t.pos);
     enterSquare(s, t, me.pos);
@@ -482,11 +494,11 @@ register('waterbolt', {
   variants: (ctx) => {
     const out: Variant[] = [];
     const me = player(ctx.s, ctx.casterId);
-    out.push(v(ctx.s, { kind: 'wizard', playerId: me.id }, 'Douse yourself', { damage: 0, self: true }));
+    out.push(vm(ctx.s, { kind: 'wizard', playerId: me.id }, m('attacks.douse'), { damage: 0, self: true }));
     for (const t of wizardTargets(ctx, 'los', { attack: true })) {
       if (t.kind !== 'wizard') continue;
       const w = player(ctx.s, t.playerId);
-      out.push(v(ctx.s, t, `${w.name}: ${ctx.energy} damage`, { damage: ctx.energy }));
+      out.push(vm(ctx.s, t, m('attacks.water.damage', { name: w.name, n: ctx.energy }), { damage: ctx.energy }));
       const kb = DIRS.filter((d) => {
         if (samePos(w.pos, ctx.origin)) return true;
         const dx = w.pos.x - ctx.origin.x;
@@ -495,9 +507,9 @@ register('waterbolt', {
         return d === away;
       });
       for (const d of kb) {
-        out.push(v(ctx.s, t, `${w.name}: knock back ${ctx.energy} ${DIR_NAME[d]}`, { damage: 0, dir: d }));
+        out.push(vm(ctx.s, t, m('attacks.water.knock', { name: w.name, n: ctx.energy, dir: dirMsg(d) }), { damage: 0, dir: d }));
         for (let k = 1; k < ctx.energy; k++)
-          out.push(v(ctx.s, t, `${w.name}: ${k} damage, knock back ${ctx.energy - k} ${DIR_NAME[d]}`, { damage: k, dir: d }));
+          out.push(vm(ctx.s, t, m('attacks.water.both', { name: w.name, k, n: ctx.energy - k, dir: dirMsg(d) }), { damage: k, dir: d }));
       }
     }
     for (const t of objectTargets(ctx, 'los')) out.push(v(ctx.s, t, undefined, { damage: ctx.energy }));
@@ -518,7 +530,7 @@ register('waterbolt', {
           if (!st || !moveOne(s, t, kd, { forced: true, noDoors: true })) break;
           kd = st.dir;
         }
-        log(s, 'move', `${t.name} is knocked back.`, t.id);
+        log(s, 'move', m('attacks.knockedBack', { name: t.name }), t.id);
       }
       return;
     }
@@ -557,7 +569,7 @@ register('heave-ho', {
     const t = s.treasures.find((x) => x.id === tid)!;
     t.carriedBy = null;
     t.pos = { ...land };
-    log(s, 'throw', `${me.name} heaves a treasure!`, me.id);
+    log(s, 'throw', m('attacks.heave', { name: me.name }), me.id);
     if (f.target.kind !== 'square') damageTarget(s, f, f.target, dist, { magical: false });
   },
 });

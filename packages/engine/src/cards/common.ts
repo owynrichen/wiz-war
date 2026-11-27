@@ -12,10 +12,11 @@ import {
   loseItemToDiscard,
 } from '../rules.js';
 import { cardDef, log, player } from '../state.js';
+import { card, m, type Text } from '../msg.js';
 import { objectTargets, targetLabel, wizardTargets } from '../targeting.js';
 import type { Effect, Frame, GameState, PlayerId, Pos, Range, Target } from '../types.js';
 
-export function v(s: GameState, target: Target, label?: string, params?: Record<string, any>): Variant {
+export function v(s: GameState, target: Target, label?: Text, params?: Record<string, any>): Variant {
   return { target, params, label: label ?? targetLabel(s, target) };
 }
 
@@ -25,7 +26,7 @@ export function owcTargets(ctx: CastCtx, range: Range, attack = true): Variant[]
 }
 
 export function wizardVariants(ctx: CastCtx, range: Range, opts: { self?: boolean; others?: boolean; attack?: boolean } = {}): Variant[] {
-  return wizardTargets(ctx, range, opts).map((t) => v(ctx.s, t, t.kind === 'wizard' && t.playerId === ctx.casterId ? 'yourself' : undefined));
+  return wizardTargets(ctx, range, opts).map((t) => v(ctx.s, t, t.kind === 'wizard' && t.playerId === ctx.casterId ? m('target.self') : undefined));
 }
 
 export interface DmgOpts extends HitOptions {
@@ -50,12 +51,12 @@ export function lands(s: GameState, f: Frame, pid: PlayerId, unevadable = false)
   if (f.isAttack && !unevadable) {
     const hom = effectsOn(s, pid, 'homunculus')[0];
     if (hom && f.kind !== 'punch') {
-      log(s, 'homunculus', `${t.name}'s Homunculus intercepts the spell!`, pid);
+      log(s, 'homunculus', m('common.homunculus', { name: t.name }), pid);
       return false;
     }
   }
   if (evades(s, f, pid, unevadable)) {
-    log(s, 'evade', `${t.name} evades the spell.`, pid);
+    log(s, 'evade', m('common.evades', { name: t.name }), pid);
     return false;
   }
   return true;
@@ -66,7 +67,7 @@ export function transform(s: GameState, f: Frame, pid: PlayerId, tokens?: number
   if (p.transformation) endEffect(s, p.transformation, 'replaced');
   const e = createEffect(s, f, { target: { kind: 'wizard', playerId: pid }, tokens });
   p.transformation = e.id;
-  log(s, 'transform', `${p.name} transforms (${cardDef(s, f.cardId).name}).`, pid);
+  log(s, 'transform', m('common.transforms', { name: p.name, card: card(cardDef(s, f.cardId).id) }), pid);
   adjustSpeed(s, p);
   return e;
 }
@@ -81,7 +82,7 @@ export function waterAffects(s: GameState, pid: PlayerId) {
   }
   for (const c of [...p.items]) {
     if (cardDef(s, c).traits.includes('Fire')) {
-      log(s, 'item', `${cardDef(s, c).name} is extinguished.`, pid);
+      log(s, 'item', m('common.extinguished', { card: card(cardDef(s, c).id) }), pid);
       loseItemToDiscard(s, p, c);
     }
   }

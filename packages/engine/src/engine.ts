@@ -1,4 +1,4 @@
-import { both, type Msg, type Text } from './msg.js';
+import { both, card, m, type Msg, type Text } from './msg.js';
 import { samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
@@ -79,14 +79,14 @@ export function spellEnergy(s: GameState, p: PlayerState, energyCardIds: string[
 }
 
 function validateEnergyCards(s: GameState, p: PlayerState, ids: string[], exclude: string[], allowTwo: boolean) {
-  if (ids.length > (allowTwo ? 2 : 1)) fail('Too many energy cards');
+  if (ids.length > (allowTwo ? 2 : 1)) fail(m('error.tooManyEnergy'));
   const seen = new Set<string>();
   for (const c of ids) {
-    if (seen.has(c)) fail('Duplicate energy card');
+    if (seen.has(c)) fail(m('error.duplicateEnergy'));
     seen.add(c);
-    if (!p.hand.includes(c)) fail('Energy card not in hand');
-    if (exclude.includes(c)) fail('Card used twice');
-    if (energyValueOf(s, p, c) === null) fail('Card has no energy value');
+    if (!p.hand.includes(c)) fail(m('error.energyNotInHand'));
+    if (exclude.includes(c)) fail(m('error.cardUsedTwice'));
+    if (energyValueOf(s, p, c) === null) fail(m('error.noEnergyValue'));
   }
 }
 
@@ -130,16 +130,16 @@ function modifierInfo(s: GameState, p: PlayerState, mods: Modifier[]) {
   let origin = p.pos;
   let around = false;
   let add = false;
-  for (const m of mods) {
-    if (!p.hand.includes(m.cardId)) fail('Modifier not in hand');
-    const k = keyOfCard(s, m.cardId);
-    if (!MODIFIER_KEYS.has(k)) fail('Not a modifier card');
+  for (const mod of mods) {
+    if (!p.hand.includes(mod.cardId)) fail(m('error.modifierNotInHand'));
+    const k = keyOfCard(s, mod.cardId);
+    if (!MODIFIER_KEYS.has(k)) fail(m('error.notModifier'));
     if (k === 'around-the-corner') around = true;
     if (k === 'add') add = true;
     if (k === 'astral-projection') {
-      if (!m.pos) fail('Astral Projection needs a square');
-      if (!astralSquares(s, p).some((q) => q.x === m.pos!.x && q.y === m.pos!.y)) fail('Astral Projection needs an empty square within 3');
-      origin = m.pos;
+      if (!mod.pos) fail(m('error.astralNeedsSquare'));
+      if (!astralSquares(s, p).some((q) => q.x === mod.pos!.x && q.y === mod.pos!.y)) fail(m('error.astralNeedsEmpty'));
+      origin = mod.pos;
     }
   }
   return { origin, around, add };
@@ -278,9 +278,9 @@ function resolveFrame(s: GameState, f: Frame) {
   s.stack = s.stack.filter((x) => x.id !== f.id);
   const caster = player(s, f.casterId);
   if (f.canceled) {
-    log(s, 'cancel', `${frameLabel(s, f)} is canceled.`, f.casterId);
+    log(s, 'cancel', m('log.cancel', { spell: frameLabel(s, f) }), f.casterId);
   } else if (!caster.alive && f.kind !== 'pickup') {
-    log(s, 'fizzle', `${frameLabel(s, f)} fizzles.`, f.casterId);
+    log(s, 'fizzle', m('log.fizzle', { spell: frameLabel(s, f) }), f.casterId);
   } else {
     // Wall of Earth raised in the attack's path stands while the attack resolves (immune to damage)
     const earth: { key: string; prev: Edge }[] = [];
@@ -300,7 +300,7 @@ function resolveFrame(s: GameState, f: Frame) {
       }
     } finally {
       for (const { key, prev } of earth) s.board.edges[key] = prev;
-      if (earth.length) log(s, 'block', 'The Wall of Earth collapses.');
+      if (earth.length) log(s, 'block', m('log.wallOfEarthCollapses'));
     }
   }
   // card disposal
@@ -360,7 +360,7 @@ export function advance(s: GameState) {
       }
       if (s.turn.flags.endMoveCast) {
         s.turn.phase = 'discardDraw';
-        log(s, 'phase', `${act.name} moves to Discard and Draw.`, act.id);
+        log(s, 'phase', m('log.toDiscardDraw', { name: act.name }), act.id);
       }
       return;
     }
@@ -389,7 +389,7 @@ export function checkWin(s: GameState) {
   const alive = alivePlayers(s);
   if (alive.length === 1) {
     s.winner = alive[0].id;
-    log(s, 'win', `${alive[0].name} is the last wizard standing and wins!`, alive[0].id);
+    log(s, 'win', m('log.lastStanding', { name: alive[0].name }), alive[0].id);
     return;
   }
   if (alive.length === 0) {
@@ -400,7 +400,7 @@ export function checkWin(s: GameState) {
   for (const p of order) {
     if (p.alive && victoryPoints(s, p) >= s.victoryPoints) {
       s.winner = p.id;
-      log(s, 'win', `${p.name} scores ${s.victoryPoints} victory points and wins!`, p.id);
+      log(s, 'win', m('log.victoryPoints', { name: p.name, n: s.victoryPoints }), p.id);
       return;
     }
   }
@@ -424,7 +424,7 @@ export function startTurn(s: GameState) {
   resetTurn(s);
   s.turn.number += 1;
   s.turnsTaken[p.id] = (s.turnsTaken[p.id] ?? 0) + 1;
-  log(s, 'turn', `${p.name}'s turn begins.`, p.id);
+  log(s, 'turn', m('log.turnBegins', { name: p.name }), p.id);
   // doors held open last turn swing shut at the start of the holder's next turn
   for (const e of Object.values(s.board.edges)) if (e.heldBy === p.id) delete e.heldBy;
   // 1. Time passes
@@ -435,7 +435,7 @@ export function startTurn(s: GameState) {
     if (implKey(e.defId) === 'acid-bath' && e.target.kind === 'wizard') {
       const t = player(s, e.target.playerId);
       if (t.alive) {
-        log(s, 'damage', `Acid burns ${t.name}.`, t.id);
+        log(s, 'damage', m('log.acidBurns', { name: t.name }), t.id);
         damageWizard(s, t.id, 2, { magical: true, sourceId: p.id, isAttack: false });
       }
     }
@@ -452,7 +452,7 @@ export function startTurn(s: GameState) {
   if (p.stun > 0) {
     p.stun -= 1;
     s.turn.stunned = true;
-    log(s, 'stun', `${p.name} is stunned this turn.`, p.id);
+    log(s, 'stun', m('log.stunned', { name: p.name }), p.id);
   }
   // tacks adjacent at start of turn may be collected
   s.turn.flags.tacksEligible = s.objects
@@ -506,12 +506,12 @@ export function evades(s: GameState, f: Frame, pid: PlayerId, unevadable = false
     if (form(s, t) === 'gnome-form') {
       const r = rollDie(s);
       ev = r <= 2;
-      log(s, 'roll', `${t.name} (gnome) rolls ${r}${ev ? ' and evades!' : '.'}`, pid, { value: r });
+      log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'gnome', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
     }
     if (!ev && effectsOn(s, pid, 'invisible').length) {
       const r = rollDie(s);
       ev = r >= 2;
-      log(s, 'roll', `${t.name} (invisible) rolls ${r}${ev ? ' and evades!' : '.'}`, pid, { value: r });
+      log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'invisible', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
     }
   }
   f.mods.evade[pid] = ev;
@@ -528,26 +528,26 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
   if (!t.alive) return 0;
   const unevadable = !!opts.unevadable;
   if ((opts.isAttack ?? f.isAttack) && form(s, t) === 'mist-body') {
-    log(s, 'mist', `The attack passes harmlessly through ${t.name}'s mist.`, pid);
+    log(s, 'mist', m('log.mist', { name: t.name }), pid);
     return 0;
   }
   // Homunculus intercepts LOS attacks that target its owner
   const hom = f.isAttack && frameIsLos(s, f) && frameTargets(f, pid) ? effectsOn(s, pid, 'homunculus')[0] : undefined;
   if (hom) {
     hom.data.life = (hom.data.life ?? hom.energy) - amount;
-    log(s, 'homunculus', `${t.name}'s Homunculus leaps into the path!`, pid);
+    log(s, 'homunculus', m('log.homunculus', { name: t.name }), pid);
     if (hom.data.life <= 0) endEffect(s, hom.id, 'destroyed');
     if (!unevadable) return 0;
   }
   if (evades(s, f, pid, unevadable)) {
-    log(s, 'evade', `${t.name} evades ${frameLabel(s, f)}.`, pid);
+    log(s, 'evade', m('log.evades', { name: t.name, spell: frameLabel(s, f) }), pid);
     return 0;
   }
   const red = f.reduce[pid] ?? 0;
   let dmg = amount - red;
   if (red) f.reduce[pid] = Math.max(0, red - amount);
   if (dmg <= 0) {
-    log(s, 'damage', `${t.name}'s shield absorbs the damage.`, pid);
+    log(s, 'damage', m('log.shieldAbsorbs', { name: t.name }), pid);
     return 0;
   }
   const casterPos = player(s, f.casterId).pos;
@@ -586,19 +586,19 @@ export function resolvePunch(s: GameState, f: Frame) {
     if (fm === 'big-man-form') dmg = 3;
     if (fm === 'werewolf-form') {
       dmg = rollDie(s);
-      log(s, 'roll', `${p.name} the werewolf rolls ${dmg}.`, p.id, { value: dmg });
+      log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
     for (const c of p.items) {
       if (keyOfCard(s, c) === 'mightstone') {
         const r = rollDie(s);
-        log(s, 'roll', `Mightstone adds ${r}.`, p.id, { value: r });
+        log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
         dmg += r;
       }
     }
     if (effectsOn(s, p.id, 'strength').length) dmg *= 2;
-    log(s, 'punch', `${p.name} punches ${t.name}.`, p.id);
+    log(s, 'punch', m('log.punches', { name: p.name, other: t.name }), p.id);
     if (evades(s, f, tid)) {
-      log(s, 'evade', `${t.name} evades the punch.`, tid);
+      log(s, 'evade', m('log.evadesPunch', { name: t.name }), tid);
       continue;
     }
     hitWizard(s, f, tid, dmg, { magical: false });
@@ -612,23 +612,23 @@ export function resolvePunch(s: GameState, f: Frame) {
 // ---------------------------------------------------------------------------
 
 function requireActiveMoveCast(s: GameState, pid: PlayerId) {
-  if (s.pending.length) fail('Waiting for a decision');
-  if (s.stack.length) fail('Resolving spells');
-  if (activePlayer(s).id !== pid) fail('Not your turn');
-  if (s.turn.phase !== 'moveCast') fail('Not in Move and Cast phase');
+  if (s.pending.length) fail(m('error.waitingDecision'));
+  if (s.stack.length) fail(m('error.resolvingSpells'));
+  if (activePlayer(s).id !== pid) fail(m('error.notYourTurn'));
+  if (s.turn.phase !== 'moveCast') fail(m('error.notMoveCast'));
 }
 
 function matchVariant(variants: Variant[], target: Target, params?: Record<string, any>): Variant {
   const key = variantKey({ target, params });
   const v = variants.find((x) => variantKey(x) === key);
-  if (!v) fail('Illegal target or options');
+  if (!v) fail(m('error.illegalTarget'));
   return v;
 }
 
 function removeFromHand(p: PlayerState, ids: string[]) {
   for (const c of ids) {
     const i = p.hand.indexOf(c);
-    if (i < 0) fail('Card not in hand');
+    if (i < 0) fail(m('error.cardNotInHand'));
     p.hand.splice(i, 1);
   }
 }
@@ -640,20 +640,20 @@ function markAttack(s: GameState, p: PlayerState) {
 }
 
 function doMove(s: GameState, p: PlayerState, dir: Dir) {
-  if (s.turn.movement < 1) fail('No movement points left');
-  if (s.turn.stunned && s.turn.attacked && !(effectsOn(s, p.id, 'adrenaline').length && s.turn.attacks < 2)) fail('Stunned wizards cannot move after attacking');
-  if (s.turn.flags.noMove) fail('You may not move again this turn');
+  if (s.turn.movement < 1) fail(m('error.noMovement'));
+  if (s.turn.stunned && s.turn.attacked && !(effectsOn(s, p.id, 'adrenaline').length && s.turn.attacks < 2)) fail(m('error.stunnedNoMove'));
+  if (s.turn.flags.noMove) fail(m('error.noMoreMoves'));
   let d = dir;
   if (objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body') {
     d = randomDir(s);
-    log(s, 'dust', `${p.name} stumbles through the dust (${d}).`, p.id);
+    log(s, 'dust', m('log.dustStumble', { name: p.name, dir: d }), p.id);
     if (!checkStep(s, p, d).ok) {
       s.turn.movement -= 1;
       s.turn.moved = true;
-      log(s, 'dust', `${p.name} bumps into something.`, p.id);
+      log(s, 'dust', m('log.dustBump', { name: p.name }), p.id);
       return;
     }
-  } else if (!checkStep(s, p, d).ok) fail(`Cannot move ${dir}: ${checkStep(s, p, d).reason}`);
+  } else if (!checkStep(s, p, d).ok) fail(m('error.cannotMove', { dir, reason: (checkStep(s, p, d).reason ?? '').replace(/ /g, '-') }));
   s.turn.movement -= 1;
   s.turn.moved = true;
   if (s.turn.stunned && !s.turn.stunChoice) s.turn.stunChoice = 'move';
@@ -680,7 +680,7 @@ export function takeTreasure(s: GameState, p: PlayerState, tid: string) {
   t.carriedBy = p.id;
   t.pos = null;
   p.treasure = tid;
-  log(s, 'pickup', `${p.name} picks up ${t.ownerId === p.id ? 'their own' : `${player(s, t.ownerId).name}'s`} treasure.`, p.id);
+  log(s, 'pickup', m('log.pickUpTreasure', { name: p.name, own: t.ownerId === p.id ? 'yes' : 'no', owner: player(s, t.ownerId).name }), p.id);
 }
 
 /** Extra Arms: everything that could be picked up here for a single movement point. */
@@ -691,18 +691,18 @@ export function extraArmsLoot(s: GameState, p: PlayerState) {
 }
 
 function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pickUp' }>) {
-  if (globalEffect(s, 'gravity')) fail('Gravity prevents picking things up');
+  if (globalEffect(s, 'gravity')) fail(m('error.gravity'));
   if (a.all) {
-    if (!effectsOn(s, p.id, 'extra-arms').length) fail('Only Extra Arms can pick up everything at once');
-    if (s.turn.movement < 1) fail('No movement points left');
+    if (!effectsOn(s, p.id, 'extra-arms').length) fail(m('error.onlyExtraArms'));
+    if (s.turn.movement < 1) fail(m('error.noMovement'));
     const { items, treasure } = extraArmsLoot(s, p);
-    if (!items.length && !treasure) fail('Nothing to pick up');
+    if (!items.length && !treasure) fail(m('error.nothingToPickUp'));
     s.turn.movement -= 1;
     for (const o of items) {
       s.objects = s.objects.filter((x) => x.id !== o.id);
       gainItem(s, p, o.cardId!, false);
     }
-    log(s, 'pickup', `${p.name}'s extra arms scoop up ${items.length} item(s)${treasure ? ' and a treasure' : ''}.`, p.id);
+    log(s, 'pickup', m('log.extraArms', { name: p.name, n: items.length, treasure: treasure ? 'yes' : 'no' }), p.id);
     if (s.options?.heavyItems && items.length) s.turn.flags.endMoveCast = true;
     if (treasure) {
       takeTreasure(s, p, treasure.id);
@@ -713,14 +713,14 @@ function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pick
   }
   if (a.treasureId) {
     const t = treasuresAt(s, p.pos).find((x) => x.id === a.treasureId);
-    if (!t) fail('No such treasure here');
-    if (!canPickUpTreasure(s, p)) fail('Cannot pick up a treasure now');
-    if (treasureGlued(s, t.id)) fail('Treasure is glued in place');
+    if (!t) fail(m('error.noSuchTreasure'));
+    if (!canPickUpTreasure(s, p)) fail(m('error.cannotPickUpTreasure'));
+    if (treasureGlued(s, t.id)) fail(m('error.treasureGlued'));
     const fm = form(s, p);
     const extraArms = effectsOn(s, p.id, 'extra-arms').length > 0;
     const costs = fm === 'golem-form' || extraArms;
     if (costs) {
-      if (s.turn.movement < 1) fail('No movement points left');
+      if (s.turn.movement < 1) fail(m('error.noMovement'));
       s.turn.movement -= 1;
     }
     takeTreasure(s, p, t.id);
@@ -730,25 +730,25 @@ function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pick
     pushFrame(s, f);
     return;
   }
-  if (!a.objectId) fail('Nothing to pick up');
+  if (!a.objectId) fail(m('error.nothingToPickUp'));
   const o = s.objects.find((x) => x.id === a.objectId);
-  if (!o) fail('No such object');
+  if (!o) fail(m('error.noSuchObject'));
   if (o.kind === 'tacks') {
     const elig: string[] = s.turn.flags.tacksEligible ?? [];
-    if (!elig.includes(o.id) || s.turn.moved || s.turn.attacked || s.turn.flags.acted) fail('Tacks can only be gathered as your whole Move and Cast phase');
+    if (!elig.includes(o.id) || s.turn.moved || s.turn.attacked || s.turn.flags.acted) fail(m('error.tacksWholePhase'));
     s.objects = s.objects.filter((x) => x.id !== o.id);
     gainItem(s, p, o.cardId!, false);
-    log(s, 'pickup', `${p.name} gathers up the tacks.`, p.id);
+    log(s, 'pickup', m('log.gatherTacks', { name: p.name }), p.id);
     s.turn.flags.endMoveCast = true;
     requireHandLimit(s, p);
     return;
   }
-  if (o.kind !== 'item' || !samePos(o.pos, p.pos)) fail('Cannot pick that up');
-  if (objectGlued(s, o.id)) fail('Object is glued in place');
-  if (s.turn.movement < 1) fail('No movement points left');
+  if (o.kind !== 'item' || !samePos(o.pos, p.pos)) fail(m('error.cannotPickThatUp'));
+  if (objectGlued(s, o.id)) fail(m('error.objectGlued'));
+  if (s.turn.movement < 1) fail(m('error.noMovement'));
   s.turn.movement -= 1;
   s.objects = s.objects.filter((x) => x.id !== o.id);
-  log(s, 'pickup', `${p.name} picks up ${cardName(s, o.cardId!)}.`, p.id);
+  log(s, 'pickup', m('log.pickUp', { name: p.name, card: card(s.cards[o.cardId!].defId) }), p.id);
   gainItem(s, p, o.cardId!, false);
   requireHandLimit(s, p);
   if (s.options?.heavyItems) s.turn.flags.endMoveCast = true;
@@ -761,32 +761,32 @@ export function applyAction(state: GameState, env: ActionEnvelope): GameState {
 }
 
 export function applyActionMut(s: GameState, env: ActionEnvelope) {
-  if (s.winner) fail('The game is over');
+  if (s.winner) fail(m('error.gameOver'));
   const p = player(s, env.playerId);
   const a = env.action;
   if (a.type === 'concede') {
-    if (!p.alive) fail('Already eliminated');
-    log(s, 'concede', `${p.name} concedes.`, p.id);
+    if (!p.alive) fail(m('error.alreadyEliminated'));
+    log(s, 'concede', m('log.concedes', { name: p.name }), p.id);
     killWizard(s, p.id, null);
     if (activePlayer(s).id === p.id) s.turn.flags.endTurn = true;
     advance(s);
     return;
   }
-  if (!p.alive) fail('You have been eliminated');
+  if (!p.alive) fail(m('error.eliminated'));
 
   // Pending decisions take priority
   const pend = s.pending[0];
   if (pend) {
-    if (pend.playerId !== p.id) fail('Waiting for another player');
+    if (pend.playerId !== p.id) fail(m('error.waitingOther'));
     if (pend.kind === 'respond') {
-      if (a.type !== 'respond') fail('Respond to the spell first');
+      if (a.type !== 'respond') fail(m('error.respondFirst'));
       handleRespond(s, p, pend.frameId, a);
     } else if (pend.kind === 'discardToLimit') {
-      if (a.type !== 'discard') fail('Discard down to your hand limit');
-      if (a.cardIds.length !== pend.count) fail(`Discard exactly ${pend.count} card(s)`);
+      if (a.type !== 'discard') fail(m('error.discardToLimit'));
+      if (a.cardIds.length !== pend.count) fail(m('error.discardExactly', { n: pend.count }));
       removeFromHand(p, a.cardIds);
       s.discard.push(...a.cardIds);
-      log(s, 'discard', `${p.name} discards ${a.cardIds.length} card(s).`, p.id);
+      log(s, 'discard', m('log.discards', { name: p.name, n: a.cardIds.length }), p.id);
       s.pending.shift();
       // if still over limit (items/maintained), shed maintained spells, then items
       while (handCount(s, p) > handLimit(s, p)) {
@@ -800,13 +800,13 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
         else break;
       }
     } else if (pend.kind === 'choice') {
-      if (a.type !== 'choose') fail('Make a choice first');
+      if (a.type !== 'choose') fail(m('error.chooseFirst'));
       const pick = pend.pick ?? 1;
       const min = pend.min ?? pick;
       const ids = a.optionIds;
-      if (ids.length < min || ids.length > pick) fail(`Choose ${min === pick ? pick : `${min}-${pick}`} option(s)`);
-      if (new Set(ids).size !== ids.length) fail('Duplicate choices');
-      for (const id of ids) if (!pend.options.some((o) => o.id === id)) fail('Invalid choice');
+      if (ids.length < min || ids.length > pick) fail(m('error.chooseCount', { range: min === pick ? pick : `${min}-${pick}` }));
+      if (new Set(ids).size !== ids.length) fail(m('error.duplicateChoices'));
+      for (const id of ids) if (!pend.options.some((o) => o.id === id)) fail(m('error.invalidChoice'));
       s.pending.shift();
       const h = CHOICE_HANDLERS[pend.handler];
       if (!h) throw new Error(`No handler ${pend.handler}`);
@@ -823,15 +823,15 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       break;
     case 'boost': {
       requireActiveMoveCast(s, p.id);
-      if (s.turn.boostUsed) fail('Speed boost already used this turn');
-      if (!p.hand.includes(a.cardId)) fail('Card not in hand');
+      if (s.turn.boostUsed) fail(m('error.boostUsed'));
+      if (!p.hand.includes(a.cardId)) fail(m('error.cardNotInHand'));
       const v = energyValueOf(s, p, a.cardId);
-      if (v === null) fail('Card has no energy value');
+      if (v === null) fail(m('error.noEnergyValue'));
       removeFromHand(p, [a.cardId]);
       s.discard.push(a.cardId);
       s.turn.boostUsed = true;
       s.turn.movement += v;
-      log(s, 'boost', `${p.name} boosts speed by ${v}.`, p.id);
+      log(s, 'boost', m('log.boost', { name: p.name, n: v }), p.id);
       break;
     }
     case 'pickUp':
@@ -842,20 +842,20 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     case 'drop': {
       requireActiveMoveCast(s, p.id);
       if (a.treasure) {
-        if (!p.treasure) fail('Not carrying a treasure');
+        if (!p.treasure) fail(m('error.noTreasure'));
         dropTreasure(s, p);
       } else {
-        if (!a.cardId || !p.items.includes(a.cardId)) fail('Not carrying that item');
+        if (!a.cardId || !p.items.includes(a.cardId)) fail(m('error.noSuchItem'));
         dropItem(s, p, a.cardId);
       }
       break;
     }
     case 'punch': {
       requireActiveMoveCast(s, p.id);
-      if (!canAttackNow(s, p)) fail('You cannot attack now');
-      if (a.target.kind !== 'wizard') fail('Punch a wizard');
+      if (!canAttackNow(s, p)) fail(m('error.cannotAttack'));
+      if (a.target.kind !== 'wizard') fail(m('error.punchWizard'));
       const tid = a.target.playerId;
-      if (!punchTargets(s, p).some((t) => t.id === tid)) fail('Target not in reach');
+      if (!punchTargets(s, p).some((t) => t.id === tid)) fail(m('error.notInReach'));
       markAttack(s, p);
       const f = newFrame(s, { kind: 'punch', casterId: p.id, target: a.target, isAttack: true });
       if (effectsOn(s, p.id, 'extra-arms').length) f.mods.targets = punchTargets(s, p).map((x) => x.id);
@@ -866,11 +866,11 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     case 'cast': {
       requireActiveMoveCast(s, p.id);
       const def = cardDef(s, a.cardId);
-      if (!p.hand.includes(a.cardId)) fail('Card not in hand');
+      if (!p.hand.includes(a.cardId)) fail(m('error.cardNotInHand'));
       if (def.type === 'item') {
         if (castRestricted(s, p, a.cardId, false)) fail(castRestricted(s, p, a.cardId, false)!);
         removeFromHand(p, [a.cardId]);
-        log(s, 'item', `${p.name} readies ${def.name}.`, p.id);
+        log(s, 'item', m('log.readies', { name: p.name, card: card(def.id) }), p.id);
         gainItem(s, p, a.cardId, true);
         requireHandLimit(s, p);
         break;
@@ -900,7 +900,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (impl.area) f.mods.area = true;
       removeFromHand(p, [a.cardId, ...energyIds, ...f.modifierCardIds]);
       if (f.isAttack) markAttack(s, p);
-      log(s, 'cast', `${p.name} casts ${def.name}${energyIds.length ? ` (energy ${energy})` : ''}${v.target.kind !== 'none' && v.target.kind !== 'self' ? ` at ${targetLabel(s, v.target)}` : ''}.`, p.id, { cardId: a.cardId, defId: def.id, target: v.target });
+      log(s, 'cast', m('log.casts', { name: p.name, card: card(def.id), energy: energyIds.length ? m('log.castEnergy', { n: energy }) : '', target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.castAt', { target: targetLabel(s, v.target) }) : '' }), p.id, { cardId: a.cardId, defId: def.id, target: v.target });
       pushFrame(s, f);
       // choices made as the spell is cast are settled before the response window opens
       impl.onCast?.(s, f);
@@ -927,17 +927,17 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       f.isAttack = impl.useIsAttack ? impl.useIsAttack(f) : false;
       removeFromHand(p, energyIds);
       if (f.isAttack) markAttack(s, p);
-      log(s, 'use', `${p.name} uses ${def.name}${v.target.kind !== 'none' && v.target.kind !== 'self' ? ` on ${targetLabel(s, v.target)}` : ''}.`, p.id, { defId: def.id, target: v.target });
+      log(s, 'use', m('log.uses', { name: p.name, card: card(def.id), target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.useOn', { target: targetLabel(s, v.target) }) : '' }), p.id, { defId: def.id, target: v.target });
       pushFrame(s, f);
       s.turn.flags.acted = true;
       break;
     }
     case 'endEffect': {
-      if (s.pending.length || s.stack.length) fail('Resolving spells');
-      if (activePlayer(s).id !== p.id) fail('Not your turn');
+      if (s.pending.length || s.stack.length) fail(m('error.resolvingSpells'));
+      if (activePlayer(s).id !== p.id) fail(m('error.notYourTurn'));
       const e = s.effects.find((x) => x.id === a.effectId);
-      if (!e || e.casterId !== p.id) fail('Not your spell');
-      if (s.options?.permanentCreations && cardDef(s, e.cardId).traits.includes('Creation')) fail('Permanent Creations: created objects cannot be ended');
+      if (!e || e.casterId !== p.id) fail(m('error.notYourSpell'));
+      if (s.options?.permanentCreations && cardDef(s, e.cardId).traits.includes('Creation')) fail(m('error.permanentCreations'));
       endEffect(s, e.id, 'ended by caster');
       break;
     }
@@ -948,37 +948,37 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     case 'holdDoor': {
       requireActiveMoveCast(s, p.id);
       const e = s.board.edges[a.key];
-      if (!e || !canHoldDoor(s, p, e)) fail('You cannot hold that door');
+      if (!e || !canHoldDoor(s, p, e)) fail(m('error.cannotHoldDoor'));
       if (a.hold) {
         e.heldBy = p.id;
-        log(s, 'door', `${p.name} holds the door open.`, p.id);
+        log(s, 'door', m('log.holdsDoor', { name: p.name }), p.id);
       } else {
-        if (e.heldBy !== p.id) fail('You are not holding that door');
+        if (e.heldBy !== p.id) fail(m('error.notHoldingDoor'));
         delete e.heldBy;
-        log(s, 'door', `${p.name} lets the door swing shut.`, p.id);
+        log(s, 'door', m('log.releasesDoor', { name: p.name }), p.id);
       }
       break;
     }
     case 'discard': {
-      if (activePlayer(s).id !== p.id || s.turn.phase !== 'discardDraw') fail('You can only discard during your Discard and Draw phase');
-      if (s.turn.flags.discarded) fail('Already discarded this turn');
+      if (activePlayer(s).id !== p.id || s.turn.phase !== 'discardDraw') fail(m('error.discardPhaseOnly'));
+      if (s.turn.flags.discarded) fail(m('error.alreadyDiscarded'));
       removeFromHand(p, a.cardIds);
       s.discard.push(...a.cardIds);
       s.turn.flags.discarded = true;
-      if (a.cardIds.length) log(s, 'discard', `${p.name} discards ${a.cardIds.length} card(s).`, p.id);
+      if (a.cardIds.length) log(s, 'discard', m('log.discards', { name: p.name, n: a.cardIds.length }), p.id);
       break;
     }
     case 'draw': {
-      if (activePlayer(s).id !== p.id || s.turn.phase !== 'discardDraw') fail('You can only draw during your Discard and Draw phase');
+      if (activePlayer(s).id !== p.id || s.turn.phase !== 'discardDraw') fail(m('error.drawPhaseOnly'));
       const max = maxDraw(s, p);
-      if (a.count < 0 || a.count > max) fail(`You may draw up to ${max} card(s)`);
+      if (a.count < 0 || a.count > max) fail(m('error.drawUpTo', { n: max }));
       drawCards(s, p, a.count);
       s.turn.drew = true;
       break;
     }
     case 'respond':
     case 'choose':
-      fail('Nothing to respond to');
+      fail(m('error.nothingToRespond'));
   }
   advance(s);
 }
@@ -993,17 +993,17 @@ export function drawCards(s: GameState, p: PlayerState, n: number) {
     if (!s.deck.length) {
       if (!s.discard.length) break;
       s.deck = shuffleDiscard(s);
-      log(s, 'shuffle', 'The discard pile is shuffled into a new Magic deck.');
+      log(s, 'shuffle', m('log.reshuffle'));
     }
     p.hand.push(s.deck.pop()!);
     for (const e of effectsOn(s, p.id, 'slow-death')) {
       void e;
-      log(s, 'damage', `Slow Death gnaws at ${p.name}.`, p.id);
+      log(s, 'damage', m('log.slowDeath', { name: p.name }), p.id);
       damageWizard(s, p.id, 1, { magical: true, sourceId: null, isAttack: false });
       if (!p.alive) return;
     }
   }
-  if (n) log(s, 'draw', `${p.name} draws ${n} card(s).`, p.id);
+  if (n) log(s, 'draw', m('log.draws', { name: p.name, n }), p.id);
 }
 
 function shuffleDiscard(s: GameState): string[] {
@@ -1020,7 +1020,7 @@ function handleRespond(s: GameState, p: PlayerState, frameId: string, a: Extract
   const energyIds = a.energyCardIds ?? [];
   const opts = counterOptions(s, p.id, frame, energyIds);
   const opt = opts.find((o) => o.cardId === a.cardId);
-  if (!opt) fail('That card cannot respond to this');
+  if (!opt) fail(m('error.cannotRespond'));
   const v = matchVariant(opt.variants, a.target ?? { kind: 'none' }, a.params);
   const def = cardDef(s, a.cardId);
   if (!opt.fromItem) validateEnergyCards(s, p, energyIds, [a.cardId], false);
@@ -1042,7 +1042,7 @@ function handleRespond(s: GameState, p: PlayerState, frameId: string, a: Extract
   removeFromHand(p, energyIds);
   // the responder may respond again after this resolves
   frame.queue.unshift(p.id);
-  log(s, 'counter', `${p.name} responds with ${def.name}.`, p.id);
+  log(s, 'counter', m('log.respondsWith', { name: p.name, card: card(def.id) }), p.id);
   pushFrame(s, f);
 }
 

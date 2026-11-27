@@ -1,6 +1,6 @@
 import { DELTA, edgeKeyOf, isAdjacentSquare, manhattan, onBoard, posKey, samePos, sectorToBoard, SECTOR_SIZE, step } from '../board.js';
 import { adjustSpeed, drawCards, registerChoice, resolvePunch, takeTreasure, treasureGlued, objectGlued } from '../engine.js';
-import { register, type CastCtx, type Variant } from '../registry.js';
+import { implKey, register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie, shuffle } from '../rng.js';
 import {
   canCreateAt,
@@ -28,16 +28,16 @@ import {
   MOVE_BLOCKING_OBJECTS,
   wizardsAt,
 } from '../rules.js';
-import { cardDef, cardName, log, newId, player } from '../state.js';
+import { card, english, m, type Msg } from '../msg.js';
+import { cardDef, log, newId, player } from '../state.js';
 import { borderTargets, inRange, objectTargets, squareTargets, targetLabel, wizardTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerId, Pos, Target } from '../types.js';
 import { damageTarget, edgesBordering, otherSide, owcTargets, selfTarget, transform, v, waterAffects, wizardVariants } from './common.js';
 import { whenAttacked } from './counters.js';
 
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
-const DIR_NAME: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 
-const selfOnly = (ctx: CastCtx): Variant[] => [v(ctx.s, selfTarget(ctx), 'Yourself')];
+const selfOnly = (ctx: CastCtx): Variant[] => [v(ctx.s, selfTarget(ctx), m('neutral.yourself'))];
 
 // --- walls & doors ------------------------------------------------------------
 
@@ -46,7 +46,7 @@ const createWall = {
     borderTargets(ctx, 'los', (k) => {
       const e = ctx.s.board.edges[k];
       return e.kind === 'open' && !e.overlay;
-    }).map((t) => v(ctx.s, t, `Wall at ${(t as any).key}`)),
+    }).map((t) => v(ctx.s, t, m('neutral.wallAt', { key: (t as any).key }))),
   resolve: (s: GameState, f: Frame) => {
     if (f.target.kind !== 'edge') return;
     const key = f.target.key;
@@ -54,7 +54,7 @@ const createWall = {
     if (!e || e.kind !== 'open' || e.overlay) return;
     const eff = createEffect(s, f, { tokens: null });
     createEdge(s, key, 'wall', eff.id, { material: 'stone' });
-    log(s, 'create', 'A stone wall rises.', f.casterId);
+    log(s, 'create', m('neutral.stoneWall'), f.casterId);
   },
 };
 register('create-wall', createWall);
@@ -63,14 +63,14 @@ register('destroy-wall', {
   variants: (ctx) =>
     objectTargets(ctx, 'los')
       .filter((t) => t.kind === 'edge')
-      .map((t) => v(ctx.s, t, `Destroy ${targetLabel(ctx.s, t)} at ${(t as any).key}`)),
+      .map((t) => v(ctx.s, t, m('neutral.destroy', { target: targetLabel(ctx.s, t), key: (t as any).key }))),
   resolve: (s, f) => {
     if (f.target.kind !== 'edge') return;
     const key = f.target.key;
     const near = edgeAdjacentWizards(s, key);
     destroyEdge(s, key);
     for (const w of near) {
-      log(s, 'damage', `${w.name} is struck by flying rubble.`, w.id);
+      log(s, 'damage', m('neutral.rubble', { name: w.name }), w.id);
       damageWizard(s, w.id, 2, { magical: false, sourceId: f.casterId, isAttack: false });
     }
   },
@@ -83,12 +83,12 @@ register('wallivore', {
         const e = ctx.s.board.edges[k];
         return e.kind === 'wall' && e.maxCracks !== null && (!e.material || e.material === 'stone');
       })
-      .map((k) => v(ctx.s, { kind: 'edge', key: k }, `Eat wall at ${k}`)),
+      .map((k) => v(ctx.s, { kind: 'edge', key: k }, m('neutral.eatWall', { key: k }))),
   resolve: (s, f) => {
     if (f.target.kind !== 'edge') return;
     destroyEdge(s, f.target.key);
     healWizard(s, f.casterId, 2);
-    log(s, 'heal', `${player(s, f.casterId).name} devours the wall and gains 2 life.`, f.casterId);
+    log(s, 'heal', m('neutral.devours', { name: player(s, f.casterId).name }), f.casterId);
   },
 });
 
@@ -99,7 +99,7 @@ register('pass-through-wall', {
         const e = ctx.s.board.edges[k];
         return e.kind !== 'open' && otherSide(ctx.s, k, ctx.origin) !== null;
       })
-      .map((k) => v(ctx.s, { kind: 'edge', key: k }, `Pass through ${k}`)),
+      .map((k) => v(ctx.s, { kind: 'edge', key: k }, m('neutral.passThrough', { key: k }))),
   resolve: (s, f) => {
     if (f.target.kind !== 'edge') return;
     const me = player(s, f.casterId);
@@ -107,7 +107,7 @@ register('pass-through-wall', {
     if (!to || objectsAt(s, to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind))) return;
     const from = me.pos;
     me.pos = { ...to };
-    log(s, 'move', `${me.name} passes through the wall.`, me.id);
+    log(s, 'move', m('neutral.passesThrough', { name: me.name }), me.id);
     enterSquare(s, me, from);
   },
 });
@@ -117,26 +117,26 @@ register('create-door', {
     borderTargets(ctx, 'los', (k) => {
       const e = ctx.s.board.edges[k];
       return (e.kind === 'open' && !e.overlay) || (e.kind === 'wall' && e.maxCracks !== null && (!e.material || e.material === 'stone'));
-    }).map((t) => v(ctx.s, t, `Door at ${(t as any).key}`)),
+    }).map((t) => v(ctx.s, t, m('neutral.doorAt', { key: (t as any).key }))),
   resolve: (s, f) => {
     if (f.target.kind !== 'edge') return;
     const eff = createEffect(s, f, { tokens: null });
     createEdge(s, f.target.key, 'door', eff.id, { homeOf: f.casterId });
-    log(s, 'create', 'A door appears.', f.casterId);
+    log(s, 'create', m('neutral.doorAppears'), f.casterId);
   },
 });
 
 function doorTargets(ctx: CastCtx, filter: (k: string) => boolean = () => true): Variant[] {
   return edgesBordering(ctx.s, ctx.origin)
     .filter((k) => ctx.s.board.edges[k].kind === 'door' && filter(k))
-    .map((k) => v(ctx.s, { kind: 'edge', key: k }, `Door at ${k}`));
+    .map((k) => v(ctx.s, { kind: 'edge', key: k }, m('neutral.doorAt', { key: k })));
 }
 
 function unlock(s: GameState, key: string) {
   const e = s.board.edges[key];
   if (!e || e.kind !== 'door' || e.sealed) return;
   s.turn.flags.unlocked = [...(s.turn.flags.unlocked ?? []), key];
-  log(s, 'unlock', 'The door is unlocked.', s.players[s.turn.active].id);
+  log(s, 'unlock', m('neutral.unlocked'), s.players[s.turn.active].id);
 }
 
 register('pick-lock', {
@@ -164,7 +164,7 @@ register('seal-door', {
     const eff = createEffect(s, f, { tokens: null });
     e.sealed = true;
     e.sealedBy = eff.id;
-    log(s, 'seal', 'The door is sealed.', f.casterId);
+    log(s, 'seal', m('neutral.sealed'), f.casterId);
   },
 });
 
@@ -173,17 +173,17 @@ register('wall-of-fire', {
     borderTargets(ctx, 'los', (k) => {
       const e = ctx.s.board.edges[k];
       return e.kind === 'open' && !e.overlay;
-    }).map((t) => v(ctx.s, t, `Wall of Fire at ${(t as any).key}`)),
+    }).map((t) => v(ctx.s, t, m('neutral.wallOfFireAt', { key: (t as any).key }))),
   counterVariants: (ctx, f) =>
     !f.canceled && f.isSpell && f.casterId !== ctx.casterId && cardDef(ctx.s, f.cardId).traits.includes('Water')
-      ? [{ target: { kind: 'spell', frameId: f.id }, label: 'Cancel the Water spell' }]
+      ? [{ target: { kind: 'spell', frameId: f.id }, label: m('neutral.cancelWater') }]
       : [],
   resolve: (s, f) => {
     if (f.target.kind === 'spell') {
       const id = f.target.frameId;
       const t = s.stack.find((x) => x.id === id);
       if (t) t.canceled = true;
-      log(s, 'cancel', 'Fire and water cancel each other out.', f.casterId);
+      log(s, 'cancel', m('neutral.fireWater'), f.casterId);
       return;
     }
     if (f.target.kind !== 'edge') return;
@@ -192,27 +192,27 @@ register('wall-of-fire', {
     const eff = createEffect(s, f, { tokens: null });
     e.overlay = 'fire';
     e.overlayBy = eff.id;
-    log(s, 'create', 'A Wall of Fire roars to life.', f.casterId);
+    log(s, 'create', m('neutral.wallOfFire'), f.casterId);
   },
 });
 
 // --- creations in squares ---------------------------------------------------------
 
-function creation(kind: string, label: string) {
+function creation(kind: string) {
   return {
-    variants: (ctx: CastCtx) => squareTargets(ctx, 'los', (p) => canCreateAt(ctx.s, p)).map((t) => v(ctx.s, t, `${label} at ${posKey((t as any).pos)}`)),
+    variants: (ctx: CastCtx) => squareTargets(ctx, 'los', (p) => canCreateAt(ctx.s, p)).map((t) => v(ctx.s, t, m('neutral.creationAt', { kind, pos: posKey((t as any).pos) }))),
     resolve: (s: GameState, f: Frame) => {
       if (f.target.kind !== 'square' || !canCreateAt(s, f.target.pos)) return;
       const eff = createEffect(s, f, { tokens: null });
       s.objects.push({ id: newId(s, 'o'), kind, pos: { ...f.target.pos }, effectId: eff.id, ownerId: f.casterId, cracks: 0 });
-      log(s, 'create', `${label} appears.`, f.casterId);
+      log(s, 'create', m('neutral.creationAppears', { kind }), f.casterId);
     },
   };
 }
-register('rosebush', creation('rosebush', 'A Rosebush'));
-register('thornbush', creation('thornbush', 'A Thornbush'));
-register('stone-block', creation('stone-block', 'A Stone Block'));
-register('dust-cloud', creation('dust-cloud', 'A Dust Cloud'));
+register('rosebush', creation('rosebush'));
+register('thornbush', creation('thornbush'));
+register('stone-block', creation('stone-block'));
+register('dust-cloud', creation('dust-cloud'));
 
 function trapSquares(s: GameState): string[] {
   return Object.keys(s.board.squares).filter((k) => {
@@ -222,7 +222,7 @@ function trapSquares(s: GameState): string[] {
 }
 
 register('booby-trap', {
-  variants: (ctx) => (trapSquares(ctx.s).length ? [v(ctx.s, { kind: 'none' }, 'Place 4 trap tokens')] : []),
+  variants: (ctx) => (trapSquares(ctx.s).length ? [v(ctx.s, { kind: 'none' }, m('neutral.placeTraps'))] : []),
   resolve: (s, f) => {
     const squares = trapSquares(s);
     if (!squares.length) return;
@@ -231,8 +231,9 @@ register('booby-trap', {
     s.pending.push({
       kind: 'choice',
       playerId: f.casterId,
-      prompt: `Booby Trap: choose ${n} empty squares for your face-down trap tokens`,
-      options: squares.map((k) => ({ id: k, label: `Square ${k}` })),
+      prompt: english(m('neutral.boobyTrapSquares', { n })),
+      promptMsg: m('neutral.boobyTrapSquares', { n }),
+      options: squares.map(squareOption),
       pick: n,
       handler: 'booby-trap-squares',
       data: { effectId: eff.id },
@@ -240,12 +241,18 @@ register('booby-trap', {
   },
 });
 
+function squareOption(k: string) {
+  const msg = m('neutral.square', { key: k });
+  return { id: k, label: english(msg), msg };
+}
+
 registerChoice('booby-trap-squares', (s, d, ids) => {
   s.pending.unshift({
     kind: 'choice',
     playerId: d.playerId,
-    prompt: 'Booby Trap: which token is the real trap? (the others are blank)',
-    options: ids.map((k) => ({ id: k, label: `Square ${k}` })),
+    prompt: english(m('neutral.boobyTrapReal')),
+    promptMsg: m('neutral.boobyTrapReal'),
+    options: ids.map(squareOption),
     handler: 'booby-trap-real',
     data: { effectId: d.data.effectId, squares: ids },
   });
@@ -257,19 +264,19 @@ registerChoice('booby-trap-real', (s, d, [real]) => {
     const [x, y] = k.split(',').map(Number);
     s.objects.push({ id: newId(s, 'o'), kind: 'trap', pos: { x, y }, effectId: d.data.effectId, ownerId: d.playerId, cracks: 0, data: { real: k === real } });
   }
-  log(s, 'create', 'Trap tokens are hidden in the labyrinth.', d.playerId);
+  log(s, 'create', m('neutral.trapsHidden'), d.playerId);
 });
 
 register('glue', {
   variants: (ctx) => {
     const out: Variant[] = [];
-    for (const o of ctx.s.objects) if (o.kind !== 'trap' && inRange(ctx, o.pos, 'los')) out.push(v(ctx.s, { kind: 'object', objectId: o.id }, `Glue ${o.kind === 'item' ? cardName(ctx.s, o.cardId!) : o.kind}`));
-    for (const t of ctx.s.treasures) if (!t.carriedBy && t.pos && inRange(ctx, t.pos, 'los')) out.push(v(ctx.s, { kind: 'treasure', treasureId: t.id }, `Glue ${player(ctx.s, t.ownerId).color} treasure`));
+    for (const o of ctx.s.objects) if (o.kind !== 'trap' && inRange(ctx, o.pos, 'los')) out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('neutral.glue', { thing: o.kind === 'item' ? card(ctx.s.cards[o.cardId!].defId) : o.kind })));
+    for (const t of ctx.s.treasures) if (!t.carriedBy && t.pos && inRange(ctx, t.pos, 'los')) out.push(v(ctx.s, { kind: 'treasure', treasureId: t.id }, m('neutral.glueTreasure', { colour: m('colour', { c: player(ctx.s, t.ownerId).color }) })));
     return out.filter((x) => !(x.target.kind === 'treasure' && treasureGlued(ctx.s, x.target.treasureId)) && !(x.target.kind === 'object' && objectGlued(ctx.s, x.target.objectId)));
   },
   resolve: (s, f) => {
     createEffect(s, f);
-    log(s, 'glue', 'Glued in place.', f.casterId);
+    log(s, 'glue', m('neutral.glued'), f.casterId);
   },
 });
 
@@ -279,7 +286,7 @@ register('dispel', {
   variants: (ctx) =>
     ctx.s.effects
       .filter((e) => cardDef(ctx.s, e.cardId).type !== 'item')
-      .map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, `Dispel ${targetLabel(ctx.s, { kind: 'effect', effectId: e.id })}`)),
+      .map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, m('neutral.dispel', { target: targetLabel(ctx.s, { kind: 'effect', effectId: e.id }) }))),
   resolve: (s, f) => {
     if (f.target.kind === 'effect') endEffect(s, f.target.effectId, 'dispelled');
   },
@@ -287,9 +294,9 @@ register('dispel', {
 
 // --- global spells ------------------------------------------------------------------
 
-function globalSpell(key: string, onCast?: (s: GameState, f: Frame) => void, counterLabel?: string) {
+function globalSpell(key: string, onCast?: (s: GameState, f: Frame) => void, counterLabel?: Msg) {
   return {
-    variants: (ctx: CastCtx) => (ctx.s.effects.some((e) => effectKey(e) === key) ? [] : [v(ctx.s, { kind: 'none' }, 'Entire game board')]),
+    variants: (ctx: CastCtx) => (ctx.s.effects.some((e) => effectKey(e) === key) ? [] : [v(ctx.s, { kind: 'none' }, m('neutral.entireBoard'))]),
     counterVariants: counterLabel
       ? (ctx: CastCtx, f: Frame) => (ctx.s.effects.some((e) => effectKey(e) === key) ? [] : whenAttacked(ctx, f, counterLabel).map((x) => ({ ...x, target: { kind: 'none' } as Target })))
       : undefined,
@@ -305,20 +312,20 @@ register(
   globalSpell(
     'flood',
     (s) => {
-      log(s, 'global', 'The labyrinth floods!');
+      log(s, 'global', m('neutral.flood'));
       for (const e of [...s.effects]) if (cardDef(s, e.cardId).traits.includes('Fire') && s.effects.includes(e)) endEffect(s, e.id, 'washed away');
       for (const fr of s.stack) if (fr.cardId && cardDef(s, fr.cardId).traits.includes('Fire')) fr.canceled = true;
       for (const p of s.players) for (const c of [...p.items]) if (cardDef(s, c).traits.includes('Fire')) loseItemToDiscard(s, p, c);
       for (const p of s.players) if (p.alive) waterAffects(s, p.id);
     },
-    'Flood the labyrinth',
+    m('neutral.floodCounter'),
   ),
 );
-register('fog', globalSpell('fog', (s) => log(s, 'global', 'Thick fog blankets the labyrinth.')));
+register('fog', globalSpell('fog', (s) => log(s, 'global', m('neutral.fog'))));
 register(
   'gravity',
   globalSpell('gravity', (s) => {
-    log(s, 'global', 'Gravity crushes down! Everyone drops what they carry.');
+    log(s, 'global', m('neutral.gravity'));
     for (const p of s.players) {
       if (!p.alive) continue;
       if (p.treasure) dropTreasure(s, p);
@@ -329,22 +336,22 @@ register(
 
 // --- self buffs & transformations ---------------------------------------------------------
 
-function selfEffect(key: string, msg: string, counterLabel?: string) {
+function selfEffect(key: string, counterLabel?: Msg) {
   return {
     variants: selfOnly,
     counterVariants: counterLabel ? (ctx: CastCtx, f: Frame) => whenAttacked(ctx, f, counterLabel) : undefined,
     resolve: (s: GameState, f: Frame) => {
       createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId } });
-      log(s, key, `${player(s, f.casterId).name} ${msg}`, f.casterId);
+      log(s, key, m(`neutral.self.${key}`, { name: player(s, f.casterId).name }), f.casterId);
     },
   };
 }
-register('pain-link', selfEffect('pain-link', 'forges a Pain Link.', 'Cast Pain Link'));
-register('invisible', selfEffect('invisible', 'turns invisible.', 'Turn invisible'));
-register('shatter', selfEffect('shatter', 'channels shattering force.'));
+register('pain-link', selfEffect('pain-link', m('neutral.counter.pain-link')));
+register('invisible', selfEffect('invisible', m('neutral.counter.invisible')));
+register('shatter', selfEffect('shatter'));
 register('stone-spikes', {
-  ...selfEffect('stone-spikes', 'can now hurl stone spikes.'),
-  itemUses: (ctx: CastCtx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: `Throw a spike at ${x.label}` })),
+  ...selfEffect('stone-spikes'),
+  itemUses: (ctx: CastCtx) => owcTargets(ctx, 'los').map((x) => ({ ...x, label: m('neutral.throwSpike', { target: x.label }) })),
   // the spell targets the caster, but each spike is thrown at a target in LOS
   los: (f: Frame) => f.kind === 'use',
   useIsAttack: () => true,
@@ -356,7 +363,7 @@ register('homunculus', {
   variants: selfOnly,
   resolve: (s, f) => {
     createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId }, data: { life: f.energy } });
-    log(s, 'create', `${player(s, f.casterId).name} creates a Homunculus (life ${f.energy}).`, f.casterId);
+    log(s, 'create', m('neutral.homunculus', { name: player(s, f.casterId).name, n: f.energy }), f.casterId);
   },
 });
 
@@ -364,7 +371,7 @@ register('adrenaline', {
   variants: (ctx) => wizardVariants(ctx, 'los', { self: true }),
   resolve: (s, f) => {
     createEffect(s, f);
-    log(s, 'buff', `${targetLabel(s, f.target)} surges with adrenaline.`, f.casterId);
+    log(s, 'buff', m('neutral.adrenaline', { target: targetLabel(s, f.target) }), f.casterId);
   },
 });
 
@@ -372,15 +379,15 @@ register('strength', {
   variants: selfOnly,
   resolve: (s, f) => {
     createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId } });
-    log(s, 'buff', `${player(s, f.casterId).name} gains great strength.`, f.casterId);
+    log(s, 'buff', m('neutral.strength', { name: player(s, f.casterId).name }), f.casterId);
   },
   itemUses: (ctx) => {
     const me = player(ctx.s, ctx.casterId);
     const out: Variant[] = [];
     for (const w of wizardsAt(ctx.s, me.pos)) {
       if (w.id === me.id || form(ctx.s, w) === 'mist-body') continue;
-      if (w.treasure && !me.treasure) out.push(v(ctx.s, { kind: 'wizard', playerId: w.id }, `Tear treasure from ${w.name}`, { treasure: true }));
-      for (const c of w.items) out.push(v(ctx.s, { kind: 'wizard', playerId: w.id }, `Tear ${cardName(ctx.s, c)} from ${w.name}`, { item: c }));
+      if (w.treasure && !me.treasure) out.push(v(ctx.s, { kind: 'wizard', playerId: w.id }, m('neutral.tearTreasure', { name: w.name }), { treasure: true }));
+      for (const c of w.items) out.push(v(ctx.s, { kind: 'wizard', playerId: w.id }, m('neutral.tearItem', { card: card(ctx.s.cards[c].defId), name: w.name }), { item: c }));
     }
     return out;
   },
@@ -390,7 +397,7 @@ register('strength', {
     const me = player(s, f.casterId);
     const w = player(s, f.target.playerId);
     const r = rollDie(s);
-    log(s, 'roll', `${me.name} rolls ${r} trying to tear it away.`, me.id, { value: r });
+    log(s, 'roll', m('neutral.tearRoll', { name: me.name, n: r }), me.id, { value: r });
     if (r < 2) return;
     if (f.params.treasure && w.treasure && !me.treasure) {
       const tid = w.treasure;
@@ -406,14 +413,14 @@ register('strength', {
   },
 });
 
-function formSpell(msg: string, counterLabel?: string) {
+function formSpell(counterLabel?: Msg) {
   return {
     variants: selfOnly,
     counterVariants: counterLabel ? (ctx: CastCtx, f: Frame) => whenAttacked(ctx, f, counterLabel) : undefined,
     resolve: (s: GameState, f: Frame) => {
       const def = cardDef(s, f.cardId);
       transform(s, f, f.casterId, def.duration === 'permanent' ? null : undefined);
-      log(s, 'transform', `${player(s, f.casterId).name} ${msg}`, f.casterId);
+      log(s, 'transform', m(`neutral.form.${implKey(def.id)}`, { name: player(s, f.casterId).name }), f.casterId);
       const me = player(s, f.casterId);
       // only one transformation at a time; new forms may restrict movement
       if (form(s, me) === 'big-man-form') {
@@ -422,17 +429,17 @@ function formSpell(msg: string, counterLabel?: string) {
     },
   };
 }
-register('big-man-form', formSpell('becomes a big man!'));
-register('golem-form', formSpell('becomes a golem!'));
-register('werewolf-form', formSpell('becomes a werewolf!'));
-register('slime-form', formSpell('becomes a slime!'));
-register('gnome-form', formSpell('shrinks into a gnome!', 'Shrink into a gnome'));
-register('mist-body', formSpell('evaporates into mist!'));
+register('big-man-form', formSpell());
+register('golem-form', formSpell());
+register('werewolf-form', formSpell());
+register('slime-form', formSpell());
+register('gnome-form', formSpell(m('neutral.counter.gnome-form')));
+register('mist-body', formSpell());
 register('extra-arms', {
   variants: selfOnly,
   resolve: (s, f) => {
     createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId } });
-    log(s, 'buff', `${player(s, f.casterId).name} grows extra arms!`, f.casterId);
+    log(s, 'buff', m('neutral.extraArms', { name: player(s, f.casterId).name }), f.casterId);
   },
 });
 
@@ -441,7 +448,7 @@ register('disease', {
   isAttack: () => true,
   resolve: (s, f) => {
     createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId } });
-    log(s, 'disease', `${player(s, f.casterId).name} becomes a plague carrier!`, f.casterId);
+    log(s, 'disease', m('neutral.disease', { name: player(s, f.casterId).name }), f.casterId);
   },
 });
 
@@ -454,7 +461,7 @@ register('mad-dash', {
     if (s.players[s.turn.active].id === me.id && s.turn.movement > 0) s.turn.movement *= 2;
     if (me.treasure) dropTreasure(s, me);
     s.turn.flags.noTreasure = true;
-    log(s, 'move', `${me.name} makes a mad dash!`, me.id);
+    log(s, 'move', m('neutral.madDash', { name: me.name }), me.id);
   },
 });
 
@@ -485,7 +492,7 @@ register('windrider', {
     const out: Variant[] = [];
     for (const d of DIRS)
       windriderStops(ctx.s, ctx.origin, d, ctx.casterId).forEach((p, i) =>
-        out.push(v(ctx.s, { kind: 'square', pos: p }, `Ride the wind ${DIR_NAME[d]} ${i + 1} square(s)`, { dir: d })),
+        out.push(v(ctx.s, { kind: 'square', pos: p }, m('neutral.windrider', { dir: d, n: i + 1 }), { dir: d })),
       );
     return out;
   },
@@ -497,7 +504,7 @@ register('windrider', {
     if (!stops.some((p) => samePos(p, dest))) return;
     const from = me.pos;
     me.pos = { ...dest };
-    log(s, 'move', `${me.name} rides the wind.`, me.id);
+    log(s, 'move', m('neutral.ridesWind', { name: me.name }), me.id);
     enterSquare(s, me, from);
   },
 });
@@ -522,25 +529,25 @@ function teleportDests(s: GameState, from: Pos): Pos[] {
 }
 
 register('teleport', {
-  variants: (ctx) => (ctx.s.turn.flags.noMove ? [] : teleportDests(ctx.s, ctx.origin).map((p) => v(ctx.s, { kind: 'square', pos: p }, `Teleport to ${posKey(p)}`))),
+  variants: (ctx) => (ctx.s.turn.flags.noMove ? [] : teleportDests(ctx.s, ctx.origin).map((p) => v(ctx.s, { kind: 'square', pos: p }, m('neutral.teleportTo', { pos: posKey(p) })))),
   counterVariants: (ctx, f) => {
     if (!whenAttackedOk(ctx, f)) return [];
     const me = player(ctx.s, ctx.casterId);
-    return teleportDests(ctx.s, me.pos).map((p) => ({ target: { kind: 'square', pos: p } as Target, params: { frame: f.id }, label: `Teleport to ${posKey(p)}` }));
+    return teleportDests(ctx.s, me.pos).map((p) => ({ target: { kind: 'square', pos: p } as Target, params: { frame: f.id }, label: m('neutral.teleportTo', { pos: posKey(p) }) }));
   },
   resolve: (s, f) => {
     if (f.target.kind !== 'square') return;
     const me = player(s, f.casterId);
     const from = me.pos;
     me.pos = { ...f.target.pos };
-    log(s, 'move', `${me.name} teleports.`, me.id);
+    log(s, 'move', m('neutral.teleports', { name: me.name }), me.id);
     if (!f.params.asCounter) s.turn.flags.noMove = true;
     enterSquare(s, me, from);
     if (f.params.frame) {
       const atk = s.stack.find((x) => x.id === f.params.frame);
       if (atk && !canSee(s, atk.origin, me.pos)) {
         atk.mods.evaded = [...(atk.mods.evaded ?? []), me.id];
-        log(s, 'evade', `${me.name} teleports out of sight!`, me.id);
+        log(s, 'evade', m('neutral.teleportsOut', { name: me.name }), me.id);
       }
     }
   },
@@ -557,17 +564,17 @@ register('stretch', {
     const out: Variant[] = [];
     if (s.turn.movement >= 1)
       for (const o of s.objects)
-        if (o.kind === 'item' && !objectGlued(s, o.id) && inRange(ctx, o.pos, 'los')) out.push(v(s, { kind: 'object', objectId: o.id }, `Grab ${cardName(s, o.cardId!)}`, { mode: 'pickup' }));
+        if (o.kind === 'item' && !objectGlued(s, o.id) && inRange(ctx, o.pos, 'los')) out.push(v(s, { kind: 'object', objectId: o.id }, m('neutral.grab', { card: card(s.cards[o.cardId!].defId) }), { mode: 'pickup' }));
     if (!me.treasure && !s.turn.flags.noTreasure)
       for (const t of s.treasures)
-        if (!t.carriedBy && t.pos && !treasureGlued(s, t.id) && inRange(ctx, t.pos, 'los')) out.push(v(s, { kind: 'treasure', treasureId: t.id }, `Grab ${player(s, t.ownerId).color} treasure`, { mode: 'pickup' }));
+        if (!t.carriedBy && t.pos && !treasureGlued(s, t.id) && inRange(ctx, t.pos, 'los')) out.push(v(s, { kind: 'treasure', treasureId: t.id }, m('neutral.grabTreasure', { colour: m('colour', { c: player(s, t.ownerId).color }) }), { mode: 'pickup' }));
     const squares = squareTargets(ctx, 'los', () => true);
     for (const sq of squares) {
       if (sq.kind !== 'square') continue;
-      if (me.treasure) out.push(v(s, sq, `Drop treasure at ${posKey(sq.pos)}`, { mode: 'drop', treasure: true }));
-      for (const c of me.items) out.push(v(s, sq, `Drop ${cardName(s, c)} at ${posKey(sq.pos)}`, { mode: 'drop', item: c }));
+      if (me.treasure) out.push(v(s, sq, m('neutral.dropTreasureAt', { pos: posKey(sq.pos) }), { mode: 'drop', treasure: true }));
+      for (const c of me.items) out.push(v(s, sq, m('neutral.dropAt', { card: card(s.cards[c].defId), pos: posKey(sq.pos) }), { mode: 'drop', item: c }));
     }
-    for (const t of wizardTargets(ctx, 'los', { attack: true })) out.push(v(s, t, `Punch ${targetLabel(s, t)}`, { mode: 'punch' }));
+    for (const t of wizardTargets(ctx, 'los', { attack: true })) out.push(v(s, t, m('neutral.punch', { target: targetLabel(s, t) }), { mode: 'punch' }));
     return out;
   },
   isAttack: (f) => f.params.mode === 'punch',
@@ -601,7 +608,7 @@ register('stretch', {
       me.treasure = null;
       t.carriedBy = null;
       t.pos = { ...f.target.pos };
-      log(s, 'drop', `${me.name} stretches and drops a treasure.`, me.id);
+      log(s, 'drop', m('neutral.stretchDrop', { name: me.name }), me.id);
     } else if (f.params.item) dropItem(s, me, f.params.item, f.target.pos);
   },
 });
@@ -688,19 +695,15 @@ register('rotate-sector', {
     const out: Variant[] = [];
     ctx.s.board.sectors.forEach((sec, i) => {
       const owner = player(ctx.s, sec.ownerId);
-      for (const [rot, name] of [
-        [1, '90° clockwise'],
-        [2, '180°'],
-        [3, '90° counter-clockwise'],
-      ] as const)
-        out.push(v(ctx.s, { kind: 'sector', index: i }, `Rotate ${owner.color} sector ${name}`, { rot }));
+      for (const rot of [1, 2, 3])
+        out.push(v(ctx.s, { kind: 'sector', index: i }, m('neutral.rotate', { colour: m('colour', { c: owner.color }), rot }), { rot }));
     });
     return out;
   },
   resolve: (s, f) => {
     if (f.target.kind !== 'sector') return;
     rotateSector(s, f.target.index, f.params.rot);
-    log(s, 'rotate', 'A sector of the labyrinth grinds around!', f.casterId);
+    log(s, 'rotate', m('neutral.rotated'), f.casterId);
   },
 });
 

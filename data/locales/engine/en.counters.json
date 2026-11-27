@@ -1,1 +1,19 @@
-{}
+{
+  "_doc": "Engine counter-spell texts (cards/counters.ts): variant labels, log lines, prompts. {frame} is a rendered frame name, {name} a player name.",
+  "counters.counter": "Counter {frame}",
+  "counters.backlash": "Backlash! {name} suffers {n} damage.",
+  "counters.shield": "Shield against {frame} (-{n})",
+  "counters.earthBlock": "Raise earth wall at {key} (blocks the attack)",
+  "counters.earthPath": "Raise earth wall at {key} (in the path)",
+  "counters.earthRises": "A Wall of Earth rises in the path.",
+  "counters.earthBlocks": "A Wall of Earth blocks the attack and collapses.",
+  "counters.ward": "Ward against {name}",
+  "counters.wardStrikes": "A Ward strikes {name}!",
+  "counters.rolls": "{name} rolls {n}.",
+  "counters.fake": "The treasure is a fake!",
+  "counters.foolsGold": "Fool's Gold! {name}'s treasure was a fake.",
+  "counters.square": "Square {key}",
+  "counters.foolsGoldHide": "Fool's Gold: hide the real treasure",
+  "counters.feather": "Become light as a feather",
+  "counters.featherLog": "{name} becomes light as a feather."
+}
