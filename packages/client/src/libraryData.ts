@@ -134,7 +134,7 @@ export function libraryEntries(): LibEntry[] {
       group: c.school,
       summary: c.text || `${c.type} card`,
       preview: { type: 'image', src: `/${art?.image ?? c.images[0]}` },
-      art: arts([art]),
+      art: arts([art, artFor('illustration', c.illustration.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''))]),
       data: { ...c, implemented: !!IMPLS[implKey(c.id)] },
       related,
     });

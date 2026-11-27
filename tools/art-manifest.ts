@@ -8,7 +8,7 @@ import { REPO_ROOT } from '../scripts/version.mjs';
 
 interface Entry {
   id: string;
-  kind: 'card' | 'board' | 'token' | 'model' | 'fx';
+  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration';
   image: string | null;
   model?: string | null;
   source: 'scan' | 'procedural' | 'original';
@@ -82,6 +82,12 @@ for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, m
 // The client draws its procedural effects until an entry points at an approved file.
 export const FX = ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'];
 for (const f of FX) add({ id: f, kind: 'fx', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
+
+// Card illustrations (wiz-war-830.7.4): one painting per unique card face, keyed by the card's `illustration`
+// (cards in several schools share one; energy cards one per value). Imported by tools/import-illustrations.mjs.
+const illustrations = JSON.parse(readFileSync(join(REPO_ROOT, 'data/art/card-illustrations.json'), 'utf8')).illustrations as Record<string, unknown>;
+export const illustrationSlug = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+for (const key of Object.keys(illustrations)) add({ id: illustrationSlug(key), kind: 'illustration', image: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
 for (const e of fresh) {

@@ -85,7 +85,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red peeks around a stone corner and sends a glowing bolt of magic curving around it in a sweeping arc. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red peeks around a stone corner and sends a glowing bolt of magic curving around it in a sweeping arc. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 152873654848
   },
   "Create Wall": {
    "ids": [
@@ -127,7 +128,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "Seen from high above: a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue raises a stone wall that bursts up out of the floor across a corridor, blocking a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow charging from the other side; pale magic and dust swirl round the new wall. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "Seen from high above: a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue raises a stone wall that bursts up out of the floor across a corridor, blocking a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow charging from the other side; pale magic and dust swirl round the new wall. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 455405734979
   },
   "Destroy Wall": {
    "ids": [
@@ -158,7 +160,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green blasts a stone wall apart; chunks of stone and dust fly toward the viewer. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green blasts a stone wall apart; chunks of stone and dust fly toward the viewer. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 516991166075
   },
   "Dispel": {
    "ids": [
@@ -182,7 +185,8 @@
    },
    "props": [],
    "setting": "observatory",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple sweeps a hand through a glowing spell, unravelling it into drifting golden threads. Setting: a wizard's observatory with a great brass telescope under a starry dome."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple sweeps a hand through a glowing spell, unravelling it into drifting golden threads. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
+   "imported": 1049661653813
   },
   "Drop Object": {
    "ids": [
@@ -214,7 +218,8 @@
    },
    "props": [],
    "setting": "market",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow points; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red yelps as a sword and a sack of treasure tumble from their hands. Setting: a busy fantasy market square with striped awnings."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow points; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red yelps as a sword and a sack of treasure tumble from their hands. Setting: a busy fantasy market square with striped awnings.",
+   "imported": 183741298416
   },
   "energy-6": {
    "ids": [
@@ -235,7 +240,8 @@
    },
    "props": [],
    "setting": "cavern",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal surges with raw magical energy, six blazing orbs circling them. Setting: a glittering crystal cavern lit by glowing crystals."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal surges with raw magical energy, six blazing orbs circling them. Setting: a glittering crystal cavern lit by glowing crystals.",
+   "imported": 86585390727
   },
   "Full Shield": {
    "ids": [
@@ -267,7 +273,8 @@
    },
    "props": [],
    "setting": "tower",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange raises a shimmering dome of light that a spell from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green shatters against. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange raises a shimmering dome of light that a spell from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green shatters against. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 172809308240
   },
   "Large Rock": {
    "ids": [
@@ -297,7 +304,8 @@
     ]
    ],
    "setting": "mountain",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red heaves a large rock, about to throw it; the rock is big in the foreground. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red heaves a large rock, about to throw it; the rock is big in the foreground. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 171157022230
   },
   "Negate Neutral": {
    "ids": [
@@ -330,7 +338,8 @@
    },
    "props": [],
    "setting": "library",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue raises a warding hand and a spell cast by a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow fizzles into harmless sparks between them. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue raises a warding hand and a spell cast by a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow fizzles into harmless sparks between them. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
+   "imported": 300906004322
   },
   "Pick Lock": {
    "ids": [
@@ -362,7 +371,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 1060980480295
   },
   "Rotate Sector": {
    "ids": [
@@ -401,7 +411,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "Seen from above: a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple turns a whole square section of the labyrinth floor like a giant stone dial, the walls grinding round with it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "Seen from above: a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple turns a whole square section of the labyrinth floor like a giant stone dial, the walls grinding round with it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 924411132314
   },
   "Zot!": {
    "ids": [
@@ -432,7 +443,8 @@
    },
    "props": [],
    "setting": "forest",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow zaps a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red with a crackling blue spark of magic from the fingertips. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow zaps a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red with a crackling blue spark of magic from the fingertips. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
+   "imported": 660405209540
   },
   "Acid Bath": {
    "ids": [
@@ -463,7 +475,8 @@
    },
    "props": [],
    "setting": "workshop",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
+   "imported": 260754833161
   },
   "Add": {
    "ids": [
@@ -485,7 +498,8 @@
    },
    "props": [],
    "setting": "observatory",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange merges two glowing orbs of energy into one brighter orb between their hands. Setting: a wizard's observatory with a great brass telescope under a starry dome."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange merges two glowing orbs of energy into one brighter orb between their hands. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
+   "imported": 136967524835
   },
   "Bloodshard": {
    "ids": [
@@ -515,7 +529,8 @@
     ]
    ],
    "setting": "cavern",
-   "prompt": "A cluster of dark red bloodshard crystals glowing from within, big in the foreground; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red reaches for it. Setting: a glittering crystal cavern lit by glowing crystals."
+   "prompt": "A cluster of dark red bloodshard crystals glowing from within, big in the foreground; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red reaches for it. Setting: a glittering crystal cavern lit by glowing crystals.",
+   "imported": 309365369546
   },
   "Boomstone": {
    "ids": [
@@ -545,7 +560,8 @@
     ]
    ],
    "setting": "lava",
-   "prompt": "A fiery orange boomstone with a glowing flame rune, big in the foreground, about to be hurled by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue. Setting: a volcanic cavern with rivers of glowing lava."
+   "prompt": "A fiery orange boomstone with a glowing flame rune, big in the foreground, about to be hurled by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue. Setting: a volcanic cavern with rivers of glowing lava.",
+   "imported": 516693156888
   },
   "Brainstone": {
    "ids": [
@@ -575,7 +591,8 @@
     ]
    ],
    "setting": "library",
-   "prompt": "A purple brainstone with a glowing swirl rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green behind it reads a book, ideas sparkling above their head. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight."
+   "prompt": "A purple brainstone with a glowing swirl rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green behind it reads a book, ideas sparkling above their head. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
+   "imported": 496597841307
   },
   "energy-4": {
    "ids": [
@@ -600,7 +617,8 @@
    },
    "props": [],
    "setting": "forest",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple gathers four glowing orbs of energy that swirl around them. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple gathers four glowing orbs of energy that swirl around them. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
+   "imported": 164514128062
   },
   "energy-5": {
    "ids": [
@@ -625,7 +643,8 @@
    },
    "props": [],
    "setting": "mountain",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow channels five glowing orbs of energy in a whirling ring. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow channels five glowing orbs of energy in a whirling ring. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 601230825266
   },
   "Fool's Gold": {
    "ids": [
@@ -665,7 +684,8 @@
     ]
    ],
    "setting": "vault",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue grabs a treasure chest that turns into worthless glittering pebbles while a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal smirks. Setting: a treasure vault piled with gold coins and chests."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue grabs a treasure chest that turns into worthless glittering pebbles while a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal smirks. Setting: a treasure vault piled with gold coins and chests.",
+   "imported": 1059763206733
   },
   "Homunculus": {
    "ids": [
@@ -686,7 +706,8 @@
    },
    "props": [],
    "setting": "workshop",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange raises a small, grumpy clay homunculus that climbs out of a bubbling cauldron. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange raises a small, grumpy clay homunculus that climbs out of a bubbling cauldron. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
+   "imported": 841300565379
   },
   "Lifestone": {
    "ids": [
@@ -716,7 +737,8 @@
     ]
    ],
    "setting": "garden",
-   "prompt": "A green lifestone with a glowing heart rune, big in the foreground; a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red glows with healing light behind it. Setting: an overgrown enchanted garden with giant flowers."
+   "prompt": "A green lifestone with a glowing heart rune, big in the foreground; a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red glows with healing light behind it. Setting: an overgrown enchanted garden with giant flowers.",
+   "imported": 272864523611
   },
   "Mightstone": {
    "ids": [
@@ -746,7 +768,8 @@
     ]
    ],
    "setting": "courtyard",
-   "prompt": "A red mightstone with a glowing fist rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue punches behind it with a mighty fist. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A red mightstone with a glowing fist rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue punches behind it with a mighty fist. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 266061285963
   },
   "Null Powder": {
    "ids": [
@@ -776,7 +799,8 @@
     ]
    ],
    "setting": "crypt",
-   "prompt": "A leather pouch spilling grey null powder; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green tosses a cloud of it that snuffs out magic. Setting: a half-flooded crypt with stone pillars and reflections on dark water."
+   "prompt": "A leather pouch spilling grey null powder; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green tosses a cloud of it that snuffs out magic. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
+   "imported": 257148331425
   },
   "Powerstone": {
    "ids": [
@@ -806,7 +830,8 @@
     ]
    ],
    "setting": "tower",
-   "prompt": "A golden powerstone with a lightning rune, big in the foreground, crackling with energy as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple powers up behind it. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A golden powerstone with a lightning rune, big in the foreground, crackling with energy as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple powers up behind it. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 1032017584767
   },
   "Speedstone": {
    "ids": [
@@ -836,7 +861,8 @@
     ]
    ],
    "setting": "mountain",
-   "prompt": "A sky-blue speedstone with an arrow rune, big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in yellow dashes past in a blur. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A sky-blue speedstone with an arrow rune, big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in yellow dashes past in a blur. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 599516216706
   },
   "Spellstone": {
    "ids": [
@@ -866,7 +892,8 @@
     ]
    ],
    "setting": "library",
-   "prompt": "A deep blue spellstone with a star rune, big in the foreground; spell cards flutter around a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight."
+   "prompt": "A deep blue spellstone with a star rune, big in the foreground; spell cards flutter around a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
+   "imported": 209049965627
   },
   "Stone Dead": {
    "ids": [
@@ -897,7 +924,8 @@
    },
    "props": [],
    "setting": "cavern",
-   "prompt": "A glittering beam from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange strikes a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green, turning them partly to grey stone. Setting: a glittering crystal cavern lit by glowing crystals."
+   "prompt": "A glittering beam from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange strikes a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green, turning them partly to grey stone. Setting: a glittering crystal cavern lit by glowing crystals.",
+   "imported": 462456003808
   },
   "Universal Solvent": {
    "ids": [
@@ -927,7 +955,8 @@
     ]
    ],
    "setting": "workshop",
-   "prompt": "A corked flask of glowing green universal solvent, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red is about to hurl it. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes."
+   "prompt": "A corked flask of glowing green universal solvent, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red is about to hurl it. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
+   "imported": 536137424512
   },
   "Visionstone": {
    "ids": [
@@ -957,7 +986,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A pale aqua visionstone with an eye rune, big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue sees right through a stone wall behind it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A pale aqua visionstone with an eye rune, big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue sees right through a stone wall behind it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 1069523862427
   },
   "Booby Trap": {
    "ids": [
@@ -995,7 +1025,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green hides a spiked booby trap under the flagstones of a corridor, other trap tokens scattered about. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green hides a spiked booby trap under the flagstones of a corridor, other trap tokens scattered about. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 621397840582
   },
   "Create Door": {
    "ids": [
@@ -1025,7 +1056,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple conjures a sturdy wooden door into a stone wall with a burst of magic. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple conjures a sturdy wooden door into a stone wall with a burst of magic. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 568628895242
   },
   "Dust Cloud": {
    "ids": [
@@ -1046,7 +1078,8 @@
    },
    "props": [],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow conjures a billowing cloud of dust and grit that fills the corridor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow conjures a billowing cloud of dust and grit that fills the corridor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 368139349472
   },
   "Fire Darts": {
    "ids": [
@@ -1078,7 +1111,8 @@
    },
    "props": [],
    "setting": "tower",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in teal flings a volley of fiery darts at a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in teal flings a volley of fiery darts at a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 198078983862
   },
   "Glue": {
    "ids": [
@@ -1118,7 +1152,8 @@
     ]
    ],
    "setting": "market",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green is stuck fast in a puddle of thick golden glue next to a treasure chest, while a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange laughs. Setting: a busy fantasy market square with striped awnings."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green is stuck fast in a puddle of thick golden glue next to a treasure chest, while a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange laughs. Setting: a busy fantasy market square with striped awnings.",
+   "imported": 163469956908
   },
   "Handful of Tacks": {
    "ids": [
@@ -1141,14 +1176,15 @@
     [
      "objects.blend",
      "tacks",
-     0.0,
+     0,
      -0.25,
      0,
      1.1
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red scatters a handful of sharp tacks across the floor; the tacks are big in the foreground. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red scatters a handful of sharp tacks across the floor; the tacks are big in the foreground. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 186484373348
   },
   "Ka-Bong!": {
    "ids": [
@@ -1179,7 +1215,8 @@
    },
    "props": [],
    "setting": "courtyard",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue swings an enormous conjured mallet onto a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's head with a comic KA-BONG impact. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue swings an enormous conjured mallet onto a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's head with a comic KA-BONG impact. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 610480530619
   },
   "Rosebush": {
    "ids": [
@@ -1209,7 +1246,8 @@
     ]
    ],
    "setting": "garden",
-   "prompt": "A lush rosebush springs up from the flagstones in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green, petals drifting. Setting: an overgrown enchanted garden with giant flowers."
+   "prompt": "A lush rosebush springs up from the flagstones in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green, petals drifting. Setting: an overgrown enchanted garden with giant flowers.",
+   "imported": 1086794403454
   },
   "Shield": {
    "ids": [
@@ -1241,7 +1279,8 @@
    },
    "props": [],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple braces behind a glowing magical shield that absorbs a blow from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple braces behind a glowing magical shield that absorbs a blow from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 1096783103146
   },
   "Swap": {
    "ids": [
@@ -1272,7 +1311,8 @@
    },
    "props": [],
    "setting": "forest",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
+   "imported": 111269616491
   },
   "Thornbush": {
    "ids": [
@@ -1302,7 +1342,8 @@
     ]
    ],
    "setting": "graveyard",
-   "prompt": "A gnarled, spiky thornbush bursts up between a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal and the viewer. Setting: a moonlit graveyard with leaning tombstones and drifting mist."
+   "prompt": "A gnarled, spiky thornbush bursts up between a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal and the viewer. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
+   "imported": 148034607743
   },
   "Wall of Earth": {
    "ids": [
@@ -1343,7 +1384,8 @@
     ]
    ],
    "setting": "forest",
-   "prompt": "A wall of earth and roots heaves up in front of a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, blocking a spell from a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light."
+   "prompt": "A wall of earth and roots heaves up in front of a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, blocking a spell from a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
+   "imported": 591027395978
   },
   "Ward": {
    "ids": [
@@ -1383,7 +1425,8 @@
     ]
    ],
    "setting": "vault",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple touches a treasure chest guarded by a glowing rune ward that zaps them, as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red watches. Setting: a treasure vault piled with gold coins and chests."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple touches a treasure chest guarded by a glowing rune ward that zaps them, as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red watches. Setting: a treasure vault piled with gold coins and chests.",
+   "imported": 161454766802
   },
   "Fire Cloak": {
    "ids": [
@@ -1413,7 +1456,8 @@
     ]
    ],
    "setting": "lava",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue wears a cloak of living flame and punches, fire trailing from the fist. Setting: a volcanic cavern with rivers of glowing lava."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue wears a cloak of living flame and punches, fire trailing from the fist. Setting: a volcanic cavern with rivers of glowing lava.",
+   "imported": 195867069357
   },
   "Fireball": {
    "ids": [
@@ -1453,7 +1497,8 @@
     ]
    ],
    "setting": "tower",
-   "prompt": "Over the shoulder of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green, who has just hurled a blazing fireball; the fireball flies away across the frame with its flames streaming backwards toward the caster, at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal far away. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "Over the shoulder of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green, who has just hurled a blazing fireball; the fireball flies away across the frame with its flames streaming backwards toward the caster, at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal far away. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 1010174772742
   },
   "Flood": {
    "ids": [
@@ -1474,7 +1519,8 @@
    },
    "props": [],
    "setting": "crypt",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple summons a surge of water that floods the corridor ankle deep, waves splashing. Setting: a half-flooded crypt with stone pillars and reflections on dark water."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple summons a surge of water that floods the corridor ankle deep, waves splashing. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
+   "imported": 434674126093
   },
   "Fog": {
    "ids": [
@@ -1495,7 +1541,8 @@
    },
    "props": [],
    "setting": "graveyard",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything. Setting: a moonlit graveyard with leaning tombstones and drifting mist."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
+   "imported": 488573326028
   },
   "Lightning Bolt": {
    "ids": [
@@ -1526,7 +1573,8 @@
    },
    "props": [],
    "setting": "mountain",
-   "prompt": "A jagged lightning bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal's outstretched hand strikes a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue in a blinding flash. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A jagged lightning bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal's outstretched hand strikes a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue in a blinding flash. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 1004866437173
   },
   "Mist Body": {
    "ids": [
@@ -1557,7 +1605,8 @@
     ]
    ],
    "setting": "crypt",
-   "prompt": "A wizard dissolving into a hooded wraith of drifting mist with faint glowing eyes. Setting: a half-flooded crypt with stone pillars and reflections on dark water."
+   "prompt": "A wizard dissolving into a hooded wraith of drifting mist with faint glowing eyes. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
+   "imported": 244689075052
   },
   "Stone Block": {
    "ids": [
@@ -1581,13 +1630,14 @@
      "objects.blend",
      "stone-block",
      0.1,
-     0.0,
+     0,
      0,
      1.2
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A huge stone block slams down into a corridor in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, cracking the floor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A huge stone block slams down into a corridor in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, cracking the floor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 375526908378
   },
   "Stone Spikes": {
    "ids": [
@@ -1618,7 +1668,8 @@
    },
    "props": [],
    "setting": "mountain",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue hurls sharp stone spikes at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue hurls sharp stone spikes at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 322859195115
   },
   "Wall of Fire": {
    "ids": [
@@ -1639,7 +1690,8 @@
    },
    "props": [],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green raises a roaring wall of fire across a corridor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green raises a roaring wall of fire across a corridor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 824744586740
   },
   "Waterbolt": {
    "ids": [
@@ -1670,7 +1722,8 @@
    },
    "props": [],
    "setting": "frozen",
-   "prompt": "A swirling bolt of water rushes toward the viewer from a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple's hands, spray trailing behind it. Setting: a frozen lake under the northern lights."
+   "prompt": "A swirling bolt of water rushes toward the viewer from a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple's hands, spray trailing behind it. Setting: a frozen lake under the northern lights.",
+   "imported": 16587801147
   },
   "Windrider": {
    "ids": [
@@ -1691,7 +1744,8 @@
    },
    "props": [],
    "setting": "mountain",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow rides a howling gust of wind straight down a corridor, robes streaming. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow rides a howling gust of wind straight down a corridor, robes streaming. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 242783681067
   },
   "Absorb Spell": {
    "ids": [
@@ -1722,7 +1776,8 @@
    },
    "props": [],
    "setting": "library",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
+   "imported": 55190886311
   },
   "Astral Projection": {
    "ids": [
@@ -1743,7 +1798,8 @@
    },
    "props": [],
    "setting": "observatory",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange sits in a trance while a glowing translucent ghost of them floats nearby, casting a spell. Setting: a wizard's observatory with a great brass telescope under a starry dome."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange sits in a trance while a glowing translucent ghost of them floats nearby, casting a spell. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
+   "imported": 50154240127
   },
   "Brain Burn": {
    "ids": [
@@ -1774,7 +1830,8 @@
    },
    "props": [],
    "setting": "library",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
+   "imported": 1003656321824
   },
   "Meditate": {
    "ids": [
@@ -1795,7 +1852,8 @@
    },
    "props": [],
    "setting": "garden",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue meditates floating cross-legged as cards drift around them in a calm circle. Setting: an overgrown enchanted garden with giant flowers."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue meditates floating cross-legged as cards drift around them in a calm circle. Setting: an overgrown enchanted garden with giant flowers.",
+   "imported": 177089329604
   },
   "Mental Force": {
    "ids": [
@@ -1826,7 +1884,8 @@
    },
    "props": [],
    "setting": "courtyard",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green pushes a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal back with an invisible telekinetic force, dust rippling outward. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green pushes a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal back with an invisible telekinetic force, dust rippling outward. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 522255470846
   },
   "Pain Link": {
    "ids": [
@@ -1857,7 +1916,8 @@
    },
    "props": [],
    "setting": "graveyard",
-   "prompt": "A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing. Setting: a moonlit graveyard with leaning tombstones and drifting mist."
+   "prompt": "A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
+   "imported": 479282918804
   },
   "Powerthrust": {
    "ids": [
@@ -1889,7 +1949,8 @@
    },
    "props": [],
    "setting": "tower",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow thrusts a palm forward and a shockwave of telekinetic force blasts toward the viewer. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow thrusts a palm forward and a shockwave of telekinetic force blasts toward the viewer. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 538690290379
   },
   "Psychic Storm": {
    "ids": [
@@ -1910,7 +1971,8 @@
    },
    "props": [],
    "setting": "labyrinth",
-   "prompt": "Seen from above: a storm of purple psychic energy rings out from a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal across the surrounding squares. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "Seen from above: a storm of purple psychic energy rings out from a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal across the surrounding squares. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 358192418342
   },
   "Share Life": {
    "ids": [
@@ -1941,7 +2003,8 @@
    },
    "props": [],
    "setting": "garden",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green hold hands as glowing life energy flows between them. Setting: an overgrown enchanted garden with giant flowers."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green hold hands as glowing life energy flows between them. Setting: an overgrown enchanted garden with giant flowers.",
+   "imported": 1069395434236
   },
   "Shatter": {
    "ids": [
@@ -1971,7 +2034,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 34343059440
   },
   "Teleport": {
    "ids": [
@@ -1992,7 +2056,8 @@
    },
    "props": [],
    "setting": "observatory",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off. Setting: a wizard's observatory with a great brass telescope under a starry dome."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
+   "imported": 320333624565
   },
   "Thought Steal": {
    "ids": [
@@ -2023,7 +2088,8 @@
    },
    "props": [],
    "setting": "library",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green plucks glowing cards right out of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal's head. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green plucks glowing cards right out of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal's head. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
+   "imported": 623158534044
   },
   "Adrenaline": {
    "ids": [
@@ -2044,7 +2110,8 @@
    },
    "props": [],
    "setting": "courtyard",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple pumped full of wild energy, veins glowing, ready to strike twice. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple pumped full of wild energy, veins glowing, ready to strike twice. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 29245361573
   },
   "Big Man Form": {
    "ids": [
@@ -2074,7 +2141,8 @@
     ]
    ],
    "setting": "courtyard",
-   "prompt": "A hulking chibi brute (bare barrel chest, kilt and headband) flexing in triumph. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A hulking chibi brute (bare barrel chest, kilt and headband) flexing in triumph. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 727597679893
   },
   "Disease": {
    "ids": [
@@ -2105,7 +2173,8 @@
    },
    "props": [],
    "setting": "graveyard",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils. Setting: a moonlit graveyard with leaning tombstones and drifting mist."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
+   "imported": 593799780440
   },
   "Extra Arms": {
    "ids": [
@@ -2126,7 +2195,8 @@
    },
    "props": [],
    "setting": "workshop",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange has grown four extra arms, juggling items and spell cards. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange has grown four extra arms, juggling items and spell cards. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
+   "imported": 145937937286
   },
   "Featherweight": {
    "ids": [
@@ -2147,7 +2217,8 @@
    },
    "props": [],
    "setting": "tower",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red floats light as a feather, drifting up on the wind with feathers swirling. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red floats light as a feather, drifting up on the wind with feathers swirling. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 357261891521
   },
   "Gnome Form": {
    "ids": [
@@ -2177,7 +2248,8 @@
     ]
    ],
    "setting": "garden",
-   "prompt": "A tiny bearded chibi gnome with a tall pointed hat among giant flowers. Setting: an overgrown enchanted garden with giant flowers."
+   "prompt": "A tiny bearded chibi gnome with a tall pointed hat among giant flowers. Setting: an overgrown enchanted garden with giant flowers.",
+   "imported": 481071105929
   },
   "Golem Form": {
    "ids": [
@@ -2207,7 +2279,8 @@
     ]
    ],
    "setting": "mountain",
-   "prompt": "A chunky chibi stone golem with mossy shoulders and glowing eyes, fists raised, green transformation magic spiralling round it. Setting: a windswept mountain pass under a dramatic stormy sky."
+   "prompt": "A chunky chibi stone golem with mossy shoulders and glowing eyes, fists raised, green transformation magic spiralling round it. Setting: a windswept mountain pass under a dramatic stormy sky.",
+   "imported": 685135191747
   },
   "Heave-Ho": {
    "ids": [
@@ -2247,7 +2320,8 @@
     ]
    ],
    "setting": "courtyard",
-   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple hurls a heavy treasure chest at a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple hurls a heavy treasure chest at a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 189502802458
   },
   "Mad Dash": {
    "ids": [
@@ -2268,7 +2342,8 @@
    },
    "props": [],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow sprints at breakneck speed, leaving dust and speed lines behind. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow sprints at breakneck speed, leaving dust and speed lines behind. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 589555040836
   },
   "Slime Form": {
    "ids": [
@@ -2298,7 +2373,8 @@
     ]
    ],
    "setting": "crypt",
-   "prompt": "A wobbling translucent green slime with goofy eyes and a wizard's hat on top. Setting: a half-flooded crypt with stone pillars and reflections on dark water."
+   "prompt": "A wobbling translucent green slime with goofy eyes and a wizard's hat on top. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
+   "imported": 189318469096
   },
   "Strength": {
    "ids": [
@@ -2319,7 +2395,8 @@
    },
    "props": [],
    "setting": "courtyard",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange, bulging with magical strength, lifts a boulder overhead. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange, bulging with magical strength, lifts a boulder overhead. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 591350528567
   },
   "Stretch": {
    "ids": [
@@ -2342,14 +2419,15 @@
     [
      "treasure.blend",
      "treasure",
-     1.0,
-     1.0,
+     1,
+     1,
      0,
      1
     ]
    ],
    "setting": "vault",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest. Setting: a treasure vault piled with gold coins and chests."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest. Setting: a treasure vault piled with gold coins and chests.",
+   "imported": 636761515131
   },
   "Wallivore": {
    "ids": [
@@ -2379,7 +2457,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 1070459197952
   },
   "Werewolf Form": {
    "ids": [
@@ -2409,7 +2488,8 @@
     ]
    ],
    "setting": "forest",
-   "prompt": "A shaggy chibi werewolf howling under a full moon, claws raised. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light."
+   "prompt": "A shaggy chibi werewolf howling under a full moon, claws raised. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
+   "imported": 648442404592
   },
   "Anti-Anti": {
    "ids": [
@@ -2440,7 +2520,8 @@
    },
    "props": [],
    "setting": "observatory",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange face off with warding spells; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple's counter breaks through a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange's. Setting: a wizard's observatory with a great brass telescope under a starry dome."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange face off with warding spells; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple's counter breaks through a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange's. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
+   "imported": 272744781936
   },
   "Backlash": {
    "ids": [
@@ -2471,7 +2552,8 @@
    },
    "props": [],
    "setting": "tower",
-   "prompt": "A spell rebounds from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's glowing shield and blasts back into a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A spell rebounds from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's glowing shield and blasts back into a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 682516997430
   },
   "Globe of Pain": {
    "ids": [
@@ -2502,7 +2584,8 @@
    },
    "props": [],
    "setting": "crypt",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal launches a crackling reddish globe of painful energy at a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue. Setting: a half-flooded crypt with stone pillars and reflections on dark water."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal launches a crackling reddish globe of painful energy at a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
+   "imported": 533155354014
   },
   "Gravity": {
    "ids": [
@@ -2523,7 +2606,8 @@
    },
    "props": [],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange crushes the area with heavy gravity; dust and stones press flat to the floor, a rippling distortion all around. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange crushes the area with heavy gravity; dust and stones press flat to the floor, a rippling distortion all around. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 801558078076
   },
   "Invisible": {
    "ids": [
@@ -2544,7 +2628,8 @@
    },
    "props": [],
    "setting": "courtyard",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible. Setting: a sunlit castle courtyard with fluttering banners."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible. Setting: a sunlit castle courtyard with fluttering banners.",
+   "imported": 239648245071
   },
   "Master Key": {
    "ids": [
@@ -2582,7 +2667,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "An ornate golden master key big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue unlocks a door behind it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "An ornate golden master key big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue unlocks a door behind it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 460153875986
   },
   "Pass Through Wall": {
    "ids": [
@@ -2612,7 +2698,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green steps straight through a solid stone wall, half in and half out, ripples spreading. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green steps straight through a solid stone wall, half in and half out, ripples spreading. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 1033205212815
   },
   "Seal Door": {
    "ids": [
@@ -2642,7 +2729,8 @@
     ]
    ],
    "setting": "labyrinth",
-   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+   "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "imported": 236008728820
   },
   "Slow Death": {
    "ids": [
@@ -2673,7 +2761,8 @@
    },
    "props": [],
    "setting": "graveyard",
-   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow curses a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, who is wrapped in creeping dark wisps that drain their life. Setting: a moonlit graveyard with leaning tombstones and drifting mist."
+   "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow curses a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, who is wrapped in creeping dark wisps that drain their life. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
+   "imported": 137854899265
   },
   "Wizardblade": {
    "ids": [
@@ -2703,7 +2792,8 @@
     ]
    ],
    "setting": "tower",
-   "prompt": "A rune-glowing wizardblade big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal swings it, magic trailing from the edge. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers."
+   "prompt": "A rune-glowing wizardblade big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal swings it, magic trailing from the edge. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
+   "imported": 805899978049
   },
   "Yoink!": {
    "ids": [
@@ -2734,7 +2824,8 @@
    },
    "props": [],
    "setting": "market",
-   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange snatches an item out of a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green's hands with a magical tug. Setting: a busy fantasy market square with striped awnings."
+   "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange snatches an item out of a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green's hands with a magical tug. Setting: a busy fantasy market square with striped awnings.",
+   "imported": 331356857653
   }
  }
 }

@@ -2106,6 +2106,825 @@
         "notes": "Fireball sample effect: painted flipbooks + modelled core (wiz-war-txh.1)."
       },
       "rev": "4283f3a0fb"
+    },
+    {
+      "id": "around-the-corner",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/around-the-corner.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c9402322fa"
+    },
+    {
+      "id": "create-wall",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/create-wall.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "de127bc1de"
+    },
+    {
+      "id": "destroy-wall",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/destroy-wall.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e55fa56be2"
+    },
+    {
+      "id": "dispel",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/dispel.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c6caa59378"
+    },
+    {
+      "id": "drop-object",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/drop-object.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d35ddee592"
+    },
+    {
+      "id": "energy-6",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/energy-6.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e655ca914f"
+    },
+    {
+      "id": "full-shield",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/full-shield.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "653fadeb54"
+    },
+    {
+      "id": "large-rock",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/large-rock.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0c1701b79f"
+    },
+    {
+      "id": "negate-neutral",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/negate-neutral.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "66bc5ff822"
+    },
+    {
+      "id": "pick-lock",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/pick-lock.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3ef55ff143"
+    },
+    {
+      "id": "rotate-sector",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/rotate-sector.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1870c7f6f2"
+    },
+    {
+      "id": "zot",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/zot.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3e3883f857"
+    },
+    {
+      "id": "acid-bath",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/acid-bath.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "963e4139b0"
+    },
+    {
+      "id": "add",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/add.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3af927639f"
+    },
+    {
+      "id": "bloodshard",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/bloodshard.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ca2cb26e93"
+    },
+    {
+      "id": "boomstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/boomstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1ffdd23c0e"
+    },
+    {
+      "id": "brainstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/brainstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "53dcfb5a97"
+    },
+    {
+      "id": "energy-4",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/energy-4.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8caa972cb9"
+    },
+    {
+      "id": "energy-5",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/energy-5.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a81d23aaeb"
+    },
+    {
+      "id": "fool-s-gold",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/fool-s-gold.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a0bc3ade29"
+    },
+    {
+      "id": "homunculus",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/homunculus.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8a034adff2"
+    },
+    {
+      "id": "lifestone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/lifestone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4ac0df161c"
+    },
+    {
+      "id": "mightstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mightstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e728ce3ace"
+    },
+    {
+      "id": "null-powder",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/null-powder.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e28b891583"
+    },
+    {
+      "id": "powerstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/powerstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ef9124def9"
+    },
+    {
+      "id": "speedstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/speedstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d722e44dd7"
+    },
+    {
+      "id": "spellstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/spellstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f706ce628b"
+    },
+    {
+      "id": "stone-dead",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/stone-dead.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8eccd23f53"
+    },
+    {
+      "id": "universal-solvent",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/universal-solvent.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "47f09a1120"
+    },
+    {
+      "id": "visionstone",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/visionstone.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "79fa22e329"
+    },
+    {
+      "id": "booby-trap",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/booby-trap.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a15a6fe130"
+    },
+    {
+      "id": "create-door",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/create-door.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1a7a345e1e"
+    },
+    {
+      "id": "dust-cloud",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/dust-cloud.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "576b6d48b2"
+    },
+    {
+      "id": "fire-darts",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/fire-darts.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "bf6915a7c8"
+    },
+    {
+      "id": "glue",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/glue.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "9f2c298fc8"
+    },
+    {
+      "id": "handful-of-tacks",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/handful-of-tacks.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "241fe46e47"
+    },
+    {
+      "id": "ka-bong",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/ka-bong.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "73caa39711"
+    },
+    {
+      "id": "rosebush",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/rosebush.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "9c27015889"
+    },
+    {
+      "id": "shield",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/shield.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e804c2e892"
+    },
+    {
+      "id": "swap",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/swap.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "23236e3562"
+    },
+    {
+      "id": "thornbush",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/thornbush.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0c473ddd65"
+    },
+    {
+      "id": "wall-of-earth",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wall-of-earth.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "db94030f68"
+    },
+    {
+      "id": "ward",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/ward.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c93c8b475b"
+    },
+    {
+      "id": "fire-cloak",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/fire-cloak.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3ea7701834"
+    },
+    {
+      "id": "fireball",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/fireball.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4d2d7987c3"
+    },
+    {
+      "id": "flood",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/flood.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "34fc875a9f"
+    },
+    {
+      "id": "fog",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/fog.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "291c0298b5"
+    },
+    {
+      "id": "lightning-bolt",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/lightning-bolt.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "45f765a484"
+    },
+    {
+      "id": "mist-body",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mist-body.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "52e86a15e9"
+    },
+    {
+      "id": "stone-block",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/stone-block.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "021337ed27"
+    },
+    {
+      "id": "stone-spikes",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/stone-spikes.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8d6618c2c9"
+    },
+    {
+      "id": "wall-of-fire",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wall-of-fire.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b46ff745e0"
+    },
+    {
+      "id": "waterbolt",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/waterbolt.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b9717b3282"
+    },
+    {
+      "id": "windrider",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/windrider.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "970e014661"
+    },
+    {
+      "id": "absorb-spell",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/absorb-spell.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a025e6b83b"
+    },
+    {
+      "id": "astral-projection",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/astral-projection.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4c10496aca"
+    },
+    {
+      "id": "brain-burn",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/brain-burn.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0b35dbf09f"
+    },
+    {
+      "id": "meditate",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/meditate.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6d64c27852"
+    },
+    {
+      "id": "mental-force",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mental-force.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0d3cb045f7"
+    },
+    {
+      "id": "pain-link",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/pain-link.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3f34c2bcd6"
+    },
+    {
+      "id": "powerthrust",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/powerthrust.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "335225b6be"
+    },
+    {
+      "id": "psychic-storm",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/psychic-storm.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5151005788"
+    },
+    {
+      "id": "share-life",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/share-life.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b2c4425a6e"
+    },
+    {
+      "id": "shatter",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/shatter.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "35211d3d81"
+    },
+    {
+      "id": "teleport",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/teleport.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a6e85a2b26"
+    },
+    {
+      "id": "thought-steal",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/thought-steal.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "cd4b5f0dcf"
+    },
+    {
+      "id": "adrenaline",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/adrenaline.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "16cc6e8d58"
+    },
+    {
+      "id": "big-man-form",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/big-man-form.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "395c0fbd8d"
+    },
+    {
+      "id": "disease",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/disease.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a9d9137d3d"
+    },
+    {
+      "id": "extra-arms",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/extra-arms.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8997834ac3"
+    },
+    {
+      "id": "featherweight",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/featherweight.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f799bc5b15"
+    },
+    {
+      "id": "gnome-form",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/gnome-form.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ccdcafe8ee"
+    },
+    {
+      "id": "golem-form",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/golem-form.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0e3d7432b8"
+    },
+    {
+      "id": "heave-ho",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/heave-ho.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6d25803192"
+    },
+    {
+      "id": "mad-dash",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mad-dash.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "377f4d2ac9"
+    },
+    {
+      "id": "slime-form",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/slime-form.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "37ff195032"
+    },
+    {
+      "id": "strength",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/strength.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "218ba0715e"
+    },
+    {
+      "id": "stretch",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/stretch.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "405f3f9d1f"
+    },
+    {
+      "id": "wallivore",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wallivore.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2ff1e72f13"
+    },
+    {
+      "id": "werewolf-form",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/werewolf-form.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f58032ccc0"
+    },
+    {
+      "id": "anti-anti",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/anti-anti.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0d34ce70e1"
+    },
+    {
+      "id": "backlash",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/backlash.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f30ad63fea"
+    },
+    {
+      "id": "globe-of-pain",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/globe-of-pain.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6408d1fc7b"
+    },
+    {
+      "id": "gravity",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/gravity.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "af609a44d2"
+    },
+    {
+      "id": "invisible",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/invisible.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "06da7f95c1"
+    },
+    {
+      "id": "master-key",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/master-key.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2e77ec4cce"
+    },
+    {
+      "id": "pass-through-wall",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/pass-through-wall.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "056c241a21"
+    },
+    {
+      "id": "seal-door",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/seal-door.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6bba76c7a4"
+    },
+    {
+      "id": "slow-death",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/slow-death.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "60c3219999"
+    },
+    {
+      "id": "wizardblade",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wizardblade.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8c958a5634"
+    },
+    {
+      "id": "yoink",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/yoink.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3cd4d2b313"
     }
   ]
 }

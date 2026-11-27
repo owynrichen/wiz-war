@@ -2,7 +2,7 @@
 // the Library and the 3D table's textures, so every view shows the same card in the player's language. Layout is
 // in the printed card's units (670 x 1052) and scaled to the size asked for. Frame and icons are placeholders until
 // the painted frame layers (wiz-war-830.7.9) and illustrations (wiz-war-830.7.4) are approved.
-import { CARD_DEFS, type CardData } from '@wizwar/engine';
+import { artFor, artUrl, CARD_DEFS, type CardData } from '@wizwar/engine';
 import { cardName, cardRulesText, label, locale, textParts, traitName, type TextPart } from './i18n';
 
 export const CARD_W = 670;
@@ -404,6 +404,30 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
 
 // ---------------------------------------------------------------------------------------------- images
 
+/** The painting for an illustration key (data/art/card-illustrations.json), as listed in the art manifest. */
+export const illustrationSlug = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+export function illustrationUrl(defId: string): string | null {
+  const def = CARD_DEFS[defId];
+  const a = def ? artFor('illustration', illustrationSlug(def.illustration)) : undefined;
+  return a?.image ? artUrl(a.image, a) : null;
+}
+
+const images = new Map<string, Promise<HTMLImageElement | null>>();
+/** Loads an image once (null if it fails, so the card falls back to its placeholder). */
+function loadImage(url: string): Promise<HTMLImageElement | null> {
+  let p = images.get(url);
+  if (!p) {
+    p = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+    images.set(url, p);
+  }
+  return p;
+}
+
 const cache = new Map<string, Promise<string>>();
 
 /** A card face as an image URL at `width` px (cached per card, language and size). */
@@ -413,13 +437,15 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
   if (!p) {
     p = (async () => {
       if (typeof document !== 'undefined' && document.fonts) await document.fonts.ready;
+      const art = illustrationUrl(defId);
+      const img = art ? await loadImage(art) : null;
       const c = document.createElement('canvas');
       const scale = width / CARD_W;
       c.width = width;
       c.height = Math.round(CARD_H * scale);
       const g = c.getContext('2d')!;
       g.scale(scale, scale);
-      drawCard(g, defId, null);
+      drawCard(g, defId, img);
       return c.toDataURL('image/png');
     })();
     cache.set(key, p);
