@@ -1,3 +1,4 @@
+import { CardFace, drawnCards } from './CardFace';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
@@ -36,7 +37,11 @@ export function CardImg({
   if (!def) return <div className={`card back ${className ?? ''}`} />;
   return (
     <button type="button" className={`card ${className ?? ''}`} onClick={onClick} onPointerDown={onPointerDown} style={style} title={title ?? `${def.name} — ${def.text}`}>
-      <img src={artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id))} alt={def.name} loading="lazy" draggable={false} />
+      {drawnCards() ? (
+        <CardFace defId={def.id} width={170} />
+      ) : (
+        <img src={artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id))} alt={def.name} loading="lazy" draggable={false} />
+      )}
       <span className="card-name">{def.name}</span>
     </button>
   );

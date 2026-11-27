@@ -1,0 +1,428 @@
+// Card faces drawn from data (specs/004-card-system, wiz-war-830.7.3): one canvas renderer for the hand, previews,
+// the Library and the 3D table's textures, so every view shows the same card in the player's language. Layout is
+// in the printed card's units (670 x 1052) and scaled to the size asked for. Frame and icons are placeholders until
+// the painted frame layers (wiz-war-830.7.9) and illustrations (wiz-war-830.7.4) are approved.
+import { CARD_DEFS, type CardData } from '@wizwar/engine';
+import { cardName, cardRulesText, label, locale, textParts, traitName, type TextPart } from './i18n';
+
+export const CARD_W = 670;
+export const CARD_H = 1052;
+/** The illustration window: illustrations are 1.88:1 (docs/art-pipeline.md). */
+export const ART = { x: 22, y: 158, w: 626, h: 357 };
+/** The rules text box. */
+export const RULES = { x: 62, y: 612, w: 546, h: 318 };
+const FONT = "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif";
+/** Rules text sizes tried, largest first; below the last the card fails the fit check. */
+export const RULES_SIZES = [34, 32, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18];
+
+export const SCHOOL_COLOUR: Record<string, string> = {
+  'White Cantrip': '#c9b98f',
+  Alchemy: '#c7792a',
+  Conjuring: '#2f7fa8',
+  Elemental: '#c0392b',
+  Mentalism: '#7d3fa0',
+  Mutation: '#3f8f3f',
+  Thaumaturgy: '#b38b1d',
+};
+
+// ---------------------------------------------------------------------------------------------- text layout
+
+export type Measure = (text: string, size: number, italic?: boolean) => number;
+export interface Line {
+  runs: TextPart[];
+  width: number;
+}
+export interface Fitted {
+  size: number;
+  lineHeight: number;
+  lines: Line[];
+  /** false when even the smallest size overflows the box */
+  fits: boolean;
+}
+
+/** Break rules text (with inline icons) into lines no wider than `width` at `size`; paragraphs on newlines. */
+export function breakLines(text: string, width: number, size: number, measure: Measure): Line[] {
+  const lines: Line[] = [];
+  const icon = size * 1.05;
+  for (const para of text.split('\n')) {
+    let cur: TextPart[] = [];
+    let w = 0;
+    const space = measure(' ', size);
+    for (const part of textParts(para)) {
+      const tokens: TextPart[] = 'icon' in part ? [part] : part.text.split(/\s+/).filter(Boolean).map((t) => ({ text: t }));
+      for (const tok of tokens) {
+        const tw = 'icon' in tok ? icon : measure(tok.text, size);
+        const add = (cur.length ? space : 0) + tw;
+        if (cur.length && w + add > width) {
+          lines.push({ runs: cur, width: w });
+          cur = [tok];
+          w = tw;
+        } else {
+          cur.push(tok);
+          w += add;
+        }
+      }
+    }
+    lines.push({ runs: cur, width: w });
+  }
+  return lines;
+}
+
+/** The largest size at which the rules text fits the box. */
+export function fitRules(text: string, measure: Measure, box = RULES): Fitted {
+  for (const size of RULES_SIZES) {
+    const lineHeight = size * 1.22;
+    const lines = breakLines(text, box.w, size, measure);
+    if (lines.length * lineHeight <= box.h) return { size, lineHeight, lines, fits: true };
+  }
+  const size = RULES_SIZES[RULES_SIZES.length - 1];
+  return { size, lineHeight: size * 1.22, lines: breakLines(text, box.w, size, measure), fits: false };
+}
+
+// ---------------------------------------------------------------------------------------------- drawing
+
+function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/** Parchment: a warm base with soft blotches, drawn deterministically from the card id. */
+function parchment(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, seed: number) {
+  g.fillStyle = '#e8dbb6';
+  g.fillRect(x, y, w, h);
+  let s = seed;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 40; i++) {
+    const cx = x + rnd() * w;
+    const cy = y + rnd() * h;
+    const r = 20 + rnd() * 90;
+    const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, `rgba(150, 120, 70, ${0.04 + rnd() * 0.06})`);
+    grad.addColorStop(1, 'rgba(150, 120, 70, 0)');
+    g.fillStyle = grad;
+    g.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+}
+
+const INK = '#2a2118';
+
+function rangeIcon(g: CanvasRenderingContext2D, kind: string, cx: number, cy: number, r: number) {
+  g.save();
+  g.strokeStyle = INK;
+  g.fillStyle = INK;
+  g.lineWidth = r * 0.14;
+  if (kind === 'los') {
+    // an eye
+    g.beginPath();
+    g.moveTo(cx - r, cy);
+    g.quadraticCurveTo(cx, cy - r * 0.9, cx + r, cy);
+    g.quadraticCurveTo(cx, cy + r * 0.9, cx - r, cy);
+    g.stroke();
+    g.beginPath();
+    g.arc(cx, cy, r * 0.32, 0, Math.PI * 2);
+    g.fill();
+  } else if (kind === 'anywhere') {
+    // a crosshair
+    g.beginPath();
+    g.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
+    g.moveTo(cx - r, cy);
+    g.lineTo(cx + r, cy);
+    g.moveTo(cx, cy - r);
+    g.lineTo(cx, cy + r);
+    g.stroke();
+  } else if (kind === 'caster') {
+    // a wizard: hat and shoulders
+    g.beginPath();
+    g.moveTo(cx, cy - r);
+    g.lineTo(cx + r * 0.45, cy - r * 0.15);
+    g.lineTo(cx - r * 0.45, cy - r * 0.15);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.arc(cx, cy + r * 0.05, r * 0.26, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(cx, cy + r * 0.85, r * 0.7, r * 0.45, 0, Math.PI, 0);
+    g.fill();
+  } else {
+    // adjacent: a curved arrow round a dot
+    g.beginPath();
+    g.arc(cx, cy, r * 0.75, Math.PI * 0.15, Math.PI * 1.6);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(cx + r * 0.72, cy + r * 0.1);
+    g.lineTo(cx + r * 0.98, cy - r * 0.35);
+    g.lineTo(cx + r * 0.42, cy - r * 0.25);
+    g.fill();
+    g.beginPath();
+    g.arc(cx, cy, r * 0.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
+/** A wax seal with the card type's mark. */
+function typeSeal(g: CanvasRenderingContext2D, type: string, cx: number, cy: number, r: number) {
+  g.save();
+  const grad = g.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+  grad.addColorStop(0, '#d6453b');
+  grad.addColorStop(1, '#7d1912');
+  g.fillStyle = grad;
+  g.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const rr = r * (1 + 0.06 * Math.sin(i * 2.7));
+    g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  g.fill();
+  g.strokeStyle = '#f2d3c4';
+  g.fillStyle = '#f2d3c4';
+  g.lineWidth = r * 0.12;
+  const s = r * 0.5;
+  g.beginPath();
+  if (type === 'attack') {
+    g.moveTo(cx - s, cy + s);
+    g.lineTo(cx + s, cy - s);
+    g.moveTo(cx - s * 0.4, cy - s * 0.1);
+    g.lineTo(cx + s * 0.1, cy + s * 0.4);
+    g.stroke();
+  } else if (type === 'counter') {
+    g.moveTo(cx, cy - s);
+    g.lineTo(cx + s * 0.8, cy - s * 0.6);
+    g.quadraticCurveTo(cx + s * 0.7, cy + s * 0.6, cx, cy + s);
+    g.quadraticCurveTo(cx - s * 0.7, cy + s * 0.6, cx - s * 0.8, cy - s * 0.6);
+    g.closePath();
+    g.stroke();
+  } else if (type === 'item') {
+    g.arc(cx, cy + s * 0.2, s * 0.65, 0, Math.PI * 2);
+    g.moveTo(cx - s * 0.3, cy - s * 0.5);
+    g.lineTo(cx + s * 0.3, cy - s * 0.5);
+    g.stroke();
+  } else if (type === 'energy') {
+    g.moveTo(cx + s * 0.2, cy - s);
+    g.lineTo(cx - s * 0.4, cy + s * 0.1);
+    g.lineTo(cx + s * 0.1, cy + s * 0.1);
+    g.lineTo(cx - s * 0.2, cy + s);
+    g.lineTo(cx + s * 0.5, cy - s * 0.15);
+    g.lineTo(cx, cy - s * 0.15);
+    g.closePath();
+    g.fill();
+  } else {
+    // neutral: a wand
+    g.moveTo(cx - s, cy + s * 0.8);
+    g.lineTo(cx + s * 0.6, cy - s * 0.6);
+    g.stroke();
+    g.beginPath();
+    g.arc(cx + s * 0.7, cy - s * 0.7, s * 0.22, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
+function durationIcon(g: CanvasRenderingContext2D, d: string, cx: number, cy: number, r: number) {
+  g.save();
+  g.strokeStyle = INK;
+  g.fillStyle = INK;
+  g.lineWidth = r * 0.14;
+  g.beginPath();
+  if (d === 'permanent') {
+    // infinity
+    g.moveTo(cx, cy);
+    g.bezierCurveTo(cx + r * 0.5, cy - r * 0.6, cx + r, cy - r * 0.1, cx + r * 0.95, cy);
+    g.bezierCurveTo(cx + r, cy + r * 0.1, cx + r * 0.5, cy + r * 0.6, cx, cy);
+    g.bezierCurveTo(cx - r * 0.5, cy - r * 0.6, cx - r, cy - r * 0.1, cx - r * 0.95, cy);
+    g.bezierCurveTo(cx - r, cy + r * 0.1, cx - r * 0.5, cy + r * 0.6, cx, cy);
+    g.stroke();
+  } else if (d === 'temporary') {
+    // hourglass
+    g.moveTo(cx - r * 0.55, cy - r * 0.8);
+    g.lineTo(cx + r * 0.55, cy - r * 0.8);
+    g.lineTo(cx - r * 0.55, cy + r * 0.8);
+    g.lineTo(cx + r * 0.55, cy + r * 0.8);
+    g.closePath();
+    g.stroke();
+  } else {
+    // instant: a lightning stroke
+    g.moveTo(cx + r * 0.2, cy - r);
+    g.lineTo(cx - r * 0.45, cy + r * 0.1);
+    g.lineTo(cx + r * 0.1, cy + r * 0.1);
+    g.lineTo(cx - r * 0.25, cy + r);
+    g.lineTo(cx + r * 0.55, cy - r * 0.2);
+    g.lineTo(cx, cy - r * 0.2);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+}
+
+/** The school seal: a ring in the school's colour with its initial (placeholder for the painted seals). */
+function schoolSeal(g: CanvasRenderingContext2D, school: string, cx: number, cy: number, r: number) {
+  const colour = SCHOOL_COLOUR[school] ?? '#888';
+  g.save();
+  g.fillStyle = '#3b3a33';
+  g.beginPath();
+  g.arc(cx, cy, r, 0, Math.PI * 2);
+  g.fill();
+  const grad = g.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 2, cx, cy, r * 0.8);
+  grad.addColorStop(0, '#ffffff55');
+  grad.addColorStop(0.2, colour);
+  grad.addColorStop(1, '#00000055');
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#fff6dc';
+  g.font = `bold ${r * 0.9}px ${FONT}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(school === 'White Cantrip' ? 'C' : school[0], cx, cy + r * 0.05);
+  g.restore();
+}
+
+/** Placeholder illustration: a painted wash in the school's colour, until the card's painting is approved. */
+function placeholderArt(g: CanvasRenderingContext2D, def: CardData) {
+  const { x, y, w, h } = ART;
+  const colour = SCHOOL_COLOUR[def.school] ?? '#777';
+  const grad = g.createRadialGradient(x + w * 0.5, y + h * 0.45, 10, x + w * 0.5, y + h * 0.5, w * 0.6);
+  grad.addColorStop(0, colour);
+  grad.addColorStop(1, '#1b1712');
+  g.fillStyle = grad;
+  g.fillRect(x, y, w, h);
+}
+
+function rulesText(g: CanvasRenderingContext2D, def: CardData, measure: Measure) {
+  const text = cardRulesText(def.id);
+  const fitted = fitRules(text, measure);
+  g.fillStyle = INK;
+  g.textBaseline = 'alphabetic';
+  const total = fitted.lines.length * fitted.lineHeight;
+  let y = RULES.y + (RULES.h - total) / 2 + fitted.size;
+  const rtl = locale().direction === 'rtl';
+  g.direction = rtl ? 'rtl' : 'ltr';
+  for (const line of fitted.lines) {
+    let x = RULES.x + (RULES.w - line.width) / 2;
+    const space = measure(' ', fitted.size);
+    line.runs.forEach((run, i) => {
+      if (i) x += space;
+      if ('icon' in run) {
+        rangeIcon(g, run.icon, x + fitted.size * 0.52, y - fitted.size * 0.32, fitted.size * 0.5);
+        x += fitted.size * 1.05;
+      } else {
+        g.font = `${fitted.size}px ${FONT}`;
+        g.textAlign = 'left';
+        g.fillText(run.text, x, y);
+        x += measure(run.text, fitted.size);
+      }
+    });
+    y += fitted.lineHeight;
+  }
+  return fitted;
+}
+
+/** Draw a card face at `scale` (1 = 670 x 1052). Returns whether its rules text fits. */
+export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: CanvasImageSource | null): Fitted | null {
+  const def = CARD_DEFS[defId];
+  if (!def) return null;
+  const measure: Measure = (text, size, italic) => {
+    g.font = `${italic ? 'italic ' : ''}${size}px ${FONT}`;
+    return g.measureText(text).width;
+  };
+  // body: dark rounded frame round parchment
+  g.save();
+  roundRect(g, 0, 0, CARD_W, CARD_H, 34);
+  g.fillStyle = '#26241e';
+  g.fill();
+  roundRect(g, 12, 12, CARD_W - 24, CARD_H - 24, 24);
+  g.clip();
+  parchment(g, 0, 0, CARD_W, CARD_H, [...def.id].reduce((a, c) => a + c.charCodeAt(0), 0));
+  // title bar
+  g.fillStyle = 'rgba(80, 64, 36, 0.12)';
+  g.fillRect(12, 40, CARD_W - 24, 104);
+  g.strokeStyle = INK;
+  g.lineWidth = 3;
+  g.strokeRect(12, 40, CARD_W - 24, 104);
+  schoolSeal(g, def.school, 84, 92, 60);
+  const ranges = def.ranges ?? [];
+  // in printed order, left to right (e.g. caster, then LOS), ending at the right edge
+  ranges.forEach((r, i) => rangeIcon(g, r, CARD_W - 70 - (ranges.length - 1 - i) * 64, 92, 26));
+  // title: small caps feel, fitted to the bar
+  const name = cardName(def.id);
+  let ts = 46;
+  const titleW = CARD_W - 200 - ranges.length * 72;
+  while (ts > 26 && measure(name.toUpperCase(), ts) > titleW) ts -= 2;
+  g.fillStyle = INK;
+  g.font = `${ts}px ${FONT}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  // still too wide at the smallest size (long translations): condense it horizontally to fit the bar
+  g.fillText(name.toUpperCase(), 160 + titleW / 2, 94, titleW);
+  // illustration window
+  if (art) g.drawImage(art, ART.x, ART.y, ART.w, ART.h);
+  else placeholderArt(g, def);
+  g.strokeStyle = '#1b1712';
+  g.lineWidth = 6;
+  g.strokeRect(ART.x, ART.y, ART.w, ART.h);
+  let fitted: Fitted | null = null;
+  if (def.type === 'energy') {
+    // energy: the value, large
+    g.fillStyle = INK;
+    g.font = `bold 240px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(String(def.energyValue ?? ''), CARD_W / 2, 760);
+    g.font = `italic 40px ${FONT}`;
+    g.fillText(label('type', 'energy'), CARD_W / 2, 900);
+  } else {
+    // traits with a flourish, then the rules text
+    g.fillStyle = INK;
+    g.font = `italic bold 30px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    if (def.traits.length) g.fillText(def.traits.map(traitName).join(' · '), CARD_W / 2, 560);
+    g.strokeStyle = INK;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(140, 590);
+    g.lineTo(CARD_W - 140, 590);
+    g.stroke();
+    g.beginPath();
+    g.arc(CARD_W / 2, 590, 6, 0, Math.PI * 2);
+    g.fill();
+    fitted = rulesText(g, def, measure);
+  }
+  // bottom: type seal(s) and the duration
+  (def.types ?? [def.type]).forEach((t, i) => typeSeal(g, t, 86 + i * 92, 980, 40));
+  if (def.duration) durationIcon(g, def.duration, CARD_W - 90, 980, 34);
+  g.restore();
+  return fitted;
+}
+
+// ---------------------------------------------------------------------------------------------- images
+
+const cache = new Map<string, Promise<string>>();
+
+/** A card face as an image URL at `width` px (cached per card, language and size). */
+export function cardFaceUrl(defId: string, width = 335): Promise<string> {
+  const key = `${defId}|${locale().locale}|${width}`;
+  let p = cache.get(key);
+  if (!p) {
+    p = (async () => {
+      if (typeof document !== 'undefined' && document.fonts) await document.fonts.ready;
+      const c = document.createElement('canvas');
+      const scale = width / CARD_W;
+      c.width = width;
+      c.height = Math.round(CARD_H * scale);
+      const g = c.getContext('2d')!;
+      g.scale(scale, scale);
+      drawCard(g, defId, null);
+      return c.toDataURL('image/png');
+    })();
+    cache.set(key, p);
+  }
+  return p;
+}

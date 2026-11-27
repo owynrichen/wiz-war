@@ -991,3 +991,16 @@ label.file input {
     animation-duration: 0.01s;
   }
 }
+
+/* Library: a card's scan beside the card drawn from data (specs/004-card-system) */
+.library-card-compare {
+  align-items: flex-start;
+  gap: 16px;
+}
+.library-card-compare figure {
+  margin: 0;
+}
+.library-card-compare img {
+  width: 300px;
+  height: auto;
+}

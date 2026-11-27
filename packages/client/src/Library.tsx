@@ -1,6 +1,7 @@
 // In-app Library (wiz-war-3e3.10): browse every card, wizard and form, token and object, board piece,
 // table piece and spell effect, with previews (art, 3D turntables and animations), backing data and art
 // status. Deep links: /library/<section>/<id>.
+import { CardFace } from './CardFace';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
@@ -116,7 +117,21 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
       <p className="muted small">
         {SECTIONS.find((s) => s.id === e.section)?.title} · {e.group}
       </p>
-      <PreviewView entry={e} />
+      {e.section === 'cards' ? (
+        // the scan beside the card as the game draws it from data (specs/004-card-system)
+        <div className="row library-card-compare">
+          <figure>
+            <PreviewView entry={e} />
+            <figcaption className="small muted">Scan</figcaption>
+          </figure>
+          <figure>
+            <CardFace defId={e.id} width={300} />
+            <figcaption className="small muted">Drawn from data</figcaption>
+          </figure>
+        </div>
+      ) : (
+        <PreviewView entry={e} />
+      )}
       {e.summary && <p>{e.summary}</p>}
       {e.related.length > 0 && (
         <p className="small">
