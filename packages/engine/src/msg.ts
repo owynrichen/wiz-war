@@ -38,8 +38,8 @@ export function card(defId: string): Msg {
 }
 
 /** A board object's name by kind ("stone-block"), shown as the client names objects. */
-export function objectMsg(kind: string): Msg {
-  return { key: 'object', params: { kind } };
+export function objectMsg(kind: string, exact = false): Msg {
+  return { key: 'object', params: exact ? { kind, exact: 1 } : { kind } };
 }
 
 /** A list of texts, shown joined (", " in English). */
@@ -55,7 +55,8 @@ export function isMsg(x: unknown): x is Msg {
 export function english(x: Text): string {
   if (typeof x === 'string') return x;
   if (x.key === 'card') return CARD_DEFS[String(x.params?.id)]?.name ?? String(x.params?.id);
-  if (x.key === 'object') return String(x.params?.kind).replace(/-/g, ' ');
+  // `exact`: the English shows the kind as written ("stone-block"), as some labels always have
+  if (x.key === 'object') return x.params?.exact ? String(x.params.kind) : String(x.params?.kind).replace(/-/g, ' ');
   if (x.key === 'list') return Object.values(x.params ?? {}).map((v) => (isMsg(v) ? english(v) : String(v))).join(', ');
   const template = ENGINE_MESSAGES[x.key];
   if (template === undefined) throw new Error(`Unknown engine message ${x.key}`);

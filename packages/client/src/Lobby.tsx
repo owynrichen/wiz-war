@@ -36,7 +36,7 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
       <section className="panel">
         <h2>{t('lobby.wizard.title')}</h2>
         <form
-          className="row"
+          className="row wrap wizard-form"
           onSubmit={(e) => {
             e.preventDefault();
             api.rename(name.trim() || t('lobby.wizard.defaultName'));
@@ -58,7 +58,9 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
             onChange={(e) => {
               // every screen (and cached card images) reads the language when it draws: reload into it
               setLocale(e.target.value);
-              location.reload();
+              api.setLang(e.target.value);
+              // give the message a moment to leave before the page goes
+              setTimeout(() => location.reload(), 150);
             }}
           >
             {languages().map((l) => (

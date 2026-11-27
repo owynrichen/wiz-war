@@ -48,6 +48,19 @@ bd close <id>         # Complete work
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
 
+## Localization (required for every feature)
+
+Every player-visible string is localizable from the start (constitution III, docs/localization.md):
+- Client UI: `t('area.key', { name })` from `packages/client/src/i18n.ts`, English in `data/locales/en.ui.json`
+  (Library text: `en.library.json`). Never put English directly in JSX, `title`, `aria-label`, `alt` or `placeholder`
+  (`packages/client/test/rawStrings.test.ts` fails on it).
+- Engine and server: return/log/throw messages, `m('area.key', params)` with `card(defId)`, `list([...])`,
+  `objectMsg(kind)`; English in `data/locales/engine/en.*.json`. Never paste a message into a template string.
+- Names and numbers are placeholders; plurals use `{n, plural, one {...} other {...}}`; lists, dates and numbers
+  use the `format*` helpers; CSS uses start/end, not left/right.
+- Before calling a feature done: `npm test` (includes the message soak) and `npm run soak:i18n` (browser, pseudo and
+  pseudo-rtl, needs `npm run build`).
+
 ## Active Technologies
 - TypeScript 5 (Node 22 server, browser client), npm workspaces + engine (`@wizwar/engine`), server (Node `ws`), client (React 18, react-three-fiber, drei) (002-wizard-appearance-picker)
 - existing JSON file store for guests and matches (`packages/server/src/store.ts`) (002-wizard-appearance-picker)

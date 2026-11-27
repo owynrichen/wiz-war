@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
-import { msgText } from './i18n';
+import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
+
+/** The profile's language wins on a new device; a choice made here (or ?lang=) is saved to the profile. */
+function syncLanguage(saved: string | null | undefined, save: (lang: string) => void) {
+  if (saved && saved !== lang() && hasLanguage(saved) && !langFromUrl()) {
+    setLocale(saved);
+    location.reload();
+  } else if (saved !== lang()) save(lang());
+}
 
 export interface SeatInfo {
   kind: 'open' | 'human' | 'ai';
@@ -100,6 +108,7 @@ export function useNet() {
     };
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);
+      if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify({ t: 'lang', lang })));
       setSt((s) => {
         switch (msg.t) {
           case 'welcome':
@@ -146,6 +155,7 @@ export function useNet() {
     },
     /** Save this player's look; the server confirms with a new welcome (or replies with an error). */
     setLook: (look: WizardLook) => send({ t: 'look', look }),
+    setLang: (lang: string) => send({ t: 'lang', lang }),
     create: (settings: Partial<MatchSettings>) => send({ t: 'create', settings }),
     join: (matchId: string) => send({ t: 'join', matchId }),
     leave: () => {

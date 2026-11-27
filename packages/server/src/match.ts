@@ -71,7 +71,7 @@ export interface MatchSummary {
 }
 
 export type ServerMessage =
-  | { t: 'welcome'; guestId: string; token: string; name: string; look: WizardLook; lookChosen: boolean; serverVersion?: string; clientVersion?: string | null }
+  | { t: 'welcome'; guestId: string; token: string; name: string; look: WizardLook; lookChosen: boolean; lang?: string | null; serverVersion?: string; clientVersion?: string | null }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null }
@@ -83,6 +83,8 @@ export interface Guest {
   name: string;
   /** chosen wizard appearance (spec 002); absent until the guest chooses */
   look?: WizardLook;
+  /** chosen interface language (specs/005 FR-005); absent until the guest chooses */
+  lang?: string;
   matchId: string | null;
   lastSeen?: number;
 }
@@ -198,7 +200,7 @@ export class MatchManager {
 
   private persistGuests() {
     this.opts.store?.saveGuests(
-      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), ...(g.look ? { look: g.look } : {}) })),
+      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), ...(g.look ? { look: g.look } : {}), ...(g.lang ? { lang: g.lang } : {}) })),
     );
   }
 
@@ -206,7 +208,7 @@ export class MatchManager {
   private restore() {
     const { matches, guests } = this.opts.store!.load();
     for (const g of guests) {
-      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, ...(isValidLook(g.look) ? { look: g.look } : {}) };
+      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, ...(isValidLook(g.look) ? { look: g.look } : {}), ...(typeof g.lang === 'string' ? { lang: g.lang } : {}) };
       this.guests.set(g.id, guest);
       this.byToken.set(g.token, guest);
     }
@@ -299,6 +301,7 @@ export class MatchManager {
       name: g.name,
       look: this.lookOf(g),
       lookChosen: !!g.look,
+      lang: g.lang ?? null,
       serverVersion: this.opts.version,
       clientVersion: this.opts.clientVersion?.() ?? null,
     });
@@ -323,6 +326,15 @@ export class MatchManager {
       seat.look = g.look;
       this.broadcast(m);
     }
+  }
+
+  /** Remember a guest's interface language (a BCP 47-ish tag, or a test language). */
+  setLang(guestId: string, lang: unknown) {
+    const g = this.mustGuest(guestId);
+    if (typeof lang !== 'string' || !/^([a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}|pseudo(-rtl)?)$/.test(lang)) throw new ValidationError(msg('server.unknown-language'));
+    if (g.lang === lang) return;
+    g.lang = lang;
+    this.persistGuests();
   }
 
   rename(guestId: string, name: string) {

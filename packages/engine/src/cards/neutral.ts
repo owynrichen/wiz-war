@@ -29,6 +29,7 @@ import {
   wizardsAt,
 } from '../rules.js';
 import { card, english, m, type Msg } from '../msg.js';
+import { objectMsg } from '../msg.js';
 import { cardDef, log, newId, player } from '../state.js';
 import { borderTargets, inRange, objectTargets, squareTargets, targetLabel, wizardTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerId, Pos, Target } from '../types.js';
@@ -270,7 +271,7 @@ registerChoice('booby-trap-real', (s, d, [real]) => {
 register('glue', {
   variants: (ctx) => {
     const out: Variant[] = [];
-    for (const o of ctx.s.objects) if (o.kind !== 'trap' && inRange(ctx, o.pos, 'los')) out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('neutral.glue', { thing: o.kind === 'item' ? card(ctx.s.cards[o.cardId!].defId) : o.kind })));
+    for (const o of ctx.s.objects) if (o.kind !== 'trap' && inRange(ctx, o.pos, 'los')) out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('neutral.glue', { thing: o.kind === 'item' ? card(ctx.s.cards[o.cardId!].defId) : objectMsg(o.kind, true) })));
     for (const t of ctx.s.treasures) if (!t.carriedBy && t.pos && inRange(ctx, t.pos, 'los')) out.push(v(ctx.s, { kind: 'treasure', treasureId: t.id }, m('neutral.glueTreasure', { colour: m('colour', { c: player(ctx.s, t.ownerId).color }) })));
     return out.filter((x) => !(x.target.kind === 'treasure' && treasureGlued(ctx.s, x.target.treasureId)) && !(x.target.kind === 'object' && objectGlued(ctx.s, x.target.objectId)));
   },

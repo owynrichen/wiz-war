@@ -25,6 +25,8 @@ export interface StoredGuest {
   lastSeen: number;
   /** chosen wizard appearance (spec 002) */
   look?: { body: string; hat: string; robe: string; prop: string };
+  /** chosen interface language (specs/005) */
+  lang?: string;
 }
 
 export interface MatchStore {

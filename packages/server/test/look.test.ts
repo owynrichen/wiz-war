@@ -106,3 +106,24 @@ describe('changing looks in the waiting room (spec 002, US4)', () => {
     expect((env.last(b.id, 'match').match.seats as any[])[1].look).toEqual(NEW);
   });
 });
+
+describe('interface language on the profile (specs/005 FR-005)', () => {
+  it('saves a language, welcomes with it, and keeps it across a restart', () => {
+    const { m, last, store } = mgr();
+    const g = m.resolveGuest(undefined, 'Ann');
+    m.greet(g);
+    expect(last(g.id, 'welcome').lang).toBeNull();
+    m.setLang(g.id, 'pseudo-rtl');
+    const again = mgr(store);
+    const back = again.m.resolveGuest(g.token, 'Ann');
+    again.m.greet(back);
+    expect(again.last(back.id, 'welcome').lang).toBe('pseudo-rtl');
+  });
+
+  it('rejects tags that are not languages', () => {
+    const { m } = mgr();
+    const g = m.resolveGuest(undefined, 'Ann');
+    for (const bad of ['<script>', 'english please', '', 42, null, 'x'.repeat(40)]) expect(() => m.setLang(g.id, bad)).toThrow();
+    m.setLang(g.id, 'pt-BR');
+  });
+});

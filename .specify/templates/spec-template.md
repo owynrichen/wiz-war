@@ -92,6 +92,10 @@
 
 *Constitution-driven requirements*:
 
+- Localization: All player-visible text the feature adds (UI, tooltips, screen-reader labels, log lines, action
+  labels, prompts, errors, names in data) MUST be localizable by default: keys in `data/locales/`, placeholders for
+  names and numbers, ICU plurals, logical CSS. Acceptance includes `npm run soak:i18n` (pseudo and pseudo-rtl).
+
 - Testing: Each functional requirement MUST include an associated test case in
   the spec. Tests should be runnable locally and documented under the "Independent
   Test" sections of user stories.

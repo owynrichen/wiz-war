@@ -1,6 +1,7 @@
 // React state + handlers for game interaction, shared by the 2D and 3D boards (wiz-war-7cc.2).
 import { CARD_DEFS, type Action, type GameView, type LegalAction } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
+import { cardName, t } from './i18n';
 import {
   candidateActions,
   energyOptions,
@@ -49,8 +50,8 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
 
   const candidates = useMemo(() => candidateActions(actions, selected, myDecision), [actions, selected, myDecision]);
   const origin = splitByOrigin(candidates, astralMode);
-  const nameOf = (c: string) => CARD_DEFS[view.cards[c]?.defId]?.name ?? '?';
-  const energyKeys = useMemo(() => energyOptions(origin.actions, nameOf), [origin.actions, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nameOf = (c: string) => (view.cards[c] ? cardName(view.cards[c].defId) : '?');
+  const energyKeys = useMemo(() => energyOptions(origin.actions, nameOf, t('game.noBoost')), [origin.actions, view]); // eslint-disable-line react-hooks/exhaustive-deps
   const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
   const filtered = filterByEnergy(origin.actions, energyKey);
   const highlights = useMemo(() => highlightsFor(filtered, squareChoice, picked), [filtered, squareChoice, picked]);

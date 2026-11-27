@@ -1,5 +1,10 @@
 <!--
-Sync Impact Report
+Sync Impact Report (1.1.0, 2026-11-27, requested by Owyn)
+- Version change: 1.0.0 -> 1.1.0 (MINOR: User Experience Consistency (III) now requires localization by default)
+- Templates updated: spec-template.md (constitution-driven requirement), plan-template.md (gate) ✅
+- Runtime docs: AGENTS.md, docs/localization.md ✅
+
+Earlier report (1.0.0):
 - Version change: N/A -> 1.0.0
 - Modified principles: (initial creation) added principles: "Code Quality & Review"; "Test-First & Coverage";
   "User Experience Consistency"; "Performance & Scalability"; "Security & Compliance"
@@ -51,8 +56,17 @@ patterns, spacing, typography, motion, and color tokens) MUST be recorded in a l
 style guide or design tokens file and referenced by feature specs. Accessibility
 standards (WCAG 2.1 AA as a baseline) MUST be considered for all user-facing work.
 
+Every player-visible string MUST be localizable from the start: interface text through
+`t(key, params)` with an entry in `data/locales/en.ui.json` (or `en.library.json`), engine and
+server text as messages (`m(key, params)`, English in `data/locales/engine/en.*.json`), names
+and numbers as placeholders (never concatenated), plurals and lists through the ICU forms and
+`Intl`, and layout in logical CSS (start/end, not left/right) so right-to-left languages
+mirror. A feature is not done until it passes the pseudo-locale checks (`npm run soak:i18n`)
+in both `pseudo` and `pseudo-rtl` (see docs/localization.md).
+
 Rationale: Consistency reduces cognitive load for users, accelerates design decisions,
-and prevents fragmentation as the product grows.
+and prevents fragmentation as the product grows. Localizing as features are built costs
+little; retrofitting it later means touching every screen and rule again.
 
 ### Performance & Scalability (IV)
 Performance budgets and measurable goals MUST be defined for features that affect user
@@ -141,4 +155,4 @@ Operational owners and CI job names above are team-specific. Replace the
 placeholders with the real aliases/addresses and CI job identifiers used by your
 organization during the next amendment.
 
-**Version**: 1.0.0 | **Ratified**: 2026-02-22 | **Last Amended**: 2026-02-22
+**Version**: 1.1.0 | **Ratified**: 2026-02-22 | **Last Amended**: 2026-11-27

@@ -35,19 +35,21 @@ export function pseudo(s: string): string {
 }
 
 /** The pseudo-locale, made from English. */
-export function pseudoLocale(base: Locale = ENGLISH): Locale {
+export function pseudoLocale(base: Locale = ENGLISH, direction: 'ltr' | 'rtl' = 'ltr'): Locale {
   const map = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, pseudo(v)]));
   return {
-    locale: 'pseudo',
-    name: pseudo('Pseudo'),
-    direction: 'ltr',
+    locale: direction === 'rtl' ? 'pseudo-rtl' : 'pseudo',
+    name: pseudo(direction === 'rtl' ? 'Pseudo (right to left)' : 'Pseudo'),
+    direction,
     labels: { type: map(base.labels.type), range: map(base.labels.range), duration: map(base.labels.duration), energy: pseudo(base.labels.energy) },
     traits: map(base.traits),
     cards: Object.fromEntries(Object.entries(base.cards).map(([id, c]) => [id, { name: pseudo(c.name), text: pseudo(c.text) }])),
   };
 }
 
-const BUNDLES: Record<string, () => Locale> = { en: () => ENGLISH, pseudo: () => pseudoLocale() };
+const BUNDLES: Record<string, () => Locale> = { en: () => ENGLISH, pseudo: () => pseudoLocale(), 'pseudo-rtl': () => pseudoLocale(ENGLISH, 'rtl') };
+/** Test languages: English accented and lengthened (pseudo), and the same laid out right to left (pseudo-rtl). */
+const isPseudo = (tag: string | null) => tag === 'pseudo' || tag === 'pseudo-rtl';
 
 /** The language in use: ?lang=<tag> (also remembered), else the remembered choice, else English. */
 function chosen(): string {
@@ -80,7 +82,7 @@ export function setLocale(tag: string): void {
   currentTag = BUNDLES[tag] ? tag : 'en';
   current = BUNDLES[currentTag]();
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = currentTag === 'pseudo' ? 'en-XA' : currentTag;
+    document.documentElement.lang = currentTag === 'pseudo' ? 'en-XA' : currentTag === 'pseudo-rtl' ? 'ar-XB' : currentTag;
     document.documentElement.dir = current.direction;
   }
   try {
@@ -93,7 +95,7 @@ export function setLocale(tag: string): void {
 /** Languages a player can choose (the pseudo-locale only with ?lang=pseudo). */
 export function languages(): { tag: string; name: string }[] {
   return Object.keys(BUNDLES)
-    .filter((t) => t !== 'pseudo' || currentTag === 'pseudo')
+    .filter((t) => !isPseudo(t) || isPseudo(currentTag))
     .map((tag) => ({ tag, name: BUNDLES[tag]().name }));
 }
 
@@ -101,7 +103,7 @@ export function languages(): { tag: string; name: string }[] {
 
 /** Format a message with params, for language `tag` (plural categories from Intl.PluralRules). */
 export function format(msg: string, params: Record<string, unknown> = {}, tag = 'en'): string {
-  return formatMessage(msg, params, tag === 'pseudo' ? 'en' : tag, formatNumber);
+  return formatMessage(msg, params, isPseudo(tag) ? 'en' : tag, formatNumber);
 }
 
 /**
@@ -113,7 +115,7 @@ export function t(key: string, params?: Record<string, unknown>): string {
   const msg = (UI_BUNDLES[tag] ?? {})[key] ?? ENGLISH_UI[key];
   if (msg === undefined) return key;
   // pseudo: accent the message itself, not the names and numbers filled into it (nor nested messages)
-  if (tag !== 'pseudo') return format(msg, params, tag);
+  if (!isPseudo(tag)) return format(msg, params, tag);
   // accent only the message's own words (not names, numbers or nested messages), then bracket and lengthen
   const out = formatMessage(msg, params ?? {}, 'en', formatNumber, accent);
   return pseudoWrap(out, msg);
@@ -129,7 +131,7 @@ export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = 
 export function formatList(items: string[], type: 'conjunction' | 'disjunction' = 'conjunction'): string {
   return new Intl.ListFormat(intlTag(), { style: 'long', type }).format(items);
 }
-const intlTag = () => (currentTag && currentTag !== 'pseudo' ? currentTag : 'en');
+const intlTag = () => (currentTag && !isPseudo(currentTag) ? currentTag : 'en');
 
 /** Keys and placeholders in `messages` that differ from English (for the key-sync check). */
 export function keyProblems(messages: Messages): string[] {
@@ -188,7 +190,9 @@ export function hasKey(key: string): boolean {
 export function objectName(kind: string, cardDefId?: string): string {
   if (cardDefId) return cardName(cardDefId);
   if (hasKey(`object.${kind}`)) return t(`object.${kind}`);
-  if (ENGLISH.cards[kind]) return cardName(kind);
+  // created objects are named after their card: "rosebush" is the card id "conjuring-rosebush"
+  const id = ENGLISH.cards[kind] ? kind : Object.keys(ENGLISH.cards).find((c) => c.endsWith(`-${kind}`));
+  if (id) return cardName(id);
   return kind.replace(/-/g, ' ');
 }
 
@@ -206,4 +210,14 @@ export function msgText(m: Msg): string {
 /** Engine text: its message when it has one, else the English text it came with. */
 export function engineText(x: { text?: string; label?: string; prompt?: string; msg?: Msg }): string {
   return x.msg ? msgText(x.msg) : (x.text ?? x.label ?? x.prompt ?? '');
+}
+
+/** Whether `tag` is a language this client has. */
+export function hasLanguage(tag: string): boolean {
+  return tag in BUNDLES;
+}
+
+/** Whether the language was chosen for this page load with ?lang= (which wins over the profile). */
+export function langFromUrl(): boolean {
+  return typeof location !== 'undefined' && new URLSearchParams(location.search).has('lang');
 }

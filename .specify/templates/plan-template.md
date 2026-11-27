@@ -33,6 +33,10 @@
 
 Gates (derived from project constitution):
 
+- Localization: every new player-visible string has a locale key (UI `t()`, engine/server `m()`), no text is
+  concatenated from pieces, layout uses logical CSS, and the plan lists the pseudo-locale checks it will pass
+  (`npm test` locale tests, `npm run soak:i18n`).
+
 - Tests: Each planned feature MUST include test definitions (unit, integration,
   acceptance) in its spec. Tests MUST be runnable from the repository root and a
   plan for achieving the project's coverage target (default 90%) must be provided

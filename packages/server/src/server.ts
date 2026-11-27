@@ -240,6 +240,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           case 'look':
             manager.setLook(guestId!, msg.look);
             return;
+          case 'lang':
+            manager.setLang(guestId!, msg.lang);
+            return;
           default:
             reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
         }

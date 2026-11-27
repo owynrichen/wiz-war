@@ -54,11 +54,12 @@ await check('board sector and layout', async () => {
 });
 await check('art filter', async () => {
   // on the Board section every 3D piece is approved; tokens drawn from a model (sealed door, created wall,
-  // rubble) share its approval (wiz-war-8ew.31)
+  // rubble) share its approval (wiz-war-8ew.31); the painted sector floors (approved too) are listed alongside
   await page.getByLabel('Art status').selectOption('approved');
   const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
   const want = ['Printed wall,', 'cracked', 'broken', 'Column', 'Portal', 'Door', 'Created wall', 'Rubble'];
-  if ((await page.locator('.library-item').count()) !== 8 || want.some((w) => !approved.includes(w)))
+  const pieces = await page.locator('.library-item', { has: page.locator('.library-icon') }).count();
+  if (pieces !== 8 || want.some((w) => !approved.includes(w)))
     throw new Error(`approved filter should list all eight 3D board pieces; got ${JSON.stringify(approved)}`);
   await page.getByLabel('Art status').selectOption('all');
 });

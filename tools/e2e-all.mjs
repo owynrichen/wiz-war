@@ -1,6 +1,6 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, library)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, library, pseudo)
 import { spawn } from 'node:child_process';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -13,6 +13,8 @@ const SUITES = {
   view: {},
   library: {},
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' } },
+  // the whole game in the test languages (pseudo, pseudo-rtl): no English left, nothing clipped, RTL mirrored
+  pseudo: { env: { TURNS: '20' } },
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 

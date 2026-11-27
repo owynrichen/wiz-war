@@ -7,7 +7,7 @@ import { newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
-import { t } from './i18n';
+import { formatDate, t } from './i18n';
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
 
@@ -168,13 +168,14 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
           <tbody>
             {e.art.map((a) => (
               <tr key={`${a.kind}:${a.id}`}>
-                <td>
+                {/* asset ids, file paths and approvers are data, the same in every language */}
+                <td data-i18n-skip>
                   {a.kind}:{a.id}
                 </td>
-                <td>{a.kind === 'model' && !a.model ? t('library.standIn') : a.source}</td>
-                <td>{a.status}</td>
-                <td>{a.model ?? a.image ?? '—'}</td>
-                <td>{a.approval ? `${a.approval.by}, ${a.approval.date}` : '—'}</td>
+                <td>{a.kind === 'model' && !a.model ? t('library.standIn') : t(`library.source.${a.source}`)}</td>
+                <td>{t(`library.status.${a.status}`)}</td>
+                <td data-i18n-skip>{a.model ?? a.image ?? '—'}</td>
+                <td data-i18n-skip>{a.approval ? `${a.approval.by}, ${formatDate(new Date(a.approval.date), { dateStyle: 'medium' })}` : '—'}</td>
               </tr>
             ))}
           </tbody>

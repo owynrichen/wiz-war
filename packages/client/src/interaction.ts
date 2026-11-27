@@ -55,12 +55,12 @@ export function splitByOrigin(cands: LegalAction[], astralMode: boolean) {
 }
 
 /** Distinct energy-boost options among actions, keyed by the joined energy card ids ('' = no boost). */
-export function energyOptions(actions: LegalAction[], nameOf: (cardId: string) => string): Map<string, string> {
+export function energyOptions(actions: LegalAction[], nameOf: (cardId: string) => string, none = 'No boost'): Map<string, string> {
   const keys = new Map<string, string>();
   for (const a of actions) {
     const ids = energyIds(a);
     const k = ids.join(',');
-    if (!keys.has(k)) keys.set(k, ids.length ? ids.map(nameOf).join(' + ') : 'No boost');
+    if (!keys.has(k)) keys.set(k, ids.length ? ids.map(nameOf).join(' + ') : none);
   }
   return keys;
 }

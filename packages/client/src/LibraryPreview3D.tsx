@@ -228,7 +228,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   };
   return (
     <div>
-      <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip }) : t('preview.aria', { name })}>
+      <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
         <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => effect && setFxs(sampleFx(effect, 1))}>
           <color attach="background" args={['#15100c']} />
           <Lighting cx={0} cz={0} shadows />
@@ -265,7 +265,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
         <div className="row" role="group" aria-label={t('preview.chest')}>
           {TREASURE_STYLES.map((c) => (
             <button key={c} className={`chip ${chest === c ? 'on' : ''}`} aria-pressed={chest === c} onClick={() => setChest(c)}>
-              {c}
+              {t(`chest.${c}`)}
             </button>
           ))}
         </div>
@@ -304,7 +304,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
         <div className="library-clips" role="group" aria-label={t('preview.animations')}>
           {CLIPS.map((c) => (
             <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)} title={OPTIONAL.includes(c) ? t('preview.optionalClip') : undefined}>
-              {c}
+              {t(`clip.${c}`)}
               {OPTIONAL.includes(c) ? ' †' : ''}
             </button>
           ))}

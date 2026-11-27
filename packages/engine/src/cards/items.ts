@@ -3,7 +3,7 @@ import { drawCards } from '../engine.js';
 import { register } from '../registry.js';
 import { canCreateAt, destroyEdge, endEffect, loseItemToDiscard, removeObject, objectsAt } from '../rules.js';
 import { log, newId, player } from '../state.js';
-import { m } from '../msg.js';
+import { m, objectMsg } from '../msg.js';
 import { frameIsLos, inRange, objectTargets, squareTargets, targetLabel, targetPos } from '../targeting.js';
 import type { Frame, GameState } from '../types.js';
 import { damageTarget, owcTargets, threatens, v } from './common.js';
@@ -53,7 +53,7 @@ register('universal-solvent', {
     const out = objectTargets(ctx, 'los').map((t) => v(ctx.s, t, m('items.dissolve', { target: targetLabel(ctx.s, t) })));
     for (const o of ctx.s.objects)
       if ((o.kind === 'item' || o.kind === 'dust-cloud' || o.kind === 'tacks') && inRange(ctx, o.pos, 'los'))
-        out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('items.dissolve', { target: o.kind })));
+        out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('items.dissolve', { target: objectMsg(o.kind, true) })));
     return out;
   },
   resolve: () => {},

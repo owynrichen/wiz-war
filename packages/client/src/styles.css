@@ -168,7 +168,7 @@ h1 {
   color: #fff;
 }
 .view-toggle {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   gap: 4px;
 }
@@ -363,8 +363,8 @@ label.file input {
 .inplay-cards {
   display: flex;
   gap: 6px;
-  padding-left: 12px;
-  border-left: 1px solid var(--border);
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border);
 }
 
 .board3d {
@@ -435,7 +435,7 @@ label.file input {
 .camera-bar {
   position: absolute;
   top: 8px;
-  left: 8px;
+  inset-inline-start: 8px;
   z-index: 2;
   display: flex;
   gap: 4px;
@@ -529,7 +529,7 @@ label.file input {
 .menu {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   max-height: 70%;
   overflow: auto;
   min-width: 260px;
@@ -546,7 +546,7 @@ label.file input {
 .menu-item {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   margin: 2px 0;
 }
 .menu-item.on,
@@ -635,7 +635,7 @@ label.file input {
 .tokens {
   position: absolute;
   top: 4px;
-  right: 4px;
+  inset-inline-end: 4px;
   background: #1565c0;
   color: white;
   border-radius: 50%;
@@ -709,7 +709,7 @@ label.file input {
 .spell-notes {
   margin: 6px 0;
   padding: 6px 8px;
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   background: rgba(0, 0, 0, 0.25);
   border-radius: 4px;
 }
@@ -726,7 +726,7 @@ label.file input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 .log-turn {
   margin-top: 6px;
@@ -819,10 +819,10 @@ label.file input {
 
 /* Library (wiz-war-3e3.10) */
 .library-link {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .library-link + .view-toggle {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 .library {
   display: grid;
@@ -929,7 +929,7 @@ label.file input {
 .art-table td {
   border-bottom: 1px solid var(--border);
   padding: 2px 6px;
-  text-align: left;
+  text-align: start;
   word-break: break-all;
 }
 @media (max-width: 1100px) {
@@ -1003,4 +1003,9 @@ label.file input {
 .library-card-compare img {
   width: 300px;
   height: auto;
+}
+
+/* the name field keeps a usable width; Save and Appearance wrap below it when labels are long (specs/005) */
+.wizard-form > label.grow {
+  min-width: 14em;
 }
