@@ -27,7 +27,8 @@ const only = opt('only', null);
 const variants = argv.includes('--variants');
 // --variant v5: only that restaged pass
 const onlyVariant = opt('variant', null);
-// --repaints: each illustration's `repaint` (an edit from a review note), painted from the chosen existing painting
+// --repaints: each illustration's `repaint` (from a review note), painted from an existing painting (an edit) or,
+// with from "render:<name>", from a staging render (review/cards/<name>.png) with a whole new prompt
 const repaints = argv.includes('--repaints');
 const data = JSON.parse(readFileSync(join(root, 'data/art/card-illustrations.json'), 'utf8'));
 const share = JSON.parse(execFileSync('node', [join(root, 'tools/art-share.mjs'), 'paths'], { encoding: 'utf8' })).dev;
@@ -52,7 +53,7 @@ let done = 0;
 const jobs = entries.flatMap(([key, spec]) =>
   repaints
     ? spec.repaint
-      ? [{ key: `${key} ${spec.repaint.id}`, name: `ill-${slug(key)}-${spec.repaint.id}`, prompt: spec.repaint.prompt, from: join(out, `ill-${slug(key)}-${spec.repaint.from}.png`) }]
+      ? [{ key: `${key} ${spec.repaint.id}`, name: `ill-${slug(key)}-${spec.repaint.id}`, prompt: spec.repaint.prompt, from: spec.repaint.from.startsWith('render:') ? join(renders, `${spec.repaint.from.slice(7)}.png`) : join(out, `ill-${slug(key)}-${spec.repaint.from}.png`) }]
       : []
     : variants
     ? (spec.variants ?? []).filter((v) => !onlyVariant || v.id === onlyVariant).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))

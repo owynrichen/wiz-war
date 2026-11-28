@@ -109,6 +109,48 @@ def wizard(tag, team, look, clip, frame, at, turn):
     return col
 
 
+def see_through(col, alpha=0.25, tint="#cfe8ff", glow=0.4, tag="ghost"):
+    """Make a figure see-through (invisible wizards, glass statues): one translucent, faintly glowing material."""
+    m = bpy.data.materials.new(f"see-through-{tag}")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*srgb(tint), 1)
+    b.inputs["Alpha"].default_value = alpha
+    b.inputs["Roughness"].default_value = 0.05
+    b.inputs["Emission Color"].default_value = (*srgb(tint), 1)
+    b.inputs["Emission Strength"].default_value = glow
+    if "Transmission Weight" in b.inputs:
+        b.inputs["Transmission Weight"].default_value = 0.8
+    for attr, value in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+        if hasattr(m, attr):
+            try:
+                setattr(m, attr, value)
+            except Exception:
+                pass
+    for o in [x for x in col.all_objects if x is not None and x.type == "MESH"]:
+        for slot in o.material_slots:
+            slot.material = m
+
+
+def ring(at, radius, colour, flat=False, turn=0.0, strength=10):
+    """A glowing ring with a bright swirling disc: a portal standing upright (facing `turn` degrees), or a hole in
+    the floor when `flat`."""
+    rot = (0, 0, math.radians(turn)) if flat else (math.radians(90), 0, math.radians(turn))
+    bpy.ops.mesh.primitive_torus_add(major_radius=radius, minor_radius=radius * 0.09, location=at, rotation=rot)
+    t = bpy.context.object
+    bpy.ops.mesh.primitive_circle_add(radius=radius * 0.95, fill_type="NGON", location=at, rotation=rot)
+    d = bpy.context.object
+    for o, k in ((t, 1.0), (d, 0.45)):
+        m = bpy.data.materials.new("ring")
+        m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (*srgb(colour), 1)
+        b.inputs["Emission Color"].default_value = (*srgb(colour), 1)
+        b.inputs["Emission Strength"].default_value = strength * k
+        o.data.materials.append(m)
+    return t, d
+
+
 def floor(size=12, hexc="#5d5a63"):
     bpy.ops.mesh.primitive_plane_add(size=size)
     f = bpy.context.object
@@ -453,6 +495,36 @@ def free_camera(focus, cam, facing=(0.0, -1.0), scale=1.0):
     return loc
 
 
+def stage_extras(v, cast):
+    """Extra staging a restaged pass can ask for (each optional):
+    a_z / b_z: raise or sink a wizard (negative: half into a hole); ghost: ["a"] wizards made see-through;
+    rings: [{at, radius, colour, flat, turn}] portals and holes; extra: [{colour, look, clip, at, face, z}] more
+    wizards; statue: {look, at, face, scale, clip} a giant glass wizard; walls: [[x, y, angle]] printed walls."""
+    for tag in ("a", "b"):
+        col = bpy.data.collections.get(f"wizard-{tag}")
+        if col is None:
+            continue
+        rig = next(o for o in col.all_objects if o.type == "ARMATURE")
+        if f"{tag}_z" in v:
+            rig.location.z = v[f"{tag}_z"]
+        if tag in v.get("ghost", []):
+            see_through(col, tag=tag)
+    for r in v.get("rings", []):
+        ring(tuple(r["at"]), r["radius"], r["colour"], r.get("flat", False), r.get("turn", 0.0))
+    for i, x in enumerate(v.get("extra", [])):
+        at, to = tuple(x["at"]), tuple(x.get("face", (0.0, 0.0)))
+        col = wizard(f"x{i}", x["colour"], x["look"], x.get("clip", "idle"), mid_frame(x.get("clip", "idle")), (*at, x.get("z", 0.0)), face(at, to))
+    st = v.get("statue")
+    if st:
+        at, to = tuple(st["at"]), tuple(st.get("face", (0.0, 0.0)))
+        col = wizard("statue", "#bfe6ff", st["look"], st.get("clip", "idle"), mid_frame(st.get("clip", "idle")), (*at, 0.0), face(at, to))
+        rig = next(o for o in col.all_objects if o.type == "ARMATURE")
+        rig.scale = (st["scale"],) * 3
+        see_through(col, alpha=0.45, tint="#bfe6ff", glow=0.25, tag="glass")
+    if v.get("walls"):
+        walls([tuple(w) for w in v["walls"]])
+
+
 def stage_card(key, spec, variant=None):
     reset()
     floor(16)
@@ -462,6 +534,7 @@ def stage_card(key, spec, variant=None):
         a_at, b_at = (0.0, 0.0), (1.0, 2.2)
         if spec["camera"] == "incoming":  # the caster faces the viewer from far; the target near, seen from behind
             a_at, b_at = (0.5, 2.0), (-0.45, -0.1)
+        a_at, b_at = tuple((variant or {}).get("a_at", a_at)), tuple((variant or {}).get("b_at", b_at))
         tgt = dict(spec["target"], clip=(variant or {}).get("target_clip", spec["target"]["clip"]))
         cast = dict(cast, clip=(variant or {}).get("caster_clip", cast["clip"]))
         wizard("a", cast["colour"], cast["look"], cast["clip"], mid_frame(cast["clip"]), (*a_at, 0), face(a_at, b_at))
@@ -472,19 +545,29 @@ def stage_card(key, spec, variant=None):
     else:
         props_at = [(p[2], p[3]) for p in spec["props"]] or [(0.3, 0.6)]
         a_at = (0.0, 0.55) if layout == "item" else (-0.35, -0.1)
+        a_at = tuple((variant or {}).get("a_at", a_at))
         target = props_at[0] if layout in ("wall", "door") else (0.0, -2.0)
+        target = tuple((variant or {}).get("a_face", target))
         wizard("a", cast["colour"], cast["look"], cast["clip"], mid_frame(cast["clip"]), (*a_at, 0), face(a_at, target))
         cams = CAMERAS["item"] if layout == "item" else CAMERAS["solo"]
-    for blend, collection, x, y, rot, scale in spec["props"] + (variant or {}).get("props", []):
+    # a restaged pass adds props, or replaces the original ones (`replace_props`)
+    own = [] if (variant or {}).get("replace_props") else spec["props"]
+    for blend, collection, x, y, rot, scale in own + (variant or {}).get("props", []):
         col = prop(blend, collection, x, y, rot, scale)
         if collection.startswith("form-"):
             fid = collection[len("form-"):]
             recolour(col, cast["colour"], "f")
             pose(col, cast["clip"], mid_frame(cast["clip"], fid), fid)
-    if variant and variant.get("arc") and layout == "duel":
-        # a stream of energy (acid, a bolt...) from the caster's hand to the target: glowing beads along a parabola
+    if variant:
+        stage_extras(variant, cast)
+    if variant and variant.get("arc") and (layout == "duel" or "to" in variant["arc"]):
+        # a stream of energy (acid, a bolt, a stretched arm...) from the caster's hand to the target (or `to`):
+        # beads along a parabola; `reverse` runs it from the target to the caster
         arc = variant["arc"]
-        h0, h1 = Vector((a_at[0] + 0.12, a_at[1] + 0.15, 0.42)), Vector((b_at[0], b_at[1] - 0.1, 0.45))
+        h0 = Vector((a_at[0] + 0.12, a_at[1] + 0.15, 0.42))
+        h1 = Vector(arc["to"]) if "to" in arc else Vector((b_at[0], b_at[1] - 0.1, 0.45))
+        if arc.get("reverse"):
+            h0, h1 = h1, h0
         n = arc.get("beads", 12)
         for i in range(n):
             t = i / (n - 1)
@@ -498,6 +581,7 @@ def stage_card(key, spec, variant=None):
         caster_at = a_at if layout != "form" else (0.0, 0.0)
         target_at = b_at if layout == "duel" else caster_at
         focus = {"caster": (*caster_at, 0.4), "target": (*target_at, 0.4)}.get(cam["focus"], ((caster_at[0] + target_at[0]) / 2, (caster_at[1] + target_at[1]) / 2, 0.3))
+        focus = tuple(cam.get("aim", focus))
         loc = tuple(Vector(focus) + Vector((0, -1, 0.5)))
         aim = focus
     # key light, a cool fill and a warm rim, plus a glow in the caster's colour at their hands
