@@ -951,11 +951,11 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (!e || !canHoldDoor(s, p, e)) fail(m('error.cannotHoldDoor'));
       if (a.hold) {
         e.heldBy = p.id;
-        log(s, 'door', m('log.holdsDoor', { name: p.name }), p.id);
+        log(s, 'door', m('log.holdsDoor', { name: p.name }), p.id, { key: a.key, action: 'hold' });
       } else {
         if (e.heldBy !== p.id) fail(m('error.notHoldingDoor'));
         delete e.heldBy;
-        log(s, 'door', m('log.releasesDoor', { name: p.name }), p.id);
+        log(s, 'door', m('log.releasesDoor', { name: p.name }), p.id, { key: a.key, action: 'release' });
       }
       break;
     }

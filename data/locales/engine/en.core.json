@@ -35,6 +35,7 @@
   "log.useOn": " on {target}",
   "log.holdsDoor": "{name} holds the door open.",
   "log.releasesDoor": "{name} lets the door swing shut.",
+  "log.passesDoor": "{name} opens a door and passes through.",
   "log.reshuffle": "The discard pile is shuffled into a new Magic deck.",
   "log.slowDeath": "Slow Death gnaws at {name}.",
   "log.draws": "{name} draws {n} card(s).",

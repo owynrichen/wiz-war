@@ -377,6 +377,16 @@ label.file input {
 .board3d {
   position: relative;
 }
+.board3d-setup {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #120d09;
+  color: var(--muted, #b9ad9c);
+  pointer-events: none;
+}
 .board3d-fallback {
   display: flex;
   flex-direction: column;
@@ -1012,4 +1022,62 @@ label.file input {
 /* the name field keeps a usable width; Save and Appearance wrap below it when labels are long (specs/005) */
 .wizard-form > label.grow {
   min-width: 14em;
+}
+
+/* Respond prompt: multistep counter choice (wiz-war-3e3.12) */
+.prompt .counter-choice { display: flex; align-items: center; gap: 0.5rem; }
+.prompt .respond-step { display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* rules reference (specs/006-rules-reference) */
+.library.rules {
+  grid-template-columns: 240px minmax(320px, 1fr);
+}
+.rules-body {
+  overflow: auto;
+  max-width: 72ch;
+}
+.rules .library-nav a.menu-item {
+  display: block;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.rules-body a,
+.library-rules-link {
+  color: var(--accent);
+}
+.rules-glossary div {
+  display: grid;
+  grid-template-columns: minmax(8em, max-content) 1fr;
+  gap: 8px;
+}
+.rules-glossary dt {
+  font-weight: 600;
+}
+.rules-glossary dd {
+  margin: 0;
+}
+.rules-help {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8em;
+  color: var(--accent);
+  text-decoration: none;
+}
+.rules-overlay {
+  position: fixed;
+  inset: 48px 0 0 0;
+  z-index: 50;
+  background: var(--bg, #111);
+  overflow: auto;
+}
+@media (max-width: 800px) {
+  .library.rules {
+    grid-template-columns: 1fr;
+  }
 }

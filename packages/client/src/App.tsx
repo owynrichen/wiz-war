@@ -7,22 +7,35 @@ import { WaitingRoom } from './WaitingRoom';
 import { Game } from './Game';
 import { ReplayViewer, type ReplaySource } from './Replay';
 import { t } from './i18n';
+import { prefetchMatchModels } from './matchModels';
 
 const Library = lazy(() => import('./Library'));
+const Rules = lazy(() => import('./Rules'));
 const inLibrary = () => location.pathname.startsWith('/library');
+const inRules = () => location.pathname.startsWith('/rules');
 
 export function App() {
   const { st, api } = useNet();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
+  const [rules, setRules] = useState(inRules);
   useEffect(() => {
-    const onPop = () => setLibrary(inLibrary());
+    const onPop = () => {
+      setLibrary(inLibrary());
+      setRules(inRules());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   const openLibrary = (open: boolean) => {
     history.pushState(null, '', open ? '/library/cards' : '/');
     setLibrary(open);
+    setRules(false);
+  };
+  const openRules = (open: boolean) => {
+    history.pushState(null, '', open ? '/rules/overview' : '/');
+    setRules(open);
+    setLibrary(false);
   };
   const [replay, setReplay] = useState<ReplaySource | null>(() => {
     const id = new URLSearchParams(location.search).get('replay');
@@ -40,8 +53,20 @@ export function App() {
       history.replaceState(null, '', '/');
     }
   }, [st.guestId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const playing = !!(st.match && st.view && st.match.status === 'playing');
+  // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
+  useEffect(() => {
+    if (st.match) prefetchMatchModels(st.view ?? null, st.seat ?? null);
+  }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rulesScreen = (
+    <Suspense fallback={<div className="center muted">{t('rules.opening')}</div>}>
+      <Rules onClose={() => openRules(false)} />
+    </Suspense>
+  );
   let body;
-  if (library)
+  // during a match the rules open over the game, which keeps running underneath
+  if (rules && !playing) body = rulesScreen;
+  else if (library)
     body = (
       <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
         <Library onClose={() => openLibrary(false)} />
@@ -62,6 +87,9 @@ export function App() {
             {t('app.library')}
           </button>
         )}
+        <button className={`chip rules-link ${rules ? 'on' : ''}`} aria-pressed={rules} onClick={() => openRules(!rules)}>
+          {t('rules.link')}
+        </button>
         <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
           {(['2d', '3d'] as const).map((m) => (
             <button
@@ -92,6 +120,7 @@ export function App() {
         </div>
       )}
       {body}
+      {rules && playing && <div className="rules-overlay">{rulesScreen}</div>}
     </div>
   );
 }

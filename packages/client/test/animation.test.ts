@@ -40,6 +40,9 @@ describe('wizard animation states', () => {
     expect(clipForEvent(v, ev('use', { defId: 'cantrip-large-rock' }))?.clip).toBe('throw');
     expect(clipForEvent(v, ev('door', undefined, 'A holds the door open.'))?.clip).toBe('open-door');
     expect(clipForEvent(v, ev('door', undefined, 'A lets the door swing shut.'))?.clip).toBe('close-door');
+    expect(clipForEvent(v, ev('door', { key: 'v1,1', action: 'hold' }))?.clip).toBe('open-door');
+    expect(clipForEvent(v, ev('door', { key: 'v1,1', action: 'release' }))?.clip).toBe('close-door');
+    expect(clipForEvent(v, ev('door', { key: 'v1,1', action: 'pass', from: { x: 0, y: 0 } }))).toBeNull();
     expect(clipForEvent(v, ev('damage', { amount: 2 }, '', 'p1'))).toEqual({ playerId: 'p1', clip: 'hit' });
     expect(clipForEvent(v, ev('damage', { amount: 5 }, '', 'p1'))?.clip).toBe('hit-heavy');
     expect(clipForEvent(v, ev('evade', undefined, 'A teleports out of sight!'))?.clip).toBe('teleport-out');

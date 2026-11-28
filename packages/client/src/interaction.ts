@@ -130,3 +130,27 @@ export function untargeted(actions: LegalAction[]): LegalAction[] {
 }
 
 export const KEY_DIRS: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W', w: 'N', d: 'E', s: 'S', a: 'W' };
+
+/** One counter card/item in a respond prompt, with its distinct targets/variants (wiz-war-3e3.12). */
+export interface CounterGroup {
+  cardId: string;
+  actions: LegalAction[];
+  variants: { key: string; actions: LegalAction[] }[];
+}
+
+/** Groups the flat 'counter' respond actions by card, then by target/variant (energy left to energyOptions). */
+export function groupCounters(actions: LegalAction[]): CounterGroup[] {
+  const groups = new Map<string, CounterGroup>();
+  for (const a of actions) {
+    if (a.kind !== 'counter' || a.action.type !== 'respond' || !a.action.cardId) continue;
+    const id = a.action.cardId;
+    let g = groups.get(id);
+    if (!g) groups.set(id, (g = { cardId: id, actions: [], variants: [] }));
+    g.actions.push(a);
+    const key = JSON.stringify([a.action.target ?? null, a.action.params ?? null]);
+    let v = g.variants.find((x) => x.key === key);
+    if (!v) g.variants.push((v = { key, actions: [] }));
+    v.actions.push(a);
+  }
+  return [...groups.values()];
+}

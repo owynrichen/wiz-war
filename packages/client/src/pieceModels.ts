@@ -1,6 +1,6 @@
 // Which model (and look) stands for each game piece (wiz-war-8ew.31). Shared by the 3D board and the 2D
 // board's top-down renders, so both always show the same art. Light: no three.js here.
-import { CARD_DEFS, type GameView } from '@wizwar/engine';
+import { CARD_DEFS, type GameView, type Pos } from '@wizwar/engine';
 import { colorHex } from './Board';
 import { treasureParts, treasureStyle } from './treasureKit';
 import { lookOf, lookParts } from './wizardLook';
@@ -67,9 +67,10 @@ export function casterColor(view: GameView, effectId: string | undefined): strin
 export const UPRIGHT_TILT = 0.85;
 
 /** Which way a held door opens: away from its holder, toward its back (local -Z) when they stand in front.
- * `center` is the edge's centre in board units (x, z), `horizontal` whether it runs along x. */
-export function doorAway(view: GameView, heldBy: string | undefined, horizontal: boolean, center: [number, number]): 'front' | 'back' {
-  const p = heldBy ? view.players.find((x) => x.id === heldBy)?.pos : undefined;
+ * `center` is the edge's centre in board units (x, z), `horizontal` whether it runs along x; `from`, the square
+ * of a wizard walking through it, replaces the holder's square. */
+export function doorAway(view: GameView, heldBy: string | undefined, horizontal: boolean, center: [number, number], from?: Pos): 'front' | 'back' {
+  const p = from ?? (heldBy ? view.players.find((x) => x.id === heldBy)?.pos : undefined);
   const front = p ? (horizontal ? p.y + 0.5 > center[1] : p.x + 0.5 > center[0]) : false;
   return front ? 'back' : 'front';
 }

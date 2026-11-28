@@ -152,6 +152,15 @@ for (const lang of langs) {
       await look(`library ${i}.${j}`);
     }
   }
+  // the rules reference: every section
+  await page.locator('.rules-link').click();
+  await page.locator('.rules-body').waitFor();
+  const rulesSections = await page.locator('.library-nav ul a').count();
+  for (let i = 0; i < rulesSections; i++) {
+    await page.locator('.library-nav ul a').nth(i).click();
+    await page.waitForTimeout(200);
+    await look(`rules ${i}`);
+  }
   if (errors.length) problems.push(...errors.map((e) => `[${lang}] page error: ${e}`));
   await page.close();
 }

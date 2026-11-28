@@ -1,8 +1,9 @@
 // Top-down renders of the 3D models for the 2D board (wiz-war-8ew.31.2). The 2D view draws every modelled
 // piece as an image of its model seen from straight above, rendered here in the browser, so 2D and 3D always
 // match: player colours, wizard looks and forms, crack stages, caster colours, door and portal states.
-// One offscreen renderer, renders queued one at a time, results cached as object URLs per piece and state.
-// Loaded lazily (it brings three.js), only once the 2D board has a modelled piece to draw.
+// One offscreen renderer, renders queued one at a time in priority order (the pieces players act on before
+// walls), returned as PNG blobs that topDownCache keeps per piece and state, in memory and across sessions.
+// Loaded lazily (it brings three.js), only once the 2D board has a modelled piece to draw that isn't cached.
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -27,8 +28,6 @@ export interface TopDownRequest extends PieceLook {
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const scenes = new Map<string, Promise<GLTF>>();
-const images = new Map<string, Promise<string>>();
-let queue: Promise<unknown> = Promise.resolve();
 let renderer: THREE.WebGLRenderer | null = null;
 
 function load(url: string): Promise<GLTF> {
@@ -58,7 +57,7 @@ function lights(): THREE.Object3D[] {
   return [new THREE.HemisphereLight(0xdfe6ff, 0x3a2e24, 1.3), key];
 }
 
-async function render(req: TopDownRequest): Promise<string> {
+async function render(req: TopDownRequest): Promise<Blob> {
   const gltf = await load(req.url);
   const size = req.size ?? 256;
   const object = preparePiece(gltf.scene);
@@ -105,22 +104,37 @@ async function render(req: TopDownRequest): Promise<string> {
     for (const m of Array.isArray(mats) ? mats : mats ? [mats] : []) if (m.userData.base) m.dispose();
   });
   if (!blob) throw new Error('top-down render failed');
-  return URL.createObjectURL(blob);
+  return blob;
 }
 
-/** Key for a request: the same piece in the same state is rendered once. */
-export function topDownKey(req: TopDownRequest): string {
-  return JSON.stringify([req.url, req.extent, req.turn ?? 0, req.tilt ?? 0, req.tint, req.glow, req.parts, req.stage ?? 0, req.swing ?? 0, !!req.sealed, req.size ?? 256]);
+interface Job {
+  req: TopDownRequest;
+  priority: number;
+  ok: (b: Blob) => void;
+  fail: (e: unknown) => void;
 }
+const jobs: Job[] = [];
+let running = false;
 
-/** An image URL of the piece seen from above (rendered once per piece and state, in order). */
-export function topDown(req: TopDownRequest): Promise<string> {
-  const key = topDownKey(req);
-  let p = images.get(key);
-  if (!p) {
-    p = queue.then(() => render(req));
-    queue = p.catch(() => undefined);
-    images.set(key, p);
+async function pump() {
+  if (running) return;
+  running = true;
+  while (jobs.length) {
+    // lowest priority number first; among equals, the oldest request
+    let best = 0;
+    for (let i = 1; i < jobs.length; i++) if (jobs[i].priority < jobs[best].priority) best = i;
+    const job = jobs.splice(best, 1)[0];
+    await render(job.req).then(job.ok, job.fail);
   }
-  return p;
+  running = false;
+}
+
+/** Render the piece seen from above as a PNG; renders run one at a time, lowest `priority` first. */
+export function renderTopDown(req: TopDownRequest, priority = 0): Promise<Blob> {
+  return new Promise((ok, fail) => {
+    // fetch the model now, so downloads overlap the renders queued ahead of this one
+    load(req.url).catch(() => undefined);
+    jobs.push({ req, priority, ok, fail });
+    void pump();
+  });
 }

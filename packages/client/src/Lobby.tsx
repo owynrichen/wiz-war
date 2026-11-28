@@ -129,7 +129,7 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
           {open.map((m) => (
             <li key={m.id}>
               <div>
-                <strong>{m.name}</strong>
+                <strong data-i18n-skip>{m.name}</strong>
                 <div className="muted small">
                   {t('lobby.open.seated', { seated: m.seats.filter((s) => s.kind !== 'open').length, seats: m.seats.length, side: m.settings.side })}
                 </div>
@@ -145,7 +145,7 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
               {playing.map((m) => (
                 <li key={m.id}>
                   <div>
-                    <strong>{m.name}</strong>
+                    <strong data-i18n-skip>{m.name}</strong>
                     <div className="muted small">{formatList(m.seats.map((s) => s.name ?? ''))}</div>
                   </div>
                   <button onClick={() => api.join(m.id)}>{m.seats.some((s) => s.guestId === st.guestId) ? t('lobby.playing.rejoin') : t('lobby.playing.watch')}</button>
@@ -163,7 +163,7 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
             {finished.map((m) => (
               <li key={m.id}>
                 <div>
-                  <strong>{m.name}</strong>
+                  <strong data-i18n-skip>{m.name}</strong>
                   <div className="muted small">
                     {formatList(m.seats.map((s) => s.name ?? ''))}
                     {m.winner && ` · ${t('lobby.replays.won', { name: m.seats.find((s) => s.playerId === m.winner)?.name })}`}

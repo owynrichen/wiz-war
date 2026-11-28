@@ -931,6 +931,52 @@
      ],
      "setting": "workshop",
      "prompt": "The white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal flings a great arc of sizzling bright green acid from a flask in his hand; it streams across the scene, and along its path the plants, a rosebush and a thornbush, shrivel, blacken and melt away dripping. The acid splashes over the red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue, who reels back: parts of their face, the brim and tip of their hat and the edges of their cloak are visibly melting and dripping away, steaming. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes, acid hissing on the floor. Make it feel like a frozen moment of fast action: painterly motion blur on the acid, sweeping directional brushstrokes following the arc, droplets and fumes streaming with it."
+    },
+    {
+     "id": "v6",
+     "caster_clip": "throw",
+     "target_clip": "hit-heavy",
+     "camera": {
+      "shot": "tracking",
+      "az": 92,
+      "el": 11,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": -6,
+      "focus": "center",
+      "aim": [
+       0.45,
+       1.0,
+       0.32
+      ]
+     },
+     "arc": {
+      "colour": "#7dff3a",
+      "beads": 60,
+      "height": 0.42,
+      "radius": 0.04,
+      "strength": 6
+     },
+     "props": [
+      [
+       "objects.blend",
+       "rosebush",
+       0.35,
+       0.75,
+       20,
+       0.55
+      ],
+      [
+       "objects.blend",
+       "thornbush",
+       0.75,
+       1.45,
+       -30,
+       0.5
+      ]
+     ],
+     "setting": "workshop",
+     "prompt": "The white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal flings a great arc of sizzling bright green acid from a flask in his hand; it streams across the scene, and along its path the plants, a rosebush and a thornbush, shrivel, blacken and melt away dripping. The acid splashes full into the face and body of the red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue, who reels back: parts of their face, the brim and tip of their hat and the edges of their cloak are visibly melting and dripping away, steaming. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes, acid hissing on the floor. Make it feel like a frozen moment of fast action: painterly motion blur on the acid, sweeping directional brushstrokes following the arc, droplets and fumes streaming with it."
     }
    ],
    "note": "let's update this so the acid is being flung from the caster and is melting everything organic along the way, it is hitting the wizard and parts of their face, hat, and cloak have melted away",

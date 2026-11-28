@@ -9,6 +9,7 @@ way from the start (constitution III).
 |---|---|---|
 | Interface (screens, buttons, tooltips, screen-reader labels) | `t('area.key', { name })` (`packages/client/src/i18n.ts`) | `data/locales/en.ui.json` |
 | Library entries | `t('library.…')` | `data/locales/en.library.json` |
+| Rules reference | `t('rules.…')` | `data/locales/en.rules.json` |
 | Card names, rules text, traits, labels | `cardName(id)`, `cardRulesText(id)`, … | `data/locales/en.json` (generated: `npm run locale:extract`) |
 | Engine log lines, action labels, prompts, options, rule errors | `log(s, type, m('log.…', params))`, `fail(m('error.…'))`, `label: m('action.…')` | `data/locales/engine/en.*.json` |
 | Server errors | `new RuleError(msg('server.…'))` | `data/locales/engine/en.server.json` |

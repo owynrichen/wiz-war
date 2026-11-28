@@ -50,7 +50,9 @@ while (Date.now() - start < limitMs) {
     if (title.startsWith('Respond')) {
       // prompts can close on their own (timers, other players), so in-game clicks never fail the run
       const counters = prompt.locator('.options .menu-item');
-      if ((await counters.count()) && rand() < 0.7) await counters.first().click({ timeout: 5000 }).catch(() => {});
+      const confirmCounter = prompt.locator('.respond-confirm');
+      if (await visible(confirmCounter)) await confirmCounter.click({ timeout: 5000 }).catch(() => {});
+      else if ((await counters.count()) && rand() < 0.7) await counters.first().click({ timeout: 5000 }).catch(() => {});
       else await prompt.getByRole('button', { name: /^Pass/ }).click({ timeout: 5000 }).catch(() => {});
     } else if (title.startsWith('Discard')) {
       const need = Number(title.match(/\d+/)[0]);

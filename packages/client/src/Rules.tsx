@@ -1,0 +1,143 @@
+// In-app rules reference (specs/006-rules-reference): the rules as this app implements them, in sections, with
+// search, cross-links between sections and to the Library. Deep links: /rules/<section>.
+import { useEffect, useState } from 'react';
+import { findEntry } from './libraryData';
+import { label, t, traitName } from './i18n';
+import {
+  CARD_DURATIONS,
+  CARD_RANGES,
+  CARD_TRAITS,
+  CARD_TYPES,
+  navigate,
+  paragraphs,
+  parseRulesPath,
+  rulesSection,
+  searchRules,
+  sectionTitle,
+  type RulesSection,
+} from './rulesData';
+
+export default function Rules({ onClose }: { onClose: () => void }) {
+  const [section, setSection] = useState<RulesSection>(() => parseRulesPath(location.pathname));
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const onPop = () => setSection(parseRulesPath(location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const go = (s: RulesSection) => {
+    history.pushState(null, '', `/rules/${s}`);
+    setSection(s);
+  };
+  const found = searchRules(query);
+  const def = rulesSection(section);
+
+  return (
+    <main className="library rules">
+      <nav className="panel library-nav" aria-label={t('rules.sections')}>
+        <div className="row spread">
+          <h2>{t('rules.title')}</h2>
+          <button onClick={onClose}>{t('common.back')}</button>
+        </div>
+        <label className="small">
+          {t('rules.search')}
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('rules.searchHint')} />
+        </label>
+        {query && (
+          <p className="small muted" role="status">
+            {found.length ? t('rules.matches', { n: found.length }) : t('rules.nothing')}
+          </p>
+        )}
+        <ul>
+          {found.map((s) => (
+            <li key={s.id}>
+              <a
+                href={`/rules/${s.id}`}
+                className={`menu-item ${s.id === section ? 'on' : ''}`}
+                aria-current={s.id === section ? 'page' : undefined}
+                onClick={(ev) => {
+                  ev.preventDefault();
+                  go(s.id);
+                }}
+              >
+                {sectionTitle(s.id)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <article className="panel rules-body" aria-live="polite">
+        <h2>{sectionTitle(section)}</h2>
+        {paragraphs(def).map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+        {section === 'cards' && <CardGlossary />}
+        {def.see.length > 0 && (
+          <p className="small">
+            {t('rules.seeAlso')}{' '}
+            {def.see.map((s, i) => (
+              <span key={s}>
+                {i > 0 && ' · '}
+                <a
+                  href={`/rules/${s}`}
+                  onClick={(ev) => {
+                    ev.preventDefault();
+                    go(s);
+                  }}
+                >
+                  {sectionTitle(s)}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
+        {def.library.length > 0 && (
+          <p className="small rules-library">
+            {t('rules.inLibrary')}{' '}
+            {def.library.map((r, i) => (
+              <span key={`${r.section}/${r.id}`}>
+                {i > 0 && ' · '}
+                <a
+                  href={`/library/${r.section}/${encodeURIComponent(r.id)}`}
+                  onClick={(ev) => {
+                    ev.preventDefault();
+                    navigate(`/library/${r.section}/${encodeURIComponent(r.id)}`);
+                  }}
+                >
+                  {findEntry(r.section, r.id)?.name ?? r.id}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
+      </article>
+    </main>
+  );
+}
+
+function CardGlossary() {
+  const group = (title: string, kind: 'type' | 'range' | 'duration', keys: readonly string[]) => (
+    <>
+      <h3>{t(title)}</h3>
+      <dl className="rules-glossary">
+        {keys.map((k) => (
+          <div key={k}>
+            <dt>{label(kind, k)}</dt>
+            <dd>{t(`rules.cards.${kind}.${k}`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+  return (
+    <>
+      {group('rules.cards.types', 'type', CARD_TYPES)}
+      {group('rules.cards.ranges', 'range', CARD_RANGES)}
+      {group('rules.cards.durations', 'duration', CARD_DURATIONS)}
+      <h3>{t('rules.cards.traits')}</h3>
+      <p>{CARD_TRAITS.map(traitName).join(' · ')}</p>
+      <p className="small muted">{t('rules.cards.traitsNote')}</p>
+    </>
+  );
+}

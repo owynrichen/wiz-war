@@ -55,6 +55,21 @@ describe('movement', () => {
     s.board.edges[key].homeOf = 'p0';
     act(s, 'p0', { type: 'move', dir: 'E' });
     expect(P(s, 'p0').pos).toEqual({ x: 2, y: 1 });
+    const pass = s.log.filter((e) => e.type === 'door').at(-1);
+    expect(pass?.data).toMatchObject({ key, action: 'pass', from: { x: 1, y: 1 }, to: { x: 2, y: 1 } });
+    expect(pass?.playerId).toBe('p0');
+  });
+
+  it('door holds and releases carry the door key', () => {
+    const s = setup();
+    clearWalls(s);
+    const key = edgeKeyOf({ x: 1, y: 1 }, 'E');
+    Object.assign(s.board.edges[key], { kind: 'door', homeOf: 'p0', maxCracks: 3 });
+    place(s, 'p0', { x: 1, y: 1 });
+    act(s, 'p0', { type: 'holdDoor', key, hold: true });
+    expect(s.log.at(-1)?.data).toEqual({ key, action: 'hold' });
+    act(s, 'p0', { type: 'holdDoor', key, hold: false });
+    expect(s.log.at(-1)?.data).toEqual({ key, action: 'release' });
   });
 
   it('speed boost adds the energy value once per turn', () => {

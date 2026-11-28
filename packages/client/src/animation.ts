@@ -131,8 +131,13 @@ export function clipForEvent(view: GameView, ev: GameEvent): { playerId: string;
     }
     case 'throw':
       return at('throw');
-    case 'door':
-      return at(/holds/.test(ev.text) ? 'open-door' : 'close-door');
+    case 'door': {
+      // structured since wiz-war-8ew.39; older logs only have the text
+      const action = ev.data?.action ?? (/holds/.test(ev.text) ? 'hold' : 'release');
+      // walking through: the door swings open by itself as the wizard glides on in their walk cycle
+      if (action === 'pass') return null;
+      return at(action === 'release' ? 'close-door' : 'open-door');
+    }
     case 'pickup':
       return at('pick-up');
     case 'drop':

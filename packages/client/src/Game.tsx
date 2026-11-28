@@ -1,5 +1,5 @@
 import { CardFace, drawnCards } from './CardFace';
-import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction } from '@wizwar/engine';
+import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, colorText } from './Board';
@@ -7,7 +7,9 @@ import { useGameInteraction } from './useGameInteraction';
 import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
-import { cardName, cardRulesText, engineText, formatList, t } from './i18n';
+import { cardName, cardRulesText, engineText, formatList, msgText, t } from './i18n';
+import { energyOptions, filterByEnergy, groupCounters } from './interaction';
+import { navigate, sectionForPhase } from './rulesData';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
@@ -146,6 +148,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
           <div className="row spread">
             <span>
               {t('game.turnLine', { n: view.turn.number })}<strong style={{ color: colorText(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
+              <a className="rules-help" href={`/rules/${sectionForPhase(view.turn.phase)}`} title={t('rules.phaseHelp')} aria-label={t('rules.phaseHelp')} onClick={(e) => (e.preventDefault(), navigate(`/rules/${sectionForPhase(view.turn.phase)}`))}>?</a>{' '}
               {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
             </span>
             <button className="small" onClick={() => confirm(t('game.leaveConfirm')) && api.leave()}>
@@ -455,9 +458,11 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
   const d = view.pending[0];
   const me = view.players.find((p) => p.id === d.playerId)!;
   const [sel, setSel] = useState<string[]>([]);
+  const [counter, setCounter] = useState<{ card: string | null; variant: string | null; energy: string }>({ card: null, variant: null, energy: '' });
   const left = useSecondsLeft(deadline);
   useEffect(() => {
     setSel([]);
+    setCounter({ card: null, variant: null, energy: '' });
   }, [version]);
 
   if (d.kind === 'respond') {
@@ -465,6 +470,17 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
     const caster = frame ? view.players.find((p) => p.id === frame.casterId) : null;
     const what = frame ? (frame.kind === 'punch' ? t('prompt.aPunch') : frame.kind === 'pickup' ? t('prompt.pickup') : cardName(frame.defId)) : t('prompt.something');
     const target = frame?.target.kind === 'wizard' ? view.players.find((p) => p.id === (frame.target as any).playerId)?.name : null;
+    const groups = groupCounters(actions);
+    const group = groups.find((g) => g.cardId === counter.card) ?? null;
+    const variant = group?.variants.find((v) => v.key === counter.variant) ?? null;
+    const cardOf = (c: string) => (view.cards[c] ? cardName(view.cards[c].defId) : '?');
+    const energyKeys = variant ? energyOptions(variant.actions, cardOf, t('game.noBoost')) : new Map<string, string>();
+    const energyKey = energyKeys.has(counter.energy) ? counter.energy : '';
+    const chosen = variant ? filterByEnergy(variant.actions, energyKey)[0] ?? variant.actions[0] : null;
+    const variantLabel = (a: LegalAction) => {
+      const tg = a.msg?.params?.target;
+      return tg === undefined ? engineText(a) : typeof tg === 'object' && tg !== null ? msgText(tg as Msg) : String(tg);
+    };
     return (
       <div className="overlay">
         <div className="panel prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
@@ -474,15 +490,58 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
             {target ? t('prompt.targeting', { name: target }) : ''}
           </p>
           {frame?.cardId && CARD_DEFS[frame.defId] && <p className="small card-text">{cardRulesText(frame.defId)}</p>}
-          <div className="options" role="group" aria-label={t('prompt.counters')} tabIndex={0}>
-            {actions
-              .filter((a) => a.kind === 'counter')
-              .map((a, i) => (
-                <button key={i} className="menu-item" onClick={() => api.act(a.action)}>
-                  {engineText(a)}
+          {!group && (
+            <div className="options" role="group" aria-label={t('prompt.counters')} tabIndex={0}>
+              {groups.map((g) => (
+                <button key={g.cardId} className="menu-item counter-choice" onClick={() => setCounter({ card: g.cardId, variant: g.variants.length === 1 ? g.variants[0].key : null, energy: '' })}>
+                  <CardImg view={view} cardId={g.cardId} className="small" />
+                  <span>{cardOf(g.cardId)}</span>
                 </button>
               ))}
-          </div>
+            </div>
+          )}
+          {group && (
+            <div className="respond-step" ref={focusFirst} key={`${group.cardId}|${variant?.key ?? ''}`}>
+              <div className="row">
+                <CardImg view={view} cardId={group.cardId} className="small" />
+                <div>
+                  <strong>{cardOf(group.cardId)}</strong>
+                  {view.cards[group.cardId] && CARD_DEFS[view.cards[group.cardId].defId] && <p className="small card-text">{cardRulesText(view.cards[group.cardId].defId)}</p>}
+                </div>
+              </div>
+              {!variant && (
+                <div className="options" role="group" aria-label={t('prompt.counterTargets')} tabIndex={0}>
+                  {group.variants.map((v) => (
+                    <button key={v.key} className="menu-item" onClick={() => setCounter({ ...counter, variant: v.key, energy: '' })}>
+                      {variantLabel(v.actions[0])}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {variant && (
+                <>
+                  {group.variants.length > 1 && <p className="small">{t('prompt.counterTarget', { target: variantLabel(variant.actions[0]) })}</p>}
+                  {energyKeys.size > 1 && (
+                    <div className="row wrap" role="group" aria-label={t('prompt.counterEnergy')}>
+                      {[...energyKeys.entries()].map(([k, label]) => (
+                        <button key={k} className={`chip ${k === energyKey ? 'on' : ''}`} aria-pressed={k === energyKey} onClick={() => setCounter({ ...counter, energy: k })}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+              <div className="row">
+                <button onClick={() => setCounter(variant && group.variants.length > 1 ? { ...counter, variant: null, energy: '' } : { card: null, variant: null, energy: '' })}>{t('prompt.back')}</button>
+                {chosen && (
+                  <button className="primary respond-confirm" onClick={() => api.act(chosen.action)}>
+                    {t('prompt.counterConfirm', { action: engineText(chosen) })}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           <div className="row end">
             <button className="primary" onClick={() => api.act({ type: 'respond', cardId: null })}>
               {left !== null ? t('prompt.passSeconds', { n: left }) : t('prompt.pass')}

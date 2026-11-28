@@ -1,6 +1,6 @@
-import { edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
+import { edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
-import { form, effectsOn, hasItem, canSee, canSeeEdge, globalEffect } from './rules.js';
+import { form, effectsOn, hasItem, canSee, canSeeEdge, globalEffect, squareBlocksLos } from './rules.js';
 import { cardDef } from './state.js';
 import { card, m, type Msg, type Text } from './msg.js';
 import type { Effect, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
@@ -89,10 +89,20 @@ export function edgeInRange(ctx: CastCtx, key: string, range: Range): boolean {
   if (range === 'anywhere') return true;
   const sides = edgeSquares(key).filter((q) => onBoard(s.board, q));
   const vis = visible(ctx);
-  if (range === 'adjacent' || range === 'caster') {
-    return sides.some((q) => samePos(q, ctx.origin)) || sides.some((q) => isAdjacentSquare(s.board, ctx.origin, q) && vis.has(`${q.x},${q.y}`));
+  // an adjacent wall or door is one bordering your own square
+  if (sides.some((q) => samePos(q, ctx.origin))) return true;
+  if (range === 'adjacent' || range === 'caster') return false;
+  if (!sides.some((q) => vis.has(`${q.x},${q.y}`))) return false;
+  const opts = { squareBlocks: (q: Pos) => squareBlocksLos(s, q) };
+  if (edgeLos(s.board, ctx.origin, key, opts)) return true;
+  if (!ctx.aroundCorner) return false;
+  for (const k of vis) {
+    const [x, y] = k.split(',').map(Number);
+    const c = { x, y };
+    if (c.x !== ctx.origin.x && c.y !== ctx.origin.y) continue;
+    if (canSee(s, ctx.origin, c) && edgeLos(s.board, c, key, opts)) return true;
   }
-  return sides.some((q) => vis.has(`${q.x},${q.y}`));
+  return false;
 }
 
 /** Wizards that may be targeted by a spell. */

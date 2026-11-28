@@ -9,6 +9,7 @@ import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
 import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
+import { useDoorPasses } from './doorMotion';
 import type { ReactNode } from 'react';
 import { objectName, t, t as tr } from './i18n';
 
@@ -73,7 +74,9 @@ function edgeLine(key: string) {
 /** A piece drawn as its model seen from above (wiz-war-8ew.31), `w` board pixels across centred on (cx, cy),
  * or the fallback shape while there's no model or it's still rendering. */
 function ModelImage({ id, spec, cx, cy, w, rotate = 0, fallback }: { id: string | null; spec: TopDownSpec; cx: number; cy: number; w: number; rotate?: number; fallback: ReactNode }) {
-  const src = useTopDown(id, spec);
+  // rendered at about twice its board size (the board is drawn up to ~2x when the window is wide), no bigger
+  // than needed: the PNG encode is most of a render's cost
+  const src = useTopDown(id, { size: renderSize(w * (spec.priority === EDGE_PRIORITY ? 1.5 : 2)), ...spec });
   // a render that arrives after the stand-in was drawn crossfades over it (wiz-war-8ew.34); one that is ready
   // at once just appears
   const [waited] = useState(() => !src);
@@ -100,10 +103,22 @@ function ModelImage({ id, spec, cx, cy, w, rotate = 0, fallback }: { id: string 
   );
 }
 
+/** Image size in pixels for a piece drawn `px` board units across, at this screen's pixel density. */
+function renderSize(px: number): number {
+  const dpr = typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1);
+  return Math.max(64, Math.min(256, Math.ceil((px * dpr) / 32) * 32));
+}
+
+/** Render order for the top-down images: wizards, treasures and objects first, then doors and portals, then
+ * walls and columns (wiz-war-8ew.31.8); pieces leave it unset (0). */
+const UPRIGHT_PRIORITY = 1;
+const EDGE_PRIORITY = 2;
+
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
 
 export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
   const { board } = view;
+  const passes = useDoorPasses(view);
   const W = board.width * CELL;
   const H = board.height * CELL;
   const squares = useMemo(
@@ -171,11 +186,11 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         const mx = (l.x1 + l.x2) / 2;
         const my = (l.y1 + l.y2) / 2;
         const edge = (id: string, spec: Omit<TopDownSpec, 'extent' | 'turn'>, fallback: ReactNode) => (
-          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, turn: horizontal ? 0 : Math.PI / 2, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} fallback={fallback} />
+          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, turn: horizontal ? 0 : Math.PI / 2, priority: EDGE_PRIORITY, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} fallback={fallback} />
         );
         // doors show their face in a raised view, turned to lie along a vertical edge (see UPRIGHT_TILT)
         const upright = (id: string, spec: Omit<TopDownSpec, 'extent'>, fallback: ReactNode) => (
-          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} rotate={horizontal ? 0 : -90} fallback={fallback} />
+          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, priority: UPRIGHT_PRIORITY, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} rotate={horizontal ? 0 : -90} fallback={fallback} />
         );
         const parts = [];
         let modelShowsCracks = false;
@@ -191,11 +206,12 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           modelShowsCracks = !!modelUrl('created-wall');
         }
         if (e.kind === 'door') {
-          const away = doorAway(view, e.heldBy, horizontal, [mx / CELL, my / CELL]);
+          const passing = passes[e.key];
+          const away = doorAway(view, e.heldBy, horizontal, [mx / CELL, my / CELL], e.heldBy ? undefined : passing);
           parts.push(
             upright(
               'door',
-              { swing: doorSwing(!!e.heldBy, away), sealed: !!e.sealed },
+              { swing: doorSwing(!!e.heldBy || !!passing, away), sealed: !!e.sealed },
               e.createdBy && <line {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />,
             ),
           );
@@ -220,7 +236,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
 
       {/* columns at wall ends and corners, each turned a quarter turn like on the 3D board */}
       {columns.map(([x, y]) => (
-        <ModelImage key={`col-${x},${y}`} id="column" spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2) }} cx={x * CELL} cy={y * CELL} w={0.4 * CELL} fallback={null} />
+        <ModelImage key={`col-${x},${y}`} id="column" spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2), priority: EDGE_PRIORITY }} cx={x * CELL} cy={y * CELL} w={0.4 * CELL} fallback={null} />
       ))}
 
       {/* portals (3-player layout): matching colours are connected */}
@@ -235,7 +251,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
               {/* a raised view, like doors, so the archway and its energy (whose colour pairs the portals) show */}
               <ModelImage
                 id="portal"
-                spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, glow: portalColor(pt.color) }}
+                spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, glow: portalColor(pt.color), priority: UPRIGHT_PRIORITY }}
                 cx={cx}
                 cy={cy}
                 w={EDGE_EXTENT * CELL}

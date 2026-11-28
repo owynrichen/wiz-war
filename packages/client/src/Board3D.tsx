@@ -5,10 +5,13 @@ import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Target } from '@wizwar/engine';
+import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { Model, modelUrl, preloadModels } from './Model3D';
+import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
+import { loadedModels } from './modelCache';
 import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
@@ -19,6 +22,8 @@ import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 import { portalColor } from './portalColors';
+import { drawnCards } from './CardFace';
+import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
 
 interface Props {
@@ -101,6 +106,7 @@ const TILE = 0.08;
 function useTexture(url: string): THREE.Texture | null {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
   useEffect(() => {
+    if (!url) return; // nothing to load yet (e.g. a card face still being drawn)
     let live = true;
     let loaded: THREE.Texture | null = null;
     new THREE.TextureLoader().load(
@@ -151,7 +157,7 @@ function edgeGeom(key: string) {
   };
 }
 
-function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView; highlighted: boolean; onTarget: Props['onTarget'] }) {
+function EdgePiece({ e, view, highlighted, onTarget, passing }: { e: Edge; view: GameView; highlighted: boolean; onTarget: Props['onTarget']; passing?: Pos }) {
   const g = edgeGeom(e.key);
   const len = 1 + WALL_T;
   const size: [number, number, number] = g.horizontal ? [len, WALL_H, WALL_T] : [WALL_T, WALL_H, len];
@@ -180,8 +186,8 @@ function EdgePiece({ e, view, highlighted, onTarget }: { e: Edge; view: GameView
       </mesh>
     );
   } else if (e.kind === 'door') {
-    // the door opens away from whoever holds it
-    body = <Door horizontal={g.horizontal} open={!!e.heldBy} away={doorAway(view, e.heldBy, g.horizontal, [g.center[0], g.center[2]])} sealed={!!e.sealed} />;
+    // the door opens away from whoever holds it, or walks through it
+    body = <Door horizontal={g.horizontal} open={!!e.heldBy || !!passing} away={doorAway(view, e.heldBy, g.horizontal, [g.center[0], g.center[2]], e.heldBy ? undefined : passing)} sealed={!!e.sealed} />;
   } else if (e.overlay === 'fire') {
     body = <FlameSheet length={len} horizontal={g.horizontal} />;
   } else if (e.destroyed) {
@@ -512,7 +518,9 @@ function Wizard({
     action?.clip === 'knockback',
   );
   // one-shot actions (cast, punch, hit...) win over walking, which wins over idle
-  const clip: Clip = action?.clip ?? (moving ? (carried ? 'walk-carrying' : 'walk') : 'idle');
+  // a wizard holding a door open loops hold-door while they stand there
+  const holding = !moving && Object.values(view.board.edges).some((e) => e.heldBy === pid);
+  const clip: Clip = action?.clip ?? (moving ? (carried ? 'walk-carrying' : 'walk') : holding ? 'hold-door' : 'idle');
   const started = action?.started ?? walkStart;
   return (
     <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
@@ -1034,19 +1042,38 @@ export function cardImageUrl(defId: string): string | null {
   return def ? artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id)) : null;
 }
 
-function TableCard({ url, label, tokens, position, rotation }: { url: string; label: string; tokens: number | null | undefined; position: [number, number, number]; rotation: number }) {
-  const tex = useTexture(url);
+/** A card's face for the table: the drawn card (in the player's language, painted icons and illustration) when
+ * drawn cards are on, else its scan. */
+function useCardFace(defId: string): { url: string | null; drawn: boolean } {
+  const drawn = drawnCards();
+  const [url, setUrl] = useState<string | null>(drawn ? null : cardImageUrl(defId));
+  useEffect(() => {
+    if (!drawn) return;
+    let live = true;
+    void cardFaceUrl(defId, 512).then((u) => live && setUrl(u));
+    return () => {
+      live = false;
+    };
+  }, [defId, drawn]);
+  return { url, drawn };
+}
+
+function TableCard({ defId, label, tokens, position, rotation }: { defId: string; label: string; tokens: number | null | undefined; position: [number, number, number]; rotation: number }) {
+  const face = useCardFace(defId);
+  const tex = useTexture(face.url ?? '');
+  // drawn cards are 670 x 1052; the scans are a little squarer
+  const h = face.drawn ? (CARD_W * 1052) / 670 : CARD_H;
   const { handlers, tip, hover } = useHover(label, false);
   return (
     <group position={position} rotation={[0, rotation, 0]} {...handlers}>
       {/* lies on the table; lifts and grows on hover */}
       {/* a zoomed card is drawn over everything so walls and the board can't hide it */}
       <mesh rotation={[-Math.PI / 2 + (hover ? 0.5 : 0.12), 0, 0]} position={[0, hover ? 0.35 : 0.02, 0]} scale={hover ? 1.8 : 1} castShadow renderOrder={hover ? 10 : 0}>
-        <planeGeometry args={[CARD_W, CARD_H]} />
+        <planeGeometry args={[CARD_W, h]} />
         <meshStandardMaterial map={tex} color={tex ? '#ffffff' : '#e8d8b0'} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
       </mesh>
       {tokens !== undefined && (
-        <Label text={tokens === null ? '∞' : String(tokens)} position={[CARD_W / 2, 0.15, -CARD_H / 2]} height={0.16} />
+        <Label text={tokens === null ? '∞' : String(tokens)} position={[CARD_W / 2, 0.15, -h / 2]} height={0.16} />
       )}
       {tip}
     </group>
@@ -1086,7 +1113,7 @@ function PlayArea({ view }: { view: GameView }) {
         return [dial, ...cards.map((c, i) => (
           <Suspense key={c.key} fallback={null}>
             <TableCard
-              url={cardImageUrl(c.defId!)!}
+              defId={c.defId!}
               label={t(c.what, { name: p.name, card: cardName(c.defId!) })}
               tokens={c.tokens}
               position={slots[i + 1].pos}
@@ -1267,10 +1294,11 @@ class WebGLBoundary extends Component<{ onError: (why: string) => void; children
 export default function Board3D(props: Props) {
   const [failure, setFailure] = useState<string | null>(null);
   const [lost, setLost] = useState(false);
-  // fetch every model in the background as the board opens, so pieces (and forms, items, effects that turn up
-  // mid-game) show their model rather than a stand-in
+  // load the match's models most-needed first (wiz-war-8ew.38): the board's pieces now, then likely arrivals and
+  // the rest when idle, so pieces (and forms, items, effects that turn up mid-game) show their model rather than
+  // a stand-in. A short 'setting up the table' cover hides the first pieces arriving one by one.
+  const settingUp = useSettingUp(props.view, props.me);
   useEffect(() => {
-    preloadModels();
     preloadFx();
   }, []);
   const fallback = (why: string) => (
@@ -1289,17 +1317,50 @@ export default function Board3D(props: Props) {
       {lost && fallback('graphics context lost')}
       <div style={lost ? { display: 'none' } : { display: 'contents' }}>
         <WebGLBoundary onError={(why) => setFailure(why)}>
-          <Board3DScene {...props} onContextLost={() => setLost(true)} />
+          <Board3DScene {...props} settingUp={settingUp} onContextLost={() => setLost(true)} />
         </WebGLBoundary>
       </div>
     </>
   );
 }
 
-function Board3DScene(props: Props & { onContextLost: () => void }) {
+/** Longest the board stays covered while its models load; slow connections see stand-ins after this. */
+const SETUP_TIMEOUT_MS = 5000;
+
+/** Parse the match's models in priority order; null once the essentials are in (or the wait timed out), else
+ * how many of them have arrived. */
+function useSettingUp(view: GameView, me: string | null): { done: number; total: number } | null {
+  const [plan] = useState(() => modelPlan(view, me));
+  const [ready, setReady] = useState(() => plan.essential.every((id) => loadedModels.has(modelUrl(id)!)));
+  const [count, setCount] = useState(essentialProgress);
+  useEffect(() => {
+    preloadModels(plan.essential);
+    let live = true;
+    const done = () => live && setReady(true);
+    const timer = setTimeout(done, SETUP_TIMEOUT_MS);
+    const off = onEssentialProgress(() => live && setCount(essentialProgress()));
+    essentialsReady(view, me).then(() => {
+      // hand the files (now in the HTTP cache) to the 3D loader: essentials first, the rest when idle
+      preloadModels(plan.essential);
+      done();
+      const later = () => preloadModels(modelPlan(view, me).later);
+      if (window.requestIdleCallback) window.requestIdleCallback(later, { timeout: 2000 });
+      else setTimeout(later, 300);
+    });
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      off();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return ready ? null : count;
+}
+
+function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { done: number; total: number } | null }) {
   const { view, highlights, onTarget, me } = props;
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
+  const passes = useDoorPasses(view);
   const edges = Object.values(view.board.edges).filter((e) => e.kind !== 'open' || e.overlay || e.destroyed || highlights.has(`ed:${e.key}`));
   // key, cracks and max cracks per printed wall, so damage changes rebuild the list
   const wallKeys = edges
@@ -1337,6 +1398,11 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
   fxQuality.low = low;
   return (
     <div className="board3d">
+      {props.settingUp && (
+        <div className="board3d-setup" role="status">
+          {t('board.settingUp', { done: props.settingUp.done, total: props.settingUp.total })}
+        </div>
+      )}
       <CameraBar preset={preset} onPreset={setPreset} />
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
       <Canvas
@@ -1367,7 +1433,7 @@ function Board3DScene(props: Props & { onContextLost: () => void }) {
         <Columns view={view} />
         <PrintedWalls walls={printedWalls} board={view.board} />
         {edges.map((e) => (
-          <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} />
+          <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
         ))}
         <Portals view={view} />
         <Squares {...props} />

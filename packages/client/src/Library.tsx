@@ -8,6 +8,10 @@ import { Board } from './Board';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
 import { formatDate, t } from './i18n';
+import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
+
+/** The rules section that explains each Library section (specs/006-rules-reference). */
+const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks' };
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
 
@@ -134,6 +138,20 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
         <PreviewView entry={e} />
       )}
       {e.summary && <p>{e.summary}</p>}
+      {RULES_FOR[e.section] && (
+        <p className="small">
+          <a
+            className="library-rules-link"
+            href={`/rules/${RULES_FOR[e.section]}`}
+            onClick={(ev) => {
+              ev.preventDefault();
+              navigate(`/rules/${RULES_FOR[e.section]}`);
+            }}
+          >
+            {t('rules.libraryLink', { section: rulesTitle(RULES_FOR[e.section]!) })}
+          </a>
+        </p>
+      )}
       {e.related.length > 0 && (
         <p className="small">
           {t('library.seeAlso')}{' '}

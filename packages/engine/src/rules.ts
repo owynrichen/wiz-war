@@ -291,6 +291,11 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
     }
   }
   p.pos = { ...chk.to };
+  // a wizard walking through a closed door opens it as they pass (the client animates it from this data)
+  for (const k of chk.edges!) {
+    const e = getEdge(s.board, k);
+    if (e?.kind === 'door' && !e.heldBy && !e.sealed && !opts.ignoreWalls && form(s, p) !== 'mist-body') log(s, 'door', m('log.passesDoor', { name: p.name }), p.id, { key: k, action: 'pass', from, to: { ...chk.to } });
+  }
   // relock doors that were passed
   const unlocked: string[] = s.turn.flags.unlocked ?? [];
   for (const k of chk.edges!) {
@@ -513,7 +518,7 @@ export function closeAbandonedDoors(s: GameState) {
     const [a, b] = edgeSquares(e.key);
     if (!h || !h.alive || (!samePos(a, h.pos) && !samePos(b, h.pos))) {
       delete e.heldBy;
-      log(s, 'door', m('log.doorLocks'), h?.id);
+      log(s, 'door', m('log.doorLocks'), h?.id, { key: e.key, action: 'release' });
     }
   }
 }

@@ -317,6 +317,47 @@ function straightLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions): boole
   return true;
 }
 
+/**
+ * Line of sight from the centre of square `a` to the centre of edge `key` (FAQ: you need LOS to the
+ * centre of a wall or door to target it). Walls running alongside the viewer's own row or column are
+ * only visible up to 3 squares away; past that the columns interfere (FAQ v1.1).
+ */
+export function edgeLos(board: BoardState, a: Pos, key: string, opts: LosOptions = {}): boolean {
+  const [s1, s2] = edgeSquares(key);
+  if (samePos(a, s1) || samePos(a, s2)) return true;
+  const horizontal = key.startsWith('h:');
+  // a wall alongside the viewer's own corridor
+  if (horizontal ? s1.y === a.y || s2.y === a.y : s1.x === a.x || s2.x === a.x) {
+    if (Math.abs(horizontal ? s1.x - a.x : s1.y - a.y) > 3) return false;
+  }
+  const [e1, e2] = edgeSegment(key);
+  const p1 = { x: a.x + 0.5, y: a.y + 0.5 };
+  const p2 = { x: (e1.x + e2.x) / 2, y: (e1.y + e2.y) / 2 };
+  const blocks = opts.edgeBlocks ?? defaultEdgeBlocks;
+  const minX = Math.floor(Math.min(p1.x, p2.x));
+  const maxX = Math.ceil(Math.max(p1.x, p2.x));
+  const minY = Math.floor(Math.min(p1.y, p2.y));
+  const maxY = Math.ceil(Math.max(p1.y, p2.y));
+  for (let x = minX; x <= maxX; x++)
+    for (let y = minY; y <= maxY; y++) {
+      const h = board.edges[`h:${x},${y}`];
+      if (h && h.key !== key && blocks(h) && segIntersectsInterior(p1, p2, { x, y }, { x: x + 1, y })) return false;
+      const v = board.edges[`v:${x},${y}`];
+      if (v && v.key !== key && blocks(v) && segIntersectsInterior(p1, p2, { x, y }, { x, y: y + 1 })) return false;
+      if (pointOnSegment({ x, y }, p1, p2) && isColumn(board, x, y)) return false;
+    }
+  if (opts.squareBlocks) {
+    const steps = Math.ceil(Math.max(Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y)) * 8);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const q = { x: Math.floor(p1.x + (p2.x - p1.x) * t), y: Math.floor(p1.y + (p2.y - p1.y) * t) };
+      if (samePos(q, a) || samePos(q, s1) || samePos(q, s2)) continue;
+      if (opts.squareBlocks(q)) return false;
+    }
+  }
+  return true;
+}
+
 /** Line of sight from square a to square b (squares only). */
 export function hasLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions = {}): boolean {
   if (samePos(a, b)) return true;
