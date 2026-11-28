@@ -29,13 +29,14 @@ function cards() {
   const data = load();
   return Object.entries(data.illustrations).map(([key, c]) => {
     const s = slug(key);
-    const mine = files.filter((f) => new RegExp(`^ill-${s}-(v\\d+-)?\\d+\\.png$`).test(f));
+    const mine = files.filter((f) => new RegExp(`^ill-${s}-([vr]\\d+-)?\\d+\\.png$`).test(f));
     const main = mine.filter((f) => /^\d+$/.test(f.slice(`ill-${s}-`.length, -4))).sort();
     const variants = mine.filter((f) => !main.includes(f)).sort();
     const options = [...main, ...variants].map((f) => {
       const pick = f.slice(`ill-${s}-`.length, -4);
       const v = /^v\d+/.test(pick) ? c.variants?.find((x) => pick.startsWith(`${x.id}-`)) : null;
-      return { pick, file: f, about: v ? `${v.id} · ${v.camera.shot} · ${v.setting}` : `original · ${c.camera} · ${c.setting}` };
+      const r = /^r\d+/.test(pick) ? c.repaint : null;
+      return { pick, file: f, about: r ? `${r.id} · repaint from your note` : v ? `${v.id} · ${v.camera.shot} · ${v.setting}` : `original · ${c.camera} · ${c.setting}` };
     });
     return { key, name: c.name ?? key, pick: c.pick != null ? String(c.pick) : null, imported: c.imported != null ? String(c.imported) : null, note: c.note ?? '', options };
   });
@@ -169,7 +170,7 @@ createServer((req, res) => {
         const data = load();
         const c = data.illustrations[key];
         if (!c) return send(404, { error: 'no such card' });
-        if (pick && !/^(v\d+-)?\d+$/.test(pick)) return send(400, { error: 'bad pick' });
+        if (pick && !/^([vr]\d+-)?\d+$/.test(pick)) return send(400, { error: 'bad pick' });
         if (pick) c.pick = pick;
         else delete c.pick;
         if (note) c.note = String(note).slice(0, 300);

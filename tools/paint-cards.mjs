@@ -25,6 +25,8 @@ const opt = (name, dflt) => {
 const seeds = Number(opt('seeds', 1));
 const only = opt('only', null);
 const variants = argv.includes('--variants');
+// --repaints: each illustration's `repaint` (an edit from a review note), painted from the chosen existing painting
+const repaints = argv.includes('--repaints');
 const data = JSON.parse(readFileSync(join(root, 'data/art/card-illustrations.json'), 'utf8'));
 const share = JSON.parse(execFileSync('node', [join(root, 'tools/art-share.mjs'), 'paths'], { encoding: 'utf8' })).dev;
 const renders = join(share.review, 'cards');
@@ -46,12 +48,16 @@ say(`painting ${entries.length} illustration(s)${variants ? ' (restaged variants
 let done = 0;
 /** Each job: one render to repaint, the name its results get, and its prompt. */
 const jobs = entries.flatMap(([key, spec]) =>
-  variants
+  repaints
+    ? spec.repaint
+      ? [{ key: `${key} ${spec.repaint.id}`, name: `ill-${slug(key)}-${spec.repaint.id}`, prompt: spec.repaint.prompt, from: join(out, `ill-${slug(key)}-${spec.repaint.from}.png`) }]
+      : []
+    : variants
     ? (spec.variants ?? []).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))
     : [{ key, name: `ill-${slug(key)}`, prompt: spec.prompt }],
 );
 for (const job of jobs) {
-  const image = join(renders, `${job.name}.png`);
+  const image = job.from ?? join(renders, `${job.name}.png`);
   if (!existsSync(image)) {
     say(`✗ ${job.key}: no staging render (${image})`);
     continue;

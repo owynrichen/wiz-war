@@ -1,5 +1,5 @@
 {
- "_doc": "Card illustrations (wiz-war-830.7.2): for each card, its Blender staging scene (tools/blender/card_scenes.py) and the repaint prompt for ComfyUI (tools/comfy.mjs, workflow card-repaint). `style` is prepended to every prompt. variants: dynamic re-stagings (pilot round 2, 2026-11-26) with the seed of the reviewed result and Owyn's verdict (pick / runner-up / tried); results in the share's review/comfy/<variant>-<seed>.png. illustrations: one per unique card face (91; multi-school cards share one, energy cards one per value), each with its staging spec for tools/blender/card_scenes.py stage_card() (layout, camera, caster/target looks, colours and clips, props from the game's .blend files: [blend, collection, x, y, rotation, scale]) and its repaint prompt (style_varied is prepended). illustrations[].variants: extra passes (v3, v4) restaged with a free camera (shot type, angle round the subject, elevation, distance, lens, frame tilt) and a new setting, prompted for movement; renders review/cards/ill-<slug>-<v>.png.",
+ "_doc": "Card illustrations (wiz-war-830.7.2): for each card, its Blender staging scene (tools/blender/card_scenes.py) and the repaint prompt for ComfyUI (tools/comfy.mjs, workflow card-repaint). `style` is prepended to every prompt. variants: dynamic re-stagings (pilot round 2, 2026-11-26) with the seed of the reviewed result and Owyn's verdict (pick / runner-up / tried); results in the share's review/comfy/<variant>-<seed>.png. illustrations: one per unique card face (91; multi-school cards share one, energy cards one per value), each with its staging spec for tools/blender/card_scenes.py stage_card() (layout, camera, caster/target looks, colours and clips, props from the game's .blend files: [blend, collection, x, y, rotation, scale]) and its repaint prompt (style_varied is prepended). illustrations[].variants: extra passes (v3, v4) restaged with a free camera (shot type, angle round the subject, elevation, distance, lens, frame tilt) and a new setting, prompted for movement; renders review/cards/ill-<slug>-<v>.png. illustrations[].repaint: an edit pass from Owyn's note: {id, from (an existing result, by what follows the slug), prompt (an edit instruction)}; paint-cards --repaints renders ill-<slug>-<id>-<seed>.png from that painting.",
  "style": "Repaint this 3D render as a fantasy card-game illustration: a bold, saturated, slightly cartoonish digital painting with confident brushwork, flat graphic shapes, strong rim lighting and swirling stylised magic lines.",
  "cards": {
   "elemental-fireball": {
@@ -682,7 +682,12 @@
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "the door is floating into nothing in all 4 and it's hard to tell that the lock is being picked, let's adjust this to be a close-up of a lock with a magic, glowing key, unlocking it"
+   "note": "the door is floating into nothing in all 4 and it's hard to tell that the lock is being picked, let's adjust this to be a close-up of a lock with a magic, glowing key, unlocking it",
+   "repaint": {
+    "id": "r1",
+    "from": "1060980480295",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Repaint this as a dramatic close-up of a heavy iron lock set into a sturdy wooden door that is part of a stone dungeon wall, filling most of the frame. A glowing magical key of golden light, held by a chibi wizard's small gloved hand at the edge of the frame, turns in the keyhole; the lock's bolts slide back with sparks and swirls of magic, runes on the lock lighting up as it unlocks. The door is clearly set in its wall and frame, not floating. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock."
+   }
   },
   "Rotate Sector": {
    "ids": [
@@ -879,7 +884,12 @@
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "let's update this so the acid is being flung from the caster and is melting everything organic along the way, it is hitting the wizard and parts of their face, hat, and cloak have melted away"
+   "note": "let's update this so the acid is being flung from the caster and is melting everything organic along the way, it is hitting the wizard and parts of their face, hat, and cloak have melted away",
+   "repaint": {
+    "id": "r1",
+    "from": "260754833161",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in teal flings a great arc of sizzling bright green acid from a flask; along its path plants, vines and wooden things shrivel and melt away. The acid splashes over the red-haired wizard in blue: parts of their face, the brim of their hat and their cloak are visibly melting and dripping away, steaming. Keep both wizards' looks. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising."
+   }
   },
   "Add": {
    "ids": [
@@ -2552,7 +2562,12 @@
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "can we update this so it's in a labyrinth and the wizards are far apart, and the wizard on the left is pulling the wizard on the right through a portal while diving through the same portal, so they're switching places"
+   "note": "can we update this so it's in a labyrinth and the wizards are far apart, and the wizard on the left is pulling the wizard on the right through a portal while diving through the same portal, so they're switching places",
+   "repaint": {
+    "id": "r1",
+    "from": "111269616491",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene to a torchlit underground stone labyrinth with the two wizards far apart, one on each side of the frame. The red-haired wizard in yellow on the left dives head-first into a glowing swirling portal while a magical tether pulls the white-bearded wizard in red on the right into a matching portal beside him, so the two are switching places, mid-dive, motion streaks trailing them. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised."
+   }
   },
   "Thornbush": {
    "ids": [
@@ -2999,7 +3014,12 @@
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "can we make the fog thicker and only the wizards face is showing, with subtle hints of other things like gravestones and wizards in the fog. I like the graveyard theme but it needs to be more dense."
+   "note": "can we make the fog thicker and only the wizards face is showing, with subtle hints of other things like gravestones and wizards in the fog. I like the graveyard theme but it needs to be more dense.",
+   "repaint": {
+    "id": "r1",
+    "from": "488573326028",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep the graveyard, but make the fog extremely thick and dense, white-grey and rolling, filling nearly the whole picture. Only the white-bearded wizard's face and the top of his mushroom hat show through the fog. Through it, only faint hints: the dim shapes of leaning gravestones, a bare tree, and the barely visible silhouettes of other wizards lost in the mist. Characters: A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything."
+   }
   },
   "Lightning Bolt": {
    "ids": [
@@ -3482,7 +3502,12 @@
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "I like the mushrooms, but we need to make it more apparent that the spell the wizard is casting is being absorbed by the thing the other wizard is holding, perhaps a lot of movement on the casting side flowing into the stillness of the object the wizard is holding and anything past it will help, vs."
+   "note": "I like the mushrooms, but we need to make it more apparent that the spell the wizard is casting is being absorbed by the thing the other wizard is holding, perhaps a lot of movement on the casting side flowing into the stillness of the object the wizard is holding and anything past it will help, vs.",
+   "repaint": {
+    "id": "r1",
+    "from": "55190886311",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep the giant glowing mushroom setting. On the left, the red-haired wizard in blue casts a violent, swirling torrent of magic with lots of movement and streaks; it pours across the scene and is sucked into a small glowing card held up by the calm white-bearded wizard in teal on the right. Beyond the card everything is utterly still and calm: the stream visibly ends at the card, drawn into it like water into a drain. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand."
+   }
   },
   "Astral Projection": {
    "ids": [
@@ -3598,7 +3623,12 @@
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "the wizard being attacked needs to visibly hold their head and look like they're screaming in agony"
+   "note": "the wizard being attacked needs to visibly hold their head and look like they're screaming in agony",
+   "repaint": {
+    "id": "r1",
+    "from": "1003656321824",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene so the red-haired wizard in purple clutches their head with both hands, eyes squeezed shut, mouth wide open screaming in agony, as burning cards fly from their hands; fiery psychic energy crackles around their head, while the white-bearded wizard in red concentrates on them from a distance. Characters: A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses."
+   }
   },
   "Meditate": {
    "ids": [
@@ -3777,7 +3807,12 @@
      "prompt": "A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "I like the chain idea, but the chains need to connect the wizards together and need to be translucent/astral since it's a metaphyiscal link.  I like the v4 style"
+   "note": "I like the chain idea, but the chains need to connect the wizards together and need to be translucent/astral since it's a metaphyiscal link.  I like the v4 style",
+   "repaint": {
+    "id": "r1",
+    "from": "v4-1065345234299",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep this style, setting and composition. Remove every red metal chain completely. In their place, add translucent, ghostly, glowing astral chains of spectral light that connect the two wizards to each other, wrapped around both of them, clearly a metaphysical link between them; both wince in shared pain. Characters: A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing."
+   }
   },
   "Powerthrust": {
    "ids": [
@@ -4019,7 +4054,12 @@
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "the glass needs to have more of a purpose, can we have a giant glass statue that is mostly formed but who's head has shattered explosively from where the wizard has put a finger on it and the body has deep cracks in it developing outward from that"
+   "note": "the glass needs to have more of a purpose, can we have a giant glass statue that is mostly formed but who's head has shattered explosively from where the wizard has put a finger on it and the body has deep cracks in it developing outward from that",
+   "repaint": {
+    "id": "r1",
+    "from": "34343059440",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: a giant statue made of glass, a wizard figure many times the size of the red-haired wizard in red, mostly whole, stands in the scene. The red-haired wizard touches the statue with one finger; the statue's head has just shattered explosively into flying glittering glass shards, and deep cracks spread outward across its body from the point where the finger touches it. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments."
+   }
   },
   "Teleport": {
    "ids": [
@@ -4072,7 +4112,12 @@
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "I want a wizard half diving into a glowing hole and coming out the other side of a second glowing hole a distance away"
+   "note": "I want a wizard half diving into a glowing hole and coming out the other side of a second glowing hole a distance away",
+   "repaint": {
+    "id": "r1",
+    "from": "320333624565",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in blue is diving head-first into a glowing magical hole in the floor, half of his body already gone into it; some distance away across the scene, a second matching glowing hole shows his head and arms emerging from it. Light streaks connect the two holes. Characters: A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off."
+   }
   },
   "Thought Steal": {
    "ids": [
@@ -4313,7 +4358,12 @@
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "I want one of the wizards to look sickly and green, perhaps throwing up, and the other wizard to be casting a green, cloudy haze upon them"
+   "note": "I want one of the wizards to look sickly and green, perhaps throwing up, and the other wizard to be casting a green, cloudy haze upon them",
+   "repaint": {
+    "id": "r1",
+    "from": "593799780440",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in teal looks very sick, his skin pale green, hunched over and vomiting, flies buzzing around him; the red-haired wizard in blue stands a short way off casting a green, cloudy, sickly haze of disease over him from outstretched hands. Characters: A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils."
+   }
   },
   "Extra Arms": {
    "ids": [
@@ -4845,7 +4895,12 @@
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "I like v4, but I want the wizards arms to stretch out in an inhuman way to grab the object and there needs to be less motion around them"
+   "note": "I like v4, but I want the wizards arms to stretch out in an inhuman way to grab the object and there needs to be less motion around them",
+   "repaint": {
+    "id": "r1",
+    "from": "v4-650589568987",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep this style, composition and setting, but remove most of the motion blur, swirls and speed lines around the wizard so the figure is calm and clear. The red-haired wizard's arms stretch out to an inhuman, rubbery length, snaking far across the scene to grab a treasure chest in the distance. Characters: A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest."
+   }
   },
   "Wallivore": {
    "ids": [
@@ -4907,7 +4962,12 @@
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying. Setting: the rim of an erupting volcano, ash and embers in the air. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "the wizard needs to actually eat the wall"
+   "note": "the wizard needs to actually eat the wall",
+   "repaint": {
+    "id": "r1",
+    "from": "1070459197952",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in blue is clearly eating a stone wall, his mouth wide open around a big chunk of it, cheeks full, a huge bite-shaped hole taken out of the wall's edge with teeth marks, stone crumbs and dust spilling from his mouth. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying."
+   }
   },
   "Werewolf Form": {
    "ids": [
@@ -5264,7 +5324,12 @@
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "the wizard needs to be actually translucent and other wizards need to look like they can't find him"
+   "note": "the wizard needs to be actually translucent and other wizards need to look like they can't find him",
+   "repaint": {
+    "id": "r1",
+    "from": "239648245071",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in red is translucent and see-through, the background clearly visible through his body and hat, only a faint shimmering outline. Two other chibi wizards nearby search for him in confusion, looking the wrong way, one peering around with a lantern, unable to see him even though he stands right beside them. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible."
+   }
   },
   "Master Key": {
    "ids": [
@@ -5458,7 +5523,12 @@
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards. Setting: an underground river cavern with a waterfall and glowing moss. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
    ],
-   "note": "the doors need to look like they're a part of the scene vs. just floating in the scene"
+   "note": "the doors need to look like they're a part of the scene vs. just floating in the scene",
+   "repaint": {
+    "id": "r1",
+    "from": "236008728820",
+    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene so the heavy wooden door is solidly set into a thick stone wall with a stone arch and frame, standing on the floor of the corridor, part of the scene. The red-haired wizard in purple seals it with glowing chains stretched across the door and purple runic wards glowing on its planks and the surrounding stones. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards."
+   }
   },
   "Slow Death": {
    "ids": [
