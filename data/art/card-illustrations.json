@@ -86,7 +86,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red peeks around a stone corner and sends a glowing bolt of magic curving around it in a sweeping arc. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "152873654848",
+   "imported": "v4-437927272463",
    "variants": [
     {
      "id": "v3",
@@ -116,7 +116,8 @@
      "setting": "swamp",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red peeks around a stone corner and sends a glowing bolt of magic curving around it in a sweeping arc. Setting: a misty swamp at night with fireflies and gnarled trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-437927272463"
   },
   "Create Wall": {
    "ids": [
@@ -159,7 +160,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "Seen from high above: a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue raises a stone wall that bursts up out of the floor across a corridor, blocking a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow charging from the other side; pale magic and dust swirl round the new wall. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "455405734979",
+   "imported": "v3-1019024343786",
    "variants": [
     {
      "id": "v3",
@@ -189,7 +190,8 @@
      "setting": "ballroom",
      "prompt": "Seen from high above: a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue raises a stone wall that bursts up out of the floor across a corridor, blocking a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow charging from the other side; pale magic and dust swirl round the new wall. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-1019024343786"
   },
   "Destroy Wall": {
    "ids": [
@@ -221,7 +223,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green blasts a stone wall apart; chunks of stone and dust fly toward the viewer. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "516991166075",
+   "imported": "v4-291814470705",
    "variants": [
     {
      "id": "v3",
@@ -251,7 +253,8 @@
      "setting": "skybridge",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green blasts a stone wall apart; chunks of stone and dust fly toward the viewer. Setting: a swaying rope bridge between floating sky islands above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-291814470705"
   },
   "Dispel": {
    "ids": [
@@ -276,7 +279,7 @@
    "props": [],
    "setting": "observatory",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple sweeps a hand through a glowing spell, unravelling it into drifting golden threads. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
-   "imported": "1049661653813",
+   "imported": "v3-601065230112",
    "variants": [
     {
      "id": "v3",
@@ -306,7 +309,8 @@
      "setting": "clockwork",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple sweeps a hand through a glowing spell, unravelling it into drifting golden threads. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-601065230112"
   },
   "Drop Object": {
    "ids": [
@@ -339,7 +343,7 @@
    "props": [],
    "setting": "market",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow points; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red yelps as a sword and a sack of treasure tumble from their hands. Setting: a busy fantasy market square with striped awnings.",
-   "imported": "183741298416",
+   "imported": "v4-616034444229",
    "variants": [
     {
      "id": "v3",
@@ -369,7 +373,8 @@
      "setting": "arena",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow points; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red yelps as a sword and a sack of treasure tumble from their hands. Setting: a roaring fantasy arena with banners and a cheering crowd. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-616034444229"
   },
   "energy-6": {
    "ids": [
@@ -391,7 +396,7 @@
    "props": [],
    "setting": "cavern",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal surges with raw magical energy, six blazing orbs circling them. Setting: a glittering crystal cavern lit by glowing crystals.",
-   "imported": "86585390727",
+   "imported": "v4-57749724526",
    "variants": [
     {
      "id": "v3",
@@ -421,7 +426,8 @@
      "setting": "skybridge",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal surges with raw magical energy, six blazing orbs circling them. Setting: a swaying rope bridge between floating sky islands above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-57749724526"
   },
   "Full Shield": {
    "ids": [
@@ -454,7 +460,7 @@
    "props": [],
    "setting": "tower",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange raises a shimmering dome of light that a spell from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green shatters against. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "172809308240",
+   "imported": "323295424418",
    "variants": [
     {
      "id": "v3",
@@ -484,7 +490,8 @@
      "setting": "mushrooms",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange raises a shimmering dome of light that a spell from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green shatters against. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "323295424418"
   },
   "Large Rock": {
    "ids": [
@@ -545,7 +552,8 @@
      "setting": "desert",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red heaves a large rock, about to throw it; the rock is big in the foreground. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "171157022230"
   },
   "Negate Neutral": {
    "ids": [
@@ -609,7 +617,8 @@
      "setting": "desert",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue raises a warding hand and a spell cast by a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow fizzles into harmless sparks between them. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "300906004322"
   },
   "Pick Lock": {
    "ids": [
@@ -672,7 +681,8 @@
      "setting": "orchard",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "the door is floating into nothing in all 4 and it's hard to tell that the lock is being picked, let's adjust this to be a close-up of a lock with a magic, glowing key, unlocking it"
   },
   "Rotate Sector": {
    "ids": [
@@ -712,7 +722,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "Seen from above: a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple turns a whole square section of the labyrinth floor like a giant stone dial, the walls grinding round with it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "924411132314",
+   "imported": "v3-989689153814",
    "variants": [
     {
      "id": "v3",
@@ -742,7 +752,8 @@
      "setting": "clockwork",
      "prompt": "Seen from above: a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple turns a whole square section of the labyrinth floor like a giant stone dial, the walls grinding round with it. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-989689153814"
   },
   "Zot!": {
    "ids": [
@@ -774,7 +785,7 @@
    "props": [],
    "setting": "forest",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow zaps a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red with a crackling blue spark of magic from the fingertips. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
-   "imported": "660405209540",
+   "imported": "v3-809503704189",
    "variants": [
     {
      "id": "v3",
@@ -804,7 +815,8 @@
      "setting": "ship",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow zaps a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red with a crackling blue spark of magic from the fingertips. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-809503704189"
   },
   "Acid Bath": {
    "ids": [
@@ -866,7 +878,8 @@
      "setting": "rooftops",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "let's update this so the acid is being flung from the caster and is melting everything organic along the way, it is hitting the wizard and parts of their face, hat, and cloak have melted away"
   },
   "Add": {
    "ids": [
@@ -889,7 +902,7 @@
    "props": [],
    "setting": "observatory",
    "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange merges two glowing orbs of energy into one brighter orb between their hands. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
-   "imported": "136967524835",
+   "imported": "v3-142768838836",
    "variants": [
     {
      "id": "v3",
@@ -919,7 +932,8 @@
      "setting": "ballroom",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange merges two glowing orbs of energy into one brighter orb between their hands. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-142768838836"
   },
   "Bloodshard": {
    "ids": [
@@ -950,7 +964,7 @@
    ],
    "setting": "cavern",
    "prompt": "A cluster of dark red bloodshard crystals glowing from within, big in the foreground; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red reaches for it. Setting: a glittering crystal cavern lit by glowing crystals.",
-   "imported": "309365369546",
+   "imported": "374832836169",
    "variants": [
     {
      "id": "v3",
@@ -980,7 +994,8 @@
      "setting": "library",
      "prompt": "A cluster of dark red bloodshard crystals glowing from within, big in the foreground; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red reaches for it. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "374832836169"
   },
   "Boomstone": {
    "ids": [
@@ -1011,7 +1026,7 @@
    ],
    "setting": "lava",
    "prompt": "A fiery orange boomstone with a glowing flame rune, big in the foreground, about to be hurled by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue. Setting: a volcanic cavern with rivers of glowing lava.",
-   "imported": "516693156888",
+   "imported": "v4-68715612908",
    "variants": [
     {
      "id": "v3",
@@ -1041,7 +1056,8 @@
      "setting": "ballroom",
      "prompt": "A fiery orange boomstone with a glowing flame rune, big in the foreground, about to be hurled by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-68715612908"
   },
   "Brainstone": {
    "ids": [
@@ -1072,7 +1088,7 @@
    ],
    "setting": "library",
    "prompt": "A purple brainstone with a glowing swirl rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green behind it reads a book, ideas sparkling above their head. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
-   "imported": "496597841307",
+   "imported": "v4-116149000887",
    "variants": [
     {
      "id": "v3",
@@ -1102,7 +1118,8 @@
      "setting": "ship",
      "prompt": "A purple brainstone with a glowing swirl rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green behind it reads a book, ideas sparkling above their head. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-116149000887"
   },
   "energy-4": {
    "ids": [
@@ -1128,7 +1145,7 @@
    "props": [],
    "setting": "forest",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple gathers four glowing orbs of energy that swirl around them. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
-   "imported": "164514128062",
+   "imported": "v4-964843989752",
    "variants": [
     {
      "id": "v3",
@@ -1158,7 +1175,8 @@
      "setting": "orchard",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple gathers four glowing orbs of energy that swirl around them. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-964843989752"
   },
   "energy-5": {
    "ids": [
@@ -1184,7 +1202,7 @@
    "props": [],
    "setting": "mountain",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow channels five glowing orbs of energy in a whirling ring. Setting: a windswept mountain pass under a dramatic stormy sky.",
-   "imported": "601230825266",
+   "imported": "v4-195358349394",
    "variants": [
     {
      "id": "v3",
@@ -1214,7 +1232,8 @@
      "setting": "volcano",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow channels five glowing orbs of energy in a whirling ring. Setting: the rim of an erupting volcano, ash and embers in the air. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-195358349394"
   },
   "Fool's Gold": {
    "ids": [
@@ -1255,7 +1274,7 @@
    ],
    "setting": "vault",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue grabs a treasure chest that turns into worthless glittering pebbles while a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal smirks. Setting: a treasure vault piled with gold coins and chests.",
-   "imported": "1059763206733",
+   "imported": "1099037229011",
    "variants": [
     {
      "id": "v3",
@@ -1285,7 +1304,8 @@
      "setting": "river",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue grabs a treasure chest that turns into worthless glittering pebbles while a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal smirks. Setting: an underground river cavern with a waterfall and glowing moss. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "1099037229011"
   },
   "Homunculus": {
    "ids": [
@@ -1307,7 +1327,7 @@
    "props": [],
    "setting": "workshop",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange raises a small, grumpy clay homunculus that climbs out of a bubbling cauldron. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
-   "imported": "841300565379",
+   "imported": "874147263142",
    "variants": [
     {
      "id": "v3",
@@ -1337,7 +1357,8 @@
      "setting": "clockwork",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange raises a small, grumpy clay homunculus that climbs out of a bubbling cauldron. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "874147263142"
   },
   "Lifestone": {
    "ids": [
@@ -1368,7 +1389,7 @@
    ],
    "setting": "garden",
    "prompt": "A green lifestone with a glowing heart rune, big in the foreground; a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red glows with healing light behind it. Setting: an overgrown enchanted garden with giant flowers.",
-   "imported": "272864523611",
+   "imported": "v4-120741306901",
    "variants": [
     {
      "id": "v3",
@@ -1398,7 +1419,8 @@
      "setting": "orchard",
      "prompt": "A green lifestone with a glowing heart rune, big in the foreground; a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red glows with healing light behind it. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-120741306901"
   },
   "Mightstone": {
    "ids": [
@@ -1429,7 +1451,7 @@
    ],
    "setting": "courtyard",
    "prompt": "A red mightstone with a glowing fist rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue punches behind it with a mighty fist. Setting: a sunlit castle courtyard with fluttering banners.",
-   "imported": "266061285963",
+   "imported": "v3-70120746831",
    "variants": [
     {
      "id": "v3",
@@ -1459,7 +1481,8 @@
      "setting": "labyrinth",
      "prompt": "A red mightstone with a glowing fist rune, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue punches behind it with a mighty fist. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-70120746831"
   },
   "Null Powder": {
    "ids": [
@@ -1490,7 +1513,7 @@
    ],
    "setting": "crypt",
    "prompt": "A leather pouch spilling grey null powder; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green tosses a cloud of it that snuffs out magic. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
-   "imported": "257148331425",
+   "imported": "v4-62458016926",
    "variants": [
     {
      "id": "v3",
@@ -1520,7 +1543,8 @@
      "setting": "clockwork",
      "prompt": "A leather pouch spilling grey null powder; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green tosses a cloud of it that snuffs out magic. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-62458016926"
   },
   "Powerstone": {
    "ids": [
@@ -1551,7 +1575,7 @@
    ],
    "setting": "tower",
    "prompt": "A golden powerstone with a lightning rune, big in the foreground, crackling with energy as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple powers up behind it. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "1032017584767",
+   "imported": "v3-654567951605",
    "variants": [
     {
      "id": "v3",
@@ -1581,7 +1605,8 @@
      "setting": "arena",
      "prompt": "A golden powerstone with a lightning rune, big in the foreground, crackling with energy as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple powers up behind it. Setting: a roaring fantasy arena with banners and a cheering crowd. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-654567951605"
   },
   "Speedstone": {
    "ids": [
@@ -1612,7 +1637,7 @@
    ],
    "setting": "mountain",
    "prompt": "A sky-blue speedstone with an arrow rune, big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in yellow dashes past in a blur. Setting: a windswept mountain pass under a dramatic stormy sky.",
-   "imported": "599516216706",
+   "imported": "v3-355146902294",
    "variants": [
     {
      "id": "v3",
@@ -1642,7 +1667,8 @@
      "setting": "orchard",
      "prompt": "A sky-blue speedstone with an arrow rune, big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in yellow dashes past in a blur. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-355146902294"
   },
   "Spellstone": {
    "ids": [
@@ -1703,7 +1729,8 @@
      "setting": "clockwork",
      "prompt": "A deep blue spellstone with a star rune, big in the foreground; spell cards flutter around a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "209049965627"
   },
   "Stone Dead": {
    "ids": [
@@ -1765,7 +1792,8 @@
      "setting": "orchard",
      "prompt": "A glittering beam from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange strikes a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green, turning them partly to grey stone. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "462456003808"
   },
   "Universal Solvent": {
    "ids": [
@@ -1826,7 +1854,8 @@
      "setting": "swamp",
      "prompt": "A corked flask of glowing green universal solvent, big in the foreground; a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red is about to hurl it. Setting: a misty swamp at night with fireflies and gnarled trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "536137424512"
   },
   "Visionstone": {
    "ids": [
@@ -1857,7 +1886,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A pale aqua visionstone with an eye rune, big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue sees right through a stone wall behind it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "1069523862427",
+   "imported": "v3-387623252403",
    "variants": [
     {
      "id": "v3",
@@ -1887,7 +1916,8 @@
      "setting": "ballroom",
      "prompt": "A pale aqua visionstone with an eye rune, big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue sees right through a stone wall behind it. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-387623252403"
   },
   "Booby Trap": {
    "ids": [
@@ -1926,7 +1956,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green hides a spiked booby trap under the flagstones of a corridor, other trap tokens scattered about. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "621397840582",
+   "imported": "681809523764",
    "variants": [
     {
      "id": "v3",
@@ -1956,7 +1986,8 @@
      "setting": "mushrooms",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in green hides a spiked booby trap under the flagstones of a corridor, other trap tokens scattered about. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "681809523764"
   },
   "Create Door": {
    "ids": [
@@ -1987,7 +2018,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple conjures a sturdy wooden door into a stone wall with a burst of magic. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "568628895242",
+   "imported": "v4-455282376680",
    "variants": [
     {
      "id": "v3",
@@ -2017,7 +2048,8 @@
      "setting": "clockwork",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple conjures a sturdy wooden door into a stone wall with a burst of magic. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-455282376680"
   },
   "Dust Cloud": {
    "ids": [
@@ -2039,7 +2071,7 @@
    "props": [],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow conjures a billowing cloud of dust and grit that fills the corridor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "368139349472",
+   "imported": "v3-382191652908",
    "variants": [
     {
      "id": "v3",
@@ -2069,7 +2101,8 @@
      "setting": "arena",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow conjures a billowing cloud of dust and grit that fills the corridor. Setting: a roaring fantasy arena with banners and a cheering crowd. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-382191652908"
   },
   "Fire Darts": {
    "ids": [
@@ -2102,7 +2135,7 @@
    "props": [],
    "setting": "tower",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in teal flings a volley of fiery darts at a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "198078983862",
+   "imported": "v3-110420109517",
    "variants": [
     {
      "id": "v3",
@@ -2132,7 +2165,8 @@
      "setting": "library",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in teal flings a volley of fiery darts at a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-110420109517"
   },
   "Glue": {
    "ids": [
@@ -2173,7 +2207,7 @@
    ],
    "setting": "market",
    "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green is stuck fast in a puddle of thick golden glue next to a treasure chest, while a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange laughs. Setting: a busy fantasy market square with striped awnings.",
-   "imported": "163469956908",
+   "imported": "v4-802648183103",
    "variants": [
     {
      "id": "v3",
@@ -2203,7 +2237,8 @@
      "setting": "tower",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green is stuck fast in a puddle of thick golden glue next to a treasure chest, while a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange laughs. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-802648183103"
   },
   "Handful of Tacks": {
    "ids": [
@@ -2264,7 +2299,8 @@
      "setting": "swamp",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red scatters a handful of sharp tacks across the floor; the tacks are big in the foreground. Setting: a misty swamp at night with fireflies and gnarled trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "186484373348"
   },
   "Ka-Bong!": {
    "ids": [
@@ -2296,7 +2332,7 @@
    "props": [],
    "setting": "courtyard",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue swings an enormous conjured mallet onto a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's head with a comic KA-BONG impact. Setting: a sunlit castle courtyard with fluttering banners.",
-   "imported": "610480530619",
+   "imported": "v4-606653422408",
    "variants": [
     {
      "id": "v3",
@@ -2326,7 +2362,8 @@
      "setting": "cavern",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue swings an enormous conjured mallet onto a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's head with a comic KA-BONG impact. Setting: a glittering crystal cavern lit by glowing crystals. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-606653422408"
   },
   "Rosebush": {
    "ids": [
@@ -2387,7 +2424,8 @@
      "setting": "ballroom",
      "prompt": "A lush rosebush springs up from the flagstones in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in green, petals drifting. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "1086794403454"
   },
   "Shield": {
    "ids": [
@@ -2420,7 +2458,7 @@
    "props": [],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple braces behind a glowing magical shield that absorbs a blow from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "1096783103146",
+   "imported": "v3-721644423704",
    "variants": [
     {
      "id": "v3",
@@ -2450,7 +2488,8 @@
      "setting": "orchard",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple braces behind a glowing magical shield that absorbs a blow from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-721644423704"
   },
   "Swap": {
    "ids": [
@@ -2512,7 +2551,8 @@
      "setting": "rooftops",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "can we update this so it's in a labyrinth and the wizards are far apart, and the wizard on the left is pulling the wizard on the right through a portal while diving through the same portal, so they're switching places"
   },
   "Thornbush": {
    "ids": [
@@ -2543,7 +2583,7 @@
    ],
    "setting": "graveyard",
    "prompt": "A gnarled, spiky thornbush bursts up between a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal and the viewer. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
-   "imported": "148034607743",
+   "imported": "v3-231857489961",
    "variants": [
     {
      "id": "v3",
@@ -2573,7 +2613,8 @@
      "setting": "library",
      "prompt": "A gnarled, spiky thornbush bursts up between a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal and the viewer. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-231857489961"
   },
   "Wall of Earth": {
    "ids": [
@@ -2645,7 +2686,8 @@
      "setting": "desert",
      "prompt": "A wall of earth and roots heaves up in front of a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, blocking a spell from a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "591027395978"
   },
   "Ward": {
    "ids": [
@@ -2686,7 +2728,7 @@
    ],
    "setting": "vault",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple touches a treasure chest guarded by a glowing rune ward that zaps them, as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red watches. Setting: a treasure vault piled with gold coins and chests.",
-   "imported": "161454766802",
+   "imported": "v4-895408793525",
    "variants": [
     {
      "id": "v3",
@@ -2716,7 +2758,8 @@
      "setting": "cavern",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple touches a treasure chest guarded by a glowing rune ward that zaps them, as a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red watches. Setting: a glittering crystal cavern lit by glowing crystals. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-895408793525"
   },
   "Fire Cloak": {
    "ids": [
@@ -2747,7 +2790,7 @@
    ],
    "setting": "lava",
    "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue wears a cloak of living flame and punches, fire trailing from the fist. Setting: a volcanic cavern with rivers of glowing lava.",
-   "imported": "195867069357",
+   "imported": "v3-466785002784",
    "variants": [
     {
      "id": "v3",
@@ -2777,7 +2820,8 @@
      "setting": "rooftops",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue wears a cloak of living flame and punches, fire trailing from the fist. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-466785002784"
   },
   "Fireball": {
    "ids": [
@@ -2818,7 +2862,7 @@
    ],
    "setting": "tower",
    "prompt": "Over the shoulder of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green, who has just hurled a blazing fireball; the fireball flies away across the frame with its flames streaming backwards toward the caster, at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal far away. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "1010174772742",
+   "imported": "v4-702036805322",
    "variants": [
     {
      "id": "v3",
@@ -2848,7 +2892,8 @@
      "setting": "volcano",
      "prompt": "Over the shoulder of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green, who has just hurled a blazing fireball; the fireball flies away across the frame with its flames streaming backwards toward the caster, at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal far away. Setting: the rim of an erupting volcano, ash and embers in the air. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-702036805322"
   },
   "Flood": {
    "ids": [
@@ -2900,7 +2945,8 @@
      "setting": "skybridge",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple summons a surge of water that floods the corridor ankle deep, waves splashing. Setting: a swaying rope bridge between floating sky islands above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "434674126093"
   },
   "Fog": {
    "ids": [
@@ -2952,7 +2998,8 @@
      "setting": "tower",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "can we make the fog thicker and only the wizards face is showing, with subtle hints of other things like gravestones and wizards in the fog. I like the graveyard theme but it needs to be more dense."
   },
   "Lightning Bolt": {
    "ids": [
@@ -2984,7 +3031,7 @@
    "props": [],
    "setting": "mountain",
    "prompt": "A jagged lightning bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal's outstretched hand strikes a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue in a blinding flash. Setting: a windswept mountain pass under a dramatic stormy sky.",
-   "imported": "1004866437173",
+   "imported": "239919774921",
    "variants": [
     {
      "id": "v3",
@@ -3014,7 +3061,8 @@
      "setting": "volcano",
      "prompt": "A jagged lightning bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal's outstretched hand strikes a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue in a blinding flash. Setting: the rim of an erupting volcano, ash and embers in the air. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "239919774921"
   },
   "Mist Body": {
    "ids": [
@@ -3046,7 +3094,7 @@
    ],
    "setting": "crypt",
    "prompt": "A wizard dissolving into a hooded wraith of drifting mist with faint glowing eyes. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
-   "imported": "244689075052",
+   "imported": "895397569129",
    "variants": [
     {
      "id": "v3",
@@ -3076,7 +3124,8 @@
      "setting": "skybridge",
      "prompt": "A wizard dissolving into a hooded wraith of drifting mist with faint glowing eyes. Setting: a swaying rope bridge between floating sky islands above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "895397569129"
   },
   "Stone Block": {
    "ids": [
@@ -3107,7 +3156,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A huge stone block slams down into a corridor in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, cracking the floor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "375526908378",
+   "imported": "448979628355",
    "variants": [
     {
      "id": "v3",
@@ -3137,7 +3186,8 @@
      "setting": "clockwork",
      "prompt": "A huge stone block slams down into a corridor in front of a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, cracking the floor. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "448979628355"
   },
   "Stone Spikes": {
    "ids": [
@@ -3169,7 +3219,7 @@
    "props": [],
    "setting": "mountain",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue hurls sharp stone spikes at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow. Setting: a windswept mountain pass under a dramatic stormy sky.",
-   "imported": "322859195115",
+   "imported": "v4-553430072229",
    "variants": [
     {
      "id": "v3",
@@ -3199,7 +3249,8 @@
      "setting": "rooftops",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue hurls sharp stone spikes at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-553430072229"
   },
   "Wall of Fire": {
    "ids": [
@@ -3221,7 +3272,7 @@
    "props": [],
    "setting": "labyrinth",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green raises a roaring wall of fire across a corridor. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "824744586740",
+   "imported": "898764291403",
    "variants": [
     {
      "id": "v3",
@@ -3251,7 +3302,8 @@
      "setting": "orchard",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green raises a roaring wall of fire across a corridor. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "898764291403"
   },
   "Waterbolt": {
    "ids": [
@@ -3283,7 +3335,7 @@
    "props": [],
    "setting": "frozen",
    "prompt": "A swirling bolt of water rushes toward the viewer from a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple's hands, spray trailing behind it. Setting: a frozen lake under the northern lights.",
-   "imported": "16587801147",
+   "imported": "v4-591124380455",
    "variants": [
     {
      "id": "v3",
@@ -3313,7 +3365,8 @@
      "setting": "ballroom",
      "prompt": "A swirling bolt of water rushes toward the viewer from a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple's hands, spray trailing behind it. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-591124380455"
   },
   "Windrider": {
    "ids": [
@@ -3335,7 +3388,7 @@
    "props": [],
    "setting": "mountain",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow rides a howling gust of wind straight down a corridor, robes streaming. Setting: a windswept mountain pass under a dramatic stormy sky.",
-   "imported": "242783681067",
+   "imported": "v3-598910445375",
    "variants": [
     {
      "id": "v3",
@@ -3365,7 +3418,8 @@
      "setting": "orchard",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in yellow rides a howling gust of wind straight down a corridor, robes streaming. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-598910445375"
   },
   "Absorb Spell": {
    "ids": [
@@ -3427,7 +3481,8 @@
      "setting": "mushrooms",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "I like the mushrooms, but we need to make it more apparent that the spell the wizard is casting is being absorbed by the thing the other wizard is holding, perhaps a lot of movement on the casting side flowing into the stillness of the object the wizard is holding and anything past it will help, vs."
   },
   "Astral Projection": {
    "ids": [
@@ -3449,7 +3504,7 @@
    "props": [],
    "setting": "observatory",
    "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange sits in a trance while a glowing translucent ghost of them floats nearby, casting a spell. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
-   "imported": "50154240127",
+   "imported": "v3-10825101134",
    "variants": [
     {
      "id": "v3",
@@ -3479,7 +3534,8 @@
      "setting": "ship",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in orange sits in a trance while a glowing translucent ghost of them floats nearby, casting a spell. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-10825101134"
   },
   "Brain Burn": {
    "ids": [
@@ -3541,7 +3597,8 @@
      "setting": "orchard",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "the wizard being attacked needs to visibly hold their head and look like they're screaming in agony"
   },
   "Meditate": {
    "ids": [
@@ -3563,7 +3620,7 @@
    "props": [],
    "setting": "garden",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue meditates floating cross-legged as cards drift around them in a calm circle. Setting: an overgrown enchanted garden with giant flowers.",
-   "imported": "177089329604",
+   "imported": "200296034895",
    "variants": [
     {
      "id": "v3",
@@ -3593,7 +3650,8 @@
      "setting": "river",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue meditates floating cross-legged as cards drift around them in a calm circle. Setting: an underground river cavern with a waterfall and glowing moss. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "200296034895"
   },
   "Mental Force": {
    "ids": [
@@ -3625,7 +3683,7 @@
    "props": [],
    "setting": "courtyard",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green pushes a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal back with an invisible telekinetic force, dust rippling outward. Setting: a sunlit castle courtyard with fluttering banners.",
-   "imported": "522255470846",
+   "imported": "950019347103",
    "variants": [
     {
      "id": "v3",
@@ -3655,7 +3713,8 @@
      "setting": "desert",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green pushes a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal back with an invisible telekinetic force, dust rippling outward. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "950019347103"
   },
   "Pain Link": {
    "ids": [
@@ -3717,7 +3776,8 @@
      "setting": "desert",
      "prompt": "A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "I like the chain idea, but the chains need to connect the wizards together and need to be translucent/astral since it's a metaphyiscal link.  I like the v4 style"
   },
   "Powerthrust": {
    "ids": [
@@ -3750,7 +3810,7 @@
    "props": [],
    "setting": "tower",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow thrusts a palm forward and a shockwave of telekinetic force blasts toward the viewer. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "538690290379",
+   "imported": "757716994358",
    "variants": [
     {
      "id": "v3",
@@ -3780,7 +3840,8 @@
      "setting": "ship",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in yellow thrusts a palm forward and a shockwave of telekinetic force blasts toward the viewer. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "757716994358"
   },
   "Psychic Storm": {
    "ids": [
@@ -3802,7 +3863,7 @@
    "props": [],
    "setting": "labyrinth",
    "prompt": "Seen from above: a storm of purple psychic energy rings out from a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal across the surrounding squares. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "358192418342",
+   "imported": "v3-628117908137",
    "variants": [
     {
      "id": "v3",
@@ -3832,7 +3893,8 @@
      "setting": "rooftops",
      "prompt": "Seen from above: a storm of purple psychic energy rings out from a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in teal across the surrounding squares. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-628117908137"
   },
   "Share Life": {
    "ids": [
@@ -3864,7 +3926,7 @@
    "props": [],
    "setting": "garden",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green hold hands as glowing life energy flows between them. Setting: an overgrown enchanted garden with giant flowers.",
-   "imported": "1069395434236",
+   "imported": "v3-880414579500",
    "variants": [
     {
      "id": "v3",
@@ -3894,7 +3956,8 @@
      "setting": "swamp",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green hold hands as glowing life energy flows between them. Setting: a misty swamp at night with fireflies and gnarled trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-880414579500"
   },
   "Shatter": {
    "ids": [
@@ -3955,7 +4018,8 @@
      "setting": "clockwork",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "the glass needs to have more of a purpose, can we have a giant glass statue that is mostly formed but who's head has shattered explosively from where the wizard has put a finger on it and the body has deep cracks in it developing outward from that"
   },
   "Teleport": {
    "ids": [
@@ -4007,7 +4071,8 @@
      "setting": "mushrooms",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "I want a wizard half diving into a glowing hole and coming out the other side of a second glowing hole a distance away"
   },
   "Thought Steal": {
    "ids": [
@@ -4039,7 +4104,7 @@
    "props": [],
    "setting": "library",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green plucks glowing cards right out of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal's head. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
-   "imported": "623158534044",
+   "imported": "827154114766",
    "variants": [
     {
      "id": "v3",
@@ -4069,7 +4134,8 @@
      "setting": "desert",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green plucks glowing cards right out of a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal's head. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "827154114766"
   },
   "Adrenaline": {
    "ids": [
@@ -4121,7 +4187,8 @@
      "setting": "cavern",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple pumped full of wild energy, veins glowing, ready to strike twice. Setting: a glittering crystal cavern lit by glowing crystals. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "29245361573"
   },
   "Big Man Form": {
    "ids": [
@@ -4182,7 +4249,8 @@
      "setting": "orchard",
      "prompt": "A hulking chibi brute (bare barrel chest, kilt and headband) flexing in triumph. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "727597679893"
   },
   "Disease": {
    "ids": [
@@ -4244,7 +4312,8 @@
      "setting": "clockwork",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "I want one of the wizards to look sickly and green, perhaps throwing up, and the other wizard to be casting a green, cloudy haze upon them"
   },
   "Extra Arms": {
    "ids": [
@@ -4266,7 +4335,7 @@
    "props": [],
    "setting": "workshop",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange has grown four extra arms, juggling items and spell cards. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
-   "imported": "145937937286",
+   "imported": "164047835975",
    "variants": [
     {
      "id": "v3",
@@ -4296,7 +4365,8 @@
      "setting": "swamp",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in orange has grown four extra arms, juggling items and spell cards. Setting: a misty swamp at night with fireflies and gnarled trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "164047835975"
   },
   "Featherweight": {
    "ids": [
@@ -4318,7 +4388,7 @@
    "props": [],
    "setting": "tower",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red floats light as a feather, drifting up on the wind with feathers swirling. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "357261891521",
+   "imported": "660229167517",
    "variants": [
     {
      "id": "v3",
@@ -4348,7 +4418,8 @@
      "setting": "cavern",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red floats light as a feather, drifting up on the wind with feathers swirling. Setting: a glittering crystal cavern lit by glowing crystals. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "660229167517"
   },
   "Gnome Form": {
    "ids": [
@@ -4409,7 +4480,8 @@
      "setting": "tower",
      "prompt": "A tiny bearded chibi gnome with a tall pointed hat among giant flowers. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "481071105929"
   },
   "Golem Form": {
    "ids": [
@@ -4440,7 +4512,7 @@
    ],
    "setting": "mountain",
    "prompt": "A chunky chibi stone golem with mossy shoulders and glowing eyes, fists raised, green transformation magic spiralling round it. Setting: a windswept mountain pass under a dramatic stormy sky.",
-   "imported": "685135191747",
+   "imported": "v3-404483214397",
    "variants": [
     {
      "id": "v3",
@@ -4470,7 +4542,8 @@
      "setting": "arena",
      "prompt": "A chunky chibi stone golem with mossy shoulders and glowing eyes, fists raised, green transformation magic spiralling round it. Setting: a roaring fantasy arena with banners and a cheering crowd. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-404483214397"
   },
   "Heave-Ho": {
    "ids": [
@@ -4511,7 +4584,7 @@
    ],
    "setting": "courtyard",
    "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple hurls a heavy treasure chest at a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange. Setting: a sunlit castle courtyard with fluttering banners.",
-   "imported": "189502802458",
+   "imported": "v3-1049294757178",
    "variants": [
     {
      "id": "v3",
@@ -4541,7 +4614,8 @@
      "setting": "river",
      "prompt": "A red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple hurls a heavy treasure chest at a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange. Setting: an underground river cavern with a waterfall and glowing moss. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-1049294757178"
   },
   "Mad Dash": {
    "ids": [
@@ -4563,7 +4637,7 @@
    "props": [],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow sprints at breakneck speed, leaving dust and speed lines behind. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "589555040836",
+   "imported": "v3-401123169534",
    "variants": [
     {
      "id": "v3",
@@ -4593,7 +4667,8 @@
      "setting": "cavern",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in yellow sprints at breakneck speed, leaving dust and speed lines behind. Setting: a glittering crystal cavern lit by glowing crystals. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-401123169534"
   },
   "Slime Form": {
    "ids": [
@@ -4624,7 +4699,7 @@
    ],
    "setting": "crypt",
    "prompt": "A wobbling translucent green slime with goofy eyes and a wizard's hat on top. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
-   "imported": "189318469096",
+   "imported": "v3-633141176944",
    "variants": [
     {
      "id": "v3",
@@ -4654,7 +4729,8 @@
      "setting": "ship",
      "prompt": "A wobbling translucent green slime with goofy eyes and a wizard's hat on top. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-633141176944"
   },
   "Strength": {
    "ids": [
@@ -4676,7 +4752,7 @@
    "props": [],
    "setting": "courtyard",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange, bulging with magical strength, lifts a boulder overhead. Setting: a sunlit castle courtyard with fluttering banners.",
-   "imported": "591350528567",
+   "imported": "v3-613566521621",
    "variants": [
     {
      "id": "v3",
@@ -4706,7 +4782,8 @@
      "setting": "ballroom",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange, bulging with magical strength, lifts a boulder overhead. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-613566521621"
   },
   "Stretch": {
    "ids": [
@@ -4767,7 +4844,8 @@
      "setting": "mushrooms",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest. Setting: a forest of giant glowing mushrooms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "I like v4, but I want the wizards arms to stretch out in an inhuman way to grab the object and there needs to be less motion around them"
   },
   "Wallivore": {
    "ids": [
@@ -4828,7 +4906,8 @@
      "setting": "volcano",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying. Setting: the rim of an erupting volcano, ash and embers in the air. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "the wizard needs to actually eat the wall"
   },
   "Werewolf Form": {
    "ids": [
@@ -4859,7 +4938,7 @@
    ],
    "setting": "forest",
    "prompt": "A shaggy chibi werewolf howling under a full moon, claws raised. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
-   "imported": "648442404592",
+   "imported": "v4-103936563081",
    "variants": [
     {
      "id": "v3",
@@ -4889,7 +4968,8 @@
      "setting": "orchard",
      "prompt": "A shaggy chibi werewolf howling under a full moon, claws raised. Setting: an autumn orchard with swirling falling leaves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-103936563081"
   },
   "Anti-Anti": {
    "ids": [
@@ -4921,7 +5001,7 @@
    "props": [],
    "setting": "observatory",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange face off with warding spells; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple's counter breaks through a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange's. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
-   "imported": "272744781936",
+   "imported": "v4-342411594349",
    "variants": [
     {
      "id": "v3",
@@ -4951,7 +5031,8 @@
      "setting": "desert",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple and a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange face off with warding spells; a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in purple's counter breaks through a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange's. Setting: crumbling desert ruins at sunset, long shadows and drifting sand. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-342411594349"
   },
   "Backlash": {
    "ids": [
@@ -5013,7 +5094,8 @@
      "setting": "ship",
      "prompt": "A spell rebounds from a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow's glowing shield and blasts back into a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "682516997430"
   },
   "Globe of Pain": {
    "ids": [
@@ -5045,7 +5127,7 @@
    "props": [],
    "setting": "crypt",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal launches a crackling reddish globe of painful energy at a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue. Setting: a half-flooded crypt with stone pillars and reflections on dark water.",
-   "imported": "533155354014",
+   "imported": "v3-508467762615",
    "variants": [
     {
      "id": "v3",
@@ -5075,7 +5157,8 @@
      "setting": "library",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal launches a crackling reddish globe of painful energy at a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-508467762615"
   },
   "Gravity": {
    "ids": [
@@ -5097,7 +5180,7 @@
    "props": [],
    "setting": "labyrinth",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange crushes the area with heavy gravity; dust and stones press flat to the floor, a rippling distortion all around. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "801558078076",
+   "imported": "494979659682",
    "variants": [
     {
      "id": "v3",
@@ -5127,7 +5210,8 @@
      "setting": "ballroom",
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange crushes the area with heavy gravity; dust and stones press flat to the floor, a rippling distortion all around. Setting: a grand haunted ballroom with chandeliers and ghostly dancers. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "494979659682"
   },
   "Invisible": {
    "ids": [
@@ -5179,7 +5263,8 @@
      "setting": "rooftops",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "the wizard needs to be actually translucent and other wizards need to look like they can't find him"
   },
   "Master Key": {
    "ids": [
@@ -5218,7 +5303,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "An ornate golden master key big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue unlocks a door behind it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "460153875986",
+   "imported": "v4-950194333866",
    "variants": [
     {
      "id": "v3",
@@ -5248,7 +5333,8 @@
      "setting": "clockwork",
      "prompt": "An ornate golden master key big in the foreground; a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue unlocks a door behind it. Setting: inside a clockwork tower full of huge turning brass gears. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-950194333866"
   },
   "Pass Through Wall": {
    "ids": [
@@ -5279,7 +5365,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green steps straight through a solid stone wall, half in and half out, ripples spreading. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "1033205212815",
+   "imported": "v3-148141774963",
    "variants": [
     {
      "id": "v3",
@@ -5309,7 +5395,8 @@
      "setting": "skybridge",
      "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green steps straight through a solid stone wall, half in and half out, ripples spreading. Setting: a swaying rope bridge between floating sky islands above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-148141774963"
   },
   "Seal Door": {
    "ids": [
@@ -5370,7 +5457,8 @@
      "setting": "river",
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards. Setting: an underground river cavern with a waterfall and glowing moss. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "note": "the doors need to look like they're a part of the scene vs. just floating in the scene"
   },
   "Slow Death": {
    "ids": [
@@ -5402,7 +5490,7 @@
    "props": [],
    "setting": "graveyard",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow curses a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, who is wrapped in creeping dark wisps that drain their life. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
-   "imported": "137854899265",
+   "imported": "v3-259495452267",
    "variants": [
     {
      "id": "v3",
@@ -5432,7 +5520,8 @@
      "setting": "library",
      "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow curses a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red, who is wrapped in creeping dark wisps that drain their life. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-259495452267"
   },
   "Wizardblade": {
    "ids": [
@@ -5463,7 +5552,7 @@
    ],
    "setting": "tower",
    "prompt": "A rune-glowing wizardblade big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal swings it, magic trailing from the edge. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky, wind and embers.",
-   "imported": "805899978049",
+   "imported": "v3-280583638017",
    "variants": [
     {
      "id": "v3",
@@ -5493,7 +5582,8 @@
      "setting": "cavern",
      "prompt": "A rune-glowing wizardblade big in the foreground; a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal swings it, magic trailing from the edge. Setting: a glittering crystal cavern lit by glowing crystals. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v3-280583638017"
   },
   "Yoink!": {
    "ids": [
@@ -5525,7 +5615,7 @@
    "props": [],
    "setting": "market",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange snatches an item out of a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green's hands with a magical tug. Setting: a busy fantasy market square with striped awnings.",
-   "imported": "331356857653",
+   "imported": "v4-861409399732",
    "variants": [
     {
      "id": "v3",
@@ -5555,7 +5645,8 @@
      "setting": "ship",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange snatches an item out of a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green's hands with a magical tug. Setting: the deck of a wizard's sailing ship in a storm, lashing rain and towering waves. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v4-861409399732"
   }
  }
 }

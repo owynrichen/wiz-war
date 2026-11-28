@@ -2114,7 +2114,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "c9402322fa"
+      "rev": "1fea76f0d6"
     },
     {
       "id": "create-wall",
@@ -2123,7 +2123,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "de127bc1de"
+      "rev": "09af4195b7"
     },
     {
       "id": "destroy-wall",
@@ -2132,7 +2132,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "e55fa56be2"
+      "rev": "83af467cdd"
     },
     {
       "id": "dispel",
@@ -2141,7 +2141,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "c6caa59378"
+      "rev": "0bc0c9fef1"
     },
     {
       "id": "drop-object",
@@ -2150,7 +2150,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "d35ddee592"
+      "rev": "cbc79f3117"
     },
     {
       "id": "energy-6",
@@ -2159,7 +2159,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "e655ca914f"
+      "rev": "84997c9104"
     },
     {
       "id": "full-shield",
@@ -2168,7 +2168,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "653fadeb54"
+      "rev": "eced2355c9"
     },
     {
       "id": "large-rock",
@@ -2204,7 +2204,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "1870c7f6f2"
+      "rev": "2dc7040db3"
     },
     {
       "id": "zot",
@@ -2213,7 +2213,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "3e3883f857"
+      "rev": "43c195771c"
     },
     {
       "id": "acid-bath",
@@ -2231,7 +2231,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "3af927639f"
+      "rev": "010eee788d"
     },
     {
       "id": "bloodshard",
@@ -2240,7 +2240,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "ca2cb26e93"
+      "rev": "4f591192dc"
     },
     {
       "id": "boomstone",
@@ -2249,7 +2249,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "1ffdd23c0e"
+      "rev": "a26095ca2d"
     },
     {
       "id": "brainstone",
@@ -2258,7 +2258,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "53dcfb5a97"
+      "rev": "eed2a95aa1"
     },
     {
       "id": "energy-4",
@@ -2267,7 +2267,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "8caa972cb9"
+      "rev": "ca4549015a"
     },
     {
       "id": "energy-5",
@@ -2276,7 +2276,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "a81d23aaeb"
+      "rev": "56ee461b0e"
     },
     {
       "id": "fool-s-gold",
@@ -2285,7 +2285,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "a0bc3ade29"
+      "rev": "f9524a1f68"
     },
     {
       "id": "homunculus",
@@ -2294,7 +2294,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "8a034adff2"
+      "rev": "cb46969dcd"
     },
     {
       "id": "lifestone",
@@ -2303,7 +2303,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "4ac0df161c"
+      "rev": "d4d2e764d4"
     },
     {
       "id": "mightstone",
@@ -2312,7 +2312,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "e728ce3ace"
+      "rev": "6b93d24210"
     },
     {
       "id": "null-powder",
@@ -2321,7 +2321,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "e28b891583"
+      "rev": "6afadacdf7"
     },
     {
       "id": "powerstone",
@@ -2330,7 +2330,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "ef9124def9"
+      "rev": "d781d5e37a"
     },
     {
       "id": "speedstone",
@@ -2339,7 +2339,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "d722e44dd7"
+      "rev": "a4bc582a3b"
     },
     {
       "id": "spellstone",
@@ -2375,7 +2375,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "79fa22e329"
+      "rev": "8b484d453b"
     },
     {
       "id": "booby-trap",
@@ -2384,7 +2384,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "a15a6fe130"
+      "rev": "f035b714f6"
     },
     {
       "id": "create-door",
@@ -2393,7 +2393,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "1a7a345e1e"
+      "rev": "39b8d58bd2"
     },
     {
       "id": "dust-cloud",
@@ -2402,7 +2402,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "576b6d48b2"
+      "rev": "be38e22d9b"
     },
     {
       "id": "fire-darts",
@@ -2411,7 +2411,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "bf6915a7c8"
+      "rev": "da0b7242de"
     },
     {
       "id": "glue",
@@ -2420,7 +2420,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "9f2c298fc8"
+      "rev": "115a04dbce"
     },
     {
       "id": "handful-of-tacks",
@@ -2438,7 +2438,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "73caa39711"
+      "rev": "adb651e9e2"
     },
     {
       "id": "rosebush",
@@ -2456,7 +2456,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "e804c2e892"
+      "rev": "0dca1943f1"
     },
     {
       "id": "swap",
@@ -2474,7 +2474,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "0c473ddd65"
+      "rev": "09db8dd3d6"
     },
     {
       "id": "wall-of-earth",
@@ -2492,7 +2492,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "c93c8b475b"
+      "rev": "5403252b96"
     },
     {
       "id": "fire-cloak",
@@ -2501,7 +2501,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "3ea7701834"
+      "rev": "ff3d54e1c3"
     },
     {
       "id": "fireball",
@@ -2510,7 +2510,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "4d2d7987c3"
+      "rev": "85c2ceb6c7"
     },
     {
       "id": "flood",
@@ -2537,7 +2537,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "45f765a484"
+      "rev": "54d71682b7"
     },
     {
       "id": "mist-body",
@@ -2546,7 +2546,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "52e86a15e9"
+      "rev": "fce96c517c"
     },
     {
       "id": "stone-block",
@@ -2555,7 +2555,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "021337ed27"
+      "rev": "d47a0564c1"
     },
     {
       "id": "stone-spikes",
@@ -2564,7 +2564,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "8d6618c2c9"
+      "rev": "46526d6d84"
     },
     {
       "id": "wall-of-fire",
@@ -2573,7 +2573,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "b46ff745e0"
+      "rev": "d49926307e"
     },
     {
       "id": "waterbolt",
@@ -2582,7 +2582,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "b9717b3282"
+      "rev": "7852addfb3"
     },
     {
       "id": "windrider",
@@ -2591,7 +2591,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "970e014661"
+      "rev": "f047ab74f4"
     },
     {
       "id": "absorb-spell",
@@ -2609,7 +2609,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "4c10496aca"
+      "rev": "4e143fa79e"
     },
     {
       "id": "brain-burn",
@@ -2627,7 +2627,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "6d64c27852"
+      "rev": "007eaee834"
     },
     {
       "id": "mental-force",
@@ -2636,7 +2636,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "0d3cb045f7"
+      "rev": "aae6a6f8e8"
     },
     {
       "id": "pain-link",
@@ -2654,7 +2654,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "335225b6be"
+      "rev": "3c74c9e40e"
     },
     {
       "id": "psychic-storm",
@@ -2663,7 +2663,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "5151005788"
+      "rev": "b77e108cb9"
     },
     {
       "id": "share-life",
@@ -2672,7 +2672,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "b2c4425a6e"
+      "rev": "e23749ae91"
     },
     {
       "id": "shatter",
@@ -2699,7 +2699,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "cd4b5f0dcf"
+      "rev": "e45e5303d4"
     },
     {
       "id": "adrenaline",
@@ -2735,7 +2735,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "8997834ac3"
+      "rev": "935a9b8569"
     },
     {
       "id": "featherweight",
@@ -2744,7 +2744,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "f799bc5b15"
+      "rev": "ac34072581"
     },
     {
       "id": "gnome-form",
@@ -2762,7 +2762,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "0e3d7432b8"
+      "rev": "cf04fbbd06"
     },
     {
       "id": "heave-ho",
@@ -2771,7 +2771,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "6d25803192"
+      "rev": "1ecb58dfff"
     },
     {
       "id": "mad-dash",
@@ -2780,7 +2780,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "377f4d2ac9"
+      "rev": "0b35e4c29f"
     },
     {
       "id": "slime-form",
@@ -2789,7 +2789,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "37ff195032"
+      "rev": "2b8ef9ea7f"
     },
     {
       "id": "strength",
@@ -2798,7 +2798,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "218ba0715e"
+      "rev": "a0b65ec05e"
     },
     {
       "id": "stretch",
@@ -2825,7 +2825,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "f58032ccc0"
+      "rev": "58d9b93fa1"
     },
     {
       "id": "anti-anti",
@@ -2834,7 +2834,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "0d34ce70e1"
+      "rev": "c1fa989b06"
     },
     {
       "id": "backlash",
@@ -2852,7 +2852,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "6408d1fc7b"
+      "rev": "ded5ab64db"
     },
     {
       "id": "gravity",
@@ -2861,7 +2861,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "af609a44d2"
+      "rev": "b19a9c95c6"
     },
     {
       "id": "invisible",
@@ -2879,7 +2879,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "2e77ec4cce"
+      "rev": "f26376f9f9"
     },
     {
       "id": "pass-through-wall",
@@ -2888,7 +2888,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "056c241a21"
+      "rev": "bb04e1b09f"
     },
     {
       "id": "seal-door",
@@ -2906,7 +2906,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "60c3219999"
+      "rev": "f7c828ec29"
     },
     {
       "id": "wizardblade",
@@ -2915,7 +2915,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "8c958a5634"
+      "rev": "2293f92d54"
     },
     {
       "id": "yoink",
@@ -2924,7 +2924,7 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "3cd4d2b313"
+      "rev": "a4b27505d5"
     }
   ]
 }
