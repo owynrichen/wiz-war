@@ -462,7 +462,8 @@ def stage_card(key, spec, variant=None):
         a_at, b_at = (0.0, 0.0), (1.0, 2.2)
         if spec["camera"] == "incoming":  # the caster faces the viewer from far; the target near, seen from behind
             a_at, b_at = (0.5, 2.0), (-0.45, -0.1)
-        tgt = spec["target"]
+        tgt = dict(spec["target"], clip=(variant or {}).get("target_clip", spec["target"]["clip"]))
+        cast = dict(cast, clip=(variant or {}).get("caster_clip", cast["clip"]))
         wizard("a", cast["colour"], cast["look"], cast["clip"], mid_frame(cast["clip"]), (*a_at, 0), face(a_at, b_at))
         wizard("b", tgt["colour"], tgt["look"], tgt["clip"], mid_frame(tgt["clip"]), (*b_at, 0), face(b_at, a_at))
         cams = CAMERAS["duel"]
@@ -474,12 +475,22 @@ def stage_card(key, spec, variant=None):
         target = props_at[0] if layout in ("wall", "door") else (0.0, -2.0)
         wizard("a", cast["colour"], cast["look"], cast["clip"], mid_frame(cast["clip"]), (*a_at, 0), face(a_at, target))
         cams = CAMERAS["item"] if layout == "item" else CAMERAS["solo"]
-    for blend, collection, x, y, rot, scale in spec["props"]:
+    for blend, collection, x, y, rot, scale in spec["props"] + (variant or {}).get("props", []):
         col = prop(blend, collection, x, y, rot, scale)
         if collection.startswith("form-"):
             fid = collection[len("form-"):]
             recolour(col, cast["colour"], "f")
             pose(col, cast["clip"], mid_frame(cast["clip"], fid), fid)
+    if variant and variant.get("arc") and layout == "duel":
+        # a stream of energy (acid, a bolt...) from the caster's hand to the target: glowing beads along a parabola
+        arc = variant["arc"]
+        h0, h1 = Vector((a_at[0] + 0.12, a_at[1] + 0.15, 0.42)), Vector((b_at[0], b_at[1] - 0.1, 0.45))
+        n = arc.get("beads", 12)
+        for i in range(n):
+            t = i / (n - 1)
+            pt = h0.lerp(h1, t)
+            pt.z += arc.get("height", 0.45) * 4 * t * (1 - t)
+            glow_ball(tuple(pt), arc.get("radius", 0.05) * (0.7 + 0.6 * t), arc["colour"], arc.get("strength", 12))
     loc, aim, lens = cams.get(spec["camera"]) or next(iter(cams.values()))
     if variant:
         # the restaged passes: a free camera round the caster, the target or the middle of the scene

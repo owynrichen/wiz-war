@@ -684,10 +684,18 @@
    ],
    "note": "the door is floating into nothing in all 4 and it's hard to tell that the lock is being picked, let's adjust this to be a close-up of a lock with a magic, glowing key, unlocking it",
    "repaint": {
-    "id": "r1",
-    "from": "1060980480295",
-    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Repaint this as a dramatic close-up of a heavy iron lock set into a sturdy wooden door that is part of a stone dungeon wall, filling most of the frame. A glowing magical key of golden light, held by a chibi wizard's small gloved hand at the edge of the frame, turns in the keyhole; the lock's bolts slide back with sparks and swirls of magic, runes on the lock lighting up as it unlocks. The door is clearly set in its wall and frame, not floating. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock."
-   }
+    "id": "r2",
+    "from": "r1-97104184878",
+    "prompt": "Change only the wizard's face, keeping everything else exactly the same: give the red-haired chibi wizard a complete, friendly cartoon face like the other chibi wizards, with a small rounded nose and a small mouth set in concentration, below the eyes. Do not change the hat, hair, clothes, hands, key, lock, door or background."
+   },
+   "pick": "r1-97104184878",
+   "repaint_done": [
+    {
+     "id": "r1",
+     "from": "1060980480295",
+     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Repaint this as a dramatic close-up of a heavy iron lock set into a sturdy wooden door that is part of a stone dungeon wall, filling most of the frame. A glowing magical key of golden light, held by a chibi wizard's small gloved hand at the edge of the frame, turns in the keyhole; the lock's bolts slide back with sparks and swirls of magic, runes on the lock lighting up as it unlocks. The door is clearly set in its wall and frame, not floating. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock."
+    }
+   ]
   },
   "Rotate Sector": {
    "ids": [
@@ -882,6 +890,47 @@
      },
      "setting": "rooftops",
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising. Setting: snowy village rooftops at night under a huge moon. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes and speed lines that follow the motion, cloaks, hair and debris streaming with it, dynamic perspective."
+    },
+    {
+     "id": "v5",
+     "caster_clip": "throw",
+     "target_clip": "hit-heavy",
+     "camera": {
+      "shot": "tracking",
+      "az": 92,
+      "el": 9,
+      "dist": 1.25,
+      "lens": 26,
+      "roll": -7,
+      "focus": "center"
+     },
+     "arc": {
+      "colour": "#7dff3a",
+      "beads": 14,
+      "height": 0.5,
+      "radius": 0.05,
+      "strength": 14
+     },
+     "props": [
+      [
+       "objects.blend",
+       "rosebush",
+       0.35,
+       0.75,
+       20,
+       0.55
+      ],
+      [
+       "objects.blend",
+       "thornbush",
+       0.75,
+       1.45,
+       -30,
+       0.5
+      ]
+     ],
+     "setting": "workshop",
+     "prompt": "The white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal flings a great arc of sizzling bright green acid from a flask in his hand; it streams across the scene, and along its path the plants, a rosebush and a thornbush, shrivel, blacken and melt away dripping. The acid splashes over the red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue, who reels back: parts of their face, the brim and tip of their hat and the edges of their cloak are visibly melting and dripping away, steaming. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes, acid hissing on the floor. Make it feel like a frozen moment of fast action: painterly motion blur on the acid, sweeping directional brushstrokes following the arc, droplets and fumes streaming with it."
     }
    ],
    "note": "let's update this so the acid is being flung from the caster and is melting everything organic along the way, it is hitting the wizard and parts of their face, hat, and cloak have melted away",
@@ -889,7 +938,8 @@
     "id": "r1",
     "from": "260754833161",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in teal flings a great arc of sizzling bright green acid from a flask; along its path plants, vines and wooden things shrivel and melt away. The acid splashes over the red-haired wizard in blue: parts of their face, the brim of their hat and their cloak are visibly melting and dripping away, steaming. Keep both wizards' looks. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising."
-   }
+   },
+   "pick": "r1-395143749413"
   },
   "Add": {
    "ids": [

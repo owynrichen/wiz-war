@@ -25,6 +25,8 @@ const opt = (name, dflt) => {
 const seeds = Number(opt('seeds', 1));
 const only = opt('only', null);
 const variants = argv.includes('--variants');
+// --variant v5: only that restaged pass
+const onlyVariant = opt('variant', null);
 // --repaints: each illustration's `repaint` (an edit from a review note), painted from the chosen existing painting
 const repaints = argv.includes('--repaints');
 const data = JSON.parse(readFileSync(join(root, 'data/art/card-illustrations.json'), 'utf8'));
@@ -53,7 +55,7 @@ const jobs = entries.flatMap(([key, spec]) =>
       ? [{ key: `${key} ${spec.repaint.id}`, name: `ill-${slug(key)}-${spec.repaint.id}`, prompt: spec.repaint.prompt, from: join(out, `ill-${slug(key)}-${spec.repaint.from}.png`) }]
       : []
     : variants
-    ? (spec.variants ?? []).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))
+    ? (spec.variants ?? []).filter((v) => !onlyVariant || v.id === onlyVariant).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))
     : [{ key, name: `ill-${slug(key)}`, prompt: spec.prompt }],
 );
 for (const job of jobs) {
