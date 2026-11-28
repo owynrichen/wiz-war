@@ -2,7 +2,7 @@
 
 **Feature Branch**: `006-rules-reference` (work lands on `main`)
 **Created**: 2026-11-28
-**Status**: Draft, awaiting Owyn's review
+**Status**: Approved by Owyn (2026-11-28)
 **Tracking**: beads `wiz-war-3e3.4` (see Plan of Work); builds on `specs/004-card-system` (card labels and traits)
 and `specs/005-localization` (every string through `t()`)
 **Input**: beads wiz-war-3e3.4 "In-app rules reference and tutorial: rules reference panel and guided first game."
