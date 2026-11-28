@@ -7,6 +7,21 @@ const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const results = [];
+const toasts = [];
+/** Every error toast a page shows (an action the server rejected): the audit fails on any (wiz-war-3e3.11). */
+async function watchToasts(context, label) {
+  await context.addInitScript(() => {
+    new MutationObserver(() => {
+      for (const t of document.querySelectorAll('.toast')) {
+        const text = t.textContent?.trim();
+        if (text && !(window.__toasts ??= []).includes(text)) window.__toasts.push(text);
+      }
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  return async (page) => {
+    for (const t of (await page.evaluate(() => window.__toasts ?? []).catch(() => []))) toasts.push(`${label}: ${t}`);
+  };
+}
 
 async function audit(page, name) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -32,6 +47,7 @@ async function libraryJourney(viewport, label) {
 
 async function journey(viewport, label, view = '2d') {
   const context = await browser.newContext({ viewport });
+  const collect = await watchToasts(context, label);
   const page = await context.newPage();
   await page.goto(`${base}/?view=${view}`);
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 60000 });
@@ -64,6 +80,7 @@ async function journey(viewport, label, view = '2d') {
     await audit(page, `${label} card selected`);
     await page.keyboard.press('Escape');
   }
+  await collect(page);
   await context.close();
 }
 
@@ -87,6 +104,8 @@ for (const r of results) {
   byRule[k].nodes += r.nodes;
 }
 for (const [k, v] of Object.entries(byRule)) console.log(`${k}: ${v.help} (${v.nodes} nodes; e.g. ${v.sample}) [${[...v.screens].join(', ')}]`);
-console.log(JSON.stringify({ violations: results.length, serious: serious.length }));
+for (const t of toasts) console.log(`error toast: ${t}`);
+console.log(JSON.stringify({ violations: results.length, serious: serious.length, toasts: toasts.length }));
+if (toasts.length) process.exit(1);
 await browser.close();
 if (serious.length) process.exit(1);

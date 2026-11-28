@@ -31,14 +31,15 @@ function* shown(s: GameState): Generator<{ text?: string; label?: string; prompt
 describe.each(['pseudo', 'pseudo-rtl'])('pseudo-locale soak: %s', (tag) => {
   const games = Number(process.env.SOAK_GAMES ?? 6);
 
-  it(`shows no English in ${games} AI games`, () => {
-    setLocale(tag);
-    const problems = new Map<string, string>();
-    const check = (where: string, text: string) => {
-      const left = englishLeft(text);
-      if (left.length && problems.size < 40) problems.set(`${where}: ${text}`, left.join(' '));
-    };
-    for (let seed = 1; seed <= games; seed++) {
+  // one test per game, so a busy machine can't push the whole soak past its time budget (wiz-war-muk)
+  for (let seed = 1; seed <= games; seed++)
+    it(`shows no English in AI game ${seed}`, () => {
+      setLocale(tag);
+      const problems = new Map<string, string>();
+      const check = (where: string, text: string) => {
+        const left = englishLeft(text);
+        if (left.length && problems.size < 40) problems.set(`${where}: ${text}`, left.join(' '));
+      };
       const n = 2 + (seed % 3);
       const s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: NAMES.slice(0, n).map((name, i) => ({ id: `p${i}`, name })) });
       for (let step = 0; step < 3000 && !s.winner; step++) {
@@ -50,10 +51,9 @@ describe.each(['pseudo', 'pseudo-rtl'])('pseudo-locale soak: %s', (tag) => {
         applyActionMut(s, { playerId: pid, action: a });
       }
       for (const e of s.log) check('log', engineText(e));
-    }
-    setLocale('en');
-    expect([...problems].map(([k, v]) => `${k}  <- ${v}`)).toEqual([]);
-  }, 30_000 + games * 15_000);
+      setLocale('en');
+      expect([...problems].map(([k, v]) => `${k}  <- ${v}`)).toEqual([]);
+    });
 
   it('translates every interface message and Library entry', () => {
     setLocale(tag);
