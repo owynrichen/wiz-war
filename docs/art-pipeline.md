@@ -160,3 +160,10 @@ fissure, thin glowing core) rather than drawing lines on top.
 4. `node tools/import-icons.mjs` cuts each pick out and writes `assets/cards/icons/<id>.webp` with real transparency.
    Icons and seals keep what a background-removal model finds (`tools/cutout.py`, BiRefNet through `uv`), plus any
    darker or saturated part of the base shape it missed. The card back is cut to its card shape.
+
+## Choosing card illustrations
+
+`npm run art:pick` (then open http://localhost:5197) shows each card's paintings side by side: click one or press
+1–4 to pick it, ↑/↓ (or j/k) to move between cards, `z` to zoom, `r` to write a repaint note. Picks and notes save
+straight into `data/art/card-illustrations.json` (`pick`, `note`); "Import picks into the game" runs
+`tools/import-illustrations.mjs`. Cards without a pick keep the painting already in the game.
