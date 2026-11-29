@@ -17,6 +17,19 @@ export type BurstStyle = 'sparks' | 'sparkles' | 'wisp' | 'stars' | 'deflect' | 
 const SECS: Record<BurstStyle, number> = { sparks: 0.55, sparkles: 1.1, wisp: 1.8, stars: 0.9, deflect: 0.5, implode: 0.55, burst: 0.7, morph: 1.1, pulse: 0.7, smoke: 1.5 };
 const COUNT: Record<BurstStyle, number> = { sparks: 12, sparkles: 10, wisp: 8, stars: 5, deflect: 8, implode: 14, burst: 14, morph: 16, pulse: 0, smoke: 8 };
 
+// phones and tablets get the low-quality particle count even before the frame rate sags (wiz-war-8ew.42)
+const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+// geometries shared by every burst (they used to be built per particle per burst)
+const GEO = {
+  star: new THREE.OctahedronGeometry(0.05),
+  smoke: new THREE.SphereGeometry(0.09, 8, 6),
+  wisp: new THREE.SphereGeometry(0.07, 8, 6),
+  spark: new THREE.SphereGeometry(0.035, 6, 4),
+  dome: new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+  shell: new THREE.SphereGeometry(1, 16, 10),
+  ring: new THREE.RingGeometry(0.8, 1, 32),
+};
+
 type Particle = { dir: THREE.Vector3; speed: number; phase: number };
 
 function particles(n: number, seed: number): Particle[] {
@@ -81,7 +94,7 @@ function place(style: BurstStyle, p: Particle, i: number, n: number, t: number, 
 
 /** A burst of particles plus an optional glow shell / ground ring, in one colour. */
 export function Burst({ at, color, style, done, scale = 1 }: { at: Vec; color: string; style: BurstStyle; done: () => void; scale?: number }) {
-  const low = fxQuality.low;
+  const low = fxQuality.low || coarse;
   const n = Math.max(style === 'pulse' ? 0 : 3, Math.round(COUNT[style] * (low ? 0.4 : 1)));
   const ps = useMemo(() => particles(n, at[0] * 31 + at[2] * 17 + n), [n, at]);
   const refs = useRef<(THREE.Mesh | null)[]>([]);
@@ -126,20 +139,17 @@ export function Burst({ at, color, style, done, scale = 1 }: { at: Vec; color: s
   return (
     <group position={at}>
       {ps.map((_, i) => (
-        <mesh key={i} ref={(m) => (refs.current[i] = m)}>
-          {style === 'stars' ? <octahedronGeometry args={[0.05]} /> : <sphereGeometry args={[smoke ? 0.09 : style === 'wisp' ? 0.07 : 0.035, 8, 6]} />}
+        <mesh key={i} ref={(m) => (refs.current[i] = m)} geometry={style === 'stars' ? GEO.star : smoke ? GEO.smoke : style === 'wisp' ? GEO.wisp : GEO.spark}>
           <meshBasicMaterial color={smoke ? '#8a8580' : color} transparent depthWrite={false} blending={smoke ? THREE.NormalBlending : THREE.AdditiveBlending} />
         </mesh>
       ))}
       {hasShell && (
-        <mesh ref={shell} position={[0, style === 'wisp' ? 0.1 : 0, 0]}>
-          {style === 'deflect' ? <sphereGeometry args={[1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /> : <sphereGeometry args={[1, 16, 10]} />}
+        <mesh ref={shell} position={[0, style === 'wisp' ? 0.1 : 0, 0]} geometry={style === 'deflect' ? GEO.dome : GEO.shell}>
           <meshBasicMaterial color={color} transparent depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
         </mesh>
       )}
       {hasRing && (
-        <mesh ref={ring} position={[0, 0.06 - at[1], 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.8, 1, 32]} />
+        <mesh ref={ring} position={[0, 0.06 - at[1], 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={GEO.ring}>
           <meshBasicMaterial color={color} transparent depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       )}

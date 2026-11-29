@@ -1857,10 +1857,11 @@
     {
       "id": "wall-of-fire",
       "kind": "token",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/tokens/wall-of-fire.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a5b6d3c2fd"
     },
     {
       "id": "sealed-door",
@@ -1874,26 +1875,29 @@
     {
       "id": "crack",
       "kind": "token",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/tokens/crack.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b59c160159"
     },
     {
       "id": "stun",
       "kind": "token",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/tokens/stun.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ba30ef38ea"
     },
     {
       "id": "energy-token",
       "kind": "token",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/tokens/energy.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1a010eba9d"
     },
     {
       "id": "card-back",
@@ -2586,6 +2590,76 @@
         "notes": "Fireball sample effect: painted flipbooks + modelled core (wiz-war-txh.1)."
       },
       "rev": "4283f3a0fb"
+    },
+    {
+      "id": "fx-splash",
+      "kind": "fx",
+      "image": "assets/fx/fx-splash.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3f276ea159"
+    },
+    {
+      "id": "fx-water-stream",
+      "kind": "fx",
+      "image": "assets/fx/fx-water-stream.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c4c23e9df3"
+    },
+    {
+      "id": "fx-flask",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-flask.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ef954d0c8e"
+    },
+    {
+      "id": "fx-lightning",
+      "kind": "fx",
+      "image": "assets/fx/fx-lightning.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "47b9c8229f"
+    },
+    {
+      "id": "fx-shockwave",
+      "kind": "fx",
+      "image": "assets/fx/fx-shockwave.webp",
+      "model": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Fire Darts / Zot! / Mental Force projectile effects approved; fx-shockwave is also Lightning Bolt's hit flash (wiz-war-txh.2)."
+      },
+      "rev": "8e2c3f59b8"
+    },
+    {
+      "id": "fx-fire-dart",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-fire-dart.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Fire Darts / Zot! / Mental Force projectile effects approved; fx-shockwave is also Lightning Bolt's hit flash (wiz-war-txh.2)."
+      },
+      "rev": "188a52c052"
     },
     {
       "id": "around-the-corner",

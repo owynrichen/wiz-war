@@ -14,8 +14,9 @@ describe('3D spell effects', () => {
   it('matches school-prefixed card ids to their effects', () => {
     const v = view();
     expect(fxFor(v, cast('elemental-fireball', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'fireball' }); // the painted fireball (wiz-war-txh.1); the old bolt plays only without its assets
-    expect(fxFor(v, cast('elemental-lightning-bolt', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'lightning' });
-    expect(fxFor(v, cast('elemental-fire-darts', { kind: 'wizard', playerId: 'p1' }), next)).toHaveLength(3);
+    // the painted projectiles (wiz-war-txh.2)
+    for (const [card, effect] of [['elemental-waterbolt', 'waterbolt'], ['elemental-lightning-bolt', 'lightning-bolt'], ['elemental-fire-darts', 'fire-darts'], ['cantrip-zot', 'zot'], ['mentalism-mental-force', 'mental-force'], ['alchemy-acid-bath', 'acid-bath']])
+      expect(fxFor(v, cast(card, { kind: 'wizard', playerId: 'p1' }), next)).toMatchObject([{ kind: 'projectile', effect }]);
     expect(fxFor(v, cast('mentalism-psychic-storm', { kind: 'none' }), next)[0]).toMatchObject({ kind: 'ring', radius: 2.5 });
   });
   it('erupts walls of earth and smashed walls at their edge; floods and fogs sweep the board', () => {

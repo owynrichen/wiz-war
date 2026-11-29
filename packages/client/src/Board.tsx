@@ -10,6 +10,7 @@ import { portalColor } from './portalColors';
 import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
+import { Fx2D } from './Fx2D';
 import type { ReactNode } from 'react';
 import { objectName, t, t as tr } from './i18n';
 
@@ -63,6 +64,12 @@ interface Props {
   moveSquares: Set<string>;
   onTarget: (t: BoardTarget) => void;
   me: string | null;
+}
+
+/** A painted 2D token's image (wiz-war-830.7.6), once one is in the art manifest. */
+function tokenUrl(id: string): string | null {
+  const a = artFor('token', id);
+  return a?.image ? artUrl(a.image, a) : null;
 }
 
 function edgeLine(key: string) {
@@ -218,7 +225,15 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
         }
         if (e.sealed && !modelUrl('door')) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
         if (e.destroyed && e.kind === 'open') parts.push(edge('rubble', {}, <line {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />));
-        if (e.overlay === 'fire') parts.push(<line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />);
+        if (e.overlay === 'fire')
+          parts.push(
+            tokenUrl('wall-of-fire') ? (
+              // the painted band of flames, laid along the border
+              <image key="f" href={tokenUrl('wall-of-fire')!} x={mx - CELL * 0.6} y={my - CELL * 0.19} width={CELL * 1.2} height={CELL * 0.38} preserveAspectRatio="none" transform={horizontal ? undefined : `rotate(90 ${mx} ${my})`} className="fire" />
+            ) : (
+              <line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />
+            ),
+          );
         if (e.heldBy)
           parts.push(
             <line key="h" {...l} stroke="#7cd67c" strokeWidth={6} strokeDasharray="10 6" strokeLinecap="round" opacity={modelUrl('door') ? 0 : 1}>
@@ -227,9 +242,19 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           );
         if (e.cracks > 0 && !modelShowsCracks)
           parts.push(
-            <text key="c" x={mx} y={my + 4} className="crack">
-              {'⚡'.repeat(Math.min(e.cracks, 5))}
-            </text>,
+            tokenUrl('crack') ? (
+              // one painted crack marker per crack, in a row along the border
+              <g key="c">
+                {Array.from({ length: Math.min(e.cracks, 5) }, (_, i) => {
+                  const off = (i - (Math.min(e.cracks, 5) - 1) / 2) * 15;
+                  return <image key={i} href={tokenUrl('crack')!} x={(horizontal ? mx + off : mx) - 8} y={(horizontal ? my : my + off) - 8} width={16} height={16} />;
+                })}
+              </g>
+            ) : (
+              <text key="c" x={mx} y={my + 4} className="crack">
+                {'⚡'.repeat(Math.min(e.cracks, 5))}
+              </text>
+            ),
           );
         return parts.length ? <g key={e.key}>{parts}</g> : null;
       })}
@@ -410,11 +435,14 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
                     </>
                   );
                 })()}
-              {p.stun > 0 && (
-                <text x={cx - 18} y={cy - 12} className="stun">
-                  💫
-                </text>
-              )}
+              {p.stun > 0 &&
+                (tokenUrl('stun') ? (
+                  <image href={tokenUrl('stun')!} x={cx - 30} y={cy - 32} width={24} height={24} className="stun" />
+                ) : (
+                  <text x={cx - 18} y={cy - 12} className="stun">
+                    💫
+                  </text>
+                ))}
               {hl && <circle cx={cx} cy={cy} r={21} className="ring" />}
             </g>
           );
@@ -432,6 +460,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
             </line>
           );
         })}
+      <Fx2D view={view} cell={CELL} targetSquare={(tg) => targetSquare(view, tg)} />
     </svg>
   );
 }

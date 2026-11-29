@@ -1094,3 +1094,155 @@ label.file input {
     grid-template-columns: 1fr;
   }
 }
+
+/* 2D projectile effects (Fx2D.tsx, wiz-war-txh.2): a streak along the path, then a flash at the target */
+.fx2d .fx2d-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.25 1;
+  stroke-dashoffset: 0.25;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: fx2d-streak 0.45s ease-in forwards;
+}
+.fx2d-darts .fx2d-path {
+  stroke-width: 2.5;
+}
+.fx2d-jagged .fx2d-bolt {
+  stroke-dasharray: none;
+  stroke-width: 3;
+  animation: fx2d-flicker 0.5s steps(5) forwards;
+}
+.fx2d-rings .fx2d-path {
+  stroke-dasharray: 0.04 0.06;
+  stroke-dashoffset: 0;
+  animation: fx2d-pulse 0.45s linear forwards;
+}
+.fx2d-hit {
+  fill: currentColor;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: fx2d-hit 0.7s ease-out 0.4s forwards;
+}
+.fx2d-jagged .fx2d-hit {
+  animation-delay: 0.05s;
+}
+.fx2d-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+@keyframes fx2d-streak {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes fx2d-flicker {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  20%,
+  60% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fx2d-pulse {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -0.3;
+    opacity: 0;
+  }
+}
+@keyframes fx2d-hit {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx2d .fx2d-path {
+    display: none;
+  }
+  .fx2d-hit {
+    animation: fx2d-fade 0.8s ease-out forwards;
+  }
+}
+@keyframes fx2d-fade {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* a jet of liquid that gushes out to the target, flows, then runs out */
+.fx2d .fx2d-jet {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: fx2d-gush 1.1s ease-out forwards;
+}
+.fx2d .fx2d-flow {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: 0.05 0.07;
+  stroke-dashoffset: 0;
+  opacity: 0.7;
+  animation: fx2d-flow 1.1s linear forwards;
+}
+.fx2d-stream .fx2d-hit {
+  animation-duration: 0.9s;
+  animation-delay: 0.3s;
+}
+@keyframes fx2d-gush {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0.3;
+  }
+}
+@keyframes fx2d-flow {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  35%,
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    stroke-dashoffset: -0.6;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx2d .fx2d-jet {
+    display: none;
+  }
+}

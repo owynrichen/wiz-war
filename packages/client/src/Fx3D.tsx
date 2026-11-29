@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { artFor, artUrl } from '@wizwar/engine';
 
-const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** URL of an effects asset (flipbook sheet or mesh) once it has one, else null (the old effect plays). */
 export function fxUrl(id: string): string | null {
@@ -20,12 +20,12 @@ export function fxUrl(id: string): string | null {
 /** Fewer particles, no camera shake and no extra lights on low-power devices (set by the 3D board). */
 export const fxQuality = { low: false };
 /** Slow motion for reviewing effects: add ?fxslow=4 to the URL to play them four times slower. */
-const FX_SLOW = typeof location !== 'undefined' ? Math.max(1, Number(new URLSearchParams(location.search).get('fxslow')) || 1) : 1;
+export const FX_SLOW = typeof location !== 'undefined' ? Math.max(1, Number(new URLSearchParams(location.search).get('fxslow')) || 1) : 1;
 
 type FxMoment = 'start' | 'impact' | 'end';
 /** Named effect moments, for sound (and tests) to listen to. */
 export const fxEvents = new EventTarget();
-function moment(effect: string, what: FxMoment) {
+export function moment(effect: string, what: FxMoment) {
   fxEvents.dispatchEvent(new CustomEvent(what, { detail: { effect } }));
 }
 
@@ -64,14 +64,14 @@ export function CameraShake() {
 // ---------------------------------------------------------------------------------------- flipbook sprites
 
 /** A painted flipbook sheet: frames in a grid, read left to right, top to bottom. */
-interface Sheet {
+export interface Sheet {
   texture: THREE.Texture;
   cols: number;
   rows: number;
   frames: number;
 }
 
-function useSheet(id: string, frames = 15, cols = 4, rows = 4): Sheet {
+export function useSheet(id: string, frames = 15, cols = 4, rows = 4): Sheet {
   const texture = useLoader(THREE.TextureLoader, fxUrl(id)!);
   useMemo(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -98,11 +98,12 @@ interface Particle {
 }
 
 /** A pool of flipbook sprites driven by the effect's timeline. */
-class Sprites {
+export class Sprites {
   readonly group = new THREE.Group();
   private parts: Particle[] = [];
 
-  add(sheet: Sheet, o: { at: THREE.Vector3; vel?: THREE.Vector3; gravity?: number; drag?: number; size: [number, number]; life: number; additive: boolean; span?: [number, number]; opacity?: number; spin?: number; delay?: number; fadeIn?: number }) {
+  /** `color` tints the sheet (multiplies it): the white sheets (splash, shockwave, spark) take any colour. */
+  add(sheet: Sheet, o: { at: THREE.Vector3; vel?: THREE.Vector3; gravity?: number; drag?: number; size: [number, number]; life: number; additive: boolean; span?: [number, number]; opacity?: number; spin?: number; delay?: number; fadeIn?: number; color?: string }) {
     const map = sheet.texture.clone(); // shares the image; only its offset differs
     map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     const mat = new THREE.SpriteMaterial({
@@ -113,6 +114,7 @@ class Sprites {
       rotation: o.spin ?? Math.random() * Math.PI * 2,
       toneMapped: !o.additive,
     });
+    if (o.color) mat.color.set(o.color);
     const sprite = new THREE.Sprite(mat);
     // smoke draws over fire: it swallows the flames as they die down, instead of the flames shining through it
     sprite.renderOrder = o.additive ? 2 : 3;
@@ -167,27 +169,28 @@ class Sprites {
   }
 }
 
-/** A soft round glow, drawn once (sparks and embers). */
-let glowSheet: Sheet | null = null;
-function glow(): Sheet {
-  if (glowSheet) return glowSheet;
+/** A soft round glow, drawn once (sparks and embers): fiery, or white for tinting (`glow('white')`). */
+const glowSheets: Record<string, Sheet> = {};
+export function glow(kind: 'fire' | 'white' = 'fire'): Sheet {
+  if (glowSheets[kind]) return glowSheets[kind];
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d')!;
   const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, 'rgba(255,250,220,1)');
-  grad.addColorStop(0.3, 'rgba(255,190,90,0.9)');
-  grad.addColorStop(1, 'rgba(255,90,10,0)');
+  const stops = kind === 'fire' ? ['rgba(255,250,220,1)', 'rgba(255,190,90,0.9)', 'rgba(255,90,10,0)'] : ['rgba(255,255,255,1)', 'rgba(235,240,255,0.85)', 'rgba(200,210,255,0)'];
+  grad.addColorStop(0, stops[0]);
+  grad.addColorStop(0.3, stops[1]);
+  grad.addColorStop(1, stops[2]);
   g.fillStyle = grad;
   g.fillRect(0, 0, 64, 64);
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
-  glowSheet = { texture, cols: 1, rows: 1, frames: 1 };
-  return glowSheet;
+  glowSheets[kind] = { texture, cols: 1, rows: 1, frames: 1 };
+  return glowSheets[kind];
 }
 
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
-const randomDir = () => new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize();
+export const rand = (a: number, b: number) => a + Math.random() * (b - a);
+export const randomDir = () => new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize();
 
 // ---------------------------------------------------------------------------------------- Fireball
 
@@ -311,10 +314,12 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
 
 /** Starts loading the fire effects' assets, so the first fireball doesn't wait for them. */
 export function preloadFx() {
-  for (const id of ['fx-fire-burst', 'fx-smoke-puff']) {
+  for (const id of ['fx-fire-burst', 'fx-smoke-puff', 'fx-splash', 'fx-water-stream', 'fx-lightning', 'fx-shockwave']) {
     const u = fxUrl(id);
     if (u) useLoader.preload(THREE.TextureLoader, u);
   }
-  const m = fxUrl('fx-fireball');
-  if (m) useGLTF.preload(m, false, true);
+  for (const id of ['fx-fireball', 'fx-fire-dart', 'fx-flask']) {
+    const m = fxUrl(id);
+    if (m) useGLTF.preload(m, false, true);
+  }
 }

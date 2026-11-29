@@ -251,7 +251,7 @@ def load_rgba(path):
     return a
 
 
-def sheet(paths, name, premultiply, radius):
+def sheet(paths, name, premultiply, radius, feather=True):
     cols = 4
     rows = (len(paths) + cols - 1) // cols
     out = np.zeros((rows * CELL, cols * CELL, 4), dtype=np.float32)
@@ -259,7 +259,8 @@ def sheet(paths, name, premultiply, radius):
         a = load_rgba(p)
         a = kuwahara(a, radius)
         # feather the silhouette so the sprite's edge melts into the board rather than reading as a cut-out
-        a[..., 3] = box(box(a[..., 3:4], 3), 3)[..., 0]
+        if feather:  # (thin strokes such as lightning skip it: it would wash them out)
+            a[..., 3] = box(box(a[..., 3:4], 3), 3)[..., 0]
         if premultiply:  # additive: light on black, alpha unused
             a[..., :3] *= a[..., 3:4]
             a[..., 3] = 1.0

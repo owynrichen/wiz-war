@@ -533,7 +533,7 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
 // Simple bases for the painted icons and card back (wiz-war-830.7.9; tools/icon-bases.mjs renders them and
 // tools/paint-icons.mjs repaints them with ComfyUI): each on parchment, centred, filling most of a square.
 
-export type IconKind = 'school' | 'type' | 'range' | 'trait' | 'duration' | 'energy' | 'back';
+export type IconKind = 'school' | 'type' | 'range' | 'trait' | 'duration' | 'energy' | 'back' | 'token';
 
 /** Draw an icon's base into a size x size square (the card back into 670 x 1052 units, scaled to `size` wide). */
 /** `background: false` draws the shape alone on a transparent canvas: the mask for its painting. */
@@ -578,7 +578,8 @@ export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: s
   if (opts.background !== false) parchment(g, 0, 0, size, size, size);
   const c = size / 2;
   const r = size * 0.4;
-  if (kind === 'school') schoolSeal(g, key, c, c, r, false); // no letter: the painting adds the school's motif
+  if (kind === 'token') tokenBase(g, key, c, r);
+  else if (kind === 'school') schoolSeal(g, key, c, c, r, false); // no letter: the painting adds the school's motif
   else if (kind === 'type') typeSeal(g, key, c, c, r);
   else if (kind === 'range') rangeIcon(g, key, c, c, r);
   else if (kind === 'duration') durationIcon(g, key, c, c, r);
@@ -595,4 +596,72 @@ export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: s
     g.arc(c, c, r * 0.8, 0, Math.PI * 2);
     g.stroke();
   }
+}
+
+/** Bases for the 2D board tokens without a 3D model (wiz-war-830.7.6): simple shapes for the painting to follow. */
+function tokenBase(g: CanvasRenderingContext2D, key: string, c: number, r: number) {
+  g.save();
+  g.lineJoin = 'round';
+  if (key === 'wall-of-fire') {
+    // a band of flame tongues across the middle
+    g.fillStyle = '#e8561c';
+    g.beginPath();
+    g.moveTo(c - r * 1.2, c + r * 0.3);
+    for (let i = 0; i <= 8; i++) {
+      const x = c - r * 1.2 + (i * r * 2.4) / 8;
+      g.quadraticCurveTo(x - r * 0.08, c - r * (i % 2 ? 0.55 : 0.25), x + r * 0.15, c + r * 0.3);
+    }
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#ffc14d';
+    g.fillRect(c - r * 1.2, c + r * 0.05, r * 2.4, r * 0.25);
+  } else if (key === 'crack') {
+    g.fillStyle = '#8c8a86';
+    g.fillRect(c - r * 0.8, c - r * 0.8, r * 1.6, r * 1.6);
+    g.strokeStyle = '#1b1712';
+    g.lineWidth = r * 0.12;
+    g.beginPath();
+    g.moveTo(c - r * 0.6, c - r * 0.7);
+    g.lineTo(c - r * 0.1, c - r * 0.15);
+    g.lineTo(c - r * 0.3, c + r * 0.1);
+    g.lineTo(c + r * 0.25, c + r * 0.7);
+    g.stroke();
+  } else if (key === 'stun') {
+    g.fillStyle = '#f4c542';
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+      star(g, c + Math.cos(a) * r * 0.55, c + Math.sin(a) * r * 0.35, r * 0.28);
+    }
+    g.strokeStyle = '#f4c542';
+    g.lineWidth = r * 0.06;
+    g.beginPath();
+    g.ellipse(c, c, r * 0.6, r * 0.35, 0, 0, Math.PI * 2);
+    g.stroke();
+  } else {
+    // energy: a gold coin with a gem
+    g.fillStyle = '#c9a24a';
+    g.strokeStyle = INK;
+    g.lineWidth = r * 0.06;
+    g.beginPath();
+    g.arc(c, c, r * 0.85, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#5fd0ff';
+    g.beginPath();
+    for (let i = 0; i < 6; i++) g.lineTo(c + Math.cos((i * Math.PI) / 3) * r * 0.35, c + Math.sin((i * Math.PI) / 3) * r * 0.35);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+}
+
+function star(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5 - Math.PI / 2;
+    const k = i % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
+  }
+  g.closePath();
+  g.fill();
 }

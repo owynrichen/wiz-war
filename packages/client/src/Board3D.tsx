@@ -14,12 +14,15 @@ import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } fr
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
 import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
+import { Projectile } from './FxProjectiles';
+import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
+import { TablePiles } from './TablePiles';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 import { portalColor } from './portalColors';
@@ -285,7 +288,8 @@ function Squares({ view, highlights, moveSquares, onTarget }: Pick<Props, 'view'
             onPointerOut={() => (document.body.style.cursor = '')}
           >
             <planeGeometry args={[0.92, 0.92]} />
-            <meshBasicMaterial color={hl ? HL : '#7fc4ff'} transparent opacity={hl ? 0.35 : mv ? 0.3 : 0} depthWrite={false} />
+            {/* an unlit square isn't drawn at all (it stays clickable: picking ignores material visibility) */}
+            <meshBasicMaterial color={hl ? HL : '#7fc4ff'} transparent opacity={hl ? 0.35 : 0.3} depthWrite={false} visible={hl || mv} />
           </mesh>
         );
       })}
@@ -542,7 +546,7 @@ function Wizard({
           </group>
         )}
       </group>
-      {carriedModel && <TreasureGlow color={carriedModel.tint} radius={0.3} light={false} />}
+      {carriedModel && <TreasureGlow color={carriedModel.tint} radius={0.3} />}
       {active && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[0.3, 0.34, 40]} />
@@ -611,39 +615,52 @@ function treasureGlowTexture() {
   return glowTex;
 }
 
-/** A soft pool of the owner's colour under a treasure (an additive decal, plus a small point light unless low quality),
- *  ringed by four little diamond studs so it reads by shape as well as colour and differs from the round move/target pulse. */
-export function TreasureGlow({ color, radius = 0.42, light = true }: { color: string; radius?: number; light?: boolean }) {
-  const mat = useRef<THREE.MeshBasicMaterial>(null);
+// Shared by every treasure glow (wiz-war-8ew.42): one unit plane, one merged geometry for the four studs, and
+// one pool + stud material per colour, pulsed once per frame however many treasures share it.
+const glowPlane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+let studGeo: THREE.BufferGeometry | null = null;
+function treasureStuds() {
+  if (studGeo) return studGeo;
+  const parts = [0, 1, 2, 3].map((i) => {
+    const a = (i * Math.PI) / 2;
+    return new THREE.PlaneGeometry(0.0625, 0.0625).rotateZ(Math.PI / 4).rotateX(-Math.PI / 2).translate(Math.cos(a) * 0.8, 0, Math.sin(a) * 0.8);
+  });
+  const pos = parts.flatMap((g) => [...(g.getAttribute('position').array as Float32Array)]);
+  const idx = parts.flatMap((g, i) => Array.from(g.getIndex()!.array).map((n) => n + i * 4));
+  studGeo = new THREE.BufferGeometry();
+  studGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  studGeo.setIndex(idx);
+  parts.forEach((g) => g.dispose());
+  return studGeo;
+}
+const glowMats = new Map<string, { pool: THREE.MeshBasicMaterial; stud: THREE.MeshBasicMaterial; time: number }>();
+function glowMaterials(color: string) {
+  let m = glowMats.get(color);
+  if (!m) {
+    m = {
+      pool: new THREE.MeshBasicMaterial({ map: treasureGlowTexture(), color, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+      stud: new THREE.MeshBasicMaterial({ color, toneMapped: false }),
+      time: -1,
+    };
+    glowMats.set(color, m);
+  }
+  return m;
+}
+
+/** A soft pool of the owner's colour under a treasure (an additive decal; no point light, which cost every lit
+ *  material a light per treasure, wiz-war-8ew.42), ringed by four little diamond studs so it reads by shape as well
+ *  as colour and differs from the round move/target pulse. */
+export function TreasureGlow({ color, radius = 0.42 }: { color: string; radius?: number }) {
+  const mats = glowMaterials(color);
   useFrame(({ clock }) => {
-    if (mat.current && !reducedMotion) mat.current.opacity = 0.6 + 0.2 * Math.sin(clock.elapsedTime * 2);
+    if (reducedMotion || mats.time === clock.elapsedTime) return;
+    mats.time = clock.elapsedTime;
+    mats.pool.opacity = 0.7 + 0.2 * Math.sin(clock.elapsedTime * 2);
   });
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} renderOrder={1}>
-        <planeGeometry args={[radius * 2, radius * 2]} />
-        <meshBasicMaterial
-          ref={mat}
-          map={treasureGlowTexture()}
-          color={color}
-          transparent
-          opacity={0.7}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
-      </mesh>
-      {[0, 1, 2, 3].map((i) => (
-        <mesh
-          key={i}
-          rotation={[-Math.PI / 2, 0, Math.PI / 4]}
-          position={[Math.cos((i * Math.PI) / 2) * radius * 0.8, 0.018, Math.sin((i * Math.PI) / 2) * radius * 0.8]}
-        >
-          <planeGeometry args={[0.05, 0.05]} />
-          <meshBasicMaterial color={color} toneMapped={false} />
-        </mesh>
-      ))}
-      {light && !fxQuality.low && <pointLight color={color} intensity={0.9} distance={1.1} decay={1.5} position={[0, 0.5, 0]} />}
+      <mesh geometry={glowPlane} material={mats.pool} position={[0, 0.015, 0]} scale={[radius * 2, 1, radius * 2]} renderOrder={1} />
+      <mesh geometry={treasureStuds()} material={mats.stud} position={[0, 0.018, 0]} scale={[radius, 1, radius]} />
     </group>
   );
 }
@@ -708,9 +725,9 @@ function TreasureGem({
       <Bob>
         <Model {...tm} fallback={<Chest color={tm.tint} />} />
       </Bob>
-      <TreasureGlow color={tm.tint} light={!tm.parts.includes('chest-runic')} />
-      {/* the runic coffer's runes glow onto the floor round it */}
-      {tm.parts.includes('chest-runic') && <pointLight color={tm.tint} intensity={0.8} distance={0.9} decay={1.5} position={[0, 0.15, 0]} />}
+      <TreasureGlow color={tm.tint} />
+      {/* the runic coffer's runes glow onto the floor round it (not on low quality) */}
+      {tm.parts.includes('chest-runic') && !fxQuality.low && <pointLight color={tm.tint} intensity={0.8} distance={0.9} decay={1.5} position={[0, 0.15, 0]} />}
     </>
   );
   if (phase === 'drop') body = <Drop>{body}</Drop>;
@@ -853,7 +870,7 @@ function ObjectPiece({
     body = (
       <>
         <Model id={id} fallback={body} />
-        {glow && <pointLight color={glow} intensity={1.2} distance={1.4} decay={1.5} position={ITEM_GLOW_AT} />}
+        {glow && !fxQuality.low && <pointLight color={glow} intensity={1.2} distance={1.4} decay={1.5} position={ITEM_GLOW_AT} />}
       </>
     );
   }
@@ -876,6 +893,7 @@ export type Fx =
   | { id: number; kind: 'bolt'; from: Vec; to: Vec; color: string; size: number }
   | { id: number; kind: 'fireball'; from: Vec; to: Vec }
   | { id: number; kind: 'lightning'; from: Vec; to: Vec }
+  | { id: number; kind: 'projectile'; effect: ProjectileEffect; from: Vec; to: Vec }
   | { id: number; kind: 'ring'; at: Vec; color: string; radius: number }
   | { id: number; kind: 'number'; at: Vec; text: string; color?: string }
   | { id: number; kind: 'pillar'; at: Vec; color: string }
@@ -924,7 +942,7 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   // card ids carry their school (elemental-fireball), and some spells exist in several schools
   const defId = ev.data.defId as string;
   const is = (name: string) => defId === name || defId.endsWith(`-${name}`);
-  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'psychic-storm'].find(is) ?? defId;
+  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'psychic-storm', 'zot', 'mental-force', 'acid-bath'].find(is) ?? defId;
   if (to && (is('wall-of-earth') || is('create-wall'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.05, to[2]], color: is('wall-of-earth') ? '#7a5a3a' : '#8d939a' }];
   if (to && (is('destroy-wall') || is('wallivore'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.2, to[2]], color: '#5d5f66' }];
   if (is('wall-of-fire')) return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#ff6d00', radius: 1.2 }];
@@ -932,6 +950,8 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   if (is('flood')) return [{ id: nextId(), kind: 'ring', at: from, color: '#2f7fc1', radius: 9 }];
   if (is('fog')) return [{ id: nextId(), kind: 'ring', at: from, color: '#dfe6ee', radius: 9 }];
   if (to && id === 'fireball') return [fxUrl('fx-fire-burst') ? { id: nextId(), kind: 'fireball', from, to } : { id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+  // the painted projectiles (wiz-war-txh.2); the old procedural ones play only without their assets
+  if (to && PROJECTILES.some((e) => e === id && hasProjectileArt(e))) return [{ id: nextId(), kind: 'projectile', effect: id as ProjectileEffect, from, to }];
   if (to && id === 'waterbolt') return [{ id: nextId(), kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
   if (to && id === 'fire-darts') return [0, 1, 2].map((i) => ({ id: nextId(), kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as Vec, to, color: '#ffab40', size: 0.06 }));
   if (to && id === 'lightning-bolt') return [{ id: nextId(), kind: 'lightning', from, to }];
@@ -1071,6 +1091,12 @@ export function FxView({ fx: f, done }: { fx: Fx; done: () => void }) {
     return (
       <Suspense fallback={null}>
         <Fireball from={f.from} to={f.to} done={done} />
+      </Suspense>
+    );
+  if (f.kind === 'projectile')
+    return (
+      <Suspense fallback={null}>
+        <Projectile effect={f.effect} from={f.from} to={f.to} done={done} />
       </Suspense>
     );
   if (f.kind === 'bolt') return <Bolt fx={f} done={done} />;
@@ -1255,12 +1281,19 @@ function CameraRig({
   board: { width: number; height: number };
   onPreset: (p: CameraPreset) => void;
 }) {
-  const { camera, controls, gl } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null; gl: THREE.WebGLRenderer };
+  const { camera, controls, gl, scene } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null; gl: THREE.WebGLRenderer; scene: THREE.Scene };
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
-  // ?debug3d exposes the camera so tests can sample its motion frame by frame
+  // ?debug3d exposes the camera so tests can sample its motion frame by frame; ?perf adds a light count (e2e/perf3d.mjs)
   useEffect(() => {
-    if (new URLSearchParams(location.search).has('debug3d')) (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl };
-  }, [camera, controls, gl]);
+    const q = new URLSearchParams(location.search);
+    if (!q.has('debug3d') && !q.has('perf')) return;
+    const lights = () => {
+      let n = 0;
+      scene.traverseVisible((o) => void ((o as THREE.Light).isLight && n++));
+      return n;
+    };
+    (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, ...(q.has('perf') ? { scene, lights } : {}) };
+  }, [camera, controls, gl, scene]);
   const fx = focus?.x;
   const fy = focus?.y;
   // a preset change glides to that preset's pose; in Follow, later moves are tracked continuously (below)
@@ -1345,6 +1378,55 @@ function CameraBar({ preset, onPreset }: { preset: CameraPreset; onPreset: (p: C
       </span>
     </div>
   );
+}
+
+/**
+ * Shadows are redrawn only on frames where something that casts one moved, appeared or disappeared (wiz-war-8ew.42):
+ * on a still board the shadow pass (about as many draw calls again as the scene) is skipped, with identical pixels.
+ * Each frame compares a cheap signature of the visible shadow casters' world transforms with the last one.
+ */
+function ShadowCache() {
+  const { gl, scene } = useThree();
+  const last = useRef({ coarse: '', fine: '', frames: 0 });
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useFrame(() => {
+    if (!gl.shadowMap.enabled) return;
+    scene.updateMatrixWorld();
+    // two signatures of the visible shadow casters (and shadow lights): coarse (~1/10 square, ~6 degrees) catches real
+    // movement, fine (~1/50 square) catches idle breathing and a treasure's gentle bob
+    let coarse = 0;
+    let fine = 0;
+    let n = 0;
+    const add = (h: number, v: number, k: number, step: number) => (h * 31 + Math.round(v * step) * k) % 1e9;
+    scene.traverseVisible((o) => {
+      if (!o.castShadow || !((o as THREE.Mesh).isMesh || (o as THREE.Light).isLight)) return;
+      const e = o.matrixWorld.elements;
+      for (const [i, k] of [[0, 997], [1, 13], [5, 991], [8, 17], [10, 983], [12, 7919], [13, 7907], [14, 7901]]) {
+        coarse = add(coarse, e[i], k, 10);
+        fine = add(fine, e[i], k, 50);
+      }
+      n++;
+    });
+    const c = `${n}:${coarse}`;
+    const f = `${n}:${fine}`;
+    const s = last.current;
+    s.frames++;
+    // shadows follow movement at up to ~20 updates a second (a 50 ms lag on a sway or a tumble isn't visible), and
+    // small idle motion (breathing, a bob) at ~10; a still board skips the shadow pass entirely
+    if ((c !== s.coarse && s.frames >= 3) || (f !== s.fine && s.frames >= 6)) {
+      s.coarse = c;
+      s.fine = f;
+      s.frames = 0;
+      gl.shadowMap.needsUpdate = true;
+    }
+  });
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1467,7 +1549,10 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   };
   // adaptive quality: drop resolution and shadows when the frame rate sags
   // phones and low-core devices start in low quality (no shadows, 1x pixels) rather than waiting to sag
-  const [low, setLow] = useState(() => matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4);
+  // ?quality=high|low pins the quality (perf tests, screenshots); otherwise weak devices start low and others drop
+  // to low when the frame rate sags
+  const pinned = new URLSearchParams(location.search).get('quality');
+  const [low, setLow] = useState(() => (pinned ? pinned === 'low' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4));
   fxQuality.low = low;
   return (
     <div className="board3d">
@@ -1490,11 +1575,12 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         }
       >
         {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
-        <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />
+        {!pinned && <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />}
         <CameraShake />
         <color attach="background" args={['#120d09']} />
         <fog attach="fog" args={['#120d09', 26, 48]} />
         <Lighting cx={cx} cz={cz} shadows={!low} />
+        <ShadowCache />
         <Suspense fallback={null}>
           {view.board.sectors.map((s, i) => (
             <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
@@ -1502,6 +1588,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         </Suspense>
         <Table width={view.board.width} height={view.board.height} />
         <Dice view={view} posOf={posOf} />
+        <TablePiles view={view} />
         <Homes view={view} />
         <Columns view={view} />
         <PrintedWalls walls={printedWalls} board={view.board} />

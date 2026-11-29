@@ -1,5 +1,5 @@
 {
- "_doc": "Painted card icons and the card back (wiz-war-830.7.9): each repaints a simple base drawn by packages/client/src/cardRender.ts drawIconBase(kind, key) (rendered by tools/icon-bases.mjs to the share's review/icons/<id>.png) with the ComfyUI card-repaint workflow (tools/paint-icons.mjs). `style` is prepended to every prompt except the card back's. icons[].pick (and back.pick): the chosen seed, Owyn 2026-11-27; tools/import-icons.mjs copies picks to assets/cards/icons/<id>.webp.",
+ "_doc": "Painted card icons and the card back (wiz-war-830.7.9): each repaints a simple base drawn by packages/client/src/cardRender.ts drawIconBase(kind, key) (rendered by tools/icon-bases.mjs to the share's review/icons/<id>.png) with the ComfyUI card-repaint workflow (tools/paint-icons.mjs). `style` is prepended to every prompt except the card back's. icons[].pick (and back.pick): the chosen seed, Owyn 2026-11-27; tools/import-icons.mjs copies picks to assets/cards/icons/<id>.webp. kind 'token': 2D board tokens without a 3D model (wiz-war-830.7.6), imported to assets/tokens/<key>.webp.",
  "style": "Repaint this as a small hand-painted emblem for a fantasy card game, in a bold, saturated, slightly cartoonish painted style with confident brushwork, crisp readable shapes, strong contrast and a subtle rim light, on a plain parchment background. Keep it centred and the same size, simple and readable when tiny. No text, no letters, no numbers.",
  "icons": {
   "school-white-cantrip": {
@@ -199,6 +199,30 @@
    "key": "card",
    "prompt": "Repaint as the ornate painted back of a fantasy card: deep indigo and violet with gold filigree borders, a mystical stone labyrinth pattern spiralling in, and a glowing arcane rune circle with a hexagram at its heart, faint magical light and stars. Symmetrical, rich and painterly. No text, no letters.",
    "pick": "524596525638"
+  },
+  "token-wall-of-fire": {
+   "kind": "token",
+   "key": "wall-of-fire",
+   "prompt": "A low wall of roaring orange and yellow flames running straight across the middle from left edge to right edge, a band of fire about a third of the height, tongues of flame licking upward, glowing embers, nothing above or below it.",
+   "pick": "557214158021"
+  },
+  "token-crack": {
+   "kind": "token",
+   "key": "crack",
+   "prompt": "A single jagged crack splitting a small grey stone tile, the crack glowing faintly from within, chips of stone flaking off its edges.",
+   "pick": "791683338381"
+  },
+  "token-stun": {
+   "kind": "token",
+   "key": "stun",
+   "prompt": "A ring of three small golden cartoon stars and swirls circling in a dizzy loop, as seen above the head of someone stunned.",
+   "pick": "345052113693"
+  },
+  "token-energy": {
+   "kind": "token",
+   "key": "energy",
+   "prompt": "A round gold energy token: a thick gilded coin with a glowing faceted gem set in its centre, magical sparkles.",
+   "pick": "393969041770"
   }
  },
  "back": {}

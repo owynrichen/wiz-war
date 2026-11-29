@@ -3,6 +3,7 @@
 // nothing in the game or the art manifest is missing from it.
 import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
 import { CLIPS } from './animation';
+import { PROJECTILE_ART } from './fxArt';
 import { cardName, cardRulesText, lang, t } from './i18n';
 
 export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects';
@@ -56,6 +57,9 @@ export const EFFECTS: { id: string; cards: string[] }[] = [
   { id: 'waterbolt', cards: ['waterbolt'] },
   { id: 'fire-darts', cards: ['fire-darts'] },
   { id: 'lightning-bolt', cards: ['lightning-bolt'] },
+  { id: 'zot', cards: ['zot'] },
+  { id: 'mental-force', cards: ['mental-force'] },
+  { id: 'acid-bath', cards: ['acid-bath'] },
   { id: 'psychic-storm', cards: ['psychic-storm'] },
   { id: 'erupt-earth', cards: ['wall-of-earth', 'create-wall'] },
   { id: 'erupt-debris', cards: ['destroy-wall', 'wallivore'] },
@@ -77,7 +81,7 @@ export const EFFECTS: { id: string; cards: string[] }[] = [
 ];
 
 /** The effects assets (flipbooks, meshes) each effect is made of (specs/003-special-effects). */
-const EFFECT_ART: Record<string, string[]> = { fireball: ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'] };
+const EFFECT_ART: Record<string, string[]> = { fireball: ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'], ...PROJECTILE_ART };
 
 const FORMS = ['big-man', 'golem', 'werewolf', 'slime', 'gnome', 'mist'];
 const FORM_CARDS: Record<string, string> = { 'big-man': 'big-man-form', golem: 'golem-form', werewolf: 'werewolf-form', slime: 'slime-form', gnome: 'gnome-form', mist: 'mist-body' };

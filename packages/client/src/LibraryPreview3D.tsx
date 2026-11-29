@@ -12,6 +12,7 @@ import { TRAP_FACE } from './modelPrep';
 import { DustCloud, FlameSheet } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
 import { CameraShake, fxUrl } from './Fx3D';
+import { hasProjectileArt, PROJECTILES } from './fxArt';
 import { DEFLECT, HEAL, HIT, SOUL, STUN, TELEPORT, TRAP } from './FeedbackFx';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
@@ -117,6 +118,8 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
 function sampleFx(effect: string, id: number): Fx[] {
   const from: [number, number, number] = [-1, 0.45, 0];
   const to: [number, number, number] = [1, 0.45, 0];
+  const projectile = PROJECTILES.find((e) => e === effect);
+  if (projectile && hasProjectileArt(projectile)) return [{ id, kind: 'projectile', effect: projectile, from, to }];
   switch (effect) {
     case 'fireball':
       return [fxUrl('fx-fire-burst') ? { id, kind: 'fireball', from, to } : { id, kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
@@ -126,6 +129,12 @@ function sampleFx(effect: string, id: number): Fx[] {
       return [0, 1, 2].map((i) => ({ id: id * 10 + i, kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as [number, number, number], to, color: '#ffab40', size: 0.06 }));
     case 'lightning-bolt':
       return [{ id, kind: 'lightning', from, to }];
+    case 'zot':
+      return [{ id, kind: 'bolt', from, to, color: '#ffe27a', size: 0.05 }];
+    case 'mental-force':
+      return [{ id, kind: 'ring', at: to, color: '#c77dff', radius: 0.7 }];
+    case 'acid-bath':
+      return [{ id, kind: 'bolt', from, to, color: '#9cff5a', size: 0.08 }];
     case 'psychic-storm':
       return [{ id, kind: 'ring', at: [0, 0.05, 0], color: '#c77dff', radius: 2.5 }];
     case 'erupt-earth':
