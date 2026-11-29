@@ -5530,9 +5530,9 @@
      ],
      "camera": {
       "shot": "tracking",
-      "az": 90,
+      "az": -90,
       "el": 6,
-      "dist": 0.95,
+      "dist": 1.25,
       "lens": 35,
       "roll": -3,
       "focus": "center",
