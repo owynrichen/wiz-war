@@ -103,7 +103,7 @@ flowchart TB
   App -. lazy .-> Library & Rules
   Game --> Board[Board.tsx<br/>2D SVG]
   Game -. lazy .-> Board3D[Board3D.tsx<br/>R3F scene, Pieces3D, Walls3D,<br/>Spells3D, Fx3D, Camera3D]
-  Game --> interaction[useGameInteraction, interaction.ts<br/>select from LegalAction[]]
+  Game --> interaction["useGameInteraction, interaction.ts<br/>select from LegalAction[]"]
   Board --> topDown[topDown.ts + topDownCache.ts<br/>top-down renders of models,<br/>memory + IndexedDB]
   Board3D & topDown --> models[Model3D, Gltf, modelCache,<br/>matchModels: preload plan]
   Game --> cardRender[CardFace, cardRender.ts]

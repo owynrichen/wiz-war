@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: G; src: local('Georgia Bold'), local('Georgia-Bold'); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; font-family: Georgia, serif; font-weight: bold; position: relative;
+  background: #000 center/cover; }
+.panel { position: absolute; border: 96px solid transparent; border-image: url(../kit/panel-dark.webp) 110 fill / 96px stretch;
+  color: #fbeed0; padding: 0; }
+.panel.parch { border-image-source: url(../kit/panel-parchment.webp); color: #3c2410; }
+.panel .in { position: absolute; inset: -40px; }
+.banner { position: absolute; background: url(../kit/banner.webp) center/100% 100% no-repeat; color: #ffe7a6;
+  display: grid; place-items: center; text-shadow: 0 3px 0 #4a0d18, 0 0 12px #000a; letter-spacing: 1px; }
+.btn { display: grid; place-items: center; width: 420px; height: 104px; color: #fff8e4; font-size: 38px;
+  background: url(../kit/button-primary-normal.webp) center/100% 100% no-repeat; text-shadow: 0 3px 0 #0008; }
+.btn.blue { background-image: url(../kit/button-secondary-normal.webp); }
+.btn.hover { background-image: url(../kit/button-primary-hover.webp); }
+.btn.blue.hover { background-image: url(../kit/button-secondary-hover.webp); }
+.btn.pressed { background-image: url(../kit/button-primary-pressed.webp); padding-top: 8px; }
+.btn.off { background-image: url(../kit/button-primary-disabled.webp); color: #d6d0c6; }
+.divider { height: 40px; background: url(../kit/divider.webp) center/contain no-repeat; }
+.corner { position: absolute; width: 150px; height: 150px; background: url(../kit/corner.webp) 0 0/contain no-repeat; }
+.plaque { display: grid; place-items: center; background: url(../kit/plaque.webp) center/100% 100% no-repeat;
+  color: #ffe7a6; }
+.medal { position: relative; width: 112px; height: 112px; flex: none; }
+.medal img { position: absolute; z-index: 1; inset: 24px; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.medal::after { content: ''; position: absolute; inset: 0; background: url(../kit/medallion.webp) center/contain no-repeat; }
+.card { width: 168px; height: 252px; border-radius: 12px; background: url(../kit/parchment.webp) center/200px;
+  box-shadow: 0 0 0 4px #b8862e, 0 0 0 7px #5a3a12, 0 8px 18px #000a; padding: 8px; color: #3c2410; font-size: 15px;
+  text-align: center; flex: none; }
+.card img { width: 100%; height: 82px; object-fit: cover; border-radius: 4px; margin: 6px 0; box-shadow: 0 0 0 2px #7a5420; }
+.card p { font-weight: normal; font-size: 13px; text-align: start; line-height: 1.25; }
+</style>
+<body style="background-image:url(../kit/bg-menu.webp)">
+
+  <div class="corner" style="left:20px;top:20px"></div><div class="corner" style="right:20px;top:20px;transform:scaleX(-1)"></div>
+  <div class="corner" style="left:20px;bottom:20px;transform:scaleY(-1)"></div><div class="corner" style="right:20px;bottom:20px;transform:scale(-1)"></div>
+  <div class="banner" style="left:110px;top:70px;width:640px;height:180px;font-size:76px">WIZ-WAR</div>
+  <div class="panel" style="left:130px;top:250px;width:600px;height:760px">
+    <div class="in" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:20px">
+      <div class="plaque" style="width:440px;height:110px;font-size:28px">Welcome back, Owyn</div>
+      <div class="btn">Play</div><div class="btn blue hover">Join a game</div><div class="btn blue">My wizard</div>
+      <div class="divider" style="width:400px"></div><div class="btn off">Settings</div></div></div>
+  <img src="../../../../assets/cards/illustrations/lightning-bolt.webp" style="position:absolute;left:820px;top:160px;width:1000px;height:760px;object-fit:cover;border-radius:24px;box-shadow:0 0 0 8px #c99a3a,0 0 0 14px #5a3a12,0 20px 40px #000c">
+</body>

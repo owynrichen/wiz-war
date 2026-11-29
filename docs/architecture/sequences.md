@@ -124,7 +124,7 @@ sequenceDiagram
     M->>M: apply (falls back to a legal action if it throws)
   else actor is human
     M->>M: schedule timer:<id> (response clock, or one turn clock per turn)
-    Note over M: on expiry: timeouts[pid]++; respond null / AI choice / endMoveCast / draw
+    Note over M: on expiry: timeouts[pid]++, respond null / AI choice / endMoveCast / draw
     Note over M: 3 timeouts in a row: AI takeover, or concede if policy is forfeit
   end
 ```

@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: G; src: local('Georgia Bold'), local('Georgia-Bold'); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; font-family: Georgia, serif; font-weight: bold; position: relative;
+  background: #000 center/cover; }
+.panel { position: absolute; border: 96px solid transparent; border-image: url(../kit/panel-dark.webp) 110 fill / 96px stretch;
+  color: #fbeed0; padding: 0; }
+.panel.parch { border-image-source: url(../kit/panel-parchment.webp); color: #3c2410; }
+.panel .in { position: absolute; inset: -40px; }
+.banner { position: absolute; background: url(../kit/banner.webp) center/100% 100% no-repeat; color: #ffe7a6;
+  display: grid; place-items: center; text-shadow: 0 3px 0 #4a0d18, 0 0 12px #000a; letter-spacing: 1px; }
+.btn { display: grid; place-items: center; width: 420px; height: 104px; color: #fff8e4; font-size: 38px;
+  background: url(../kit/button-primary-normal.webp) center/100% 100% no-repeat; text-shadow: 0 3px 0 #0008; }
+.btn.blue { background-image: url(../kit/button-secondary-normal.webp); }
+.btn.hover { background-image: url(../kit/button-primary-hover.webp); }
+.btn.blue.hover { background-image: url(../kit/button-secondary-hover.webp); }
+.btn.pressed { background-image: url(../kit/button-primary-pressed.webp); padding-top: 8px; }
+.btn.off { background-image: url(../kit/button-primary-disabled.webp); color: #d6d0c6; }
+.divider { height: 40px; background: url(../kit/divider.webp) center/contain no-repeat; }
+.corner { position: absolute; width: 150px; height: 150px; background: url(../kit/corner.webp) 0 0/contain no-repeat; }
+.plaque { display: grid; place-items: center; background: url(../kit/plaque.webp) center/100% 100% no-repeat;
+  color: #ffe7a6; }
+.medal { position: relative; width: 112px; height: 112px; flex: none; }
+.medal img { position: absolute; z-index: 1; inset: 24px; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.medal::after { content: ''; position: absolute; inset: 0; background: url(../kit/medallion.webp) center/contain no-repeat; }
+.card { width: 168px; height: 252px; border-radius: 12px; background: url(../kit/parchment.webp) center/200px;
+  box-shadow: 0 0 0 4px #b8862e, 0 0 0 7px #5a3a12, 0 8px 18px #000a; padding: 8px; color: #3c2410; font-size: 15px;
+  text-align: center; flex: none; }
+.card img { width: 100%; height: 82px; object-fit: cover; border-radius: 4px; margin: 6px 0; box-shadow: 0 0 0 2px #7a5420; }
+.card p { font-weight: normal; font-size: 13px; text-align: start; line-height: 1.25; }
+</style>
+<body style="background-image:url(../kit/bg-menu.webp)">
+  <div class="panel " style="left:20px;top:60px;width:500px;height:700px"><div class="in" style="padding:50px 20px 0">
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:22px">
+      <div class="medal"><img src="../../../../assets/cards/illustrations/fire-cloak.webp"></div><div style="flex:1;font-size:30px">Owyn
+      <div style="height:18px;border-radius:9px;background:#3a1010;box-shadow:0 0 0 3px #b8862e;margin-top:8px">
+      <div style="width:80%;height:100%;border-radius:9px;background:linear-gradient(#ff6a6a,#b01a28)"></div></div></div></div><div style="display:flex;gap:14px;align-items:center;margin-bottom:22px">
+      <div class="medal"><img src="../../../../assets/cards/illustrations/waterbolt.webp"></div><div style="flex:1;font-size:30px">Mira
+      <div style="height:18px;border-radius:9px;background:#3a1010;box-shadow:0 0 0 3px #b8862e;margin-top:8px">
+      <div style="width:55%;height:100%;border-radius:9px;background:linear-gradient(#ff6a6a,#b01a28)"></div></div></div></div><div style="display:flex;gap:14px;align-items:center;margin-bottom:22px">
+      <div class="medal"><img src="../../../../assets/cards/illustrations/gnome-form.webp"></div><div style="flex:1;font-size:30px">Tobble
+      <div style="height:18px;border-radius:9px;background:#3a1010;box-shadow:0 0 0 3px #b8862e;margin-top:8px">
+      <div style="width:35%;height:100%;border-radius:9px;background:linear-gradient(#ff6a6a,#b01a28)"></div></div></div></div><div style="display:flex;gap:14px;align-items:center;margin-bottom:22px">
+      <div class="medal"><img src="../../../../assets/cards/illustrations/lightning-bolt.webp"></div><div style="flex:1;font-size:30px">Zed
+      <div style="height:18px;border-radius:9px;background:#3a1010;box-shadow:0 0 0 3px #b8862e;margin-top:8px">
+      <div style="width:90%;height:100%;border-radius:9px;background:linear-gradient(#ff6a6a,#b01a28)"></div></div></div></div>
+  </div></div>
+  <div class="banner" style="left:90px;top:22px;width:360px;height:110px;font-size:36px">Wizards</div>
+  <div style="position:absolute;left:600px;top:40px;width:720px;height:720px;border-radius:10px;background:url(../src/board.webp) center/cover;
+    box-shadow:0 0 0 10px #c99a3a,0 0 0 16px #5a3a12,0 20px 50px #000c"></div>
+  <div class="corner" style="left:570px;top:10px;width:120px;height:120px"></div><div class="corner" style="left:1230px;top:10px;width:120px;height:120px;transform:scaleX(-1)"></div>
+  <div class="panel parch" style="left:1400px;top:60px;width:500px;height:700px"><div class="in" style="padding:56px 30px 0;font-size:25px;line-height:1.3">
+    <div style="font-weight:normal">Owyn cast <b>Fireball</b> at Mira</div><div class="divider" style="height:26px;margin:6px 0"></div><div style="font-weight:normal">Mira took 4 damage</div><div class="divider" style="height:26px;margin:6px 0"></div><div style="font-weight:normal">Tobble moved 2 squares</div><div class="divider" style="height:26px;margin:6px 0"></div><div style="font-weight:normal">Zed drew a card</div><div class="divider" style="height:26px;margin:6px 0"></div><div style="font-weight:normal">Owyn opened a door</div><div class="divider" style="height:26px;margin:6px 0"></div><div style="font-weight:normal">Your turn: 3 actions left</div>
+  </div></div>
+  <div class="banner" style="left:1470px;top:22px;width:360px;height:110px;font-size:36px">Chronicle</div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(#0000,#000a 40%)"></div>
+  <div class="divider" style="position:absolute;left:300px;right:300px;bottom:290px;height:40px"></div>
+  <div style="position:absolute;left:470px;bottom:20px;display:flex;gap:22px;align-items:flex-end">
+    <div class="card" style="">Fireball<img src="../../../../assets/cards/illustrations/fireball.webp"><p>Deal 4 damage to a wizard in sight.</p></div><div class="card" style="">Lightning<img src="../../../../assets/cards/illustrations/lightning-bolt.webp"><p>Deal 3 damage; it bounces once.</p></div><div class="card" style="transform:translateY(-30px);box-shadow:0 0 0 4px #ffd36a,0 0 0 7px #5a3a12,0 0 30px #ffcf5a">Shield<img src="../../../../assets/cards/illustrations/shield.webp"><p>Block one attack this turn.</p></div><div class="card" style="">Teleport<img src="../../../../assets/cards/illustrations/teleport.webp"><p>Move to any empty square.</p></div><div class="card" style="">Stone Dead<img src="../../../../assets/cards/illustrations/stone-dead.webp"><p>Turn a creature to stone.</p></div>
+  </div>
+  <div style="position:absolute;left:40px;bottom:60px;display:flex;gap:10px">
+    <div class="medal" style="width:110px;height:110px"><div style="position:absolute;z-index:1;inset:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fd4ff,#1d5bb8 60%,#0c2a60);display:grid;place-items:center;color:#fff;font-size:40px;text-shadow:0 2px 0 #0008">2</div></div><div class="medal" style="width:110px;height:110px"><div style="position:absolute;z-index:1;inset:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fd4ff,#1d5bb8 60%,#0c2a60);display:grid;place-items:center;color:#fff;font-size:40px;text-shadow:0 2px 0 #0008">3</div></div><div class="medal" style="width:110px;height:110px"><div style="position:absolute;z-index:1;inset:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fd4ff,#1d5bb8 60%,#0c2a60);display:grid;place-items:center;color:#fff;font-size:40px;text-shadow:0 2px 0 #0008">4</div></div>
+  </div>
+  <div style="position:absolute;right:40px;bottom:40px;display:flex;flex-direction:column;gap:10px">
+    <div class="btn hover">End turn</div><div class="btn off">Undo</div></div>
+  </body>

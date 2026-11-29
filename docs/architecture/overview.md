@@ -43,8 +43,8 @@ flowchart TB
     http[HTTP: static files, /api/*]
     ws[WebSocket /ws]
     mgr[MatchManager]
-    engine[@wizwar/engine]
-    ai[@wizwar/ai]
+    engine["@wizwar/engine"]
+    ai["@wizwar/ai"]
     store[FileStore]
     ws --> mgr --> engine
     mgr --> ai --> engine
