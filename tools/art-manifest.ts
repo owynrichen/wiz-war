@@ -83,7 +83,7 @@ for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, m
 // Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets
 // (`image`, .webp in assets/fx) and small effect meshes (`model`, .glb in assets/fx). Made by tools/blender/fx_*.py.
 // The client draws its procedural effects until an entry points at an approved file.
-export const FX = ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball', 'fx-splash', 'fx-water-stream', 'fx-flask', 'fx-lightning', 'fx-shockwave', 'fx-fire-dart'];
+export const FX = ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball', 'fx-splash', 'fx-water-stream', 'fx-flask', 'fx-lightning', 'fx-shockwave', 'fx-fire-dart', 'fx-runes', 'fx-hex', 'fx-shatter', 'fx-shard', 'fx-vortex', 'fx-fog', 'fx-wave', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines', 'fx-gravity', 'fx-glue', 'fx-wind', 'fx-door'];
 for (const f of FX) add({ id: f, kind: 'fx', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Card illustrations (wiz-war-830.7.4): one painting per unique card face, keyed by the card's `illustration`

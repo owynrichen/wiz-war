@@ -53,7 +53,7 @@ function useFlight(from: Vec, to: Vec, o: { charge: number; speed: number; min: 
 }
 
 /** Plays the flipbook frame `f` of `sheet` on a texture cloned from it. */
-function setFrame(map: THREE.Texture, sheet: Sheet, f: number) {
+export function setFrame(map: THREE.Texture, sheet: Sheet, f: number) {
   map.offset.set((f % sheet.cols) / sheet.cols, 1 - (Math.floor(f / sheet.cols) + 1) / sheet.rows);
 }
 
@@ -61,7 +61,7 @@ function setFrame(map: THREE.Texture, sheet: Sheet, f: number) {
  * A painted bolt (fx-lightning) stretched between two points, turned about its length to face the camera and
  * flickering between the sheet's sixteen bolts.
  */
-class BoltStrip {
+export class BoltStrip {
   readonly mesh: THREE.Mesh;
   private map: THREE.Texture;
   private frame = 0;
@@ -105,7 +105,7 @@ class BoltStrip {
 }
 
 /** A flat flipbook (shockwave rings) with a fixed orientation, for rings that face along the flight or lie on the floor. */
-class Rings {
+export class Rings {
   readonly group = new THREE.Group();
   private parts: { mesh: THREE.Mesh; map: THREE.Texture; age: number; life: number; size: [number, number]; opacity: number }[] = [];
   constructor(private sheet: Sheet) {}
@@ -184,13 +184,14 @@ const low = () => fxQuality.low;
 
 // ---------------------------------------------------------------------------------------- Waterbolt and Acid Bath
 
-const STREAM_ROWS = 8;
+export const STREAM_ROWS = 8;
 
 /**
  * A painted jet of liquid (fx-water-stream: rows of a tileable jet) along a path of points, as a ribbon turned
- * about the path to face the camera; the texture repeats along it and scrolls, so the liquid flows.
+ * about the path to face the camera; the texture repeats along it and scrolls, so the liquid flows. `additive`
+ * draws it as light (life essence, a swallowed spell) instead of liquid.
  */
-class Ribbon {
+export class Ribbon {
   readonly mesh: THREE.Mesh;
   private map: THREE.Texture;
   private pos: Float32Array;
@@ -199,6 +200,7 @@ class Ribbon {
     texture: THREE.Texture,
     color: string,
     private segs: number,
+    additive = false,
   ) {
     this.map = texture.clone();
     this.map.wrapS = THREE.RepeatWrapping;
@@ -212,14 +214,15 @@ class Ribbon {
     geo.setIndex(idx);
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(this.uv, 2));
-    const mat = new THREE.MeshBasicMaterial({ map: this.map, color, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const mat = new THREE.MeshBasicMaterial({ map: this.map, color, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, ...(additive ? { blending: THREE.AdditiveBlending } : {}) });
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
     this.mesh.visible = false;
   }
-  /** Lays the ribbon along `path` from u0 to u1 (0..1), `width` wide, showing frame `row`, scrolled by `scroll`. */
-  place(path: (u: number) => THREE.Vector3, u0: number, u1: number, width: number, camera: THREE.Camera, row: number, scroll: number, opacity: number) {
+  /** Lays the ribbon along `path` from u0 to u1 (0..1), `width` wide, showing frame `row`, scrolled by `scroll`;
+   * `shape(u)` scales the width along it (default: narrower where it leaves the hand). */
+  place(path: (u: number) => THREE.Vector3, u0: number, u1: number, width: number, camera: THREE.Camera, row: number, scroll: number, opacity: number, shape?: (u: number) => number) {
     this.mesh.visible = u1 > u0 && opacity > 0;
     if (!this.mesh.visible) return;
     const n = this.segs;
@@ -231,7 +234,7 @@ class Ribbon {
       const tangent = path(Math.min(1, u + 0.01)).sub(path(Math.max(0, u - 0.01))).normalize();
       const side = new THREE.Vector3().crossVectors(tangent, camera.position.clone().sub(p)).normalize();
       // a little narrower where it leaves the hand, fuller where it lands
-      const w = width * (0.55 + 0.45 * Math.min(1, (u - u0) / 0.3));
+      const w = width * (shape ? shape(u) : 0.55 + 0.45 * Math.min(1, (u - u0) / 0.3));
       along += p.distanceTo(prev);
       prev = p;
       for (const [k, sgn] of [[0, 1], [1, -1]] as const) {

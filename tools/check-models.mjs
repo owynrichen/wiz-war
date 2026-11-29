@@ -68,4 +68,15 @@ for (const e of entries) {
 const modeled = entries.filter((e) => e.model).length;
 console.log(`${failed ? '✗' : '✓'} 3D models: ${modeled}/${entries.length} modeled (others use stand-ins), ${(total / KB).toFixed(0)} KB total (budget ${TOTAL / KB} KB)`);
 if (total > TOTAL) bad('total model size over budget');
+// effects assets (specs/003-special-effects): painted flipbooks and small meshes, 3 MB in all
+const FX_TOTAL = 3 * 1024 * KB;
+const fx = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'fx' && (e.image || e.model));
+let fxTotal = 0;
+for (const e of fx) {
+  const p = join(root, e.model ?? e.image);
+  if (!existsSync(p)) bad(`${e.id}: missing ${e.model ?? e.image}`);
+  else fxTotal += statSync(p).size;
+}
+console.log(`${fxTotal > FX_TOTAL ? '✗' : '✓'} effects: ${fx.length} assets, ${(fxTotal / KB).toFixed(0)} KB total (budget ${FX_TOTAL / KB} KB)`);
+if (fxTotal > FX_TOTAL) bad('effects assets over budget');
 process.exit(failed ? 1 : 0);

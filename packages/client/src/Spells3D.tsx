@@ -2,9 +2,10 @@
 // dust clouds, walls of fire) and one-shot bursts for spells that reshape the board (walls of earth,
 // created and destroyed walls). All respect prefers-reduced-motion: shown, but still.
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
+import { fxUrl, useFxGeometries, useSheet } from './Fx3D';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -110,10 +111,19 @@ export function DustCloud() {
   );
 }
 
-/** Fog: low banks of mist drifting across the whole board. */
-function Fog({ width, height }: { width: number; height: number }) {
+/** Fog: low banks of mist drifting across the whole board (painted, churning banks once fx-fog has art). */
+export function Fog({ width, height }: { width: number; height: number }) {
+  const banks = useMemo(() => Array.from({ length: Math.max(4, Math.round((width * height) / 6)) }, (_, i) => ({ x: ((i * 7.3) % width) + 0.5, z: ((i * 4.1) % height) + 0.5, s: 2.2 + (i % 3) * 0.8, v: 0.15 + (i % 4) * 0.05 })), [width, height]);
+  if (!fxUrl('fx-fog')) return <PuffFog banks={banks} width={width} />;
+  return (
+    <Suspense fallback={<PuffFog banks={banks} width={width} />}>
+      <PaintedFog banks={banks} width={width} />
+    </Suspense>
+  );
+}
+type Bank = { x: number; z: number; s: number; v: number };
+function useDrift(banks: Bank[], width: number) {
   const ref = useRef<THREE.Group>(null);
-  const banks = useMemo(() => Array.from({ length: Math.round((width * height) / 6) }, (_, i) => ({ x: ((i * 7.3) % width) + 0.5, z: ((i * 4.1) % height) + 0.5, s: 2.2 + (i % 3) * 0.8, v: 0.15 + (i % 4) * 0.05 })), [width, height]);
   useFrame(({ clock }) => {
     if (!ref.current || reducedMotion) return;
     const t = clock.elapsedTime;
@@ -122,12 +132,44 @@ function Fog({ width, height }: { width: number; height: number }) {
       c.position.x = ((b.x + t * b.v) % width + width) % width;
     });
   });
+  return ref;
+}
+function PuffFog({ banks, width }: { banks: Bank[]; width: number }) {
+  const ref = useDrift(banks, width);
   return (
     <group ref={ref}>
       {banks.map((b, i) => (
         <sprite key={i} position={[b.x, 0.35 + (i % 3) * 0.12, b.z]} scale={[b.s, b.s * 0.45, 1]}>
           <spriteMaterial map={puff()} color="#dfe6ee" transparent opacity={0.5} depthWrite={false} />
         </sprite>
+      ))}
+    </group>
+  );
+}
+function PaintedFog({ banks, width }: { banks: Bank[]; width: number }) {
+  const ref = useDrift(banks, width);
+  const sheet = useSheet('fx-fog', 16);
+  const mats = useMemo(
+    () =>
+      banks.map(() => {
+        const map = sheet.texture.clone();
+        map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+        return new THREE.SpriteMaterial({ map, color: '#dfe6ee', transparent: true, opacity: 0.5, depthWrite: false });
+      }),
+    [banks, sheet],
+  );
+  useEffect(() => () => mats.forEach((m) => (m.map?.dispose(), m.dispose())), [mats]);
+  useFrame(({ clock }) => {
+    // each bank churns through the loop at its own place in it
+    mats.forEach((m, i) => {
+      const f = reducedMotion ? i % sheet.frames : Math.floor(clock.elapsedTime * 5 + i * 5) % sheet.frames;
+      m.map!.offset.set((f % sheet.cols) / sheet.cols, 1 - (Math.floor(f / sheet.cols) + 1) / sheet.rows);
+    });
+  });
+  return (
+    <group ref={ref}>
+      {banks.map((b, i) => (
+        <sprite key={i} position={[b.x, 0.3 + (i % 3) * 0.1, b.z]} scale={[b.s * 1.2, b.s * 1.2, 1]} material={mats[i]} />
       ))}
     </group>
   );
@@ -183,14 +225,27 @@ export function Erupt({ at, color, done }: { at: [number, number, number]; color
     });
     if (t >= 1 && (!reducedMotion || clock.elapsedTime - start.current > 1)) done();
   });
+  const chunk = (i: number, geo?: THREE.BufferGeometry) => (
+    <mesh key={i} geometry={geo} scale={geo ? 0.8 + (i % 3) * 0.3 : 1}>
+      {!geo && <dodecahedronGeometry args={[0.04 + (i % 3) * 0.015]} />}
+      <meshStandardMaterial color={color} roughness={1} />
+    </mesh>
+  );
+  const plain = bits.map((_, i) => chunk(i));
   return (
     <group ref={ref} position={at}>
-      {bits.map((_, i) => (
-        <mesh key={i}>
-          <dodecahedronGeometry args={[0.04 + (i % 3) * 0.015]} />
-          <meshStandardMaterial color={color} roughness={1} />
-        </mesh>
-      ))}
+      {fxUrl('fx-rocks') ? (
+        <Suspense fallback={plain}>
+          <RockChunks n={bits.length} chunk={chunk} />
+        </Suspense>
+      ) : (
+        plain
+      )}
     </group>
   );
+}
+/** The painted stone chunks (fx-rocks), one per bit of the eruption. */
+function RockChunks({ n, chunk }: { n: number; chunk: (i: number, geo?: THREE.BufferGeometry) => React.JSX.Element }) {
+  const geos = useFxGeometries('fx-rocks');
+  return <>{Array.from({ length: n }, (_, i) => chunk(i, geos[i % geos.length]))}</>;
 }

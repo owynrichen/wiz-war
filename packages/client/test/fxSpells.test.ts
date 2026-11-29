@@ -95,7 +95,7 @@ describe('spell effects in 2D, the Library and timing', () => {
     const ts = (t: Target) => targetSquare(v, t);
     expect(spells2dFor(v, ev('cast', 'thaumaturgy-gravity'), ts).map((s) => s.shape)).toEqual(['runes', 'wave']);
     expect(spells2dFor(v, ev('counter', 'conjuring-shield', { kind: 'none' }, { against: 'p1' }), ts).map((s) => s.shape)).toEqual(['runes', 'dome']);
-    expect(spells2dFor(v, ev('cast', 'mentalism-share-life', { kind: 'wizard', playerId: 'p1' }), ts)[1]).toMatchObject({ shape: 'link' });
+    expect(spells2dFor(v, ev('cast', 'mentalism-share-life', { kind: 'wizard', playerId: 'p1' }), ts)[1]).toMatchObject({ shape: 'life', variant: 'stream' });
     expect(spells2dFor(v, { seq: 2, turn: 1, type: 'move', playerId: 'p0', text: '' }, ts)).toEqual([]);
   });
   it('lists every effect in the Library with a localized name and summary, and a duration', () => {

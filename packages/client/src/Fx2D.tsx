@@ -3,9 +3,10 @@
 // Darts, a gushing jet for Waterbolt and Acid Bath) and a flash at the target, in the effect's colour. With reduced motion only the flash shows, fading
 // (styles.css). Other spells (wiz-war-txh.3-6) get a simple sign of their 3D effect: a turning rune ring, a
 // flashing dome, a spray of shards, a link between two wizards, a spreading wave, a sector's outline, or motes.
-import { useEffect, useRef, useState } from 'react';
-import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
-import { spellCues, type Anchor, type SpellEffect } from './spellFxData';
+import { useEffect, useId, useRef, useState } from 'react';
+import { artFor, artUrl, SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { RUNE_OF, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
+import { fxVariant } from './fxVariants';
 
 type Shape = 'streak' | 'jagged' | 'arc' | 'darts' | 'rings' | 'stream';
 const FX2D: Record<string, { color: string; shape: Shape }> = {
@@ -21,20 +22,138 @@ const FX2D: Record<string, { color: string; shape: Shape }> = {
 interface Sign {
   id: number;
   sign: true;
+  effect?: SpellEffect;
   shape: Shape2D;
+  variant?: string;
   size: number;
   color: string;
   a: [number, number];
   b?: [number, number];
 }
 
+/** Points along a path from `from` that bends and coils into `c` (Absorb Spell); `lane` offsets the coil. */
+function coilPoints(from: [number, number], c: [number, number], cell: number, lane = 0, jitter = 0): string {
+  const pts: string[] = [];
+  const dx = c[0] - from[0];
+  const dy = c[1] - from[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const R = Math.min(0.45 * cell, len * 0.18);
+  for (let i = 0; i <= 48; i++) {
+    const u = i / 48;
+    const w = Math.max(0, (u - 0.3) / 0.7);
+    const r = R * Math.sin(Math.PI * Math.min(1, w * 1.6)) ** 0.6 * (1 - w) ** 0.4;
+    const a = w * w * Math.PI * 8 + lane;
+    // seen from above the coil is an ellipse: across the path, and a little along it
+    const bow = Math.sin(Math.PI * u) * len * 0.12;
+    const j = jitter ? (((i * 7919 + lane * 31) % 13) / 13 - 0.5) * jitter : 0;
+    pts.push(`${(from[0] + dx * u + nx * (Math.cos(a) * r + bow + j) + (dx / len) * Math.sin(a) * r * 0.5).toFixed(1)},${(from[1] + dy * u + ny * (Math.cos(a) * r + bow + j) + (dy / len) * Math.sin(a) * r * 0.5).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+/** A gentle curve between two points bowed to one side (`bow` in fractions of its length). */
+function bowed(a: [number, number], b: [number, number], bow: number) {
+  const m: [number, number] = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * bow, (a[1] + b[1]) / 2 + (b[0] - a[0]) * bow];
+  return `M${a.join(',')}Q${m.join(',')} ${b.join(',')}`;
+}
+
+/** Share Life on the 2D board: red-gold essence flowing between the wizards, both hearts beating. */
+function LifeView({ s, cell }: { s: Sign; cell: number }) {
+  const [a, b] = [s.a, s.b!];
+  const v = s.variant ?? 'stream';
+  const fwd = bowed(a, b, -0.12);
+  const rev = bowed(b, a, v === 'braid' ? -0.12 : 0.12);
+  return (
+    <g className={`fx2d fx2d-sign fx2d-life fx2d-v-${v}`} pointerEvents="none" aria-hidden="true">
+      {v === 'stream' && (
+        <>
+          <path className="fx2d-life-band" pathLength={1} d={fwd} />
+          <path className="fx2d-life-flow" pathLength={1} d={fwd} />
+          <path className="fx2d-life-flow fx2d-life-back" pathLength={1} d={bowed(b, a, 0.12)} />
+        </>
+      )}
+      {v === 'hearts' && (
+        <>
+          <path className="fx2d-life-band fx2d-life-faint" pathLength={1} d={fwd} />
+          <path className="fx2d-life-dots" pathLength={1} d={fwd} />
+          <path className="fx2d-life-dots fx2d-life-back" pathLength={1} d={bowed(b, a, 0.12)} />
+        </>
+      )}
+      {v === 'braid' && (
+        <>
+          <path className="fx2d-life-strand" pathLength={1} d={fwd} />
+          <path className="fx2d-life-strand fx2d-life-back" pathLength={1} d={rev} />
+        </>
+      )}
+      <circle className="fx2d-heart" cx={a[0]} cy={a[1]} r={cell * 0.22} />
+      <circle className="fx2d-heart fx2d-heart-b" cx={b[0]} cy={b[1]} r={cell * 0.22} />
+    </g>
+  );
+}
+
+/** Absorb Spell on the 2D board: the spell bends and coils into the card the wizard holds up, and flashes. */
+function AbsorbView({ s, cell }: { s: Sign; cell: number }) {
+  const [a, b] = [s.a, s.b!];
+  const v = s.variant ?? 'whirlpool';
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const c: [number, number] = [a[0] + ((b[0] - a[0]) / len) * cell * 0.3, a[1] + ((b[1] - a[1]) / len) * cell * 0.3];
+  const w = cell * 0.16;
+  return (
+    <g className={`fx2d fx2d-sign fx2d-absorb fx2d-v-${v}`} style={{ color: s.color }} pointerEvents="none" aria-hidden="true">
+      {v === 'whirlpool' && (
+        <>
+          <polyline className="fx2d-absorb-jet" pathLength={1} points={coilPoints(b, c, cell)} />
+          <polyline className="fx2d-absorb-core" pathLength={1} points={coilPoints(b, c, cell)} />
+        </>
+      )}
+      {v === 'bolt' && <polyline className="fx2d-absorb-bolt" points={coilPoints(b, c, cell, 0, cell * 0.08)} />}
+      {v === 'funnel' && [0, 2.1, 4.2].map((l) => <polyline key={l} className="fx2d-absorb-streak" pathLength={1} points={coilPoints(b, c, cell, l)} style={{ animationDelay: `${l * 0.03}s` }} />)}
+      {v === 'funnel' && <circle className="fx2d-absorb-ring" cx={c[0]} cy={c[1]} r={cell * 0.35} />}
+      <rect className="fx2d-absorb-card" x={c[0] - w / 2} y={c[1] - w * 0.7} width={w} height={w * 1.4} rx={2} />
+      <circle className="fx2d-hit fx2d-absorb-flash" cx={c[0]} cy={c[1]} r={cell * 0.3} />
+    </g>
+  );
+}
+
+/** One cell of a painted effects sheet (4 x 4 cells of 256 px, light on black), tinted with the current
+ * colour: the cell is a luminance mask over a filled square. */
+function PaintedCell({ id, cell, x, y, r, className }: { id: string; cell: number; x: number; y: number; r: number; className: string }) {
+  const mask = `fx2d-mask-${useId().replace(/:/g, '')}`;
+  const a = artFor('fx', id);
+  if (!a?.image) return null;
+  const box = { x: x - r, y: y - r, width: 2 * r, height: 2 * r };
+  return (
+    <g className={className}>
+      <mask id={mask} maskUnits="userSpaceOnUse" {...box}>
+        <svg {...box} viewBox={`${(cell % 4) * 256} ${Math.floor(cell / 4) * 256} 256 256`}>
+          <image href={artUrl(a.image, a)} width={1024} height={1024} />
+        </svg>
+      </mask>
+      <rect {...box} fill="currentColor" mask={`url(#${mask})`} />
+    </g>
+  );
+}
+const hasArt = (id: string) => !!artFor('fx', id)?.image;
+
 function SignView({ s, cell }: { s: Sign; cell: number }) {
+  if (s.shape === 'life' && s.b) return <LifeView s={s} cell={cell} />;
+  if (s.shape === 'absorb' && s.b) return <AbsorbView s={s} cell={cell} />;
   const r = s.size * cell;
   const [x, y] = s.a;
   const style = { color: s.color };
   const n = s.shape === 'motes' ? 6 : 8;
+  // painted rune circles and the Psychic Storm's vortex, when they have art
+  if (s.shape === 'runes' && hasArt('fx-runes'))
+    return (
+      <g className={`fx2d fx2d-sign fx2d-${s.shape}`} style={style} pointerEvents="none" aria-hidden="true">
+        <PaintedCell id="fx-runes" cell={(s.effect && RUNE_OF[s.effect]) ?? schoolCell(s.color)} x={x} y={y} r={r * 1.15} className="fx2d-painted fx2d-painted-turn" />
+      </g>
+    );
   return (
     <g className={`fx2d fx2d-sign fx2d-${s.shape}`} style={style} pointerEvents="none" aria-hidden="true">
+      {s.effect === 'psychic-storm' && hasArt('fx-vortex') && <PaintedCell id="fx-vortex" cell={0} x={x} y={y} r={r} className="fx2d-painted fx2d-painted-spin" />}
       {(s.shape === 'runes' || s.shape === 'dome' || s.shape === 'wave') && <circle className="fx2d-sign-ring" cx={x} cy={y} r={r} />}
       {s.shape === 'square' && <rect className="fx2d-sign-ring" x={x - r} y={y - r} width={r * 2} height={r * 2} />}
       {s.shape === 'link' && s.b && <line className="fx2d-sign-link" x1={x} y1={y} x2={s.b[0]} y2={s.b[1]} />}
@@ -59,7 +178,7 @@ interface Shot {
   b: [number, number];
 }
 
-export type Shape2D = 'runes' | 'dome' | 'shards' | 'link' | 'wave' | 'square' | 'motes';
+export type Shape2D = 'runes' | 'dome' | 'shards' | 'link' | 'wave' | 'square' | 'motes' | 'life' | 'absorb';
 /** Each spell effect's 2D sign, and its size in squares. */
 const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
   cast: ['runes', 0.4],
@@ -69,7 +188,7 @@ const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
   ward: ['runes', 0.55],
   negate: ['shards', 0.45],
   'anti-anti': ['shards', 0.55],
-  absorb: ['link', 0],
+  absorb: ['absorb', 0],
   backlash: ['link', 0],
   dispel: ['runes', 0.5],
   shatter: ['shards', 0.45],
@@ -86,7 +205,7 @@ const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
   disease: ['motes', 0.35],
   'slow-death': ['motes', 0.35],
   'pain-link': ['link', 0.4],
-  'share-life': ['link', 0],
+  'share-life': ['life', 0],
   'dust-cloud': ['wave', 0.6],
   fog: ['wave', 3],
   flood: ['wave', 3.5],
@@ -113,7 +232,7 @@ const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
 
 /** The 2D spell signs for an event: [effect, shape, size in squares, colour, centre, second point] in board
  * squares (centres are fractional: a sector's middle, a wall's edge). */
-export function spells2dFor(view: GameView, ev: GameView['log'][number], targetSquare: (t: Target) => Pos | null): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number] }[] {
+export function spells2dFor(view: GameView, ev: GameView['log'][number], targetSquare: (t: Target) => Pos | null): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number]; variant?: string }[] {
   const where = (a: Anchor): [number, number] | null => {
     if ('player' in a) {
       const p = view.players.find((x) => x.id === a.player)?.pos;
@@ -131,8 +250,10 @@ export function spells2dFor(view: GameView, ev: GameView['log'][number], targetS
     const a = where(c.at);
     const b = c.to ? where(c.to) : null;
     const [shape, size] = SPELL_2D[c.effect];
-    if (!a || (shape === 'link' && !b)) return shape === 'link' && a ? [{ effect: c.effect, shape: 'runes' as const, size: 0.4, color: c.color, a }] : [];
-    return [{ effect: c.effect, shape, size, color: c.color, a, ...(b ? { b } : {}) }];
+    const two = shape === 'link' || shape === 'life' || shape === 'absorb';
+    if (!a || (two && !b)) return two && a ? [{ effect: c.effect, shape: 'runes' as const, size: 0.4, color: c.color, a }] : [];
+    const variant = fxVariant(c.effect);
+    return [{ effect: c.effect, shape, size, color: c.color, a, ...(b ? { b } : {}), ...(variant ? { variant } : {}) }];
   });
 }
 
@@ -204,12 +325,12 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
     for (const e of fresh) {
       const hit = fx2dFor(view, e, targetSquare);
       if (hit) add.push({ id: ++counter.current, ...FX2D[hit[0]], a: centre(hit[1]), b: centre(hit[2]) });
-      for (const g of spells2dFor(view, e, targetSquare)) add.push({ id: ++counter.current, sign: true, shape: g.shape, size: g.size, color: g.color, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
+      for (const g of spells2dFor(view, e, targetSquare)) add.push({ id: ++counter.current, sign: true, effect: g.effect, shape: g.shape, size: g.size, color: g.color, variant: g.variant, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
     }
     if (!add.length) return;
     setShots((cur) => [...cur, ...add]);
     const ids = new Set(add.map((s) => s.id));
-    timers.current.push(setTimeout(() => setShots((cur) => cur.filter((s) => !ids.has(s.id))), 1300));
+    timers.current.push(setTimeout(() => setShots((cur) => cur.filter((s) => !ids.has(s.id))), 2000));
   }, [view, cell, targetSquare]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   return (

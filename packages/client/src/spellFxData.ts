@@ -189,6 +189,14 @@ export const spellForLibrary = (id: string): SpellEffect | undefined => SPELL_EF
 /** These spread over a wide area (shrunk to fit the Library's stage). */
 export const AREA: SpellEffect[] = ['psychic-storm', 'globe-of-pain', 'gravity', 'fog', 'flood', 'rotate-sector'];
 
+/** The painted rune circles (fx-runes, tools/blender/fx_spells.py): one per school, and one per use. */
+export const RUNE = { cast: 0, ward: 8, seal: 9, dispel: 10, trap: 11, meditate: 12, mark: 13, gravity: 14, decay: 15 } as const;
+const SCHOOL_CELL: Record<string, number> = { '#ff8a3d': 1, '#c77dff': 2, '#7cd67c': 3, '#4fc3f7': 4, '#ffd54f': 5, '#4dd0b0': 6, '#eceff1': 7, '#f3c96b': 7 };
+/** The rune circle a school casts with (by the school's colour). */
+export const schoolCell = (color: string) => SCHOOL_CELL[color.toLowerCase()] ?? RUNE.cast;
+/** The rune circle an effect's 2D sign shows. */
+export const RUNE_OF: Partial<Record<SpellEffect, number>> = { mark: RUNE.mark, ward: RUNE.ward, dispel: RUNE.dispel, meditate: RUNE.meditate, 'seal-door': RUNE.seal, 'trap-set': RUNE.trap, 'slow-death': RUNE.decay, gravity: RUNE.gravity, 'pain-link': RUNE.mark };
+
 export const colorOf = (effect: SpellEffect, school: string | undefined) => COLOR[effect] ?? SCHOOL_FX[school ?? ''] ?? '#f3c96b';
 
 /** The location of a dispelled effect: whatever it was laid on. */

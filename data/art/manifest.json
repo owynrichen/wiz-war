@@ -2823,6 +2823,176 @@
       "rev": "188a52c052"
     },
     {
+      "id": "fx-runes",
+      "kind": "fx",
+      "image": "assets/fx/fx-runes.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "bc2b2de941"
+    },
+    {
+      "id": "fx-hex",
+      "kind": "fx",
+      "image": "assets/fx/fx-hex.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1ecba072f8"
+    },
+    {
+      "id": "fx-shatter",
+      "kind": "fx",
+      "image": "assets/fx/fx-shatter.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8acdda47e6"
+    },
+    {
+      "id": "fx-shard",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-shard.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ebdd802cd0"
+    },
+    {
+      "id": "fx-vortex",
+      "kind": "fx",
+      "image": "assets/fx/fx-vortex.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "35f8bdc79c"
+    },
+    {
+      "id": "fx-fog",
+      "kind": "fx",
+      "image": "assets/fx/fx-fog.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "55a9bec90d"
+    },
+    {
+      "id": "fx-wave",
+      "kind": "fx",
+      "image": "assets/fx/fx-wave.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2f26295092"
+    },
+    {
+      "id": "fx-rocks",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-rocks.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e2c1c9a2f7"
+    },
+    {
+      "id": "fx-coin",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-coin.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "07890ad9a5"
+    },
+    {
+      "id": "fx-feather",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-feather.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "51ddf16fd0"
+    },
+    {
+      "id": "fx-link",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-link.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2d09f9c438"
+    },
+    {
+      "id": "fx-ghost",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-ghost.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "833493c1c2"
+    },
+    {
+      "id": "fx-vines",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-vines.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "10a113e1b6"
+    },
+    {
+      "id": "fx-gravity",
+      "kind": "fx",
+      "image": "assets/fx/fx-gravity.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "08e3de2f61"
+    },
+    {
+      "id": "fx-glue",
+      "kind": "fx",
+      "image": "assets/fx/fx-glue.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d19c718f1b"
+    },
+    {
+      "id": "fx-wind",
+      "kind": "fx",
+      "image": "assets/fx/fx-wind.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e8b41220bd"
+    },
+    {
+      "id": "fx-door",
+      "kind": "fx",
+      "image": "assets/fx/fx-door.webp",
+      "model": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f89aaeed53"
+    },
+    {
       "id": "around-the-corner",
       "kind": "illustration",
       "image": "assets/cards/illustrations/around-the-corner.webp",

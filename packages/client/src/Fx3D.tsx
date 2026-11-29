@@ -61,6 +61,44 @@ export function CameraShake() {
   return null;
 }
 
+// ---------------------------------------------------------------------------------------- light flashes
+
+const flashes: { pos: THREE.Vector3; color: THREE.Color; peak: number; start: number; secs: number }[] = [];
+/** Light up the board around `at` for a moment (an impact): `peak` intensity, dying away over `secs`. Drawn by
+ * two lights kept in the scene (FxFlash), so flashes never change the light count (which would recompile every
+ * material). Skipped with reduced motion or low power. */
+export function flash(at: [number, number, number] | THREE.Vector3, color: string, peak = 10, secs = 0.35) {
+  if (reducedMotion || fxQuality.low) return;
+  const pos = Array.isArray(at) ? new THREE.Vector3(...at) : at.clone();
+  flashes.push({ pos: pos.add(new THREE.Vector3(0, 0.3, 0)), color: new THREE.Color(color), peak, start: performance.now() / 1000, secs: secs * FX_SLOW });
+}
+
+/** The lights that draw flashes; mount once inside the canvas. */
+export function FxFlash() {
+  const a = useRef<THREE.PointLight>(null);
+  const b = useRef<THREE.PointLight>(null);
+  useFrame(() => {
+    const now = performance.now() / 1000;
+    for (let i = flashes.length - 1; i >= 0; i--) if (now - flashes[i].start > flashes[i].secs) flashes.splice(i, 1);
+    const live = flashes.map((f) => ({ f, k: f.peak * Math.exp((-(now - f.start) / f.secs) * 4) })).sort((x, y) => y.k - x.k);
+    [a.current, b.current].forEach((l, i) => {
+      if (!l) return;
+      const it = live[i];
+      l.intensity = it ? it.k : 0;
+      if (it) {
+        l.position.copy(it.f.pos);
+        l.color.copy(it.f.color);
+      }
+    });
+  });
+  return (
+    <>
+      <pointLight ref={a} intensity={0} distance={4} decay={1.6} />
+      <pointLight ref={b} intensity={0} distance={4} decay={1.6} />
+    </>
+  );
+}
+
 // ---------------------------------------------------------------------------------------- flipbook sprites
 
 /** A painted flipbook sheet: frames in a grid, read left to right, top to bottom. */
@@ -312,13 +350,27 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
   );
 }
 
+/** The meshes of an effects model (fx-shard, fx-rocks), each with its node transform baked in (the optimised
+ * files keep geometry quantised and scale it back on the node). Suspends while loading. */
+export function useFxGeometries(id: string): THREE.BufferGeometry[] {
+  const scene = useGLTF(fxUrl(id)!, false, true).scene;
+  return useMemo(() => {
+    const out: THREE.BufferGeometry[] = [];
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) out.push((o as THREE.Mesh).geometry.clone().applyMatrix4(o.matrixWorld));
+    });
+    return out;
+  }, [scene]);
+}
+
 /** Starts loading the fire effects' assets, so the first fireball doesn't wait for them. */
 export function preloadFx() {
-  for (const id of ['fx-fire-burst', 'fx-smoke-puff', 'fx-splash', 'fx-water-stream', 'fx-lightning', 'fx-shockwave']) {
+  for (const id of ['fx-fire-burst', 'fx-smoke-puff', 'fx-splash', 'fx-water-stream', 'fx-lightning', 'fx-shockwave', 'fx-runes', 'fx-hex', 'fx-shatter', 'fx-vortex', 'fx-fog', 'fx-wave', 'fx-gravity', 'fx-glue', 'fx-wind', 'fx-door']) {
     const u = fxUrl(id);
     if (u) useLoader.preload(THREE.TextureLoader, u);
   }
-  for (const id of ['fx-fireball', 'fx-fire-dart', 'fx-flask']) {
+  for (const id of ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines']) {
     const m = fxUrl(id);
     if (m) useGLTF.preload(m, false, true);
   }

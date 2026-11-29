@@ -1350,6 +1350,255 @@ label.file input {
   }
 }
 
+/* painted rune circles and the vortex on the 2D board (fx-runes, fx-vortex), turning as they fade */
+.fx2d-painted {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  mix-blend-mode: screen;
+  animation: fx2d-sign-turn 1.1s ease-out forwards;
+}
+.fx2d-painted-spin {
+  animation: fx2d-painted-spin 1.6s ease-out forwards;
+}
+@keyframes fx2d-painted-spin {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(-240deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx2d-painted,
+  .fx2d-painted-spin {
+    animation: fx2d-fade 1s ease-out forwards;
+  }
+}
+
+/* Share Life (wiz-war-txh.9.15): red-gold essence flowing between two wizards, both hearts beating */
+.fx2d-life path {
+  fill: none;
+  stroke-linecap: round;
+}
+.fx2d-life .fx2d-life-band {
+  stroke: #ff4d5e;
+  stroke-width: 9;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 5px #ff4d5e);
+  animation: fx2d-life-gush 1.8s ease-out forwards;
+}
+.fx2d-life .fx2d-life-faint {
+  stroke-width: 3;
+  opacity: 0.4;
+}
+.fx2d-life .fx2d-life-flow,
+.fx2d-life .fx2d-life-dots,
+.fx2d-life .fx2d-life-strand {
+  stroke: #ffd36b;
+  stroke-width: 3;
+  stroke-dasharray: 0.06 0.08;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px #ffd36b);
+  animation: fx2d-life-flow 1.8s linear forwards;
+}
+.fx2d-life .fx2d-life-dots {
+  stroke-width: 7;
+  stroke-dasharray: 0.001 0.12;
+}
+.fx2d-life .fx2d-life-strand {
+  stroke: #ff4d5e;
+  stroke-width: 4;
+  stroke-dasharray: 0.12 0.04;
+  filter: drop-shadow(0 0 3px #ff4d5e);
+}
+.fx2d-life .fx2d-life-back {
+  stroke: #ffd36b;
+}
+.fx2d-life .fx2d-heart {
+  fill: #ff4d5e;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px #ff4d5e);
+  animation: fx2d-heartbeat 0.44s ease-out 4 forwards;
+}
+.fx2d-life .fx2d-heart-b {
+  fill: #ffd36b;
+  filter: drop-shadow(0 0 6px #ffd36b);
+  animation-delay: 0.5s;
+}
+@keyframes fx2d-life-gush {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  25%,
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 0.75;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0.2;
+  }
+}
+@keyframes fx2d-life-flow {
+  0%,
+  10% {
+    opacity: 0;
+  }
+  25%,
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -1.2;
+    opacity: 0;
+  }
+}
+@keyframes fx2d-heartbeat {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.4);
+  }
+  12% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+  45% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+/* Absorb Spell: the spell bends and coils into the held card, which flashes as it swallows it */
+.fx2d-absorb polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fx2d-absorb .fx2d-absorb-jet,
+.fx2d-absorb .fx2d-absorb-streak {
+  stroke-width: 6;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: fx2d-absorb-in 1.3s ease-in forwards;
+}
+.fx2d-absorb .fx2d-absorb-streak {
+  stroke-width: 2;
+}
+.fx2d-absorb .fx2d-absorb-core {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 0.05 0.06;
+  opacity: 0;
+  animation: fx2d-life-flow 1.3s linear forwards;
+}
+.fx2d-absorb .fx2d-absorb-bolt {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 5px currentColor);
+  opacity: 0;
+  animation: fx2d-absorb-bolt 1.1s steps(8) forwards;
+}
+.fx2d-absorb .fx2d-absorb-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx2d-absorb-ring 0.35s linear 0.2s 3;
+}
+.fx2d-absorb .fx2d-absorb-card {
+  fill: #2b1d3a;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: fx2d-absorb-card 1.6s ease-out forwards;
+}
+.fx2d-absorb .fx2d-absorb-flash {
+  animation-delay: 1s;
+}
+@keyframes fx2d-absorb-in {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes fx2d-absorb-bolt {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  45%,
+  70% {
+    opacity: 1;
+  }
+  30%,
+  60% {
+    opacity: 0.4;
+  }
+}
+@keyframes fx2d-absorb-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+@keyframes fx2d-absorb-card {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx2d-life path,
+  .fx2d-absorb polyline,
+  .fx2d-life .fx2d-heart,
+  .fx2d-absorb .fx2d-absorb-ring {
+    animation: fx2d-fade 1.2s ease-out forwards;
+    stroke-dasharray: none;
+  }
+}
+
 /* a large readable copy of a hovered, focused or selected hand card, over everything (wiz-war-3e3.13) */
 .card-zoom {
   position: fixed;

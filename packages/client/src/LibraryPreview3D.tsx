@@ -10,12 +10,13 @@ import { CROP, sampleEvent, sampleView } from './libraryFx2d';
 import { modelUrl, Model } from './Model3D';
 import { Chest, StandInAnimator, TrapReveal, TrapStandIn } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
-import { DustCloud, FlameSheet } from './Spells3D';
+import { DustCloud, FlameSheet, Fog } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
 import { TableProp } from './TableDressing';
-import { CameraShake, fxUrl } from './Fx3D';
+import { CameraShake, FxFlash, fxUrl } from './Fx3D';
 import { hasProjectileArt, PROJECTILES } from './fxArt';
 import { AREA, colorOf, ON_EDGE, spellForLibrary, TWO_POINT } from './spellFxData';
+import { FX_VARIANTS, fxVariant, setFxVariant } from './fxVariants';
 import { DEFLECT, HEAL, HIT, SOUL, STUN, TELEPORT, TRAP } from './FeedbackFx';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
@@ -119,7 +120,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
 }
 
 /** A sample of each effect, cast from the left of the stage to the right. */
-function sampleFx(effect: string, id: number): Fx[] {
+function sampleFx(effect: string, id: number, variant?: string): Fx[] {
   const from: [number, number, number] = [-1, 0.45, 0];
   const to: [number, number, number] = [1, 0.45, 0];
   const projectile = PROJECTILES.find((e) => e === effect);
@@ -128,7 +129,7 @@ function sampleFx(effect: string, id: number): Fx[] {
   if (spell) {
     const color = colorOf(spell, 'Conjuring');
     const at: [number, number, number] = TWO_POINT.includes(spell) ? from : ON_EDGE.includes(spell) ? [0, 0.05, 0] : spell === 'rotate-sector' ? [0, 0.05, 0] : [0, 0.45, 0];
-    const fx: Fx = { id, kind: 'spell', effect: spell, color, at, ...(TWO_POINT.includes(spell) ? { to } : {}), ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}), ...(AREA.includes(spell) ? { scale: 0.45 } : {}), ...(spell === 'rotate-sector' ? { size: 2 } : {}) };
+    const fx: Fx = { id, kind: 'spell', effect: spell, color, at, ...(TWO_POINT.includes(spell) ? { to } : {}), ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}), ...(AREA.includes(spell) ? { scale: 0.45 } : {}), ...(spell === 'rotate-sector' ? { size: 2 } : {}), ...(variant ? { variant } : {}) };
     const rocks: Fx[] = effect === 'erupt-earth' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.05, 0], color: '#7a5a3a' }] : effect === 'erupt-debris' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }] : [];
     return [fx, ...rocks];
   }
@@ -194,13 +195,8 @@ function Lasting({ effect }: { effect: string }) {
   if (effect === 'dust-cloud') return <DustCloud />;
   if (effect === 'fog')
     return (
-      <group>
-        {[-0.8, 0, 0.8].map((x, i) => (
-          <mesh key={x} position={[x, 0.35 + i * 0.05, 0]}>
-            <sphereGeometry args={[0.5, 16, 12]} />
-            <meshStandardMaterial color="#dfe6ee" transparent opacity={0.35} depthWrite={false} />
-          </mesh>
-        ))}
+      <group position={[-1.5, 0, -1.5]} scale={0.6}>
+        <Fog width={5} height={5} />
       </group>
     );
   if (effect === 'flood')
@@ -268,17 +264,26 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const effect = preview.type === 'effect' ? preview.effect : null;
   const spec2d = isPiece ? topDownSpec(preview.piece, { tint: colorHex(color), parts: lookParts(look), portal, cracks, clip, chest }) : null;
   const [on2d, setOn2d] = useState(false);
-  const replay = () => {
+  const spell = effect ? spellForLibrary(effect) : undefined;
+  const variants = spell ? FX_VARIANTS[spell] : undefined;
+  const [variant, setVariant] = useState(() => (spell ? fxVariant(spell) : undefined));
+  const replay = (v = variant) => {
     if (!effect) return;
     setShot((n) => n + 1);
-    setFxs(sampleFx(effect, shot + 1));
+    setFxs(sampleFx(effect, shot + 1, v));
+  };
+  const pick = (v: string) => {
+    if (!spell) return;
+    setFxVariant(spell, v);
+    setVariant(v);
+    replay(v);
   };
   return (
     <div>
       <div className={effect && sampleEvent(effect, 1) ? 'library-fx-pair' : undefined}>
       <figure className="library-fx-panel">
       <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
-        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1)); setOn2d(true); } }}>
+        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1, variant)); setOn2d(true); } }}>
           <color attach="background" args={['#15100c']} />
           <Lighting cx={0} cz={0} shadows />
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, -0.001, 0]}>
@@ -292,6 +297,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           ))}
           <OrbitControls target={[0, 0.35, 0]} autoRotate={!reducedMotion && !effect} autoRotateSpeed={1.2} minDistance={1.2} maxDistance={6} />
           <CameraShake />
+          <FxFlash />
         </Canvas>
       </div>
       {effect && sampleEvent(effect, 1) && <figcaption className="small muted">{t('library.preview.3d')}</figcaption>}
@@ -394,8 +400,17 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           ))}
         </div>
       )}
+      {spell && variants && (
+        <div className="row" role="group" aria-label={t('preview.fxVariant')}>
+          {variants.map((v) => (
+            <button key={v} className={`chip ${variant === v ? 'on' : ''}`} aria-pressed={variant === v} onClick={() => pick(v)} title={t(`preview.fxVariant.${spell}.${v}.hint`)}>
+              {t(`preview.fxVariant.${spell}.${v}`)}
+            </button>
+          ))}
+        </div>
+      )}
       {effect && sampleFx(effect, 0).length > 0 && (
-        <button className="primary" onClick={replay}>
+        <button className="primary" onClick={() => replay()}>
           {t('preview.playEffect')}
         </button>
       )}

@@ -13,7 +13,7 @@ import { Model, modelUrl, preloadModels } from './Model3D';
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
-import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
+import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
 import { SpellView, type SpellFx } from './SpellFx';
@@ -1607,6 +1607,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
         {!pinned && <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />}
         <CameraShake />
+        <FxFlash />
         <color attach="background" args={['#120d09']} />
         <fog attach="fog" args={['#120d09', 26, 48]} />
         <Lighting cx={cx} cz={cz} shadows={!low} />
