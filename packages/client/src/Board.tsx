@@ -346,6 +346,9 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop }: Pro
               fallback={
                 o.kind === 'stone-block' ? (
                   <rect x={cx - 24} y={cy - 24} width={48} height={48} rx={4} fill="#6d6d6d" stroke="#333" strokeWidth={3} />
+                ) : o.kind === 'dust-cloud' && tokenUrl('dust-cloud') ? (
+                  // the painted dust cloud, from the same smoke art as the 3D effect
+                  <image href={tokenUrl('dust-cloud')!} x={cx - CELL * 0.48} y={cy - CELL * 0.4} width={CELL * 0.96} height={CELL * 0.8} />
                 ) : o.kind === 'item' ? (
                   <circle cx={cx - 16} cy={cy + 16} r={9} fill="#d9b44a" stroke="#5c4310" strokeWidth={2} />
                 ) : (

@@ -1803,11 +1803,11 @@
     {
       "id": "dust-cloud",
       "kind": "token",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
+      "image": "assets/tokens/dust-cloud.webp",
+      "source": "original",
+      "status": "in-review",
       "approval": null,
-      "from": "dust-cloud"
+      "rev": "f41ea9d2d8"
     },
     {
       "id": "tacks",
@@ -2142,15 +2142,6 @@
         "notes": "Brass-headed tacks strewn over the square (wiz-war-8ew.6)."
       },
       "rev": "df70e313e1"
-    },
-    {
-      "id": "dust-cloud",
-      "kind": "model",
-      "image": null,
-      "model": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
     },
     {
       "id": "wall",

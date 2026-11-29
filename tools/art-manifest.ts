@@ -44,7 +44,7 @@ for (const s of sectors) add({ id: s.id, kind: 'board', image: s.image, source: 
 export const TOKEN_MODEL: Record<string, string> = {
   wizard: 'wizard', 'form-big-man': 'form-big-man', 'form-golem': 'form-golem', 'form-werewolf': 'form-werewolf',
   'form-slime': 'form-slime', 'form-gnome': 'form-gnome', 'form-mist': 'form-mist', treasure: 'treasure',
-  rosebush: 'rosebush', thornbush: 'thornbush', 'stone-block': 'stone-block', 'dust-cloud': 'dust-cloud', tacks: 'tacks',
+  rosebush: 'rosebush', thornbush: 'thornbush', 'stone-block': 'stone-block', tacks: 'tacks',
   trap: 'trap', 'dropped-item': 'dropped-item', 'created-wall': 'created-wall', 'destroyed-wall': 'rubble', 'sealed-door': 'door',
 };
 const TOKENS = [
@@ -65,7 +65,9 @@ for (const e of fresh) {
 export const TRAP_CARDS = ['booby-trap'];
 export const MODELS = [
   'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
-  'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks', 'dust-cloud',
+  // (no 'dust-cloud': the 3D dust cloud is drawn by its effect, from the approved fx-smoke-puff sheet; its 2D token is
+  // a painted image, assets/tokens/dust-cloud.webp)
+  'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks',
   'wall', 'wall-cracked', 'wall-broken', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
   // table dressing (wiz-war-8ew.40, tools/blender/table_props.py)
   'prop-candle', 'prop-coins', 'prop-book', 'prop-gems', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-marker',
