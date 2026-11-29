@@ -251,7 +251,12 @@ export function libraryEntries(): LibEntry[] {
       name: t(`library.entry.table.${p.id}`),
       group: t(p.model ? 'library.group.table' : 'library.group.tokens'),
       summary: t(`library.summary.table.${p.id}`),
-      preview: p.model ? { type: 'piece', piece: p.id, model: p.model } : { type: 'piece', piece: p.id },
+      // a painted 2D token shows its image; modelled pieces (and tokens not painted yet) their 3D preview
+      preview: p.model
+        ? { type: 'piece', piece: p.id, model: p.model }
+        : p.token && artFor('token', p.token)?.image
+          ? { type: 'image', src: `/${artFor('token', p.token)!.image}` }
+          : { type: 'piece', piece: p.id },
       art: arts([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined]),
       data: { piece: p.id },
       related: [],
