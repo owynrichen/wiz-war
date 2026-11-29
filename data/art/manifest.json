@@ -2597,8 +2597,13 @@
       "image": "assets/fx/fx-splash.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Projectile effects (Waterbolt jet, splash, Acid Bath, Lightning Bolt) approved after revision (wiz-war-txh.2)."
+      },
       "rev": "3f276ea159"
     },
     {
@@ -2607,8 +2612,13 @@
       "image": "assets/fx/fx-water-stream.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Projectile effects (Waterbolt jet, splash, Acid Bath, Lightning Bolt) approved after revision (wiz-war-txh.2)."
+      },
       "rev": "c4c23e9df3"
     },
     {
@@ -2617,8 +2627,13 @@
       "image": null,
       "model": "assets/fx/fx-flask.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Projectile effects (Waterbolt jet, splash, Acid Bath, Lightning Bolt) approved after revision (wiz-war-txh.2)."
+      },
       "rev": "ef954d0c8e"
     },
     {
@@ -2627,8 +2642,13 @@
       "image": "assets/fx/fx-lightning.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Projectile effects (Waterbolt jet, splash, Acid Bath, Lightning Bolt) approved after revision (wiz-war-txh.2)."
+      },
       "rev": "47b9c8229f"
     },
     {
