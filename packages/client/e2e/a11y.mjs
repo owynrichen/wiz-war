@@ -71,7 +71,11 @@ async function journey(viewport, label, view = '2d') {
     await page.waitForTimeout(500);
   }
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-turn.png` });
-  await endBtn.waitFor({ timeout: 10000 });
+  // under parallel software-WebGL load an AI turn can outlast the loop above: wait out the rest of the window
+  await endBtn.waitFor({ timeout: Math.max(10000, deadline - Date.now()) }).catch(async (e) => {
+    if (out) await page.screenshot({ path: `${out}/a11y-${label}-no-turn.png` });
+    throw new Error(`${label}: our turn never came (${e.message.split('\n')[0]})`);
+  });
   await audit(page, `${label} game`);
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-game.png` });
   const usable = page.locator('.hand .card.usable');

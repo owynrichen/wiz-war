@@ -12,6 +12,7 @@ import { TRAP_FACE } from './modelPrep';
 import { DustCloud, FlameSheet } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
 import { CameraShake, fxUrl } from './Fx3D';
+import { DEFLECT, HEAL, HIT, SOUL, STUN, TELEPORT, TRAP } from './FeedbackFx';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
@@ -132,9 +133,25 @@ function sampleFx(effect: string, id: number): Fx[] {
     case 'erupt-debris':
       return [{ id, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }];
     case 'damage':
-      return [{ id, kind: 'number', at: [0, 0.9, 0], text: '−3' }];
+      return [{ id: id * 10 + 1, kind: 'burst', at: [0, 0.45, 0], color: HIT, style: 'sparks' }, { id, kind: 'number', at: [0, 0.9, 0], text: '−3' }];
     case 'death':
-      return [{ id, kind: 'pillar', at: [0, 0.45, 0], color: '#e53935' }];
+      return [{ id, kind: 'burst', at: [0, 0.3, 0], color: SOUL, style: 'wisp' }];
+    case 'heal':
+      return [{ id, kind: 'burst', at: [0, 0.2, 0], color: HEAL, style: 'sparkles' }, { id: id * 10 + 1, kind: 'number', at: [0, 0.9, 0], text: '+2', color: HEAL }];
+    case 'stun':
+      return [{ id, kind: 'burst', at: [0, 0.45, 0], color: STUN, style: 'stars' }];
+    case 'deflect':
+      return [{ id, kind: 'burst', at: [0, 0.45, 0], color: DEFLECT, style: 'deflect' }];
+    case 'teleport':
+      return [{ id, kind: 'burst', at: from, color: TELEPORT, style: 'implode' }, { id: id * 10 + 1, kind: 'burst', at: to, color: TELEPORT, style: 'burst', delay: 0.45 }];
+    case 'transform':
+      return [{ id, kind: 'burst', at: [0, 0.45, 0], color: '#7cd67c', style: 'morph' }];
+    case 'item-use':
+      return [{ id, kind: 'burst', at: [0, 0.45, 0], color: '#3ddc84', style: 'pulse' }];
+    case 'throw':
+      return [{ id, kind: 'bolt', from, to, color: '#a1887f', size: 0.08 }, { id: id * 10 + 1, kind: 'burst', at: to, color: HIT, style: 'sparks', delay: 0.5 }];
+    case 'trap-sprung':
+      return [{ id, kind: 'burst', at: [0, 0.2, 0], color: TRAP, style: 'burst' }, { id: id * 10 + 1, kind: 'burst', at: [0, 0.1, 0], color: '#8a8580', style: 'smoke', delay: 0.15 }];
     case 'school-ring':
       return [{ id, kind: 'ring', at: [0, 0.05, 0], color: '#4fc3f7', radius: 0.7 }];
     default:

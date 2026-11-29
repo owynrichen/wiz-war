@@ -12,6 +12,7 @@ import { cardDrag } from './cardDrag';
 import { Model, modelUrl, preloadModels } from './Model3D';
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
+import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
 import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
@@ -541,6 +542,7 @@ function Wizard({
           </group>
         )}
       </group>
+      {carriedModel && <TreasureGlow color={carriedModel.tint} radius={0.3} light={false} />}
       {active && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[0.3, 0.34, 40]} />
@@ -592,6 +594,73 @@ function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highl
   );
 }
 
+let glowTex: THREE.Texture | null = null;
+/** One shared soft radial texture for the treasure glow pools. */
+function treasureGlowTexture() {
+  if (glowTex || typeof document === 'undefined') return glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.45)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  glowTex = new THREE.CanvasTexture(c);
+  return glowTex;
+}
+
+/** A soft pool of the owner's colour under a treasure (an additive decal, plus a small point light unless low quality),
+ *  ringed by four little diamond studs so it reads by shape as well as colour and differs from the round move/target pulse. */
+export function TreasureGlow({ color, radius = 0.42, light = true }: { color: string; radius?: number; light?: boolean }) {
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(({ clock }) => {
+    if (mat.current && !reducedMotion) mat.current.opacity = 0.6 + 0.2 * Math.sin(clock.elapsedTime * 2);
+  });
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} renderOrder={1}>
+        <planeGeometry args={[radius * 2, radius * 2]} />
+        <meshBasicMaterial
+          ref={mat}
+          map={treasureGlowTexture()}
+          color={color}
+          transparent
+          opacity={0.7}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
+      </mesh>
+      {[0, 1, 2, 3].map((i) => (
+        <mesh
+          key={i}
+          rotation={[-Math.PI / 2, 0, Math.PI / 4]}
+          position={[Math.cos((i * Math.PI) / 2) * radius * 0.8, 0.018, Math.sin((i * Math.PI) / 2) * radius * 0.8]}
+        >
+          <planeGeometry args={[0.05, 0.05]} />
+          <meshBasicMaterial color={color} toneMapped={false} />
+        </mesh>
+      ))}
+      {light && !fxQuality.low && <pointLight color={color} intensity={0.9} distance={1.1} decay={1.5} position={[0, 0.5, 0]} />}
+    </group>
+  );
+}
+
+/** A gentle bob and sway for a treasure chest (still under reduced motion). */
+function Bob({ children }: { children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const phase = useMemo(() => Math.random() * 6, []);
+  useFrame(({ clock }) => {
+    if (!ref.current || reducedMotion) return;
+    const tt = clock.elapsedTime * 1.6 + phase;
+    ref.current.position.y = 0.03 + 0.03 * Math.sin(tt);
+    ref.current.rotation.y = 0.12 * Math.sin(tt * 0.5);
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 /** Treasures on the floor: dropped ones fall and bounce, picked-up ones lift away onto the carrier. */
 function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlights' | 'onTarget'>) {
   const ground = useMemo(() => view.treasures.filter((t) => t.pos && !t.carriedBy), [view.treasures]);
@@ -636,7 +705,10 @@ function TreasureGem({
   const tm = treasureModel(view, owner);
   let body: ReactNode = (
     <>
-      <Model {...tm} fallback={<Chest color={tm.tint} />} />
+      <Bob>
+        <Model {...tm} fallback={<Chest color={tm.tint} />} />
+      </Bob>
+      <TreasureGlow color={tm.tint} light={!tm.parts.includes('chest-runic')} />
       {/* the runic coffer's runes glow onto the floor round it */}
       {tm.parts.includes('chest-runic') && <pointLight color={tm.tint} intensity={0.8} distance={0.9} decay={1.5} position={[0, 0.15, 0]} />}
     </>
@@ -805,11 +877,12 @@ export type Fx =
   | { id: number; kind: 'fireball'; from: Vec; to: Vec }
   | { id: number; kind: 'lightning'; from: Vec; to: Vec }
   | { id: number; kind: 'ring'; at: Vec; color: string; radius: number }
-  | { id: number; kind: 'number'; at: Vec; text: string }
+  | { id: number; kind: 'number'; at: Vec; text: string; color?: string }
   | { id: number; kind: 'pillar'; at: Vec; color: string }
-  | { id: number; kind: 'erupt'; at: Vec; color: string };
+  | { id: number; kind: 'erupt'; at: Vec; color: string }
+  | FeedbackFx;
 
-const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f' };
+const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f', Alchemy: '#4dd0b0', 'White Cantrip': '#eceff1' };
 
 function wizardAt(view: GameView, pid: string | undefined): Vec | null {
   if (!pid) return null;
@@ -836,14 +909,13 @@ function targetAt(view: GameView, t: Target | undefined): Vec | null {
 
 /** Effects for one log event (exported for tests). */
 export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[] {
-  if (ev.type === 'damage' && ev.data?.amount > 0) {
-    const at = wizardAt(view, ev.playerId);
-    return at ? [{ id: nextId(), kind: 'number', at: [at[0], 1.1, at[2]], text: `−${ev.data!.amount}` }] : [];
-  }
-  if (ev.type === 'death') {
-    const at = wizardAt(view, ev.playerId);
-    return at ? [{ id: nextId(), kind: 'pillar', at, color: '#e53935' }] : [];
-  }
+  const feedback = feedbackFx(
+    view,
+    ev,
+    { wizardAt: (pid) => wizardAt(view, pid), targetAt: (t) => targetAt(view, t), schoolColor: (school) => SCHOOL_FX[school] },
+    nextId,
+  );
+  if (feedback) return feedback;
   if (ev.type !== 'cast' || !ev.data?.defId) return [];
   const def = CARD_DEFS[ev.data.defId];
   const from = wizardAt(view, ev.playerId);
@@ -988,7 +1060,7 @@ export function DamageNumber({ fx, done }: { fx: Extract<Fx, { kind: 'number' }>
   );
   return (
     <group ref={ref} position={fx.at}>
-      <Label text={fx.text} position={[0, 0, 0]} height={0.32} color="#ff5252" background={false} opacity={opacity} />
+      <Label text={fx.text} position={[0, 0, 0]} height={0.32} color={fx.color ?? '#ff5252'} background={false} opacity={opacity} />
     </group>
   );
 }
@@ -1006,6 +1078,7 @@ export function FxView({ fx: f, done }: { fx: Fx; done: () => void }) {
   if (f.kind === 'ring') return <Ring fx={f} done={done} />;
   if (f.kind === 'erupt') return <Erupt at={f.at} color={f.color} done={done} />;
   if (f.kind === 'pillar') return <Pillar fx={f} done={done} />;
+  if (f.kind === 'burst') return <FeedbackView fx={f} done={done} />;
   return <DamageNumber fx={f} done={done} />;
 }
 

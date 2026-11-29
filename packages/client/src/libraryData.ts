@@ -64,6 +64,14 @@ export const EFFECTS: { id: string; cards: string[] }[] = [
   { id: 'school-ring', cards: [] },
   { id: 'damage', cards: [] },
   { id: 'death', cards: [] },
+  { id: 'heal', cards: [] },
+  { id: 'stun', cards: [] },
+  { id: 'deflect', cards: [] },
+  { id: 'teleport', cards: ['teleport'] },
+  { id: 'transform', cards: [] },
+  { id: 'item-use', cards: [] },
+  { id: 'throw', cards: ['large-rock'] },
+  { id: 'trap-sprung', cards: ['booby-trap'] },
 ];
 
 /** The effects assets (flipbooks, meshes) each effect is made of (specs/003-special-effects). */

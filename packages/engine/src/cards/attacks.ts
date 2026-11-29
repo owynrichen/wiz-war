@@ -569,7 +569,7 @@ register('heave-ho', {
     const t = s.treasures.find((x) => x.id === tid)!;
     t.carriedBy = null;
     t.pos = { ...land };
-    log(s, 'throw', m('attacks.heave', { name: me.name }), me.id);
+    log(s, 'throw', m('attacks.heave', { name: me.name }), me.id, { target: f.target, land: { ...land } });
     if (f.target.kind !== 'square') damageTarget(s, f, f.target, dist, { magical: false });
   },
 });

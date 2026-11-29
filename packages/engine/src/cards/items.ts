@@ -33,7 +33,7 @@ register('large-rock', {
     if (i >= 0) {
       me.items.splice(i, 1);
       s.objects.push({ id: newId(s, 'o'), kind: 'item', pos: { ...land }, cardId: f.cardId, cracks: 0 });
-      log(s, 'throw', m('items.rockThuds'), me.id);
+      log(s, 'throw', m('items.rockThuds'), me.id, { defId: s.cards[f.cardId]?.defId, target: f.target, land: { ...land } });
     }
   },
 });

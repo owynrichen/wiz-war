@@ -67,7 +67,7 @@ export function transform(s: GameState, f: Frame, pid: PlayerId, tokens?: number
   if (p.transformation) endEffect(s, p.transformation, 'replaced');
   const e = createEffect(s, f, { target: { kind: 'wizard', playerId: pid }, tokens });
   p.transformation = e.id;
-  log(s, 'transform', m('common.transforms', { name: p.name, card: card(cardDef(s, f.cardId).id) }), pid);
+  log(s, 'transform', m('common.transforms', { name: p.name, card: card(cardDef(s, f.cardId).id) }), pid, { defId: cardDef(s, f.cardId).id });
   adjustSpeed(s, p);
   return e;
 }

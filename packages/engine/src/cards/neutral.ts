@@ -89,7 +89,7 @@ register('wallivore', {
     if (f.target.kind !== 'edge') return;
     destroyEdge(s, f.target.key);
     healWizard(s, f.casterId, 2);
-    log(s, 'heal', m('neutral.devours', { name: player(s, f.casterId).name }), f.casterId);
+    log(s, 'heal', m('neutral.devours', { name: player(s, f.casterId).name }), f.casterId, { amount: 2 });
   },
 });
 
@@ -541,7 +541,7 @@ register('teleport', {
     const me = player(s, f.casterId);
     const from = me.pos;
     me.pos = { ...f.target.pos };
-    log(s, 'move', m('neutral.teleports', { name: me.name }), me.id);
+    log(s, 'move', m('neutral.teleports', { name: me.name }), me.id, { teleport: true, from: { ...from }, to: { ...me.pos } });
     if (!f.params.asCounter) s.turn.flags.noMove = true;
     enterSquare(s, me, from);
     if (f.params.frame) {

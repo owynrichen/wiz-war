@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newGame, viewFor, type GameEvent } from '@wizwar/engine';
+import { CARD_DEFS, newGame, viewFor, type GameEvent } from '@wizwar/engine';
 import { fxFor } from '../src/Board3D';
 
 const view = () => {
@@ -26,8 +26,42 @@ describe('3D spell effects', () => {
   });
   it('shows damage numbers and ignores events without effects', () => {
     const v = view();
-    expect(fxFor(v, { seq: 2, turn: 1, type: 'damage', playerId: 'p1', text: '', data: { amount: 3 } }, next)[0]).toMatchObject({ kind: 'number', text: '−3' });
+    expect(fxFor(v, { seq: 2, turn: 1, type: 'damage', playerId: 'p1', text: '', data: { amount: 3 } }, next)[1]).toMatchObject({ kind: 'number', text: '−3' });
     expect(fxFor(v, { seq: 3, turn: 1, type: 'move', playerId: 'p1', text: '' }, next)).toEqual([]);
+  });
+});
+
+describe('feedback effects (wiz-war-txh.7)', () => {
+  let n = 0;
+  const next = () => ++n;
+  const ev = (type: string, data?: Record<string, unknown>, playerId = 'p1'): GameEvent => ({ seq: 5, turn: 1, type, playerId, text: '', data });
+  const kinds = (fx: { kind: string; style?: string }[]) => fx.map((f) => (f.kind === 'burst' ? `burst:${f.style}` : f.kind));
+  it('maps game events to their feedback', () => {
+    const v = view();
+    expect(kinds(fxFor(v, ev('damage', { amount: 2 }), next))).toEqual(['burst:sparks', 'number']);
+    const heal = fxFor(v, ev('heal', { amount: 2 }), next);
+    expect(kinds(heal)).toEqual(['burst:sparkles', 'number']);
+    expect(heal[1]).toMatchObject({ text: '+2', color: '#69f0ae' });
+    expect(kinds(fxFor(v, ev('death'), next))).toEqual(['burst:wisp']);
+    expect(kinds(fxFor(v, ev('stun'), next))).toEqual(['burst:stars']);
+    expect(kinds(fxFor(v, ev('evade'), next))).toEqual(['burst:deflect']);
+    expect(kinds(fxFor(v, ev('block'), next))).toEqual(['burst:deflect']);
+    expect(kinds(fxFor(v, ev('use', { defId: 'cantrip-large-rock' }), next))).toEqual(['burst:pulse']);
+    expect(kinds(fxFor(v, ev('throw', { defId: 'cantrip-large-rock', target: { kind: 'wizard', playerId: 'p0' } }), next))).toEqual(['bolt', 'burst:sparks']);
+    expect(kinds(fxFor(v, ev('trap', { real: true }), next))).toEqual(['burst:burst', 'burst:smoke']);
+    expect(fxFor(v, ev('trap', { real: false }), next)).toEqual([]);
+  });
+  it('teleports implode at the start and burst at the destination', () => {
+    const fx = fxFor(view(), ev('move', { teleport: true, from: { x: 1, y: 1 }, to: { x: 5, y: 6 } }), next);
+    expect(fx).toMatchObject([{ style: 'implode', at: [1.5, 0.45, 1.5] }, { style: 'burst', at: [5.5, 0.45, 6.5] }]);
+  });
+  it('colours transforms, item use and other spells by school, including Alchemy and Cantrip', () => {
+    const v = view();
+    expect(fxFor(v, ev('transform', { defId: 'mutation-golem-form' }), next)[0]).toMatchObject({ color: '#7cd67c' });
+    expect(fxFor(v, ev('use', { defId: 'alchemy-lifestone' }), next)[0]).toMatchObject({ color: '#3ddc84' });
+    const ring = (defId: string) => fxFor(v, { ...cast(defId, { kind: 'none' }) }, next)[0];
+    const alch = Object.keys(CARD_DEFS).find((id) => CARD_DEFS[id].school === 'Alchemy' && CARD_DEFS[id].type !== 'item' && !id.includes('wall'))!;
+    expect((ring(alch) as { color: string }).color).toBe('#4dd0b0');
   });
 });
 

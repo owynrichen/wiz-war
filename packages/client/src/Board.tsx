@@ -345,6 +345,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
           return (
             <g key={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
               <title>{tr('board.treasureOf', { colour: tr(`colour.${colorOf(t.ownerId)}`) })}</title>
+              <TreasureHalo id={t.id} cx={cx} cy={cy} r={0.42 * CELL} color={colorHex(colorOf(t.ownerId))} />
               <ModelImage
                 id="treasure"
                 spec={{ extent: 0.6, tint: colorHex(colorOf(t.ownerId)), glow: colorHex(colorOf(t.ownerId)), parts: treasureModel(view, t.ownerId).parts }}
@@ -396,14 +397,17 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
                   const tm = treasureModel(view, owner, true);
                   // the carried treasure, small, at the wizard's shoulder
                   return (
-                    <ModelImage
+                    <>
+                      <TreasureHalo id={`c-${pid}`} cx={cx + 14} cy={cy - 14} r={CELL * 0.24} color={tm.tint} />
+                      <ModelImage
                       id="treasure"
                       spec={{ extent: 0.6, tint: tm.tint, glow: tm.glow, parts: tm.parts }}
                       cx={cx + 14}
                       cy={cy - 14}
                       w={CELL * 0.38}
                       fallback={<rect x={cx + 8} y={cy - 20} width={10} height={10} transform={`rotate(45 ${cx + 13} ${cy - 15})`} fill={tm.tint} stroke="#ffd54f" strokeWidth={2} />}
-                    />
+                      />
+                    </>
                   );
                 })()}
               {p.stun > 0 && (
@@ -445,4 +449,31 @@ export function targetSquare(view: GameView, t: Target): Pos | null {
     default:
       return null;
   }
+}
+
+/** A soft glow in the owner's colour behind a treasure, with a gold diamond outline so it reads by shape (not colour
+ *  alone) and differs from the round move/target rings. Pulses gently; static under reduced motion (styles.css). */
+function TreasureHalo({ id, cx, cy, r, color }: { id: string; cx: number; cy: number; r: number; color: string }) {
+  const gid = `tglow-${id}`;
+  const d = r * 0.95;
+  return (
+    <g className="treasure-halo" pointerEvents="none" aria-hidden="true">
+      <defs>
+        <radialGradient id={gid}>
+          <stop offset="0" stopColor={color} stopOpacity={0.85} />
+          <stop offset="0.55" stopColor={color} stopOpacity={0.35} />
+          <stop offset="1" stopColor={color} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <circle cx={cx} cy={cy} r={r} fill={`url(#${gid})`} />
+      <path
+        d={`M${cx} ${cy - d}L${cx + d} ${cy}L${cx} ${cy + d}L${cx - d} ${cy}Z`}
+        fill="none"
+        stroke="#ffd54f"
+        strokeWidth={1.5}
+        strokeDasharray="3 3"
+        opacity={0.85}
+      />
+    </g>
+  );
 }
