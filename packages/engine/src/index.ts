@@ -27,3 +27,23 @@ export function newGame(config: MatchConfig): GameState {
 }
 
 export { replayMatch, isReplayRecord, type ReplayRecord } from './replay.js';
+export { applyScenario } from './scenario.js';
+export {
+  TUTORIALS,
+  TutorialRun,
+  checkMet,
+  nextScriptedAction,
+  resolveScriptAction,
+  tutorialConfig,
+  tutorialHuman,
+  type ScriptAction,
+  type ScriptCursors,
+  type ScriptTurn,
+  type Tutorial,
+  type TutorialCheck,
+  type TutorialHighlight,
+  type TutorialPlayer,
+  type TutorialStatus,
+  type TutorialStep,
+  type WizardScript,
+} from './tutorial.js';

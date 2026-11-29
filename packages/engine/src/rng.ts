@@ -11,7 +11,8 @@ export function randomInt(state: { rng: number }, maxExclusive: number): number 
   return Math.floor(nextRandom(state) * maxExclusive);
 }
 
-export function rollDie(state: { rng: number }): number {
+export function rollDie(state: { rng: number; dice?: number[] }): number {
+  if (state.dice?.length) return state.dice.shift()!;
   return randomInt(state, 4) + 1;
 }
 

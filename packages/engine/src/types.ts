@@ -255,6 +255,36 @@ export interface MatchConfig {
   schools?: string[];
   victoryPoints?: number;
   options?: OptionalRules;
+  /** fixed starting position (tutorials): board, hands, deck order and dice; see scenario.ts */
+  scenario?: Scenario;
+}
+
+/** A scripted starting position applied on top of a normal match setup (tutorials). Card ids are definition ids. */
+export interface Scenario {
+  /** who takes the first turn (default: random, as in a normal match) */
+  first?: PlayerId;
+  players?: Record<PlayerId, ScenarioPlayer>;
+  /** cards drawn next, in draw order (the rest of the deck stays shuffled underneath) */
+  deckTop?: string[];
+  /** die results used before the seeded random dice take over */
+  dice?: number[];
+  /** treasures moved from their printed starts: `${ownerId}:${index}` (0 or 1) -> square */
+  treasures?: Record<string, Pos>;
+}
+
+export interface ScenarioPlayer {
+  /** sector colour, e.g. 'blue' */
+  color?: string;
+  /** quarter turns clockwise of the player's sector */
+  rotation?: number;
+  pos?: Pos;
+  life?: number;
+  hand?: string[];
+  items?: string[];
+  /** turns already taken (2 or more lets the wizard attack on its first scripted turn) */
+  turnsTaken?: number;
+  /** damage never takes this wizard below this life (a tutorial wizard who cannot die) */
+  minLife?: number;
 }
 
 export interface SectorPlacement {
@@ -310,6 +340,10 @@ export interface GameState {
   options: OptionalRules;
   schools: string[];
   turnsTaken: Record<PlayerId, number>;
+  /** fixed die results still to come (scenario); used before the seeded dice */
+  dice?: number[];
+  /** damage floor per wizard (scenario: a wizard who cannot die) */
+  minLife?: Record<PlayerId, number>;
 }
 
 export type Action =

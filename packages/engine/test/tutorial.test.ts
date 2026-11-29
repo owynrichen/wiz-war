@@ -1,0 +1,473 @@
+import { describe, expect, it } from 'vitest';
+import tutorialText from '../../../data/locales/en.tutorial.json';
+import rulesText from '../../../data/locales/en.rules.json';
+import clips from '../../../data/art/clips.json';
+import {
+  CARD_DEFS,
+  RuleError,
+  TUTORIALS,
+  TutorialRun,
+  baseSpeed,
+  checkMet,
+  formatMessage,
+  maxDraw,
+  newGame,
+  replayMatch,
+  tutorialConfig,
+  victoryPoints,
+  type Action,
+  type GameState,
+  type Tutorial,
+  type TutorialCheck,
+} from '../src/index.js';
+import { rollDie } from '../src/rng.js';
+import { act, P, setup } from './helpers.js';
+
+const TEXT = tutorialText as Record<string, string>;
+const basic = TUTORIALS.basic;
+const names = { you: 'Ada', grimbald: TEXT['tutorial.name.grimbald'] };
+
+const start = () => new TutorialRun(basic, names);
+const me = (r: TutorialRun) => P(r.state, 'you');
+const grim = (r: TutorialRun) => P(r.state, 'grimbald');
+const handCard = (r: TutorialRun, defId: string) => {
+  const id = me(r).hand.find((c) => r.state.cards[c].defId === defId);
+  if (!id) throw new Error(`no ${defId} in hand`);
+  return id;
+};
+
+/** Three steps toward home, end the turn, then the last step and drop the treasure. */
+function goHome(r: TutorialRun) {
+  for (const dir of ['N', 'W', 'N'] as const) r.act({ type: 'move', dir });
+  r.act({ type: 'endMoveCast' });
+  r.act({ type: 'draw', count: maxDraw(r.state, me(r)) });
+  r.act({ type: 'move', dir: 'W' });
+  r.act({ type: 'drop', treasure: true });
+}
+
+/** Play the basic tutorial to the start of `stepId`, the way the lessons ask. */
+function playTo(stepId: string): TutorialRun {
+  const r = start();
+  const moves: [string, () => void][] = [
+    ['welcome', () => r.next()],
+    ['move', () => (['E', 'S', 'E'] as const).forEach((dir) => r.act({ type: 'move', dir }))],
+    ['endPhase', () => (r.act({ type: 'endMoveCast' }), r.act({ type: 'draw', count: 2 }))],
+    ['counter', () => r.act({ type: 'respond', cardId: handCard(r, 'conjuring-shield'), target: { kind: 'spell', frameId: r.state.stack[0].id } })],
+    ['attack', () => r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'grimbald' } })],
+    ['treasure', () => (r.act({ type: 'move', dir: 'S' }), r.act({ type: 'pickUp', treasureId: 't-grimbald-0' }))],
+    ['energy', () => (r.act({ type: 'draw', count: 2 }), r.act({ type: 'cast', cardId: handCard(r, 'cantrip-create-wall'), target: { kind: 'edge', key: 'h:4,3' } }))],
+    ['items', () => r.act({ type: 'cast', cardId: handCard(r, 'alchemy-speedstone'), target: { kind: 'none' } })],
+    ['home', () => goHome(r)],
+  ];
+  for (const [id, play] of moves) {
+    if (r.step!.id === stepId) return r;
+    expect(r.step!.id).toBe(id);
+    play();
+  }
+  expect(r.step!.id).toBe(stepId);
+  return r;
+}
+
+describe('tutorial data', () => {
+  const all = Object.values(TUTORIALS);
+
+  it('has the basic tutorial with 10 lessons ending in a choice', () => {
+    expect(basic.steps).toHaveLength(10);
+    expect(basic.steps.map((s) => s.id)).toEqual(['welcome', 'move', 'endPhase', 'counter', 'attack', 'treasure', 'energy', 'items', 'home', 'next']);
+    expect(basic.steps.at(-1)!.end?.choices.map((c) => c.id)).toEqual(['advanced', 'match', 'rules']);
+    expect(basic.deathAllowed).toBe(false);
+  });
+
+  for (const t of all)
+    describe(t.id, () => {
+      it('names every text key in en.tutorial.json, and the English formats with its params', () => {
+        const keys = [
+          t.title,
+          ...t.players.flatMap((p) => (p.name ? [p.name] : [])),
+          ...t.steps.flatMap((s) => [s.title, s.say, ...(s.missed ? [s.missed.say] : []), ...(s.end?.choices.map((c) => c.label) ?? [])]),
+        ];
+        for (const k of keys) {
+          expect(TEXT[k], k).toBeTypeOf('string');
+          expect(k.startsWith('tutorial.')).toBe(true);
+        }
+        for (const s of t.steps) {
+          const params = Object.fromEntries(
+            Object.entries(s.params ?? {}).map(([k, v]) => [k, typeof v === 'string' && t.players.some((p) => p.id === v) ? (names[v as keyof typeof names] ?? v) : v]),
+          );
+          const out = formatMessage(TEXT[s.say], params, 'en', String);
+          expect(out, s.id).not.toMatch(/[{}]/);
+        }
+      });
+
+      it('links real rules sections and guide clips, with unique step ids', () => {
+        const ids = new Set<string>();
+        for (const s of t.steps) {
+          expect(ids.has(s.id), s.id).toBe(false);
+          ids.add(s.id);
+          for (const sec of s.rules) expect((rulesText as Record<string, string>)[`rules.${sec}.title`], sec).toBeTypeOf('string');
+          expect(clips.clips, s.clip).toContain(s.clip);
+        }
+      });
+
+      it('names real cards and players everywhere', () => {
+        const pids = new Set(t.players.map((p) => p.id));
+        expect(t.players.filter((p) => !p.scripted)).toHaveLength(1);
+        const cards: string[] = [...(t.scenario.deckTop ?? [])];
+        for (const [pid, sp] of Object.entries(t.scenario.players ?? {})) {
+          expect(pids.has(pid), pid).toBe(true);
+          cards.push(...(sp.hand ?? []), ...(sp.items ?? []));
+          if (!t.deathAllowed) expect(sp.minLife, `${pid} cannot die`).toBeGreaterThanOrEqual(1);
+        }
+        for (const [pid, sc] of Object.entries(t.scripts)) {
+          expect(t.players.find((p) => p.id === pid)?.scripted, pid).toBe(true);
+          for (const turn of sc.turns) for (const a of turn.actions) if ('card' in a) cards.push(a.card);
+        }
+        for (const s of t.steps) for (const h of s.highlight) if (h.kind === 'card') cards.push(h.card);
+        for (const c of cards) expect(CARD_DEFS[c], c).toBeDefined();
+      });
+    });
+});
+
+describe('scenario setup', () => {
+  const cfg = () => tutorialConfig(basic, names);
+
+  it('builds a fixed board, hands and deck, the same every time', () => {
+    const a = newGame(cfg());
+    const b = newGame(cfg());
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.board.sectors.map((s) => [s.sectorId, s.rotation])).toEqual([
+      ['blue-A', 0],
+      ['red-A', 0],
+    ]);
+    expect(a.players[a.turn.active].id).toBe('you');
+    expect(P(a, 'you').hand.map((c) => a.cards[c].defId)).toEqual(basic.scenario.players!.you.hand);
+    expect(P(a, 'grimbald').hand.map((c) => a.cards[c].defId)).toEqual(basic.scenario.players!.grimbald.hand);
+    expect(
+      a.deck
+        .slice(-4)
+        .reverse()
+        .map((c) => a.cards[c].defId),
+    ).toEqual(basic.scenario.deckTop);
+    expect(a.treasures.find((t) => t.id === 't-grimbald-0')!.pos).toEqual({ x: 4, y: 4 });
+    expect(a.victoryPoints).toBe(1);
+    // every card instance is in exactly one place
+    const placed = [...a.deck, ...a.discard, ...a.players.flatMap((p) => [...p.hand, ...p.items])];
+    expect(new Set(placed).size).toBe(placed.length);
+    expect(placed.length).toBe(Object.keys(a.cards).length);
+  });
+
+  it('leaves a normal match unchanged (no scenario)', () => {
+    const plain = {
+      seed: 99,
+      side: 'A' as const,
+      players: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+    };
+    const s = newGame(plain);
+    expect(s.dice).toBeUndefined();
+    expect(s.minLife).toBeUndefined();
+    expect(s.players.every((p) => p.hand.length === 5)).toBe(true);
+  });
+
+  it('keeps a scenario colour from clashing with the shuffled ones', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const s = newGame({
+        seed,
+        side: 'A',
+        players: [
+          { id: 'a', name: 'A' },
+          { id: 'b', name: 'B' },
+          { id: 'c', name: 'C' },
+        ],
+        scenario: { players: { b: { color: 'green' } } },
+      });
+      expect(P(s, 'b').color).toBe('green');
+      expect(new Set(s.players.map((p) => p.color)).size).toBe(3);
+    }
+  });
+
+  it('uses fixed dice first, then the seeded dice', () => {
+    const s = newGame({ ...cfg(), scenario: { ...cfg().scenario, dice: [4, 1, 3] } });
+    expect([rollDie(s), rollDie(s), rollDie(s)]).toEqual([4, 1, 3]);
+    const r = rollDie(s);
+    expect(r).toBeGreaterThanOrEqual(1);
+    expect(r).toBeLessThanOrEqual(4);
+  });
+
+  it('places wizards, sets life and items, and rejects unknown names', () => {
+    const s = newGame({
+      ...cfg(),
+      scenario: { players: { you: { pos: { x: 4, y: 3 }, life: 9, items: ['alchemy-speedstone'] } } },
+    });
+    expect(P(s, 'you').pos).toEqual({ x: 4, y: 3 });
+    expect(P(s, 'you').life).toBe(9);
+    expect(baseSpeed(s, P(s, 'you'))).toBe(4);
+    expect(() => newGame({ ...cfg(), scenario: { players: { nobody: {} } } })).toThrow(/unknown player/);
+    expect(() => newGame({ ...cfg(), scenario: { deckTop: ['no-such-card'] } })).toThrow(/unknown card/);
+    expect(() => newGame({ ...cfg(), scenario: { treasures: { 'you:7': { x: 0, y: 0 } } } })).toThrow(/unknown treasure/);
+  });
+
+  it('a wizard with minLife takes damage but cannot die', () => {
+    const s = setup();
+    s.minLife = { p1: 1 };
+    s.turnsTaken.p0 = 3;
+    const p1 = P(s, 'p1');
+    p1.life = 3;
+    const fb = 'fb';
+    s.cards[fb] = { id: fb, defId: 'elemental-fireball' };
+    P(s, 'p0').hand.push(fb);
+    P(s, 'p0').pos = { ...p1.pos };
+    act(s, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
+    expect(p1.alive).toBe(true);
+    expect(p1.life).toBe(1);
+  });
+
+  it('replays from the config alone', () => {
+    const r = playTo('next');
+    const rec = {
+      format: 'wizwar-replay' as const,
+      version: 1 as const,
+      id: 'x',
+      name: 'x',
+      serverVersion: 't',
+      createdAt: 0,
+      config: tutorialConfig(basic, names),
+      seats: [],
+      actions: r.actions,
+      winner: r.state.winner,
+    };
+    const { state, error } = replayMatch(rec);
+    expect(error).toBeNull();
+    expect(JSON.stringify(state)).toBe(JSON.stringify(r.state));
+  });
+});
+
+describe('basic tutorial playthrough', () => {
+  it('plays all 10 lessons in order and wins', () => {
+    const r = start();
+    const s = () => r.state;
+
+    // 1. Welcome: Grimbald waits while the guide talks
+    expect(r.step!.id).toBe('welcome');
+    expect(me(r).pos).toEqual({ x: 2, y: 2 });
+    expect(grim(r).pos).toEqual({ x: 7, y: 2 });
+    r.next();
+
+    // 2. Moving and doors: three steps, through your door
+    expect(r.step!.id).toBe('move');
+    r.act({ type: 'move', dir: 'E' });
+    r.act({ type: 'move', dir: 'S' });
+    expect(r.step!.id).toBe('move');
+    r.act({ type: 'move', dir: 'E' });
+    expect(me(r).pos).toEqual({ x: 4, y: 3 });
+
+    // 3. Ending a phase and drawing: Zot! comes next
+    expect(r.step!.id).toBe('endPhase');
+    r.act({ type: 'endMoveCast' });
+    expect(r.step!.id).toBe('endPhase');
+    r.act({ type: 'draw', count: 2 });
+    expect(me(r).hand.map((c) => s().cards[c].defId)).toContain('cantrip-zot');
+
+    // 4. Grimbald walks into view and casts Zot!; you counter with Shield
+    expect(r.step!.id).toBe('counter');
+    expect(grim(r).pos).toEqual({ x: 4, y: 2 });
+    expect(s().pending[0]).toMatchObject({ kind: 'respond', playerId: 'you' });
+    expect(s().stack[0].defId).toBe('cantrip-zot');
+    r.act({ type: 'respond', cardId: handCard(r, 'conjuring-shield'), target: { kind: 'spell', frameId: s().stack[0].id } });
+    expect(me(r).life).toBe(15);
+
+    // 5. Your turn again: Fireball at Grimbald
+    expect(r.step!.id).toBe('attack');
+    expect(s().players[s().turn.active].id).toBe('you');
+    expect(s().turn.phase).toBe('moveCast');
+    r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'grimbald' } });
+    expect(grim(r).life).toBe(10);
+
+    // 6. Take the treasure (ends your move); Grimbald's next turn is quiet
+    expect(r.step!.id).toBe('treasure');
+    r.act({ type: 'move', dir: 'S' });
+    r.act({ type: 'pickUp', treasureId: 't-grimbald-0' });
+    expect(me(r).treasure).toBe('t-grimbald-0');
+    expect(s().turn.phase).toBe('discardDraw');
+
+    // 7. Energy: draw, Grimbald's turn passes, then wall him off
+    expect(r.step!.id).toBe('energy');
+    r.act({ type: 'draw', count: 2 });
+    expect(s().players[s().turn.active].id).toBe('you');
+    expect(grim(r).pos).toEqual({ x: 4, y: 2 });
+    r.act({ type: 'cast', cardId: handCard(r, 'cantrip-create-wall'), target: { kind: 'edge', key: 'h:4,3' } });
+    expect(s().board.edges['h:4,3'].kind).toBe('wall');
+
+    // 8. Items: Speedstone, speed 4
+    expect(r.step!.id).toBe('items');
+    r.act({ type: 'cast', cardId: handCard(r, 'alchemy-speedstone'), target: { kind: 'none' } });
+    expect(baseSpeed(s(), me(r))).toBe(4);
+
+    // 9. Home: three steps this turn; Grimbald idles; speed 4 next turn, home, drop the treasure
+    expect(r.step!.id).toBe('home');
+    for (const dir of ['N', 'W', 'N'] as const) r.act({ type: 'move', dir });
+    expect(() => r.act({ type: 'move', dir: 'W' })).toThrow(RuleError);
+    r.act({ type: 'endMoveCast' });
+    r.act({ type: 'draw', count: maxDraw(r.state, me(r)) });
+    expect(s().players[s().turn.active].id).toBe('you');
+    expect(s().turn.movement).toBe(4);
+    r.act({ type: 'move', dir: 'W' });
+    expect(me(r).pos).toEqual({ x: 2, y: 2 });
+    r.act({ type: 'drop', treasure: true });
+    expect(s().winner).toBe('you');
+    expect(victoryPoints(s(), me(r))).toBe(1);
+
+    // 10. What next
+    expect(r.step!.id).toBe('next');
+    expect(r.status).toBe('playing');
+    r.next();
+    expect(r.status).toBe('done');
+    expect(me(r).alive && grim(r).alive).toBe(true);
+  });
+
+  it('boosting a second Fireball also completes the energy lesson', () => {
+    const r = playTo('energy');
+    r.act({ type: 'draw', count: 2 });
+    r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'grimbald' }, energyCardIds: [handCard(r, 'alchemy-energy-4')] });
+    expect(r.step!.id).toBe('items');
+    expect(grim(r).alive).toBe(true);
+  });
+
+  it('passing on the Zot! misses the counter lesson; Next moves on and you survive', () => {
+    const r = playTo('counter');
+    r.act({ type: 'respond', cardId: null });
+    expect(r.step!.id).toBe('counter');
+    expect(r.missed).toBe(true);
+    expect(me(r).life).toBe(14);
+    // the game waits for the guide
+    expect(r.state.players[r.state.turn.active].id).toBe('grimbald');
+    r.next();
+    expect(r.step!.id).toBe('attack');
+    expect(r.state.players[r.state.turn.active].id).toBe('you');
+  });
+
+  it('other legal actions leave the step in place; illegal ones throw', () => {
+    const r = playTo('move');
+    r.act({ type: 'move', dir: 'E' });
+    r.act({ type: 'move', dir: 'W' });
+    expect(r.step!.id).toBe('move');
+    expect(() => r.act({ type: 'move', dir: 'W' })).toThrow(RuleError);
+    expect(r.step!.id).toBe('move');
+  });
+
+  it('Next does nothing on a step that needs an action; Skip moves on; Leave stops', () => {
+    const r = playTo('move');
+    r.next();
+    expect(r.step!.id).toBe('move');
+    r.skip();
+    expect(r.step!.id).toBe('endPhase');
+    r.leave();
+    expect(r.status).toBe('left');
+    r.skip();
+    expect(r.step!.id).toBe('endPhase');
+  });
+
+  it('skipping ahead still lets Grimbald take his scripted turn', () => {
+    const r = start();
+    r.next();
+    r.skip(); // move
+    r.skip(); // endPhase
+    expect(r.step!.id).toBe('counter');
+    r.act({ type: 'endMoveCast' });
+    r.act({ type: 'draw', count: 2 });
+    // Grimbald can't see you from his corridor at home: his Zot! is skipped, he ends his turn
+    expect(r.state.players[r.state.turn.active].id).toBe('you');
+    expect(me(r).life).toBe(15);
+  });
+
+  it('nobody can die, even if Grimbald is attacked again and again', () => {
+    const r = playTo('energy');
+    r.act({ type: 'draw', count: 2 });
+    r.state.turnsTaken.you = 99;
+    for (const defId of ['elemental-fireball', 'cantrip-zot']) {
+      r.state.turn.attacks = 0;
+      r.act({ type: 'cast', cardId: handCard(r, defId), target: { kind: 'wizard', playerId: 'grimbald' }, ...(defId === 'cantrip-zot' ? { params: { mode: 'damage' } } : {}) });
+    }
+    expect(grim(r).alive).toBe(true);
+    expect(grim(r).life).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('step checks', () => {
+  const s0 = (): GameState => newGame(tutorialConfig(basic, names));
+  const check = (s: GameState, c: TutorialCheck, since = 0) => checkMet(s, c, since);
+
+  it('event checks only look after the step began', () => {
+    const s = s0();
+    act(s, 'you', { type: 'move', dir: 'E' });
+    const c: TutorialCheck = { kind: 'event', type: 'move', player: 'you' };
+    const moved = s.log.some((e) => e.type === 'move');
+    expect(check(s, c)).toBe(moved);
+    expect(check(s, c, s.seq)).toBe(false);
+  });
+
+  it('combines checks', () => {
+    const s = s0();
+    expect(check(s, { kind: 'turn', player: 'you', phase: 'moveCast' })).toBe(true);
+    expect(check(s, { kind: 'turn', player: 'grimbald' })).toBe(false);
+    expect(check(s, { kind: 'settled' })).toBe(true);
+    expect(check(s, { kind: 'all', of: [{ kind: 'settled' }, { kind: 'turn', player: 'grimbald' }] })).toBe(false);
+    expect(check(s, { kind: 'any', of: [{ kind: 'settled' }, { kind: 'turn', player: 'grimbald' }] })).toBe(true);
+    expect(check(s, { kind: 'next' })).toBe(false);
+    expect(check(s, { kind: 'winner', player: 'you' })).toBe(false);
+    expect(check(s, { kind: 'dead', player: 'grimbald' })).toBe(false);
+    expect(check(s, { kind: 'speed', player: 'you', atLeast: 3 })).toBe(true);
+    expect(check(s, { kind: 'hasItem', player: 'you', card: 'speedstone' })).toBe(false);
+    expect(check(s, { kind: 'carrying', player: 'you' })).toBe(false);
+  });
+});
+
+describe('format serves the advanced tutorial', () => {
+  /** A three-wizard tutorial where death is allowed and two scripted wizards act (and fight) on their own. */
+  const advanced: Tutorial = {
+    ...structuredClone(basic),
+    id: 'test-advanced',
+    deathAllowed: true,
+    players: [
+      { id: 'you', scripted: false },
+      { id: 'grimbald', name: 'tutorial.name.grimbald', scripted: true },
+      { id: 'morwen', scripted: true },
+    ],
+    match: { ...basic.match, victoryPoints: 2 },
+    scenario: {
+      first: 'grimbald',
+      dice: [2],
+      players: {
+        you: { color: 'blue', rotation: 0, hand: ['elemental-energy-4'], turnsTaken: 1, life: 4 },
+        grimbald: { color: 'red', rotation: 0, pos: { x: 4, y: 0 }, hand: ['elemental-fireball'], turnsTaken: 1 },
+        morwen: { color: 'green', rotation: 0, pos: { x: 4, y: 2 }, hand: ['elemental-fireball', 'conjuring-shield'], turnsTaken: 1, life: 2 },
+      },
+    },
+    scripts: {
+      grimbald: { turns: [{ actions: [{ type: 'cast', card: 'elemental-fireball', target: { kind: 'wizard', playerId: 'morwen' } }] }] },
+      morwen: { turns: [], respond: [{ card: 'conjuring-shield' }] },
+    },
+    steps: [
+      { id: 'watch', title: 'tutorial.basic.welcome.title', say: 'tutorial.basic.welcome.say', highlight: [], rules: [], clip: 'idle', complete: { kind: 'event', type: 'cast', player: 'grimbald' } },
+      { id: 'death', title: 'tutorial.basic.welcome.title', say: 'tutorial.basic.welcome.say', highlight: [], rules: [], clip: 'death', complete: { kind: 'dead', player: 'you' } },
+      { id: 'end', title: 'tutorial.basic.next.title', say: 'tutorial.basic.next.say', highlight: [], rules: [], clip: 'idle', complete: { kind: 'next' }, end: { choices: [] } },
+    ],
+  };
+  const n3 = { ...names, morwen: 'Morwen' };
+
+  it('runs several scripted wizards, scripted counters, and allows death', () => {
+    const r = new TutorialRun(advanced, n3);
+    // Grimbald fireballs Morwen, who shields (5 - 3 = 2 damage from 2 life): she dies
+    expect(P(r.state, 'morwen').alive).toBe(false);
+    expect(r.state.log.some((e) => e.type === 'counter' && e.playerId === 'morwen')).toBe(true);
+    expect(r.step!.id).toBe('death');
+    expect(r.state.players[r.state.turn.active].id).toBe('you');
+    expect(r.state.dice).toEqual([2]);
+    // you concede: death is allowed here
+    r.act({ type: 'concede' } as Action);
+    expect(me(r).alive).toBe(false);
+    expect(r.step!.id).toBe('end');
+  });
+});

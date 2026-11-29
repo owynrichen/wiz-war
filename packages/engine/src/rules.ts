@@ -462,6 +462,14 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
     if (r.deferred || r.left <= 0 || !p.alive) return 0;
     dmg = r.left;
   }
+  const floor = s.minLife?.[pid];
+  if (floor !== undefined) {
+    dmg = Math.min(dmg, p.life - floor);
+    if (dmg <= 0) {
+      log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
+      return 0;
+    }
+  }
   p.life -= dmg;
   log(s, 'damage', m('log.suffers', { name: p.name, n: dmg, magical: info.magical ? 'yes' : 'no', element: info.element || 'none', life: Math.max(p.life, 0) }), pid, { amount: dmg });
 

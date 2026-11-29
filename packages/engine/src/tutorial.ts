@@ -1,0 +1,377 @@
+// Tutorials (specs/006-rules-reference, US3): step data, scripted wizards and step completion checks. A tutorial is a
+// normal match built from a MatchConfig with a fixed scenario (scenario.ts); the rules are unchanged. Text lives in
+// data/locales/en.tutorial.json under the keys the steps name.
+import basic from '../../../data/tutorial/basic.json';
+import { applyActionMut, maxDraw } from './engine.js';
+import { implKey } from './registry.js';
+import { baseSpeed } from './rules.js';
+import { newGameFromConfig } from './setup.js';
+import type { WizardLook } from './look.js';
+import type { Action, Dir, GameEvent, GameState, MatchConfig, Modifier, PlayerId, Pos, Scenario, Target } from './types.js';
+
+/** A condition on the game, checked after every action while a step is current. */
+export type TutorialCheck =
+  /** the player presses Next in the guide's bubble */
+  | { kind: 'next' }
+  /** a log event since the step began; `card` matches a card id or its rules key (e.g. 'fireball') */
+  | { kind: 'event'; type: string; player?: PlayerId; card?: string; data?: Record<string, unknown>; minEnergy?: number }
+  /** carrying a treasure (of `owner`, if given) */
+  | { kind: 'carrying'; player: PlayerId; owner?: PlayerId }
+  | { kind: 'hasItem'; player: PlayerId; card: string }
+  | { kind: 'speed'; player: PlayerId; atLeast: number }
+  /** whose turn it is (and in which phase, if given) */
+  | { kind: 'turn'; player: PlayerId; phase?: GameState['turn']['phase'] }
+  /** nothing on the stack and no decisions waiting */
+  | { kind: 'settled' }
+  | { kind: 'winner'; player: PlayerId }
+  | { kind: 'dead'; player: PlayerId }
+  | { kind: 'all'; of: TutorialCheck[] }
+  | { kind: 'any'; of: TutorialCheck[] };
+
+/** What the board and controls light up during a step. */
+export type TutorialHighlight =
+  | { kind: 'wizard'; player: PlayerId }
+  | { kind: 'home'; player: PlayerId }
+  | { kind: 'treasure'; owner: PlayerId; index: number }
+  | { kind: 'square'; pos: Pos }
+  | { kind: 'path'; squares: Pos[] }
+  | { kind: 'edge'; key: string }
+  | { kind: 'card'; card: string }
+  /** a control in the interface, e.g. 'endMoveCast', 'draw', 'respond', 'pickUp', 'energy' */
+  | { kind: 'control'; id: string };
+
+export interface TutorialStep {
+  id: string;
+  /** locale keys (data/locales/en.tutorial.json) */
+  title: string;
+  say: string;
+  /** placeholders for `say`; values naming a player id in `players` are replaced by that wizard's name */
+  params?: Record<string, string | number>;
+  highlight: TutorialHighlight[];
+  /** rules reference sections (data/locales/en.rules.json) behind the Why? button */
+  rules: string[];
+  /** the guide wizard's clip while speaking (data/art/clips.json) */
+  clip: string;
+  complete: TutorialCheck;
+  /** the step can no longer be done as asked: say this and move on */
+  missed?: { when: TutorialCheck; say: string };
+  /** the last step: offers what to do next instead of a Next button */
+  end?: { choices: { id: 'advanced' | 'match' | 'rules'; label: string }[] };
+}
+
+/** A scripted action: like an Action, but cards are named by definition id and found in the wizard's hand. */
+export type ScriptAction =
+  | { type: 'move'; dir: Dir }
+  | { type: 'cast'; card: string; target: Target; energy?: string[]; modifiers?: Modifier[]; params?: Record<string, unknown> }
+  | { type: 'useItem'; card: string; target: Target; energy?: string[]; params?: Record<string, unknown> }
+  | { type: 'boost'; card: string }
+  | { type: 'pickUp'; treasureOwner?: PlayerId }
+  | { type: 'drop'; treasure: true }
+  | { type: 'punch'; target: Target }
+  | { type: 'endMoveCast' };
+
+/** One turn of a scripted wizard: its actions in order (any that are not legal when reached are skipped). */
+export interface ScriptTurn {
+  actions: ScriptAction[];
+  /** cards to draw in Discard & Draw (default 0, which keeps the stacked deck for the player) */
+  draw?: number;
+}
+
+export interface WizardScript {
+  /** turns in order, the first being the wizard's first turn in the tutorial; later turns idle */
+  turns: ScriptTurn[];
+  /** counters to play, in order, each time the wizard is asked to respond (on anyone's turn); then it passes */
+  /** `target` defaults to the spell being responded to */
+  respond?: { card: string; target?: Target; params?: Record<string, unknown> }[];
+}
+
+export interface TutorialPlayer {
+  id: PlayerId;
+  /** a locale key for scripted wizards' names; the human's name comes from the player */
+  name?: string;
+  scripted: boolean;
+  look?: WizardLook;
+}
+
+export interface Tutorial {
+  id: string;
+  title: string;
+  /** whether a wizard may die (the basic tutorial keeps everyone alive with minLife) */
+  deathAllowed: boolean;
+  players: TutorialPlayer[];
+  match: { seed: number | string; side: 'A' | 'B'; schools: string[]; victoryPoints: number };
+  scenario: Scenario;
+  scripts: Record<PlayerId, WizardScript>;
+  steps: TutorialStep[];
+}
+
+export const TUTORIALS: Record<string, Tutorial> = {
+  basic: basic as unknown as Tutorial,
+};
+
+/** The human player in a tutorial. */
+export function tutorialHuman(t: Tutorial): PlayerId {
+  return t.players.find((p) => !p.scripted)!.id;
+}
+
+/** The MatchConfig for a tutorial. `names` maps player ids to display names (scripted wizards' names translated). */
+export function tutorialConfig(t: Tutorial, names: Record<PlayerId, string>, look?: WizardLook): MatchConfig {
+  return {
+    seed: t.match.seed,
+    side: t.match.side,
+    schools: t.match.schools,
+    victoryPoints: t.match.victoryPoints,
+    players: t.players.map((p) => {
+      const l = p.scripted ? p.look : look;
+      return { id: p.id, name: names[p.id] ?? p.id, ...(l ? { look: l } : {}) };
+    }),
+    scenario: structuredClone(t.scenario),
+  };
+}
+
+function cardMatches(defId: string | undefined, card: string): boolean {
+  return !!defId && (defId === card || implKey(defId) === card);
+}
+
+function subset(have: unknown, want: unknown): boolean {
+  if (want === null || typeof want !== 'object') return have === want;
+  if (have === null || typeof have !== 'object') return false;
+  return Object.entries(want as Record<string, unknown>).every(([k, v]) => subset((have as Record<string, unknown>)[k], v));
+}
+
+function eventMatches(ev: GameEvent, c: Extract<TutorialCheck, { kind: 'event' }>): boolean {
+  if (ev.type !== c.type) return false;
+  if (c.player && ev.playerId !== c.player) return false;
+  if (c.card && !cardMatches(ev.data?.defId, c.card)) return false;
+  if (c.data && !subset(ev.data, c.data)) return false;
+  if (c.minEnergy !== undefined && !((ev.data?.energy ?? 1) >= c.minEnergy)) return false;
+  return true;
+}
+
+/** Whether a check holds, looking at log events after `sinceSeq`. A 'next' check is never met by the game. */
+export function checkMet(s: GameState, c: TutorialCheck, sinceSeq: number): boolean {
+  const pl = (id: PlayerId) => s.players.find((p) => p.id === id);
+  switch (c.kind) {
+    case 'next':
+      return false;
+    case 'event':
+      return s.log.some((ev) => ev.seq > sinceSeq && eventMatches(ev, c));
+    case 'carrying': {
+      const t = pl(c.player)?.treasure;
+      return !!t && (!c.owner || s.treasures.find((x) => x.id === t)?.ownerId === c.owner);
+    }
+    case 'hasItem':
+      return !!pl(c.player)?.items.some((id) => cardMatches(s.cards[id]?.defId, c.card));
+    case 'speed': {
+      const p = pl(c.player);
+      return !!p && baseSpeed(s, p) >= c.atLeast;
+    }
+    case 'turn':
+      return s.players[s.turn.active]?.id === c.player && (!c.phase || s.turn.phase === c.phase);
+    case 'settled':
+      return !s.stack.length && !s.pending.length;
+    case 'winner':
+      return s.winner === c.player;
+    case 'dead':
+      return pl(c.player)?.alive === false;
+    case 'all':
+      return c.of.every((x) => checkMet(s, x, sinceSeq));
+    case 'any':
+      return c.of.some((x) => checkMet(s, x, sinceSeq));
+  }
+}
+
+function findCard(s: GameState, pid: PlayerId, card: string, where: 'hand' | 'items' = 'hand'): string | undefined {
+  const p = s.players.find((x) => x.id === pid)!;
+  return p[where].find((id) => cardMatches(s.cards[id].defId, card));
+}
+
+/** Turn an action from a script into an engine Action, or null if the wizard lacks the card or treasure. */
+export function resolveScriptAction(s: GameState, pid: PlayerId, a: ScriptAction): Action | null {
+  switch (a.type) {
+    case 'move':
+    case 'punch':
+    case 'endMoveCast':
+      return a;
+    case 'drop':
+      return { type: 'drop', treasure: true };
+    case 'boost': {
+      const cardId = findCard(s, pid, a.card);
+      return cardId ? { type: 'boost', cardId } : null;
+    }
+    case 'pickUp': {
+      const p = s.players.find((x) => x.id === pid)!;
+      const t = s.treasures.find((x) => !x.carriedBy && x.pos && x.pos.x === p.pos.x && x.pos.y === p.pos.y && (!a.treasureOwner || x.ownerId === a.treasureOwner));
+      return t ? { type: 'pickUp', treasureId: t.id } : null;
+    }
+    case 'cast':
+    case 'useItem': {
+      const cardId = findCard(s, pid, a.card, a.type === 'cast' ? 'hand' : 'items');
+      if (!cardId) return null;
+      const energyCardIds: string[] = [];
+      for (const e of a.energy ?? []) {
+        const id = s.players.find((x) => x.id === pid)!.hand.find((c) => cardMatches(s.cards[c].defId, e) && !energyCardIds.includes(c) && c !== cardId);
+        if (!id) return null;
+        energyCardIds.push(id);
+      }
+      const base = { cardId, target: a.target, ...(energyCardIds.length ? { energyCardIds } : {}), ...(a.params ? { params: a.params } : {}) };
+      return a.type === 'cast' ? { type: 'cast', ...base, ...(a.modifiers ? { modifiers: a.modifiers } : {}) } : { type: 'useItem', ...base };
+    }
+  }
+}
+
+/** Where each scripted wizard is in its script. Kept beside the game state (it is the script's, not the rules'). */
+export type ScriptCursors = Record<PlayerId, { turn: number; next: number; responded: number }>;
+
+/** The next action a scripted wizard takes now, or null when the game waits on someone who isn't scripted. */
+export function nextScriptedAction(s: GameState, t: Tutorial, cursors: ScriptCursors): { playerId: PlayerId; action: Action; scripted: boolean } | null {
+  if (s.winner) return null;
+  const scripted = new Set(t.players.filter((p) => p.scripted).map((p) => p.id));
+  const initial = (pid: PlayerId) => t.scenario.players?.[pid]?.turnsTaken ?? 0;
+  const turnOf = (pid: PlayerId) => {
+    const n = s.turnsTaken[pid] - initial(pid) - 1;
+    const c = (cursors[pid] ??= { turn: n, next: 0, responded: 0 });
+    if (c.turn !== n) Object.assign(c, { turn: n, next: 0 });
+    return { c, script: t.scripts[pid]?.turns[n] };
+  };
+  const pend = s.pending[0];
+  if (pend) {
+    if (!scripted.has(pend.playerId)) return null;
+    const pid = pend.playerId;
+    if (pend.kind === 'respond') {
+      const { c } = turnOf(pid);
+      const r = t.scripts[pid]?.respond?.[c.responded];
+      if (r) {
+        c.responded++;
+        const cardId = findCard(s, pid, r.card);
+        if (cardId)
+          return { playerId: pid, action: { type: 'respond', cardId, target: r.target ?? { kind: 'spell', frameId: pend.frameId }, ...(r.params ? { params: r.params } : {}) }, scripted: true };
+      }
+      return { playerId: pid, action: { type: 'respond', cardId: null }, scripted: false };
+    }
+    if (pend.kind === 'discardToLimit') {
+      const p = s.players.find((x) => x.id === pid)!;
+      return { playerId: pid, action: { type: 'discard', cardIds: p.hand.slice(0, pend.count) }, scripted: false };
+    }
+    return { playerId: pid, action: { type: 'choose', optionIds: pend.options.slice(0, pend.min ?? pend.pick ?? 1).map((o) => o.id) }, scripted: false };
+  }
+  const active = s.players[s.turn.active];
+  if (!scripted.has(active.id) || s.stack.length) return null;
+  const { c, script } = turnOf(active.id);
+  if (s.turn.phase === 'moveCast') {
+    while (script && c.next < script.actions.length) {
+      const action = resolveScriptAction(s, active.id, script.actions[c.next++]);
+      if (action) return { playerId: active.id, action, scripted: true };
+    }
+    return { playerId: active.id, action: { type: 'endMoveCast' }, scripted: false };
+  }
+  if (s.turn.phase === 'discardDraw') {
+    return { playerId: active.id, action: { type: 'draw', count: Math.min(script?.draw ?? 0, maxDraw(s, active)) }, scripted: false };
+  }
+  return null;
+}
+
+export type TutorialStatus = 'playing' | 'done' | 'left';
+
+/**
+ * A tutorial in progress: the game, the current step and the scripted wizards. The human acts with act(); the
+ * scripted wizards then play until the human is needed, and the current step advances when its check is met.
+ */
+export class TutorialRun {
+  readonly tutorial: Tutorial;
+  readonly human: PlayerId;
+  state: GameState;
+  stepIndex = 0;
+  /** log sequence when the current step began (its event checks look after this) */
+  stepSeq = 0;
+  /** the current step was missed: the guide says `step.missed.say` and Next moves on */
+  missed = false;
+  status: TutorialStatus = 'playing';
+  cursors: ScriptCursors = {};
+  /** every action applied, for replays (the engine is deterministic) */
+  actions: { playerId: PlayerId; action: Action }[] = [];
+
+  constructor(t: Tutorial, names: Record<PlayerId, string>, look?: WizardLook) {
+    this.tutorial = t;
+    this.human = tutorialHuman(t);
+    this.state = newGameFromConfig(tutorialConfig(t, names, look));
+    this.stepSeq = this.state.seq;
+    this.settle();
+  }
+
+  get step(): TutorialStep | null {
+    return this.tutorial.steps[this.stepIndex] ?? null;
+  }
+
+  /** The human's action. Throws the engine's RuleError when it isn't legal. */
+  act(action: Action) {
+    this.apply(this.human, action);
+    this.settle();
+  }
+
+  /** Next in the guide's bubble: finishes a read-only step, or moves on from a missed one. */
+  next() {
+    const st = this.step;
+    if (!st || this.status !== 'playing') return;
+    if (st.complete.kind !== 'next' && !this.missed) return;
+    if (st.end) {
+      this.status = 'done';
+      return;
+    }
+    this.advanceStep();
+    this.settle();
+  }
+
+  /** Skip the current step, whatever its check. */
+  skip() {
+    if (this.status !== 'playing') return;
+    if (this.step?.end) this.status = 'done';
+    else this.advanceStep();
+    this.settle();
+  }
+
+  leave() {
+    this.status = 'left';
+  }
+
+  private apply(playerId: PlayerId, action: Action) {
+    applyActionMut(this.state, { playerId, action });
+    this.actions.push({ playerId, action: structuredClone(action) });
+  }
+
+  private advanceStep() {
+    this.stepIndex = Math.min(this.stepIndex + 1, this.tutorial.steps.length - 1);
+    this.stepSeq = this.state.seq;
+    this.missed = false;
+  }
+
+  /** Mark the current step done or missed if its check is met; returns true if the step changed. */
+  private evaluate(): boolean {
+    const st = this.step;
+    if (!st || this.missed || st.end) return false;
+    if (st.complete.kind !== 'next' && checkMet(this.state, st.complete, this.stepSeq)) {
+      this.advanceStep();
+      return true;
+    }
+    if (st.missed && checkMet(this.state, st.missed.when, this.stepSeq)) this.missed = true;
+    return false;
+  }
+
+  /** Run scripted wizards and step checks until the human is needed. Scripts wait while the guide is talking. */
+  private settle() {
+    for (let guard = 0; guard < 500; guard++) {
+      while (this.evaluate());
+      const st = this.step;
+      if (this.status !== 'playing' || !st || st.complete.kind === 'next' || this.missed) return;
+      const n = nextScriptedAction(this.state, this.tutorial, this.cursors);
+      if (!n) return;
+      try {
+        this.apply(n.playerId, n.action);
+      } catch (e) {
+        // a scripted move that isn't legal (the board changed): skip it; a fallback that fails is a script bug
+        if (!n.scripted) throw e;
+      }
+    }
+    throw new Error('tutorial scripts did not settle');
+  }
+}

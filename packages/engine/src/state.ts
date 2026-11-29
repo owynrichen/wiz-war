@@ -1,6 +1,7 @@
 import { ENGINE_MESSAGES, both, list, m, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
 import { ALL_CARDS, CARD_DEFS, COLORS, SECTORS, SELECTABLE_SCHOOLS } from './data.js';
+import { applyScenario } from './scenario.js';
 import { hashSeed, randomInt, shuffle } from './rng.js';
 import type { CardData, GameEvent, GameState, MatchConfig, PlayerId, PlayerState, SectorPlacement } from './types.js';
 
@@ -59,14 +60,14 @@ export function createGame(config: MatchConfig): GameState {
   if (n < 2 || n > 4) throw new Error('Wiz-War supports 2-4 players');
   const rngHolder = { rng: hashSeed(config.seed) };
 
-  const colors = shuffle(rngHolder, [...COLORS]).slice(0, n);
+  const sc = config.scenario?.players ?? {};
+  const shuffled = shuffle(rngHolder, [...COLORS]).filter((c) => !config.players.some((p) => sc[p.id]?.color === c));
+  const colors: string[] = config.players.map((p) => sc[p.id]?.color ?? shuffled.shift()!);
   const origins = layoutOrigins(n);
-  const placements: SectorPlacement[] = config.players.map((p, i) => ({
-    sectorId: `${colors[i]}-${config.side}`,
-    ownerId: p.id,
-    origin: origins[i],
-    rotation: randomInt(rngHolder, 4),
-  }));
+  const placements: SectorPlacement[] = config.players.map((p, i) => {
+    const rotation = randomInt(rngHolder, 4);
+    return { sectorId: `${colors[i]}-${config.side}`, ownerId: p.id, origin: origins[i], rotation: sc[p.id]?.rotation ?? rotation };
+  });
   const { board, treasureStarts } = buildBoard(placements, SECTORS);
 
   const s: GameState = {
@@ -145,6 +146,7 @@ export function createGame(config: MatchConfig): GameState {
   for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
 
   s.turn.active = randomInt(s, n);
+  if (config.scenario) applyScenario(s, config.scenario);
   log(s, 'setup', m('log.setup', { schools: list(s.schools.map((x) => (ENGINE_MESSAGES[`school.${x}`] ? m(`school.${x}`) : x))), name: s.players[s.turn.active].name }));
   return s;
 }

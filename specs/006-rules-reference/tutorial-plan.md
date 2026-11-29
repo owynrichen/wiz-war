@@ -56,8 +56,8 @@ You can skip or leave at any step. Other legal actions leave the step in place, 
 | 5 | Attacking | "Grimbald is in sight. Cast Fireball at him." | Fireball, then Grimbald | Fireball resolves | attacks |
 | 6 | Taking a treasure | "Step onto the treasure and pick it up. That ends your move." | Treasure square, Pick up | Treasure carried | treasures |
 | 7 | Energy and boosting | "Gold-badge cards are energy. Slow Grimbald: cast Create Wall, or boost Fireball with Energy 4." | Energy badge, Create Wall / Fireball + energy chip | A wall rises, or a boosted Fireball | energy, walls |
-| 8 | Items | "Play Speedstone: items stay with you. Now your speed is 4." | Speedstone | In play, speed 4 | cards |
-| 9 | Bringing it home | "Run home and drop the treasure in your home base to score." | Home base | 1 VP: you win | treasures |
+| 8 | Items | "Play Speedstone: items stay with you. From your next turn your speed is 4." | Speedstone | In play, base speed 4 | cards |
+| 9 | Bringing it home | "Head home; end your turn, finish the run at speed 4 and drop the treasure in your home base." | Home base | 1 VP: you win | treasures |
 | 10 | What next | "You've learned the basics. Try the advanced tutorial, a real match, or the rules." | Three buttons | Any, or leave | — |
 
 Estimate: 6–9 minutes (about 5 of your turns plus Grimbald's short turns).
@@ -68,7 +68,7 @@ Estimate: 6–9 minutes (about 5 of your turns plus Grimbald's short turns).
 
 - You against **two or three scripted wizards** (e.g. Grimbald and Morwen; a third optional), board side A, fixed
   seed, stacked deck. Win condition: 2 victory points, so you have to fight and score.
-- You **can die** in lesson 8; the lesson is a controlled death and respawn, and the tutorial continues afterwards.
+- You **can die** in lesson 8. Death is final, as in the rules: the lesson ends and you restart it from just before the ambush (Owyn, 2026-11-29).
 
 ### Lessons
 
@@ -81,8 +81,18 @@ Estimate: 6–9 minutes (about 5 of your turns plus Grimbald's short turns).
 | 5 | The die and evading | "Some attacks let you roll to evade." | You roll to evade | attacks |
 | 6 | Multiple opponents | "Two wizards — watch who can see you, and who's carrying what." | You end a turn out of sight of both | overview |
 | 7 | Playing them off each other | "Let them fight; strike the weakened one / steal while they're busy." | A scripted wizard is damaged by another, or you take a treasure from the distracted one | strategy |
-| 8 | Death | A scripted ambush. "You've fallen. You drop what you carry and come back at home." | You respawn | death |
+| 8 | Death | A scripted ambush. "You've fallen. In Wiz-War a fallen wizard is out of the game, so stay alive. Let's try that again." | You die, then restart the lesson from just before the ambush | death |
 | 9 | Winning with several opponents | "Score your second point." | 2 VP: you win | treasures |
 | 10 | What next | "Play a real match or read the full rules." | Any, or leave | — |
 
 Estimate: about 10–15 minutes (not bound by SC-004, which applies to the basic tutorial).
+
+## Implementation (wiz-war-3e3.4.2.1/.2)
+
+- Steps and scripts: `data/tutorial/basic.json` (format: `packages/engine/src/tutorial.ts`); text: `data/locales/en.tutorial.json`.
+- Fixed setup: `MatchConfig.scenario` (`packages/engine/src/scenario.ts`): sector colours/rotations, positions, hands, items,
+  deck top, fixed dice, treasure squares, first player, and `minLife` (a wizard who cannot die). Replays work from the config.
+- `TutorialRun` drives the game: scripted wizards act until the human is needed (they wait while the guide is talking),
+  steps advance on their checks, `missed` steps wait for Next.
+- The engine applies a Speedstone's speed from the next turn, so lesson 9 spans two of your turns.
+- The engine has no respawn: death is elimination. Resolved: advanced lesson 8 ends on death and restarts from a snapshot taken just before the ambush.
