@@ -3,7 +3,7 @@
 import { pilePlacement } from './pileLayout';
 
 /** The table props, in tools/blender/table_props.py; one per table, except the per-player marker. */
-export const TABLE_PROPS = ['prop-candle', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-book', 'prop-gems', 'prop-coins'] as const;
+export const TABLE_PROPS = ['prop-book', 'prop-candle', 'prop-dice-tray', 'prop-teacup', 'prop-scroll', 'prop-gems', 'prop-coins'] as const;
 export const MARKER = 'prop-marker';
 /**
  * The models are built at miniature scale; on the table each is drawn at real-world size against the board
@@ -15,7 +15,7 @@ export const PROP_SCALE: Record<string, number> = {
   'prop-teacup': 7.5,
   'prop-dice-tray': 5,
   'prop-scroll': 7.5,
-  'prop-book': 9,
+  'prop-book': 1, // modelled at real size
   'prop-gems': 5,
   'prop-coins': 4,
   'prop-marker': 2.6,
@@ -26,7 +26,7 @@ export const PROP_RADIUS: Record<string, number> = {
   'prop-teacup': 1.55,
   'prop-dice-tray': 2.45,
   'prop-scroll': 2.75,
-  'prop-book': 3.5,
+  'prop-book': 3.45,
   'prop-gems': 1.5,
   'prop-coins': 1.1,
   'prop-marker': 0.28,
@@ -35,6 +35,17 @@ export const PROP_RADIUS: Record<string, number> = {
 const CLEAR = 2.6;
 /** The markers sit between the play areas and the props, behind the middle of their owner's side. */
 const MARKER_OUT = 2.15;
+/** The table model is 36 squares across, grown for big boards (Table in Tabletop3D.tsx). */
+const TABLE_SIZE = 36;
+/** How far the deck reaches out from its corner along the board edge (pileLayout: 2.35 + half a 0.93 card). */
+const PILE_REACH_X = 2.35 + 0.93 / 2;
+/** ...and out from the board edge (2.6 + half a card's length). */
+const PILE_REACH_Z = 2.6 + (0.93 * 1052) / 670 / 2;
+
+/** Half the table's width, centred under the board. */
+export function tableHalf(board: { width: number; height: number }): number {
+  return (TABLE_SIZE * Math.max(1, (Math.max(board.width, board.height) + 10) / TABLE_SIZE)) / 2;
+}
 
 export interface Placed {
   id: string;
@@ -62,32 +73,37 @@ export function dressingPlacement(board: { width: number; height: number }, play
   const { deck } = pilePlacement(board, homes);
   const W = board.width;
   const H = board.height;
-  // the three corners without the deck and discard, far side (low z, away from the Angled camera) first: the
-  // tall candle and teacup go there, so they never stand between the camera and the board
+  // one prop per board corner: the book far left and the tall candle far right (the far side, low z, is in view
+  // of the Angled camera and nothing there stands between it and the board), the dice tray and teacup near
   const corners = [
-    { x: 0, z: 0, sx: -1, sz: -1 },
-    { x: W, z: 0, sx: 1, sz: -1 },
-    { x: W, z: H, sx: 1, sz: 1 },
-    { x: 0, z: H, sx: -1, sz: 1 },
-  ].filter((c) => Math.sign(deck[0] - W / 2) !== c.sx || Math.sign(deck[2] - H / 2) !== c.sz);
-  corners.sort((a, b) => a.z - b.z);
+    { id: 'prop-book', x: 0, z: 0, sx: -1, sz: -1 },
+    { id: 'prop-candle', x: W, z: 0, sx: 1, sz: -1 },
+    { id: 'prop-dice-tray', x: 0, z: H, sx: -1, sz: 1 },
+    { id: 'prop-teacup', x: W, z: H, sx: 1, sz: 1 },
+  ];
+  const pileCorner = (c: { sx: number; sz: number }) => Math.sign(deck[0] - W / 2) === c.sx && Math.sign(deck[2] - H / 2) === c.sz;
   // each prop's front (glTF +Z) turned toward the board centre
   const face = (x: number, z: number) => Math.atan2(W / 2 - x, H / 2 - z);
   const out = (id: string) => CLEAR + PROP_RADIUS[id];
-  const slot = (id: string, i: number): [number, number] => {
-    if (i < 3) {
-      const c = corners[i];
+  const slot = (id: string): [number, number] => {
+    const c = corners.find((k) => k.id === id);
+    if (c) {
+      // the corner with the deck and discard: a far-side prop moves on past them, away from the camera, where the
+      // Angled view still sees it; a near-side one moves out sideways, level with the board
+      if (pileCorner(c))
+        return c.sz < 0 ? [c.x - c.sx * 0.5, c.z + c.sz * (PILE_REACH_Z + 0.3 + PROP_RADIUS[id])] : [c.x + c.sx * (PILE_REACH_X + 0.3 + PROP_RADIUS[id]), c.z + c.sz * 1.0];
       return [c.x + c.sx * out(id), c.z + c.sz * out(id)];
     }
-    // edges: the scroll's quill on the far side, the flat book on the near side, gems and coins either side
-    if (i === 3) return [W / 2, -out(id)];
-    if (i === 4) return [W / 2, H + out(id)];
-    if (i === 5) return [-out(id), H / 2];
+    // edges: the scroll's quill on the far side, gems and coins either side; the near side stays clear
+    // (toward the far corner without the piles, as the prop pushed past them takes room there)
+    if (id === 'prop-scroll') return [deck[2] < H / 2 && deck[0] > W / 2 ? W * 0.3 : W * 0.7, -out(id)];
+    if (id === 'prop-gems') return [-out(id), H / 2];
     return [W + out(id), H / 2];
   };
-  const placed: Placed[] = TABLE_PROPS.map((id, i) => {
-    const [x, z] = slot(id, i);
-    return { id, pos: [x, 0, z], rot: face(x, z) };
+  const placed: Placed[] = TABLE_PROPS.map((id) => {
+    const [x, z] = slot(id);
+    // the book lies a little askew, as if put down in passing
+    return { id, pos: [x, 0, z], rot: face(x, z) + (id === 'prop-book' ? 0.3 : 0) };
   });
   for (const p of players) {
     if (!p.home) continue;

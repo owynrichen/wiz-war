@@ -81,7 +81,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
     if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
     if (piece === 'portal') return <Portal color={portalColor(portal)} />;
     if (piece === 'rubble') return <Rubble horizontal />;
-    if (piece.startsWith('prop-')) return <TableProp id={piece} tint={piece === 'prop-marker' ? tint : undefined} />;
+    if (piece.startsWith('prop-')) return <TableProp id={piece} tint={piece === 'prop-marker' ? tint : undefined} scale={piece === 'prop-book' ? 1 / 9 : 1} />; // the book is modelled at real size, the others as miniatures
     if (piece === 'life-dial') return <LifeDial life={12} color={tint} name="Player" position={[0, 0, 0]} rotation={0} />;
     if (piece === 'die') {
       const tetra = (

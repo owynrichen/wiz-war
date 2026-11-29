@@ -9,9 +9,11 @@ DETAIL = {
     "candle-brass": ("voronoi", 60, 0.25, 0.12),  # hammered
     "candle-wax": ("noise", (40, 40, 12), 0.25, 0.1),  # soft runs down the column
     "coin-gold": ("voronoi", 70, 0.3, 0.14),  # worn stamping
-    "book-leather": ("noise", (45, 45, 45), 0.35, 0.16),  # grained hide
-    "book-pages": ("wave", ("Z", 120, 0.6), 0.3, 0.14),  # page edges
-    "book-brass": ("voronoi", 60, 0.25, 0.12),
+    # the book is built at real size (~110 px per square at 1024²): coarser frequencies than the miniatures
+    "book-leather": ("noise", (9, 9, 9), 0.4, 0.18),  # grained hide
+    "book-tooling": ("voronoi", 14, 0.35, 0.16),  # punched tooling
+    "book-pages": ("wave", ("Z", 70, 0.4), 0.35, 0.18),  # page edges, ~6 px apart
+    "book-brass": ("voronoi", 10, 0.3, 0.14),
     "gems-velvet": ("noise", (40, 40, 40), 0.25, 0.14),
     "gems-cord": ("wave", ("Z", 60, 2), 0.4, 0.2),
     "cup-china": ("noise", (20, 20, 20), 0.05, 0.05),  # glaze, nearly smooth
@@ -29,9 +31,13 @@ SIZE = 512
 AO_DISTANCE = 0.03
 AO_FLOOR = 0.6
 BAKED = {}
-for _pid in PROPS:
+# the book is real size, so it gets a bigger atlas (Owyn, wiz-war-8ew.40)
+SIZES = {"prop-book": 1024}
+ONLY = globals().get("ONLY")  # bake just these props (the others keep their approved bake)
+for _pid in [x for x in PROPS if not ONLY or x in ONLY]:
     COLLECTION = _pid
     PREFIX = _pid
+    SIZE = SIZES.get(_pid, 512)
     exec(open(f"{SHARE}/scripts/detail_bake.py").read(), globals())
     BAKED[_pid] = result
 result = BAKED

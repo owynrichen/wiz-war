@@ -7,7 +7,8 @@
 #   prop-candle     a beeswax candle in a brass dish with a ring handle; the flame is its own object, "flame",
 #                   origin at the wick, which the client flickers (scale about its base)
 #   prop-coins      a small stack and a scatter of gold coins
-#   prop-book       a closed leather spellbook with brass corners, a clasp and a cover emblem
+#   prop-book       a closed leather spellbook with gilt corners, a clasp, a tooled cover and an emblem; built at
+#                   real size (the others are miniatures the client scales up)
 #   prop-gems       a velvet pouch with spare energy gems spilling out
 #   prop-teacup     a porcelain teacup of tea on a saucer
 #   prop-dice-tray  a wooden dice tray lined with felt, two spare d4s in it
@@ -211,29 +212,40 @@ def coins(col):
 
 
 def book(col):
+    """Built at real size (8 x 11 in, 1.4 in thick: 4 x 5.5 x 0.7 squares), not scaled up from a miniature."""
     p = Part("prop-book", 31)
     leather = p.m("book-leather", "#6b2a1e", 0.75)
+    tooled = p.m("book-tooling", "#58211a", 0.7)
     pages = p.m("book-pages", "#eadcb8", 0.9)
-    brass = p.m("book-brass", "#c99a3e", 0.4, 0.7)
-    W, D, H, C = 0.3, 0.22, 0.12, 0.016  # half width, half depth, height, cover thickness
+    brass = p.m("book-brass", "#d0a443", 0.4, 0.7)
+    W, D, H, C = 2.0, 2.75, 0.7, 0.08  # half width (spine to fore edge), half depth, height, cover thickness
     # covers, a touch bigger than the page block, and a rounded spine along -X
-    p.slab(-W, W, -D, D, 0.0, C, leather, 0.004)
-    p.slab(-W, W, -D, D, H - C, H, leather, 0.006)
-    p.slab(-W + 0.02, W - 0.012, -D + 0.012, D - 0.012, C, H - C, pages)
-    arc = [(-W - 0.02 * math.sin(math.pi * k / 6), H / 2 - (H / 2) * math.cos(math.pi * k / 6)) for k in range(7)]
-    p.hull([Vector((x + dx, y, z)) for x, z in arc for y in (-D, D) for dx in (0.0, 0.025)], leather, smooth=True)
+    p.slab(-W, W, -D, D, 0.0, C, leather, 0.02)
+    p.slab(-W, W, -D, D, H - C, H, leather, 0.03)
+    p.slab(-W + 0.12, W - 0.07, -D + 0.07, D - 0.07, C, H - C, pages)
+    arc = [(-W - 0.12 * math.sin(math.pi * k / 8), H / 2 - (H / 2) * math.cos(math.pi * k / 8)) for k in range(9)]
+    p.hull([Vector((x + dx, y, z)) for x, z in arc for y in (-D, D) for dx in (0.0, 0.15)], leather, smooth=True)
     # raised bands across the spine
-    for y in (-0.12, 0.0, 0.12):
-        p.hull([Vector((x - 0.004, y + dy, z)) for x, z in arc for dy in (-0.012, 0.012)], leather, smooth=True)
-    # brass corners on the front cover, a clasp over the fore edge and a round emblem
+    for y in (-1.6, -0.55, 0.55, 1.6):
+        p.hull([Vector((x - 0.025, y + dy, z)) for x, z in arc for dy in (-0.07, 0.07)], tooled, smooth=True)
+    # tooled cover: a raised double frame and a lozenge round the emblem
+    for inset, w in ((0.28, 0.07), (0.45, 0.04)):
+        x0, x1, y0, y1 = -W + inset + 0.1, W - inset, -D + inset, D - inset
+        for bx0, bx1, by0, by1 in ((x0, x1, y0, y0 + w), (x0, x1, y1 - w, y1), (x0, x0 + w, y0, y1), (x1 - w, x1, y0, y1)):
+            p.slab(bx0, bx1, by0, by1, H - 0.01, H + 0.025, tooled, 0.012)
+    cx = 0.05
+    p.hull([Vector((cx + x, y, H + z)) for x, y in ((0, 1.35), (0.95, 0), (0, -1.35), (-0.95, 0)) for z in (-0.01, 0.018)], tooled)
+    # gilt corners on the front cover, a clasp over the fore edge and a round emblem
     for sx, sy in ((1, 1), (1, -1)):
         x, y = sx * W, sy * D
-        p.hull([Vector(v) for v in ((x, y, H - 0.004), (x - sx * 0.07, y, H - 0.004), (x, y - sy * 0.07, H - 0.004), (x, y, H + 0.006), (x - sx * 0.06, y, H + 0.006), (x, y - sy * 0.06, H + 0.006))], brass)
-    p.slab(W - 0.07, W + 0.008, -0.03, 0.03, H - 0.004, H + 0.006, brass, 0.002)
-    p.slab(W, W + 0.01, -0.03, 0.03, H * 0.35, H + 0.006, brass)
-    p.lathe([(0.0, H), (0.07, H), (0.075, H + 0.006), (0.055, H + 0.012), (0.0, H + 0.014)], 16, brass, at(-0.01, 0, 0))
-    p.lathe([(0.0, H + 0.012), (0.035, H + 0.012), (0.03, H + 0.02), (0.0, H + 0.022)], 8, leather, at(-0.01, 0, 0), smooth=False)
-    return p.finish(col)[1]
+        p.hull([Vector(v) for v in ((x, y, H - 0.03), (x - sx * 0.55, y, H - 0.03), (x, y - sy * 0.55, H - 0.03), (x, y, H + 0.035), (x - sx * 0.47, y, H + 0.035), (x, y - sy * 0.47, H + 0.035))], brass)
+        p.hull([Vector(v) for v in ((x, y, 0.0), (x - sx * 0.5, y, 0.0), (x, y - sy * 0.5, 0.0), (x, y, H - 0.03), (x - sx * 0.5, y, H - 0.03), (x, y - sy * 0.5, H - 0.03))], brass)
+    p.slab(W - 0.55, W + 0.05, -0.25, 0.25, H - 0.02, H + 0.04, brass, 0.015)
+    p.slab(W, W + 0.06, -0.25, 0.25, H * 0.3, H + 0.04, brass)
+    p.lathe([(0.0, H), (0.5, H), (0.53, H + 0.04), (0.4, H + 0.08), (0.0, H + 0.09)], 24, brass, at(cx, 0, 0))
+    p.lathe([(0.0, H + 0.08), (0.24, H + 0.08), (0.2, H + 0.12), (0.0, H + 0.13)], 12, tooled, at(cx, 0, 0), smooth=False)
+    # not "prop-book": that is a wizard kit part name (data/art/wizard-kit.json), which the client hides unless chosen
+    return p.finish(col, "spellbook")[1]
 
 
 # -------------------------------------------------------------------------------------------------- gems
