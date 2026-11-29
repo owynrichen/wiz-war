@@ -67,6 +67,8 @@ export const MODELS = [
   'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
   'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks', 'dust-cloud',
   'wall', 'wall-cracked', 'wall-broken', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
+  // table dressing (wiz-war-8ew.40, tools/blender/table_props.py)
+  'prop-candle', 'prop-coins', 'prop-book', 'prop-gems', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-marker',
 ];
 // one model per item card (dropped on the board) and per trap card (seen only by its owner)
 const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;

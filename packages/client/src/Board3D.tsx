@@ -5,7 +5,7 @@ import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { artFor, artUrl, CARD_DEFS, isColumn, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
@@ -16,6 +16,8 @@ import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
 import { CameraShake, Fireball, fxQuality, fxUrl, preloadFx } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
+import { SpellView, type SpellFx } from './SpellFx';
+import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
@@ -23,6 +25,7 @@ import { TRAP_FACE } from './modelPrep';
 import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { TablePiles } from './TablePiles';
+import { TableDressing } from './TableDressing';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 import { portalColor } from './portalColors';
@@ -898,9 +901,8 @@ export type Fx =
   | { id: number; kind: 'number'; at: Vec; text: string; color?: string }
   | { id: number; kind: 'pillar'; at: Vec; color: string }
   | { id: number; kind: 'erupt'; at: Vec; color: string }
-  | FeedbackFx;
-
-const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f', Alchemy: '#4dd0b0', 'White Cantrip': '#eceff1' };
+  | FeedbackFx
+  | SpellFx;
 
 function wizardAt(view: GameView, pid: string | undefined): Vec | null {
   if (!pid) return null;
@@ -925,39 +927,62 @@ function targetAt(view: GameView, t: Target | undefined): Vec | null {
   return null;
 }
 
+/** Where a spell effect's anchor is on the 3D board, and which way an edge runs. */
+function anchorAt(view: GameView, a: Anchor): { at: Vec; yaw?: number } | null {
+  if ('player' in a) {
+    const w = wizardAt(view, a.player);
+    return w ? { at: w } : null;
+  }
+  if ('pos' in a) return { at: [a.pos.x + 0.5, 0.3, a.pos.y + 0.5] };
+  if ('sector' in a) {
+    const sec = view.board.sectors[a.sector];
+    return sec ? { at: [sec.origin.x + SECTOR_SIZE / 2, 0.05, sec.origin.y + SECTOR_SIZE / 2] } : null;
+  }
+  if (a.target.kind === 'edge') {
+    const g = edgeGeom(a.target.key);
+    return { at: [g.center[0], 0.05, g.center[2]], yaw: g.horizontal ? 0 : Math.PI / 2 };
+  }
+  const at = targetAt(view, a.target);
+  return at ? { at } : null;
+}
+
 /** Effects for one log event (exported for tests). */
 export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[] {
+  // casting circles, counters, boosts, and each spell's own effect (wiz-war-txh.3-6)
+  const spells: Fx[] = (spellCues(view, ev) ?? []).flatMap((cue) => {
+    const a = anchorAt(view, cue.at);
+    if (!a) return [];
+    const b = cue.to ? anchorAt(view, cue.to) : null;
+    return [{ id: nextId(), kind: 'spell' as const, effect: cue.effect, color: cue.color, at: a.at, ...(b ? { to: b.at } : {}), ...(a.yaw !== undefined ? { yaw: a.yaw } : {}), ...(cue.delay ? { delay: cue.delay } : {}), ...(cue.effect === 'rotate-sector' ? { size: SECTOR_SIZE / 2 } : {}) }];
+  });
   const feedback = feedbackFx(
     view,
     ev,
     { wizardAt: (pid) => wizardAt(view, pid), targetAt: (t) => targetAt(view, t), schoolColor: (school) => SCHOOL_FX[school] },
     nextId,
   );
-  if (feedback) return feedback;
-  if (ev.type !== 'cast' || !ev.data?.defId) return [];
-  const def = CARD_DEFS[ev.data.defId];
+  if (feedback) return [...feedback, ...spells];
+  if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId) return spells;
   const from = wizardAt(view, ev.playerId);
   const to = targetAt(view, ev.data.target);
-  if (!from) return [];
+  if (!from) return spells;
   // card ids carry their school (elemental-fireball), and some spells exist in several schools
   const defId = ev.data.defId as string;
   const is = (name: string) => defId === name || defId.endsWith(`-${name}`);
-  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'psychic-storm', 'zot', 'mental-force', 'acid-bath'].find(is) ?? defId;
-  if (to && (is('wall-of-earth') || is('create-wall'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.05, to[2]], color: is('wall-of-earth') ? '#7a5a3a' : '#8d939a' }];
-  if (to && (is('destroy-wall') || is('wallivore'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.2, to[2]], color: '#5d5f66' }];
-  if (is('wall-of-fire')) return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#ff6d00', radius: 1.2 }];
-  if (is('dust-cloud')) return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#cdbb9a', radius: 1 }];
-  if (is('flood')) return [{ id: nextId(), kind: 'ring', at: from, color: '#2f7fc1', radius: 9 }];
-  if (is('fog')) return [{ id: nextId(), kind: 'ring', at: from, color: '#dfe6ee', radius: 9 }];
-  if (to && id === 'fireball') return [fxUrl('fx-fire-burst') ? { id: nextId(), kind: 'fireball', from, to } : { id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
-  // the painted projectiles (wiz-war-txh.2); the old procedural ones play only without their assets
-  if (to && PROJECTILES.some((e) => e === id && hasProjectileArt(e))) return [{ id: nextId(), kind: 'projectile', effect: id as ProjectileEffect, from, to }];
-  if (to && id === 'waterbolt') return [{ id: nextId(), kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
-  if (to && id === 'fire-darts') return [0, 1, 2].map((i) => ({ id: nextId(), kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as Vec, to, color: '#ffab40', size: 0.06 }));
-  if (to && id === 'lightning-bolt') return [{ id: nextId(), kind: 'lightning', from, to }];
-  if (id === 'psychic-storm') return [{ id: nextId(), kind: 'ring', at: to ?? from, color: '#c77dff', radius: 2.5 }];
-  const color = SCHOOL_FX[def?.school ?? ''] ?? '#f3c96b';
-  return [{ id: nextId(), kind: 'ring', at: to ?? from, color, radius: 0.7 }];
+  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath'].find(is) ?? defId;
+  const own = ((): Fx[] => {
+    if (to && (is('wall-of-earth') || is('create-wall'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.05, to[2]], color: is('wall-of-earth') ? '#7a5a3a' : '#8d939a' }];
+    if (to && (is('destroy-wall') || is('wallivore'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.2, to[2]], color: '#5d5f66' }];
+    if (!to || ev.type !== 'cast') return [];
+    if (id === 'fireball') return [fxUrl('fx-fire-burst') ? { id: nextId(), kind: 'fireball', from, to } : { id: nextId(), kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+    // the painted projectiles (wiz-war-txh.2); the old procedural ones play only without their assets
+    if (PROJECTILES.some((e) => e === id && hasProjectileArt(e))) return [{ id: nextId(), kind: 'projectile', effect: id as ProjectileEffect, from, to }];
+    if (id === 'waterbolt') return [{ id: nextId(), kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
+    if (id === 'fire-darts') return [0, 1, 2].map((i) => ({ id: nextId(), kind: 'bolt' as const, from: [from[0], from[1] + i * 0.08, from[2]] as Vec, to, color: '#ffab40', size: 0.06 }));
+    if (id === 'lightning-bolt') return [{ id: nextId(), kind: 'lightning', from, to }];
+    return [];
+  })();
+  return [...own, ...spells];
 }
 
 /** Runs `fn(t)` with t going 0→1 over `secs`, then calls `done`. */
@@ -1105,6 +1130,7 @@ export function FxView({ fx: f, done }: { fx: Fx; done: () => void }) {
   if (f.kind === 'erupt') return <Erupt at={f.at} color={f.color} done={done} />;
   if (f.kind === 'pillar') return <Pillar fx={f} done={done} />;
   if (f.kind === 'burst') return <FeedbackView fx={f} done={done} />;
+  if (f.kind === 'spell') return <SpellView fx={f} done={done} />;
   return <DamageNumber fx={f} done={done} />;
 }
 
@@ -1133,8 +1159,9 @@ function Effects({ view }: { view: GameView }) {
 // ---------------------------------------------------------------------------
 // Play area: items and maintained spells laid on the table by each player's home (wiz-war-7cc.8)
 
-const CARD_W = 0.62;
-const CARD_H = 0.87;
+// table cards are 1.5x their first size, closer to real cards next to ~2-inch squares (Owyn, 2026-11-29)
+const CARD_W = 0.93;
+const CARD_H = 1.3;
 
 export function cardImageUrl(defId: string): string | null {
   const def = CARD_DEFS[defId];
@@ -1169,7 +1196,8 @@ function TableCard({ defId, label, tokens, position, rotation }: { defId: string
       {/* a zoomed card is drawn over everything so walls and the board can't hide it */}
       <mesh rotation={[-Math.PI / 2 + (hover ? 0.5 : 0.12), 0, 0]} position={[0, hover ? 0.35 : 0.02, 0]} scale={hover ? 1.8 : 1} castShadow renderOrder={hover ? 10 : 0}>
         <planeGeometry args={[CARD_W, h]} />
-        <meshStandardMaterial map={tex} color={tex ? '#ffffff' : '#e8d8b0'} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
+        {/* keyed on the texture: a material compiled before the card face arrived wouldn't show it until recompiled */}
+        <meshStandardMaterial key={tex ? tex.uuid : 'none'} map={tex} color={tex ? '#ffffff' : '#e8d8b0'} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
       </mesh>
       {tokens !== undefined && (
         <Label text={tokens === null ? '∞' : String(tokens)} position={[CARD_W / 2, 0.15, -h / 2]} height={0.16} />
@@ -1187,10 +1215,12 @@ export function playAreaSlots(board: { width: number; height: number }, home: { 
   const gap = CARD_W + 0.08;
   return Array.from({ length: count }, (_, i) => {
     const along = (i - (count - 1) / 2) * gap;
-    if (side === 'N') return { pos: [c.x + along, 0, -0.75] as [number, number, number], rot: Math.PI };
-    if (side === 'S') return { pos: [c.x + along, 0, board.height + 0.75] as [number, number, number], rot: 0 };
-    if (side === 'W') return { pos: [-0.75, 0, c.z + along] as [number, number, number], rot: -Math.PI / 2 };
-    return { pos: [board.width + 0.75, 0, c.z + along] as [number, number, number], rot: Math.PI / 2 };
+    // a card's length out from the board edge, clear of the rim
+    const out = 1.05;
+    if (side === 'N') return { pos: [c.x + along, 0, -out] as [number, number, number], rot: Math.PI };
+    if (side === 'S') return { pos: [c.x + along, 0, board.height + out] as [number, number, number], rot: 0 };
+    if (side === 'W') return { pos: [-out, 0, c.z + along] as [number, number, number], rot: -Math.PI / 2 };
+    return { pos: [board.width + out, 0, c.z + along] as [number, number, number], rot: Math.PI / 2 };
   });
 }
 
@@ -1589,6 +1619,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         <Table width={view.board.width} height={view.board.height} />
         <Dice view={view} posOf={posOf} />
         <TablePiles view={view} />
+        <TableDressing view={view} />
         <Homes view={view} />
         <Columns view={view} />
         <PrintedWalls walls={printedWalls} board={view.board} />

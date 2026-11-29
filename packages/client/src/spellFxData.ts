@@ -1,0 +1,276 @@
+// Which spell effect each cast, counter and boost plays (specs/003-special-effects; wiz-war-txh.3, .4, .5, .6),
+// and where, as anchors the 3D board (SpellFx.tsx) and the 2D board (Fx2D.tsx) each place their own way.
+// Kept free of three.js so the Library's data and the 2D board can use it.
+import type { GameEvent, GameView, Pos, Target } from '@wizwar/engine';
+import { CARD_DEFS } from '@wizwar/engine';
+
+export type SpellEffect =
+  // txh.6 casting and countering
+  | 'cast'
+  | 'mark'
+  | 'shield'
+  | 'full-shield'
+  | 'ward'
+  | 'negate'
+  | 'anti-anti'
+  | 'absorb'
+  | 'backlash'
+  | 'dispel'
+  | 'shatter'
+  | 'fools-gold'
+  | 'featherweight'
+  | 'boost'
+  | 'add'
+  | 'meditate'
+  // txh.3 area spells
+  | 'psychic-storm'
+  | 'globe-of-pain'
+  | 'gravity'
+  | 'rotate-sector'
+  | 'stone-spikes'
+  | 'disease'
+  | 'slow-death'
+  | 'pain-link'
+  | 'share-life'
+  // txh.5 clouds, weather and auras
+  | 'dust-cloud'
+  | 'fog'
+  | 'flood'
+  | 'mist-body'
+  | 'windrider'
+  | 'invisible'
+  | 'astral'
+  | 'mad-dash'
+  | 'fire-cloak'
+  // txh.4 walls and board objects
+  | 'wall-of-fire'
+  | 'wall-rise'
+  | 'wall-smash'
+  | 'create-door'
+  | 'seal-door'
+  | 'pick-lock'
+  | 'pass-wall'
+  | 'stone-block'
+  | 'vines'
+  | 'thorns'
+  | 'glue'
+  | 'trap-set'
+  | 'solvent';
+
+/** Spell effects in the Library (by card name without school), in display order. */
+export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
+  { id: 'cast', cards: [] },
+  { id: 'mark', cards: [] },
+  { id: 'shield', cards: ['shield'] },
+  { id: 'full-shield', cards: ['full-shield'] },
+  { id: 'ward', cards: ['ward'] },
+  { id: 'negate', cards: ['negate-neutral'] },
+  { id: 'anti-anti', cards: ['anti-anti'] },
+  { id: 'absorb', cards: ['absorb-spell'] },
+  { id: 'backlash', cards: ['backlash'] },
+  { id: 'dispel', cards: ['dispel'] },
+  { id: 'shatter', cards: ['shatter'] },
+  { id: 'fools-gold', cards: ['fools-gold'] },
+  { id: 'featherweight', cards: ['featherweight'] },
+  { id: 'boost', cards: [] },
+  { id: 'add', cards: ['add'] },
+  { id: 'meditate', cards: ['meditate'] },
+  { id: 'psychic-storm', cards: ['psychic-storm'] },
+  { id: 'globe-of-pain', cards: ['globe-of-pain'] },
+  { id: 'gravity', cards: ['gravity'] },
+  { id: 'rotate-sector', cards: ['rotate-sector'] },
+  { id: 'stone-spikes', cards: ['stone-spikes'] },
+  { id: 'disease', cards: ['disease'] },
+  { id: 'slow-death', cards: ['slow-death'] },
+  { id: 'pain-link', cards: ['pain-link'] },
+  { id: 'share-life', cards: ['share-life'] },
+  { id: 'dust-cloud', cards: ['dust-cloud'] },
+  { id: 'fog', cards: ['fog'] },
+  { id: 'flood', cards: ['flood'] },
+  { id: 'mist-body', cards: ['mist-body'] },
+  { id: 'windrider', cards: ['windrider'] },
+  { id: 'invisible', cards: ['invisible'] },
+  { id: 'astral', cards: ['astral-projection'] },
+  { id: 'mad-dash', cards: ['mad-dash'] },
+  { id: 'fire-cloak', cards: ['fire-cloak'] },
+  { id: 'wall-of-fire', cards: ['wall-of-fire'] },
+  { id: 'wall-rise', cards: ['wall-of-earth', 'create-wall'] },
+  { id: 'wall-smash', cards: ['destroy-wall', 'wallivore'] },
+  { id: 'create-door', cards: ['create-door'] },
+  { id: 'seal-door', cards: ['seal-door'] },
+  { id: 'pick-lock', cards: ['pick-lock', 'master-key'] },
+  { id: 'pass-wall', cards: ['pass-through-wall'] },
+  { id: 'stone-block', cards: ['stone-block'] },
+  { id: 'vines', cards: ['rosebush'] },
+  { id: 'thorns', cards: ['thornbush'] },
+  { id: 'glue', cards: ['glue'] },
+  { id: 'trap-set', cards: ['booby-trap'] },
+  { id: 'solvent', cards: ['universal-solvent'] },
+];
+
+/** The Library previews these from one wizard to another (the rest play at one spot). */
+export const TWO_POINT: SpellEffect[] = ['absorb', 'backlash', 'pain-link', 'share-life'];
+/** These stand on an edge (a wall or door), turned along it. */
+export const ON_EDGE: SpellEffect[] = ['wall-of-fire', 'wall-rise', 'wall-smash', 'create-door', 'seal-door', 'pick-lock', 'pass-wall'];
+
+export const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f', Alchemy: '#4dd0b0', 'White Cantrip': '#eceff1' };
+export const ENERGY = '#ffe082';
+
+/** Each effect's own colour; `null` takes the casting school's colour. */
+const COLOR: Partial<Record<SpellEffect, string>> = {
+  shield: '#90caf9',
+  'full-shield': '#b3e5fc',
+  negate: '#e1f5fe',
+  'anti-anti': '#e1f5fe',
+  absorb: '#c77dff',
+  backlash: '#ffd54f',
+  dispel: '#d1c4e9',
+  'fools-gold': '#ffca28',
+  featherweight: '#fafafa',
+  boost: ENERGY,
+  meditate: '#b39ddb',
+  'psychic-storm': '#c77dff',
+  'globe-of-pain': '#ff5252',
+  gravity: '#5e35b1',
+  'rotate-sector': '#ffd54f',
+  'stone-spikes': '#8d8173',
+  disease: '#9ccc65',
+  'slow-death': '#4a3b5c',
+  'pain-link': '#b9a6ff',
+  'share-life': '#69f0ae',
+  'dust-cloud': '#cdbb9a',
+  fog: '#dfe6ee',
+  flood: '#2f7fc1',
+  'mist-body': '#e3f2fd',
+  windrider: '#e0f7fa',
+  invisible: '#e1f5fe',
+  astral: '#9fd8ff',
+  'mad-dash': '#c5e1a5',
+  'fire-cloak': '#ff7a1a',
+  'wall-of-fire': '#ff6d00',
+  'wall-rise': '#8a6b4a',
+  'wall-smash': '#6d6f76',
+  'create-door': '#80deea',
+  'seal-door': '#ffd54f',
+  'pick-lock': '#ffe082',
+  'pass-wall': '#b388ff',
+  'stone-block': '#9e9e9e',
+  vines: '#43a047',
+  thorns: '#6b8e23',
+  glue: '#f0e6b0',
+  'trap-set': '#ff7043',
+  solvent: '#b2ff59',
+};
+
+/** Where an effect plays: a wizard, a spell's target, a sector, or a square. */
+export type Anchor = { player: string } | { target: Target } | { sector: number } | { pos: Pos };
+export interface SpellCue {
+  effect: SpellEffect;
+  color: string;
+  at: Anchor;
+  to?: Anchor;
+  /** seconds to wait before starting */
+  delay?: number;
+}
+
+const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;
+export const cardSlug = (defId: string) => defId.replace(SCHOOL, '');
+
+/** The spell effect a card plays when cast (or used, or played as a counter), if it has one of its own. */
+const BY_CARD: Record<string, SpellEffect> = Object.fromEntries(SPELL_EFFECTS.flatMap((e) => e.cards.map((c) => [c, e.id])));
+
+/** Cards whose 3D effect lives elsewhere (painted projectiles, Fireball): only the cast circle plays here. */
+const OWN_EFFECT = new Set(['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath']);
+
+/** Library entry ids for effects that extend an older entry (the Erupt rocks now come with dust and debris). */
+export const LIBRARY_ID: Partial<Record<SpellEffect, string>> = { 'wall-rise': 'erupt-earth', 'wall-smash': 'erupt-debris' };
+export const spellForLibrary = (id: string): SpellEffect | undefined => SPELL_EFFECTS.find((e) => (LIBRARY_ID[e.id] ?? e.id) === id)?.id;
+
+/** These spread over a wide area (shrunk to fit the Library's stage). */
+export const AREA: SpellEffect[] = ['psychic-storm', 'globe-of-pain', 'gravity', 'fog', 'flood', 'rotate-sector'];
+
+export const colorOf = (effect: SpellEffect, school: string | undefined) => COLOR[effect] ?? SCHOOL_FX[school ?? ''] ?? '#f3c96b';
+
+/** The location of a dispelled effect: whatever it was laid on. */
+function effectTarget(view: GameView, t: Target | undefined): Target | undefined {
+  if (t?.kind !== 'effect') return t;
+  const e = view.effects.find((x) => x.id === (t as { effectId: string }).effectId);
+  return e?.target;
+}
+
+const real = (t: Target | undefined): t is Target => !!t && t.kind !== 'none' && t.kind !== 'self' && t.kind !== 'spell';
+
+/**
+ * The spell effects for one log event: every cast and counter shows a rune circle in the school's colour
+ * under the caster, plus the card's own effect (or a marker at its target). Null for events it doesn't
+ * handle.
+ */
+export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
+  if (ev.type === 'boost') return ev.playerId ? [{ effect: 'boost', color: ENERGY, at: { player: ev.playerId } }] : [];
+  // items mostly pulse (FeedbackFx); the solvent eats away at what it's poured on
+  if (ev.type === 'use' && ev.data?.defId && cardSlug(ev.data.defId) === 'universal-solvent' && real(ev.data.target)) return [{ effect: 'solvent', color: COLOR.solvent!, at: { target: ev.data.target } }];
+  if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId || !ev.playerId) return null;
+  const defId = ev.data.defId as string;
+  const def = CARD_DEFS[defId];
+  const s = cardSlug(defId);
+  const school = def?.school;
+  const caster = { player: ev.playerId };
+  const out: SpellCue[] = [{ effect: 'cast', color: SCHOOL_FX[school ?? ''] ?? '#f3c96b', at: caster }];
+  if (OWN_EFFECT.has(s)) return out;
+  const target = effectTarget(view, ev.data.target as Target | undefined);
+  const against = ev.data.against as string | undefined;
+  // a counter's target is the spell it answers: its effect plays at that spell's caster
+  const answersSpell = target?.kind === 'spell';
+  const there: Anchor = real(target) ? { target } : against && answersSpell ? { player: against } : caster;
+  const own = BY_CARD[s];
+  const cue = (effect: SpellEffect, at: Anchor, extra: Partial<SpellCue> = {}): SpellCue => ({ effect, color: colorOf(effect, school), at, delay: 0.15, ...extra });
+  if (!own) {
+    if (real(target) && !(target.kind === 'wizard' && target.playerId === ev.playerId)) out.push(cue('mark', { target }, { color: out[0].color }));
+    return out;
+  }
+  switch (own) {
+    // the countered spell's caster is where it breaks, reflects or is drawn from
+    case 'negate':
+    case 'anti-anti':
+      out.push(cue(own, against ? { player: against } : there));
+      break;
+    case 'absorb':
+    case 'backlash':
+      out.push(cue(own, caster, against ? { to: { player: against } } : {}));
+      break;
+    case 'pain-link':
+      // cast on oneself; as a counter it binds to the attacker
+      out.push(cue(own, caster, { to: against ? { player: against } : real(target) && !(target.kind === 'wizard' && target.playerId === ev.playerId) ? { target } : undefined }));
+      break;
+    case 'share-life':
+      out.push(cue(own, caster, real(target) ? { to: { target } } : {}));
+      break;
+    case 'fog':
+    case 'flood':
+    case 'gravity':
+    case 'psychic-storm':
+    case 'globe-of-pain':
+    case 'meditate':
+    case 'mist-body':
+    case 'windrider':
+    case 'invisible':
+    case 'astral':
+    case 'mad-dash':
+    case 'fire-cloak':
+    case 'stone-spikes':
+    case 'add':
+    case 'shield':
+    case 'full-shield':
+    case 'ward':
+    case 'featherweight':
+    case 'disease':
+      out.push(cue(own, caster));
+      break;
+    case 'rotate-sector':
+      out.push(cue(own, target?.kind === 'sector' ? { sector: (target as { index: number }).index } : there));
+      break;
+    default:
+      out.push(cue(own, there));
+  }
+  return out;
+}

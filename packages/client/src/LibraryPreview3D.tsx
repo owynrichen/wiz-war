@@ -2,17 +2,20 @@
 // animation player, or replays a spell effect. Loaded only when a 3D entry is opened.
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CLIPS, OPTIONAL, type Clip } from './animation';
 import { Figure, FxView, ObjectStandIn, StunStars, type Fx } from './Board3D';
-import { colorHex } from './Board';
+import { Board, colorHex } from './Board';
+import { CROP, sampleEvent, sampleView } from './libraryFx2d';
 import { modelUrl, Model } from './Model3D';
 import { Chest, StandInAnimator, TrapReveal, TrapStandIn } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
 import { DustCloud, FlameSheet } from './Spells3D';
 import { LifeDial, Lighting } from './Tabletop3D';
+import { TableProp } from './TableDressing';
 import { CameraShake, fxUrl } from './Fx3D';
 import { hasProjectileArt, PROJECTILES } from './fxArt';
+import { AREA, colorOf, ON_EDGE, spellForLibrary, TWO_POINT } from './spellFxData';
 import { DEFLECT, HEAL, HIT, SOUL, STUN, TELEPORT, TRAP } from './FeedbackFx';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
@@ -78,6 +81,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
     if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
     if (piece === 'portal') return <Portal color={portalColor(portal)} />;
     if (piece === 'rubble') return <Rubble horizontal />;
+    if (piece.startsWith('prop-')) return <TableProp id={piece} tint={piece === 'prop-marker' ? tint : undefined} />;
     if (piece === 'life-dial') return <LifeDial life={12} color={tint} name="Player" position={[0, 0, 0]} rotation={0} />;
     if (piece === 'die') {
       const tetra = (
@@ -103,7 +107,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // printed walls pick their own damage model and sector glows
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap' || piece === 'life-dial' || piece === 'die')) return standIn;
+  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap' || piece === 'life-dial' || piece === 'die' || piece.startsWith('prop-'))) return standIn;
   if (model && ITEM_GLOW[model])
     return (
       <>
@@ -120,6 +124,14 @@ function sampleFx(effect: string, id: number): Fx[] {
   const to: [number, number, number] = [1, 0.45, 0];
   const projectile = PROJECTILES.find((e) => e === effect);
   if (projectile && hasProjectileArt(projectile)) return [{ id, kind: 'projectile', effect: projectile, from, to }];
+  const spell = spellForLibrary(effect);
+  if (spell) {
+    const color = colorOf(spell, 'Conjuring');
+    const at: [number, number, number] = TWO_POINT.includes(spell) ? from : ON_EDGE.includes(spell) ? [0, 0.05, 0] : spell === 'rotate-sector' ? [0, 0.05, 0] : [0, 0.45, 0];
+    const fx: Fx = { id, kind: 'spell', effect: spell, color, at, ...(TWO_POINT.includes(spell) ? { to } : {}), ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}), ...(AREA.includes(spell) ? { scale: 0.45 } : {}), ...(spell === 'rotate-sector' ? { size: 2 } : {}) };
+    const rocks: Fx[] = effect === 'erupt-earth' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.05, 0], color: '#7a5a3a' }] : effect === 'erupt-debris' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }] : [];
+    return [fx, ...rocks];
+  }
   switch (effect) {
     case 'fireball':
       return [fxUrl('fx-fire-burst') ? { id, kind: 'fireball', from, to } : { id, kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
@@ -135,12 +147,6 @@ function sampleFx(effect: string, id: number): Fx[] {
       return [{ id, kind: 'ring', at: to, color: '#c77dff', radius: 0.7 }];
     case 'acid-bath':
       return [{ id, kind: 'bolt', from, to, color: '#9cff5a', size: 0.08 }];
-    case 'psychic-storm':
-      return [{ id, kind: 'ring', at: [0, 0.05, 0], color: '#c77dff', radius: 2.5 }];
-    case 'erupt-earth':
-      return [{ id, kind: 'erupt', at: [0, 0.05, 0], color: '#7a5a3a' }];
-    case 'erupt-debris':
-      return [{ id, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }];
     case 'damage':
       return [{ id: id * 10 + 1, kind: 'burst', at: [0, 0.45, 0], color: HIT, style: 'sparks' }, { id, kind: 'number', at: [0, 0.9, 0], text: '−3' }];
     case 'death':
@@ -161,11 +167,25 @@ function sampleFx(effect: string, id: number): Fx[] {
       return [{ id, kind: 'bolt', from, to, color: '#a1887f', size: 0.08 }, { id: id * 10 + 1, kind: 'burst', at: to, color: HIT, style: 'sparks', delay: 0.5 }];
     case 'trap-sprung':
       return [{ id, kind: 'burst', at: [0, 0.2, 0], color: TRAP, style: 'burst' }, { id: id * 10 + 1, kind: 'burst', at: [0, 0.1, 0], color: '#8a8580', style: 'smoke', delay: 0.15 }];
-    case 'school-ring':
-      return [{ id, kind: 'ring', at: [0, 0.05, 0], color: '#4fc3f7', radius: 0.7 }];
     default:
       return [];
   }
+}
+
+/** The 2D board version of an effect, played over a small slice of the board; `shot` 0 waits, each new shot
+ * plays it again (in step with the 3D preview). */
+function Effect2D({ effect, shot }: { effect: string; shot: number }) {
+  const base = useMemo(() => sampleView(), []);
+  const ev = shot ? sampleEvent(effect, shot) : null;
+  const view = useMemo(() => ({ ...base, log: ev ? [ev] : [] }), [base, ev?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
+  const none = useMemo(() => new Set<string>(), []);
+  if (!sampleEvent(effect, 1)) return null;
+  return (
+    <figure className="library-fx-panel library-fx-2d">
+      <Board view={view} highlights={none} moveSquares={none} onTarget={() => {}} me="p0" crop={CROP} />
+      <figcaption className="small muted">{t('library.preview.2d')}</figcaption>
+    </figure>
+  );
 }
 
 /** Lasting effects shown as they look in play. */
@@ -205,7 +225,7 @@ function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: 
   if (piece === 'rubble') return { extent: 1.2 };
   if (piece === 'column') return { extent: 0.4 };
   if (piece === 'trap' || piece === 'trap-booby-trap') return { extent: 1, tint: s.tint };
-  if (['table', 'die', 'life-dial'].includes(piece)) return null; // around the board, not on it
+  if (['table', 'die', 'life-dial'].includes(piece) || piece.startsWith('prop-')) return null; // around the board, not on it
   return { extent: 1 };
 }
 
@@ -247,6 +267,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const hasModel = isPiece && preview.model ? !!modelUrl(preview.model) : false;
   const effect = preview.type === 'effect' ? preview.effect : null;
   const spec2d = isPiece ? topDownSpec(preview.piece, { tint: colorHex(color), parts: lookParts(look), portal, cracks, clip, chest }) : null;
+  const [on2d, setOn2d] = useState(false);
   const replay = () => {
     if (!effect) return;
     setShot((n) => n + 1);
@@ -254,8 +275,10 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   };
   return (
     <div>
+      <div className={effect && sampleEvent(effect, 1) ? 'library-fx-pair' : undefined}>
+      <figure className="library-fx-panel">
       <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
-        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => effect && setFxs(sampleFx(effect, 1))}>
+        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1)); setOn2d(true); } }}>
           <color attach="background" args={['#15100c']} />
           <Lighting cx={0} cz={0} shadows />
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, -0.001, 0]}>
@@ -271,6 +294,10 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           <CameraShake />
         </Canvas>
       </div>
+      {effect && sampleEvent(effect, 1) && <figcaption className="small muted">{t('library.preview.3d')}</figcaption>}
+      </figure>
+      {effect && <Effect2D effect={effect} shot={on2d ? shot : 0} />}
+      </div>
       {isPiece && (
         <p className="small muted">
           {t(hasModel ? 'preview.model' : 'preview.standIn')}
@@ -278,7 +305,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && hasModel && preview.model && spec2d && <TopDownPreview model={preview.model} spec={spec2d} />}
       {isPiece && !hasModel && spec2d && <p className="small muted">{t('preview.no2d')}</p>}
-      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'created-wall' || preview.piece === 'trap' || preview.piece === 'trap-booby-trap') && (
+      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'prop-marker' || preview.piece === 'created-wall' || preview.piece === 'trap' || preview.piece === 'trap-booby-trap') && (
         <div className="row" role="group" aria-label={t('preview.playerColour')}>
           {COLORS.map((c) => (
             <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>

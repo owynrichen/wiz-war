@@ -4,6 +4,7 @@
 import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
 import { CLIPS } from './animation';
 import { PROJECTILE_ART } from './fxArt';
+import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
 import { cardName, cardRulesText, lang, t } from './i18n';
 
 export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects';
@@ -22,6 +23,8 @@ export type Preview =
   | { type: 'image'; src: string }
   /** a card, drawn by the game from its data (specs/004-card-system) */
   | { type: 'card'; defId: string }
+  /** a painted 2D token, shown beside a slice of the board where it appears */
+  | { type: 'token'; token: string; src: string }
   | { type: 'piece'; piece: string; model?: string; clips?: boolean }
   | { type: 'effect'; effect: string }
   | { type: 'layout'; players: 3 | 4 };
@@ -60,14 +63,8 @@ export const EFFECTS: { id: string; cards: string[] }[] = [
   { id: 'zot', cards: ['zot'] },
   { id: 'mental-force', cards: ['mental-force'] },
   { id: 'acid-bath', cards: ['acid-bath'] },
-  { id: 'psychic-storm', cards: ['psychic-storm'] },
-  { id: 'erupt-earth', cards: ['wall-of-earth', 'create-wall'] },
-  { id: 'erupt-debris', cards: ['destroy-wall', 'wallivore'] },
-  { id: 'wall-of-fire', cards: ['wall-of-fire'] },
-  { id: 'dust-cloud', cards: ['dust-cloud'] },
-  { id: 'fog', cards: ['fog'] },
-  { id: 'flood', cards: ['flood'] },
-  { id: 'school-ring', cards: [] },
+  // casting, countering, area spells, clouds and auras, walls (wiz-war-txh.3-6)
+  ...SPELL_EFFECTS.map((e) => ({ id: LIBRARY_ID[e.id] ?? e.id, cards: e.cards })),
   { id: 'damage', cards: [] },
   { id: 'death', cards: [] },
   { id: 'heal', cards: [] },
@@ -81,7 +78,23 @@ export const EFFECTS: { id: string; cards: string[] }[] = [
 ];
 
 /** The effects assets (flipbooks, meshes) each effect is made of (specs/003-special-effects). */
-const EFFECT_ART: Record<string, string[]> = { fireball: ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'], ...PROJECTILE_ART };
+const EFFECT_ART: Record<string, string[]> = {
+  fireball: ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball'],
+  ...PROJECTILE_ART,
+  // spell effects that borrow an approved flipbook (they play without it, just plainer)
+  'psychic-storm': ['fx-lightning'],
+  disease: ['fx-smoke-puff'],
+  'dust-cloud': ['fx-smoke-puff'],
+  fog: ['fx-smoke-puff'],
+  flood: ['fx-splash'],
+  'mist-body': ['fx-smoke-puff'],
+  'fire-cloak': ['fx-fire-burst'],
+  'wall-of-fire': ['fx-fire-burst'],
+  'erupt-earth': ['fx-smoke-puff'],
+  'erupt-debris': ['fx-smoke-puff'],
+  glue: ['fx-splash'],
+  solvent: ['fx-smoke-puff'],
+};
 
 const FORMS = ['big-man', 'golem', 'werewolf', 'slime', 'gnome', 'mist'];
 const FORM_CARDS: Record<string, string> = { 'big-man': 'big-man-form', golem: 'golem-form', werewolf: 'werewolf-form', slime: 'slime-form', gnome: 'gnome-form', mist: 'mist-body' };
@@ -113,6 +126,14 @@ const TABLE_PIECES: { id: string; model?: string; token?: string }[] = [
   { id: 'table', model: 'table' },
   { id: 'die', model: 'die' },
   { id: 'life-dial', model: 'life-dial' },
+  { id: 'prop-candle', model: 'prop-candle' },
+  { id: 'prop-coins', model: 'prop-coins' },
+  { id: 'prop-book', model: 'prop-book' },
+  { id: 'prop-gems', model: 'prop-gems' },
+  { id: 'prop-teacup', model: 'prop-teacup' },
+  { id: 'prop-dice-tray', model: 'prop-dice-tray' },
+  { id: 'prop-scroll', model: 'prop-scroll' },
+  { id: 'prop-marker', model: 'prop-marker' },
   { id: 'card-back', token: 'card-back' },
   { id: 'energy-token', token: 'energy-token' },
   { id: 'crack', token: 'crack' },
@@ -255,7 +276,7 @@ export function libraryEntries(): LibEntry[] {
       preview: p.model
         ? { type: 'piece', piece: p.id, model: p.model }
         : p.token && artFor('token', p.token)?.image
-          ? { type: 'image', src: `/${artFor('token', p.token)!.image}` }
+          ? { type: 'token', token: p.token, src: `/${artFor('token', p.token)!.image}` }
           : { type: 'piece', piece: p.id },
       art: arts([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined]),
       data: { piece: p.id },

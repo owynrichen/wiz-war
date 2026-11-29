@@ -16,6 +16,6 @@ describe('table piles', () => {
     expect(deck[0]).toBeLessThan(-0.75 - 0.31);
     expect(deck[2]).toBeGreaterThan(10 + 0.75 + 0.48);
     expect(discard[2]).toBe(deck[2]);
-    expect(Math.abs(discard[0] - deck[0])).toBeGreaterThan(0.62);
+    expect(Math.abs(discard[0] - deck[0])).toBeGreaterThan(0.93);
   });
 });

@@ -224,7 +224,7 @@ export function feedbackFx(_view: unknown, ev: GameEvent, where: Where, nextId: 
 }
 
 /** Waits `secs` (none with reduced motion) before mounting its children. */
-function Delayed({ secs, children }: { secs?: number; children: ReactNode }) {
+export function Delayed({ secs, children }: { secs?: number; children: ReactNode }) {
   const [on, setOn] = useState(!secs || reducedMotion);
   const start = useRef<number | null>(null);
   useFrame(({ clock }) => {

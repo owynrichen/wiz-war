@@ -1,0 +1,53 @@
+// The 2D board version of a Library effect (wiz-war-txh.3-6): a small board with a caster and a target three
+// squares apart, and the log event that makes the 2D board play the effect over it.
+import { ALL_CARDS, newGame, viewFor, type GameEvent, type GameView, type Target } from '@wizwar/engine';
+import { cardSlug, ON_EDGE, SPELL_EFFECTS, spellForLibrary, type SpellEffect } from './spellFxData';
+import { PROJECTILES } from './fxArt';
+
+export const CASTER = { x: 2, y: 2 };
+export const TARGET = { x: 5, y: 2 };
+/** The slice of the board shown, in squares. */
+export const CROP = { x: 0.5, y: 0, w: 6, h: 5 };
+
+const defFor = (slug: string) => ALL_CARDS.find((c) => cardSlug(c.id) === slug)?.id;
+
+const COUNTERS: SpellEffect[] = ['shield', 'full-shield', 'ward', 'negate', 'anti-anti', 'absorb', 'backlash', 'fools-gold', 'featherweight', 'pain-link'];
+const ON_SQUARE: SpellEffect[] = ['dust-cloud', 'glue', 'vines', 'thorns', 'stone-block', 'trap-set'];
+
+/** The board the sample plays on, with no log yet. */
+export function sampleView(): GameView {
+  const s = newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+  s.players[0].pos = { ...CASTER };
+  s.players[1].pos = { ...TARGET };
+  const v = viewFor(s, 'p0');
+  return { ...v, log: [] };
+}
+
+/** The event that plays a Library effect on the 2D board, or null if it has no 2D version. */
+export function sampleEvent(effect: string, seq: number): GameEvent | null {
+  const base = { seq, turn: 1, playerId: 'p0', text: '' };
+  const foe: Target = { kind: 'wizard', playerId: 'p1' };
+  if (PROJECTILES.includes(effect as never) || effect === 'fireball') {
+    const defId = defFor(effect);
+    return defId ? { ...base, type: 'cast', data: { defId, target: foe } } : null;
+  }
+  const spell = spellForLibrary(effect);
+  if (!spell) return null;
+  if (spell === 'boost') return { ...base, type: 'boost' };
+  if (spell === 'cast') return { ...base, type: 'cast', data: { defId: defFor('strength'), target: { kind: 'self' } } };
+  if (spell === 'mark') return { ...base, type: 'cast', data: { defId: defFor('drop-object'), target: foe } };
+  const defId = defFor(SPELL_EFFECTS.find((e) => e.id === spell)!.cards[0]);
+  if (!defId) return null;
+  if (spell === 'solvent') return { ...base, type: 'use', data: { defId, target: { kind: 'edge', key: `v:${TARGET.x - 1},${TARGET.y}` } } };
+  if (COUNTERS.includes(spell)) return { ...base, type: 'counter', data: { defId, target: { kind: 'spell', frameId: 'sample' }, against: 'p1' } };
+  const target: Target = ON_EDGE.includes(spell)
+    ? { kind: 'edge', key: `v:${TARGET.x - 1},${TARGET.y}` }
+    : ON_SQUARE.includes(spell)
+      ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y + 1 } }
+      : spell === 'share-life'
+        ? foe
+        : spell === 'rotate-sector'
+          ? { kind: 'sector', index: 0 }
+          : { kind: 'none' };
+  return { ...base, type: 'cast', data: { defId, target } };
+}

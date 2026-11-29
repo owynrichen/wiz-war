@@ -90,6 +90,11 @@ export function useNet() {
     version: 0,
   });
   const wsRef = useRef<WebSocket | null>(null);
+  // the match we just left: late 'match'/'state' messages for it (already on their way when Leave or Back to lobby
+  // was clicked) must not pull us back into it (one click is enough)
+  const left = useRef<string | null>(null);
+  const stRef = useRef<NetState | null>(null);
+  stRef.current = st; // the latest state, for handlers outside render (leave)
   const retry = useRef(0);
 
   const connect = useCallback(() => {
@@ -108,6 +113,7 @@ export function useNet() {
     };
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);
+      if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
       if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify({ t: 'lang', lang })));
       setSt((s) => {
         switch (msg.t) {
@@ -156,9 +162,16 @@ export function useNet() {
     /** Save this player's look; the server confirms with a new welcome (or replies with an error). */
     setLook: (look: WizardLook) => send({ t: 'look', look }),
     setLang: (lang: string) => send({ t: 'lang', lang }),
-    create: (settings: Partial<MatchSettings>) => send({ t: 'create', settings }),
-    join: (matchId: string) => send({ t: 'join', matchId }),
+    create: (settings: Partial<MatchSettings>) => {
+      left.current = null;
+      send({ t: 'create', settings });
+    },
+    join: (matchId: string) => {
+      left.current = null;
+      send({ t: 'join', matchId });
+    },
     leave: () => {
+      left.current = stRef.current?.match?.id ?? null;
       send({ t: 'leave' });
       setSt((s) => ({ ...s, match: null, view: null, seat: null, actions: [] }));
     },

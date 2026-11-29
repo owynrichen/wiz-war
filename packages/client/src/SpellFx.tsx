@@ -1,0 +1,895 @@
+// Spell effects for casting and countering, area spells, clouds and auras, and walls (specs/003-special-effects;
+// wiz-war-txh.3, .4, .5, .6). Built from a few shared layers - a painted-look rune circle (drawn once on a canvas
+// and tinted), a soft glow, shells, instanced motes, a spectral chain, rising spikes, a square outline and the
+// approved flipbook sheets - so each effect costs a handful of draw calls and shares its geometry. Which effect
+// plays where comes from spellFxData.ts. With reduced motion each holds a still frame briefly; on low quality
+// motes thin out and the flipbook layers and camera shake are skipped.
+import { useFrame } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import * as THREE from 'three';
+import { FX_SLOW, fxQuality, fxUrl, glow, moment, reducedMotion, shake, Sprites, useSheet } from './Fx3D';
+import { Delayed } from './FeedbackFx';
+import type { SpellEffect } from './spellFxData';
+
+type Vec = [number, number, number];
+export type SpellFx = { id: number; kind: 'spell'; effect: SpellEffect; at: Vec; to?: Vec; color: string; delay?: number; yaw?: number; size?: number; scale?: number };
+
+/** How long each effect plays, in seconds. */
+export const SPELL_SECS: Record<SpellEffect, number> = {
+  cast: 1.1,
+  mark: 0.9,
+  shield: 0.9,
+  'full-shield': 1.2,
+  ward: 1.3,
+  negate: 0.9,
+  'anti-anti': 1.3,
+  absorb: 1.2,
+  backlash: 1.0,
+  dispel: 1.4,
+  shatter: 0.9,
+  'fools-gold': 1.2,
+  featherweight: 1.8,
+  boost: 1.0,
+  add: 1.1,
+  meditate: 1.8,
+  'psychic-storm': 1.8,
+  'globe-of-pain': 1.3,
+  gravity: 1.5,
+  'rotate-sector': 1.8,
+  'stone-spikes': 1.1,
+  disease: 1.6,
+  'slow-death': 1.8,
+  'pain-link': 1.8,
+  'share-life': 1.5,
+  'dust-cloud': 1.6,
+  fog: 2.2,
+  flood: 2.0,
+  'mist-body': 1.5,
+  windrider: 1.2,
+  invisible: 1.3,
+  astral: 1.6,
+  'mad-dash': 0.9,
+  'fire-cloak': 1.4,
+  'wall-of-fire': 1.2,
+  'wall-rise': 1.2,
+  'wall-smash': 1.2,
+  'create-door': 1.3,
+  'seal-door': 1.2,
+  'pick-lock': 0.9,
+  'pass-wall': 1.1,
+  'stone-block': 1.0,
+  vines: 1.4,
+  thorns: 1.4,
+  glue: 1.1,
+  'trap-set': 0.9,
+  solvent: 1.4,
+};
+
+// ---------------------------------------------------------------------------------------- shared pieces
+
+/** Geometries shared by every spell effect. */
+const G = {
+  mote: new THREE.SphereGeometry(0.03, 6, 4),
+  shard: new THREE.TetrahedronGeometry(0.05),
+  coin: new THREE.CylinderGeometry(0.045, 0.045, 0.012, 10),
+  feather: new THREE.PlaneGeometry(0.05, 0.14),
+  streak: new THREE.BoxGeometry(0.012, 0.012, 0.3),
+  link: new THREE.TorusGeometry(0.05, 0.012, 5, 12),
+  spike: new THREE.ConeGeometry(0.06, 0.42, 5),
+  leaf: new THREE.OctahedronGeometry(0.04),
+  plane: new THREE.PlaneGeometry(2, 2),
+  disc: new THREE.CircleGeometry(1, 40),
+  ring: new THREE.RingGeometry(0.86, 1, 48),
+  // four segments, turned 45°: a square frame whose corners reach radius 1
+  square: new THREE.RingGeometry(0.94, 1, 4, 1, Math.PI / 4),
+  dome: new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+  shell: new THREE.SphereGeometry(1, 24, 16),
+  ghost: new THREE.CapsuleGeometry(0.13, 0.32, 4, 10),
+};
+
+/** A rune circle, drawn once (white, tinted per effect): two rings, a band of glyphs and a star. */
+let runeTex: THREE.Texture | null = null;
+function runes(): THREE.Texture {
+  if (runeTex) return runeTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.translate(128, 128);
+  g.strokeStyle = '#fff';
+  g.lineCap = 'round';
+  g.shadowColor = '#fff';
+  g.shadowBlur = 6;
+  const circle = (r: number, w: number) => {
+    g.lineWidth = w;
+    g.beginPath();
+    g.arc(0, 0, r, 0, Math.PI * 2);
+    g.stroke();
+  };
+  circle(122, 4);
+  circle(98, 2.5);
+  circle(54, 2);
+  // a band of glyphs between the rings: little strokes, hooks and dots
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  g.lineWidth = 2.5;
+  for (let i = 0; i < 18; i++) {
+    g.save();
+    g.rotate((i / 18) * Math.PI * 2);
+    g.translate(0, -110);
+    g.beginPath();
+    const k = Math.floor(rnd() * 4);
+    const strokes: number[] = [
+      [-5, -5, 0, 6, 5, -5],
+      [0, -6, 0, 6],
+      [],
+      [-5, 6, 0, -6, 5, 6],
+    ][k];
+    if (k === 2) g.arc(0, 0, 5, 0, Math.PI * 1.4);
+    for (let j = 0; j < strokes.length; j += 2) (j ? g.lineTo : g.moveTo).call(g, strokes[j], strokes[j + 1]);
+    if (k === 1) {
+      g.moveTo(-5, 0);
+      g.lineTo(5, 0);
+    }
+    g.stroke();
+    g.restore();
+  }
+  // a seven-pointed star joining the inner ring
+  g.lineWidth = 2;
+  g.beginPath();
+  for (let i = 0; i <= 7; i++) {
+    const a = ((i * 3) / 7) * Math.PI * 2 - Math.PI / 2;
+    const [x, y] = [Math.cos(a) * 96, Math.sin(a) * 96];
+    if (i) g.lineTo(x, y);
+    else g.moveTo(x, y);
+  }
+  g.stroke();
+  runeTex = new THREE.CanvasTexture(c);
+  runeTex.colorSpace = THREE.SRGBColorSpace;
+  return runeTex;
+}
+
+/** A glowing rim: bright where a shell turns away from the camera, nearly clear face-on (bubbles, domes, ghosts). */
+function rimMaterial(color: string) {
+  return new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(color) }, opacity: { value: 1 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 color; uniform float opacity; varying vec3 vN; varying vec3 vV;
+      void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = opacity * (0.1 + 0.9 * pow(f, 2.2)); gl_FragColor = vec4(color * a, a);
+      #include <colorspace_fragment>
+      }`,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+}
+type Faded = THREE.Material & { opacity: number; uniforms?: Record<string, THREE.IUniform> };
+const setOpacity = (m: Faded, k: number) => {
+  if (m.uniforms) m.uniforms.opacity.value = k;
+  else m.opacity = k;
+};
+
+/** An effect's clock: every layer reads the same 0→1 time. Reduced motion holds `hold`. */
+interface Clock {
+  secs: number;
+  start: number | null;
+  hold: number;
+}
+function tOf(c: Clock, elapsed: number) {
+  c.start ??= elapsed;
+  return reducedMotion ? c.hold : Math.min(1, (elapsed - c.start) / (c.secs * FX_SLOW));
+}
+/** Fade in over `a`, out over the last `b`. */
+const env = (t: number, a = 0.12, b = 0.35) => Math.max(0, Math.min(1, t / a, (1 - t) / b));
+const ease = (t: number) => 1 - (1 - t) ** 3;
+const lerp = THREE.MathUtils.lerp;
+const add = (c: string, k = 1) => ({ color: c, transparent: true, depthWrite: false, toneMapped: false, opacity: k, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const count = (n: number) => Math.max(2, Math.round(n * (fxQuality.low ? 0.45 : 1)));
+
+function useT(c: Clock, fn: (t: number) => void) {
+  useFrame(({ clock }) => fn(tOf(c, clock.elapsedTime)));
+}
+
+/** A rune circle lying on the floor (or standing, `upright`), turning, scaling in and fading. */
+function Runes({ c, at, r, color, spin = 0.6, grow = [0.6, 1], fade = env, upright, yaw = 0, k = 1 }: { c: Clock; at: Vec; r: number; color: string; spin?: number; grow?: [number, number]; fade?: (t: number) => number; upright?: boolean; yaw?: number; k?: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ ...add(color), map: runes() }), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const m = ref.current;
+    if (!m) return;
+    m.scale.setScalar(r * lerp(grow[0], grow[1], ease(Math.min(1, t * 2.5))));
+    m.rotation.z = spin * t * Math.PI;
+    mat.opacity = k * fade(t);
+  });
+  return (
+    <group position={at} rotation={[0, yaw, 0]}>
+      <mesh ref={ref} geometry={G.plane} material={mat} rotation={upright ? [0, 0, 0] : [-Math.PI / 2, 0, 0]} renderOrder={2} />
+    </group>
+  );
+}
+
+/** A soft glow (a hand charging, a flash). */
+function Glow({ c, at, color, size, curve = (t) => env(t) }: { c: Clock; at: Vec; color: string; size: number; curve?: (t: number) => number }) {
+  const ref = useRef<THREE.Sprite>(null);
+  const mat = useMemo(() => new THREE.SpriteMaterial({ map: glow('white').texture, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const k = curve(t);
+    mat.opacity = Math.min(1, k);
+    ref.current?.scale.setScalar(size * (0.5 + 0.5 * k));
+  });
+  return <sprite ref={ref} position={at} material={mat} renderOrder={3} />;
+}
+
+/** A shell (sphere or dome): `scale(t)` and `alpha(t)` drive it. */
+function Shell({ c, at, color, geo = G.shell, scale, alpha, normal, sy = 1 }: { c: Clock; at: Vec; color: string; geo?: THREE.BufferGeometry; scale: (t: number) => number; alpha: (t: number) => number; normal?: boolean; sy?: number }) {
+  const flat = geo === G.disc;
+  const rim = !normal && (geo === G.shell || geo === G.dome);
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo<Faded>(() => (rim ? rimMaterial(color) : new THREE.MeshBasicMaterial({ ...add(color), ...(normal ? { blending: THREE.NormalBlending } : {}) })), [color, normal, rim]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const s = scale(t);
+    ref.current?.scale.set(s, s * sy, s);
+    // the rim is thin: it takes more strength to read as clearly as a flat fill
+    setOpacity(mat, rim ? Math.min(1, alpha(t) * 2.4) : alpha(t));
+  });
+  return <mesh ref={ref} position={at} rotation={flat ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} geometry={geo} material={mat} renderOrder={2} />;
+}
+
+/** Places mote `i` of `n` at time t: sets its position, rotation and scale (all relative to the layer). */
+type Path = (i: number, n: number, t: number, k: number, p: THREE.Vector3, q: THREE.Quaternion, s: THREE.Vector3) => void;
+
+/** Many small pieces in one draw call. */
+function Motes({ c, at = [0, 0, 0], n, color, path, geo = G.mote, lit, normal, alpha = env }: { c: Clock; at?: Vec; n: number; color: string; path: Path; geo?: THREE.BufferGeometry; lit?: boolean; normal?: boolean; alpha?: (t: number) => number }) {
+  const N = count(n);
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), m: new THREE.Matrix4() }), []);
+  const seeds = useMemo(() => Array.from({ length: N }, (_, i) => Math.abs(Math.sin(i * 12.9898 + N * 78.233) * 43758.5453) % 1), [N]);
+  const mat = useMemo(
+    () => (lit ? new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: color === '#ffca28' ? 0.8 : 0, transparent: true, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ ...add(color), side: THREE.FrontSide, ...(normal ? { blending: THREE.NormalBlending } : {}) })),
+    [color, lit, normal],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const m = ref.current;
+    if (!m) return;
+    for (let i = 0; i < N; i++) {
+      tmp.p.set(0, 0, 0);
+      tmp.q.identity();
+      tmp.s.set(1, 1, 1);
+      path(i, N, t, seeds[i], tmp.p, tmp.q, tmp.s);
+      if (tmp.s.x <= 0) tmp.s.setScalar(1e-4);
+      m.setMatrixAt(i, tmp.m.compose(tmp.p, tmp.q, tmp.s));
+    }
+    m.instanceMatrix.needsUpdate = true;
+    mat.opacity = alpha(t);
+  });
+  return <instancedMesh ref={ref} args={[geo, mat, N]} position={at} frustumCulled={false} renderOrder={2} />;
+}
+
+/** Flipbook sprites from an approved sheet, each starting at its own moment (fraction of the effect). */
+interface Puff {
+  t0: number;
+  at: Vec;
+  vel?: Vec;
+  size: [number, number];
+  life: number;
+  additive: boolean;
+  span?: [number, number];
+  opacity?: number;
+  gravity?: number;
+  drag?: number;
+  color?: string;
+  fadeIn?: number;
+}
+const SHEET_FRAMES: Record<string, number> = { 'fx-splash': 16, 'fx-lightning': 16, 'fx-shockwave': 16 };
+function SheetPuffs({ c, sheet: id, puffs, frames }: { c: Clock; sheet: string; puffs: Puff[]; frames?: number }) {
+  const sheet = useSheet(id, frames ?? SHEET_FRAMES[id] ?? 15);
+  const sprites = useMemo(() => new Sprites(), []);
+  useEffect(() => () => sprites.dispose(), [sprites]);
+  const next = useRef(0);
+  const list = useMemo(() => [...puffs].sort((a, b) => a.t0 - b.t0), [puffs]);
+  useFrame(({ clock }, dt) => {
+    const t = tOf(c, clock.elapsedTime);
+    while (next.current < list.length && list[next.current].t0 <= t) {
+      const p = list[next.current++];
+      sprites.add(sheet, { ...p, at: new THREE.Vector3(...p.at), vel: p.vel ? new THREE.Vector3(...p.vel) : undefined });
+    }
+    sprites.update(Math.min(dt, 0.05) / FX_SLOW);
+  });
+  return <primitive object={sprites.group} />;
+}
+/** Painted flipbook layers play only with their art, without reduced motion, and not on low quality. */
+const sheetOn = (id: string) => !reducedMotion && !fxQuality.low && !!fxUrl(id);
+function Sheet(props: { c: Clock; sheet: string; puffs: Puff[]; frames?: number }) {
+  if (!sheetOn(props.sheet)) return null;
+  return (
+    <Suspense fallback={null}>
+      <SheetPuffs {...props} />
+    </Suspense>
+  );
+}
+
+/** Calls `fn` once when the effect reaches `at`. */
+function At({ c, at, fn }: { c: Clock; at: number; fn: () => void }) {
+  const fired = useRef(false);
+  useT(c, (t) => {
+    if (!fired.current && t >= at) {
+      fired.current = true;
+      fn();
+    }
+  });
+  return null;
+}
+
+/** A spectral chain of links hanging between two points, drawn out from `a` to `b`, then fading. */
+function Chain({ c, a, b, color }: { c: Clock; a: Vec; b: Vec; color: string }) {
+  const A = useMemo(() => new THREE.Vector3(...a), [a]);
+  const B = useMemo(() => new THREE.Vector3(...b), [b]);
+  const n = Math.max(6, Math.round(A.distanceTo(B) / 0.085));
+  const dir = useMemo(() => B.clone().sub(A), [A, B]);
+  const tan = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const roll = new THREE.Quaternion();
+  const point = (u: number, t: number, out: THREE.Vector3) => out.copy(A).addScaledVector(dir, u).add(new THREE.Vector3(0, -Math.sin(Math.PI * u) * 0.25 + Math.sin(u * 9 + t * 8) * 0.03, 0));
+  const path: Path = (i, N, t, _k, p, q, s) => {
+    const u = i / (N - 1);
+    const grown = ease(Math.min(1, t / 0.35));
+    point(u, t, p);
+    point(Math.min(1, u + 0.01), t, tan).sub(p).normalize();
+    q.setFromUnitVectors(up, tan);
+    if (i % 2) q.multiply(roll.setFromAxisAngle(up, Math.PI / 2));
+    s.setScalar(u <= grown ? 1 : 0);
+  };
+  return <Motes c={c} n={n} color={color} geo={G.link} path={path} alpha={(t) => 0.55 * env(t, 0.05, 0.3)} />;
+}
+
+/** A square frame on the floor (a sector), turning a quarter and settling. */
+function Outline({ c, at, half, color }: { c: Clock; at: Vec; half: number; color: string }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial(add(color)), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const m = ref.current;
+    if (!m) return;
+    m.scale.setScalar(half * Math.SQRT2);
+    m.rotation.z = (Math.PI / 2) * ease(THREE.MathUtils.clamp((t - 0.2) / 0.6, 0, 1));
+    mat.opacity = 0.9 * env(t, 0.1, 0.25);
+  });
+  return (
+    <group position={at}>
+      <mesh ref={ref} geometry={G.square} material={mat} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2} />
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------------------- mote paths
+
+const V = (x: number, y: number, z: number): Vec => [x, y, z];
+const offset = (a: Vec, x: number, y: number, z: number): Vec => [a[0] + x, a[1] + y, a[2] + z];
+const Y = new THREE.Vector3(0, 1, 0);
+const AX = new THREE.Vector3();
+
+/** Rising from a ring of radius r. */
+const rise =
+  (r: number, h: number, swirl = 1): Path =>
+  (i, n, t, k, p, _q, s) => {
+    const a = (i / n) * Math.PI * 2 + t * swirl * 3;
+    const u = (t + k) % 1;
+    p.set(Math.cos(a) * r * (1 - u * 0.4), u * h, Math.sin(a) * r * (1 - u * 0.4));
+    s.setScalar(Math.sin(Math.PI * u));
+  };
+/** Bursting outward (shards, coins, sparks) with gravity; spun. */
+const burst =
+  (speed: number, gravity: number, start = 0, spin = 8): Path =>
+  (i, n, t, k, p, q, s) => {
+    const u = Math.max(0, (t - start) / (1 - start));
+    const a = (i / n) * Math.PI * 2 + k * 1.3;
+    const up = 0.3 + k * 0.9;
+    const d = speed * (0.7 + k * 0.6) * u;
+    p.set(Math.cos(a) * d, up * d - gravity * u * u, Math.sin(a) * d);
+    q.setFromAxisAngle(AX.set(Math.cos(a * 3), 1, Math.sin(a * 2)).normalize(), u * spin + k * 6);
+    s.setScalar(u > 0 ? 1 - u * 0.5 : 0);
+  };
+/** Spiralling from a radius in to the centre (or back out with `out`). */
+const spiral =
+  (r: number, h: number, out = false): Path =>
+  (i, n, t, k, p, _q, s) => {
+    const u = THREE.MathUtils.clamp((t - k * 0.3) / 0.7, 0, 1);
+    const w = out ? u : 1 - u;
+    const a = (i / n) * Math.PI * 2 + u * 5;
+    p.set(Math.cos(a) * r * w, (out ? u : 1 - u) * h, Math.sin(a) * r * w);
+    s.setScalar(u > 0 && u < 1 ? (out ? 1 - u : 0.5 + u) : 0);
+  };
+/** From a to b (relative), along an arc that waves; `spiral` coils around the path. */
+const flow =
+  (a: Vec, b: Vec, lift: number, coil = 0, stagger = 0.4): Path =>
+  (i, n, t, k, p, _q, s) => {
+    const u = THREE.MathUtils.clamp((t - (i / n) * stagger) / (1 - stagger), 0, 1);
+    const ang = u * 12 + i;
+    p.set(lerp(a[0], b[0], u) + Math.cos(ang) * coil * Math.sin(Math.PI * u), lerp(a[1], b[1], u) + Math.sin(Math.PI * u) * lift + Math.sin(ang) * coil * Math.sin(Math.PI * u), lerp(a[2], b[2], u));
+    s.setScalar(u > 0 && u < 1 ? 1 : 0);
+    void k;
+  };
+/** Falling and swaying (feathers, drips). */
+const fall =
+  (r: number, h: number, sway: number): Path =>
+  (i, n, t, k, p, q, s) => {
+    const u = THREE.MathUtils.clamp((t - k * 0.35) / 0.65, 0, 1);
+    const a = (i / n) * Math.PI * 2;
+    p.set(Math.cos(a) * r * (0.4 + k) + Math.sin(u * 9 + i) * sway, h * (1 - u), Math.sin(a) * r * (0.4 + k));
+    q.setFromAxisAngle(AX.set(0, 0, 1), Math.sin(u * 9 + i) * 0.8).premultiply(new THREE.Quaternion().setFromAxisAngle(Y, a));
+    s.setScalar(u > 0 && u < 1 ? 1 : 0);
+  };
+/** Speed lines whirling around (wind) or streaming past (a dash). */
+const streaks =
+  (r: number, h: number, whirl: boolean): Path =>
+  (i, n, t, k, p, q, s) => {
+    const u = (t * (1.5 + k) + k) % 1;
+    if (whirl) {
+      const a = (i / n) * Math.PI * 2 + t * 9;
+      p.set(Math.cos(a) * r, 0.05 + u * h, Math.sin(a) * r);
+      q.setFromAxisAngle(Y, -a);
+    } else {
+      p.set(lerp(r, -r, u), 0.1 + k * h, ((i % 5) - 2) * 0.09);
+      q.setFromAxisAngle(Y, Math.PI / 2);
+    }
+    s.set(1, 1, Math.sin(Math.PI * u) * 1.2);
+  };
+
+// ---------------------------------------------------------------------------------------- the effects
+
+/** One effect's layers. `at` is the anchor (a wizard's middle, a square, an edge's foot); `to` a second one. */
+function layers(f: SpellFx, c: Clock): ReactNode {
+  const { at, color } = f;
+  const to = f.to ?? at;
+  const floor = V(at[0], 0.04, at[2]);
+  const hand = offset(at, 0, 0.12, 0);
+  const rel = (v: Vec): Vec => [v[0] - at[0], v[1] - at[1], v[2] - at[2]];
+  const yaw = f.yaw ?? 0;
+  const along = (u: number): Vec => [at[0] + Math.cos(yaw) * u, at[1], at[2] - Math.sin(yaw) * u];
+  switch (f.effect) {
+    // ------------------------------------------------------------------ txh.6 casting and countering
+    case 'cast':
+      return (
+        <>
+          <Runes c={c} at={floor} r={0.42} color={color} spin={0.5} />
+          <Glow c={c} at={hand} color={color} size={0.38} curve={(t) => env(t, 0.15, 0.45) * (0.8 + 0.2 * Math.sin(t * 30))} />
+          <Motes c={c} at={floor} n={10} color={color} path={rise(0.36, 0.7)} />
+        </>
+      );
+    case 'mark':
+      return (
+        <>
+          <Runes c={c} at={floor} r={0.32} color={color} spin={-0.8} grow={[1.3, 0.85]} />
+          <Glow c={c} at={offset(floor, 0, 0.2, 0)} color={color} size={0.3} />
+        </>
+      );
+    case 'shield':
+      return (
+        <>
+          <Shell c={c} at={floor} geo={G.dome} color={color} scale={(t) => 0.36 + 0.12 * ease(Math.min(1, t * 3))} alpha={(t) => 0.55 * (t < 0.12 ? t / 0.12 : Math.exp(-(t - 0.12) * 4))} />
+          <Runes c={c} at={floor} r={0.48} color={color} spin={0.3} k={0.7} />
+          <Motes c={c} at={floor} n={10} color={color} path={(i, n, t, k, p, _q, s) => (rise(0.47, 0.5, 0)(i, n, t, k, p, _q, s), s.multiplyScalar(0.7))} />
+        </>
+      );
+    case 'full-shield':
+      return (
+        <>
+          <Shell c={c} at={offset(at, 0, -0.05, 0)} color={color} scale={(t) => 0.52 * ease(Math.min(1, t * 2.5))} alpha={(t) => 0.3 * env(t, 0.2, 0.4)} />
+          <Shell c={c} at={offset(at, 0, -0.05, 0)} color="#ffffff" scale={(t) => 0.55 * ease(Math.min(1, t * 2.5))} alpha={(t) => 0.2 * Math.max(0, 1 - Math.abs(t - 0.4) * 5)} />
+          <Motes c={c} n={12} color={color} path={(i, n, t, k, p, _q, s) => (p.setFromSphericalCoords(0.52, Math.acos(1 - 2 * ((i + 0.5) / n)), (i * 2.4 + t * 3) % (Math.PI * 2)), s.setScalar(env(t) * (0.6 + 0.4 * Math.sin(t * 20 + k * 9))))} />
+        </>
+      );
+    case 'ward':
+      return (
+        <>
+          <Runes c={c} at={floor} r={0.6} color={color} spin={1.4} />
+          <Runes c={c} at={offset(floor, 0, 0.02, 0)} r={0.34} color={color} spin={-2} k={0.8} />
+          <Motes c={c} at={floor} n={12} color={color} path={(i, n, t, k, p, _q, s) => (p.set(Math.cos((i / n) * Math.PI * 2) * 0.58, ease(t) * (0.3 + k * 0.5), Math.sin((i / n) * Math.PI * 2) * 0.58), s.setScalar(1 - t))} />
+        </>
+      );
+    case 'negate':
+    case 'anti-anti':
+      return (
+        <>
+          <Glow c={c} at={hand} color={color} size={0.6} curve={(t) => Math.max(0, 1 - t * 4) + (f.effect === 'anti-anti' ? Math.max(0, 1 - Math.abs(t - 0.45) * 6) : 0)} />
+          <Motes c={c} at={hand} n={14} color={color} geo={G.shard} path={burst(0.75, 0.5)} />
+          {f.effect === 'anti-anti' && <Motes c={c} at={hand} n={14} color="#ffffff" geo={G.shard} path={burst(0.9, 0.6, 0.4)} />}
+        </>
+      );
+    case 'absorb':
+      return (
+        <>
+          <Motes c={c} n={16} color={color} path={flow(rel(to), [0, 0.12, 0], 0.4, 0.12)} />
+          <Glow c={c} at={hand} color={color} size={0.42} curve={(t) => Math.min(1, t * 1.6) * env(t, 0.01, 0.2)} />
+        </>
+      );
+    case 'backlash':
+      return (
+        <>
+          <Shell c={c} at={floor} geo={G.dome} color={color} scale={() => 0.45} alpha={(t) => 0.5 * Math.max(0, 1 - t * 3)} />
+          <Motes c={c} n={12} color={color} path={flow([0, 0.1, 0], rel(to), 0.2, 0.04, 0.25)} />
+          <Glow c={c} at={to} color={color} size={0.5} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.85) * 6)} />
+        </>
+      );
+    case 'dispel':
+      return (
+        <>
+          <Runes c={c} at={offset(floor, 0, 0.3, 0)} r={0.4} color={color} spin={1} grow={[1, 1.6]} fade={(t) => Math.max(0, 1 - t * 1.6)} />
+          <Motes c={c} at={floor} n={20} color={color} path={spiral(0.45, 1.1, true)} />
+        </>
+      );
+    case 'shatter':
+      return (
+        <>
+          <Glow c={c} at={at} color={color} size={0.5} curve={(t) => Math.max(0, 1 - t * 4)} />
+          <Motes c={c} at={at} n={14} color={color} geo={G.shard} path={burst(0.7, 0.9)} />
+        </>
+      );
+    case 'fools-gold':
+      return (
+        <>
+          <Motes c={c} at={at} n={14} color={color} geo={G.coin} lit path={burst(0.6, 1.3, 0, 14)} alpha={() => 1} />
+          <Glow c={c} at={at} color={color} size={0.45} curve={(t) => Math.max(0, 1 - t * 3)} />
+        </>
+      );
+    case 'featherweight':
+      return <Motes c={c} at={floor} n={10} color={color} geo={G.feather} lit path={fall(0.35, 1.2, 0.12)} alpha={(t) => env(t, 0.05, 0.2)} />;
+    case 'boost':
+    case 'add':
+      return (
+        <>
+          <Motes c={c} at={hand} n={f.effect === 'add' ? 14 : 9} color={color} path={(i, n, t, k, p, _q, s) => (spiral(0.5, 0.3)(i, n, t, k, p, _q, s), p.y -= 0.15)} />
+          <Glow c={c} at={hand} color={color} size={0.4} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.75) * 4)} />
+          {f.effect === 'add' && <Runes c={c} at={floor} r={0.3} color={color} spin={1.5} k={0.6} />}
+        </>
+      );
+    case 'meditate':
+      return (
+        <>
+          <Runes c={c} at={floor} r={0.5} color={color} spin={0.15} fade={(t) => env(t, 0.3, 0.4) * (0.6 + 0.4 * Math.sin(t * 9))} />
+          <Shell c={c} at={floor} geo={G.dome} color={color} scale={(t) => 0.4 + 0.05 * Math.sin(t * 9)} alpha={(t) => 0.18 * env(t, 0.3, 0.4)} sy={1.6} />
+          <Motes c={c} at={floor} n={8} color={color} path={rise(0.3, 0.9, 0.2)} />
+        </>
+      );
+
+    // ------------------------------------------------------------------ txh.3 area spells
+    case 'psychic-storm':
+      return (
+        <>
+          <Runes c={c} at={floor} r={2.4} color={color} spin={0.8} grow={[0.3, 1]} k={0.5} />
+          <Motes c={c} at={floor} n={36} color={color} path={(i, n, t, k, p, _q, s) => {
+            const a = (i / n) * Math.PI * 2 + t * (6 + k * 4);
+            const r = 0.3 + ease(t) * 2.2 * (0.3 + k * 0.7);
+            p.set(Math.cos(a) * r, 0.15 + k * 0.6 + Math.sin(t * 10 + i) * 0.08, Math.sin(a) * r);
+            s.setScalar(1.3);
+          }} />
+          <Sheet c={c} sheet="fx-lightning" puffs={Array.from({ length: 7 }, (_, i) => ({ t0: 0.15 + i * 0.1, at: offset(floor, Math.cos(i * 2.3) * (0.6 + (i % 3) * 0.6), 0.3, Math.sin(i * 2.3) * (0.6 + (i % 3) * 0.6)), size: [0.5, 0.6] as [number, number], life: 0.18, additive: true, color }))} />
+          <At c={c} at={0.2} fn={() => shake(0.05, 0.6)} />
+        </>
+      );
+    case 'globe-of-pain':
+      return (
+        <>
+          <Shell c={c} at={floor} color={color} scale={(t) => 0.2 + ease(t) * 1.4} alpha={(t) => 0.35 * (1 - t)} />
+          <Shell c={c} at={floor} color="#ffffff" scale={(t) => 0.2 + ease(Math.max(0, t - 0.1)) * 1.4} alpha={(t) => 0.15 * (1 - t)} />
+          <Motes c={c} at={offset(at, 0, -0.1, 0)} n={18} color={color} geo={G.shard} path={burst(1.4, 0.2)} />
+        </>
+      );
+    case 'gravity':
+      return (
+        <>
+          <GravityLens c={c} at={floor} color="#1d1030" />
+          <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color={color} scale={(t) => (t < 0.55 ? 0.01 : 0.3 + (t - 0.55) * 5)} />
+          <Motes c={c} at={floor} n={24} color="#b39ddb" path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * (0.3 + k * 1.6), 1.6 * (1 - ((t * 2 + k) % 1)) ** 2, Math.sin(i * 2.4) * (0.3 + k * 1.6)), s.set(0.6, 3, 0.6))} />
+          <At c={c} at={0.55} fn={() => shake(0.07, 0.4)} />
+        </>
+      );
+    case 'rotate-sector':
+      return (
+        <>
+          <Outline c={c} at={floor} half={f.size ?? 2.5} color={color} />
+          <Motes c={c} at={floor} n={24} color="#bfa98a" normal path={(i, n, t, k, p, _q, s) => {
+            const h = f.size ?? 2.5;
+            const side = i % 4;
+            const u = (k * 2 - 1) * h;
+            p.set(side < 2 ? u : side === 2 ? -h : h, 0.05 + Math.abs(Math.sin(t * 30 + i)) * 0.12, side < 2 ? (side === 0 ? -h : h) : u);
+            s.setScalar(1.6 * env(t));
+          }} />
+          <At c={c} at={0.2} fn={() => shake(0.06, 1)} />
+        </>
+      );
+    case 'stone-spikes':
+      return (
+        <Motes c={c} at={floor} n={8} color={color} geo={G.spike} lit alpha={() => 1} path={(i, n, t, _k, p, q, s) => {
+          const a = (i / n) * Math.PI * 2;
+          const up = t < 0.25 ? ease(t / 0.25) * 1.15 : t < 0.35 ? 1.15 - (t - 0.25) * 1.5 : t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1;
+          p.set(Math.cos(a) * 0.36, (up - 1) * 0.21 + 0.17, Math.sin(a) * 0.36);
+          q.setFromAxisAngle(AX.set(-Math.sin(a), 0, Math.cos(a)), -0.35);
+          s.setScalar(Math.max(0, up));
+        }} />
+      );
+    case 'disease':
+      return (
+        <>
+          <Motes c={c} at={floor} n={16} color={color} path={rise(0.3, 0.9, 0.4)} alpha={(t) => 0.8 * env(t)} />
+          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0, 0.2, 0.4].map((t0, i) => ({ t0, at: offset(floor, Math.cos(i * 2) * 0.15, 0.15, Math.sin(i * 2) * 0.15), vel: V(0, 0.25, 0), size: [0.3, 0.6] as [number, number], life: 0.9, additive: false, color, opacity: 0.6, fadeIn: 0.15 }))} />
+        </>
+      );
+    case 'slow-death':
+      return (
+        <>
+          <Motes c={c} at={floor} n={14} color={color} normal path={(i, n, t, k, p, _q, s) => (rise(0.32, 1, -0.6)(i, n, t, k, p, _q, s), s.multiplyScalar(2.2))} alpha={(t) => 0.75 * env(t)} />
+          <Runes c={c} at={floor} r={0.4} color="#7e57c2" spin={-0.3} k={0.6} />
+        </>
+      );
+    case 'pain-link':
+      return f.to ? <Chain c={c} a={offset(at, 0, 0.05, 0)} b={offset(to, 0, 0.05, 0)} color={color} /> : <Runes c={c} at={floor} r={0.4} color={color} spin={-0.5} />;
+    case 'share-life':
+      return (
+        <>
+          <Motes c={c} n={12} color="#69f0ae" path={flow(rel(to), [0, 0, 0], 0.35, 0.06)} />
+          <Motes c={c} n={12} color="#ff8a80" path={flow([0, 0, 0], rel(to), 0.5, 0.06)} />
+        </>
+      );
+
+    // ------------------------------------------------------------------ txh.5 clouds, weather, auras
+    case 'dust-cloud':
+      return (
+        <>
+          {!sheetOn('fx-smoke-puff') && <Motes c={c} at={floor} n={16} color={color} normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * ease(t) * 0.45, 0.06 + k * 0.4 * ease(t), Math.sin(i * 2.4) * ease(t) * 0.45), s.setScalar(1.5 + k * 1.5))} alpha={(t) => 0.35 * env(t, 0.1, 0.4)} />}
+          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 5 }, (_, i) => ({ t0: i * 0.08, at: offset(floor, Math.cos(i * 1.3) * 0.1, 0.08, Math.sin(i * 1.3) * 0.1), vel: V(Math.cos(i * 1.3) * 0.5, 0.25, Math.sin(i * 1.3) * 0.5), drag: 2, size: [0.3, 0.8] as [number, number], life: 1.1, additive: false, color, opacity: 0.85, fadeIn: 0.1 }))} />
+        </>
+      );
+    case 'fog':
+      return (
+        <>
+          {!sheetOn('fx-smoke-puff') && <Motes c={c} at={floor} n={20} color={color} normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * (0.3 + ease(t) * 3 * k), 0.15 + k * 0.2, Math.sin(i * 2.4) * (0.3 + ease(t) * 3 * k)), s.setScalar(3 + k * 3))} alpha={(t) => 0.2 * env(t, 0.15, 0.4)} />}
+          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 8 }, (_, i) => ({ t0: i * 0.05, at: offset(floor, 0, 0.15, 0), vel: V(Math.cos(i * 0.8) * 1.6, 0.05, Math.sin(i * 0.8) * 1.6), drag: 1, size: [0.5, 1.6] as [number, number], life: 1.8, additive: false, color, opacity: 0.6, fadeIn: 0.3 }))} />
+        </>
+      );
+    case 'flood':
+      return (
+        <>
+          <Shell c={c} at={offset(floor, 0, 0.02, 0)} geo={G.disc} color={color} normal scale={(t) => 0.2 + ease(t) * 3.5} alpha={(t) => 0.5 * env(t, 0.05, 0.3)} />
+          <FloorRing c={c} at={offset(floor, 0, 0.04, 0)} color="#cfefff" scale={(t) => 0.2 + ease(t) * 3.5} />
+          <Sheet c={c} sheet="fx-splash" puffs={[0, 0.12, 0.25].map((t0, i) => ({ t0, at: offset(floor, Math.cos(i * 2) * 0.2, 0.2, Math.sin(i * 2) * 0.2), size: [0.4, 0.9] as [number, number], life: 0.6, additive: false, color: '#9fd3ff' }))} />
+        </>
+      );
+    case 'mist-body':
+      return (
+        <>
+          <Motes c={c} n={18} color={color} path={spiral(0.25, 0.6, true)} alpha={(t) => 0.7 * env(t)} />
+          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0, 0.15, 0.3].map((t0, i) => ({ t0, at: offset(at, Math.cos(i * 2) * 0.1, -0.1, Math.sin(i * 2) * 0.1), vel: V(0, 0.3, 0), drag: 1, size: [0.4, 0.8] as [number, number], life: 1, additive: false, color, opacity: 0.7, fadeIn: 0.15 }))} />
+        </>
+      );
+    case 'windrider':
+      return <Motes c={c} at={floor} n={14} color={color} geo={G.streak} path={streaks(0.35, 0.9, true)} alpha={(t) => 0.8 * env(t)} />;
+    case 'mad-dash':
+      return <Motes c={c} at={floor} n={12} color={color} geo={G.streak} path={streaks(0.6, 0.6, false)} alpha={(t) => 0.8 * env(t)} />;
+    case 'invisible':
+      return (
+        <>
+          <Shell c={c} at={offset(at, 0, -0.1, 0)} color={color} sy={1.6} scale={(t) => 0.3 + 0.03 * Math.sin(t * 40)} alpha={(t) => 0.3 * Math.sin(Math.PI * t)} />
+          <Motes c={c} at={floor} n={12} color={color} path={(i, n, t, k, p, _q, s) => (rise(0.25, 0.8, 0.3)(i, n, 1 - t, k, p, _q, s), s.multiplyScalar(0.7))} />
+        </>
+      );
+    case 'astral':
+      return (
+        <>
+          <Ghost c={c} at={at} color={color} />
+          <Glow c={c} at={at} color={color} size={0.4} curve={(t) => Math.max(0, 1 - t * 2.5)} />
+        </>
+      );
+    case 'fire-cloak':
+      return (
+        <>
+          <Motes c={c} at={floor} n={14} color={color} path={rise(0.28, 0.8, 1.2)} />
+          <Sheet c={c} sheet="fx-fire-burst" puffs={Array.from({ length: 8 }, (_, i) => ({ t0: i * 0.07, at: offset(floor, Math.cos(i * 0.8) * 0.28, 0.15 + i * 0.07, Math.sin(i * 0.8) * 0.28), vel: V(0, 0.4, 0), size: [0.15, 0.35] as [number, number], life: 0.5, additive: true, span: [3, 12] as [number, number] }))} />
+        </>
+      );
+
+    // ------------------------------------------------------------------ txh.4 walls and board objects
+    case 'wall-of-fire':
+      return (
+        <>
+          <Motes c={c} at={floor} n={16} color={color} path={(i, n, t, k, p, _q, s) => {
+            const u = (i / (n - 1)) - 0.5;
+            const lit = t * 2 > i / n;
+            p.set(Math.cos(yaw) * u, 0.05 + ((t * 3 + k) % 1) * 0.5, -Math.sin(yaw) * u);
+            s.setScalar(lit ? 1.6 * (1 - ((t * 3 + k) % 1)) : 0);
+          }} />
+          <Sheet c={c} sheet="fx-fire-burst" puffs={Array.from({ length: 7 }, (_, i) => ({ t0: i * 0.06, at: offset(along((i / 6 - 0.5) * 0.95), 0, 0.15 - at[1], 0), vel: V(0, 0.5, 0), size: [0.25, 0.5] as [number, number], life: 0.6, additive: true, span: [2, 13] as [number, number] }))} />
+        </>
+      );
+    case 'wall-rise':
+    case 'wall-smash':
+      return (
+        <>
+          <Motes c={c} at={floor} n={14} color={color} normal path={(i, n, t, k, p, _q, s) => {
+            const u = (i / (n - 1)) - 0.5;
+            p.set(Math.cos(yaw) * u + Math.sin(yaw) * (k - 0.5) * ease(t) * 0.5, 0.05 + ease(t) * 0.3 * k, -Math.sin(yaw) * u + Math.cos(yaw) * (k - 0.5) * ease(t) * 0.5);
+            s.setScalar(2 + k * 2);
+          }} alpha={(t) => 0.5 * env(t, 0.05, 0.6)} />
+          {f.effect === 'wall-smash' && <Motes c={c} at={offset(floor, 0, 0.3, 0)} n={12} color={color} geo={G.shard} lit alpha={() => 1} path={burst(0.8, 0.9)} />}
+          <Sheet c={c} sheet="fx-smoke-puff" puffs={[-0.35, 0, 0.35].map((u, i) => ({ t0: i * 0.05, at: offset(along(u), 0, 0.12 - at[1], 0), vel: V(0, 0.25, 0), drag: 1.5, size: [0.3, 0.7] as [number, number], life: 1, additive: false, color: '#b7a58c', opacity: 0.75, fadeIn: 0.1 }))} />
+          <At c={c} at={0.05} fn={() => shake(f.effect === 'wall-smash' ? 0.06 : 0.04, 0.3)} />
+        </>
+      );
+    case 'create-door':
+      return (
+        <>
+          <group position={offset(floor, 0, 0.3, 0)} rotation={[0, yaw, 0]}>
+            <Shell c={c} at={[0, 0, 0]} geo={G.plane} color={color} scale={(t) => 0.3 * ease(Math.min(1, t * 2))} sy={1.3} alpha={(t) => 0.3 * env(t)} />
+          </group>
+          <Motes c={c} at={floor} n={14} color={color} path={(i, n, t, k, p, _q, s) => {
+            const u = (i / (n - 1)) * 2 - 1;
+            p.set(Math.cos(yaw) * u * 0.3, (t * 0.8 + k) % 1 * 0.75, -Math.sin(yaw) * u * 0.3);
+            s.setScalar(env(t));
+          }} />
+        </>
+      );
+    case 'seal-door':
+      return (
+        <>
+          <Runes c={c} at={offset(floor, 0, 0.32, 0)} r={0.28} color={color} upright yaw={yaw} spin={1.2} grow={[1.6, 1]} />
+          <Glow c={c} at={offset(floor, 0, 0.32, 0)} color={color} size={0.5} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.35) * 4)} />
+        </>
+      );
+    case 'pick-lock':
+      return (
+        <>
+          <Motes c={c} at={offset(floor, 0, 0.3, 0)} n={12} color={color} path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * 0.18 * (1 + t), Math.sin(i * 1.7) * 0.18 * (1 + t), Math.sin(i * 2.4) * 0.18 * (1 + t)), s.setScalar(1.6 * Math.abs(Math.sin(t * 14 + k * 9)) * (1 - t)))} />
+          <Glow c={c} at={offset(floor, 0, 0.3, 0)} color={color} size={0.4} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.6) * 5)} />
+        </>
+      );
+    case 'pass-wall':
+      return (
+        <group>
+          {[0, 0.2, 0.4].map((d) => (
+            <UprightRing key={d} c={c} at={offset(floor, 0, 0.35, 0)} yaw={yaw} color={color} delay={d} />
+          ))}
+          <Glow c={c} at={offset(floor, 0, 0.35, 0)} color={color} size={0.5} curve={(t) => Math.sin(Math.PI * t) * 0.8} />
+        </group>
+      );
+    case 'stone-block':
+      return (
+        <>
+          <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color="#d7ccc8" scale={(t) => 0.3 + ease(t) * 0.6} />
+          <Motes c={c} at={floor} n={12} color="#a1887f" normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 0.52) * (0.35 + ease(t) * 0.25), 0.04 + Math.sin(Math.PI * t) * 0.15 * k, Math.sin(i * 0.52) * (0.35 + ease(t) * 0.25)), s.setScalar(1.8))} alpha={(t) => 0.7 * (1 - t)} />
+          <At c={c} at={0} fn={() => shake(0.05, 0.25)} />
+        </>
+      );
+    case 'vines':
+    case 'thorns':
+      return (
+        <Motes c={c} at={floor} n={18} color={color} geo={f.effect === 'thorns' ? G.shard : G.leaf} lit alpha={() => 1} path={(i, n, t, k, p, q, s) => {
+          const strand = i % 3;
+          const u = Math.floor(i / 3) / Math.ceil(n / 3);
+          const grown = ease(Math.min(1, t * 1.6));
+          const a = strand * 2.1 + u * 5;
+          p.set(Math.cos(a) * 0.25 * (1 - u * 0.4), u * 0.55, Math.sin(a) * 0.25 * (1 - u * 0.4));
+          q.setFromAxisAngle(Y, a + k);
+          s.setScalar(u <= grown ? (t > 0.8 ? (1 - t) * 5 : 1) : 0);
+        }} />
+      );
+    case 'glue':
+      return (
+        <>
+          <Shell c={c} at={offset(floor, 0, 0.005, 0)} geo={G.disc} color={color} normal scale={(t) => 0.4 * ease(Math.min(1, t * 4))} alpha={(t) => 0.75 * env(t, 0.02, 0.3)} sy={1} />
+          <Motes c={c} at={floor} n={10} color={color} lit alpha={() => 1} path={burst(0.4, 0.4)} />
+          <Sheet c={c} sheet="fx-splash" puffs={[{ t0: 0, at: offset(floor, 0, 0.15, 0), size: [0.3, 0.7], life: 0.5, additive: false, color }]} />
+        </>
+      );
+    case 'trap-set':
+      return (
+        <>
+          <Runes c={c} at={floor} r={0.3} color={color} spin={-1} grow={[1, 0.4]} />
+          <Motes c={c} at={floor} n={8} color="#8a8580" normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 0.8) * 0.2 * t, 0.05 + t * 0.2, Math.sin(i * 0.8) * 0.2 * t), s.setScalar(2.5 * (1 - t)))} alpha={(t) => 0.6 * (1 - t)} />
+        </>
+      );
+    case 'solvent':
+      return (
+        <>
+          <Motes c={c} at={offset(floor, 0, 0.1, 0)} n={12} color={color} path={(i, n, t, k, p, _q, s) => (fall(0.2, 0.6, 0)(i, n, t, k, p, _q, s), s.set(0.7, 1.6, 0.7))} />
+          <Shell c={c} at={offset(floor, 0, 0.01, 0)} geo={G.disc} color={color} normal scale={(t) => 0.35 * ease(t)} alpha={(t) => 0.5 * env(t, 0.3, 0.3)} />
+          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.4, 0.6].map((t0) => ({ t0, at: offset(floor, 0, 0.1, 0), vel: V(0, 0.3, 0), size: [0.2, 0.5] as [number, number], life: 0.7, additive: false, color: '#c5e1a5', opacity: 0.5, fadeIn: 0.1 }))} />
+        </>
+      );
+  }
+}
+
+/** A flat ring on the floor spreading out (a flood's edge, a slam's shockwave). */
+function FloorRing({ c, at, color, scale }: { c: Clock; at: Vec; color: string; scale: (t: number) => number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial(add(color)), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    ref.current?.scale.setScalar(scale(t));
+    mat.opacity = 0.7 * (1 - t);
+  });
+  return <mesh ref={ref} position={at} rotation={[-Math.PI / 2, 0, 0]} geometry={G.ring} material={mat} renderOrder={2} />;
+}
+
+/** A ripple standing across an edge (passing through a wall). */
+function UprightRing({ c, at, yaw, color, delay }: { c: Clock; at: Vec; yaw: number; color: string; delay: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial(add(color)), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const u = THREE.MathUtils.clamp((t - delay) / 0.6, 0, 1);
+    ref.current?.scale.setScalar(0.05 + u * 0.35);
+    mat.opacity = u > 0 ? 1 - u : 0;
+  });
+  return (
+    <group position={at} rotation={[0, yaw, 0]}>
+      <mesh ref={ref} geometry={G.ring} material={mat} renderOrder={2} />
+    </group>
+  );
+}
+
+/** A dark lens settling over the area and pressing down (Gravity). */
+function GravityLens({ c, at, color }: { c: Clock; at: Vec; color: string }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide }), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const m = ref.current;
+    if (!m) return;
+    const press = ease(Math.min(1, t / 0.55));
+    m.position.y = lerp(1.8, 0.12, press);
+    m.scale.set(2.2, 0.12 + (1 - press) * 0.25, 2.2);
+    mat.opacity = 0.28 * env(t, 0.15, 0.3);
+  });
+  return (
+    <group position={at}>
+      <mesh ref={ref} geometry={G.shell} material={mat} renderOrder={1} />
+    </group>
+  );
+}
+
+/** The wizard's spirit rising out of them, translucent (Astral Projection). */
+function Ghost({ c, at, color }: { c: Clock; at: Vec; color: string }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => rimMaterial(color), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const m = ref.current;
+    if (!m) return;
+    m.position.y = at[1] - 0.05 + ease(t) * 0.5;
+    m.position.x = at[0] + Math.sin(t * 6) * 0.03;
+    m.scale.setScalar(1 + t * 0.3);
+    mat.uniforms.opacity.value = 0.9 * env(t, 0.15, 0.5);
+  });
+  return <mesh ref={ref} position={at} geometry={G.ghost} material={mat} renderOrder={2} />;
+}
+
+/** Plays one spell effect, after its delay; calls `done` when finished. */
+function Spell({ fx, done }: { fx: SpellFx; done: () => void }) {
+  const c = useMemo<Clock>(() => ({ secs: SPELL_SECS[fx.effect], start: null, hold: 0.45 }), [fx.effect]);
+  const finished = useRef(false);
+  useEffect(() => moment(fx.effect, 'start'), [fx.effect]);
+  useFrame(({ clock }) => {
+    if (finished.current) return;
+    const t = tOf(c, clock.elapsedTime);
+    if ((!reducedMotion && t >= 1) || (reducedMotion && clock.elapsedTime - c.start! > 1.2)) {
+      finished.current = true;
+      moment(fx.effect, 'end');
+      done();
+    }
+  });
+  return <group scale={fx.scale ?? 1}>{layers(fx, c)}</group>;
+}
+
+export function SpellView({ fx, done }: { fx: SpellFx; done: () => void }) {
+  return (
+    <Delayed secs={fx.delay}>
+      <Spell fx={fx} done={done} />
+    </Delayed>
+  );
+}

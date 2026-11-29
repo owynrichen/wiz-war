@@ -64,6 +64,8 @@ interface Props {
   moveSquares: Set<string>;
   onTarget: (t: BoardTarget) => void;
   me: string | null;
+  /** show only this region (in squares), e.g. a few squares in the Library */
+  crop?: { x: number; y: number; w: number; h: number };
 }
 
 /** A painted 2D token's image (wiz-war-830.7.6), once one is in the art manifest. */
@@ -123,7 +125,7 @@ const EDGE_PRIORITY = 2;
 
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
 
-export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
+export function Board({ view, highlights, moveSquares, onTarget, me, crop }: Props) {
   const { board } = view;
   const passes = useDoorPasses(view);
   const W = board.width * CELL;
@@ -159,7 +161,13 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
   }
 
   return (
-    <svg className="board" viewBox={`-8 -8 ${W + 16} ${H + 16}`} style={{ aspectRatio: `${W + 16} / ${H + 16}` }} role="img" aria-label={t('board.label')}>
+    <svg
+      className="board"
+      viewBox={crop ? `${crop.x * CELL} ${crop.y * CELL} ${crop.w * CELL} ${crop.h * CELL}` : `-8 -8 ${W + 16} ${H + 16}`}
+      style={{ aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
+      role="img"
+      aria-label={t('board.label')}
+    >
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
         const [color, side] = sec.sectorId.split('-');
@@ -246,8 +254,8 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
               // one painted crack marker per crack, in a row along the border
               <g key="c">
                 {Array.from({ length: Math.min(e.cracks, 5) }, (_, i) => {
-                  const off = (i - (Math.min(e.cracks, 5) - 1) / 2) * 15;
-                  return <image key={i} href={tokenUrl('crack')!} x={(horizontal ? mx + off : mx) - 8} y={(horizontal ? my : my + off) - 8} width={16} height={16} />;
+                  const off = (i - (Math.min(e.cracks, 5) - 1) / 2) * 18;
+                  return <image key={i} href={tokenUrl('crack')!} x={(horizontal ? mx + off : mx) - 10} y={(horizontal ? my : my + off) - 10} width={20} height={20} />;
                 })}
               </g>
             ) : (
@@ -437,7 +445,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me }: Props) {
                 })()}
               {p.stun > 0 &&
                 (tokenUrl('stun') ? (
-                  <image href={tokenUrl('stun')!} x={cx - 30} y={cy - 32} width={24} height={24} className="stun" />
+                  <image href={tokenUrl('stun')!} x={cx - 36} y={cy - 40} width={34} height={34} className="stun" />
                 ) : (
                   <text x={cx - 18} y={cy - 12} className="stun">
                     💫

@@ -1,9 +1,11 @@
 // Simplified 2D versions of the projectile effects (specs/003-special-effects FR-007, wiz-war-txh.2): the
 // projectile's path drawn as a short animated streak (jagged for lightning, an arc for lobs, three for Fire
 // Darts, a gushing jet for Waterbolt and Acid Bath) and a flash at the target, in the effect's colour. With reduced motion only the flash shows, fading
-// (styles.css).
+// (styles.css). Other spells (wiz-war-txh.3-6) get a simple sign of their 3D effect: a turning rune ring, a
+// flashing dome, a spray of shards, a link between two wizards, a spreading wave, a sector's outline, or motes.
 import { useEffect, useRef, useState } from 'react';
-import type { GameView, Pos, Target } from '@wizwar/engine';
+import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { spellCues, type Anchor, type SpellEffect } from './spellFxData';
 
 type Shape = 'streak' | 'jagged' | 'arc' | 'darts' | 'rings' | 'stream';
 const FX2D: Record<string, { color: string; shape: Shape }> = {
@@ -16,12 +18,122 @@ const FX2D: Record<string, { color: string; shape: Shape }> = {
   'acid-bath': { color: '#9cff5a', shape: 'stream' },
 };
 
+interface Sign {
+  id: number;
+  sign: true;
+  shape: Shape2D;
+  size: number;
+  color: string;
+  a: [number, number];
+  b?: [number, number];
+}
+
+function SignView({ s, cell }: { s: Sign; cell: number }) {
+  const r = s.size * cell;
+  const [x, y] = s.a;
+  const style = { color: s.color };
+  const n = s.shape === 'motes' ? 6 : 8;
+  return (
+    <g className={`fx2d fx2d-sign fx2d-${s.shape}`} style={style} pointerEvents="none" aria-hidden="true">
+      {(s.shape === 'runes' || s.shape === 'dome' || s.shape === 'wave') && <circle className="fx2d-sign-ring" cx={x} cy={y} r={r} />}
+      {s.shape === 'square' && <rect className="fx2d-sign-ring" x={x - r} y={y - r} width={r * 2} height={r * 2} />}
+      {s.shape === 'link' && s.b && <line className="fx2d-sign-link" x1={x} y1={y} x2={s.b[0]} y2={s.b[1]} />}
+      {(s.shape === 'shards' || s.shape === 'motes') &&
+        Array.from({ length: n }, (_, i) => {
+          const a = (i / n) * Math.PI * 2;
+          return s.shape === 'shards' ? (
+            <line key={i} className="fx2d-sign-shard" x1={x + Math.cos(a) * r * 0.3} y1={y + Math.sin(a) * r * 0.3} x2={x + Math.cos(a) * r} y2={y + Math.sin(a) * r} />
+          ) : (
+            <circle key={i} className="fx2d-sign-mote" style={{ animationDelay: `${(i % 3) * 0.12}s` }} cx={x + Math.cos(a) * r * 0.6} cy={y + Math.sin(a) * r * 0.6} r={Math.max(2, cell * 0.05)} />
+          );
+        })}
+    </g>
+  );
+}
+
 interface Shot {
   id: number;
   color: string;
   shape: Shape;
   a: [number, number];
   b: [number, number];
+}
+
+export type Shape2D = 'runes' | 'dome' | 'shards' | 'link' | 'wave' | 'square' | 'motes';
+/** Each spell effect's 2D sign, and its size in squares. */
+const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
+  cast: ['runes', 0.4],
+  mark: ['runes', 0.3],
+  shield: ['dome', 0.45],
+  'full-shield': ['dome', 0.5],
+  ward: ['runes', 0.55],
+  negate: ['shards', 0.45],
+  'anti-anti': ['shards', 0.55],
+  absorb: ['link', 0],
+  backlash: ['link', 0],
+  dispel: ['runes', 0.5],
+  shatter: ['shards', 0.45],
+  'fools-gold': ['shards', 0.4],
+  featherweight: ['motes', 0.4],
+  boost: ['motes', 0.35],
+  add: ['motes', 0.4],
+  meditate: ['runes', 0.45],
+  'psychic-storm': ['wave', 2.5],
+  'globe-of-pain': ['wave', 1.5],
+  gravity: ['wave', 3],
+  'rotate-sector': ['square', SECTOR_SIZE / 2],
+  'stone-spikes': ['shards', 0.4],
+  disease: ['motes', 0.35],
+  'slow-death': ['motes', 0.35],
+  'pain-link': ['link', 0.4],
+  'share-life': ['link', 0],
+  'dust-cloud': ['wave', 0.6],
+  fog: ['wave', 3],
+  flood: ['wave', 3.5],
+  'mist-body': ['motes', 0.35],
+  windrider: ['motes', 0.4],
+  invisible: ['dome', 0.35],
+  astral: ['dome', 0.35],
+  'mad-dash': ['motes', 0.45],
+  'fire-cloak': ['motes', 0.35],
+  'wall-of-fire': ['motes', 0.5],
+  'wall-rise': ['motes', 0.5],
+  'wall-smash': ['shards', 0.5],
+  'create-door': ['motes', 0.4],
+  'seal-door': ['runes', 0.3],
+  'pick-lock': ['motes', 0.25],
+  'pass-wall': ['dome', 0.35],
+  'stone-block': ['wave', 0.6],
+  vines: ['motes', 0.35],
+  thorns: ['motes', 0.35],
+  glue: ['wave', 0.4],
+  'trap-set': ['runes', 0.3],
+  solvent: ['motes', 0.3],
+};
+
+/** The 2D spell signs for an event: [effect, shape, size in squares, colour, centre, second point] in board
+ * squares (centres are fractional: a sector's middle, a wall's edge). */
+export function spells2dFor(view: GameView, ev: GameView['log'][number], targetSquare: (t: Target) => Pos | null): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number] }[] {
+  const where = (a: Anchor): [number, number] | null => {
+    if ('player' in a) {
+      const p = view.players.find((x) => x.id === a.player)?.pos;
+      return p ? [p.x + 0.5, p.y + 0.5] : null;
+    }
+    if ('pos' in a) return [a.pos.x + 0.5, a.pos.y + 0.5];
+    if ('sector' in a) {
+      const s = view.board.sectors[a.sector];
+      return s ? [s.origin.x + SECTOR_SIZE / 2, s.origin.y + SECTOR_SIZE / 2] : null;
+    }
+    const p = targetSquare(a.target);
+    return p ? [p.x + 0.5, p.y + 0.5] : null;
+  };
+  return (spellCues(view, ev) ?? []).flatMap((c) => {
+    const a = where(c.at);
+    const b = c.to ? where(c.to) : null;
+    const [shape, size] = SPELL_2D[c.effect];
+    if (!a || (shape === 'link' && !b)) return shape === 'link' && a ? [{ effect: c.effect, shape: 'runes' as const, size: 0.4, color: c.color, a }] : [];
+    return [{ effect: c.effect, shape, size, color: c.color, a, ...(b ? { b } : {}) }];
+  });
 }
 
 /** The 2D effect for a cast, if it has one: [effect id, caster square, target square]. */
@@ -78,7 +190,7 @@ function ShotView({ s }: { s: Shot }) {
 
 /** Plays the 2D projectile effects for new cast events; mount inside the board's SVG. */
 export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: number; targetSquare: (t: Target) => Pos | null }) {
-  const [shots, setShots] = useState<Shot[]>([]);
+  const [shots, setShots] = useState<(Shot | Sign)[]>([]);
   const lastSeq = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
   const counter = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -87,10 +199,12 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
     if (!fresh.length) return;
     lastSeq.current = fresh[fresh.length - 1].seq;
     const centre = (p: Pos): [number, number] => [p.x * cell + cell / 2, p.y * cell + cell / 2];
-    const add: Shot[] = [];
+    const add: (Shot | Sign)[] = [];
+    const px = (p: [number, number]): [number, number] => [p[0] * cell, p[1] * cell];
     for (const e of fresh) {
       const hit = fx2dFor(view, e, targetSquare);
       if (hit) add.push({ id: ++counter.current, ...FX2D[hit[0]], a: centre(hit[1]), b: centre(hit[2]) });
+      for (const g of spells2dFor(view, e, targetSquare)) add.push({ id: ++counter.current, sign: true, shape: g.shape, size: g.size, color: g.color, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
     }
     if (!add.length) return;
     setShots((cur) => [...cur, ...add]);
@@ -100,9 +214,7 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   return (
     <>
-      {shots.map((s) => (
-        <ShotView key={s.id} s={s} />
-      ))}
+      {shots.map((s) => ('sign' in s ? <SignView key={s.id} s={s} cell={cell} /> : <ShotView key={s.id} s={s} />))}
     </>
   );
 }

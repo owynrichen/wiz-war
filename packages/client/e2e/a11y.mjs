@@ -39,7 +39,8 @@ async function libraryJourney(viewport, label) {
     ['/library/boards/layout-4', '.library-layout svg.board'],
   ]) {
     await page.goto(base + path);
-    await page.locator(wait).waitFor({ timeout: 20000 });
+    // heavier pages since drawn cards and the 2D+3D effect previews; under seven parallel journeys allow 40 s
+    await page.locator(wait).waitFor({ timeout: 40000 });
     await audit(page, `${label} ${path}`);
   }
   await context.close();

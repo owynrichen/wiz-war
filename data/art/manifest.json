@@ -1859,8 +1859,13 @@
       "kind": "token",
       "image": "assets/tokens/wall-of-fire.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Painted 2D token, reviewed in context in the Library (wiz-war-830.7.6)."
+      },
       "rev": "a5b6d3c2fd"
     },
     {
@@ -1877,8 +1882,13 @@
       "kind": "token",
       "image": "assets/tokens/crack.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Painted 2D token, reviewed in context in the Library (wiz-war-830.7.6)."
+      },
       "rev": "b59c160159"
     },
     {
@@ -1886,8 +1896,13 @@
       "kind": "token",
       "image": "assets/tokens/stun.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Painted 2D token, reviewed in context in the Library (wiz-war-830.7.6)."
+      },
       "rev": "ba30ef38ea"
     },
     {
@@ -1895,17 +1910,28 @@
       "kind": "token",
       "image": "assets/tokens/energy.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Painted 2D token, reviewed in context in the Library (wiz-war-830.7.6)."
+      },
       "rev": "1a010eba9d"
     },
     {
       "id": "card-back",
       "kind": "token",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/icons/back-card.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-28",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Painted card back, approved with the card icons (wiz-war-830.7.9.6)."
+      },
+      "rev": "fc51f2f8c3"
     },
     {
       "id": "wizard",
@@ -2290,6 +2316,86 @@
         "notes": "Wooden dial, team ring, pointer turns to life (wiz-war-8ew.33)."
       },
       "rev": "428661a50f"
+    },
+    {
+      "id": "prop-candle",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-candle.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "7c99a0e8ae"
+    },
+    {
+      "id": "prop-coins",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-coins.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a3b795e6a8"
+    },
+    {
+      "id": "prop-book",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-book.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1d9a660e37"
+    },
+    {
+      "id": "prop-gems",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-gems.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3b87b9eb24"
+    },
+    {
+      "id": "prop-teacup",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-teacup.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "62a0610fd9"
+    },
+    {
+      "id": "prop-dice-tray",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-dice-tray.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f4e4af61ab"
+    },
+    {
+      "id": "prop-scroll",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-scroll.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "117ea5b5b1"
+    },
+    {
+      "id": "prop-marker",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prop-marker.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "18c6c7579f"
     },
     {
       "id": "item-large-rock",

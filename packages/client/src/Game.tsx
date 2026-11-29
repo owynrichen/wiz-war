@@ -14,6 +14,25 @@ import { navigate, sectionForPhase } from './rulesData';
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
 
+/**
+ * A large, readable copy of a hand card (wiz-war-3e3.13): shown above the card while it's hovered or focused, and
+ * for the selected card; drawn over everything (the board included) and never in the way of clicks.
+ */
+function CardZoom({ view, cardId, box }: { view: GameView; cardId: string; box: DOMRect }) {
+  const def = defOf(view, cardId);
+  if (!def) return null;
+  // as large as fits above the card: up to 340 px wide, the card's 670:1052 proportions
+  const w = Math.max(200, Math.min(340, ((box.top - 16) * 670) / 1052, window.innerWidth - 16));
+  const h = (w * 1052) / 670;
+  const left = Math.min(Math.max(8, box.left + box.width / 2 - w / 2), window.innerWidth - w - 8);
+  const top = Math.max(8, box.top - h - 8);
+  return (
+    <div className="card-zoom" style={{ left, top, width: w }} aria-hidden="true">
+      {drawnCards() ? <CardFace defId={def.id} width={w} /> : <img src={artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id))} alt="" width={w} />}
+    </div>
+  );
+}
+
 function defOf(view: GameView, cardId: string) {
   const inst = view.cards[cardId];
   const def = inst ? CARD_DEFS[inst.defId] : undefined;
@@ -29,20 +48,34 @@ export function CardImg({
   title,
   onPointerDown,
   style,
+  onHover,
 }: {
   view: GameView;
   cardId: string;
   className?: string;
-  onClick?: () => void;
+  onClick?: (e?: React.MouseEvent<HTMLElement>) => void;
   title?: string;
   onPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
   style?: React.CSSProperties;
+  /** hovered (with the card's on-screen box) or left (null): the game shows a large readable copy */
+  onHover?: (box: DOMRect | null) => void;
 }) {
   const def = defOf(view, cardId);
   // face down: the painted card back (drawn cards), else the plain back
   if (!def) return <div className={`card back ${drawnCards() ? 'painted' : ''} ${className ?? ''}`} />;
   return (
-    <button type="button" className={`card ${className ?? ''}`} onClick={onClick} onPointerDown={onPointerDown} style={style} title={title ?? `${def.name} — ${def.text}`}>
+    <button
+      type="button"
+      className={`card ${className ?? ''}`}
+      onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerEnter={onHover && ((e) => e.pointerType === 'mouse' && onHover(e.currentTarget.getBoundingClientRect()))}
+      onPointerLeave={onHover && (() => onHover(null))}
+      onFocus={onHover && ((e) => onHover(e.currentTarget.getBoundingClientRect()))}
+      onBlur={onHover && (() => onHover(null))}
+      style={style}
+      title={title ?? `${def.name} — ${def.text}`}
+    >
       {drawnCards() ? (
         <CardFace defId={def.id} width={170} />
       ) : (
@@ -59,6 +92,10 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
   const me = st.seat;
   const actions = st.actions;
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
+  // the large readable copy of a hovered or focused hand card (or of the selected one)
+  const [zoom, setZoom] = useState<{ cardId: string; box: DOMRect } | null>(null);
+  const zoomOn = (cardId: string) => (box: DOMRect | null) => setZoom((z) => (box ? { cardId, box } : z?.cardId === cardId ? null : z));
+  const [selBox, setSelBox] = useState<DOMRect | null>(null);
   const {
     mine,
     pending,
@@ -341,6 +378,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
         <Log view={view} />
       </aside>
 
+      {zoom ? <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} /> : selected && selBox && mine?.hand?.includes(selected) ? <CardZoom view={view} cardId={selected} box={selBox} /> : null}
       {drag.ghost && <img className="drag-ghost" src={drag.ghost.img} alt="" style={{ left: drag.ghost.x, top: drag.ghost.y }} />}
       <footer className="hand-row">
         <div className={`hand ${use3D ? 'hand3d' : ''}`}>
@@ -357,7 +395,9 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 // 3D: cards fan out like a held hand and can be dragged onto the board
                 style={use3D ? ({ '--fan': (i - (all.length - 1) / 2) / Math.max(1, all.length - 1) } as React.CSSProperties) : undefined}
                 onPointerDown={use3D && usable && !inDiscard ? drag.onPointerDown(c) : undefined}
-                onClick={() => {
+                onHover={zoomOn(c)}
+                onClick={(e?: React.MouseEvent<HTMLElement>) => {
+                  if (e?.currentTarget) setSelBox(e.currentTarget.getBoundingClientRect());
                   if (cardDrag.active) return;
                   if (inDiscard) setDiscardSel((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]));
                   else if (usable) {

@@ -113,6 +113,8 @@ describe('attacks', () => {
     expect(P(s, 'p1').life).toBe(13);
     expect(s.discard).toContain(fb);
     expect(s.discard).toContain(sh);
+    // the counter's log entry says what answered what, for its effect (wiz-war-txh.6)
+    expect(s.log.find((e) => e.type === 'counter')?.data).toMatchObject({ cardId: sh, defId: 'conjuring-shield', target: { kind: 'spell', frameId }, against: 'p0' });
   });
 
   it('Full Shield cancels a spell, which still counts as the attack', () => {

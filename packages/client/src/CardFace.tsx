@@ -1,6 +1,6 @@
 // A card face drawn from data (cardRender.ts) as an image: the hand, previews and the Library use it when drawn
 // cards are on (drawnCards()), or to compare with the scans.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cardFaceUrl } from './cardRender';
 import { cardName } from './i18n';
 
@@ -17,15 +17,29 @@ export function drawnCards(): boolean {
   }
 }
 
-export function CardFace({ defId, width = 335, className, decorative }: { defId: string; width?: number; className?: string; decorative?: boolean }) {
+export function CardFace({ defId, width = 335, className, decorative, lazy }: { defId: string; width?: number; className?: string; decorative?: boolean; lazy?: boolean }) {
   const [src, setSrc] = useState<string | null>(null);
+  // lazy (long lists like the Library's): draw only once the card scrolls into view
+  const [visible, setVisible] = useState(!lazy);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (visible || !box.current) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setVisible(true), { rootMargin: '200px' });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [visible]);
+  useEffect(() => {
+    if (!visible) return;
     let live = true;
     // drawn at twice the shown size, so it stays crisp on high-density screens
     void cardFaceUrl(defId, Math.round(width * 2)).then((u) => live && setSrc(u));
     return () => {
       live = false;
     };
-  }, [defId, width]);
-  return src ? <img src={src} alt={decorative ? '' : cardName(defId)} width={width} className={className} draggable={false} /> : <div className={`card-face-loading ${className ?? ''}`} style={{ width, aspectRatio: '670 / 1052' }} />;
+  }, [defId, width, visible]);
+  return src ? (
+    <img src={src} alt={decorative ? '' : cardName(defId)} width={width} className={className} draggable={false} />
+  ) : (
+    <div ref={box} className={`card-face-loading ${className ?? ''}`} style={{ width, aspectRatio: '670 / 1052' }} />
+  );
 }

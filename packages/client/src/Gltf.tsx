@@ -10,6 +10,7 @@ const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-
 
 /** swing: target angle (radians) for a node named "hinge" (doors); dial: the same for a node named "pointer"
  * (the life dial); sealed: grows in a node named "seal";
+ * a node named "flame" (the table candle) flickers, stretching from its base (held still under reduced motion);
  * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy";
  * ghost: see-through, with this opacity;
  * standIn: the stand-in that was showing while this loaded: it fades out as the model fades in (wiz-war-8ew.34). */
@@ -48,10 +49,19 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
     const pointer = object.getObjectByName('pointer');
     // starts at its value, so a dial that loads mid-game doesn't sweep round from zero
     if (pointer && dial !== undefined) pointer.rotation.y = dial;
-    return { hinge: object.getObjectByName('hinge'), pointer, seal, base, grow, spin, energy };
+    const flame = object.getObjectByName('flame');
+    if (flame) flame.traverse((n) => (n.castShadow = false));
+    const flameBase = flame?.scale.clone();
+    return { hinge: object.getObjectByName('hinge'), pointer, seal, base, grow, spin, energy, flame, flameBase };
   }, [object]);
   useFrame(({ clock }, dt) => {
-    const { hinge, pointer, seal, base, grow, spin, energy } = driven;
+    const { hinge, pointer, seal, base, grow, spin, energy, flame, flameBase } = driven;
+    if (flame && flameBase && !reducedMotion) {
+      const s = clock.elapsedTime;
+      const k = 1 + 0.12 * Math.sin(s * 9.3) + 0.06 * Math.sin(s * 23.1);
+      flame.scale.set(flameBase.x * (2 - k) ** 0.5, flameBase.y * k, flameBase.z * (2 - k) ** 0.5);
+      flame.rotation.z = 0.06 * Math.sin(s * 3.7);
+    }
     if (!reducedMotion) for (const t of spin) t.rotation -= dt * 1.6;
     if (energy.length) {
       // a damaged created wall dims with each crack, and flickers once badly cracked

@@ -1042,7 +1042,7 @@ function handleRespond(s: GameState, p: PlayerState, frameId: string, a: Extract
   removeFromHand(p, energyIds);
   // the responder may respond again after this resolves
   frame.queue.unshift(p.id);
-  log(s, 'counter', m('log.respondsWith', { name: p.name, card: card(def.id) }), p.id);
+  log(s, 'counter', m('log.respondsWith', { name: p.name, card: card(def.id) }), p.id, { cardId: a.cardId, defId: def.id, target: v.target, against: frame.casterId });
   pushFrame(s, f);
 }
 

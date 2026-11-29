@@ -3,7 +3,7 @@
 // status. Deep links: /library/<section>/<id>.
 import { CardFace } from './CardFace';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { newGame, viewFor } from '@wizwar/engine';
+import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
@@ -92,7 +92,7 @@ export default function Library({ onClose }: { onClose: () => void }) {
                     {e.preview.type === 'image' ? (
                       <img src={encodeURI(e.preview.src)} alt="" loading="lazy" />
                     ) : e.preview.type === 'card' ? (
-                      <CardFace defId={e.preview.defId} width={90} decorative />
+                      <CardFace defId={e.preview.defId} width={90} decorative lazy />
                     ) : (
                       <span className="library-icon" aria-hidden="true">{iconFor(e)}</span>
                     )}
@@ -205,12 +205,66 @@ function PreviewView({ entry: e }: { entry: LibEntry }) {
   const p = e.preview;
   if (p.type === 'image') return <img className="library-art" src={encodeURI(p.src)} alt={t('library.artAlt', { name: e.name })} />;
   if (p.type === 'card') return <CardFace defId={p.defId} width={300} className="library-art" />;
+  if (p.type === 'token') return <TokenInContext token={p.token} src={p.src} name={e.name} />;
   if (p.type === 'layout') return <Layout players={p.players} />;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   return (
     <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
       <Preview3D preview={p} name={e.name} />
     </Suspense>
+  );
+}
+
+/**
+ * A painted 2D token beside a slice of the board where the game shows it (a cracked wall, a stunned wizard, a border
+ * on fire), so it can be judged in context (wiz-war-830.7.6).
+ */
+function TokenInContext({ token, src, name }: { token: string; src: string; name: string }) {
+  const scene = useMemo(() => {
+    const s = newGame({ seed: 7, side: 'A', players: [0, 1].map((i) => ({ id: `p${i}`, name: t('library.player', { n: i + 1 }) })) });
+    const me = s.players[0];
+    const x = Math.max(0, Math.min(s.board.width - 3, me.pos.x - 1));
+    const y = Math.max(0, Math.min(s.board.height - 3, me.pos.y - 1));
+    // borders inside the 3x3 slice (both squares in it), nearest the wizard first
+    const inside = (q: { x: number; y: number }) => q.x >= x && q.x < x + 3 && q.y >= y && q.y < y + 3;
+    const dist = (key: string) => Math.min(...edgeSquares(key).map((q) => Math.abs(q.x - me.pos.x) + Math.abs(q.y - me.pos.y)));
+    const edges = Object.values(s.board.edges)
+      .filter((e) => edgeSquares(e.key).length === 2 && edgeSquares(e.key).every(inside))
+      .sort((a, b) => dist(a.key) - dist(b.key));
+    if (token === 'crack') {
+      // printed and created walls show cracks in their models; doors take the markers
+      const door = edges.find((e) => e.kind === 'door') ?? edges.find((e) => e.kind === 'open');
+      if (door) Object.assign(door, { kind: 'door', cracks: 2, maxCracks: 3 });
+    }
+    if (token === 'wall-of-fire') {
+      const open = edges.find((e) => e.kind === 'open');
+      if (open) open.overlay = 'fire';
+    }
+    if (token === 'stun') me.stun = 2;
+    return { view: viewFor(s, null), crop: { x, y, w: 3, h: 3 } };
+  }, [token]);
+  const onBoard = token === 'crack' || token === 'stun' || token === 'wall-of-fire';
+  return (
+    <div className="row wrap library-token">
+      <figure>
+        <img className="library-art" src={encodeURI(src)} alt={t('library.artAlt', { name })} />
+        <figcaption className="small muted">{t('library.token.art')}</figcaption>
+      </figure>
+      <figure>
+        {onBoard ? (
+          <div className="library-token-board">
+            <Board view={scene.view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} crop={scene.crop} />
+          </div>
+        ) : token === 'card-back' ? (
+          <div className="row library-token-cards">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="card back painted" />
+            ))}
+          </div>
+        ) : null}
+        <figcaption className="small muted">{t(`library.token.context.${token}`)}</figcaption>
+      </figure>
+    </div>
   );
 }
 

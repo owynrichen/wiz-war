@@ -16,14 +16,14 @@ describe('3D spell effects', () => {
     expect(fxFor(v, cast('elemental-fireball', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'fireball' }); // the painted fireball (wiz-war-txh.1); the old bolt plays only without its assets
     // the painted projectiles (wiz-war-txh.2)
     for (const [card, effect] of [['elemental-waterbolt', 'waterbolt'], ['elemental-lightning-bolt', 'lightning-bolt'], ['elemental-fire-darts', 'fire-darts'], ['cantrip-zot', 'zot'], ['mentalism-mental-force', 'mental-force'], ['alchemy-acid-bath', 'acid-bath']])
-      expect(fxFor(v, cast(card, { kind: 'wizard', playerId: 'p1' }), next)).toMatchObject([{ kind: 'projectile', effect }]);
-    expect(fxFor(v, cast('mentalism-psychic-storm', { kind: 'none' }), next)[0]).toMatchObject({ kind: 'ring', radius: 2.5 });
+      expect(fxFor(v, cast(card, { kind: 'wizard', playerId: 'p1' }), next)).toMatchObject([{ kind: 'projectile', effect }, { kind: 'spell', effect: 'cast' }]);
+    expect(fxFor(v, cast('mentalism-psychic-storm', { kind: 'none' }), next)[1]).toMatchObject({ kind: 'spell', effect: 'psychic-storm' });
   });
   it('erupts walls of earth and smashed walls at their edge; floods and fogs sweep the board', () => {
     const v = view();
     expect(fxFor(v, cast('conjuring-wall-of-earth', { kind: 'edge', key: 'h:3,4' }), next)[0]).toMatchObject({ kind: 'erupt', at: [3.5, 0.05, 4] });
     expect(fxFor(v, cast('cantrip-destroy-wall', { kind: 'edge', key: 'v:2,1' }), next)[0]).toMatchObject({ kind: 'erupt' });
-    expect(fxFor(v, cast('elemental-flood', { kind: 'none' }), next)[0]).toMatchObject({ kind: 'ring', radius: 9 });
+    expect(fxFor(v, cast('elemental-flood', { kind: 'none' }), next)[1]).toMatchObject({ kind: 'spell', effect: 'flood' });
   });
   it('shows damage numbers and ignores events without effects', () => {
     const v = view();

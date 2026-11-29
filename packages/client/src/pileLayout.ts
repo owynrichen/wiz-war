@@ -12,7 +12,7 @@ export function pileHeight(n: number): number {
 
 /**
  * Where the deck and discard pile sit: beyond the board corner farthest from every home, clear of the play
- * areas that run along the edges (they reach 0.75 + half a card out), side by side and facing the south side.
+ * areas that run along the edges (they reach about 1.05 + half a card out), side by side and facing the south side.
  */
 export function pilePlacement(board: { width: number; height: number }, homes: { x: number; y: number }[]) {
   const corners = [
@@ -24,8 +24,8 @@ export function pilePlacement(board: { width: number; height: number }, homes: {
   const near = (c: { x: number; z: number }) =>
     homes.length ? Math.min(...homes.map((h) => Math.hypot(h.x + 0.5 - c.x, h.y + 0.5 - c.z))) : 0;
   const best = corners.reduce((a, b) => (near(b) > near(a) + 1e-9 ? b : a));
-  const z = best.z + best.sz * 1.8;
-  const deck: [number, number, number] = [best.x + best.sx * 1.6, 0, z];
-  const discard: [number, number, number] = [best.x + best.sx * 0.85, 0, z];
+  const z = best.z + best.sz * 2.6;
+  const deck: [number, number, number] = [best.x + best.sx * 2.35, 0, z];
+  const discard: [number, number, number] = [best.x + best.sx * 1.25, 0, z];
   return { deck, discard };
 }

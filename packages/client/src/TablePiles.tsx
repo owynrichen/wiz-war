@@ -12,7 +12,7 @@ import { cardName, t } from './i18n';
 import { pileHeight, pilePlacement } from './pileLayout';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CARD_W = 0.62;
+const CARD_W = 0.93; // matches the cards in play (Board3D)
 const CARD_H = (CARD_W * 1052) / 670;
 const BACK_URL = '/assets/cards/icons/back-card.webp';
 const FLIGHT_SECS = 0.7;
@@ -60,7 +60,7 @@ function Pile({ count, top, label, position }: { count: number; top: THREE.Textu
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, h + 0.001, 0]}>
             <planeGeometry args={[CARD_W, CARD_H]} />
-            <meshStandardMaterial map={top} color={top ? '#ffffff' : '#6b4a2b'} roughness={0.7} />
+            <meshStandardMaterial key={top ? top.uuid : 'none'} map={top} color={top ? '#ffffff' : '#6b4a2b'} roughness={0.7} />
           </mesh>
         </>
       ) : (
@@ -98,7 +98,7 @@ function FlyingCard({ f, back, done }: { f: Flight; back: THREE.Texture | null; 
   return (
     <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={f.from} castShadow>
       <planeGeometry args={[CARD_W, CARD_H]} />
-      <meshStandardMaterial map={back} color={back ? '#ffffff' : '#6b4a2b'} side={THREE.DoubleSide} />
+      <meshStandardMaterial key={back ? back.uuid : 'none'} map={back} color={back ? '#ffffff' : '#6b4a2b'} side={THREE.DoubleSide} />
     </mesh>
   );
 }
