@@ -45,7 +45,7 @@ describe('art manifest', () => {
     const tokens = ART_MANIFEST.entries.filter((e) => e.kind === 'token');
     expect(tokens.filter((e) => e.from).map((e) => e.id)).toEqual(expect.arrayContaining(['wizard', 'sealed-door', 'created-wall', 'destroyed-wall']));
     for (const t of tokens.filter((e) => e.from)) expect(artFor('model', t.from!), t.id).toBeDefined();
-    expect(tokens.filter((e) => !e.from).map((e) => e.id).sort()).toEqual(['card-back', 'crack', 'energy-token', 'stun', 'wall-of-fire']);
+    expect(tokens.filter((e) => !e.from).map((e) => e.id).sort()).toEqual(['card-back', 'crack', 'dust-cloud', 'energy-token', 'stun', 'wall-of-fire']);
   });
 
   it('tags art URLs with their content hash, so updated files bypass caches', () => {
