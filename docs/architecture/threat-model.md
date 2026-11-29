@@ -32,7 +32,7 @@ flowchart LR
 
 | # | Threat | Boundary | Mitigation (code / test) | Status |
 |---|---|---|---|---|
-| S1 | Steal or guess a guest token to act as that player | B1 | Random UUID tokens; TLS via Caddy; token only sent over the socket | Open: no expiry or revocation ([wiz-war-aiv](#open-risks)) |
+| S1 | Steal or guess a guest token to act as that player | B1 | Random UUID tokens; TLS via Caddy; token only sent over the socket, never logged; 30-day sliding expiry, daily rotation with a 10-minute grace, `revoke` (`MatchManager.authenticate`, `observability.test.ts` "guest tokens") | Mitigated (wiz-war-aiv) |
 | S2 | Act as another seat | B1 | Seat derived from the authenticated guest, never from the message (`MatchManager.action`) | Mitigated |
 | S3 | Cross-site WebSocket from another origin | B1 | `originAllowed` (same host or `ALLOWED_ORIGINS`); `security.test.ts` "origin policy", "rejects foreign origins" | Mitigated |
 | S4 | Spoof client IP to dodge limits | B2 | `X-Forwarded-For` trusted only with `TRUST_PROXY=1` (set behind Caddy) | Mitigated in compose; must not be set when exposed directly |
@@ -40,15 +40,17 @@ flowchart LR
 | T2 | Oversized or deeply nested params | B1 | `params` ≤ 2000 bytes, depth ≤ 4; `maxPayload` 16 KiB | Mitigated |
 | T3 | Tampered replay file | B4 | Loaded only in the viewer's browser; `isReplayRecord` shape check; `replayMatch` stops at the first illegal action | Accepted (affects only the viewer) |
 | T4 | Tampered store files | B3 | Only the server writes `/data` (container `USER node`); unreadable files skipped; match ids checked before writing | Mitigated (host access out of scope) |
-| R1 | Deny having taken an action | — | Every accepted action is in the match's action log and replay | Partly: no audit log of host/admin/abuse events ([wiz-war-269](#open-risks)) |
+| R1 | Deny having taken an action | — | Every accepted action is in the match's action log and replay; security events (auth failures, rate limits, rejected input, closures, token rotation) logged as OTel log records (`securityEvent`, "security events" tests) | Mitigated (wiz-war-269); logs are only as durable as their destination |
 | I1 | See hidden hands, deck order, RNG, others' choices, traps | B1 | `viewFor` per recipient (`engine/src/view.ts`); deck and RNG never sent | Mitigated |
 | I2 | Learn the seed of a live match | B1 | Replay endpoint refuses unfinished matches (`replayFor`, `replay.test.ts`) | Mitigated |
-| I3 | Enumerate players | B1 | — | Open: `/api/matches` and `lobby` list guest ids and names ([wiz-war-qw5](#open-risks)) |
+| I3 | Enumerate players | B1 | Lobby list and `/api/matches` carry no guest or host ids (only the viewer's own seat id); seated players alone see ids (`summary(m, viewer)`, "lobby privacy" test) | Mitigated (wiz-war-qw5); seat display names stay public |
 | I4 | Clickjacking, content sniffing, referrer leaks | B1 | `SECURITY_HEADERS` (CSP, frame-ancestors none, nosniff, no-referrer); `security.test.ts` "sends security headers" | Mitigated |
 | I5 | Path traversal via static files | B1 | `serveFile` normalizes and checks the path stays under its root | Mitigated |
 | D1 | Message floods | B1 | Token bucket 20/s burst 40, close after 100 drops; `security.test.ts` "rate limits floods" | Mitigated |
 | D2 | Connection and identity floods | B1 | ≤ 20 connections per IP, ≤ 10 new guests per IP per minute, heartbeat cleanup | Mitigated |
-| D3 | CPU exhaustion via many AI matches | B1 | Max 500 open matches (`maxOpenMatches`, "caps open matches" test); AI candidate cap 70 | Open: one IP can still start many AI matches ([wiz-war-39c](#open-risks)) |
+| D3 | CPU exhaustion via many AI matches | B1 | Max 500 open matches (`maxOpenMatches`, "caps open matches" test); AI candidate cap 70; ≤ 10 match creations per minute per IP and per guest; ≤ 3 AI matches running per host and ≤ 6 per IP ("AI match limits" tests) | Mitigated (wiz-war-39c); many IPs could still add up to the global cap |
+| D5 | Flood of client error reports | B1 | `POST /api/client-errors`: same origin, 8 KiB, 10/min per IP and 300/min total; reports scrubbed of ids, e-mails and query strings (`clientErrors.ts`) | Mitigated (wiz-war-lmu) |
+| I6 | Personal data in logs | — | Tokens never logged; client reports scrubbed; security events carry `client.address` and guest ids only | Accepted: IP addresses are kept for abuse handling, retention set by the log destination |
 | D4 | Disk growth | B3 | Retention purge of finished matches and stale guests on load | Partly: purge only on restart |
 | E1 | Non-host changes seats or starts | B1 | Host checks in `configure` and `start`; "guards seat configuration" test | Mitigated |
 | E2 | Code execution through card params or names | B1 | No eval; params are data passed to card implementations; names cleaned | Mitigated |
@@ -58,7 +60,4 @@ flowchart LR
 
 | Issue | Risk |
 |---|---|
-| `wiz-war-aiv` | Guest tokens never expire or rotate (S1) |
-| `wiz-war-qw5` | Lobby exposes guest ids and names (I3) |
-| `wiz-war-39c` | AI CPU load per IP (D3) |
-| `wiz-war-269` | No audit log for security events (R1) |
+| — | None of the original four remain open: wiz-war-aiv, wiz-war-qw5, wiz-war-39c and wiz-war-269 are mitigated above |

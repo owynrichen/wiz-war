@@ -2,10 +2,22 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import { installErrorReporting, ReportingBoundary } from './errorReporting';
+
+installErrorReporting();
+
+// the Library's old effect-version picks (wiz-war-txh.9.15, now settled): clear them from this device
+try {
+  for (const k of Object.keys(localStorage)) if (k.startsWith('wizwar.fxVariant.')) localStorage.removeItem(k);
+} catch {
+  // storage blocked: nothing to clear
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ReportingBoundary>
+      <App />
+    </ReportingBoundary>
   </StrictMode>,
 );
 

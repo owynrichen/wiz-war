@@ -1,3 +1,4 @@
+import { log } from './telemetry.js';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Action } from '@wizwar/engine';
@@ -23,6 +24,8 @@ export interface StoredGuest {
   name: string;
   matchId: string | null;
   lastSeen: number;
+  /** when the token was issued (rotation, wiz-war-aiv) */
+  tokenIssuedAt?: number;
   /** chosen wizard appearance (spec 002) */
   look?: { body: string; hat: string; robe: string; prop: string };
   /** chosen interface language (specs/005) */
@@ -100,7 +103,7 @@ export class FileStore implements MatchStore {
         matches.push(m);
       } catch {
         // keep unreadable files for inspection but skip them
-        console.warn(`Skipping unreadable match file ${file} (modified ${statSync(file).mtime.toISOString()})`);
+        log('WARN', `Skipping unreadable match file (modified ${statSync(file).mtime.toISOString()})`, { 'file.path': file });
       }
     }
     const gfile = join(this.dir, 'guests.json');

@@ -23,5 +23,8 @@
   "server.something-went-wrong": "Something went wrong",
   "server.unknown-message": "Unknown message {t}",
   "_doc": "Server messages sent to players (errors), specs/005-localization.",
-  "server.unknown-language": "Unknown language"
+  "server.unknown-language": "Unknown language",
+  "server.too-many-ai-matches": "You already have {n, plural, one {# match} other {# matches}} against AI running (including ones you left); finish one or wait for them to end",
+  "server.too-many-ai-matches-from-your-address": "Too many matches against AI are running from your address ({n}); try again when one has ended",
+  "server.creating-matches-too-fast": "You are creating matches too quickly; try again in a minute"
 }

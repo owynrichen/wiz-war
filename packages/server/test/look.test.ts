@@ -57,7 +57,7 @@ describe('wizard looks in matches (spec 002, US2)', () => {
 
   it('copies each player look onto their seat, and gives AI seats a stable look', () => {
     const { m, a, b, match } = started();
-    const seats = m.summary(match).seats as any[];
+    const seats = m.summary(match, a.id).seats as any[];
     expect(seats[0].look).toEqual(LOOK);
     expect(seats[1].look).toEqual(defaultLook(b.id));
     expect(seats[0].guestId).toBe(a.id);

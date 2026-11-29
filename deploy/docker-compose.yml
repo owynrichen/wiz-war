@@ -13,6 +13,12 @@ services:
       RETENTION_DAYS: ${RETENTION_DAYS:-30}
       AI_DELAY: ${AI_DELAY:-600}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      # Optional OpenTelemetry export (docs/architecture/observability.md). Empty: JSON log lines on stdout.
+      # Set OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 and add `--profile otel` to run the collector below,
+      # or point it at a hosted OTLP endpoint (with OTEL_EXPORTER_OTLP_HEADERS for its API key).
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-wizwar-server}
     volumes:
       - wizwar-data:/data
     expose:
@@ -33,6 +39,17 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+
+  # Optional: docker compose --profile otel up -d (see deploy/otel-collector.yaml)
+  otel-collector:
+    image: otel/opentelemetry-collector:0.115.1
+    profiles: ['otel']
+    restart: unless-stopped
+    command: ['--config=/etc/otelcol/config.yaml']
+    volumes:
+      - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    expose:
+      - '4318'
 
 volumes:
   wizwar-data:

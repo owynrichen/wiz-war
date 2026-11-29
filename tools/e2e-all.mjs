@@ -21,7 +21,7 @@ const SUITES = {
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 
-const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(port), AI_DELAY: '100', PERSIST: '0', NEW_GUESTS_PER_MINUTE: '200', CONNECTIONS_PER_IP: '200' }, stdio: 'ignore' });
+const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(port), AI_DELAY: '100', PERSIST: '0', NEW_GUESTS_PER_MINUTE: '200', CONNECTIONS_PER_IP: '200', MATCH_CREATES_PER_MINUTE: '200', AI_MATCHES_PER_IP: '200', AI_MATCHES_PER_GUEST: '200' }, stdio: 'ignore' });
 for (let i = 0; i < 60; i++) {
   if (await fetch(`${BASE}/api/health`).then((r) => r.ok, () => false)) break;
   await new Promise((r) => setTimeout(r, 500));

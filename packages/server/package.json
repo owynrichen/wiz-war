@@ -9,10 +9,15 @@
     "start": "tsx src/main.ts"
   },
   "dependencies": {
-    "@wizwar/engine": "0.1.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.301.2",
+    "@opentelemetry/resources": "^3.1.1",
+    "@opentelemetry/sdk-logs": "^3.1.1",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "@wizwar/ai": "0.1.0",
-    "ws": "^8.18.0",
-    "tsx": "^4.19.2"
+    "@wizwar/engine": "0.1.0",
+    "tsx": "^4.19.2",
+    "ws": "^8.18.0"
   },
   "devDependencies": {
     "@types/ws": "^8.5.13"

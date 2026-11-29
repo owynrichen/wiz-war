@@ -11,6 +11,9 @@ import { english, m, RuleError, type Msg } from '@wizwar/engine';
 /** An error reply: English `message` plus `msg` for the player's language. */
 const errorMsg = (x: Msg) => ({ t: 'error' as const, message: english(x), msg: x });
 import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, validateAction, ValidationError, WindowCounter } from './security.js';
+import { ATTR_CLIENT_ADDRESS, ATTR_ERROR_TYPE, ATTR_EXCEPTION_MESSAGE, ATTR_EXCEPTION_STACKTRACE, ATTR_EXCEPTION_TYPE, ATTR_URL_PATH } from '@opentelemetry/semantic-conventions';
+import { ATTR, log, securityEvent } from './telemetry.js';
+import { clientErrorAttributes } from './clientErrors.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 export const REPO_ROOT = resolve(here, '../../..');
@@ -85,6 +88,14 @@ export interface Limits {
   newGuestsPerMinute: number;
   /** heartbeat interval, ms */
   heartbeatMs: number;
+  /** new matches per minute, per address and per guest */
+  matchCreatesPerMinute: number;
+  /** matches with AI seats in play at once, per host guest and per address */
+  aiMatchesPerGuest: number;
+  aiMatchesPerIp: number;
+  /** client error reports per address per minute, and in total per minute */
+  clientErrorsPerMinute: number;
+  clientErrorsTotalPerMinute: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -95,7 +106,14 @@ export const DEFAULT_LIMITS: Limits = {
   connectionsPerIp: 20,
   newGuestsPerMinute: 10,
   heartbeatMs: 30_000,
+  matchCreatesPerMinute: 10,
+  aiMatchesPerGuest: 3,
+  aiMatchesPerIp: 6,
+  clientErrorsPerMinute: 10,
+  clientErrorsTotalPerMinute: 300,
 };
+
+const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
 
 export function startServer(port = Number(process.env.PORT ?? 3000), opts: ServerOptions = {}) {
   const sockets = new Map<string, Set<WebSocket>>();
@@ -113,9 +131,17 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       return null;
     }
   };
-  const manager = new MatchManager({ send, aiDelay: Number(process.env.AI_DELAY ?? 600), store: opts.store, version, clientVersion });
-
   const limits: Limits = { ...DEFAULT_LIMITS, ...opts.limits };
+  const manager = new MatchManager({
+    send,
+    aiDelay: Number(process.env.AI_DELAY ?? 600),
+    store: opts.store,
+    version,
+    clientVersion,
+    aiMatchesPerGuest: limits.aiMatchesPerGuest,
+    aiMatchesPerIp: limits.aiMatchesPerIp,
+  });
+
   const allowlist = opts.allowedOrigins ?? (process.env.ALLOWED_ORIGINS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   const trustProxy = opts.trustProxy ?? process.env.TRUST_PROXY === '1';
   const ipOf = (req: IncomingMessage) => {
@@ -124,6 +150,50 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   };
   const connectionsByIp = new Map<string, number>();
   const newGuests = new WindowCounter(limits.newGuestsPerMinute, 60_000);
+  const createsByIp = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
+  const createsByGuest = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
+  const clientErrorsByIp = new WindowCounter(limits.clientErrorsPerMinute, 60_000);
+  const clientErrorsTotal = new WindowCounter(limits.clientErrorsTotalPerMinute, 60_000);
+
+  const clientErrors = (req: IncomingMessage, res: ServerResponse) => {
+    const ip = ipOf(req);
+    if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
+    if (!originAllowed(req.headers.origin || undefined, req.headers.host, allowlist)) {
+      securityEvent('origin_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR_URL_PATH]: '/api/client-errors' });
+      return json(res, 403, { error: 'Origin not allowed' });
+    }
+    if (!clientErrorsByIp.hit(ip) || !clientErrorsTotal.hit('*')) {
+      securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'client_errors' });
+      req.resume();
+      return json(res, 429, { error: 'Too many reports' });
+    }
+    let size = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size > MAX_CLIENT_ERROR_BYTES) {
+        securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_error_too_large' });
+        json(res, 413, { error: 'Too large' });
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => {
+      if (res.headersSent) return;
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      } catch {
+        body = null;
+      }
+      const attrs = clientErrorAttributes(body);
+      if (!attrs) {
+        securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_error_malformed' });
+        return json(res, 400, { error: 'Bad report' });
+      }
+      log('ERROR', 'client error', attrs, 'wizwar.client.error');
+      res.writeHead(204).end();
+    });
+  };
 
   const http = createServer((req: IncomingMessage, res: ServerResponse) => {
     withHeaders(res);
@@ -132,6 +202,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/health') return json(res, 200, { ok: true, version });
     if (path === '/api/version') return json(res, 200, { version, client: clientVersion() });
     if (path === '/api/matches') return json(res, 200, manager.list());
+    if (path === '/api/client-errors') return clientErrors(req, res);
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {
       if (!manager.matches.has(replay[1])) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
@@ -158,8 +229,15 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     path: '/ws',
     maxPayload: limits.maxPayload,
     verifyClient: (info, cb) => {
-      if (!originAllowed(info.origin || undefined, info.req.headers.host, allowlist)) return cb(false, 403, 'Origin not allowed');
-      if ((connectionsByIp.get(ipOf(info.req)) ?? 0) >= limits.connectionsPerIp) return cb(false, 429, 'Too many connections');
+      const ip = ipOf(info.req);
+      if (!originAllowed(info.origin || undefined, info.req.headers.host, allowlist)) {
+        securityEvent('origin_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR_URL_PATH]: '/ws' });
+        return cb(false, 403, 'Origin not allowed');
+      }
+      if ((connectionsByIp.get(ip) ?? 0) >= limits.connectionsPerIp) {
+        securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'connections_per_ip' });
+        return cb(false, 429, 'Too many connections');
+      }
       cb(true);
     },
   });
@@ -182,7 +260,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     alive.set(ws, true);
     ws.on('pong', () => alive.set(ws, true));
     // e.g. oversized frames: ws closes the socket itself; just don't crash the process
-    ws.on('error', (err) => console.warn(`WebSocket error from ${ip}: ${err.message}`));
+    ws.on('error', (err) => log('WARN', `WebSocket error: ${err.message}`, { [ATTR_CLIENT_ADDRESS]: ip, [ATTR_ERROR_TYPE]: err.name }));
     const bucket = new TokenBucket(limits.msgRate, limits.msgBurst);
     let dropped = 0;
     let guestId: string | null = null;
@@ -191,22 +269,36 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       if (!bucket.take()) {
         dropped++;
         if (dropped === 1 || dropped % 20 === 0) reply(errorMsg(m('server.slow-down')));
-        if (dropped >= limits.maxDropped) ws.close(1008, 'Rate limit exceeded');
+        if (dropped === 1) securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'messages', ...(guestId ? { [ATTR.guestId]: guestId } : {}) });
+        if (dropped >= limits.maxDropped && ws.readyState === ws.OPEN) {
+          securityEvent('connection_closed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'rate_limit', ...(guestId ? { [ATTR.guestId]: guestId } : {}) });
+          ws.close(1008, 'Rate limit exceeded');
+        }
         return;
       }
       let msg: ClientMessage;
       try {
         msg = JSON.parse(String(raw));
       } catch {
+        securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_json' });
         return reply(errorMsg(m('server.bad-message')));
       }
       try {
-        if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return reply(errorMsg(m('server.bad-message')));
+        if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') {
+          securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_message' });
+          return reply(errorMsg(m('server.bad-message')));
+        }
         if (msg.t === 'auth') {
           const token = typeof msg.token === 'string' && msg.token.length <= 64 ? msg.token : undefined;
           const known = token ? manager.hasToken(token) : false;
-          if (!known && !newGuests.hit(ip)) return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
-          const g = manager.resolveGuest(token, cleanName(msg.name));
+          if (!known && !newGuests.hit(ip)) {
+            securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'new_guests' });
+            return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
+          }
+          const { guest: g, status } = manager.authenticate(token, cleanName(msg.name));
+          // never log the token itself
+          if (status === 'unknown' || status === 'expired') securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `token_${status}`, [ATTR.guestId]: g.id }, 'INFO');
+          else if (status === 'rotated') securityEvent('token_rotated', { [ATTR.guestId]: g.id }, 'INFO');
           if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
           guestId = g.id;
           if (!sockets.has(g.id)) sockets.set(g.id, new Set());
@@ -214,10 +306,17 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           manager.greet(g);
           return;
         }
-        if (!guestId) return reply(errorMsg(m('server.authenticate-first')));
+        if (!guestId) {
+          securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'unauthenticated', [ATTR.messageType]: msg.t.slice(0, 32) });
+          return reply(errorMsg(m('server.authenticate-first')));
+        }
         switch (msg.t) {
           case 'create':
-            manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {});
+            if (!createsByIp.hit(ip) || !createsByGuest.hit(guestId)) {
+              securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId, [ATTR.limit]: 'match_creates' });
+              return reply(errorMsg(m('server.creating-matches-too-fast')));
+            }
+            manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {}, ip);
             return;
           case 'join':
             manager.join(guestId!, String(msg.matchId));
@@ -247,9 +346,17 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
         }
       } catch (e: any) {
+        if (e instanceof ValidationError) securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.messageType]: msg.t.slice(0, 32), [ATTR.reason]: e.message.slice(0, 80) });
+        else if (e instanceof RuleError && /^server\.too-many-ai-matches/.test(e.msg?.key ?? '')) securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.limit]: 'ai_matches' });
         if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message, ...((e as RuleError).msg ? { msg: (e as RuleError).msg } : {}) });
         else {
-          console.error('Unhandled error handling message', msg.t, e);
+          log('ERROR', 'Unhandled error handling message', {
+            [ATTR.messageType]: String(msg.t).slice(0, 32),
+            [ATTR_EXCEPTION_TYPE]: e?.name ?? 'Error',
+            [ATTR_EXCEPTION_MESSAGE]: String(e?.message ?? e),
+            [ATTR_EXCEPTION_STACKTRACE]: String(e?.stack ?? ''),
+            ...(guestId ? { [ATTR.guestId]: guestId } : {}),
+          });
           reply(errorMsg(m('server.something-went-wrong')));
         }
       }

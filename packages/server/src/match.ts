@@ -1,3 +1,4 @@
+import { log } from './telemetry.js';
 import { m as msg, applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook, type Msg } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
@@ -47,6 +48,8 @@ export interface Match {
   turnClock?: TimerInfo | null;
   /** consecutive timeouts per player (reset when they act themselves) */
   timeouts?: Record<string, number>;
+  /** address the match was created from (AI match limits, wiz-war-39c); not persisted */
+  hostIp?: string;
 }
 
 export interface TimerInfo {
@@ -63,7 +66,8 @@ export const MAX_TIMEOUTS = 3;
 export interface MatchSummary {
   id: string;
   name: string;
-  hostId: string;
+  /** only for players seated in the match (wiz-war-qw5) */
+  hostId?: string;
   status: Match['status'];
   settings: MatchSettings;
   seats: (Seat & { playerId: string })[];
@@ -87,7 +91,20 @@ export interface Guest {
   lang?: string;
   matchId: string | null;
   lastSeen?: number;
+  /** when `token` was issued (rotation, wiz-war-aiv) */
+  tokenIssuedAt?: number;
+  /** the token before the last rotation, accepted until `prevTokenUntil` (other tabs, reconnect races) */
+  prevToken?: string;
+  prevTokenUntil?: number;
 }
+
+/** Result of presenting a token: a known guest, or a new one because the token was missing, unknown or expired. */
+export interface AuthResult {
+  guest: Guest;
+  status: 'ok' | 'rotated' | 'new' | 'unknown' | 'expired';
+}
+
+const DAY_MS = 86_400_000;
 
 const AI_NAMES = ['Mordrax', 'Zephyria', 'Grimbald', 'Ostara', 'Quill', 'Vesper', 'Thorne', 'Ysolde'];
 
@@ -122,6 +139,15 @@ export interface ManagerOptions {
   clientVersion?: () => string | null;
   /** maximum matches in lobby or play at once */
   maxOpenMatches?: number;
+  /** a token not used for this long stops working (default 30 days) */
+  tokenTtlMs?: number;
+  /** tokens older than this are replaced on the next sign-in (default 1 day) */
+  tokenRotateMs?: number;
+  /** how long the previous token keeps working after a rotation (default 10 minutes) */
+  tokenGraceMs?: number;
+  /** matches with AI seats in play at once, per host guest and per creating address (wiz-war-39c) */
+  aiMatchesPerGuest?: number;
+  aiMatchesPerIp?: number;
 }
 
 export class MatchManager {
@@ -200,7 +226,7 @@ export class MatchManager {
 
   private persistGuests() {
     this.opts.store?.saveGuests(
-      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), ...(g.look ? { look: g.look } : {}), ...(g.lang ? { lang: g.lang } : {}) })),
+      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(g.look ? { look: g.look } : {}), ...(g.lang ? { lang: g.lang } : {}) })),
     );
   }
 
@@ -208,7 +234,7 @@ export class MatchManager {
   private restore() {
     const { matches, guests } = this.opts.store!.load();
     for (const g of guests) {
-      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, ...(isValidLook(g.look) ? { look: g.look } : {}), ...(typeof g.lang === 'string' ? { lang: g.lang } : {}) };
+      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(isValidLook(g.look) ? { look: g.look } : {}), ...(typeof g.lang === 'string' ? { lang: g.lang } : {}) };
       this.guests.set(g.id, guest);
       this.byToken.set(g.token, guest);
     }
@@ -236,7 +262,7 @@ export class MatchManager {
           this.kick(m);
         }
       } catch (e) {
-        console.warn(`Could not restore match ${rec.id}: ${(e as Error).message}`);
+        log('WARN', `Could not restore match: ${(e as Error).message}`, { 'wizwar.match.id': rec.id });
       }
     }
   }
@@ -265,21 +291,88 @@ export class MatchManager {
 
   // --- guests -----------------------------------------------------------------
 
+  /** The guest a token currently signs in, if any (unknown, expired and stale rotated tokens give undefined). */
+  private guestFor(token: string): { guest?: Guest; expired?: boolean } {
+    const g = this.byToken.get(token);
+    if (!g) return {};
+    const now = this.now();
+    if (g.token !== token) {
+      if (g.prevToken === token && (g.prevTokenUntil ?? 0) > now) return { guest: g };
+      return { expired: true };
+    }
+    if (now - (g.lastSeen ?? now) > (this.opts.tokenTtlMs ?? 30 * DAY_MS)) return { expired: true };
+    return { guest: g };
+  }
+
   hasToken(token: string): boolean {
-    return this.byToken.has(token);
+    return !!this.guestFor(token).guest;
+  }
+
+  /**
+   * Sign in with a token: the guest it belongs to (rotating the token once it is older than `tokenRotateMs`), or a
+   * new guest when the token is missing, unknown or expired. The client keeps whatever token `welcome` carries.
+   */
+  authenticate(token: string | undefined, name: string | undefined): AuthResult {
+    const found = token ? this.guestFor(token) : {};
+    let g = found.guest;
+    let status: AuthResult['status'] = 'ok';
+    const now = this.now();
+    if (!g) {
+      status = !token ? 'new' : found.expired ? 'expired' : 'unknown';
+      if (found.expired && token) this.revokeToken(token);
+      g = { id: `g-${randomUUID().slice(0, 8)}`, token: randomUUID(), tokenIssuedAt: now, name: (name || 'Wizard').slice(0, 24), matchId: null };
+      this.guests.set(g.id, g);
+      this.byToken.set(g.token, g);
+    } else {
+      if (name) g.name = name.slice(0, 24);
+      if (now - (g.tokenIssuedAt ?? 0) > (this.opts.tokenRotateMs ?? DAY_MS)) {
+        this.rotate(g, this.opts.tokenGraceMs ?? 10 * 60_000);
+        status = 'rotated';
+      }
+    }
+    g.lastSeen = now;
+    this.persistGuests();
+    return { guest: g, status };
   }
 
   /** Find a guest by token, or create a new one. Does not send anything. */
   resolveGuest(token: string | undefined, name: string | undefined): Guest {
-    let g = token ? this.byToken.get(token) : undefined;
-    if (!g) {
-      g = { id: `g-${randomUUID().slice(0, 8)}`, token: randomUUID(), name: (name || 'Wizard').slice(0, 24), matchId: null };
-      this.guests.set(g.id, g);
-      this.byToken.set(g.token, g);
-    } else if (name) g.name = name.slice(0, 24);
-    g.lastSeen = Date.now();
+    return this.authenticate(token, name).guest;
+  }
+
+  /** Issue a new token; the old one keeps working for `graceMs` (0 revokes it at once). */
+  rotate(g: Guest, graceMs: number) {
+    if (g.prevToken) this.byToken.delete(g.prevToken);
+    if (graceMs > 0) {
+      g.prevToken = g.token;
+      g.prevTokenUntil = this.now() + graceMs;
+    } else {
+      this.byToken.delete(g.token);
+      delete g.prevToken;
+      delete g.prevTokenUntil;
+    }
+    g.token = randomUUID();
+    g.tokenIssuedAt = this.now();
+    this.byToken.set(g.token, g);
     this.persistGuests();
+  }
+
+  /** Revoke a guest's tokens: they sign in as a new guest next time. Returns the guest, if any. */
+  revoke(guestId: string): Guest | undefined {
+    const g = this.guests.get(guestId);
+    if (g) this.rotate(g, 0);
     return g;
+  }
+
+  private revokeToken(token: string) {
+    const g = this.byToken.get(token);
+    this.byToken.delete(token);
+    if (g && g.token === token) {
+      // expired: the guest keeps its record (for live match seats) but the token is gone
+      g.token = randomUUID();
+      g.tokenIssuedAt = this.now();
+      this.byToken.set(g.token, g);
+    }
   }
 
   /** Send welcome/lobby to a (re)connected guest and resume any match. */
@@ -346,6 +439,7 @@ export class MatchManager {
 
   disconnect(guestId: string) {
     const g = this.guests.get(guestId);
+    if (g) g.lastSeen = this.now();
     if (!g?.matchId) return;
     const m = this.matches.get(g.matchId);
     if (!m) return;
@@ -396,35 +490,56 @@ export class MatchManager {
 
   // --- lobby ------------------------------------------------------------------
 
-  summary(m: Match): MatchSummary {
+  /**
+   * A match as `viewer` may see it (wiz-war-qw5): players seated in it get everything; anyone else (lobby list,
+   * spectators, `/api/matches` with no viewer) gets no guest ids except their own, and no host id.
+   */
+  summary(m: Match, viewer: string | null = null): MatchSummary {
+    const seated = !!viewer && m.seats.some((s) => s.kind === 'human' && s.guestId === viewer);
     return {
       id: m.id,
       name: m.settings.name,
-      hostId: m.hostId,
+      ...(seated ? { hostId: m.hostId } : {}),
       status: m.status,
       settings: m.settings,
       seats: m.seats.map((s, i) => {
         const look = this.seatLook(m.id, s, i);
-        return { ...s, playerId: `s${i}`, ...(look ? { look } : {}) };
+        const shown: Seat = s.kind === 'human' && !seated ? ({ kind: 'human', name: s.name, connected: s.connected, aiTakeover: s.aiTakeover } as Seat) : s;
+        return { ...shown, playerId: `s${i}`, ...(look ? { look } : {}) };
       }),
       winner: m.state?.winner ?? null,
     };
   }
 
-  list(): MatchSummary[] {
-    return [...this.matches.values()].filter((m) => m.status !== 'finished' || Date.now() - m.createdAt < 3600_000).map((m) => this.summary(m));
+  /** The lobby list as `viewer` sees it (null: anonymous, e.g. `/api/matches`). */
+  list(viewer: string | null = null): MatchSummary[] {
+    return [...this.matches.values()].filter((m) => m.status !== 'finished' || Date.now() - m.createdAt < 3600_000).map((m) => this.summary(m, viewer));
   }
 
   private sendLobby(guestId: string) {
-    this.opts.send(guestId, { t: 'lobby', matches: this.list() });
+    this.opts.send(guestId, { t: 'lobby', matches: this.list(guestId) });
   }
 
   broadcastLobby() {
-    const ms = this.list();
-    for (const g of this.guests.values()) if (!g.matchId) this.opts.send(g.id, { t: 'lobby', matches: ms });
+    for (const g of this.guests.values()) if (!g.matchId) this.sendLobby(g.id);
   }
 
-  create(guestId: string, settings: Partial<MatchSettings>): Match {
+  /**
+   * Matches in play with AI seats that `guestId` hosts or `ip` created. A match its host left still counts: the AIs
+   * play it out, which is the CPU load being limited.
+   */
+  aiMatchCounts(guestId: string, ip?: string) {
+    let guest = 0;
+    let addr = 0;
+    for (const m of this.matches.values()) {
+      if (m.status !== 'playing' || !m.seats.some((s) => s.kind === 'ai')) continue;
+      if (m.hostId === guestId) guest++;
+      if (ip && m.hostIp === ip) addr++;
+    }
+    return { guest, ip: addr };
+  }
+
+  create(guestId: string, settings: Partial<MatchSettings>, ip?: string): Match {
     const g = this.mustGuest(guestId);
     const open = [...this.matches.values()].filter((x) => x.status !== 'finished').length;
     if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError(msg('server.the-server-is-full-please-try-again-late'));
@@ -441,6 +556,7 @@ export class MatchManager {
       spectators: new Set(),
       seed: null,
       actions: [],
+      ...(ip ? { hostIp: ip } : {}),
     };
     m.seats[0] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false, look: sanitizeLook(this.lookOf(g), g.id) };
     g.matchId = m.id;
@@ -539,6 +655,13 @@ export class MatchManager {
       s.kind === 'open' && m.settings.aiFill ? ({ kind: 'ai', style: m.settings.aiFill, name: '' } as Seat) : s,
     );
     if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError(msg('server.need-at-least-2-players'));
+    if (seats.some((s) => s.kind === 'ai')) {
+      const n = this.aiMatchCounts(m.hostId, m.hostIp);
+      const perGuest = this.opts.aiMatchesPerGuest ?? 3;
+      const perIp = this.opts.aiMatchesPerIp ?? 6;
+      if (n.guest >= perGuest) throw new RuleError(msg('server.too-many-ai-matches', { n: perGuest }));
+      if (m.hostIp && n.ip >= perIp) throw new RuleError(msg('server.too-many-ai-matches-from-your-address', { n: perIp }));
+    }
     m.seats = seats.filter((s) => s.kind !== 'open');
     for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
     m.state = newGame(this.configFor(m.id, m.settings, m.seats, seed));
@@ -679,7 +802,6 @@ export class MatchManager {
   }
 
   broadcast(m: Match) {
-    const summary = this.summary(m);
     const targets: { guestId: string; seat: string | null }[] = [];
     m.seats.forEach((s, i) => {
       if (s.kind === 'human' && s.connected) targets.push({ guestId: s.guestId, seat: `s${i}` });
@@ -689,7 +811,7 @@ export class MatchManager {
     for (const g of m.spectators) targets.push({ guestId: g, seat: null });
     for (const t of targets) {
       if (!here(t.guestId)) continue;
-      this.opts.send(t.guestId, { t: 'match', match: summary, seat: t.seat });
+      this.opts.send(t.guestId, { t: 'match', match: this.summary(m, t.guestId), seat: t.seat });
       if (m.state) {
         const actions = t.seat ? listActions(m.state, t.seat) : [];
         const timer = m.timer ? { playerId: m.timer.playerId, kind: m.timer.kind, remainingMs: Math.max(0, m.timer.deadline - this.now()) } : null;

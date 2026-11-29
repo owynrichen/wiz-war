@@ -1,0 +1,22 @@
+# Minimal OpenTelemetry Collector config for the optional `otel` compose profile.
+# Receives OTLP/HTTP from the game server and prints records to the collector's log.
+# Replace or add exporters (otlphttp to a vendor, loki, ...) to keep the data.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+
+exporters:
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
