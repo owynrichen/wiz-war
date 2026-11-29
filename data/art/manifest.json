@@ -2353,8 +2353,13 @@
       "image": null,
       "model": "assets/models/prop-book.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Spellbook rebuilt at real size (wiz-war-8ew.40)."
+      },
       "rev": "e21235a34b"
     },
     {
@@ -2828,8 +2833,13 @@
       "image": "assets/fx/fx-runes.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "bc2b2de941"
     },
     {
@@ -2838,8 +2848,13 @@
       "image": "assets/fx/fx-hex.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "1ecba072f8"
     },
     {
@@ -2848,8 +2863,13 @@
       "image": "assets/fx/fx-shatter.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "8acdda47e6"
     },
     {
@@ -2858,8 +2878,13 @@
       "image": null,
       "model": "assets/fx/fx-shard.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "ebdd802cd0"
     },
     {
@@ -2868,8 +2893,13 @@
       "image": "assets/fx/fx-vortex.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "35f8bdc79c"
     },
     {
@@ -2878,8 +2908,13 @@
       "image": "assets/fx/fx-fog.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "55a9bec90d"
     },
     {
@@ -2898,8 +2933,13 @@
       "image": null,
       "model": "assets/fx/fx-rocks.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "e2c1c9a2f7"
     },
     {
@@ -2908,8 +2948,13 @@
       "image": null,
       "model": "assets/fx/fx-coin.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "07890ad9a5"
     },
     {
@@ -2918,8 +2963,13 @@
       "image": null,
       "model": "assets/fx/fx-feather.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "51ddf16fd0"
     },
     {
@@ -2928,8 +2978,13 @@
       "image": null,
       "model": "assets/fx/fx-link.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "2d09f9c438"
     },
     {
@@ -2938,8 +2993,13 @@
       "image": null,
       "model": "assets/fx/fx-ghost.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "833493c1c2"
     },
     {
@@ -2948,8 +3008,13 @@
       "image": null,
       "model": "assets/fx/fx-vines.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "10a113e1b6"
     },
     {
@@ -2958,8 +3023,13 @@
       "image": "assets/fx/fx-gravity.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "08e3de2f61"
     },
     {
@@ -2968,8 +3038,13 @@
       "image": "assets/fx/fx-glue.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "d19c718f1b"
     },
     {
@@ -2978,8 +3053,13 @@
       "image": "assets/fx/fx-wind.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "e8b41220bd"
     },
     {
@@ -2988,8 +3068,13 @@
       "image": "assets/fx/fx-door.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
+      },
       "rev": "f89aaeed53"
     },
     {
