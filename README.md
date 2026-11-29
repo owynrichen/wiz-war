@@ -7,12 +7,17 @@ This first version includes:
 
 - Base-game rules (rulebook v1.12 plus FAQ/errata v1.1).
 - The seven base-game schools: White Cantrip, Alchemy, Conjuring, Elemental,
-  Mentalism, Mutation, and Thaumaturgy (156 cards).
+  Mentalism, Mutation, and Thaumaturgy (156 cards; 91 unique illustrations).
+- 2D and 3D boards (a painted tabletop with modelled pieces, animation and effects), a Library of
+  every card and piece, a rules reference, replays, and the whole game in any language.
 - Board sides A and B for 2, 3, or 4 players.
 
-> **Art & licensing:** The card and board images in `assets/` are scans of the
-> published game and are for private/development use only. They must be
-> replaced before any public release (see `specs/001-wizwar-multiplayer/spec.md`).
+> **Art & licensing:** Cards are drawn by the game from their data, with original painted
+> illustrations, icons and frames (specs/004-card-system); the board floors, 3D models and
+> effects are original art (data/art/manifest.json tracks every asset's source and approval).
+> The scans of the published game still in `assets/` are for private/development comparison only
+> (`?cards=scans`) and must not ship; `npm run art:check` lists anything that blocks a public
+> release. See [docs/release/licensing-review.md](docs/release/licensing-review.md).
 
 ## Quick start
 
@@ -36,15 +41,45 @@ Open http://localhost:3000, enter a name, and create a match:
 ### Development
 
 ```bash
-npm run dev        # server with auto-reload (port 3000) + Vite client (port 5173)
-npm test           # unit, scenario, AI, and server tests (Vitest)
+npm run dev           # server with auto-reload (port 3000) + Vite client (port 5173)
+npm test              # unit, scenario, AI, server, localization and message-soak tests (Vitest)
 npm run test:changed  # only the tests affected by your uncommitted changes (fast inner loop)
-npm run e2e:all    # every browser test, in parallel, against its own local server (after npm run build)
-npm run ci:timings # per-job and per-step timings of the latest CI run for this branch
-npm run typecheck
-npm run e2e        # browser smoke test: plays a full game vs AI and its replay (server must be running; BASE=http://localhost:3000)
-npm run a11y       # accessibility audit (axe-core, WCAG 2.1 AA) at desktop and tablet sizes; same requirements
-npx tsx tools/soak.ts 200   # AI-vs-AI soak test with timing stats
+npm run typecheck     # TypeScript across all workspaces
+npm run lint          # ESLint (TypeScript + React hooks); style is Prettier's job
+npm run format        # Prettier (format:check to verify)
+npm run build         # build the web client (needed before the browser tests)
+npm run coverage      # tests with coverage (90% project target)
+```
+
+Quality gates before pushing: `npm run -s typecheck`, `npm run -s lint`, `npm test`, `npm run build`
+(and `node tools/check-models.mjs` when art changed).
+
+**Browser tests** (Playwright; each starts its own server on a spare port):
+
+```bash
+npm run e2e:all              # every suite in parallel: play, play3d, a11y, view, camera, library, rules, cards, pseudo
+node tools/e2e-all.mjs cards rules   # just some suites
+npm run soak:i18n            # pseudo-locale soak: every screen in pseudo and pseudo-rtl (no English left, nothing clipped, RTL mirrored)
+npm run e2e                  # smoke test against a running server (BASE=http://localhost:3000): a full game vs AI and its replay
+npm run a11y                 # axe-core WCAG 2.1 AA audit, desktop and tablet, 2D and 3D; fails on error toasts
+BASE=... node packages/client/e2e/perf3d.mjs   # 3D frame time and draw calls on phone/tablet/desktop profiles
+npx tsx tools/soak.ts 200    # AI-vs-AI soak test with timing stats
+npm run ci:timings           # per-job and per-step timings of the latest CI run for this branch
+```
+
+**Art pipeline** (Blender and ComfyUI on the art PC, files through a shared folder; see
+[docs/art-pipeline.md](docs/art-pipeline.md)):
+
+```bash
+npm run art:paths     # the shared folder's paths on both machines
+npm run art:sync      # copy finished exports from the share into the repo (models, fx, boards...)
+npm run art:manifest  # regenerate data/art/manifest.json (keeps sources and approvals)
+npm run art:check     # what still blocks a public release (scans, stand-ins, unapproved art)
+npm run art:comfy     # ComfyUI driver (check / run a workflow)
+npm run art:pick      # local picker page for card illustrations (http://localhost:5197)
+node tools/paint-cards.mjs | tools/paint-icons.mjs | tools/import-illustrations.mjs | tools/import-icons.mjs
+node tools/check-models.mjs   # model budgets, clips and manifest consistency
+npm run locale:extract        # regenerate data/locales/en.json (card text) from the card data
 ```
 
 ### Deploying
@@ -119,6 +154,16 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
   Creations, Treasure Hunters, Giant Book of Spells (all schools), and
   Extended Play (3–4 VP).
+- **Cards:** every card is drawn by the game from its data in your language: painted
+  illustration, school seal, range and type icons, traits and the energy value it's worth.
+- **Counterspells:** when you're attacked you respond in steps: pick the counter card, then its
+  target, then energy, then confirm (or Pass).
+- **Rules reference:** the **Rules** button in the header opens a searchable reference (turn
+  structure, movement, walls and doors, attacks, spells, energy, durations, treasures, optional
+  rules, reading a card); the **?** next to the phase opens the relevant section during a match.
+  Links like `/rules/movement` open a section directly.
+- **Language:** choose it in the lobby; it's saved on your profile. `?lang=pseudo` and
+  `?lang=pseudo-rtl` are test languages (accented and longer; right to left).
 - **Library:** the **Library** button in the header (outside a running game)
   opens a catalogue of every card, wizard and transformed form, token and
   object, board sector and layout, table piece, and spell effect. Entries
@@ -134,7 +179,7 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 
 ## Accessibility & devices
 
-- The game is designed for desktop and tablet browsers.
+- The game is designed for desktop and tablet browsers (phone layouts are part of the UI redesign, specs/007).
   - Under 1000 px wide (tablet portrait), the layout becomes a single column:
     the board at full width, and your hand pinned to the bottom.
   - On touch screens, tap a card to select it; its text appears in the side
@@ -147,6 +192,7 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 - Player names use high-contrast tints, and the game log is announced to
   screen readers.
 - Animations stop when the system's reduced-motion setting is on.
+- Every screen is translatable and lays out right to left; `npm run soak:i18n` checks it.
 - CI runs an axe-core WCAG 2.1 AA audit of every screen, at desktop and tablet
   sizes.
 
@@ -160,9 +206,45 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 | `packages/client` | React + Vite web client |
 | `data/cards/schools/*.json` | Card data transcribed from the card images |
 | `data/boards/sectors.json` | Digitized sector boards (walls, doors, homes, treasure starts) |
-| `data/art/manifest.json` | Art manifest: image, source, and approval status for every card, board, and token |
-| `specs/001-wizwar-multiplayer` | Spec, plan, tasks, rules notes, and canonical scenarios |
-| `docs/engine.md` | Engine API, data contracts, and network protocol |
+| `data/art/manifest.json` | Art manifest: image, source, and approval status for every card, board, token, model and effect |
+| `data/art/*.json` | Art specs: card illustrations (prompts, staging, picks), icons and tokens, wizard and treasure kits, clips |
+| `data/locales/` | Translatable text: interface (`en.ui.json`), Library, rules, engine messages (`engine/`), cards (`en.json`) |
+| `assets/` | Shipped art: models, effects, board floors, card illustrations and icons, tokens |
+| `art-source/` | Blender sources (Git LFS) |
+| `tools/` | Art pipeline, Blender scripts (`tools/blender/`), ComfyUI driver, checks, soak and e2e runner |
+| `specs/` | Feature specs (spec kit): see Documentation below |
+| `docs/` | Architecture, protocol, security, deploy, art and localization guides |
+| `.opencode/skills/` | Agent skills for the art workflow (Blender conventions, modelling, texturing, rigging, export, review) |
+
+## Documentation
+
+| Topic | Where |
+|-------|-------|
+| Engine, data contracts and network protocol | [docs/engine.md](docs/engine.md) |
+| Security and threat model, abuse limits | [docs/security.md](docs/security.md) |
+| Deploying (Docker, HTTPS) | [docs/deploy.md](docs/deploy.md) |
+| Localization: how text is keyed, checks, adding a language | [docs/localization.md](docs/localization.md) |
+| Art pipeline: Blender, ComfyUI, the shared folder, illustrations, icons | [docs/art-pipeline.md](docs/art-pipeline.md) |
+| 3D style guide: models, sizes, budgets, animation, effects | [docs/3d-style-guide.md](docs/3d-style-guide.md) |
+| Spell effects audit and proposals | [docs/fx-audit.md](docs/fx-audit.md) |
+| Release: art replacement brief, licensing review | [docs/release/](docs/release/) |
+| Technical architecture (planned: diagrams, use cases, threat model, observability) | `docs/architecture/` (beads `wiz-war-etf`) |
+
+Feature specs:
+
+| Spec | Feature |
+|------|---------|
+| [001](specs/001-wizwar-multiplayer/spec.md) | The multiplayer game: rules, lobby, matches, AI, replays (plus rules notes and scenarios) |
+| [002](specs/002-wizard-appearance-picker/spec.md) | Wizard appearance picker |
+| [003](specs/003-special-effects/spec.md) | Special effects |
+| [004](specs/004-card-system/spec.md) | Data-driven, drawn cards |
+| [005](specs/005-localization/spec.md) | Localization of the whole game |
+| [006](specs/006-rules-reference/spec.md) | Rules reference and tutorial ([lesson plan](specs/006-rules-reference/tutorial-plan.md)) |
+| [007](specs/007-ui-redesign/spec.md) | Painterly UI redesign (draft) |
+
+Contributor and agent conventions (beads, spec kit, localization rules, quality gates, session
+completion) are in [AGENTS.md](AGENTS.md); the project principles are in
+[.specify/memory/constitution.md](.specify/memory/constitution.md).
 
 Task tracking uses [beads](https://github.com/gastownhall/beads) (`bd ready`,
 `bd list`). `specs/001-wizwar-multiplayer/tasks.md` mirrors the bead IDs.
