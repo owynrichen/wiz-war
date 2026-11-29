@@ -521,6 +521,60 @@ def stage_extras(v, cast):
         rig = next(o for o in col.all_objects if o.type == "ARMATURE")
         rig.scale = (st["scale"],) * 3
         see_through(col, alpha=0.45, tint="#bfe6ff", glow=0.25, tag="glass")
+        if st.get("headless"):
+            # the head (and its hat) already burst away: hide them, leaving the shards
+            for o in [x for x in col.all_objects if x is not None and x.type == "MESH"]:
+                if o.name.split(".")[0] == "head" or o.name.split(".")[0].startswith("hat-"):
+                    o.hide_render = o.hide_viewport = True
+    for sh in v.get("shards", []):
+        # glass fragments flying from a point: small see-through slabs, scattered and tumbling
+        import random
+        rnd = random.Random(sh.get("seed", 7))
+        m = bpy.data.materials.new("shard")
+        m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (*srgb("#d8f0ff"), 1)
+        b.inputs["Emission Color"].default_value = (*srgb("#d8f0ff"), 1)
+        b.inputs["Emission Strength"].default_value = 0.6
+        b.inputs["Roughness"].default_value = 0.05
+        for _ in range(sh.get("count", 40)):
+            c = Vector(sh["at"]) + Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), abs(rnd.gauss(0, 1)))) * sh.get("spread", 0.35)
+            size = sh.get("size", 0.05) * rnd.uniform(0.4, 1.4)
+            bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=size, depth=size * 2.2, location=tuple(c),
+                                            rotation=(rnd.uniform(0, 6.3), rnd.uniform(0, 6.3), rnd.uniform(0, 6.3)))
+            bpy.context.object.data.materials.append(m)
+    lb = v.get("limb")
+    if lb:
+        # a stretched arm: a smooth tube along a gentle arc from the caster's shoulder to `to`, ending in a hand
+        a = bpy.data.collections.get("wizard-a")
+        rig = next(o for o in a.all_objects if o.type == "ARMATURE")
+        start = rig.location + Vector((0, 0, 0.32)) + Vector(lb.get("from_offset", (0.08, 0.05, 0.0)))
+        end = Vector(lb["to"])
+        cu = bpy.data.curves.new("limb", "CURVE")
+        cu.dimensions = "3D"
+        cu.bevel_depth = lb.get("radius", 0.035)
+        cu.bevel_resolution = 6
+        sp = cu.splines.new("BEZIER")
+        n = 6
+        sp.bezier_points.add(n - 1)
+        for i, bp in enumerate(sp.bezier_points):
+            t = i / (n - 1)
+            pt = start.lerp(end, t)
+            pt.z += lb.get("height", 0.1) * 4 * t * (1 - t) + lb.get("wave", 0.06) * math.sin(t * math.pi * 3)
+            bp.co = pt
+            bp.handle_left_type = bp.handle_right_type = "AUTO"
+        ob = bpy.data.objects.new("limb", cu)
+        bpy.context.scene.collection.objects.link(ob)
+        m = bpy.data.materials.new("sleeve")
+        m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb(lb.get("colour", "#c0392b")), 1)
+        ob.data.materials.append(m)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=cu.bevel_depth * 1.9, location=tuple(end))
+        hand = bpy.context.object
+        mh = bpy.data.materials.new("hand")
+        mh.use_nodes = True
+        mh.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb("#f0c8a0"), 1)
+        hand.data.materials.append(mh)
     if v.get("walls"):
         walls([tuple(w) for w in v["walls"]])
 

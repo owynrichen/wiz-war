@@ -981,11 +981,18 @@
    ],
    "note": "let's update this so the acid is being flung from the caster and is melting everything organic along the way, it is hitting the wizard and parts of their face, hat, and cloak have melted away",
    "repaint": {
-    "id": "r1",
-    "from": "260754833161",
-    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in teal flings a great arc of sizzling bright green acid from a flask; along its path plants, vines and wooden things shrivel and melt away. The acid splashes over the red-haired wizard in blue: parts of their face, the brim of their hat and their cloak are visibly melting and dripping away, steaming. Keep both wizards' looks. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising."
+    "id": "r3",
+    "from": "v6-574227980277",
+    "prompt": "Make these changes clearly and boldly, keeping the painted style, composition, setting and everything else the same. Change only the small blue wizard on the left who is hit by the acid: the green acid splashes over their face, hat and cloak, and parts of them are visibly melting and dripping away, the hat brim drooping and dissolving, the cloak edges eaten into ragged holes, steaming and sizzling, the wizard recoiling in shock."
    },
-   "pick": "r1-395143749413"
+   "pick": "r1-395143749413",
+   "repaint_done": [
+    {
+     "id": "r1",
+     "from": "260754833161",
+     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in teal flings a great arc of sizzling bright green acid from a flask; along its path plants, vines and wooden things shrivel and melt away. The acid splashes over the red-haired wizard in blue: parts of their face, the brim of their hat and their cloak are visibly melting and dripping away, steaming. Keep both wizards' looks. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising."
+    }
+   ]
   },
   "Add": {
    "ids": [
@@ -3186,9 +3193,9 @@
    ],
    "note": "can we make the fog thicker and only the wizards face is showing, with subtle hints of other things like gravestones and wizards in the fog. I like the graveyard theme but it needs to be more dense.",
    "repaint": {
-    "id": "r2",
-    "from": "render:ill-fog",
-    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow stands in an extremely thick, dense, rolling white-grey fog that fills almost the entire picture; only his face and the top of his mushroom hat show above it. Through the fog only faint hints can be seen: the dim shapes of leaning gravestones, a bare twisted tree, and the barely visible silhouettes of other wizards lost in the mist. Setting: an old moonlit graveyard, almost hidden by the fog."
+    "id": "r3",
+    "from": "r2-979383561745",
+    "prompt": "Make these changes clearly and boldly, keeping the painted style, composition, setting and everything else the same. Raise the fog much higher and make it far denser and more opaque: a thick white-grey bank that hides the wizard's whole body, robe and staff, so only his face, beard and mushroom hat show above it. The gravestones are only faint dark shapes in the fog, and the barely visible silhouettes of two other wizards loom in the mist behind him."
    },
    "pick": "r1-835405100953",
    "repaint_done": [
@@ -3196,6 +3203,11 @@
      "id": "r1",
      "from": "488573326028",
      "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep the graveyard, but make the fog extremely thick and dense, white-grey and rolling, filling nearly the whole picture. Only the white-bearded wizard's face and the top of his mushroom hat show through the fog. Through it, only faint hints: the dim shapes of leaning gravestones, a bare tree, and the barely visible silhouettes of other wizards lost in the mist. Characters: A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything."
+    },
+    {
+     "id": "r2",
+     "from": "render:ill-fog",
+     "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow stands in an extremely thick, dense, rolling white-grey fog that fills almost the entire picture; only his face and the top of his mushroom hat show above it. Through the fog only faint hints can be seen: the dim shapes of leaning gravestones, a bare twisted tree, and the barely visible silhouettes of other wizards lost in the mist. Setting: an old moonlit graveyard, almost hidden by the fog."
     }
    ]
   },
@@ -4308,6 +4320,65 @@
       ]
      },
      "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red touches one fingertip to a giant statue made entirely of clear glass, a wizard figure many times her size that is mostly whole. The statue's head has just shattered explosively into a burst of glittering flying glass shards, and deep cracks spread outward across its glass body from the point her finger touches. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur, sweeping directional brushstrokes."
+    },
+    {
+     "id": "v6",
+     "setting": "labyrinth",
+     "a_at": [
+      0.05,
+      0.15
+     ],
+     "a_face": [
+      0.35,
+      0.65
+     ],
+     "caster_clip": "cast-target",
+     "statue": {
+      "look": {
+       "body": "male",
+       "hat": "pointed",
+       "robe": "cloak",
+       "prop": "staff"
+      },
+      "at": [
+       0.35,
+       0.65
+      ],
+      "face": [
+       -0.6,
+       -0.25
+      ],
+      "scale": 3.0,
+      "clip": "idle",
+      "headless": true
+     },
+     "camera": {
+      "shot": "tracking",
+      "az": -70,
+      "el": 10,
+      "dist": 2.3,
+      "lens": 24,
+      "roll": -5,
+      "focus": "center",
+      "aim": [
+       0.2,
+       0.4,
+       0.75
+      ]
+     },
+     "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red touches one fingertip to a giant statue made entirely of clear glass, a wizard figure many times her size that is mostly whole. The statue's head has just shattered explosively and is gone, a burst of glittering glass shards flying outward from its broken neck, and deep cracks spread outward across its glass body from the point her finger touches. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur, sweeping directional brushstrokes.",
+     "shards": [
+      {
+       "at": [
+        0.35,
+        0.65,
+        1.25
+       ],
+       "count": 55,
+       "spread": 0.4,
+       "size": 0.06
+      }
+     ]
     }
    ],
    "note": "the glass needs to have more of a purpose, can we have a giant glass statue that is mostly formed but who's head has shattered explosively from where the wizard has put a finger on it and the body has deep cracks in it developing outward from that",
@@ -5279,6 +5350,56 @@
      },
      "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches both arms out to an inhuman, rubbery length, the arms snaking far across the scene to grab a treasure chest in the distance. Calm and clear, with little motion blur. Setting: a forest of giant glowing mushrooms.",
      "replace_props": true
+    },
+    {
+     "id": "v6",
+     "setting": "mushrooms",
+     "a_at": [
+      -0.5,
+      -0.2
+     ],
+     "a_face": [
+      1.5,
+      1.5
+     ],
+     "caster_clip": "cast-target",
+     "props": [
+      [
+       "treasure.blend",
+       "treasure",
+       1.5,
+       1.5,
+       -30,
+       1
+      ]
+     ],
+     "camera": {
+      "shot": "birds-eye",
+      "az": -150,
+      "el": 42,
+      "dist": 3.0,
+      "lens": 22,
+      "roll": 0,
+      "focus": "center",
+      "aim": [
+       0.45,
+       0.6,
+       0.1
+      ]
+     },
+     "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches one arm out to an inhuman, rubbery length: a smooth, unbroken red sleeve snaking far across the floor, ending in her small hand gripping a treasure chest in the distance. Calm and clear, with little motion blur. Setting: a forest of giant glowing mushrooms.",
+     "replace_props": true,
+     "limb": {
+      "to": [
+       1.38,
+       1.38,
+       0.24
+      ],
+      "radius": 0.035,
+      "height": 0.12,
+      "wave": 0.05,
+      "colour": "#c0392b"
+     }
     }
    ],
    "note": "I like v4, but I want the wizards arms to stretch out in an inhuman way to grab the object and there needs to be less motion around them",
@@ -5384,6 +5505,44 @@
       ]
      },
      "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue is eating a stone wall: his mouth stretched wide around a big chunk of the wall's edge, cheeks bulging, a huge bite-shaped hole with tooth marks taken out of the wall, stone crumbs and dust spilling from his mouth. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+    },
+    {
+     "id": "v6",
+     "setting": "labyrinth",
+     "a_at": [
+      0.98,
+      0.42
+     ],
+     "a_face": [
+      0.6,
+      0.45
+     ],
+     "caster_clip": "use-item",
+     "props": [
+      [
+       "rubble.blend",
+       "rubble",
+       0.45,
+       0.22,
+       30,
+       0.5
+      ]
+     ],
+     "camera": {
+      "shot": "tracking",
+      "az": 90,
+      "el": 6,
+      "dist": 0.95,
+      "lens": 35,
+      "roll": -3,
+      "focus": "center",
+      "aim": [
+       0.78,
+       0.43,
+       0.38
+      ]
+     },
+     "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue is eating the end of a stone wall, seen in side profile: his mouth stretched wide around a big chunk of the wall's edge, cheeks bulging, a huge bite-shaped hole with tooth marks taken out of the wall, stone crumbs and dust spilling from his mouth. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
     }
    ],
    "note": "the wizard needs to actually eat the wall",
@@ -5818,10 +5977,17 @@
    ],
    "note": "the wizard needs to be actually translucent and other wizards need to look like they can't find him",
    "repaint": {
-    "id": "r1",
-    "from": "239648245071",
-    "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in red is translucent and see-through, the background clearly visible through his body and hat, only a faint shimmering outline. Two other chibi wizards nearby search for him in confusion, looking the wrong way, one peering around with a lantern, unable to see him even though he stands right beside them. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible."
-   }
+    "id": "r3",
+    "from": "v5-843096108408",
+    "prompt": "Make these changes clearly and boldly, keeping the painted style, composition, setting and everything else the same. Change only the two other wizards: make them clearly searching for the invisible wizard and failing. The wizard on the left turns away, holding her lantern high and peering into the far distance; the wizard on the right looks behind himself, scratching his head in confusion. Neither looks at the viewer or at the see-through wizard. Keep the see-through wizard fully translucent, with no solid red cloak."
+   },
+   "repaint_done": [
+    {
+     "id": "r1",
+     "from": "239648245071",
+     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in red is translucent and see-through, the background clearly visible through his body and hat, only a faint shimmering outline. Two other chibi wizards nearby search for him in confusion, looking the wrong way, one peering around with a lantern, unable to see him even though he stands right beside them. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible."
+    }
+   ]
   },
   "Master Key": {
    "ids": [
