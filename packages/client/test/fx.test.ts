@@ -47,8 +47,9 @@ describe('feedback effects (wiz-war-txh.7)', () => {
     expect(kinds(fxFor(v, ev('stun'), next))).toEqual(['burst:stars']);
     expect(kinds(fxFor(v, ev('evade'), next))).toEqual(['burst:deflect']);
     expect(kinds(fxFor(v, ev('block'), next))).toEqual(['burst:deflect']);
-    expect(kinds(fxFor(v, ev('use', { defId: 'cantrip-large-rock' }), next))).toEqual(['burst:pulse']);
-    expect(kinds(fxFor(v, ev('throw', { defId: 'cantrip-large-rock', target: { kind: 'wizard', playerId: 'p0' } }), next))).toEqual(['bolt', 'burst:sparks']);
+    expect(kinds(fxFor(v, ev('use', { defId: 'thaumaturgy-master-key' }), next))).toEqual(['burst:pulse']);
+    // the Large Rock has its own lob (played on use), so its throw adds nothing
+    expect(kinds(fxFor(v, ev('throw', { defId: 'cantrip-large-rock', target: { kind: 'wizard', playerId: 'p0' } }), next))).toEqual([]);
     expect(kinds(fxFor(v, ev('trap', { real: true }), next))).toEqual(['burst:burst', 'burst:smoke']);
     expect(fxFor(v, ev('trap', { real: false }), next)).toEqual([]);
   });

@@ -1,6 +1,7 @@
 import { isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Board, colorHex, colorText } from './Board';
+import { focusPlayer } from './cameraBus';
 import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
 import { cardName, engineText, formatDate, formatList, t } from './i18n';
@@ -176,6 +177,11 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
               <div className="grow">
                 <div className="row spread">
                   <strong>{p.name}</strong>
+                    {view3d && (
+                      <button className="chip small camera-show" onClick={() => focusPlayer(p.id)} aria-label={t('camera.showPlayer', { name: p.name })} title={t('camera.showPlayer', { name: p.name })}>
+                        {t('camera.show')}
+                      </button>
+                    )}
                   <span>★ {p.vp}</span>
                 </div>
                 <div className="small muted">

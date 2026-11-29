@@ -366,11 +366,11 @@ export function useFxGeometries(id: string): THREE.BufferGeometry[] {
 
 /** Starts loading the fire effects' assets, so the first fireball doesn't wait for them. */
 export function preloadFx() {
-  for (const id of ['fx-fire-burst', 'fx-smoke-puff', 'fx-splash', 'fx-water-stream', 'fx-lightning', 'fx-shockwave', 'fx-runes', 'fx-hex', 'fx-shatter', 'fx-vortex', 'fx-fog', 'fx-wave', 'fx-gravity', 'fx-glue', 'fx-wind', 'fx-door']) {
+  for (const id of ['fx-fire-burst', 'fx-smoke-puff', 'fx-splash', 'fx-water-stream', 'fx-lightning', 'fx-shockwave', 'fx-runes', 'fx-hex', 'fx-shatter', 'fx-vortex', 'fx-fog', 'fx-wave', 'fx-gravity', 'fx-glue', 'fx-wind', 'fx-door', 'fx-slash', 'fx-foam']) {
     const u = fxUrl(id);
     if (u) useLoader.preload(THREE.TextureLoader, u);
   }
-  for (const id of ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines']) {
+  for (const id of ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines', 'fx-pain-orb', 'fx-mallet', 'fx-fly']) {
     const m = fxUrl(id);
     if (m) useGLTF.preload(m, false, true);
   }

@@ -2,11 +2,12 @@
 // teleports, transforms, item use and sprung traps. No art assets; each runs its own timeline and calls `done`.
 // With reduced motion they hold a still frame briefly; on low quality they use fewer particles.
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { CARD_DEFS, type GameEvent, type Pos, type Target } from '@wizwar/engine';
-import { fxQuality } from './Fx3D';
+import { FX_SLOW, fxQuality, fxUrl, reducedMotion as rm, Sprites, useSheet } from './Fx3D';
 import { ITEM_GLOW, slug } from './pieceModels';
+import { itemEffect } from './spellFxData';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -92,6 +93,47 @@ function place(style: BurstStyle, p: Particle, i: number, n: number, t: number, 
   }
 }
 
+/** The painted flipbooks each burst plays over its particles (approved sheets, tinted): a ring of force for
+ * hits, heals, stuns, deflects, teleports, sprung traps and item pulses (the shield's hex shimmer too, for a
+ * deflect), a puff of smoke for deaths, morphs and trap smoke. [sheet, frames, size from-to, additive, opacity] per piece. */
+type Paint = [string, number, [number, number], boolean, number, number?];
+export const BURST_ART: Record<BurstStyle, Paint[]> = {
+  sparks: [['fx-shockwave', 16, [0.15, 0.7], true, 0.9]],
+  sparkles: [['fx-shockwave', 16, [0.2, 0.9], true, 0.6, -0.35]],
+  wisp: [['fx-smoke-puff', 15, [0.25, 0.8], false, 0.5]],
+  stars: [['fx-shockwave', 16, [0.1, 0.5], true, 0.7, 0.15]],
+  deflect: [['fx-hex', 16, [0.5, 0.7], true, 0.6], ['fx-shockwave', 16, [0.2, 0.8], true, 0.8]],
+  implode: [['fx-shockwave', 16, [0.9, 0.1], true, 0.8]],
+  burst: [['fx-shockwave', 16, [0.2, 1], true, 0.9]],
+  morph: [['fx-smoke-puff', 15, [0.3, 0.9], false, 0.7]],
+  pulse: [['fx-shockwave', 16, [0.15, 0.75], true, 0.85]],
+  smoke: [['fx-smoke-puff', 15, [0.3, 1], false, 0.75]],
+};
+/** Which bursts paint their sheets: none without the art, with reduced motion or on low quality. */
+const paints = (style: BurstStyle) => (rm || fxQuality.low ? [] : BURST_ART[style].filter(([id]) => !!fxUrl(id)));
+function PaintLayer({ at, color, style, scale }: { at: Vec; color: string; style: BurstStyle; scale: number }) {
+  const list = paints(style);
+  return (
+    <>
+      {list.map((pt, i) => (
+        <PaintPiece key={i} at={at} color={color} paint={pt} secs={SECS[style]} scale={scale} />
+      ))}
+    </>
+  );
+}
+function PaintPiece({ at, color, paint: [id, frames, size, additive, opacity, dy = 0], secs, scale }: { at: Vec; color: string; paint: Paint; secs: number; scale: number }) {
+  const sheet = useSheet(id, frames);
+  const sprites = useMemo(() => new Sprites(), []);
+  useEffect(() => () => sprites.dispose(), [sprites]);
+  useMemo(() => {
+    // smoke is tinted lightly toward the burst's colour
+    const tint = id === 'fx-smoke-puff' ? new THREE.Color(color).lerp(new THREE.Color('#9a958f'), 0.6).getStyle() : color;
+    sprites.add(sheet, { at: new THREE.Vector3(at[0], at[1] + dy, at[2]), vel: id === 'fx-smoke-puff' ? new THREE.Vector3(0, 0.3, 0) : undefined, drag: 1, size: [size[0] * scale, size[1] * scale], life: Math.min(secs, 0.9), additive, opacity, color: tint, fadeIn: additive ? 0 : 0.1 });
+  }, [sprites, sheet, at, color, id, size, additive, opacity, dy, secs, scale]);
+  useFrame((_, d) => sprites.update(Math.min(d, 0.05) / FX_SLOW));
+  return <primitive object={sprites.group} />;
+}
+
 /** A burst of particles plus an optional glow shell / ground ring, in one colour. */
 export function Burst({ at, color, style, done, scale = 1 }: { at: Vec; color: string; style: BurstStyle; done: () => void; scale?: number }) {
   const low = fxQuality.low || coarse;
@@ -137,6 +179,10 @@ export function Burst({ at, color, style, done, scale = 1 }: { at: Vec; color: s
     }
   });
   return (
+    <>
+    <Suspense fallback={null}>
+      <PaintLayer at={at} color={color} style={style} scale={scale} />
+    </Suspense>
     <group position={at}>
       {ps.map((_, i) => (
         <mesh key={i} ref={(m) => (refs.current[i] = m)} geometry={style === 'stars' ? GEO.star : smoke ? GEO.smoke : style === 'wisp' ? GEO.wisp : GEO.spark}>
@@ -154,6 +200,7 @@ export function Burst({ at, color, style, done, scale = 1 }: { at: Vec; color: s
         </mesh>
       )}
     </group>
+    </>
   );
 }
 
@@ -208,8 +255,12 @@ export function feedbackFx(_view: unknown, ev: GameEvent, where: Where, nextId: 
       return [burst(at, where.schoolColor(school ?? '') ?? '#7cd67c', 'morph')];
     }
     case 'use':
+      // items with their own effect play it instead (spellFxData.ts)
+      if (itemEffect(ev.data?.defId)) return [];
       return at ? [burst(at, itemColor(ev.data?.defId, where), 'pulse')] : [];
     case 'throw': {
+      // the Large Rock's lob and Heave-Ho's fling are drawn by their own effects
+      if (!ev.data?.defId || itemEffect(ev.data.defId)) return [];
       if (!at) return [];
       const to = where.targetAt(ev.data?.target) ?? (ev.data?.land ? sq(ev.data.land, 0.3) : null);
       if (!to) return [];

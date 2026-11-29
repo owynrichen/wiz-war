@@ -1,6 +1,6 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
-import { OrbitControls, PerformanceMonitor } from '@react-three/drei';
+import { PerformanceMonitor } from '@react-three/drei';
 import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
@@ -17,6 +17,7 @@ import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx } from './F
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
 import { SpellView, type SpellFx } from './SpellFx';
+import { Auras } from './AuraFx';
 import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
@@ -32,6 +33,7 @@ import { portalColor } from './portalColors';
 import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
+import { onReplayFx, useCamera } from './Camera3D';
 
 interface Props {
   view: GameView;
@@ -969,7 +971,7 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   // card ids carry their school (elemental-fireball), and some spells exist in several schools
   const defId = ev.data.defId as string;
   const is = (name: string) => defId === name || defId.endsWith(`-${name}`);
-  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath'].find(is) ?? defId;
+  const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath', 'globe-of-pain'].find(is) ?? defId;
   const own = ((): Fx[] => {
     if (to && (is('wall-of-earth') || is('create-wall'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.05, to[2]], color: is('wall-of-earth') ? '#7a5a3a' : '#8d939a' }];
     if (to && (is('destroy-wall') || is('wallivore'))) return [{ id: nextId(), kind: 'erupt', at: [to[0], 0.2, to[2]], color: '#5d5f66' }];
@@ -1146,6 +1148,8 @@ function Effects({ view }: { view: GameView }) {
     const add = fresh.flatMap((e) => fxFor(view, e, () => ++counter.current));
     if (add.length) setFxs((cur) => [...cur, ...add].slice(-24));
   }, [view]);
+  // instant replay (Camera3D) re-plays a key moment's effects
+  useEffect(() => onReplayFx((v, evs) => setFxs((cur) => [...cur, ...evs.flatMap((e) => fxFor(v, e, () => ++counter.current))].slice(-24))), []);
   const remove = (id: number) => () => setFxs((cur) => cur.filter((f) => f.id !== id));
   return (
     <group>
@@ -1224,6 +1228,15 @@ export function playAreaSlots(board: { width: number; height: number }, home: { 
   });
 }
 
+/** Table positions of a player's life dial and cards in play (as PlayArea lays them out). */
+function playAreaSlotsFor(view: GameView, pid: string): [number, number, number][] {
+  const home = view.board.homes[pid];
+  const p = view.players.find((x) => x.id === pid);
+  if (!home || !p) return [];
+  const n = p.items.filter((c) => view.cards[c]?.defId && cardImageUrl(view.cards[c].defId)).length + view.effects.filter((e) => e.casterId === pid && cardImageUrl(e.defId)).length;
+  return playAreaSlots(view.board, home, n + 1).map((s) => s.pos);
+}
+
 function PlayArea({ view }: { view: GameView }) {
   return (
     <group>
@@ -1255,160 +1268,8 @@ function PlayArea({ view }: { view: GameView }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Camera (wiz-war-7cc.5)
-
-export type CameraPreset = 'top' | 'angle' | 'follow';
-const CAMERA_KEY = 'wizwar.camera';
-/** Fastest the camera may travel, in squares per second. */
-const CAMERA_SPEED = 7;
-
-/**
- * Critically damped spring toward `to` (the "SmoothDamp" used by game cameras): `v` carries velocity between
- * frames, so motion eases in and out with no sudden starts; speed is capped at `maxSpeed`.
- */
-export function smoothDamp(cur: THREE.Vector3, to: THREE.Vector3, v: THREE.Vector3, smoothTime: number, maxSpeed: number, dt: number) {
-  const omega = 2 / smoothTime;
-  const x = omega * dt;
-  const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-  const change = cur.clone().sub(to).clampLength(0, maxSpeed * smoothTime);
-  const temp = v.clone().addScaledVector(change, omega).multiplyScalar(dt);
-  v.sub(temp.clone().multiplyScalar(omega)).multiplyScalar(exp);
-  const target = cur.clone().sub(change);
-  const out = target.clone().add(change.add(temp).multiplyScalar(exp));
-  // don't overshoot
-  if (to.clone().sub(cur).dot(out.clone().sub(to)) > 0) {
-    out.copy(to);
-    v.set(0, 0, 0);
-  }
-  cur.copy(out);
-}
-
-/** Desired camera position and target for a preset. */
-export function presetPose(preset: CameraPreset, board: { width: number; height: number }, focus: { x: number; y: number } | null) {
-  const cx = board.width / 2;
-  const cz = board.height / 2;
-  const size = Math.max(board.width, board.height);
-  if (preset === 'top') return { pos: new THREE.Vector3(cx, size * 1.3, cz + 0.01), target: new THREE.Vector3(cx, 0, cz) };
-  if (preset === 'follow' && focus) {
-    const t = new THREE.Vector3(focus.x + 0.5, 0, focus.y + 0.5);
-    return { pos: t.clone().add(new THREE.Vector3(0, 6, 5)), target: t };
-  }
-  return { pos: new THREE.Vector3(cx, size * 0.9, cz + size * 0.8), target: new THREE.Vector3(cx, 0, cz) };
-}
-
-/** Glides the camera to the preset pose (instantly with reduced motion) and handles keyboard camera control. */
-function CameraRig({
-  preset,
-  focus,
-  focusId,
-  board,
-  onPreset,
-}: {
-  preset: CameraPreset;
-  focus: { x: number; y: number } | null;
-  focusId: string | null;
-  board: { width: number; height: number };
-  onPreset: (p: CameraPreset) => void;
-}) {
-  const { camera, controls, gl, scene } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: { target: THREE.Vector3; update: () => void } | null; gl: THREE.WebGLRenderer; scene: THREE.Scene };
-  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
-  // ?debug3d exposes the camera so tests can sample its motion frame by frame; ?perf adds a light count (e2e/perf3d.mjs)
-  useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    if (!q.has('debug3d') && !q.has('perf')) return;
-    const lights = () => {
-      let n = 0;
-      scene.traverseVisible((o) => void ((o as THREE.Light).isLight && n++));
-      return n;
-    };
-    (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, ...(q.has('perf') ? { scene, lights } : {}) };
-  }, [camera, controls, gl, scene]);
-  const fx = focus?.x;
-  const fy = focus?.y;
-  // a preset change glides to that preset's pose; in Follow, later moves are tracked continuously (below)
-  useEffect(() => {
-    goal.current = presetPose(preset, board, preset === 'follow' ? focus : null);
-  }, [preset, board.width, board.height]); // eslint-disable-line react-hooks/exhaustive-deps
-  void fx;
-  void fy;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || !controls) return;
-      const target = controls.target;
-      const offset = camera.position.clone().sub(target);
-      if (e.key === 'q' || e.key === 'e') offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), ((e.key === 'q' ? 1 : -1) * Math.PI) / 12);
-      else if (e.key === 'r' || e.key === 'f') offset.multiplyScalar(e.key === 'r' ? 0.85 : 1.18);
-      else if (e.key === '1' || e.key === '2' || e.key === '3') return onPreset((['top', 'angle', 'follow'] as const)[Number(e.key) - 1]);
-      else return;
-      if (offset.length() < 4 || offset.length() > 26) return;
-      goal.current = null;
-      camera.position.copy(target.clone().add(offset));
-      controls.update();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [camera, controls, onPreset]);
-
-  // velocities carried between frames, so moves ease in and out instead of starting at full speed
-  const vTarget = useRef(new THREE.Vector3());
-  const vPos = useRef(new THREE.Vector3());
-  useFrame((_, rawDt) => {
-    // a long frame (tab switch, GC pause) must not turn into one big camera jump
-    const dt = Math.min(rawDt, 1 / 20);
-    if (!controls) return;
-    if (preset === 'follow' && focus) {
-      // track the figure as drawn (mid-glide), keeping whatever angle and zoom the player has set
-      const live = (focusId && livePos.get(focusId)) || new THREE.Vector3(focus.x + 0.5, 0, focus.y + 0.5);
-      const want = new THREE.Vector3(live.x, 0, live.z);
-      if (goal.current) {
-        goal.current.pos.add(want.clone().sub(goal.current.target));
-        goal.current.target.copy(want);
-      } else {
-        const before = controls.target.clone();
-        if (reducedMotion) controls.target.copy(want);
-        else smoothDamp(controls.target, want, vTarget.current, 0.35, CAMERA_SPEED, dt);
-        camera.position.add(controls.target.clone().sub(before));
-        controls.update();
-        return;
-      }
-    }
-    const g = goal.current;
-    if (!g) return;
-    if (reducedMotion) {
-      camera.position.copy(g.pos);
-      controls.target.copy(g.target);
-    } else {
-      smoothDamp(camera.position, g.pos, vPos.current, 0.4, CAMERA_SPEED * 3, dt);
-      smoothDamp(controls.target, g.target, vTarget.current, 0.4, CAMERA_SPEED * 3, dt);
-    }
-    controls.update();
-    if (camera.position.distanceTo(g.pos) < 0.02 && controls.target.distanceTo(g.target) < 0.02) goal.current = null;
-  });
-  return null;
-}
-
-function CameraBar({ preset, onPreset }: { preset: CameraPreset; onPreset: (p: CameraPreset) => void }) {
-  const names: [CameraPreset, string][] = [
-    ['top', t('camera.top')],
-    ['angle', t('camera.angle')],
-    ['follow', t('camera.follow')],
-  ];
-  return (
-    <div className="camera-bar" role="group" aria-label={t('camera.label')}>
-      {names.map(([p, label], i) => (
-        <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => onPreset(p)} title={t('camera.viewKey', { view: label, n: i + 1 })}>
-          {label}
-        </button>
-      ))}
-      <span className="muted small" title={t('camera.dragHint')}>
-        {t('camera.keys')}
-      </span>
-    </div>
-  );
-}
+// Camera: see Camera3D.tsx (wiz-war-7cc.5, wiz-war-8ew.44)
+export { smoothDamp, type CameraPreset } from './Camera3D';
 
 /**
  * Shadows are redrawn only on frames where something that casts one moved, appeared or disappeared (wiz-war-8ew.42):
@@ -1561,18 +1422,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
       }),
     [wallKeys],
   );
-  const [preset, setPresetState] = useState<CameraPreset>(() => (localStorage.getItem(CAMERA_KEY) as CameraPreset) || 'angle');
-  const setPreset = (p: CameraPreset) => {
-    localStorage.setItem(CAMERA_KEY, p);
-    setPresetState(p);
-  };
-  // follow the active wizard (or yourself when it isn't anyone's turn)
-  const activeP = view.players[view.turn.active];
-  const focusP = activeP?.alive ? activeP : view.players.find((p) => p.id === me);
-  const focus = focusP?.pos ?? null;
-  // The starting pose only. Passing a fresh target to OrbitControls on every render made it snap the
-  // camera back whenever the game state updated (wiz-war-8ew.12); after mount the CameraRig owns the camera.
-  const [initial] = useState(() => presetPose(preset, view.board, focus));
+  const cam = useCamera({ view, me, livePos: (pid) => livePos.get(pid), slots: (pid) => playAreaSlotsFor(view, pid) });
   const posOf = (pid: string) => {
     const v = wizardAt(view, pid);
     return v ? new THREE.Vector3(v[0], 0, v[2]) : null;
@@ -1591,11 +1441,11 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           {t('board.settingUp', { done: props.settingUp.done, total: props.settingUp.total })}
         </div>
       )}
-      <CameraBar preset={preset} onPreset={setPreset} />
+      {cam.bar}
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
       <Canvas
         shadows={!low}
-        camera={{ position: initial.pos.toArray() as [number, number, number], fov: 45 }}
+        camera={{ position: cam.initial.pos, fov: 45 }}
         dpr={low ? 1 : [1, 1.5]}
         onCreated={({ gl }) =>
           gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -1635,8 +1485,8 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         <PlayArea view={view} />
         <Effects view={view} />
         <Ambience view={view} />
-        <OrbitControls makeDefault target={initial.target.toArray() as [number, number, number]} maxPolarAngle={Math.PI / 2.3} minDistance={4} maxDistance={26} enableDamping={!reducedMotion} />
-        <CameraRig preset={preset} focus={focus} focusId={focusP?.id ?? null} board={view.board} onPreset={setPreset} />
+        <Auras view={view} wizardAt={(pid) => wizardAt(view, pid)} />
+        {cam.rig}
       </Canvas>
       </div>
     </div>

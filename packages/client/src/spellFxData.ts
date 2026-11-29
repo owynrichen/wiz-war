@@ -3,6 +3,7 @@
 // Kept free of three.js so the Library's data and the 2D board can use it.
 import type { GameEvent, GameView, Pos, Target } from '@wizwar/engine';
 import { CARD_DEFS } from '@wizwar/engine';
+import { hasProjectileArt } from './fxArt';
 
 export type SpellEffect =
   // txh.6 casting and countering
@@ -55,7 +56,26 @@ export type SpellEffect =
   | 'thorns'
   | 'glue'
   | 'trap-set'
-  | 'solvent';
+  | 'solvent'
+  // wiz-war-txh.9 pass 3: attacks, tricks and items with their own effect
+  | 'ka-bong'
+  | 'powerthrust'
+  | 'brain-burn'
+  | 'yoink'
+  | 'thought-steal'
+  | 'swap'
+  | 'heave-ho'
+  | 'drop-object'
+  | 'stone-dead'
+  | 'homunculus'
+  | 'around-the-corner'
+  | 'rock-throw'
+  | 'boomstone'
+  | 'tacks'
+  | 'wizardblade'
+  | 'bloodshard'
+  | 'gem-pulse'
+  | 'null-powder';
 
 /** Spell effects in the Library (by card name without school), in display order. */
 export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
@@ -106,10 +126,38 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'glue', cards: ['glue'] },
   { id: 'trap-set', cards: ['booby-trap'] },
   { id: 'solvent', cards: ['universal-solvent'] },
+  { id: 'ka-bong', cards: ['ka-bong'] },
+  { id: 'powerthrust', cards: ['powerthrust'] },
+  { id: 'brain-burn', cards: ['brain-burn'] },
+  { id: 'yoink', cards: ['yoink'] },
+  { id: 'thought-steal', cards: ['thought-steal'] },
+  { id: 'swap', cards: ['swap'] },
+  { id: 'heave-ho', cards: ['heave-ho'] },
+  { id: 'drop-object', cards: ['drop-object'] },
+  { id: 'stone-dead', cards: ['stone-dead'] },
+  { id: 'homunculus', cards: ['homunculus'] },
+  { id: 'around-the-corner', cards: ['around-the-corner'] },
+  // items, played when used (or thrown)
+  { id: 'rock-throw', cards: ['large-rock'] },
+  { id: 'boomstone', cards: ['boomstone'] },
+  { id: 'tacks', cards: ['handful-of-tacks'] },
+  { id: 'wizardblade', cards: ['wizardblade'] },
+  { id: 'bloodshard', cards: ['bloodshard'] },
+  { id: 'gem-pulse', cards: ['lifestone', 'mightstone', 'powerstone', 'speedstone', 'spellstone', 'visionstone', 'brainstone'] },
+  { id: 'null-powder', cards: ['null-powder'] },
 ];
 
+/** The effect an item plays when used, if it has its own. */
+export const itemEffect = (defId: string | undefined): SpellEffect | undefined => {
+  const e = defId ? BY_CARD[cardSlug(defId)] : undefined;
+  return e && ITEM_EFFECTS.includes(e) ? e : undefined;
+};
+
+/** Items whose use plays their own effect (instead of the plain pulse). */
+export const ITEM_EFFECTS: SpellEffect[] = ['rock-throw', 'boomstone', 'tacks', 'wizardblade', 'bloodshard', 'gem-pulse', 'null-powder'];
+
 /** The Library previews these from one wizard to another (the rest play at one spot). */
-export const TWO_POINT: SpellEffect[] = ['absorb', 'backlash', 'pain-link', 'share-life'];
+export const TWO_POINT: SpellEffect[] = ['absorb', 'backlash', 'pain-link', 'share-life', 'ka-bong', 'powerthrust', 'brain-burn', 'yoink', 'thought-steal', 'swap', 'heave-ho', 'rock-throw', 'boomstone', 'tacks', 'bloodshard'];
 /** These stand on an edge (a wall or door), turned along it. */
 export const ON_EDGE: SpellEffect[] = ['wall-of-fire', 'wall-rise', 'wall-smash', 'create-door', 'seal-door', 'pick-lock', 'pass-wall'];
 
@@ -160,7 +208,27 @@ const COLOR: Partial<Record<SpellEffect, string>> = {
   glue: '#f0e6b0',
   'trap-set': '#ff7043',
   solvent: '#b2ff59',
+  'ka-bong': '#ffd54f',
+  powerthrust: '#fff1b0',
+  'brain-burn': '#ff7a4a',
+  yoink: '#ffe082',
+  'thought-steal': '#c77dff',
+  swap: '#4fc3f7',
+  'heave-ho': '#c8a27a',
+  'drop-object': '#ffe082',
+  'stone-dead': '#a9a39b',
+  homunculus: '#9ccc65',
+  'around-the-corner': '#ffd54f',
+  'rock-throw': '#9a8f84',
+  boomstone: '#ff7a2a',
+  tacks: '#d8dde3',
+  wizardblade: '#cfe6ff',
+  bloodshard: '#ff3048',
+  'null-powder': '#c9c2dc',
 };
+
+/** Each stone's glow (as on its model). */
+const STONE_GLOW: Record<string, string> = { lifestone: '#3ddc84', mightstone: '#d0402e', powerstone: '#f1c40f', speedstone: '#4fc3f7', spellstone: '#3d6bfe', visionstone: '#a7f3eb', brainstone: '#9b5de5' };
 
 /** Where an effect plays: a wizard, a spell's target, a sector, or a square. */
 export type Anchor = { player: string } | { target: Target } | { sector: number } | { pos: Pos };
@@ -217,6 +285,17 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
   if (ev.type === 'boost') return ev.playerId ? [{ effect: 'boost', color: ENERGY, at: { player: ev.playerId } }] : [];
   // items mostly pulse (FeedbackFx); the solvent eats away at what it's poured on
   if (ev.type === 'use' && ev.data?.defId && cardSlug(ev.data.defId) === 'universal-solvent' && real(ev.data.target)) return [{ effect: 'solvent', color: COLOR.solvent!, at: { target: ev.data.target } }];
+  // items with an effect of their own: thrown at, slashed at, drained from, or glowing in the hand
+  if (ev.type === 'use' && ev.data?.defId && ev.playerId) {
+    const item = BY_CARD[cardSlug(ev.data.defId)];
+    if (item && ITEM_EFFECTS.includes(item)) {
+      const target = real(ev.data.target) ? (ev.data.target as Target) : undefined;
+      const me = { player: ev.playerId };
+      const color = item === 'gem-pulse' ? (STONE_GLOW[cardSlug(ev.data.defId)] ?? '#f3c96b') : COLOR[item]!;
+      if (TWO_POINT.includes(item)) return [{ effect: item, color, at: me, ...(target ? { to: { target } } : {}) }];
+      return [{ effect: item, color, at: item === 'wizardblade' && target ? { target } : me }];
+    }
+  }
   if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId || !ev.playerId) return null;
   const defId = ev.data.defId as string;
   const def = CARD_DEFS[defId];
@@ -224,7 +303,8 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
   const school = def?.school;
   const caster = { player: ev.playerId };
   const out: SpellCue[] = [{ effect: 'cast', color: SCHOOL_FX[school ?? ''] ?? '#f3c96b', at: caster }];
-  if (OWN_EFFECT.has(s)) return out;
+  // Globe of Pain flies as a projectile once it has its art; without it the old burst plays where it's cast
+  if (OWN_EFFECT.has(s) || (s === 'globe-of-pain' && hasProjectileArt('globe-of-pain'))) return out;
   const target = effectTarget(view, ev.data.target as Target | undefined);
   const against = ev.data.against as string | undefined;
   // a counter's target is the spell it answers: its effect plays at that spell's caster
@@ -251,7 +331,18 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
       out.push(cue(own, caster, { to: against ? { player: against } : real(target) && !(target.kind === 'wizard' && target.playerId === ev.playerId) ? { target } : undefined }));
       break;
     case 'share-life':
+    case 'ka-bong':
+    case 'powerthrust':
+    case 'brain-burn':
+    case 'yoink':
+    case 'thought-steal':
+    case 'swap':
+    case 'heave-ho':
       out.push(cue(own, caster, real(target) ? { to: { target } } : {}));
+      break;
+    case 'homunculus':
+    case 'around-the-corner':
+      out.push(cue(own, caster));
       break;
     case 'fog':
     case 'flood':

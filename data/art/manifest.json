@@ -1805,8 +1805,13 @@
       "kind": "token",
       "image": "assets/tokens/dust-cloud.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
       "rev": "f41ea9d2d8"
     },
     {
@@ -2914,9 +2919,14 @@
       "image": "assets/fx/fx-wave.webp",
       "model": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "2f26295092"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
+      "rev": "3b1b68c0d1"
     },
     {
       "id": "fx-rocks",
@@ -3067,6 +3077,81 @@
         "notes": "Painted effects pass approved (wiz-war-txh.9); Backlash, Globe of Pain, Disease, Slow Death and Flood get another pass."
       },
       "rev": "f89aaeed53"
+    },
+    {
+      "id": "fx-pain-orb",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-pain-orb.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
+      "rev": "4fca7db6dc"
+    },
+    {
+      "id": "fx-mallet",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-mallet.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
+      "rev": "452a0c5220"
+    },
+    {
+      "id": "fx-fly",
+      "kind": "fx",
+      "image": null,
+      "model": "assets/fx/fx-fly.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
+      "rev": "b40e42aae7"
+    },
+    {
+      "id": "fx-slash",
+      "kind": "fx",
+      "image": "assets/fx/fx-slash.webp",
+      "model": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
+      "rev": "c565224303"
+    },
+    {
+      "id": "fx-foam",
+      "kind": "fx",
+      "image": "assets/fx/fx-foam.webp",
+      "model": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/003-special-effects/spec.md",
+        "notes": "Approved in review (effects pass 3 / dust-cloud token)."
+      },
+      "rev": "a69c80174b"
     },
     {
       "id": "around-the-corner",

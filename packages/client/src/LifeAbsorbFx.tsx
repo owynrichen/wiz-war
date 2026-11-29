@@ -1,14 +1,15 @@
-// Share Life and Absorb Spell (wiz-war-txh.9.15): two-wizard effects built from the approved painted jet
-// (fx-water-stream), shockwave and bolt sheets. Each has a few versions (fxVariants.ts) for the Library to
-// compare. Share Life: life essence flows between the two wizards while both hearts beat. Absorb Spell: the
-// incoming spell bends and spirals into the card the absorbing wizard holds up, and is swallowed in a flash.
+// Share Life, Absorb Spell and Backlash (wiz-war-txh.9.15, .17): two-wizard effects built from the approved
+// painted jet (fx-water-stream), shockwave and rune sheets. Share Life: braided red and gold streams of life
+// flow both ways between the two wizards while both hearts beat. Absorb Spell: the incoming spell bends and
+// whirls into the card the absorbing wizard holds up, and is swallowed in a flash. Backlash: the spell rebounds
+// off a flash of mirror runes in front of the caster and streaks back into its own caster.
 // Reduced motion holds a still frame; low quality drops the second ribbon, most sparks and the lights.
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { artFor, artUrl } from '@wizwar/engine';
-import { FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useSheet } from './Fx3D';
-import { BoltStrip, Rings, Ribbon, STREAM_ROWS } from './FxProjectiles';
+import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useSheet } from './Fx3D';
+import { Rings, Ribbon, STREAM_ROWS } from './FxProjectiles';
 
 type Vec = [number, number, number];
 const UP = new THREE.Vector3(0, 1, 0);
@@ -20,7 +21,7 @@ const smooth = (a: number, b: number, x: number) => {
 const low = () => fxQuality.low;
 
 /** The art these effects need; without it the simple version in SpellFx.tsx plays. */
-export const LIFE_ABSORB_ART = ['fx-water-stream', 'fx-shockwave', 'fx-lightning'];
+export const LIFE_ABSORB_ART = ['fx-water-stream', 'fx-shockwave', 'fx-runes'];
 export const lifeAbsorbReady = () => LIFE_ABSORB_ART.every((id) => !!fxUrl(id));
 
 /** The effect's own 0→1 clock (slowed by ?fxslow; held still with reduced motion). */
@@ -41,32 +42,6 @@ function beat(t: number, period: number, from = 0) {
 }
 /** Which beat (0, 1, ...) `t` is in, to fire a ripple once per thump. */
 const beatIndex = (t: number, period: number, from = 0) => (t < from ? -1 : Math.floor((t - from) / period));
-
-/** A soft heart of light, drawn once (white, tinted). */
-let heartTex: THREE.Texture | null = null;
-function heart(): THREE.Texture {
-  if (heartTex) return heartTex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  const shape = (s: number) => {
-    g.beginPath();
-    g.moveTo(32, 50 * s + 32 * (1 - s));
-    g.bezierCurveTo(32 - 30 * s, 34 * s + 32 * (1 - s) - 4 * s, 32 - 22 * s, 8 * s + 32 * (1 - s), 32, 20 * s + 32 * (1 - s));
-    g.bezierCurveTo(32 + 22 * s, 8 * s + 32 * (1 - s), 32 + 30 * s, 34 * s + 32 * (1 - s) - 4 * s, 32, 50 * s + 32 * (1 - s));
-    g.fill();
-  };
-  g.shadowColor = '#fff';
-  g.shadowBlur = 10;
-  g.fillStyle = 'rgba(255,255,255,0.35)';
-  shape(1.15);
-  g.shadowBlur = 4;
-  g.fillStyle = 'rgba(255,255,255,0.95)';
-  shape(0.8);
-  heartTex = new THREE.CanvasTexture(c);
-  heartTex.colorSpace = THREE.SRGBColorSpace;
-  return heartTex;
-}
 
 /** An arc between two points, lifted in the middle. */
 function arc(a: THREE.Vector3, b: THREE.Vector3, lift: number) {
@@ -98,7 +73,6 @@ function Heartbeat({
   k?: number;
 }) {
   const ref = useRef<THREE.Sprite>(null);
-  const light = useRef<THREE.PointLight>(null);
   const last = useRef(-1);
   const mat = useMemo(() => new THREE.SpriteMaterial({ map: glow('white').texture, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), [color]);
   useEffect(() => () => mat.dispose(), [mat]);
@@ -108,19 +82,14 @@ function Heartbeat({
     const b = reducedMotion ? 0.5 : beat(tt, period, from);
     mat.opacity = on * k * (0.35 + 0.65 * b);
     ref.current?.scale.setScalar(0.28 + 0.3 * b);
-    if (light.current) light.current.intensity = low() ? 0 : on * k * 3 * b;
     const i = beatIndex(tt, period, from);
     if (!reducedMotion && i > last.current && tt < 0.92) {
       last.current = i;
       sprites.add(wave, { at: at.clone(), size: [0.12, 0.55], life: 0.35, additive: true, color, opacity: 0.7 * k });
+      flash(at, color, 2.5 * k, 0.2);
     }
   });
-  return (
-    <>
-      <sprite ref={ref} position={at} material={mat} renderOrder={3} />
-      <pointLight ref={light} position={[at.x, at.y + 0.2, at.z]} color={color} intensity={0} distance={1.6} decay={1.6} />
-    </>
-  );
+  return <sprite ref={ref} position={at} material={mat} renderOrder={3} />;
 }
 
 function useStream() {
@@ -142,12 +111,9 @@ const LIFE_GOLD = '#ffd36b';
 const LIFE_PALE = '#fff1c9';
 const PERIOD = 0.22;
 
-/**
- * Share Life. `stream`: a ribbon of red-gold essence pours from caster to target, heartbeats pushing pulses of
- * light along it both ways. `hearts`: hearts of light ride a faint ribbon, red one way and gold the other.
- * `braid`: two ribbons, red and gold, twist around each other as they flow in opposite directions.
- */
-export function ShareLife({ at, to, variant, secs }: { at: Vec; to: Vec; variant: string; secs: number }) {
+/** Share Life: two ribbons of life, red and gold, twist around each other as they flow in opposite directions
+ * between the wizards, heartbeats pushing pulses along them; both wizards' hearts beat. */
+export function ShareLife({ at, to, secs }: { at: Vec; to: Vec; secs: number }) {
   const jet = useStream();
   const wave = useSheet('fx-shockwave', 16);
   const camera = useThree((s) => s.camera);
@@ -157,31 +123,11 @@ export function ShareLife({ at, to, variant, secs }: { at: Vec; to: Vec; variant
   const dist = A.distanceTo(B);
   const path = useMemo(() => arc(A, B, Math.min(0.45, dist * 0.18)), [A, B, dist]);
   const side = useMemo(() => new THREE.Vector3().crossVectors(B.clone().sub(A).normalize(), UP).normalize(), [A, B]);
-  const ribbons = useMemo(
-    () =>
-      variant === 'stream'
-        ? [new Ribbon(jet, LIFE_RED, 40, true), new Ribbon(jet, LIFE_GOLD, 40, true)]
-        : variant === 'hearts'
-          ? [new Ribbon(jet, LIFE_RED, 32, true)]
-          : [new Ribbon(jet, LIFE_RED, 48, true), new Ribbon(jet, LIFE_GOLD, 48, true)],
-    [jet, variant],
-  );
+  const ribbons = useMemo(() => [new Ribbon(jet, LIFE_RED, 48, true), new Ribbon(jet, LIFE_GOLD, 48, true)], [jet]);
   useEffect(() => () => ribbons.forEach((r) => r.dispose()), [ribbons]);
-  const N = low() ? 4 : 8;
-  const hearts = useRef<(THREE.Sprite | null)[]>([]);
-  const heartMats = useMemo(
-    () =>
-      Array.from(
-        { length: N },
-        (_, i) => new THREE.SpriteMaterial({ map: heart(), color: i % 2 ? LIFE_GOLD : LIFE_RED, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-      ),
-    [N],
-  );
-  useEffect(() => () => heartMats.forEach((m) => m.dispose()), [heartMats]);
   const clock = useClock(secs, 0.6);
   const t = useRef(0);
   const st = useRef({ row: 0, lastRow: 0, last: 0, arrived: false });
-  const tmp = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock: c }, d) => {
     const tt = (t.current = clock(c.elapsedTime));
     const dt = Math.min(d, 0.05) / FX_SLOW;
@@ -203,28 +149,7 @@ export function ShareLife({ at, to, variant, secs }: { at: Vec; to: Vec; variant
       return 1 + 0.7 * Math.exp(-(((u - pa) / 0.07) ** 2)) + 0.5 * Math.exp(-(((u - (1 - pb)) / 0.07) ** 2));
     };
     const ends = (u: number) => 0.45 + 0.55 * Math.sin(Math.PI * clamp01(u)) ** 0.5;
-    if (variant === 'stream') {
-      ribbons[0].place(path, tail, head, 0.26, camera, s.row, scroll * 0.9, 0.75 * fade, (u) => ends(u) * bulge(u));
-      ribbons[1].place(path, tail, head, 0.12, camera, (s.row + 3) % STREAM_ROWS, scroll * 1.4, low() ? 0 : 0.9 * fade, (u) => ends(u) * bulge(u));
-    } else if (variant === 'hearts') {
-      ribbons[0].place(path, tail, head, 0.1, camera, s.row, scroll * 0.6, 0.35 * fade, ends);
-      for (let i = 0; i < N; i++) {
-        const sp = hearts.current[i];
-        if (!sp) continue;
-        const back = i % 2 === 1;
-        const u = ((((tt - 0.12) * 1.6 + i / N) % 1) + 1) % 1;
-        const uu = back ? 1 - u : u;
-        const on = tt > 0.12 + (i / N) * 0.3 && uu >= tail && uu <= head;
-        sp.visible = on || reducedMotion;
-        path(uu, tmp)
-          .addScaledVector(side, (back ? 1 : -1) * 0.05 * Math.sin(Math.PI * uu))
-          .addScaledVector(UP, Math.sin(uu * 20 + i) * 0.02);
-        sp.position.copy(tmp);
-        const b = reducedMotion ? 0.5 : beat(tt, PERIOD, 0.08);
-        sp.scale.setScalar((0.1 + 0.05 * b) * Math.min(1, Math.sin(Math.PI * uu) * 3 + 0.3));
-        heartMats[i].opacity = fade;
-      }
-    } else {
+    {
       // the braid: each strand coils around the arc, in opposite directions
       for (let k = 0; k < 2; k++) {
         const ph = k * Math.PI + tt * 9 * (reducedMotion ? 0 : 1);
@@ -266,7 +191,6 @@ export function ShareLife({ at, to, variant, secs }: { at: Vec; to: Vec; variant
       {ribbons.map((r, i) => (
         <primitive key={i} object={r.mesh} />
       ))}
-      {variant === 'hearts' && heartMats.map((m, i) => <sprite key={i} ref={(s) => (hearts.current[i] = s)} material={m} renderOrder={3} visible={false} />)}
       <Heartbeat at={A} color={LIFE_RED} from={0.02} period={PERIOD} t={t} sprites={sprites} wave={wave} />
       <Heartbeat at={B} color={LIFE_GOLD} from={0.3} period={PERIOD} t={t} sprites={sprites} wave={wave} k={0.9} />
     </group>
@@ -276,7 +200,7 @@ export function ShareLife({ at, to, variant, secs }: { at: Vec; to: Vec; variant
 // ---------------------------------------------------------------------------------------- Absorb Spell
 
 /** The card held up to catch the spell: the painted card back, glowing at its edge. */
-function useCardBack() {
+export function useCardBack() {
   const a = artFor('token', 'card-back');
   const url = a?.image ? artUrl(a.image, a) : '/assets/cards/icons/back-card.webp';
   const tex = useLoader(THREE.TextureLoader, url);
@@ -284,20 +208,21 @@ function useCardBack() {
   return tex;
 }
 
+/** A pale version of a colour (the bright core of a stream). */
+const paler = (color: string) => '#' + new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.6).getHexString();
+
 /**
- * Absorb Spell. The spell leaves its caster (`to`) heading for the absorbing wizard (`at`), then bends and
- * spirals into the card they hold up, and is swallowed in a flash; the card glows calmly after. `whirlpool`:
- * a turbulent painted stream coiling in like water down a drain. `bolt`: crackling lightning that bends and
- * coils in. `funnel`: the spell breaks into streaks drawn into a spinning funnel of rings before the card.
+ * Absorb Spell: the spell leaves its caster (`to`) heading for the absorbing wizard (`at`), then bends and
+ * whirls into the card they hold up like water down a drain, and is swallowed in a flash; the card glows calmly
+ * after.
  */
-export function Absorb({ at, to, color, variant, secs }: { at: Vec; to: Vec; color: string; variant: string; secs: number }) {
+export function Absorb({ at, to, color, secs }: { at: Vec; to: Vec; color: string; secs: number }) {
   const jet = useStream();
   const wave = useSheet('fx-shockwave', 16);
-  const boltSheet = useSheet('fx-lightning', 16);
   const back = useCardBack();
   const camera = useThree((s) => s.camera);
   const sprites = useParts();
-  const pale = useMemo(() => '#' + new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.6).getHexString(), [color]);
+  const pale = useMemo(() => paler(color), [color]);
   const A = useMemo(() => new THREE.Vector3(...at), [at]);
   const B = useMemo(() => new THREE.Vector3(...to), [to]);
   const dir = useMemo(() => B.clone().sub(A).setY(0).normalize(), [A, B]);
@@ -314,46 +239,29 @@ export function Absorb({ at, to, color, variant, secs }: { at: Vec; to: Vec; col
   const n2 = useMemo(() => new THREE.Vector3().crossVectors(n1, axis).normalize(), [n1, axis]);
   const dist = B.distanceTo(H);
   const R = Math.min(0.3, dist * 0.16);
-  const coils = variant === 'bolt' ? 2.5 : 3;
   const whirl = useRef(0);
-  /** The spell's path, `lane` for streaks that each take their own coil. */
-  const path = (u: number, out = new THREE.Vector3(), lane = 0, rr = 1) => {
+  /** The spell's path: straight at first, then a cone of coils narrowing into the card. The coil eases in
+   * gently, so the stream bends into it rather than kinking. */
+  const path = (u: number, out = new THREE.Vector3()) => {
     out
       .copy(B)
       .lerp(H, u)
       .addScaledVector(UP, Math.sin(Math.PI * u) * Math.min(0.35, dist * 0.12));
-    // straight at first, then a cone of coils narrowing into the card, like water down a drain
-    const w = clamp01((u - 0.45) / 0.55);
-    const r = R * rr * smooth(0, 0.3, w) * (1 - w) ** 0.8;
-    const a = w * coils * Math.PI * 2 + whirl.current + lane;
+    const w = clamp01((u - 0.4) / 0.6);
+    const r = R * smooth(0, 0.45, w) * (1 - w) ** 0.8;
+    const a = w * w * 3 * Math.PI * 2 + whirl.current;
     return out.addScaledVector(n1, Math.cos(a) * r).addScaledVector(n2, Math.sin(a) * r);
   };
-  const ribbons = useMemo(() => (variant === 'whirlpool' ? [new Ribbon(jet, color, 56, true), new Ribbon(jet, pale, 56, true)] : []), [jet, color, pale, variant]);
+  const ribbons = useMemo(() => [new Ribbon(jet, color, 64, true), new Ribbon(jet, pale, 64, true)], [jet, color, pale]);
   useEffect(() => () => ribbons.forEach((r) => r.dispose()), [ribbons]);
-  const strips = useMemo(() => (variant === 'bolt' ? Array.from({ length: 10 }, (_, i) => new BoltStrip(boltSheet, i % 2 ? '#ffffff' : color, i % 2 ? 0.14 : 0.24)) : []), [boltSheet, color, variant]);
-  useEffect(() => () => strips.forEach((s) => s.dispose()), [strips]);
   const rings = useMemo(() => new Rings(wave), [wave]);
   useEffect(() => () => rings.dispose(), [rings]);
-  // the funnel's streaks: one instanced draw
-  const NS = low() ? 24 : 60;
-  const streakGeo = useMemo(() => new THREE.BoxGeometry(0.008, 0.008, 0.07), []);
-  const streakMat = useMemo(() => new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), [color]);
-  useEffect(
-    () => () => {
-      streakGeo.dispose();
-      streakMat.dispose();
-    },
-    [streakGeo, streakMat],
-  );
-  const streakRef = useRef<THREE.InstancedMesh>(null);
   const cardRef = useRef<THREE.Group>(null);
   const cardGlow = useRef<THREE.Sprite>(null);
-  const light = useRef<THREE.PointLight>(null);
   const glowMat = useMemo(() => new THREE.SpriteMaterial({ map: glow('white').texture, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), [color]);
   useEffect(() => () => glowMat.dispose(), [glowMat]);
   const clock = useClock(secs, 0.55);
-  const st = useRef({ row: 0, lastRow: 0, last: 0, flick: 0, swallowed: false, lastRing: 0 });
-  const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Vector3(), m: new THREE.Matrix4(), quat: new THREE.Quaternion(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) }), []);
+  const st = useRef({ row: 0, lastRow: 0, last: 0, swallowed: false, lastRing: 0 });
   const SWALLOW = 0.8;
   useFrame(({ clock: c }, d) => {
     const tt = clock(c.elapsedTime);
@@ -378,61 +286,24 @@ export function Absorb({ at, to, color, variant, secs }: { at: Vec; to: Vec; col
     const calm = tt > SWALLOW ? 0.6 * Math.exp(-(tt - SWALLOW) * 4) : 0.25 + 0.35 * smooth(0.2, SWALLOW, tt);
     glowMat.opacity = Math.min(1, (calm + 1.4 * gulp) * raise);
     cardGlow.current?.scale.setScalar(0.3 + 0.5 * gulp + 0.1 * Math.sin(tt * 40) * (tt < SWALLOW ? 1 : 0));
-    // the spell: its head races from its caster, bends and coils into the card; its tail follows it in
+    // the spell: its head races from its caster, bends and whirls into the card; its tail follows it in
     const head = reducedMotion ? 1 : smooth(0.05, 0.4, tt);
     const tail = reducedMotion ? 0.3 : smooth(0.48, SWALLOW, tt);
     const live = (reducedMotion || tt < SWALLOW + 0.02) && head > tail;
     const scroll = tt * secs * FX_SLOW * 2.4 * (reducedMotion ? 0 : 1);
-    // full and turbulent in flight, drawn thin as it coils in
-    const thin = (u: number) => (0.25 + 0.75 * (1 - smooth(0.4, 0.75, u))) * (0.6 + 0.4 * Math.sin(Math.PI * clamp01(u * 1.4)));
-    if (variant === 'whirlpool') {
-      ribbons[0].place(path, tail, head, 0.3, camera, s.row, scroll, live ? 1 : 0, thin);
-      ribbons[1].place(path, tail, head, 0.09, camera, (s.row + 3) % STREAM_ROWS, scroll * 1.3, live && !low() ? 0.6 : 0, thin);
-    }
-    if (variant === 'bolt') {
-      if (!reducedMotion && tt - s.flick > 0.045) {
-        s.flick = tt;
-        strips.forEach((b) => b.flick());
-      }
-      const n = strips.length / 2;
-      for (let i = 0; i < strips.length; i++) {
-        const k = i >> 1;
-        const u0 = tail + ((head - tail) * k) / n;
-        const u1 = tail + ((head - tail) * (k + 1)) / n;
-        const strobe = reducedMotion ? 1 : [1, 0.5, 1, 0.8, 0.4, 1][Math.floor(tt * 60 + i) % 6];
-        strips[i].place(path(u0, tmp.p), path(u1, tmp.q), camera, live ? strobe * (i % 2 ? 0.8 : 1) : 0);
-      }
-    }
-    if (variant === 'funnel') {
-      const m = streakRef.current;
-      if (m) {
-        for (let i = 0; i < NS; i++) {
-          const k = (i * 0.618) % 1;
-          // each streak leaves the caster in turn and is pulled in along its own coil
-          const u = clamp01((tt - 0.04 - k * 0.4) / 0.45);
-          const on = u > 0 && u < 1 && (reducedMotion || tt < SWALLOW + 0.03);
-          path(u, tmp.p, i * 2.4, 0.6 + k * 0.9);
-          path(Math.min(1, u + 0.01), tmp.q, i * 2.4, 0.6 + k * 0.9);
-          tmp.quat.setFromUnitVectors(tmp.z, tmp.q.sub(tmp.p).normalize());
-          tmp.s.set(1, 1, on ? 0.6 + 1.4 * Math.sin(Math.PI * u) : 0.0001);
-          m.setMatrixAt(i, tmp.m.compose(tmp.p, tmp.quat, on ? tmp.s : tmp.s.setScalar(0.0001)));
-        }
-        m.instanceMatrix.needsUpdate = true;
-      }
-      streakMat.opacity = Math.min(1, raise * 1.2);
-    }
-    if (variant !== 'bolt') {
-      // rings spinning down into the card, like a whirlpool seen from above
-      if (!reducedMotion && tt > 0.12 && tt < SWALLOW && tt - s.lastRing > (low() ? 0.12 : 0.06)) {
-        s.lastRing = tt;
-        rings.add({ at: H.clone().addScaledVector(axis, -0.22), normal: axis, size: [0.7, 0.08], life: 0.35, color, opacity: variant === 'funnel' ? 0.9 : 0.45 });
-      }
+    // full and turbulent in flight, narrowing smoothly before the coil starts
+    const thin = (u: number) => (0.3 + 0.7 * (1 - smooth(0.25, 0.6, u))) * (0.6 + 0.4 * Math.sin(Math.PI * clamp01(u * 1.4)));
+    ribbons[0].place(path, tail, head, 0.3, camera, s.row, scroll, live ? 1 : 0, thin);
+    ribbons[1].place(path, tail, head, 0.09, camera, (s.row + 3) % STREAM_ROWS, scroll * 1.3, live && !low() ? 0.6 : 0, thin);
+    // rings spinning down into the card, like a whirlpool seen from above
+    if (!reducedMotion && tt > 0.12 && tt < SWALLOW && tt - s.lastRing > (low() ? 0.12 : 0.06)) {
+      s.lastRing = tt;
+      rings.add({ at: H.clone().addScaledVector(axis, -0.22), normal: axis, size: [0.7, 0.08], life: 0.35, color, opacity: 0.45 });
     }
     // turbulence thrown off the stream, sucked back in
-    if (!reducedMotion && variant !== 'funnel' && live && tt - s.last > (low() ? 0.07 : 0.03)) {
+    if (!reducedMotion && live && tt - s.last > (low() ? 0.07 : 0.03)) {
       s.last = tt;
-      const u = rand(tail, head);
-      const p = path(u, new THREE.Vector3());
+      const p = path(rand(tail, head), new THREE.Vector3());
       const toCard = H.clone().sub(p).multiplyScalar(1.2);
       sprites.add(glow('white'), {
         at: p.add(randomDir().multiplyScalar(0.04)),
@@ -451,16 +322,11 @@ export function Absorb({ at, to, color, variant, secs }: { at: Vec; to: Vec; col
       if (!reducedMotion) {
         sprites.add(wave, { at: H.clone(), size: [0.1, 0.8], life: 0.4, additive: true, color: pale });
         sprites.add(glow('white'), { at: H.clone(), size: [0.5, 0.15], life: 0.3, additive: true, color: '#ffffff' });
-        for (let k = 0; k < (low() ? 5 : 14); k++) {
-          const v = randomDir().multiplyScalar(rand(0.4, 1));
-          sprites.add(glow('white'), { at: H.clone(), vel: v, drag: 2, size: [0.05, 0.01], life: rand(0.25, 0.5), additive: true, color: pale });
-        }
+        for (let k = 0; k < (low() ? 5 : 14); k++)
+          sprites.add(glow('white'), { at: H.clone(), vel: randomDir().multiplyScalar(rand(0.4, 1)), drag: 2, size: [0.05, 0.01], life: rand(0.25, 0.5), additive: true, color: pale });
       }
+      flash(H, color, 10, 0.35);
       shake(0.03, 0.2);
-    }
-    if (light.current) {
-      light.current.position.copy(H).addScaledVector(dir, 0.15);
-      light.current.intensity = low() ? 0 : 1.2 * calm * raise + 10 * gulp;
     }
   });
   return (
@@ -470,10 +336,6 @@ export function Absorb({ at, to, color, variant, secs }: { at: Vec; to: Vec; col
       {ribbons.map((r, i) => (
         <primitive key={i} object={r.mesh} />
       ))}
-      {strips.map((b, i) => (
-        <primitive key={i} object={b.mesh} />
-      ))}
-      {variant === 'funnel' && <instancedMesh ref={streakRef} args={[streakGeo, streakMat, NS]} frustumCulled={false} renderOrder={2} />}
       <group ref={cardRef} scale={0}>
         {/* tipped back so it reads from the usual camera height */}
         <mesh rotation={[-0.55, 0, 0.12]} renderOrder={3}>
@@ -482,7 +344,157 @@ export function Absorb({ at, to, color, variant, secs }: { at: Vec; to: Vec; col
         </mesh>
       </group>
       <sprite ref={cardGlow} position={H} material={glowMat} renderOrder={2} />
-      <pointLight ref={light} color={color} intensity={0} distance={2} decay={1.6} />
     </group>
   );
 }
+
+// ---------------------------------------------------------------------------------------- Backlash
+
+/**
+ * Backlash: the countered spell streams from its caster (`to`) at the backlashing wizard (`at`), strikes a
+ * flash of mirror runes standing in front of them, rebounds and streaks back along its path into its own
+ * caster, who is struck in a burst of light.
+ */
+export function Backlash({ at, to, color, secs }: { at: Vec; to: Vec; color: string; secs: number }) {
+  const jet = useStream();
+  const wave = useSheet('fx-shockwave', 16);
+  const runes = useSheet('fx-runes', 16);
+  const camera = useThree((s) => s.camera);
+  const sprites = useParts();
+  const pale = useMemo(() => paler(color), [color]);
+  const A = useMemo(() => new THREE.Vector3(...at), [at]);
+  const B = useMemo(() => new THREE.Vector3(...to), [to]);
+  const dir = useMemo(() => B.clone().sub(A).setY(0).normalize(), [A, B]);
+  // the mirror stands a step in front of the wizard, facing the attacker
+  const M = useMemo(
+    () =>
+      A.clone()
+        .addScaledVector(dir, 0.28)
+        .add(new THREE.Vector3(0, 0.05, 0)),
+    [A, dir],
+  );
+  const dist = B.distanceTo(M);
+  const lift = Math.min(0.3, dist * 0.1);
+  const side = useMemo(() => new THREE.Vector3().crossVectors(dir, UP).normalize(), [dir]);
+  // in along a low arc, back out along a higher one swinging to the side, so the two paths read apart
+  const inPath = (u: number, out = new THREE.Vector3()) =>
+    out
+      .copy(B)
+      .lerp(M, u)
+      .addScaledVector(UP, Math.sin(Math.PI * u) * lift);
+  const outPath = (u: number, out = new THREE.Vector3()) =>
+    out
+      .copy(M)
+      .lerp(B, u)
+      .addScaledVector(UP, Math.sin(Math.PI * u) * lift * 2)
+      .addScaledVector(side, Math.sin(Math.PI * u) * 0.18);
+  const ribbons = useMemo(() => [new Ribbon(jet, color, 40, true), new Ribbon(jet, color, 40, true), new Ribbon(jet, pale, 40, true)], [jet, color, pale]);
+  useEffect(() => () => ribbons.forEach((r) => r.dispose()), [ribbons]);
+  const mirrorMap = useMemo(() => {
+    const m = runes.texture.clone();
+    m.repeat.set(1 / runes.cols, 1 / runes.rows);
+    const cell = 8; // the ward circle
+    m.offset.set((cell % runes.cols) / runes.cols, 1 - (Math.floor(cell / runes.cols) + 1) / runes.rows);
+    return m;
+  }, [runes]);
+  const mirrorMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ map: mirrorMap, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }),
+    [mirrorMap, color],
+  );
+  useEffect(
+    () => () => {
+      mirrorMap.dispose();
+      mirrorMat.dispose();
+    },
+    [mirrorMap, mirrorMat],
+  );
+  const mirror = useRef<THREE.Group>(null);
+  const clock = useClock(secs, 0.4);
+  const st = useRef({ row: 0, lastRow: 0, last: 0, struck: false, hit: false });
+  const STRIKE = 0.3;
+  const HIT = 0.62;
+  useFrame(({ clock: c }, d) => {
+    const tt = clock(c.elapsedTime);
+    const dt = Math.min(d, 0.05) / FX_SLOW;
+    sprites.update(dt);
+    const s = st.current;
+    if (!reducedMotion && tt - s.lastRow > 0.03) {
+      s.lastRow = tt;
+      s.row = (s.row + 1) % STREAM_ROWS;
+    }
+    const scroll = tt * secs * FX_SLOW * 2.6 * (reducedMotion ? 0 : 1);
+    // in: the head races to the mirror; the tail follows it in and is turned back
+    const inHead = reducedMotion ? 1 : smooth(0.02, STRIKE, tt);
+    const inTail = reducedMotion ? 1 : smooth(STRIKE + 0.05, 0.55, tt);
+    // out: from the mirror back to its caster, the tail running out after the hit
+    const outHead = reducedMotion ? 1 : smooth(STRIKE, HIT, tt);
+    const outTail = reducedMotion ? 0 : smooth(HIT + 0.05, 0.9, tt);
+    const taper = (u: number) => 0.5 + 0.5 * Math.sin(Math.PI * clamp01(u)) ** 0.5;
+    ribbons[0].place(inPath, inTail, inHead, 0.22, camera, s.row, scroll, inHead > inTail ? 0.9 : 0, taper);
+    ribbons[1].place(outPath, outTail, outHead, 0.26, camera, (s.row + 4) % STREAM_ROWS, scroll * 1.2, outHead > outTail ? 1 : 0, taper);
+    ribbons[2].place(outPath, outTail, outHead, 0.08, camera, (s.row + 2) % STREAM_ROWS, scroll * 1.5, outHead > outTail && !low() ? 0.8 : 0, taper);
+    // the mirror: flashes up as the spell strikes, ripples, fades
+    const m = mirror.current;
+    if (m) {
+      m.position.copy(M);
+      m.lookAt(B.x, M.y, B.z);
+      const up = smooth(STRIKE - 0.12, STRIKE, tt);
+      const hitK = Math.exp(-(((tt - STRIKE) / 0.05) ** 2));
+      m.scale.setScalar(0.32 * up * (1 + 0.25 * hitK));
+      m.rotation.z += reducedMotion ? 0 : dt * 2;
+      mirrorMat.opacity = up * Math.min(1, (0.85 - tt) / 0.2) * (0.6 + 0.4 * hitK) + 0.6 * hitK;
+    }
+    if (!s.struck && tt >= STRIKE) {
+      s.struck = true;
+      if (!reducedMotion) {
+        sprites.add(wave, { at: M.clone(), size: [0.15, 0.9], life: 0.35, additive: true, color: pale });
+        for (let k = 0; k < (low() ? 5 : 14); k++)
+          sprites.add(glow('white'), {
+            at: M.clone(),
+            vel: randomDir().add(dir.clone().multiplyScalar(1.2)).multiplyScalar(rand(0.5, 1.2)),
+            drag: 2,
+            size: [0.05, 0.01],
+            life: rand(0.2, 0.45),
+            additive: true,
+            color: pale,
+          });
+      }
+      flash(M, color, 9, 0.3);
+      shake(0.025, 0.15);
+    }
+    // sparks streaming off the rebound
+    if (!reducedMotion && outHead > outTail && tt - s.last > (low() ? 0.07 : 0.03)) {
+      s.last = tt;
+      const p = outPath(rand(outTail, outHead));
+      sprites.add(glow('white'), { at: p, vel: randomDir().multiplyScalar(0.3), drag: 1, size: [0.05, 0.01], life: rand(0.25, 0.45), additive: true, color: Math.random() < 0.5 ? color : pale });
+    }
+    // the hit on its own caster
+    if (!s.hit && tt >= HIT) {
+      s.hit = true;
+      moment('backlash', 'impact');
+      if (!reducedMotion) {
+        sprites.add(wave, { at: B.clone(), size: [0.2, 1.1], life: 0.45, additive: true, color });
+        sprites.add(glow('white'), { at: B.clone(), size: [0.6, 0.2], life: 0.35, additive: true, color: '#ffffff' });
+        for (let k = 0; k < (low() ? 6 : 18); k++) {
+          const v = randomDir();
+          v.y = Math.abs(v.y) + 0.2;
+          sprites.add(glow('white'), { at: B.clone(), vel: v.multiplyScalar(rand(1, 2.2)), gravity: 4, drag: 1.2, size: [0.06, 0.015], life: rand(0.3, 0.6), additive: true, color: pale });
+        }
+      }
+      flash(B, color, 12, 0.4);
+      shake(0.05, 0.25);
+    }
+  });
+  return (
+    <group>
+      <primitive object={sprites.group} />
+      {ribbons.map((r, i) => (
+        <primitive key={i} object={r.mesh} />
+      ))}
+      <group ref={mirror} scale={0}>
+        <mesh geometry={PLANE} material={mirrorMat} renderOrder={3} />
+      </group>
+    </group>
+  );
+}
+const PLANE = new THREE.PlaneGeometry(2, 2);

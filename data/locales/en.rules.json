@@ -88,5 +88,10 @@
   "rules.cards.duration.instant": "Happens once, then the card is discarded.",
   "rules.cards.duration.temporary": "Lasts a set number of your turns.",
   "rules.cards.duration.permanent": "Lasts until ended; usually maintained by its caster.",
-  "rules.cards.traitsNote": "Traits group cards for other cards to refer to: for example, some shields stop only Fire spells."
+  "rules.cards.traitsNote": "Traits group cards for other cards to refer to: for example, some shields stop only Fire spells.",
+
+  "rules.board3d.title": "The 3D table and camera",
+  "rules.board3d.p1": "In the 3D view the camera has three views: Top and Angled show the whole table (the board, every player's cards in play and life dial, and the deck and discard pile), and Follow tracks the active wizard. Keys 1, 2 and 3 choose them. Each player also has a view, from the camera bar, the View button beside their name, or keys 4 to 9 in seat order, showing their wizard and their cards in play together.",
+  "rules.board3d.p2": "Drag to orbit and scroll or pinch to zoom. Right-drag, Shift-drag or a two-finger drag pans along the table, as do Shift with the arrow keys or W, A, S, D (without Shift those move your wizard). Q and E rotate, R and F zoom. The camera can't wander off the table; Reset view (key 0) returns to the chosen view.",
+  "rules.board3d.p3": "After a key moment of a battle (damage, a death, a counter-spell, a punch or an attack spell), Replay (key P) shows it again in slow motion from beside the line between the wizards; Skip or Escape ends it. Auto-replay plays big moments by itself, and stays off when your system asks for reduced motion. Replay also works in the match replay viewer."
 }

@@ -1,5 +1,7 @@
 // 3D follow camera smoothness: samples the camera every animation frame while wizards move and turns
 // pass, and fails on sudden jumps (a frame that moves far more than the motion around it).
+// Also: Top/Angled frame every play area at phone/tablet/desktop sizes, pan bounds, per-player views, replay
+// (wiz-war-8ew.44). SHOTS=<folder> saves screenshots.
 // Usage: BASE=http://localhost:3000 node e2e/camera.mjs
 import { chromium } from 'playwright';
 
@@ -79,7 +81,108 @@ const callsPerFrame = await page.evaluate(
     }),
 );
 if (callsPerFrame > DRAW_CALL_BUDGET) errors.push(`draw calls per frame ${callsPerFrame} > budget ${DRAW_CALL_BUDGET}`);
-const result = { frames: samples.length, callsPerFrame, maxStepUnits: Math.max(0, ...jumps.map((j) => j.dist)), jumps: jumps.slice(0, 10), errors };
+// --- framing, pan, per-player views and replay (wiz-war-8ew.44) ---
+const SHOTS = process.env.SHOTS; // a folder for screenshots, e.g. the art share's review/camera
+const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
+// a counter-spell prompt may cover the board: click the camera controls directly
+const press = (loc) => loc.evaluate((el) => el.click());
+// the view change commits a frame or two after the click (slow under software GL): give it a moment first
+const settle = () => page.waitForTimeout(1000).then(() => page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 60000 })).then(() => page.waitForTimeout(300), () => {});
+// project points into the canvas: NDC within [-1, 1] is on screen
+const offscreen = (pts) =>
+  page.evaluate((pts) => {
+    const { camera } = window.__wizwar3d;
+    camera.updateMatrixWorld();
+    const V = camera.position.constructor;
+    // the hand of cards fans over the bottom of the board: count what it covers as hidden
+    const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+    const tops = [...document.querySelectorAll('.view3d .hand-row .card')]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.right > c.left && r.left < c.right && r.top < c.bottom)
+      .map((r) => r.top);
+    const cover = tops.length ? Math.max(0, c.bottom - Math.max(Math.min(...tops), c.top)) / c.height : 0;
+    const floor = -1 + 2 * Math.min(0.4, cover);
+    return pts.filter((p) => {
+      const v = new V(p[0], p[1], p[2]).project(camera);
+      return Math.abs(v.x) > 1 || v.y > 1 || v.y < floor;
+    });
+  }, pts);
+const cardsIn = () => page.evaluate(() => Object.values(window.__wizwar3d.cam.playAreas()).flat());
+const framing = {};
+for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
+  const [w, h] = size.split('x').map(Number);
+  await page.setViewportSize({ width: w, height: h });
+  await page.waitForTimeout(500);
+  for (const view of ['Top', 'Angled']) {
+    await press(page.getByRole('button', { name: view, exact: true }));
+    await settle();
+    const off = await offscreen(await cardsIn());
+    framing[`${view}@${size}`] = off.length;
+    if (off.length) errors.push(`${view} at ${size}: ${off.length} play-area cards off screen`);
+    await shot(`${view.toLowerCase()}-${size}`);
+  }
+}
+await page.setViewportSize({ width: vw, height: vh });
+await press(page.getByRole('button', { name: 'Angled', exact: true }));
+await settle();
+// pan: Shift+arrows move along the table but never past the bounds
+await page.locator('.board3d canvas').focus().catch(() => {});
+for (let i = 0; i < 40; i++) await page.keyboard.press('Shift+ArrowLeft');
+await page.waitForTimeout(2500);
+const pan = await page.evaluate(() => {
+  const { controls, cam } = window.__wizwar3d;
+  const b = cam.bounds;
+  return { x: controls.target.x, z: controls.target.z, inside: controls.target.x >= b.x0 - 0.01 && controls.target.x <= b.x1 + 0.01 && controls.target.z >= b.z0 - 0.01 && controls.target.z <= b.z1 + 0.01 };
+});
+if (!pan.inside) errors.push(`pan left the bounds: ${JSON.stringify(pan)}`);
+await shot('panned');
+await press(page.getByRole('button', { name: 'Reset view' }));
+await settle();
+// per-player views: the wizard and their play area in frame, announced
+const players = await page.locator('.camera-player').count();
+const perPlayer = [];
+for (let i = 0; i < players; i++) {
+  await page.keyboard.press(String(4 + i));
+  await settle();
+  const info = await page.evaluate(() => {
+    const { cam } = window.__wizwar3d;
+    return { id: cam.mode.id, slots: cam.playAreas()[cam.mode.id], wiz: cam.wizard(cam.mode.id) };
+  });
+  const off = await offscreen([...info.slots, ...(info.wiz ? [info.wiz] : [])]);
+  const said = await page.locator('.camera-bar [aria-live]').textContent();
+  perPlayer.push({ id: info.id, off: off.length, said });
+  if (off.length) errors.push(`player view ${info.id}: ${off.length} points off screen`);
+  if (!said?.startsWith('Camera:')) errors.push(`player view ${info.id} not announced`);
+  await shot(`player-${i + 1}`);
+}
+// replay: starts slow, then returns to the view it left
+await press(page.getByRole('button', { name: 'Angled', exact: true }));
+await settle();
+const before = await page.evaluate(() => window.__wizwar3d.camera.position.toArray());
+await page.evaluate(() => window.__wizwar3d.cam.testReplay());
+// software GL runs at a few frames a second: wait for the slow motion to start rather than a fixed time
+await page.waitForFunction(() => window.__wizwar3d.cam.timeScale() < 1, null, { timeout: 10000 }).catch(() => {});
+const during = await page.evaluate(() => ({ replaying: window.__wizwar3d.cam.replaying, scale: window.__wizwar3d.cam.timeScale() }));
+const banner = await page.locator('.replay-banner').isVisible();
+if (!banner) errors.push('no replay banner');
+await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 8000 }).catch(() => {});
+const away = await page.evaluate((b) => Math.hypot(...window.__wizwar3d.camera.position.toArray().map((v, i) => v - b[i])), before);
+await shot('replay');
+if (!during.replaying || !(during.scale < 1)) errors.push(`replay did not start in slow motion: ${JSON.stringify(during)}`);
+await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => errors.push('replay did not end'));
+await settle();
+const after = await page.evaluate(() => ({ pos: window.__wizwar3d.camera.position.toArray(), scale: window.__wizwar3d.cam.timeScale() }));
+const back = Math.hypot(...after.pos.map((v, i) => v - before[i]));
+// the AI keeps playing, so the view may re-frame a little for new cards; it must be back near where it was
+if (back > Math.max(0.3, away * 0.3) || after.scale !== 1) errors.push(`replay did not return (off by ${back.toFixed(2)}, time scale ${after.scale})`);
+// Skip ends a replay at once
+await page.evaluate(() => window.__wizwar3d.cam.testReplay());
+await page.waitForTimeout(500);
+await press(page.locator('.replay-banner').getByRole('button', { name: 'Skip' }));
+await page.waitForTimeout(300);
+if (await page.evaluate(() => window.__wizwar3d.cam.replaying)) errors.push('Skip did not end the replay');
+
+const result = { framing, pan, perPlayer, replay: { during, away: +away.toFixed(2), back: +back.toFixed(2) }, frames: samples.length, callsPerFrame, maxStepUnits: Math.max(0, ...jumps.map((j) => j.dist)), jumps: jumps.slice(0, 10), errors };
 console.log(JSON.stringify(result));
 await browser.close();
 if (jumps.length || errors.length) process.exit(1);

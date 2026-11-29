@@ -26,6 +26,9 @@
 #   fx-glue.png      4 x 4 frames: a sticky splat landing, spreading and dripping. Straight alpha, nearly white.
 #   fx-wind.png      4 x 4 frames: speed lines and curling gusts sweeping across (loops). Additive.
 #   fx-door.png      4 x 4 frames: an arched doorway gathering out of sparks, filling with light, flaring. Additive.
+#   fx-pain-orb / fx-mallet / fx-fly .raw.glb  Globe of Pain's thorned orb, Ka-Bong!'s mallet, Disease's flies.
+#   fx-slash.png     4 x 4 frames: a sword's crescent slash sweeping across (Wizardblade). Additive.
+#   fx-foam.png      one tileable 512 px image of foam and ripple lines on water (scrolled over Flood).
 import math
 import random
 
@@ -490,64 +493,295 @@ def fog():
 
 
 def wave():
-    """fx-wave: a wave of water rolling in, seen from the side: a crest heaves up, curls over and crashes into
-    foam that spreads and sinks. Nearly white and lit, straight alpha: tinted blue for Flood."""
+    """fx-wave: a breaking wave seen side on (turned a little toward the camera): the water heaves up into a crest,
+    the lip pitches forward and curls over, plunges in a burst of spray, and collapses into a spreading band of
+    foam. Nearly white and lit, straight alpha: tinted blue for Flood. The crest is rebuilt every frame from a
+    curling profile, so the curl reads clearly."""
     g["clear_scene"]()
     sc = g["setup_render"]()
-    g["tilt_camera"](22)
+    g["tilt_camera"](12)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 4.0
-    sun.rotation_euler = (math.radians(40), math.radians(-30), 0)
+    sun.rotation_euler = (math.radians(45), math.radians(-35), 0)
     sc.collection.objects.link(sun)
+    fill = bpy.data.objects.new("fill", bpy.data.lights.new("fill", "SUN"))
+    fill.data.energy = 1.5
+    fill.rotation_euler = (math.radians(-110), 0, 0)
+    sc.collection.objects.link(fill)
     frames = g["FRAMES"]
-    floor = -0.6
-    # the crest's cross-section: up the face, over the lip and curling down in front (in the YZ plane)
-    prof = [(0.35, 0.0), (0.22, 0.25), (0.08, 0.55), (-0.08, 0.75), (-0.25, 0.8), (-0.38, 0.7), (-0.42, 0.55), (-0.36, 0.45)]
+    floor = -0.55
+    rnd = random.Random(51)
+    mat, d = g["splash_material"]("crest")
+    d.outputs[0].default_value = 1.0
+    fmat, fd = g["splash_material"]("foam")
+    drop_mat, drop_d = g["plain_material"]("spray", "#eef8fd", 0.35)
+    tex = bpy.data.textures.new("crest-noise", "CLOUDS")
+    tex.noise_scale = 0.1
+    tex.noise_depth = 3
+    flow = bpy.data.objects.new("crest-flow", None)
+    sc.collection.objects.link(flow)
+
+    def profile(p):
+        """(x, z) points of the wave's cross-section at phase p (0..1), back foot to the tip of the lip."""
+        rise = math.sin(math.pi * min(1.0, p * 1.5) / 2)
+        fall = 1 - smooth01((p - 0.7) / 0.3)
+        H = 0.95 * rise * (0.25 + 0.75 * fall)
+        curl = smooth01((p - 0.25) / 0.45)
+        r = 0.26 * H + 0.02
+        pts = [(-1.0, 0.0), (-0.55, 0.25 * H), (-0.2, 0.7 * H), (0.0, H)]
+        cx, cz = 0.05 + 0.25 * curl, H - r
+        n = 10
+        for k in range(1, n + 1):
+            a = math.pi / 2 - (math.pi * 1.35 * curl + 0.2) * k / n
+            pts.append((cx + r * math.cos(a) + 0.12 * curl * k / n, cz + r * math.sin(a) + 0.04))
+        return pts, H, curl
+
+    def smooth01(x):
+        x = min(1.0, max(0.0, x))
+        return x * x * (3 - 2 * x)
+
+    g["smooth01"] = smooth01
+    crest = None
+    drops = []
+    for k in range(18):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rnd.uniform(0.025, 0.05))
+        me = bpy.data.meshes.new(f"spray-{k}")
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(drop_mat)
+        ob = bpy.data.objects.new(f"spray-{k}", me)
+        sc.collection.objects.link(ob)
+        drops.append((ob, rnd.uniform(-0.8, 0.8), rnd.uniform(0.6, 1.6), rnd.uniform(0.3, 1.0)))
+    foam = g["noisy_blob"]("foam", (0.3, 0, floor), 0.2, 41)
+    foam.data.materials.append(fmat)
+    body, dr = [], []
+    for f in range(frames):
+        p = 0.08 + 0.92 * f / (frames - 1)
+        pts, H, curl = profile(p)
+        if crest:
+            bpy.data.objects.remove(crest, do_unlink=True)
+        bm = bmesh.new()
+        ny = 30
+        rows = []
+        for j in range(ny):
+            y = -0.95 + 1.9 * j / (ny - 1)
+            h = 1 - abs(y) ** 3 * 0.5
+            lag = 0.08 * math.sin(2.2 * y + 1)  # the wave breaks a little unevenly along its length
+            rows.append([bm.verts.new((x + lag, y, floor + z * h)) for x, z in pts])
+        for r0, r1 in zip(rows, rows[1:]):
+            for i in range(len(pts) - 1):
+                bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
+        me = bpy.data.meshes.new("crest")
+        bm.to_mesh(me)
+        bm.free()
+        for poly in me.polygons:
+            poly.use_smooth = True
+        me.materials.append(mat)
+        crest = bpy.data.objects.new("crest", me)
+        sc.collection.objects.link(crest)
+        crest.rotation_euler = (0, 0, math.radians(-25))
+        sol = crest.modifiers.new("thick", "SOLIDIFY")
+        sol.thickness = 0.07
+        mod = crest.modifiers.new("churn", "DISPLACE")
+        mod.texture = tex
+        mod.texture_coords = "OBJECT"
+        mod.texture_coords_object = flow
+        mod.strength = 0.1 + 0.08 * curl
+        flow.location = (f * 0.07, 0, -f * 0.05)
+        d.outputs[0].default_value = 1.0 if p < 0.85 else max(0.0, 1 - (p - 0.85) / 0.15)
+        # spray: thrown up and forward off the lip as it pitches and plunges
+        for ob, y, sp, up in drops:
+            u = max(0.0, (p - 0.45) / 0.55)
+            ob.hide_render = u <= 0 or u >= 0.95
+            lip = pts[-1]
+            ob.location = (lip[0] + sp * u * 0.6, y * 0.8, floor + max(0.0, lip[1] * 0.6 + up * u - 1.6 * u * u))
+            ob.rotation_euler = (0, 0, math.radians(-25))
+        drop_d.outputs[0].default_value = 1.0 if p < 0.9 else 0.4
+        # foam: a churning band at the foot, spreading out as the wave collapses
+        k = smooth01((p - 0.55) / 0.45)
+        foam.scale = (1 + 4 * k, 4.5, 0.2 + 0.9 * k)
+        foam.location = (0.3 + 0.4 * k, 0, floor)
+        fd.outputs[0].default_value = 0.15 + 0.85 * k if p < 0.95 else 0.6
+        for hide, shown, out, tag in (([o for o, *_ in drops], [crest, foam], body, "b"), ([crest, foam], [o for o, *_ in drops if True], dr, "d")):
+            saved = {o: o.hide_render for o in hide + shown}
+            for o in hide:
+                o.hide_render = True
+            sc.render.filepath = f"{g['TMP']}/wave-{tag}-{f + 1:02d}.png"
+            bpy.ops.render.render(write_still=True)
+            out.append(sc.render.filepath)
+            for o, v in saved.items():
+                o.hide_render = v
+    return g["two_pass_sheet"](body, dr, "fx-wave", radius=3)
+
+
+def pain_orb():
+    """fx-pain-orb: Globe of Pain's projectile: a crackling golden sphere bristling with red-gold thorns (~0.2
+    across), origin at its centre."""
+    g["clear_scene"]()
+    core = g["material"]("fx-orb-core", "#ffcf5a", 3.0, rough=0.3)
+    thorn = g["material"]("fx-orb-thorn", "#ff5a3a", 1.6, rough=0.4)
     bm = bmesh.new()
-    nx = 40
-    rows = []
-    for i in range(nx):
-        x = -1.0 + 2.0 * i / (nx - 1)
-        h = 1 - abs(x) ** 2 * 0.6  # lower toward the ends
-        rows.append([bm.verts.new((x, y * h, z * h)) for y, z in prof])
-    for r0, r1 in zip(rows, rows[1:]):
-        for j in range(len(prof) - 1):
-            bm.faces.new((r0[j], r1[j], r1[j + 1], r0[j + 1]))
-    me = bpy.data.meshes.new("crest")
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.065)
+    for f in bm.faces:
+        f.material_index = 0
+    # thorns on the vertices of an icosahedron and its face centres
+    dirs = []
+    ico = bmesh.new()
+    bmesh.ops.create_icosphere(ico, subdivisions=1, radius=1)
+    dirs = [v.co.normalized() for v in ico.verts]
+    ico.free()
+    rnd = random.Random(61)
+    for dvec in dirs:
+        t = dvec.orthogonal().normalized()
+        b = dvec.cross(t)
+        base = [bm.verts.new(dvec * 0.058 + (t * math.cos(a) + b * math.sin(a)) * 0.016) for a in (0, TAU / 3, 2 * TAU / 3)]
+        tip = bm.verts.new(dvec * (0.1 + rnd.uniform(0, 0.03)) + t * 0.01)
+        for i in range(3):
+            bm.faces.new((base[i], base[(i + 1) % 3], tip)).material_index = 1
+    return g["export"]("fx-pain-orb", bm, [core, thorn])
+
+
+def mallet():
+    """fx-mallet: Ka-Bong!'s mallet: a wooden handle (~0.22 long, along Y) with a fat brass-banded head at +Y;
+    origin at the grip end, so it swings about the hand."""
+    g["clear_scene"]()
+    wood = g["material"]("fx-mallet-wood", "#a8743e", 0.05, rough=0.8)
+    brass = g["material"]("fx-mallet-brass", "#e0b450", 0.2, rough=0.35)
+    bm = bmesh.new()
+    seg = 10
+
+    def cyl(r0, r1, y0, y1, axis, idx, c=(0, 0, 0)):
+        rings = []
+        for rr, yy in ((r0, y0), (r1, y1)):
+            ring = []
+            for i in range(seg):
+                a = TAU * i / seg
+                u, v = rr * math.cos(a), rr * math.sin(a)
+                pt = (c[0] + u, c[1] + yy, c[2] + v) if axis == "y" else (c[0] + yy, c[1] + u, c[2] + v)
+                ring.append(bm.verts.new(pt))
+            rings.append(ring)
+        for i in range(seg):
+            bm.faces.new((rings[0][i], rings[0][(i + 1) % seg], rings[1][(i + 1) % seg], rings[1][i])).material_index = idx
+        bm.faces.new(rings[0][::-1]).material_index = idx
+        bm.faces.new(rings[1]).material_index = idx
+
+    cyl(0.011, 0.013, 0.0, 0.2, "y", 0)
+    cyl(0.045, 0.045, -0.06, 0.06, "x", 0, (0, 0.22, 0))
+    cyl(0.048, 0.048, -0.065, -0.045, "x", 1, (0, 0.22, 0))
+    cyl(0.048, 0.048, 0.045, 0.065, "x", 1, (0, 0.22, 0))
+    return g["export"]("fx-mallet", bm, [wood, brass])
+
+
+def fly():
+    """fx-fly: a tiny buzzing fly (~0.03 long, along Y): a dark body and two glassy wings."""
+    g["clear_scene"]()
+    body = g["material"]("fx-fly-body", "#1d1a14", 0.0, rough=0.6)
+    wing = g["material"]("fx-fly-wing", "#cfd8c8", 0.3, alpha=0.5, rough=0.2)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.009)
+    for v in bm.verts:
+        v.co.y *= 1.6
+    for side in (-1, 1):
+        a = bm.verts.new((0.002 * side, 0.002, 0.006))
+        b = bm.verts.new((0.016 * side, -0.004, 0.009))
+        c = bm.verts.new((0.012 * side, -0.012, 0.007))
+        bm.faces.new((a, b, c) if side > 0 else (a, c, b)).material_index = 1
+    return g["export"]("fx-fly", bm, [body, wing])
+
+
+def slash():
+    """fx-slash: a sword's slash: a bright crescent sweeping across, its trail thinning and fading. Additive."""
+    frames = g["FRAMES"]
+    paths = []
+    for f in range(frames):
+        g["clear_scene"]()
+        for c in list(bpy.data.curves):
+            if c.users == 0:
+                bpy.data.curves.remove(c)
+        sc = g["setup_render"]()
+        u = f / (frames - 1)
+        head = min(1.0, u / 0.45)
+        tail = max(0.0, (u - 0.25) / 0.75)
+        fade = 1.0 if u < 0.6 else max(0.0, 1 - (u - 0.6) / 0.4)
+        core, _ = g["glow_material"]("sl-core", "#ffffff", 6.0 * fade, 1.0)
+        halo, _ = g["glow_material"]("sl-halo", "#e8f2ff", 2.2 * fade, 0.5)
+        a0 = math.radians(200) - math.radians(220) * tail
+        a1 = math.radians(200) - math.radians(220) * head
+        if a0 - a1 > 0.02:
+            pts = [polar(0.85 - 0.08 * math.sin(math.pi * i / 39), a0 + (a1 - a0) * i / 39) for i in range(40)]
+            g["tube"]("slash", pts, 0.035, core, taper=True)
+            g["tube"]("slash-h", pts, 0.09, halo, taper=True)
+        sc.render.filepath = f"{g['TMP']}/slash-{f + 1:02d}.png"
+        bpy.ops.render.render(write_still=True)
+        paths.append(sc.render.filepath)
+    return glow_sheet(paths, "fx-slash", radius=1, bloom=0.7)
+
+
+def foam():
+    """fx-foam: a tileable sheet of churning foam and ripple lines on water (one 512 px image, not a flipbook),
+    nearly white with straight alpha; the client scrolls two copies of it across the flood."""
+    g["clear_scene"]()
+    sc = g["setup_render"]()
+    sc.render.resolution_x = sc.render.resolution_y = 512
+    sc.camera.data.ortho_scale = 2.0
+    m = bpy.data.materials.new("foam-lines")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.feature = "DISTANCE_TO_EDGE"
+    vor.inputs["Scale"].default_value = 5.0
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 3.0
+    nz.inputs["Detail"].default_value = 6.0
+    warp = nt.nodes.new("ShaderNodeVectorMath")
+    warp.operation = "ADD"
+    sc_ = nt.nodes.new("ShaderNodeVectorMath")
+    sc_.operation = "SCALE"
+    sc_.inputs["Scale"].default_value = 0.35
+    nt.links.new(nz.outputs["Color"], sc_.inputs[0])
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    nt.links.new(tc.outputs["Object"], warp.inputs[0])
+    nt.links.new(sc_.outputs[0], warp.inputs[1])
+    nt.links.new(warp.outputs[0], vor.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = 0.0
+    ramp.inputs["From Max"].default_value = 0.06
+    ramp.inputs["To Min"].default_value = 1.0
+    ramp.inputs["To Max"].default_value = 0.0
+    nt.links.new(vor.outputs["Distance"], ramp.inputs["Value"])
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(ramp.outputs["Result"], em.inputs["Strength"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(ramp.outputs["Result"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    if hasattr(m, "surface_render_method"):
+        m.surface_render_method = "BLENDED"
+    bm = bmesh.new()
+    bm.faces.new([bm.verts.new(v) for v in ((-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1))])
+    me = bpy.data.meshes.new("foam-plane")
     bm.to_mesh(me)
     bm.free()
-    for p in me.polygons:
-        p.use_smooth = True
-    mat, d = g["splash_material"]("crest")
-    me.materials.append(mat)
-    crest = bpy.data.objects.new("crest", me)
-    sc.collection.objects.link(crest)
-    sol = crest.modifiers.new("thick", "SOLIDIFY")
-    sol.thickness = 0.06
-    tex = bpy.data.textures.new("crest-noise", "CLOUDS")
-    tex.noise_scale = 0.12
-    tex.noise_depth = 3
-    mod = crest.modifiers.new("churn", "DISPLACE")
-    mod.texture = tex
-    mod.strength = 0.16
-    for fr, sz, rot, z in ((1, 0.15, 0.0, floor), (4, 0.7, -0.1, floor), (7, 1.0, -0.35, floor), (10, 0.85, -0.9, floor - 0.05), (13, 0.5, -1.3, floor - 0.1), (frames, 0.2, -1.5, floor - 0.15)):
-        crest.scale = (1, 1, sz)
-        # turned three-quarters to the camera, so the curl of the lip shows
-        crest.rotation_euler = (rot, 0, math.radians(-35))
-        crest.location = (0, 0, z)
-        crest.keyframe_insert("scale", frame=fr)
-        crest.keyframe_insert("rotation_euler", frame=fr)
-        crest.keyframe_insert("location", frame=fr)
-    g["key_value"](d, [(1, 0.0), (3, 1.0), (10, 1.0), (14, 0.5), (frames, 0.0)])
-    # foam: a churning band along the foot that grows as the crest breaks
-    fmat, fd = g["splash_material"]("foam")
-    foam = g["noisy_blob"]("foam", (0, -0.2, floor), 0.2, 41)
-    foam.data.materials.append(fmat)
-    for fr, sx, sz in ((1, 0.5, 0.2), (8, 3.5, 0.5), (12, 4.8, 1.0), (frames, 5.2, 0.6)):
-        foam.scale = (sx, 1.4, sz)
-        foam.keyframe_insert("scale", frame=fr)
-    g["key_value"](fd, [(1, 0.0), (6, 0.2), (10, 0.9), (13, 0.7), (frames, 0.0)])
-    return g["sheet"](g["render_frames"]("wave"), "fx-wave", premultiply=False, radius=3)
+    me.materials.append(m)
+    sc.collection.objects.link(bpy.data.objects.new("foam-plane", me))
+    sc.render.filepath = f"{g['TMP']}/foam.png"
+    bpy.ops.render.render(write_still=True)
+    np_ = g["np"]
+    a = g["kuwahara"](g["load_rgba"](sc.render.filepath), 2)
+    # tile it: cross-fade with copies shifted by half in each direction
+    n = a.shape[0]
+    x = np_.arange(n) / (n - 1)
+    w = 1 - np_.abs(2 * x - 1)
+    a = a * w[None, :, None] + np_.roll(a, n // 2, 1) * (1 - w[None, :, None])
+    a = a * w[:, None, None] + np_.roll(a, n // 2, 0) * (1 - w[:, None, None])
+    a[..., :3] = 1.0
+    return g["save_png"](a.astype(np_.float32), "fx-foam")
 
 
 def rocks():
@@ -922,6 +1156,7 @@ def door():
 
 
 STEPS_S = {"runes": runes, "hex": hexes, "shatter": shatter, "shard": shard, "vortex": vortex, "fog": fog, "wave": wave, "rocks": rocks,
-           "coin": coin, "feather": feather, "link": chain_link, "ghost": ghost, "vines": vines, "gravity": gravity, "glue": glue, "wind": wind, "door": door}
+           "coin": coin, "feather": feather, "link": chain_link, "ghost": ghost, "vines": vines, "gravity": gravity, "glue": glue, "wind": wind, "door": door,
+           "orb": pain_orb, "mallet": mallet, "fly": fly, "slash": slash, "foam": foam}
 ONLY_S = g.get("ONLY_S")
 result = {k: fn() for k, fn in STEPS_S.items() if not ONLY_S or k in ONLY_S}

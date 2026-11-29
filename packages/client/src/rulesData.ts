@@ -4,7 +4,7 @@ import type { LibSection } from './libraryData';
 import { label, t, traitName } from './i18n';
 import en from '../../../data/locales/en.json';
 
-export type RulesSection = 'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards';
+export type RulesSection = 'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d';
 
 export interface RulesSectionDef {
   id: RulesSection;
@@ -26,6 +26,7 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'treasures', paragraphs: 3, see: ['overview', 'optional'], library: [{ section: 'objects', id: 'treasure' }] },
   { id: 'optional', paragraphs: 6, see: ['treasures', 'durations'], library: [] },
   { id: 'cards', paragraphs: 1, see: ['spells', 'energy'], library: [{ section: 'cards', id: 'elemental-fireball' }] },
+  { id: 'board3d', paragraphs: 3, see: ['attacks', 'durations'], library: [] },
 ];
 
 export const CARD_TYPES = ['attack', 'counter', 'neutral', 'item', 'energy'] as const;

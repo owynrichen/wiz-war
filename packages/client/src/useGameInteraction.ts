@@ -95,7 +95,8 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      const d = KEY_DIRS[e.key];
+      // Shift + arrows / WASD pan the 3D camera
+      const d = e.shiftKey || e.ctrlKey || e.metaKey || e.altKey ? undefined : KEY_DIRS[e.key];
       if (d && actions.some((a) => a.action.type === 'move' && a.action.dir === d)) {
         e.preventDefault();
         act({ type: 'move', dir: d });

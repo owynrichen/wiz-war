@@ -11,6 +11,8 @@ import { cardName, cardRulesText, engineText, formatList, msgText, t } from './i
 import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
 
+import { focusPlayer } from './cameraBus';
+
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
 
@@ -333,6 +335,11 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                       {p.name}
                       {p.id === me && t('game.you')}
                     </strong>
+                    {use3D && (
+                      <button className="chip small camera-show" onClick={() => focusPlayer(p.id)} aria-label={t('camera.showPlayer', { name: p.name })} title={t('camera.showPlayer', { name: p.name })}>
+                        {t('camera.show')}
+                      </button>
+                    )}
                     <span title={t('game.vp')}>★ {p.vp}</span>
                   </div>
                   <div className="small muted">

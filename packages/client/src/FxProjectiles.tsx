@@ -8,7 +8,7 @@ import { useGLTF } from '@react-three/drei';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useSheet, type Sheet } from './Fx3D';
+import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useFxGeometries, useSheet, type Sheet } from './Fx3D';
 import type { ProjectileEffect } from './fxArt';
 
 type Vec = [number, number, number];
@@ -228,11 +228,19 @@ export class Ribbon {
     const n = this.segs;
     let along = 0;
     let prev = path(u0);
+    let prevSide: THREE.Vector3 | null = null;
     for (let i = 0; i <= n; i++) {
       const u = u0 + ((u1 - u0) * i) / n;
       const p = path(u);
       const tangent = path(Math.min(1, u + 0.01)).sub(path(Math.max(0, u - 0.01))).normalize();
       const side = new THREE.Vector3().crossVectors(tangent, camera.position.clone().sub(p)).normalize();
+      // keep the ribbon's edge from flipping where the path turns toward the camera (a coil): that pinches it
+      // into a point. Hold the side it had, easing toward the camera-facing one.
+      if (prevSide) {
+        if (side.dot(prevSide) < 0) side.negate();
+        side.lerp(prevSide, 0.5).normalize();
+      }
+      prevSide = side;
       // a little narrower where it leaves the hand, fuller where it lands
       const w = width * (shape ? shape(u) : 0.55 + 0.45 * Math.min(1, (u - u0) / 0.3));
       along += p.distanceTo(prev);
@@ -625,6 +633,156 @@ function MentalForce({ from, to, done }: { from: Vec; to: Vec; done: () => void 
   );
 }
 
+// ---------------------------------------------------------------------------------------- Globe of Pain
+
+const PAIN = '#ff5a3a';
+const PAIN_GOLD = '#ffcf5a';
+
+/** A thorned orb built in code, for when the painted one (fx-pain-orb) has no art yet. */
+function useOrbStandIn() {
+  return useMemo(() => {
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.065, 2), new THREE.MeshBasicMaterial({ color: PAIN_GOLD, toneMapped: false }));
+    g.add(core);
+    const thorn = new THREE.ConeGeometry(0.014, 0.05, 4).translate(0, 0.075, 0);
+    const mat = new THREE.MeshBasicMaterial({ color: PAIN, toneMapped: false });
+    const dirs = new THREE.IcosahedronGeometry(1, 1).getAttribute('position');
+    const seen = new Set<string>();
+    for (let i = 0; i < dirs.count; i++) {
+      const d = new THREE.Vector3().fromBufferAttribute(dirs, i).normalize();
+      const key = d.toArray().map((x) => x.toFixed(2)).join();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const m = new THREE.Mesh(thorn, mat);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+      g.add(m);
+    }
+    return g;
+  }, []);
+}
+function OrbArt() {
+  return <primitive object={useCore('fx-pain-orb')} />;
+}
+function OrbStandIn() {
+  return <primitive object={useOrbStandIn()} />;
+}
+
+/** The thorny shards a Globe of Pain bursts into: one instanced draw, thrown out and falling. */
+function useThornBurst(n: number) {
+  const [shard] = useFxGeometries('fx-shard');
+  const mesh = useMemo(() => {
+    const m = new THREE.InstancedMesh(shard, new THREE.MeshBasicMaterial({ color: PAIN_GOLD, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }), n);
+    m.frustumCulled = false;
+    m.visible = false;
+    return m;
+  }, [shard, n]);
+  useEffect(() => () => (mesh.material as THREE.Material).dispose(), [mesh]);
+  const vel = useMemo(() => Array.from({ length: n }, () => randomDir().multiplyScalar(rand(1.2, 2.6)).add(new THREE.Vector3(0, 0.8, 0))), [n]);
+  const spin = useMemo(() => Array.from({ length: n }, () => randomDir()), [n]);
+  const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), m: new THREE.Matrix4() }), []);
+  /** Places the shards `k` seconds after the burst at `at`. */
+  const place = (at: THREE.Vector3, k: number) => {
+    mesh.visible = k >= 0 && k < 0.9;
+    if (!mesh.visible) return;
+    for (let i = 0; i < n; i++) {
+      tmp.p.copy(at).addScaledVector(vel[i], k).add(new THREE.Vector3(0, -3 * k * k, 0));
+      tmp.p.y = Math.max(0.02, tmp.p.y);
+      tmp.q.setFromAxisAngle(spin[i], k * 14 + i);
+      tmp.s.setScalar(1.6 * (1 - k / 0.9));
+      mesh.setMatrixAt(i, tmp.m.compose(tmp.p, tmp.q, tmp.s));
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    (mesh.material as THREE.MeshBasicMaterial).opacity = 1 - k / 0.9;
+  };
+  return { mesh, place };
+}
+
+/**
+ * Globe of Pain: a crackling golden sphere bristling with thorns gathers in the caster's hand, is launched and
+ * rolls through the air to the target, spinning and spitting sparks, then bursts into thorny shards with a red
+ * flash of pain, a shockwave and a shake.
+ */
+function GlobeOfPain({ from, to, done }: { from: Vec; to: Vec; done: () => void }) {
+  const boltSheet = useSheet('fx-lightning', 16);
+  const wave = useSheet('fx-shockwave', 16);
+  const shatter = useSheet('fx-shatter', 16);
+  const camera = useThree((st) => st.camera);
+  const sprites = useSprites();
+  const crackles = useMemo(() => [new BoltStrip(boltSheet, PAIN_GOLD, 0.12), new BoltStrip(boltSheet, PAIN, 0.1)], [boltSheet]);
+  useEffect(() => () => crackles.forEach((b) => b.dispose()), [crackles]);
+  const burst = useThornBurst(low() ? 10 : 22);
+  const orb = useRef<THREE.Group>(null);
+  const f = useFlight(from, to, { charge: 0.35, speed: 5, min: 0.35, max: 0.8, arc: 0.12, arcMax: 0.5 });
+  const s = useRef({ t: 0, last: 0, flick: 0, impact: false, hitAt: 0 });
+  const end = useEnd('globe-of-pain', done);
+  const hasArt = !!fxUrl('fx-pain-orb');
+  useFrame((_, d) => {
+    const dt = step(d);
+    const st = s.current;
+    st.t += dt;
+    sprites.update(dt);
+    const g = orb.current;
+    // 1. it gathers in the hand, growing, sparks drawn in to it
+    const u = (st.t - f.CHARGE) / Math.max(f.TRAVEL, 1e-3);
+    const flying = u >= 0 && u < 1 && f.TRAVEL > 0;
+    const pos = st.t < f.CHARGE ? f.a.clone().add(new THREE.Vector3(0, 0.08, 0)) : flying ? f.at(u) : f.b.clone();
+    if (st.t < f.CHARGE && st.t - st.last > 0.04) {
+      st.last = st.t;
+      const off = randomDir().multiplyScalar(0.25);
+      sprites.add(glow('white'), { at: pos.clone().add(off), vel: off.multiplyScalar(-3), size: [0.05, 0.01], life: 0.1, additive: true, color: PAIN_GOLD });
+    }
+    if (g) {
+      g.visible = !st.impact && !reducedMotion;
+      g.position.copy(pos);
+      const grow = st.t < f.CHARGE ? st.t / f.CHARGE : 1;
+      g.scale.setScalar(grow * (1 + 0.08 * Math.sin(st.t * 50)));
+      g.rotation.x += dt * 9;
+      g.rotation.y += dt * 6;
+    }
+    // crackles of pain arcing over its surface
+    if (!reducedMotion && st.t - st.flick > 0.05) {
+      st.flick = st.t;
+      crackles.forEach((b) => b.flick());
+    }
+    crackles.forEach((b, i) => {
+      const a = pos.clone().add(randomDir().multiplyScalar(0.07));
+      const c = pos.clone().add(randomDir().multiplyScalar(0.11 + i * 0.03));
+      b.place(a, c, camera, !st.impact && !reducedMotion && (flying || st.t < f.CHARGE) ? 0.9 : 0);
+    });
+    // 2. in flight: a trail of hot sparks and a few thorns shed
+    if (flying && st.t - st.last > (low() ? 0.05 : 0.025)) {
+      st.last = st.t;
+      sprites.add(glow('white'), { at: pos.clone().add(randomDir().multiplyScalar(0.05)), vel: randomDir().multiplyScalar(0.3), drag: 1.5, size: [0.09, 0.02], life: rand(0.2, 0.4), additive: true, color: Math.random() < 0.5 ? PAIN : PAIN_GOLD });
+    }
+    // 3. impact
+    if (!st.impact && st.t >= f.CHARGE + f.TRAVEL) {
+      st.impact = true;
+      st.hitAt = st.t;
+      moment('globe-of-pain', 'impact');
+      sprites.add(shatter, { at: f.b.clone(), size: [0.5, 1.4], life: 0.55, additive: true, color: PAIN_GOLD });
+      sprites.add(wave, { at: f.b.clone(), size: [0.3, 1.5], life: 0.5, additive: true, color: PAIN });
+      sprites.add(glow('white'), { at: f.b.clone(), size: [0.9, 0.3], life: 0.35, additive: true, color: PAIN });
+      spray(sprites, f.b, low() ? 8 : 20, { color: PAIN_GOLD, speed: [1.2, 2.8], gravity: 4, size: [0.06, 0.015], life: [0.3, 0.6], white: true });
+      flash(f.b, PAIN, 16, 0.45);
+      shake(0.08, 0.35);
+    }
+    burst.place(f.b, st.impact ? st.t - st.hitAt : -1);
+    end(st.impact && st.t >= st.hitAt + 1 && sprites.empty);
+  });
+  return (
+    <group>
+      <primitive object={sprites.group} />
+      <primitive object={burst.mesh} />
+      {crackles.map((b, i) => (
+        <primitive key={i} object={b.mesh} />
+      ))}
+      <group ref={orb} visible={false}>
+        {hasArt ? <OrbArt /> : <OrbStandIn />}
+      </group>
+    </group>
+  );
+}
+
 const VIEWS: Record<ProjectileEffect, (p: { from: Vec; to: Vec; done: () => void }) => React.JSX.Element> = {
   waterbolt: Waterbolt,
   'fire-darts': FireDarts,
@@ -632,6 +790,7 @@ const VIEWS: Record<ProjectileEffect, (p: { from: Vec; to: Vec; done: () => void
   zot: Zot,
   'mental-force': MentalForce,
   'acid-bath': AcidBath,
+  'globe-of-pain': GlobeOfPain,
 };
 
 /** Plays one projectile effect (mount inside Suspense: it loads its flipbooks and meshes). */

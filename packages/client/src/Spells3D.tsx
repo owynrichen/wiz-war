@@ -1,11 +1,11 @@
 // Spell visuals for the 3D board (wiz-war-8ew.7): lasting effects drawn from game state (fog, flood,
 // dust clouds, walls of fire) and one-shot bursts for spells that reshape the board (walls of earth,
 // created and destroyed walls). All respect prefers-reduced-motion: shown, but still.
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useLoader } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
-import { fxUrl, useFxGeometries, useSheet } from './Fx3D';
+import { fxQuality, fxUrl, useFxGeometries, useSheet } from './Fx3D';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -175,23 +175,230 @@ function PaintedFog({ banks, width }: { banks: Bank[]; width: number }) {
   );
 }
 
-/** Flood: a sheet of water over the board that rises in when cast and ripples. */
-function Flood({ width, height }: { width: number; height: number }) {
-  const ref = useRef<THREE.Mesh>(null);
+/** Foam and ripple lines on water, drawn once on a canvas (white, alpha), until fx-foam has art. Tiles. */
+let foamTex: THREE.Texture | null = null;
+function canvasFoam() {
+  if (foamTex) return foamTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  let seed = 11;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  g.strokeStyle = 'rgba(255,255,255,0.8)';
+  g.lineCap = 'round';
+  // wavy ripple lines, drawn three times over (shifted a tile) so the edges wrap
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * 256;
+    const y = rnd() * 256;
+    const len = 30 + rnd() * 60;
+    g.lineWidth = 1 + rnd() * 2.5;
+    for (const [dx, dy] of [[0, 0], [-256, 0], [0, -256], [-256, -256], [256, 0], [0, 256]]) {
+      g.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const px = x + dx + (k / 12) * len;
+        const py = y + dy + Math.sin(k * 0.9 + i) * 4;
+        if (k) g.lineTo(px, py);
+        else g.moveTo(px, py);
+      }
+      g.stroke();
+    }
+  }
+  g.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let i = 0; i < 120; i++) {
+    g.beginPath();
+    g.arc(rnd() * 256, rnd() * 256, 0.8 + rnd() * 2, 0, Math.PI * 2);
+    g.fill();
+  }
+  foamTex = new THREE.CanvasTexture(c);
+  foamTex.wrapS = foamTex.wrapT = THREE.RepeatWrapping;
+  return foamTex;
+}
+
+/** Flood: water rises in over the board: a deep surface with two layers of foam and ripples drifting across it
+ * (fx-foam once it has art), rows of painted wave crests (fx-wave) rolling across and breaking, and foam
+ * lapping in rings round every wizard and piece standing in it. */
+export function Flood({ width, height, x0 = 0, z0 = 0, pieces = [], walls = [] }: { width: number; height: number; x0?: number; z0?: number; pieces?: [number, number][]; walls?: Wall[] }) {
+  return fxUrl('fx-foam') ? (
+    <Suspense fallback={<FloodWater width={width} height={height} x0={x0} z0={z0} pieces={pieces} walls={walls} foam={canvasFoam()} />}>
+      <PaintedFoamFlood width={width} height={height} x0={x0} z0={z0} pieces={pieces} walls={walls} />
+    </Suspense>
+  ) : (
+    <FloodWater width={width} height={height} x0={x0} z0={z0} pieces={pieces} walls={walls} foam={canvasFoam()} />
+  );
+}
+function PaintedFoamFlood(p: { width: number; height: number; x0: number; z0: number; pieces: [number, number][]; walls: Wall[] }) {
+  const tex = useLoader(THREE.TextureLoader, fxUrl('fx-foam')!);
+  useMemo(() => {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  }, [tex]);
+  return <FloodWater {...p} foam={tex} />;
+}
+function FloodWater({ width, height, x0, z0, pieces, walls, foam }: { width: number; height: number; x0: number; z0: number; pieces: [number, number][]; walls: Wall[]; foam: THREE.Texture }) {
+  const water = useRef<THREE.Mesh>(null);
   const level = useRef(reducedMotion ? 1 : 0);
+  const foams = useMemo(
+    () =>
+      [0.55, 0.35].map((o, i) => {
+        const map = foam.clone();
+        map.wrapS = map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(width / (1.6 + i), height / (1.6 + i));
+        map.needsUpdate = true;
+        return new THREE.MeshBasicMaterial({ map, color: '#e8f6ff', transparent: true, opacity: o, depthWrite: false });
+      }),
+    [foam, width, height],
+  );
+  const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ map: foam, color: '#f2fbff', transparent: true, opacity: 0.7, depthWrite: false }), [foam]);
+  useEffect(
+    () => () => {
+      foams.forEach((m) => (m.map?.dispose(), m.dispose()));
+      ringMat.dispose();
+    },
+    [foams, ringMat],
+  );
+  const rings = useRef<THREE.Group>(null);
   useFrame(({ clock }, dt) => {
-    const m = ref.current;
-    if (!m) return;
     level.current = Math.min(1, level.current + dt / 1.5);
-    m.position.y = 0.01 + level.current * 0.07 + (reducedMotion ? 0 : Math.sin(clock.elapsedTime * 1.5) * 0.005);
-    (m.material as THREE.MeshStandardMaterial).opacity = 0.2 + level.current * 0.25;
+    const t = reducedMotion ? 0 : clock.elapsedTime;
+    const y = 0.01 + level.current * 0.07 + (reducedMotion ? 0 : Math.sin(t * 1.5) * 0.005);
+    if (water.current) {
+      water.current.position.y = y;
+      (water.current.material as THREE.MeshStandardMaterial).opacity = 0.25 + level.current * 0.3;
+    }
+    // the foam layers drift in different directions, so the surface churns
+    foams[0].map!.offset.set(t * 0.05, t * 0.02);
+    foams[1].map!.offset.set(-t * 0.03, t * 0.045);
+    foams.forEach((m, i) => (m.opacity = (i ? 0.35 : 0.55) * level.current));
+    rings.current?.children.forEach((c, i) => {
+      // foam lapping round each piece: swelling and settling
+      const k = 1 + 0.12 * Math.sin(t * 2.2 + i * 1.7);
+      c.scale.set(k, k, 1);
+      c.position.y = y + 0.006;
+    });
+    ringMat.opacity = 0.7 * level.current;
   });
   return (
-    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[width / 2, 0.01, height / 2]}>
-      <planeGeometry args={[width, height]} />
-      <meshStandardMaterial color="#2f7fc1" transparent opacity={0.2} roughness={0.05} metalness={0.3} depthWrite={false} />
-    </mesh>
+    <group position={[x0, 0, z0]}>
+      <mesh ref={water} rotation={[-Math.PI / 2, 0, 0]} position={[width / 2, 0.01, height / 2]}>
+        <planeGeometry args={[width, height]} />
+        <meshStandardMaterial color="#2f7fc1" transparent opacity={0.25} roughness={0.05} metalness={0.3} depthWrite={false} />
+      </mesh>
+      {foams.map((m, i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[width / 2, 0.085 + i * 0.003, height / 2]} material={m} renderOrder={1}>
+          <planeGeometry args={[width, height]} />
+        </mesh>
+      ))}
+      <group ref={rings}>
+        {pieces.map(([px, pz], i) => (
+          <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[px - x0, 0.09, pz - z0]} material={ringMat} renderOrder={1}>
+            <ringGeometry args={[0.18, 0.34, 24]} />
+          </mesh>
+        ))}
+      </group>
+      {walls.length > 0 && <WallFoam walls={walls} foam={foam} x0={x0} z0={z0} />}
+      {fxUrl('fx-wave') && (
+        <Suspense fallback={null}>
+          <RollingWaves width={width} height={height} />
+        </Suspense>
+      )}
+    </group>
   );
+}
+
+/** A wall standing in the flood: its middle, and which way it runs. */
+export type Wall = { x: number; z: number; horizontal: boolean };
+
+/** Foam piled against both faces of every wall standing in the water, churning. One instanced draw. */
+function WallFoam({ walls, foam, x0, z0 }: { walls: Wall[]; foam: THREE.Texture; x0: number; z0: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => new THREE.PlaneGeometry(1.05, 0.22).rotateX(-Math.PI / 2), []);
+  const map = useMemo(() => {
+    const m = foam.clone();
+    m.wrapS = m.wrapT = THREE.RepeatWrapping;
+    m.repeat.set(2, 0.4);
+    m.needsUpdate = true;
+    return m;
+  }, [foam]);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ map, color: '#f4fbff', transparent: true, opacity: 0.85, depthWrite: false }), [map]);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      map.dispose();
+      mat.dispose();
+    },
+    [geo, map, mat],
+  );
+  const n = walls.length * 2;
+  useEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    const tmp = new THREE.Object3D();
+    walls.forEach((w, i) => {
+      for (const side of [0, 1]) {
+        const off = (side ? 1 : -1) * 0.13;
+        tmp.position.set(w.x - x0 + (w.horizontal ? 0 : off), 0.088, w.z - z0 + (w.horizontal ? off : 0));
+        tmp.rotation.set(0, w.horizontal ? 0 : Math.PI / 2, 0);
+        tmp.updateMatrix();
+        m.setMatrixAt(i * 2 + side, tmp.matrix);
+      }
+    });
+    m.instanceMatrix.needsUpdate = true;
+  }, [walls, x0, z0]);
+  useFrame(({ clock }) => {
+    if (reducedMotion) return;
+    const t = clock.elapsedTime;
+    // the foam surges along the wall and back
+    map.offset.set(Math.sin(t * 0.7) * 0.15 + t * 0.03, t * 0.05);
+    mat.opacity = 0.7 + 0.15 * Math.sin(t * 1.9);
+  });
+  return <instancedMesh ref={ref} args={[geo, mat, n]} frustumCulled={false} renderOrder={1} />;
+}
+
+/** Rows of painted wave crests rolling across the water and breaking, over and over, overlapping. */
+function RollingWaves({ width, height }: { width: number; height: number }) {
+  const sheet = useSheet('fx-wave', 16);
+  const n = Math.min(fxQuality.low ? 8 : 22, Math.max(6, Math.round((width * height) / 5)));
+  const waves = useMemo(() => Array.from({ length: n }, (_, i) => ({ x: ((i * 7.3) % width) + 0.3, z: ((i * 3.7 + (i % 3) * 1.3) % height) + 0.3, ph: (i * 0.37) % 1, s: 0.9 + (i % 4) * 0.25 })), [n, width, height]);
+  const mats = useMemo(
+    () =>
+      waves.map(() => {
+        const map = sheet.texture.clone();
+        map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+        return new THREE.SpriteMaterial({ map, color: '#8fcaf5', transparent: true, depthWrite: false, rotation: 0 });
+      }),
+    [waves, sheet],
+  );
+  useEffect(() => () => mats.forEach((m) => (m.map?.dispose(), m.dispose())), [mats]);
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    ref.current?.children.forEach((c, i) => {
+      const w = waves[i];
+      // each crest rolls a little way across as it heaves up, breaks and dies, then rises again elsewhere
+      const u = reducedMotion ? 0.45 : (t / 2.4 + w.ph) % 1;
+      const f = Math.min(sheet.frames - 1, Math.floor(u * sheet.frames));
+      mats[i].map!.offset.set((f % sheet.cols) / sheet.cols, 1 - (Math.floor(f / sheet.cols) + 1) / sheet.rows);
+      mats[i].opacity = Math.min(1, u * 6, (1 - u) * 4) * 0.9;
+      c.position.set(((w.x + u * 0.8) % width + width) % width, 0.28 * w.s, w.z);
+    });
+  });
+  return (
+    <group ref={ref}>
+      {waves.map((w, i) => (
+        <sprite key={i} material={mats[i]} scale={[0.9 * w.s, 0.9 * w.s, 1]} />
+      ))}
+    </group>
+  );
+}
+
+/** The walls standing on the board (printed, created and doors), for foam to pile against. */
+function floodWalls(view: GameView): Wall[] {
+  return Object.values(view.board.edges)
+    .filter((e) => e.kind !== 'open' && !e.destroyed)
+    .map((e) => {
+      const [t, rest] = e.key.split(':');
+      const [x, y] = rest.split(',').map(Number);
+      return t === 'h' ? { x: x + 0.5, z: y, horizontal: true } : { x, z: y + 0.5, horizontal: false };
+    });
 }
 
 /** Board-wide lasting spells. */
@@ -199,7 +406,7 @@ export function Ambience({ view }: { view: GameView }) {
   return (
     <group>
       {hasEffect(view, 'fog') && <Fog width={view.board.width} height={view.board.height} />}
-      {hasEffect(view, 'flood') && <Flood width={view.board.width} height={view.board.height} />}
+      {hasEffect(view, 'flood') && <Flood width={view.board.width} height={view.board.height} pieces={view.players.filter((p) => p.pos).map((p) => [p.pos!.x + 0.5, p.pos!.y + 0.5] as [number, number])} walls={floodWalls(view)} />}
     </group>
   );
 }

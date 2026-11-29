@@ -1,7 +1,7 @@
 // The 2D board version of a Library effect (wiz-war-txh.3-6): a small board with a caster and a target three
 // squares apart, and the log event that makes the 2D board play the effect over it.
 import { ALL_CARDS, newGame, viewFor, type GameEvent, type GameView, type Target } from '@wizwar/engine';
-import { cardSlug, ON_EDGE, SPELL_EFFECTS, spellForLibrary, type SpellEffect } from './spellFxData';
+import { cardSlug, ITEM_EFFECTS, ON_EDGE, SPELL_EFFECTS, spellForLibrary, type SpellEffect } from './spellFxData';
 import { PROJECTILES } from './fxArt';
 
 export const CASTER = { x: 2, y: 2 };
@@ -35,16 +35,17 @@ export function sampleEvent(effect: string, seq: number): GameEvent | null {
   if (!spell) return null;
   if (spell === 'boost') return { ...base, type: 'boost' };
   if (spell === 'cast') return { ...base, type: 'cast', data: { defId: defFor('strength'), target: { kind: 'self' } } };
-  if (spell === 'mark') return { ...base, type: 'cast', data: { defId: defFor('drop-object'), target: foe } };
+  if (spell === 'mark') return { ...base, type: 'cast', data: { defId: defFor('adrenaline'), target: foe } };
   const defId = defFor(SPELL_EFFECTS.find((e) => e.id === spell)!.cards[0]);
   if (!defId) return null;
+  if (ITEM_EFFECTS.includes(spell)) return { ...base, type: 'use', data: { defId, target: spell === 'tacks' ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y } } : spell === 'gem-pulse' || spell === 'null-powder' ? { kind: 'none' } : foe } };
   if (spell === 'solvent') return { ...base, type: 'use', data: { defId, target: { kind: 'edge', key: `v:${TARGET.x - 1},${TARGET.y}` } } };
   if (COUNTERS.includes(spell)) return { ...base, type: 'counter', data: { defId, target: { kind: 'spell', frameId: 'sample' }, against: 'p1' } };
   const target: Target = ON_EDGE.includes(spell)
     ? { kind: 'edge', key: `v:${TARGET.x - 1},${TARGET.y}` }
     : ON_SQUARE.includes(spell)
       ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y + 1 } }
-      : spell === 'share-life'
+      : ['share-life', 'ka-bong', 'powerthrust', 'brain-burn', 'yoink', 'thought-steal', 'swap', 'heave-ho', 'drop-object', 'stone-dead'].includes(spell)
         ? foe
         : spell === 'rotate-sector'
           ? { kind: 'sector', index: 0 }

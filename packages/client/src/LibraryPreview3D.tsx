@@ -10,13 +10,13 @@ import { CROP, sampleEvent, sampleView } from './libraryFx2d';
 import { modelUrl, Model } from './Model3D';
 import { Chest, StandInAnimator, TrapReveal, TrapStandIn } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
-import { DustCloud, FlameSheet, Fog } from './Spells3D';
+import { DustCloud, FlameSheet, Flood, Fog } from './Spells3D';
+import { DiseaseAura, SlowDeathAura } from './AuraFx';
 import { LifeDial, Lighting } from './Tabletop3D';
 import { TableProp } from './TableDressing';
 import { CameraShake, FxFlash, fxUrl } from './Fx3D';
 import { hasProjectileArt, PROJECTILES } from './fxArt';
 import { AREA, colorOf, ON_EDGE, spellForLibrary, TWO_POINT } from './spellFxData';
-import { FX_VARIANTS, fxVariant, setFxVariant } from './fxVariants';
 import { DEFLECT, HEAL, HIT, SOUL, STUN, TELEPORT, TRAP } from './FeedbackFx';
 import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Walls3D';
 import type { Preview } from './libraryData';
@@ -119,17 +119,22 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   return model ? <Model id={model} tint={tint} clip={clip} fallback={standIn} parts={piece === 'wizard' || piece.startsWith('form-') ? parts : undefined} /> : standIn;
 }
 
+/** Effects with small pieces (an orb, a mallet, cards) are shown larger on the stage, standing on its floor. */
+const STAGE_SCALE: Record<string, number> = { 'globe-of-pain': 1.7, 'ka-bong': 1.6, 'thought-steal': 1.15 };
+
 /** A sample of each effect, cast from the left of the stage to the right. */
-function sampleFx(effect: string, id: number, variant?: string): Fx[] {
-  const from: [number, number, number] = [-1, 0.45, 0];
-  const to: [number, number, number] = [1, 0.45, 0];
+function sampleFx(effect: string, id: number): Fx[] {
+  // effects shown larger are played closer together, so they still fit the stage once scaled
+  const reach = STAGE_SCALE[effect] ? 0.65 / STAGE_SCALE[effect] : 1;
+  const from: [number, number, number] = [-reach, 0.45, 0];
+  const to: [number, number, number] = [reach, 0.45, 0];
   const projectile = PROJECTILES.find((e) => e === effect);
   if (projectile && hasProjectileArt(projectile)) return [{ id, kind: 'projectile', effect: projectile, from, to }];
   const spell = spellForLibrary(effect);
   if (spell) {
     const color = colorOf(spell, 'Conjuring');
     const at: [number, number, number] = TWO_POINT.includes(spell) ? from : ON_EDGE.includes(spell) ? [0, 0.05, 0] : spell === 'rotate-sector' ? [0, 0.05, 0] : [0, 0.45, 0];
-    const fx: Fx = { id, kind: 'spell', effect: spell, color, at, ...(TWO_POINT.includes(spell) ? { to } : {}), ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}), ...(AREA.includes(spell) ? { scale: 0.45 } : {}), ...(spell === 'rotate-sector' ? { size: 2 } : {}), ...(variant ? { variant } : {}) };
+    const fx: Fx = { id, kind: 'spell', effect: spell, color, at, ...(TWO_POINT.includes(spell) ? { to } : {}), ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}), ...(AREA.includes(spell) ? { scale: 0.45 } : {}), ...(spell === 'rotate-sector' ? { size: 2 } : {}) };
     const rocks: Fx[] = effect === 'erupt-earth' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.05, 0], color: '#7a5a3a' }] : effect === 'erupt-debris' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }] : [];
     return [fx, ...rocks];
   }
@@ -193,19 +198,21 @@ function Effect2D({ effect, shot }: { effect: string; shot: number }) {
 function Lasting({ effect }: { effect: string }) {
   if (effect === 'wall-of-fire') return <FlameSheet length={1.1} horizontal />;
   if (effect === 'dust-cloud') return <DustCloud />;
+  // auras that last on a wizard: shown on one
+  if (effect === 'disease' || effect === 'slow-death')
+    return (
+      <>
+        <Figure form={null} color="#5b8fd9" isMe={false} />
+        {effect === 'disease' ? <DiseaseAura at={[0, 0.45, 0]} /> : <SlowDeathAura at={[0, 0.45, 0]} />}
+      </>
+    );
   if (effect === 'fog')
     return (
       <group position={[-1.5, 0, -1.5]} scale={0.6}>
         <Fog width={5} height={5} />
       </group>
     );
-  if (effect === 'flood')
-    return (
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.08, 0]}>
-        <planeGeometry args={[3, 3]} />
-        <meshStandardMaterial color="#2f7fc1" transparent opacity={0.45} roughness={0.05} metalness={0.3} />
-      </mesh>
-    );
+  if (effect === 'flood') return <Flood width={3} height={3} x0={-1.5} z0={-1.5} pieces={[[0, 0]]} walls={[{ x: 0.5, z: -0.7, horizontal: true }]} />;
   return null;
 }
 
@@ -264,26 +271,17 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const effect = preview.type === 'effect' ? preview.effect : null;
   const spec2d = isPiece ? topDownSpec(preview.piece, { tint: colorHex(color), parts: lookParts(look), portal, cracks, clip, chest }) : null;
   const [on2d, setOn2d] = useState(false);
-  const spell = effect ? spellForLibrary(effect) : undefined;
-  const variants = spell ? FX_VARIANTS[spell] : undefined;
-  const [variant, setVariant] = useState(() => (spell ? fxVariant(spell) : undefined));
-  const replay = (v = variant) => {
+  const replay = () => {
     if (!effect) return;
     setShot((n) => n + 1);
-    setFxs(sampleFx(effect, shot + 1, v));
-  };
-  const pick = (v: string) => {
-    if (!spell) return;
-    setFxVariant(spell, v);
-    setVariant(v);
-    replay(v);
+    setFxs(sampleFx(effect, shot + 1));
   };
   return (
     <div>
       <div className={effect && sampleEvent(effect, 1) ? 'library-fx-pair' : undefined}>
       <figure className="library-fx-panel">
       <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
-        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1, variant)); setOn2d(true); } }}>
+        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1)); setOn2d(true); } }}>
           <color attach="background" args={['#15100c']} />
           <Lighting cx={0} cz={0} shadows />
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, -0.001, 0]}>
@@ -292,9 +290,11 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           </mesh>
           {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} chest={chest} />}
           {effect && <Lasting effect={effect} />}
+          <group scale={(effect && STAGE_SCALE[effect]) || 1}>
           {fxs.map((f) => (
             <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
           ))}
+          </group>
           <OrbitControls target={[0, 0.35, 0]} autoRotate={!reducedMotion && !effect} autoRotateSpeed={1.2} minDistance={1.2} maxDistance={6} />
           <CameraShake />
           <FxFlash />
@@ -400,17 +400,8 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           ))}
         </div>
       )}
-      {spell && variants && (
-        <div className="row" role="group" aria-label={t('preview.fxVariant')}>
-          {variants.map((v) => (
-            <button key={v} className={`chip ${variant === v ? 'on' : ''}`} aria-pressed={variant === v} onClick={() => pick(v)} title={t(`preview.fxVariant.${spell}.${v}.hint`)}>
-              {t(`preview.fxVariant.${spell}.${v}`)}
-            </button>
-          ))}
-        </div>
-      )}
       {effect && sampleFx(effect, 0).length > 0 && (
-        <button className="primary" onClick={() => replay()}>
+        <button className="primary" onClick={replay}>
           {t('preview.playEffect')}
         </button>
       )}

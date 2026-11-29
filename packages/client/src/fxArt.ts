@@ -2,8 +2,8 @@
 // data can list them without pulling in the 3D code.
 import { artFor } from '@wizwar/engine';
 
-export type ProjectileEffect = 'waterbolt' | 'fire-darts' | 'lightning-bolt' | 'zot' | 'mental-force' | 'acid-bath';
-export const PROJECTILES: ProjectileEffect[] = ['waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath'];
+export type ProjectileEffect = 'waterbolt' | 'fire-darts' | 'lightning-bolt' | 'zot' | 'mental-force' | 'acid-bath' | 'globe-of-pain';
+export const PROJECTILES: ProjectileEffect[] = ['waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath', 'globe-of-pain'];
 
 /** The effects assets each projectile needs; without all of them the old procedural effect plays. */
 export const PROJECTILE_ART: Record<ProjectileEffect, string[]> = {
@@ -13,6 +13,8 @@ export const PROJECTILE_ART: Record<ProjectileEffect, string[]> = {
   zot: ['fx-lightning', 'fx-shockwave'],
   'mental-force': ['fx-shockwave'],
   'acid-bath': ['fx-water-stream', 'fx-flask', 'fx-splash', 'fx-smoke-puff'],
+  // the thorned orb (fx-pain-orb) is drawn in code until it has art
+  'globe-of-pain': ['fx-shard', 'fx-shatter', 'fx-shockwave', 'fx-lightning'],
 };
 
 export const hasProjectileArt = (e: ProjectileEffect) =>

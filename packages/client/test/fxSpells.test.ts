@@ -18,8 +18,8 @@ const spells = (fx: { kind: string; effect?: string }[]) => fx.filter((f) => f.k
 describe('casting and countering effects (wiz-war-txh.6)', () => {
   it('puts a rune circle in the school colour under every caster, and marks targets of plain spells', () => {
     const v = view();
-    const fx = fxFor(v, ev('cast', 'cantrip-drop-object', { kind: 'wizard', playerId: 'p1' }), next);
-    expect(fx).toMatchObject([{ kind: 'spell', effect: 'cast', color: SCHOOL_FX['White Cantrip'] }, { kind: 'spell', effect: 'mark' }]);
+    const fx = fxFor(v, ev('cast', 'mutation-adrenaline', { kind: 'wizard', playerId: 'p1' }), next);
+    expect(fx).toMatchObject([{ kind: 'spell', effect: 'cast', color: SCHOOL_FX.Mutation }, { kind: 'spell', effect: 'mark' }]);
     // the circle stands at the caster, the marker at the target
     const p0 = v.players[0].pos;
     expect((fx[0] as { at: number[] }).at).toEqual([p0.x + 0.5, 0.45, p0.y + 0.5]);
@@ -55,7 +55,6 @@ describe('area, cloud, aura and wall effects (wiz-war-txh.3, .4, .5)', () => {
     const v = view();
     const cases: [string, Target, string][] = [
       ['thaumaturgy-gravity', { kind: 'none' }, 'gravity'],
-      ['thaumaturgy-globe-of-pain', { kind: 'none' }, 'globe-of-pain'],
       ['elemental-fog', { kind: 'none' }, 'fog'],
       ['conjuring-dust-cloud', { kind: 'square', pos: { x: 2, y: 2 } }, 'dust-cloud'],
       ['mutation-mist-body', { kind: 'self' }, 'mist-body'],
@@ -67,6 +66,22 @@ describe('area, cloud, aura and wall effects (wiz-war-txh.3, .4, .5)', () => {
       ['elemental-stone-block', { kind: 'square', pos: { x: 2, y: 2 } }, 'stone-block'],
     ];
     for (const [card, target, effect] of cases) expect(spells(fxFor(v, ev('cast', card, target), next))).toEqual(['cast', effect]);
+  });
+  it('gives attacks, tricks and items their own effects (wiz-war-txh.9)', () => {
+    const v = view();
+    const foe: Target = { kind: 'wizard', playerId: 'p1' };
+    expect(spells(fxFor(v, ev('cast', 'conjuring-ka-bong', foe), next))).toEqual(['cast', 'ka-bong']);
+    expect(fxFor(v, ev('cast', 'mentalism-thought-steal', foe), next)[1]).toMatchObject({ effect: 'thought-steal', to: expect.any(Array) });
+    expect(spells(fxFor(v, ev('cast', 'alchemy-stone-dead', foe), next))).toEqual(['cast', 'stone-dead']);
+    // items: their own effect instead of the plain pulse, and the rock's lob instead of the plain throw
+    expect(fxFor(v, { seq: 3, turn: 1, type: 'use', playerId: 'p0', text: '', data: { defId: 'cantrip-large-rock', target: foe } }, next)).toMatchObject([{ kind: 'spell', effect: 'rock-throw' }]);
+    expect(fxFor(v, { seq: 3, turn: 1, type: 'use', playerId: 'p0', text: '', data: { defId: 'alchemy-lifestone', target: { kind: 'none' } } }, next)).toMatchObject([{ kind: 'spell', effect: 'gem-pulse', color: '#3ddc84' }]);
+  });
+  it('launches Globe of Pain at its target as a projectile', () => {
+    const v = view();
+    const fx = fxFor(v, ev('cast', 'thaumaturgy-globe-of-pain', { kind: 'wizard', playerId: 'p1' }), next);
+    expect(fx[0]).toMatchObject({ kind: 'projectile', effect: 'globe-of-pain' });
+    expect(spells(fx)).toEqual(['cast']);
   });
   it('turns edge effects along their wall', () => {
     const v = view();
@@ -95,7 +110,8 @@ describe('spell effects in 2D, the Library and timing', () => {
     const ts = (t: Target) => targetSquare(v, t);
     expect(spells2dFor(v, ev('cast', 'thaumaturgy-gravity'), ts).map((s) => s.shape)).toEqual(['runes', 'wave']);
     expect(spells2dFor(v, ev('counter', 'conjuring-shield', { kind: 'none' }, { against: 'p1' }), ts).map((s) => s.shape)).toEqual(['runes', 'dome']);
-    expect(spells2dFor(v, ev('cast', 'mentalism-share-life', { kind: 'wizard', playerId: 'p1' }), ts)[1]).toMatchObject({ shape: 'life', variant: 'stream' });
+    expect(spells2dFor(v, ev('cast', 'mentalism-share-life', { kind: 'wizard', playerId: 'p1' }), ts)[1]).toMatchObject({ shape: 'life' });
+    expect(spells2dFor(v, ev('counter', 'thaumaturgy-backlash', { kind: 'spell', frameId: 'f' } as Target, { against: 'p1' }), ts)[1]).toMatchObject({ shape: 'rebound', b: expect.any(Array) });
     expect(spells2dFor(v, { seq: 2, turn: 1, type: 'move', playerId: 'p0', text: '' }, ts)).toEqual([]);
   });
   it('lists every effect in the Library with a localized name and summary, and a duration', () => {
