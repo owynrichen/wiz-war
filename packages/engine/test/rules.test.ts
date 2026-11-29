@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildBoard, edgeKeyOf, hasLos, layoutOrigins, step } from '../src/board.js';
 import { SECTORS } from '../src/data.js';
 import { listActions } from '../src/legal.js';
-import { victoryPoints } from '../src/rules.js';
+import { checkStep, victoryPoints } from '../src/rules.js';
 import { act, clearWalls, give, P, pass, place, setup } from './helpers.js';
 
 describe('board', () => {
@@ -278,5 +278,20 @@ describe('cards', () => {
     const passive = new Set(['bloodshard', 'lifestone', 'mightstone', 'powerstone', 'speedstone', 'spellstone', 'visionstone', 'fire-cloak', 'around-the-corner', 'add', 'astral-projection']);
     const missing = ALL_CARDS.filter((c) => c.type !== 'energy' && !IMPLS[slug(c.name)] && !passive.has(slug(c.name))).map((c) => c.name);
     expect(missing).toEqual([]);
+  });
+});
+
+describe('checkStep', () => {
+  it('stone blocks always block movement, even with ignoreWalls (wiz-war-to6)', () => {
+    const s = setup();
+    clearWalls(s);
+    const p = s.players.find((q) => q.id === 'p0')!;
+    place(s, 'p0', { x: 2, y: 2 });
+    const st = step(s.board, p.pos, 'E')!;
+    s.objects.push({ id: 'o-test', kind: 'stone-block', pos: { ...st.to }, cracks: 0 } as (typeof s.objects)[number]);
+    expect(checkStep(s, p, 'E')).toMatchObject({ ok: false, reason: 'blocked' });
+    expect(checkStep(s, p, 'E', { ignoreWalls: true })).toMatchObject({ ok: false, reason: 'blocked' });
+    s.objects = [];
+    expect(checkStep(s, p, 'E').ok).toBe(true);
   });
 });

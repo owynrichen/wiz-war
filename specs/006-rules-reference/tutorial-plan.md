@@ -1,71 +1,88 @@
-# Tutorial lesson plan (draft for Owyn's review)
+# Tutorial lesson plan
 
 **Spec**: specs/006-rules-reference, User Story 3, FR-011–FR-015, SC-004 (under 10 minutes).
-**Bead**: `wiz-war-3e3.4.2.1`. Once this plan is approved, it becomes `data/tutorial/steps.json` and
-`data/locales/en.tutorial.json`.
+**Bead**: `wiz-war-3e3.4.2.1`. This plan becomes `data/tutorial/steps.json` (one file per tutorial, or one file with
+two tutorials) and `data/locales/en.tutorial.json`.
 
-## Setup (built by the engine from a normal MatchConfig; no tutorial-only rules)
+There are two tutorials:
+- **Basic** (10 lessons): you against Grimbald, scripted. You cannot die. Under 10 minutes.
+- **Advanced**: several scripted wizards. It covers the topics the basic tutorial leaves out, including death.
 
-**Players**
-- You against Grimbald, a quiet scripted opponent.
-- Two players, board side A, a fixed seed.
-- The match is won with **1 victory point**, so a single treasure brought home ends it.
+Both are taught by the **guide wizard**: an animated wizard who talks to you in speech bubbles (see Presentation).
 
-**Your sector**
-- Your treasure is in your home base.
-- One of **Grimbald's treasures** sits two sectors away, behind a door, along a short corridor.
+## Resolved questions (Owyn)
 
-**Your hand** (the deck is stacked so draws are predictable)
+| # | Question | Answer |
+|---|---|---|
+| 1 | Length | Compress the first tutorial to **10 lessons**; add a second, **advanced** tutorial. |
+| 2 | Opponent | Basic: **scripted Grimbald**. Advanced: **multiple wizards, also scripted**. |
+| 3 | Extra lessons | Maintained spells/durations, the die (evading) and portals go into the **advanced** tutorial, along with **boosted movement** and **multi-wizard strategies**. |
+| 4 | Death | **No death** in the basic tutorial; **death is taught** in the advanced one. |
+| 5 | Presentation | The guide is an **animated wizard talking to you** (speech bubbles). |
 
-| Card | Used to teach |
-|---|---|
-| Fireball | attacking |
-| Energy 4 | boosting a spell |
-| Shield | countering |
-| Create Wall | neutral spells |
-| Speedstone | items |
+## Presentation: the guide wizard
 
-The next draw is Zot!, used in the later steps.
+- An animated wizard model (one of the existing wizard models with a distinct guide appearance) shown in a corner
+  overlay, separate from the board. It plays existing clips from `data/art/clips.json` (idle, talk/cast gesture,
+  point, cheer) keyed by the step: `talk` while a bubble is new, `point` when a highlight appears, `cheer` on completion.
+- The guide speaks in a **speech bubble** beside the model. All text is localized
+  (`t('tutorial.<tutorial>.<step>.say')` from `data/locales/en.tutorial.json`); names and numbers are placeholders.
+  The bubble uses start/end layout so it mirrors in RTL.
+- The bubble has **Next** (for read-only steps), **Why?** (opens the matching rules section), **Skip** and **Leave**.
+- Reduced motion: the guide holds a still pose; the bubble still works. The model is decorative (`aria-hidden`); the
+  bubble text is the accessible content (live region).
 
-**Grimbald's script:** he does only what each step needs.
-1. He walks into view.
-2. He casts Zot! at you, so you can counter it.
-3. He chases you as you carry the treasure, so you can block him.
+## Basic tutorial
 
-## Steps
+### Setup (built by the engine from a normal MatchConfig; no tutorial-only rules)
 
-Each step has:
-- an instruction;
-- what's highlighted;
-- the action that completes it;
-- a "Why?" link to the matching rules section.
+- You against Grimbald, scripted. Two players, board side A, fixed seed. **1 victory point** wins.
+- Your treasure in your home base; one of Grimbald's treasures two sectors away, behind a door.
+- Stacked hand: Fireball, Energy 4, Shield, Create Wall, Speedstone. Next draw: Zot!.
+- **You cannot die**: Grimbald's only attack is a Zot! you are prompted to counter, and his damage is scripted to
+  leave you alive even if you don't.
+- Grimbald's script: walks into view; casts Zot! at you; chases you as you carry the treasure.
 
-You can skip or leave at any step. If you do something else that's legal, the step stays put, or adapts when it
-still makes sense (e.g. moving a different way).
+### Lessons
 
-| # | Lesson | Instruction (gist) | Highlight | Completes when | Rules link |
+You can skip or leave at any step. Other legal actions leave the step in place, or adapt when it still makes sense.
+
+| # | Lesson | Guide says (gist) | Highlight | Completes when | Rules link |
 |---|---|---|---|---|---|
-| 1 | Welcome | "You're the blue wizard. Steal an enemy treasure and bring it home to win." | Your wizard, your home base, the enemy treasure | Next | overview |
-| 2 | Moving | "You have 3 movement each turn. Move two squares toward the door." Arrow keys and clicks both work. | The squares on the path | Two moves | movement |
-| 3 | Doors | "Walk through the door. Walls block you; doors open as you pass." | The door | You cross the door | walls |
-| 4 | Ending a phase | "Out of movement. End Move & Cast, then discard and draw." | The End Move & Cast button, then the draw buttons | You've drawn | turn |
-| 5 | Countering | Grimbald casts Zot! at you. "Counter it: play Shield on his spell." | The Shield card in the Respond prompt | Zot! is countered | spells |
-| 6 | Casting an attack | "Grimbald is in sight. Cast Fireball at him." | Fireball in your hand, then Grimbald | Fireball resolves (he loses life) | attacks |
-| 7 | Energy | "Cards with a number in the gold badge can be spent as energy. Next time, add Energy 4 to make a spell stronger." Shown now, used in step 9. | The badge on a card | Next | energy |
-| 8 | Taking a treasure | "Step onto the enemy treasure and pick it up. Picking up a treasure ends your move." | The treasure square, then the Pick up button | Treasure carried | treasures |
-| 9 | Boosting | Grimbald follows. "Slow him down: cast Create Wall between you, or boost Fireball with Energy 4." | Create Wall / Fireball + energy chip; the border squares | A wall rises, or a boosted Fireball | energy, walls |
-| 10 | Items | "Play Speedstone: an item stays with you and makes you faster." | Speedstone | It's in play and your speed is 4 | cards |
-| 11 | Bringing it home | "Run home with the treasure. Drop it in your home base to score." | Your home base | 1 victory point: you win | treasures |
-| 12 | What next | "You've learned the basics. Play a real match against the AI, or read the rules." | Two buttons | Either, or leave | — |
+| 1 | Welcome | "You're the blue wizard. Steal an enemy treasure and bring it home to win." | Your wizard, home base, enemy treasure | Next | overview |
+| 2 | Moving and doors | "You have 3 movement. Walk to the door and through it — walls block you, doors open as you pass." | The path, the door | You cross the door | movement, walls |
+| 3 | Ending a phase | "End Move & Cast, then discard and draw." | End Move & Cast, draw buttons | You've drawn | turn |
+| 4 | Countering | Grimbald casts Zot!. "Counter it: play Shield on his spell." | Shield in the Respond prompt | Zot! countered | spells |
+| 5 | Attacking | "Grimbald is in sight. Cast Fireball at him." | Fireball, then Grimbald | Fireball resolves | attacks |
+| 6 | Taking a treasure | "Step onto the treasure and pick it up. That ends your move." | Treasure square, Pick up | Treasure carried | treasures |
+| 7 | Energy and boosting | "Gold-badge cards are energy. Slow Grimbald: cast Create Wall, or boost Fireball with Energy 4." | Energy badge, Create Wall / Fireball + energy chip | A wall rises, or a boosted Fireball | energy, walls |
+| 8 | Items | "Play Speedstone: items stay with you. Now your speed is 4." | Speedstone | In play, speed 4 | cards |
+| 9 | Bringing it home | "Run home and drop the treasure in your home base to score." | Home base | 1 VP: you win | treasures |
+| 10 | What next | "You've learned the basics. Try the advanced tutorial, a real match, or the rules." | Three buttons | Any, or leave | — |
 
-Estimated time is 6–9 minutes at a relaxed pace: about 5 of your turns, plus Grimbald's short scripted turns.
+Estimate: 6–9 minutes (about 5 of your turns plus Grimbald's short turns).
 
-## Questions for Owyn
+## Advanced tutorial
 
-1. **Length.** Is 12 steps right, or should it be shorter? Steps 7 and 10 could fold into others.
-2. **Opponent.** A scripted Grimbald, or an easy real AI that the step text adapts to? Scripted is predictable;
-   real is livelier.
-3. **Lessons.** Should it also cover maintained spells and durations, the die (evading), or portals? Or leave
-   those to the rules reference?
-4. **Death.** Should you be allowed to lose (Grimbald fights back), or can you not die in the tutorial?
-5. **Presentation.** A wizard mentor character in the prompt (e.g. a painted portrait), or plain prompt panels?
+### Setup
+
+- You against **two or three scripted wizards** (e.g. Grimbald and Morwen; a third optional), board side A, fixed
+  seed, stacked deck. Win condition: 2 victory points, so you have to fight and score.
+- You **can die** in lesson 8; the lesson is a controlled death and respawn, and the tutorial continues afterwards.
+
+### Lessons
+
+| # | Lesson | Guide says (gist) | Completes when | Rules link |
+|---|---|---|---|---|
+| 1 | Welcome back | "Now more wizards, more danger." | Next | overview |
+| 2 | Boosted movement | "Spend energy on movement to go further this turn." | You move beyond base speed with energy | movement, energy |
+| 3 | Portals | "Portals link squares. Step in, step out elsewhere." | You travel through a portal | portals |
+| 4 | Maintained spells and durations | "Some spells last. They stay in play until they expire or you drop them." | A maintained spell is in play, then ends | spells |
+| 5 | The die and evading | "Some attacks let you roll to evade." | You roll to evade | attacks |
+| 6 | Multiple opponents | "Two wizards — watch who can see you, and who's carrying what." | You end a turn out of sight of both | overview |
+| 7 | Playing them off each other | "Let them fight; strike the weakened one / steal while they're busy." | A scripted wizard is damaged by another, or you take a treasure from the distracted one | strategy |
+| 8 | Death | A scripted ambush. "You've fallen. You drop what you carry and come back at home." | You respawn | death |
+| 9 | Winning with several opponents | "Score your second point." | 2 VP: you win | treasures |
+| 10 | What next | "Play a real match or read the full rules." | Any, or leave | — |
+
+Estimate: about 10–15 minutes (not bound by SC-004, which applies to the basic tutorial).

@@ -214,7 +214,7 @@ export interface MoveCheck {
   reason?: string;
 }
 
-export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignoreWalls?: boolean; ignoreObjects?: boolean; noDoors?: boolean } = {}): MoveCheck {
+export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignoreWalls?: boolean; noDoors?: boolean } = {}): MoveCheck {
   const st = step(s.board, p.pos, dir);
   if (!st) return { ok: false, reason: 'edge of board' };
   const f = form(s, p);
@@ -236,11 +236,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
       return { ok: false, reason: 'locked door' };
     }
   }
-  // eslint-disable-next-line no-constant-condition -- objects always block for now; flag kept for later
-  if (!opts.ignoreObjects || true) {
-    if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind)))
-      return { ok: false, reason: 'blocked' };
-  }
+  if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind))) return { ok: false, reason: 'blocked' };
   const others = wizardsAt(s, st.to).filter((w) => w.id !== p.id);
   if (others.some((w) => isBigMan(s, w)) && !mist) return { ok: false, reason: 'big man' };
   if (isBigMan(s, p) && others.length) {
