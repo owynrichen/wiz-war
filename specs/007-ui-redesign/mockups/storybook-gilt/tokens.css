@@ -1,0 +1,2 @@
+/* Storybook Gilt design tokens (FR-001) */
+:root{--bg:#24324a;--bg2:#3d2c4f;--panel:#33405e;--panel-ink:#fbf0d4;--gold:#e0b24f;--gold-hi:#ffe08a;--accent:#2f7fa8;--btn:#3f8f3f;--btn-ink:#fffbe9;--btn-edge:#1d4a1d;--parch:#f2e3bd;--parch-ink:#2c2015;--radius:16px;--btn-radius:14px;--frame:4px solid var(--gold);--btn-border:3px solid var(--gold);--shadow:0 0 0 3px #1a1426,0 8px 0 #1a1426aa;--font-display:'Cinzel',Georgia,serif;--font-body:Georgia,serif;--btn-shadow:0 5px 0 var(--btn-edge);--bg-art:radial-gradient(circle at 30% 10%,#46608a,#24324a 60%,#1a2236);--tilt:-.6deg;}

@@ -1,0 +1,14 @@
+{
+ "gilded-stage": {
+  "name": "Gilded Stage",
+  "desc": "Grimoire frames (dark painted panels, gold filigree borders, illuminated capitals) with big bold stage buttons."
+ },
+ "bright-codex": {
+  "name": "Bright Codex",
+  "desc": "Stage-bright, saturated palette and brush borders, with gold illuminated capitals, corner pieces and leaf details."
+ },
+ "storybook-gilt": {
+  "name": "Storybook Gilt",
+  "desc": "Balanced: mid-dark jewel panels with painted brush edges and gold trim, chunky friendly buttons, parchment reading surfaces."
+ }
+}

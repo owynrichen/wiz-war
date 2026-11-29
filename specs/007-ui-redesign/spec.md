@@ -131,6 +131,20 @@ All three share:
 - one display face for headings and the existing readable serif (or a close match with wider script coverage) for
   body text.
 
+### B+C mock-ups
+
+Owyn leans to a mix of B and C. These are three static blends, each with a main menu, desktop gameplay (1440 × 900)
+and phone-portrait gameplay (390 × 844). Tokens are in each variant's `tokens.css`. Run `node build.mjs` then
+`node shot.mjs` in `mockups/` to rebuild them. Copies are on the share at `wiz-war-art/review/ui/`.
+
+| Variant | Blend | Menu | Game | Phone |
+|---|---|---|---|---|
+| **Gilded Stage** | Grimoire frames (dark panels, gold double borders, illuminated capitals) with big bold stage buttons | [png](mockups/gilded-stage-menu.png) | [png](mockups/gilded-stage-game.png) | [png](mockups/gilded-stage-phone.png) |
+| **Bright Codex** | Stage-bright sky/sun palette, brush borders and hard ink shadows, with gold illuminated capitals and corner pieces | [png](mockups/bright-codex-menu.png) | [png](mockups/bright-codex-game.png) | [png](mockups/bright-codex-phone.png) |
+| **Storybook Gilt** | Balanced: mid-dark jewel-blue panels with painted edges and gold trim, chunky friendly buttons, parchment reading surfaces | [png](mockups/storybook-gilt-menu.png) | [png](mockups/storybook-gilt-game.png) | [png](mockups/storybook-gilt-phone.png) |
+
+Side by side: [contact sheet](mockups/contact-sheet.png).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements

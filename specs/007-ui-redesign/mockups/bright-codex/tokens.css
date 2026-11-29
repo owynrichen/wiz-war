@@ -1,0 +1,2 @@
+/* Bright Codex design tokens (FR-001) */
+:root{--bg:#5fb6d9;--bg2:#ffd66b;--panel:#fff4d6;--panel-ink:#2a1a0e;--gold:#c8951e;--gold-hi:#ffd85a;--accent:#e2463a;--btn:#e2463a;--btn-ink:#fff8e8;--btn-edge:#7c1d14;--parch:#fff4d6;--parch-ink:#2a1a0e;--radius:22px;--btn-radius:18px;--frame:5px solid #2a1a0e;--btn-border:4px solid #2a1a0e;--shadow:6px 6px 0 #2a1a0e;--font-display:'Cinzel',Georgia,serif;--font-body:'Trebuchet MS',Verdana,sans-serif;--btn-shadow:0 6px 0 #2a1a0e;--bg-art:linear-gradient(160deg,#7cc6e6 0%,#5fb6d9 40%,#ffd66b 100%);--tilt:-1.2deg;}
