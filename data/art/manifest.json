@@ -2323,8 +2323,13 @@
       "image": null,
       "model": "assets/models/prop-candle.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "7c99a0e8ae"
     },
     {
@@ -2333,8 +2338,13 @@
       "image": null,
       "model": "assets/models/prop-coins.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "a3b795e6a8"
     },
     {
@@ -2353,8 +2363,13 @@
       "image": null,
       "model": "assets/models/prop-gems.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "3b87b9eb24"
     },
     {
@@ -2363,8 +2378,13 @@
       "image": null,
       "model": "assets/models/prop-teacup.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "62a0610fd9"
     },
     {
@@ -2373,8 +2393,13 @@
       "image": null,
       "model": "assets/models/prop-dice-tray.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "f4e4af61ab"
     },
     {
@@ -2383,8 +2408,13 @@
       "image": null,
       "model": "assets/models/prop-scroll.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "117ea5b5b1"
     },
     {
@@ -2393,8 +2423,13 @@
       "image": null,
       "model": "assets/models/prop-marker.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
+      },
       "rev": "18c6c7579f"
     },
     {
