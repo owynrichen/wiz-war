@@ -651,7 +651,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in green crouches at a heavy wooden door, a glowing magical lockpick turning in its lock. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "1060980480295",
+   "imported": "r2-50800032409",
    "variants": [
     {
      "id": "v3",
@@ -688,7 +688,7 @@
     "from": "r1-97104184878",
     "prompt": "Change only the wizard's face, keeping everything else exactly the same: give the red-haired chibi wizard a complete, friendly cartoon face like the other chibi wizards, with a small rounded nose and a small mouth set in concentration, below the eyes. Do not change the hat, hair, clothes, hands, key, lock, door or background."
    },
-   "pick": "r1-97104184878",
+   "pick": "r2-50800032409",
    "repaint_done": [
     {
      "id": "r1",
@@ -861,7 +861,7 @@
    "props": [],
    "setting": "workshop",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal splashes a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue with sizzling green acid from a flask, fumes rising. Setting: a cluttered alchemist's workshop full of bubbling flasks, jars and copper pipes.",
-   "imported": "260754833161",
+   "imported": "v6-73140268368",
    "variants": [
     {
      "id": "v3",
@@ -946,7 +946,7 @@
       "focus": "center",
       "aim": [
        0.45,
-       1.0,
+       1,
        0.32
       ]
      },
@@ -985,7 +985,7 @@
     "from": "v6-574227980277",
     "prompt": "Make these changes clearly and boldly, keeping the painted style, composition, setting and everything else the same. Change only the small blue wizard on the left who is hit by the acid: the green acid splashes over their face, hat and cloak, and parts of them are visibly melting and dripping away, the hat brim drooping and dissolving, the cloak edges eaten into ragged holes, steaming and sizzling, the wizard recoiling in shock."
    },
-   "pick": "r1-395143749413",
+   "pick": "v6-73140268368",
    "repaint_done": [
     {
      "id": "r1",
@@ -2634,7 +2634,7 @@
    "props": [],
    "setting": "forest",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised. Setting: a misty forest ruin at dawn, roots, ferns and soft shafts of light.",
-   "imported": "111269616491",
+   "imported": "v5-704500828282",
    "variants": [
     {
      "id": "v3",
@@ -2711,12 +2711,12 @@
        0
       ],
       [
-       -2.0,
+       -2,
        1.4,
        90
       ],
       [
-       2.0,
+       2,
        1.4,
        90
       ]
@@ -2744,7 +2744,7 @@
     "from": "111269616491",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene to a torchlit underground stone labyrinth with the two wizards far apart, one on each side of the frame. The red-haired wizard in yellow on the left dives head-first into a glowing swirling portal while a magical tether pulls the white-bearded wizard in red on the right into a matching portal beside him, so the two are switching places, mid-dive, motion streaks trailing them. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow and a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red trade places in a swirl of sparkling light, each looking surprised."
    },
-   "pick": "r1-53460948775"
+   "pick": "v5-704500828282"
   },
   "Thornbush": {
    "ids": [
@@ -3160,7 +3160,7 @@
    "props": [],
    "setting": "graveyard",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in yellow conjures thick rolling fog that blankets everything. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
-   "imported": "488573326028",
+   "imported": "r2-378478958332",
    "variants": [
     {
      "id": "v3",
@@ -3197,7 +3197,7 @@
     "from": "r2-979383561745",
     "prompt": "Make these changes clearly and boldly, keeping the painted style, composition, setting and everything else the same. Raise the fog much higher and make it far denser and more opaque: a thick white-grey bank that hides the wizard's whole body, robe and staff, so only his face, beard and mushroom hat show above it. The gravestones are only faint dark shapes in the fog, and the barely visible silhouettes of two other wizards loom in the mist behind him."
    },
-   "pick": "r1-835405100953",
+   "pick": "r2-378478958332",
    "repaint_done": [
     {
      "id": "r1",
@@ -3661,7 +3661,7 @@
    "props": [],
    "setting": "library",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
-   "imported": "55190886311",
+   "imported": "v5-180898923809",
    "variants": [
     {
      "id": "v3",
@@ -3722,7 +3722,7 @@
     "from": "55190886311",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep the giant glowing mushroom setting. On the left, the red-haired wizard in blue casts a violent, swirling torrent of magic with lots of movement and streaks; it pours across the scene and is sucked into a small glowing card held up by the calm white-bearded wizard in teal on the right. Beyond the card everything is utterly still and calm: the stream visibly ends at the card, drawn into it like water into a drain. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal catches a spell cast by a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue and draws it into a glowing card in their hand."
    },
-   "pick": "r1-182553873848"
+   "pick": "v5-180898923809"
   },
   "Astral Projection": {
    "ids": [
@@ -3807,7 +3807,7 @@
    "props": [],
    "setting": "library",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses. Setting: a vast arcane library with towering bookshelves and swirling loose pages, warm candlelight.",
-   "imported": "1003656321824",
+   "imported": "r1-433616219863",
    "variants": [
     {
      "id": "v3",
@@ -3843,7 +3843,8 @@
     "id": "r1",
     "from": "1003656321824",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene so the red-haired wizard in purple clutches their head with both hands, eyes squeezed shut, mouth wide open screaming in agony, as burning cards fly from their hands; fiery psychic energy crackles around their head, while the white-bearded wizard in red concentrates on them from a distance. Characters: A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple clutches their head as burning cards fly from their hands, while a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in red focuses."
-   }
+   },
+   "pick": "r1-433616219863"
   },
   "Meditate": {
    "ids": [
@@ -3991,7 +3992,7 @@
    "props": [],
    "setting": "graveyard",
    "prompt": "A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
-   "imported": "479282918804",
+   "imported": "r2-718311169114",
    "variants": [
     {
      "id": "v3",
@@ -4034,7 +4035,8 @@
      "from": "v4-1065345234299",
      "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep this style, setting and composition. Remove every red metal chain completely. In their place, add translucent, ghostly, glowing astral chains of spectral light that connect the two wizards to each other, wrapped around both of them, clearly a metaphysical link between them; both wince in shared pain. Characters: A glowing red chain of pain links a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in purple and a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, both wincing."
     }
-   ]
+   ],
+   "pick": "r2-718311169114"
   },
   "Powerthrust": {
    "ids": [
@@ -4245,7 +4247,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "34343059440",
+   "imported": "v6-529240367739",
    "variants": [
     {
      "id": "v3",
@@ -4302,7 +4304,7 @@
        -0.6,
        -0.25
       ],
-      "scale": 3.0,
+      "scale": 3,
       "clip": "idle"
      },
      "camera": {
@@ -4314,7 +4316,7 @@
       "roll": -6,
       "focus": "center",
       "aim": [
-       0.0,
+       0,
        0.3,
        0.75
       ]
@@ -4348,7 +4350,7 @@
        -0.6,
        -0.25
       ],
-      "scale": 3.0,
+      "scale": 3,
       "clip": "idle",
       "headless": true
      },
@@ -4386,7 +4388,8 @@
     "id": "r1",
     "from": "34343059440",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: a giant statue made of glass, a wizard figure many times the size of the red-haired wizard in red, mostly whole, stands in the scene. The red-haired wizard touches the statue with one finger; the statue's head has just shattered explosively into flying glittering glass shards, and deep cracks spread outward across its body from the point where the finger touches it. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in red's fist shatters stone into flying crystal-like fragments."
-   }
+   },
+   "pick": "v6-529240367739"
   },
   "Teleport": {
    "ids": [
@@ -4408,7 +4411,7 @@
    "props": [],
    "setting": "observatory",
    "prompt": "A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off. Setting: a wizard's observatory with a great brass telescope under a starry dome.",
-   "imported": "320333624565",
+   "imported": "v5-872414924588",
    "variants": [
     {
      "id": "v3",
@@ -4446,7 +4449,7 @@
       0.55
      ],
      "a_face": [
-      1.0,
+      1,
       1.7
      ],
      "a_z": -0.24,
@@ -4464,7 +4467,7 @@
       },
       {
        "at": [
-        1.0,
+        1,
         1.7,
         0.012
        ],
@@ -4484,12 +4487,12 @@
        },
        "clip": "teleport-in",
        "at": [
-        1.0,
+        1,
         1.7
        ],
        "face": [
         0.2,
-        -1.0
+        -1
        ],
        "z": -0.2
       }
@@ -4516,7 +4519,8 @@
     "id": "r1",
     "from": "320333624565",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in blue is diving head-first into a glowing magical hole in the floor, half of his body already gone into it; some distance away across the scene, a second matching glowing hole shows his head and arms emerging from it. Light streaks connect the two holes. Characters: A white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue vanishes in a spiralling burst of light, reappearing a short way off."
-   }
+   },
+   "pick": "v5-872414924588"
   },
   "Thought Steal": {
    "ids": [
@@ -4726,7 +4730,7 @@
    "props": [],
    "setting": "graveyard",
    "prompt": "A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils. Setting: a moonlit graveyard with leaning tombstones and drifting mist.",
-   "imported": "593799780440",
+   "imported": "r2-340499958443",
    "variants": [
     {
      "id": "v3",
@@ -4769,7 +4773,8 @@
      "from": "593799780440",
      "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in teal looks very sick, his skin pale green, hunched over and vomiting, flies buzzing around him; the red-haired wizard in blue stands a short way off casting a green, cloudy, sickly haze of disease over him from outstretched hands. Characters: A white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal, green and sickly with buzzing flies, staggers toward a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue who recoils."
     }
-   ]
+   ],
+   "pick": "r2-340499958443"
   },
   "Extra Arms": {
    "ids": [
@@ -5270,7 +5275,7 @@
    ],
    "setting": "vault",
    "prompt": "A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest. Setting: a treasure vault piled with gold coins and chests.",
-   "imported": "636761515131",
+   "imported": "v6-391843558090",
    "variants": [
     {
      "id": "v3",
@@ -5338,7 +5343,7 @@
       "shot": "birds-eye",
       "az": -150,
       "el": 42,
-      "dist": 3.0,
+      "dist": 3,
       "lens": 22,
       "roll": 0,
       "focus": "center",
@@ -5377,7 +5382,7 @@
       "shot": "birds-eye",
       "az": -150,
       "el": 42,
-      "dist": 3.0,
+      "dist": 3,
       "lens": 22,
       "roll": 0,
       "focus": "center",
@@ -5407,7 +5412,8 @@
     "id": "r1",
     "from": "v4-650589568987",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Keep this style, composition and setting, but remove most of the motion blur, swirls and speed lines around the wizard so the figure is calm and clear. The red-haired wizard's arms stretch out to an inhuman, rubbery length, snaking far across the scene to grab a treasure chest in the distance. Characters: A red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red stretches an arm like taffy across the room to snatch a treasure chest."
-   }
+   },
+   "pick": "v6-391843558090"
   },
   "Wallivore": {
    "ids": [
@@ -5438,7 +5444,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "1070459197952",
+   "imported": "v6-884175277731",
    "variants": [
     {
      "id": "v3",
@@ -5550,7 +5556,8 @@
     "id": "r1",
     "from": "1070459197952",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in blue is clearly eating a stone wall, his mouth wide open around a big chunk of it, cheeks full, a huge bite-shaped hole taken out of the wall's edge with teeth marks, stone crumbs and dust spilling from his mouth. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue takes a huge bite out of a stone wall, crumbs of stone flying."
-   }
+   },
+   "pick": "v6-884175277731"
   },
   "Werewolf Form": {
    "ids": [
@@ -5876,7 +5883,7 @@
    "props": [],
    "setting": "courtyard",
    "prompt": "A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible. Setting: a sunlit castle courtyard with fluttering banners.",
-   "imported": "239648245071",
+   "imported": "v5-145230567144",
    "variants": [
     {
      "id": "v3",
@@ -5910,12 +5917,12 @@
      "id": "v5",
      "setting": "courtyard",
      "a_at": [
-      0.0,
+      0,
       0.35
      ],
      "a_face": [
-      0.0,
-      -2.0
+      0,
+      -2
      ],
      "ghost": [
       "a"
@@ -5967,7 +5974,7 @@
       "roll": 0,
       "focus": "center",
       "aim": [
-       0.0,
+       0,
        0.6,
        0.35
       ]
@@ -5987,7 +5994,8 @@
      "from": "239648245071",
      "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene: the white-bearded wizard in red is translucent and see-through, the background clearly visible through his body and hat, only a faint shimmering outline. Two other chibi wizards nearby search for him in confusion, looking the wrong way, one peering around with a lantern, unable to see him even though he stands right beside them. Characters: A white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red fading into near-invisibility, only a shimmering outline and hat still visible."
     }
-   ]
+   ],
+   "pick": "v5-145230567144"
   },
   "Master Key": {
    "ids": [
@@ -6150,7 +6158,7 @@
    ],
    "setting": "labyrinth",
    "prompt": "A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
-   "imported": "236008728820",
+   "imported": "v5-792284956129",
    "variants": [
     {
      "id": "v3",
@@ -6222,7 +6230,7 @@
       "roll": 3,
       "focus": "center",
       "aim": [
-       0.0,
+       0,
        0.45,
        0.42
       ]
@@ -6235,7 +6243,8 @@
     "id": "r1",
     "from": "236008728820",
     "prompt": "Make these changes clearly and boldly, replacing whatever conflicts with them, while keeping the painted style. Change the scene so the heavy wooden door is solidly set into a thick stone wall with a stone arch and frame, standing on the floor of the corridor, part of the scene. The red-haired wizard in purple seals it with glowing chains stretched across the door and purple runic wards glowing on its planks and the surrounding stones. Characters: A red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple seals a wooden door with glowing chains and purple runic wards."
-   }
+   },
+   "pick": "v5-792284956129"
   },
   "Slow Death": {
    "ids": [

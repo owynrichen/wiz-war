@@ -32,7 +32,8 @@ const add = (e: Entry) => fresh.push(keep.get(`${e.kind}:${e.id}`) ?? e);
 
 for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism', 'mutation', 'thaumaturgy']) {
   const cards = JSON.parse(readFileSync(join(REPO_ROOT, `data/cards/schools/${school}.json`), 'utf8'));
-  for (const c of cards) add({ id: c.id, kind: 'card', image: c.images[0], source: 'scan', status: 'placeholder', approval: null });
+  // cards are drawn by the game from their data (specs/004-card-system); a new card starts in review until its illustration is approved
+  for (const c of cards) add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
 }
 const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.json'), 'utf8')).sectors;
 for (const s of sectors) add({ id: s.id, kind: 'board', image: s.image, source: 'scan', status: 'placeholder', approval: null });

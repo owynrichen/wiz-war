@@ -4,1082 +4,1562 @@
     {
       "id": "cantrip-around-the-corner",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Around the Corner.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "444bfd32d3"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-create-wall",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Create Wall.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "043325e010"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-destroy-wall",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Destroy Wall.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1bfeb7dd1b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-dispel",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Dispel.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "b0e53c3fda"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-drop-object",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Drop Object.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "318eca96fa"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-energy-6",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Energy 6.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1bc29359ca"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-full-shield",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Full Shield.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "f5851ab06d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-large-rock",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Large Rock.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e6a86809c5"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-negate-neutral",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Negate Neutral.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2e5039daf3"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-pick-lock",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Pick Lock.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "070e36e25e"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-rotate-sector",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Rotate Sector.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "5954b70621"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "cantrip-zot",
       "kind": "card",
-      "image": "assets/cards/Cantrip/Zot!.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "7e57ea7df2"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-acid-bath",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Acid Bath.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3a9caa6187"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-add",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Add.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "596b8c7c0b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-bloodshard",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Bloodshard.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "4a85d80993"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-boomstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Boomstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "f061df81db"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-brainstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Brainstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "4f59891d9b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-energy-4",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Energy 4.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3d7c123dbd"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-energy-5",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Energy 5.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ab7d257ceb"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-fools-gold",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Fool's Gold.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3eb0bb58ac"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-homunculus",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Homunculus.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "f892212184"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-lifestone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Lifestone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "a5730876da"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-mightstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Mightstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2f2bd12c62"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-null-powder",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Null Powder.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "fe69e96878"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-powerstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Powerstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "5d5293d74a"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-speedstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Speedstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "c291ad6415"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-spellstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Spellstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "76ec46603b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-stone-dead",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Stone Dead.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "eb554fbc44"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-universal-solvent",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Universal Solvent.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "f61306b449"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "alchemy-visionstone",
       "kind": "card",
-      "image": "assets/cards/Alchemy/Visionstone.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "62b0c33dd5"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-around-the-corner",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Around the Corner.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "02352e81fd"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-booby-trap",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Booby Trap.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1a75fa15bd"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-create-door",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Create Door.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "0f5db7e46d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-create-wall",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Create Wall.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "043325e010"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-dispel",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Dispel.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "dc46c43279"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-dust-cloud",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Dust Cloud.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "a0a1ce8812"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-energy-4",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Energy 4.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "19b40ee7be"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-energy-5",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Energy 5.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2a53c8dfe2"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-fire-darts",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Fire Darts.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "b512f63ec6"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-glue",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Glue.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "cd3cfd8e1f"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-handful-of-tacks",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Handful of Tacks.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3674e55b72"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-ka-bong",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Ka-Bong!.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2bdb231b39"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-negate-neutral",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Negate Neutral.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3041d70b16"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-rosebush",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Rosebush.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "b15aacd84c"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-shield",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Shield.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2b85375aa4"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-swap",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Swap.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2aa24ae73d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-thornbush",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Thornbush.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ae61ec6e77"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-wall-of-earth",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Wall of Earth.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "fc007b26e2"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "conjuring-ward",
       "kind": "card",
-      "image": "assets/cards/Conjuring/Ward.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "0680323210"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-create-wall",
       "kind": "card",
-      "image": "assets/cards/Elemental/Create Wall.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "b36950ea2e"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-destroy-wall",
       "kind": "card",
-      "image": "assets/cards/Elemental/Destroy Wall.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "c8f816962b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-energy-4",
       "kind": "card",
-      "image": "assets/cards/Elemental/Energy 4.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "f693c9a658"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-energy-5",
       "kind": "card",
-      "image": "assets/cards/Elemental/Energy 5.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "5c94773312"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-fire-cloak",
       "kind": "card",
-      "image": "assets/cards/Elemental/Fire Cloak.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ae74b9b1e4"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-fireball",
       "kind": "card",
-      "image": "assets/cards/Elemental/Fireball.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "04e5b22847"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-flood",
       "kind": "card",
-      "image": "assets/cards/Elemental/Flood.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "564cbfd27d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-fog",
       "kind": "card",
-      "image": "assets/cards/Elemental/Fog.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "0499e63a79"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-lightning-bolt",
       "kind": "card",
-      "image": "assets/cards/Elemental/Lightning Bolt.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "653eaba7b2"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-mist-body",
       "kind": "card",
-      "image": "assets/cards/Elemental/Mist Body.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3acdbb09fc"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-stone-block",
       "kind": "card",
-      "image": "assets/cards/Elemental/Stone Block.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "a02410d4ef"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-stone-spikes",
       "kind": "card",
-      "image": "assets/cards/Elemental/Stone Spikes.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e0ae6e54fd"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-wall-of-earth",
       "kind": "card",
-      "image": "assets/cards/Elemental/Wall of Earth.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "8e805afdf2"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-wall-of-fire",
       "kind": "card",
-      "image": "assets/cards/Elemental/Wall of Fire.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "b361977a92"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-waterbolt",
       "kind": "card",
-      "image": "assets/cards/Elemental/Waterbolt.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "aeeabf9685"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "elemental-windrider",
       "kind": "card",
-      "image": "assets/cards/Elemental/Windrider.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "75558d61b7"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-absorb-spell",
       "kind": "card",
-      "image": "assets/cards/Mutation/Absorb Spell.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "dc1ee9d01e"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-add",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Add.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "7676556692"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-astral-projection",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Astral Projection.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ffebd8a4ce"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-brain-burn",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Brain Burn.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "70240a9194"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-energy-4",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Energy 4.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3637de88ff"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-meditate",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Meditate.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "5ed722d136"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-mental-force",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Mental Force.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "daa6b0e7ac"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-pain-link",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Pain Link.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "b810b31726"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-pick-lock",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Pick Lock.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "de3db271f3"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-powerthrust",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Powerthirst.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ea83b7a79b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-psychic-storm",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Psychic Storm.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ab4c641cfe"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-share-life",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Share Life.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "9942c888fe"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-shatter",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Shatter.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "8d0c6e3b07"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-shield",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Shield.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "6704b815d1"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-teleport",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Teleport.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "5f8b738117"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mentalism-thought-steal",
       "kind": "card",
-      "image": "assets/cards/Mentalism/Thought Steal.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "2be9973e72"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-adrenaline",
       "kind": "card",
-      "image": "assets/cards/Mutation/Adrenaline.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "8fc4ca0616"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-big-man-form",
       "kind": "card",
-      "image": "assets/cards/Mutation/Big Man Form.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e15d7e63d3"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-disease",
       "kind": "card",
-      "image": "assets/cards/Mutation/Disease.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "74d5a4dcc8"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-dispel",
       "kind": "card",
-      "image": "assets/cards/Mutation/Dispel.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1a9bd2f49d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-energy-4",
       "kind": "card",
-      "image": "assets/cards/Mutation/Energy 4.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "04cc6ded3f"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-energy-5",
       "kind": "card",
-      "image": "assets/cards/Mutation/Energy 5.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "277d73b9bf"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-extra-arms",
       "kind": "card",
-      "image": "assets/cards/Mutation/Extra Arms.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "47d844d08a"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-featherweight",
       "kind": "card",
-      "image": "assets/cards/Mutation/Featherweight.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "fb7fb9b01d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-gnome-form",
       "kind": "card",
-      "image": "assets/cards/Mutation/Gnome Form.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e8ab8dc028"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-golem-form",
       "kind": "card",
-      "image": "assets/cards/Mutation/Golem Form.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "77eb4ca2f1"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-heave-ho",
       "kind": "card",
-      "image": "assets/cards/Mutation/Heave-Ho.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1a5c6f5b19"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-mad-dash",
       "kind": "card",
-      "image": "assets/cards/Mutation/Mad Dash.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "0d33c5ab84"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-mist-body",
       "kind": "card",
-      "image": "assets/cards/Mutation/Mist Body.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e1926a7f0d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-slime-form",
       "kind": "card",
-      "image": "assets/cards/Mutation/Slime Form.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "35375f6218"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-strength",
       "kind": "card",
-      "image": "assets/cards/Mutation/Strength.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "6fc6e8bb1b"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-stretch",
       "kind": "card",
-      "image": "assets/cards/Mutation/Stretch.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3701bae2f8"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-wallivore",
       "kind": "card",
-      "image": "assets/cards/Mutation/Wallivore.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "5a6e912d69"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "mutation-werewolf-form",
       "kind": "card",
-      "image": "assets/cards/Mutation/Werewolf Form.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "db68ed3cbe"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-anti-anti",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Anti-Anti.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "db0a66ec84"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-around-the-corner",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Around the Corner.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "4a9f9b518a"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-backlash",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Backlash.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "591c8bf650"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-dispel",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Dispel.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1aaedbcbc7"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-drop-object",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Drop Object.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "ef6b220e6d"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-energy-5",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Energy 5.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "d2a9257766"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-fire-darts",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Fire Darts.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "26f7be0067"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-full-shield",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Full Shield.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e75b34e5a0"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-globe-of-pain",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Globe of Pain.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "321c7b0360"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-gravity",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Gravity.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "4493893837"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-invisible",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Invisible.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "7f9e8b1d27"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-master-key",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Master Key.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "e571ca48dd"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-negate-neutral",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Negate Neutral.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "a6ffa78f82"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-pass-through-wall",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Pass Through Wall.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "3cd4f6ab40"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-pick-lock",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Pick Lock.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "85353ce7ed"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-powerthrust",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Powerthirst.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "80229bcdc4"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-rotate-sector",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Rotate Sector.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "200bf291c9"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-seal-door",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Seal Door.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "7d685c0593"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-slow-death",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Slow Death.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "1c16388ebe"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-wizardblade",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Wizardblade.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "671de1be34"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "thaumaturgy-yoink",
       "kind": "card",
-      "image": "assets/cards/Thaumaturgy/Yoink.png",
-      "source": "scan",
-      "status": "placeholder",
-      "approval": null,
-      "rev": "af9e0a4845"
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Drawn by the game from the card data with the painted frame, icons and approved illustration; replaces the scan (wiz-war-830.7.3)."
+      }
     },
     {
       "id": "blue-A",
@@ -2112,8 +2592,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/around-the-corner.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "1fea76f0d6"
     },
     {
@@ -2121,8 +2606,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/create-wall.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "09af4195b7"
     },
     {
@@ -2130,8 +2620,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/destroy-wall.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "83af467cdd"
     },
     {
@@ -2139,8 +2634,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/dispel.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "0bc0c9fef1"
     },
     {
@@ -2148,8 +2648,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/drop-object.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "cbc79f3117"
     },
     {
@@ -2157,8 +2662,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/energy-6.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "84997c9104"
     },
     {
@@ -2166,8 +2676,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/full-shield.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "eced2355c9"
     },
     {
@@ -2175,8 +2690,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/large-rock.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "0c1701b79f"
     },
     {
@@ -2184,8 +2704,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/negate-neutral.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "66bc5ff822"
     },
     {
@@ -2193,17 +2718,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/pick-lock.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "3ef55ff143"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "e4a1d5f34e"
     },
     {
       "id": "rotate-sector",
       "kind": "illustration",
       "image": "assets/cards/illustrations/rotate-sector.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "2dc7040db3"
     },
     {
@@ -2211,8 +2746,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/zot.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "43c195771c"
     },
     {
@@ -2220,17 +2760,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/acid-bath.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "963e4139b0"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "71cb0c554f"
     },
     {
       "id": "add",
       "kind": "illustration",
       "image": "assets/cards/illustrations/add.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "010eee788d"
     },
     {
@@ -2238,8 +2788,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/bloodshard.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "4f591192dc"
     },
     {
@@ -2247,8 +2802,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/boomstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "a26095ca2d"
     },
     {
@@ -2256,8 +2816,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/brainstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "eed2a95aa1"
     },
     {
@@ -2265,8 +2830,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/energy-4.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "ca4549015a"
     },
     {
@@ -2274,8 +2844,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/energy-5.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "56ee461b0e"
     },
     {
@@ -2283,8 +2858,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/fool-s-gold.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f9524a1f68"
     },
     {
@@ -2292,8 +2872,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/homunculus.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "cb46969dcd"
     },
     {
@@ -2301,8 +2886,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/lifestone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "d4d2e764d4"
     },
     {
@@ -2310,8 +2900,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/mightstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "6b93d24210"
     },
     {
@@ -2319,8 +2914,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/null-powder.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "6afadacdf7"
     },
     {
@@ -2328,8 +2928,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/powerstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "d781d5e37a"
     },
     {
@@ -2337,8 +2942,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/speedstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "a4bc582a3b"
     },
     {
@@ -2346,8 +2956,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/spellstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f706ce628b"
     },
     {
@@ -2355,8 +2970,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/stone-dead.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "8eccd23f53"
     },
     {
@@ -2364,8 +2984,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/universal-solvent.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "47f09a1120"
     },
     {
@@ -2373,8 +2998,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/visionstone.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "8b484d453b"
     },
     {
@@ -2382,8 +3012,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/booby-trap.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f035b714f6"
     },
     {
@@ -2391,8 +3026,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/create-door.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "39b8d58bd2"
     },
     {
@@ -2400,8 +3040,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/dust-cloud.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "be38e22d9b"
     },
     {
@@ -2409,8 +3054,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/fire-darts.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "da0b7242de"
     },
     {
@@ -2418,8 +3068,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/glue.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "115a04dbce"
     },
     {
@@ -2427,8 +3082,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/handful-of-tacks.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "241fe46e47"
     },
     {
@@ -2436,8 +3096,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/ka-bong.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "adb651e9e2"
     },
     {
@@ -2445,8 +3110,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/rosebush.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "9c27015889"
     },
     {
@@ -2454,8 +3124,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/shield.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "0dca1943f1"
     },
     {
@@ -2463,17 +3138,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/swap.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "23236e3562"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "d1ec60ce0a"
     },
     {
       "id": "thornbush",
       "kind": "illustration",
       "image": "assets/cards/illustrations/thornbush.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "09db8dd3d6"
     },
     {
@@ -2481,8 +3166,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/wall-of-earth.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "db94030f68"
     },
     {
@@ -2490,8 +3180,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/ward.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "5403252b96"
     },
     {
@@ -2499,8 +3194,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/fire-cloak.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "ff3d54e1c3"
     },
     {
@@ -2508,8 +3208,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/fireball.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "85c2ceb6c7"
     },
     {
@@ -2517,8 +3222,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/flood.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "34fc875a9f"
     },
     {
@@ -2526,17 +3236,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/fog.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "291c0298b5"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "b4566ef005"
     },
     {
       "id": "lightning-bolt",
       "kind": "illustration",
       "image": "assets/cards/illustrations/lightning-bolt.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "54d71682b7"
     },
     {
@@ -2544,8 +3264,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/mist-body.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "fce96c517c"
     },
     {
@@ -2553,8 +3278,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/stone-block.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "d47a0564c1"
     },
     {
@@ -2562,8 +3292,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/stone-spikes.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "46526d6d84"
     },
     {
@@ -2571,8 +3306,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/wall-of-fire.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "d49926307e"
     },
     {
@@ -2580,8 +3320,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/waterbolt.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "7852addfb3"
     },
     {
@@ -2589,8 +3334,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/windrider.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f047ab74f4"
     },
     {
@@ -2598,17 +3348,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/absorb-spell.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "a025e6b83b"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "09294d2f82"
     },
     {
       "id": "astral-projection",
       "kind": "illustration",
       "image": "assets/cards/illustrations/astral-projection.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "4e143fa79e"
     },
     {
@@ -2616,17 +3376,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/brain-burn.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "0b35dbf09f"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "005e28a565"
     },
     {
       "id": "meditate",
       "kind": "illustration",
       "image": "assets/cards/illustrations/meditate.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "007eaee834"
     },
     {
@@ -2634,8 +3404,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/mental-force.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "aae6a6f8e8"
     },
     {
@@ -2643,17 +3418,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/pain-link.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "3f34c2bcd6"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "81c03e2e2a"
     },
     {
       "id": "powerthrust",
       "kind": "illustration",
       "image": "assets/cards/illustrations/powerthrust.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "3c74c9e40e"
     },
     {
@@ -2661,8 +3446,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/psychic-storm.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "b77e108cb9"
     },
     {
@@ -2670,8 +3460,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/share-life.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "e23749ae91"
     },
     {
@@ -2679,26 +3474,41 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/shatter.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "35211d3d81"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "24af100257"
     },
     {
       "id": "teleport",
       "kind": "illustration",
       "image": "assets/cards/illustrations/teleport.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "a6e85a2b26"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "c49d616023"
     },
     {
       "id": "thought-steal",
       "kind": "illustration",
       "image": "assets/cards/illustrations/thought-steal.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "e45e5303d4"
     },
     {
@@ -2706,8 +3516,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/adrenaline.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "16cc6e8d58"
     },
     {
@@ -2715,8 +3530,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/big-man-form.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "395c0fbd8d"
     },
     {
@@ -2724,17 +3544,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/disease.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "a9d9137d3d"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "68581e0125"
     },
     {
       "id": "extra-arms",
       "kind": "illustration",
       "image": "assets/cards/illustrations/extra-arms.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "935a9b8569"
     },
     {
@@ -2742,8 +3572,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/featherweight.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "ac34072581"
     },
     {
@@ -2751,8 +3586,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/gnome-form.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "ccdcafe8ee"
     },
     {
@@ -2760,8 +3600,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/golem-form.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "cf04fbbd06"
     },
     {
@@ -2769,8 +3614,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/heave-ho.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "1ecb58dfff"
     },
     {
@@ -2778,8 +3628,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/mad-dash.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "0b35e4c29f"
     },
     {
@@ -2787,8 +3642,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/slime-form.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "2b8ef9ea7f"
     },
     {
@@ -2796,8 +3656,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/strength.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "a0b65ec05e"
     },
     {
@@ -2805,26 +3670,41 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/stretch.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "405f3f9d1f"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "83ef862873"
     },
     {
       "id": "wallivore",
       "kind": "illustration",
       "image": "assets/cards/illustrations/wallivore.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "2ff1e72f13"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "669f49f671"
     },
     {
       "id": "werewolf-form",
       "kind": "illustration",
       "image": "assets/cards/illustrations/werewolf-form.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "58d9b93fa1"
     },
     {
@@ -2832,8 +3712,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/anti-anti.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "c1fa989b06"
     },
     {
@@ -2841,8 +3726,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/backlash.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f30ad63fea"
     },
     {
@@ -2850,8 +3740,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/globe-of-pain.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "ded5ab64db"
     },
     {
@@ -2859,8 +3754,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/gravity.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "b19a9c95c6"
     },
     {
@@ -2868,17 +3768,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/invisible.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "06da7f95c1"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "d7c83aaeaa"
     },
     {
       "id": "master-key",
       "kind": "illustration",
       "image": "assets/cards/illustrations/master-key.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f26376f9f9"
     },
     {
@@ -2886,8 +3796,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/pass-through-wall.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "bb04e1b09f"
     },
     {
@@ -2895,17 +3810,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/seal-door.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "6bba76c7a4"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
+      "rev": "4cf2031109"
     },
     {
       "id": "slow-death",
       "kind": "illustration",
       "image": "assets/cards/illustrations/slow-death.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "f7c828ec29"
     },
     {
@@ -2913,8 +3838,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/wizardblade.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "2293f92d54"
     },
     {
@@ -2922,8 +3852,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/yoink.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
+      },
       "rev": "a4b27505d5"
     }
   ]

@@ -26,7 +26,7 @@ export function playRandom(seed: number, nPlayers: number, maxSteps = 4000) {
     const acts = listActions(s, pid);
     if (!acts.length) throw new Error(`No actions for ${pid} at step ${steps}: ${JSON.stringify(s.pending)} phase ${s.turn.phase}`);
     // bias toward ending turns so games finish
-    let a = pick(r, acts);
+    const a = pick(r, acts);
     if (a.kind === 'cast' || a.kind === 'use' || a.kind === 'punch') {
       // ok
     } else if (s.turn.number > 400) {
@@ -35,7 +35,7 @@ export function playRandom(seed: number, nPlayers: number, maxSteps = 4000) {
     try {
       applyActionMut(s, { playerId: pid, action: a.action });
     } catch (e) {
-      if (e instanceof RuleError) throw new Error(`Listed action rejected (${a.label}): ${e.message}`);
+      if (e instanceof RuleError) throw new Error(`Listed action rejected (${a.label}): ${e.message}`, { cause: e });
       throw e;
     }
     steps++;

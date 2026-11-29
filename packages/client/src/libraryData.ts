@@ -19,6 +19,8 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
 export type Preview =
   | { type: 'image'; src: string }
+  /** a card, drawn by the game from its data (specs/004-card-system) */
+  | { type: 'card'; defId: string }
   | { type: 'piece'; piece: string; model?: string; clips?: boolean }
   | { type: 'effect'; effect: string }
   | { type: 'layout'; players: 3 | 4 };
@@ -143,7 +145,7 @@ export function libraryEntries(): LibEntry[] {
       name: cardName(c.id),
       group: t(`school.${c.school}`),
       summary: cardRulesText(c.id) || t(`library.summary.card.${c.type}`),
-      preview: { type: 'image', src: `/${art?.image ?? c.images[0]}` },
+      preview: { type: 'card', defId: c.id },
       art: arts([art, artFor('illustration', c.illustration.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''))]),
       data: { ...c, implemented: !!IMPLS[implKey(c.id)] },
       related,

@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+var
+data
+assets
+art-source
+specs
+docs
+.specify
+.beads
+.claude
+.opencode
+package-lock.json
+*.md

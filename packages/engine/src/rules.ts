@@ -236,6 +236,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
       return { ok: false, reason: 'locked door' };
     }
   }
+  // eslint-disable-next-line no-constant-condition -- objects always block for now; flag kept for later
   if (!opts.ignoreObjects || true) {
     if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind)))
       return { ok: false, reason: 'blocked' };

@@ -89,7 +89,13 @@ export default function Library({ onClose }: { onClose: () => void }) {
               {items.map((e) => (
                 <li key={e.id}>
                   <button className={`library-item ${entry?.id === e.id ? 'on' : ''}`} aria-current={entry?.id === e.id ? 'true' : undefined} onClick={() => go(section, e.id)}>
-                    {e.preview.type === 'image' ? <img src={encodeURI(e.preview.src)} alt="" loading="lazy" /> : <span className="library-icon" aria-hidden="true">{iconFor(e)}</span>}
+                    {e.preview.type === 'image' ? (
+                      <img src={encodeURI(e.preview.src)} alt="" loading="lazy" />
+                    ) : e.preview.type === 'card' ? (
+                      <CardFace defId={e.preview.defId} width={90} decorative />
+                    ) : (
+                      <span className="library-icon" aria-hidden="true">{iconFor(e)}</span>
+                    )}
                     <span>{e.name}</span>
                     <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
                   </button>
@@ -122,21 +128,7 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
       <p className="muted small">
         {sectionTitle(e.section)} · {e.group}
       </p>
-      {e.section === 'cards' ? (
-        // the scan beside the card as the game draws it from data (specs/004-card-system)
-        <div className="row library-card-compare">
-          <figure>
-            <PreviewView entry={e} />
-            <figcaption className="small muted">{t('library.scan')}</figcaption>
-          </figure>
-          <figure>
-            <CardFace defId={e.id} width={300} />
-            <figcaption className="small muted">{t('library.drawn')}</figcaption>
-          </figure>
-        </div>
-      ) : (
-        <PreviewView entry={e} />
-      )}
+      <PreviewView entry={e} />
       {e.summary && <p>{e.summary}</p>}
       {RULES_FOR[e.section] && (
         <p className="small">
@@ -212,6 +204,7 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
 function PreviewView({ entry: e }: { entry: LibEntry }) {
   const p = e.preview;
   if (p.type === 'image') return <img className="library-art" src={encodeURI(p.src)} alt={t('library.artAlt', { name: e.name })} />;
+  if (p.type === 'card') return <CardFace defId={p.defId} width={300} className="library-art" />;
   if (p.type === 'layout') return <Layout players={p.players} />;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   return (

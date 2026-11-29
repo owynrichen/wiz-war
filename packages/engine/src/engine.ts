@@ -159,7 +159,7 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
   let info;
   try {
     info = modifierInfo(s, p, mods);
-    validateEnergyCards(s, p, input.energyCardIds ?? [], [input.cardId, ...mods.map((m) => m.cardId)], false || mods.some((m) => keyOfCard(s, m.cardId) === 'add'));
+    validateEnergyCards(s, p, input.energyCardIds ?? [], [input.cardId, ...mods.map((m) => m.cardId)], mods.some((m) => keyOfCard(s, m.cardId) === 'add'));
   } catch {
     return [];
   }
@@ -544,7 +544,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     return 0;
   }
   const red = f.reduce[pid] ?? 0;
-  let dmg = amount - red;
+  const dmg = amount - red;
   if (red) f.reduce[pid] = Math.max(0, red - amount);
   if (dmg <= 0) {
     log(s, 'damage', m('log.shieldAbsorbs', { name: t.name }), pid);

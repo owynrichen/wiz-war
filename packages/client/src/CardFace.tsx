@@ -4,20 +4,20 @@ import { useEffect, useState } from 'react';
 import { cardFaceUrl } from './cardRender';
 import { cardName } from './i18n';
 
-/** Drawn cards replace the scans when asked for (?cards=drawn, remembered; ?cards=scans turns them off), until the
- * painted frames and illustrations are approved and they become the default (specs/004-card-system). */
+/** Cards are drawn by the game from their data (specs/004-card-system; approved 2026-11-29). ?cards=scans shows the
+ * original scans instead, for comparison (remembered; ?cards=drawn switches back). */
 export function drawnCards(): boolean {
-  if (typeof location === 'undefined') return false;
+  if (typeof location === 'undefined') return true;
   const asked = new URLSearchParams(location.search).get('cards');
   try {
     if (asked) localStorage.setItem('wizwar.cards', asked);
-    return (asked ?? localStorage.getItem('wizwar.cards')) === 'drawn';
+    return (asked ?? localStorage.getItem('wizwar.cards')) !== 'scans';
   } catch {
-    return asked === 'drawn';
+    return asked !== 'scans';
   }
 }
 
-export function CardFace({ defId, width = 335, className }: { defId: string; width?: number; className?: string }) {
+export function CardFace({ defId, width = 335, className, decorative }: { defId: string; width?: number; className?: string; decorative?: boolean }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -27,5 +27,5 @@ export function CardFace({ defId, width = 335, className }: { defId: string; wid
       live = false;
     };
   }, [defId, width]);
-  return src ? <img src={src} alt={cardName(defId)} width={width} className={className} draggable={false} /> : <div className={`card-face-loading ${className ?? ''}`} style={{ width, aspectRatio: '670 / 1052' }} />;
+  return src ? <img src={src} alt={decorative ? '' : cardName(defId)} width={width} className={className} draggable={false} /> : <div className={`card-face-loading ${className ?? ''}`} style={{ width, aspectRatio: '670 / 1052' }} />;
 }
