@@ -1,10 +1,11 @@
 // Tutorials (specs/006-rules-reference, US3): step data, scripted wizards and step completion checks. A tutorial is a
 // normal match built from a MatchConfig with a fixed scenario (scenario.ts); the rules are unchanged. Text lives in
 // data/locales/en.tutorial.json under the keys the steps name.
+import advanced from '../../../data/tutorial/advanced.json';
 import basic from '../../../data/tutorial/basic.json';
 import { applyActionMut, maxDraw } from './engine.js';
 import { implKey } from './registry.js';
-import { baseSpeed } from './rules.js';
+import { baseSpeed, canSee } from './rules.js';
 import { newGameFromConfig } from './setup.js';
 import type { WizardLook } from './look.js';
 import type { Action, Dir, GameEvent, GameState, MatchConfig, Modifier, PlayerId, Pos, Scenario, Target } from './types.js';
@@ -13,12 +14,19 @@ import type { Action, Dir, GameEvent, GameState, MatchConfig, Modifier, PlayerId
 export type TutorialCheck =
   /** the player presses Next in the guide's bubble */
   | { kind: 'next' }
-  /** a log event since the step began; `card` matches a card id or its rules key (e.g. 'fireball') */
-  | { kind: 'event'; type: string; player?: PlayerId; card?: string; data?: Record<string, unknown>; minEnergy?: number }
+  /** a log event since the step began (`count` of them, default 1); `card` matches a card id or its rules key (e.g. 'fireball') */
+  | { kind: 'event'; type: string; player?: PlayerId; card?: string; data?: Record<string, unknown>; minEnergy?: number; count?: number }
   /** carrying a treasure (of `owner`, if given) */
   | { kind: 'carrying'; player: PlayerId; owner?: PlayerId }
   | { kind: 'hasItem'; player: PlayerId; card: string }
   | { kind: 'speed'; player: PlayerId; atLeast: number }
+  | { kind: 'life'; player: PlayerId; atMost?: number; atLeast?: number }
+  /** standing on a square */
+  | { kind: 'at'; player: PlayerId; pos: Pos }
+  /** none of `from` (the living ones) can see the wizard */
+  | { kind: 'hidden'; player: PlayerId; from: PlayerId[] }
+  /** whether a lasting spell (`card`) cast by the wizard is in play */
+  | { kind: 'effect'; player: PlayerId; card: string; present: boolean }
   /** whose turn it is (and in which phase, if given) */
   | { kind: 'turn'; player: PlayerId; phase?: GameState['turn']['phase'] }
   /** nothing on the stack and no decisions waiting */
@@ -55,6 +63,13 @@ export interface TutorialStep {
   complete: TutorialCheck;
   /** the step can no longer be done as asked: say this and move on */
   missed?: { when: TutorialCheck; say: string };
+  /** wizards who can die during this step: their scenario minLife is lifted until the step ends */
+  mortal?: PlayerId[];
+  /**
+   * A snapshot is taken as the step begins. When `when` is met (e.g. the human died) the game stops, the guide says
+   * `say`, and Next (or restart()) puts the game back to the snapshot to try the step again.
+   */
+  restart?: { when: TutorialCheck; say: string };
   /** the last step: offers what to do next instead of a Next button */
   end?: { choices: { id: 'advanced' | 'match' | 'rules'; label: string }[] };
 }
@@ -107,6 +122,7 @@ export interface Tutorial {
 
 export const TUTORIALS: Record<string, Tutorial> = {
   basic: basic as unknown as Tutorial,
+  advanced: advanced as unknown as Tutorial,
 };
 
 /** The human player in a tutorial. */
@@ -155,7 +171,7 @@ export function checkMet(s: GameState, c: TutorialCheck, sinceSeq: number): bool
     case 'next':
       return false;
     case 'event':
-      return s.log.some((ev) => ev.seq > sinceSeq && eventMatches(ev, c));
+      return s.log.filter((ev) => ev.seq > sinceSeq && eventMatches(ev, c)).length >= (c.count ?? 1);
     case 'carrying': {
       const t = pl(c.player)?.treasure;
       return !!t && (!c.owner || s.treasures.find((x) => x.id === t)?.ownerId === c.owner);
@@ -166,6 +182,23 @@ export function checkMet(s: GameState, c: TutorialCheck, sinceSeq: number): bool
       const p = pl(c.player);
       return !!p && baseSpeed(s, p) >= c.atLeast;
     }
+    case 'life': {
+      const p = pl(c.player);
+      return !!p && p.alive && (c.atMost === undefined || p.life <= c.atMost) && (c.atLeast === undefined || p.life >= c.atLeast);
+    }
+    case 'at': {
+      const p = pl(c.player);
+      return !!p && p.alive && p.pos.x === c.pos.x && p.pos.y === c.pos.y;
+    }
+    case 'hidden': {
+      const p = pl(c.player);
+      return !!p && p.alive && c.from.every((id) => {
+        const o = pl(id);
+        return !o?.alive || !canSee(s, o.pos, p.pos);
+      });
+    }
+    case 'effect':
+      return s.effects.some((e) => e.casterId === c.player && cardMatches(e.defId, c.card)) === c.present;
     case 'turn':
       return s.players[s.turn.active]?.id === c.player && (!c.phase || s.turn.phase === c.phase);
     case 'settled':
@@ -288,14 +321,21 @@ export class TutorialRun {
   missed = false;
   status: TutorialStatus = 'playing';
   cursors: ScriptCursors = {};
-  /** every action applied, for replays (the engine is deterministic) */
+  /** every action applied, for replays (the engine is deterministic); a restart drops the actions it undoes */
   actions: { playerId: PlayerId; action: Action }[] = [];
+  /** the current step's restart condition was met (e.g. the human died): Next restarts the step */
+  fallen = false;
+  /** how many times a step has been restarted */
+  restarts = 0;
+  /** the game as the current step began, for steps that can restart */
+  private snapshot: { state: GameState; cursors: ScriptCursors; actions: number; stepSeq: number } | null = null;
 
   constructor(t: Tutorial, names: Record<PlayerId, string>, look?: WizardLook) {
     this.tutorial = t;
     this.human = tutorialHuman(t);
     this.state = newGameFromConfig(tutorialConfig(t, names, look));
     this.stepSeq = this.state.seq;
+    this.beginStep();
     this.settle();
   }
 
@@ -309,10 +349,11 @@ export class TutorialRun {
     this.settle();
   }
 
-  /** Next in the guide's bubble: finishes a read-only step, or moves on from a missed one. */
+  /** Next in the guide's bubble: finishes a read-only step, moves on from a missed one, or restarts after a fall. */
   next() {
     const st = this.step;
     if (!st || this.status !== 'playing') return;
+    if (this.fallen) return this.restart();
     if (st.complete.kind !== 'next' && !this.missed) return;
     if (st.end) {
       this.status = 'done';
@@ -325,6 +366,7 @@ export class TutorialRun {
   /** Skip the current step, whatever its check. */
   skip() {
     if (this.status !== 'playing') return;
+    if (this.fallen) this.restart();
     if (this.step?.end) this.status = 'done';
     else this.advanceStep();
     this.settle();
@@ -332,6 +374,20 @@ export class TutorialRun {
 
   leave() {
     this.status = 'left';
+  }
+
+  /** Put the game back to how it was as the current step began (only for steps with `restart`). */
+  restart() {
+    if (this.status !== 'playing' || !this.snapshot) return;
+    const snap = this.snapshot;
+    this.state = structuredClone(snap.state);
+    this.cursors = structuredClone(snap.cursors);
+    this.actions.length = snap.actions;
+    this.stepSeq = snap.stepSeq;
+    this.missed = false;
+    this.fallen = false;
+    this.restarts++;
+    this.settle();
   }
 
   private apply(playerId: PlayerId, action: Action) {
@@ -343,12 +399,33 @@ export class TutorialRun {
     this.stepIndex = Math.min(this.stepIndex + 1, this.tutorial.steps.length - 1);
     this.stepSeq = this.state.seq;
     this.missed = false;
+    this.fallen = false;
+    this.beginStep();
+  }
+
+  /** Lift minLife for the step's mortal wizards (restoring the scenario's for the rest) and take a snapshot if needed. */
+  private beginStep() {
+    const st = this.step;
+    const mortal = new Set(st?.mortal ?? []);
+    for (const [pid, sp] of Object.entries(this.tutorial.scenario.players ?? {})) {
+      if (sp.minLife === undefined) continue;
+      const floors = (this.state.minLife ??= {});
+      if (mortal.has(pid)) delete floors[pid];
+      else floors[pid] = sp.minLife;
+    }
+    this.snapshot = st?.restart
+      ? { state: structuredClone(this.state), cursors: structuredClone(this.cursors), actions: this.actions.length, stepSeq: this.stepSeq }
+      : null;
   }
 
   /** Mark the current step done or missed if its check is met; returns true if the step changed. */
   private evaluate(): boolean {
     const st = this.step;
-    if (!st || this.missed || st.end) return false;
+    if (!st || this.missed || this.fallen || st.end) return false;
+    if (st.restart && checkMet(this.state, st.restart.when, this.stepSeq)) {
+      this.fallen = true;
+      return false;
+    }
     if (st.complete.kind !== 'next' && checkMet(this.state, st.complete, this.stepSeq)) {
       this.advanceStep();
       return true;
@@ -362,7 +439,7 @@ export class TutorialRun {
     for (let guard = 0; guard < 500; guard++) {
       while (this.evaluate());
       const st = this.step;
-      if (this.status !== 'playing' || !st || st.complete.kind === 'next' || this.missed) return;
+      if (this.status !== 'playing' || !st || st.complete.kind === 'next' || this.missed || this.fallen) return;
       const n = nextScriptedAction(this.state, this.tutorial, this.cursors);
       if (!n) return;
       try {

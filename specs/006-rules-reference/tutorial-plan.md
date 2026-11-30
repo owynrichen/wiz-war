@@ -96,3 +96,15 @@ Estimate: about 10–15 minutes (not bound by SC-004, which applies to the basic
   steps advance on their checks, `missed` steps wait for Next.
 - The engine applies a Speedstone's speed from the next turn, so lesson 9 spans two of your turns.
 - The engine has no respawn: death is elimination. Resolved: advanced lesson 8 ends on death and restarts from a snapshot taken just before the ambush.
+- Advanced tutorial (wiz-war-3e3.4.2.6): `data/tutorial/advanced.json`. You (blue, life 6, one of Grimbald's treasures
+  already home = 1 point) against scripted Grimbald (red) and Morwen (green) on the 3-player L board. The route: boost
+  with Energy 4 to the purple portal at (7,4) (lesson 2), step through to (4,7) (3), cast Invisible unboosted, which
+  expires at your next Time Passes (4), counter Grimbald's Fireball with a second Invisible and roll (fixed die 3) to
+  evade (5), slip back through the portal and step aside, since wizards see through portals (6), watch Grimbald
+  Fireball Morwen (7), survive Morwen's boosted Powerthrust (7 damage) with Full Shield or Shield (8), and Fireball the
+  weakened Morwen: a kill is a point, so 2 points wins (9).
+- Step fields for this: `mortal` lifts the scenario `minLife` of the named wizards for that step only (you can die
+  only in lesson 8); `restart: { when, say }` snapshots the game as the step begins and, when `when` is met (you are
+  dead), stops the game, shows `say`, and Next (or `TutorialRun.restart()`) restores the snapshot, cursors and action
+  list (so `actions` stays a replayable surviving run). Skip on a fall restarts, then moves on. New checks: `at`,
+  `hidden`, `life`, `effect`, and `count` on `event`.

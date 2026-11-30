@@ -25,7 +25,7 @@ import { act, P, setup } from './helpers.js';
 
 const TEXT = tutorialText as Record<string, string>;
 const basic = TUTORIALS.basic;
-const names = { you: 'Ada', grimbald: TEXT['tutorial.name.grimbald'] };
+const names = { you: 'Ada', grimbald: TEXT['tutorial.name.grimbald'], morwen: TEXT['tutorial.name.morwen'] };
 
 const start = () => new TutorialRun(basic, names);
 const me = (r: TutorialRun) => P(r.state, 'you');
@@ -84,7 +84,7 @@ describe('tutorial data', () => {
         const keys = [
           t.title,
           ...t.players.flatMap((p) => (p.name ? [p.name] : [])),
-          ...t.steps.flatMap((s) => [s.title, s.say, ...(s.missed ? [s.missed.say] : []), ...(s.end?.choices.map((c) => c.label) ?? [])]),
+          ...t.steps.flatMap((s) => [s.title, s.say, ...(s.missed ? [s.missed.say] : []), ...(s.restart ? [s.restart.say] : []), ...(s.end?.choices.map((c) => c.label) ?? [])]),
         ];
         for (const k of keys) {
           expect(TEXT[k], k).toBeTypeOf('string');
@@ -469,5 +469,209 @@ describe('format serves the advanced tutorial', () => {
     r.act({ type: 'concede' } as Action);
     expect(me(r).alive).toBe(false);
     expect(r.step!.id).toBe('end');
+  });
+});
+
+describe('advanced tutorial', () => {
+  const adv = TUTORIALS.advanced;
+  const run = () => new TutorialRun(adv, names);
+  const who = (r: TutorialRun, id: string) => P(r.state, id);
+  const active = (r: TutorialRun) => r.state.players[r.state.turn.active].id;
+  const spell = (r: TutorialRun) => ({ kind: 'spell' as const, frameId: r.state.stack.at(-1)!.id });
+  const draw = (r: TutorialRun) => r.act({ type: 'draw', count: maxDraw(r.state, me(r)) });
+
+  it('has 10 lessons, three wizards, a 2-point win and one deadly lesson that restarts', () => {
+    expect(adv.steps.map((s) => s.id)).toEqual(['welcome', 'boost', 'portal', 'durations', 'evade', 'opponents', 'infighting', 'ambush', 'win', 'next']);
+    expect(adv.match.victoryPoints).toBe(2);
+    expect(adv.deathAllowed).toBe(true);
+    expect(adv.players.filter((p) => p.scripted).map((p) => p.id)).toEqual(['grimbald', 'morwen']);
+    const deadly = adv.steps.filter((s) => s.mortal?.length);
+    expect(deadly.map((s) => s.id)).toEqual(['ambush']);
+    for (const s of deadly) {
+      expect(s.restart?.when).toEqual({ kind: 'dead', player: 'you' });
+      for (const pid of s.mortal!) expect(adv.scenario.players![pid].minLife, pid).toBe(1);
+    }
+    expect(adv.steps.at(-1)!.end?.choices.map((c) => c.id)).toEqual(['match', 'rules']);
+    // you start with one stolen treasure at home
+    const s = newGame(tutorialConfig(adv, names));
+    expect(victoryPoints(s, P(s, 'you'))).toBe(1);
+    expect(s.board.portals).toHaveLength(2);
+    expect(s.minLife).toEqual({ you: 1 });
+  });
+
+  /** Play to the start of `stepId` the way the lessons ask. */
+  function playTo(stepId: string): TutorialRun {
+    const r = run();
+    const moves: [string, () => void][] = [
+      ['welcome', () => r.next()],
+      ['boost', () => (r.act({ type: 'boost', cardId: handCard(r, 'elemental-energy-4') }), (['S', 'S', 'E', 'E'] as const).forEach((dir) => r.act({ type: 'move', dir })))],
+      ['portal', () => r.act({ type: 'move', dir: 'S' })],
+      ['durations', () => (r.act({ type: 'cast', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } }), r.act({ type: 'endMoveCast' }), draw(r))],
+      ['evade', () => (r.act({ type: 'endMoveCast' }), draw(r), r.act({ type: 'respond', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } }), r.act({ type: 'respond', cardId: null }))],
+      ['opponents', () => ((['E', 'W'] as const).forEach((dir) => r.act({ type: 'move', dir })), r.act({ type: 'endMoveCast' }))],
+      ['infighting', () => draw(r)],
+    ];
+    for (const [id, play] of moves) {
+      if (r.step!.id === stepId) return r;
+      expect(r.step!.id).toBe(id);
+      play();
+    }
+    expect(r.step!.id).toBe(stepId);
+    return r;
+  }
+
+  it('plays all 10 lessons in order and wins', () => {
+    const r = run();
+    expect(r.step!.id).toBe('welcome');
+    expect(me(r).pos).toEqual({ x: 5, y: 2 });
+    r.next();
+
+    // 2. boost: Energy 4 on movement, four squares (more than speed 3) to the portal
+    expect(r.step!.id).toBe('boost');
+    r.act({ type: 'boost', cardId: handCard(r, 'elemental-energy-4') });
+    expect(r.state.turn.movement).toBe(7);
+    for (const dir of ['S', 'S', 'E'] as const) r.act({ type: 'move', dir });
+    expect(r.step!.id).toBe('boost');
+    r.act({ type: 'move', dir: 'E' });
+    expect(me(r).pos).toEqual({ x: 7, y: 4 });
+
+    // 3. the portal takes you to Morwen's sector
+    expect(r.step!.id).toBe('portal');
+    r.act({ type: 'move', dir: 'S' });
+    expect(me(r).pos).toEqual({ x: 4, y: 7 });
+
+    // 4. Invisible lasts until your next turn
+    expect(r.step!.id).toBe('durations');
+    r.act({ type: 'cast', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } });
+    expect(r.state.effects.some((e) => e.casterId === 'you' && e.tokens === 1)).toBe(true);
+    r.act({ type: 'endMoveCast' });
+    expect(r.step!.id).toBe('durations');
+    draw(r);
+    expect(r.state.effects).toEqual([]);
+    expect(who(r, 'grimbald').pos).toEqual({ x: 6, y: 4 });
+    expect(who(r, 'morwen').pos).toEqual({ x: 4, y: 6 });
+
+    // 5. Grimbald comes through the portal and attacks; Invisible as a counter, the die says evade
+    expect(r.step!.id).toBe('evade');
+    expect(active(r)).toBe('you');
+    r.act({ type: 'endMoveCast' });
+    draw(r);
+    expect(who(r, 'grimbald').pos).toEqual({ x: 4, y: 7 });
+    expect(r.state.pending[0]).toMatchObject({ kind: 'respond', playerId: 'you' });
+    r.act({ type: 'respond', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } });
+    r.act({ type: 'respond', cardId: null });
+    expect(r.state.log.some((e) => e.type === 'evade' && e.playerId === 'you')).toBe(true);
+    expect(me(r).life).toBe(6);
+
+    // 6. both can see you: back through the portal and aside
+    expect(r.step!.id).toBe('opponents');
+    expect(who(r, 'morwen').pos).toEqual({ x: 4, y: 7 });
+    expect(active(r)).toBe('you');
+    r.act({ type: 'move', dir: 'E' });
+    expect(me(r).pos).toEqual({ x: 7, y: 4 });
+    r.act({ type: 'move', dir: 'W' });
+    r.act({ type: 'endMoveCast' });
+
+    // 7. Grimbald fireballs Morwen while you're away
+    expect(r.step!.id).toBe('infighting');
+    draw(r);
+    expect(who(r, 'morwen').life).toBe(3);
+
+    // 8. Morwen's ambush: Full Shield cancels it
+    expect(r.step!.id).toBe('ambush');
+    expect(r.state.minLife).toEqual({});
+    expect(who(r, 'morwen').pos).toEqual({ x: 7, y: 4 });
+    expect(r.state.stack.at(-1)!.defId).toBe('thaumaturgy-powerthrust');
+    r.act({ type: 'respond', cardId: handCard(r, 'thaumaturgy-full-shield'), target: spell(r) });
+    expect(me(r).life).toBe(6);
+
+    // 9. finish Morwen: a kill is a point, with the treasure at home that's two
+    expect(r.step!.id).toBe('win');
+    expect(r.state.minLife).toEqual({ you: 1 });
+    expect(active(r)).toBe('you');
+    r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'morwen' } });
+    expect(r.state.winner).toBe('you');
+    expect(victoryPoints(r.state, me(r))).toBe(2);
+
+    // 10. what next
+    expect(r.step!.id).toBe('next');
+    r.next();
+    expect(r.status).toBe('done');
+    expect(r.restarts).toBe(0);
+  });
+
+  it('dying in the ambush ends the lesson; Next restarts it from just before the ambush', () => {
+    const r = playTo('ambush');
+    const before = JSON.stringify(r.state);
+    const actionsBefore = r.actions.length;
+    r.act({ type: 'respond', cardId: null });
+    expect(me(r).alive).toBe(false);
+    expect(r.fallen).toBe(true);
+    expect(r.step!.id).toBe('ambush');
+    expect(who(r, 'morwen').killVP).toBe(1);
+    // the game waits for the guide
+    expect(r.state.winner).toBeNull();
+    r.next();
+    expect(r.fallen).toBe(false);
+    expect(r.restarts).toBe(1);
+    expect(r.step!.id).toBe('ambush');
+    expect(me(r).alive).toBe(true);
+    expect(JSON.stringify(r.state)).toBe(before);
+    expect(r.actions).toHaveLength(actionsBefore);
+
+    // a Shield is enough this time (7 damage - 3)
+    r.act({ type: 'respond', cardId: handCard(r, 'conjuring-shield'), target: spell(r) });
+    if (r.state.pending[0]?.kind === 'respond') r.act({ type: 'respond', cardId: null });
+    expect(me(r).life).toBe(2);
+    expect(r.step!.id).toBe('win');
+    r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'morwen' } });
+    expect(r.state.winner).toBe('you');
+
+    // the surviving run replays from the config alone
+    const rec = {
+      format: 'wizwar-replay' as const,
+      version: 1 as const,
+      id: 'x',
+      name: 'x',
+      serverVersion: 't',
+      createdAt: 0,
+      config: tutorialConfig(adv, names),
+      seats: [],
+      actions: r.actions,
+      winner: r.state.winner,
+    };
+    const { state, error } = replayMatch(rec);
+    expect(error).toBeNull();
+    expect(state.winner).toBe('you');
+    expect(JSON.stringify(state.players)).toBe(JSON.stringify(r.state.players));
+  });
+
+  it('you cannot die outside the ambush', () => {
+    const r = playTo('evade');
+    r.act({ type: 'endMoveCast' });
+    draw(r);
+    me(r).life = 2;
+    r.act({ type: 'respond', cardId: null });
+    expect(me(r).alive).toBe(true);
+    expect(me(r).life).toBe(1);
+    expect(r.missed).toBe(true);
+  });
+
+  it('Skip on a fall restarts, then moves on with you alive', () => {
+    const r = playTo('ambush');
+    r.act({ type: 'respond', cardId: null });
+    expect(r.fallen).toBe(true);
+    r.skip();
+    expect(r.step!.id).toBe('win');
+    expect(me(r).alive).toBe(true);
+    expect(r.state.minLife).toEqual({ you: 1 });
+  });
+
+  it('restart does nothing outside a restartable step', () => {
+    const r = playTo('opponents');
+    const before = JSON.stringify(r.state);
+    r.restart();
+    expect(JSON.stringify(r.state)).toBe(before);
+    expect(r.restarts).toBe(0);
   });
 });
