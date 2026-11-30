@@ -7,6 +7,7 @@ import {
   highlightsFor,
   matchesForTarget,
   moveSquaresFor,
+  pieceSquare,
   splitByOrigin,
   squareChoiceOf,
   targetId,
@@ -91,5 +92,18 @@ describe('shared interaction logic', () => {
     expect(highlightsFor([], squareChoiceOf(view(), 'p0'), ['1,1'])).toEqual(new Set(['sq:2,2']));
     expect(targetId({ kind: 'edge', key: 'h:1,2' })).toBe('ed:h:1,2');
     expect(targetId({ kind: 'none' } as any)).toBeNull();
+  });
+});
+
+describe('a click on a piece falls through to its square', () => {
+  it('finds the square under a treasure, an object and a wizard', () => {
+    const s: GameState = newGame({ seed: 'ps', side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+    s.players[1].pos = { x: 3, y: 2 };
+    const v = viewFor(s, 'p0');
+    const tr = v.treasures.find((t) => t.pos)!;
+    expect(pieceSquare({ kind: 'treasure', treasureId: tr.id }, v)).toEqual(tr.pos);
+    expect(pieceSquare({ kind: 'wizard', playerId: 'p1' }, v)).toEqual({ x: 3, y: 2 });
+    expect(pieceSquare({ kind: 'square', pos: { x: 1, y: 1 } }, v)).toBeNull();
+    expect(pieceSquare({ kind: 'object', objectId: 'nope' }, v)).toBeNull();
   });
 });

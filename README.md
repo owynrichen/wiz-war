@@ -144,15 +144,17 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 - **3D view:** use the **2D / 3D** switch in the header to show the board in
   3D. Drag to orbit and scroll to zoom. Your choice is remembered, and the 3D
   graphics only download when you pick it. Camera views: **Top**, **Angled**,
-  or **Follow** (tracks the active wizard); Top and Angled fit the board, every
+  **Follow** (tracks the active wizard), or **First person** (through your
+  wizard's eyes, or the watched wizard's when spectating; drag to look around,
+  Q/E to turn, your own figure hidden and nearby walls faded); Top and Angled fit the board, every
   player's cards in play and life dial, and the card piles to the window. Each player
-  has a view too (camera bar, **View** by their name, or keys 4–9) framing their
+  has a view too (camera bar, **View** by their name, or keys 5–9) framing their
   wizard and play area. Pan with right-drag, Shift-drag, two-finger drag or
   Shift+arrows/WASD, within the table; **Reset view** (0) returns to the chosen view.
   **Replay** (P) re-plays the last key battle moment (damage, deaths, counters,
   attacks) in slow motion from a cinematic angle; **Auto-replay** does it for big
   moments (off with reduced motion); Skip or Escape ends it. Works in the match
-  replay viewer too. Keyboard: 1–3 choose a view, Q/E rotate, R/F zoom. In 3D your hand fans out like held cards; drag a
+  replay viewer too. Keyboard: 1–4 choose a view, Q/E rotate, R/F zoom. In 3D your hand fans out like held cards; drag a
   card onto a highlighted target to play it, or click as usual. Items and spells
   in play lie on the table beside each player's home. The board sits on a wooden table under
   a warm lamp, with a life dial per player and thrown dice for die rolls. Without WebGL support, the 3D option

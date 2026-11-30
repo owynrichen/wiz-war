@@ -1,0 +1,721 @@
+/* Shared painted components (specs/007-ui-redesign FR-004). Values come from tokens.css only (FR-001). */
+@import './tokens.css';
+
+.ui-root {
+  font-family: var(--ui-font-body);
+  color: var(--ui-ink);
+  line-height: var(--ui-leading);
+}
+.ui-heading {
+  font-family: var(--ui-font-heading);
+  font-weight: 600;
+  color: var(--ui-ink-heading);
+  line-height: var(--ui-leading-tight);
+  margin: 0 0 var(--ui-space-3);
+  text-shadow: var(--ui-heading-shadow);
+}
+.ui-display {
+  font-family: var(--ui-font-display);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------------------------- title */
+.ui-title {
+  margin: 0;
+  text-align: center;
+  line-height: var(--ui-leading-tight);
+}
+.ui-title-text {
+  font-family: var(--ui-font-display);
+  font-weight: 700;
+  font-size: var(--ui-text-title);
+  color: var(--ui-ink-heading);
+  text-shadow: var(--ui-heading-shadow);
+}
+.ui-title-img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------------------------- panel */
+.ui-panel {
+  position: relative;
+  min-inline-size: 64px;
+  max-inline-size: 100%;
+  min-block-size: 48px;
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame);
+  /* flat tint under the painting: text contrast (axe) and the corners stay clean */
+  background: var(--ui-parchment) padding-box;
+  filter: var(--ui-shadow-panel);
+  padding: var(--ui-frame-pad);
+  color: var(--ui-ink);
+}
+.ui-panel-glass {
+  border-image: var(--ui-frame-glass);
+  background: none;
+  filter: var(--ui-shadow-float);
+}
+.ui-orn {
+  position: absolute;
+  pointer-events: none;
+  background: center / contain no-repeat;
+}
+.ui-orn-corner {
+  inline-size: var(--ui-corner-size);
+  block-size: var(--ui-corner-size);
+  background-image: var(--ui-img-corner);
+}
+/* offsets are from the border box: the frame border sits between */
+.ui-orn-tl,
+.ui-orn-tr {
+  inset-block-start: calc(var(--ui-corner-offset) - var(--ui-frame-width));
+}
+.ui-orn-bl,
+.ui-orn-br {
+  inset-block-end: calc(var(--ui-corner-offset) - var(--ui-frame-width));
+}
+.ui-orn-tl,
+.ui-orn-bl {
+  inset-inline-start: calc(var(--ui-corner-offset) - var(--ui-frame-width));
+}
+.ui-orn-tr,
+.ui-orn-br {
+  inset-inline-end: calc(var(--ui-corner-offset) - var(--ui-frame-width));
+}
+.ui-orn-tl {
+  transform: scale(var(--ui-flip, 1), 1);
+}
+.ui-orn-tr {
+  transform: scale(calc(-1 * var(--ui-flip, 1)), 1);
+}
+.ui-orn-bl {
+  transform: scale(var(--ui-flip, 1), -1);
+}
+.ui-orn-br {
+  transform: scale(calc(-1 * var(--ui-flip, 1)), -1);
+}
+.ui-orn-clasp {
+  inline-size: var(--ui-clasp-w);
+  block-size: var(--ui-clasp-h);
+  inset-block-start: calc(var(--ui-clasp-top) - var(--ui-frame-width));
+  inset-inline-start: 50%;
+  margin-inline-start: calc(var(--ui-clasp-w) / -2);
+  background-image: var(--ui-img-clasp);
+}
+.ui-panel[data-small] .ui-orn-corner,
+.ui-panel[data-narrow] .ui-orn-clasp {
+  display: none;
+}
+[dir='rtl'] {
+  --ui-flip: -1;
+}
+[dir='ltr'] {
+  --ui-flip: 1;
+}
+
+/* -------------------------------------------------------------------------------------------- button */
+/* One painted base (btn.webp); every state shares its frame, bevel and slices and differs by filter only. */
+.ui-btn {
+  --ui-cap-k: calc(var(--ui-btn-h) / var(--ui-cap-base-h));
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-block-size: max(var(--ui-btn-h), var(--ui-touch));
+  min-inline-size: var(--ui-btn-min-w);
+  max-inline-size: 100%;
+  padding: var(--ui-space-3);
+  margin-inline: calc(var(--ui-cap-w) * var(--ui-cap-k) * 0.2);
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--ui-btn-width);
+  border-image: var(--ui-img-btn) var(--ui-btn-slice) / var(--ui-btn-width) stretch;
+  /* flat tint under the label only (contrast, and it never peeks past the painted gem) */
+  background: var(--ui-emerald) content-box;
+  box-shadow: var(--ui-btn-inset);
+  color: var(--ui-on-gem);
+  font-family: var(--ui-font-heading);
+  font-weight: 600;
+  font-size: calc(var(--ui-btn-h) * 0.4);
+  line-height: var(--ui-leading-tight);
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-shadow: var(--ui-gem-text-shadow);
+  cursor: pointer;
+  filter: var(--ui-btn-filter);
+  transition:
+    filter var(--ui-dur-fast) var(--ui-ease-out),
+    box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+}
+.ui-btn[data-size='sm'] {
+  --ui-btn-h: 44px;
+}
+.ui-btn[data-size='lg'] {
+  --ui-btn-h: 72px;
+}
+.ui-btn::before,
+.ui-btn::after {
+  content: '';
+  position: absolute;
+  inline-size: calc(var(--ui-cap-w) * var(--ui-cap-k));
+  block-size: calc(var(--ui-cap-h) * var(--ui-cap-k));
+  inset-block-start: calc(var(--ui-cap-y) * var(--ui-cap-k));
+  background: var(--ui-img-btn-cap) center / contain no-repeat;
+  pointer-events: none;
+}
+/* KIT.md offsets are from the 3-slice ends' outer edge; positioning starts inside the border, so add it back */
+.ui-btn::before {
+  inset-inline-start: calc(var(--ui-cap-x) * var(--ui-cap-k) - var(--ui-btn-end));
+  transform: scaleX(var(--ui-flip, 1));
+}
+.ui-btn::after {
+  inset-inline-end: calc(var(--ui-cap-x) * var(--ui-cap-k) - var(--ui-btn-end));
+  transform: scaleX(calc(-1 * var(--ui-flip, 1)));
+}
+.ui-btn-label {
+  display: block;
+  transition: transform var(--ui-dur-instant) var(--ui-ease-out);
+}
+.ui-btn:hover:not(:disabled):not([aria-disabled='true']),
+.ui-btn[data-preview='hover'] {
+  filter: var(--ui-btn-filter-hover);
+}
+.ui-btn:active:not(:disabled):not([aria-disabled='true']),
+.ui-btn[data-preview='pressed'],
+.ui-btn[aria-pressed='true'] {
+  filter: var(--ui-btn-filter-pressed);
+  box-shadow: var(--ui-btn-inset-pressed);
+}
+.ui-btn:active:not(:disabled):not([aria-disabled='true']) .ui-btn-label,
+.ui-btn[data-preview='pressed'] .ui-btn-label,
+.ui-btn[aria-pressed='true'] .ui-btn-label {
+  transform: translateY(var(--ui-btn-press-shift));
+}
+.ui-btn:disabled,
+.ui-btn[aria-disabled='true'] {
+  filter: var(--ui-btn-filter-disabled);
+  cursor: not-allowed;
+}
+.ui-btn[aria-busy='true'] {
+  cursor: progress;
+}
+.ui-btn[aria-busy='true'] .ui-btn-label::after {
+  content: '…';
+}
+.ui-btn:focus-visible,
+.ui-iconbtn:focus-visible,
+.ui-tab:focus-visible,
+.ui-edgetab:focus-visible,
+.ui-portrait-btn:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------------------- icon button */
+.ui-iconbtn {
+  --ui-icon-size: var(--ui-touch);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--ui-icon-size);
+  block-size: var(--ui-icon-size);
+  min-inline-size: var(--ui-touch);
+  min-block-size: var(--ui-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-img-ring) center / contain no-repeat, radial-gradient(circle, var(--ui-emerald) 60%, transparent 62%);
+  color: var(--ui-on-gem);
+  font-size: calc(var(--ui-icon-size) * 0.42);
+  line-height: 1;
+  text-shadow: var(--ui-gem-text-shadow);
+  cursor: pointer;
+  transition: filter var(--ui-dur-fast) var(--ui-ease-out);
+}
+.ui-iconbtn[data-size='lg'] {
+  --ui-icon-size: 64px;
+}
+.ui-iconbtn:hover:not(:disabled) {
+  filter: brightness(1.12) saturate(1.1);
+}
+.ui-iconbtn:active:not(:disabled) > * {
+  transform: translateY(var(--ui-space-1));
+}
+.ui-iconbtn[aria-pressed='true'] {
+  box-shadow: var(--ui-ring-selected);
+}
+.ui-iconbtn:disabled {
+  filter: grayscale(1) opacity(0.6);
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------------------------- tabs */
+/* The selected tab is the top of the panel's own frame: it overlaps the panel's top rim (opening it) and shares its
+   parchment. Unselected tabs sit lower and darker, behind the panel. */
+.ui-tabs {
+  isolation: isolate;
+}
+.ui-tabbar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin-block-end: calc(-1 * var(--ui-tab-join));
+}
+/* one row, never wrapped: it scrolls sideways when it doesn't fit */
+.ui-tablist {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: var(--ui-space-1);
+  min-inline-size: 0;
+  padding-inline: var(--ui-space-6);
+  padding-block-start: var(--ui-space-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--ui-space-7);
+}
+.ui-tablist::-webkit-scrollbar {
+  display: none;
+}
+.ui-tabscroll {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: var(--ui-space-2);
+  inline-size: var(--ui-space-6);
+  block-size: var(--ui-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+  font-size: var(--ui-text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+.ui-tabscroll[hidden] {
+  display: none;
+}
+.ui-tabscroll[data-to='start'] {
+  inset-inline-start: 0;
+}
+.ui-tabscroll[data-to='end'] {
+  inset-inline-end: 0;
+}
+/* ‹ and › are bidi-mirrored glyphs: they already point the right way in RTL */
+.ui-tab {
+  position: relative;
+  z-index: 0;
+  flex: none;
+  white-space: nowrap;
+  min-block-size: calc(var(--ui-touch) + var(--ui-tab-join));
+  padding: var(--ui-space-2) var(--ui-space-3) calc(var(--ui-space-2) + var(--ui-tab-join));
+  border: var(--ui-frame-width) solid transparent;
+  border-block-end-width: 0;
+  border-image: var(--ui-tab-frame);
+  background: var(--ui-parchment-2) padding-box;
+  color: var(--ui-ink-heading);
+  font-family: var(--ui-font-heading);
+  font-weight: 600;
+  font-size: var(--ui-text-md);
+  cursor: pointer;
+  filter: var(--ui-tab-recess-filter);
+  transform: translateY(var(--ui-tab-recess));
+  transition:
+    filter var(--ui-dur-fast) var(--ui-ease-out),
+    transform var(--ui-dur-fast) var(--ui-ease-out);
+}
+.ui-tab:hover:not(:disabled) {
+  filter: none;
+}
+.ui-tab-blend {
+  /* the join: under the selected tab, its parchment fades into the panel's below the rim, so there is no seam */
+  position: absolute;
+  z-index: 1;
+  /* from the rim's inner edge (where the tab ends) into the panel */
+  inset-block-start: calc(var(--ui-frame-rim) - var(--ui-frame-width));
+  block-size: calc(var(--ui-frame-width) - var(--ui-frame-rim) + var(--ui-tab-blend));
+  background: linear-gradient(var(--ui-parchment) 40%, transparent);
+  mask-image: linear-gradient(to right, transparent, black var(--ui-frame-rim), black calc(100% - var(--ui-frame-rim)), transparent);
+  pointer-events: none;
+}
+.ui-tab[aria-selected='true'] {
+  z-index: 2;
+  background-color: var(--ui-parchment);
+  filter: none;
+  transform: none;
+}
+.ui-tab:focus-visible {
+  outline-offset: -4px;
+}
+.ui-tab:disabled {
+  color: var(--ui-ink-muted);
+  cursor: not-allowed;
+}
+.ui-tabpanel {
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------------------- floating panel + edge tab */
+.ui-floating {
+  position: absolute;
+  inset-block-start: var(--ui-floating-top, var(--ui-space-8));
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  z-index: 2;
+  /* only the tab and an open panel take pointer events: a closed panel and the space around them never do */
+  pointer-events: none;
+}
+.ui-edgetab,
+.ui-floating[data-open] .ui-floating-body {
+  pointer-events: auto;
+}
+.ui-floating[data-edge='start'] {
+  inset-inline-start: 0;
+}
+.ui-floating[data-edge='end'] {
+  inset-inline-end: 0;
+  flex-direction: row-reverse;
+}
+.ui-edgetab {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--ui-tab-min-w);
+  min-block-size: var(--ui-tab-min-h);
+  margin-block-start: calc(-1 * var(--ui-gem-pull-top));
+  padding: var(--ui-tab-width);
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink-heading);
+  font-family: var(--ui-font-heading);
+  font-weight: 600;
+  font-size: var(--ui-text-sm);
+  cursor: pointer;
+  filter: var(--ui-shadow-tab);
+}
+/* the painted tab (for the left edge) and its gem pull, behind the label */
+.ui-edgetab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--ui-tab-width);
+  border-image: var(--ui-tab);
+  /* the tint stays inside the painted rim: outside it, true alpha (checked by e2e/a11y.mjs) */
+  background: var(--ui-parchment) padding-box;
+}
+.ui-edgetab::after {
+  content: '';
+  position: absolute;
+  inline-size: var(--ui-gem-pull-w);
+  block-size: var(--ui-gem-pull-h);
+  inset-block-start: var(--ui-gem-pull-top);
+  inset-inline-start: 50%;
+  margin-inline-start: calc(var(--ui-gem-pull-w) / -2);
+  background: var(--ui-img-gem-pull) center / contain no-repeat;
+  pointer-events: none;
+}
+.ui-edgetab-label {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.ui-floating[data-edge='start'] .ui-edgetab-label {
+  transform: rotate(180deg);
+}
+.ui-floating[data-edge='end'] .ui-edgetab::before,
+[dir='rtl'] .ui-floating[data-edge='start'] .ui-edgetab::before {
+  transform: scaleX(-1);
+}
+[dir='rtl'] .ui-floating[data-edge='end'] .ui-edgetab::before {
+  transform: none;
+}
+.ui-floating-body {
+  position: relative;
+  z-index: 0;
+}
+/* open: the tab joins the panel's edge, overlapping its rim, with no rim of its own on that side */
+.ui-floating[data-open] .ui-edgetab {
+  z-index: 1;
+  margin-inline-end: calc(-1 * var(--ui-tab-join));
+}
+.ui-floating[data-edge='end'][data-open] .ui-edgetab {
+  margin-inline-end: 0;
+  margin-inline-start: calc(-1 * var(--ui-tab-join));
+}
+.ui-floating[data-open] .ui-edgetab::before {
+  border-image-width: var(--ui-edgetab-open-width);
+}
+.ui-floating:not([data-open]) .ui-edgetab {
+  margin-inline-end: var(--ui-space-3);
+}
+.ui-floating[data-edge='end']:not([data-open]) .ui-edgetab {
+  margin-inline-end: 0;
+  margin-inline-start: var(--ui-space-3);
+}
+.ui-floating-body {
+  max-inline-size: min(var(--ui-floating-w, 340px), calc(100vw - 2 * var(--ui-tab-min-w) - var(--ui-space-7)));
+  transition:
+    transform var(--ui-dur-panel) var(--ui-ease-out),
+    opacity var(--ui-dur-panel) var(--ui-ease-out),
+    visibility 0ms linear 0ms;
+}
+.ui-floating-body:focus {
+  outline: none;
+}
+.ui-floating-body:focus-visible {
+  outline: 3px solid var(--ui-focus);
+}
+.ui-floating:not([data-open]) .ui-floating-body {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(calc(-1 * var(--ui-space-7) * var(--ui-flip, 1)));
+  transition:
+    transform var(--ui-dur-panel) var(--ui-ease-in),
+    opacity var(--ui-dur-panel) var(--ui-ease-in),
+    visibility 0ms linear var(--ui-dur-panel);
+}
+.ui-floating[data-edge='end']:not([data-open]) .ui-floating-body {
+  transform: translateX(calc(var(--ui-space-7) * var(--ui-flip, 1)));
+}
+
+/* -------------------------------------------------------------------------------------------- dialog */
+.ui-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  max-inline-size: min(560px, calc(100vw - var(--ui-space-8)));
+  color: var(--ui-ink);
+}
+.ui-dialog::backdrop {
+  background: var(--ui-scrim);
+}
+.ui-dialog[open] {
+  animation: ui-pop-in var(--ui-dur-screen) var(--ui-ease-out);
+}
+.ui-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-6);
+  margin-block-start: var(--ui-space-5);
+  padding-inline: var(--ui-space-6);
+}
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* --------------------------------------------------------------------------------------------- toast */
+.ui-toasts {
+  position: fixed;
+  inset-block-end: var(--ui-space-6);
+  inset-inline-end: var(--ui-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-5);
+  z-index: 50;
+  pointer-events: none;
+}
+.ui-toasts.ui-inline {
+  position: static;
+}
+.ui-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  max-inline-size: min(380px, calc(100vw - var(--ui-space-8)));
+  pointer-events: auto;
+  animation: ui-toast-in var(--ui-dur-toast) var(--ui-ease-out);
+}
+.ui-toast[data-tone='error'] .ui-toast-icon {
+  color: var(--ui-danger);
+}
+.ui-toast-msg {
+  flex: 1;
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-space-5));
+  }
+}
+
+/* ------------------------------------------------------------------------------------------- tooltip */
+.ui-tip-wrap {
+  position: relative;
+  display: inline-block;
+}
+.ui-tip {
+  position: absolute;
+  inset-block-end: calc(100% + var(--ui-space-3));
+  inset-inline-start: 50%;
+  transform: translateX(calc(-50% * var(--ui-flip, 1)));
+  z-index: 60;
+  inline-size: max-content;
+  max-inline-size: 260px;
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border: 1px solid var(--ui-gold);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  font-size: var(--ui-text-sm);
+  box-shadow: var(--ui-shadow-pop);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-out),
+    visibility 0ms linear var(--ui-dur-fast);
+}
+.ui-tip[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-out) var(--ui-tooltip-delay),
+    visibility 0ms linear var(--ui-tooltip-delay);
+}
+
+/* ------------------------------------------------------------------------------------- portrait strip */
+.ui-portraits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-portraits[data-orientation='horizontal'] {
+  flex-direction: row;
+}
+.ui-portrait {
+  --ui-portrait: var(--ui-portrait-size);
+  position: relative;
+  inline-size: var(--ui-portrait);
+  block-size: var(--ui-portrait);
+}
+.ui-portraits[data-size='sm'] .ui-portrait {
+  --ui-portrait: 40px;
+}
+.ui-portraits[data-size='lg'] .ui-portrait {
+  --ui-portrait: 80px;
+}
+.ui-portrait-btn {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: var(--ui-touch);
+  min-block-size: var(--ui-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-round);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ui-portraits[data-size='sm'] .ui-portrait-btn {
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.ui-portrait-face {
+  position: absolute;
+  z-index: 1;
+  inset: var(--ui-portrait-inset);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-portrait-colour, var(--ui-emerald));
+  color: var(--ui-on-gem);
+  font-family: var(--ui-font-heading);
+  font-weight: 600;
+  font-size: calc(var(--ui-portrait) * 0.36);
+  text-shadow: var(--ui-gem-text-shadow);
+}
+.ui-portrait-face::before {
+  content: attr(data-initial);
+}
+.ui-portrait-life::before {
+  content: attr(data-life);
+}
+.ui-portrait-face img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.ui-portrait-ring {
+  position: absolute;
+  z-index: 2;
+  inset: -4%;
+  background: var(--ui-img-ring) center / contain no-repeat;
+  pointer-events: none;
+}
+.ui-portrait-life {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: -6px;
+  inset-block-end: -4px;
+  min-inline-size: 1.6em;
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-danger);
+  color: var(--ui-on-danger);
+  font-family: var(--ui-font-body);
+  font-weight: var(--ui-weight-strong);
+  font-size: var(--ui-text-xs);
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: none;
+  box-shadow: var(--ui-badge-ring);
+}
+.ui-portrait[data-active] .ui-portrait-ring {
+  filter: drop-shadow(0 0 6px var(--ui-selected-glow));
+}
+.ui-portrait[data-out] .ui-portrait-face {
+  filter: grayscale(1);
+}
+
+/* ------------------------------------------------------------------------------------ forced colours */
+@media (forced-colors: active) {
+  .ui-panel,
+  .ui-tab,
+  .ui-edgetab::before {
+    border-image: none;
+    border: 2px solid CanvasText;
+    background: Canvas;
+    filter: none;
+  }
+  .ui-btn {
+    border-image: none;
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .ui-btn:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .ui-orn,
+  .ui-btn::before,
+  .ui-btn::after,
+  .ui-edgetab::after,
+  .ui-portrait-ring {
+    display: none;
+  }
+  .ui-tab[aria-selected='true'] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

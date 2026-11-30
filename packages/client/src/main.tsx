@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
@@ -13,10 +13,19 @@ try {
   // storage blocked: nothing to clear
 }
 
+// the style page (specs/007-ui-redesign FR-010): ?ui=gallery, loaded only when asked for
+const Gallery = new URLSearchParams(location.search).get('ui') === 'gallery' ? lazy(() => import('./ui/Gallery')) : null;
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ReportingBoundary>
-      <App />
+      {Gallery ? (
+        <Suspense fallback={null}>
+          <Gallery />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </ReportingBoundary>
   </StrictMode>,
 );

@@ -12,6 +12,8 @@ const budgets = [
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js)', match: /^Library(Preview3D)?-.*\.js$/, max: 20 * KB },
   { name: 'styles (index-*.css)', match: /^index-.*\.css$/, max: 8 * KB },
+  // spec 007 FR-002/FR-009: the self-hosted display and heading faces (Latin + Latin Extended subsets)
+  { name: 'UI fonts (*.woff2)', match: /\.woff2$/, max: 60 * KB },
 ];
 let failed = false;
 const files = readdirSync(dir);

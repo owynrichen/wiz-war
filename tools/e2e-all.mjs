@@ -1,7 +1,8 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, library, pseudo, cards)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, pseudo, cards)
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
 const port = 3200 + Math.floor(Math.random() * 500);
@@ -13,7 +14,10 @@ const SUITES = {
   view: {},
   library: {},
   rules: {},
-  camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' } },
+  // the camera checks run for minutes while the AI plays: no one may win (or die) before they finish
+  camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) } },
+  // clicks reach the 3D board (its own server with a fixed start: your move first, an opponent in sight, spells in hand)
+  clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // the whole game in the test languages (pseudo, pseudo-rtl): no English left, nothing clipped, RTL mirrored
   pseudo: { env: { TURNS: '20' } },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
@@ -21,16 +25,25 @@ const SUITES = {
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 
-const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(port), AI_DELAY: '100', PERSIST: '0', NEW_GUESTS_PER_MINUTE: '200', CONNECTIONS_PER_IP: '200', MATCH_CREATES_PER_MINUTE: '200', AI_MATCHES_PER_IP: '200', AI_MATCHES_PER_GUEST: '200' }, stdio: 'ignore' });
-for (let i = 0; i < 60; i++) {
-  if (await fetch(`${BASE}/api/health`).then((r) => r.ok, () => false)) break;
-  await new Promise((r) => setTimeout(r, 500));
+const servers = [];
+async function startServer(p, extra = {}) {
+  servers.push(spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, ...extra, PORT: String(p), AI_DELAY: '100', PERSIST: '0', NEW_GUESTS_PER_MINUTE: '200', CONNECTIONS_PER_IP: '200', MATCH_CREATES_PER_MINUTE: '200', AI_MATCHES_PER_IP: '200', AI_MATCHES_PER_GUEST: '200' }, stdio: 'ignore' }));
+  for (let i = 0; i < 60; i++) {
+    if (await fetch(`http://localhost:${p}/api/health`).then((r) => r.ok, () => false)) break;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return `http://localhost:${p}`;
 }
+await startServer(port);
+// suites with server settings get a server of their own
+const bases = {};
+let next = port + 500;
+for (const name of pick) if (SUITES[name]?.server) bases[name] = await startServer(next++, SUITES[name].server);
 const run = (name) =>
   new Promise((ok) => {
     const s = SUITES[name];
     const t0 = Date.now();
-    const p = spawn('node', [`e2e/${s.script ?? name}.mjs`], { cwd: `${root}/packages/client`, env: { ...process.env, BASE, ...s.env } });
+    const p = spawn('node', [`e2e/${s.script ?? name}.mjs`], { cwd: `${root}/packages/client`, env: { ...process.env, BASE: bases[name] ?? BASE, ...s.env } });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
@@ -45,6 +58,6 @@ await Promise.all(
     while (queue.length) results.push(await run(queue.shift()));
   }),
 );
-server.kill();
+for (const sv of servers) sv.kill();
 for (const r of results) console.log(`${r.code ? '✗' : '✓'} ${r.name} (${r.secs}s)${r.code ? `\n${r.out}` : ''}`);
 process.exit(results.some((r) => r.code) ? 1 : 0);

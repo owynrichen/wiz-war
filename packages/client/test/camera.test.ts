@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CARD_DEFS, newGame, viewFor, type GameEvent } from '@wizwar/engine';
-import { ANGLE_DIR, cinematicPose, clampTarget, fitPose, panBounds, playerDir, playerPoints, project, tablePoints, TOP_DIR, type FramePlayer } from '../src/cameraFraming';
+import { ANGLE_DIR, angleDiff, cinematicPose, clampPitch, EYE_H, eyePose, facingYaw, PITCH_MAX, PITCH_MIN, clampTarget, fitPose, panBounds, playerDir, playerPoints, project, tablePoints, TOP_DIR, type FramePlayer } from '../src/cameraFraming';
 import { isKeyEvent, keyMoment } from '../src/keyMoments';
+import { dragThreshold, isDrag } from '../src/pointerGesture';
 import { playAreaSlots } from '../src/Board3D';
 
 const s = newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }, { id: 'p2', name: 'C' }, { id: 'p3', name: 'D' }] });
@@ -61,6 +62,52 @@ describe('camera framing', () => {
     expect(inside(project([2, 0.5, 2], pose, 45, 1.5))).toBe(true);
     expect(inside(project([8, 0.5, 5], pose, 45, 1.5))).toBe(true);
     expect(pose.pos[1]).toBeGreaterThan(1);
+  });
+});
+
+describe('first-person eye pose', () => {
+  const dir = (p: { pos: number[]; target: number[] }) => p.target.map((v, i) => v - p.pos[i]);
+  it('sits at eye height over the figure', () => {
+    const p = eyePose([3.5, 0, 4.5], 0, 0);
+    expect(p.pos).toEqual([3.5, EYE_H, 4.5]);
+    expect(EYE_H).toBeGreaterThan(0.42); // over the printed walls
+    expect(EYE_H).toBeLessThan(1);
+  });
+  it('looks along the yaw and pitch, with pitch clamped', () => {
+    const [dx, dy, dz] = dir(eyePose([0, 0, 0], Math.PI / 2, 0));
+    expect(dx).toBeCloseTo(1);
+    expect(dy).toBeCloseTo(0);
+    expect(dz).toBeCloseTo(0);
+    expect(dir(eyePose([0, 0, 0], 0, 0))[2]).toBeCloseTo(1);
+    const down = dir(eyePose([0, 0, 0], 0, -5));
+    expect(Math.asin(down[1])).toBeCloseTo(PITCH_MIN);
+    expect(clampPitch(9)).toBe(PITCH_MAX);
+    const up = dir(eyePose([0, 0, 0], 0, 5));
+    expect(Math.asin(up[1])).toBeCloseTo(PITCH_MAX);
+    expect(PITCH_MAX).toBeLessThan(Math.PI / 2);
+    expect(clampPitch(-9)).toBe(PITCH_MIN);
+    expect(clampPitch(0.1)).toBe(0.1);
+    expect(Math.hypot(...down)).toBeCloseTo(1);
+  });
+  it('faces the way the wizard last moved, else the nearest opponent', () => {
+    const at = { x: 5, y: 5 };
+    expect(facingYaw(at, { dx: 1, dy: 0 }, [{ x: 5, y: 0 }])).toBeCloseTo(Math.PI / 2);
+    expect(facingYaw(at, { dx: 0, dy: -1 }, [])).toBeCloseTo(Math.PI);
+    // no step: the nearest opponent (west), not the far one (south)
+    expect(facingYaw(at, null, [{ x: 5, y: 12 }, { x: 2, y: 5 }])).toBeCloseTo(-Math.PI / 2);
+    expect(facingYaw(at, { dx: 0, dy: 0 }, [])).toBe(0);
+  });
+  it('a press that moves past the drag threshold is a look, not a click', () => {
+    expect(dragThreshold('mouse')).toBe(6);
+    expect(dragThreshold('touch')).toBeGreaterThan(dragThreshold('mouse'));
+    expect(isDrag(3, 4, 'mouse')).toBe(false); // 5 px
+    expect(isDrag(6, 3, 'mouse')).toBe(true);
+    expect(isDrag(6, 3, 'touch')).toBe(false);
+    expect(isDrag(0, 13, 'touch')).toBe(true);
+  });
+  it('turns the short way round', () => {
+    expect(angleDiff(3, -3)).toBeCloseTo(2 * Math.PI - 6);
+    expect(angleDiff(0, 1)).toBeCloseTo(1);
   });
 });
 

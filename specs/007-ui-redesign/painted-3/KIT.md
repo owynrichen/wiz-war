@@ -20,9 +20,41 @@ stretches or tiles cleanly. Ornaments are separate pieces placed over it.
 | Piece | File (size) | `border-image-slice` | CSS `border-width` | Edge mode | Min CSS size | Notes |
 |---|---|---|---|---|---|---|
 | Panel | `frame.webp` (512 × 514) | `32 fill` | `16px` | `stretch` (the rim is plain gold and the parchment is even) | 64 × 48 | Rim about 12 px and corner radius about 20 px (2×). Add 10 to 14 px of padding inside. |
-| Button | `btn-normal`, `btn-hover`, `btn-pressed`, `btn-disabled` (640 × 108–120) | `0 64 fill` | `0 32px` | `stretch` (the middle stretches across) | 120 × 44 | 3-slice: the pointed ends stay fixed and the facets stretch lengthwise. Best height is 54 CSS px. From 44 to 72 px the points get only slightly blunter or sharper. Hover is 120 px tall because of its glow, so let it overflow. Pressed: move the label down by 3 px. |
+| Button | `btn.webp` in `assets/ui` (640 × 109; from `btn-normal`) | `0 64 fill` | `0 32px` | `stretch` (the middle stretches across) | 120 × 44 | 3-slice: the pointed ends stay fixed and the facets stretch lengthwise. Best height is 54 CSS px. **One base for every state** (see "States" below); `btn-hover`, `btn-pressed` and `btn-disabled` are not used in the game. |
 | Edge tab | `tab.webp` (160 × 354) | `48 32 fill` | `24px 16px` | `round` (the vine rims repeat along the long sides) | 40 × 100 | Vertical. Flip it with `scaleX(-1)` for the right edge. The label is turned 90° in CSS. |
 | Portrait ring | `portrait-ring.webp` (256 × 242) | not sliced | — | scale only | 32 × 32 | Put the portrait in a circle at 12.5 % inset, above the ring's flat green centre (`z-index`). The life badge goes bottom-right. |
+| Glass panel | `frame-glass.webp` (512 × 514, derived) | `32 fill` | `16px` | `stretch` | 64 × 48 | For panels floating over the board. True alpha outside the gold rim (defringed, no matte); inside, the painted parchment fades to 80 % opacity over 9 px from the rim. Drop shadow `--ui-shadow-float`. |
+| Tab top | `frame-top.webp` (512 × 257, derived) | `32 32 0 fill` | `16px 16px 0` | `stretch` | — | The frame's top half, open at the bottom, for a selected tab that joins its panel. |
+
+
+### States (one painted base)
+
+Every button state uses the same image, frame, bevel and slices; states differ only by uniform CSS filters (tokens
+`--ui-btn-filter*`, each listing the same functions in the same order so they interpolate smoothly over
+`--ui-dur-fast`):
+
+- **hover:** `brightness(1.12) saturate(1.08)` and a soft gold glow (`drop-shadow`).
+- **pressed:** `brightness(0.86)`, an inset shadow (`--ui-btn-inset-pressed`) and the label 1 px lower.
+- **disabled:** `grayscale(0.9) opacity(0.62)`, with the sprigs dimmed by the same filter.
+- **focus:** a 3 px `--ui-focus` ring outside the gem.
+
+### Joined tabs
+
+- **Tabs:** the selected tab is drawn with `frame-top` and overlaps the panel's top rim by `--ui-tab-join` (one frame
+  width), so the rim opens under it and the parchment runs through. Unselected tabs sit `--ui-tab-recess` lower, a
+  little darker (`--ui-tab-recess-filter`), behind the panel.
+- **Clean join (v3):** the selected tab overlaps only the panel's painted rim (`--ui-tab-join` = `--ui-frame-rim`,
+  6 CSS px), so its side rims end flush at the rim's inner edge; a soft blend (`--ui-tab-blend`) fades its parchment
+  into the panel's below, so there is no seam and nothing hangs past the rim.
+- **No wrapping:** tabs stay on one row. A row too long for its space scrolls sideways, with arrows at the ends that
+  can scroll (bidi-mirrored, so they point the right way in RTL).
+- **Edge tabs:** when the floating panel is open, its edge tab overlaps the panel's side rim by `--ui-tab-join` and
+  drops its own rim on that side (`--ui-edgetab-open-width`), so it reads as a pull attached to the panel.
+
+Outside every frame's rim the alpha is truly zero: no tint or square fill sits behind a border image beyond the
+rim (the a11y e2e samples the corners of every Panel, glass panel, edge tab and tab over black at 1x and 2x).
+
+All derived pieces are made by `tools/import-ui-kit.py` from the share's cut-outs.
 
 ## Overlay ornaments (positioned, never stretched)
 

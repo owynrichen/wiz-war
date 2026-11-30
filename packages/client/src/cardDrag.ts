@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { isDrag } from './pointerGesture';
 
 /** Card being dragged from the hand onto the 3D board; targets accept the drop on pointer-up. */
 export const cardDrag = { active: false };
-
-const THRESHOLD = 8;
 
 /**
  * Drag a usable hand card onto a target (wiz-war-7cc.8). Moving the pointer past a small threshold selects
@@ -17,7 +16,7 @@ export function useCardDrag(select: (cardId: string) => void) {
     const move = (e: PointerEvent) => {
       const s = start.current;
       if (!s) return;
-      if (!cardDrag.active && Math.hypot(e.clientX - s.x, e.clientY - s.y) > THRESHOLD) {
+      if (!cardDrag.active && isDrag(e.clientX - s.x, e.clientY - s.y, e.pointerType)) {
         cardDrag.active = true;
         select(s.id);
       }

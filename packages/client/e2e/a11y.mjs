@@ -89,8 +89,128 @@ async function journey(viewport, label, view = '2d') {
   await context.close();
 }
 
+/**
+ * Painted frames keep true alpha outside their gold rim: over a black backdrop, the pixels just inside each frame's
+ * bounding-box corners must not get lighter when the frame is shown (a parchment tint or square fill would).
+ * Covers Panel, glass FloatingPanel bodies, closed EdgeTabs and the tops of Tabs, at this context's pixel ratio.
+ */
+async function cornerCheck(page, label, fail) {
+  await page.addStyleTag({ content: '.ui-gallery, .ui-gallery-section, .ui-gallery-board { background: #000 !important; } .ui-orn, .ui-edgetab::after { display: none !important; }' });
+  const targets = [
+    ['.ui-gallery-panels > .ui-panel', 'all'],
+    ['.ui-floating:not([data-open]) .ui-edgetab', 'all'],
+    ['.ui-floating[data-open] .ui-floating-body > .ui-panel', 'all'],
+    ['.ui-tab', 'top'],
+  ];
+  for (const [sel, which] of targets) {
+    for (const el of await page.locator(sel).all()) {
+      if (!(await el.isVisible())) continue;
+      await el.scrollIntoViewIfNeeded();
+      const box = await el.boundingBox();
+      if (!box) continue;
+      const shoot = async () => (await page.screenshot({ clip: box })).toString('base64');
+      const shown = await shoot();
+      await el.evaluate((e) => (e.style.visibility = 'hidden'));
+      const hidden = await shoot();
+      await el.evaluate((e) => (e.style.visibility = ''));
+      const lighter = await page.evaluate(
+        async ({ shown, hidden, which }) => {
+          const px = async (b64) => {
+            const img = new Image();
+            img.src = `data:image/png;base64,${b64}`;
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = img.width;
+            c.height = img.height;
+            const g = c.getContext('2d');
+            g.drawImage(img, 0, 0);
+            return { d: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+          };
+          const [a, b] = [await px(shown), await px(hidden)];
+          const k = 2; // two device px in from each corner
+          const pts = [[k, k], [a.w - 1 - k, k], ...(which === 'all' ? [[k, a.h - 1 - k], [a.w - 1 - k, a.h - 1 - k]] : [])];
+          const lum = (o, x, y) => { const i = (y * o.w + x) * 4; return (o.d[i] + o.d[i + 1] + o.d[i + 2]) / 3; };
+          return pts.filter(([x, y]) => lum(a, x, y) - lum(b, x, y) > 24).map(([x, y]) => `${x},${y}: ${Math.round(lum(b, x, y))}->${Math.round(lum(a, x, y))}`);
+        },
+        { shown, hidden, which },
+      );
+      if (lighter.length) fail(`${sel} is not transparent outside its rim (${lighter.join('; ')})`);
+    }
+  }
+}
+
+/** A closed FloatingPanel never covers what is beneath it: hits inside its hidden body land on the page below. */
+async function closedPanelsClickThrough(page, fail) {
+  const hits = await page.evaluate(() =>
+    [...document.querySelectorAll('.ui-floating:not([data-open])')].flatMap((f) => {
+      const body = f.querySelector('.ui-floating-body');
+      body.scrollIntoView({ block: 'center' });
+      const r = body.getBoundingClientRect();
+      const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + 4], [r.right - 4, r.bottom - 4]];
+      return pts.map(([x, y]) => document.elementFromPoint(x, y)).filter((el) => el && el.closest('.ui-floating') === f && !el.closest('.ui-edgetab')).map((el) => el.className);
+    }),
+  );
+  if (hits.length) fail(`a closed floating panel takes pointer events (${hits.join(', ')})`);
+}
+
+/** Tabs stay on one row (they scroll sideways instead of wrapping), in every language and size. */
+async function tabsOneRow(page, fail) {
+  const tops = await page.locator('[role=tab]').evaluateAll((els) => els.map((e) => e.offsetTop));
+  if (new Set(tops).size > 1) fail(`tabs wrapped onto ${new Set(tops).size} rows`);
+}
+
+/** The style page (?ui=gallery): every shared component, audited and driven by keyboard (spec 007 FR-004, FR-010). */
+async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', deviceScaleFactor: dpr });
+  const page = await context.newPage();
+  const fail = (m) => results.push({ screen: `${label} gallery`, id: 'ui-check', impact: 'serious', help: m, nodes: 1 });
+  await page.goto(`${base}/?ui=gallery&lang=${lang}`);
+  await page.locator('.ui-gallery').waitFor({ timeout: 30000 });
+  await page.evaluate(() => document.fonts.ready);
+  await audit(page, `${label} gallery`);
+  await tabsOneRow(page, fail);
+  await closedPanelsClickThrough(page, fail);
+  if (out) await page.screenshot({ path: `${out}/a11y-${label}-gallery.png`, fullPage: true });
+  // edge tab: Enter opens and focuses the panel, Esc closes it and returns to the tab
+  const tab = page.locator('.ui-edgetab').first();
+  await tab.focus();
+  await page.keyboard.press('Enter');
+  if ((await tab.getAttribute('aria-expanded')) !== 'true') fail('edge tab did not open its panel');
+  await audit(page, `${label} gallery panel open`);
+  await page.keyboard.press('Escape');
+  if ((await tab.getAttribute('aria-expanded')) !== 'false') fail('Esc did not close the floating panel');
+  if (!(await tab.evaluate((el) => el === document.activeElement))) fail('focus did not return to the edge tab');
+  // tabs: arrow keys move the selection
+  const tabs = page.locator('[role=tab]');
+  await tabs.first().focus();
+  await page.keyboard.press(lang.endsWith('rtl') ? 'ArrowLeft' : 'ArrowRight');
+  if ((await tabs.nth(1).getAttribute('aria-selected')) !== 'true') fail('arrow key did not move the tab selection');
+  // dialog: opens modal, Esc closes, focus goes back to the opener
+  const opener = page.locator('.ui-gallery-section').filter({ has: page.locator('dialog') }).locator('button').first();
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('dialog[open]').waitFor({ timeout: 5000 }).catch(() => fail('dialog did not open'));
+  await audit(page, `${label} gallery dialog`);
+  if (!(await page.evaluate(() => !!document.activeElement?.closest('dialog')))) fail('focus is not inside the open dialog');
+  await page.keyboard.press('Escape');
+  if (await page.locator('dialog[open]').count()) fail('Esc did not close the dialog');
+  if (!(await opener.evaluate((el) => el === document.activeElement))) fail('focus did not return to the dialog opener');
+  // frames over a dark board: closed edge tabs, then an open glass panel
+  await cornerCheck(page, label, fail);
+  await page.locator('.ui-edgetab').first().focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.ui-floating[data-open]').waitFor();
+  await cornerCheck(page, label, fail);
+  await context.close();
+}
+
 // journeys are independent matches in separate browser contexts, so run them side by side
 await Promise.all([
+  galleryJourney({ width: 1440, height: 900 }, 'desktop'),
+  galleryJourney({ width: 390, height: 844 }, 'phone-rtl', 'pseudo-rtl'),
+  galleryJourney({ width: 1440, height: 900 }, 'desktop-2x-pseudo', 'pseudo', 2),
+  galleryJourney({ width: 390, height: 844 }, 'phone-pseudo', 'pseudo', 2),
+  galleryJourney({ width: 1440, height: 900 }, 'desktop-rtl', 'pseudo-rtl'),
   journey({ width: 1440, height: 900 }, 'desktop'),
   journey({ width: 1024, height: 768 }, 'tablet-landscape'),
   journey({ width: 768, height: 1024 }, 'tablet-portrait'),

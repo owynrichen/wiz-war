@@ -1,0 +1,76 @@
+// specs/007-ui-redesign FR-001: colours and motion timings come from the design tokens (src/ui/tokens.css) only.
+// Older code is allow-listed with its current count so the number can only go down (wiz-war-830.7.5.6 moves the
+// screens onto the tokens); the 3D scene, canvas drawing and effects stay allow-listed (their colours are data).
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const SRC = join(__dirname, '../src');
+const TOKENS = 'ui/tokens.css';
+
+/** Literal colours (hex, rgb(), hsl()) and, in CSS, non-zero durations, outside comments. */
+export function literals(source: string, css: boolean): string[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+  const out = [...code.matchAll(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/g)].map((m) => m[0]);
+  if (css) for (const m of code.matchAll(/(?<![\w.#-])(\d*\.?\d+)m?s\b/g)) if (Number(m[1]) !== 0) out.push(m[0]);
+  return out;
+}
+
+// the 3D scene, canvas drawing and effect data: colours are part of the scene, not the UI (FR-001 allow-list)
+const SCENE: Record<string, number> = {
+  'AuraFx.tsx': 8, 'FocusLight.tsx': 1, 'Board3D.tsx': 40, 'cardRender.ts': 39, 'FeedbackFx.tsx': 13, 'Fx2D.tsx': 8, 'Fx3D.tsx': 7,
+  'FxProjectiles.tsx': 14, 'Label3D.tsx': 4, 'LibraryPreview3D.tsx': 17, 'LifeAbsorbFx.tsx': 6,
+  'modelPrep.ts': 2, 'pieceModels.ts': 18, 'Pieces3D.tsx': 8, 'portalColors.ts': 5, 'SpellFx.tsx': 66,
+  'spellFxData.ts': 84, 'Spells3D.tsx': 17, 'TableDressing.tsx': 1, 'TablePiles.tsx': 6, 'Tabletop3D.tsx': 13, 'Walls3D.tsx': 21,
+};
+// TODO(wiz-war-830.7.5.6): legacy screens, still on hard-coded values. Lower these as screens move to the tokens.
+const LEGACY: Record<string, number> = { 'styles.css': 139, 'Board.tsx': 30, 'LookPicker.tsx': 2 };
+
+const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+  .map((f) => f.replace(/\\/g, '/'))
+  .filter((f) => /\.(css|tsx?)$/.test(f) && f !== TOKENS);
+const counts = Object.fromEntries(files.map((f) => [f, literals(readFileSync(join(SRC, f), 'utf8'), f.endsWith('.css')).length]));
+
+describe('design tokens (FR-001)', () => {
+  it('finds literal colours and durations', () => {
+    expect(literals('a { color: #fff; transition: opacity 120ms, x .3s; animation-delay: 0ms }', true)).toEqual(['#fff', '120ms', '.3s']);
+    expect(literals('/* #abc 1s */ a { color: var(--ui-ink); background: rgba(0,0,0,.5) }', true)).toEqual(['rgba(']);
+    expect(literals("const c = '#c89a42'; // #fff\nconst u = 'https://x/#y'; setTimeout(f, 300);", false)).toEqual(['#c89a42']);
+  });
+
+  it('the shared components use tokens only', () => {
+    const ui = files.filter((f) => f.startsWith('ui/'));
+    expect(ui.length).toBeGreaterThan(5);
+    expect(Object.fromEntries(ui.map((f) => [f, counts[f]]).filter(([, n]) => n))).toEqual({});
+  });
+
+  it('no new literals elsewhere (the allow-list only goes down)', () => {
+    const allowed = { ...SCENE, ...LEGACY };
+    const over = files.filter((f) => counts[f] > (allowed[f] ?? 0)).map((f) => `${f}: ${counts[f]} literal(s), allowed ${allowed[f] ?? 0}`);
+    expect(over).toEqual([]);
+    const todo = Object.keys(LEGACY).reduce((n, f) => n + (counts[f] ?? 0), 0);
+    console.log(`FR-001: ${todo} legacy literal(s) left to move onto the tokens (wiz-war-830.7.5.6)`);
+  });
+
+  it('reduced motion zeroes every duration token', () => {
+    const css = readFileSync(join(SRC, TOKENS), 'utf8');
+    const durations = [...new Set([...css.matchAll(/(--ui-dur-[\w-]+):/g)].map((m) => m[1]))];
+    expect(durations.length).toBeGreaterThan(3);
+    for (const block of [/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/, /:root\[data-reduce-motion\] \{([\s\S]*?)\n\}/]) {
+      const body = css.match(block)![1];
+      for (const d of durations) expect(body, d).toContain(`${d}: 0ms`);
+    }
+  });
+
+  it('every button state shares one painted base and differs only by filters that interpolate', () => {
+    const tokens = readFileSync(join(SRC, TOKENS), 'utf8');
+    const ui = readFileSync(join(SRC, 'ui/ui.css'), 'utf8');
+    // one button image, no per-state paintings
+    expect(tokens.match(/--ui-img-btn[\w-]*:/g)?.filter((x) => x !== '--ui-img-btn-cap:')).toEqual(['--ui-img-btn:', '--ui-img-btn:']);
+    expect(ui.match(/border-image-source/g)).toBeNull();
+    // the same filter functions, in the same order, in every state
+    const fns = (name: string) => tokens.match(new RegExp(`${name}: ([^;]+);`))![1].match(/[a-z-]+(?=\()/g);
+    const rest = fns('--ui-btn-filter');
+    for (const s of ['hover', 'pressed', 'disabled']) expect(fns(`--ui-btn-filter-${s}`), s).toEqual(rest);
+  });
+});

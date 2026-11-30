@@ -1,8 +1,9 @@
 // React state + handlers for game interaction, shared by the 2D and 3D boards (wiz-war-7cc.2).
-import { CARD_DEFS, type Action, type GameView, type LegalAction } from '@wizwar/engine';
+import { CARD_DEFS, type Action, type GameView, type LegalAction, type Pos } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { cardName, t } from './i18n';
 import {
+  pieceSquare,
   candidateActions,
   energyOptions,
   filterByEnergy,
@@ -66,9 +67,16 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     if (a.type === 'cast' || a.type === 'useItem') setSelected(null);
   };
 
-  const onTarget = (t: BoardTarget) => {
+  const onTarget = (clicked: BoardTarget, ground?: Pos) => {
+    // a piece (treasure, object, wizard) standing on or in front of a square takes the pointer first: when
+    // clicking it does nothing for the piece, it is a click on the square under the pointer behind it (3D), or
+    // the piece's own square
+    const under = pieceSquare(clicked, view);
+    const onSquare = under ? ({ kind: 'square', pos: under } as const) : null;
+    const behind = ground && clicked.kind !== 'square' ? ({ kind: 'square', pos: ground } as const) : null;
     if (squareChoice) {
-      if (t.kind !== 'square') return;
+      const t = clicked.kind === 'square' ? clicked : behind && squareChoice.options.some((o) => o.id === `${behind.pos.x},${behind.pos.y}`) ? behind : onSquare;
+      if (!t) return;
       const id = `${t.pos.x},${t.pos.y}`;
       if (!squareChoice.options.some((o) => o.id === id)) return;
       const pick = squareChoice.pick ?? 1;
@@ -76,13 +84,20 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
       setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < pick ? [...p, id] : p));
       return;
     }
-    if (t.kind === 'square' && !selected) {
-      const dir = moveSquares.get(`${t.pos.x},${t.pos.y}`);
-      if (dir) return run({ type: 'move', dir });
-    }
-    const matches = matchesForTarget(filtered, t, view);
-    if (matches.length === 1) run(matches[0].action);
-    else if (matches.length > 1) setMenu(matches);
+    const handle = (t: BoardTarget) => {
+      const matches = matchesForTarget(filtered, t, view);
+      if (matches.length === 1) run(matches[0].action);
+      else if (matches.length > 1) setMenu(matches);
+      return matches.length > 0;
+    };
+    const move = (t: BoardTarget) => {
+      const dir = t.kind === 'square' && !selected ? moveSquares.get(`${t.pos.x},${t.pos.y}`) : undefined;
+      if (dir) run({ type: 'move', dir });
+      return !!dir;
+    };
+    if (move(clicked) || handle(clicked)) return;
+    if (behind && (move(behind) || handle(behind))) return;
+    if (onSquare && !move(onSquare)) handle(onSquare);
   };
 
   const selectCard = (cardId: string | null) => {

@@ -2,6 +2,7 @@
 // piece and spell effect, with its art status and backing data. Pure data, so tests can check that
 // nothing in the game or the art manifest is missing from it.
 import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
+import { ARTIFACT_MODEL, ARTIFACTS } from './artifactKit';
 import { CLIPS } from './animation';
 import { PROJECTILE_ART } from './fxArt';
 import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
@@ -198,6 +199,7 @@ const TABLE_PIECES: { id: string; model?: string; token?: string }[] = [
   { id: 'prop-dice-tray', model: 'prop-dice-tray' },
   { id: 'prop-scroll', model: 'prop-scroll' },
   { id: 'prop-marker', model: 'prop-marker' },
+  ...ARTIFACTS.map((a) => ({ id: `artifact-${a}`, model: ARTIFACT_MODEL })),
   { id: 'card-back', token: 'card-back' },
   { id: 'energy-token', token: 'energy-token' },
   { id: 'crack', token: 'crack' },
@@ -338,7 +340,7 @@ export function libraryEntries(): LibEntry[] {
       section: 'table',
       id: p.id,
       name: t(`library.entry.table.${p.id}`),
-      group: t(p.model ? 'library.group.table' : 'library.group.tokens'),
+      group: t(p.model === ARTIFACT_MODEL ? 'library.group.artifacts' : p.model ? 'library.group.table' : 'library.group.tokens'),
       summary: t(`library.summary.table.${p.id}`),
       // a painted 2D token shows its image; modelled pieces (and tokens not painted yet) their 3D preview
       preview: p.model

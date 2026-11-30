@@ -2434,6 +2434,21 @@
       "rev": "18c6c7579f"
     },
     {
+      "id": "artifacts",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/artifacts.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-29",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Table artifact kit, 19 pieces, second pass on the skull and tall potion (wiz-war-8ew.43.1)."
+      },
+      "rev": "04548011dc"
+    },
+    {
       "id": "item-large-rock",
       "kind": "model",
       "image": null,
@@ -4426,6 +4441,131 @@
         "notes": "Card illustration chosen in the art picker (passes 1-4, restages and repaints from review notes) (wiz-war-830.7.4)."
       },
       "rev": "a4b27505d5"
+    },
+    {
+      "id": "frame",
+      "kind": "ui",
+      "image": "assets/ui/frame.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c534c46269"
+    },
+    {
+      "id": "frame-glass",
+      "kind": "ui",
+      "image": "assets/ui/frame-glass.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "890f806b82"
+    },
+    {
+      "id": "frame-top",
+      "kind": "ui",
+      "image": "assets/ui/frame-top.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "014225e643"
+    },
+    {
+      "id": "btn",
+      "kind": "ui",
+      "image": "assets/ui/btn.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "901c2c154f"
+    },
+    {
+      "id": "tab",
+      "kind": "ui",
+      "image": "assets/ui/tab.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "118736410e"
+    },
+    {
+      "id": "portrait-ring",
+      "kind": "ui",
+      "image": "assets/ui/portrait-ring.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "63bc4bf06e"
+    },
+    {
+      "id": "corner",
+      "kind": "ui",
+      "image": "assets/ui/corner.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c27353467d"
+    },
+    {
+      "id": "clasp",
+      "kind": "ui",
+      "image": "assets/ui/clasp.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "faf1e9f61f"
+    },
+    {
+      "id": "gem-pull",
+      "kind": "ui",
+      "image": "assets/ui/gem-pull.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d6fedff1b4"
+    },
+    {
+      "id": "btn-cap",
+      "kind": "ui",
+      "image": "assets/ui/btn-cap.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6eceb75e50"
+    },
+    {
+      "id": "bg-menu",
+      "kind": "ui",
+      "image": "assets/ui/bg-menu.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ca6e3716af"
+    },
+    {
+      "id": "bg-game",
+      "kind": "ui",
+      "image": "assets/ui/bg-game.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "42de864d57"
+    },
+    {
+      "id": "scene",
+      "kind": "ui",
+      "image": "assets/ui/scene.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f63775d468"
+    },
+    {
+      "id": "title",
+      "kind": "ui",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
     }
   ]
 }

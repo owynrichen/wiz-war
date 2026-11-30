@@ -180,13 +180,13 @@ export class MatchManager {
 
   private configFor(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
     // E2E_SCENARIO (tests only, never set in production): a fixed seed and starting position for every match
-    const e2e = process.env.E2E_SCENARIO ? (JSON.parse(process.env.E2E_SCENARIO) as { seed?: string | number; scenario?: Scenario }) : null;
+    const e2e = process.env.E2E_SCENARIO ? (JSON.parse(process.env.E2E_SCENARIO) as { seed?: string | number; scenario?: Scenario; victoryPoints?: number }) : null;
     return {
       ...(e2e?.scenario ? { scenario: e2e.scenario } : {}),
       seed: e2e?.seed ?? seed,
       side: settings.side,
       schools: settings.schools ?? undefined,
-      victoryPoints: settings.victoryPoints,
+      victoryPoints: e2e?.victoryPoints ?? settings.victoryPoints,
       options: settings.optionalRules ?? {},
       players: seats.map((s, i) => {
         const look = this.seatLook(matchId, s, i);

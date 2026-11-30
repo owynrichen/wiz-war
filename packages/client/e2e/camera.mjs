@@ -3,6 +3,8 @@
 // Also: Top/Angled frame every play area at phone/tablet/desktop sizes, pan bounds, per-player views, replay
 // (wiz-war-8ew.44). SHOTS=<folder> saves screenshots.
 // Usage: BASE=http://localhost:3000 node e2e/camera.mjs
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
@@ -142,7 +144,7 @@ await settle();
 const players = await page.locator('.camera-player').count();
 const perPlayer = [];
 for (let i = 0; i < players; i++) {
-  await page.keyboard.press(String(4 + i));
+  await page.keyboard.press(String(5 + i));
   await settle();
   const info = await page.evaluate(() => {
     const { cam } = window.__wizwar3d;
@@ -182,7 +184,110 @@ await press(page.locator('.replay-banner').getByRole('button', { name: 'Skip' })
 await page.waitForTimeout(300);
 if (await page.evaluate(() => window.__wizwar3d.cam.replaying)) errors.push('Skip did not end the replay');
 
-const result = { framing, pan, perPlayer, replay: { during, away: +away.toFixed(2), back: +back.toFixed(2) }, frames: samples.length, callsPerFrame, maxStepUnits: Math.max(0, ...jumps.map((j) => j.dist)), jumps: jumps.slice(0, 10), errors };
+// --- first person (wiz-war-8ew.45): eye height over the wizard, own figure hidden, clicks still target squares ---
+const FP_DIR = process.env.FP_SHOTS ?? fileURLToPath(new URL('../../../review/camera', import.meta.url));
+const FP_SHARE = '/Volumes/Shared_Drive/wiz-war-art/review/camera';
+mkdirSync(FP_DIR, { recursive: true });
+const fpShot = async (name) => {
+  const path = `${FP_DIR}/first-person-${name}.png`;
+  await page.screenshot({ path });
+  if (existsSync('/Volumes/Shared_Drive/wiz-war-art')) {
+    mkdirSync(FP_SHARE, { recursive: true });
+    copyFileSync(path, `${FP_SHARE}/first-person-${name}.png`);
+  }
+};
+const firstPerson = {};
+await press(page.getByRole('button', { name: 'First person', exact: true }));
+await settle();
+const fpPose = () =>
+  page.evaluate(() => {
+    const { camera, cam } = window.__wizwar3d;
+    const f = cam.firstPerson();
+    return { ...f, cam: camera.position.toArray(), wiz: f.id && cam.wizard(f.id) };
+  });
+let fpp = await fpPose();
+firstPerson.enter = fpp;
+const said = await page.locator('.camera-bar [aria-live]').textContent();
+if (said !== 'Camera: First person') errors.push(`first person not announced: ${said}`);
+const nearWizard = (p) => p.wiz && Math.abs(p.cam[1] - 0.62) < 0.05 && Math.hypot(p.cam[0] - p.wiz[0], p.cam[2] - p.wiz[2]) < 0.6;
+if (!nearWizard(fpp)) errors.push(`first person not at the wizard's eyes: ${JSON.stringify(fpp)}`);
+if (!fpp.hidden || fpp.hidden !== fpp.id) errors.push('first person: own figure not hidden');
+await fpShot('enter');
+// drag to look around: the pitch changes and stays clamped
+// the AI keeps playing: answer any prompt (a counter-spell window, a choice) that covers the board first
+for (let i = 0; i < 20 && (await page.locator('.overlay .prompt').isVisible().catch(() => false)); i++) {
+  const pass = page.locator('.overlay .prompt').getByRole('button', { name: /^Pass/ });
+  if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 2000 }).catch(() => {});
+  else {
+    // pick the first option, then the first enabled button (confirm)
+    await page.locator('.overlay .prompt input, .overlay .prompt .option, .overlay .prompt .card').first().click({ timeout: 1000 }).catch(() => {});
+    await page.locator('.overlay .prompt button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {});
+  }
+  await page.waitForTimeout(500);
+}
+// start the drags on bare canvas (not under the hand of cards or the camera bar)
+const grip = await page.evaluate(() => {
+  const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+  for (let fy = 0.3; fy < 0.9; fy += 0.05)
+    for (const fx of [0.5, 0.35, 0.65]) {
+      const x = c.left + c.width * fx, y = Math.max(0, c.top) + (Math.min(innerHeight, c.bottom) - Math.max(0, c.top)) * fy;
+      if (document.elementFromPoint(x, y)?.tagName === 'CANVAS') return { x, y };
+    }
+  return null;
+});
+if (!grip)
+  throw new Error(
+    `first person: no bare canvas to drag on (${await page.evaluate(() => {
+      const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+      const el = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+      return `canvas ${JSON.stringify(c)} centre ${el?.tagName}.${el?.className}: ${document.querySelector(".overlay")?.innerHTML.slice(0, 600)}`;
+    })}; ${JSON.stringify(errors)})`,
+  );
+await page.mouse.move(grip.x, grip.y);
+await page.mouse.down();
+await page.mouse.move(grip.x + 120, grip.y + 2000, { steps: 8 });
+await page.mouse.up();
+await page.waitForTimeout(400);
+const looked = await fpPose();
+if (!(looked.pitch < fpp.pitch) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
+await fpShot('look');
+// and the other way: dragging up stops at the upward clamp
+await page.mouse.move(grip.x, grip.y);
+await page.mouse.down();
+await page.mouse.move(grip.x, grip.y - 4000, { steps: 10 });
+await page.mouse.up();
+await page.waitForTimeout(400);
+const lookedUp = await fpPose();
+if (!(lookedUp.pitch > 0.49 && lookedUp.pitch <= 0.5 + 1e-6)) errors.push(`upward tilt not clamped at 0.5: ${lookedUp.pitch}`);
+firstPerson.pitchRange = [looked.pitch, lookedUp.pitch];
+await page.keyboard.press('0');
+await settle();
+await page.waitForTimeout(2500);
+fpp = await fpPose();
+firstPerson.afterMove = fpp;
+if (!nearWizard(fpp)) errors.push(`first person did not follow the wizard: ${JSON.stringify(fpp)}`);
+await fpShot('moved');
+// a replay leaves first person for its cinematic angle and comes back
+await page.evaluate(() => window.__wizwar3d.cam.testReplay());
+await page.waitForFunction(() => window.__wizwar3d.cam.replaying, null, { timeout: 5000 }).catch(() => {});
+await page.waitForTimeout(1500);
+const mid = await fpPose();
+await fpShot('replay');
+if (mid.hidden) errors.push('first person: own figure hidden during the replay');
+await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => errors.push('first-person replay did not end'));
+await settle();
+fpp = await fpPose();
+firstPerson.afterReplay = fpp;
+if (!nearWizard(fpp) || fpp.hidden !== fpp.id) errors.push(`first person did not return after the replay: ${JSON.stringify(fpp)}`);
+await fpShot('return');
+// and back out: Angled restores the orbit view and shows the figure
+await press(page.getByRole('button', { name: 'Angled', exact: true }));
+await settle();
+const out = await fpPose();
+if (out.hidden || out.cam[1] < 3) errors.push(`leaving first person did not restore the view: ${JSON.stringify(out)}`);
+await fpShot('exit');
+
+const result = { framing, pan, perPlayer, firstPerson, replay: { during, away: +away.toFixed(2), back: +back.toFixed(2) }, frames: samples.length, callsPerFrame, maxStepUnits: Math.max(0, ...jumps.map((j) => j.dist)), jumps: jumps.slice(0, 10), errors };
 console.log(JSON.stringify(result));
 await browser.close();
 if (jumps.length || errors.length) process.exit(1);

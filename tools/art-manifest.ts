@@ -8,7 +8,7 @@ import { REPO_ROOT } from '../scripts/version.mjs';
 
 interface Entry {
   id: string;
-  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration';
+  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration' | 'ui';
   image: string | null;
   model?: string | null;
   source: 'scan' | 'procedural' | 'original';
@@ -71,6 +71,8 @@ export const MODELS = [
   'wall', 'wall-cracked', 'wall-broken', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
   // table dressing (wiz-war-8ew.40, tools/blender/table_props.py)
   'prop-candle', 'prop-coins', 'prop-book', 'prop-gems', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-marker',
+  // magical table artifacts: one kit model, a node per artifact (wiz-war-8ew.43.1, data/art/artifact-kit.json)
+  'artifacts',
 ];
 // one model per item card (dropped on the board) and per trap card (seen only by its owner)
 const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;
@@ -93,6 +95,14 @@ for (const f of FX) add({ id: f, kind: 'fx', image: null, model: null, source: '
 const illustrations = JSON.parse(readFileSync(join(REPO_ROOT, 'data/art/card-illustrations.json'), 'utf8')).illustrations as Record<string, unknown>;
 export const illustrationSlug = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 for (const key of Object.keys(illustrations)) add({ id: illustrationSlug(key), kind: 'illustration', image: null, source: 'procedural', status: 'placeholder', approval: null });
+
+// Painted UI kit (specs/007-ui-redesign/painted-3/KIT.md, wiz-war-830.7.5.2): 9-slice frames, buttons, ornaments
+// and backgrounds in assets/ui (1x name.webp, 2x name@2x.webp; tools/import-ui-kit.py). One button base (btn): its
+// states are CSS filters; frame-glass is the translucent frame for panels floating over the board. The title logo is its own
+// layer (wiz-war-830.7.5.9): until ui:title has an image the client shows the name in the display face.
+export const UI = ['frame', 'frame-glass', 'frame-top', 'btn', 'tab', 'portrait-ring', 'corner', 'clasp', 'gem-pull', 'btn-cap', 'bg-menu', 'bg-game', 'scene'];
+for (const u of UI) add({ id: u, kind: 'ui', image: `assets/ui/${u}.webp`, source: 'original', status: 'in-review', approval: null });
+add({ id: 'title', kind: 'ui', image: existsSync(join(REPO_ROOT, 'assets/ui/title.webp')) ? 'assets/ui/title.webp' : null, source: 'procedural', status: 'placeholder', approval: null });
 
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
 for (const e of fresh) {

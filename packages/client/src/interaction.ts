@@ -121,6 +121,14 @@ export function matchesForTarget(actions: LegalAction[], t: BoardTarget, view: G
   return matches;
 }
 
+/** The square a piece stands on (a click on it that does nothing for the piece itself falls through to there). */
+export function pieceSquare(t: BoardTarget, view: GameView): Pos | null {
+  if (t.kind === 'treasure') return view.treasures.find((x) => x.id === t.treasureId)?.pos ?? null;
+  if (t.kind === 'object') return view.objects.find((x) => x.id === t.objectId)?.pos ?? null;
+  if (t.kind === 'wizard') return view.players.find((x) => x.id === t.playerId && x.alive)?.pos ?? null;
+  return null;
+}
+
 /** Actions with no board target (listed as buttons instead). */
 export function untargeted(actions: LegalAction[]): LegalAction[] {
   return actions.filter((a) => {

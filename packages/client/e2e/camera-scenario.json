@@ -1,0 +1,10 @@
+{
+  "seed": "cam",
+  "scenario": {
+    "first": "s0",
+    "players": {
+      "s0": { "hand": ["cantrip-zot", "mutation-adrenaline", "cantrip-zot", "mutation-adrenaline", "cantrip-zot"], "turnsTaken": 2 },
+      "s1": { "pos": { "x": 2, "y": 4 }, "turnsTaken": 2 }
+    }
+  }
+}

@@ -25,6 +25,7 @@ import { PORTAL_COLORS, portalColor } from './portalColors';
 import { doorSwing, ITEM_GLOW, ITEM_GLOW_AT, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { TREASURE_STYLES, treasureParts } from './treasureKit';
+import { ARTIFACT_MODEL, artifactSize } from './artifactKit';
 import { t } from './i18n';
 import { optionLabel, slotLabel } from './wizardLook';
 
@@ -83,6 +84,13 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
     if (piece === 'portal') return <Portal color={portalColor(portal)} />;
     if (piece === 'rubble') return <Rubble horizontal />;
     if (piece.startsWith('prop-')) return <TableProp id={piece} tint={piece === 'prop-marker' ? tint : undefined} scale={piece === 'prop-book' ? 1 / 9 : 1} />; // the book is modelled at real size, the others as miniatures
+    // table artifacts are built at real size: fitted to the stage, each shown alone from the shared kit model
+    if (piece.startsWith('artifact-'))
+      return (
+        <group scale={1.1 / artifactSize(piece)}>
+          <Model id={ARTIFACT_MODEL} parts={[piece]} fallback={null} />
+        </group>
+      );
     if (piece === 'life-dial') return <LifeDial life={12} color={tint} name="Player" position={[0, 0, 0]} rotation={0} />;
     if (piece === 'die') {
       const tetra = (
@@ -108,7 +116,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // printed walls pick their own damage model and sector glows
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap' || piece === 'life-dial' || piece === 'die' || piece.startsWith('prop-'))) return standIn;
+  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap' || piece === 'life-dial' || piece === 'die' || piece.startsWith('prop-') || piece.startsWith('artifact-'))) return standIn;
   if (model && ITEM_GLOW[model])
     return (
       <>
@@ -228,7 +236,7 @@ function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: 
   if (piece === 'rubble') return { extent: 1.2 };
   if (piece === 'column') return { extent: 0.4 };
   if (piece === 'trap' || piece === 'trap-booby-trap') return { extent: 1, tint: s.tint };
-  if (['table', 'die', 'life-dial'].includes(piece) || piece.startsWith('prop-')) return null; // around the board, not on it
+  if (['table', 'die', 'life-dial'].includes(piece) || piece.startsWith('prop-') || piece.startsWith('artifact-')) return null; // around the board, not on it
   return { extent: 1 };
 }
 

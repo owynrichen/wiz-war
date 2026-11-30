@@ -379,6 +379,13 @@ label.file input {
 .board3d {
   position: relative;
 }
+/* temporary dev toggle for the table focus prototype (?focus=…) */
+.focus-toggle {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 8px;
+  z-index: 4;
+}
 .board3d-setup {
   position: absolute;
   inset: 0;
@@ -1781,6 +1788,29 @@ label.file input {
   gap: 4px;
   align-items: center;
 }
+.self-target {
+  /* first person: your figure is under the camera, so this stands in for it at the bottom of the view */
+  position: absolute;
+  bottom: 42%;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-shadow: 0 0 14px 3px var(--ui-glow);
+}
+.self-target-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--ui-gold-light);
+}
+.self-target:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .replay-banner {
   position: absolute;
   top: 8px;
@@ -1795,7 +1825,7 @@ label.file input {
 }
 @media (max-width: 600px) {
   .camera-bar .muted.small,
-  /* players' views stay on keys 4-9 and the View buttons beside their names */
+  /* players' views stay on keys 5-9 and the View buttons beside their names */
   .camera-bar .camera-player {
     display: none;
   }

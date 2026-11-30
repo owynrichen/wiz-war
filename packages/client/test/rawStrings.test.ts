@@ -28,7 +28,7 @@ export function rawStrings(source: string): string[] {
 }
 
 describe('no raw player-visible English in components', () => {
-  const files = readdirSync(SRC).filter((f) => f.endsWith('.tsx'));
+  const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
   for (const f of files)
     it(f, () => {
       expect(rawStrings(readFileSync(join(SRC, f), 'utf8'))).toEqual([]);

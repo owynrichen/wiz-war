@@ -1,0 +1,240 @@
+/*
+ * Wiz-War design tokens (specs/007-ui-redesign FR-001): the one place for colours, type, spacing, radii, shadows,
+ * motion and the painted kit's 9-slice pieces (specs/007-ui-redesign/painted-3/KIT.md). Components use var(--ui-*)
+ * only; test/uiTokens.test.ts fails on literal colours or durations anywhere else.
+ *
+ * Painted pieces live in assets/ui/ at 1x (name.webp) and 2x (name@2x.webp). KIT.md slice insets are in 2x image px;
+ * the 1x insets are half. Re-import with tools/import-ui-kit.py.
+ */
+
+/* Display face: Cinzel Decorative (title fallback, big headings); heading face: Cinzel. Both SIL OFL 1.1
+   (fonts/OFL.txt), self-hosted, Latin + Latin Extended subsets. Other scripts fall back to the body serif. */
+@font-face {
+  font-family: 'Wizwar Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Wizwar Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Wizwar Heading';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/cinzel-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Wizwar Heading';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/cinzel-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* ------------------------------------------------------------------ colour */
+  --ui-ink: #3e2a12; /* body text on parchment */
+  --ui-ink-muted: #6a4f2c;
+  --ui-ink-heading: #1f5a3a; /* emerald headings and tab labels */
+  --ui-parchment: #efe2c2; /* flat tint under painted parchment: text contrast and forced-colours fallback */
+  --ui-parchment-2: #e4d2a8;
+  --ui-gold: #c89a42;
+  --ui-gold-light: #e8c470;
+  --ui-gold-dark: #6a4818;
+  --ui-emerald: #1d6b42;
+  --ui-emerald-dark: #0a3a1f;
+  --ui-emerald-light: #3f9a68;
+  --ui-on-gem: #fffbe8; /* label on an emerald gem */
+  --ui-on-gem-disabled: #f2eee6;
+  --ui-gem-disabled: #6e6a62;
+  --ui-danger: #b81c28;
+  --ui-on-danger: #ffffff;
+  --ui-focus: #1565c0; /* focus ring, also visible on gold and green */
+  --ui-focus-halo: #ffffff;
+  --ui-scrim: #1a120899;
+  --ui-shadow-colour: #2a1c0a55;
+  --ui-shadow-deep: #2a1c0a88;
+  --ui-gem-text-shadow: 0 2px 0 var(--ui-emerald-dark), 0 0 8px #000a;
+  --ui-gem-text-shadow-off: 0 1px 0 #0006;
+  --ui-heading-shadow: 0 1px 0 #fff8;
+  --ui-selected-glow: #ffd56a;
+  --ui-glow: #ffe9a8cc; /* hover halo */
+  --ui-glow-none: #ffe9a800;
+  --ui-parchment-glass: #efe2c2cc; /* translucent tint under glass panels (matches frame-glass) */
+
+  /* -------------------------------------------------------------------- type */
+  --ui-font-body: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --ui-font-heading: 'Wizwar Heading', var(--ui-font-body);
+  --ui-font-display: 'Wizwar Display', 'Wizwar Heading', var(--ui-font-body);
+  --ui-text-xs: 0.75rem;
+  --ui-text-sm: 0.875rem;
+  --ui-text-md: 1rem;
+  --ui-text-lg: 1.25rem;
+  --ui-text-xl: 1.625rem;
+  --ui-text-2xl: 2.25rem;
+  --ui-text-title: clamp(2.5rem, 7vw, 4rem);
+  --ui-weight-body: 400;
+  --ui-weight-strong: 700;
+  --ui-leading: 1.35;
+  --ui-leading-tight: 1.1;
+
+  /* ------------------------------------------------------------------ spacing */
+  --ui-space-1: 2px;
+  --ui-space-2: 4px;
+  --ui-space-3: 8px;
+  --ui-space-4: 12px;
+  --ui-space-5: 16px;
+  --ui-space-6: 24px;
+  --ui-space-7: 32px;
+  --ui-space-8: 48px;
+  --ui-touch: 44px; /* minimum touch target (FR-006) */
+
+  /* -------------------------------------------------------------------- radii */
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 10px;
+  --ui-radius-pill: 999px;
+  --ui-radius-round: 50%;
+
+  /* ------------------------------------------------------------------ shadows */
+  --ui-shadow-panel: drop-shadow(0 10px 14px var(--ui-shadow-colour));
+  --ui-shadow-tab: drop-shadow(0 6px 8px var(--ui-shadow-colour));
+  --ui-shadow-pop: 0 8px 18px var(--ui-shadow-deep);
+  --ui-ring-selected: 0 0 0 3px var(--ui-selected-glow), 0 0 18px var(--ui-selected-glow);
+  --ui-badge-ring: 0 0 0 2px var(--ui-gold-light);
+
+  /* ------------------------------------------------------------------- motion */
+  --ui-dur-instant: 80ms;
+  --ui-dur-fast: 140ms; /* button press, hover */
+  --ui-dur-panel: 240ms; /* panel slide */
+  --ui-dur-toast: 300ms;
+  --ui-dur-screen: 360ms;
+  --ui-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ui-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ui-tooltip-delay: 400ms;
+
+  /* ------------------------------------------------- painted kit (KIT.md, 1x) */
+  --ui-kit-scale: 1;
+  --ui-img-frame: url('/assets/ui/frame.webp');
+  --ui-img-frame-glass: url('/assets/ui/frame-glass.webp');
+  --ui-img-btn: url('/assets/ui/btn.webp');
+  --ui-img-frame-top: url('/assets/ui/frame-top.webp');
+  --ui-img-tab: url('/assets/ui/tab.webp');
+  --ui-img-ring: url('/assets/ui/portrait-ring.webp');
+  --ui-img-corner: url('/assets/ui/corner.webp');
+  --ui-img-clasp: url('/assets/ui/clasp.webp');
+  --ui-img-gem-pull: url('/assets/ui/gem-pull.webp');
+  --ui-img-btn-cap: url('/assets/ui/btn-cap.webp');
+  --ui-img-bg-menu: url('/assets/ui/bg-menu.webp');
+  --ui-img-bg-game: url('/assets/ui/bg-game.webp');
+  --ui-img-scene: url('/assets/ui/scene.webp');
+
+  /* 9-slice / 3-slice border images: source, slice (image px), width (CSS px), repeat */
+  --ui-frame-slice: 16 fill;
+  --ui-frame-width: 16px;
+  --ui-frame: var(--ui-img-frame) var(--ui-frame-slice) / var(--ui-frame-width) stretch;
+  --ui-frame-pad: var(--ui-space-4);
+  /* glass frame for panels floating over the board: true alpha outside the rim, translucent parchment inside */
+  --ui-frame-glass: var(--ui-img-frame-glass) var(--ui-frame-slice) / var(--ui-frame-width) stretch;
+  --ui-shadow-float: drop-shadow(0 12px 18px var(--ui-shadow-deep));
+  /* tabs joined to their panel (Tabs, EdgeTab): the selected tab overlaps the panel rim by this much */
+  --ui-frame-rim: 6px; /* the painted gold rim's width inside the frame border (CSS px) */
+  --ui-tab-join: var(--ui-frame-rim); /* covers only the rim: the tab ends flush at the rim's inner edge */
+  --ui-tab-blend: 10px; /* the selected tab's parchment fades into the panel over this */
+  --ui-tab-recess: 4px; /* unselected tabs sit this much lower, behind the panel */
+  --ui-tab-recess-filter: brightness(0.86) saturate(0.85);
+  --ui-frame-top-slice: 16 16 0 fill;
+  --ui-tab-frame-width: var(--ui-frame-width) var(--ui-frame-width) 0;
+  --ui-tab-frame: var(--ui-img-frame-top) var(--ui-frame-top-slice) / var(--ui-tab-frame-width) stretch;
+  /* an open edge tab drops its rim on the side facing its panel (pre-flip: the painted tab's right side) */
+  --ui-edgetab-open-width: 24px 0 24px 16px;
+  --ui-btn-slice: 0 32 fill;
+  --ui-btn-width: 0 32px;
+  --ui-btn-end: 32px; /* the 3-slice end width */
+  --ui-btn-h: 54px;
+  --ui-btn-min-w: 120px;
+  --ui-btn-press-shift: 1px;
+  /* One painted base for every state (same frame, bevel and slices); states differ only by these uniform filters.
+     Every filter lists the same functions in the same order, so state changes interpolate smoothly. */
+  --ui-btn-filter: brightness(1) saturate(1) grayscale(0) opacity(1) drop-shadow(0 0 0 var(--ui-glow-none));
+  --ui-btn-filter-hover: brightness(1.12) saturate(1.08) grayscale(0) opacity(1) drop-shadow(0 0 7px var(--ui-glow));
+  --ui-btn-filter-pressed: brightness(0.86) saturate(1) grayscale(0) opacity(1) drop-shadow(0 0 0 var(--ui-glow-none));
+  --ui-btn-filter-disabled: brightness(0.92) saturate(1) grayscale(0.9) opacity(0.62) drop-shadow(0 0 0 var(--ui-glow-none));
+  --ui-btn-inset: inset 0 0 0 transparent;
+  --ui-btn-inset-pressed: inset 0 2px 4px var(--ui-shadow-deep);
+  --ui-tab-slice: 24 16 fill;
+  --ui-tab-width: 24px 16px;
+  --ui-tab: var(--ui-img-tab) var(--ui-tab-slice) / var(--ui-tab-width) round;
+  --ui-tab-min-w: 40px;
+  --ui-tab-min-h: 100px;
+
+  /* overlay ornaments (KIT.md "Overlay ornaments", CSS px at the default size) */
+  --ui-corner-size: 80px;
+  --ui-corner-offset: -30px;
+  --ui-clasp-w: 120px;
+  --ui-clasp-h: 40px;
+  --ui-clasp-top: -32px;
+  --ui-gem-pull-w: 40px;
+  --ui-gem-pull-h: 27px;
+  --ui-gem-pull-top: -30px;
+  --ui-cap-w: 46px;
+  --ui-cap-h: 38px;
+  --ui-cap-x: -40px;
+  --ui-cap-y: -16px;
+  --ui-cap-base-h: 54px; /* sprigs scale with --ui-btn-h / this */
+  --ui-portrait-size: 56px;
+  --ui-portrait-inset: 12.5%;
+}
+
+/* sharper 2x kit on high-density screens (slice insets as painted, KIT.md) */
+@media (min-resolution: 1.5dppx) {
+  :root {
+    --ui-kit-scale: 2;
+    --ui-img-frame: url('/assets/ui/frame@2x.webp');
+    --ui-img-frame-glass: url('/assets/ui/frame-glass@2x.webp');
+    --ui-img-btn: url('/assets/ui/btn@2x.webp');
+    --ui-img-frame-top: url('/assets/ui/frame-top@2x.webp');
+    --ui-frame-top-slice: 32 32 0 fill;
+    --ui-img-tab: url('/assets/ui/tab@2x.webp');
+    --ui-img-ring: url('/assets/ui/portrait-ring@2x.webp');
+    --ui-img-corner: url('/assets/ui/corner@2x.webp');
+    --ui-img-clasp: url('/assets/ui/clasp@2x.webp');
+    --ui-img-gem-pull: url('/assets/ui/gem-pull@2x.webp');
+    --ui-img-btn-cap: url('/assets/ui/btn-cap@2x.webp');
+    --ui-img-bg-menu: url('/assets/ui/bg-menu@2x.webp');
+    --ui-img-bg-game: url('/assets/ui/bg-game@2x.webp');
+    --ui-img-scene: url('/assets/ui/scene@2x.webp');
+    --ui-frame-slice: 32 fill;
+    --ui-btn-slice: 0 64 fill;
+    --ui-tab-slice: 48 32 fill;
+  }
+}
+
+/* reduced motion (FR-005): the system setting, or the in-app one (html[data-reduce-motion], ui/motion.ts) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-dur-instant: 0ms;
+    --ui-dur-fast: 0ms;
+    --ui-dur-panel: 0ms;
+    --ui-dur-toast: 0ms;
+    --ui-dur-screen: 0ms;
+  }
+}
+:root[data-reduce-motion] {
+  --ui-dur-instant: 0ms;
+  --ui-dur-fast: 0ms;
+  --ui-dur-panel: 0ms;
+  --ui-dur-toast: 0ms;
+  --ui-dur-screen: 0ms;
+}

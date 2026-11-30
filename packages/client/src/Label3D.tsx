@@ -54,7 +54,7 @@ export function Label({
   }, [text, color, background]);
   useEffect(() => () => tex.dispose(), [tex]);
   return (
-    <sprite position={position} scale={[height * aspect, height, 1]} renderOrder={20}>
+    <sprite raycast={() => null} position={position} scale={[height * aspect, height, 1]} renderOrder={20}>
       <spriteMaterial map={tex} depthTest={false} transparent opacity={opacity} />
     </sprite>
   );

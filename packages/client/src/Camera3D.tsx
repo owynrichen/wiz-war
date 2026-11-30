@@ -8,12 +8,15 @@ import * as THREE from 'three';
 import type { GameEvent, GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
 import { onFocusPlayer } from './cameraBus';
-import { ANGLE_DIR, cinematicPose, clampTarget, fitPose, panBounds, playerDir, playerPoints, tablePoints, TOP_DIR, type FramePlayer, type Pose, type V3 } from './cameraFraming';
+import { ANGLE_DIR, angleDiff, cinematicPose, clampPitch, clampTarget, eyePose, facingYaw, fitPose, FP_PITCH, panBounds, playerDir, playerPoints, tablePoints, TOP_DIR, type FramePlayer, type Pose, type V3 } from './cameraFraming';
 import { reducedMotion } from './Fx3D';
+import { gesture, isDrag } from './pointerGesture';
+import { showSelfTarget } from './selfTarget';
 import { t } from './i18n';
 import { keyMoment, type KeyMoment } from './keyMoments';
 
-export type CameraPreset = 'top' | 'angle' | 'follow';
+export type CameraPreset = 'top' | 'angle' | 'follow' | 'first';
+const PRESETS: CameraPreset[] = ['top', 'angle', 'follow', 'first'];
 export type CameraMode = { kind: 'preset'; preset: CameraPreset } | { kind: 'player'; id: string };
 const CAMERA_KEY = 'wizwar.camera';
 const AUTO_KEY = 'wizwar.autoReplay';
@@ -47,6 +50,35 @@ export function smoothDamp(cur: THREE.Vector3, to: THREE.Vector3, v: THREE.Vecto
   cur.copy(out);
 }
 
+/** First person: whose figure the camera is inside (Board3D hides it), and how far round walls fade. */
+export const firstPerson: { hide: string | null } = { hide: null };
+/** Distance from the eye inside which faded materials dissolve (0: off). */
+export const nearFade = { value: 0 };
+const CLIP_CHUNK = '#include <clipping_planes_fragment>';
+const NEAR_FADE_HEAD = 'uniform float uNearFade;\n';
+const NEAR_FADE_GLSL = [
+  '',
+  'if (uNearFade > 0.0) {',
+  '  float nf = clamp((length(vViewPosition) - uNearFade * 0.35) / (uNearFade * 0.65), 0.0, 1.0);',
+  '  if (nf < 1.0 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > nf) discard;',
+  '}',
+].join('\n');
+const patched = new WeakSet<THREE.Material>();
+/** Lets a lit material dissolve (dithered) close to the camera, so walls don't block the first-person view. */
+export function fadeNearCamera(m: THREE.Material) {
+  if (patched.has(m) || !('roughness' in m || 'shininess' in m)) return;
+  patched.add(m);
+  const prev = m.onBeforeCompile.bind(m);
+  m.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.uniforms.uNearFade = nearFade;
+    sh.fragmentShader = NEAR_FADE_HEAD + sh.fragmentShader.replace(CLIP_CHUNK, CLIP_CHUNK + NEAR_FADE_GLSL);
+  };
+  const key = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => `${key()}|nearFade`;
+  m.needsUpdate = true;
+}
+
 /** Scales the scene clock: every animation and effect driven by it plays slower while this is below 1. */
 export const timeScale = { v: 1 };
 
@@ -75,8 +107,15 @@ function framePlayers(view: GameView): FramePlayer[] {
 }
 
 /** The pose for a mode (Follow's first pose too; after that Follow tracks the wizard). */
-function modePose(mode: CameraMode, view: GameView, aspect: number, focus: { x: number; y: number } | null, inset: Inset = [0, 0]): Pose {
+function modePose(mode: CameraMode, view: GameView, aspect: number, focus: { x: number; y: number } | null, inset: Inset = [0, 0], fpId: string | null = null): Pose {
   const players = framePlayers(view);
+  if (mode.kind === 'preset' && mode.preset === 'first') {
+    const p = view.players.find((x) => x.id === fpId);
+    if (p?.pos) {
+      const yaw = facingYaw(p.pos, null, opponentsOf(view, p.id));
+      return eyePose([p.pos.x + 0.5, 0, p.pos.y + 0.5], yaw, FP_PITCH);
+    }
+  }
   if (mode.kind === 'player') {
     const p = players.find((x) => x.id === mode.id);
     if (p) return fitPose(playerPoints(view.board, p), playerDir(view.board, p.home), FOV, aspect, 0.08, ...inset);
@@ -87,6 +126,16 @@ function modePose(mode: CameraMode, view: GameView, aspect: number, focus: { x: 
   }
   const dir = mode.kind === 'preset' && mode.preset === 'top' ? TOP_DIR : ANGLE_DIR;
   return fitPose(tablePoints(view.board, players), dir, FOV, aspect, 0.06, ...inset);
+}
+
+const opponentsOf = (view: GameView, id: string) => view.players.filter((p) => p.id !== id && p.alive && p.pos).map((p) => p.pos!);
+
+/** Whose eyes the first-person view looks through: your wizard, or (spectating, or once you're out) the active one. */
+function firstPersonId(view: GameView, me: string | null): string | null {
+  const mine = view.players.find((p) => p.id === me && p.alive);
+  if (mine) return mine.id;
+  const active = view.players[view.turn.active];
+  return active?.alive ? active.id : (view.players.find((p) => p.alive)?.id ?? null);
 }
 
 type Inset = [bottom: number, top: number];
@@ -124,6 +173,9 @@ function momentEnds(m: KeyMoment, live: (pid: string) => THREE.Vector3 | null | 
 interface CameraArgs {
   view: GameView;
   me: string | null;
+  /** targets lit for the card being played; with `onTargetSelf`, picks yourself where your figure is hidden */
+  highlights?: ReadonlySet<string>;
+  onTargetSelf?: () => void;
   /** where each wizard is drawn right now (mid-glide) */
   livePos: (pid: string) => THREE.Vector3 | null | undefined;
   /** the table slots of a player's play area (Board3D's layout), for tests */
@@ -131,10 +183,10 @@ interface CameraArgs {
 }
 
 /** Camera state for the 3D board: `bar` is the DOM control strip, `rig` goes inside the Canvas. */
-export function useCamera({ view, me, livePos, slots }: CameraArgs): { bar: ReactNode; rig: ReactNode; initial: Pose } {
+export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }: CameraArgs): { bar: ReactNode; rig: ReactNode; initial: Pose } {
   const [mode, setModeState] = useState<CameraMode>(() => {
     const p = localStorage.getItem(CAMERA_KEY);
-    return { kind: 'preset', preset: p === 'top' || p === 'follow' ? p : 'angle' };
+    return { kind: 'preset', preset: p === 'top' || p === 'follow' || p === 'first' ? p : 'angle' };
   });
   const [announce, setAnnounce] = useState('');
   const [reset, setReset] = useState(0);
@@ -196,6 +248,7 @@ export function useCamera({ view, me, livePos, slots }: CameraArgs): { bar: Reac
   const activeP = view.players[view.turn.active];
   const focusP = activeP?.alive ? activeP : view.players.find((p) => p.id === me);
   const focus = focusP?.pos ?? null;
+  const fpId = firstPersonId(view, me);
   const [initial] = useState<Pose>(() => {
     const saved = sessionStorage.getItem(POSE_KEY);
     if (saved) {
@@ -205,14 +258,14 @@ export function useCamera({ view, me, livePos, slots }: CameraArgs): { bar: Reac
         // fall through to the preset
       }
     }
-    return modePose(mode, view, innerWidth / Math.max(1, innerHeight), focus);
+    return modePose(mode, view, innerWidth / Math.max(1, innerHeight), focus, [0, 0], fpId);
   });
 
   const preset = mode.kind === 'preset' ? mode.preset : null;
   const bar = (
     <>
       <div className="camera-bar" role="group" aria-label={t('camera.label')}>
-        {(['top', 'angle', 'follow'] as const).map((p, i) => (
+        {PRESETS.map((p, i) => (
           <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => setPreset(p)} title={t('camera.viewKey', { view: t(`camera.${p}`), n: i + 1 })}>
             {t(`camera.${p}`)}
           </button>
@@ -225,7 +278,7 @@ export function useCamera({ view, me, livePos, slots }: CameraArgs): { bar: Reac
               className={`chip camera-player ${on ? 'on' : ''}`}
               aria-pressed={on}
               aria-label={playerLabel(p.id)}
-              title={i < 6 ? t('camera.viewKey', { view: playerLabel(p.id), n: i + 4 }) : playerLabel(p.id)}
+              title={i < 5 ? t('camera.viewKey', { view: playerLabel(p.id), n: i + 5 }) : playerLabel(p.id)}
               onClick={() => focusOn(p.id)}
             >
               <span className="swatch" style={{ background: colorHex(p.color) }} />
@@ -258,6 +311,19 @@ export function useCamera({ view, me, livePos, slots }: CameraArgs): { bar: Reac
           {announce}
         </span>
       </div>
+      {onTargetSelf && showSelfTarget(preset === 'first', !!replay, me, highlights ?? new Set()) && (
+        <button
+          className="chip primary self-target"
+          aria-label={t('camera.targetSelfLabel')}
+          onClick={() => {
+            // a look-around drag that ends on the button is not a click
+            if (!gesture.dragged) onTargetSelf();
+          }}
+        >
+          <span className="self-target-ring" aria-hidden="true" />
+          {t('camera.targetSelf')}
+        </button>
+      )}
       {replay && (
         <div className="replay-banner" role="status">
           <span>{t('camera.replaying', { speed: REPLAY_SLOW })}</span>
@@ -274,6 +340,7 @@ export function useCamera({ view, me, livePos, slots }: CameraArgs): { bar: Reac
       view={view}
       focus={focus}
       focusId={focusP?.id ?? null}
+      fpId={fpId}
       reset={reset}
       replay={replay}
       livePos={livePos}
@@ -300,6 +367,7 @@ function CameraRig({
   view,
   focus,
   focusId,
+  fpId,
   reset,
   replay,
   livePos,
@@ -316,6 +384,7 @@ function CameraRig({
   view: GameView;
   focus: { x: number; y: number } | null;
   focusId: string | null;
+  fpId: string | null;
   reset: number;
   replay: KeyMoment | null;
   livePos: (pid: string) => THREE.Vector3 | null | undefined;
@@ -341,9 +410,34 @@ function CameraRig({
   const [maxDist, setMaxDist] = useState(() => Math.max(26, new THREE.Vector3(...initial.pos).distanceTo(new THREE.Vector3(...initial.target)) * 1.3));
   const userMoved = useRef(false);
   const following = mode.kind === 'preset' && mode.preset === 'follow';
+  const first = mode.kind === 'preset' && mode.preset === 'first';
+  // first person: the figure's facing (from its last step), the player's look offsets, and the eased yaw
+  const fp = useRef({ step: null as { dx: number; dy: number } | null, at: null as { id: string; x: number; y: number } | null, look: 0, pitch: FP_PITCH, yaw: null as number | null, entering: true });
+  const fpPos = view.players.find((p) => p.id === fpId)?.pos ?? null;
+  useEffect(() => {
+    const f = fp.current;
+    if (!fpId || !fpPos) return;
+    const prev = f.at;
+    if (prev && prev.id === fpId) {
+      const dx = fpPos.x - prev.x;
+      const dy = fpPos.y - prev.y;
+      // a walk (not a teleport) sets the facing; looking around resets to face the way the wizard walks
+      if ((dx || dy) && Math.abs(dx) + Math.abs(dy) <= 2) {
+        f.step = { dx, dy };
+        f.look = 0;
+      }
+    } else f.step = null;
+    f.at = { id: fpId, x: fpPos.x, y: fpPos.y };
+  }, [fpId, fpPos?.x, fpPos?.y]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fpGoal = (): Pose | null => {
+    if (!fpId || !fpPos) return null;
+    const live = livePos(fpId) ?? new THREE.Vector3(fpPos.x + 0.5, 0, fpPos.y + 0.5);
+    const yaw = facingYaw(fpPos, fp.current.step, opponentsOf(view, fpId)) + fp.current.look;
+    return eyePose([live.x, 0, live.z], yaw, fp.current.pitch);
+  };
   const bounds = useMemo(() => panBounds(view.board, 4), [view.board.width, view.board.height]); // eslint-disable-line react-hooks/exhaustive-deps
-  const state = useRef({ mode, replay, view });
-  state.current = { mode, replay, view };
+  const state = useRef({ mode, replay, view, fpId });
+  state.current = { mode, replay, view, fpId };
 
   // the scene clock runs slower during a replay's slow motion (every clip and effect reads it)
   useEffect(() => {
@@ -380,14 +474,17 @@ function CameraRig({
         return !!state.current.replay;
       },
       get gliding() {
-        return !!goal.current;
+        const m = state.current.mode;
+        return !!goal.current || (m.kind === 'preset' && m.preset === 'first' && fp.current.entering);
       },
+      /** first person: whose eyes, the look angles, and whose figure is hidden */
+      firstPerson: () => ({ id: state.current.fpId, pitch: fp.current.pitch, look: fp.current.look, hidden: firstPerson.hide }),
       bounds,
       /** centres of every card and dial in every play area, by player */
       playAreas: () => Object.fromEntries(state.current.view.players.map((p) => [p.id, slots(p.id)])),
       timeScale: () => timeScale.v,
       /** the pose the current view wants */
-      pose: () => modePose(state.current.mode, state.current.view, camera.aspect, null, handInset(gl.domElement)),
+      pose: () => modePose(state.current.mode, state.current.view, camera.aspect, null, handInset(gl.domElement), state.current.fpId),
       inset: () => handInset(gl.domElement),
       /** start a replay of a made-up attack between the first two wizards (e2e/camera.mjs) */
       testReplay: () => {
@@ -407,13 +504,19 @@ function CameraRig({
   // a grab with the mouse or a finger hands the camera to the player until they pick a view again
   useEffect(() => {
     if (!controls) return;
+    // a press only takes the camera once it becomes a drag (the pointer rule below); the wheel takes it at once
     const grab = () => {
-      userMoved.current = true;
-      if (!state.current.replay) goal.current = null;
+      if (gesture.down && !gesture.dragged) return;
+      takeCamera.current();
     };
     controls.addEventListener('start', grab);
     return () => controls.removeEventListener('start', grab);
   }, [controls]);
+  const takeCamera = useRef(() => {});
+  takeCamera.current = () => {
+    userMoved.current = true;
+    if (!state.current.replay) goal.current = null;
+  };
 
   const setGoal = (p: Pose) => {
     goal.current = toVec(p);
@@ -422,15 +525,20 @@ function CameraRig({
 
   // a view change (or Reset) glides to that view's pose
   const modeKey = mode.kind === 'player' ? `p:${mode.id}` : mode.preset;
-  const first = useRef(true);
+  const firstRun = useRef(true);
   useEffect(() => {
-    if (first.current && sessionStorage.getItem(POSE_KEY)) {
-      first.current = false;
+    if (firstRun.current && sessionStorage.getItem(POSE_KEY)) {
+      firstRun.current = false;
       userMoved.current = true;
       return;
     }
-    first.current = false;
+    firstRun.current = false;
     userMoved.current = false;
+    if (mode.kind === 'preset' && mode.preset === 'first') {
+      Object.assign(fp.current, { look: 0, pitch: FP_PITCH, entering: true });
+      goal.current = null;
+      return;
+    }
     setGoal(modePose(mode, view, aspect, following ? focus : null, handInset(gl.domElement)));
   }, [modeKey, reset]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -439,7 +547,7 @@ function CameraRig({
   const players = framePlayers(view);
   const frameKey = `${view.board.width}x${view.board.height}|${players.map((p) => `${p.id}:${p.cards}:${mode.kind === 'player' && mode.id === p.id ? `${p.pos?.x},${p.pos?.y}` : ''}`).join('|')}`;
   useEffect(() => {
-    if (userMoved.current || following || replay) return;
+    if (userMoved.current || following || first || replay) return;
     setGoal(modePose(mode, view, aspect, null, handInset(gl.domElement)));
   }, [aspect.toFixed(2), frameKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -473,6 +581,12 @@ function CameraRig({
       const target = controls.target;
       const offset = camera.position.clone().sub(target);
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const m = state.current.mode;
+      if (m.kind === 'preset' && m.preset === 'first' && !state.current.replay && !e.shiftKey && (key === 'q' || key === 'e')) {
+        e.preventDefault();
+        fp.current.look += ((key === 'q' ? 1 : -1) * Math.PI) / 8;
+        return;
+      }
       // Shift + arrows / WASD pan (plain arrows and WASD move the wizard)
       const pan: Record<string, [number, number]> = { ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
       if (e.shiftKey && pan[key]) {
@@ -491,12 +605,13 @@ function CameraRig({
       if (e.shiftKey) return;
       if (key === 'q' || key === 'e') offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), ((key === 'q' ? 1 : -1) * Math.PI) / 12);
       else if (key === 'r' || key === 'f') offset.multiplyScalar(key === 'r' ? 0.85 : 1.18);
-      else if (key === '1' || key === '2' || key === '3') return onPreset((['top', 'angle', 'follow'] as const)[Number(key) - 1]);
-      else if (key >= '4' && key <= '9' && key.length === 1) return onPlayer(Number(key) - 4);
+      else if (key >= '1' && key <= '4' && key.length === 1) return onPreset(PRESETS[Number(key) - 1]);
+      else if (key >= '5' && key <= '9' && key.length === 1) return onPlayer(Number(key) - 5);
       else if (key === '0') return onReset();
       else if (key === 'p') return onReplay();
       else if (key === 'Escape' && state.current.replay) return onDone.current();
       else return;
+      if (m.kind === 'preset' && m.preset === 'first' && !state.current.replay) return;
       if (offset.length() < 4 || offset.length() > controls.maxDistance) return;
       userMoved.current = true;
       goal.current = null;
@@ -542,12 +657,43 @@ function CameraRig({
       const inset = handInset(gl.domElement);
       if (Math.abs(inset[0] - lastInset.current[0]) + Math.abs(inset[1] - lastInset.current[1]) > 0.02) {
         lastInset.current = inset;
-        if (!userMoved.current && !following && !replay) setGoal(modePose(mode, view, aspect, null, inset));
+        if (!userMoved.current && !following && !first && !replay) setGoal(modePose(mode, view, aspect, null, inset));
       }
     }
     if (now - lastSave.current > 1000 && userMoved.current && !replay) {
       lastSave.current = now;
       sessionStorage.setItem(POSE_KEY, JSON.stringify({ pos: camera.position.toArray(), target: t0.toArray() }));
+    }
+    // hold still while a pointer is pressed and not yet dragging, so the click lands where it was aimed
+    if (gesture.down && !gesture.dragged) return;
+    const fpOn = first && !replay;
+    firstPerson.hide = fpOn ? fpId : null;
+    nearFade.value = fpOn ? 1.1 : 0;
+    camera.near = fpOn ? 0.05 : 0.1;
+    if (!fpOn) fp.current.entering = true;
+    if (fpOn) {
+      const want = fpGoal();
+      if (!want) return;
+      goal.current = null;
+      const f = fp.current;
+      // ease the turn (a cut with reduced motion); the figure's own glide carries the camera square to square
+      const wantYaw = Math.atan2(want.target[0] - want.pos[0], want.target[2] - want.pos[2]);
+      f.yaw = f.yaw === null || reducedMotion ? wantYaw : f.yaw + angleDiff(f.yaw, wantYaw) * Math.min(1, dt * 10);
+      const pose = eyePose([want.pos[0], 0, want.pos[2]], f.yaw, f.pitch);
+      const pos = new THREE.Vector3(...pose.pos);
+      const tgt = new THREE.Vector3(...pose.target);
+      if (f.entering && !reducedMotion) {
+        smoothDamp(camera.position, pos, vPos.current, 0.3, CAMERA_SPEED * 3, dt);
+        smoothDamp(controls.target, tgt, vTarget.current, 0.3, CAMERA_SPEED * 3, dt);
+        if (camera.position.distanceTo(pos) < 0.03) f.entering = false;
+      } else {
+        camera.position.copy(pos);
+        controls.target.copy(tgt);
+        f.entering = false;
+      }
+      camera.lookAt(controls.target);
+      camera.updateProjectionMatrix();
+      return;
     }
     if (following && focus && !replay) {
       // track the figure as drawn (mid-glide), keeping whatever angle and zoom the player has set
@@ -577,9 +723,88 @@ function CameraRig({
     controls.update();
     if (camera.position.distanceTo(g.pos) < 0.02 && controls.target.distanceTo(g.target) < 0.02) goal.current = null;
   });
+  // The click-versus-drag rule for every view (pointerGesture.ts). A press holds the camera still (no glide,
+  // no follow), so the board under the pointer at pointer-up is what was under it at pointer-down and the click
+  // lands; a press that stays under the threshold undoes any orbit or pan OrbitControls began, and is a click.
+  // Past the threshold (or with a second finger) it is a drag: orbit/pan, or in first person a look around.
+  const fpLook = first && !replay;
+  const fpLookRef = useRef(fpLook);
+  fpLookRef.current = fpLook;
+  useEffect(() => {
+    const el = gl.domElement;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let start: { x: number; y: number; type: string; pos: THREE.Vector3; target: THREE.Vector3 | null } | null = null;
+    let last: { x: number; y: number } | null = null;
+    const becomeDrag = () => {
+      gesture.dragged = true;
+      if (!fpLookRef.current) takeCamera.current();
+    };
+    const down = (e: PointerEvent) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      gesture.down = true;
+      if (pointers.size > 1) return becomeDrag();
+      gesture.dragged = false;
+      start = { x: e.clientX, y: e.clientY, type: e.pointerType, pos: camera.position.clone(), target: controls?.target.clone() ?? null };
+      last = { x: e.clientX, y: e.clientY };
+    };
+    const move = (e: PointerEvent) => {
+      if (!start || !last || !pointers.has(e.pointerId)) return;
+      if (!gesture.dragged) {
+        if (!isDrag(e.clientX - start.x, e.clientY - start.y, start.type)) return;
+        becomeDrag();
+      }
+      if (fpLookRef.current && pointers.size === 1 && (e.buttons & 1 || e.pointerType !== 'mouse')) {
+        const k = 0.005;
+        fp.current.look -= (e.clientX - last.x) * k;
+        fp.current.pitch = clampPitch(fp.current.pitch - (e.clientY - last.y) * k);
+      }
+      last = { x: e.clientX, y: e.clientY };
+    };
+    const up = (e: PointerEvent) => {
+      if (!pointers.delete(e.pointerId)) return;
+      if (start && !gesture.dragged && controls && !fpLookRef.current && start.target) {
+        // a click: put back the little orbit or pan the press began (and drop its damping)
+        const damping = (controls as unknown as { enableDamping: boolean }).enableDamping;
+        (controls as unknown as { enableDamping: boolean }).enableDamping = false;
+        controls.update();
+        camera.position.copy(start.pos);
+        controls.target.copy(start.target);
+        controls.update();
+        (controls as unknown as { enableDamping: boolean }).enableDamping = damping;
+        camera.updateMatrixWorld();
+      }
+      if (pointers.size) return;
+      start = null;
+      last = null;
+      gesture.down = false;
+      // the click (if any) follows pointer-up; after it, forget the drag
+      setTimeout(() => (gesture.dragged = false), 0);
+    };
+    el.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    return () => {
+      el.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      gesture.down = false;
+      gesture.dragged = false;
+    };
+  }, [gl, camera, controls]);
+  useEffect(
+    () => () => {
+      firstPerson.hide = null;
+      nearFade.value = 0;
+    },
+    [],
+  );
+
   return (
     <OrbitControls
       makeDefault
+      enabled={!first || !!replay}
       target={initial.target}
       maxPolarAngle={Math.PI / 2.3}
       minDistance={4}

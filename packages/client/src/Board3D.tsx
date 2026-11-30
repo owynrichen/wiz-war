@@ -9,6 +9,7 @@ import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameE
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
+import { gesture } from './pointerGesture';
 import { Model, modelUrl, preloadModels } from './Model3D';
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
@@ -27,23 +28,26 @@ import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { TablePiles } from './TablePiles';
 import { TableDressing } from './TableDressing';
+import { FocusLight, FocusToggle, initialFocus } from './FocusLight';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 import { portalColor } from './portalColors';
 import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
-import { onReplayFx, useCamera } from './Camera3D';
+import { fadeNearCamera, firstPerson, onReplayFx, useCamera } from './Camera3D';
 
 interface Props {
   view: GameView;
   highlights: Set<string>;
   moveSquares: Set<string>;
-  onTarget: (t: BoardTarget) => void;
+  /** `ground`: for a click on a piece, the square under the pointer behind it */
+  onTarget: (t: BoardTarget, ground?: Pos) => void;
   me: string | null;
 }
 
 const HL = '#f3c96b';
+const debug3d = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug3d');
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Shared hover label + pointer cursor for clickable things. */
@@ -95,10 +99,20 @@ function pick(t: BoardTarget, onTarget: Props['onTarget']) {
   };
 }
 
+/** The board square where a pointer ray meets the table (behind any piece standing in the way). */
+const groundSquare = (ray: THREE.Ray) => {
+  if (Math.abs(ray.direction.y) < 1e-6) return undefined;
+  const k = -ray.origin.y / ray.direction.y;
+  if (k <= 0) return undefined;
+  return { x: Math.floor(ray.origin.x + ray.direction.x * k), y: Math.floor(ray.origin.z + ray.direction.z * k) };
+};
+
 function click(t: BoardTarget, onTarget: Props['onTarget']) {
   return (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    onTarget(t);
+    // an orbit, pan or look-around drag that ends over something is not a click
+    if (gesture.dragged) return;
+    onTarget(t, t.kind === 'square' ? undefined : groundSquare(e.ray));
   };
 }
 
@@ -421,6 +435,21 @@ function Gem({ color, size = 0.12 }: { color: string; size?: number }) {
   );
 }
 
+/** Pieces under this group (walls, doors, columns) dissolve near the first-person camera. */
+function NearFade({ children }: { children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const last = useRef(-Infinity);
+  useFrame(({ clock }) => {
+    if (!ref.current || clock.elapsedTime - last.current < 1) return;
+    last.current = clock.elapsedTime;
+    ref.current.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if ((o as THREE.Mesh).isMesh && m) for (const x of Array.isArray(m) ? m : [m]) fadeNearCamera(x);
+    });
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 /** Where each wizard is currently drawn (mid-glide), so the follow camera tracks the figure, not the square. */
 const livePos = new Map<string, THREE.Vector3>();
 
@@ -532,6 +561,14 @@ function Wizard({
   const holding = !moving && Object.values(view.board.edges).some((e) => e.heldBy === pid);
   const clip: Clip = action?.clip ?? (moving ? (carried ? 'walk-carrying' : 'walk') : holding ? 'hold-door' : 'idle');
   const started = action?.started ?? walkStart;
+  // first person: the camera is inside this figure, so it is hidden (from view and from clicks: layer 31 is off)
+  const hidden = useRef(false);
+  useFrame(() => {
+    const hide = firstPerson.hide === pid;
+    if (!ref.current || (!hide && !hidden.current)) return;
+    hidden.current = hide;
+    ref.current.traverse((o) => (hide ? o.layers.set(31) : o.layers.set(0)));
+  });
   return (
     <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
       <group ref={face}>
@@ -1403,7 +1440,14 @@ function useSettingUp(view: GameView, me: string | null): { done: number; total:
 }
 
 function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { done: number; total: number } | null }) {
-  const { view, highlights, onTarget, me } = props;
+  const { view, highlights, me } = props;
+  // ?debug3d: remember the last thing clicked, so a click test can say what a stuck click hit
+  const onTarget = debug3d
+    ? (t: BoardTarget, ground?: Pos) => {
+        (window as unknown as { __wizwar3dLastTarget: unknown }).__wizwar3dLastTarget = { t, ground };
+        props.onTarget(t, ground);
+      }
+    : props.onTarget;
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
   const passes = useDoorPasses(view);
@@ -1422,7 +1466,9 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
       }),
     [wallKeys],
   );
-  const cam = useCamera({ view, me, livePos: (pid) => livePos.get(pid), slots: (pid) => playAreaSlotsFor(view, pid) });
+  const cam = useCamera({ view, me, livePos: (pid) => livePos.get(pid), slots: (pid) => playAreaSlotsFor(view, pid), highlights, onTargetSelf: () => me && onTarget({ kind: 'wizard', playerId: me }) });
+  // ?debug3d: what a click can do right now (e2e/camera.mjs clicks only legal squares and targets)
+  if (debug3d) (window as unknown as { __wizwar3dBoard: unknown }).__wizwar3dBoard = { moveSquares: [...props.moveSquares], highlights: [...highlights] };
   const posOf = (pid: string) => {
     const v = wizardAt(view, pid);
     return v ? new THREE.Vector3(v[0], 0, v[2]) : null;
@@ -1434,6 +1480,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   const pinned = new URLSearchParams(location.search).get('quality');
   const [low, setLow] = useState(() => (pinned ? pinned === 'low' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4));
   fxQuality.low = low;
+  const [focus, setFocus] = useState(initialFocus);
   return (
     <div className="board3d">
       {props.settingUp && (
@@ -1442,6 +1489,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         </div>
       )}
       {cam.bar}
+      <FocusToggle mode={focus} onChange={setFocus} />
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
       <Canvas
         shadows={!low}
@@ -1471,14 +1519,17 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         <Dice view={view} posOf={posOf} />
         <TablePiles view={view} />
         <TableDressing view={view} />
+        <FocusLight view={view} mode={focus} />
         <Homes view={view} />
-        <Columns view={view} />
-        <PrintedWalls walls={printedWalls} board={view.board} />
-        {edges.map((e) => (
-          <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
-        ))}
+        <NearFade>
+          <Columns view={view} />
+          <PrintedWalls walls={printedWalls} board={view.board} />
+          {edges.map((e) => (
+            <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
+          ))}
+        </NearFade>
         <Portals view={view} />
-        <Squares {...props} />
+        <Squares {...props} onTarget={onTarget} />
         <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
         <Treasures view={view} highlights={highlights} onTarget={onTarget} />
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />

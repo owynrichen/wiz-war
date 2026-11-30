@@ -161,6 +161,11 @@ for (const lang of langs) {
     await page.waitForTimeout(200);
     await look(`rules ${i}`);
   }
+  // the style page (spec 007 FR-010): every shared component
+  await page.goto(`${base}/?ui=gallery&lang=${lang}`);
+  await page.locator('.ui-gallery').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await look('ui gallery');
   if (errors.length) problems.push(...errors.map((e) => `[${lang}] page error: ${e}`));
   await page.close();
 }

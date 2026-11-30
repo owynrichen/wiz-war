@@ -68,6 +68,15 @@ await check('deep link', async () => {
   await page.locator('.library-detail h2', { hasText: 'Treasure' }).waitFor({ timeout: 15000 });
   await page.locator('.library-stage canvas').waitFor({ timeout: 20000 });
 });
+await check('table artifact', async () => {
+  // one node of the shared artifact kit model, fitted to the stage (wiz-war-8ew.43.1)
+  await page.goto(`${base}/library/table/artifact-orrery`);
+  await page.locator('.library-detail h2', { hasText: 'Brass orrery' }).waitFor({ timeout: 15000 });
+  await page.locator('.library-stage canvas').waitFor({ timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const png = await page.locator('.library-stage canvas').screenshot(process.env.SHOT_DIR ? { path: `${process.env.SHOT_DIR}/library-artifact-orrery.png` } : {});
+  if (png.length < 4_000) throw new Error(`preview looks blank (${png.length} bytes)`);
+});
 await check('back to lobby', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 15000 });

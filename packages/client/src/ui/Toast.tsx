@@ -1,0 +1,39 @@
+import { useEffect, type ReactNode } from 'react';
+import { IconButton } from './Button';
+import { Panel } from './Panel';
+import { t } from '../i18n';
+
+export interface ToastProps {
+  tone?: 'info' | 'error';
+  children: ReactNode;
+  onDismiss?: () => void;
+  /** dismiss by itself after this many milliseconds (errors stay until dismissed) */
+  timeout?: number;
+}
+
+/** A short message on a small panel. Put it in a ToastRegion, which announces it. */
+export function Toast({ tone = 'info', children, onDismiss, timeout }: ToastProps) {
+  useEffect(() => {
+    if (!timeout || !onDismiss || tone === 'error') return;
+    const h = setTimeout(onDismiss, timeout);
+    return () => clearTimeout(h);
+  }, [timeout, onDismiss, tone]);
+  return (
+    <Panel className="ui-toast" data-tone={tone} corners={false} role={tone === 'error' ? 'alert' : undefined}>
+      <span className="ui-toast-icon" aria-hidden="true">
+        {tone === 'error' ? '✕' : '✓'}
+      </span>
+      <span className="ui-toast-msg">{children}</span>
+      {onDismiss && <IconButton label={t('ui.toast.dismiss')} icon="✕" onClick={onDismiss} />}
+    </Panel>
+  );
+}
+
+/** Where toasts stack (bottom end corner); a polite live region. */
+export function ToastRegion({ children, inline }: { children?: ReactNode; inline?: boolean }) {
+  return (
+    <div className={`ui-toasts${inline ? ' ui-inline' : ''}`} role="status" aria-live="polite" aria-label={t('ui.toast.region')}>
+      {children}
+    </div>
+  );
+}

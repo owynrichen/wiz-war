@@ -1,0 +1,72 @@
+import type { CSSProperties } from 'react';
+import { t } from '../i18n';
+
+export interface PortraitWizard {
+  id: string;
+  name: string;
+  life: number;
+  /** the wizard's team colour (from the game's palette, e.g. a seat colour token) */
+  colour?: string;
+  /** a portrait image URL; the name's first letter if none */
+  image?: string;
+  /** whose turn it is */
+  active?: boolean;
+  /** out of the game */
+  out?: boolean;
+}
+
+export interface PortraitStripProps {
+  wizards: PortraitWizard[];
+  /** names the list for screen readers */
+  label: string;
+  size?: 'sm' | 'md' | 'lg';
+  orientation?: 'vertical' | 'horizontal';
+  /** makes each portrait a button */
+  onSelect?: (id: string) => void;
+}
+
+/** The accessible name of one portrait: name, life, and turn or out. */
+export function portraitLabel(w: PortraitWizard): string {
+  const parts = [t('ui.portrait.label', { name: w.name, life: w.life })];
+  if (w.active) parts.push(t('ui.portrait.active'));
+  if (w.out) parts.push(t('ui.portrait.out'));
+  return parts.join(', ');
+}
+
+/** Small wizard portraits in gold rings with life badges (spec 007, "From Sapphire"). */
+export function PortraitStrip({ wizards, label, size = 'md', orientation = 'vertical', onSelect }: PortraitStripProps) {
+  return (
+    <ul className="ui-portraits" aria-label={label} data-size={size} data-orientation={orientation}>
+      {wizards.map((w) => {
+        const face = (
+          <>
+            {/* the initial and life are drawn from attributes (CSS content), so the accessible name is the only text */}
+            <span
+              className="ui-portrait-face"
+              data-initial={w.image ? undefined : Array.from(w.name)[0]}
+              style={w.colour ? ({ '--ui-portrait-colour': w.colour } as CSSProperties) : undefined}
+              aria-hidden="true"
+            >
+              {w.image && <img src={w.image} alt="" />}
+            </span>
+            <span className="ui-portrait-ring" aria-hidden="true" />
+            <span className="ui-portrait-life" data-life={w.life} aria-hidden="true" />
+          </>
+        );
+        return (
+          <li key={w.id} className="ui-portrait" data-active={w.active ? '' : undefined} data-out={w.out ? '' : undefined}>
+            {onSelect ? (
+              <button type="button" className="ui-portrait-btn" aria-label={portraitLabel(w)} aria-current={w.active || undefined} onClick={() => onSelect(w.id)}>
+                {face}
+              </button>
+            ) : (
+              <span className="ui-portrait-btn" role="img" aria-label={portraitLabel(w)}>
+                {face}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -195,3 +195,43 @@ export function cinematicPose(from: V3, to: V3, fovDeg: number, aspect: number, 
   const pts: V3[] = [from, to, add(from, [0, 1, 0]), add(to, [0, 1, 0])].flatMap((p) => [add(p, [0.6, 0, 0.6]), add(p, [-0.6, 0, -0.6])]);
   return fitPose(pts, dir, fovDeg, aspect, 0.15, inset, insetTop);
 }
+
+// ---------------------------------------------------------------------------
+// First person (wiz-war-8ew.45): the view from a chibi wizard's eyes
+
+/** Eye height of a chibi wizard figure, in squares. */
+export const EYE_H = 0.62;
+/** Resting pitch (a little down, so the squares around the wizard show) and how far the player may look. */
+export const FP_PITCH = -0.5;
+export const PITCH_MIN = -1.1;
+export const PITCH_MAX = 0.5;
+
+export const clampPitch = (p: number) => Math.min(PITCH_MAX, Math.max(PITCH_MIN, p));
+
+/** Yaw (radians, as a wizard figure turns: facing +z at 0, +x at pi/2) of a board direction (dx, dy squares). */
+export const yawOf = (dx: number, dy: number) => Math.atan2(dx, dy);
+
+/**
+ * Which way a first-person view faces: the way the wizard last moved, or the nearest opponent, or down the
+ * board (+y) with neither.
+ */
+export function facingYaw(at: { x: number; y: number }, lastStep: { dx: number; dy: number } | null, opponents: { x: number; y: number }[]): number {
+  if (lastStep && (lastStep.dx || lastStep.dy)) return yawOf(lastStep.dx, lastStep.dy);
+  let best: { x: number; y: number } | null = null;
+  let bestD = Infinity;
+  for (const o of opponents) {
+    const d = Math.hypot(o.x - at.x, o.y - at.y);
+    if (d > 0 && d < bestD) [best, bestD] = [o, d];
+  }
+  return best ? yawOf(best.x - at.x, best.y - at.y) : 0;
+}
+
+/** The eye pose standing at `at` (world x, z of the figure), looking along `yaw` and `pitch` (clamped). */
+export function eyePose(at: V3, yaw: number, pitch: number): Pose {
+  const p = clampPitch(pitch);
+  const pos: V3 = [at[0], EYE_H, at[2]];
+  return { pos, target: add(pos, [Math.sin(yaw) * Math.cos(p), Math.sin(p), Math.cos(yaw) * Math.cos(p)]) };
+}
+
+/** Shortest signed turn from angle `a` to `b`. */
+export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
