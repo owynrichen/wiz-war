@@ -5,6 +5,7 @@ import {
   artifactBox,
   artifactKeepOut,
   artifactPlacement,
+  parsePileTuning,
   boxCorners,
   boxesOverlap,
   dressingPlacement,
@@ -86,16 +87,19 @@ describe('artifact piles', () => {
     { board: { width: 15, height: 10 }, homes: [{ x: 0, y: 0 }, { x: 14, y: 9 }, { x: 14, y: 0 }] },
     { board: { width: 20, height: 20 }, homes: [{ x: 0, y: 0 }, { x: 19, y: 19 }, { x: 19, y: 0 }, { x: 0, y: 19 }] },
   ];
+  // the clear ring is tunable (?piles=ring:…): the default 2.5 and the crowded 1.5 and 1.0
+  for (const clear of [ARTIFACT_CLEAR, 1.5, 1.0])
   for (const { board, homes } of cases)
     for (const seed of [1, 'abc', 987654]) {
       const ps = players(homes);
-      const placed = artifactPlacement(board, ps, seed);
-      const label = `${board.width}x${board.height}, ${homes.length} players, seed ${seed}`;
+      const tune = clear === ARTIFACT_CLEAR ? {} : { clear, spacing: 3, budget: 90 };
+      const placed = artifactPlacement(board, ps, seed, tune);
+      const label = `${board.width}x${board.height}, ${homes.length} players, seed ${seed}, ring ${clear}`;
       const ground = placed.filter((a) => a.on === undefined);
 
       it(`fills the table edge, the same for every viewer (${label})`, () => {
         expect(placed.length).toBeGreaterThanOrEqual(board.width >= 20 ? 10 : 20);
-        expect(artifactPlacement(board, ps, seed)).toEqual(placed);
+        expect(artifactPlacement(board, ps, seed, tune)).toEqual(placed);
         expect(new Set(placed.map((a) => a.id)).size).toBeGreaterThanOrEqual(8);
         expect(new Set(placed.map((a) => a.scale)).size).toBeGreaterThan(placed.length / 2);
       });
@@ -107,14 +111,16 @@ describe('artifact piles', () => {
             expect(Math.abs(x - board.width / 2)).toBeLessThan(half);
             expect(Math.abs(z - board.height / 2)).toBeLessThan(half);
           }
-        // the clear ring: 2.5 squares past the play areas and life dials, and round the card piles
-        const ring = PLAY_REACH + ARTIFACT_CLEAR;
-        expect(ring).toBeGreaterThanOrEqual(1.05 + CARD_H / 2 + 2.5);
-        for (const a of placed) for (const k of artifactKeepOut(board, ps)) expect(boxesOverlap(k, artifactBox(a))).toBe(false);
+        // the clear ring: `clear` squares past the play areas and life dials, and round the card piles
+        const ring = PLAY_REACH + clear;
+        expect(ring).toBeGreaterThanOrEqual(1.05 + CARD_H / 2 + clear - 1e-9);
+        for (const a of placed) for (const k of artifactKeepOut(board, ps, clear)) expect(boxesOverlap(k, artifactBox(a))).toBe(false);
+        // whatever the ring, never on the board or within it
+        for (const a of placed) expect(boxesOverlap(artifactBox(a), rectBox(-PLAY_REACH, -PLAY_REACH, board.width + PLAY_REACH, board.height + PLAY_REACH))).toBe(false);
         for (const a of ground) for (const b of ground) if (a !== b) expect(boxesOverlap(artifactBox(a), artifactBox(b), 0.05)).toBe(false);
         for (const h of homes)
           for (const s of playAreaSlots(board, h, PLAY_CARDS))
-            for (const a of placed) expect(boxesOverlap(artifactBox(a), rectBox(s.pos[0] - 2.5 - CARD_H / 2, s.pos[2] - 2.5 - CARD_H / 2, s.pos[0] + 2.5 + CARD_H / 2, s.pos[2] + 2.5 + CARD_H / 2))).toBe(false);
+            for (const a of placed) expect(boxesOverlap(artifactBox(a), rectBox(s.pos[0] - clear - CARD_H / 2, s.pos[2] - clear - CARD_H / 2, s.pos[0] + clear + CARD_H / 2, s.pos[2] + clear + CARD_H / 2))).toBe(false);
       });
 
       it(`stands stacked pieces on their base, and keeps tall ones out of the camera's way (${label})`, () => {
@@ -138,9 +144,22 @@ describe('artifact piles', () => {
       });
 
       it(`puts fewer pieces and kinds out on low quality (${label})`, () => {
-        const low = artifactPlacement(board, ps, seed, { budget: 24, kinds: 9 });
+        const low = artifactPlacement(board, ps, seed, { ...tune, budget: 24, kinds: 9 });
         expect(low.length).toBeLessThanOrEqual(24);
         expect(new Set(low.map((a) => a.id)).size).toBeLessThanOrEqual(10);
       });
     }
+});
+
+describe('pile tuning', () => {
+  it('reads ?piles= and drops bad values', () => {
+    expect(parsePileTuning('ring:1.5,spacing:3,budget:90')).toEqual({ clear: 1.5, spacing: 3, budget: 90 });
+    expect(parsePileTuning('ring:-1,spacing:0,budget:x,foo:2')).toEqual({});
+    expect(parsePileTuning(null)).toEqual({});
+  });
+  it('crowds more pieces in with a tighter ring and spacing', () => {
+    const board = { width: 10, height: 10 };
+    const ps = [{ id: 'p0', home: { x: 0, y: 0 } }, { id: 'p1', home: { x: 9, y: 9 } }];
+    expect(artifactPlacement(board, ps, 1, { clear: 1.5, spacing: 3, budget: 90 }).length).toBeGreaterThan(artifactPlacement(board, ps, 1).length);
+  });
 });

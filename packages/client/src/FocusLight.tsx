@@ -8,18 +8,27 @@ import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
 import { tablePoints } from './cameraFraming';
-import { patch, uniforms } from './focusShader';
+import { focusTune, patch, uniforms } from './focusShader';
 import { t } from './i18n';
 
-export type FocusMode = 'off' | 'spotlight' | 'vignette';
-export const FOCUS_MODES: FocusMode[] = ['off', 'spotlight', 'vignette'];
-const MODE_ID: Record<FocusMode, number> = { off: 0, spotlight: 1, vignette: 2 };
+export type FocusMode = 'off' | 'spotlight' | 'vignette' | 'vignette-layer';
+const ALL: FocusMode[] = ['off', 'spotlight', 'vignette', 'vignette-layer'];
+const MODE_ID: Record<FocusMode, number> = { off: 0, spotlight: 1, vignette: 2, 'vignette-layer': 3 };
 
 const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('focus') : null;
-const asked = FOCUS_MODES.includes(param as FocusMode) ? (param as FocusMode) : null;
+const asked = ALL.includes(param as FocusMode) ? (param as FocusMode) : null;
+/**
+ * vignette-layer fades the table to transparent over the page's painted background: it needs an alpha canvas,
+ * which is fixed when the canvas is made, so it is only on offer when the URL asks for it.
+ */
+export const focusAlpha = asked === 'vignette-layer';
+export const FOCUS_MODES: FocusMode[] = focusAlpha ? ALL : ALL.slice(0, 3);
 
-/** The starting mode: the URL's, else off (prototype: low quality and the default stay off until settings pick one). */
-export const initialFocus = (): FocusMode => asked ?? 'off';
+/**
+ * The starting mode: the URL's, else off (prototype: the default stays off until settings pick one). Low quality
+ * keeps an opaque canvas, so vignette-layer falls back to the colour vignette there.
+ */
+export const initialFocus = (low = false): FocusMode => (asked === 'vignette-layer' && low ? 'vignette' : (asked ?? 'off'));
 
 /** Hand size the bounds allow for, so the focus doesn't creep each time a card is played. */
 const ROOM_CARDS = 6;
@@ -37,12 +46,24 @@ export function focusRect(view: Pick<GameView, 'board' | 'players'>) {
 /** Applies the focus falloff to the whole scene; render inside the Canvas. */
 export function FocusLight({ view, mode }: { view: Pick<GameView, 'board' | 'players'>; mode: FocusMode }) {
   const scene = useThree((s) => s.scene);
+  const gl = useThree((s) => s.gl);
+  // the layer mode clears to transparent and drops the scene background (restored when leaving it)
+  useEffect(() => {
+    if (mode !== 'vignette-layer') return;
+    const bg = scene.background;
+    scene.background = null;
+    gl.setClearAlpha(0);
+    return () => {
+      scene.background = bg;
+      gl.setClearAlpha(1);
+    };
+  }, [mode, scene, gl]);
   const rect = useMemo(() => focusRect(view), [view.board, view.players.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     uniforms.uFocusMode.value = MODE_ID[mode];
     uniforms.uFocusCenter.value.set(rect.cx, rect.cz);
-    // a little margin so the rounded corners never clip a pile or dial
-    uniforms.uFocusHalf.value.set(rect.hx + 0.6, rect.hz + 0.6);
+    // a little margin by default so the rounded corners never clip a pile or dial (?focusStart moves it)
+    uniforms.uFocusHalf.value.set(Math.max(0.5, rect.hx + focusTune.start), Math.max(0.5, rect.hz + focusTune.start));
     if (scene.background instanceof THREE.Color) uniforms.uFocusBg.value.copy(scene.background);
     (window as unknown as { __wizwarFocus?: FocusMode }).__wizwarFocus = mode;
   }, [mode, rect, scene]);

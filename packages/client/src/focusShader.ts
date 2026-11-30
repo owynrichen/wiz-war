@@ -2,15 +2,22 @@
 // adds a world-position falloff beyond the play area to any built-in material.
 import * as THREE from 'three';
 
-// ?focusWidth=4: how many squares the falloff takes beyond the play area
-const width = Number(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('focusWidth') : null) || 4;
+const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+const num = (k: string, d: number) => (q.get(k) !== null && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : d);
+/**
+ * Fade tuning (wiz-war-8ew.50): ?focusStart= where the fade begins, in squares past the play area (0.6 by default;
+ * 0 or negative starts at or inside its edge), ?focusWidth= how many squares it takes (4), ?focusCurve= its ease
+ * exponent (1; above 1 keeps the props partly visible deeper into the band).
+ */
+export const focusTune = { start: num('focusStart', 0.6), width: Math.max(0.1, num('focusWidth', 4)), curve: Math.max(0.1, num('focusCurve', 1)) };
 
 export const uniforms = {
   uFocusMode: { value: 0 },
+  uFocusCurve: { value: focusTune.curve },
   uFocusCenter: { value: new THREE.Vector2() },
   uFocusHalf: { value: new THREE.Vector2(1, 1) },
   // corner radius, falloff width (squares), how dark the spotlight gets outside
-  uFocusShape: { value: new THREE.Vector3(1.2, width, 0.08) },
+  uFocusShape: { value: new THREE.Vector3(1.2, focusTune.width, 0.08) },
   // set from the scene background
   uFocusBg: { value: new THREE.Color() },
 };
@@ -31,6 +38,7 @@ const VERT = `
 const FRAG_PARS = `
 varying vec2 vFocusW;
 uniform int uFocusMode;
+uniform float uFocusCurve;
 uniform vec2 uFocusCenter;
 uniform vec2 uFocusHalf;
 uniform vec3 uFocusShape;
@@ -51,8 +59,19 @@ if (uFocusMode > 0) {
     // rounded rectangle round the play area, fading to the background beyond
     vec2 q = abs(p) - uFocusHalf + uFocusShape.x;
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uFocusShape.x;
-    float k = smoothstep(0.0, uFocusShape.y, d);
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, uFocusBg, k);
+    float k = pow(smoothstep(0.0, uFocusShape.y, d), uFocusCurve);
+    if (uFocusMode == 2) gl_FragColor.rgb = mix(gl_FragColor.rgb, uFocusBg, k);
+    else {
+      // fade to transparent so the page background behind the canvas shows through. Opaque materials write
+      // premultiplied colour and coverage straight into the (alpha) canvas: no blending, so no sorting; blended
+      // ones just lose alpha, which also fades additive glows
+      float a = 1.0 - k;
+      #ifdef OPAQUE
+      gl_FragColor = vec4(gl_FragColor.rgb * a, a);
+      #else
+      gl_FragColor.a *= a;
+      #endif
+    }
   }
 }
 `;

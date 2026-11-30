@@ -10,7 +10,7 @@ import { fxQuality } from './Fx3D';
 import { Label } from './Label3D';
 import { Model, ModelInstances, type Instance } from './Model3D';
 import { ARTIFACT_MODEL } from './artifactKit';
-import { artifactPlacement, dressingPlacement, PROP_SCALE } from './dressingLayout';
+import { artifactPlacement, dressingPlacement, parsePileTuning, PROP_SCALE } from './dressingLayout';
 import { t } from './i18n';
 
 // phones and tablets get the thinner table even before the frame rate sags
@@ -63,12 +63,15 @@ function Placed({ id, label, tint, pos, rot }: { id: string; label: string; tint
  * sharing the kit's atlas, so the whole perimeter costs a draw call or two per kind; static, so the shadow cache
  * draws their shadows once. Fewer pieces, and fewer kinds, on low quality and on phones.
  */
+/** ?piles=ring:1.5,spacing:3,budget:90 tunes the piles (prototype, wiz-war-8ew.50); low quality still caps the count. */
+const tuning = parsePileTuning(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('piles') : null);
+
 function ArtifactPiles({ view, players }: { view: GameView; players: { id: string; home: { x: number; y: number } | null }[] }) {
   const low = fxQuality.low || coarse;
   // laid out once per match: the players' homes don't move
   const key = `${view.config.seed}|${view.board.width}x${view.board.height}|${players.map((p) => `${p.id}@${p.home?.x},${p.home?.y}`).join()}`;
   const groups = useMemo(() => {
-    const placed = artifactPlacement(view.board, players, view.config.seed, low ? { budget: 24, kinds: 9 } : {});
+    const placed = artifactPlacement(view.board, players, view.config.seed, low ? { ...tuning, budget: Math.min(24, tuning.budget ?? 24), kinds: 9 } : tuning);
     const by = new Map<string, Instance[]>();
     const q = new THREE.Quaternion();
     const up = new THREE.Vector3(0, 1, 0);

@@ -152,6 +152,32 @@ const BASES = ['tomes', 'map', 'hoard', 'cauldron', 'tomes'];
 
 /** Clear ring round the board, the play areas and life dials (out to ~1.8) and the card piles, in squares. */
 export const ARTIFACT_CLEAR = 2.5;
+/** Typical gap between pile centres along the table edge, in squares (each step adds up to 75% more at random). */
+export const PILE_SPACING = 4;
+/** How many artifacts a table may hold. */
+export const PILE_BUDGET = 60;
+
+/** Pile tuning: the clear ring, pile spacing and budget (wiz-war-8ew.50: crowd the piles in so the table feels full). */
+export interface PileTuning {
+  clear?: number;
+  spacing?: number;
+  budget?: number;
+  kinds?: number;
+}
+
+/** Reads `ring:1.5,spacing:3,budget:90` (any subset, from `?piles=`); unknown or bad values are dropped. */
+export function parsePileTuning(text: string | null): PileTuning {
+  const out: PileTuning = {};
+  for (const part of (text ?? '').split(',')) {
+    const [k, v] = part.split(':');
+    const n = Number(v);
+    if (!Number.isFinite(n) || v === undefined || v === '') continue;
+    if (k === 'ring' && n >= 0) out.clear = n;
+    else if (k === 'spacing' && n >= 1) out.spacing = n;
+    else if (k === 'budget' && n >= 0) out.budget = Math.floor(n);
+  }
+  return out;
+}
 /** How far out from the board edge the play areas and life dials reach. */
 export const PLAY_REACH = 1.05 + (0.93 * 1052) / 670 / 2;
 /** The longest play area kept clear (cards in play and the life dial). */
@@ -241,22 +267,22 @@ export function seededRandom(seed: number | string): () => number {
 
 /** The areas the artifacts keep clear of: the board with its play areas and life dials, and the card piles, each
  * grown by the clear ring; and the table props and markers. */
-export function artifactKeepOut(board: { width: number; height: number }, players: { id: string; home: { x: number; y: number } | null }[]): Box[] {
+export function artifactKeepOut(board: { width: number; height: number }, players: { id: string; home: { x: number; y: number } | null }[], clear = ARTIFACT_CLEAR): Box[] {
   const homes = players.flatMap((p) => (p.home ? [p.home] : []));
-  const ring = PLAY_REACH + ARTIFACT_CLEAR;
+  const ring = PLAY_REACH + clear;
   const out = [rectBox(-ring, -ring, board.width + ring, board.height + ring)];
   // a long play area (up to PLAY_CARDS cards and the dial) runs on past the board corner
-  const reach = (PLAY_CARDS * (0.93 + 0.08)) / 2 + 0.93 / 2 + ARTIFACT_CLEAR;
+  const reach = (PLAY_CARDS * (0.93 + 0.08)) / 2 + 0.93 / 2 + clear;
   for (const h of homes) {
     const c = { x: h.x + 0.5, z: h.y + 0.5 };
     const side = homeSide(board, h);
-    const g = ARTIFACT_CLEAR;
+    const g = clear;
     if (side === 'N' || side === 'S') out.push(rectBox(c.x - reach, side === 'N' ? -ring : board.height - g, c.x + reach, side === 'N' ? g : board.height + ring));
     else out.push(rectBox(side === 'W' ? -ring : board.width - g, c.z - reach, side === 'W' ? g : board.width + ring, c.z + reach));
   }
   const { deck, discard } = pilePlacement(board, homes);
-  const cw = 0.93 / 2 + ARTIFACT_CLEAR;
-  const ch = (0.93 * 1052) / 670 / 2 + ARTIFACT_CLEAR;
+  const cw = 0.93 / 2 + clear;
+  const ch = (0.93 * 1052) / 670 / 2 + clear;
   for (const p of [deck, discard]) out.push(rectBox(p[0] - cw, p[2] - ch, p[0] + cw, p[2] + ch));
   for (const p of dressingPlacement(board, players)) {
     const r = PROP_RADIUS[p.id] + PROP_GAP;
@@ -275,15 +301,15 @@ export function artifactPlacement(
   board: { width: number; height: number },
   players: { id: string; home: { x: number; y: number } | null }[],
   seed: number | string,
-  { budget = 60, kinds = Object.keys(ARTIFACT_SHAPE).length }: { budget?: number; kinds?: number } = {},
+  { budget = PILE_BUDGET, kinds = Object.keys(ARTIFACT_SHAPE).length, clear = ARTIFACT_CLEAR, spacing = PILE_SPACING }: PileTuning = {},
 ): PlacedArtifact[] {
   const rand = seededRandom(`${seed}:${board.width}x${board.height}`);
   const half = tableHalf(board);
   const cx = board.width / 2;
   const cz = board.height / 2;
-  const keep = artifactKeepOut(board, players);
+  const keep = artifactKeepOut(board, players, clear);
   const table = rectBox(cx - half + 0.3, cz - half + 0.3, cx + half - 0.3, cz + half - 0.3);
-  const inner = PLAY_REACH + ARTIFACT_CLEAR;
+  const inner = PLAY_REACH + clear;
   const all = Object.keys(ARTIFACT_SHAPE);
   // which artifacts this table uses: a seeded pick when kinds are cut down, always keeping a base to stack on
   const order = [...all].sort(() => rand() - 0.5);
@@ -353,7 +379,7 @@ export function artifactPlacement(
         break;
       }
     }
-    along += 4 + rand() * 3;
+    along += spacing * (1 + rand() * 0.75);
   }
   }
   function stackOn(i: number, top: number) {
