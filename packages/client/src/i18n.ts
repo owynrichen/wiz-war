@@ -107,6 +107,13 @@ export function format(msg: string, params: Record<string, unknown> = {}, tag = 
   return formatMessage(msg, params, isPseudo(tag) ? 'en' : tag, formatNumber);
 }
 
+let missingKey: ((key: string) => void) | null = null;
+/** Called once per interface key missing from every bundle (telemetry logs it). */
+export function setMissingKeyHandler(f: ((key: string) => void) | null) {
+  missingKey = f;
+}
+const missingSeen = new Set<string>();
+
 /**
  * Interface text: the message for `key` in the active language (English if missing), with `params` filled in.
  * In the pseudo-locale the English result is accented and lengthened, so untranslated text stands out.
@@ -114,7 +121,13 @@ export function format(msg: string, params: Record<string, unknown> = {}, tag = 
 export function t(key: string, params?: Record<string, unknown>): string {
   const tag = lang();
   const msg = (UI_BUNDLES[tag] ?? {})[key] ?? ENGLISH_UI[key];
-  if (msg === undefined) return key;
+  if (msg === undefined) {
+    if (missingKey && !missingSeen.has(key)) {
+      missingSeen.add(key);
+      missingKey(key);
+    }
+    return key;
+  }
   // pseudo: accent the message itself, not the names and numbers filled into it (nor nested messages)
   if (!isPseudo(tag)) return format(msg, params, tag);
   // accent only the message's own words (not names, numbers or nested messages), then bracket and lengthen

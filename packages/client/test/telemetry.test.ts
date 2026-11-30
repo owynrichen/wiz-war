@@ -1,0 +1,323 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { attach, count, histogram, optedOut, resetTelemetry, span, traceSend, warn, wsEvent } from '../src/telemetry';
+import {
+  cappedLog,
+  scrub,
+  ConnectionTelemetry,
+  DEFAULT_SAMPLE_RATIO,
+  Interactions,
+  RECONNECT_WARN_AFTER,
+  MAX_LOGS,
+  MAX_REPEATS,
+  REPLY_TIMEOUT_MS,
+  telemetryConfig,
+  type Attrs,
+  type ImplSpan,
+  type TelemetryImpl,
+} from '../src/telemetryCore';
+import { createTelemetry, INSTRUMENTS } from '../src/telemetrySdk';
+
+// wiz-war-hml / wiz-war-ydz: the browser half of OpenTelemetry (docs/architecture/observability.md)
+
+const TRACEPARENT = /^00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]$/;
+
+interface FakeSpan extends ImplSpan {
+  name: string;
+  attrs: Attrs;
+  start: number;
+  events: { name: string; attrs?: Attrs; time?: number }[];
+  endTime?: number;
+  error?: string;
+}
+function fakeImpl() {
+  const spans: FakeSpan[] = [];
+  const records: [string, string, number, Attrs][] = [];
+  const logs: { severity: string; event: string; body: string; attrs: Attrs; span: ImplSpan | null }[] = [];
+  const mk = (name: string, attrs: Attrs, start: number): FakeSpan => {
+    const s: FakeSpan = {
+      name,
+      attrs: { ...attrs },
+      start,
+      events: [],
+      event: (n, a, time) => void s.events.push({ name: n, attrs: a, time }),
+      set: (a) => Object.assign(s.attrs, a),
+      fail: (t) => void (s.error = t),
+      end: (time) => void (s.endTime = time),
+      context: () => ({ traceparent: `00-${'1'.repeat(32)}-${String(spans.indexOf(s)).padStart(16, '0')}-01` }),
+    };
+    spans.push(s);
+    return s;
+  };
+  const ix = new Interactions({ span: mk, histogram: (n, v, a) => void records.push(['histogram', n, v, a]), paint: (f) => f() });
+  const record: TelemetryImpl['record'] = (k, n, v, a) => void records.push([k, n, v, a]);
+  const log: TelemetryImpl['log'] = (severity, event, body, attrs, sp) => void logs.push({ severity, event, body, attrs, span: sp });
+  const conn = new ConnectionTelemetry({ span: mk, record, log, interactions: ix, version: '1.0.0' });
+  const impl: TelemetryImpl = { span: mk, record, log, send: (m) => ix.send(m), ws: (k, d, t) => conn.on(k, d, t) };
+  return { impl, spans, records, logs };
+}
+
+describe('opt-out', () => {
+  it('honours Global Privacy Control, Do Not Track and the localStorage flag', () => {
+    expect(optedOut({ globalPrivacyControl: true }, () => null)).toBe(true);
+    expect(optedOut({ doNotTrack: '1' }, () => null)).toBe(true);
+    expect(optedOut({}, () => 'off')).toBe(true);
+    expect(optedOut({ doNotTrack: '0', globalPrivacyControl: false }, () => null)).toBe(false);
+    expect(
+      optedOut({}, () => {
+        throw new Error('storage blocked');
+      }),
+    ).toBe(false);
+  });
+});
+
+describe('configuration', () => {
+  it('sampling: localStorage, then the build setting, then the default; clamped to 0..1', () => {
+    expect(telemetryConfig({ stored: '0.5', build: '0.1', search: '' }).sampleRatio).toBe(0.5);
+    expect(telemetryConfig({ stored: null, build: '0.1', search: '' }).sampleRatio).toBe(0.1);
+    expect(telemetryConfig({ stored: null, build: undefined, search: '' }).sampleRatio).toBe(DEFAULT_SAMPLE_RATIO);
+    expect(telemetryConfig({ stored: '7', search: '' }).sampleRatio).toBe(1);
+    expect(telemetryConfig({ stored: 'nope', build: undefined, search: '' }).sampleRatio).toBe(DEFAULT_SAMPLE_RATIO);
+  });
+  it('?debug exports debug logs', () => {
+    expect(telemetryConfig({ search: '?debug', stored: null }).debugExport).toBe(true);
+    expect(telemetryConfig({ search: '?view=3d', stored: null }).debugExport).toBe(false);
+  });
+});
+
+describe('the facade (before and after the SDK loads)', () => {
+  const g = globalThis as { window?: unknown };
+  beforeEach(() => {
+    g.window = {};
+    resetTelemetry();
+  });
+  afterEach(() => {
+    delete g.window;
+    resetTelemetry();
+  });
+
+  it('is a no-op without a window (or opted out)', () => {
+    delete g.window;
+    resetTelemetry();
+    const f = fakeImpl();
+    const s = span('x');
+    s.end();
+    histogram('h', 1);
+    attach(f.impl);
+    expect(f.spans).toHaveLength(0);
+    expect(f.records).toHaveLength(0);
+  });
+
+  it('queues spans, measurements and logs and replays them with their original times', () => {
+    const s = span('wizwar.connect', { a: 1 }, 'client');
+    s.event('open');
+    warn('wizwar.client.test', 'during connect', { k: 'v' });
+    s.end();
+    histogram('wizwar.client.load.duration', 1.5);
+    count('wizwar.client.reconnects', 1, { 'wizwar.outcome': 'success' });
+    expect(s.context()).toBeNull();
+    const f = fakeImpl();
+    attach(f.impl);
+    expect(f.spans).toHaveLength(1);
+    const [real] = f.spans;
+    expect(real.name).toBe('wizwar.connect');
+    expect(real.start).toBe(s.start);
+    expect(real.events.map((e) => e.name)).toEqual(['open']);
+    expect(real.endTime).toBeGreaterThanOrEqual(s.start);
+    expect(f.records.map((r) => r[1])).toEqual(['wizwar.client.load.duration', 'wizwar.client.reconnects']);
+    // the log was written while the span was open, so it carries the span
+    expect(f.logs[0].event).toBe('wizwar.client.test');
+    expect(f.logs[0].span).toBe(real);
+  });
+
+  it('after loading: spans are live and messages carry their trace context', () => {
+    const f = fakeImpl();
+    attach(f.impl);
+    const s = span('live');
+    expect(s.context()?.traceparent).toMatch(TRACEPARENT);
+    const out = traceSend({ t: 'action', matchId: 'm', action: { type: 'draw' } });
+    expect(out.traceparent).toMatch(TRACEPARENT);
+    wsEvent('message', { t: 'state' });
+    expect(f.spans[1].name).toBe('wizwar.ui action draw');
+    expect(f.spans[1].endTime).toBeDefined();
+  });
+
+  it('before loading, messages go out unchanged', () => {
+    const msg = { t: 'action', action: { type: 'draw' } };
+    expect(traceSend(msg)).toBe(msg);
+  });
+});
+
+describe('interaction spans: click → send → reply → board updated', () => {
+  let t = 0;
+  const setup = () => {
+    const f = fakeImpl();
+    let painted: (() => void) | null = null;
+    const ix = new Interactions({
+      span: f.impl.span,
+      histogram: (n, v, a) => void f.records.push(['histogram', n, v, a]),
+      now: () => t,
+      paint: (fn) => void (painted = fn),
+    });
+    return { f, ix, paint: () => painted?.() };
+  };
+  beforeEach(() => void (t = 1000));
+
+  it('an action ends after the state arrives and the board paints, recording the latency', () => {
+    const { f, ix, paint } = setup();
+    const msg = ix.send({ t: 'action', matchId: 'm', action: { type: 'move' } });
+    expect(msg).toMatchObject({ t: 'action', matchId: 'm', traceparent: expect.stringMatching(TRACEPARENT) });
+    t = 1200;
+    ix.received('lobby');
+    ix.received('state');
+    expect(f.spans[0].endTime).toBeUndefined();
+    t = 1250;
+    paint();
+    const s = f.spans[0];
+    expect(s.events.map((e) => e.name)).toEqual(['sent', 'reply', 'board.updated']);
+    expect(s.endTime).toBe(1250);
+    expect(s.attrs['wizwar.outcome']).toBe('ok');
+    expect(f.records).toEqual([['histogram', 'wizwar.client.action.duration', 0.25, { 'wizwar.action.type': 'move', 'wizwar.outcome': 'ok' }]]);
+  });
+
+  it('an error reply fails the span; messages without a reply end at once; auth is left alone', () => {
+    const { f, ix } = setup();
+    ix.send({ t: 'create', settings: {} });
+    ix.received('error', 'bad g-1234abcd');
+    expect(f.spans[0].error).toBe('server_error');
+    ix.send({ t: 'rename', name: 'x' });
+    expect(f.spans[1].endTime).toBe(t);
+    const auth = { t: 'auth', token: 'secret' };
+    expect(ix.send(auth)).toBe(auth);
+    expect(f.spans).toHaveLength(2);
+    expect(ix.open).toBe(0);
+  });
+
+  it('unanswered spans time out', () => {
+    const { f, ix } = setup();
+    ix.send({ t: 'action', action: { type: 'draw' } });
+    t += REPLY_TIMEOUT_MS + 1;
+    ix.received('lobby');
+    expect(f.spans[0].error).toBe('timeout');
+    expect(f.records[0][3]).toMatchObject({ 'wizwar.outcome': 'timeout' });
+  });
+});
+
+describe('connect and reconnect', () => {
+  it('a connect span runs from the socket to the welcome; reconnects are counted by outcome', () => {
+    const f = fakeImpl();
+    const ws = (k: 'connect' | 'open' | 'close' | 'message', time: number, d = {}) => f.impl.ws(k, d, time);
+    ws('connect', 0);
+    expect(ws('open', 10)?.traceparent).toMatch(TRACEPARENT);
+    ws('message', 50, { t: 'welcome', serverVersion: '1.0.0', clientVersion: '1.0.0' });
+    expect(f.spans[0]).toMatchObject({ name: 'wizwar.connect', endTime: 50 });
+    expect(f.records).toEqual([['histogram', 'wizwar.client.connect.duration', 0.04, { 'wizwar.reconnect': false }]]);
+    expect(f.logs).toEqual([]);
+    // the server goes away; three failed attempts, then a warning; then it is back
+    ws('close', 100);
+    for (let i = 0; i < RECONNECT_WARN_AFTER; i++) {
+      ws('connect', 200 + i);
+      ws('close', 300 + i);
+    }
+    expect(f.spans[1].name).toBe('wizwar.reconnect');
+    expect(f.spans[1].error).toBe('connect_failed');
+    expect(f.logs.map((l) => l.event)).toEqual(['wizwar.client.reconnect.failed']);
+    ws('connect', 400);
+    ws('open', 410);
+    ws('message', 420, { t: 'welcome', serverVersion: '1.0.1', clientVersion: '1.0.1' });
+    const outcomes = f.records.filter((r) => r[1] === 'wizwar.client.reconnects').map((r) => r[3]['wizwar.outcome']);
+    expect(outcomes).toEqual(['failure', 'failure', 'failure', 'success']);
+    expect(f.logs.map((l) => l.event)).toContain('wizwar.client.version_mismatch');
+  });
+  it('unknown server messages are logged', () => {
+    const f = fakeImpl();
+    f.impl.ws('message', { t: 'mystery' }, 0);
+    expect(f.logs[0]).toMatchObject({ event: 'wizwar.client.message.unknown', attrs: { 'wizwar.message.type': 'mystery' } });
+  });
+});
+
+describe('client logs', () => {
+  it('are scrubbed, capped per page and per message, and debug stays local', () => {
+    const out: { body: string; attrs: Attrs }[] = [];
+    const log = cappedLog((_s, _e, body, attrs) => void out.push({ body, attrs }), { sampleRatio: 1, debugExport: false });
+    log('WARN', 'e', 'player me@example.com in g-1234abcd at http://x/y?token=1', { url: 'http://x/y?q=1' }, null, 0);
+    expect(out[0].body).toBe('player <email> in <guest> at http://x/y');
+    expect(out[0].attrs.url).toBe('http://x/y');
+    log('DEBUG', 'e', 'debug', {}, null, 0);
+    expect(out).toHaveLength(1);
+    for (let i = 0; i < 10; i++) log('WARN', 'same', 'again', {}, null, 0);
+    expect(out.filter((o) => o.body === 'again')).toHaveLength(MAX_REPEATS);
+    expect(out[out.length - 1].attrs['wizwar.log.suppressed']).toBe(true);
+    for (let i = 0; i < 100; i++) log('WARN', 'many', `n${i}`, {}, null, 0);
+    expect(out).toHaveLength(MAX_LOGS);
+  });
+  it('?debug exports debug logs', () => {
+    const out: string[] = [];
+    cappedLog((_s, _e, body) => void out.push(body), { sampleRatio: 1, debugExport: true })('DEBUG', 'e', 'debug', {}, null, 0);
+    expect(out).toEqual(['debug']);
+  });
+  it('scrub matches the server rules', () => {
+    expect(scrub('id 0af76519-16cd-43dd-8448-eb211c80319c')).toBe('id <uuid>');
+  });
+});
+
+describe('the SDK exports OTLP/JSON to the relay', () => {
+  const setup = (sampleRatio = 1) => {
+    const posts: { path: string; body: Record<string, unknown> }[] = [];
+    const sdk = createTelemetry(
+      { sampleRatio, debugExport: false },
+      {
+        instrument: false,
+        post: async (path, body) => {
+          posts.push({ path, body: JSON.parse(new TextDecoder().decode(body)) });
+          return true;
+        },
+      },
+    );
+    return { sdk, posts };
+  };
+  const find = (posts: { path: string; body: Record<string, unknown> }[], path: string) => posts.filter((p) => p.path === path).map((p) => JSON.stringify(p.body));
+
+  it('spans, metrics and logs reach /api/telemetry/v1/*, logs carry the trace and span ids', async () => {
+    const { sdk, posts } = setup();
+    const msg = sdk.send({ t: 'action', matchId: 'm', action: { type: 'draw' } }) as { traceparent?: string };
+    expect(msg.traceparent).toMatch(TRACEPARENT);
+    const [, traceId, spanId, flags] = msg.traceparent!.split('-');
+    expect(flags).toBe('01');
+    const s = sdk.span('wizwar.connect', {}, performance.now(), 'client');
+    sdk.log('WARN', 'wizwar.client.test', 'hello', { k: 'v' }, s, performance.now());
+    s.end();
+    sdk.ws('message', { t: 'error', error: 'nope' }, performance.now());
+    sdk.record('histogram', 'wizwar.client.fps', 60, { 'wizwar.quality.tier': 'high' });
+    sdk.record('counter', 'wizwar.client.webgl.context_lost', 1, {});
+    await sdk.flush();
+    const traces = find(posts, '/api/telemetry/v1/traces').join();
+    expect(traces).toContain('wizwar.ui action draw');
+    expect(traces).toContain(traceId);
+    expect(traces).toContain(spanId);
+    expect(traces).toContain('wizwar-client');
+    const metrics = find(posts, '/api/telemetry/v1/metrics').join();
+    expect(metrics).toContain('wizwar.client.fps');
+    expect(metrics).toContain('wizwar.client.webgl.context_lost');
+    const logs = find(posts, '/api/telemetry/v1/logs').join();
+    expect(logs).toContain('wizwar.client.test');
+    const sCtx = s.context()!.traceparent.split('-');
+    expect(logs).toContain(sCtx[1]);
+    expect(logs).toContain(sCtx[2]);
+  });
+
+  it('with sampling at 0 the trace context says "not sampled" and no spans are sent', async () => {
+    const { sdk, posts } = setup(0);
+    const msg = sdk.send({ t: 'action', action: { type: 'draw' } }) as { traceparent?: string };
+    expect(msg.traceparent).toMatch(/-00$/);
+    sdk.ws('message', { t: 'error' }, performance.now());
+    await sdk.flush();
+    expect(find(posts, '/api/telemetry/v1/traces')).toEqual([]);
+  });
+
+  it('every instrument has a unit and a description', () => {
+    for (const [name, d] of Object.entries(INSTRUMENTS)) {
+      expect(name).toMatch(/^wizwar\.client\./);
+      expect(d.unit && d.description).toBeTruthy();
+    }
+  });
+});

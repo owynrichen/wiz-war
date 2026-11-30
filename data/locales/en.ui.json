@@ -315,6 +315,7 @@
   "board.focus.off": "off",
   "board.focus.spotlight": "spotlight",
   "board.focus.vignette": "vignette",
+  "board.focus.vignette-layer": "vignette (painted background)",
   "board.doorHeld": "Door held open by {name}",
   "board.portal": "Portal: connects to the other {colour} portal",
   "board.treasureOf": "{colour} treasure",

@@ -2274,14 +2274,14 @@
       "image": null,
       "model": "assets/models/table.glb",
       "source": "original",
-      "status": "approved",
+      "status": "in-review",
       "approval": {
         "by": "Owyn Richen",
         "date": "2026-11-23",
         "checklist": "docs/3d-style-guide.md",
         "notes": "Carved oak table with baked grain, scaled to fit the board (wiz-war-8ew.33)."
       },
-      "rev": "4cfeeb05de"
+      "rev": "fd07485df3"
     },
     {
       "id": "die",
@@ -4486,6 +4486,15 @@
       "status": "in-review",
       "approval": null,
       "rev": "118736410e"
+    },
+    {
+      "id": "tab-glass",
+      "kind": "ui",
+      "image": "assets/ui/tab-glass.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0d2945f86f"
     },
     {
       "id": "portrait-ring",

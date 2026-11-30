@@ -188,6 +188,9 @@ jobs:
       - name: Wizard appearance (spec 002)
         run: BASE=http://localhost:3000 node packages/client/e2e/look.mjs
 
+      - name: Browser telemetry reaches the relay and joins the server's traces (own server and fake collector)
+        run: node packages/client/e2e/telemetry.mjs
+
       - name: Server log
         if: always()
         run: cat server.log

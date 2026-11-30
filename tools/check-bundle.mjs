@@ -11,6 +11,8 @@ const budgets = [
   { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js)', match: /^Library(Preview3D)?-.*\.js$/, max: 20 * KB },
+  // OpenTelemetry SDK (wiz-war-hml/ydz): loaded after the first paint, never with telemetry off
+  { name: 'telemetry SDK (telemetrySdk-*.js, lazy)', match: /^telemetrySdk-.*\.js$/, max: 50 * KB },
   { name: 'styles (index-*.css)', match: /^index-.*\.css$/, max: 8 * KB },
   // spec 007 FR-002/FR-009: the self-hosted display and heading faces (Latin + Latin Extended subsets)
   { name: 'UI fonts (*.woff2)', match: /\.woff2$/, max: 60 * KB },

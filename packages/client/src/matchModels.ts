@@ -6,6 +6,7 @@
 import { ART_MANIFEST, CARD_DEFS, type GameView } from '@wizwar/engine';
 import { modelUrl } from './Model3D';
 import { objectModelId, slug, wizardModel } from './pieceModels';
+import { span, warn } from './telemetry';
 
 /** Models every board shows. */
 const BOARD = ['table', 'wall', 'column', 'door', 'wizard', 'treasure', 'die', 'life-dial'];
@@ -61,10 +62,16 @@ function warm(id: string): Promise<void> {
   let p = fetched.get(url);
   if (!p) {
     p = fetch(url)
-      .then((r) => r.arrayBuffer())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.arrayBuffer();
+      })
       .then(
         () => void finished.add(url),
-        () => void finished.add(url),
+        (e) => {
+          finished.add(url);
+          warn('wizwar.client.asset.failed', `Model ${id} failed to load: ${e?.message}`);
+        },
       );
     fetched.set(url, p);
   }
@@ -103,7 +110,9 @@ export function prefetchMatchModels(view: GameView | null, me: string | null): v
     progress.listeners.forEach((l) => l());
   };
   tick();
+  const sp = span('wizwar.models.essential', { 'wizwar.models.count': plan.essential.length });
   void warmAll(plan.essential, 4, tick).then(() => {
+    sp.end();
     const rest = saveData() ? plan.later.slice(0, LIKELY.length) : plan.later;
     // a busy 3D board is never idle, so don't wait long
     if (window.requestIdleCallback) window.requestIdleCallback(() => void warmAll(rest, 2), { timeout: 1500 });

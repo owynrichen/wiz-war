@@ -11,6 +11,7 @@ import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { gesture } from './pointerGesture';
 import { Model, modelUrl, preloadModels } from './Model3D';
+import { FrameStats, qualityDowngraded, webglContextLost, webglFailed } from './FrameStats';
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
@@ -28,7 +29,7 @@ import { Ambience, DustCloud, Erupt, FlameSheet } from './Spells3D';
 import { Dice, LifeDial, Lighting, Table } from './Tabletop3D';
 import { TablePiles } from './TablePiles';
 import { TableDressing } from './TableDressing';
-import { FocusLight, FocusToggle, initialFocus } from './FocusLight';
+import { focusAlpha, FocusLight, FocusToggle, initialFocus } from './FocusLight';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
 import { portalColor } from './portalColors';
@@ -1399,8 +1400,8 @@ export default function Board3D(props: Props) {
     <>
       {lost && fallback('graphics context lost')}
       <div style={lost ? { display: 'none' } : { display: 'contents' }}>
-        <WebGLBoundary onError={(why) => setFailure(why)}>
-          <Board3DScene {...props} settingUp={settingUp} onContextLost={() => setLost(true)} />
+        <WebGLBoundary onError={(why) => (webglFailed(why), setFailure(why))}>
+          <Board3DScene {...props} settingUp={settingUp} onContextLost={() => (webglContextLost(), setLost(true))} />
         </WebGLBoundary>
       </div>
     </>
@@ -1480,9 +1481,14 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   const pinned = new URLSearchParams(location.search).get('quality');
   const [low, setLow] = useState(() => (pinned ? pinned === 'low' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4));
   fxQuality.low = low;
-  const [focus, setFocus] = useState(initialFocus);
+  const [focus, setFocus] = useState(() => initialFocus(low));
+  const alpha = focusAlpha && !low;
+  // dropping to low quality mid-match falls back to the colour vignette
+  useEffect(() => {
+    if (low) setFocus((f) => (f === 'vignette-layer' ? 'vignette' : f));
+  }, [low]);
   return (
-    <div className="board3d">
+    <div className={focus === 'vignette-layer' ? 'board3d focus-layer' : 'board3d'}>
       {props.settingUp && (
         <div className="board3d-setup" role="status">
           {t('board.settingUp', { done: props.settingUp.done, total: props.settingUp.total })}
@@ -1495,6 +1501,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         shadows={!low}
         camera={{ position: cam.initial.pos, fov: 45 }}
         dpr={low ? 1 : [1, 1.5]}
+        gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
         onCreated={({ gl }) =>
           gl.domElement.addEventListener('webglcontextlost', (e) => {
             e.preventDefault();
@@ -1503,7 +1510,8 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         }
       >
         {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
-        {!pinned && <PerformanceMonitor onDecline={() => setLow(true)} onFallback={() => setLow(true)} />}
+        {!pinned && <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />}
+        <FrameStats tier={low ? 'low' : 'high'} />
         <CameraShake />
         <FxFlash />
         <color attach="background" args={['#120d09']} />

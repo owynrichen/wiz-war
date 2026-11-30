@@ -11,12 +11,12 @@
 | Traces: spans for WebSocket messages, match actions, engine apply, AI decisions, timers, store reads/writes, HTTP requests; W3C trace context from the message envelope | `server/src/telemetry.ts`, `server.ts`, `match.ts` |
 | Metrics: sockets, guests, matches, actions, latencies, AI time, errors, reconnects, rate limits, client reports, runtime; OTLP and optional Prometheus `/metrics` | `server/src/metrics.ts` |
 | Client telemetry relay: `POST /api/telemetry/v1/{traces,metrics,logs}` (OTLP/JSON, scrubbed, forwarded to the collector) | `server/src/telemetryRelay.ts` |
+| Browser telemetry: spans (page load, fetches, models, connect/reconnect, click → board updated), metrics (load time, web vitals, frame time/FPS, WebGL context losses, reconnects, action latency) and warn logs, through the relay | `client/src/telemetry.ts`, `telemetryCore.ts`, `telemetrySdk.ts`, `FrameStats.tsx` |
 | Collector stack (`--profile otel`): OTel Collector → Tempo + Prometheus → Grafana with a starter dashboard | `deploy/docker-compose.yml`, `deploy/otel-collector.yaml`, `deploy/observability/` |
 | Match records (config, seed, every action) and replays | `DATA_DIR/matches/*.json`, `/api/matches/:id/replay` |
 | Performance and soak scripts (manual or CI): 3D camera smoothness, 3D perf, top-down timing, latency, soak | `packages/client/e2e/*.mjs`, `tools/latency.ts`, `tools/soak.ts`, `tools/ci-timings.mjs` |
 
-The browser half (client spans, metrics and logs sent through the relay) is still to do (wiz-war-hml, wiz-war-ydz);
-gameplay analytics (wiz-war-zkq) are not started.
+Gameplay analytics (wiz-war-zkq) are not started.
 
 ## Logs (OpenTelemetry)
 
@@ -170,7 +170,7 @@ flowchart LR
   16 resources per batch, 30 batches per minute per address and 1200 in total (429, `rate_limited` with
   `wizwar.limit=client_telemetry`); malformed bodies get 400 and an `input_rejected` event.
 - **Opt-out:** requests with `Sec-GPC: 1`, `DNT: 1` or `X-Wizwar-Telemetry: off` are answered 200 and dropped. The
-  client should also not send anything when the player has opted out.
+  client sends nothing when the player has opted out (see [Opt-out and settings](#opt-out-and-settings)).
 - **Scrubbing:** attributes named `client.*`, `user.*`, `enduser.*`, `session.*`, `user_agent.*`,
   `http.{request,response}.header.*`, `network.{peer,local}.*`, `host.*`, `geo.*`, `url.query`, `wizwar.guest.*`,
   `browser.language(s)` or containing `token` are removed at every level (resource, scope, span, event, link, log,
@@ -178,6 +178,92 @@ flowchart LR
   ids, e-mail addresses and query strings. `service.name` is forced to `wizwar-client`.
 - Forwarding uses `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT` or `OTEL_EXPORTER_OTLP_ENDPOINT` + `/v1/<signal>` and
   `OTEL_EXPORTER_OTLP_HEADERS`; it is fire-and-forget (the client gets 200 once the batch is accepted).
+
+## Browser telemetry
+
+The browser sends traces, metrics and logs as OTLP/JSON to the [relay](#client-telemetry-relay) (wiz-war-hml,
+wiz-war-ydz). Three modules keep the cost down:
+
+| Module | Bundle | Role |
+|---|---|---|
+| `client/src/telemetry.ts` | main (≈1 KB gzipped) | Facade: opt-out check, `span()`, `histogram()`, `count()`, `warn()`, `debug()`, `wsEvent()`, `traceSend()`. Until the SDK has loaded, calls are queued (at most 500) and replayed with their original times; with telemetry off they do nothing |
+| `client/src/telemetrySdk.ts` (+ `telemetryCore.ts`) | lazy chunk `telemetrySdk-*.js` (≈42 KB gzipped, budget 50 KB in `tools/check-bundle.mjs`) | `@opentelemetry/sdk-trace` (the browser build of the 3.x SDK, which replaces the deprecated `sdk-trace-web`), `sdk-metrics`, `sdk-logs`, OTLP/JSON serializers, the document-load and fetch instrumentations, `web-vitals` |
+| `client/src/FrameStats.tsx` | 3D board chunk | Frame-time and FPS samples inside the 3D canvas; WebGL fallback and quality-downgrade hooks |
+
+`installTelemetry()` (`main.tsx`) imports the SDK after the `load` event, when the browser is idle; it is never
+fetched when the player opted out. `window.__wizwarTelemetry.ready` is set once it has loaded (the e2e waits on it).
+
+### Opt-out and settings
+
+| Setting | Effect |
+|---|---|
+| `navigator.globalPrivacyControl` or `navigator.doNotTrack === '1'` | Off: the SDK is not loaded, nothing is sent (the relay also drops requests with `Sec-GPC`/`DNT`) |
+| `localStorage['wizwar.telemetry'] = 'off'` (`TELEMETRY_KEY`) | Off for this browser. Temporary switch for the future settings menu, which should write this key |
+| `localStorage['wizwar.telemetry.sample']` (`SAMPLE_KEY`), else `VITE_TELEMETRY_SAMPLE_RATIO` at build time, else 0.25 | Share of traces sampled (`ParentBased(TraceIdRatioBased)`); metrics and logs are not sampled |
+| `?debug` | Debug-level client logs are exported too (otherwise they stay in the console) |
+
+Export: spans in batches of up to 64 every 10 s, logs every 10 s, metrics every 60 s (cumulative); bodies over
+60 KiB are dropped. On `pagehide` or when the tab is hidden everything batched is flushed with `navigator.sendBeacon`
+(`postJson` in `errorReporting.tsx`, shared with error reports; `fetch` with `keepalive` otherwise). The fetch
+instrumentation ignores `/api/telemetry/` and `/api/client-errors`.
+
+### Client spans
+
+| Span | Kind | Where | Attributes, events |
+|---|---|---|---|
+| `documentLoad`, `documentFetch`, `resourceFetch` | INTERNAL | document-load instrumentation (page load) | standard |
+| `HTTP GET` … | CLIENT | fetch instrumentation (model files, `/api/*`); same-origin requests carry `traceparent`, so the server's HTTP spans join | standard |
+| `wizwar.connect`, `wizwar.reconnect` | CLIENT | `net.ts`: socket created → `welcome`; the `auth` message carries its `traceparent` | `wizwar.connect.attempt`; event `open`; `error.type` `connect_failed` or `closed_before_welcome` |
+| `wizwar.ui <type>`, `wizwar.ui action <action type>` | CLIENT | every message the player sends (`traceSend` in `net.ts`); `traceparent`/`tracestate` go into the envelope | `wizwar.message.type`, `wizwar.action.type`, `wizwar.outcome` (`ok`, `error`, `timeout`); events `sent`, `reply`, `board.updated` |
+| `wizwar.models.essential` | INTERNAL | `matchModels.ts`: the match's essential model files fetched | `wizwar.models.count` |
+
+`action`, `start` end when the next `state` has arrived *and* the following frame has painted (click → send →
+server reply → board updated); `create`, `join`, `configure` end at `match`, `look` at `welcome`; any of them ends
+at an `error` (failed) or after 15 s (`timeout`). Other messages end once sent. The server's `ws <type>` span is a
+child of the client span, and its `wizwar.match.action`, engine and AI spans follow, so one trace runs from the
+click to the AI's reply.
+
+### Client metrics
+
+| Instrument | Type | Unit | Attributes |
+|---|---|---|---|
+| `wizwar.client.load.duration` | histogram | s | (navigation start → load event end) |
+| `wizwar.client.lcp`, `wizwar.client.inp`, `wizwar.client.cls` | histogram | s, s, 1 | `wizwar.vital.rating` (`good`, `needs-improvement`, `poor`) |
+| `wizwar.client.frame.duration` | histogram | s | `wizwar.quality.tier` (`high`, `low`) |
+| `wizwar.client.fps` | histogram (one value a second) | `{frame}/s` | `wizwar.quality.tier` |
+| `wizwar.client.webgl.context_lost` | counter | `{event}` | (absorbs wiz-war-gz1) |
+| `wizwar.client.quality.downgrades` | counter | `{event}` | `wizwar.reason` (`decline`, `fallback`) |
+| `wizwar.client.reconnects` | counter | `{attempt}` | `wizwar.outcome` (`success`, `failure`) |
+| `wizwar.client.connect.duration` | histogram | s | `wizwar.reconnect` |
+| `wizwar.client.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.outcome` (click → board updated) |
+| `wizwar.client.models.duration` | histogram | s | (essential models fetched) |
+
+### Client logs
+
+Warn-level OTel log records (`warn()` in `telemetry.ts`) also go to the console; with telemetry on they are exported
+with the `trace_id`/`span_id` of the newest open client span (e.g. the connect span for a version mismatch).
+`debug()` stays in the console unless `?debug`. Safeguards as for error reports: at most 50 records a page and 3 of
+each event + body (the third is marked `wizwar.log.suppressed`), bodies and string attributes scrubbed of UUIDs,
+guest ids, e-mails and query strings, the relay's limits and scrubbing, and the opt-out.
+
+| Event | When |
+|---|---|
+| `wizwar.client.asset.failed` | a model file fails to download (the stand-in stays) |
+| `wizwar.client.model.fallback` | a 3D model fails to load or a top-down render fails (stand-in or 2D shape shown) |
+| `wizwar.client.webgl.fallback` | WebGL fails to start or the context is lost (`wizwar.reason`); the 2D board is shown |
+| `wizwar.client.version_mismatch` | the welcome reports a server or served-client version other than this build's |
+| `wizwar.client.reconnect.failed` | 3 failed connection attempts in a row, then every 5 more |
+| `wizwar.client.i18n.missing_key` | an interface key missing from every bundle (once per key) |
+| `wizwar.client.message.unknown` | a server message type the client doesn't know |
+| `wizwar.client.quality.downgrade` | the 3D board dropped to low quality on its own |
+
+There are no sounds yet; sound load failures should use `warn('wizwar.client.asset.failed', …)` when they arrive.
+
+Tests: `packages/client/test/telemetry.test.ts` (opt-out, configuration, queue and replay, interaction and
+connection spans, log caps and scrubbing, OTLP/JSON export with matching log and span ids, sampling) and
+`packages/client/e2e/telemetry.mjs` (a fake collector behind a real server: the client's `wizwar.ui start` span
+arrives through the relay and the server's `ws start` span is its child; client metrics arrive; with GPC the SDK is
+never fetched and nothing is sent).
 
 ## Collector stack
 
@@ -213,11 +299,12 @@ flowchart LR
 1. **Structured logs** (`wiz-war-5uj`, done — see [Logs](#logs-opentelemetry); match lifecycle events are still to add): one JSON line per event with `level`, `event`, `matchId`, `guestId`
    (never tokens), duration. Events: connect/disconnect, auth (new vs returning), match create/start/finish,
    rule errors (rate only), rate-limit closes, AI takeovers, timeouts.
-2. **Metrics** (`wiz-war-ydz`, server half done — see [Metrics](#metrics)): open WebSockets, matches by status, guests online, actions/s, action handling
+2. **Metrics** (`wiz-war-ydz`, done — see [Metrics](#metrics) and [Client metrics](#client-metrics)): open WebSockets, matches by status, guests online, actions/s, action handling
    latency (`apply` incl. `viewFor` + `listActions` per recipient), AI decision time per style, timeouts, AI
    takeovers, reconnects, errors by type, event-loop lag, heap.
-3. **Client error reporting** (`wiz-war-lmu`, done except WebGL context loss and frame-rate samples): `window.onerror` / unhandled rejections and WebGL context loss,
-   with version, view mode and browser; no names or tokens. Opt-in frame-rate samples from the 3D board.
+3. **Client error reporting** (`wiz-war-lmu`, done; WebGL context loss and frame-rate samples are now browser
+   telemetry metrics, see [Browser telemetry](#browser-telemetry)): `window.onerror` / unhandled rejections, with
+   version and path; no names or tokens.
 4. **Gameplay analytics** (`wiz-war-zkq`): computed offline from finished match records (already stored), so no
    new tracking: card usage, win rate per school and AI style, game length, concessions. Aggregates only, kept
    within `RETENTION_DAYS`; any client-side telemetry is opt-in with a clear setting.

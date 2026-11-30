@@ -1,6 +1,6 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, pseudo, cards)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, pseudo, cards, telemetry)
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -22,6 +22,8 @@ const SUITES = {
   pseudo: { env: { TURNS: '20' } },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
   cards: {},
+  // client spans through the relay join the server's traces (starts its own server and fake OTLP collector)
+  telemetry: {},
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 

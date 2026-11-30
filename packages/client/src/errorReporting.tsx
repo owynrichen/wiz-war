@@ -8,6 +8,23 @@ import { CLIENT_VERSION } from './version';
 const MAX_REPORTS = 5;
 const sent = new Set<string>();
 
+/** POST a JSON body to a same-origin endpoint without ever throwing: `sendBeacon` while the page is being hidden
+ * (it survives unload), else `fetch` with keepalive. Shared by error reports and the telemetry relay. */
+export function postJson(path: string, body: string | Uint8Array): Promise<boolean> {
+  try {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && navigator.sendBeacon) {
+      return Promise.resolve(navigator.sendBeacon(path, new Blob([body as BlobPart], { type: 'application/json' })));
+    }
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body as BodyInit, keepalive: true }).then(
+      (r) => r.ok,
+      () => false,
+    );
+  } catch {
+    // reporting must never throw
+    return Promise.resolve(false);
+  }
+}
+
 export function reportError(kind: 'error' | 'unhandledrejection' | 'react', err: unknown, componentStack?: string) {
   const e = err instanceof Error ? err : null;
   const message = (e?.message ?? String(err ?? 'unknown')).slice(0, 500);
@@ -23,11 +40,7 @@ export function reportError(kind: 'error' | 'unhandledrejection' | 'react', err:
     path: location.pathname,
     version: CLIENT_VERSION,
   });
-  try {
-    void fetch('/api/client-errors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
-  } catch {
-    // reporting must never throw
-  }
+  void postJson('/api/client-errors', body);
 }
 
 export function installErrorReporting() {

@@ -7,6 +7,7 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { ART_MANIFEST, artFor, artUrl } from '@wizwar/engine';
 import { loadedModels } from './modelCache';
+import { warn } from './telemetry';
 
 const Gltf = lazy(() => import('./Gltf'));
 const GltfInstances = lazy(() => import('./GltfInstances'));
@@ -17,8 +18,12 @@ import type { Instance } from './GltfInstances';
 export type { Clip } from './animation';
 import type { Clip } from './animation';
 
+/** Review only (wiz-war-8ew.46): ?table=oak|walnut|inlay loads that table option instead of the shipped one. */
+const TABLE_OPTION = typeof location !== 'undefined' ? /^[a-z]+$/.exec(new URLSearchParams(location.search).get('table') ?? '')?.[0] : undefined;
+
 /** URL of the approved/in-review model for a manifest id, or null to use the stand-in. */
 export function modelUrl(id: string): string | null {
+  if (id === 'table' && TABLE_OPTION) return `/assets/models/table-review/table-${TABLE_OPTION}.glb`;
   const a = artFor('model', id);
   return a?.model ? artUrl(a.model, a) : null;
 }
@@ -29,7 +34,7 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
     return { failed: true };
   }
   componentDidCatch(error: Error) {
-    console.warn('3D model failed to load; using the stand-in', error.message);
+    warn('wizwar.client.model.fallback', '3D model failed to load; using the stand-in', { 'exception.message': error.message });
   }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;

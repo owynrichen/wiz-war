@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
+import { traceSend, wsEvent } from './telemetry';
 
 /** The profile's language wins on a new device; a choice made here (or ?lang=) is saved to the profile. */
 function syncLanguage(saved: string | null | undefined, save: (lang: string) => void) {
@@ -101,18 +102,23 @@ export function useNet() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = new WebSocket(`${proto}://${location.host}/ws`);
     wsRef.current = ws;
+    wsEvent('connect');
     ws.onopen = () => {
+      // the server's auth span joins the connect span's trace
+      const trace = wsEvent('open');
       retry.current = 0;
       setSt((s) => ({ ...s, connected: true }));
-      ws.send(JSON.stringify({ t: 'auth', token: localStorage.getItem(TOKEN_KEY) ?? undefined, name: localStorage.getItem(NAME_KEY) ?? undefined }));
+      ws.send(JSON.stringify({ t: 'auth', token: localStorage.getItem(TOKEN_KEY) ?? undefined, name: localStorage.getItem(NAME_KEY) ?? undefined, ...trace }));
     };
     ws.onclose = () => {
+      wsEvent('close');
       setSt((s) => ({ ...s, connected: false }));
       const delay = Math.min(10000, 500 * 2 ** retry.current++);
       setTimeout(connect, delay);
     };
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);
+      wsEvent('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
       if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
       if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify({ t: 'lang', lang })));
       setSt((s) => {
@@ -151,7 +157,9 @@ export function useNet() {
   }, [connect]);
 
   const send = useCallback((msg: Record<string, unknown>) => {
-    wsRef.current?.send(JSON.stringify(msg));
+    const ws = wsRef.current;
+    // only messages that really go out get an interaction span (and trace context)
+    ws?.send(JSON.stringify(ws.readyState === WebSocket.OPEN ? traceSend(msg as { t: string }) : msg));
   }, []);
 
   const api = {

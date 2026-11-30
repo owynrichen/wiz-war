@@ -3,8 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 import { installErrorReporting, ReportingBoundary } from './errorReporting';
+import { setMissingKeyHandler } from './i18n';
+import { installTelemetry, warn } from './telemetry';
 
 installErrorReporting();
+setMissingKeyHandler((key) => warn('wizwar.client.i18n.missing_key', 'Missing interface text', { 'wizwar.i18n.key': key }));
+// the OpenTelemetry SDK loads after the first paint, and not at all when the player opted out
+installTelemetry();
 
 // the Library's old effect-version picks (wiz-war-txh.9.15, now settled): clear them from this device
 try {

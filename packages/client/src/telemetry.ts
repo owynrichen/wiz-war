@@ -1,0 +1,134 @@
+// Browser telemetry (wiz-war-hml, wiz-war-ydz; docs/architecture/observability.md): spans, metrics and warn-level
+// logs, sent as OTLP/JSON to the server's relay (/api/telemetry/v1/*). This is the small, always-loaded facade: the
+// OpenTelemetry SDK (telemetrySdk.ts, with telemetryCore.ts) is imported after the first paint and only when
+// telemetry is on; until then calls are queued (bounded) and replayed with their original times. Nothing is loaded
+// or sent when the player opted out (Global Privacy Control, Do Not Track, or TELEMETRY_KEY = 'off').
+import type { Attrs, ImplSpan, TelemetryImpl, WsData, WsEvent } from './telemetryCore';
+
+export type { Attrs };
+/** localStorage: 'off' opts this browser out of telemetry (for the settings menu to write); see observability.md. */
+export const TELEMETRY_KEY = 'wizwar.telemetry';
+
+type Nav = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
+
+/** Whether the player opted out: GPC, DNT, or TELEMETRY_KEY = 'off'. */
+export function optedOut(nav: Nav = typeof navigator === 'undefined' ? {} : navigator, store: () => string | null = () => localStorage.getItem(TELEMETRY_KEY)): boolean {
+  if (nav.globalPrivacyControl === true || nav.doNotTrack === '1') return true;
+  try {
+    return store() === 'off';
+  } catch {
+    return false;
+  }
+}
+
+const MAX_QUEUE = 500;
+let enabled: boolean | undefined;
+let impl: TelemetryImpl | null = null;
+const queued: ((i: TelemetryImpl) => void)[] = [];
+/** open spans, newest last: logs carry the newest one's ids */
+const open: Span[] = [];
+
+export const telemetryEnabled = () => (enabled ??= typeof window !== 'undefined' && !optedOut());
+/** whether the SDK has loaded (per-frame samples skip the queue until then) */
+export const telemetryReady = () => impl !== null;
+const now = () => performance.now();
+
+function later(f: (i: TelemetryImpl) => void) {
+  if (impl) f(impl);
+  else if (telemetryEnabled() && queued.length < MAX_QUEUE) queued.push(f);
+}
+
+/** A span that works before the SDK has loaded: its calls are kept and replayed (with their times) once it has. */
+export class Span {
+  impl: ImplSpan | null = null;
+  private ops: ((s: ImplSpan) => void)[] = [];
+  readonly start = now();
+  private done = !telemetryEnabled();
+  constructor(name: string, attrs: Attrs = {}, kind: 'client' | 'internal' = 'internal') {
+    if (this.done) return;
+    if (open.length < 50) open.push(this);
+    later((i) => {
+      this.impl = i.span(name, attrs, this.start, kind);
+      for (const op of this.ops.splice(0)) op(this.impl);
+    });
+  }
+  private run(op: (s: ImplSpan) => void) {
+    if (this.done) return;
+    if (this.impl) op(this.impl);
+    else if (this.ops.length < 32) this.ops.push(op);
+  }
+  event(name: string, attrs?: Attrs) {
+    const t = now();
+    this.run((s) => s.event(name, attrs, t));
+  }
+  fail(errorType: string, message?: string) {
+    this.run((s) => s.fail(errorType, message));
+  }
+  end() {
+    const t = now();
+    this.run((s) => s.end(t));
+    this.done = true;
+    const at = open.indexOf(this);
+    if (at >= 0) open.splice(at, 1);
+  }
+  /** W3C trace context for this span (none before the SDK has loaded, or with telemetry off) */
+  context(): { traceparent: string; tracestate?: string } | null {
+    return this.impl?.context() ?? null;
+  }
+}
+
+export const span = (name: string, attrs?: Attrs, kind?: 'client' | 'internal') => new Span(name, attrs, kind);
+
+/** Record a histogram value (seconds for durations). */
+export const histogram = (name: string, value: number, attrs: Attrs = {}) => later((i) => i.record('histogram', name, value, attrs));
+export const count = (name: string, value = 1, attrs: Attrs = {}) => later((i) => i.record('counter', name, value, attrs));
+
+function log(severity: 'WARN' | 'DEBUG', event: string, body: string, attrs: Attrs = {}) {
+  (severity === 'WARN' ? console.warn : console.debug)(`[${event}] ${body}`, attrs);
+  const s = open[open.length - 1];
+  const t = now();
+  later((i) => i.log(severity, event, body, attrs, s?.impl ?? null, t));
+}
+/** A warn-level log record (console, and the relay with telemetry on), with the newest open span's trace ids. */
+export const warn = (event: string, body: string, attrs?: Attrs) => log('WARN', event, body, attrs);
+/** Debug level: the console only, unless ?debug turns on export. */
+export const debug = (event: string, body: string, attrs?: Attrs) => log('DEBUG', event, body, attrs);
+
+/** Outgoing WebSocket message: starts its interaction span and adds traceparent/tracestate (once loaded). */
+export const traceSend = <M extends { t: string }>(msg: M): M => (impl ? impl.send(msg) : msg);
+/** The WebSocket's life (connect, open, close, message); 'open' returns the trace context for the auth message. */
+export function wsEvent(kind: WsEvent, data: WsData = {}) {
+  const t = now();
+  if (impl) return impl.ws(kind, data, t);
+  later((i) => i.ws(kind, data, t));
+  return null;
+}
+
+/** Hand over the loaded SDK: replays what was queued. */
+export function attach(i: TelemetryImpl | null) {
+  impl = i;
+  if (i) for (const f of queued.splice(0)) f(i);
+}
+
+/** Tests: forget everything (and re-read the opt-out). */
+export function resetTelemetry() {
+  enabled = undefined;
+  impl = null;
+  queued.length = 0;
+  open.length = 0;
+}
+
+/** Load the SDK after the first paint, when the browser is idle (and not at all with telemetry off). */
+export function installTelemetry() {
+  if (!telemetryEnabled()) return;
+  const load = () =>
+    void import('./telemetrySdk')
+      .then((m) => {
+        attach(m.createTelemetry());
+        Object.assign(window, { __wizwarTelemetry: { ready: true } });
+      })
+      .catch((e) => console.debug('telemetry unavailable', e));
+  const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 500));
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle, { once: true });
+}

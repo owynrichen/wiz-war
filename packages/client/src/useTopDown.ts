@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { modelUrl } from './Model3D';
 import type { TopDownRequest } from './topDown';
 import { cachedTopDown, topDown } from './topDownCache';
+import { warn } from './telemetry';
 
 export type TopDownSpec = Omit<TopDownRequest, 'url'> & {
   /** render order when several wait: lower first (pieces players act on before walls); not part of the image */
@@ -25,7 +26,7 @@ export function useTopDown(id: string | null, spec: TopDownSpec): string | null 
     let live = true;
     topDown({ ...look, url }, priority)
       .then((src) => live && setImg((cur) => (cur?.src === src ? cur : { url, src })))
-      .catch((e) => console.warn('top-down render failed; using the 2D shape', e?.message ?? e));
+      .catch((e) => warn('wizwar.client.model.fallback', 'Top-down render failed; using the 2D shape', { 'exception.message': String(e?.message ?? e), 'wizwar.board.view': '2d' }));
     return () => {
       live = false;
     };
