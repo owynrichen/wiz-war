@@ -145,6 +145,26 @@ and phone-portrait gameplay (390 × 844). Tokens are in each variant's `tokens.c
 
 Side by side: [contact sheet](mockups/contact-sheet.png).
 
+### Painted direction (Owyn, after the painted rounds)
+
+Owyn rejected the HTML/CSS B+C mock-ups: the UI must be painted in the cards' style and built from painted layers,
+not drawn in CSS. Painted rounds: [painted/](painted/), [painted-2/](painted-2/), and the chosen
+[painted-3/](painted-3/) kit ([KIT.md](painted-3/KIT.md)).
+
+- **Base:** the round 2 **Emerald (vines)** variant, for both the menu and gameplay. Frames are gilded with gems but
+  slender and natural: thin gold filigree, vine curls, small emeralds at the joins. Nothing thick, square or chunky.
+- **Menu:** the menu-c layout (a tall panel to one side with the title, greeting and buttons, and a painted scene
+  filling the rest) with menu-a's buttons (faceted gems in fine gold settings).
+- **Background:** aged parchment with loose, painterly gold-green brushwork (layered glazes, bristle strokes, soft
+  blooms and edges). No blob shapes and no figures; only the menu's scene has a character.
+- **Gameplay:** the board plus the hand fill about 80 % of the screen (measured: 80.6 % at 1440 × 900 and 84 % at
+  390 × 844). The hand is fanned along the bottom, overlapping the board slightly, and never clipped. Other UI floats
+  over the board's edges as slide-in panels, collapsed by default except the prompt, with at most one open at a time.
+- **From Sapphire:** a strip of small wizard portraits down the edge, and panel minimising (the wizard list, camera
+  and chronicle collapse to edge tabs with a gem pull).
+- **Build:** every frame and button is a 9-slice / CSS `border-image` piece with plain stretchable or tileable edges,
+  painted at 2×. Ornaments (corners, clasps, gem pulls, button sprigs) are separate overlay pieces.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
