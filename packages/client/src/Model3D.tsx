@@ -54,13 +54,13 @@ export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, s
 }
 
 /** Many copies of a static model in one draw call per part (instanced), or the fallback until it loads. */
-export function ModelInstances({ id, items, fallback }: { id: string; items: Instance[]; fallback: ReactNode }) {
+export function ModelInstances({ id, items, fallback, node }: { id: string; items: Instance[]; fallback: ReactNode; node?: string }) {
   const url = modelUrl(id);
   if (!url || !items.length) return <>{fallback}</>;
   return (
     <ModelBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
-        <GltfInstances url={url} items={items} />
+        <GltfInstances url={url} items={items} node={node} />
       </Suspense>
     </ModelBoundary>
   );

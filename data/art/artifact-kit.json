@@ -1,0 +1,62 @@
+{
+  "_doc": "Magical table artifacts (assets/models/artifacts.glb, built by tools/blender/table_artifacts.py, wiz-war-8ew.43.1). One model holds every artifact as a mesh node named artifact-<name>, each at the origin and built at real size (1 square = 2 in), all sharing one atlas and the materials 'artifact' and 'artifact-glow', so piles of them instance and batch. 'size' is each artifact's largest extent in squares (for fitting it to a preview). Keep in sync with the Blender script.",
+  "artifacts": {
+    "potion-round": {
+      "size": 2.44
+    },
+    "potion-tall": {
+      "size": 3.47
+    },
+    "potion-flask": {
+      "size": 2.66
+    },
+    "tomes": {
+      "size": 4.84
+    },
+    "scrolls": {
+      "size": 4.95
+    },
+    "crystals": {
+      "size": 2.85
+    },
+    "orb": {
+      "size": 2.58
+    },
+    "skull-candle": {
+      "size": 3.22
+    },
+    "orrery": {
+      "size": 3.94
+    },
+    "wands": {
+      "size": 6.29
+    },
+    "staff": {
+      "size": 10.62
+    },
+    "rune-stones": {
+      "size": 3.65
+    },
+    "hourglass": {
+      "size": 3.5
+    },
+    "hoard": {
+      "size": 4.84
+    },
+    "mushrooms": {
+      "size": 2.4
+    },
+    "quills": {
+      "size": 4.89
+    },
+    "cauldron": {
+      "size": 4.37
+    },
+    "map": {
+      "size": 8.0
+    },
+    "moth-cage": {
+      "size": 3.39
+    }
+  }
+}

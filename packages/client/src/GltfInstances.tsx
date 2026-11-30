@@ -20,7 +20,7 @@ interface Part {
   glow?: 'front' | 'back';
 }
 
-export default function GltfInstances({ url, items }: { url: string; items: Instance[] }) {
+export default function GltfInstances({ url, items, node }: { url: string; items: Instance[]; node?: string }) {
   const { scene } = useGLTF(url, false, true);
   const parts = useMemo(() => {
     scene.updateMatrixWorld(true);
@@ -28,6 +28,12 @@ export default function GltfInstances({ url, items }: { url: string; items: Inst
     scene.traverse((n) => {
       const mesh = n as THREE.Mesh;
       if (!mesh.isMesh) return;
+      // only the meshes under one named node of a kit (an artifact of artifacts.glb), when asked
+      if (node) {
+        let a: THREE.Object3D | null = mesh;
+        while (a && a.name !== node) a = a.parent;
+        if (!a) return;
+      }
       const mat = mesh.material as THREE.MeshStandardMaterial;
       const base = { geometry: mesh.geometry, matrix: mesh.matrixWorld.clone() };
       if (mat.name?.startsWith('sector-glow'))
@@ -39,7 +45,7 @@ export default function GltfInstances({ url, items }: { url: string; items: Inst
       else out.push({ ...base, material: mat });
     });
     return out;
-  }, [scene]);
+  }, [scene, node]);
   return (
     <>
       {parts.map((p, i) => (

@@ -4,12 +4,14 @@
 //     light; "portal-energy" and "rune-glow" glow in the glow colour (runes with a lighter core), "rune-halo" is
 //     a rune's soft glow, drawn as light; "wall-energy" is translucent crystal in
 //     the player colour; "team-glow" glows in the player colour
-//   nodes: kit parts ("<slot>-<variant>" for the wizard, "chest-<style>" and "sack" for the treasure) show only
+//   nodes: kit parts ("<slot>-<variant>" for the wizard, "chest-<style>" and "sack" for the treasure,
+//     "artifact-<name>" for the table artifacts) show only
 //     when chosen; "crack-n" shows from n cracks and "whole-n" until
 //     then; "hinge" swings (doors); "seal" shows when sealed
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { ARTIFACT_PARTS } from './artifactKit';
 import { TREASURE_PARTS } from './treasureKit';
 import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 
@@ -17,8 +19,8 @@ import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 export const TRAP_FACE = 'face-real';
 
 /** Optional parts of models, shown only when asked for: the wizard's look, the treasure's chest styles, the
- * trap token's revealed face. */
-const KIT_PARTS = new Set([...VARIANT_PARTS, ...TREASURE_PARTS, TRAP_FACE]);
+ * trap token's revealed face, each table artifact. */
+const KIT_PARTS = new Set([...VARIANT_PARTS, ...TREASURE_PARTS, TRAP_FACE, ...ARTIFACT_PARTS]);
 
 /** Without a look, a kit model shows the first variant of each slot (never all of them at once). */
 export const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);

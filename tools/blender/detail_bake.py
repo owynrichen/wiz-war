@@ -8,6 +8,7 @@
 #   DETAIL      material -> (kind, size, bump strength, shade contrast); kinds below
 #   AO_DISTANCE how far the baked occlusion reaches (default 0.04)
 #   AO_FLOOR    the darkest the occlusion may make a surface (default 0.45)
+#   PACK_MARGIN, PACK_SHAPE  island packing (defaults 0.008 and Blender's default shape)
 # Maps:
 #   <PREFIX>-shade  - greyscale painted shading (ambient occlusion within each part, plus the detail's hollows),
 #                     multiplied over each material's flat colour. Greyscale so "team" still tints.
@@ -35,6 +36,8 @@ FLAT = set(g.get("FLAT", ()))
 DETAIL = g["DETAIL"]
 AO_DISTANCE = g.get("AO_DISTANCE", 0.04)
 AO_FLOOR = g.get("AO_FLOOR", 0.45)
+PACK_MARGIN = g.get("PACK_MARGIN", 0.008)
+PACK_SHAPE = g.get("PACK_SHAPE")  # e.g. "CONCAVE": a tighter pack for kits of many small islands
 
 col = bpy.data.collections[COLLECTION]
 rig = next((o for o in col.objects if o.type == "ARMATURE"), None)
@@ -73,7 +76,8 @@ with bpy.context.temp_override(area=view, region=region):
         bmesh.update_edit_mesh(o.data)
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False)
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(margin=0.008, rotate=True)  # room for the bake margin, so islands don't bleed
+    # room for the bake margin, so islands don't bleed
+    bpy.ops.uv.pack_islands(margin=PACK_MARGIN, rotate=True, **({"shape_method": PACK_SHAPE} if PACK_SHAPE else {}))
     bpy.ops.object.mode_set(mode="OBJECT")
 
 

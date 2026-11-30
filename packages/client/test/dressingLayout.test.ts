@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { dressingPlacement, MARKER, PROP_RADIUS, TABLE_PROPS, tableHalf } from '../src/dressingLayout';
+import {
+  ARTIFACT_CLEAR,
+  ARTIFACT_SHAPE,
+  artifactBox,
+  artifactKeepOut,
+  artifactPlacement,
+  boxCorners,
+  boxesOverlap,
+  dressingPlacement,
+  heightCap,
+  MARKER,
+  PLAY_CARDS,
+  PLAY_REACH,
+  PROP_RADIUS,
+  rectBox,
+  TABLE_PROPS,
+  tableHalf,
+} from '../src/dressingLayout';
 import { pilePlacement } from '../src/pileLayout';
 import { playAreaSlots } from '../src/Board3D';
 
@@ -59,4 +76,71 @@ describe('table dressing', () => {
       }
     });
   }
+});
+
+describe('artifact piles', () => {
+  const players = (homes: { x: number; y: number }[]) => homes.map((home, i) => ({ id: `p${i}`, home }));
+  const cases = [
+    { board: { width: 10, height: 10 }, homes: [{ x: 0, y: 0 }, { x: 9, y: 9 }] },
+    { board: { width: 10, height: 10 }, homes: [{ x: 0, y: 0 }, { x: 9, y: 9 }, { x: 9, y: 0 }] },
+    { board: { width: 15, height: 10 }, homes: [{ x: 0, y: 0 }, { x: 14, y: 9 }, { x: 14, y: 0 }] },
+    { board: { width: 20, height: 20 }, homes: [{ x: 0, y: 0 }, { x: 19, y: 19 }, { x: 19, y: 0 }, { x: 0, y: 19 }] },
+  ];
+  for (const { board, homes } of cases)
+    for (const seed of [1, 'abc', 987654]) {
+      const ps = players(homes);
+      const placed = artifactPlacement(board, ps, seed);
+      const label = `${board.width}x${board.height}, ${homes.length} players, seed ${seed}`;
+      const ground = placed.filter((a) => a.on === undefined);
+
+      it(`fills the table edge, the same for every viewer (${label})`, () => {
+        expect(placed.length).toBeGreaterThanOrEqual(board.width >= 20 ? 10 : 20);
+        expect(artifactPlacement(board, ps, seed)).toEqual(placed);
+        expect(new Set(placed.map((a) => a.id)).size).toBeGreaterThanOrEqual(8);
+        expect(new Set(placed.map((a) => a.scale)).size).toBeGreaterThan(placed.length / 2);
+      });
+
+      it(`keeps the artifacts apart, on the table and clear of the ring, piles and props (${label})`, () => {
+        const half = tableHalf(board);
+        for (const a of placed)
+          for (const [x, z] of boxCorners(artifactBox(a))) {
+            expect(Math.abs(x - board.width / 2)).toBeLessThan(half);
+            expect(Math.abs(z - board.height / 2)).toBeLessThan(half);
+          }
+        // the clear ring: 2.5 squares past the play areas and life dials, and round the card piles
+        const ring = PLAY_REACH + ARTIFACT_CLEAR;
+        expect(ring).toBeGreaterThanOrEqual(1.05 + CARD_H / 2 + 2.5);
+        for (const a of placed) for (const k of artifactKeepOut(board, ps)) expect(boxesOverlap(k, artifactBox(a))).toBe(false);
+        for (const a of ground) for (const b of ground) if (a !== b) expect(boxesOverlap(artifactBox(a), artifactBox(b), 0.05)).toBe(false);
+        for (const h of homes)
+          for (const s of playAreaSlots(board, h, PLAY_CARDS))
+            for (const a of placed) expect(boxesOverlap(artifactBox(a), rectBox(s.pos[0] - 2.5 - CARD_H / 2, s.pos[2] - 2.5 - CARD_H / 2, s.pos[0] + 2.5 + CARD_H / 2, s.pos[2] + 2.5 + CARD_H / 2))).toBe(false);
+      });
+
+      it(`stands stacked pieces on their base, and keeps tall ones out of the camera's way (${label})`, () => {
+        for (const a of placed) {
+          const s = ARTIFACT_SHAPE[a.id.slice('artifact-'.length)];
+          expect(a.pos[1] + s.h * a.scale).toBeLessThanOrEqual(heightCap(board, a.pos[0], a.pos[2]));
+          if (a.on === undefined) continue;
+          const base = placed[a.on];
+          expect(base.on).toBeUndefined();
+          expect(a.pos[1]).toBeCloseTo(ARTIFACT_SHAPE[base.id.slice('artifact-'.length)].top! * base.scale);
+          const area = artifactBox(base);
+          for (const [x, z] of boxCorners(artifactBox(a))) {
+            const d = [x - area.c[0], z - area.c[1]];
+            expect(Math.abs(d[0] * area.u[0] + d[1] * area.u[1])).toBeLessThanOrEqual(area.hu + 1e-9);
+            expect(Math.abs(d[0] * area.v[0] + d[1] * area.v[1])).toBeLessThanOrEqual(area.hv + 1e-9);
+          }
+        }
+        // on the near side, between the Angled camera and the board, only low pieces
+        for (const a of placed)
+          if (a.pos[2] > board.height && a.pos[0] > 0 && a.pos[0] < board.width) expect(a.pos[1] + ARTIFACT_SHAPE[a.id.slice(9)].h * a.scale).toBeLessThanOrEqual(1.3);
+      });
+
+      it(`puts fewer pieces and kinds out on low quality (${label})`, () => {
+        const low = artifactPlacement(board, ps, seed, { budget: 24, kinds: 9 });
+        expect(low.length).toBeLessThanOrEqual(24);
+        expect(new Set(low.map((a) => a.id)).size).toBeLessThanOrEqual(10);
+      });
+    }
 });

@@ -8,10 +8,13 @@ import type { GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
 import { fxQuality } from './Fx3D';
 import { Label } from './Label3D';
-import { Model } from './Model3D';
-import { dressingPlacement, PROP_SCALE } from './dressingLayout';
+import { Model, ModelInstances, type Instance } from './Model3D';
+import { ARTIFACT_MODEL } from './artifactKit';
+import { artifactPlacement, dressingPlacement, PROP_SCALE } from './dressingLayout';
 import { t } from './i18n';
 
+// phones and tablets get the thinner table even before the frame rate sags
+const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** The candle's wick, in model space (the flame's base). */
 const WICK: [number, number, number] = [0, 0.43, 0];
@@ -55,11 +58,43 @@ function Placed({ id, label, tint, pos, rot }: { id: string; label: string; tint
   );
 }
 
-export function TableDressing({ view }: { view: GameView }) {
-  const homes = view.board.homes;
-  const placed = useMemo(() => dressingPlacement(view.board, view.players.map((p) => ({ id: p.id, home: homes[p.id] ?? null }))), [view.board, view.players, homes]);
+/**
+ * The piles of magical artifacts round the table edge (wiz-war-8ew.43): one instanced mesh per artifact kind, all
+ * sharing the kit's atlas, so the whole perimeter costs a draw call or two per kind; static, so the shadow cache
+ * draws their shadows once. Fewer pieces, and fewer kinds, on low quality and on phones.
+ */
+function ArtifactPiles({ view, players }: { view: GameView; players: { id: string; home: { x: number; y: number } | null }[] }) {
+  const low = fxQuality.low || coarse;
+  // laid out once per match: the players' homes don't move
+  const key = `${view.config.seed}|${view.board.width}x${view.board.height}|${players.map((p) => `${p.id}@${p.home?.x},${p.home?.y}`).join()}`;
+  const groups = useMemo(() => {
+    const placed = artifactPlacement(view.board, players, view.config.seed, low ? { budget: 24, kinds: 9 } : {});
+    const by = new Map<string, Instance[]>();
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const a of placed) {
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(...a.pos), q.setFromAxisAngle(up, a.rot), new THREE.Vector3(a.scale, a.scale, a.scale));
+      by.set(a.id, [...(by.get(a.id) ?? []), { matrix: m, front: '', back: '' }]);
+    }
+    return [...by];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, low]);
   return (
     <group>
+      {groups.map(([node, items]) => (
+        <ModelInstances key={node} id={ARTIFACT_MODEL} node={node} items={items} fallback={null} />
+      ))}
+    </group>
+  );
+}
+
+export function TableDressing({ view }: { view: GameView }) {
+  const homes = view.board.homes;
+  const players = useMemo(() => view.players.map((p) => ({ id: p.id, home: homes[p.id] ?? null })), [view.players, homes]);
+  const placed = useMemo(() => dressingPlacement(view.board, players), [view.board, players]);
+  return (
+    <group>
+      <ArtifactPiles view={view} players={players} />
       {placed.map((p) => {
         const owner = p.playerId ? view.players.find((x) => x.id === p.playerId) : undefined;
         const label = owner ? t('board.prop.marker', { name: owner.name }) : t(`board.prop.${p.id.slice('prop-'.length)}`);
