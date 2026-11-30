@@ -8,6 +8,7 @@ Derived pieces (wiz-war-830.7.5.3 review):
 - btn: the ONE button base (from btn-normal). Hover, pressed, disabled and focus are CSS filters on it.
 - frame-top: the top half of the frame (rim on three sides, open at the bottom) for a selected tab joined to its
   panel; slice it like the frame with a 0 bottom inset.
+- tab-glass: the edge tab with the same translucent parchment, for an open tab joined to a glass panel.
 - frame-glass: the frame with true alpha outside the gold rim and a translucent painted parchment inside
   (GLASS_ALPHA), feathered from the rim, for panels that float over the board.
 
@@ -26,7 +27,7 @@ KIT = ROOT / "specs/007-ui-redesign/painted-3/kit"
 OUT = ROOT / "assets/ui"
 OUT.mkdir(parents=True, exist_ok=True)
 # output name: (source piece, 2x width in image px; the CSS uses half of this)
-PIECES = {"frame": ("frame", 512), "frame-glass": ("frame", 512), "frame-top": ("frame", 512), "tab": ("tab", 160), "gem-pull": ("gem-pull", 160),
+PIECES = {"frame": ("frame", 512), "frame-glass": ("frame", 512), "frame-top": ("frame", 512), "tab-glass": ("tab", 160), "tab": ("tab", 160), "gem-pull": ("gem-pull", 160),
           "portrait-ring": ("portrait-ring", 256), "btn-cap": ("btn-cap", 160), "btn": ("btn-normal", 640),
           "corner": ("corner", 320), "clasp": ("clasp", 480), "bg-menu": ("bg-menu", 1920), "bg-game": ("bg-game", 1920),
           "scene": ("scene", 1280)}
@@ -62,6 +63,19 @@ def glass(im, width2x):
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
 
 
+def glass_inset(im, width2x, block, inline):
+    """Glass for sliced pieces with wide painted rims (the edge tab's vines): fade inside the slice insets."""
+    a = np.asarray(im, dtype=np.float32).copy()
+    k = im.width / width2x
+    h, w = a.shape[:2]
+    y = np.arange(h)[:, None] / k
+    x = np.arange(w)[None, :] / k
+    d = np.minimum(np.minimum(y - block, h / k - 1 - y - block), np.minimum(x - inline, w / k - 1 - x - inline))
+    fade = np.clip(d / FEATHER, 0, 1)
+    a[..., 3] *= 1 - fade * (1 - GLASS_ALPHA)
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+
+
 def resize(im, w):
     h = round(im.height * w / im.width)
     if im.mode != "RGBA":
@@ -74,6 +88,8 @@ for name, (src, w) in PIECES.items():
     im = defringe(trim(Image.open(cut).convert("RGBA"))) if cut.exists() else Image.open(KIT / f"{src}.webp")
     if name == "frame-glass":
         im = glass(im, w)
+    if name == "tab-glass":
+        im = glass_inset(im, w, 48, 32)
     if name == "frame-top":
         im = im.crop((0, 0, im.width, im.height // 2))
     q = 85 if name.startswith("bg-") or name == "scene" else 90

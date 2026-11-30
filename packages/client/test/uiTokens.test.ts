@@ -67,7 +67,7 @@ describe('design tokens (FR-001)', () => {
     const ui = readFileSync(join(SRC, 'ui/ui.css'), 'utf8');
     // one button image, no per-state paintings
     expect(tokens.match(/--ui-img-btn[\w-]*:/g)?.filter((x) => x !== '--ui-img-btn-cap:')).toEqual(['--ui-img-btn:', '--ui-img-btn:']);
-    expect(ui.match(/border-image-source/g)).toBeNull();
+    expect(ui.match(/\.ui-btn[^{]*\{[^}]*border-image-source/g)).toBeNull();
     // the same filter functions, in the same order, in every state
     const fns = (name: string) => tokens.match(new RegExp(`${name}: ([^;]+);`))![1].match(/[a-z-]+(?=\()/g);
     const rest = fns('--ui-btn-filter');

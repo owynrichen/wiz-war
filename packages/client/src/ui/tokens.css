@@ -130,6 +130,7 @@
   --ui-img-frame-glass: url('/assets/ui/frame-glass.webp');
   --ui-img-btn: url('/assets/ui/btn.webp');
   --ui-img-frame-top: url('/assets/ui/frame-top.webp');
+  --ui-img-tab-glass: url('/assets/ui/tab-glass.webp');
   --ui-img-tab: url('/assets/ui/tab.webp');
   --ui-img-ring: url('/assets/ui/portrait-ring.webp');
   --ui-img-corner: url('/assets/ui/corner.webp');
@@ -159,6 +160,7 @@
   --ui-tab-frame: var(--ui-img-frame-top) var(--ui-frame-top-slice) / var(--ui-tab-frame-width) stretch;
   /* an open edge tab drops its rim on the side facing its panel (pre-flip: the painted tab's right side) */
   --ui-edgetab-open-width: 24px 0 24px 16px;
+  --ui-join-reach: 100px; /* how far past a floating panel its clip reaches (ornaments, shadow) */
   --ui-btn-slice: 0 32 fill;
   --ui-btn-width: 0 32px;
   --ui-btn-end: 32px; /* the 3-slice end width */
@@ -205,6 +207,7 @@
     --ui-img-frame-glass: url('/assets/ui/frame-glass@2x.webp');
     --ui-img-btn: url('/assets/ui/btn@2x.webp');
     --ui-img-frame-top: url('/assets/ui/frame-top@2x.webp');
+    --ui-img-tab-glass: url('/assets/ui/tab-glass@2x.webp');
     --ui-frame-top-slice: 32 32 0 fill;
     --ui-img-tab: url('/assets/ui/tab@2x.webp');
     --ui-img-ring: url('/assets/ui/portrait-ring@2x.webp');

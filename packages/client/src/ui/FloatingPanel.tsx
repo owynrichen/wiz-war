@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Panel } from './Panel';
 
 const PREFIX = 'wizwar.ui.panel.';
@@ -19,6 +19,11 @@ export function savePanelOpen(id: string, open: boolean): void {
   } catch {
     // storage blocked: remembered for this page only
   }
+}
+
+/** The panel's physical side that meets its tab (for the clip-path notch, which has no logical form). */
+export function joinSide(edge: 'start' | 'end', rtl: boolean): 'left' | 'right' {
+  return (edge === 'start') !== rtl ? 'left' : 'right';
 }
 
 interface Group {
@@ -82,6 +87,14 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
   const tab = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const focusBody = useRef(false);
+  // the tab keeps its joined look until the panel has folded back into it
+  const [closing, setClosing] = useState(false);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open) setClosing(true);
+    if (open) setClosing(false);
+    wasOpen.current = open;
+  }, [open]);
   const set = (next: boolean) => {
     onOpenChange?.(next);
     if (controlled !== undefined) return;
@@ -91,6 +104,25 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
       savePanelOpen(id, next);
     }
   };
+  // where the tab meets the panel, for the notch that opens the panel's rim under it (ui.css)
+  const wrap = useRef<HTMLDivElement>(null);
+  const [join, setJoin] = useState<{ side: 'left' | 'right'; top: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const w = wrap.current;
+    const t = tab.current;
+    const b = body.current;
+    if (!w || !t || !b) return;
+    const measure = () => {
+      const next = { side: joinSide(edge, getComputedStyle(w).direction === 'rtl'), top: t.offsetTop - b.offsetTop, h: t.offsetHeight };
+      setJoin((j) => (j && j.side === next.side && j.top === next.top && j.h === next.h ? j : next));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(t);
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, [edge]);
   useEffect(() => {
     if (open && focusBody.current) body.current?.focus();
     focusBody.current = false;
@@ -101,9 +133,20 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
     set(false);
     tab.current?.focus();
   };
-  const style = { ...(top ? { ['--ui-floating-top' as string]: top } : {}), ...(width ? { ['--ui-floating-w' as string]: width } : {}) };
+  const style = {
+    ...(top ? { ['--ui-floating-top' as string]: top } : {}),
+    ...(width ? { ['--ui-floating-w' as string]: width } : {}),
+    ...(join ? { ['--ui-join-top' as string]: `${join.top}px`, ['--ui-join-h' as string]: `${join.h}px` } : {}),
+  };
   return (
-    <div className="ui-floating" data-edge={edge} data-open={open ? '' : undefined} style={style} onKeyDown={onKey}>
+    <div ref={wrap} className="ui-floating" data-edge={edge} data-join={join?.side} data-open={open ? '' : undefined}
+      data-closing={closing && !open ? '' : undefined}
+      style={style}
+      onKeyDown={onKey}
+      onAnimationEnd={(e) => {
+        if (e.animationName.startsWith('ui-conceal')) setClosing(false);
+      }}
+    >
       <button
         ref={tab}
         type="button"

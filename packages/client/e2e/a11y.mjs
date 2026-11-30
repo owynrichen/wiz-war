@@ -139,6 +139,55 @@ async function cornerCheck(page, label, fail) {
   }
 }
 
+/**
+ * An open edge tab and its glass panel share one frame: across the join (the panel's rim under the tab) the pixels are
+ * parchment like the panel beside them, not the gold rim and not a doubled, darker overlap.
+ */
+async function joinCheck(page, fail) {
+  for (const f of await page.locator('.ui-floating[data-open]').all()) {
+    const side = await f.getAttribute('data-join');
+    await f.locator('.ui-edgetab').scrollIntoViewIfNeeded();
+    const tab = await f.locator('.ui-edgetab').boundingBox();
+    const panel = await f.locator('.ui-floating-body > .ui-panel').boundingBox();
+    if (!tab || !panel || !side) continue;
+    const edge = side === 'left' ? panel.x : panel.x + panel.width;
+    const vw = page.viewportSize().width;
+    if (edge - 30 < 0 || edge + 30 > vw) continue; // the join is off-screen (a narrow phone): nothing to sample
+    const clip = { x: edge - 30, y: tab.y + tab.height * 0.3, width: 60, height: tab.height * 0.4 };
+    const png = (await page.screenshot({ clip })).toString('base64');
+    const bad = await page.evaluate(
+      async ({ png, side }) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${png}`;
+        await img.decode();
+        const c = document.createElement('canvas');
+        [c.width, c.height] = [img.width, img.height];
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        const k = c.width / 60;
+        const at = (cssX, y) => { const i = (y * c.width + Math.round(cssX * k)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+        const lum = (p) => (p[0] + p[1] + p[2]) / 3;
+        const dir = side === 'left' ? 1 : -1;
+        // the join (the middle of the panel's rim, under the tab) must match the parchment on both sides of it: the gold
+        // rim showing through, or two glass layers stacked, both read lighter or darker than the tab and the panel
+        const diffs = [];
+        for (let y = 2; y < c.height - 2; y += Math.max(1, Math.floor(c.height / 12))) {
+          const join = lum(at(30 + dir * 3, y));
+          const around = (lum(at(30 - dir * 6, y)) + lum(at(30 + dir * 20, y))) / 2;
+          diffs.push(Math.abs(join - around));
+        }
+        // measured: a joined pair differs by at most 10; the rim left showing under the tab, 16 or more
+        const mean = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+        const out = mean > 13 || Math.max(...at(30 + dir * 3, 2)) - Math.min(...at(30 + dir * 3, 2)) > 90 ? [`the join differs from the parchment around it by ${Math.round(mean)} on average`] : [];
+        return out.slice(0, 3);
+      },
+      { png, side },
+    );
+    if (bad.length) fail(`open edge tab is not joined to its panel (${bad.join('; ')})`);
+  }
+}
+
 /** A closed FloatingPanel never covers what is beneath it: hits inside its hidden body land on the page below. */
 async function closedPanelsClickThrough(page, fail) {
   const hits = await page.evaluate(() =>
@@ -201,6 +250,12 @@ async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   await page.keyboard.press('Enter');
   await page.locator('.ui-floating[data-open]').waitFor();
   await cornerCheck(page, label, fail);
+  await joinCheck(page, fail);
+  // and on the other edge
+  await page.locator('.ui-floating[data-edge=end] .ui-edgetab').first().focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.ui-floating[data-edge=end][data-open]').waitFor();
+  await joinCheck(page, fail);
   await context.close();
 }
 

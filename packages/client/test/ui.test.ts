@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, nextTabIndex, ornamentFlags, Panel, portraitLabel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip } from '../src/ui';
-import { loadPanelOpen, savePanelOpen } from '../src/ui/FloatingPanel';
+import { joinSide, loadPanelOpen, savePanelOpen } from '../src/ui/FloatingPanel';
 import { scrollEdges } from '../src/ui/Tabs';
 import { prefersReducedMotion, setReduceMotion } from '../src/ui/motion';
 
@@ -106,6 +106,13 @@ describe('FloatingPanel', () => {
     expect(css).toMatch(/\.ui-edgetab,\s*\.ui-floating\[data-open\] \.ui-floating-body \{\s*pointer-events: auto;/);
     // floats over the board on the glass frame
     expect(out).toContain('class="ui-panel ui-panel-glass"');
+  });
+
+  it('joins the panel on the side facing its tab, in either direction', () => {
+    expect(joinSide('start', false)).toBe('left');
+    expect(joinSide('end', false)).toBe('right');
+    expect(joinSide('start', true)).toBe('right');
+    expect(joinSide('end', true)).toBe('left');
   });
 
   it('remembers its state', () => {

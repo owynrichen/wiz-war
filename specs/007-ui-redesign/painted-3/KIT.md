@@ -48,8 +48,13 @@ Every button state uses the same image, frame, bevel and slices; states differ o
   into the panel's below, so there is no seam and nothing hangs past the rim.
 - **No wrapping:** tabs stay on one row. A row too long for its space scrolls sideways, with arrows at the ends that
   can scroll (bidi-mirrored, so they point the right way in RTL).
-- **Edge tabs:** when the floating panel is open, its edge tab overlaps the panel's side rim by `--ui-tab-join` and
-  drops its own rim on that side (`--ui-edgetab-open-width`), so it reads as a pull attached to the panel.
+- **Edge tabs (v4):** open, the tab and its glass panel share one frame. The tab overlaps the panel's rim by
+  `--ui-tab-join` and drops its own rim on that side (`--ui-edgetab-open-width`), switching to `tab-glass` (the same
+  80 % parchment as `frame-glass`). The panel's rim is cut away under the tab by a `clip-path` notch that
+  `FloatingPanel` sizes from the tab (`--ui-join-top`, `--ui-join-h`, `data-join`), so the glass never doubles. The
+  panel is always at least as tall as the tab, its corner flourishes on the joined side are dropped, and one drop
+  shadow (`--ui-shadow-float`) sits on the pair. Opening reveals the panel from the tab outward (`clip-path` over
+  `--ui-dur-panel`), so the join holds throughout; under reduced motion it snaps.
 
 Outside every frame's rim the alpha is truly zero: no tint or square fill sits behind a border image beyond the
 rim (the a11y e2e samples the corners of every Panel, glass panel, edge tab and tab over black at 1x and 2x).

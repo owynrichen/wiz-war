@@ -442,31 +442,77 @@
   position: relative;
   z-index: 0;
 }
-/* open: the tab joins the panel's edge, overlapping its rim, with no rim of its own on that side */
-.ui-floating[data-open] .ui-edgetab {
+/* Open: the tab and the panel share one frame. The tab overlaps the panel's rim by --ui-tab-join and drops its own
+   rim on that side; the panel's rim (and anything of it under the tab) is cut away there (clip-path notch, sized by
+   FloatingPanel from the tab), so the tab's glass parchment runs straight into the panel's, never doubled. One drop
+   shadow for the pair, on the wrapper. --ui-join-* and data-join (the panel's physical joined side) are set by
+   FloatingPanel. */
+.ui-floating[data-open] {
+  filter: var(--ui-shadow-float);
+}
+.ui-floating .ui-edgetab {
   z-index: 1;
   margin-inline-end: calc(-1 * var(--ui-tab-join));
 }
-.ui-floating[data-edge='end'][data-open] .ui-edgetab {
+.ui-floating[data-edge='end'] .ui-edgetab {
   margin-inline-end: 0;
   margin-inline-start: calc(-1 * var(--ui-tab-join));
 }
-.ui-floating[data-open] .ui-edgetab::before {
+/* joined look while open and while folding closed (data-closing, until the close animation ends) */
+.ui-floating[data-open] .ui-edgetab,
+.ui-floating[data-closing] .ui-edgetab {
+  filter: none;
+}
+.ui-floating[data-closing] {
+  filter: var(--ui-shadow-float);
+}
+.ui-floating[data-open] .ui-edgetab::before,
+.ui-floating[data-closing] .ui-edgetab::before {
+  border-image-source: var(--ui-img-tab-glass);
   border-image-width: var(--ui-edgetab-open-width);
+  background: none;
 }
-.ui-floating:not([data-open]) .ui-edgetab {
-  margin-inline-end: var(--ui-space-3);
+.ui-floating-body > .ui-panel {
+  filter: none;
+  /* the panel runs past the tab's whole length, so the tab always meets its side, never its corner */
+  min-block-size: calc(var(--ui-join-top, 0px) + var(--ui-join-h, 0px) + var(--ui-frame-width));
 }
-.ui-floating[data-edge='end']:not([data-open]) .ui-edgetab {
-  margin-inline-end: 0;
-  margin-inline-start: var(--ui-space-3);
+.ui-floating[data-join='left'] .ui-floating-body > .ui-panel {
+  clip-path: polygon(
+    calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)),
+    calc(100% + var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)),
+    calc(100% + var(--ui-join-reach)) calc(100% + var(--ui-join-reach)),
+    calc(-1 * var(--ui-join-reach)) calc(100% + var(--ui-join-reach)),
+    calc(-1 * var(--ui-join-reach)) calc(var(--ui-join-top, 0px) + var(--ui-join-h, 0px)),
+    var(--ui-tab-join) calc(var(--ui-join-top, 0px) + var(--ui-join-h, 0px)),
+    var(--ui-tab-join) var(--ui-join-top, 0px),
+    calc(-1 * var(--ui-join-reach)) var(--ui-join-top, 0px)
+  );
 }
+.ui-floating[data-join='right'] .ui-floating-body > .ui-panel {
+  clip-path: polygon(
+    calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)),
+    calc(100% + var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)),
+    calc(100% + var(--ui-join-reach)) var(--ui-join-top, 0px),
+    calc(100% - var(--ui-tab-join)) var(--ui-join-top, 0px),
+    calc(100% - var(--ui-tab-join)) calc(var(--ui-join-top, 0px) + var(--ui-join-h, 0px)),
+    calc(100% + var(--ui-join-reach)) calc(var(--ui-join-top, 0px) + var(--ui-join-h, 0px)),
+    calc(100% + var(--ui-join-reach)) calc(100% + var(--ui-join-reach)),
+    calc(-1 * var(--ui-join-reach)) calc(100% + var(--ui-join-reach))
+  );
+}
+/* the corner flourishes on the joined side would cross the tab */
+.ui-floating[data-edge='start'] .ui-floating-body .ui-orn-tl,
+.ui-floating[data-edge='start'] .ui-floating-body .ui-orn-bl,
+.ui-floating[data-edge='end'] .ui-floating-body .ui-orn-tr,
+.ui-floating[data-edge='end'] .ui-floating-body .ui-orn-br {
+  display: none;
+}
+/* open and close: the panel is revealed from the tab outward and folds back into it, so the join holds throughout
+   (reduced motion: the durations are 0, so it snaps) */
 .ui-floating-body {
   max-inline-size: min(var(--ui-floating-w, 340px), calc(100vw - 2 * var(--ui-tab-min-w) - var(--ui-space-7)));
-  transition:
-    transform var(--ui-dur-panel) var(--ui-ease-out),
-    opacity var(--ui-dur-panel) var(--ui-ease-out),
-    visibility 0ms linear 0ms;
+  transition: visibility 0ms linear 0ms;
 }
 .ui-floating-body:focus {
   outline: none;
@@ -476,15 +522,51 @@
 }
 .ui-floating:not([data-open]) .ui-floating-body {
   visibility: hidden;
-  opacity: 0;
-  transform: translateX(calc(-1 * var(--ui-space-7) * var(--ui-flip, 1)));
-  transition:
-    transform var(--ui-dur-panel) var(--ui-ease-in),
-    opacity var(--ui-dur-panel) var(--ui-ease-in),
-    visibility 0ms linear var(--ui-dur-panel);
+  transition: visibility 0ms linear var(--ui-dur-panel);
 }
-.ui-floating[data-edge='end']:not([data-open]) .ui-floating-body {
-  transform: translateX(calc(var(--ui-space-7) * var(--ui-flip, 1)));
+.ui-floating[data-join='left'][data-open] .ui-floating-body {
+  animation: ui-reveal-left var(--ui-dur-panel) var(--ui-ease-out);
+}
+.ui-floating[data-join='right'][data-open] .ui-floating-body {
+  animation: ui-reveal-right var(--ui-dur-panel) var(--ui-ease-out);
+}
+.ui-floating[data-join='left']:not([data-open]) .ui-floating-body {
+  animation: ui-conceal-left var(--ui-dur-panel) var(--ui-ease-in) forwards;
+}
+.ui-floating[data-join='right']:not([data-open]) .ui-floating-body {
+  animation: ui-conceal-right var(--ui-dur-panel) var(--ui-ease-in) forwards;
+}
+@keyframes ui-reveal-left {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) 100% calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+}
+@keyframes ui-reveal-right {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) 100%);
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+}
+@keyframes ui-conceal-left {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) 100% calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+}
+@keyframes ui-conceal-right {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) 100%);
+  }
 }
 
 /* -------------------------------------------------------------------------------------------- dialog */
