@@ -18,9 +18,12 @@ import { LOOK_SLOTS, LOOK_VARIANTS, VARIANT_PARTS } from './wizardLook';
 /** A trap token's underside: shown only when a real trap is flipped over (tools/blender/traps.py). */
 export const TRAP_FACE = 'face-real';
 
+/** The table's top and its stains (tools/blender/table_wood.py): each drawn on its own, the stains beside the props. */
+export const TABLE_PARTS = ['table-top', 'stain-ring', 'stain-wax'] as const;
+
 /** Optional parts of models, shown only when asked for: the wizard's look, the treasure's chest styles, the
- * trap token's revealed face, each table artifact. */
-const KIT_PARTS = new Set([...VARIANT_PARTS, ...TREASURE_PARTS, TRAP_FACE, ...ARTIFACT_PARTS]);
+ * trap token's revealed face, each table artifact, the table's parts. */
+const KIT_PARTS = new Set<string>([...VARIANT_PARTS, ...TREASURE_PARTS, TRAP_FACE, ...ARTIFACT_PARTS, ...TABLE_PARTS]);
 
 /** Without a look, a kit model shows the first variant of each slot (never all of them at once). */
 export const FIRST_PARTS = LOOK_SLOTS.map((s) => `${s}-${LOOK_VARIANTS[s][0]}`);

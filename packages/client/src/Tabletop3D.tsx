@@ -5,6 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
+import { dressingPlacement } from './dressingLayout';
 import { Label } from './Label3D';
 import { Model, modelUrl } from './Model3D';
 
@@ -54,7 +55,7 @@ export function Table({ width, height }: { width: number; height: number }) {
     t.repeat.set((width + 10) / 6, (height + 10) / 6);
     return t;
   }, [width, height]);
-  // the table model (tools/blender/tabletop.py) is TABLE_SIZE squares across, top at its origin: centred under
+  // the table model (tools/blender/table_wood.py) is TABLE_SIZE squares across, top at its origin: centred under
   // the board, grown for boards too big for it, and set just below the board like the stand-in
   const fit = Math.max(1, (Math.max(width, height) + 10) / TABLE_SIZE);
   const standIn = (
@@ -63,10 +64,28 @@ export function Table({ width, height }: { width: number; height: number }) {
       <meshStandardMaterial map={tex} roughness={0.75} />
     </mesh>
   );
+  // a cup ring beside the teacup and wax by the candle (where dressingLayout puts them before the piles move one)
+  const stains = useMemo(() => {
+    const at = (id: string, toward: number): [number, number, number] => {
+      const p = dressingPlacement({ width, height }, []).find((d) => d.id === id)!.pos;
+      const [dx, dz] = [width / 2 - p[0], height / 2 - p[2]];
+      const k = toward / Math.hypot(dx, dz);
+      return [(p[0] + dx * k - width / 2) / fit, 0, (p[2] + dz * k - height / 2) / fit];
+    };
+    return [
+      { part: 'stain-ring', pos: at('prop-teacup', 2.6) },
+      { part: 'stain-wax', pos: at('prop-candle', 0.9) },
+    ];
+  }, [width, height, fit]);
   if (!modelUrl('table')) return standIn;
   return (
     <group position={[width / 2, -0.1, height / 2]} scale={fit}>
-      <Model id="table" fallback={<group scale={1 / fit} position={[-width / 2, 0.1, -height / 2]}>{standIn}</group>} />
+      <Model id="table" parts={['table-top']} fallback={<group scale={1 / fit} position={[-width / 2, 0.1, -height / 2]}>{standIn}</group>} />
+      {stains.map((s) => (
+        <group key={s.part} position={s.pos}>
+          <Model id="table" parts={[s.part]} fallback={null} />
+        </group>
+      ))}
     </group>
   );
 }

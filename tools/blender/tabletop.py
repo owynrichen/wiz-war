@@ -1,10 +1,7 @@
-# Tabletop pieces (docs/3d-style-guide.md, wiz-war-8ew.33): the table, the d4 and the life dial. Run inside
+# Tabletop pieces (docs/3d-style-guide.md, wiz-war-8ew.33): the d4 and the life dial. Run inside
 # Blender. Deterministic. Blender axes: Z up, -Y toward the viewer (glTF +Z).
 #
-# Collection "table": an oak table top, TABLE units square (1 unit = 1 board square), its top surface at z = 0 and
-#   centred on the origin. The client centres it under the board and scales it up for big boards. Planks in
-#   three tones with chamfered edges and seams, framed by a carved border with a gold inlay and corner rosettes.
-#   Grain comes from the detail bake (tabletop_bake.py).
+# The table is built by table_wood.py (wiz-war-8ew.46); run it (with TABLE_STYLE) after this script.
 # Collection "die": a d4 with softened edges, ivory with inked numbers (three per face, the standard d4 layout:
 #   each corner's number is printed near that corner on the three faces that meet there). Origin at its centre.
 # Collection "life-dial": a round wooden dial with a parchment face numbered 0-20 and a ring in the owner's colour
@@ -16,9 +13,6 @@ import random
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
-
-TABLE = 36.0
-
 
 def srgb(h):
     c = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -139,55 +133,6 @@ def collection(name):
     return col
 
 
-# ---------------------------------------------------------------------------------------------- table
-
-
-def table():
-    p = Part("table", 3)
-    oak = [p.m("oak-a", "#8a5a34", 0.7), p.m("oak-b", "#7a4c2a", 0.7), p.m("oak-c", "#946540", 0.7)]
-    dark = p.m("oak-dark", "#4a2c18", 0.75)
-    gold = p.m("table-gold", "#d6a23c", 0.35, metal=1.0)
-    half, border = TABLE / 2, 1.4
-    inner = half - border
-    # planks running left-right, staggered butt joints, each a slightly different tone
-    w = 1.6
-    y = -inner
-    row = 0
-    while y < inner - 1e-6:
-        y1 = min(inner, y + w)
-        x = -inner
-        lengths = (7.0, 11.0, 9.0, 13.0)
-        k = row
-        x += (row % 3) * 2.3 - 4.0 if row % 2 else 0
-        x = max(-inner, x)
-        start = -inner
-        while start < inner - 1e-6:
-            L = lengths[k % 4]
-            end = min(inner, start + L if start > -inner else x + L)
-            p.slab(start + 0.01, end - 0.01, y + 0.012, y1 - 0.012, -0.18, 0.0, oak[(row + k) % 3], chamfer=0.035, wob=0.006, bottom=False)
-            start, k = end, k + 1
-        y, row = y1, row + 1
-    # the border: a dark moulding all round, raised a little, with a gold inlay line and corner rosettes
-    for x0, x1, y0, y1 in ((-half, half, -half, -inner), (-half, half, inner, half), (-half, -inner, -inner, inner), (inner, half, -inner, inner)):
-        p.slab(x0, x1, y0, y1, -0.3, 0.05, dark, chamfer=0.08, bottom=False)
-    inlay = inner + border * 0.45
-    for x0, x1, y0, y1 in ((-inlay, inlay, -inlay - 0.05, -inlay + 0.05), (-inlay, inlay, inlay - 0.05, inlay + 0.05), (-inlay - 0.05, -inlay + 0.05, -inlay, inlay), (inlay - 0.05, inlay + 0.05, -inlay, inlay)):
-        p.slab(x0, x1, y0, y1, 0.0, 0.058, gold, chamfer=0.01, bottom=False)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            c = Matrix.Translation((sx * (half - border / 2), sy * (half - border / 2), 0.05))
-            p.lathe([(0.0, 0.0), (0.5, 0.0), (0.46, 0.06), (0.3, 0.09), (0.12, 0.13), (0.0, 0.14)], 16, gold, at=c)
-            # eight petals round each rosette
-            for k in range(8):
-                a = k * math.pi / 4
-                q = c @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((0.5, 0, 0))
-                n0 = len(p.bm.verts)
-                p.slab(-0.06, 0.16, -0.06, 0.06, 0.0, 0.05, gold, chamfer=0.02)
-                p.bm.verts.ensure_lookup_table()
-                bmesh.ops.transform(p.bm, matrix=q, verts=p.bm.verts[n0:])
-    return p
-
-
 # ---------------------------------------------------------------------------------------------- die
 
 D4_R = 0.17  # centre to corner
@@ -290,8 +235,6 @@ def life_dial():
 
 
 result = {}
-col = collection("table")
-_, result["table"] = table().finish(col)
 col = collection("die")
 _, result["die"] = die().finish(col)
 col = collection("life-dial")
