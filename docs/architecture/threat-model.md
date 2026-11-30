@@ -19,6 +19,9 @@ flowchart LR
     node[Node server<br/>MatchManager + engine]
     disk[(DATA_DIR JSON)]
   end
+  subgraph obs[Observability, internal network]
+    col[OTel Collector] --> backends[Tempo, Prometheus, Grafana]
+  end
   subgraph build[Build time]
     art[Art PC, NAS] --> repo[(Git repo)] --> image[Docker image]
   end
@@ -26,6 +29,7 @@ flowchart LR
   node -- B3: files --> disk
   replayfile -- B4: loaded in browser --> browser
   image -- B5: deploy --> node
+  node -- B6: OTLP, own signals + scrubbed client relay --> col
 ```
 
 ## STRIDE
@@ -50,7 +54,11 @@ flowchart LR
 | D2 | Connection and identity floods | B1 | ≤ 20 connections per IP, ≤ 10 new guests per IP per minute, heartbeat cleanup | Mitigated |
 | D3 | CPU exhaustion via many AI matches | B1 | Max 500 open matches (`maxOpenMatches`, "caps open matches" test); AI candidate cap 70; ≤ 10 match creations per minute per IP and per guest; ≤ 3 AI matches running per host and ≤ 6 per IP ("AI match limits" tests) | Mitigated (wiz-war-39c); many IPs could still add up to the global cap |
 | D5 | Flood of client error reports | B1 | `POST /api/client-errors`: same origin, 8 KiB, 10/min per IP and 300/min total; reports scrubbed of ids, e-mails and query strings (`clientErrors.ts`) | Mitigated (wiz-war-lmu) |
-| I6 | Personal data in logs | — | Tokens never logged; client reports scrubbed; security events carry `client.address` and guest ids only | Accepted: IP addresses are kept for abuse handling, retention set by the log destination |
+| D6 | Flood or poison the collector through the client telemetry relay | B1, B6 | `POST /api/telemetry/v1/{traces,metrics,logs}`: same origin, `application/json` only, 64 KiB, ≤ 16 resources per batch, 30/min per IP and 1200/min total; dropped (200, not forwarded) when no collector is set or `CLIENT_TELEMETRY=0`; the collector is never exposed, only reached by the server (`telemetryRelay.ts`, "client telemetry relay" tests) | Mitigated (wiz-war-hml); within the limits a client can still send misleading data, labelled `service.name: wizwar-client` |
+| S5 | Browser data posing as server telemetry | B1, B6 | The relay overwrites `service.name` with `wizwar-client` on every resource | Mitigated (wiz-war-hml) |
+| D7 | Forced trace sampling via a client `traceparent` | B1 | The default `parentbased_*` samplers follow a sampled client parent, so one client can make its own messages traced; bounded by the message rate limit (D1). Set `OTEL_TRACES_SAMPLER=traceidratio` to ignore client sampling decisions | Accepted |
+| I7 | Server internals exposed via `/metrics` | B1 | Off unless `PROMETHEUS_METRICS=1`; then refused (404) for requests that came through the proxy (`X-Forwarded-For`/`Forwarded`) unless `PROMETHEUS_METRICS_TOKEN` is set and sent as a bearer token; metrics carry no guest ids or addresses | Mitigated (wiz-war-ydz) |
+| I6 | Personal data in logs | — | Tokens never logged; client reports scrubbed; security events carry `client.address` and guest ids only | Accepted: IP addresses are kept for abuse handling, retention set by the log destination. Spans carry `client.address` and the guest id on WebSocket message spans (never tokens or names); relayed browser telemetry is stripped of `client.*`, `user.*`, `enduser.*`, `session.*`, `user_agent.*`, header, host, geo and `wizwar.guest.*` attributes and anything named like a token, its strings are scrubbed of UUIDs, guest ids, e-mails and query strings, and GPC, DNT or `X-Wizwar-Telemetry: off` drop it entirely |
 | D4 | Disk growth | B3 | Retention purge of finished matches and stale guests on load | Partly: purge only on restart |
 | E1 | Non-host changes seats or starts | B1 | Host checks in `configure` and `start`; "guards seat configuration" test | Mitigated |
 | E2 | Code execution through card params or names | B1 | No eval; params are data passed to card implementations; names cleaned | Mitigated |

@@ -11,9 +11,23 @@ import { english, m, RuleError, type Msg } from '@wizwar/engine';
 /** An error reply: English `message` plus `msg` for the player's language. */
 const errorMsg = (x: Msg) => ({ t: 'error' as const, message: english(x), msg: x });
 import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, validateAction, ValidationError, WindowCounter } from './security.js';
-import { ATTR_CLIENT_ADDRESS, ATTR_ERROR_TYPE, ATTR_EXCEPTION_MESSAGE, ATTR_EXCEPTION_STACKTRACE, ATTR_EXCEPTION_TYPE, ATTR_URL_PATH } from '@opentelemetry/semantic-conventions';
-import { ATTR, log, securityEvent } from './telemetry.js';
+import {
+  ATTR_CLIENT_ADDRESS,
+  ATTR_ERROR_TYPE,
+  ATTR_EXCEPTION_MESSAGE,
+  ATTR_EXCEPTION_STACKTRACE,
+  ATTR_EXCEPTION_TYPE,
+  ATTR_HTTP_REQUEST_METHOD,
+  ATTR_HTTP_RESPONSE_STATUS_CODE,
+  ATTR_HTTP_ROUTE,
+  ATTR_NETWORK_PROTOCOL_NAME,
+  ATTR_URL_PATH,
+} from '@opentelemetry/semantic-conventions';
+import { context, trace } from '@opentelemetry/api';
+import { ATTR, extractContext, failSpan, log, securityEvent, SpanKind, tracer } from './telemetry.js';
 import { clientErrorAttributes } from './clientErrors.js';
+import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
+import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 export const REPO_ROOT = resolve(here, '../../..');
@@ -55,9 +69,32 @@ function json(res: ServerResponse, code: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 
-interface ClientMessage {
+/**
+ * Envelope of every client → server WebSocket message: `t` names the message, other fields depend on it.
+ * `traceparent` / `tracestate` (optional) carry W3C Trace Context so the server's spans for this message join the
+ * client's trace (there are no HTTP headers per WebSocket message); malformed values are ignored.
+ */
+export interface ClientMessage {
   t: string;
+  /** W3C traceparent, e.g. `00-<32 hex trace id>-<16 hex span id>-01` */
+  traceparent?: string;
+  /** W3C tracestate (vendor data), only read with a valid traceparent */
+  tracestate?: string;
   [k: string]: any;
+}
+
+const MESSAGE_TYPES = new Set(['auth', 'create', 'join', 'leave', 'configure', 'start', 'action', 'rename', 'look', 'lang']);
+
+/** Rule and validation errors are the player's doing: not span errors. */
+const isUserError = (e: unknown) => e instanceof RuleError || e instanceof ValidationError;
+
+/** Low-cardinality http.route for a path. */
+function routeOf(path: string) {
+  if (['/api/health', '/api/version', '/api/matches', '/api/client-errors', '/metrics'].includes(path)) return path;
+  if (/^\/api\/matches\/[^/]+\/replay$/.test(path)) return '/api/matches/:id/replay';
+  if (path.startsWith('/api/telemetry/')) return '/api/telemetry/v1/:signal';
+  if (path.startsWith('/assets/')) return '/assets/*';
+  return '/*';
 }
 
 export interface ServerOptions {
@@ -72,6 +109,12 @@ export interface ServerOptions {
   version?: string;
   /** directory of the built client (default: packages/client/dist) */
   clientDir?: string;
+  /** serve GET /metrics in the Prometheus format (default: PROMETHEUS_METRICS=1) */
+  prometheus?: PrometheusReader;
+  /** env for the client telemetry relay target (default process.env) */
+  env?: Record<string, string | undefined>;
+  /** forwarder for relayed client telemetry (tests); default fetch */
+  forward?: (url: string, body: string, headers: Record<string, string>) => Promise<unknown>;
 }
 
 export interface Limits {
@@ -96,6 +139,9 @@ export interface Limits {
   /** client error reports per address per minute, and in total per minute */
   clientErrorsPerMinute: number;
   clientErrorsTotalPerMinute: number;
+  /** client telemetry batches (relay) per address per minute, and in total per minute */
+  clientTelemetryPerMinute: number;
+  clientTelemetryTotalPerMinute: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -111,9 +157,12 @@ export const DEFAULT_LIMITS: Limits = {
   aiMatchesPerIp: 6,
   clientErrorsPerMinute: 10,
   clientErrorsTotalPerMinute: 300,
+  clientTelemetryPerMinute: 30,
+  clientTelemetryTotalPerMinute: 1200,
 };
 
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
+const MAX_CLIENT_TELEMETRY_BYTES = 64 * 1024;
 
 export function startServer(port = Number(process.env.PORT ?? 3000), opts: ServerOptions = {}) {
   const sockets = new Map<string, Set<WebSocket>>();
@@ -155,6 +204,79 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const clientErrorsByIp = new WindowCounter(limits.clientErrorsPerMinute, 60_000);
   const clientErrorsTotal = new WindowCounter(limits.clientErrorsTotalPerMinute, 60_000);
 
+  const clientTelemetryByIp = new WindowCounter(limits.clientTelemetryPerMinute, 60_000);
+  const clientTelemetryTotal = new WindowCounter(limits.clientTelemetryTotalPerMinute, 60_000);
+  const env = opts.env ?? process.env;
+  const forward = opts.forward ?? ((url: string, body: string, headers: Record<string, string>) => fetch(url, { method: 'POST', body, headers, signal: AbortSignal.timeout(5000) }));
+
+  /** Read a JSON body of at most `max` bytes; answers 413 itself when it is larger. */
+  const readJson = (req: IncomingMessage, res: ServerResponse, ip: string, max: number, reason: string, done: (body: unknown) => void) => {
+    let size = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size > max) {
+        if (!res.headersSent) {
+          securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: reason });
+          json(res, 413, { error: 'Too large' });
+        }
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => {
+      if (res.headersSent) return;
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      } catch {
+        body = null;
+      }
+      done(body);
+    });
+  };
+
+  /** POST /api/telemetry/v1/<signal>: OTLP/JSON from the browser, scrubbed and forwarded to the collector. */
+  const clientTelemetry = (req: IncomingMessage, res: ServerResponse, signal: Signal) => {
+    const ip = ipOf(req);
+    const path = `/api/telemetry/v1/${signal}`;
+    if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
+    if (!originAllowed(req.headers.origin || undefined, req.headers.host, allowlist)) {
+      securityEvent('origin_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR_URL_PATH]: path });
+      return json(res, 403, { error: 'Origin not allowed' });
+    }
+    if (!/^application\/json\b/i.test(String(req.headers['content-type'] ?? ''))) {
+      req.resume();
+      return json(res, 415, { error: 'OTLP/JSON only' });
+    }
+    const target = relayTarget(signal, env);
+    if (optedOut(req.headers) || !target) {
+      // accepted and dropped: the client needn't retry
+      req.resume();
+      metrics().clientTelemetry.add(1, { 'wizwar.telemetry.signal': signal, 'wizwar.telemetry.outcome': target ? 'opted_out' : 'dropped' });
+      return json(res, 200, {});
+    }
+    if (!clientTelemetryByIp.hit(ip) || !clientTelemetryTotal.hit('*')) {
+      securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'client_telemetry' });
+      req.resume();
+      return json(res, 429, { error: 'Too many requests' });
+    }
+    readJson(req, res, ip, MAX_CLIENT_TELEMETRY_BYTES, 'client_telemetry_too_large', (body) => {
+      const clean = sanitizeOtlp(signal, body);
+      if (!clean) {
+        securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_telemetry_malformed' });
+        return json(res, 400, { error: 'Bad OTLP/JSON' });
+      }
+      metrics().clientTelemetry.add(1, { 'wizwar.telemetry.signal': signal, 'wizwar.telemetry.outcome': 'forwarded' });
+      // the browser's spans must not be sent with the server's trace context: forward outside any span
+      context.with(trace.deleteSpan(context.active()), () =>
+        forward(target, JSON.stringify(clean), { ...otlpHeaders(env), 'Content-Type': 'application/json' }).catch((e) =>
+          log('WARN', 'Could not forward client telemetry', { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error', 'wizwar.telemetry.signal': signal }),
+        ),
+      );
+      json(res, 200, {});
+    });
+  };
+
   const clientErrors = (req: IncomingMessage, res: ServerResponse) => {
     const ip = ipOf(req);
     if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
@@ -167,38 +289,38 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       req.resume();
       return json(res, 429, { error: 'Too many reports' });
     }
-    let size = 0;
-    const chunks: Buffer[] = [];
-    req.on('data', (c: Buffer) => {
-      size += c.length;
-      if (size > MAX_CLIENT_ERROR_BYTES) {
-        securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_error_too_large' });
-        json(res, 413, { error: 'Too large' });
-        req.destroy();
-      } else chunks.push(c);
-    });
-    req.on('end', () => {
-      if (res.headersSent) return;
-      let body: unknown;
-      try {
-        body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      } catch {
-        body = null;
-      }
+    readJson(req, res, ip, MAX_CLIENT_ERROR_BYTES, 'client_error_too_large', (body) => {
       const attrs = clientErrorAttributes(body);
       if (!attrs) {
         securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_error_malformed' });
         return json(res, 400, { error: 'Bad report' });
       }
       log('ERROR', 'client error', attrs, 'wizwar.client.error');
+      metrics().clientErrors.add(1, { 'wizwar.client.error.kind': String(attrs['wizwar.client.error.kind']) });
       res.writeHead(204).end();
     });
   };
 
-  const http = createServer((req: IncomingMessage, res: ServerResponse) => {
-    withHeaders(res);
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    const path = decodeURIComponent(url.pathname);
+  const prometheus = opts.prometheus;
+  const metricsAllowed = (req: IncomingMessage) => {
+    const token = process.env.PROMETHEUS_METRICS_TOKEN;
+    if (token) return req.headers.authorization === `Bearer ${token}`;
+    // without a token only direct scrapes (inside the compose network) are allowed, not requests via the proxy
+    return !req.headers['x-forwarded-for'] && !req.headers.forwarded;
+  };
+
+  const handle = (req: IncomingMessage, res: ServerResponse, path: string) => {
+    if (path === '/metrics' && prometheus) {
+      if (!metricsAllowed(req)) return json(res, 404, { error: 'not found' });
+      void prometheus.text().then(
+        (body) => res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' }).end(body),
+        () => json(res, 500, { error: 'metrics unavailable' }),
+      );
+      return;
+    }
+    const sig = path.match(/^\/api\/telemetry\/v1\/(traces|metrics|logs)$/);
+    if (sig && SIGNALS.includes(sig[1] as Signal)) return clientTelemetry(req, res, sig[1] as Signal);
+    if (path.startsWith('/api/telemetry/')) return json(res, 404, { error: 'not found' });
     if (path === '/api/health') return json(res, 200, { ok: true, version });
     if (path === '/api/version') return json(res, 200, { version, client: clientVersion() });
     if (path === '/api/matches') return json(res, 200, manager.list());
@@ -222,6 +344,42 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path !== '/' && serveFile(res, clientDir, path.slice(1))) return;
     if (serveFile(res, clientDir, 'index.html')) return;
     res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Wiz-War server running. Build the client with `npm run build`, or run `npm run dev` for development.');
+  };
+
+  const http = createServer((req: IncomingMessage, res: ServerResponse) => {
+    withHeaders(res);
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    let path: string;
+    try {
+      path = decodeURIComponent(url.pathname);
+    } catch {
+      return json(res, 400, { error: 'Bad path' });
+    }
+    const method = req.method ?? 'GET';
+    const route = routeOf(path);
+    const start = performance.now();
+    const span = tracer().startSpan(
+      `${method} ${route}`,
+      { kind: SpanKind.SERVER, attributes: { [ATTR_HTTP_REQUEST_METHOD]: method, [ATTR_HTTP_ROUTE]: route, [ATTR_URL_PATH]: route === '/*' || route === '/assets/*' ? path : route } },
+      extractContext(req.headers as Record<string, unknown>),
+    );
+    res.on('close', () => {
+      const status = res.statusCode;
+      span.setAttribute(ATTR_HTTP_RESPONSE_STATUS_CODE, status);
+      if (status >= 500) failSpan(span, Object.assign(new Error(`HTTP ${status}`), { name: String(status) }));
+      span.end();
+      metrics().httpDuration.record(since(start), { [ATTR_HTTP_REQUEST_METHOD]: method, [ATTR_HTTP_ROUTE]: route, [ATTR_HTTP_RESPONSE_STATUS_CODE]: status });
+    });
+    context.with(trace.setSpan(context.active(), span), () => {
+      try {
+        handle(req, res, path);
+      } catch (e) {
+        failSpan(span, e);
+        metrics().errors.add(1, { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });
+        log('ERROR', 'Unhandled error handling HTTP request', { [ATTR_HTTP_ROUTE]: route, [ATTR_EXCEPTION_TYPE]: (e as Error)?.name ?? 'Error', [ATTR_EXCEPTION_MESSAGE]: String((e as Error)?.message ?? e) });
+        if (!res.headersSent) json(res, 500, { error: 'Internal error' });
+      }
+    });
   });
 
   const wss = new WebSocketServer({
@@ -240,6 +398,12 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       }
       cb(true);
     },
+  });
+  metrics(); // create the instruments now so a scrape before any traffic lists them
+  const unobserve = observeServer(() => {
+    const matchesByStatus: Record<string, number> = {};
+    for (const x of manager.matches.values()) matchesByStatus[x.status] = (matchesByStatus[x.status] ?? 0) + 1;
+    return { openSockets: wss.clients.size, guestsOnline: sockets.size, matchesByStatus };
   });
   const alive = new WeakMap<WebSocket, boolean>();
   const heartbeat = setInterval(() => {
@@ -283,83 +447,99 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_json' });
         return reply(errorMsg(m('server.bad-message')));
       }
-      try {
-        if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') {
-          securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_message' });
-          return reply(errorMsg(m('server.bad-message')));
-        }
-        if (msg.t === 'auth') {
-          const token = typeof msg.token === 'string' && msg.token.length <= 64 ? msg.token : undefined;
-          const known = token ? manager.hasToken(token) : false;
-          if (!known && !newGuests.hit(ip)) {
-            securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'new_guests' });
-            return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
+      const type = msg && typeof msg === 'object' && typeof msg.t === 'string' && MESSAGE_TYPES.has(msg.t) ? msg.t : 'unknown';
+      const start = performance.now();
+      const span = tracer().startSpan(
+        `ws ${type}`,
+        { kind: SpanKind.SERVER, attributes: { [ATTR_NETWORK_PROTOCOL_NAME]: 'websocket', [ATTR.messageType]: type, [ATTR_CLIENT_ADDRESS]: ip, ...(msg && typeof msg.matchId === 'string' ? { [ATTR.matchId]: msg.matchId.slice(0, 64) } : {}) } },
+        extractContext(msg && typeof msg === 'object' ? msg : null),
+      );
+      context.with(trace.setSpan(context.active(), span), () => {
+        try {
+          if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') {
+            securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_message' });
+            return reply(errorMsg(m('server.bad-message')));
           }
-          const { guest: g, status } = manager.authenticate(token, cleanName(msg.name));
-          // never log the token itself
-          if (status === 'unknown' || status === 'expired') securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `token_${status}`, [ATTR.guestId]: g.id }, 'INFO');
-          else if (status === 'rotated') securityEvent('token_rotated', { [ATTR.guestId]: g.id }, 'INFO');
-          if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
-          guestId = g.id;
-          if (!sockets.has(g.id)) sockets.set(g.id, new Set());
-          sockets.get(g.id)!.add(ws);
-          manager.greet(g);
-          return;
-        }
-        if (!guestId) {
-          securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'unauthenticated', [ATTR.messageType]: msg.t.slice(0, 32) });
-          return reply(errorMsg(m('server.authenticate-first')));
-        }
-        switch (msg.t) {
-          case 'create':
-            if (!createsByIp.hit(ip) || !createsByGuest.hit(guestId)) {
-              securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId, [ATTR.limit]: 'match_creates' });
-              return reply(errorMsg(m('server.creating-matches-too-fast')));
+          if (msg.t === 'auth') {
+            const token = typeof msg.token === 'string' && msg.token.length <= 64 ? msg.token : undefined;
+            const known = token ? manager.hasToken(token) : false;
+            if (!known && !newGuests.hit(ip)) {
+              securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'new_guests' });
+              return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
             }
-            manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {}, ip);
+            const { guest: g, status } = manager.authenticate(token, cleanName(msg.name));
+            // never log the token itself
+            if (status === 'unknown' || status === 'expired') securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `token_${status}`, [ATTR.guestId]: g.id }, 'INFO');
+            else if (status === 'rotated') securityEvent('token_rotated', { [ATTR.guestId]: g.id }, 'INFO');
+            if (status === 'ok' || status === 'rotated') metrics().reconnects.add(1);
+            if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
+            guestId = g.id;
+            if (!sockets.has(g.id)) sockets.set(g.id, new Set());
+            sockets.get(g.id)!.add(ws);
+            manager.greet(g);
             return;
-          case 'join':
-            manager.join(guestId!, String(msg.matchId));
-            return;
-          case 'leave':
-            manager.leave(guestId!);
-            return;
-          case 'configure':
-            manager.configure(guestId!, String(msg.matchId), typeof msg.patch === 'object' && msg.patch ? msg.patch : {});
-            return;
-          case 'start':
-            manager.start(guestId!, String(msg.matchId));
-            return;
-          case 'action':
-            manager.action(guestId!, String(msg.matchId), validateAction(msg.action) as any);
-            return;
-          case 'rename':
-            manager.rename(guestId!, cleanName(msg.name) ?? '');
-            return;
-          case 'look':
-            manager.setLook(guestId!, msg.look);
-            return;
-          case 'lang':
-            manager.setLang(guestId!, msg.lang);
-            return;
-          default:
-            reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
+          }
+          if (!guestId) {
+            securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'unauthenticated', [ATTR.messageType]: msg.t.slice(0, 32) });
+            return reply(errorMsg(m('server.authenticate-first')));
+          }
+          switch (msg.t) {
+            case 'create':
+              if (!createsByIp.hit(ip) || !createsByGuest.hit(guestId)) {
+                securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId, [ATTR.limit]: 'match_creates' });
+                return reply(errorMsg(m('server.creating-matches-too-fast')));
+              }
+              manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {}, ip);
+              return;
+            case 'join':
+              manager.join(guestId!, String(msg.matchId));
+              return;
+            case 'leave':
+              manager.leave(guestId!);
+              return;
+            case 'configure':
+              manager.configure(guestId!, String(msg.matchId), typeof msg.patch === 'object' && msg.patch ? msg.patch : {});
+              return;
+            case 'start':
+              manager.start(guestId!, String(msg.matchId));
+              return;
+            case 'action':
+              manager.action(guestId!, String(msg.matchId), validateAction(msg.action) as any);
+              return;
+            case 'rename':
+              manager.rename(guestId!, cleanName(msg.name) ?? '');
+              return;
+            case 'look':
+              manager.setLook(guestId!, msg.look);
+              return;
+            case 'lang':
+              manager.setLang(guestId!, msg.lang);
+              return;
+            default:
+              reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
+          }
+        } catch (e: any) {
+          if (e instanceof ValidationError) securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.messageType]: msg.t.slice(0, 32), [ATTR.reason]: e.message.slice(0, 80) });
+          else if (e instanceof RuleError && /^server\.too-many-ai-matches/.test(e.msg?.key ?? '')) securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.limit]: 'ai_matches' });
+          failSpan(span, e, isUserError(e));
+          if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message, ...((e as RuleError).msg ? { msg: (e as RuleError).msg } : {}) });
+          else {
+            metrics().errors.add(1, { [ATTR_ERROR_TYPE]: e?.name ?? 'Error' });
+            log('ERROR', 'Unhandled error handling message', {
+              [ATTR.messageType]: String(msg.t).slice(0, 32),
+              [ATTR_EXCEPTION_TYPE]: e?.name ?? 'Error',
+              [ATTR_EXCEPTION_MESSAGE]: String(e?.message ?? e),
+              [ATTR_EXCEPTION_STACKTRACE]: String(e?.stack ?? ''),
+              ...(guestId ? { [ATTR.guestId]: guestId } : {}),
+            });
+            reply(errorMsg(m('server.something-went-wrong')));
+          }
+        } finally {
+          if (guestId) span.setAttribute(ATTR.guestId, guestId);
+          span.end();
+          metrics().messageDuration.record(since(start), { [ATTR.messageType]: type });
         }
-      } catch (e: any) {
-        if (e instanceof ValidationError) securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.messageType]: msg.t.slice(0, 32), [ATTR.reason]: e.message.slice(0, 80) });
-        else if (e instanceof RuleError && /^server\.too-many-ai-matches/.test(e.msg?.key ?? '')) securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.limit]: 'ai_matches' });
-        if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message, ...((e as RuleError).msg ? { msg: (e as RuleError).msg } : {}) });
-        else {
-          log('ERROR', 'Unhandled error handling message', {
-            [ATTR.messageType]: String(msg.t).slice(0, 32),
-            [ATTR_EXCEPTION_TYPE]: e?.name ?? 'Error',
-            [ATTR_EXCEPTION_MESSAGE]: String(e?.message ?? e),
-            [ATTR_EXCEPTION_STACKTRACE]: String(e?.stack ?? ''),
-            ...(guestId ? { [ATTR.guestId]: guestId } : {}),
-          });
-          reply(errorMsg(m('server.something-went-wrong')));
-        }
-      }
+      });
     });
     ws.on('close', () => {
       const n = (connectionsByIp.get(ip) ?? 1) - 1;
@@ -387,6 +567,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           new Promise<void>((done) => {
             for (const c of wss.clients) c.terminate();
             clearInterval(heartbeat);
+            unobserve();
             wss.close();
             manager.shutdown();
             http.close(() => done());

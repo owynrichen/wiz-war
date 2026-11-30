@@ -1,9 +1,19 @@
-import { log } from './telemetry.js';
-import { m as msg, applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type WizardLook, type Msg } from '@wizwar/engine';
+import { context, createContextKey, ROOT_CONTEXT, trace, type Context } from '@opentelemetry/api';
+import { ATTR_DB_COLLECTION_NAME, ATTR_DB_OPERATION_NAME, ATTR_DB_SYSTEM_NAME } from '@opentelemetry/semantic-conventions';
+import { ATTR, log, withSpan } from './telemetry.js';
+import { metrics, since } from './metrics.js';
+import { m as msg, applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type Scenario, type WizardLook, type Msg } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
 import { ValidationError } from './security.js';
+
+/** Who an action came from (metrics and spans). */
+type ActionSource = 'human' | 'ai' | 'timeout' | 'system';
+/** Set in the context of a timer span, so a timer scheduled from one starts a new (linked) trace. */
+const TIMER_SPAN = createContextKey('wizwar.timer');
+const isUserError = (e: unknown) => e instanceof RuleError || e instanceof ValidationError;
+const storeAttrs = (operation: string, collection: string) => ({ [ATTR_DB_SYSTEM_NAME]: 'wizwar.json_files', [ATTR_DB_OPERATION_NAME]: operation, [ATTR_DB_COLLECTION_NAME]: collection });
 
 export type Seat =
   | { kind: 'open' }
@@ -169,8 +179,11 @@ export class MatchManager {
   }
 
   private configFor(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
+    // E2E_SCENARIO (tests only, never set in production): a fixed seed and starting position for every match
+    const e2e = process.env.E2E_SCENARIO ? (JSON.parse(process.env.E2E_SCENARIO) as { seed?: string | number; scenario?: Scenario }) : null;
     return {
-      seed,
+      ...(e2e?.scenario ? { scenario: e2e.scenario } : {}),
+      seed: e2e?.seed ?? seed,
       side: settings.side,
       schools: settings.schools ?? undefined,
       victoryPoints: settings.victoryPoints,
@@ -221,18 +234,21 @@ export class MatchManager {
       seed: m.seed,
       actions: m.actions,
     };
-    this.opts.store.saveMatch(rec);
+    const store = this.opts.store;
+    withSpan('wizwar.store saveMatch', { ...storeAttrs('saveMatch', 'matches'), [ATTR.matchId]: m.id }, () => store.saveMatch(rec));
   }
 
   private persistGuests() {
-    this.opts.store?.saveGuests(
-      [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(g.look ? { look: g.look } : {}), ...(g.lang ? { lang: g.lang } : {}) })),
-    );
+    const store = this.opts.store;
+    if (!store) return;
+    const list = [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(g.look ? { look: g.look } : {}), ...(g.lang ? { lang: g.lang } : {}) }));
+    withSpan('wizwar.store saveGuests', storeAttrs('saveGuests', 'guests'), () => store.saveGuests(list));
   }
 
   /** Rebuild matches by replaying their action logs. */
   private restore() {
-    const { matches, guests } = this.opts.store!.load();
+    const store = this.opts.store!;
+    const { matches, guests } = withSpan('wizwar.store load', storeAttrs('load', 'matches'), () => store.load());
     for (const g of guests) {
       const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(isValidLook(g.look) ? { look: g.look } : {}), ...(typeof g.lang === 'string' ? { lang: g.lang } : {}) };
       this.guests.set(g.id, guest);
@@ -267,14 +283,27 @@ export class MatchManager {
     }
   }
 
-  private schedule(key: string, fn: () => void, ms: number) {
+  /**
+   * Run `fn` after `ms` in a span named for the timer. An AI move continues the trace that scheduled it (so a player's
+   * action and the AI replies it triggers share one trace); timers scheduled from a timer, and timeouts, start a new
+   * trace linked to the one that scheduled them.
+   */
+  private schedule(key: string, fn: () => void, ms: number, follow = false) {
     this.clearTimer(key);
     const sch = this.opts.schedule ?? ((f, t) => setTimeout(f, t));
+    const from = context.active();
+    const fromSpan = trace.getSpanContext(from);
+    const child = follow && !from.getValue(TIMER_SPAN);
+    const kind = key.slice(0, key.indexOf(':'));
     this.timers.set(
       key,
       sch(() => {
         this.timers.delete(key);
-        fn();
+        const parent: Context = (child ? from : ROOT_CONTEXT).setValue(TIMER_SPAN, true);
+        withSpan(`wizwar.timer ${kind}`, { 'wizwar.timer.kind': kind, [ATTR.matchId]: key.split(':')[1] ?? '' }, fn, {
+          parent,
+          links: !child && fromSpan && trace.isSpanContextValid(fromSpan) ? [{ context: fromSpan }] : undefined,
+        });
       }, ms),
     );
   }
@@ -463,7 +492,7 @@ export class MatchManager {
     const seat = m.seats[idx];
     if (seat.kind !== 'human' || seat.connected || m.status !== 'playing' || !m.state) return;
     if (m.settings.disconnectPolicy === 'forfeit') {
-      this.apply(m, `s${idx}`, { type: 'concede' });
+      this.apply(m, `s${idx}`, { type: 'concede' }, 'system');
     } else {
       seat.aiTakeover = true;
       this.broadcast(m);
@@ -601,7 +630,7 @@ export class MatchManager {
       } else if (m.status === 'playing' && m.state) {
         const pid = `s${idx}`;
         const p = m.state.players.find((x) => x.id === pid);
-        if (p?.alive) this.apply(m, pid, { type: 'concede' });
+        if (p?.alive) this.apply(m, pid, { type: 'concede' }, 'system');
         (m.seats[idx] as any).connected = false;
       } else {
         // finished: keep the seat (for the record) but stop sending this player the match
@@ -686,11 +715,19 @@ export class MatchManager {
     if (m.timeouts) m.timeouts[`s${idx}`] = 0;
   }
 
-  private apply(m: Match, pid: string, action: Action) {
+  private apply(m: Match, pid: string, action: Action, source: ActionSource = 'human') {
+    const attrs = { [ATTR.matchId]: m.id, [ATTR.actionType]: action.type, [ATTR.actionSource]: source };
+    const start = performance.now();
+    withSpan('wizwar.match.action', { ...attrs, 'wizwar.player.id': pid }, () => this.applyInner(m, pid, action), { expected: isUserError });
+    metrics().actions.add(1, attrs);
+    metrics().actionDuration.record(since(start), { [ATTR.actionType]: action.type, [ATTR.actionSource]: source });
+  }
+
+  private applyInner(m: Match, pid: string, action: Action) {
     const s = m.state!;
     const backup = structuredClone(s);
     try {
-      applyActionMut(s, { playerId: pid, action });
+      withSpan('wizwar.engine.apply', { [ATTR.actionType]: action.type, 'wizwar.state.seq': s.seq }, () => applyActionMut(s, { playerId: pid, action }), { expected: isUserError });
     } catch (e) {
       m.state = backup;
       throw e;
@@ -733,7 +770,7 @@ export class MatchManager {
     if (!pid || !m.state) return;
     const style = this.aiControls(m, pid);
     if (style) {
-      this.schedule(`ai:${m.id}`, () => this.aiStep(m, pid, style), this.opts.aiDelay ?? 500);
+      this.schedule(`ai:${m.id}`, () => this.aiStep(m, pid, style), this.opts.aiDelay ?? 500, true);
       return;
     }
     const s = m.state;
@@ -765,7 +802,7 @@ export class MatchManager {
     const seat = m.seats[Number(pid.slice(1))];
     if (m.timeouts[pid] >= MAX_TIMEOUTS && seat?.kind === 'human' && !seat.aiTakeover) {
       if (m.settings.disconnectPolicy === 'forfeit') {
-        this.apply(m, pid, { type: 'concede' });
+        this.apply(m, pid, { type: 'concede' }, 'timeout');
         return;
       }
       seat.aiTakeover = true;
@@ -779,24 +816,36 @@ export class MatchManager {
       const pend = s.pending[0];
       let action: Action;
       if (pend?.kind === 'respond') action = { type: 'respond', cardId: null };
-      else if (pend) action = chooseAction(s, pid, { style: 'tactical', seed: s.seq }) ?? listActions(s, pid)[0].action;
+      else if (pend) action = this.decide(m, pid, 'tactical', s.seq) ?? listActions(s, pid)[0].action;
       else if (timer.kind === 'response' || s.turn.number !== startTurn) break;
       else if (s.turn.phase === 'moveCast') action = { type: 'endMoveCast' };
       else action = listActions(s, pid).find((a) => a.action.type === 'draw')?.action ?? { type: 'draw', count: 0 };
-      this.apply(m, pid, action);
+      this.apply(m, pid, action, 'timeout');
       if (timer.kind === 'response') break;
     }
   }
 
+  /** The AI's choice for `pid`, timed and traced. */
+  private decide(m: Match, pid: string, style: AIStyle, seed: number) {
+    const start = performance.now();
+    const a = withSpan('wizwar.ai.decide', { [ATTR.matchId]: m.id, [ATTR.aiStyle]: style, 'wizwar.player.id': pid }, (span) => {
+      const r = chooseAction(m.state!, pid, { style, seed });
+      if (r) span.setAttribute(ATTR.actionType, r.type);
+      return r;
+    });
+    metrics().aiDecision.record(since(start), { [ATTR.aiStyle]: style });
+    return a;
+  }
+
   private aiStep(m: Match, pid: string, style: AIStyle) {
     if (m.status !== 'playing' || !m.state || this.actor(m) !== pid) return;
-    const a = chooseAction(m.state, pid, { style, seed: m.state.seq * 7919 + Number(pid.slice(1)) });
+    const a = this.decide(m, pid, style, m.state.seq * 7919 + Number(pid.slice(1)));
     try {
-      if (a) this.apply(m, pid, a);
+      if (a) this.apply(m, pid, a, 'ai');
     } catch (e) {
       // fall back to the first legal action so the game never stalls
       const acts = listActions(m.state, pid);
-      if (acts.length) this.apply(m, pid, acts[acts.length - 1].action);
+      if (acts.length) this.apply(m, pid, acts[acts.length - 1].action, 'ai');
       else throw e;
     }
   }

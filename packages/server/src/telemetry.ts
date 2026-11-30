@@ -1,15 +1,44 @@
-// Structured logs in the OpenTelemetry log data model (docs/architecture/observability.md).
-// Records go through the OTel Logs SDK: to an OTLP collector when OTEL_EXPORTER_OTLP_ENDPOINT (or
-// OTEL_EXPORTER_OTLP_LOGS_ENDPOINT) is set, otherwise as one JSON line per record on stdout.
-import { context, SeverityNumber, trace, type AnyValue, type Attributes } from '@opentelemetry/api';
-import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
+// OpenTelemetry for the server (docs/architecture/observability.md): logs, traces and metrics share one resource.
+// Logs go to an OTLP collector when OTEL_EXPORTER_OTLP_ENDPOINT (or OTEL_EXPORTER_OTLP_LOGS_ENDPOINT) is set, otherwise
+// one JSON line per record on stdout. Traces and metrics are exported only when an endpoint is set (the OTLP exporters
+// are loaded on first use, so nothing is imported without one); spans are still created so logs carry trace ids.
+import {
+  context,
+  propagation,
+  ROOT_CONTEXT,
+  SeverityNumber,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+  type AnyValue,
+  type Attributes,
+  type Context,
+  type Link,
+  type Span,
+  type TextMapGetter,
+} from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor, LoggerProvider, SimpleLogRecordProcessor, type LogRecordExporter, type ReadableLogRecord } from '@opentelemetry/sdk-logs';
-import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
+import { MeterProvider, PeriodicExportingMetricReader, type MetricReader, type PushMetricExporter } from '@opentelemetry/sdk-metrics';
+import {
+  AlwaysOffSampler,
+  AlwaysOnSampler,
+  BatchSpanProcessor,
+  ParentBasedSampler,
+  SimpleSpanProcessor,
+  TraceIdRatioBasedSampler,
+  TracerProvider,
+  type Sampler,
+  type SpanExporter,
+} from '@opentelemetry/sdk-trace';
+import { ATTR_ERROR_TYPE, ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 
-export { SeverityNumber };
+export { SeverityNumber, SpanKind };
 export type Severity = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
 const SEVERITY: Record<Severity, SeverityNumber> = { DEBUG: SeverityNumber.DEBUG, INFO: SeverityNumber.INFO, WARN: SeverityNumber.WARN, ERROR: SeverityNumber.ERROR };
+const SCOPE = 'wizwar-server';
 
 /** Attribute names outside the OTel semantic conventions use the `wizwar.` namespace. */
 export const ATTR = {
@@ -18,6 +47,10 @@ export const ATTR = {
   messageType: 'wizwar.message.type',
   limit: 'wizwar.limit',
   reason: 'wizwar.reason',
+  actionType: 'wizwar.action.type',
+  actionSource: 'wizwar.action.source',
+  aiStyle: 'wizwar.ai.style',
+  matchStatus: 'wizwar.match.status',
 } as const;
 
 /** One log record as written to the console: the OTel log data model with JSON field names. */
@@ -65,37 +98,137 @@ export class JsonLineExporter implements LogRecordExporter {
   async forceFlush() {}
 }
 
+/** An exporter whose implementation is imported on first use, so idle servers never load the OTLP code. */
+class LazyExporter<T extends { export: (items: any, done: (r: any) => void) => void; shutdown(): Promise<void>; forceFlush?(): Promise<void> }> {
+  private p: Promise<T> | null = null;
+  constructor(private load: () => Promise<T>) {}
+  private get() {
+    return (this.p ??= this.load());
+  }
+  export(items: unknown, done: (r: { code: number; error?: Error }) => void) {
+    this.get().then(
+      (e) => e.export(items, done),
+      (error) => done({ code: 1, error }),
+    );
+  }
+  async shutdown() {
+    if (this.p) await (await this.p).shutdown();
+  }
+  async forceFlush() {
+    if (this.p) await (await this.p).forceFlush?.();
+  }
+}
+
+/** The sampler named by OTEL_TRACES_SAMPLER / OTEL_TRACES_SAMPLER_ARG (default parentbased_always_on). */
+export function samplerFromEnv(env: Record<string, string | undefined>): Sampler {
+  const arg = Number(env.OTEL_TRACES_SAMPLER_ARG);
+  const ratio = Number.isFinite(arg) && arg >= 0 && arg <= 1 && env.OTEL_TRACES_SAMPLER_ARG !== '' && env.OTEL_TRACES_SAMPLER_ARG !== undefined ? arg : 1;
+  switch ((env.OTEL_TRACES_SAMPLER ?? '').trim().toLowerCase()) {
+    case 'always_on':
+      return new AlwaysOnSampler();
+    case 'always_off':
+      return new AlwaysOffSampler();
+    case 'traceidratio':
+      return new TraceIdRatioBasedSampler(ratio);
+    case 'parentbased_always_off':
+      return new ParentBasedSampler({ root: new AlwaysOffSampler() });
+    case 'parentbased_traceidratio':
+      return new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(ratio) });
+    default:
+      return new ParentBasedSampler({ root: new AlwaysOnSampler() });
+  }
+}
+
 export interface TelemetryOptions {
   version?: string;
   /** replace the console output (tests) */
   write?: (line: string) => void;
   /** env to read OTEL_* settings from (default process.env) */
   env?: Record<string, string | undefined>;
+  /** export spans here instead of OTLP (tests) */
+  spanExporter?: SpanExporter;
+  /** extra metric readers, e.g. the Prometheus reader or an in-memory one in tests */
+  metricReaders?: MetricReader[];
 }
 
-let provider: LoggerProvider | null = null;
-let otlp = false;
+let loggerProvider: LoggerProvider | null = null;
+let tracerProvider: TracerProvider | null = null;
+let meterProvider: MeterProvider | null = null;
+let serviceVersion = 'unknown';
+let contextReady = false;
+const propagator = new W3CTraceContextPropagator();
 
-/** Set up the logger provider. Called by main.ts; tests may call it with `write` to capture records. */
+/** Set up the logger, tracer and meter providers. Called by main.ts; tests may call it with `write`/`spanExporter`. */
 export function initTelemetry(opts: TelemetryOptions = {}) {
   const env = opts.env ?? process.env;
-  void provider?.shutdown();
+  void loggerProvider?.shutdown();
+  void tracerProvider?.shutdown();
+  void meterProvider?.shutdown();
+  if (!contextReady) {
+    // trace context follows async work (timers, promises), so AI moves and store writes join the message's trace
+    context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
+    propagation.setGlobalPropagator(propagator);
+    contextReady = true;
+  }
+  serviceVersion = opts.version ?? 'unknown';
   const resource = resourceFromAttributes({
-    [ATTR_SERVICE_NAME]: env.OTEL_SERVICE_NAME || 'wizwar-server',
-    [ATTR_SERVICE_VERSION]: opts.version ?? 'unknown',
+    [ATTR_SERVICE_NAME]: env.OTEL_SERVICE_NAME || SCOPE,
+    [ATTR_SERVICE_VERSION]: serviceVersion,
   });
-  otlp = !!(env.OTEL_EXPORTER_OTLP_ENDPOINT || env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT);
+  const endpoint = !!env.OTEL_EXPORTER_OTLP_ENDPOINT;
   // a test that captures output keeps the console exporter even if the environment names a collector
-  const processor = otlp && !opts.write ? new BatchLogRecordProcessor({ exporter: new OTLPLogExporter() }) : new SimpleLogRecordProcessor({ exporter: new JsonLineExporter(opts.write) });
-  if (opts.write) otlp = false;
-  provider = new LoggerProvider({ resource, processors: [processor] });
-  return { otlp, shutdown: () => provider?.shutdown() ?? Promise.resolve() };
+  const otlp = (endpoint || !!env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT) && !opts.write;
+  const logExporter = otlp ? new LazyExporter(async () => new (await import('@opentelemetry/exporter-logs-otlp-http')).OTLPLogExporter()) : new JsonLineExporter(opts.write);
+  loggerProvider = new LoggerProvider({
+    resource,
+    processors: [otlp ? new BatchLogRecordProcessor({ exporter: logExporter as LogRecordExporter }) : new SimpleLogRecordProcessor({ exporter: logExporter as LogRecordExporter })],
+  });
+
+  const tracesOtlp = (endpoint || !!env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT) && !opts.write;
+  const spanProcessors = opts.spanExporter
+    ? [new SimpleSpanProcessor({ exporter: opts.spanExporter })]
+    : tracesOtlp
+      ? [new BatchSpanProcessor({ exporter: new LazyExporter(async () => new (await import('@opentelemetry/exporter-trace-otlp-http')).OTLPTraceExporter()) as unknown as SpanExporter })]
+      : [];
+  tracerProvider = new TracerProvider({ resource, sampler: samplerFromEnv(env), spanProcessors });
+
+  const metricsOtlp = (endpoint || !!env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT) && !opts.write;
+  const readers: MetricReader[] = [...(opts.metricReaders ?? [])];
+  if (metricsOtlp)
+    readers.push(
+      new PeriodicExportingMetricReader({
+        exporter: new LazyExporter(async () => new (await import('@opentelemetry/exporter-metrics-otlp-http')).OTLPMetricExporter()) as unknown as PushMetricExporter,
+        exportIntervalMillis: Number(env.OTEL_METRIC_EXPORT_INTERVAL) || 60_000,
+      }),
+    );
+  meterProvider = new MeterProvider({ resource, readers });
+  const exporting = { logs: otlp, traces: tracesOtlp, metrics: metricsOtlp };
+  return {
+    otlp,
+    exporting,
+    shutdown: () => Promise.all([loggerProvider?.shutdown(), tracerProvider?.shutdown(), meterProvider?.shutdown()]).then(() => {}),
+  };
+}
+
+function ensure() {
+  // Under vitest nothing is written unless a test captures it.
+  if (!loggerProvider) initTelemetry({ write: process.env.VITEST ? () => {} : undefined });
 }
 
 function logger() {
-  // Under vitest nothing is written unless a test captures it.
-  if (!provider) initTelemetry({ write: process.env.VITEST ? () => {} : undefined });
-  return provider!.getLogger('wizwar-server');
+  ensure();
+  return loggerProvider!.getLogger(SCOPE);
+}
+
+/** The current meter provider (instruments in metrics.ts are recreated when it changes). */
+export function getMeterProvider() {
+  ensure();
+  return meterProvider!;
+}
+
+export function tracer() {
+  ensure();
+  return tracerProvider!.getTracer(SCOPE, serviceVersion);
 }
 
 /** Emit a log record. `attributes` use semantic-convention names (or `wizwar.*`); never tokens. */
@@ -110,12 +243,80 @@ export function log(severity: Severity, body: string, attributes: Attributes = {
   });
 }
 
+const securityHooks = new Set<(name: string, attributes: Attributes) => void>();
+/** Observe security events (metrics count rate-limit hits this way). */
+export function onSecurityEvent(f: (name: string, attributes: Attributes) => void) {
+  securityHooks.add(f);
+  return () => securityHooks.delete(f);
+}
+
 /** Security events (auth failures, rate limits, rejected input, connection closures): `wizwar.security.<name>`. */
 export function securityEvent(name: string, attributes: Attributes = {}, severity: Severity = 'WARN') {
   log(severity, `security: ${name}`, attributes, `wizwar.security.${name}`);
+  for (const f of securityHooks) f(name, attributes);
 }
 
 export function flushTelemetry() {
-  return provider?.forceFlush() ?? Promise.resolve();
+  return Promise.all([loggerProvider?.forceFlush(), tracerProvider?.forceFlush(), meterProvider?.forceFlush()]).then(() => {});
 }
 
+// --- traces --------------------------------------------------------------------
+
+const getter: TextMapGetter<Record<string, unknown>> = {
+  keys: (c) => Object.keys(c),
+  get: (c, k) => {
+    const v = c[k];
+    return typeof v === 'string' && v.length <= 512 ? v : undefined;
+  },
+};
+
+/**
+ * The parent context named by a W3C `traceparent` (and optional `tracestate`) in a carrier: HTTP headers or the
+ * WebSocket message envelope. Missing or malformed values give the root context.
+ */
+export function extractContext(carrier: Record<string, unknown> | undefined | null): Context {
+  if (!carrier || typeof carrier !== 'object') return ROOT_CONTEXT;
+  return propagator.extract(ROOT_CONTEXT, { traceparent: carrier.traceparent, tracestate: carrier.tracestate }, getter);
+}
+
+export interface SpanOptions {
+  kind?: SpanKind;
+  /** parent context (default: the active one) */
+  parent?: Context;
+  links?: Link[];
+  /** errors that are the caller's fault (rule errors, bad input): recorded as error.type but not as span errors */
+  expected?: (e: unknown) => boolean;
+}
+
+/** Run `fn` in a span that is active for its duration (and for any async work it starts). */
+export function withSpan<T>(name: string, attributes: Attributes, fn: (span: Span) => T, opts: SpanOptions = {}): T {
+  const span = tracer().startSpan(name, { kind: opts.kind ?? SpanKind.INTERNAL, attributes, links: opts.links }, opts.parent ?? context.active());
+  return context.with(trace.setSpan(opts.parent ?? context.active(), span), () => {
+    try {
+      const r = fn(span);
+      span.end();
+      return r;
+    } catch (e) {
+      failSpan(span, e, opts.expected?.(e) ?? false);
+      span.end();
+      throw e;
+    }
+  });
+}
+
+/** error.type for an exception: its class name (e.g. RuleError), else its `name`. */
+export function errorType(e: unknown): string {
+  const err = e as Error | undefined;
+  const name = err?.name && err.name !== 'Error' ? err.name : err?.constructor?.name;
+  return name && name !== 'Object' ? name : 'Error';
+}
+
+/** Mark a span as failed by `e` (or, for expected errors, just note the error type). */
+export function failSpan(span: Span, e: unknown, expected = false) {
+  const err = e as Error;
+  const type = errorType(e);
+  span.setAttribute(ATTR_ERROR_TYPE, type);
+  if (expected) return;
+  span.recordException({ name: type, message: String(err?.message ?? e) });
+  span.setStatus({ code: SpanStatusCode.ERROR, message: String(err?.message ?? e).slice(0, 200) });
+}

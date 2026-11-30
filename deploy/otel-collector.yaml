@@ -1,6 +1,7 @@
-# Minimal OpenTelemetry Collector config for the optional `otel` compose profile.
-# Receives OTLP/HTTP from the game server and prints records to the collector's log.
-# Replace or add exporters (otlphttp to a vendor, loki, ...) to keep the data.
+# OpenTelemetry Collector for the optional `otel` compose profile (docs/architecture/observability.md).
+# Receives OTLP/HTTP from the game server (its own signals plus relayed browser telemetry) and sends
+# traces to Tempo, metrics to Prometheus (its OTLP receiver) and logs to the collector's log (debug).
+# Replace or add exporters (otlphttp to a vendor, Loki, ...) to keep the logs.
 receivers:
   otlp:
     protocols:
@@ -9,14 +10,33 @@ receivers:
 
 processors:
   batch: {}
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
 
 exporters:
   debug:
     verbosity: basic
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  otlphttp/prometheus:
+    endpoint: http://prometheus:9090/api/v1/otlp
+    tls:
+      insecure: true
 
 service:
   pipelines:
     logs:
       receivers: [otlp]
-      processors: [batch]
+      processors: [memory_limiter, batch]
       exporters: [debug]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/prometheus]

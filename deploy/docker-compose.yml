@@ -19,6 +19,13 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-wizwar-server}
+      # parentbased_always_on by default; e.g. parentbased_traceidratio with OTEL_TRACES_SAMPLER_ARG=0.1
+      OTEL_TRACES_SAMPLER: ${OTEL_TRACES_SAMPLER:-}
+      OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-}
+      # PROMETHEUS_METRICS=1 serves /metrics to direct scrapes (not via Caddy); CLIENT_TELEMETRY=0 drops browser telemetry
+      PROMETHEUS_METRICS: ${PROMETHEUS_METRICS:-}
+      PROMETHEUS_METRICS_TOKEN: ${PROMETHEUS_METRICS_TOKEN:-}
+      CLIENT_TELEMETRY: ${CLIENT_TELEMETRY:-}
     volumes:
       - wizwar-data:/data
     expose:
@@ -40,7 +47,8 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
-  # Optional: docker compose --profile otel up -d (see deploy/otel-collector.yaml)
+  # Optional: docker compose --profile otel up -d (see deploy/otel-collector.yaml and deploy/observability/).
+  # Collector -> Tempo (traces) and Prometheus (metrics), Grafana on 127.0.0.1:3300 (reach it with an SSH tunnel).
   otel-collector:
     image: otel/opentelemetry-collector:0.115.1
     profiles: ['otel']
@@ -50,8 +58,59 @@ services:
       - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
     expose:
       - '4318'
+    depends_on:
+      - tempo
+      - prometheus
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    profiles: ['otel']
+    restart: unless-stopped
+    command: ['-config.file=/etc/tempo.yaml']
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    expose:
+      - '3200'
+      - '4317'
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: ['otel']
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=${METRICS_RETENTION:-30d}
+      - --web.enable-otlp-receiver
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    expose:
+      - '9090'
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: ['otel']
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - tempo
+    environment:
+      GF_SERVER_HTTP_PORT: '3300'
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - '127.0.0.1:3300:3300'
 
 volumes:
+  tempo-data:
+  prometheus-data:
+  grafana-data:
   wizwar-data:
   caddy-data:
   caddy-config:

@@ -8,10 +8,15 @@
 | Health: `GET /api/health` → `{ok, version}`; Docker `HEALTHCHECK` uses it | `server.ts`, `Dockerfile` |
 | Version: `GET /api/version` → server and served client versions; the client shows when a newer build is out | `server.ts`, `client/src/version.ts` |
 | Client error reports: `POST /api/client-errors` (rate limited, scrubbed) | `client/src/errorReporting.tsx`, `server/src/clientErrors.ts` |
+| Traces: spans for WebSocket messages, match actions, engine apply, AI decisions, timers, store reads/writes, HTTP requests; W3C trace context from the message envelope | `server/src/telemetry.ts`, `server.ts`, `match.ts` |
+| Metrics: sockets, guests, matches, actions, latencies, AI time, errors, reconnects, rate limits, client reports, runtime; OTLP and optional Prometheus `/metrics` | `server/src/metrics.ts` |
+| Client telemetry relay: `POST /api/telemetry/v1/{traces,metrics,logs}` (OTLP/JSON, scrubbed, forwarded to the collector) | `server/src/telemetryRelay.ts` |
+| Collector stack (`--profile otel`): OTel Collector → Tempo + Prometheus → Grafana with a starter dashboard | `deploy/docker-compose.yml`, `deploy/otel-collector.yaml`, `deploy/observability/` |
 | Match records (config, seed, every action) and replays | `DATA_DIR/matches/*.json`, `/api/matches/:id/replay` |
 | Performance and soak scripts (manual or CI): 3D camera smoothness, 3D perf, top-down timing, latency, soak | `packages/client/e2e/*.mjs`, `tools/latency.ts`, `tools/soak.ts`, `tools/ci-timings.mjs` |
 
-There are no metrics, traces or analytics yet.
+The browser half (client spans, metrics and logs sent through the relay) is still to do (wiz-war-hml, wiz-war-ydz);
+gameplay analytics (wiz-war-zkq) are not started.
 
 ## Logs (OpenTelemetry)
 
@@ -35,8 +40,8 @@ Each record follows the [log data model](https://opentelemetry.io/docs/specs/ote
  "resource":{"service.name":"wizwar-server","service.version":"1.2.3"},"scope":{"name":"wizwar-server"}}
 ```
 
-`trace_id`, `span_id` and `trace_flags` are added when a span is active (none today; they appear once tracing is
-added). Attributes use semantic conventions where one exists (`client.address`, `url.path`, `error.type`,
+`trace_id`, `span_id` and `trace_flags` are added when a span is active, i.e. for every record written while a
+WebSocket message, HTTP request or timer is handled (see [Traces](#traces)). Attributes use semantic conventions where one exists (`client.address`, `url.path`, `error.type`,
 `exception.type`, `exception.message`, `exception.stacktrace`, `service.*`, `server.port`, `file.path`) and the
 `wizwar.` namespace otherwise (`wizwar.guest.id`, `wizwar.match.id`, `wizwar.message.type`, `wizwar.limit`,
 `wizwar.reason`). Tokens are never logged.
@@ -45,14 +50,18 @@ added). Attributes use semantic conventions where one exists (`client.address`, 
 
 | Variable | Effect |
 |---|---|
-| `OTEL_EXPORTER_OTLP_ENDPOINT` (or `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`) | Export over OTLP/HTTP (e.g. `http://otel-collector:4318`) instead of stdout |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` (or `OTEL_EXPORTER_OTLP_{LOGS,TRACES,METRICS}_ENDPOINT`) | Export over OTLP/HTTP (e.g. `http://otel-collector:4318`): logs instead of stdout, plus traces and metrics (not exported without it). The OTLP exporters are only loaded when set |
+| `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | `always_on`, `always_off`, `traceidratio`, `parentbased_always_on` (default), `parentbased_always_off`, `parentbased_traceidratio`; the ratio (0..1, default 1) |
+| `OTEL_METRIC_EXPORT_INTERVAL` | Metric export interval, ms (default 60000) |
+| `PROMETHEUS_METRICS=1`, `PROMETHEUS_METRICS_TOKEN` | Serve `GET /metrics` in the Prometheus text format (see [Metrics](#metrics)) |
+| `CLIENT_TELEMETRY=0` | Drop browser telemetry at the relay instead of forwarding it |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Auth headers for a hosted backend, e.g. `api-key=...` |
 | `OTEL_SERVICE_NAME` | Overrides `service.name` (default `wizwar-server`); `service.version` is the build version |
 | `OTEL_BLRP_*` | Batch processor tuning (standard SDK variables) |
 
-`deploy/docker-compose.yml` has an optional collector: set `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`
-and run with `--profile otel`; `deploy/otel-collector.yaml` receives OTLP and prints to the collector's log (replace
-the `debug` exporter with your backend's). Locally: `docker run -p 4318:4318 otel/opentelemetry-collector` and
+`deploy/docker-compose.yml` has an optional stack: set `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`
+and run with `--profile otel` (see [Collector stack](#collector-stack)); logs go to the collector's log (replace the
+`debug` exporter with your backend's). Locally: `docker run -p 4318:4318 otel/opentelemetry-collector` and
 `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 npm start`. Records are flushed on SIGTERM/SIGINT.
 
 ### Security events
@@ -77,18 +86,117 @@ and query strings, and logs `wizwar.client.error` (ERROR) with `exception.type`,
 `exception.stacktrace`, `url.path`, `wizwar.client.error.kind`, `wizwar.client.version` and
 `wizwar.client.component_stack`. No names, tokens, IPs or user agents are recorded for client errors.
 
-### Metrics and analytics later
+## Traces
 
-- **Metrics** (`wiz-war-ydz`): add `@opentelemetry/sdk-metrics` and `exporter-metrics-otlp-http` beside the logger
-  provider in `telemetry.ts` (same resource), with a `PeriodicExportingMetricReader`; the same collector then sends
-  them to Prometheus (or a `/metrics` endpoint via the Prometheus exporter). Use semantic-convention names where they
-  exist, e.g. `nodejs.eventloop.delay.*`, `process.memory.usage`, plus `wizwar.*` instruments (open sockets, matches
-  by status, action latency histogram, AI decision time by style).
+`telemetry.ts` sets up a `TracerProvider` (`@opentelemetry/sdk-trace`, same resource as the logs) with an
+`AsyncLocalStorageContextManager`, so the active span follows timers and promises, and logs pick up its ids. Spans
+are created even when nothing is exported (logs still correlate); with an OTLP endpoint a `BatchSpanProcessor` sends
+them through the lazily loaded `exporter-trace-otlp-http`. Use `withSpan(name, attributes, fn, opts)`.
+
+| Span | Kind | Where | Main attributes |
+|---|---|---|---|
+| `ws <type>` (one per message type: `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`, `rename`, `look`, `lang`, else `unknown`) | SERVER | `server.ts` | `network.protocol.name=websocket`, `wizwar.message.type`, `client.address`, `wizwar.guest.id`, `wizwar.match.id`, `error.type` |
+| `<METHOD> <http.route>` | SERVER | `server.ts` | `http.request.method`, `http.route`, `url.path`, `http.response.status_code` |
+| `wizwar.match.action` | INTERNAL | `MatchManager.apply` (apply, persist, broadcast views) | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` (`human`, `ai`, `timeout`, `system`), `wizwar.player.id` |
+| `wizwar.engine.apply` | INTERNAL | around `applyActionMut` | `wizwar.action.type`, `wizwar.state.seq` |
+| `wizwar.ai.decide` | INTERNAL | around `chooseAction` | `wizwar.ai.style`, `wizwar.action.type` |
+| `wizwar.timer <ai\|timer\|dc>` | INTERNAL | AI moves, turn/response timeouts, disconnect timeouts | `wizwar.timer.kind`, `wizwar.match.id` |
+| `wizwar.store <saveMatch\|saveGuests\|load>` | INTERNAL | store reads and writes | `db.system.name=wizwar.json_files`, `db.operation.name`, `db.collection.name` |
+
+Rule and validation errors (the player's mistake) set `error.type` (the exception class, e.g. `RuleError`) without
+marking the span as failed; unexpected exceptions and HTTP 5xx record an exception event and an ERROR status.
+
+An AI move scheduled by a player's message continues that message's trace, so one trace covers *click → action →
+AI reply*. Timers scheduled from a timer (AI answering AI) and timeouts start a new trace with a span link to the one
+that scheduled them, so traces don't grow without bound.
+
+### Trace context in the WebSocket envelope
+
+WebSocket messages carry no headers, so the client puts W3C Trace Context in the message envelope
+(`ClientMessage` in `server/src/server.ts`):
+
+```json
+{"t":"action","matchId":"…","action":{"type":"draw","count":1},
+ "traceparent":"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01","tracestate":"vendor=value"}
+```
+
+Both fields are optional; malformed or overlong values are ignored (the span becomes a root). HTTP requests use the
+standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPLER`: with the default
+`parentbased_always_on` a client's sampled flag is honoured.
+
+## Metrics
+
+`telemetry.ts` adds a `MeterProvider` (same resource) with a `PeriodicExportingMetricReader` over the lazily loaded
+`exporter-metrics-otlp-http` when an endpoint is set. Instruments live in `metrics.ts`:
+
+| Instrument | Type | Unit | Attributes |
+|---|---|---|---|
+| `wizwar.websocket.open` | observable up-down counter | `{connection}` | |
+| `wizwar.guests.online` | observable up-down counter | `{guest}` | |
+| `wizwar.matches` | observable up-down counter | `{match}` | `wizwar.match.status` (`lobby`, `playing`, `finished`) |
+| `wizwar.actions` | counter | `{action}` | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` |
+| `wizwar.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.action.source` (apply + persist + `viewFor`/`listActions` per recipient) |
+| `wizwar.message.duration` | histogram | s | `wizwar.message.type` |
+| `wizwar.ai.decision.duration` | histogram | s | `wizwar.ai.style` |
+| `wizwar.errors` | counter | `{error}` | `error.type` (unhandled errors in message or HTTP handling) |
+| `wizwar.reconnects` | counter | `{connection}` | sign-ins with a known token |
+| `wizwar.rate_limit.hits` | counter | `{request}` | `wizwar.limit` (every `rate_limited` security event) |
+| `wizwar.client.errors` | counter | `{report}` | `wizwar.client.error.kind` |
+| `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
+| `http.server.request.duration` | histogram | s | `http.request.method`, `http.route`, `http.response.status_code` |
+| `nodejs.eventloop.delay.{p50,p99,max}`, `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
+
+`wizwar.actions` carries the match id, which has unbounded cardinality in Prometheus; drop it in the collector if
+the series count matters.
+
+**Prometheus endpoint.** `PROMETHEUS_METRICS=1` adds a pull reader and serves `GET /metrics` (text format 0.0.4;
+dots become underscores, `s` adds `_seconds`, `By` `_bytes`, counters `_total`). It is refused (404) for requests
+that came through the reverse proxy (`X-Forwarded-For`/`Forwarded`), so only scrapes inside the compose network
+work; set `PROMETHEUS_METRICS_TOKEN` to require `Authorization: Bearer <token>` instead. Use either this or OTLP
+into Prometheus, not both.
+
+## Client telemetry relay
+
+The browser cannot reach the collector (it is never exposed), so it posts OTLP/JSON to the server, which forwards it:
+
+```mermaid
+flowchart LR
+  browser[Browser OTel SDK] -- POST /api/telemetry/v1/traces, metrics, logs<br/>OTLP/JSON, same origin --> relay[telemetryRelay.ts<br/>limits, scrub, service.name=wizwar-client]
+  relay -- OTEL_EXPORTER_OTLP_ENDPOINT/v1/signal --> col[OTel Collector]
+  relay -- no endpoint, CLIENT_TELEMETRY=0 or opt-out --> drop[200, dropped]
+```
+
+- Same origin only (as for WebSockets), `Content-Type: application/json` (415 otherwise), at most 64 KiB (413) and
+  16 resources per batch, 30 batches per minute per address and 1200 in total (429, `rate_limited` with
+  `wizwar.limit=client_telemetry`); malformed bodies get 400 and an `input_rejected` event.
+- **Opt-out:** requests with `Sec-GPC: 1`, `DNT: 1` or `X-Wizwar-Telemetry: off` are answered 200 and dropped. The
+  client should also not send anything when the player has opted out.
+- **Scrubbing:** attributes named `client.*`, `user.*`, `enduser.*`, `session.*`, `user_agent.*`,
+  `http.{request,response}.header.*`, `network.{peer,local}.*`, `host.*`, `geo.*`, `url.query`, `wizwar.guest.*`,
+  `browser.language(s)` or containing `token` are removed at every level (resource, scope, span, event, link, log,
+  data point); all remaining strings, span/event names, log bodies and status messages are scrubbed of UUIDs, guest
+  ids, e-mail addresses and query strings. `service.name` is forced to `wizwar-client`.
+- Forwarding uses `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT` or `OTEL_EXPORTER_OTLP_ENDPOINT` + `/v1/<signal>` and
+  `OTEL_EXPORTER_OTLP_HEADERS`; it is fire-and-forget (the client gets 200 once the batch is accepted).
+
+## Collector stack
+
+`docker compose --profile otel up -d` (with `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`) starts:
+
+| Service | Config | Role |
+|---|---|---|
+| `otel-collector` | `deploy/otel-collector.yaml` | OTLP/HTTP in; traces → Tempo (OTLP gRPC), metrics → Prometheus (`/api/v1/otlp`), logs → `debug` |
+| `tempo` | `deploy/observability/tempo.yaml` | Trace store, 7-day retention, local disk |
+| `prometheus` | `deploy/observability/prometheus.yaml` | Metrics store with `--web.enable-otlp-receiver`, `METRICS_RETENTION` (default 30d); an optional direct scrape job is commented out |
+| `grafana` | `deploy/observability/grafana/` | Provisioned Prometheus and Tempo data sources and the **Wiz-War overview** dashboard (`dashboards/wizwar-overview.json`); listens on `127.0.0.1:3300` only, reach it with `ssh -L 3300:localhost:3300`; **always set `GRAFANA_ADMIN_PASSWORD` before starting the profile**: if it is empty Grafana keeps its default admin login |
+
+None of these ports are published to the internet; Caddy only proxies the game server.
+
+### Analytics later
+
 - **Analytics** (`wiz-war-zkq`): stays an offline job over stored match records. If live gameplay events are wanted,
   emit them as OTel events (`eventName: wizwar.game.*`, aggregates-friendly attributes, no guest ids) through the same
   logger, and route them to a separate pipeline in the collector.
-- **Traces**: adding `@opentelemetry/sdk-trace-node` and spans around message handling fills in `trace_id`/`span_id`
-  on log records automatically (they are read from the active context).
 
 ## Proposal
 
@@ -96,14 +204,16 @@ and query strings, and logs `wizwar.client.error` (ERROR) with `exception.type`,
 flowchart LR
   server[Node server] -- OTel logs: OTLP or JSON lines --> collector[OTel Collector]
   server -- OTLP metrics --> collector --> prom[Prometheus] --> graf[Grafana<br/>dashboards, alerts]
+  server -- OTLP traces --> collector --> tempo[Tempo] --> graf
   client[Browser] -- POST /api/client-errors<br/>rate limited --> server
+  client -- OTLP/JSON via /api/telemetry relay --> server
   store[(match records)] -- offline job --> stats[gameplay stats<br/>aggregates only]
 ```
 
 1. **Structured logs** (`wiz-war-5uj`, done — see [Logs](#logs-opentelemetry); match lifecycle events are still to add): one JSON line per event with `level`, `event`, `matchId`, `guestId`
    (never tokens), duration. Events: connect/disconnect, auth (new vs returning), match create/start/finish,
    rule errors (rate only), rate-limit closes, AI takeovers, timeouts.
-2. **Metrics** (`wiz-war-ydz`): open WebSockets, matches by status, guests online, actions/s, action handling
+2. **Metrics** (`wiz-war-ydz`, server half done — see [Metrics](#metrics)): open WebSockets, matches by status, guests online, actions/s, action handling
    latency (`apply` incl. `viewFor` + `listActions` per recipient), AI decision time per style, timeouts, AI
    takeovers, reconnects, errors by type, event-loop lag, heap.
 3. **Client error reporting** (`wiz-war-lmu`, done except WebGL context loss and frame-rate samples): `window.onerror` / unhandled rejections and WebGL context loss,

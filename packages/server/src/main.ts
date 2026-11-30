@@ -3,8 +3,11 @@ import { REPO_ROOT, startServer } from './server.js';
 import { FileStore } from './store.js';
 import { getVersion } from '../../../scripts/version.mjs';
 import { initTelemetry, log } from './telemetry.js';
+import { PrometheusReader } from './metrics.js';
 
-const telemetry = initTelemetry({ version: getVersion() });
+// PROMETHEUS_METRICS=1 serves GET /metrics (Prometheus text format) beside any OTLP metrics export.
+const prometheus = process.env.PROMETHEUS_METRICS === '1' ? new PrometheusReader() : undefined;
+const telemetry = initTelemetry({ version: getVersion(), metricReaders: prometheus ? [prometheus] : [] });
 
 const dataDir = process.env.DATA_DIR ?? join(REPO_ROOT, 'var');
 const store = process.env.PERSIST === '0' ? undefined : new FileStore(dataDir, Number(process.env.RETENTION_DAYS ?? 30));
@@ -18,12 +21,14 @@ const limits = {
   ...(process.env.AI_MATCHES_PER_GUEST ? { aiMatchesPerGuest: Number(process.env.AI_MATCHES_PER_GUEST) } : {}),
   ...(process.env.AI_MATCHES_PER_IP ? { aiMatchesPerIp: Number(process.env.AI_MATCHES_PER_IP) } : {}),
 };
-const { port, manager, version } = await startServer(undefined, { store, limits });
+const { port, manager, version } = await startServer(undefined, { store, limits, prometheus });
 const restored = [...manager.matches.values()].filter((m) => m.status === 'playing').length;
 log('INFO', `Wiz-War server ${version} listening on http://localhost:${port}${store ? ` (data: ${dataDir}, ${restored} match(es) restored)` : ' (no persistence)'}`, {
   'server.port': port,
   'wizwar.matches.restored': restored,
   'wizwar.telemetry.exporter': telemetry.otlp ? 'otlp' : 'console',
+  'wizwar.telemetry.traces': telemetry.exporting.traces ? 'otlp' : 'none',
+  'wizwar.telemetry.metrics': [telemetry.exporting.metrics ? 'otlp' : '', prometheus ? 'prometheus' : ''].filter(Boolean).join(',') || 'none',
 });
 for (const sig of ['SIGTERM', 'SIGINT'] as const)
   process.once(sig, () => {

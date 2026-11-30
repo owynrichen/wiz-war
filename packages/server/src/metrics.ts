@@ -1,0 +1,145 @@
+// Metric instruments (docs/architecture/observability.md#metrics). Semantic-convention names where they exist,
+// `wizwar.*` otherwise. Instruments are recreated whenever initTelemetry installs a new meter provider.
+import { monitorEventLoopDelay } from 'node:perf_hooks';
+import type { Attributes, Counter, Histogram, MeterProvider } from '@opentelemetry/api';
+import { AggregationTemporality, DataPointType, MetricReader, type HistogramMetricData, type MetricData } from '@opentelemetry/sdk-metrics';
+import { ATTR, getMeterProvider, onSecurityEvent } from './telemetry.js';
+
+/** A snapshot of live server state, read when metrics are collected. */
+export interface ServerGauges {
+  openSockets: number;
+  guestsOnline: number;
+  matchesByStatus: Record<string, number>;
+}
+
+const observers = new Set<() => ServerGauges>();
+/** Report a server's live state on the gauges; returns the unregister function. */
+export function observeServer(f: () => ServerGauges) {
+  observers.add(f);
+  return () => observers.delete(f);
+}
+
+// seconds buckets for in-process work (sub-millisecond to a few seconds)
+const DURATION_BUCKETS = [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
+
+export interface Instruments {
+  actions: Counter;
+  actionDuration: Histogram;
+  messageDuration: Histogram;
+  aiDecision: Histogram;
+  errors: Counter;
+  reconnects: Counter;
+  rateLimitHits: Counter;
+  clientErrors: Counter;
+  clientTelemetry: Counter;
+  httpDuration: Histogram;
+}
+
+let eventLoop: ReturnType<typeof monitorEventLoopDelay> | null = null;
+
+function create(provider: MeterProvider): Instruments {
+  const meter = provider.getMeter('wizwar-server');
+  const sum = (pick: (g: ServerGauges) => number) => [...observers].reduce((n, f) => n + pick(f()), 0);
+  meter.createObservableUpDownCounter('wizwar.websocket.open', { description: 'Open WebSocket connections', unit: '{connection}' }).addCallback((r) => r.observe(sum((g) => g.openSockets)));
+  meter.createObservableUpDownCounter('wizwar.guests.online', { description: 'Guests with at least one open connection', unit: '{guest}' }).addCallback((r) => r.observe(sum((g) => g.guestsOnline)));
+  meter.createObservableUpDownCounter('wizwar.matches', { description: 'Matches held by the server, by status', unit: '{match}' }).addCallback((r) => {
+    const by: Record<string, number> = { lobby: 0, playing: 0, finished: 0 };
+    for (const f of observers) for (const [k, v] of Object.entries(f().matchesByStatus)) by[k] = (by[k] ?? 0) + v;
+    for (const [status, n] of Object.entries(by)) r.observe(n, { [ATTR.matchStatus]: status });
+  });
+  if (!eventLoop) {
+    eventLoop = monitorEventLoopDelay({ resolution: 20 });
+    eventLoop.enable();
+  }
+  const el = eventLoop;
+  const gauge = (name: string, description: string, read: () => number, unit = 's') => meter.createObservableGauge(name, { description, unit }).addCallback((r) => r.observe(read()));
+  gauge('nodejs.eventloop.delay.p50', 'Event loop delay, 50th percentile', () => el.percentile(50) / 1e9);
+  gauge('nodejs.eventloop.delay.p99', 'Event loop delay, 99th percentile', () => el.percentile(99) / 1e9);
+  gauge('nodejs.eventloop.delay.max', 'Event loop delay, maximum', () => el.max / 1e9);
+  gauge('process.memory.usage', 'Resident set size', () => process.memoryUsage().rss, 'By');
+  gauge('v8js.memory.heap.used', 'V8 heap in use', () => process.memoryUsage().heapUsed, 'By');
+  const hist = (name: string, description: string) => meter.createHistogram(name, { description, unit: 's', advice: { explicitBucketBoundaries: DURATION_BUCKETS } });
+  return {
+    actions: meter.createCounter('wizwar.actions', { description: 'Game actions applied', unit: '{action}' }),
+    actionDuration: hist('wizwar.action.duration', 'Time to apply an action, persist it and send every recipient its view'),
+    messageDuration: hist('wizwar.message.duration', 'Time to handle one WebSocket message, by type'),
+    aiDecision: hist('wizwar.ai.decision.duration', 'Time for the AI to choose an action, by style'),
+    errors: meter.createCounter('wizwar.errors', { description: 'Unhandled server errors, by error.type', unit: '{error}' }),
+    reconnects: meter.createCounter('wizwar.reconnects', { description: 'Sign-ins with an existing token (returning or reconnecting guests)', unit: '{connection}' }),
+    rateLimitHits: meter.createCounter('wizwar.rate_limit.hits', { description: 'Requests refused by an abuse limit, by wizwar.limit', unit: '{request}' }),
+    clientErrors: meter.createCounter('wizwar.client.errors', { description: 'Client error reports accepted', unit: '{report}' }),
+    clientTelemetry: meter.createCounter('wizwar.client.telemetry', { description: 'Client OTLP batches through the relay, by signal and outcome', unit: '{batch}' }),
+    httpDuration: meter.createHistogram('http.server.request.duration', {
+      description: 'Duration of HTTP server requests',
+      unit: 's',
+      advice: { explicitBucketBoundaries: [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10] },
+    }),
+  };
+}
+
+let cache: { provider: MeterProvider; inst: Instruments } | null = null;
+/** The instruments on the current meter provider. */
+export function metrics(): Instruments {
+  const provider = getMeterProvider();
+  if (cache?.provider !== provider) cache = { provider, inst: create(provider) };
+  return cache.inst;
+}
+
+onSecurityEvent((name, a) => {
+  if (name === 'rate_limited') metrics().rateLimitHits.add(1, { [ATTR.limit]: String(a[ATTR.limit] ?? 'unknown') });
+});
+
+/** Seconds since `start` (a performance.now() value). */
+export const since = (start: number) => (performance.now() - start) / 1000;
+
+// --- Prometheus ------------------------------------------------------------------
+
+/** A pull reader for the optional /metrics endpoint (PROMETHEUS_METRICS=1). */
+export class PrometheusReader extends MetricReader {
+  constructor() {
+    super({ aggregationTemporalitySelector: () => AggregationTemporality.CUMULATIVE });
+  }
+  protected async onShutdown() {}
+  protected async onForceFlush() {}
+  /** The current metrics in the Prometheus text exposition format. */
+  async text() {
+    const { resourceMetrics } = await this.collect();
+    return toPrometheus(resourceMetrics.scopeMetrics.flatMap((s) => s.metrics));
+  }
+}
+
+const UNIT_SUFFIX: Record<string, string> = { s: '_seconds', By: '_bytes' };
+const promName = (d: MetricData['descriptor']) => d.name.replace(/[^a-zA-Z0-9_:]/g, '_') + (UNIT_SUFFIX[d.unit] ?? '');
+const esc = (v: unknown) => String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/"/g, '\\"');
+const labels = (a: Attributes, extra: Record<string, string> = {}) => {
+  const all = { ...Object.fromEntries(Object.entries(a).map(([k, v]) => [k.replace(/[^a-zA-Z0-9_]/g, '_'), v])), ...extra };
+  const parts = Object.entries(all).map(([k, v]) => `${k}="${esc(v)}"`);
+  return parts.length ? `{${parts.join(',')}}` : '';
+};
+
+/** Render metric data in the Prometheus text format (counters get `_total`, units a suffix). */
+export function toPrometheus(list: MetricData[]): string {
+  const out: string[] = [];
+  for (const md of list) {
+    let name = promName(md.descriptor);
+    const counter = md.dataPointType === DataPointType.SUM && md.isMonotonic;
+    if (counter) name += '_total';
+    const type = md.dataPointType === DataPointType.HISTOGRAM ? 'histogram' : counter ? 'counter' : 'gauge';
+    if (md.descriptor.description) out.push(`# HELP ${name} ${md.descriptor.description.replace(/\n/g, ' ')}`);
+    out.push(`# TYPE ${name} ${type}`);
+    if (md.dataPointType === DataPointType.HISTOGRAM) {
+      for (const dp of (md as HistogramMetricData).dataPoints) {
+        const { boundaries, counts } = dp.value.buckets;
+        let acc = 0;
+        boundaries.forEach((b, i) => {
+          acc += counts[i];
+          out.push(`${name}_bucket${labels(dp.attributes, { le: String(b) })} ${acc}`);
+        });
+        out.push(`${name}_bucket${labels(dp.attributes, { le: '+Inf' })} ${dp.value.count}`);
+        out.push(`${name}_sum${labels(dp.attributes)} ${dp.value.sum ?? 0}`);
+        out.push(`${name}_count${labels(dp.attributes)} ${dp.value.count}`);
+      }
+    } else for (const dp of md.dataPoints as { attributes: Attributes; value: number }[]) out.push(`${name}${labels(dp.attributes)} ${dp.value}`);
+  }
+  return out.join('\n') + '\n';
+}
