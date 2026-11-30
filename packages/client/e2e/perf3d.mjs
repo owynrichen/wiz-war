@@ -1,7 +1,7 @@
 // 3D board frame-time profile (wiz-war-8ew.42): a 4-player AI match in 3D at phone, tablet and desktop sizes,
 // with the CPU throttled, reporting requestAnimationFrame deltas (median/p95) while idle on your turn and while
 // the AIs play (moves, hits, effects), plus draw calls, triangles and lights from renderer.info (?perf).
-// Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4)
+// Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4  FOCUS=spotlight|vignette|off)
 import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
@@ -49,7 +49,7 @@ for (const name of pick) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`${base}/?view=3d&debug3d&perf`);
+  await page.goto(`${base}/?view=3d&debug3d&perf${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}`);
   await page.getByLabel('Players').selectOption('4');
   await page.getByLabel('Fill empty seats with').selectOption('competitive');
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');

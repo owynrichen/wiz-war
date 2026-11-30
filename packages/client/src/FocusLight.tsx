@@ -1,0 +1,71 @@
+// Focus on the play area (wiz-war-8ew.50, prototype): beyond the board, play areas, life dials and card piles the
+// table and its props either fall off into darkness under a soft pool of warm light (spotlight) or fade out to the
+// scene background (vignette). No extra lights: every lit/basic material in the scene gets a world-position
+// rounded-rectangle falloff injected with onBeforeCompile, sharing one set of uniforms, so switching mode is free.
+// ?focus=spotlight|vignette|off picks the mode; low quality starts off unless the URL asks for one.
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useState } from 'react';
+import * as THREE from 'three';
+import type { GameView } from '@wizwar/engine';
+import { tablePoints } from './cameraFraming';
+import { patch, uniforms } from './focusShader';
+import { t } from './i18n';
+
+export type FocusMode = 'off' | 'spotlight' | 'vignette';
+export const FOCUS_MODES: FocusMode[] = ['off', 'spotlight', 'vignette'];
+const MODE_ID: Record<FocusMode, number> = { off: 0, spotlight: 1, vignette: 2 };
+
+const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('focus') : null;
+const asked = FOCUS_MODES.includes(param as FocusMode) ? (param as FocusMode) : null;
+
+/** The starting mode: the URL's, else off (prototype: low quality and the default stay off until settings pick one). */
+export const initialFocus = (): FocusMode => asked ?? 'off';
+
+/** Hand size the bounds allow for, so the focus doesn't creep each time a card is played. */
+const ROOM_CARDS = 6;
+
+/** The play-area rectangle on the table (x/z centre and half size) from the camera framing points. */
+export function focusRect(view: Pick<GameView, 'board' | 'players'>) {
+  const players = view.players.map((p) => ({ id: p.id, home: view.board.homes[p.id] ?? null, pos: null, cards: ROOM_CARDS }));
+  const pts = tablePoints(view.board, players);
+  const xs = pts.map((p) => p[0]);
+  const zs = pts.map((p) => p[2]);
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 };
+}
+
+/** Applies the focus falloff to the whole scene; render inside the Canvas. */
+export function FocusLight({ view, mode }: { view: Pick<GameView, 'board' | 'players'>; mode: FocusMode }) {
+  const scene = useThree((s) => s.scene);
+  const rect = useMemo(() => focusRect(view), [view.board, view.players.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    uniforms.uFocusMode.value = MODE_ID[mode];
+    uniforms.uFocusCenter.value.set(rect.cx, rect.cz);
+    // a little margin so the rounded corners never clip a pile or dial
+    uniforms.uFocusHalf.value.set(rect.hx + 0.6, rect.hz + 0.6);
+    if (scene.background instanceof THREE.Color) uniforms.uFocusBg.value.copy(scene.background);
+    (window as unknown as { __wizwarFocus?: FocusMode }).__wizwarFocus = mode;
+  }, [mode, rect, scene]);
+  // new props and pieces arrive as models load: catch them every few frames (cheap, and only once each)
+  const [tick] = useState({ n: 0 });
+  useFrame(() => {
+    if (mode === 'off' || tick.n++ % 10) return;
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if (!m) return;
+      for (const x of Array.isArray(m) ? m : [m]) patch(x);
+    });
+  });
+  return null;
+}
+
+/** Temporary dev toggle (the settings menu comes later): cycles off, spotlight, vignette. */
+export function FocusToggle({ mode, onChange }: { mode: FocusMode; onChange: (m: FocusMode) => void }) {
+  if (!asked) return null;
+  const next = FOCUS_MODES[(FOCUS_MODES.indexOf(mode) + 1) % FOCUS_MODES.length];
+  return (
+    <button type="button" className="focus-toggle" onClick={() => onChange(next)} aria-label={t('board.focusToggle', { mode: t(`board.focus.${mode}`) })}>
+      {t('board.focus.label', { mode: t(`board.focus.${mode}`) })}
+    </button>
+  );
+}
