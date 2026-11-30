@@ -12,3 +12,9 @@ coverage/
 *.tsbuildinfo
 /var/
 .vitest-reports/
+
+# Review screenshots and frames live on the art share (review/), not in the repo
+/review/
+/*.png
+/*.jpg
+/*.webp
