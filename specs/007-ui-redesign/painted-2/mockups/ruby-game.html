@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; font-family: Georgia, serif; font-weight: bold; position: relative;
+  background: url(../kit/ruby/bg.webp) center/cover; color: #4a2e14; }
+.panel { position: absolute; border: 46px solid transparent; border-image: url(../kit/ruby/frame.webp) 9% fill / 46px stretch;
+  filter: drop-shadow(0 14px 18px #3a24104d); }
+.panel > .in { position: absolute; inset: -18px; }
+.panel::before, .panel::after { content: ''; position: absolute; width: 130px; height: 130px; top: -58px;
+  background: url(../kit/ruby/corner.webp) 0 0/contain no-repeat; pointer-events: none; }
+.panel::before { left: -58px; } .panel::after { right: -58px; transform: scaleX(-1); }
+.clasp { position: absolute; top: -70px; left: 50%; width: 220px; height: 80px; transform: translateX(-50%);
+  background: url(../kit/ruby/clasp.webp) center/contain no-repeat; }
+.title { text-align: center; font-size: 30px; color: #7a1426; margin-bottom: 12px; }
+.btn { display: grid; place-items: center; width: 400px; height: 104px; color: #fffbe8; font-size: 34px;
+  background: url(../kit/ruby/btn-normal.webp) center/100% 100% no-repeat; text-shadow: 0 2px 0 #0009, 0 0 10px #000a; }
+.btn.hover { background-image: url(../kit/ruby/btn-hover.webp); }
+.btn.pressed { background-image: url(../kit/ruby/btn-pressed.webp); }
+.btn.off { background-image: url(../kit/ruby/btn-disabled.webp); color: #ece6da; }
+.tab { position: absolute; width: 62px; height: 200px; background: url(../kit/ruby/tab.webp) center/100% 100% no-repeat;
+  filter: drop-shadow(0 8px 10px #3a24104d); }
+.tab span { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-90deg); font-size: 19px;
+  color: #7a1426; white-space: nowrap; }
+.tab.r span { transform: translate(-50%, -50%) rotate(90deg); }
+.tab.r { transform: scaleX(-1); } .tab.r span { transform: translate(-50%, -50%) rotate(90deg) scaleY(-1); }
+.card { width: 200px; height: 290px; border-radius: 12px; background: #f6ecd2; padding: 8px; font-size: 18px;
+  text-align: center; flex: none; box-shadow: 0 0 0 3px #c89a42, 0 10px 20px #0006; }
+.card img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; margin: 6px 0; }
+.card p { font-weight: normal; font-size: 15px; text-align: start; line-height: 1.25; }
+.row { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 22px; }
+.por { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #c89a42, 0 0 0 5px #7a5420; }
+.bar { height: 12px; border-radius: 6px; background: #5a2a20; margin-top: 6px; }
+.bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#ff7a6a, #b81c28); }
+.stats { font-weight: normal; font-size: 15px; opacity: .85; }
+.log div { font-weight: normal; font-size: 20px; padding: 7px 0; border-bottom: 1.5px solid #c89a4299; }
+.cam { display: flex; gap: 10px; } .cam b { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: #f8efd8; box-shadow: 0 0 0 3px #c89a42; font-size: 24px; }
+</style><body>
+  <div style="position:absolute;left:580px;top:24px;width:760px;height:760px;border-radius:8px;background:url(../../painted/src/board.webp) center/cover;
+    box-shadow:0 0 0 4px #c89a42,0 0 0 6px #7a5420,0 20px 40px #3a241066"></div>
+  <div style="position:absolute;left:0;right:0;bottom:-40px;display:flex;justify-content:center;gap:16px;align-items:flex-end">
+    <div class="card" style="">Fireball<img src="../../../../assets/cards/illustrations/fireball.webp"><p>Deal 4 damage to a wizard in sight.</p></div><div class="card" style="">Lightning<img src="../../../../assets/cards/illustrations/lightning-bolt.webp"><p>Deal 3 damage; it bounces once.</p></div><div class="card" style="transform:translateY(-36px);box-shadow:0 0 0 4px #ffd56a,0 0 26px #ffcf5a">Shield<img src="../../../../assets/cards/illustrations/shield.webp"><p>Block one attack this turn.</p></div><div class="card" style="">Teleport<img src="../../../../assets/cards/illustrations/teleport.webp"><p>Move to any empty square.</p></div><div class="card" style="">Stone Dead<img src="../../../../assets/cards/illustrations/stone-dead.webp"><p>Turn a creature to stone.</p></div><div class="card" style="">Zot<img src="../../../../assets/cards/illustrations/zot.webp"><p>A small zap: 1 damage.</p></div>
+  </div><div class="panel" style="right:40px;top:40px;width:420px;height:470px"><div class="clasp"></div><div class="in"><div class="title">Wizards</div><div class="row"><img class="por" src="../../../../assets/cards/illustrations/fire-cloak.webp">
+  <div style="flex:1">Owyn <span style="float:right;color:#b81c28">♥ 15</span><div class="bar"><i style="width:90%"></i></div>
+  <div class="stats">3 cards · 2 spells</div></div></div><div class="row"><img class="por" src="../../../../assets/cards/illustrations/waterbolt.webp">
+  <div style="flex:1">Mira <span style="float:right;color:#b81c28">♥ 11</span><div class="bar"><i style="width:66%"></i></div>
+  <div class="stats">5 cards · 1 treasure</div></div></div><div class="row"><img class="por" src="../../../../assets/cards/illustrations/gnome-form.webp">
+  <div style="flex:1">Tobble <span style="float:right;color:#b81c28">♥ 7</span><div class="bar"><i style="width:42%"></i></div>
+  <div class="stats">2 cards · gnome form</div></div></div><div class="row"><img class="por" src="../../../../assets/cards/illustrations/lightning-bolt.webp">
+  <div style="flex:1">Zed <span style="float:right;color:#b81c28">♥ 13</span><div class="bar"><i style="width:78%"></i></div>
+  <div class="stats">4 cards</div></div></div></div></div><div class="panel" style="right:40px;top:550px;width:440px;height:380px"><div class="clasp"></div><div class="in"><div class="title">Chronicle</div><div class="log"><div>Owyn cast <b>Fireball</b> at Mira</div><div>Mira took 4 damage</div><div>Tobble moved 2 squares</div><div>Zed drew a card</div><div>Owyn opened a door</div><div><b>Your turn</b> · 3 actions left</div></div></div></div>
+      <div class="tab " style="left:0;top:120px"><span>Camera ›</span></div><div class="panel" style="left:690px;top:30px;width:540px;height:110px"><div class="clasp"></div><div class="in"><div style="text-align:center;font-size:26px;padding-top:2px">Choose a wizard to target</div></div></div>
+      <div class="panel" style="left:30px;bottom:40px;width:380px;height:250px"><div class="clasp"></div><div class="in"><div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div class="btn hover" style="width:300px;height:84px;font-size:30px">End turn</div><div class="btn off" style="width:300px;height:84px;font-size:28px">Undo</div></div></div></div></body>

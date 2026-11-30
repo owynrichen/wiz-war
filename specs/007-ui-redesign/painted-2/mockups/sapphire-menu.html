@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; font-family: Georgia, serif; font-weight: bold; position: relative;
+  background: url(../kit/sapphire/bg.webp) center/cover; color: #4a2e14; }
+.panel { position: absolute; border: 46px solid transparent; border-image: url(../kit/sapphire/frame.webp) 9% fill / 46px stretch;
+  filter: drop-shadow(0 14px 18px #3a24104d); }
+.panel > .in { position: absolute; inset: -18px; }
+.panel::before, .panel::after { content: ''; position: absolute; width: 130px; height: 130px; top: -58px;
+  background: url(../kit/sapphire/corner.webp) 0 0/contain no-repeat; pointer-events: none; }
+.panel::before { left: -58px; } .panel::after { right: -58px; transform: scaleX(-1); }
+.clasp { position: absolute; top: -70px; left: 50%; width: 220px; height: 80px; transform: translateX(-50%);
+  background: url(../kit/sapphire/clasp.webp) center/contain no-repeat; }
+.title { text-align: center; font-size: 30px; color: #24407e; margin-bottom: 12px; }
+.btn { display: grid; place-items: center; width: 400px; height: 104px; color: #fffbe8; font-size: 34px;
+  background: url(../kit/sapphire/btn-normal.webp) center/100% 100% no-repeat; text-shadow: 0 2px 0 #0009, 0 0 10px #000a; }
+.btn.hover { background-image: url(../kit/sapphire/btn-hover.webp); }
+.btn.pressed { background-image: url(../kit/sapphire/btn-pressed.webp); }
+.btn.off { background-image: url(../kit/sapphire/btn-disabled.webp); color: #ece6da; }
+.tab { position: absolute; width: 62px; height: 200px; background: url(../kit/sapphire/tab.webp) center/100% 100% no-repeat;
+  filter: drop-shadow(0 8px 10px #3a24104d); }
+.tab span { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-90deg); font-size: 19px;
+  color: #24407e; white-space: nowrap; }
+.tab.r span { transform: translate(-50%, -50%) rotate(90deg); }
+.tab.r { transform: scaleX(-1); } .tab.r span { transform: translate(-50%, -50%) rotate(90deg) scaleY(-1); }
+.card { width: 200px; height: 290px; border-radius: 12px; background: #f6ecd2; padding: 8px; font-size: 18px;
+  text-align: center; flex: none; box-shadow: 0 0 0 3px #c89a42, 0 10px 20px #0006; }
+.card img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; margin: 6px 0; }
+.card p { font-weight: normal; font-size: 15px; text-align: start; line-height: 1.25; }
+.row { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 22px; }
+.por { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #c89a42, 0 0 0 5px #7a5420; }
+.bar { height: 12px; border-radius: 6px; background: #5a2a20; margin-top: 6px; }
+.bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#ff7a6a, #b81c28); }
+.stats { font-weight: normal; font-size: 15px; opacity: .85; }
+.log div { font-weight: normal; font-size: 20px; padding: 7px 0; border-bottom: 1.5px solid #c89a4299; }
+.cam { display: flex; gap: 10px; } .cam b { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: #f8efd8; box-shadow: 0 0 0 3px #c89a42; font-size: 24px; }
+</style><body>
+  <img src="../kit/sapphire/scene.webp" style="position:absolute;left:40px;top:60px;width:1180px;height:900px;object-fit:cover;
+    -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%)">
+  <div class="panel" style="left:1220px;top:70px;width:620px;height:940px"><div class="clasp"></div><div class="in">
+    <div style="text-align:center;font-size:96px;color:#24407e;letter-spacing:2px;text-shadow:0 3px 0 #fff8,0 0 1px #000">WIZ-WAR</div>
+    <div style="text-align:center;font-weight:normal;font-size:26px;margin:4px 0 26px">Welcome back, <b>Owyn</b></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div class="btn hover">Play</div><div class="btn">Join a game</div><div class="btn">My wizard</div>
+      <div class="btn pressed">Settings</div><div class="btn off">Resume (no game)</div></div></div></div></body>
