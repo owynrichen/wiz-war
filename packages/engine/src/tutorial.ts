@@ -7,6 +7,7 @@ import { applyActionMut, maxDraw } from './engine.js';
 import { implKey } from './registry.js';
 import { baseSpeed, canSee } from './rules.js';
 import { newGameFromConfig } from './setup.js';
+import { applyStepSetup, type StepSetupPlayer } from './scenario.js';
 import type { WizardLook } from './look.js';
 import type { Action, Dir, GameEvent, GameState, MatchConfig, Modifier, PlayerId, Pos, Scenario, Target } from './types.js';
 
@@ -70,6 +71,8 @@ export interface TutorialStep {
    * `say`, and Next (or restart()) puts the game back to the snapshot to try the step again.
    */
   restart?: { when: TutorialCheck; say: string };
+  /** applied as the step begins, before its snapshot: cards the wizards must hold and their life */
+  setup?: Record<PlayerId, StepSetupPlayer>;
   /** the last step: offers what to do next instead of a Next button */
   end?: { choices: { id: 'advanced' | 'match' | 'rules'; label: string }[] };
 }
@@ -413,6 +416,7 @@ export class TutorialRun {
       if (mortal.has(pid)) delete floors[pid];
       else floors[pid] = sp.minLife;
     }
+    if (st?.setup) applyStepSetup(this.state, st.setup);
     this.snapshot = st?.restart
       ? { state: structuredClone(this.state), cursors: structuredClone(this.cursors), actions: this.actions.length, stepSeq: this.stepSeq }
       : null;

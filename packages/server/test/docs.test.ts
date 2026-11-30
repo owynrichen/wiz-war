@@ -5,7 +5,40 @@ import { REPO_ROOT } from '../src/server.js';
 
 const DIR = join(REPO_ROOT, 'docs/architecture');
 const docs = readdirSync(DIR).filter((f) => f.endsWith('.md'));
+// No lightweight full parser exists for these diagram types (@mermaid-js/parser covers only pie, gitGraph and a few
+// others; mermaid itself needs a DOM), so this is a structural lint for the mistakes that break rendering. Validate
+// for real with `npx -y -p @mermaid-js/mermaid-cli mmdc -i <file> -o <tmp>`.
+function lintMermaid(src: string): string[] {
+  const problems: string[] = [];
+  const lines = src.trim().split('\n');
+  const kind = lines[0].trim().split(/\s/)[0];
+  lines.slice(1).forEach((raw, i) => {
+    const line = raw.replace(/%%.*$/, '');
+    const n = i + 2;
+    if ((line.match(/"/g) ?? []).length % 2) problems.push(`line ${n}: unbalanced quotes`);
+    if (kind === 'flowchart' || kind === 'graph') {
+      // brackets outside quoted labels must balance on each line
+      const bare = line.replace(/"[^"]*"/g, '""');
+      for (const [o, c] of [['[', ']'], ['(', ')'], ['{', '}']])
+        if (bare.split(o).length !== bare.split(c).length) problems.push(`line ${n}: unbalanced ${o}${c}`);
+      // special characters inside an unquoted node label
+      for (const m of bare.matchAll(/\w[[({]+([^\])}"]*)[\])}]+/g)) if (/[@;]/.test(m[1])) problems.push(`line ${n}: quote the label "${m[1]}"`);
+    }
+    if (kind === 'sequenceDiagram' && /^\s*Note\b/i.test(line) && line.includes(';')) problems.push(`line ${n}: semicolon in a note`);
+  });
+  return problems;
+}
+
 const DIAGRAMS = /^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(-v2)?|erDiagram|C4\w+|gantt|journey|mindmap|timeline)\b/;
+
+describe('mermaid lint', () => {
+  it('catches unbalanced brackets, unquoted special labels and semicolons in notes', () => {
+    expect(lintMermaid('flowchart TD\n  a[x --> b')).not.toEqual([]);
+    expect(lintMermaid('flowchart TD\n  a[mail@host] --> b')).not.toEqual([]);
+    expect(lintMermaid('flowchart TD\n  a["mail@host (x)"] --> b')).toEqual([]);
+    expect(lintMermaid('sequenceDiagram\n  Note over A: one; two')).not.toEqual([]);
+  });
+});
 
 describe('architecture docs (wiz-war-etf.7)', () => {
   it('has docs', () => expect(docs).toContain('README.md'));
@@ -21,8 +54,11 @@ describe('architecture docs (wiz-war-etf.7)', () => {
       expect(broken).toEqual([]);
     });
 
-    it(`${f}: mermaid blocks start with a known diagram type`, () => {
-      for (const m of text.matchAll(/```mermaid\n([\s\S]*?)```/g)) expect(m[1].trim()).toMatch(DIAGRAMS);
+    it(`${f}: mermaid blocks start with a known diagram type and pass the lint`, () => {
+      for (const m of text.matchAll(/```mermaid\n([\s\S]*?)```/g)) {
+        expect(m[1].trim()).toMatch(DIAGRAMS);
+        expect(lintMermaid(m[1])).toEqual([]);
+      }
     });
   }
 });

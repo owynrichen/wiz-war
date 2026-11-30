@@ -646,6 +646,31 @@ describe('advanced tutorial', () => {
     expect(JSON.stringify(state.players)).toBe(JSON.stringify(r.state.players));
   });
 
+  it('the ambush starts passable even if both shields were spent and life is low', () => {
+    const r = playTo('infighting');
+    const shields = me(r).hand.filter((c) => ['thaumaturgy-full-shield', 'conjuring-shield'].includes(r.state.cards[c].defId));
+    me(r).hand = me(r).hand.filter((c) => !shields.includes(c));
+    r.state.discard.push(...shields);
+    me(r).life = 2;
+    draw(r);
+    expect(r.step!.id).toBe('ambush');
+    expect(me(r).life).toBe(6);
+    const defs = () => me(r).hand.map((c) => r.state.cards[c].defId);
+    expect(defs()).toEqual(expect.arrayContaining(['thaumaturgy-full-shield', 'conjuring-shield', 'elemental-fireball']));
+
+    // die, restart from the snapshot: still holding both shields
+    r.act({ type: 'respond', cardId: null });
+    expect(r.fallen).toBe(true);
+    r.next();
+    expect(me(r).alive).toBe(true);
+    expect(me(r).life).toBe(6);
+    expect(defs()).toEqual(expect.arrayContaining(['thaumaturgy-full-shield', 'conjuring-shield']));
+    r.act({ type: 'respond', cardId: handCard(r, 'thaumaturgy-full-shield'), target: spell(r) });
+    expect(r.step!.id).toBe('win');
+    r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'morwen' } });
+    expect(r.state.winner).toBe('you');
+  });
+
   it('you cannot die outside the ambush', () => {
     const r = playTo('evade');
     r.act({ type: 'endMoveCast' });

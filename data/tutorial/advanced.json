@@ -236,6 +236,7 @@
       "rules": ["attacks", "spells"],
       "clip": "block",
       "mortal": ["you"],
+      "setup": { "you": { "hand": ["thaumaturgy-full-shield", "conjuring-shield", "elemental-fireball"], "life": 6 } },
       "complete": {
         "kind": "all",
         "of": [

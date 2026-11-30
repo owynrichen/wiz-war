@@ -5,6 +5,13 @@ import { gainItem } from './rules.js';
 import { newId } from './state.js';
 import type { GameState, PlayerId, Scenario } from './types.js';
 
+/** A lesson's starting fix-up for one wizard (see TutorialStep.setup). */
+export interface StepSetupPlayer {
+  /** cards the hand must hold: any missing are taken from the deck or discard (or made) */
+  hand?: string[];
+  life?: number;
+}
+
 /** A card instance of `defId`: taken from the deck when one is there, otherwise made for the scenario. */
 function takeCard(s: GameState, defId: string): string {
   if (!CARD_DEFS[defId]) throw new Error(`Scenario: unknown card ${defId}`);
@@ -55,5 +62,32 @@ export function applyScenario(s: GameState, sc: Scenario) {
   if (sc.first) {
     known(sc.first);
     s.turn.active = s.players.findIndex((p) => p.id === sc.first);
+  }
+}
+
+/**
+ * Make sure each wizard holds the listed cards and has the given life, so a lesson always starts passable. Cards the
+ * wizard already holds are kept, so a run that arrives as planned is left unchanged.
+ */
+export function applyStepSetup(s: GameState, players: Record<PlayerId, StepSetupPlayer>) {
+  for (const [pid, sp] of Object.entries(players)) {
+    const p = s.players.find((x) => x.id === pid);
+    if (!p) throw new Error(`Step setup: unknown player ${pid}`);
+    const kept = new Set<string>();
+    for (const d of sp.hand ?? []) {
+      const have = p.hand.find((c) => s.cards[c].defId === d && !kept.has(c));
+      if (have) {
+        kept.add(have);
+        continue;
+      }
+      const j = s.discard.findIndex((c) => s.cards[c].defId === d);
+      const id = j >= 0 ? s.discard.splice(j, 1)[0] : takeCard(s, d);
+      p.hand.push(id);
+      kept.add(id);
+    }
+    if (sp.life !== undefined) {
+      p.life = sp.life;
+      p.alive = true;
+    }
   }
 }

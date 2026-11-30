@@ -1,0 +1,160 @@
+# Replay and persistence
+
+The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
+the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
+build on that. Nothing stores game state, only the **config (with seed) and the list of accepted actions**.
+
+## Data shapes
+
+```mermaid
+classDiagram
+  class StoredMatch {
+    version 1
+    id
+    hostId
+    status: playing or finished
+    settings: MatchSettings
+    seats: Seat[]
+    createdAt
+    updatedAt
+    seed
+    actions
+  }
+  class StoredGuest {
+    id
+    token
+    name
+    matchId
+    lastSeen
+    tokenIssuedAt
+    look
+    lang
+  }
+  class ReplayRecord {
+    format wizwar-replay
+    version 1
+    id
+    name
+    serverVersion
+    createdAt
+    config: MatchConfig
+    seats: playerId, name, kind, style
+    actions
+    winner
+  }
+  class MatchStore {
+    saveMatch(m)
+    saveGuests(guests)
+    load()
+  }
+  MatchStore <|.. FileStore
+  MatchStore <|.. MemoryStore
+  MatchStore --> StoredMatch
+  MatchStore --> StoredGuest
+```
+
+- `StoredMatch` and `StoredGuest` live in `packages/server/src/store.ts`. `ReplayRecord`, `replayMatch` and
+  `isReplayRecord` live in `packages/engine/src/replay.ts`.
+- `MatchManager.configFor(id, settings, seats, seed)` in `packages/server/src/match.ts` turns a stored match into
+  the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
+  (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)
+
+## Storage
+
+- `FileStore(dir, retentionDays)` writes `<dir>/matches/<id>.json` and `<dir>/guests.json`. It writes a `.tmp` file
+  first and renames it, so writes are atomic. Match ids must match `^[a-zA-Z0-9-]+$`.
+- `main.ts` sets `dir` from `DATA_DIR` (default `<repo>/var`) and `retentionDays` from `RETENTION_DAYS` (default 30).
+  `PERSIST=0` turns the store off, which leaves no `store` at all, not even a `MemoryStore`.
+- `load()` deletes leftover `.tmp` files and finished matches older than the retention period. It skips unreadable
+  match files (logs a WARN and keeps them for inspection). It clears a guest's `matchId` when that match is gone, and
+  drops guests not seen within the retention period unless they're in a live match.
+- `MemoryStore` keeps everything in memory, for tests.
+
+## Saving
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant MM as MatchManager
+  participant EN as engine
+  participant ST as MatchStore
+  C->>MM: action over the WebSocket
+  MM->>MM: backup = structuredClone(state)
+  MM->>EN: applyActionMut
+  alt rule error
+    MM->>MM: state = backup
+    MM-->>C: error
+  else accepted
+    MM->>MM: actions.push, status finished if there is a winner
+    MM->>ST: saveMatch, span wizwar.store saveMatch
+    MM->>MM: kick, which schedules the AI or timers
+    MM-->>C: broadcast match and state
+  end
+```
+
+- `persistMatch` skips lobbies (no seed yet). It saves on start and after every accepted action, including AI and
+  timeout actions.
+- `persistGuests` saves the whole guest list (token, name, look, language, current match) whenever it changes.
+
+## Restore on start
+
+```mermaid
+sequenceDiagram
+  participant MM as "MatchManager constructor"
+  participant ST as MatchStore
+  participant EN as engine
+  MM->>ST: load()
+  ST-->>MM: matches and guests
+  MM->>MM: rebuild guests and the byToken index
+  loop each stored match
+    MM->>EN: newGame(configFor(...))
+    MM->>EN: applyActionMut for every stored action
+    alt replays
+      MM->>MM: status from winner, humans marked disconnected
+      MM->>MM: start a reconnect timer per human seat, then kick
+    else throws
+      MM->>MM: log WARN Could not restore match, skip it
+    end
+  end
+```
+
+When the engine's rules change in a way that breaks old action logs, those matches fail to restore and get skipped.
+Nothing migrates them.
+
+## Replays
+
+```mermaid
+sequenceDiagram
+  participant U as Player
+  participant UI as "ReplayViewer (client)"
+  participant HTTP as "server.ts"
+  participant MM as MatchManager
+  U->>UI: open with ?replay=<id>, or load a saved file in the Lobby
+  UI->>HTTP: GET /api/matches/:id/replay
+  HTTP->>MM: replayFor(id)
+  alt not finished
+    MM-->>HTTP: RuleError, the seed would reveal hidden cards
+  else finished
+    MM-->>HTTP: ReplayRecord
+    HTTP-->>UI: JSON, sent as attachment wizwar-replay-<id>.json
+  end
+  UI->>UI: isReplayRecord check, then ReplayPlayer builds snapshots
+```
+
+- Only finished matches have replays. A live match's seed would reveal the deck order and hidden hands.
+- Seats in the record are `s<index>` with their display name, `human` or `ai`, and the AI style. Open seats show
+  `?`.
+- `ReplayPlayer` (`packages/client/src/Replay.tsx`) replays the whole match once. It keeps a snapshot every 20 actions
+  (`SNAPSHOT_EVERY`), and `stateAt(step)` clones the nearest snapshot and applies the remaining actions. When an
+  action fails (for example, a replay from an older engine version), the viewer stops there and shows
+  `replay.stepFailed`. It draws `viewFor(state, null, { reveal: true })` on the 2D or 3D board, with step, play and
+  speed controls and arrow keys.
+- `replayMatch(rec, upTo)` in the engine does the same without snapshots (used by tests and tools).
+
+## Tutorials
+
+Tutorials (`TutorialRun` in `packages/engine/src/tutorial.ts`) run in the client and are never stored. They keep
+`actions` in the same `{ playerId, action }` shape, and a lesson that restarts drops the actions it undoes. So
+`tutorialConfig` plus `actions` replays the run, as long as no lesson `setup` step had to change the state. A lesson
+`setup` (for example, the advanced ambush making sure you hold both shields) edits state outside the action log. It
+leaves a run that arrives as planned unchanged.
