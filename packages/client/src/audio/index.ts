@@ -43,7 +43,7 @@ function unlock() {
     document.addEventListener('visibilitychange', () => e.visibility(document.hidden));
     engine = e;
     e.setMusicIntensity(intensity, 0);
-    if (wantMusic) e.playMusic(wantMusic.id, wantMusic.o);
+    if (wantMusic && !mutedAll) e.playMusic(wantMusic.id, wantMusic.o);
     return e;
   });
 }
@@ -64,7 +64,8 @@ export function play(id: string, o?: PlayOptions): Promise<void> {
 export const music = {
   play(id: string, o?: MusicOptions) {
     wantMusic = { id, o };
-    engine?.playMusic(id, o);
+    // muted (automation, ?audio=off) streams nothing
+    if (!mutedAll) engine?.playMusic(id, o);
   },
   stop(fade?: number) {
     wantMusic = null;
@@ -84,6 +85,8 @@ export const music = {
 export function muteAll(on: boolean) {
   mutedAll = on;
   engine?.mixer.muteAll(on);
+  if (on) engine?.stopMusic(0.1);
+  else if (wantMusic) engine?.playMusic(wantMusic.id, wantMusic.o);
 }
 
 /** The camera, for positional board sounds: call per frame (or when it moves) with the camera's listener. */
