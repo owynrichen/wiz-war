@@ -160,5 +160,27 @@ class GenerateTests(Base):
             self.gen(h, 5, prompt="  ")
 
 
+
+
+class SiblingRootsTest(unittest.TestCase):
+    """ComfyUI Desktop: models in <base>/musicgen are found beside the registered checkpoints folder."""
+
+    def test_musicgen_beside_registered_folders(self):
+        with tempfile.TemporaryDirectory() as base:
+            fp = types.SimpleNamespace(
+                models_dir=os.path.join(base, "builtin"),
+                folder_names_and_paths={
+                    "checkpoints": ([os.path.join(base, "models", "checkpoints")], set()),
+                    "text_encoders": ([os.path.join(base, "models", "text_encoders") + os.sep], set()),
+                },
+            )
+            with mock.patch.object(nodes, "folder_paths", fp):
+                nodes._register_folder()
+                roots = fp.folder_names_and_paths["musicgen"][0]
+            self.assertIn(os.path.join(base, "builtin", "musicgen"), roots)
+            self.assertIn(os.path.join(base, "models", "musicgen"), roots)
+            self.assertEqual(len(roots), len(set(roots)))
+
+
 if __name__ == "__main__":
     unittest.main()

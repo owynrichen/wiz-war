@@ -19,6 +19,23 @@ OVERLAP_S = 10.0
 MAX_DURATION_S = 300.0
 
 
+def _sibling_roots():
+    """A `musicgen` folder beside every models folder ComfyUI already knows (checkpoints, text_encoders, ...).
+
+    ComfyUI Desktop keeps its model paths in a file it manages (instance-model-paths/*.yaml), so we can't rely on a
+    `musicgen:` entry there; models in <models base>/musicgen are found this way instead."""
+    roots = []
+    for name in ("checkpoints", "text_encoders", "vae", "loras"):
+        entry = folder_paths.folder_names_and_paths.get(name)
+        if not entry:
+            continue
+        for p in entry[0]:
+            cand = os.path.join(os.path.dirname(os.path.normpath(p)), FOLDER)
+            if cand not in roots:
+                roots.append(cand)
+    return roots
+
+
 def _register_folder():
     if folder_paths is None:
         return
@@ -29,9 +46,13 @@ def _register_folder():
             paths.append(default)
     else:
         folder_paths.folder_names_and_paths[FOLDER] = ([default], set())
+    paths = folder_paths.folder_names_and_paths[FOLDER][0]
+    for cand in _sibling_roots():
+        if cand not in paths:
+            paths.append(cand)
     extra = os.environ.get("WIZWAR_MUSICGEN_DIR")
-    if extra and extra not in folder_paths.folder_names_and_paths[FOLDER][0]:
-        folder_paths.folder_names_and_paths[FOLDER][0].append(extra)
+    if extra and extra not in paths:
+        paths.append(extra)
 
 
 _register_folder()
