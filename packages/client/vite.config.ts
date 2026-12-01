@@ -56,7 +56,20 @@ export default defineConfig({
       },
     },
   ],
-  build: { assetsDir: 'static' },
+  build: {
+    assetsDir: 'static',
+    rollupOptions: {
+      output: {
+        // the lobby needs only the engine's messages, card data, looks and art manifest (engine-core, preloaded);
+        // the rules engine itself loads with the game. Left alone, Rollup pulls the whole engine (its modules import
+        // each other in cycles) into the entry chunk.
+        manualChunks(id) {
+          if (/packages\/engine\/src\/(msg|data|look|art)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
+          if (/packages\/engine\/src\//.test(id)) return 'engine';
+        },
+      },
+    },
+  },
   // Dev: the 3D libraries are only imported by the lazily loaded 3D board, so Vite used to discover them late and
   // re-optimise mid-session, leaving modules on two copies of react-three-fiber ("R3F: Hooks can only be used
   // within the Canvas component!", and the board fell back to 2D). Pre-bundle them up front, one copy each.

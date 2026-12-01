@@ -3,13 +3,14 @@ import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { Lobby } from './Lobby';
-import { WaitingRoom } from './WaitingRoom';
-import { Game } from './Game';
-import { ReplayViewer, type ReplaySource } from './Replay';
+import type { ReplaySource } from './Replay';
 import { t } from './i18n';
-import { prefetchMatchModels } from './matchModels';
-import { SettingsButton } from './SettingsMenu';
+import { SettingsButton } from './SettingsButton';
 
+// only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
+const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
+const WaitingRoom = lazy(() => import('./WaitingRoom').then((m) => ({ default: m.WaitingRoom })));
+const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.ReplayViewer })));
 const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
 const inLibrary = () => location.pathname.startsWith('/library');
@@ -57,7 +58,7 @@ export function App() {
   const playing = !!(st.match && st.view && st.match.status === 'playing');
   // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
   useEffect(() => {
-    if (st.match) prefetchMatchModels(st.view ?? null, st.seat ?? null);
+    if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
   const rulesScreen = (
     <Suspense fallback={<div className="center muted">{t('rules.opening')}</div>}>
@@ -121,7 +122,7 @@ export function App() {
           {st.error}
         </div>
       )}
-      {body}
+      <Suspense fallback={<div className="center muted">{t('app.loading')}</div>}>{body}</Suspense>
       {rules && playing && <div className="rules-overlay">{rulesScreen}</div>}
     </div>
   );

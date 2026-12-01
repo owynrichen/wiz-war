@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import type { Api, St } from './App';
 import type { MatchSettings } from './net';
-import { isReplayRecord } from '@wizwar/engine';
 import type { ReplaySource } from './Replay';
 import { defaultLook } from './wizardLook';
 import { formatList, lang, languages, setLocale, t } from './i18n';
@@ -17,6 +16,7 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
     if (!file || !onReplay) return;
     try {
       const rec = JSON.parse(await file.text());
+      const { isReplayRecord } = await import('@wizwar/engine');
       if (!isReplayRecord(rec)) throw new Error(t('lobby.replays.notReplay'));
       setFileError(null);
       onReplay({ record: rec });

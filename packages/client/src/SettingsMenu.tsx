@@ -1,6 +1,6 @@
 // The settings menu (wiz-war-3e3.14.1, specs/007-ui-redesign): a dialog with a tab per area over the settings store
 // (settings.ts). Only settings the game already has get controls; the rest arrive with their tasks (3e3.14.2-.4).
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { languages, lang, setLocale, t } from './i18n';
 import { AUDIO_BUSES, CARD_ARTS, FOCUS_SETTINGS, QUALITIES, SETTINGS_TABS, TABLE_WOOD_SETTINGS, useSettings, type SettingKey, type SettingsTab, type SettingValue } from './settings';
 import { Button, Dialog, Tabs } from './ui';
@@ -157,30 +157,5 @@ export function SettingsMenu({ open, onClose }: { open: boolean; onClose: () => 
         />
       </div>
     </Dialog>
-  );
-}
-
-/** The settings button (main menu and in game) and the O key that opens it. */
-export function SettingsButton() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)))) return;
-      if (e.key === 'o' || e.key === 'O') {
-        e.preventDefault();
-        setOpen((o) => !o);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-  return (
-    <>
-      <button className={`chip settings-link ${open ? 'on' : ''}`} aria-haspopup="dialog" title={t('settings.key')} onClick={() => setOpen(true)}>
-        {t('settings.open')}
-      </button>
-      <SettingsMenu open={open} onClose={() => setOpen(false)} />
-    </>
   );
 }

@@ -6,21 +6,26 @@ import { gzipSync } from 'node:zlib';
 
 const dir = new URL('../packages/client/dist/static/', import.meta.url).pathname;
 const KB = 1024;
+// what the first screen downloads: the entry script, every chunk it preloads, and its stylesheets (index.html)
+const html = readFileSync(new URL('../packages/client/dist/index.html', import.meta.url), 'utf8');
+const linked = (re) => [...html.matchAll(re)].map((x) => x[1].replace(/^\/static\//, ''));
+const firstJs = new Set(linked(/<(?:script[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="([^"]+\.js)"/g));
+const firstCss = new Set(linked(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+\.css)"/g));
 const budgets = [
-  { name: '2D app (index-*.js)', match: /^index-.*\.js$/, max: 150 * KB },
+  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 150 * KB },
   { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js)', match: /^Library(Preview3D)?-.*\.js$/, max: 20 * KB },
   // OpenTelemetry SDK (wiz-war-hml/ydz): loaded after the first paint, never with telemetry off
   { name: 'telemetry SDK (telemetrySdk-*.js, lazy)', match: /^telemetrySdk-.*\.js$/, max: 50 * KB },
-  { name: 'styles (index-*.css)', match: /^index-.*\.css$/, max: 8 * KB },
+  { name: 'first-screen styles (linked from index.html)', match: (f) => firstCss.has(f), max: 8 * KB },
   // spec 007 FR-002/FR-009: the self-hosted display and heading faces (Latin + Latin Extended subsets)
   { name: 'UI fonts (*.woff2)', match: /\.woff2$/, max: 60 * KB },
 ];
 let failed = false;
 const files = readdirSync(dir);
 for (const b of budgets) {
-  const hits = files.filter((f) => b.match.test(f));
+  const hits = files.filter((f) => (typeof b.match === 'function' ? b.match(f) : b.match.test(f)));
   if (!hits.length) {
     console.error(`✗ ${b.name}: no file found`);
     failed = true;

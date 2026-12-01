@@ -2,7 +2,8 @@
 // locale bundle (data/locales/<lang>.json), falling back to English for anything missing. The pseudo-locale
 // ("pseudo", ?lang=pseudo) lengthens and accents every string, to prove layouts cope with other languages.
 import type { Locale } from '@wizwar/engine';
-import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine';
+// the message module alone, not the engine's index (which registers every card's rules): keeps the lobby light
+import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine/src/msg.js';
 import en from '../../../data/locales/en.json';
 import enUi from '../../../data/locales/en.ui.json';
 import enLibrary from '../../../data/locales/en.library.json';

@@ -1,10 +1,10 @@
 // Wizard appearance in the client (spec 002). The look model (slots, options, validation, defaults) is shared
 // with the server through the engine; this adds the 3D model's part names. The wizard model is a kit of
 // interchangeable parts, mesh nodes named <slot>-<variant> (data/art/wizard-kit.json, tools/blender/wizard.py).
-import { defaultLook, LOOK_OPTIONS, LOOK_SLOTS, type LookSlot, type WizardLook } from '@wizwar/engine';
+import { defaultLook, LOOK_OPTIONS, LOOK_SLOTS, type LookSlot, type WizardLook } from '@wizwar/engine/src/look.js';
 import { t } from './i18n';
 
-export { defaultLook, isValidLook, randomLook, sanitizeLook } from '@wizwar/engine';
+export { defaultLook, isValidLook, randomLook, sanitizeLook } from '@wizwar/engine/src/look.js';
 export type { LookSlot, WizardLook };
 export { LOOK_SLOTS };
 /** Options per slot (kept under the old name for the Library). */

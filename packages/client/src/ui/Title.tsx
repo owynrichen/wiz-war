@@ -1,4 +1,4 @@
-import { artFor, artUrl } from '@wizwar/engine';
+import { artFor, artUrl } from '@wizwar/engine/src/art.js';
 import { t } from '../i18n';
 
 /**
