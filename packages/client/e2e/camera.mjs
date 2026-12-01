@@ -249,7 +249,7 @@ for (let i = 0; i < 20 && (await page.locator('.overlay .prompt').isVisible().ca
   await page.waitForTimeout(500);
 }
 // start the drags on bare canvas (not under the hand of cards or the camera bar)
-const grip = await page.evaluate(() => {
+const findGrip = () => page.evaluate(() => {
   const c = document.querySelector('.board3d canvas').getBoundingClientRect();
   for (let fy = 0.3; fy < 0.9; fy += 0.05)
     for (const fx of [0.5, 0.35, 0.65]) {
@@ -258,6 +258,7 @@ const grip = await page.evaluate(() => {
     }
   return null;
 });
+const grip = await findGrip();
 if (!grip)
   throw new Error(
     `first person: no bare canvas to drag on (${await page.evaluate(() => {
@@ -274,10 +275,15 @@ const looked = await until(fpPose, (p) => p.pitch < fpp.pitch && p.look !== fpp.
 if (!(looked.pitch < fpp.pitch) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
 await fpShot('look');
 // and the other way: dragging up stops at the upward clamp
-await page.mouse.move(grip.x, grip.y);
-await page.mouse.down();
-await page.mouse.move(grip.x, grip.y - 4000, { steps: 10 });
-await page.mouse.up();
+// the AI keeps playing (new cards in hand, prompts): find bare canvas again for each try
+for (let i = 0; i < 3; i++) {
+  const g = (await findGrip()) ?? grip;
+  await page.mouse.move(g.x, g.y);
+  await page.mouse.down();
+  await page.mouse.move(g.x, g.y - 4000, { steps: 10 });
+  await page.mouse.up();
+  if ((await fpPose()).pitch > 0.49) break;
+}
 const lookedUp = await until(fpPose, (p) => p.pitch > 0.49, 5000);
 if (!(lookedUp.pitch > 0.49 && lookedUp.pitch <= 0.5 + 1e-6)) errors.push(`upward tilt not clamped at 0.5: ${lookedUp.pitch}`);
 firstPerson.pitchRange = [looked.pitch, lookedUp.pitch];
