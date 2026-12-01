@@ -16,7 +16,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KENNEY, SHEETS } from './audio/sfx-batch1.mjs';
+import { KENNEY, SHEETS as BATCH1 } from './audio/sfx-batch1.mjs';
+import { LICENCE as SA_LICENCE, MODEL as SA_MODEL, PICKS, SA, SEEDS as SA_SEEDS, SETTINGS as SA_SETTINGS } from './audio/sfx-sa.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
@@ -75,12 +76,40 @@ function fetchKenney() {
 // --- raw: mix the layers ---------------------------------------------------------------------------------------
 const STEREO = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
 
-function mix(id, r) {
+// Stable Audio sources (tools/audio/sfx-sa.mjs): a candidate replaces a batch-1 recipe, keeping its loudness. The
+// model pads to the requested length with near-silence, so the tail is trimmed harder (-50 dB); loops take a steady
+// stretch from the middle and crossfade its end into its start.
+const LOOP = { from: 0.6, length: 1.2, xfade: 0.25 };
+function saRecipe(id, seed, base) {
+  const s = SA[id];
+  if (s.loop) return { layers: [{ sa: id, seed, trim: [LOOP.from, LOOP.length + LOOP.xfade] }], lufs: base.lufs, rev: 0, loop: true, xfade: LOOP.xfade, sa: true };
+  return { layers: [{ sa: id, seed }], lufs: base.lufs, rev: 0.05, tail: -50, fadeOut: 0.12, sa: true };
+}
+/** Batch 1 with the Stable Audio picks swapped in (wall-thud's picks replace wall-thud-1 and -2 in order). */
+const SHEETS = Object.fromEntries(
+  Object.entries(BATCH1).map(([sheet, def]) => [
+    sheet,
+    {
+      ...def,
+      sprites: Object.fromEntries(
+        Object.entries(def.sprites).map(([id, r]) => {
+          const m = /^(.*)-(\d)$/.exec(id);
+          const base = PICKS[id] !== undefined ? id : m && Array.isArray(PICKS[m[1]]) ? m[1] : null;
+          const seed = base === id ? PICKS[id] : base ? PICKS[base][Number(m[2]) - 1] : null;
+          return [id, base && seed ? saRecipe(base, seed, r) : r];
+        }),
+      ),
+    },
+  ]),
+);
+const saFile = (id, seed) => join(RAW, 'stable-audio', id, `${seed}.flac`);
+
+function mix(id, r, dir = join(RAW, 'mix')) {
   const inputs = [];
   const chains = r.layers.map((l, i) => {
     let c;
-    if (l.k) {
-      inputs.push('-i', kenneyFile(l.k));
+    if (l.k || l.sa) {
+      inputs.push('-i', l.k ? kenneyFile(l.k) : saFile(l.sa, l.seed));
       c = `[${inputs.length / 2 - 1}:a]${l.trim ? `atrim=start=${l.trim[0]}:duration=${l.trim[1]},asetpts=PTS-STARTPTS,` : ''}${STEREO}`;
     } else c = `${l.s},${STEREO}`;
     if (l.filter) c += `,${l.filter}`;
@@ -90,7 +119,29 @@ function mix(id, r) {
   });
   const n = r.layers.length;
   const graph = [...chains, n > 1 ? `${r.layers.map((_, i) => `[l${i}]`).join('')}amix=inputs=${n}:normalize=0:duration=longest[out]` : '[l0]anull[out]'].join(';');
-  ff([...inputs, '-filter_complex', graph, '-map', '[out]', '-c:a', 'pcm_f32le', join(RAW, 'mix', `${id}.wav`)]);
+  const file = join(dir, `${id}.wav`);
+  ff([...inputs, '-filter_complex', graph, '-map', '[out]', '-c:a', r.xfade ? 'pcm_s16le' : 'pcm_f32le', file]);
+  if (r.xfade) loopPoint(file, r.xfade);
+}
+
+/** Makes a seamless loop: the last `xfade` seconds are crossfaded (equal power) into the start and cut off. */
+function loopPoint(file, xfade) {
+  const { channels, samples } = readWav(file);
+  const frames = samples.length / channels;
+  const x = Math.round(xfade * SR);
+  const len = frames - x;
+  const out = new Int16Array(len * channels);
+  for (let i = 0; i < len; i++)
+    for (let c = 0; c < channels; c++) {
+      const a = samples[i * channels + c];
+      if (i >= x) out[i * channels + c] = a;
+      else {
+        const t = i / x;
+        const b = samples[(len + i) * channels + c];
+        out[i * channels + c] = Math.max(-32768, Math.min(32767, Math.round(a * Math.sin((t * Math.PI) / 2) + b * Math.cos((t * Math.PI) / 2))));
+      }
+    }
+  writeWav(file, channels, out);
 }
 
 function makeRaw() {
@@ -158,17 +209,18 @@ function loudness(file) {
   return Number(/RMS level dB:\s+(-?[\d.]+)/.exec(st.slice(st.lastIndexOf('Overall')))?.[1]);
 }
 
-function master(id, r, channels) {
-  const src = join(RAW, 'mix', `${id}.wav`);
+function master(id, r, channels, mixDir = join(RAW, 'mix')) {
+  const src = join(mixDir, `${id}.wav`);
   const a = join(TMP, `${id}.a.wav`);
   const b = join(TMP, `${id}.b.wav`);
   const out = join(TMP, `${id}.wav`);
-  const trim = r.loop ? 'anull' : 'silenceremove=start_periods=1:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_threshold=-62dB,areverse';
+  const trim = r.loop ? 'anull' : `silenceremove=start_periods=1:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_threshold=${r.tail ?? -62}dB,areverse`;
   ff(['-i', src, '-af', `${trim},${STEREO}`, '-c:a', 'pcm_s16le', a]);
   const d = duration(a);
   const fin = r.fadeIn ?? 0.004;
   const fout = Math.min(r.fadeOut ?? 0.04, d / 3);
-  const fades = `afade=t=in:d=${fin},afade=t=out:st=${(d - fout).toFixed(4)}:d=${fout.toFixed(4)}`;
+  // a crossfaded loop is seamless as it is
+  const fades = r.xfade ? 'anull' : `afade=t=in:d=${fin},afade=t=out:st=${(d - fout).toFixed(4)}:d=${fout.toFixed(4)}`;
   // the shared room: dry plus a little of the convolved signal, with room for its tail
   const rev = r.rev ?? 0.12;
   const down = channels === 1 ? ',pan=mono|c0=0.5*c0+0.5*c1' : '';
@@ -215,9 +267,14 @@ function build() {
     const packs = [...new Set(Object.values(def.sprites).flatMap((r) => r.layers.filter((l) => l.k).map((l) => l.k.split('/')[0])))];
     const synth = Object.values(def.sprites).some((r) => r.layers.some((l) => l.s));
     const from = [...packs.map((p) => `Kenney ${p} (${KENNEY[p]})`), ...(synth ? ['procedural (tools/audio/sfx-batch1.mjs)'] : [])];
+    const sa = Object.entries(def.sprites).filter(([, r]) => r.sa);
+    const generated = sa.length
+      ? `; ${SA_LICENCE}: ${sa.map(([id, r]) => `${id} (seed ${r.layers[0].seed})`).join(', ')}; ${SA_SETTINGS.steps} steps, cfg ${SA_SETTINGS.cfg}, ${SA_SETTINGS.sampler}/${SA_SETTINGS.scheduler}, prompts in tools/audio/sfx-sa.mjs`
+      : '';
     sounds.sheets[sheet] = {
       bus: def.bus,
-      licence: `CC0 1.0: ${from.join('; ')}`,
+      licence: `${from.length ? `CC0 1.0: ${from.join('; ')}` : ''}${from.length ? generated : generated.slice(2)}`,
+      ...(sa.length ? { source: SA_LICENCE } : {}),
       files: { webm: `assets/audio/${sheet}.webm`, m4a: `assets/audio/${sheet}.m4a` },
       offsets: `assets/audio/${sheet}.json`,
     };
@@ -238,7 +295,7 @@ function review() {
       const wav = join(TMP, `${id}.wav`);
       if (!existsSync(wav)) throw new Error(`${wav} missing: run build first`);
       ff(['-i', wav, '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', join(REVIEW, `${id}.m4a`)]);
-      const src = r.layers.map((l) => (l.k ? `Kenney ${l.k}` : 'procedural')).join(' + ');
+      const src = r.layers.map((l) => (l.k ? `Kenney ${l.k}` : l.sa ? `${SA_MODEL} seed ${l.seed}` : 'procedural')).join(' + ');
       rows.push(
         `<tr><td><b>${id}</b></td><td><audio controls preload="none" src="${id}.m4a"></audio></td><td>${src}${r.loop ? ' (loop)' : ''}</td><td>${r.lufs ?? -16} LUFS, reverb ${r.rev ?? 0.12}</td></tr>`,
       );
@@ -258,12 +315,61 @@ ${rows.join('\n')}`,
   console.log(`review page: ${join(REVIEW, 'index.html')}`);
 }
 
+// --- sa-review: every Stable Audio candidate beside the batch-1 version ------------------------------------------
+function saReview() {
+  const OUTD = join(SHARE, 'review/audio/batch1-sa');
+  const mixDir = join(TMP, 'sa-mix');
+  mkdirSync(mixDir, { recursive: true });
+  mkdirSync(OUTD, { recursive: true });
+  const scoresFile = join(RAW, 'stable-audio/scores.json');
+  const scores = existsSync(scoresFile) ? JSON.parse(readFileSync(scoresFile, 'utf8')) : {};
+  const find = (id) =>
+    Object.entries(BATCH1)
+      .map(([, d]) => [d, d.sprites[id] ?? d.sprites[`${id}-1`]])
+      .find(([, r]) => r) ?? [];
+  const rows = [];
+  for (const [id, s] of Object.entries(SA)) {
+    const [def, base] = find(id);
+    if (!base) continue;
+    const oldId = def.sprites[id] ? id : `${id}-1`;
+    mix(`old-${oldId}`, base, mixDir);
+    const enc = (name, wav) => ff(['-i', wav, '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', join(OUTD, `${name}.m4a`)]);
+    enc(`old-${oldId}`, master(`old-${oldId}`, base, def.channels, mixDir));
+    const picked = [PICKS[id]].flat();
+    const cells = [`<td><b>batch 1</b><br><audio controls preload="none" src="old-${oldId}.m4a"></audio></td>`];
+    for (const seed of SA_SEEDS) {
+      if (!existsSync(saFile(id, seed))) continue;
+      const r = saRecipe(id, seed, base);
+      mix(`${id}-${seed}`, r, mixDir);
+      enc(`${id}-${seed}`, master(`${id}-${seed}`, r, def.channels, mixDir));
+      const sc = scores[id]?.find((x) => x.seed === seed);
+      const note = sc ? `score ${sc.score}${sc.why.length ? `: ${sc.why.join(', ')}` : ''}` : '';
+      cells.push(
+        `<td class="${picked.includes(seed) ? 'pick' : ''}"><b>seed ${seed}</b>${picked.includes(seed) ? ' ★ default' : ''}<br><audio controls preload="none" src="${id}-${seed}.m4a"></audio><br><small>${note}</small></td>`,
+      );
+    }
+    rows.push(`<tr><th>${id}${s.loop ? '<br><small>loop (plays repeated in game)</small>' : ''}<br><small>${s.prompt}</small></th>${cells.join('')}</tr>`);
+  }
+  writeFileSync(
+    join(OUTD, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Wiz-War sound effects: Stable Audio candidates</title>
+<style>body{font:14px system-ui;background:#1b1410;color:#eadbc0;margin:2em}td,th{padding:6px 10px;vertical-align:top;text-align:start}th{max-width:22em;font-weight:normal}th small,small{color:#a08f74}.pick{background:#2c2216;outline:1px solid #b08a3e}</style>
+<h1>Stable Audio candidates vs batch 1 (wiz-war-nzy.2)</h1>
+<p>${SA_MODEL}, ${SA_SETTINGS.steps} steps, cfg ${SA_SETTINGS.cfg}, ${SA_SETTINGS.sampler}/${SA_SETTINGS.scheduler}; all mastered the same way as the game's sheets.
+★ marks the default pick (objective checks: onset, envelope, clipping; tools/audio/sa-pick.mjs). To choose another, edit PICKS in tools/audio/sfx-sa.mjs
+(a seed, or delete the entry to keep batch 1) and run <code>node tools/audio-process.mjs</code>.</p>
+<table>${rows.join('\n')}</table>`,
+  );
+  console.log(`review page: ${join(OUTD, 'index.html')}`);
+}
+
 const step = process.argv[2];
 mkdirSync(TMP, { recursive: true });
 if (step === 'fetch') fetchKenney();
 else if (step === 'raw') makeRaw();
 else if (step === 'build') build();
 else if (step === 'review') review();
+else if (step === 'sa-review') saReview();
 else {
   makeRaw();
   build();

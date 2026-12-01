@@ -49,17 +49,20 @@ exercise the pipeline; the dev-only "Audio test" row on `?ui=gallery` plays it o
   kit plays click, hover, open, close, toast and error. `play` takes `delay` and `loop` (seconds).
 - **Review:** `?ui=gallery` → Sounds, the Library's Sounds section and effect panels.
 
-### Stable Audio Open (not installed yet)
+### Stable Audio Open
 
-ComfyUI on the art PC has the audio nodes (`EmptyLatentAudio`, `ConditioningStableAudio`, `VAEDecodeAudio`,
-`SaveAudio`) but no Stable Audio checkpoint or T5 encoder, so batch 1 uses CC0 and procedural sources only. To
-install (Owyn):
+The magical and organic sounds (cast swells, heal, death, stun, the projectile whooshes, loops and impacts, the
+turn-start and toast chimes, the win and lose stingers, the wall thud) can come from Stable Audio Open 1.0 in
+ComfyUI on the art PC (`checkpoints/stable-audio-open-1.0.safetensors`, `text_encoders/t5-base.safetensors` loaded
+as `stable_audio`; Stability AI Community License — fine for a game that is never monetised). Mundane sounds (UI
+clicks, cards, dice, footsteps, doors) stay Kenney CC0.
 
-1. Sign in to Hugging Face and accept the gated licence (Stability AI Community License) on
-   https://huggingface.co/stabilityai/stable-audio-open-1.0.
-2. Download `model.safetensors` from that repo and save it as
-   `ComfyUI/models/checkpoints/stable-audio-open-1.0.safetensors`.
-3. Download `model.safetensors` from https://huggingface.co/google-t5/t5-base (not gated) and save it as
-   `ComfyUI/models/text_encoders/t5-base.safetensors`.
-4. Restart ComfyUI. Check: `/object_info/CheckpointLoaderSimple` lists the checkpoint and `/object_info/CLIPLoader`
-   lists `t5-base.safetensors` (load it with type `stable_audio`).
+1. `node tools/audio/stable-audio.mjs [id ...]` fills `tools/comfy/workflows/stable-audio-sfx.api.json` with each
+   prompt in `tools/audio/sfx-sa.mjs` and three fixed seeds, one job at a time (waits for an idle queue, pauses
+   between jobs), into `audio/raw/stable-audio/<id>/<seed>.flac` (+ `.json` with the settings) on the share.
+2. `node tools/audio/sa-pick.mjs` scores the candidates (clipping, onset, envelope, loop steadiness) and writes the
+   default `PICKS` into `sfx-sa.mjs`. Edit `PICKS` by hand to choose another seed, or delete an entry to keep the
+   batch-1 recipe.
+3. `node tools/audio-process.mjs` swaps the picks into the sheets (the padded tail is trimmed at -50 dB; loops take
+   1.2 s from the middle and crossfade the end into the start), and `node tools/audio-process.mjs sa-review` writes
+   `review/audio/batch1-sa/index.html` on the share: every candidate beside the batch-1 version.

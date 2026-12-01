@@ -5,7 +5,24 @@
     "card-repaint": {
       "file": "tools/comfy/workflows/card-repaint.api.json",
       "about": "FLUX 3 klein (int8) image edit: repaints a Blender staging render as a card illustration, keeping its composition. Reference image resized to 1 MP, output about 4 MP at the input's aspect ratio, 16 steps, cfg 1. The prompt upsampler is off.",
-      "nodes": { "image": "133", "prompt": "28", "seed": "128:107", "save": "9" }
+      "nodes": {
+        "image": "133",
+        "prompt": "28",
+        "seed": "128:107",
+        "save": "9"
+      }
+    },
+    "stable-audio-sfx": {
+      "file": "tools/comfy/workflows/stable-audio-sfx.api.json",
+      "about": "Stable Audio Open 1.0 text-to-audio for sound effects (wiz-war-nzy.2; tools/audio/stable-audio.mjs fills it in): t5-base encoder, ConditioningStableAudio for the length, 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, 44.1 kHz stereo FLAC.",
+      "nodes": {
+        "prompt": "3",
+        "negative": "4",
+        "conditioning": "5",
+        "length": "6",
+        "seed": "7",
+        "save": "9"
+      }
     }
   }
 }
