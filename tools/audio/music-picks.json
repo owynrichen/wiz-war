@@ -1,0 +1,34 @@
+{
+  "menu": {
+    "seed": 303,
+    "auto": true
+  },
+  "lobby": {
+    "seed": 303,
+    "auto": true
+  },
+  "game-1": {
+    "seed": 101,
+    "auto": true
+  },
+  "game-2": {
+    "seed": 101,
+    "auto": true
+  },
+  "game-3": {
+    "seed": 101,
+    "auto": true
+  },
+  "tutorial": {
+    "seed": 303,
+    "auto": true
+  },
+  "victory": {
+    "seed": 101,
+    "auto": true
+  },
+  "defeat": {
+    "seed": 101,
+    "auto": true
+  }
+}

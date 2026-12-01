@@ -181,7 +181,10 @@ def _crossfade_append(acc, new, overlap):
 
 def generate(handle, prompt, duration, seed, guidance_scale, temperature, top_k, melody=None):
     if handle.get("model") is None:
-        raise RuntimeError("MusicGen model was unloaded; re-run the loader node.")
+        # ComfyUI caches the loader's output, so after an unload the next job gets this stale handle: reload it.
+        handle.update(load_model(handle["name"]))
+        # register this handle itself, so the next unload_all clears it (and the next job reloads again)
+        _CACHE[handle["key"]] = handle
     if not prompt or not prompt.strip():
         raise ValueError("MusicGen prompt is empty.")
     duration = float(max(1.0, min(duration, MAX_DURATION_S)))

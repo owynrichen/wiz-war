@@ -6,6 +6,7 @@ import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
+import { MUSIC, useScreenMusic } from './music';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
 const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
@@ -65,6 +66,9 @@ export function App() {
       <Rules onClose={() => openRules(false)} />
     </Suspense>
   );
+  const inGame = !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
+  // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
+  useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
   let body;
   // during a match the rules open over the game, which keeps running underneath
   if (rules && !playing) body = rulesScreen;

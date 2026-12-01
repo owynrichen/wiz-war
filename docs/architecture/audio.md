@@ -66,3 +66,30 @@ clicks, cards, dice, footsteps, doors) stay Kenney CC0.
 3. `node tools/audio-process.mjs` swaps the picks into the sheets (the padded tail is trimmed at -50 dB; loops take
    1.2 s from the middle and crossfade the end into the start), and `node tools/audio-process.mjs sa-review` writes
    `review/audio/batch1-sa/index.html` on the share: every candidate beside the batch-1 version.
+
+## Music (wiz-war-nzy.3)
+
+- **Generation:** MusicGen (`facebook/musicgen-stereo-medium`, CC-BY-NC 4.0; fine for a game that is never
+  monetised) in ComfyUI on the art PC through our node (`tools/comfyui/wizwar_musicgen`, see
+  [audio-music-nodes.md](audio-music-nodes.md)). `node tools/audio/music-batch.mjs [id ...]` generates every prompt in
+  `TRACKS` with three seeds (101, 202, 303), one job at a time (`tools/music-gen.mjs` waits for an idle queue; a
+  pause between jobs), into `audio/raw/music/<id>-<seed>.flac` on the share. Gameplay loops are matching pairs: a
+  calm base and a `-tension` layer with the same key and tempo in the prompt, generated with the same seed. No melody
+  model is installed, so the pairs rely on the shared prompt (the node takes a `melody` input if one is added).
+- **Processing:** `node tools/audio/music-process.mjs [pick|build|review]`. Loops: tempo from the onset envelope
+  (nudged to the prompt's bpm), a whole number of bars, the beat-aligned start whose bar best matches the bar one loop
+  later, and a one-beat equal-power crossfade of the end into the start; a tension layer is cut to its base's length
+  so the two stay in sync. Stingers are trimmed and faded. All are normalised to -18 LUFS with a limiter (true peak
+  about -1 dB) and encoded as Opus `.webm` (96 kbps) and AAC `.m4a` (128 kbps) in `assets/audio/music-<id>.*`.
+  `pick` writes the default seeds (best seam) to `tools/audio/music-picks.json`; set `"auto": false` to keep a hand
+  pick. `build` writes the `music` entries in `data/audio/sounds.json` (licence, source, prompt, seed, bpm, loop
+  points; `layer` names a gameplay loop's tension track). `review` writes `review/audio/music/index.html` on the share:
+  every candidate with a looping player, a "seam ×2" preview and, for gameplay pairs, base → tension.
+- **Playing:** `packages/client/src/music.ts`. The menu theme plays on the lobby list, the Library, the rules and
+  replays; the lobby loop in the waiting room; in a match, a gameplay loop fixed by the match id (the tutorial loop
+  for scripted games), then the victory or defeat stinger. `musicIntensity` (an enemy wizard within 3 squares, or 6
+  for half; life 5 or less, or 8 for half; carrying a treasure) drives `music.intensity(x)`: the engine streams a
+  track's tension layer in sync with it (resynced on drift) and crossfades between them over about 3 s, with the
+  base dipping only a little (`layerGains`). All of it is on the music bus, so the settings' music volume and mute
+  apply; nothing streams before the first gesture. The Library's Music section plays each track, with a tension
+  toggle for gameplay loops.

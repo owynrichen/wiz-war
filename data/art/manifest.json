@@ -4624,8 +4624,13 @@
       "audio": "assets/audio/sfx-ui.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney interface-sounds (https://kenney.nl/assets/interface-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); procedural (tools/audio/sfx-batch1.mjs)",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
+      },
       "rev": "45b2ecd949"
     },
     {
@@ -4635,8 +4640,13 @@
       "audio": "assets/audio/sfx-cards.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney casino-audio (https://kenney.nl/assets/casino-audio)",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
+      },
       "rev": "572a9c307b"
     },
     {
@@ -4646,9 +4656,14 @@
       "audio": "assets/audio/sfx-board.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); Kenney casino-audio (https://kenney.nl/assets/casino-audio); procedural (tools/audio/sfx-batch1.mjs)",
-      "status": "in-review",
-      "approval": null,
-      "rev": "6e7d21b8be"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
+      },
+      "rev": "b5a03395ae"
     },
     {
       "id": "sfx-magic",
@@ -4657,8 +4672,13 @@
       "audio": "assets/audio/sfx-magic.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney sci-fi-sounds (https://kenney.nl/assets/sci-fi-sounds); Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); procedural (tools/audio/sfx-batch1.mjs)",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
+      },
       "rev": "66eb11ebad"
     },
     {
@@ -4668,9 +4688,135 @@
       "audio": "assets/audio/sfx-stingers.webm",
       "source": "original",
       "licence": "CC0 1.0: procedural (tools/audio/sfx-batch1.mjs)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
+      },
+      "rev": "b0ba79b3fe"
+    },
+    {
+      "id": "music-menu",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-menu.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
       "status": "in-review",
       "approval": null,
-      "rev": "b0ba79b3fe"
+      "rev": "f8fd1062af"
+    },
+    {
+      "id": "music-lobby",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-lobby.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3fbfefae1c"
+    },
+    {
+      "id": "music-game-1",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-game-1.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "9bffd61f2c"
+    },
+    {
+      "id": "music-game-1-tension",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-game-1-tension.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "593a18767c"
+    },
+    {
+      "id": "music-game-2",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-game-2.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "7e55e1c1a4"
+    },
+    {
+      "id": "music-game-2-tension",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-game-2-tension.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f76fc1b656"
+    },
+    {
+      "id": "music-game-3",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-game-3.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "416a3a2105"
+    },
+    {
+      "id": "music-game-3-tension",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-game-3-tension.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "81262b8d04"
+    },
+    {
+      "id": "music-tutorial",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-tutorial.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "444e586aab"
+    },
+    {
+      "id": "music-victory",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-victory.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "15ac1cb2a7"
+    },
+    {
+      "id": "music-defeat",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/music-defeat.webm",
+      "source": "original",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "aec711c249"
     }
   ]
 }

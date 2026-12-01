@@ -29,3 +29,6 @@ PC's 8 GB RTX 2070 (wiz-war-nzy.3). See `docs/architecture/audio-music-nodes.md`
 Needs `torch` and `numpy<2` with torch 2.2 (any CPU build).
 
 MusicGen weights are CC-BY-NC 4.0 (fine: the game isn't monetised).
+
+Note: ComfyUI caches the loader's output, so after a job unloads the model (`keep_loaded` off) the next job receives
+the same, now empty, handle; Generate reloads it in that case (fixed in wiz-war-nzy.3).

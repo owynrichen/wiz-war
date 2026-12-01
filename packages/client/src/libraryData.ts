@@ -7,9 +7,10 @@ import { CLIPS } from './animation';
 import { PROJECTILE_ART } from './fxArt';
 import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
 import { SOUNDS, variantsOf } from './sfx';
+import { MUSIC_TRACKS } from './music';
 import { cardName, cardRulesText, lang, t } from './i18n';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -19,6 +20,7 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'table', title: 'Table & pieces' },
   { id: 'effects', title: 'Spell effects' },
   { id: 'sounds', title: 'Sounds' },
+  { id: 'music', title: 'Music' },
 ];
 
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
@@ -32,7 +34,9 @@ export type Preview =
   | { type: 'effect'; effect: string }
   | { type: 'layout'; players: 3 | 4 }
   /** sound effects: a play button for each variation (wiz-war-nzy.2) */
-  | { type: 'sound'; ids: string[] };
+  | { type: 'sound'; ids: string[] }
+  /** a music track with play/stop (and, for a gameplay loop, its tension layer) (wiz-war-nzy.3) */
+  | { type: 'music'; id: string; layered: boolean };
 
 export interface LibEntry {
   section: LibSection;
@@ -380,6 +384,20 @@ export function libraryEntries(): LibEntry[] {
       preview: { type: 'sound', ids },
       art: arts([artFor('audio', snd.sheet)]),
       data: { sheet: snd.sheet, sprites: ids },
+      related: [],
+    });
+  }
+  for (const m of MUSIC_TRACKS) {
+    const layered = m.group === 'gameplay' && !m.id.endsWith('-tension');
+    out.push({
+      section: 'music',
+      id: m.id,
+      name: t(`library.music.${m.id}`),
+      group: t(`library.musicGroup.${m.group}`),
+      summary: t(m.group === 'stingers' ? 'library.summary.musicStinger' : layered ? 'library.summary.musicLayered' : 'library.summary.music'),
+      preview: { type: 'music', id: m.id, layered },
+      art: arts([artFor('audio', m.id)]),
+      data: { track: m.id },
       related: [],
     });
   }

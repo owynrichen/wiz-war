@@ -5,7 +5,7 @@ import { CardFace } from './CardFace';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
-import { audioReady, play } from './audio';
+import { audioReady, music, play } from './audio';
 import { effectSounds, sfx } from './sfx';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
@@ -96,7 +96,9 @@ export default function Library({ onClose }: { onClose: () => void }) {
                     ) : e.preview.type === 'card' ? (
                       <CardFace defId={e.preview.defId} width={90} decorative lazy />
                     ) : (
-                      <span className="library-icon" aria-hidden="true">{iconFor(e)}</span>
+                      <span className="library-icon" aria-hidden="true">
+                        {iconFor(e)}
+                      </span>
                     )}
                     <span>{e.name}</span>
                     <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
@@ -121,6 +123,7 @@ function iconFor(e: LibEntry): string {
   if (e.section === 'boards') return e.preview.type === 'layout' ? '▦' : '▮';
   if (e.section === 'table') return '◎';
   if (e.section === 'sounds') return '♪';
+  if (e.section === 'music') return '♫';
   return '◆';
 }
 
@@ -217,11 +220,54 @@ function PreviewView({ entry: e }: { entry: LibEntry }) {
   if (p.type === 'token') return <TokenInContext token={p.token} src={p.src} name={e.name} />;
   if (p.type === 'layout') return <Layout players={p.players} />;
   if (p.type === 'sound') return <SoundButtons ids={p.ids} sprites />;
+  if (p.type === 'music') return <MusicButtons id={p.id} layered={p.layered} />;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   return (
     <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
       <Preview3D preview={p} name={e.name} />
     </Suspense>
+  );
+}
+
+/** Play/stop for a music track and, for a gameplay loop, a toggle that fades its tension layer in. */
+function MusicButtons({ id, layered }: { id: string; layered: boolean }) {
+  const [playing, setPlaying] = useState(false);
+  const [tense, setTense] = useState(false);
+  useEffect(
+    () => () => {
+      music.stop();
+      music.intensity(0);
+    },
+    [id],
+  );
+  return (
+    <div className="row wrap library-sounds">
+      <button
+        className="small"
+        aria-pressed={playing}
+        onClick={() =>
+          void audioReady().then(() => {
+            if (playing) music.stop();
+            else music.play(id, { fade: 0.3 });
+            setPlaying(!playing);
+          })
+        }
+      >
+        {playing ? `■ ${t('library.musicStop')}` : `▶ ${t('library.musicPlay')}`}
+      </button>
+      {layered && (
+        <button
+          className="small"
+          aria-pressed={tense}
+          onClick={() => {
+            music.intensity(tense ? 0 : 1);
+            setTense(!tense);
+          }}
+        >
+          {t(tense ? 'library.musicCalm' : 'library.musicTense')}
+        </button>
+      )}
+    </div>
   );
 }
 

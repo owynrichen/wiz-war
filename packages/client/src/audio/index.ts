@@ -14,6 +14,7 @@ let mutedAll = false;
 let scale = 1;
 let listener: Listener | null = null;
 let wantMusic: { id: string; o?: MusicOptions } | null = null;
+let intensity = 0;
 
 const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
 
@@ -41,6 +42,7 @@ function unlock() {
     e.setListener(listener);
     document.addEventListener('visibilitychange', () => e.visibility(document.hidden));
     engine = e;
+    e.setMusicIntensity(intensity, 0);
     if (wantMusic) e.playMusic(wantMusic.id, wantMusic.o);
     return e;
   });
@@ -68,6 +70,14 @@ export const music = {
     wantMusic = null;
     engine?.stopMusic(fade);
   },
+  /** Adaptive intensity, 0 calm .. 1 tense: fades a gameplay track's tension layer in. */
+  intensity(x: number) {
+    if (x === intensity) return;
+    intensity = x;
+    engine?.setMusicIntensity(x);
+  },
+  /** The track wanted now (the Library's play/stop toggle). */
+  current: () => wantMusic?.id ?? null,
 };
 
 /** Silences everything (tests, automation). */

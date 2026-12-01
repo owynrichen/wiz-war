@@ -37,6 +37,8 @@ interface Sheet {
 interface Track {
   files: Files;
   loop?: boolean;
+  /** a tension layer cut to the same length, played in sync and faded in by setMusicIntensity */
+  layer?: string;
 }
 interface Catalogue {
   sheets: Record<string, Sheet>;
@@ -61,6 +63,24 @@ export function pickFile(files: Files, canPlay: (mime: string) => string): strin
 
 const url = (path: string) => encodeURI(`/${path}`);
 
+interface Voice {
+  el: HTMLAudioElement;
+  gain: GainNode;
+}
+interface Playing extends Voice {
+  id: string;
+  layer: Voice | null;
+}
+
+/** How loud the base and tension layers are at an intensity (0 calm .. 1 tense): the base dips a little, subtly. */
+export function layerGains(x: number): [number, number] {
+  const k = Math.max(0, Math.min(1, x));
+  return [1 - 0.45 * k, 0.9 * k];
+}
+
+/** Seconds of drift between a layer and its base before it is nudged back. */
+const DRIFT = 0.06;
+
 interface Loaded {
   buffer: AudioBuffer;
   sprites: Record<string, [number, number]>;
@@ -75,7 +95,8 @@ export class AudioEngine {
   private live = new Set<{ src: AudioBufferSourceNode; rate: number }>();
   private listener: Listener | null = null;
   private scale = 1;
-  private music: { el: HTMLAudioElement; gain: GainNode; id: string } | null = null;
+  private music: Playing | null = null;
+  private intensity = 0;
   private canPlay: (mime: string) => string;
 
   constructor(
@@ -214,45 +235,80 @@ export class AudioEngine {
       return;
     }
     const fade = o.fade ?? 1.5;
+    const loop = o.loop ?? t.loop ?? true;
+    this.stopMusic(fade);
+    const [g0, g1] = layerGains(this.intensity);
+    const base = this.voice(id, file, loop, g0, fade);
+    const lt = t.layer ? CAT.music[t.layer] : undefined;
+    const lfile = lt && pickFile(lt.files, this.canPlay);
+    const layer = lfile ? this.voice(t.layer!, lfile, loop, g1, fade) : null;
+    const m: Playing = { ...base, id, layer };
+    if (layer) {
+      // keep the layer on the base's clock (both are cut to the same length)
+      const sync = () => {
+        if (this.music !== m) return;
+        if (Math.abs(layer.el.currentTime - base.el.currentTime) > DRIFT) layer.el.currentTime = base.el.currentTime;
+      };
+      base.el.addEventListener('timeupdate', sync);
+      base.el.addEventListener('playing', sync);
+    }
+    this.music = m;
+  }
+
+  private voice(id: string, file: string, loop: boolean, level: number, fade: number): Voice {
     const el = new Audio(url(file));
     el.crossOrigin = 'anonymous';
     el.preload = 'auto';
     // HTMLMediaElement loops are gapless for Opus/AAC encoded with proper priming; tracks are cut at loop points
-    el.loop = o.loop ?? t.loop ?? true;
+    el.loop = loop;
     el.onerror = () => this.fail(id, file, el.error?.message ?? 'media error');
     const gain = this.ctx.createGain();
     gain.gain.value = 0;
     this.ctx.createMediaElementSource(el).connect(gain);
     gain.connect(this.mixer.input('music'));
-    this.stopMusic(fade);
-    gain.gain.setTargetAtTime(1, this.ctx.currentTime, fade / 3);
+    gain.gain.setTargetAtTime(level, this.ctx.currentTime, fade / 3);
     el.play().catch((e) => this.fail(id, file, e));
-    this.music = { el, gain, id };
+    return { el, gain };
+  }
+
+  /** Adaptive music: 0 calm .. 1 tense; crossfades the playing track's tension layer in or out. */
+  setMusicIntensity(x: number, fade = 3) {
+    this.intensity = Math.max(0, Math.min(1, x));
+    const m = this.music;
+    if (!m?.layer) return;
+    const [g0, g1] = layerGains(this.intensity);
+    m.gain.gain.setTargetAtTime(g0, this.ctx.currentTime, fade / 3);
+    m.layer.gain.gain.setTargetAtTime(g1, this.ctx.currentTime, fade / 3);
   }
 
   stopMusic(fade = 1.5) {
     const m = this.music;
     if (!m) return;
     this.music = null;
-    m.gain.gain.setTargetAtTime(0, this.ctx.currentTime, fade / 3);
-    setTimeout(
-      () => {
-        m.el.pause();
-        m.el.removeAttribute('src');
-        m.gain.disconnect();
-      },
-      fade * 1000 + 200,
-    );
+    for (const v of [m, m.layer]) {
+      if (!v) continue;
+      v.gain.gain.setTargetAtTime(0, this.ctx.currentTime, fade / 3);
+      setTimeout(
+        () => {
+          v.el.pause();
+          v.el.removeAttribute('src');
+          v.gain.disconnect();
+        },
+        fade * 1000 + 200,
+      );
+    }
   }
 
   /** Page hidden: suspend everything; visible again: resume. */
   visibility(hidden: boolean) {
     if (hidden) {
       this.music?.el.pause();
+      this.music?.layer?.el.pause();
       void this.ctx.suspend();
     } else {
       void this.ctx.resume();
       void this.music?.el.play().catch(() => {});
+      void this.music?.layer?.el.play().catch(() => {});
     }
   }
 }

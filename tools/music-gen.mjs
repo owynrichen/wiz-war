@@ -4,7 +4,7 @@
 //
 //   node tools/music-gen.mjs check
 //   node tools/music-gen.mjs run --prompt <text> | --prompt-file <file> [--duration 30] [--seed 1] [--seeds 1]
-//        [--model musicgen-stereo-medium] [--guidance 3] [--temperature 1] [--top-k 250] [--keep-loaded]
+//        [--model musicgen-stereo-medium] [--guidance 3] [--temperature 1] [--top-k 250] [--keep-loaded] [--force-reload]
 //        [--name <base>] [--out <dir>] [--force]
 //
 // Results go to <out>/<name>-<seed>.<ext> (default out: the share's audio/raw/music). --force skips the idle check.
@@ -56,7 +56,7 @@ async function check() {
 async function runOnce(wf, seed, opts) {
   const g = structuredClone(wf);
   delete g._doc;
-  Object.assign(g[NODES.loader].inputs, { model_name: opts.model });
+  Object.assign(g[NODES.loader].inputs, { model_name: opts.model, force_reload: opts.forceReload });
   Object.assign(g[NODES.generate].inputs, {
     prompt: opts.prompt, duration: opts.duration, seed, guidance_scale: opts.guidance, temperature: opts.temperature,
     top_k: opts.topK, keep_loaded: opts.keepLoaded,
@@ -111,7 +111,7 @@ async function run(a) {
   const opts = {
     prompt, model, out, name: a.name ?? 'music',
     duration: Number(a.duration ?? 30), guidance: Number(a.guidance ?? 3), temperature: Number(a.temperature ?? 1),
-    topK: Number(a['top-k'] ?? 250), keepLoaded: Boolean(a['keep-loaded']),
+    topK: Number(a['top-k'] ?? 250), keepLoaded: Boolean(a['keep-loaded']), forceReload: Boolean(a['force-reload']),
   };
   for (let i = 0; i < Number(a.seeds ?? 1); i++) await runOnce(wf, first + i, opts);
 }

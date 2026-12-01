@@ -30,7 +30,7 @@
     },
     "sfx-board": {
       "bus": "sfx",
-      "licence": "CC0 1.0: Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); Kenney casino-audio (https://kenney.nl/assets/casino-audio); procedural (tools/audio/sfx-batch1.mjs); Stable Audio Open 1.0 (Stability AI Community License): wall-thud-1 (seed 1101), wall-thud-2 (seed 2202), heal (seed 2202), death (seed 2202), stun (seed 1101); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "licence": "CC0 1.0: Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); Kenney casino-audio (https://kenney.nl/assets/casino-audio); procedural (tools/audio/sfx-batch1.mjs); Stable Audio Open 1.0 (Stability AI Community License): wall-thud-1 (seed 1101), wall-thud-2 (seed 2202), heal (seed 2202), stun (seed 1101); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
       "source": "Stable Audio Open 1.0 (Stability AI Community License)",
       "files": {
         "webm": "assets/audio/sfx-board.webm",
@@ -59,5 +59,184 @@
       "offsets": "assets/audio/sfx-stingers.json"
     }
   },
-  "music": {}
+  "music": {
+    "music-menu": {
+      "files": {
+        "webm": "assets/audio/music-menu.webm",
+        "m4a": "assets/audio/music-menu.m4a"
+      },
+      "loop": true,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, main menu theme, playful heroic melody on flute and pizzicato strings, glockenspiel, harp, light percussion, D major, 96 bpm, loopable",
+      "seed": 303,
+      "bpm": 97,
+      "loopFrom": {
+        "start": 9.3957,
+        "length": 64.3299,
+        "xfade": 0.6186
+      }
+    },
+    "music-lobby": {
+      "files": {
+        "webm": "assets/audio/music-lobby.webm",
+        "m4a": "assets/audio/music-lobby.m4a"
+      },
+      "loop": true,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, calm cozy tavern waiting music, soft lute and harp, gentle woodwinds, relaxed, G major, 80 bpm, loopable",
+      "seed": 303,
+      "bpm": 80.5,
+      "loopFrom": {
+        "start": 1.96,
+        "length": 35.7764,
+        "xfade": 0.7453
+      }
+    },
+    "music-game-1": {
+      "files": {
+        "webm": "assets/audio/music-game-1.webm",
+        "m4a": "assets/audio/music-game-1.m4a"
+      },
+      "loop": true,
+      "layer": "music-game-1-tension",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, sneaky curious exploration of a wizard dungeon, pizzicato strings, bassoon, light marimba, A minor, 100 bpm, loopable",
+      "seed": 101,
+      "bpm": 97.5,
+      "loopFrom": {
+        "start": 1.3054,
+        "length": 19.6923,
+        "xfade": 0.6154
+      }
+    },
+    "music-game-1-tension": {
+      "files": {
+        "webm": "assets/audio/music-game-1-tension.webm",
+        "m4a": "assets/audio/music-game-1-tension.m4a"
+      },
+      "loop": true,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, tense magical duel, driving staccato strings, timpani and frame drums, urgent but playful, A minor, 100 bpm, loopable",
+      "seed": 101,
+      "bpm": 97.5,
+      "loopFrom": {
+        "start": 4.023,
+        "length": 19.6923,
+        "xfade": 0.6154
+      }
+    },
+    "music-game-2": {
+      "files": {
+        "webm": "assets/audio/music-game-2.webm",
+        "m4a": "assets/audio/music-game-2.m4a"
+      },
+      "loop": true,
+      "layer": "music-game-2-tension",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, mischievous wizard mischief, clarinet and celesta, plucked harp, bouncy, E minor, 90 bpm, loopable",
+      "seed": 101,
+      "bpm": 92.5,
+      "loopFrom": {
+        "start": 7.9758,
+        "length": 20.7568,
+        "xfade": 0.6486
+      }
+    },
+    "music-game-2-tension": {
+      "files": {
+        "webm": "assets/audio/music-game-2-tension.webm",
+        "m4a": "assets/audio/music-game-2-tension.m4a"
+      },
+      "loop": true,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, tense chase, rapid strings ostinato, brass stabs, toms, exciting but playful, E minor, 90 bpm, loopable",
+      "seed": 101,
+      "bpm": 90.5,
+      "loopFrom": {
+        "start": 1.5286,
+        "length": 20.7568,
+        "xfade": 0.663
+      }
+    },
+    "music-game-3": {
+      "files": {
+        "webm": "assets/audio/music-game-3.webm",
+        "m4a": "assets/audio/music-game-3.m4a"
+      },
+      "loop": true,
+      "layer": "music-game-3-tension",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, bright adventurous treasure hunt, fiddle and tin whistle, light hand percussion, C major, 110 bpm, loopable",
+      "seed": 101,
+      "bpm": 110,
+      "loopFrom": {
+        "start": 3.0473,
+        "length": 26.1818,
+        "xfade": 0.5455
+      }
+    },
+    "music-game-3-tension": {
+      "files": {
+        "webm": "assets/audio/music-game-3-tension.webm",
+        "m4a": "assets/audio/music-game-3-tension.m4a"
+      },
+      "loop": true,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, frantic battle, fast fiddle, heavy drums, low brass, high energy but playful, C major, 110 bpm, loopable",
+      "seed": 101,
+      "bpm": 110,
+      "loopFrom": {
+        "start": 3.1113,
+        "length": 26.1818,
+        "xfade": 0.5455
+      }
+    },
+    "music-tutorial": {
+      "files": {
+        "webm": "assets/audio/music-tutorial.webm",
+        "m4a": "assets/audio/music-tutorial.m4a"
+      },
+      "loop": true,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, light friendly tutorial music, gentle music box, ukulele and soft flute, cheerful and simple, F major, 88 bpm, loopable",
+      "seed": 303,
+      "bpm": 86.5,
+      "loopFrom": {
+        "start": 3.7882,
+        "length": 22.1965,
+        "xfade": 0.6936
+      }
+    },
+    "music-victory": {
+      "files": {
+        "webm": "assets/audio/music-victory.webm",
+        "m4a": "assets/audio/music-victory.m4a"
+      },
+      "loop": false,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, short triumphant victory fanfare, brass and strings, glockenspiel sparkle, joyful ending, C major",
+      "seed": 101
+    },
+    "music-defeat": {
+      "files": {
+        "webm": "assets/audio/music-defeat.webm",
+        "m4a": "assets/audio/music-defeat.m4a"
+      },
+      "loop": false,
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "source": "MusicGen (facebook/musicgen-stereo-medium)",
+      "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, short sad defeat jingle, descending woodwinds, soft strings, gentle and comic, ending, C minor",
+      "seed": 101
+    }
+  }
 }
