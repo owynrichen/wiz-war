@@ -5,8 +5,9 @@ import { artFor, artUrl } from '@wizwar/engine';
 import { t } from '../i18n';
 import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, Panel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip } from '.';
 import { setReduceMotion, useReducedMotion } from './motion';
-import { play } from '../audio';
+import { audioReady, play } from '../audio';
 import { BUSES } from '../audio/audioSettings';
+import { SOUNDS, variantsOf } from '../sfx';
 import './gallery.css';
 
 const COLOURS = ['ink', 'ink-muted', 'ink-heading', 'parchment', 'parchment-2', 'gold', 'gold-light', 'gold-dark', 'emerald', 'emerald-dark', 'emerald-light', 'on-gem', 'danger', 'focus'];
@@ -226,6 +227,24 @@ export default function Gallery() {
             <PortraitStrip key={s} label={t('ui.gallery.panel.wizards')} wizards={wizards} size={s} onSelect={() => {}} />
           ))}
         </div>
+      </Section>
+
+      <Section id="sounds">
+        <p>{t('ui.gallery.sounds.note')}</p>
+        {[...new Set(SOUNDS.map((x) => x.group))].map((g) => (
+          <div key={g}>
+            <h3 className="ui-heading">{t(`library.soundGroup.${g}`)}</h3>
+            <div className="ui-gallery-row ui-gallery-buttons">
+              {SOUNDS.filter((x) => x.group === g).flatMap((x) =>
+                variantsOf(x.id).map((id, i, all) => (
+                  <button key={id} type="button" className="ui-gallery-sound" onClick={() => void audioReady().then(() => play(id))}>
+                    ▶ {all.length > 1 ? t('ui.gallery.sounds.variation', { name: t(`library.sound.${x.id}`), n: i + 1 }) : t(`library.sound.${x.id}`)}
+                  </button>
+                )),
+              )}
+            </div>
+          </div>
+        ))}
       </Section>
 
       {import.meta.env.DEV && (

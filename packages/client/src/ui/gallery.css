@@ -118,3 +118,20 @@
     padding-inline: var(--ui-space-6);
   }
 }
+
+/* sound preview buttons: ink on parchment, like the rest of the gallery text */
+.ui-gallery-sound {
+  color: var(--ui-ink);
+  background: var(--ui-parchment);
+  border: 1px solid var(--ui-ink-muted);
+  border-radius: var(--ui-radius-sm);
+  padding-block: var(--ui-space-2);
+  padding-inline: calc(var(--ui-space-2) * 2);
+  font: inherit;
+  font-size: var(--ui-text-sm);
+}
+.ui-gallery-sound:hover,
+.ui-gallery-sound:focus-visible {
+  color: var(--ui-ink-heading);
+  border-color: var(--ui-ink-heading);
+}

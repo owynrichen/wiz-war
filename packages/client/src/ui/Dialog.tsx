@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Panel } from './Panel';
+import { play } from '../audio';
 
 export interface DialogProps {
   open: boolean;
@@ -25,7 +26,11 @@ export function Dialog({ open, onClose, title, children, actions }: DialogProps)
     if (open && !d.open) {
       back.current = document.activeElement;
       d.showModal();
-    } else if (!open && d.open) d.close();
+      void play('ui-open');
+    } else if (!open && d.open) {
+      d.close();
+      void play('ui-close');
+    }
     if (!open && back.current instanceof HTMLElement) {
       back.current.focus();
       back.current = null;

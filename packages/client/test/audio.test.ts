@@ -3,6 +3,7 @@ import { AUDIO_DEFAULTS, readAudioSettings, setSettingsSource } from '../src/aud
 import { busGain, DUCK_LEVEL, Mixer, type MixContext } from '../src/audio/mixer';
 import { listenerFromMatrix, listenerSync, MAX_PAN, MIN_GAIN, spatialize, type Listener } from '../src/audio/spatial';
 import { AudioEngine, pickFile } from '../src/audio/engine';
+import catalogue from '../../../data/audio/sounds.json';
 
 /** A fake AudioParam that settles instantly, so tests read the target. */
 class Param {
@@ -187,6 +188,20 @@ describe('engine', () => {
     expect(e.mixer.ducking).toBe(false);
   });
 
+  it('loops a sprite for a set time after a delay (a projectile in flight)', async () => {
+    const { ctx, sources } = fakeCtx();
+    const base = ctx.createGain;
+    ctx.createGain = () => Object.assign(base(), { gain: Object.assign(new Param(), { setValueAtTime() {}, linearRampToValueAtTime() {} }) });
+    const e = new AudioEngine(ctx as unknown as AudioContext, okFetch as unknown as typeof fetch);
+    (e as unknown as { canPlay: () => string }).canPlay = () => 'maybe';
+    void e.play('placeholder-blip', { delay: 0.3, loop: 2 });
+    await vi.waitFor(() => expect(sources).toHaveLength(1));
+    const s = sources[0] as unknown as { loop: boolean; loopStart: number; loopEnd: number; started: number[] };
+    expect(s.loop).toBe(true);
+    expect([s.loopStart, s.loopEnd]).toEqual([0, 0.15]);
+    expect(s.started).toEqual([0.3, 0, 2]);
+  });
+
   it('stays silent (and does not retry) when a sheet fails to load', async () => {
     const { ctx, sources } = fakeCtx();
     const bad = vi.fn(async () => ({ ok: false, status: 404, json: async () => ({ sprites: {} }) }));
@@ -194,7 +209,8 @@ describe('engine', () => {
     await e.play('placeholder-blip');
     await e.play('placeholder-blip');
     expect(sources).toHaveLength(0);
-    expect(bad).toHaveBeenCalledTimes(1);
+    // each sheet's offsets fetched once, never retried
+    expect(bad).toHaveBeenCalledTimes(Object.keys(catalogue.sheets).length);
   });
 });
 

@@ -1,4 +1,9 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { sfx } from '../audio/sfx';
+
+/** The click sound on press, and a soft tick when a mouse moves onto it. */
+const clickSound = () => void sfx('ui-click');
+const hoverSound = (e: PointerEvent) => e.pointerType === 'mouse' && void sfx('ui-hover');
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -15,7 +20,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 /** The painted gem button (3-slice, KIT.md), with sprigs at both ends. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { size = 'md', busy, pressed, preview, className, children, type = 'button', onClick, ...rest },
+  { size = 'md', busy, pressed, preview, className, children, type = 'button', onClick, onPointerEnter, ...rest },
   ref,
 ) {
   return (
@@ -28,7 +33,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={busy || undefined}
       aria-pressed={pressed}
       aria-disabled={busy || undefined}
-      onClick={busy ? (e) => e.preventDefault() : onClick}
+      onClick={
+        busy
+          ? (e) => e.preventDefault()
+          : (e) => {
+              clickSound();
+              onClick?.(e);
+            }
+      }
+      onPointerEnter={(e) => {
+        if (!busy && !rest.disabled) hoverSound(e);
+        onPointerEnter?.(e);
+      }}
       {...rest}
     >
       <span className="ui-btn-label">{children}</span>
@@ -46,7 +62,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 
 /** A round gem in a gold ring, for icon-only actions. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, icon, size = 'md', pressed, className, type = 'button', ...rest },
+  { label, icon, size = 'md', pressed, className, type = 'button', onClick, ...rest },
   ref,
 ) {
   return (
@@ -58,6 +74,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       aria-pressed={pressed}
+      onClick={(e) => {
+        clickSound();
+        onClick?.(e);
+      }}
       {...rest}
     >
       <span aria-hidden="true">{icon}</span>

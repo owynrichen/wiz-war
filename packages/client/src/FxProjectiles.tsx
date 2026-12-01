@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useFxGeometries, useSheet, type Sheet } from './Fx3D';
 import type { ProjectileEffect } from './fxArt';
+import { projectileSounds, type ProjectileFamily } from './sfx';
 
 type Vec = [number, number, number];
 const WATER = '#6cc8ff';
@@ -32,7 +33,7 @@ function useCore(id: string) {
 }
 
 /** Shared timeline state for a projectile: wind-up, travel along an arc, impact, then the aftermath. */
-function useFlight(from: Vec, to: Vec, o: { charge: number; speed: number; min: number; max: number; arc: number; arcMax: number }) {
+function useFlight(from: Vec, to: Vec, o: { charge: number; speed: number; min: number; max: number; arc: number; arcMax: number; sound: ProjectileFamily }) {
   const a = useMemo(() => new THREE.Vector3(...from), [from]);
   const b = useMemo(() => new THREE.Vector3(...to), [to]);
   const dist = a.distanceTo(b);
@@ -49,6 +50,8 @@ function useFlight(from: Vec, to: Vec, o: { charge: number; speed: number; min: 
     }
     return p;
   };
+  // its sounds, positioned and timed on the same wind-up, travel and impact (FX_SLOW stretches the timeline)
+  useEffect(() => projectileSounds(o.sound, from, to, CHARGE * FX_SLOW, TRAVEL * FX_SLOW), []); // eslint-disable-line react-hooks/exhaustive-deps
   return { a, b, dist, CHARGE, TRAVEL, at };
 }
 
@@ -287,7 +290,7 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
   useEffect(() => () => ribbons.forEach((r) => r.dispose()), [ribbons]);
   const flaskRef = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
-  const f = useFlight(from, to, { charge: kind === 'acid' ? 0.3 : 0.22, speed: 9, min: 0.22, max: 0.55, arc: 0.12, arcMax: 0.5 });
+  const f = useFlight(from, to, { charge: kind === 'acid' ? 0.3 : 0.22, speed: 9, min: 0.22, max: 0.55, arc: 0.12, arcMax: 0.5, sound: 'water' });
   const POUR = reducedMotion ? 0 : 0.55;
   const RUNOUT = reducedMotion ? 0 : 0.25;
   const HIT = f.CHARGE + f.TRAVEL;
@@ -404,7 +407,7 @@ function FireDarts({ from, to, done }: { from: Vec; to: Vec; done: () => void })
   const sprites = useSprites();
   const refs = useRef<(THREE.Group | null)[]>([]);
   const light = useRef<THREE.PointLight>(null);
-  const f = useFlight(from, to, { charge: 0.18, speed: 10, min: 0.25, max: 0.6, arc: 0.08, arcMax: 0.4 });
+  const f = useFlight(from, to, { charge: 0.18, speed: 10, min: 0.25, max: 0.6, arc: 0.08, arcMax: 0.4, sound: 'fire' });
   const GAP = reducedMotion ? 0 : 0.1;
   const SIDE = [-0.3, 0, 0.3];
   const LIFT = [0, 0.18, 0.05];
@@ -477,7 +480,7 @@ function LightningBolt({ from, to, done }: { from: Vec; to: Vec; done: () => voi
   const strips = useMemo(() => [new BoltStrip(boltSheet, '#ffffff', 0.7), new BoltStrip(boltSheet, BOLT, 0.9)], [boltSheet]);
   useEffect(() => () => strips.forEach((b) => b.dispose()), [strips]);
   const light = useRef<THREE.PointLight>(null);
-  const f = useFlight(from, to, { charge: 0.2, speed: 1e9, min: 0, max: 0, arc: 0, arcMax: 0 });
+  const f = useFlight(from, to, { charge: 0.2, speed: 1e9, min: 0, max: 0, arc: 0, arcMax: 0, sound: 'lightning' });
   const STRIKE = 0.45;
   const s = useRef({ t: 0, last: 0, flick: 0, impact: false });
   const end = useEnd('lightning-bolt', done);
@@ -538,7 +541,7 @@ function Zot({ from, to, done }: { from: Vec; to: Vec; done: () => void }) {
   const strip = useMemo(() => new BoltStrip(boltSheet, ZOT, 0.3), [boltSheet]);
   useEffect(() => () => strip.dispose(), [strip]);
   const light = useRef<THREE.PointLight>(null);
-  const f = useFlight(from, to, { charge: 0.1, speed: 14, min: 0.2, max: 0.4, arc: 0.05, arcMax: 0.25 });
+  const f = useFlight(from, to, { charge: 0.1, speed: 14, min: 0.2, max: 0.4, arc: 0.05, arcMax: 0.25, sound: 'lightning' });
   const s = useRef({ t: 0, last: 0, impact: false });
   const end = useEnd('zot', done);
   useFrame((_, d) => {
@@ -590,7 +593,7 @@ function MentalForce({ from, to, done }: { from: Vec; to: Vec; done: () => void 
   const rings = useMemo(() => new Rings(wave), [wave]);
   useEffect(() => () => rings.dispose(), [rings]);
   const light = useRef<THREE.PointLight>(null);
-  const f = useFlight(from, to, { charge: 0.2, speed: 9, min: 0.3, max: 0.6, arc: 0, arcMax: 0 });
+  const f = useFlight(from, to, { charge: 0.2, speed: 9, min: 0.3, max: 0.6, arc: 0, arcMax: 0, sound: 'lightning' });
   const dir = useMemo(() => f.b.clone().sub(f.a).normalize(), [f.a, f.b]);
   const s = useRef({ t: 0, last: -1, impact: false });
   const end = useEnd('mental-force', done);
@@ -712,7 +715,7 @@ function GlobeOfPain({ from, to, done }: { from: Vec; to: Vec; done: () => void 
   useEffect(() => () => crackles.forEach((b) => b.dispose()), [crackles]);
   const burst = useThornBurst(low() ? 10 : 22);
   const orb = useRef<THREE.Group>(null);
-  const f = useFlight(from, to, { charge: 0.35, speed: 5, min: 0.35, max: 0.8, arc: 0.12, arcMax: 0.5 });
+  const f = useFlight(from, to, { charge: 0.35, speed: 5, min: 0.35, max: 0.8, arc: 0.12, arcMax: 0.5, sound: 'fire' });
   const s = useRef({ t: 0, last: 0, flick: 0, impact: false, hitAt: 0 });
   const end = useEnd('globe-of-pain', done);
   const hasArt = !!fxUrl('fx-pain-orb');

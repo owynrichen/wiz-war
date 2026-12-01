@@ -6,9 +6,10 @@ import { ARTIFACT_MODEL, ARTIFACTS } from './artifactKit';
 import { CLIPS } from './animation';
 import { PROJECTILE_ART } from './fxArt';
 import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
+import { SOUNDS, variantsOf } from './sfx';
 import { cardName, cardRulesText, lang, t } from './i18n';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -17,6 +18,7 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'boards', title: 'Board' },
   { id: 'table', title: 'Table & pieces' },
   { id: 'effects', title: 'Spell effects' },
+  { id: 'sounds', title: 'Sounds' },
 ];
 
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
@@ -28,7 +30,9 @@ export type Preview =
   | { type: 'token'; token: string; src: string }
   | { type: 'piece'; piece: string; model?: string; clips?: boolean }
   | { type: 'effect'; effect: string }
-  | { type: 'layout'; players: 3 | 4 };
+  | { type: 'layout'; players: 3 | 4 }
+  /** sound effects: a play button for each variation (wiz-war-nzy.2) */
+  | { type: 'sound'; ids: string[] };
 
 export interface LibEntry {
   section: LibSection;
@@ -365,6 +369,20 @@ export function libraryEntries(): LibEntry[] {
       data: { cards: e.cards },
       related: e.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
     });
+  for (const snd of SOUNDS) {
+    const ids = variantsOf(snd.id);
+    out.push({
+      section: 'sounds',
+      id: snd.id,
+      name: t(`library.sound.${snd.id}`),
+      group: t(`library.soundGroup.${snd.group}`),
+      summary: t('library.summary.sound', { n: ids.length }),
+      preview: { type: 'sound', ids },
+      art: arts([artFor('audio', snd.sheet)]),
+      data: { sheet: snd.sheet, sprites: ids },
+      related: [],
+    });
+  }
   cache = { lang: lang(), entries: out };
   return out;
 }

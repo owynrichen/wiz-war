@@ -4,8 +4,55 @@
     "placeholder-sfx": {
       "bus": "sfx",
       "placeholder": true,
-      "files": { "wav": "assets/audio/placeholder-sfx.wav" },
+      "files": {
+        "wav": "assets/audio/placeholder-sfx.wav"
+      },
       "offsets": "assets/audio/placeholder-sfx.json"
+    },
+    "sfx-ui": {
+      "bus": "sfx",
+      "licence": "CC0 1.0: Kenney interface-sounds (https://kenney.nl/assets/interface-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); procedural (tools/audio/sfx-batch1.mjs)",
+      "files": {
+        "webm": "assets/audio/sfx-ui.webm",
+        "m4a": "assets/audio/sfx-ui.m4a"
+      },
+      "offsets": "assets/audio/sfx-ui.json"
+    },
+    "sfx-cards": {
+      "bus": "sfx",
+      "licence": "CC0 1.0: Kenney casino-audio (https://kenney.nl/assets/casino-audio)",
+      "files": {
+        "webm": "assets/audio/sfx-cards.webm",
+        "m4a": "assets/audio/sfx-cards.m4a"
+      },
+      "offsets": "assets/audio/sfx-cards.json"
+    },
+    "sfx-board": {
+      "bus": "sfx",
+      "licence": "CC0 1.0: Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); Kenney casino-audio (https://kenney.nl/assets/casino-audio); procedural (tools/audio/sfx-batch1.mjs)",
+      "files": {
+        "webm": "assets/audio/sfx-board.webm",
+        "m4a": "assets/audio/sfx-board.m4a"
+      },
+      "offsets": "assets/audio/sfx-board.json"
+    },
+    "sfx-magic": {
+      "bus": "sfx",
+      "licence": "CC0 1.0: Kenney sci-fi-sounds (https://kenney.nl/assets/sci-fi-sounds); Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); procedural (tools/audio/sfx-batch1.mjs)",
+      "files": {
+        "webm": "assets/audio/sfx-magic.webm",
+        "m4a": "assets/audio/sfx-magic.m4a"
+      },
+      "offsets": "assets/audio/sfx-magic.json"
+    },
+    "sfx-stingers": {
+      "bus": "sfx",
+      "licence": "CC0 1.0: procedural (tools/audio/sfx-batch1.mjs)",
+      "files": {
+        "webm": "assets/audio/sfx-stingers.webm",
+        "m4a": "assets/audio/sfx-stingers.m4a"
+      },
+      "offsets": "assets/audio/sfx-stingers.json"
     }
   },
   "music": {}

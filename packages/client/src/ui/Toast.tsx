@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { IconButton } from './Button';
 import { Panel } from './Panel';
 import { t } from '../i18n';
+import { play } from '../audio';
 
 export interface ToastProps {
   tone?: 'info' | 'error';
@@ -13,6 +14,7 @@ export interface ToastProps {
 
 /** A short message on a small panel. Put it in a ToastRegion, which announces it. */
 export function Toast({ tone = 'info', children, onDismiss, timeout }: ToastProps) {
+  useEffect(() => void play(tone === 'error' ? 'ui-error' : 'ui-toast'), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!timeout || !onDismiss || tone === 'error') return;
     const h = setTimeout(onDismiss, timeout);

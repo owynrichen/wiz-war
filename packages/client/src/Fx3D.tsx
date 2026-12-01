@@ -7,6 +7,7 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { artFor, artUrl } from '@wizwar/engine';
+import { projectileSounds } from './sfx';
 
 export const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -269,6 +270,7 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
   const at = (u: number) => a.clone().lerp(b, u).add(new THREE.Vector3(0, Math.sin(Math.PI * u) * Math.min(1.2, dist * 0.18), 0));
 
   useEffect(() => moment('fireball', 'start'), []);
+  useEffect(() => projectileSounds('fire', from, to, CHARGE * FX_SLOW, TRAVEL * FX_SLOW), []); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05) / FX_SLOW;
     const s = state.current;

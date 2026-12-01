@@ -12,6 +12,7 @@ import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
 
 import { focusPlayer } from './cameraBus';
+import { useGameSounds, useTimerWarning } from './sfx';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
@@ -94,6 +95,8 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
   const me = st.seat;
   const actions = st.actions;
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
+  useGameSounds(view, me);
+  useTimerWarning(useSecondsLeft(st.timer?.playerId === me ? st.timer.deadline : null));
   // the large readable copy of a hovered or focused hand card (or of the selected one)
   const [zoom, setZoom] = useState<{ cardId: string; box: DOMRect } | null>(null);
   const zoomOn = (cardId: string) => (box: DOMRect | null) => setZoom((z) => (box ? { cardId, box } : z?.cardId === cardId ? null : z));

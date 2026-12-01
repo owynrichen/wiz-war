@@ -1,0 +1,73 @@
+{
+  "sprites": {
+    "cast-alchemy": [
+      0.05,
+      1.3014
+    ],
+    "cast-conjuring": [
+      1.5014,
+      1.2788
+    ],
+    "cast-elemental": [
+      2.9301,
+      1.3123
+    ],
+    "cast-mentalism": [
+      4.3924,
+      1.2933
+    ],
+    "cast-mutation": [
+      5.8357,
+      1.3008
+    ],
+    "cast-thaumaturgy": [
+      7.2865,
+      1.2869
+    ],
+    "cast-cantrip": [
+      8.7234,
+      0.8371
+    ],
+    "fire-whoosh": [
+      9.7105,
+      0.593
+    ],
+    "fire-loop": [
+      10.4535,
+      1.2
+    ],
+    "fire-impact": [
+      11.8035,
+      1.978
+    ],
+    "lightning-whoosh": [
+      13.9315,
+      0.4496
+    ],
+    "lightning-loop": [
+      14.5311,
+      1.2
+    ],
+    "lightning-impact": [
+      15.8811,
+      1.5548
+    ],
+    "water-whoosh": [
+      17.5859,
+      0.4735
+    ],
+    "water-loop": [
+      18.2093,
+      1.2
+    ],
+    "water-impact": [
+      19.5593,
+      0.5516
+    ]
+  },
+  "loops": [
+    "fire-loop",
+    "lightning-loop",
+    "water-loop"
+  ]
+}

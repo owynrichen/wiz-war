@@ -114,10 +114,12 @@ const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json')
 interface AudioDef {
   files: Record<string, string>;
   placeholder?: boolean;
+  /** where the sounds came from and under which licence (written by tools/audio-process.mjs) */
+  licence?: string;
 }
 const audioFile = (d: AudioDef) => d.files.webm ?? d.files.m4a ?? Object.values(d.files)[0] ?? null;
 for (const [id, d] of [...Object.entries(sounds.sheets), ...Object.entries(sounds.music)])
-  add({ id, kind: 'audio', image: null, audio: audioFile(d), source: d.placeholder ? 'procedural' : 'original', licence: d.placeholder ? 'generated placeholder (CC0)' : 'unknown', status: d.placeholder ? 'placeholder' : 'in-review', approval: null });
+  add({ id, kind: 'audio', image: null, audio: audioFile(d), source: d.placeholder ? 'procedural' : 'original', licence: d.placeholder ? 'generated placeholder (CC0)' : (d.licence ?? 'unknown'), status: d.placeholder ? 'placeholder' : 'in-review', approval: null });
 
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
 for (const e of fresh) {

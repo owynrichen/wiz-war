@@ -5,6 +5,8 @@ import { CardFace } from './CardFace';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
+import { audioReady, play } from './audio';
+import { effectSounds, sfx } from './sfx';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
 import { formatDate, t } from './i18n';
@@ -118,6 +120,7 @@ function iconFor(e: LibEntry): string {
   if (e.section === 'wizards') return '🧙';
   if (e.section === 'boards') return e.preview.type === 'layout' ? '▦' : '▮';
   if (e.section === 'table') return '◎';
+  if (e.section === 'sounds') return '♪';
   return '◆';
 }
 
@@ -130,6 +133,12 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
       </p>
       <PreviewView entry={e} />
       {e.summary && <p>{e.summary}</p>}
+      {e.section === 'effects' && effectSounds(e.id).length > 0 && (
+        <>
+          <h3>{t('library.sounds')}</h3>
+          <SoundButtons ids={effectSounds(e.id)} />
+        </>
+      )}
       {RULES_FOR[e.section] && (
         <p className="small">
           <a
@@ -184,7 +193,7 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
                 </td>
                 <td>{a.kind === 'model' && !a.model ? t('library.standIn') : t(`library.source.${a.source}`)}</td>
                 <td>{t(`library.status.${a.status}`)}</td>
-                <td data-i18n-skip>{a.model ?? a.image ?? '—'}</td>
+                <td data-i18n-skip>{a.model ?? a.image ?? a.audio ?? '—'}</td>
                 <td data-i18n-skip>{a.approval ? `${a.approval.by}, ${formatDate(new Date(a.approval.date), { dateStyle: 'medium' })}` : '—'}</td>
               </tr>
             ))}
@@ -207,11 +216,28 @@ function PreviewView({ entry: e }: { entry: LibEntry }) {
   if (p.type === 'card') return <CardFace defId={p.defId} width={300} className="library-art" />;
   if (p.type === 'token') return <TokenInContext token={p.token} src={p.src} name={e.name} />;
   if (p.type === 'layout') return <Layout players={p.players} />;
+  if (p.type === 'sound') return <SoundButtons ids={p.ids} sprites />;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   return (
     <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
       <Preview3D preview={p} name={e.name} />
     </Suspense>
+  );
+}
+
+/**
+ * Play buttons for sounds (base names, or with `sprites` exact sprite ids). Sounds play once audio is unlocked, which
+ * the click itself does.
+ */
+function SoundButtons({ ids, sprites }: { ids: string[]; sprites?: boolean }) {
+  return (
+    <div className="row wrap library-sounds">
+      {ids.map((id, i) => (
+        <button key={id} className="small" onClick={() => void audioReady().then(() => (sprites ? play(id) : sfx(id)))}>
+          ▶ {sprites && ids.length > 1 ? t('library.soundVariation', { n: i + 1 }) : t(`library.sound.${id}`)}
+        </button>
+      ))}
+    </div>
   );
 }
 

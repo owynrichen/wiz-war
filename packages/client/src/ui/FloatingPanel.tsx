@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { play } from '../audio';
 import { Panel } from './Panel';
 
 const PREFIX = 'wizwar.ui.panel.';
@@ -96,6 +97,7 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
     wasOpen.current = open;
   }, [open]);
   const set = (next: boolean) => {
+    if (next !== open) void play(next ? 'ui-open' : 'ui-close');
     onOpenChange?.(next);
     if (controlled !== undefined) return;
     if (group) group.setOpen(next ? id : group.open === id ? null : group.open);

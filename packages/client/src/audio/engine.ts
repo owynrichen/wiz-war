@@ -16,6 +16,10 @@ export interface PlayOptions {
   rate?: number;
   /** override the sheet's bus (the Library's audio test) */
   bus?: Bus;
+  /** start this many seconds from now (an effect's impact) */
+  delay?: number;
+  /** loop the sprite for this many seconds (a projectile's travel), fading out at the end */
+  loop?: number;
 }
 
 export interface MusicOptions {
@@ -163,6 +167,15 @@ export class AudioEngine {
       }
     }
     gain.gain.value = g;
+    const when = o.delay ? ctx.currentTime + o.delay : 0;
+    if (o.loop) {
+      src.loop = true;
+      src.loopStart = sp[0];
+      src.loopEnd = sp[0] + sp[1];
+      const end = (when || ctx.currentTime) + o.loop;
+      gain.gain.setValueAtTime(g, Math.max(when, end - 0.08));
+      gain.gain.linearRampToValueAtTime(0, end);
+    }
     node.connect(gain);
     const bus = o.bus ?? l.bus;
     gain.connect(this.mixer.input(bus));
@@ -176,7 +189,7 @@ export class AudioEngine {
         gain.disconnect();
         resolve();
       };
-      src.start(0, sp[0], sp[1]);
+      src.start(when, sp[0], o.loop ?? sp[1]);
     });
   }
 
