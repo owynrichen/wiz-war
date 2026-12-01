@@ -57,7 +57,6 @@ export const PICKS = {
   'cast-thaumaturgy': 1101,
   'cast-cantrip': 1101,
   heal: 2202,
-  death: 2202,
   stun: 1101,
   'fire-whoosh': 1101,
   'fire-loop': 1101,
