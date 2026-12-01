@@ -1,17 +1,13 @@
 // Reduced motion (specs/007-ui-redesign FR-005): the system setting or the in-app one. The in-app setting sets
-// <html data-reduce-motion>, which zeroes every --ui-dur-* token (tokens.css). It is kept on this device for now;
-// saving it on the profile comes with the settings screen.
+// <html data-reduce-motion>, which zeroes every --ui-dur-* token (tokens.css). It is kept in the settings store
+// (settings.ts) on this device.
 import { useEffect, useState } from 'react';
+import { getSetting, setSetting, settings } from '../settings';
 
-const KEY = 'wizwar.reduceMotion';
 const QUERY = '(prefers-reduced-motion: reduce)';
 
 export function reduceMotionSetting(): boolean {
-  try {
-    return localStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
-  }
+  return getSetting('accessibility.reduceMotion');
 }
 
 /** Apply the saved setting to <html> (once at start, and whenever it changes). */
@@ -22,15 +18,18 @@ export function applyReduceMotion(on = reduceMotionSetting()): void {
 }
 
 export function setReduceMotion(on: boolean): void {
-  try {
-    if (on) localStorage.setItem(KEY, '1');
-    else localStorage.removeItem(KEY);
-  } catch {
-    // storage blocked: the setting lasts for this page only
-  }
-  applyReduceMotion(on);
-  window.dispatchEvent(new Event('wizwar-reduce-motion'));
+  setSetting('accessibility.reduceMotion', on);
 }
+
+let last: boolean | null = null;
+// any change to the setting (here, the settings menu, a reset) updates <html> and the script animations
+settings().subscribe(() => {
+  const on = reduceMotionSetting();
+  if (on === last) return;
+  last = on;
+  applyReduceMotion(on);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('wizwar-reduce-motion'));
+});
 
 export function prefersReducedMotion(): boolean {
   return reduceMotionSetting() || (typeof matchMedia === 'function' && matchMedia(QUERY).matches);

@@ -1,9 +1,10 @@
 // Shader side of the table focus prototype (wiz-war-8ew.50): shared uniforms and the onBeforeCompile patch that
 // adds a world-position falloff beyond the play area to any built-in material.
 import * as THREE from 'three';
+import { getSetting } from './settings';
 
-const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
-const num = (k: string, d: number) => (q.get(k) !== null && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : d);
+// the URL parameters reach here through the settings store (settings.ts), which also holds any saved tuning
+const num = (k: 'focusStart' | 'focusWidth' | 'focusCurve', d: number) => getSetting(`graphics.${k}`) ?? d;
 /**
  * Fade tuning (wiz-war-8ew.50, defaults chosen by Owyn): ?focusStart= where the fade begins, in squares past the
  * play area (0: right at its edge; negative starts inside), ?focusWidth= how many squares it takes (10),

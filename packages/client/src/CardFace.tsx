@@ -3,18 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { cardFaceUrl } from './cardRender';
 import { cardName } from './i18n';
+import { getSetting } from './settings';
 
-/** Cards are drawn by the game from their data (specs/004-card-system; approved 2026-11-29). ?cards=scans shows the
- * original scans instead, for comparison (remembered; ?cards=drawn switches back). */
+/** Cards are drawn by the game from their data (specs/004-card-system; approved 2026-11-29). The Graphics setting
+ * (or ?cards=scans for this page) shows the original scans instead, for comparison. */
 export function drawnCards(): boolean {
-  if (typeof location === 'undefined') return true;
-  const asked = new URLSearchParams(location.search).get('cards');
-  try {
-    if (asked) localStorage.setItem('wizwar.cards', asked);
-    return (asked ?? localStorage.getItem('wizwar.cards')) !== 'scans';
-  } catch {
-    return asked !== 'scans';
-  }
+  return getSetting('graphics.cardArt') !== 'scans';
 }
 
 export function CardFace({ defId, width = 335, className, decorative, lazy }: { defId: string; width?: number; className?: string; decorative?: boolean; lazy?: boolean }) {

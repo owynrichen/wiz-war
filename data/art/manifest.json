@@ -2284,36 +2284,6 @@
       "rev": "fd07485df3"
     },
     {
-      "id": "table-walnut",
-      "kind": "model",
-      "image": null,
-      "model": "assets/models/table-walnut.glb",
-      "source": "original",
-      "status": "approved",
-      "approval": {
-        "by": "Owyn Richen",
-        "date": "2026-11-30",
-        "checklist": "docs/3d-style-guide.md",
-        "notes": "Approved as an option: dark walnut table wood, chosen in the Graphics settings (wizwar.table=walnut; wiz-war-8ew.46)."
-      },
-      "rev": "65f328afe1"
-    },
-    {
-      "id": "table-inlay",
-      "kind": "model",
-      "image": null,
-      "model": "assets/models/table-inlay.glb",
-      "source": "original",
-      "status": "approved",
-      "approval": {
-        "by": "Owyn Richen",
-        "date": "2026-11-30",
-        "checklist": "docs/3d-style-guide.md",
-        "notes": "Approved as an option: aged oak with an inlay border, chosen in the Graphics settings (wizwar.table=inlay; wiz-war-8ew.46)."
-      },
-      "rev": "1d4816cf21"
-    },
-    {
       "id": "die",
       "kind": "model",
       "image": null,
@@ -2342,6 +2312,36 @@
         "notes": "Wooden dial, team ring, pointer turns to life (wiz-war-8ew.33)."
       },
       "rev": "428661a50f"
+    },
+    {
+      "id": "table-walnut",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/table-walnut.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-30",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Approved as an option: dark walnut table wood, chosen in the Graphics settings (wizwar.table=walnut; wiz-war-8ew.46)."
+      },
+      "rev": "65f328afe1"
+    },
+    {
+      "id": "table-inlay",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/table-inlay.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-30",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Approved as an option: aged oak with an inlay border, chosen in the Graphics settings (wizwar.table=inlay; wiz-war-8ew.46)."
+      },
+      "rev": "1d4816cf21"
     },
     {
       "id": "prop-candle",
@@ -4605,6 +4605,17 @@
       "source": "procedural",
       "status": "placeholder",
       "approval": null
+    },
+    {
+      "id": "placeholder-sfx",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/placeholder-sfx.wav",
+      "source": "procedural",
+      "licence": "generated placeholder (CC0)",
+      "status": "placeholder",
+      "approval": null,
+      "rev": "77bb16f93f"
     }
   ]
 }

@@ -8,6 +8,7 @@ import { Game } from './Game';
 import { ReplayViewer, type ReplaySource } from './Replay';
 import { t } from './i18n';
 import { prefetchMatchModels } from './matchModels';
+import { SettingsButton } from './SettingsMenu';
 
 const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
@@ -90,6 +91,7 @@ export function App() {
         <button className={`chip rules-link ${rules ? 'on' : ''}`} aria-pressed={rules} onClick={() => openRules(!rules)}>
           {t('rules.link')}
         </button>
+        <SettingsButton />
         <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
           {(['2d', '3d'] as const).map((m) => (
             <button

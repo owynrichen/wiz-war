@@ -5,6 +5,8 @@ import { artFor, artUrl } from '@wizwar/engine';
 import { t } from '../i18n';
 import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, Panel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip } from '.';
 import { setReduceMotion, useReducedMotion } from './motion';
+import { play } from '../audio';
+import { BUSES } from '../audio/audioSettings';
 import './gallery.css';
 
 const COLOURS = ['ink', 'ink-muted', 'ink-heading', 'parchment', 'parchment-2', 'gold', 'gold-light', 'gold-dark', 'emerald', 'emerald-dark', 'emerald-light', 'on-gem', 'danger', 'focus'];
@@ -225,6 +227,19 @@ export default function Gallery() {
           ))}
         </div>
       </Section>
+
+      {import.meta.env.DEV && (
+        <Section id="audio">
+          <p>{t('ui.gallery.audio.note')}</p>
+          <div className="ui-gallery-row ui-gallery-buttons">
+            {BUSES.filter((b) => b !== 'master').map((bus) => (
+              <Button key={bus} size="sm" onClick={() => void play(bus === 'music' || bus === 'ambience' ? 'placeholder-low' : 'placeholder-blip', { bus })}>
+                {t('ui.gallery.audio.play', { bus })}
+              </Button>
+            ))}
+          </div>
+        </Section>
+      )}
     </main>
   );
 }

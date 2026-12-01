@@ -13,13 +13,13 @@ import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
 import { showSelfTarget } from './selfTarget';
 import { t } from './i18n';
+import { useSetting } from './settings';
 import { keyMoment, type KeyMoment } from './keyMoments';
 
 export type CameraPreset = 'top' | 'angle' | 'follow' | 'first';
 const PRESETS: CameraPreset[] = ['top', 'angle', 'follow', 'first'];
 export type CameraMode = { kind: 'preset'; preset: CameraPreset } | { kind: 'player'; id: string };
 const CAMERA_KEY = 'wizwar.camera';
-const AUTO_KEY = 'wizwar.autoReplay';
 const POSE_KEY = 'wizwar.cameraPose';
 /** Fastest the camera may travel, in squares per second. */
 const CAMERA_SPEED = 7;
@@ -192,7 +192,8 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
   const [reset, setReset] = useState(0);
   const [moment, setMoment] = useState<KeyMoment | null>(null);
   const [replay, setReplay] = useState<KeyMoment | null>(null);
-  const [auto, setAuto] = useState(() => !reducedMotion && localStorage.getItem(AUTO_KEY) === '1');
+  const [autoSetting, setAuto] = useSetting('graphics.autoReplay');
+  const auto = !reducedMotion && autoSetting;
   const playerLabel = (id: string) => {
     const p = view.players.find((x) => x.id === id);
     return p ? t('camera.playerView', { name: p.name, colour: t(`colour.${p.color}`) }) : '';
@@ -297,10 +298,7 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
             type="checkbox"
             checked={auto}
             disabled={reducedMotion}
-            onChange={(e) => {
-              localStorage.setItem(AUTO_KEY, e.target.checked ? '1' : '0');
-              setAuto(e.target.checked);
-            }}
+            onChange={(e) => setAuto(e.target.checked)}
           />
           {t('camera.autoReplay')}
         </label>

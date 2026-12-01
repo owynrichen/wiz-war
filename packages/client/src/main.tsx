@@ -5,18 +5,21 @@ import './styles.css';
 import { installErrorReporting, ReportingBoundary } from './errorReporting';
 import { setMissingKeyHandler } from './i18n';
 import { installTelemetry, warn } from './telemetry';
+import { getSetting, settings, type SettingKey } from './settings';
+import { installAudio } from './audio';
+import { setSettingsSource } from './audio/audioSettings';
 
 installErrorReporting();
 setMissingKeyHandler((key) => warn('wizwar.client.i18n.missing_key', 'Missing interface text', { 'wizwar.i18n.key': key }));
 // the OpenTelemetry SDK loads after the first paint, and not at all when the player opted out
 installTelemetry();
+// the audio engine loads on the first gesture (autoplay policy), never with the first paint
+installAudio();
 
-// the Library's old effect-version picks (wiz-war-txh.9.15, now settled): clear them from this device
-try {
-  for (const k of Object.keys(localStorage)) if (k.startsWith('wizwar.fxVariant.')) localStorage.removeItem(k);
-} catch {
-  // storage blocked: nothing to clear
-}
+// load the settings first: moves the old scattered keys in (and clears the old effect-version picks) once
+settings();
+// the audio buses read their volumes and mutes from the settings store (audio.<bus>, audio.<bus>Muted)
+setSettingsSource({ get: (k) => getSetting(k as SettingKey), subscribe: (fn) => settings().subscribe(fn) });
 
 // the style page (specs/007-ui-redesign FR-010): ?ui=gallery, loaded only when asked for
 const Gallery = new URLSearchParams(location.search).get('ui') === 'gallery' ? lazy(() => import('./ui/Gallery')) : null;

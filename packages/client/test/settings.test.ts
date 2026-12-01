@@ -1,0 +1,107 @@
+// Settings store (wiz-war-3e3.14.1): defaults, the move from the old keys, URL overrides, resets and saving.
+import { describe, expect, it } from 'vitest';
+import { createSettingsStore, defaults, migrate, overridesFrom, SETTINGS_VERSION, STORAGE_KEY, type Storage } from '../src/settings';
+
+function memory(init: Record<string, string> = {}): Storage & { map: Map<string, string> } {
+  const map = new Map(Object.entries(init));
+  return {
+    map,
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => void map.set(k, v),
+    removeItem: (k) => void map.delete(k),
+    key: (i) => [...map.keys()][i] ?? null,
+    get length() {
+      return map.size;
+    },
+  };
+}
+
+describe('settings store', () => {
+  it('starts from the defaults', () => {
+    const s = createSettingsStore(memory());
+    expect(s.get('graphics.quality')).toBe('auto');
+    expect(s.get('graphics.focus')).toBe('default');
+    expect(s.get('graphics.table')).toBe('oak');
+    expect(s.get('graphics.cardArt')).toBe('drawn');
+    expect(s.get('privacy.telemetry')).toBe(true);
+    expect(s.get('audio.master')).toBe(0.8);
+    expect(s.get('audio.sfxMuted')).toBe(false);
+    expect(s.get('language.locale')).toBeNull();
+  });
+
+  it('moves the old keys in once and removes them', () => {
+    const st = memory({
+      'wizwar.table': 'walnut',
+      'wizwar.cards': 'scans',
+      'wizwar.autoReplay': '1',
+      'wizwar.reduceMotion': '1',
+      'wizwar.lang': 'pseudo',
+      'wizwar.telemetry': 'off',
+      'wizwar.telemetry.sample': '0.5',
+      'wizwar.fxVariant.fireball': 'b',
+      'wizwar.camera': 'top',
+    });
+    const s = createSettingsStore(st);
+    expect([s.get('graphics.table'), s.get('graphics.cardArt'), s.get('graphics.autoReplay'), s.get('accessibility.reduceMotion')]).toEqual(['walnut', 'scans', true, true]);
+    expect([s.get('language.locale'), s.get('privacy.telemetry'), s.get('privacy.telemetrySample')]).toEqual(['pseudo', false, 0.5]);
+    expect([...st.map.keys()].sort()).toEqual(['wizwar.camera', STORAGE_KEY]);
+    expect(JSON.parse(st.map.get(STORAGE_KEY)!).v).toBe(SETTINGS_VERSION);
+    // a later old key is not read again
+    st.map.set('wizwar.table', 'inlay');
+    expect(createSettingsStore(st).get('graphics.table')).toBe('walnut');
+  });
+
+  it('drops bad or unknown saved values', () => {
+    const m = migrate({ v: 1, values: { 'graphics.quality': 'ultra', 'audio.music': 7, 'graphics.table': 'inlay', junk: 1 } });
+    expect(m['graphics.quality']).toBe('auto');
+    expect(m['audio.music']).toBe(1);
+    expect(m['graphics.table']).toBe('inlay');
+    expect('junk' in m).toBe(false);
+    expect(migrate('nonsense')).toEqual(defaults());
+  });
+
+  it('URL parameters override for this page and are never saved', () => {
+    expect(overridesFrom('?quality=low&focus=spotlight&table=inlay&cards=scans&lang=pseudo-rtl&focusWidth=6&focusCurve=x')).toEqual({
+      'graphics.quality': 'low',
+      'graphics.focus': 'spotlight',
+      'graphics.table': 'inlay',
+      'graphics.cardArt': 'scans',
+      'language.locale': 'pseudo-rtl',
+      'graphics.focusWidth': 6,
+    });
+    const st = memory();
+    const s = createSettingsStore(st, '?quality=low&table=bogus');
+    expect(s.get('graphics.quality')).toBe('low');
+    expect(s.overridden('graphics.quality')).toBe(true);
+    expect(s.saved('graphics.quality')).toBe('auto');
+    expect(s.get('graphics.table')).toBe('oak');
+    s.set('audio.music', 0.4);
+    expect(JSON.parse(st.map.get(STORAGE_KEY)!).values['graphics.quality']).toBe('auto');
+    // choosing in the menu replaces the override
+    s.set('graphics.quality', 'high');
+    expect([s.get('graphics.quality'), s.overridden('graphics.quality'), s.atLoad('graphics.quality')]).toEqual(['high', false, 'low']);
+    expect(createSettingsStore(st).get('graphics.quality')).toBe('high');
+  });
+
+  it('resets one tab or all, and tells subscribers', () => {
+    const s = createSettingsStore(memory());
+    let calls = 0;
+    s.subscribe(() => calls++);
+    s.set('graphics.table', 'walnut');
+    s.set('audio.voice', 0.2);
+    s.set('graphics.quality', 'nope' as never);
+    expect(calls).toBe(2);
+    s.reset('graphics');
+    expect([s.get('graphics.table'), s.get('audio.voice')]).toEqual(['oak', 0.2]);
+    s.reset();
+    expect(s.get('audio.voice')).toBe(1);
+    expect(calls).toBe(4);
+  });
+
+  it('works without storage', () => {
+    const s = createSettingsStore(null, '?cards=scans');
+    expect(s.get('graphics.cardArt')).toBe('scans');
+    s.set('graphics.autoReplay', true);
+    expect(s.get('graphics.autoReplay')).toBe(true);
+  });
+});

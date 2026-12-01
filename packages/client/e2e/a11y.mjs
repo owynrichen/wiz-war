@@ -89,6 +89,50 @@ async function journey(viewport, label, view = '2d') {
   await context.close();
 }
 
+/** The settings menu (wiz-war-3e3.14.1): opens from the button and the O key, every tab audited, tabs by keyboard,
+ * a change saved across a reload, and the reset buttons. */
+async function settingsJourney(viewport, label, lang = 'en') {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  const fail = (m) => results.push({ screen: `${label} settings`, id: m, impact: 'serious', help: m, nodes: 1, sample: '' });
+  const q = lang === 'en' ? '' : `&lang=${lang}`;
+  await page.goto(`${base}/?view=2d${q}`);
+  await page.locator('main.lobby').waitFor({ timeout: 60000 });
+  await page.locator('.settings-link').click();
+  const dialog = page.locator('dialog.ui-dialog[open]');
+  await dialog.waitFor();
+  const tabs = dialog.getByRole('tab');
+  const n = await tabs.count();
+  if (n !== 7) fail(`settings has ${n} tabs, not 7`);
+  for (let i = 0; i < n; i++) {
+    await tabs.nth(i).click();
+    await audit(page, `${label} settings tab ${i}`);
+    if (out) await page.screenshot({ path: `${out}/a11y-${label}-settings-${i}.png` });
+  }
+  // keyboard: arrows move between tabs
+  await tabs.first().click();
+  await tabs.first().focus();
+  await page.keyboard.press(lang.endsWith('rtl') ? 'ArrowLeft' : 'ArrowRight');
+  if ((await tabs.nth(1).getAttribute('aria-selected')) !== 'true') fail('arrow key did not move to the next settings tab');
+  // change a setting (Graphics > Card art) and see it saved after a reload
+  await tabs.first().click();
+  await dialog.locator('select').nth(3).selectOption('scans');
+  await page.keyboard.press('Escape');
+  if (await dialog.isVisible()) fail('Esc did not close settings');
+  await page.reload();
+  await page.locator('main.lobby').waitFor({ timeout: 60000 });
+  await page.keyboard.press('o');
+  await dialog.waitFor();
+  if ((await dialog.locator('select').nth(3).inputValue()) !== 'scans') fail('card art setting did not survive a reload');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('wizwar.settings') ?? '{}'));
+  if (saved.values?.['graphics.cardArt'] !== 'scans') fail('card art setting not saved');
+  if (lang !== 'en' && saved.values?.['language.locale'] != null) fail('?lang was saved as a setting');
+  // reset all puts it back
+  await dialog.locator('.ui-dialog-actions button').nth(1).click();
+  if ((await dialog.locator('select').nth(3).inputValue()) !== 'drawn') fail('reset all did not restore card art');
+  await context.close();
+}
+
 /**
  * Painted frames keep true alpha outside their gold rim: over a black backdrop, the pixels just inside each frame's
  * bounding-box corners must not get lighter when the frame is shown (a parchment tint or square fill would).
@@ -271,6 +315,8 @@ await Promise.all([
   journey({ width: 768, height: 1024 }, 'tablet-portrait'),
   journey({ width: 1440, height: 900 }, '3d-desktop', '3d'),
   journey({ width: 768, height: 1024 }, '3d-tablet-portrait', '3d'),
+  settingsJourney({ width: 1440, height: 900 }, 'desktop'),
+  settingsJourney({ width: 390, height: 844 }, 'phone-rtl', 'pseudo-rtl'),
   libraryJourney({ width: 1440, height: 900 }, 'library-desktop'),
   libraryJourney({ width: 768, height: 1024 }, 'library-tablet'),
 ]);

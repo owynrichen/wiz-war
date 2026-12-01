@@ -7,6 +7,7 @@ import en from '../../../data/locales/en.json';
 import enUi from '../../../data/locales/en.ui.json';
 import enLibrary from '../../../data/locales/en.library.json';
 import enRules from '../../../data/locales/en.rules.json';
+import { getSetting, setSetting } from './settings';
 
 const ENGLISH = en as Locale;
 /** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
@@ -52,23 +53,16 @@ const BUNDLES: Record<string, () => Locale> = { en: () => ENGLISH, pseudo: () =>
 /** Test languages: English accented and lengthened (pseudo), and the same laid out right to left (pseudo-rtl). */
 const isPseudo = (tag: string | null) => tag === 'pseudo' || tag === 'pseudo-rtl';
 
-/** The language in use: ?lang=<tag> (also remembered), else the remembered choice, else English. */
+/** The language in use: ?lang=<tag> for this page, else the Language setting, else English. */
 function chosen(): string {
-  if (typeof location === 'undefined') return 'en';
-  const asked = new URLSearchParams(location.search).get('lang');
-  try {
-    if (asked) localStorage.setItem('wizwar.lang', asked);
-    return asked ?? localStorage.getItem('wizwar.lang') ?? 'en';
-  } catch {
-    return asked ?? 'en';
-  }
+  return getSetting('language.locale') ?? 'en';
 }
 
 let current: Locale | null = null;
 let currentTag: string | null = null;
 /** The active locale bundle (unknown languages fall back to English). */
 export function locale(): Locale {
-  if (!current) setLocale(chosen());
+  if (!current) applyLocale(chosen());
   return current!;
 }
 
@@ -78,18 +72,18 @@ export function lang(): string {
   return currentTag!;
 }
 
-/** Switch language (also sets <html lang dir>, and is remembered). */
+/** Switch language (also sets <html lang dir>, and is saved as the Language setting). */
 export function setLocale(tag: string): void {
+  applyLocale(tag);
+  setSetting('language.locale', currentTag);
+}
+
+function applyLocale(tag: string): void {
   currentTag = BUNDLES[tag] ? tag : 'en';
   current = BUNDLES[currentTag]();
   if (typeof document !== 'undefined') {
     document.documentElement.lang = currentTag === 'pseudo' ? 'en-XA' : currentTag === 'pseudo-rtl' ? 'ar-XB' : currentTag;
     document.documentElement.dir = current.direction;
-  }
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem('wizwar.lang', currentTag);
-  } catch {
-    /* private mode: not remembered */
   }
 }
 

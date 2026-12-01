@@ -8,9 +8,11 @@ import { REPO_ROOT } from '../scripts/version.mjs';
 
 interface Entry {
   id: string;
-  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration' | 'ui';
+  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration' | 'ui' | 'audio';
   image: string | null;
   model?: string | null;
+  audio?: string | null;
+  licence?: string;
   source: 'scan' | 'procedural' | 'original';
   status: 'placeholder' | 'in-review' | 'approved';
   approval: unknown;
@@ -106,9 +108,20 @@ export const UI = ['frame', 'frame-glass', 'frame-top', 'btn', 'tab', 'tab-glass
 for (const u of UI) add({ id: u, kind: 'ui', image: `assets/ui/${u}.webp`, source: 'original', status: 'in-review', approval: null });
 add({ id: 'title', kind: 'ui', image: existsSync(join(REPO_ROOT, 'assets/ui/title.webp')) ? 'assets/ui/title.webp' : null, source: 'procedural', status: 'placeholder', approval: null });
 
+// audio (wiz-war-nzy.1): one entry per sprite sheet and music track in data/audio/sounds.json; the file is the
+// preferred (Opus) one when present. Placeholders are generated tones (tools/make-audio-placeholder.mjs).
+const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json'), 'utf8')) as { sheets: Record<string, AudioDef>; music: Record<string, AudioDef> };
+interface AudioDef {
+  files: Record<string, string>;
+  placeholder?: boolean;
+}
+const audioFile = (d: AudioDef) => d.files.webm ?? d.files.m4a ?? Object.values(d.files)[0] ?? null;
+for (const [id, d] of [...Object.entries(sounds.sheets), ...Object.entries(sounds.music)])
+  add({ id, kind: 'audio', image: null, audio: audioFile(d), source: d.placeholder ? 'procedural' : 'original', licence: d.placeholder ? 'generated placeholder (CC0)' : 'unknown', status: d.placeholder ? 'placeholder' : 'in-review', approval: null });
+
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
 for (const e of fresh) {
-  const path = e.model ?? e.image;
+  const path = e.model ?? e.audio ?? e.image;
   const abs = path ? join(REPO_ROOT, path) : null;
   if (abs && existsSync(abs)) e.rev = artRev(abs);
   else delete e.rev;

@@ -36,6 +36,7 @@ import { portalColor } from './portalColors';
 import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
+import { useSetting } from './settings';
 import { fadeNearCamera, firstPerson, onReplayFx, useCamera } from './Camera3D';
 
 interface Props {
@@ -1478,10 +1479,23 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   // phones and low-core devices start in low quality (no shadows, 1x pixels) rather than waiting to sag
   // ?quality=high|low pins the quality (perf tests, screenshots); otherwise weak devices start low and others drop
   // to low when the frame rate sags
-  const pinned = new URLSearchParams(location.search).get('quality');
+  // (the Graphics quality setting, or ?quality= for this page; settings.ts)
+  const [quality] = useSetting('graphics.quality');
+  const pinned = quality === 'auto' ? null : quality;
   const [low, setLow] = useState(() => (pinned ? pinned === 'low' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4));
+  useEffect(() => {
+    if (pinned) setLow(pinned === 'low');
+  }, [pinned]);
   fxQuality.low = low;
+  const [focusSetting] = useSetting('graphics.focus');
   const [focus, setFocus] = useState(() => initialFocus(low));
+  // a changed Focus setting applies now (vignette-layer only on a canvas made with alpha: see the settings menu)
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) return void (first.current = false);
+    const f = initialFocus(low);
+    setFocus(f === 'vignette-layer' && !(focusAlpha && !low) ? 'vignette' : f);
+  }, [focusSetting]); // eslint-disable-line react-hooks/exhaustive-deps
   const alpha = focusAlpha && !low;
   // dropping to low quality mid-match falls back to the colour vignette
   useEffect(() => {

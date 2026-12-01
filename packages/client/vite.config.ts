@@ -13,6 +13,9 @@ const ASSET_TYPES: Record<string, string> = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.glb': 'model/gltf-binary',
+  '.webm': 'audio/webm',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
   '.json': 'application/json',
 };
 

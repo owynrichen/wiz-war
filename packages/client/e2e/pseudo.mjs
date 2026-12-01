@@ -73,6 +73,25 @@ for (const lang of langs) {
     if (!(a > b)) problems.push(`[${lang}] lobby is not mirrored (first panel at ${a}, second at ${b})`);
   }
 
+  // the settings menu (wiz-war-3e3.14.1): every tab, then a change kept across a reload (?lang stays an override)
+  await page.locator('.settings-link').click();
+  const settings = page.locator('dialog.ui-dialog[open]');
+  const stabs = settings.getByRole('tab');
+  for (let i = 0; i < (await stabs.count()); i++) {
+    await stabs.nth(i).click();
+    await look(`settings tab ${i}`);
+  }
+  await stabs.first().click();
+  await settings.locator('select').first().selectOption('high');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.locator('main.lobby').waitFor();
+  await page.keyboard.press('o');
+  if ((await settings.locator('select').first().inputValue()) !== 'high') problems.push(`[${lang}] settings: quality did not survive a reload`);
+  if ((await page.evaluate(() => document.documentElement.dir)) !== dir) problems.push(`[${lang}] settings: language lost after a reload`);
+  await settings.locator('.ui-dialog-actions button').nth(1).click();
+  await page.keyboard.press('Escape');
+
   // waiting room, then a match against the AI
   // the create form's selects: players, board side, fill empty seats
   const create = page.locator('form', { has: page.locator('option[value="competitive"]') }).first();

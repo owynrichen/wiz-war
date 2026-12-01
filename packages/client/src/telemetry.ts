@@ -3,16 +3,17 @@
 // OpenTelemetry SDK (telemetrySdk.ts, with telemetryCore.ts) is imported after the first paint and only when
 // telemetry is on; until then calls are queued (bounded) and replayed with their original times. Nothing is loaded
 // or sent when the player opted out (Global Privacy Control, Do Not Track, or TELEMETRY_KEY = 'off').
+import { getSetting } from './settings';
 import type { Attrs, ImplSpan, TelemetryImpl, WsData, WsEvent } from './telemetryCore';
 
 export type { Attrs };
-/** localStorage: 'off' opts this browser out of telemetry (for the settings menu to write); see observability.md. */
+/** The old localStorage key ('off' opted out), now the settings store's privacy.telemetry; see observability.md. */
 export const TELEMETRY_KEY = 'wizwar.telemetry';
 
 type Nav = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
 
-/** Whether the player opted out: GPC, DNT, or TELEMETRY_KEY = 'off'. */
-export function optedOut(nav: Nav = typeof navigator === 'undefined' ? {} : navigator, store: () => string | null = () => localStorage.getItem(TELEMETRY_KEY)): boolean {
+/** Whether the player opted out: GPC, DNT, or the Privacy setting. */
+export function optedOut(nav: Nav = typeof navigator === 'undefined' ? {} : navigator, store: () => string | null = () => (getSetting('privacy.telemetry') ? null : 'off')): boolean {
   if (nav.globalPrivacyControl === true || nav.doNotTrack === '1') return true;
   try {
     return store() === 'off';

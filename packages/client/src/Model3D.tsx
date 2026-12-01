@@ -8,6 +8,7 @@ import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { ART_MANIFEST, artFor, artUrl } from '@wizwar/engine';
 import { loadedModels } from './modelCache';
 import { warn } from './telemetry';
+import { getSetting } from './settings';
 
 const Gltf = lazy(() => import('./Gltf'));
 const GltfInstances = lazy(() => import('./GltfInstances'));
@@ -21,19 +22,12 @@ import type { Clip } from './animation';
 /** The table woods (wiz-war-8ew.46): oak is the default; walnut and inlay are options for the Graphics settings. */
 export const TABLE_WOODS = ['oak', 'walnut', 'inlay'] as const;
 export type TableWood = (typeof TABLE_WOODS)[number];
-/** Settings key the Graphics menu writes the chosen wood to (wiz-war-3e3.14.2); ?table= overrides it. */
+/** The old key for the chosen wood, now the settings store's graphics.table (settings.ts); ?table= overrides it. */
 export const TABLE_SETTING = 'wizwar.table';
 
 /** The chosen table wood: ?table=, else the saved setting, else oak. */
 export function tableWood(): TableWood {
-  const read = () => {
-    try {
-      return new URLSearchParams(location.search).get('table') ?? localStorage.getItem(TABLE_SETTING);
-    } catch {
-      return null;
-    }
-  };
-  const w = typeof location !== 'undefined' ? read() : null;
+  const w: string = getSetting('graphics.table');
   return (TABLE_WOODS as readonly string[]).includes(w ?? '') ? (w as TableWood) : 'oak';
 }
 

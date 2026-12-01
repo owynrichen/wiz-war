@@ -257,7 +257,7 @@ guest ids, e-mails and query strings, the relay's limits and scrubbing, and the 
 | `wizwar.client.message.unknown` | a server message type the client doesn't know |
 | `wizwar.client.quality.downgrade` | the 3D board dropped to low quality on its own |
 
-There are no sounds yet; sound load failures should use `warn('wizwar.client.asset.failed', …)` when they arrive.
+Sound load failures use `warn('wizwar.client.asset.failed', …)` with `wizwar.asset.kind = audio` (docs/architecture/audio.md).
 
 Tests: `packages/client/test/telemetry.test.ts` (opt-out, configuration, queue and replay, interaction and
 connection spans, log caps and scrubbing, OTLP/JSON export with matching log and span ids, sampling) and

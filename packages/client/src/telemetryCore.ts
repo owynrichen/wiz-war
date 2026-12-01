@@ -1,5 +1,6 @@
 // Client telemetry logic that only runs once the SDK has loaded (imported by telemetrySdk.ts, so it stays out of the
 // main bundle): configuration, log caps and scrubbing, and the click → send → reply → board-updated spans.
+import { getSetting } from './settings';
 import { CLIENT_VERSION } from './version';
 
 /** Strip what could identify a player from free text: UUIDs, guest ids, e-mail addresses and query strings (the
@@ -15,7 +16,7 @@ export function scrub(s: string): string {
 export type Attrs = Record<string, string | number | boolean>;
 export type Severity = 'DEBUG' | 'INFO' | 'WARN';
 
-/** localStorage: trace sampling ratio 0..1 for this browser (overrides the build's VITE_TELEMETRY_SAMPLE_RATIO). */
+/** The old localStorage key for the trace sampling ratio (now the store's privacy.telemetrySample): ratio 0..1 for this browser (overrides the build's VITE_TELEMETRY_SAMPLE_RATIO). */
 export const SAMPLE_KEY = 'wizwar.telemetry.sample';
 /** Share of traces kept when nothing else is configured. Metrics and warn logs are not sampled. */
 export const DEFAULT_SAMPLE_RATIO = 0.25;
@@ -36,7 +37,8 @@ export function telemetryConfig(env: { search?: string; stored?: string | null; 
   let stored = env.stored;
   if (stored === undefined) {
     try {
-      stored = localStorage.getItem(SAMPLE_KEY);
+      const v = getSetting('privacy.telemetrySample');
+      stored = v === null ? null : String(v);
     } catch {
       stored = null;
     }

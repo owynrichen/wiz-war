@@ -10,6 +10,7 @@ import type { GameView } from '@wizwar/engine';
 import { tablePoints } from './cameraFraming';
 import { focusTune, patch, uniforms } from './focusShader';
 import { t } from './i18n';
+import { getSetting } from './settings';
 
 export type FocusMode = 'off' | 'spotlight' | 'vignette' | 'vignette-layer';
 const ALL: FocusMode[] = ['off', 'spotlight', 'vignette', 'vignette-layer'];
@@ -17,13 +18,18 @@ const MODE_ID: Record<FocusMode, number> = { off: 0, spotlight: 1, vignette: 2, 
 
 const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('focus') : null;
 const asked = ALL.includes(param as FocusMode) ? (param as FocusMode) : null;
+/** The Graphics setting (settings.ts), or the URL's for this page; 'default' follows DEFAULT_FOCUS. */
+const chosen = (): FocusMode | null => {
+  const s = getSetting('graphics.focus');
+  return s === 'default' ? null : s;
+};
 /** The default (Owyn, wiz-war-8ew.50): the table fades to transparent over the page's painted background. */
 const DEFAULT_FOCUS: FocusMode = 'vignette-layer';
 /**
  * vignette-layer needs an alpha canvas, which is fixed when the canvas is made, so it is only on offer when it is
  * the starting mode (the default, or asked for).
  */
-export const focusAlpha = (asked ?? DEFAULT_FOCUS) === 'vignette-layer';
+export const focusAlpha = (chosen() ?? DEFAULT_FOCUS) === 'vignette-layer';
 export const FOCUS_MODES: FocusMode[] = focusAlpha ? ALL : ALL.slice(0, 3);
 
 /**
@@ -31,7 +37,7 @@ export const FOCUS_MODES: FocusMode[] = focusAlpha ? ALL : ALL.slice(0, 3);
  * vignette-layer falls back to the colour vignette there.
  */
 export function initialFocus(low = false): FocusMode {
-  const m = asked ?? DEFAULT_FOCUS;
+  const m = chosen() ?? DEFAULT_FOCUS;
   return m === 'vignette-layer' && low ? 'vignette' : m;
 }
 

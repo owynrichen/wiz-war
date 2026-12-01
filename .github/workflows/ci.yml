@@ -42,6 +42,9 @@ jobs:
       - name: 3D model budgets
         run: node tools/check-models.mjs
 
+      - name: Audio budgets
+        run: node tools/check-audio.mjs
+
   # The 2-CPU runners give vitest one worker, so the unit tests are split across runners and the
   # coverage gate is checked on the merged result.
   test:
