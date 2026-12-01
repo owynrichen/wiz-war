@@ -36,6 +36,9 @@ for (let i = 0; i < 40; i++) {
   if (await page.getByRole('button', { name: 'Follow', exact: true }).click({ timeout: 2000 }).then(() => true, () => false)) break;
 }
 await page.waitForTimeout(3000);
+// the AI keeps attacking: its automatic replays would take the camera mid-check, so only the test's own replays run
+const autoBox = page.locator('.camera-auto input');
+if (await autoBox.isChecked().catch(() => false)) await autoBox.uncheck();
 // record camera position and target every frame
 await page.evaluate(() => {
   const w = window;
@@ -185,18 +188,17 @@ await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout
 const away = await page.evaluate((b) => Math.hypot(...window.__wizwar3d.camera.position.toArray().map((v, i) => v - b[i])), before);
 await shot('replay');
 if (!during.replaying || !(during.scale < 1)) errors.push(`replay did not start in slow motion: ${JSON.stringify(during)}`);
-await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => errors.push('replay did not end'));
+// the replay runs on timers but the glides on frames (a few a second under software GL): wait on its end, then the glide home
+await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 30000 * SLOW }).catch(() => errors.push('replay did not end'));
 await settle();
-const offBy = (a) => Math.hypot(...a.pos.map((v, i) => v - before[i]));
-// the glide home can outlast settle() under software GL: wait (bounded) for it to get back
+// home is the view it left, re-framed for any cards the AI played meanwhile
 const after = await until(
-  () => page.evaluate(() => ({ pos: window.__wizwar3d.camera.position.toArray(), scale: window.__wizwar3d.cam.timeScale() })),
-  (a) => a.scale === 1 && offBy(a) <= Math.max(0.3, away * 0.3),
-  10000,
+  () => page.evaluate(() => ({ pos: window.__wizwar3d.camera.position.toArray(), home: window.__wizwar3d.cam.pose().pos, scale: window.__wizwar3d.cam.timeScale() })),
+  (a) => a.scale === 1 && Math.hypot(...a.pos.map((v, i) => v - a.home[i])) <= 0.3,
+  20000,
 );
-const back = offBy(after);
-// the AI keeps playing, so the view may re-frame a little for new cards; it must be back near where it was
-if (back > Math.max(0.3, away * 0.3) || after.scale !== 1) errors.push(`replay did not return (off by ${back.toFixed(2)}, time scale ${after.scale})`);
+const back = Math.hypot(...after.pos.map((v, i) => v - after.home[i]));
+if (back > 0.3 || after.scale !== 1) errors.push(`replay did not return (off by ${back.toFixed(2)}, time scale ${after.scale})`);
 // Skip ends a replay at once
 await page.evaluate(() => window.__wizwar3d.cam.testReplay());
 await page.waitForTimeout(500);

@@ -573,7 +573,9 @@ function CameraRig({
       clearTimeout(end);
       timeScale.v = 1;
       setTimeScale(1);
-      goal.current = saved;
+      // back to the view it left: re-framed for whatever changed meanwhile, unless the player had taken the camera
+      if (userMoved.current || following || first) goal.current = saved;
+      else setGoal(modePose(state.current.mode, state.current.view, camera.aspect, null, handInset(gl.domElement)));
     };
   }, [replay, controls]); // eslint-disable-line react-hooks/exhaustive-deps
 

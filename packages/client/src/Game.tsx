@@ -53,6 +53,7 @@ export function CardImg({
   onPointerDown,
   style,
   onHover,
+  inert,
 }: {
   view: GameView;
   cardId: string;
@@ -63,10 +64,23 @@ export function CardImg({
   style?: React.CSSProperties;
   /** hovered (with the card's on-screen box) or left (null): the game shows a large readable copy */
   onHover?: (box: DOMRect | null) => void;
+  /** a picture inside another control (no button of its own: controls must not nest) */
+  inert?: boolean;
 }) {
   const def = defOf(view, cardId);
   // face down: the painted card back (drawn cards), else the plain back
   if (!def) return <div className={`card back ${drawnCards() ? 'painted' : ''} ${className ?? ''}`} />;
+  const face = drawnCards() ? (
+    <CardFace defId={def.id} width={170} />
+  ) : (
+    <img src={artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id))} alt={inert ? '' : def.name} loading="lazy" draggable={false} />
+  );
+  if (inert)
+    return (
+      <span className={`card ${className ?? ''}`} style={style} aria-hidden="true">
+        {face}
+      </span>
+    );
   return (
     <button
       type="button"
@@ -80,11 +94,7 @@ export function CardImg({
       style={style}
       title={title ?? `${def.name} — ${def.text}`}
     >
-      {drawnCards() ? (
-        <CardFace defId={def.id} width={170} />
-      ) : (
-        <img src={artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id))} alt={def.name} loading="lazy" draggable={false} />
-      )}
+      {face}
       <span className="card-name">{def.name}</span>
     </button>
   );
@@ -546,7 +556,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
             <div className="options" role="group" aria-label={t('prompt.counters')} tabIndex={0}>
               {groups.map((g) => (
                 <button key={g.cardId} className="menu-item counter-choice" onClick={() => setCounter({ card: g.cardId, variant: g.variants.length === 1 ? g.variants[0].key : null, energy: '' })}>
-                  <CardImg view={view} cardId={g.cardId} className="small" />
+                  <CardImg view={view} cardId={g.cardId} className="small" inert />
                   <span>{cardOf(g.cardId)}</span>
                 </button>
               ))}

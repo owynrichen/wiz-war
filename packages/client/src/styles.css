@@ -626,6 +626,9 @@ label.file input {
   transition: transform 0.12s;
   opacity: 0.6;
 }
+span.card {
+  display: inline-block;
+}
 .card img {
   width: 100%;
   display: block;
