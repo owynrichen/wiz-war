@@ -12,6 +12,18 @@ const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable
 const [vw, vh] = (process.env.VIEWPORT ?? '1300x850').split('x').map(Number);
 const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
+// CI runners render WebGL in software on 2 CPUs: waits scale by this factor there
+const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
+/** Polls `check` (async, returns a value) until `ok(value)` or the time runs out; returns the last value. */
+async function until(check, ok, ms) {
+  const end = Date.now() + ms * SLOW;
+  let v = await check();
+  while (!ok(v) && Date.now() < end) {
+    await new Promise((r) => setTimeout(r, 250));
+    v = await check();
+  }
+  return v;
+}
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${base}/?view=3d&debug3d`);
 await page.getByRole('button', { name: 'Create match' }).click();
@@ -118,7 +130,8 @@ for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
   for (const view of ['Top', 'Angled']) {
     await press(page.getByRole('button', { name: view, exact: true }));
     await settle();
-    const off = await offscreen(await cardsIn());
+    // a resize re-frames a frame or two later (later still under software GL): wait (bounded) for it
+    const off = await until(async () => offscreen(await cardsIn()), (o) => !o.length, 10000);
     framing[`${view}@${size}`] = off.length;
     if (off.length) errors.push(`${view} at ${size}: ${off.length} play-area cards off screen`);
     await shot(`${view.toLowerCase()}-${size}`);
@@ -150,7 +163,8 @@ for (let i = 0; i < players; i++) {
     const { cam } = window.__wizwar3d;
     return { id: cam.mode.id, slots: cam.playAreas()[cam.mode.id], wiz: cam.wizard(cam.mode.id) };
   });
-  const off = await offscreen([...info.slots, ...(info.wiz ? [info.wiz] : [])]);
+  // a slow renderer may still be easing in: wait (bounded) for the whole play area to come into frame
+  const off = await until(() => offscreen([...info.slots, ...(info.wiz ? [info.wiz] : [])]), (o) => !o.length, 10000);
   const said = await page.locator('.camera-bar [aria-live]').textContent();
   perPlayer.push({ id: info.id, off: off.length, said });
   if (off.length) errors.push(`player view ${info.id}: ${off.length} points off screen`);
@@ -262,8 +276,8 @@ if (!(lookedUp.pitch > 0.49 && lookedUp.pitch <= 0.5 + 1e-6)) errors.push(`upwar
 firstPerson.pitchRange = [looked.pitch, lookedUp.pitch];
 await page.keyboard.press('0');
 await settle();
-await page.waitForTimeout(2500);
-fpp = await fpPose();
+// the camera rides the figure's glide: wait (bounded) for it to arrive at the wizard's eyes
+fpp = await until(fpPose, nearWizard, 5000);
 firstPerson.afterMove = fpp;
 if (!nearWizard(fpp)) errors.push(`first person did not follow the wizard: ${JSON.stringify(fpp)}`);
 await fpShot('moved');

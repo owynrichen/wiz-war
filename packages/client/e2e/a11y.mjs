@@ -88,10 +88,15 @@ async function journey(viewport, label, view = '2d') {
   if (await usable.count()) {
     // the hand can still be settling (deal animation) on a slow runner: wait for the click to land, and only skip
     // when the card stopped being usable in the meantime (a prompt or the AI took the turn back)
-    const clicked = await usable.first().click({ timeout: T(30000) }).then(() => true, async (e) => {
-      if (await usable.count()) throw e;
-      return false;
-    });
+    // under software GL a busy 3D frame loop can stall Playwright's real input for minutes: fall back to a DOM
+    // click (the same React handler), unless the card stopped being usable (a prompt or the AI took the turn)
+    const clicked = await usable
+      .first()
+      .click({ timeout: T(10000) })
+      .then(
+        () => true,
+        async () => (await usable.count()) > 0 && (await usable.first().dispatchEvent('click').then(() => true)),
+      );
     if (clicked) {
       await audit(page, `${label} card selected`);
       await page.keyboard.press('Escape');
