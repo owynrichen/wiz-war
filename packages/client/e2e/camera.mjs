@@ -187,8 +187,14 @@ await shot('replay');
 if (!during.replaying || !(during.scale < 1)) errors.push(`replay did not start in slow motion: ${JSON.stringify(during)}`);
 await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => errors.push('replay did not end'));
 await settle();
-const after = await page.evaluate(() => ({ pos: window.__wizwar3d.camera.position.toArray(), scale: window.__wizwar3d.cam.timeScale() }));
-const back = Math.hypot(...after.pos.map((v, i) => v - before[i]));
+const offBy = (a) => Math.hypot(...a.pos.map((v, i) => v - before[i]));
+// the glide home can outlast settle() under software GL: wait (bounded) for it to get back
+const after = await until(
+  () => page.evaluate(() => ({ pos: window.__wizwar3d.camera.position.toArray(), scale: window.__wizwar3d.cam.timeScale() })),
+  (a) => a.scale === 1 && offBy(a) <= Math.max(0.3, away * 0.3),
+  10000,
+);
+const back = offBy(after);
 // the AI keeps playing, so the view may re-frame a little for new cards; it must be back near where it was
 if (back > Math.max(0.3, away * 0.3) || after.scale !== 1) errors.push(`replay did not return (off by ${back.toFixed(2)}, time scale ${after.scale})`);
 // Skip ends a replay at once
