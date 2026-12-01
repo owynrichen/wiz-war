@@ -77,9 +77,11 @@ while (Date.now() - start < limitMs) {
       await page.waitForTimeout(100);
       const targets = view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
       const opts = page.locator('.side .options > .menu-item');
-      if (view === '3d' && (await page.locator('.side .options details').count())) await page.locator('.side .options details summary').click({ timeout: 5000 }).catch(() => {});
+      // open the targeted list (a summary click would close it again if it is already open)
+      if (view === '3d') await page.locator('.side .options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true))).catch(() => {});
       if (await targets.count()) {
-        await targets.nth(Math.floor(rand() * (await targets.count()))).click({ force: true });
+        // the selection can end under us (the turn ending, an opponent's spell): skip and look again
+        if (!(await targets.nth(Math.floor(rand() * (await targets.count()))).click({ force: true, timeout: 5000 }).then(() => true, () => false))) continue;
         const menu = page.locator('.menu .menu-item');
         if (await visible(menu)) await menu.first().click({ timeout: 5000 }).catch(() => {});
         casts++;
