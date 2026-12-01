@@ -219,11 +219,12 @@ const fpPose = () =>
     const f = cam.firstPerson();
     return { ...f, cam: camera.position.toArray(), wiz: f.id && cam.wizard(f.id) };
   });
-let fpp = await fpPose();
+const nearWizard = (p) => p.wiz && Math.abs(p.cam[1] - 0.62) < 0.05 && Math.hypot(p.cam[0] - p.wiz[0], p.cam[2] - p.wiz[2]) < 0.6;
+// entering eases in from the orbit view (slowly under software GL): wait (bounded) for the eyes
+let fpp = await until(fpPose, nearWizard, 10000);
 firstPerson.enter = fpp;
 const said = await page.locator('.camera-bar [aria-live]').textContent();
 if (said !== 'Camera: First person') errors.push(`first person not announced: ${said}`);
-const nearWizard = (p) => p.wiz && Math.abs(p.cam[1] - 0.62) < 0.05 && Math.hypot(p.cam[0] - p.wiz[0], p.cam[2] - p.wiz[2]) < 0.6;
 if (!nearWizard(fpp)) errors.push(`first person not at the wizard's eyes: ${JSON.stringify(fpp)}`);
 if (!fpp.hidden || fpp.hidden !== fpp.id) errors.push('first person: own figure not hidden');
 await fpShot('enter');
@@ -261,8 +262,7 @@ await page.mouse.move(grip.x, grip.y);
 await page.mouse.down();
 await page.mouse.move(grip.x + 120, grip.y + 2000, { steps: 8 });
 await page.mouse.up();
-await page.waitForTimeout(400);
-const looked = await fpPose();
+const looked = await until(fpPose, (p) => p.pitch < fpp.pitch && p.look !== fpp.look, 5000);
 if (!(looked.pitch < fpp.pitch) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
 await fpShot('look');
 // and the other way: dragging up stops at the upward clamp
@@ -270,8 +270,7 @@ await page.mouse.move(grip.x, grip.y);
 await page.mouse.down();
 await page.mouse.move(grip.x, grip.y - 4000, { steps: 10 });
 await page.mouse.up();
-await page.waitForTimeout(400);
-const lookedUp = await fpPose();
+const lookedUp = await until(fpPose, (p) => p.pitch > 0.49, 5000);
 if (!(lookedUp.pitch > 0.49 && lookedUp.pitch <= 0.5 + 1e-6)) errors.push(`upward tilt not clamped at 0.5: ${lookedUp.pitch}`);
 firstPerson.pitchRange = [looked.pitch, lookedUp.pitch];
 await page.keyboard.press('0');
@@ -290,14 +289,14 @@ await fpShot('replay');
 if (mid.hidden) errors.push('first person: own figure hidden during the replay');
 await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => errors.push('first-person replay did not end'));
 await settle();
-fpp = await fpPose();
+fpp = await until(fpPose, (p) => nearWizard(p) && p.hidden === p.id, 10000);
 firstPerson.afterReplay = fpp;
 if (!nearWizard(fpp) || fpp.hidden !== fpp.id) errors.push(`first person did not return after the replay: ${JSON.stringify(fpp)}`);
 await fpShot('return');
 // and back out: Angled restores the orbit view and shows the figure
 await press(page.getByRole('button', { name: 'Angled', exact: true }));
 await settle();
-const out = await fpPose();
+const out = await until(fpPose, (p) => !p.hidden && p.cam[1] >= 3, 10000);
 if (out.hidden || out.cam[1] < 3) errors.push(`leaving first person did not restore the view: ${JSON.stringify(out)}`);
 await fpShot('exit');
 
