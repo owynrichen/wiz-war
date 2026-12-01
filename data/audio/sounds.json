@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "sheets": {
+    "placeholder-sfx": {
+      "bus": "sfx",
+      "placeholder": true,
+      "files": { "wav": "assets/audio/placeholder-sfx.wav" },
+      "offsets": "assets/audio/placeholder-sfx.json"
+    }
+  },
+  "music": {}
+}

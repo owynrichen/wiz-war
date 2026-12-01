@@ -1,0 +1,7 @@
+{
+  "placeholder": true,
+  "sprites": {
+    "placeholder-blip": [0, 0.15],
+    "placeholder-low": [0.2, 0.25]
+  }
+}

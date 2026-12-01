@@ -13,7 +13,7 @@ export interface ArtApproval {
 export interface ArtEntry {
   /** card definition id, sector id, token kind, or 3D model id */
   id: string;
-  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration' | 'ui';
+  kind: 'card' | 'board' | 'token' | 'model' | 'fx' | 'illustration' | 'ui' | 'audio';
   /** image path relative to the repo root (served under /assets), or null when drawn procedurally */
   image: string | null;
   /** 3D models only: glTF binary relative to the repo root (assets/models/*.glb), or null to use the stand-in */
@@ -22,6 +22,10 @@ export interface ArtEntry {
   status: 'placeholder' | 'in-review' | 'approved';
   approval: ArtApproval | null;
   /** short hash of the file's contents (model, else image), written by tools/art-manifest.ts; busts caches */
+  /** audio only (wiz-war-nzy.1): the preferred file of a sprite sheet or music track (data/audio/sounds.json) */
+  audio?: string | null;
+  /** audio only: the licence the sound is used under */
+  licence?: string;
   rev?: string;
   /** tokens only: the 3D model this token is drawn from. The 2D view renders the model top-down, so the
    * token is not separate art: its status and approval are the model's (wiz-war-8ew.31). */

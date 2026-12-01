@@ -1,0 +1,96 @@
+// The always-loaded audio facade (wiz-war-nzy.1, docs/architecture/audio.md): tiny, so the main bundle doesn't grow.
+// The AudioContext is created inside the first user gesture (autoplay policy) and the engine (./engine.ts) is
+// imported then. Calls before that are dropped, except the wanted music track, which starts once unlocked.
+import { useMemo } from 'react';
+import type { AudioEngine, MusicOptions, PlayOptions } from './engine';
+import type { Listener } from './spatial';
+
+export type { MusicOptions, PlayOptions };
+
+let engine: AudioEngine | null = null;
+let loading: Promise<AudioEngine | null> | null = null;
+let installed = false;
+let mutedAll = false;
+let scale = 1;
+let listener: Listener | null = null;
+let wantMusic: { id: string; o?: MusicOptions } | null = null;
+
+const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
+
+/** Automation (tests, e2e) and ?audio=off start muted. */
+function defaultMuted() {
+  if (typeof window === 'undefined') return true;
+  return navigator.webdriver === true || new URLSearchParams(location.search).get('audio') === 'off';
+}
+
+function unlock() {
+  if (loading) return;
+  for (const g of GESTURES) window.removeEventListener(g, unlock, true);
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) {
+    loading = Promise.resolve(null);
+    return;
+  }
+  // created and resumed synchronously inside the gesture, then the engine code loads
+  const ctx = new Ctx({ latencyHint: 'interactive' });
+  void ctx.resume();
+  loading = import('./engine').then(({ AudioEngine }) => {
+    const e = new AudioEngine(ctx);
+    e.mixer.muteAll(mutedAll);
+    e.setTimeScale(scale);
+    e.setListener(listener);
+    document.addEventListener('visibilitychange', () => e.visibility(document.hidden));
+    engine = e;
+    if (wantMusic) e.playMusic(wantMusic.id, wantMusic.o);
+    return e;
+  });
+}
+
+/** Listens for the first gesture. Called once at startup (main.tsx); safe to call again. */
+export function installAudio() {
+  if (installed || typeof window === 'undefined') return;
+  installed = true;
+  mutedAll = mutedAll || defaultMuted();
+  for (const g of GESTURES) window.addEventListener(g, unlock, { capture: true, passive: true });
+}
+
+/** Plays a sound effect sprite. `at` is a board position for positional sound. */
+export function play(id: string, o?: PlayOptions): Promise<void> {
+  return engine && !mutedAll ? engine.play(id, o) : Promise.resolve();
+}
+
+export const music = {
+  play(id: string, o?: MusicOptions) {
+    wantMusic = { id, o };
+    engine?.playMusic(id, o);
+  },
+  stop(fade?: number) {
+    wantMusic = null;
+    engine?.stopMusic(fade);
+  },
+};
+
+/** Silences everything (tests, automation). */
+export function muteAll(on: boolean) {
+  mutedAll = on;
+  engine?.mixer.muteAll(on);
+}
+
+/** The camera, for positional board sounds: call per frame (or when it moves) with the camera's listener. */
+export function setListener(l: Listener | null) {
+  listener = l;
+  engine?.setListener(l);
+}
+
+/** Replay slow motion: sound effects follow the camera's time scale (1 = normal). */
+export function setTimeScale(s: number) {
+  scale = s;
+  engine?.setTimeScale(s);
+}
+
+/** The engine once unlocked (the Library's audio test waits on it). */
+export const audioReady = () => loading ?? Promise.resolve(null);
+
+export function useSound() {
+  return useMemo(() => ({ play, music, muteAll, setListener, setTimeScale }), []);
+}
