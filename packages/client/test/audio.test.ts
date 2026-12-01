@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO_DEFAULTS, readAudioSettings, setSettingsSource } from '../src/audio/audioSettings';
 import { busGain, DUCK_LEVEL, Mixer, type MixContext } from '../src/audio/mixer';
-import { listenerFromMatrix, MAX_PAN, MIN_GAIN, spatialize, type Listener } from '../src/audio/spatial';
+import { listenerFromMatrix, listenerSync, MAX_PAN, MIN_GAIN, spatialize, type Listener } from '../src/audio/spatial';
 import { AudioEngine, pickFile } from '../src/audio/engine';
 
 /** A fake AudioParam that settles instantly, so tests read the target. */
@@ -195,5 +195,21 @@ describe('engine', () => {
     await e.play('placeholder-blip');
     expect(sources).toHaveLength(0);
     expect(bad).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('listenerSync', () => {
+  it('passes the camera on only when it moved', () => {
+    const set = vi.fn();
+    const sync = listenerSync(set);
+    const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1];
+    sync(m);
+    sync([...m]);
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(set.mock.calls[0][0].position).toEqual([2, 3, 4]);
+    m[12] = 5;
+    sync(m);
+    expect(set).toHaveBeenCalledTimes(2);
+    expect(set.mock.calls[1][0].position).toEqual([5, 3, 4]);
   });
 });

@@ -15,6 +15,8 @@ import { showSelfTarget } from './selfTarget';
 import { t } from './i18n';
 import { useSetting } from './settings';
 import { keyMoment, type KeyMoment } from './keyMoments';
+import { setListener, setTimeScale } from './audio';
+import { listenerSync } from './audio/spatial';
 
 export type CameraPreset = 'top' | 'angle' | 'follow' | 'first';
 const PRESETS: CameraPreset[] = ['top', 'angle', 'follow', 'first'];
@@ -450,6 +452,7 @@ function CameraRig({
     return () => {
       clock.getDelta = orig;
       timeScale.v = 1;
+      setTimeScale(1);
     };
   }, [clock]);
 
@@ -561,6 +564,7 @@ function CameraRig({
     if (ends) setGoal(cinematicPose(ends.from, ends.to, FOV, aspect, ...handInset(gl.domElement)));
     const start = setTimeout(() => {
       timeScale.v = REPLAY_SLOW;
+      setTimeScale(REPLAY_SLOW);
       replayBus.dispatchEvent(new CustomEvent('replay', { detail: replay }));
     }, reducedMotion ? 0 : REPLAY_LEAD * 1000);
     const end = setTimeout(() => onDone.current(), (REPLAY_LEAD + REPLAY_SECS) * 1000);
@@ -568,6 +572,7 @@ function CameraRig({
       clearTimeout(start);
       clearTimeout(end);
       timeScale.v = 1;
+      setTimeScale(1);
       goal.current = saved;
     };
   }, [replay, controls]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -629,6 +634,10 @@ function CameraRig({
   // the hand of cards and the camera bar change size (cards drawn, window wrapped): re-frame to keep clear of them
   const lastInset = useRef<Inset>(handInset(gl.domElement));
   const lastInsetCheck = useRef(0);
+  // positional board sounds hear from the camera (cheap: only passed on when the camera moved)
+  const syncListener = useMemo(() => listenerSync(setListener), []);
+  useFrame(() => syncListener(camera.matrixWorld.elements));
+  useEffect(() => () => setListener(null), []);
   useFrame(() => {
     // the camera runs on real time, even while a replay slows the scene; a long frame (tab switch, GC pause)
     // must not turn into one big camera jump

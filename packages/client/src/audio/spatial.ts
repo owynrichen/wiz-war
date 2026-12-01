@@ -38,3 +38,18 @@ export function listenerFromMatrix(e: ArrayLike<number>): Listener {
   };
   return { position: [e[12], e[13], e[14]], right: n(e[0], e[1], e[2]), forward: n(-e[8], -e[9], -e[10]) };
 }
+
+/** Calls `set` with the camera's listener only when its world matrix changed since the last call (so a still camera
+ * costs one 16-number compare a frame). */
+export function listenerSync(set: (l: Listener) => void): (e: ArrayLike<number>) => void {
+  const last = new Float64Array(16).fill(NaN);
+  return (e) => {
+    let same = true;
+    for (let i = 0; i < 16; i++)
+      if (last[i] !== e[i]) {
+        same = false;
+        last[i] = e[i];
+      }
+    if (!same) set(listenerFromMatrix(e));
+  };
+}
