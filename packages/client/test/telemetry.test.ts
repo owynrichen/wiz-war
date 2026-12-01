@@ -277,6 +277,16 @@ describe('the SDK exports OTLP/JSON to the relay', () => {
   };
   const find = (posts: { path: string; body: Record<string, unknown> }[], path: string) => posts.filter((p) => p.path === path).map((p) => JSON.stringify(p.body));
 
+  it('a batch over the relay limit is sent in parts, not dropped', async () => {
+    const { sdk, posts } = setup();
+    const big = 'x'.repeat(4000);
+    for (let i = 0; i < 40; i++) sdk.span(`wizwar.big ${i}`, { blob: big }, performance.now(), 'internal').end();
+    await sdk.flush();
+    const traces = find(posts, '/api/telemetry/v1/traces');
+    expect(traces.length).toBeGreaterThan(1);
+    for (let i = 0; i < 40; i++) expect(traces.join()).toContain(`wizwar.big ${i}"`);
+  });
+
   it('spans, metrics and logs reach /api/telemetry/v1/*, logs carry the trace and span ids', async () => {
     const { sdk, posts } = setup();
     const msg = sdk.send({ t: 'action', matchId: 'm', action: { type: 'draw' } }) as { traceparent?: string };

@@ -41,8 +41,15 @@ class RelayExporter<T> {
     private readonly serialize: (items: T) => Uint8Array | undefined,
     private readonly post: Post,
   ) {}
-  export(items: T, done: (r: ExportResult) => void) {
+  export(items: T, done: (r: ExportResult) => void): void {
     const body = this.serialize(items);
+    // a batch over the relay's limit (many resource timings, say) goes in halves rather than being dropped
+    if (body && body.length > MAX_BODY && Array.isArray(items) && items.length > 1) {
+      const half = Math.ceil(items.length / 2);
+      return this.export(items.slice(0, half) as T, (a) =>
+        this.export(items.slice(half) as T, (b) => done({ code: a.code === ExportResultCode.SUCCESS && b.code === ExportResultCode.SUCCESS ? ExportResultCode.SUCCESS : ExportResultCode.FAILED })),
+      );
+    }
     if (!body || body.length > MAX_BODY) return done({ code: ExportResultCode.FAILED });
     void this.post(RELAY + this.signal, body).then((ok) => done({ code: ok ? ExportResultCode.SUCCESS : ExportResultCode.FAILED }));
   }
