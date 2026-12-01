@@ -228,6 +228,10 @@ jobs:
 
       - name: Start server
         run: |
+          # same as tools/e2e-all.mjs: the camera checks run on a server where no one can win or die
+          if [ "${{ matrix.suite }}" = camera ]; then
+            export E2E_SCENARIO='{"victoryPoints":99,"scenario":{"players":{"s0":{"minLife":1},"s1":{"minLife":1},"s2":{"minLife":1},"s3":{"minLife":1}}}}'
+          fi
           PORT=3000 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 npm start > server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
 

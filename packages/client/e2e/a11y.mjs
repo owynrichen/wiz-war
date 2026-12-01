@@ -5,6 +5,9 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
+// CI runners render WebGL in software on 2 CPUs: every wait scales by this factor there
+const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
+const T = (ms) => ms * SLOW;
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const results = [];
 const toasts = [];
@@ -33,6 +36,7 @@ async function audit(page, name) {
 async function libraryJourney(viewport, label) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
+  page.setDefaultTimeout(T(30000));
   for (const [path, wait] of [
     ['/library/cards/elemental-fireball', '.library-detail img.library-art'],
     ['/library/wizards/wizard', '.library-stage canvas'],
@@ -40,7 +44,7 @@ async function libraryJourney(viewport, label) {
   ]) {
     await page.goto(base + path);
     // heavier pages since drawn cards and the 2D+3D effect previews; under seven parallel journeys allow 40 s
-    await page.locator(wait).waitFor({ timeout: 40000 });
+    await page.locator(wait).waitFor({ timeout: T(40000) });
     await audit(page, `${label} ${path}`);
   }
   await context.close();
@@ -50,30 +54,31 @@ async function journey(viewport, label, view = '2d') {
   const context = await browser.newContext({ viewport });
   const collect = await watchToasts(context, label);
   const page = await context.newPage();
+  page.setDefaultTimeout(T(30000));
   await page.goto(`${base}/?view=${view}`);
-  await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: T(60000) });
   await audit(page, `${label} lobby`);
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-lobby.png` });
   await page.getByRole('button', { name: 'Create match' }).click();
   await page.getByRole('button', { name: 'Start match' }).waitFor();
   await audit(page, `${label} waiting room`);
   await page.getByRole('button', { name: 'Start match' }).click();
-  await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: 30000 });
+  await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: T(30000) });
   // pass any counter prompts until it is our turn
   // (time-based, not a fixed count: under parallel load a turn can take a while, and a prompt can open
   // just after our turn starts and briefly hide the button again)
   const endBtn = page.getByRole('button', { name: 'End Move & Cast' });
-  const deadline = Date.now() + 120_000;
+  const deadline = Date.now() + T(120_000);
   let stable = 0;
   while (Date.now() < deadline && stable < 2) {
     stable = (await endBtn.isVisible().catch(() => false)) ? stable + 1 : 0;
     const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
-    if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
+    if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: T(3000) }).catch(() => {});
     await page.waitForTimeout(500);
   }
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-turn.png` });
   // under parallel software-WebGL load an AI turn can outlast the loop above: wait out the rest of the window
-  await endBtn.waitFor({ timeout: Math.max(10000, deadline - Date.now()) }).catch(async (e) => {
+  await endBtn.waitFor({ timeout: Math.max(T(10000), deadline - Date.now()) }).catch(async (e) => {
     if (out) await page.screenshot({ path: `${out}/a11y-${label}-no-turn.png` });
     throw new Error(`${label}: our turn never came (${e.message.split('\n')[0]})`);
   });
@@ -81,9 +86,16 @@ async function journey(viewport, label, view = '2d') {
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-game.png` });
   const usable = page.locator('.hand .card.usable');
   if (await usable.count()) {
-    await usable.first().click();
-    await audit(page, `${label} card selected`);
-    await page.keyboard.press('Escape');
+    // the hand can still be settling (deal animation) on a slow runner: wait for the click to land, and only skip
+    // when the card stopped being usable in the meantime (a prompt or the AI took the turn back)
+    const clicked = await usable.first().click({ timeout: T(30000) }).then(() => true, async (e) => {
+      if (await usable.count()) throw e;
+      return false;
+    });
+    if (clicked) {
+      await audit(page, `${label} card selected`);
+      await page.keyboard.press('Escape');
+    }
   }
   await collect(page);
   await context.close();
@@ -94,10 +106,11 @@ async function journey(viewport, label, view = '2d') {
 async function settingsJourney(viewport, label, lang = 'en') {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
+  page.setDefaultTimeout(T(30000));
   const fail = (m) => results.push({ screen: `${label} settings`, id: m, impact: 'serious', help: m, nodes: 1, sample: '' });
   const q = lang === 'en' ? '' : `&lang=${lang}`;
   await page.goto(`${base}/?view=2d${q}`);
-  await page.locator('main.lobby').waitFor({ timeout: 60000 });
+  await page.locator('main.lobby').waitFor({ timeout: T(60000) });
   await page.locator('.settings-link').click();
   const dialog = page.locator('dialog.ui-dialog[open]');
   await dialog.waitFor();
@@ -120,7 +133,7 @@ async function settingsJourney(viewport, label, lang = 'en') {
   await page.keyboard.press('Escape');
   if (await dialog.isVisible()) fail('Esc did not close settings');
   await page.reload();
-  await page.locator('main.lobby').waitFor({ timeout: 60000 });
+  await page.locator('main.lobby').waitFor({ timeout: T(60000) });
   await page.keyboard.press('o');
   await dialog.waitFor();
   if ((await dialog.locator('select').nth(3).inputValue()) !== 'scans') fail('card art setting did not survive a reload');
@@ -256,9 +269,10 @@ async function tabsOneRow(page, fail) {
 async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', deviceScaleFactor: dpr });
   const page = await context.newPage();
+  page.setDefaultTimeout(T(30000));
   const fail = (m) => results.push({ screen: `${label} gallery`, id: 'ui-check', impact: 'serious', help: m, nodes: 1 });
   await page.goto(`${base}/?ui=gallery&lang=${lang}`);
-  await page.locator('.ui-gallery').waitFor({ timeout: 30000 });
+  await page.locator('.ui-gallery').waitFor({ timeout: T(30000) });
   await page.evaluate(() => document.fonts.ready);
   await audit(page, `${label} gallery`);
   await tabsOneRow(page, fail);
@@ -282,7 +296,7 @@ async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   const opener = page.locator('.ui-gallery-section').filter({ has: page.locator('dialog') }).locator('button').first();
   await opener.focus();
   await page.keyboard.press('Enter');
-  await page.locator('dialog[open]').waitFor({ timeout: 5000 }).catch(() => fail('dialog did not open'));
+  await page.locator('dialog[open]').waitFor({ timeout: T(5000) }).catch(() => fail('dialog did not open'));
   await audit(page, `${label} gallery dialog`);
   if (!(await page.evaluate(() => !!document.activeElement?.closest('dialog')))) fail('focus is not inside the open dialog');
   await page.keyboard.press('Escape');
