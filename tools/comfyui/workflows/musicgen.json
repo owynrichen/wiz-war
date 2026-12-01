@@ -1,0 +1,27 @@
+{
+  "_doc": "API-format workflow for tools/music-gen.mjs: 1 = loader, 2 = generate, 3 = SaveAudio (FLAC). The client fills in node 2's prompt/duration/seed and node 3's filename_prefix.",
+  "1": {
+    "class_type": "WizWarMusicGenLoader",
+    "_meta": { "title": "MusicGen Loader" },
+    "inputs": { "model_name": "musicgen-stereo-medium", "force_reload": false }
+  },
+  "2": {
+    "class_type": "WizWarMusicGenGenerate",
+    "_meta": { "title": "MusicGen Generate" },
+    "inputs": {
+      "model": ["1", 0],
+      "prompt": "dark fantasy dungeon exploration, low strings, frame drum, slow and mysterious, loopable",
+      "duration": 30,
+      "seed": 0,
+      "guidance_scale": 3.0,
+      "temperature": 1.0,
+      "top_k": 250,
+      "keep_loaded": false
+    }
+  },
+  "3": {
+    "class_type": "SaveAudio",
+    "_meta": { "title": "Save Audio" },
+    "inputs": { "audio": ["2", 0], "filename_prefix": "wizwar/music/musicgen" }
+  }
+}
