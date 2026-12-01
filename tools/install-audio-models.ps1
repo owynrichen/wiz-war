@@ -14,8 +14,7 @@
   Re-running is safe: files that are already in place are skipped unless you pass -Force.
 
 .PARAMETER Base
-  Where ComfyUI's models live. Either the models folder itself (containing checkpoints\, text_encoders\ ...) or a
-  folder that contains a models\ folder. Default D:\comfyui-models.
+  ComfyUI's models folder itself (the one holding checkpoints\, text_encoders\ ...). Default D:\comfyui-models.
 
 .PARAMETER Small
   Also download Stable Audio Open Small (faster drafts) as checkpoints\stable-audio-open-small.safetensors.
@@ -41,7 +40,7 @@ function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 
 # --- where the models go -----------------------------------------------------------------------------------------
 if (-not (Test-Path $Base)) { throw "Base folder not found: $Base" }
-$models = if (Test-Path (Join-Path $Base 'models')) { Join-Path $Base 'models' } else { $Base }
+$models = $Base
 $checkpoints = Join-Path $models 'checkpoints'
 $textEncoders = Join-Path $models 'text_encoders'
 New-Item -ItemType Directory -Force -Path $checkpoints, $textEncoders | Out-Null

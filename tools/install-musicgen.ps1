@@ -14,7 +14,7 @@
   Re-running is safe: models already downloaded are skipped unless you pass -Force.
 
 .PARAMETER Base
-  Where ComfyUI's models live (a models folder, or a folder containing models\). Default D:\comfyui-models.
+  ComfyUI's models folder itself; MusicGen goes in <Base>\musicgen. Default D:\comfyui-models.
 
 .PARAMETER Models
   Which models to fetch. Default: musicgen-stereo-medium (the best fit for an 8 GB card).
@@ -56,7 +56,7 @@ foreach ($m in $Models) {
 
 # --- where the models go -----------------------------------------------------------------------------------------
 if (-not (Test-Path $Base)) { throw "Base folder not found: $Base" }
-$modelsDir = if (Test-Path (Join-Path $Base 'models')) { Join-Path $Base 'models' } else { $Base }
+$modelsDir = $Base
 $musicgenDir = Join-Path $modelsDir 'musicgen'
 New-Item -ItemType Directory -Force -Path $musicgenDir | Out-Null
 Write-Step "MusicGen models folder: $musicgenDir"
