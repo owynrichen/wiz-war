@@ -151,11 +151,12 @@ const STACKABLE = ['potion-round', 'potion-tall', 'orb', 'crystals', 'mushrooms'
 const BASES = ['tomes', 'map', 'hoard', 'cauldron', 'tomes'];
 
 /** Clear ring round the board, the play areas and life dials (out to ~1.8) and the card piles, in squares. */
-export const ARTIFACT_CLEAR = 2.5;
-/** Typical gap between pile centres along the table edge, in squares (each step adds up to 75% more at random). */
-export const PILE_SPACING = 4;
+export const ARTIFACT_CLEAR = 1.5;
+/** Typical gap between pile centres along the table edge, in squares (each step adds up to 75% more at random):
+ * tight, so the piles crowd in and the table feels full (Owyn, wiz-war-8ew.50). */
+export const PILE_SPACING = 0.5;
 /** How many artifacts a table may hold. */
-export const PILE_BUDGET = 60;
+export const PILE_BUDGET = 90;
 
 /** Pile tuning: the clear ring, pile spacing and budget (wiz-war-8ew.50: crowd the piles in so the table feels full). */
 export interface PileTuning {
@@ -210,6 +211,8 @@ export interface Box {
   v: [number, number];
   hu: number;
   hv: number;
+  /** bounding radius, filled in on first use */
+  r?: number;
 }
 
 /** The footprint of an artifact as placed (three.js turn about +Y: local x -> (cos, -sin), local z -> (sin, cos)). */
@@ -244,6 +247,9 @@ export function boxCorners(b: Box): [number, number][] {
 /** Whether two boxes overlap by more than `slack` (separating axis test). */
 export function boxesOverlap(a: Box, b: Box, slack = 0): boolean {
   const d = [b.c[0] - a.c[0], b.c[1] - a.c[1]];
+  // quick out: bounding circles apart (most pairs, once the table fills up)
+  const reach = (a.r ??= Math.hypot(a.hu, a.hv)) + (b.r ??= Math.hypot(b.hu, b.hv)) - slack;
+  if (reach <= 0 || d[0] * d[0] + d[1] * d[1] >= reach * reach) return false;
   for (const ax of [a.u, a.v, b.u, b.v]) {
     const r = (x: Box) => x.hu * Math.abs(x.u[0] * ax[0] + x.u[1] * ax[1]) + x.hv * Math.abs(x.v[0] * ax[0] + x.v[1] * ax[1]);
     if (Math.abs(d[0] * ax[0] + d[1] * ax[1]) >= r(a) + r(b) - slack) return false;
@@ -316,16 +322,32 @@ export function artifactPlacement(
   const types = new Set(order.slice(0, kinds));
   if (kinds < all.length && !types.has('tomes')) types.add('tomes');
   const placed: PlacedArtifact[] = [];
-  const boxes: Box[] = [];
+  // the placed pieces, bucketed in a coarse grid so each test only looks at its neighbours (dense piles stay quick)
+  const CELL = 4;
+  const grid = new Map<string, Box[]>();
+  const cells = (b: Box, f: (k: string) => void) => {
+    const r = (b.r ??= Math.hypot(b.hu, b.hv));
+    for (let i = Math.floor((b.c[0] - r) / CELL); i <= Math.floor((b.c[0] + r) / CELL); i++)
+      for (let j = Math.floor((b.c[1] - r) / CELL); j <= Math.floor((b.c[1] + r) / CELL); j++) f(`${i},${j}`);
+  };
+  const addBox = (b: Box) => cells(b, (k) => (grid.get(k) ?? grid.set(k, []).get(k)!).push(b));
+  const hits = (b: Box, slack = 0) => {
+    let hit = false;
+    cells(b, (k) => (hit ||= !!grid.get(k)?.some((o) => boxesOverlap(o, b, slack))));
+    return hit;
+  };
   const used: Record<string, number> = {};
   const inside = (b: Box) => boxCorners(b).every(([x, z]) => Math.abs(x - table.c[0]) <= table.hu && Math.abs(z - table.c[1]) <= table.hv);
+  // a bound on the work: a crowded or cramped table stops looking for room rather than trying every spot in vain
+  let work = 2500;
   const fits = (a: PlacedArtifact) => {
+    work--;
     const s = ARTIFACT_SHAPE[a.id.slice('artifact-'.length)];
     if (s.h * a.scale > heightCap(board, a.pos[0], a.pos[2])) return false;
     const b = artifactBox(a);
     if (!inside(b)) return false;
     if (keep.some((k) => boxesOverlap(k, b))) return false;
-    return !boxes.some((o) => boxesOverlap(o, b, 0.05));
+    return !hits(b, 0.05);
   };
   // pick the least used artifact that may stand here (ties at random)
   const pick = (x: number, z: number, list: string[]) => {
@@ -353,15 +375,24 @@ export function artifactPlacement(
   // two rounds: piles near the ring, then more filling the gaps further out
   for (let round = 0; round < 2; round++, along = rand() * 4) placePiles(round);
   function placePiles(round: number) {
-  while (along < perimeter && placed.length < budget) {
+  while (along < perimeter && placed.length < budget && work > 0) {
     const [px, pz] = spot(along, room * (round ? 0.45 + 0.5 * rand() : 0.1 + 0.4 * rand()));
+    // spot already taken (piles crowd in): move on
+    if (hits(rectBox(px - 0.3, pz - 0.3, px + 0.3, pz + 0.3))) {
+      along += spacing * (1 + rand() * 0.75);
+      continue;
+    }
     const size = 3 + Math.floor(rand() * 4);
+    let misses = 0;
     for (let k = 0; k < size && placed.length < budget; k++) {
       // most piles start from something to lean on or stand things on
       const name = (k === 0 && rand() < 0.6 && pick(px, pz, BASES)) || pick(px, pz, all);
       if (!name) break;
-      for (let tries = 0; tries < 30; tries++) {
-        const spread = 1.5 + k + tries * 0.1;
+      // a crowded spot: once two pieces find no room, the pile is done (keeps dense layouts quick)
+      if (misses >= 2) break;
+      let fitted = false;
+      for (let tries = 0; tries < 12; tries++) {
+        const spread = 1.5 + k + tries * 0.25;
         const ang = rand() * Math.PI * 2;
         const a: PlacedArtifact = {
           id: `artifact-${name}`,
@@ -371,13 +402,15 @@ export function artifactPlacement(
         };
         if (!fits(a)) continue;
         placed.push(a);
-        boxes.push(artifactBox(a));
+        addBox(artifactBox(a));
         used[name] = (used[name] ?? 0) + 1;
         // now and then a small piece stands on the tomes or the map
         const top = ARTIFACT_SHAPE[name].top;
         if (top && rand() < 0.75 && placed.length < budget) stackOn(placed.length - 1, top);
+        fitted = true;
         break;
       }
+      if (!fitted) misses++;
     }
     along += spacing * (1 + rand() * 0.75);
   }

@@ -23,7 +23,8 @@ export interface ModelPlan {
 /** The models (manifest ids that have a model file) for this match, in fetch order. With no view (the waiting
  * room), the board pieces are essential and the rest follow. */
 export function modelPlan(view: GameView | null, me: string | null): ModelPlan {
-  const all = ART_MANIFEST.entries.filter((e) => e.kind === 'model').map((e) => e.id);
+  // the other table woods load only as 'table' when chosen (modelUrl), never alongside it
+  const all = ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-')).map((e) => e.id);
   const essential = [...BOARD];
   const likely = [...LIKELY];
   if (view) {

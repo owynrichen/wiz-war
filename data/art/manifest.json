@@ -2274,14 +2274,44 @@
       "image": null,
       "model": "assets/models/table.glb",
       "source": "original",
-      "status": "in-review",
+      "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Carved oak table with baked grain, scaled to fit the board (wiz-war-8ew.33)."
+        "notes": "Warm oak table, painted real-scale grain, wear and cup-ring/wax decals; the default wood (wiz-war-8ew.46)."
       },
       "rev": "fd07485df3"
+    },
+    {
+      "id": "table-walnut",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/table-walnut.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-30",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Approved as an option: dark walnut table wood, chosen in the Graphics settings (wizwar.table=walnut; wiz-war-8ew.46)."
+      },
+      "rev": "65f328afe1"
+    },
+    {
+      "id": "table-inlay",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/table-inlay.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-11-30",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Approved as an option: aged oak with an inlay border, chosen in the Graphics settings (wizwar.table=inlay; wiz-war-8ew.46)."
+      },
+      "rev": "1d4816cf21"
     },
     {
       "id": "die",

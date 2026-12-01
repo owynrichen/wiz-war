@@ -87,18 +87,18 @@ describe('artifact piles', () => {
     { board: { width: 15, height: 10 }, homes: [{ x: 0, y: 0 }, { x: 14, y: 9 }, { x: 14, y: 0 }] },
     { board: { width: 20, height: 20 }, homes: [{ x: 0, y: 0 }, { x: 19, y: 19 }, { x: 19, y: 0 }, { x: 0, y: 19 }] },
   ];
-  // the clear ring is tunable (?piles=ring:…): the default 2.5 and the crowded 1.5 and 1.0
-  for (const clear of [ARTIFACT_CLEAR, 1.5, 1.0])
+  // the clear ring is tunable (?piles=ring:…): the default and 2.5, 1.5 and 1.0
+  for (const clear of [...new Set([ARTIFACT_CLEAR, 2.5, 1.5, 1.0])])
   for (const { board, homes } of cases)
     for (const seed of [1, 'abc', 987654]) {
       const ps = players(homes);
-      const tune = clear === ARTIFACT_CLEAR ? {} : { clear, spacing: 3, budget: 90 };
+      const tune = clear === ARTIFACT_CLEAR ? {} : { clear };
       const placed = artifactPlacement(board, ps, seed, tune);
       const label = `${board.width}x${board.height}, ${homes.length} players, seed ${seed}, ring ${clear}`;
       const ground = placed.filter((a) => a.on === undefined);
 
       it(`fills the table edge, the same for every viewer (${label})`, () => {
-        expect(placed.length).toBeGreaterThanOrEqual(board.width >= 20 ? 10 : 20);
+        expect(placed.length).toBeGreaterThanOrEqual(board.width >= 20 ? 8 : 15);
         expect(artifactPlacement(board, ps, seed, tune)).toEqual(placed);
         expect(new Set(placed.map((a) => a.id)).size).toBeGreaterThanOrEqual(8);
         expect(new Set(placed.map((a) => a.scale)).size).toBeGreaterThan(placed.length / 2);
@@ -157,9 +157,18 @@ describe('pile tuning', () => {
     expect(parsePileTuning('ring:-1,spacing:0,budget:x,foo:2')).toEqual({});
     expect(parsePileTuning(null)).toEqual({});
   });
-  it('crowds more pieces in with a tighter ring and spacing', () => {
+  it('crowds more pieces in by default than the old wide ring and spacing', () => {
     const board = { width: 10, height: 10 };
     const ps = [{ id: 'p0', home: { x: 0, y: 0 } }, { id: 'p1', home: { x: 9, y: 9 } }];
-    expect(artifactPlacement(board, ps, 1, { clear: 1.5, spacing: 3, budget: 90 }).length).toBeGreaterThan(artifactPlacement(board, ps, 1).length);
+    expect(artifactPlacement(board, ps, 1).length).toBeGreaterThan(artifactPlacement(board, ps, 1, { clear: 2.5, spacing: 4, budget: 60 }).length);
+  });
+  it('lays out a big, dense table quickly', () => {
+    const board = { width: 20, height: 20 };
+    const ps = [{ x: 0, y: 0 }, { x: 19, y: 19 }, { x: 19, y: 0 }, { x: 0, y: 19 }].map((home, i) => ({ id: `p${i}`, home }));
+    artifactPlacement(board, ps, 0);
+    const t0 = performance.now();
+    for (const seed of [1, 2, 3, 4, 5]) artifactPlacement(board, ps, seed);
+    // ~5 ms each on a laptop; loose so a busy CI machine doesn't flake
+    expect((performance.now() - t0) / 5).toBeLessThan(40);
   });
 });

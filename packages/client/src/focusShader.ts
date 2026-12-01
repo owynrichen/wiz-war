@@ -5,11 +5,11 @@ import * as THREE from 'three';
 const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 const num = (k: string, d: number) => (q.get(k) !== null && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : d);
 /**
- * Fade tuning (wiz-war-8ew.50): ?focusStart= where the fade begins, in squares past the play area (0.6 by default;
- * 0 or negative starts at or inside its edge), ?focusWidth= how many squares it takes (4), ?focusCurve= its ease
- * exponent (1; above 1 keeps the props partly visible deeper into the band).
+ * Fade tuning (wiz-war-8ew.50, defaults chosen by Owyn): ?focusStart= where the fade begins, in squares past the
+ * play area (0: right at its edge; negative starts inside), ?focusWidth= how many squares it takes (10),
+ * ?focusCurve= its ease exponent (1.8; above 1 keeps the props partly visible deeper into the band).
  */
-export const focusTune = { start: num('focusStart', 0.6), width: Math.max(0.1, num('focusWidth', 4)), curve: Math.max(0.1, num('focusCurve', 1)) };
+export const focusTune = { start: num('focusStart', 0), width: Math.max(0.1, num('focusWidth', 10)), curve: Math.max(0.1, num('focusCurve', 1.8)) };
 
 export const uniforms = {
   uFocusMode: { value: 0 },

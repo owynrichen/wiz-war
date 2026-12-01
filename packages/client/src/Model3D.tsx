@@ -18,12 +18,29 @@ import type { Instance } from './GltfInstances';
 export type { Clip } from './animation';
 import type { Clip } from './animation';
 
-/** Review only (wiz-war-8ew.46): ?table=oak|walnut|inlay loads that table option instead of the shipped one. */
-const TABLE_OPTION = typeof location !== 'undefined' ? /^[a-z]+$/.exec(new URLSearchParams(location.search).get('table') ?? '')?.[0] : undefined;
+/** The table woods (wiz-war-8ew.46): oak is the default; walnut and inlay are options for the Graphics settings. */
+export const TABLE_WOODS = ['oak', 'walnut', 'inlay'] as const;
+export type TableWood = (typeof TABLE_WOODS)[number];
+/** Settings key the Graphics menu writes the chosen wood to (wiz-war-3e3.14.2); ?table= overrides it. */
+export const TABLE_SETTING = 'wizwar.table';
+
+/** The chosen table wood: ?table=, else the saved setting, else oak. */
+export function tableWood(): TableWood {
+  const read = () => {
+    try {
+      return new URLSearchParams(location.search).get('table') ?? localStorage.getItem(TABLE_SETTING);
+    } catch {
+      return null;
+    }
+  };
+  const w = typeof location !== 'undefined' ? read() : null;
+  return (TABLE_WOODS as readonly string[]).includes(w ?? '') ? (w as TableWood) : 'oak';
+}
 
 /** URL of the approved/in-review model for a manifest id, or null to use the stand-in. */
 export function modelUrl(id: string): string | null {
-  if (id === 'table' && TABLE_OPTION) return `/assets/models/table-review/table-${TABLE_OPTION}.glb`;
+  // only the chosen table is ever loaded: oak is the 'table' entry, the others their own
+  if (id === 'table' && tableWood() !== 'oak') id = `table-${tableWood()}`;
   const a = artFor('model', id);
   return a?.model ? artUrl(a.model, a) : null;
 }
@@ -74,7 +91,7 @@ export function ModelInstances({ id, items, fallback, node }: { id: string; item
 /** Start loading these models in the background (by manifest id; all models when omitted), so pieces show their
  * model rather than a stand-in when they first appear. */
 export function preloadModels(ids?: string[]): void {
-  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model').map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
+  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-')).map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
   if (!urls.length) return;
   void import('./Gltf').then((m) => urls.forEach((u) => m.preloadModel(u)));
 }

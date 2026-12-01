@@ -69,6 +69,8 @@ export const MODELS = [
   // a painted image, assets/tokens/dust-cloud.webp)
   'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks',
   'wall', 'wall-cracked', 'wall-broken', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
+  // the other table woods, options in the Graphics settings (wiz-war-8ew.46; oak is 'table')
+  'table-walnut', 'table-inlay',
   // table dressing (wiz-war-8ew.40, tools/blender/table_props.py)
   'prop-candle', 'prop-coins', 'prop-book', 'prop-gems', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-marker',
   // magical table artifacts: one kit model, a node per artifact (wiz-war-8ew.43.1, data/art/artifact-kit.json)

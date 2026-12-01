@@ -348,7 +348,8 @@ export function libraryEntries(): LibEntry[] {
         : p.token && artFor('token', p.token)?.image
           ? { type: 'token', token: p.token, src: `/${artFor('token', p.token)!.image}` }
           : { type: 'piece', piece: p.id },
-      art: arts([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined]),
+      // the table lists its other woods too (Graphics setting options, wiz-war-8ew.46)
+      art: arts([p.model ? model(p.model) : undefined, p.token ? artFor('token', p.token) : undefined, ...(p.id === 'table' ? [model('table-walnut'), model('table-inlay')] : [])]),
       data: { piece: p.id },
       related: [],
     });

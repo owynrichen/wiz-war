@@ -17,18 +17,23 @@ const MODE_ID: Record<FocusMode, number> = { off: 0, spotlight: 1, vignette: 2, 
 
 const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('focus') : null;
 const asked = ALL.includes(param as FocusMode) ? (param as FocusMode) : null;
+/** The default (Owyn, wiz-war-8ew.50): the table fades to transparent over the page's painted background. */
+const DEFAULT_FOCUS: FocusMode = 'vignette-layer';
 /**
- * vignette-layer fades the table to transparent over the page's painted background: it needs an alpha canvas,
- * which is fixed when the canvas is made, so it is only on offer when the URL asks for it.
+ * vignette-layer needs an alpha canvas, which is fixed when the canvas is made, so it is only on offer when it is
+ * the starting mode (the default, or asked for).
  */
-export const focusAlpha = asked === 'vignette-layer';
+export const focusAlpha = (asked ?? DEFAULT_FOCUS) === 'vignette-layer';
 export const FOCUS_MODES: FocusMode[] = focusAlpha ? ALL : ALL.slice(0, 3);
 
 /**
- * The starting mode: the URL's, else off (prototype: the default stays off until settings pick one). Low quality
- * keeps an opaque canvas, so vignette-layer falls back to the colour vignette there.
+ * The starting mode: the URL's (?focus=off turns it off), else the default. Low quality keeps an opaque canvas, so
+ * vignette-layer falls back to the colour vignette there.
  */
-export const initialFocus = (low = false): FocusMode => (asked === 'vignette-layer' && low ? 'vignette' : (asked ?? 'off'));
+export function initialFocus(low = false): FocusMode {
+  const m = asked ?? DEFAULT_FOCUS;
+  return m === 'vignette-layer' && low ? 'vignette' : m;
+}
 
 /** Hand size the bounds allow for, so the focus doesn't creep each time a card is played. */
 const ROOM_CARDS = 6;
