@@ -46,7 +46,8 @@ while (Date.now() - start < limitMs) {
   if (maxTurns && turns >= maxTurns) break;
   const prompt = page.locator('.prompt');
   if (await visible(prompt)) {
-    const title = (await prompt.locator('h3').textContent()) ?? '';
+    // the prompt can close between the check and the read
+    const title = (await prompt.locator('h3').textContent({ timeout: 2000 }).catch(() => '')) ?? '';
     if (title.startsWith('Respond')) {
       // prompts can close on their own (timers, other players), so in-game clicks never fail the run
       const counters = prompt.locator('.options .menu-item');

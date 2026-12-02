@@ -13,6 +13,7 @@ const SUITES = {
   a11y: {},
   view: {},
   library: {},
+  look: {},
   rules: {},
   // the camera checks run for minutes while the AI plays: no one may win (or die) before they finish
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) } },
