@@ -3,11 +3,12 @@
 import { PerformanceMonitor } from '@react-three/drei';
 import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
 import { ShaderWarmup } from './ShaderWarmup';
+import { paintRequested } from './paintFlag';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
@@ -53,6 +54,8 @@ interface Props {
 
 const HL = '#f3c96b';
 const debug3d = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug3d');
+// painterly rendering exploration (wiz-war-8ew.48), loaded only with ?paint=
+const PaintPass = lazy(() => import('./PaintPass'));
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Shared hover label + pointer cursor for clickable things. */
@@ -1542,6 +1545,11 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         <ShadowCache />
         <LightBudget />
         <ShaderWarmup ready={!props.settingUp} models={warmModels} />
+        {paintRequested && !low && (
+          <Suspense fallback={null}>
+            <PaintPass />
+          </Suspense>
+        )}
         <Suspense fallback={null}>
           {view.board.sectors.map((s, i) => (
             <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />

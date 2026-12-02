@@ -3,7 +3,7 @@
 // the AIs play (moves, hits, effects), plus draw calls, triangles and lights from renderer.info (?perf).
 // Also: load time and bytes, GPU memory (textures, an estimate in MB), shader compiles that cost a frame, and long frames.
 // Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4
-//   FOCUS=spotlight|vignette|off  BUDGET=1 (fail over budget)  GPU=1 (headed, real GPU)  PROGRAMS=1 (new shaders)
+//   FOCUS=spotlight|vignette|off  PAINT=<mode> (wiz-war-8ew.48)  QUALITY=high|low  BUDGET=1 (fail over budget)  GPU=1 (headed, real GPU)  PROGRAMS=1 (new shaders)
 //   LOAF=1 (long frames with their scripts)  TEXLIST=1 (every texture)  OUT=file.json)
 import { chromium } from 'playwright';
 
@@ -116,7 +116,7 @@ for (const name of pick) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`${base}/?view=3d&debug3d&perf${process.env.TEXLIST ? '&texlist' : ''}${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}`);
+  await page.goto(`${base}/?view=3d&debug3d&perf${process.env.TEXLIST ? '&texlist' : ''}${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}${process.env.PAINT ? `&paint=${process.env.PAINT}` : ''}${process.env.QUALITY ? `&quality=${process.env.QUALITY}` : ''}`);
   await page.getByLabel('Players').selectOption('4');
   await page.getByLabel('Fill empty seats with').selectOption('competitive');
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');

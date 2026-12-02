@@ -2,6 +2,7 @@
 // which could fail to unmount ("removeChild") when pieces and the canvas came and went mid-frame.
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { PAINT_CRISP_LAYER, paintRequested } from './paintFlag';
 
 const PX = 48; // canvas pixels per text line
 
@@ -54,7 +55,7 @@ export function Label({
   }, [text, color, background]);
   useEffect(() => () => tex.dispose(), [tex]);
   return (
-    <sprite raycast={() => null} position={position} scale={[height * aspect, height, 1]} renderOrder={20}>
+    <sprite ref={(sp) => void (sp && paintRequested && sp.layers.set(PAINT_CRISP_LAYER))} raycast={() => null} position={position} scale={[height * aspect, height, 1]} renderOrder={20}>
       <spriteMaterial map={tex} depthTest={false} transparent opacity={opacity} />
     </sprite>
   );

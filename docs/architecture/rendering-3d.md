@@ -170,6 +170,61 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   stays mounted, and shows the 2D board.
 - `?debug3d` exposes the last click target and the clickable squares for e2e tests (`packages/client/e2e/camera.mjs`).
 
+## Exploration: painterly rendering (wiz-war-8ew.48)
+
+A prototype, off by default, to bring the 3D board closer to the painted cards, the fx flipbooks (a Kuwahara look) and
+the parchment UI. Owyn picks a direction before any production work. `?paint=<mode>` loads `PaintPass.tsx` lazily
+(its own 5 KB chunk; `paintFlag.ts` is the only eager part); `?paint=off` mounts it doing nothing, and Ctrl+Shift+P
+cycles the modes (temporary dev toggle; `window.__wizwarPaint.set(mode)` for scripts). Low quality never mounts it.
+
+```mermaid
+flowchart LR
+  S["scene minus crisp layer"] --> RT["multisampled half-float target + depth texture"]
+  RT --> T["structure tensor (kuwahara, hybrid)"] --> K["anisotropic Kuwahara, 8 sectors"]
+  RT --> F["final uber shader: uMode, tone map, sRGB"]
+  K --> F
+  F --> C["canvas: premultiplied colour + scene depth"]
+  C --> L["crisp layer (labels) drawn on top, depth-tested"]
+```
+
+- **How it fits**: a `useFrame` at priority 1 takes over rendering. Each pass is one shader with the mode as a uniform,
+  so switching modes never compiles anything; the three programs compile on mount. Materials are untouched, so the
+  focus patch, `LightBudget` and `ShaderWarmup` behave as before. No post-processing library: three's own render
+  targets and full-screen quads (nothing added to the 3D board chunk).
+- **Crisp things**: the HUD, cards and prompts are DOM and never filtered. In-scene `Label3D` sprites go on
+  `PAINT_CRISP_LAYER` (2) when `?paint` is on and are drawn after the filter, depth-tested against the scene depth the
+  final pass writes (`gl_FragDepth`). The raycaster also sees layer 2.
+- **Alpha**: the scene target holds the same premultiplied colour the vignette-layer canvas gets; the final pass
+  unpremultiplies, paints, and writes premultiplied colour, so transparency outside the play area survives.
+- **Modes**: `kuwahara` (structure tensor, then the polynomial-weighted anisotropic filter, radius 4, or 6 at half
+  resolution when the canvas is over 1.25 device pixels per CSS pixel; `?paintHalf=0|1` overrides), `paper`
+  (brushstroke smear along a slowly turning direction, paper grain and canvas weave, weaker on edges), `toon` (four
+  soft luminance steps tinted by a painted ramp, ink edges from depth and luminance), `watercolour` (edge darkening,
+  granulation in the darks, bleed toward a blur and paper colour, a UV wobble that holds still under reduced motion),
+  `hybrid` (Kuwahara, light paper grain, soft depth ink).
+- **Tools**: `e2e/paint-shots.mjs` (every mode in Top, Angled, Follow, a wizard close-up, an effect replay, GIF and
+  strip of two modes, contact sheet; on the share at `review/paint/`), `e2e/paint-gpu.mjs` (GPU time of the scene
+  and of the paint passes from `EXT_disjoint_timer_query_webgl2`), and `PAINT=<mode> QUALITY=high` for `perf3d.mjs`.
+
+GPU time of the paint passes on the dev Mac (real GPU, Angled view, high quality):
+
+| Mode | phone 561x1002 | desktop 1304x722 | desktop 2x 1956x1083 (half-res Kuwahara) |
+| --- | --- | --- | --- |
+| off (scene alone) | 6.4 ms | 8.4 ms | 10.7 ms |
+| kuwahara | 5.5 ms | 14.1 ms | 11.6 ms |
+| paper | 0.7 ms | 1.1 ms | 1.7 ms |
+| toon | 0.6 ms | 0.9 ms | 1.4 ms |
+| watercolour | 1.4 ms | 2.1 ms | 2.8 ms |
+| hybrid | 5.9 ms | 14.3 ms | 12.1 ms |
+
+Draw calls rise by the three pass quads and the label pass (perf3d phone 251 off, 257 to 293 painted); no shader
+compiles while switching. Frame medians stay at 16.7 ms at vsync for every mode, but Kuwahara and hybrid double the
+GPU frame on desktop, so frames over 33 ms show up while the AIs play.
+
+Recommendation: **hybrid**, with the Kuwahara cut to radius 3 at half resolution (estimated 3 to 5 ms) on high
+quality, and **paper** (about 1 ms) as the cheaper tier for weaker high-quality devices; low stays off. Kuwahara is
+what makes the board read like the flipbooks and cards; paper and toon alone look like filters over a 3D render.
+
 ## 2D board: top-down renders
 
 ```mermaid
