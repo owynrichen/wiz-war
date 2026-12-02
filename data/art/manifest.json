@@ -4704,8 +4704,13 @@
       "audio": "assets/audio/sfx-spells.webm",
       "source": "original",
       "licence": "Stable Audio Open 1.0 (Stability AI Community License): shield (seed 7707), full-shield (seed 7707), ward (seed 7707), negate (seed 7707), anti-anti (seed 7707), absorb (seed 8808), backlash (seed 7707), dispel (seed 7707), fizzle (seed 9909), mark (seed 7707), energy-boost (seed 8808), meditate (seed 8808), featherweight (seed 7707), storm (seed 7707), gravity (seed 7707), rotate (seed 7707), spikes (seed 7707), link (seed 7707), decay (seed 7707); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 2 (wiz-war-nzy.6): default picks, except vines and petrify 9909, gem-pulse and flood-loop 7707, flies-loop 8808."
+      },
       "rev": "135859487f"
     },
     {
@@ -4715,9 +4720,14 @@
       "audio": "assets/audio/sfx-effects.webm",
       "source": "original",
       "licence": "Stable Audio Open 1.0 (Stability AI Community License): dust (seed 7707), mist (seed 9909), wind (seed 7707), vanish (seed 8808), dash (seed 7707), teleport (seed 7707), swap (seed 7707), transform (seed 8808), portal (seed 8808), wall-rise (seed 8808), wall-smash (seed 8808), vines (seed 7707), glue (seed 7707), solvent (seed 7707), sizzle (seed 7707), petrify (seed 7707), creature (seed 7707), boom (seed 7707), drain (seed 8808), gem-pulse (seed 8808), powder (seed 8808); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
-      "status": "in-review",
-      "approval": null,
-      "rev": "c3ffb61d64"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 2 (wiz-war-nzy.6): default picks, except vines and petrify 9909, gem-pulse and flood-loop 7707, flies-loop 8808."
+      },
+      "rev": "06b784645f"
     },
     {
       "id": "sfx-objects",
@@ -4726,8 +4736,13 @@
       "audio": "assets/audio/sfx-objects.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio)",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 2 (wiz-war-nzy.6): default picks, except vines and petrify 9909, gem-pulse and flood-loop 7707, flies-loop 8808."
+      },
       "rev": "3e0682b08a"
     },
     {
@@ -4737,9 +4752,14 @@
       "audio": "assets/audio/sfx-ambience.webm",
       "source": "original",
       "licence": "Stable Audio Open 1.0 (Stability AI Community License): fog-loop (seed 8808), flood-loop (seed 9909), fire-wall-loop (seed 9909), flies-loop (seed 7707); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
-      "status": "in-review",
-      "approval": null,
-      "rev": "16f27fe28a"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Sound effects batch 2 (wiz-war-nzy.6): default picks, except vines and petrify 9909, gem-pulse and flood-loop 7707, flies-loop 8808."
+      },
+      "rev": "546604f7a5"
     },
     {
       "id": "music-menu",

@@ -26,18 +26,18 @@
   "portal": 8808,
   "wall-rise": 8808,
   "wall-smash": 8808,
-  "vines": 7707,
+  "vines": 9909,
   "glue": 7707,
   "solvent": 7707,
   "sizzle": 7707,
-  "petrify": 7707,
+  "petrify": 9909,
   "creature": 7707,
   "boom": 7707,
   "drain": 8808,
-  "gem-pulse": 8808,
+  "gem-pulse": 7707,
   "powder": 8808,
   "fog-loop": 8808,
-  "flood-loop": 9909,
+  "flood-loop": 7707,
   "fire-wall-loop": 9909,
-  "flies-loop": 7707
+  "flies-loop": 8808
 }
