@@ -277,15 +277,19 @@ for (let i = 0; i < 4; i++) {
     await page.waitForTimeout(500);
     continue;
   }
+  // an auto-replay (the AI's attack) takes the camera out of first person for a while: drag once it's back
+  await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => {});
   fpp = await fpPose();
   await page.mouse.move(g.x, g.y);
   await page.mouse.down();
   await page.mouse.move(g.x + 120, g.y + 2000, { steps: 8 });
   await page.mouse.up();
-  looked = await until(fpPose, (p) => p.pitch < fpp.pitch && p.look !== fpp.look, 5000);
-  if (looked.pitch < fpp.pitch && looked.look !== fpp.look) break;
+  // down as far as it goes (an earlier try may already have reached the -1.1 clamp) and turned
+  const tilted = (p) => (p.pitch < fpp.pitch || p.pitch <= -1.1 + 1e-6) && p.look !== fpp.look;
+  looked = await until(fpPose, tilted, 5000);
+  if (tilted(looked)) break;
 }
-if (!(looked.pitch < fpp.pitch) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
+if (!(looked.pitch < -0.5) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
 await fpShot('look');
 // and the other way: dragging up stops at the upward clamp
 // the AI keeps playing (new cards in hand, prompts): find bare canvas again for each try
