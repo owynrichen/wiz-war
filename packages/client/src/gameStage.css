@@ -554,3 +554,20 @@
   inset-block-start: auto;
   inset-block-end: calc(var(--stage-board-bottom) + var(--ui-space-4));
 }
+
+/* the 2D board as a camera (Board2DView): it fills the board area; drag pans, wheel or pinch zooms */
+.stage .board2d-view {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+  box-shadow: var(--ui-shadow-pop);
+}
+.stage .board2d-view .board {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}

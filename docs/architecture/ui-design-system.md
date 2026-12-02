@@ -67,6 +67,16 @@ layouts for narrow (≤ 1000 px), phone (≤ 600 px), landscape phone (height �
 logical properties (start/end) throughout. A `.tutorial-slot` is reserved for the tutorial guide
 ([tutorial.md](tutorial.md)).
 
+### The 2D board camera
+
+`Board2DView.tsx` (`wiz-war-830.7.5.5.1`): the 2D board fills the board area and pans and zooms through the svg
+`viewBox`, like the 3D camera. The default framing covers the area with no margin (the whole width on a wide screen,
+the whole height on a tall one); wheel or pinch zooms, a drag pans (the shared `pointerGesture` click-versus-drag
+rule, so a drag drops the click that follows it), Shift+arrows pan, +/- or R/F zoom and 0 resets; zoom and centre
+are clamped so the board can't be lost. On your turn it follows your wizard and keeps the legal targets in view
+(gliding, or snapping under reduced motion). Its controls (Zoom in/out, Whole board, Reset view) render in the Camera
+panel. Board plus hand coverage: 81 % at 1440 × 900, 89 % at 390 × 844, 81 % at 844 × 390, 84 % at 820 × 1180.
+
 ### The selected card
 
 Selecting a card is one unit, not two competing layers (`CardInspect.tsx`, `wiz-war-830.7.5.6.1.1`): the card lifts

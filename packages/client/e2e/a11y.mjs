@@ -134,20 +134,20 @@ async function settingsJourney(viewport, label, lang = 'en') {
   if ((await tabs.nth(1).getAttribute('aria-selected')) !== 'true') fail('arrow key did not move to the next settings tab');
   // change a setting (Graphics > Card art) and see it saved after a reload
   await tabs.first().click();
-  await dialog.locator('select').nth(3).selectOption('scans');
+  await dialog.locator('select:has(option[value="scans"])').selectOption('scans');
   await page.keyboard.press('Escape');
   if (await dialog.isVisible()) fail('Esc did not close settings');
   await page.reload();
   await page.locator('main.lobby').waitFor({ timeout: T(60000) });
   await page.keyboard.press('o');
   await dialog.waitFor();
-  if ((await dialog.locator('select').nth(3).inputValue()) !== 'scans') fail('card art setting did not survive a reload');
+  if ((await dialog.locator('select:has(option[value="scans"])').inputValue()) !== 'scans') fail('card art setting did not survive a reload');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('wizwar.settings') ?? '{}'));
   if (saved.values?.['graphics.cardArt'] !== 'scans') fail('card art setting not saved');
   if (lang !== 'en' && saved.values?.['language.locale'] != null) fail('?lang was saved as a setting');
   // reset all puts it back
   await dialog.locator('.ui-dialog-actions button').nth(1).click();
-  if ((await dialog.locator('select').nth(3).inputValue()) !== 'drawn') fail('reset all did not restore card art');
+  if ((await dialog.locator('select:has(option[value="scans"])').inputValue()) !== 'drawn') fail('reset all did not restore card art');
   await context.close();
 }
 

@@ -13,6 +13,7 @@ import { navigate, sectionForPhase } from './rulesData';
 
 import { CameraSlot, focusPlayer } from './cameraBus';
 import { CardInspect } from './CardInspect';
+import { Board2DView } from './Board2DView';
 import { Button, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
 import './gameStage.css';
 import { useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
@@ -184,7 +185,9 @@ export function Game({
             <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
           </Suspense>
         ) : (
-          <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
+          <Board2DView view={view} me={me} myTurn={myTurn} highlights={highlights} controlsSlot={camSlot}>
+            {(viewBox) => <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} viewBox={viewBox} />}
+          </Board2DView>
         )}
       </section>
       </CameraSlot.Provider>
@@ -409,11 +412,9 @@ export function Game({
           </div>
         </div>
         </FloatingPanel>
-        {use3D && (
-          <FloatingPanel id="camera" title={t('camera.label')} edge="start" top="var(--stage-camera-top)" width="420px">
-            <div className="camera-slot" ref={setCamSlot} />
-          </FloatingPanel>
-        )}
+        <FloatingPanel id="camera" title={t('camera.label')} edge="start" top="var(--stage-camera-top)" width="420px">
+          <div className="camera-slot" ref={setCamSlot} />
+        </FloatingPanel>
         <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
           <Log view={view} />
         </FloatingPanel>

@@ -66,6 +66,8 @@ interface Props {
   me: string | null;
   /** show only this region (in squares), e.g. a few squares in the Library */
   crop?: { x: number; y: number; w: number; h: number };
+  /** an explicit view (the game's pan and zoom, Board2DView); the svg then fills its box */
+  viewBox?: string;
 }
 
 /** A painted 2D token's image (wiz-war-830.7.6), once one is in the art manifest. */
@@ -125,7 +127,7 @@ const EDGE_PRIORITY = 2;
 
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
 
-export function Board({ view, highlights, moveSquares, onTarget, me, crop }: Props) {
+export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewBox }: Props) {
   const { board } = view;
   const passes = useDoorPasses(view);
   const W = board.width * CELL;
@@ -163,8 +165,8 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop }: Pro
   return (
     <svg
       className="board"
-      viewBox={crop ? `${crop.x * CELL} ${crop.y * CELL} ${crop.w * CELL} ${crop.h * CELL}` : `-8 -8 ${W + 16} ${H + 16}`}
-      style={{ aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
+      viewBox={viewBox ?? (crop ? `${crop.x * CELL} ${crop.y * CELL} ${crop.w * CELL} ${crop.h * CELL}` : `-8 -8 ${W + 16} ${H + 16}`)}
+      style={viewBox ? undefined : { aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
       role="img"
       aria-label={t('board.label')}
     >

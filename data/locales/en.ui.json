@@ -569,5 +569,9 @@
   "settings.option.graphics.paint.paper": "Paper",
   "settings.option.graphics.paint.toon": "Toon",
   "settings.option.graphics.paint.watercolour": "Watercolour",
-  "settings.option.graphics.paint.hybrid": "Hybrid"
+  "settings.option.graphics.paint.hybrid": "Hybrid",
+  "camera2d.zoomIn": "Zoom in",
+  "camera2d.zoomOut": "Zoom out",
+  "camera2d.wholeBoard": "Whole board",
+  "camera2d.keys": "Drag to pan · scroll or pinch to zoom · Shift+arrows pan · +/− or R/F zoom · 0 reset"
 }
