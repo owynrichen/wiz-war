@@ -66,7 +66,7 @@ describe('architecture docs (wiz-war-etf.7)', () => {
     it(`${f}: repo paths in backticks exist`, () => {
       const missing = [...text.matchAll(/`((?:packages|tools|data|docs|deploy|specs|assets|\.github)\/[^`\s]*)`/g)]
         .map((m) => m[1])
-        .filter((p) => !/[<>*{}|…]/.test(p))
+        .filter((p) => !/[<>*{}|…]/.test(p) && !/\/dist(\/|$)/.test(p)) // build output isn't in a fresh checkout
         .filter((p) => !existsSync(join(REPO_ROOT, p)));
       expect(missing).toEqual([]);
     });
