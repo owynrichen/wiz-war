@@ -4672,9 +4672,14 @@
       "audio": "assets/audio/sfx-magic.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney sci-fi-sounds (https://kenney.nl/assets/sci-fi-sounds); Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); procedural (tools/audio/sfx-batch1.mjs)",
-      "status": "in-review",
-      "approval": null,
-      "rev": "ab1f521614"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Natural pass (wiz-war-nzy.8): Fireball, water and lightning as recorded-foley Stable Audio; fire-whoosh and lightning-loop seed 6606, the rest the default picks."
+      },
+      "rev": "f8e8e7c346"
     },
     {
       "id": "sfx-stingers",

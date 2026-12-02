@@ -84,7 +84,7 @@ export function promptFor(id, seed) {
  * tools/audio/sa-pick.mjs; edit by hand to override after listening. wall-thud's pick replaces both variations
  * (the best two seeds, in order).
  */
-// fire-impact 6606 by hand (wiz-war-nzy.8): every natural candidate clips briefly, which sa-pick rejects; 6606 has the
+// fire-whoosh and lightning-loop 6606: Owyn's picks (2026-12-01). fire-impact 6606 by hand (wiz-war-nzy.8): every natural candidate clips briefly, which sa-pick rejects; 6606 has the
 // impact's shape (peak at once) and the crackle masks the clipping. Re-running `sa-pick natural` would drop it.
 export const PICKS = {
   'cast-alchemy': 1101,
@@ -96,7 +96,7 @@ export const PICKS = {
   'cast-cantrip': 1101,
   heal: 2202,
   stun: 1101,
-  'fire-whoosh': 5505,
+  'fire-whoosh': 6606,
   'fire-loop': 4404,
   'fire-impact': 6606,
   'lightning-whoosh': 4404,
@@ -109,5 +109,5 @@ export const PICKS = {
   win: 2202,
   lose: 1101,
   'wall-thud': [1101, 2202],
-  'lightning-loop': 5505,
+  'lightning-loop': 6606,
 };
