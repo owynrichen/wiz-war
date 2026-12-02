@@ -762,6 +762,12 @@ function CameraRig({
       last = { x: e.clientX, y: e.clientY };
     };
     const move = (e: PointerEvent) => {
+      // a mouse press or release the browser sent as a chorded move (no pointerdown/up, seen in headless Chrome
+      // after an interrupted click): start or end the gesture from the button state
+      if (e.pointerType === 'mouse') {
+        if (!start && e.buttons & 1 && e.target === el) return down(e);
+        if (start && !e.buttons && pointers.has(e.pointerId)) return up(e);
+      }
       if (!start || !last || !pointers.has(e.pointerId)) return;
       if (!gesture.dragged) {
         if (!isDrag(e.clientX - start.x, e.clientY - start.y, start.type)) return;
