@@ -12,6 +12,7 @@ import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
 
 import { CameraSlot, focusPlayer } from './cameraBus';
+import { CardInspect } from './CardInspect';
 import { Button, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
 import './gameStage.css';
 import { useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
@@ -128,10 +129,12 @@ export function Game({
   // the large readable copy of a hovered or focused hand card (or of the selected one)
   const [zoom, setZoom] = useState<{ cardId: string; box: DOMRect } | null>(null);
   const zoomOn = (cardId: string) => (box: DOMRect | null) => setZoom((z) => (box ? { cardId, box } : z?.cardId === cardId ? null : z));
-  const [selBox, setSelBox] = useState<DOMRect | null>(null);
   // the 3D camera controls render into the Camera panel (Camera3D portals them here)
   const [camSlot, setCamSlot] = useState<HTMLElement | null>(null);
   const [promptOpen, setPromptOpen] = useState(true);
+  // the selected card's action chosen and waiting for a target on the board; a card looked at but not playable now
+  const [targeting, setTargeting] = useState(false);
+  const [peek, setPeek] = useState<string | null>(null);
   const {
     mine,
     pending,
@@ -158,6 +161,13 @@ export function Game({
   } = ix;
   const { hasAstral, hasDirect, useAstral, setMode: setAstralMode } = ix.astral;
   const drag = useCardDrag(ix.selectCard);
+  useEffect(() => setTargeting(false), [selected]);
+  useEffect(() => {
+    if (!peek) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPeek(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [peek]);
 
   const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
   const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
@@ -176,6 +186,11 @@ export function Game({
         ) : (
           <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
         )}
+      </section>
+      </CameraSlot.Provider>
+
+      <div className="hud">
+      {/* the board's own choices (several actions on one square, squares to pick): over the board, under nothing */}
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
             <strong id="square-choice-title">{engineText({ prompt: squareChoice.prompt, msg: squareChoice.promptMsg })}</strong>
@@ -215,10 +230,6 @@ export function Game({
             ))}
           </div>
         )}
-      </section>
-      </CameraSlot.Provider>
-
-      <div className="hud">
       <Panel glass corners={false} className="game-prompt" data-folded={promptOpen ? undefined : ''}>
       <div className="side">
         <div className="panel turn">
@@ -300,43 +311,22 @@ export function Game({
           </div>
         </div>
 
-        {selected && (
-          <div className="panel selected-card" hidden={!promptOpen}>
+        {/* targeting: the selected card as a compact chip, the board shows the legal targets */}
+        {selected && targeting && (
+          <div className="panel selected-card target-chip">
             <div className="row spread">
-              <strong>{defOf(view, selected)?.name}</strong>
+              <strong>{t('cardActions.targeting', { card: defOf(view, selected)?.name ?? '' })}</strong>
               <button className="small" onClick={() => setSelected(null)}>
                 {t('common.cancel')}
               </button>
             </div>
-            <p className="small card-text">{defOf(view, selected)?.text}</p>
-            {hasAstral && hasDirect && (
-              <div className="row wrap">
-                <button className={`chip ${!useAstral ? 'on' : ''}`} onClick={() => setAstralMode(false)}>
-                  {t('game.castHere')}
-                </button>
-                <button className={`chip ${useAstral ? 'on' : ''}`} onClick={() => setAstralMode(true)} title={t('game.astralHelp')}>
-                  {t('game.astral')}
-                </button>
-              </div>
-            )}
-            {energyKeys.size > 1 && (
-              <div className="row wrap">
-                {[...energyKeys.entries()].map(([k, label]) => (
-                  <button key={k} className={`chip ${k === energyKey ? 'on' : ''}`} onClick={() => setEnergy(k)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {filtered.length === 0 && <p className="muted small">{t('game.cantUse')}</p>}
-            {filtered.length > 0 && highlights.size > 0 && <p className="muted small">{t('game.clickTarget')}</p>}
-            <div className="options" role="group" aria-label={t('game.cardOptions')} tabIndex={0}>
-              {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
+            <div className="options" role="group" aria-label={t('game.cardOptions')}>
+              {nonTargeted.map((a, i) => (
                 <button key={i} className="menu-item" onClick={() => run(a.action)}>
                   {engineText(a)}
                 </button>
               ))}
-              {highlights.size > 0 && filtered.length - nonTargeted.length > 0 && (
+              {filtered.length - nonTargeted.length > 0 && (
                 <details>
                   <summary className="small muted">{t('game.allTargeted', { n: filtered.length - nonTargeted.length })}</summary>
                   {filtered
@@ -349,14 +339,6 @@ export function Game({
                 </details>
               )}
             </div>
-            {myTurn &&
-              actions
-                .filter((a) => a.kind === 'boost' && a.cardId === selected)
-                .map((a, i) => (
-                  <button key={i} onClick={() => run(a.action)}>
-                    {engineText(a)}
-                  </button>
-                ))}
           </div>
         )}
 
@@ -468,7 +450,52 @@ export function Game({
       <div className="tutorial-slot" />
       </div>
 
-      {zoom ? <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} /> : selected && selBox && mine?.hand?.includes(selected) ? <CardZoom view={view} cardId={selected} box={selBox} /> : null}
+      {zoom && !selected && !peek && <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} />}
+      {selected && !targeting && (
+        <CardInspect defId={view.cards[selected]?.defId ?? ''} onCancel={() => setSelected(null)}>
+          {hasAstral && hasDirect && (
+            <div className="row wrap">
+              <button className={`chip ${!useAstral ? 'on' : ''}`} aria-pressed={!useAstral} onClick={() => setAstralMode(false)}>
+                {t('game.castHere')}
+              </button>
+              <button className={`chip ${useAstral ? 'on' : ''}`} aria-pressed={useAstral} onClick={() => setAstralMode(true)} title={t('game.astralHelp')}>
+                {t('game.astral')}
+              </button>
+            </div>
+          )}
+          {energyKeys.size > 1 && (
+            <div className="row wrap" role="group" aria-label={t('prompt.counterEnergy')}>
+              {[...energyKeys.entries()].map(([k, label]) => (
+                <button key={k} className={`chip ${k === energyKey ? 'on' : ''}`} aria-pressed={k === energyKey} onClick={() => setEnergy(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {filtered.length === 0 && <p className="small">{t('game.cantUse')}</p>}
+          {highlights.size > 0 && filtered.length > nonTargeted.length && (
+            <Button data-primary className="card-action card-target" onClick={() => setTargeting(true)}>
+              {t('cardActions.target')}
+            </Button>
+          )}
+          {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
+            <Button key={i} size={highlights.size === 0 && i === 0 ? 'md' : 'sm'} data-primary={highlights.size === 0 && i === 0 ? '' : undefined} className="card-action" onClick={() => run(a.action)}>
+              {engineText(a)}
+            </Button>
+          ))}
+          {myTurn &&
+            actions
+              .filter((a) => a.kind === 'boost' && a.cardId === selected)
+              .map((a, i) => (
+                <Button key={`b${i}`} size="sm" className="card-action" onClick={() => run(a.action)}>
+                  {engineText(a)}
+                </Button>
+              ))}
+        </CardInspect>
+      )}
+      {peek && !selected && view.cards[peek] && (
+        <CardInspect defId={view.cards[peek].defId} reason={myTurn || myDecision ? t('cardActions.cantNow') : t('cardActions.notYourTurn')} onCancel={() => setPeek(null)} />
+      )}
       {drag.ghost && <img className="drag-ghost" src={drag.ghost.img} alt="" style={{ left: drag.ghost.x, top: drag.ghost.y }} />}
       <footer className="hand-row">
         <div className={`hand fan ${use3D ? 'hand3d' : ''}`} style={{ '--n-cards': mine?.hand?.length ?? 0 } as CSSProperties}>
@@ -487,11 +514,14 @@ export function Game({
                 onPointerDown={use3D && usable && !inDiscard ? drag.onPointerDown(c) : undefined}
                 onHover={zoomOn(c)}
                 onClick={(e?: React.MouseEvent<HTMLElement>) => {
-                  if (e?.currentTarget) setSelBox(e.currentTarget.getBoundingClientRect());
                   if (cardDrag.active) return;
                   if (inDiscard) setDiscardSel((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]));
                   else if (usable) {
+                    setPeek(null);
                     ix.selectCard(selected === c ? null : c);
+                  } else {
+                    ix.selectCard(null);
+                    setPeek((p) => (p === c ? null : c));
                   }
                 }}
               />
@@ -506,7 +536,7 @@ export function Game({
                 view={view}
                 cardId={c}
                 className={`small ${selected === c ? 'selected' : ''} ${actions.some((a) => a.cardId === c && a.kind === 'use') ? 'usable' : ''}`}
-                onClick={() => actions.some((a) => a.cardId === c && a.kind === 'use') && setSelected(selected === c ? null : c)}
+                onClick={() => (actions.some((a) => a.cardId === c && a.kind === 'use') ? setSelected(selected === c ? null : c) : (setSelected(null), setPeek((p) => (p === c ? null : c))))}
               />
             ))}
             {view.effects
@@ -517,7 +547,7 @@ export function Game({
                     view={view}
                     cardId={e.cardId}
                     className={`small ${actions.some((a) => a.cardId === e.cardId && a.kind === 'use') ? 'usable' : ''}`}
-                    onClick={() => actions.some((a) => a.cardId === e.cardId && a.kind === 'use') && setSelected(e.cardId)}
+                    onClick={() => (actions.some((a) => a.cardId === e.cardId && a.kind === 'use') ? setSelected(e.cardId) : (setSelected(null), setPeek((p) => (p === e.cardId ? null : e.cardId))))}
                   />
                   <span className={`tokens ${e.tokens === null ? 'perm' : ''} ${e.tokens === 1 ? 'expiring' : ''}`} title={effectTooltip(view, e, me)}>
                     {e.tokens === null ? '∞' : e.tokens}
@@ -562,9 +592,9 @@ export function Game({
   );
 }
 
-/** Move keyboard focus into a dialog when it opens. */
+/** Move keyboard focus into a dialog when it opens: its default action (a confirm) if it has one. */
 function focusFirst(el: HTMLDivElement | null) {
-  if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>('button, [tabindex]')?.focus();
+  if (el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('.respond-confirm') ?? el.querySelector<HTMLElement>('button, [tabindex]'))?.focus();
 }
 
 function Log({ view }: { view: GameView }) {
@@ -673,7 +703,8 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
             </div>
           )}
           <div className="row end">
-            <button className="primary" onClick={() => api.act({ type: 'respond', cardId: null })}>
+            {/* Pass is the default until a counter is chosen; then confirming it is */}
+            <button className={group ? '' : 'primary'} onClick={() => api.act({ type: 'respond', cardId: null })}>
               {left !== null ? t('prompt.passSeconds', { n: left }) : t('prompt.pass')}
             </button>
           </div>

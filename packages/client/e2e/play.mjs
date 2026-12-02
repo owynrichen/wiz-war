@@ -76,8 +76,12 @@ while (Date.now() - start < limitMs) {
       // the hand can change under us (an opponent's spell, the turn ending): skip and look again
       if (!(await usable.nth(Math.floor(rand() * (await usable.count()))).click({ timeout: 5000 }).then(() => true, () => false))) continue;
       await page.waitForTimeout(100);
-      const targets = view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
-      const opts = page.locator('.side .options > .menu-item');
+      // the selected card's actions (wiz-war-830.7.5.6.1.1): "Choose a target" folds it into the turn panel's chip
+      const chooseTarget = page.locator('.card-inspect .card-target');
+      const targeted = await visible(chooseTarget);
+      if (targeted) await chooseTarget.click({ timeout: 5000 }).catch(() => {});
+      const targets = !targeted ? page.locator('.no-targets') : view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
+      const opts = page.locator('.card-inspect .card-action');
       // open the targeted list (a summary click would close it again if it is already open)
       if (view === '3d') await page.locator('.side .options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true))).catch(() => {});
       if (await targets.count()) {

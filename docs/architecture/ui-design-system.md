@@ -67,10 +67,32 @@ layouts for narrow (≤ 1000 px), phone (≤ 600 px), landscape phone (height �
 logical properties (start/end) throughout. A `.tutorial-slot` is reserved for the tutorial guide
 ([tutorial.md](tutorial.md)).
 
+### The selected card
+
+Selecting a card is one unit, not two competing layers (`CardInspect.tsx`, `wiz-war-830.7.5.6.1.1`): the card lifts
+out of the hand into a readable inspect position (above the hand at the start side; on phones centred, with the
+actions stacked under it) and its actions sit in a glass panel joined to its side, at their own stacking level above
+the board, HUD and hand (below modal prompts). The default action is a larger gem with focus, so Enter takes it and
+Esc cancels. A targeted spell's default is "Choose a target": the inspect folds into a chip in the turn panel and the
+board highlights the targets. A card that can't be played now opens read-only with a reason. Hovering a card shows
+the zoom only while nothing is inspected; the board's own menus (several actions on one square) float in the HUD.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Hand
+  Hand --> Inspect: select a playable card
+  Hand --> ReadOnly: select a card that can't be played now
+  Inspect --> Targeting: Choose a target
+  Inspect --> Hand: an untargeted action, or Cancel / Esc
+  Targeting --> Hand: click a highlighted target, or Cancel / Esc
+  ReadOnly --> Hand: Close / Esc
+```
+
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).
 - `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB and UI fonts ≤ 60 KB gzipped
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
-- e2e: `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,
+- e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
+  for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,
   nothing clipped, RTL mirrored), and the screenshot scripts (`shot.mjs`, `e2e/snapshots`).

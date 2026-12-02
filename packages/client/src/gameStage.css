@@ -449,3 +449,108 @@
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------ the selected card (wiz-war-830.7.5.6.1.1) */
+/* One unit: the card lifted out of the hand into a readable size, its actions in a glass panel joined to its side.
+   Its own stacking level, above the board, the HUD and the hand; below modal prompts. */
+.stage .card-inspect {
+  --inspect-w: clamp(140px, min(17vw, (100dvh - var(--card-h) * 0.9 - 64px) * 670 / 1052), 250px);
+  position: absolute;
+  z-index: 30;
+  inset-inline-start: calc(var(--safe-start) + var(--stage-side) + var(--ui-space-5));
+  inset-block-end: calc(var(--safe-bottom) + var(--card-h) * 0.9);
+  display: flex;
+  align-items: flex-end;
+  max-inline-size: calc(100% - 2 * var(--stage-side) - var(--ui-space-7));
+  pointer-events: auto;
+  animation: card-lift var(--ui-dur-panel) var(--ui-ease-out);
+}
+.stage .card-inspect-card {
+  flex: none;
+  inline-size: var(--inspect-w);
+  filter: var(--ui-shadow-float);
+}
+.stage .card-inspect-card :is(img, .card-face-loading) {
+  display: block;
+  inline-size: 100% !important;
+  block-size: auto;
+  border-radius: var(--ui-radius-md);
+}
+.stage .card-inspect-actions {
+  /* joined to the card's side: it tucks under the card's edge by one rim */
+  margin-inline-start: calc(-1 * var(--ui-tab-join));
+  margin-block-end: var(--ui-space-5);
+  min-inline-size: 220px;
+  max-inline-size: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+.stage .card-inspect-title {
+  margin: 0;
+  font-family: var(--ui-font-heading);
+  color: var(--ui-ink-heading);
+}
+.stage .card-inspect-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ui-space-3);
+}
+.stage .card-inspect .ui-btn {
+  margin-inline: 0;
+}
+.stage .card-inspect .ui-btn[data-primary] {
+  outline-offset: 2px;
+}
+.stage .card-inspect-reason {
+  margin: 0;
+  color: var(--ui-ink);
+}
+@keyframes card-lift {
+  from {
+    opacity: 0;
+    translate: 0 var(--ui-space-7);
+  }
+}
+/* phone portrait: the actions stack under the card, centred */
+@media (max-width: 600px) {
+  .stage .card-inspect {
+    --inspect-w: min(46vw, 34dvh * 670 / 1052);
+    inset-inline: var(--ui-space-3);
+    inset-block-end: calc(var(--safe-bottom) + var(--ui-btn-h) + var(--card-h) * 0.7);
+    flex-direction: column;
+    align-items: center;
+    max-inline-size: none;
+  }
+  .stage .card-inspect-actions {
+    margin-inline-start: 0;
+    margin-block: calc(-1 * var(--ui-tab-join)) 0;
+    inline-size: 100%;
+    max-inline-size: 360px;
+  }
+}
+/* phone landscape: short, so a smaller card */
+@media (max-height: 500px) {
+  .stage .card-inspect {
+    --inspect-w: min(22vw, (100dvh - 32px) * 670 / 1052);
+    inset-block-end: var(--ui-space-3);
+  }
+  .stage .card-inspect-actions {
+    max-block-size: calc(100dvh - var(--ui-space-6));
+    overflow: auto;
+  }
+}
+/* the board's own menus float in the HUD, centred over the board */
+.stage .hud > .menu {
+  inset-block-start: 24%;
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  translate: calc(-50% * var(--ui-flip, 1)) 0;
+  pointer-events: auto;
+  z-index: 9;
+}
+.stage .hud > .square-choice {
+  inset-block-start: auto;
+  inset-block-end: calc(var(--stage-board-bottom) + var(--ui-space-4));
+}

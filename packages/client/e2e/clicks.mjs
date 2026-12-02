@@ -148,6 +148,8 @@ try {
   const zot = page.locator('.view3d .hand-row .card.usable').first();
   await zot.evaluate((e) => e.click());
   mark('card selected');
+  // its actions: "Choose a target" (the inspect folds into a chip, clearing the board)
+  await page.locator('.card-inspect .card-target').evaluate((e) => e.click());
   await still();
   mark('still');
   const targets = await page.evaluate(() => window.__wizwar3dBoard.highlights.filter((h) => h.startsWith('wz:')));

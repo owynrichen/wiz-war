@@ -22,7 +22,7 @@ flowchart LR
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports. The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
 | `docker` | builds the image with `APP_VERSION`, runs it, checks `/api/health`, that `/api/version` reports the build's version for server and client, an asset and the SPA are served, `/data` is writable by `node`; validates `deploy/docker-compose.yml` |
-| `e2e` | against one server (`AI_DELAY=100 PERSIST=0` and raised rate limits): `play.mjs` (a full game and its replay), `a11y.mjs` (axe WCAG 2.1 AA, desktop and tablet, 2D and 3D), `view.mjs`, `library.mjs`, `look.mjs`; `telemetry.mjs` starts its own server and fake OTLP collector ([observability.md](observability.md#browser-telemetry)) |
+| `e2e` | against one server (`AI_DELAY=100 PERSIST=0` and raised rate limits): `play.mjs` (a full game and its replay), `a11y.mjs` (axe WCAG 2.1 AA, desktop and tablet, 2D and 3D), `view.mjs`, `library.mjs`, `look.mjs`, `card-actions.mjs` (the selected card's actions at five sizes, on its own fixed-start server); `telemetry.mjs` starts its own server and fake OTLP collector ([observability.md](observability.md#browser-telemetry)) |
 | `e2e-3d` (camera, game) | software WebGL is the slowest part, so each suite gets a runner. `camera`: `camera.mjs` (follow smoothness, framing at three sizes, pan bounds, per-player views, first person, replay) on a no-win server. `game`: `play.mjs` with `VIEW=3d TURNS=3`, then `perf3d.mjs BUDGET=1` on phone and desktop ([rendering-3d.md](rendering-3d.md#measurements-and-budgets-wiz-war-8ew47)) |
 
 Lint (`npm run -s lint`) runs in the **typecheck, build, budgets** job, after typecheck: errors fail the build, warnings are reported only.
@@ -48,5 +48,7 @@ mechanism, see [tutorial.md](tutorial.md#scenario)). It is read only from the en
 production.
 
 - **camera**: `victoryPoints: 99` and `minLife: 1` for all four seats, so nobody wins or dies.
-- **clicks**, **perf-shots**: `packages/client/e2e/camera-scenario.json`: seed `cam`, your move first, an opponent
-  in sight and spells in hand, so every click has a known result.
+- **clicks**, **perf-shots**, **cardActions**: `packages/client/e2e/camera-scenario.json`: seed `cam`, your move
+  first, an opponent in sight and spells in hand, so every click has a known result.
+- **counterPrompt** (local only, about 10 minutes): `packages/client/e2e/counter-scenario.json`: the opponent goes
+  first with Zot! in hand and you hold counters, so its counter-spell prompts are checked at five sizes.

@@ -128,13 +128,15 @@ for (const lang of langs) {
       }
       if (turns % 4 === 0) await look(`turn ${turns}`);
       if (turns === 3) {
-        // the same match in 3D (the board view is in the game's Menu panel)
+        // the same match in 3D (the board view is in the game's Menu panel; put any selected card back first)
+        await page.keyboard.press('Escape');
         const menu = page.locator('.ui-floating[data-panel=menu] .ui-edgetab');
         await menu.click();
         await page.locator('.view-toggle button').nth(1).click();
         await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
         await page.waitForTimeout(3000);
         await look('3D board');
+        await page.keyboard.press('Escape');
         if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
         await page.locator('.view-toggle button').nth(0).click();
         await page.locator('svg.board').waitFor();

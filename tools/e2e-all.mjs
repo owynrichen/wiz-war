@@ -19,8 +19,16 @@ const SUITES = {
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) } },
   // clicks reach the 3D board (its own server with a fixed start: your move first, an opponent in sight, spells in hand)
   clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
+  // the selected card's actions at every size: visible, never covered, and the default proceeds (same fixed start)
+  cardActions: { script: 'card-actions', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
+  // a counter-spell prompt at every size: the opponent attacks first and you hold counters
+  counterPrompt: { script: 'card-actions', env: { MODE: 'counter' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/counter-scenario.json', import.meta.url), 'utf8') } },
   // the whole game in the test languages (pseudo, pseudo-rtl): no English left, nothing clipped, RTL mirrored
   pseudo: { env: { TURNS: '20' } },
+  // the Look stays on after the board settles, canvas see-through round the play area (wiz-war-8ew.48). Software GL:
+  // quality pinned high (its frame rate would rightly drop it to low), and the default Hybrid draws as Paper there;
+  // GPU=1 node packages/client/e2e/paint-alive.mjs checks Hybrid with auto quality on a real GPU
+  paintAlive: { script: 'paint-alive', env: { QUALITY: 'high', SECONDS: '30' } },
   // 3D budgets: draw calls, triangles, texture memory and lights on phone and desktop (wiz-war-8ew.47)
   perf3d: { env: { BUDGET: '1', PROFILES: 'phone,desktop', SECONDS: '5', SETTLE: '8000' } },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
