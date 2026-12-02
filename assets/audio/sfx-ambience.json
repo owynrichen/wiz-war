@@ -1,0 +1,26 @@
+{
+  "sprites": {
+    "fog-loop": [
+      0.05,
+      4
+    ],
+    "flood-loop": [
+      4.2,
+      4
+    ],
+    "fire-wall-loop": [
+      8.35,
+      4
+    ],
+    "flies-loop": [
+      12.5,
+      4
+    ]
+  },
+  "loops": [
+    "fog-loop",
+    "flood-loop",
+    "fire-wall-loop",
+    "flies-loop"
+  ]
+}

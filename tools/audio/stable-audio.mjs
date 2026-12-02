@@ -53,10 +53,7 @@ async function generate(id, s, seed, negative) {
   }
   const q = new URLSearchParams({ filename: out.filename, subfolder: out.subfolder, type: out.type });
   writeFileSync(file, Buffer.from(await (await api(`/view?${q}`)).arrayBuffer()));
-  writeFileSync(
-    join(dir, `${seed}.json`),
-    `${JSON.stringify({ id, seed, prompt: s.prompt, negative, seconds: s.seconds, ...SETTINGS, model: 'stable-audio-open-1.0.safetensors' }, null, 2)}\n`,
-  );
+  writeFileSync(join(dir, `${seed}.json`), `${JSON.stringify({ id, seed, prompt: s.prompt, negative, seconds: s.seconds, ...SETTINGS, model: 'stable-audio-open-1.0.safetensors' }, null, 2)}\n`);
   console.log(`${id}/${seed}: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   await sleep(2000); // a breather for the GPU between jobs
 }

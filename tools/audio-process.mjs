@@ -87,8 +87,8 @@ function saRecipe(id, seed, base) {
   return { layers: [{ sa: id, seed }], lufs: base.lufs, rev: 0.05, tail: -50, fadeOut: 0.12, sa: true };
 }
 /** Batch 1 with the Stable Audio picks swapped in (wall-thud's picks replace wall-thud-1 and -2 in order). */
-const SHEETS = Object.fromEntries(
-  Object.entries(BATCH1).map(([sheet, def]) => [
+const SHEETS = Object.fromEntries([
+  ...Object.entries(BATCH1).map(([sheet, def]) => [
     sheet,
     {
       ...def,
@@ -102,8 +102,9 @@ const SHEETS = Object.fromEntries(
       ),
     },
   ]),
+  // batch 2 (wiz-war-nzy.6)
   ...(BATCH2 ? Object.entries(SHEETS2) : []),
-);
+]);
 const saFile = (id, seed) => join(RAW, 'stable-audio', id, `${seed}.flac`);
 
 function mix(id, r, dir = join(RAW, 'mix')) {
@@ -378,7 +379,10 @@ function naturalReview() {
   const enc = (name, wav) => ff(['-i', wav, '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', join(OUTD, `${name}.m4a`)]);
   const rows = [];
   for (const [id, n] of Object.entries(NATURAL)) {
-    const [def, base] = Object.values(BATCH1).map((d) => [d, d.sprites[id]]).find(([, r]) => r) ?? [];
+    const [def, base] =
+      Object.values(BATCH1)
+        .map((d) => [d, d.sprites[id]])
+        .find(([, r]) => r) ?? [];
     if (!base) continue;
     const before = BEFORE_NATURAL[id];
     const old = before ? saRecipe(id, before, base) : base;

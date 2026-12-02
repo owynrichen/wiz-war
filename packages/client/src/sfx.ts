@@ -3,7 +3,8 @@
 // loads audio before the first gesture. Positions are board world units (square x + 0.5, height, y + 0.5), the same
 // space as the 3D board's camera listener; the 2D board has no listener, so its sounds play centred.
 import { useEffect, useRef } from 'react';
-import { CARD_DEFS, type GameEvent, type GameView, type Pos } from '@wizwar/engine';
+import { CARD_DEFS, edgeSquares, SECTOR_SIZE, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { cardSlug, spellCues, type Anchor } from './spellFxData';
 import { play } from './audio';
 import { sfx } from './audio/sfx';
 
@@ -11,7 +12,7 @@ export { sfx, variantsOf, VARIANTS } from './audio/sfx';
 
 type V3 = [number, number, number];
 
-export type SoundGroup = 'ui' | 'cards' | 'board' | 'combat' | 'casting' | 'projectiles' | 'outcome';
+export type SoundGroup = 'ui' | 'cards' | 'board' | 'combat' | 'casting' | 'projectiles' | 'outcome' | 'counters' | 'area' | 'movement' | 'conjured' | 'objects' | 'ambience';
 const group = (g: SoundGroup, sheet: string, ids: string[]) => ids.map((id) => ({ id, group: g, sheet }));
 /** Every sound by base name (variations folded) with its sheet, for the Library's Sounds section. */
 export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
@@ -22,7 +23,101 @@ export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
   ...group('casting', 'sfx-magic', ['cast-alchemy', 'cast-conjuring', 'cast-elemental', 'cast-mentalism', 'cast-mutation', 'cast-thaumaturgy', 'cast-cantrip']),
   ...group('projectiles', 'sfx-magic', ['fire-whoosh', 'fire-loop', 'fire-impact', 'lightning-whoosh', 'lightning-loop', 'lightning-impact', 'water-whoosh', 'water-loop', 'water-impact']),
   ...group('outcome', 'sfx-stingers', ['win', 'lose']),
+  // batch 2 (wiz-war-nzy.6)
+  ...group('counters', 'sfx-spells', ['shield', 'full-shield', 'ward', 'negate', 'anti-anti', 'absorb', 'backlash', 'dispel', 'fizzle', 'mark', 'energy-boost', 'meditate', 'featherweight']),
+  ...group('area', 'sfx-spells', ['storm', 'gravity', 'rotate', 'spikes', 'link', 'decay']),
+  ...group('movement', 'sfx-effects', ['dust', 'mist', 'wind', 'vanish', 'dash', 'teleport', 'swap', 'transform', 'portal']),
+  ...group('conjured', 'sfx-effects', ['wall-rise', 'wall-smash', 'vines', 'glue', 'solvent', 'sizzle', 'petrify', 'creature', 'boom', 'drain', 'gem-pulse', 'powder']),
+  ...group('objects', 'sfx-objects', [
+    'punch',
+    'treasure-pickup',
+    'treasure-drop',
+    'treasure-score',
+    'item-use',
+    'trap-set',
+    'trap-snap',
+    'door-seal',
+    'door-create',
+    'lockpick',
+    'blade',
+    'tacks',
+    'shatter',
+    'crate-drop',
+    'bonk',
+    'snatch',
+    'fools-gold',
+  ]),
+  ...group('ambience', 'sfx-ambience', ['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop']),
 ];
+
+/** The sound each spell effect plays where it lands (batch 2); projectiles and the cast swell have their own. */
+export const EFFECT_SOUND: Record<string, string> = {
+  mark: 'mark',
+  shield: 'shield',
+  'full-shield': 'full-shield',
+  ward: 'ward',
+  negate: 'negate',
+  'anti-anti': 'anti-anti',
+  absorb: 'absorb',
+  backlash: 'backlash',
+  dispel: 'dispel',
+  shatter: 'shatter',
+  'fools-gold': 'fools-gold',
+  featherweight: 'featherweight',
+  boost: 'energy-boost',
+  add: 'energy-boost',
+  meditate: 'meditate',
+  'psychic-storm': 'storm',
+  gravity: 'gravity',
+  'rotate-sector': 'rotate',
+  'stone-spikes': 'spikes',
+  disease: 'decay',
+  'slow-death': 'decay',
+  'pain-link': 'link',
+  'share-life': 'link',
+  'dust-cloud': 'dust',
+  fog: 'wind',
+  flood: 'portal',
+  'mist-body': 'mist',
+  windrider: 'wind',
+  invisible: 'vanish',
+  astral: 'vanish',
+  'mad-dash': 'dash',
+  'fire-cloak': 'fire-impact',
+  'wall-of-fire': 'fire-impact',
+  'wall-rise': 'wall-rise',
+  'wall-smash': 'wall-smash',
+  'create-door': 'door-create',
+  'seal-door': 'door-seal',
+  'pick-lock': 'lockpick',
+  'pass-wall': 'mist',
+  vines: 'vines',
+  thorns: 'vines',
+  glue: 'glue',
+  'trap-set': 'trap-set',
+  solvent: 'solvent',
+  'ka-bong': 'bonk',
+  powerthrust: 'wind',
+  'brain-burn': 'sizzle',
+  yoink: 'snatch',
+  'thought-steal': 'snatch',
+  swap: 'swap',
+  'heave-ho': 'wind',
+  'drop-object': 'crate-drop',
+  'stone-dead': 'petrify',
+  homunculus: 'creature',
+  'around-the-corner': 'vanish',
+  'rock-throw': 'wall-thud',
+  boomstone: 'boom',
+  tacks: 'tacks',
+  wizardblade: 'blade',
+  bloodshard: 'drain',
+  'gem-pulse': 'gem-pulse',
+  'null-powder': 'powder',
+};
+
+/** The ambience loop of a lasting effect (by card, without the school), while it is in play. */
+export const LASTING_LOOP: Record<string, string> = { fog: 'fog-loop', flood: 'flood-loop', 'wall-of-fire': 'fire-wall-loop', disease: 'flies-loop' };
 
 /** The sounds that go with a Library effect (base names), for its panel's previews. */
 export function effectSounds(effect: string): string[] {
@@ -34,15 +129,19 @@ export function effectSounds(effect: string): string[] {
     heal: ['heal'],
     death: ['death'],
     stun: ['stun'],
-    'create-door': ['door-open'],
-    'seal-door': ['door-close'],
-    'pick-lock': ['door-open'],
     'stone-block': ['wall-thud'],
-    'erupt-earth': ['wall-thud'],
-    'erupt-debris': ['wall-thud'],
-    'rock-throw': ['wall-thud'],
+    // the Library's names for the wall effects
+    'erupt-earth': ['wall-rise'],
+    'erupt-debris': ['wall-smash'],
+    deflect: ['wind'],
+    teleport: ['teleport'],
+    transform: ['transform'],
+    'item-use': ['item-use'],
+    throw: ['wall-thud'],
+    'trap-sprung': ['trap-snap'],
   };
-  return fixed[effect] ?? [];
+  const own = EFFECT_SOUND[effect];
+  return [...new Set([...(fixed[effect] ?? []), ...(own ? [own] : [])])];
 }
 
 const SCHOOL_SOUND: Record<string, string> = {
@@ -111,8 +210,35 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(defId ? [{ id: castSound(defId), at, delay: 0.05 }] : [])];
     }
     case 'use':
+      return [
+        { id: 'card-play', volume: mine ? 1 : 0.6 },
+        { id: 'item-use', at, delay: 0.05, volume: 0.8 },
+      ];
     case 'item':
-      return [{ id: 'card-play', volume: mine ? 1 : 0.6 }];
+      if (ev.msg?.key === 'log.magicStonesShatter') return [{ id: 'shatter', at }];
+      return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(ev.msg?.key === 'log.readies' ? [{ id: 'item-use', at, delay: 0.05 }] : [])];
+    case 'pickup':
+      if (ev.msg?.key === 'log.gatherTacks') return [{ id: 'tacks', at }];
+      return [{ id: ev.msg?.key === 'log.pickUpTreasure' || ev.msg?.params?.treasure === 'yes' ? 'treasure-pickup' : 'item-use', at }];
+    case 'drop': {
+      if (ev.msg?.key !== 'log.dropTreasure') return [{ id: 'crate-drop', at, volume: 0.6 }];
+      // a treasure dropped in your own home base scores
+      const home = ev.playerId ? view.board.homes?.[ev.playerId] : undefined;
+      return [{ id: who && home && home.x === who.pos.x && home.y === who.pos.y ? 'treasure-score' : 'treasure-drop', at }];
+    }
+    case 'trap':
+      return [{ id: ev.data?.real ? 'trap-snap' : 'trap-set', at }];
+    case 'punch':
+      return [{ id: 'punch', at }];
+    case 'evade':
+      return [{ id: 'wind', at, volume: 0.7 }];
+    case 'transform':
+      return [{ id: 'transform', at }];
+    case 'move':
+      if (!ev.data?.teleport) return [];
+      return [...(ev.data.from ? [{ id: 'teleport', at: sq(ev.data.from as Pos, 0.45), volume: 0.7 }] : []), { id: 'teleport', at: ev.data.to ? sq(ev.data.to as Pos, 0.45) : at, delay: 0.12 }];
+    case 'fizzle':
+      return [{ id: 'fizzle', at }];
     case 'door': {
       const a = ev.data?.action;
       if (a === 'pass')
@@ -124,7 +250,9 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       if (a === 'release') return [{ id: 'door-open', at }];
       return [];
     }
+    // the spell effect itself (a door, a trap, a wall of fire) has its own sound: only stone thuds here
     case 'create':
+      return ev.msg?.key === 'neutral.stoneWall' || ev.msg?.key === 'neutral.creationAppears' ? [{ id: 'wall-thud', at }] : [];
     case 'destroy':
     case 'block':
       return [{ id: 'wall-thud', at }];
@@ -146,6 +274,41 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
   }
 }
 
+/** Where a spell effect plays: a board position (world units), or undefined (centred). */
+function anchorAt(view: GameView, a: Anchor): V3 | undefined {
+  if ('player' in a) {
+    const p = view.players.find((x) => x.id === a.player);
+    return p ? sq(p.pos, 0.45) : undefined;
+  }
+  if ('pos' in a) return sq(a.pos);
+  if ('sector' in a) {
+    const s = view.board.sectors[a.sector];
+    return s ? [s.origin.x + SECTOR_SIZE / 2, 0.3, s.origin.y + SECTOR_SIZE / 2] : undefined;
+  }
+  const t: Target = a.target;
+  const p =
+    t.kind === 'square'
+      ? t.pos
+      : t.kind === 'wizard'
+        ? view.players.find((x) => x.id === t.playerId)?.pos
+        : t.kind === 'object'
+          ? view.objects.find((o) => o.id === t.objectId)?.pos
+          : t.kind === 'edge'
+            ? edgeSquares(t.key)[1]
+            : undefined;
+  return p ? sq(p) : undefined;
+}
+
+/** The spell effects' sounds for one log event, on their timeline (exported for tests). */
+export function effectCues(view: GameView, ev: GameEvent): Cue[] {
+  return (spellCues(view, ev) ?? []).flatMap((c) => {
+    const id = EFFECT_SOUND[c.effect];
+    // projectiles sound on their flight (projectileSounds); stone walls on their 'create' event
+    if (!id || projectileFamily(c.effect) || c.effect === 'stone-block') return [];
+    return [{ id, at: anchorAt(view, c.to ?? c.at), delay: (c.delay ?? 0) + 0.1 }];
+  });
+}
+
 /** Squares to step through: one footstep per square walked (a teleport or a long jump makes none). */
 export function stepsBetween(a: Pos, b: Pos): number {
   const d = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -161,7 +324,7 @@ export function useGameSounds(view: GameView, me: string | null) {
   useEffect(() => {
     const fresh = view.log.filter((e) => e.seq > lastSeq.current);
     if (fresh.length) lastSeq.current = fresh[fresh.length - 1].seq;
-    for (const e of fresh) for (const c of soundsFor(view, e, me)) void sfx(c.id, { at: c.at, delay: c.delay, volume: c.volume });
+    for (const e of fresh) for (const c of [...soundsFor(view, e, me), ...effectCues(view, e)]) void sfx(c.id, { at: c.at, delay: c.delay, volume: c.volume });
     const teleported = new Set(fresh.filter((e) => e.type === 'move' && e.data?.teleport).map((e) => e.playerId));
     for (const p of view.players) {
       const was = where.current.get(p.id);
@@ -171,6 +334,32 @@ export function useGameSounds(view: GameView, me: string | null) {
       for (let i = 0; i < n; i++) void sfx('footstep', { at: sq(p.pos, 0), delay: i * STEP, volume: 0.9 });
     }
   }, [view, me]);
+}
+
+const LOOP_CHUNK = 8;
+/**
+ * The lasting effects' loops (fog, flood, wall of fire, disease flies) on the ambience bus while they are in play,
+ * quietly, at the effect (or the caster). Played as overlapping chunks so the engine needs nothing new.
+ */
+export function useLastingLoops(view: GameView) {
+  const active = view.effects.map((e) => ({ e, id: LASTING_LOOP[cardSlug(e.defId)] })).filter((x) => x.id);
+  const key = active.map((x) => `${x.e.id}:${x.id}`).join(',');
+  const ref = useRef(view);
+  ref.current = view;
+  useEffect(() => {
+    if (!key) return;
+    const tick = () => {
+      const v = ref.current;
+      for (const { e, id } of active) {
+        const caster = v.players.find((p) => p.id === e.casterId);
+        const at = anchorAt(v, { target: e.target }) ?? (caster ? sq(caster.pos) : undefined);
+        void play(id, { at, loop: LOOP_CHUNK + 0.6, volume: 0.5 });
+      }
+    };
+    tick();
+    const t = setInterval(tick, LOOP_CHUNK * 1000);
+    return () => clearInterval(t);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** The ticking warning as the player's own clock runs down: once at 10 seconds, then each of the last 5. */

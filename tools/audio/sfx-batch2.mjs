@@ -80,8 +80,50 @@ export function saSprite(id, seed = seedOf(id), lufs = -16) {
   return { layers: [{ sa: id, seed }], lufs, rev: 0.05, tail: -50, fadeOut: 0.12, sa: true };
 }
 const k = (path, o = {}) => ({ k: path, ...o });
-const spells = ['shield', 'full-shield', 'ward', 'negate', 'anti-anti', 'absorb', 'backlash', 'dispel', 'fizzle', 'mark', 'energy-boost', 'meditate', 'featherweight', 'storm', 'gravity', 'rotate', 'spikes', 'link', 'decay'];
-const moves = ['dust', 'mist', 'wind', 'vanish', 'dash', 'teleport', 'swap', 'transform', 'portal', 'wall-rise', 'wall-smash', 'vines', 'glue', 'solvent', 'sizzle', 'petrify', 'creature', 'boom', 'drain', 'gem-pulse', 'powder'];
+const spells = [
+  'shield',
+  'full-shield',
+  'ward',
+  'negate',
+  'anti-anti',
+  'absorb',
+  'backlash',
+  'dispel',
+  'fizzle',
+  'mark',
+  'energy-boost',
+  'meditate',
+  'featherweight',
+  'storm',
+  'gravity',
+  'rotate',
+  'spikes',
+  'link',
+  'decay',
+];
+const moves = [
+  'dust',
+  'mist',
+  'wind',
+  'vanish',
+  'dash',
+  'teleport',
+  'swap',
+  'transform',
+  'portal',
+  'wall-rise',
+  'wall-smash',
+  'vines',
+  'glue',
+  'solvent',
+  'sizzle',
+  'petrify',
+  'creature',
+  'boom',
+  'drain',
+  'gem-pulse',
+  'powder',
+];
 const LOUD = { 'wall-smash': -13, boom: -13, spikes: -14, 'wall-rise': -14, backlash: -15, teleport: -15 };
 
 export const SHEETS2 = {
@@ -103,7 +145,11 @@ export const SHEETS2 = {
       'door-create': { layers: [k('rpg-audio/creak1'), k('impact-sounds/impactWood_medium_000', { delay: 0.4 })], lufs: -15, rev: 0.15 },
       lockpick: { layers: [k('rpg-audio/metalClick'), k('rpg-audio/metalClick', { delay: 0.18, gain: 0.7 }), k('rpg-audio/metalLatch', { delay: 0.45 })], lufs: -16, rev: 0.1 },
       blade: { layers: [k('rpg-audio/drawKnife1'), k('rpg-audio/knifeSlice', { delay: 0.2 })], lufs: -14, rev: 0.1 },
-      tacks: { layers: [k('impact-sounds/impactTin_medium_000'), k('impact-sounds/impactTin_medium_001', { delay: 0.06, gain: 0.8 }), k('impact-sounds/impactTin_medium_002', { delay: 0.13, gain: 0.6 })], lufs: -16, rev: 0.1 },
+      tacks: {
+        layers: [k('impact-sounds/impactTin_medium_000'), k('impact-sounds/impactTin_medium_001', { delay: 0.06, gain: 0.8 }), k('impact-sounds/impactTin_medium_002', { delay: 0.13, gain: 0.6 })],
+        lufs: -16,
+        rev: 0.1,
+      },
       shatter: { layers: [k('impact-sounds/impactGlass_heavy_000')], lufs: -14, rev: 0.15 },
       'crate-drop': { layers: [k('impact-sounds/impactWood_heavy_000')], lufs: -14, rev: 0.15 },
       bonk: { layers: [k('impact-sounds/impactPlank_medium_000')], lufs: -13, rev: 0.1 },

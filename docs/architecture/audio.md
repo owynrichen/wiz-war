@@ -82,6 +82,25 @@ CC0) audio, so they are left for a later pass if the generated ones aren't natur
 `build` now always re-mixes from the current recipes and picks first (a stale mix from an earlier `raw` had kept the
 dropped Stable Audio death).
 
+## Sound effects batch 2 (wiz-war-nzy.6)
+
+`tools/audio/sfx-batch2.mjs`: four more sheets. `sfx-spells` (shields, counters, boost, meditate, area spells) and
+`sfx-effects` (clouds, movement, teleport, swap, transform, portals, walls, goo, mentalism and item effects) are
+Stable Audio prompted as recorded foley with the natural pass's negative prompt (seeds 7707, 8808, 9909:
+`node tools/audio/stable-audio.mjs --set batch2`, then `node tools/audio/sa-pick.mjs batch2`, which writes
+`tools/audio/sfx-batch2-picks.json`; edit it to choose another seed). `sfx-objects` is Kenney CC0 (punch, treasure
+picked up, dropped and scored, item use, traps set and sprung, doors sealed and created, lock picked, blade, tacks,
+shatter, bonk, snatch, fool's gold). `sfx-ambience` (bus `ambience`) holds 4 s crossfaded loops for the lasting
+effects: fog, flood, wall of fire and disease flies. All mono and positional. The build only includes batch 2 once its
+picks file exists. Review page: `node tools/audio-process.mjs batch2-review` → `review/audio/batch2/index.html`.
+
+Playing (`packages/client/src/sfx.ts`): `EFFECT_SOUND` gives each spell effect (`spellCues`, the same cues the 2D and
+3D effects use) a sound at its anchor on the board, just after the cast swell; `soundsFor` adds the event sounds
+(treasure pick-up, drop, and score when dropped on your own home base; traps; punch; evade; transform; teleport at
+both ends; fizzle; item use; magic stones shattering); `useLastingLoops(view)` plays each lasting effect's loop quietly
+at its target, in overlapping 8 s chunks so the engine needs nothing new. The Library lists every new sound in the
+Sounds section, and the effect panels play their sound.
+
 ## Music (wiz-war-nzy.3)
 
 - **Generation:** MusicGen (`facebook/musicgen-stereo-medium`, CC-BY-NC 4.0; fine for a game that is never

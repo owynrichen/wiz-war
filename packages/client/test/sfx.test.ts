@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ALL_CARDS, newGame, viewFor, type GameEvent } from '@wizwar/engine';
 import sounds from '../../../data/audio/sounds.json';
-import { castSound, effectSounds, SOUNDS, soundsFor, stepsBetween, variantsOf } from '../src/sfx';
+import { castSound, EFFECT_SOUND, effectSounds, LASTING_LOOP, SOUNDS, soundsFor, stepsBetween, variantsOf } from '../src/sfx';
 import { EFFECTS } from '../src/libraryData';
 
 const root = new URL('../../../', import.meta.url).pathname;
@@ -37,5 +37,34 @@ describe('sound effects (wiz-war-nzy.2)', () => {
     expect(soundsFor(view, ev('door', 'p0', { action: 'pass' }), 'p0').map((c) => c.id)).toEqual(['door-open', 'door-close']);
     expect(stepsBetween({ x: 0, y: 0 }, { x: 2, y: 1 })).toBe(3);
     expect(stepsBetween({ x: 0, y: 0 }, { x: 9, y: 0 })).toBe(0);
+  });
+
+  it('batch 2: every spell effect, lasting loop and new event has a sound on a sheet (wiz-war-nzy.6)', () => {
+    for (const id of [...Object.values(EFFECT_SOUND), ...Object.values(LASTING_LOOP)])
+      expect(
+        variantsOf(id).every((v) => sprites.has(v)),
+        id,
+      ).toBe(true);
+    for (const e of EFFECTS) if (!['damage', 'death', 'heal', 'stun', 'cast'].includes(e.id)) expect(effectSounds(e.id).length, e.id).toBeGreaterThan(0);
+    const s = newGame({ seed: 3, side: 'A', players: [0, 1].map((i) => ({ id: `p${i}`, name: `P${i}` })) });
+    const p0 = s.players[0];
+    p0.pos = { ...s.board.homes.p0 };
+    const view = viewFor(s, 'p0');
+    const e = (type: string, msg?: string, data?: Record<string, unknown>): GameEvent => ({
+      seq: 1,
+      turn: 1,
+      type,
+      playerId: 'p0',
+      text: '',
+      ...(msg ? { msg: { key: msg } } : {}),
+      ...(data ? { data } : {}),
+    });
+    const ids = (ev: GameEvent) => soundsFor(view, ev, 'p0').map((c) => c.id);
+    expect(ids(e('pickup', 'log.pickUpTreasure'))).toEqual(['treasure-pickup']);
+    expect(ids(e('drop', 'log.dropTreasure'))).toEqual(['treasure-score']);
+    expect(ids(e('trap', undefined, { real: true }))).toEqual(['trap-snap']);
+    expect(ids(e('punch'))).toEqual(['punch']);
+    expect(ids(e('move', undefined, { teleport: true, from: { x: 1, y: 1 }, to: { x: 3, y: 3 } }))).toEqual(['teleport', 'teleport']);
+    expect(ids(e('create', 'neutral.doorAppears'))).toEqual([]);
   });
 });

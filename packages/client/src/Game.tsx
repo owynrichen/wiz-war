@@ -12,7 +12,7 @@ import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
 
 import { focusPlayer } from './cameraBus';
-import { useGameSounds, useTimerWarning } from './sfx';
+import { useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
 import { useMatchMusic } from './music';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
@@ -107,6 +107,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
   const actions = st.actions;
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
   useGameSounds(view, me);
+  useLastingLoops(view);
   useMatchMusic(view, me, st.match?.id ?? '');
   useTimerWarning(useSecondsLeft(st.timer?.playerId === me ? st.timer.deadline : null));
   // the large readable copy of a hovered or focused hand card (or of the selected one)

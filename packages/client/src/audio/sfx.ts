@@ -16,6 +16,7 @@ export const VARIANTS: Record<string, number> = {
   'wall-thud': 2,
   'dice-roll': 3,
   hit: 3,
+  punch: 2,
 };
 
 /** The sprite ids of one base name (all its variations). */

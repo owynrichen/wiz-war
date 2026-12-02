@@ -89,7 +89,9 @@ const scoresFile = join(RAW, mode === 'batch1' ? 'scores.json' : `scores-${mode}
 const scores = {};
 const picks = natural ? { ...PICKS } : {};
 for (const [id, s] of Object.entries(natural ? NATURAL : batch2 ? SA2 : SA)) {
-  const c = (natural ? NATURAL_SEEDS : batch2 ? SEEDS2 : SEEDS).filter((seed) => existsSync(join(RAW, id, `${seed}.flac`))).map((seed) => ({ seed, ...measure(decode(join(RAW, id, `${seed}.flac`)), s) }));
+  const c = (natural ? NATURAL_SEEDS : batch2 ? SEEDS2 : SEEDS)
+    .filter((seed) => existsSync(join(RAW, id, `${seed}.flac`)))
+    .map((seed) => ({ seed, ...measure(decode(join(RAW, id, `${seed}.flac`)), s) }));
   if (!c.length) continue;
   c.sort((a, b) => a.score - b.score);
   scores[id] = c;
