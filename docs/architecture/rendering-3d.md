@@ -110,6 +110,15 @@ per-player views (`cameraBus.focusPlayer`). It caps travel speed and can replay 
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Each frame hashes the world matrices of the visible shadow casters
   at two precisions, and the shadow map is redrawn only when they change (coarse every 3 or more frames, fine every 6
   or more). A still board skips the shadow pass.
+- **Steady light count** (`LightBudget.tsx`): three.js builds the point-light count into every lit shader, so an
+  effect's light arriving or leaving recompiled the whole board. Dark stand-in lights keep the count fixed (it only
+  ratchets up, to the busiest moment so far, starting 4 above the board's own).
+- **Shader warm-up** (`ShaderWarmup.tsx`): once the table is set up and the browser is idle, `compileAsync` builds the
+  shaders of the whole board (in view or not), the likely arrivals (`modelPlan(...).later`, prepared as the board
+  prepares them), the effects' models and the plain material shapes effects use, against the board's lights and fog.
+- **Texture cap** (`textureBudget.ts`): low quality shrinks textures over 1024 px (sector boards, table wood, artifact
+  atlas) once, on load. Resizing rather than block compression keeps the painted look.
+- **Card faces** are PNG-encoded with `toBlob` (off the main thread) into object URLs, not `toDataURL`.
 - **Instancing** for printed walls and columns. `NearFade` dissolves walls, doors and columns near the
   first-person camera, rechecking once a second.
 - **Failures**: `WebGLBoundary` swaps in the 2D board when WebGL throws. A lost GPU context hides the canvas, which
@@ -134,3 +143,36 @@ flowchart LR
 The 2D view draws each modelled piece as an image of its model seen from straight above. Doors and portals are seen
 at `UPRIGHT_TILT`. The images are rendered in the browser, so the 2D and 3D views always match. three.js loads only
 when an image is missing from the cache.
+
+## Measurements and budgets (wiz-war-8ew.47)
+
+`packages/client/e2e/perf3d.mjs` plays a 4-player AI match in 3D at phone (390x844 @3x, low), tablet (820x1180 @2x,
+low) and desktop (1440x900, high) sizes and reports frame times (median, p95, max, frames over 50 ms), draw calls,
+triangles, lights, shader programs and frames that built new ones, renderer memory plus a texture-MB estimate, and
+load time and bytes. `GPU=1` runs it headed on the real GPU; `PROGRAMS=1` names the new shaders, `LOAF=1` lists long
+frames with their scripts, `TEXLIST=1` lists every texture. `e2e/perf-shots.mjs` takes the visual-parity shots
+(Top and Angled, desktop and phone, fixed start; before/after on the share at `review/perf/`).
+
+Default scene (vignette-layer focus, full artifact piles); software GL numbers are throttled 4x and vary by game:
+
+| | before | after |
+| --- | --- | --- |
+| Phone texture memory (estimate) | 242 MB | 114 to 124 MB |
+| Tablet texture memory | 244 MB | 125 MB |
+| Desktop texture memory (high, unchanged) | 250 to 335 MB | 210 to 280 MB |
+| Draw calls / triangles (all profiles) | 245 to 265 / 85k to 96k | 255 to 300 / 90k to 98k |
+| Real GPU desktop, AI playing: p95 frame | 233 ms | 18 to 66 ms |
+| Real GPU desktop, AI playing: worst frame | 2.6 s | 0.2 to 0.85 s |
+| Real GPU desktop, AI playing: frames over 50 ms in 20 s | 51 | 14 to 45 |
+| Real GPU desktop: idle | 60 fps | 60 fps |
+
+What was left: frames of 60 to 130 ms while the AIs play are the render loop itself (draw-call and uniform cost
+plus texture uploads), not compiles; a quality drop to low mid-match still recompiles every shader (shadows off)
+once. Load is about 1 s to canvas with models cached (3 to 6 MB of models, under 1 MB of board textures).
+
+Budgets (`BUDGET=1`, run in CI after the 3D play test and in `tools/e2e-all.mjs perf3d`): phone and tablet 330 draw
+calls, 130k triangles, 140 texture MB, 14 lights; desktop 360 calls, 130k triangles, 360 MB, 14 lights. Frame times
+under software GL swing with machine load, so they are reported, not budgeted.
+
+Not done yet (follow-ups): KTX2/Basis textures (needs `toktx` in the export pipeline and the transcoder shipped with
+the client), wizard LODs, merging the remaining per-piece meshes, sector culling and render-on-demand.
