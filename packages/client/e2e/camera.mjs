@@ -267,11 +267,24 @@ if (!grip)
       return `canvas ${JSON.stringify(c)} centre ${el?.tagName}.${el?.className}: ${document.querySelector(".overlay")?.innerHTML.slice(0, 600)}`;
     })}; ${JSON.stringify(errors)})`,
   );
-await page.mouse.move(grip.x, grip.y);
-await page.mouse.down();
-await page.mouse.move(grip.x + 120, grip.y + 2000, { steps: 8 });
-await page.mouse.up();
-const looked = await until(fpPose, (p) => p.pitch < fpp.pitch && p.look !== fpp.look, 5000);
+// the AI keeps playing (cards dealt into the hand, prompts): a grip found a moment ago may be covered by now, so
+// check the point again right before pressing, judge each try against the pose just before it, and retry
+const bareAt = (g) => page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName === 'CANVAS', g);
+let looked = fpp;
+for (let i = 0; i < 4; i++) {
+  const g = (await findGrip()) ?? grip;
+  if (!(await bareAt(g))) {
+    await page.waitForTimeout(500);
+    continue;
+  }
+  fpp = await fpPose();
+  await page.mouse.move(g.x, g.y);
+  await page.mouse.down();
+  await page.mouse.move(g.x + 120, g.y + 2000, { steps: 8 });
+  await page.mouse.up();
+  looked = await until(fpPose, (p) => p.pitch < fpp.pitch && p.look !== fpp.look, 5000);
+  if (looked.pitch < fpp.pitch && looked.look !== fpp.look) break;
+}
 if (!(looked.pitch < fpp.pitch) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
 await fpShot('look');
 // and the other way: dragging up stops at the upward clamp
