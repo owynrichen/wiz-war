@@ -170,12 +170,15 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   stays mounted, and shows the 2D board.
 - `?debug3d` exposes the last click target and the clickable squares for e2e tests (`packages/client/e2e/camera.mjs`).
 
-## Exploration: painterly rendering (wiz-war-8ew.48)
+## Painterly Look (wiz-war-8ew.48)
 
-A prototype, off by default, to bring the 3D board closer to the painted cards, the fx flipbooks (a Kuwahara look) and
-the parchment UI. Owyn picks a direction before any production work. `?paint=<mode>` loads `PaintPass.tsx` lazily
-(its own 5 KB chunk; `paintFlag.ts` is the only eager part); `?paint=off` mounts it doing nothing, and Ctrl+Shift+P
-cycles the modes (temporary dev toggle; `window.__wizwarPaint.set(mode)` for scripts). Low quality never mounts it.
+A post-process that brings the 3D board closer to the painted cards, the fx flipbooks (a Kuwahara look) and the
+parchment UI. **Settings > Graphics > Look** (`graphics.paint`, see [settings.md](settings.md)) picks it: Off,
+Kuwahara, Paper, Toon, Watercolour or Hybrid, **Hybrid by default**. Low quality always draws Off (there is no medium
+tier), and software GL (SwiftShader, llvmpipe) draws the Kuwahara looks as Paper. `?paint=<mode>` overrides it for
+the page. `PaintPass.tsx` is its own lazy 5 KB chunk, loaded once a look is on and then kept mounted (Off just draws
+the scene), so switching never reloads or recompiles; `paintFlag.ts` is the only eager part. Ctrl+Shift+P cycles the
+looks for the page (dev toggle; `window.__wizwarPaint.set(mode)`, `.painted()` frame count, `.gpu()` timings).
 
 ```mermaid
 flowchart LR
@@ -188,25 +191,39 @@ flowchart LR
 ```
 
 - **How it fits**: a `useFrame` at priority 1 takes over rendering. Each pass is one shader with the mode as a uniform,
-  so switching modes never compiles anything; the three programs compile on mount. Materials are untouched, so the
+  so switching modes never compiles anything; the three programs compile with `compileAsync` in idle time after the
+  first frame. Materials are untouched, so the
   focus patch, `LightBudget` and `ShaderWarmup` behave as before. No post-processing library: three's own render
   targets and full-screen quads (nothing added to the 3D board chunk).
-- **Crisp things**: the HUD, cards and prompts are DOM and never filtered. In-scene `Label3D` sprites go on
-  `PAINT_CRISP_LAYER` (2) when `?paint` is on and are drawn after the filter, depth-tested against the scene depth the
+- **Crisp things**: the HUD, cards and prompts are DOM and never filtered. In-scene `Label3D` sprites register in
+  `crispObjects` (`paintFlag.ts`); a mounted pass moves them onto `PAINT_CRISP_LAYER` (2) and draws them after the filter, depth-tested against the scene depth the
   final pass writes (`gl_FragDepth`). The raycaster also sees layer 2.
 - **Alpha**: the scene target holds the same premultiplied colour the vignette-layer canvas gets; the final pass
   unpremultiplies, paints, and writes premultiplied colour, so transparency outside the play area survives.
-- **Modes**: `kuwahara` (structure tensor, then the polynomial-weighted anisotropic filter, radius 4, or 6 at half
-  resolution when the canvas is over 1.25 device pixels per CSS pixel; `?paintHalf=0|1` overrides), `paper`
+- **Modes**: `kuwahara` (structure tensor, then the polynomial-weighted anisotropic filter; by default at half
+  resolution, radius 3 in taps two pixels apart; `?paintHalf=0` gives full resolution, radius 4), `paper`
   (brushstroke smear along a slowly turning direction, paper grain and canvas weave, weaker on edges), `toon` (four
   soft luminance steps tinted by a painted ramp, ink edges from depth and luminance), `watercolour` (edge darkening,
   granulation in the darks, bleed toward a blur and paper colour, a UV wobble that holds still under reduced motion),
   `hybrid` (Kuwahara, light paper grain, soft depth ink).
-- **Tools**: `e2e/paint-shots.mjs` (every mode in Top, Angled, Follow, a wizard close-up, an effect replay, GIF and
+- **Library**: the 3D preview (`LibraryPreview3D.tsx`, the only Library canvas: pieces, forms, props, artifacts and
+  effect panels) has a Look chooser under the stage (`preview.paintLook`, `preview.paint.*`; chips with
+  `aria-pressed`) that reads and writes the same `graphics.paint` setting, hidden on low quality. It mounts
+  `<PaintPass mode half />` lazily. One canvas per page, so the cost is small (below). The canvas has alpha but keeps
+  an opaque backdrop: additive effect sprites leave dark boxes on a see-through canvas. Shots:
+  `e2e/library-paint-shots.mjs` (`review/paint/library-*.png`, `library-contact-sheet.png`).
+- **Staying on** (the bug Owyn saw: the look switched off once the board loaded, and the canvas turned opaque): the
+  load itself (model parsing, texture uploads, the warm-up) read as a sagging frame rate, `PerformanceMonitor`
+  dropped the match to low quality a few seconds in, and low turns the Look off and falls back from vignette-layer
+  to the colour vignette. The frame-rate watch now starts 4 s after `ShaderWarmup` reports `onSettled` (40 s after
+  setup at the latest). `e2e/paint-alive.mjs` (suite `paintAlive`) checks after the board settles that the pass is
+  still drawing, the canvas has alpha and the edges of the canvas are see-through.
+- **Tools**: `e2e/load-profile.mjs` (load timeline below), `e2e/paint-shots.mjs` (every mode in Top, Angled, Follow, a wizard close-up, an effect replay, GIF and
   strip of two modes, contact sheet; on the share at `review/paint/`), `e2e/paint-gpu.mjs` (GPU time of the scene
   and of the paint passes from `EXT_disjoint_timer_query_webgl2`), and `PAINT=<mode> QUALITY=high` for `perf3d.mjs`.
 
-GPU time of the paint passes on the dev Mac (real GPU, Angled view, high quality):
+GPU time of the paint passes on the dev Mac (real GPU, Angled view, high quality), first tuning (Kuwahara radius 4
+full resolution, or 6 at half):
 
 | Mode | phone 561x1002 | desktop 1304x722 | desktop 2x 1956x1083 (half-res Kuwahara) |
 | --- | --- | --- | --- |
@@ -221,9 +238,29 @@ Draw calls rise by the three pass quads and the label pass (perf3d phone 251 off
 compiles while switching. Frame medians stay at 16.7 ms at vsync for every mode, but Kuwahara and hybrid double the
 GPU frame on desktop, so frames over 33 ms show up while the AIs play.
 
-Recommendation: **hybrid**, with the Kuwahara cut to radius 3 at half resolution (estimated 3 to 5 ms) on high
-quality, and **paper** (about 1 ms) as the cheaper tier for weaker high-quality devices; low stays off. Kuwahara is
-what makes the board read like the flipbooks and cards; paper and toon alone look like filters over a 3D render.
+With the shipped tuning (half resolution, radius 3): Kuwahara and Hybrid cost 4.0 ms (phone), 4.2 ms (desktop 1x)
+and 6.2 ms (desktop 2x); Paper stays at about 1 ms. In the Library preview (625x340) Hybrid costs 1.7 ms and Paper
+0.4 ms.
+
+### Load timeline (wiz-war-8ew.48)
+
+`e2e/load-profile.mjs`, GPU=1 on the dev Mac, 4-player match, desktop 1440x900, auto quality. Times from pressing
+Start; long frames are LoAF entries over 100 ms. Runs vary by about a second.
+
+| | before, Off | before, Hybrid | after, Off | after, Hybrid |
+| --- | --- | --- | --- | --- |
+| Canvas / first frame | 2.3 to 3.2 s / 3.7 to 5.5 s | 1.0 s / 2.3 s | 1.1 to 2.1 s / 2.2 to 3.5 s | 0.8 to 1.7 s / 1.8 to 2.7 s |
+| Interactive (setup done) | 3.8 to 6.1 s | 3.8 to 5.8 s | 3.8 to 3.9 s | 3.6 to 4.1 s |
+| Long frames over 100 ms (total) | 12 to 25 (5 to 10 s) | 20 to 28 (20 to 21 s) | 10 to 20 (5 to 8 s) | 13 to 17 (6 to 7 s) |
+| Dropped to low quality | every run | every run | never | never |
+| Steady frame afterwards (median / p95) | 16.7 / 18 to 33 ms (low) | 17 to 180 / 34 to 3400 ms | 16.6 / 18.5 ms | 16.7 / 18.6 to 31 ms |
+
+What changed: the frame-rate watch waits for the warm-up (no mid-load drop to low and the recompile of every shader
+it caused), `ShaderWarmup` takes one model at a time and uploads each one's textures one per idle slice
+(`renderer.initTexture`), the paint programs compile in idle time after the first frame, and the artifact piles and
+table dressing mount once the board is interactive. Still long: the first frames that build the board's programs (1.2
+to 1.7 s), glTF parsing on the main thread, and the card-face renders (`cardRender`, 100 to 750 ms, also used by the
+HUD). Those are follow-ups, as is a painted loading veil over the first frames.
 
 ## 2D board: top-down renders
 

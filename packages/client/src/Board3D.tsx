@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
 import { ShaderWarmup } from './ShaderWarmup';
-import { paintRequested } from './paintFlag';
+import { paintFor } from './paintFlag';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
@@ -54,8 +54,11 @@ interface Props {
 
 const HL = '#f3c96b';
 const debug3d = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug3d');
-// painterly rendering exploration (wiz-war-8ew.48), loaded only with ?paint=
+// the painterly Look (wiz-war-8ew.48), loaded only once a look is on
 const PaintPass = lazy(() => import('./PaintPass'));
+/** The frame-rate watch (auto quality drop) starts this long after the warm-up finishes, or SETTLE_MAX_MS after setup. */
+const SETTLE_MS = 4000;
+const SETTLE_MAX_MS = 40000;
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Shared hover label + pointer cursor for clickable things. */
@@ -1505,6 +1508,31 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
     setFocus(f === 'vignette-layer' && !(focusAlpha && !low) ? 'vignette' : f);
   }, [focusSetting]); // eslint-disable-line react-hooks/exhaustive-deps
   const alpha = focusAlpha && !low;
+  // the Look setting (Hybrid by default; low quality draws Off). Once loaded the pass stays mounted, drawing Off when
+  // asked, so switching back never reloads or recompiles it
+  const [look] = useSetting('graphics.paint');
+  const paint = paintFor(look, low);
+  const paintMounted = useRef(false);
+  // the frame-rate watch starts once the board has settled: loading (model decode, texture uploads, the shader
+  // warm-up) used to read as a sagging frame rate and drop the whole match to low quality a few seconds in, which
+  // turned the Look off and the canvas opaque (wiz-war-8ew.48)
+  const [watchFps, setWatchFps] = useState(false);
+  const [warmed, setWarmed] = useState(false);
+  useEffect(() => {
+    if (props.settingUp || watchFps) return;
+    // a few seconds after the warm-up finishes, or SETTLE_MAX_MS after setup whatever happens
+    const id = setTimeout(() => setWatchFps(true), warmed ? SETTLE_MS : SETTLE_MAX_MS);
+    return () => clearTimeout(id);
+  }, [props.settingUp, watchFps, warmed]);
+  // the artifact piles and the table dressing (many small models and textures) come in once the board is playable
+  const [dressed, setDressed] = useState(false);
+  useEffect(() => {
+    if (props.settingUp || dressed) return;
+    const go = () => setDressed(true);
+    const id = typeof requestIdleCallback === 'function' ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300);
+    return () => (typeof cancelIdleCallback === 'function' ? cancelIdleCallback(id as number) : clearTimeout(id));
+  }, [props.settingUp, dressed]);
+  paintMounted.current ||= paint !== 'off';
   const ready = !props.settingUp;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const warmModels = useMemo(() => (ready ? modelPlan(view, me).later.map((id) => modelUrl(id)).filter((u): u is string => !!u) : []), [ready]);
@@ -1535,7 +1563,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         }
       >
         {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
-        {!pinned && <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />}
+        {!pinned && watchFps && <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />}
         <FrameStats tier={low ? 'low' : 'high'} />
         <CameraShake />
         <FxFlash />
@@ -1544,10 +1572,10 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         <Lighting cx={cx} cz={cz} shadows={!low} />
         <ShadowCache />
         <LightBudget />
-        <ShaderWarmup ready={!props.settingUp} models={warmModels} />
-        {paintRequested && !low && (
+        <ShaderWarmup ready={!props.settingUp} models={warmModels} onSettled={() => setWarmed(true)} />
+        {paintMounted.current && (
           <Suspense fallback={null}>
-            <PaintPass />
+            <PaintPass mode={paint} />
           </Suspense>
         )}
         <Suspense fallback={null}>
@@ -1557,8 +1585,8 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         </Suspense>
         <Table width={view.board.width} height={view.board.height} />
         <Dice view={view} posOf={posOf} />
-        <TablePiles view={view} />
-        <TableDressing view={view} />
+        {dressed && <TablePiles view={view} />}
+        {dressed && <TableDressing view={view} />}
         <FocusLight view={view} mode={focus} />
         <Homes view={view} />
         <NearFade>

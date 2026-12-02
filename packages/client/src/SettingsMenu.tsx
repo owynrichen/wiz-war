@@ -2,7 +2,7 @@
 // (settings.ts). Only settings the game already has get controls; the rest arrive with their tasks (3e3.14.2-.4).
 import { useId, useState, type ReactNode } from 'react';
 import { languages, lang, setLocale, t } from './i18n';
-import { AUDIO_BUSES, CARD_ARTS, FOCUS_SETTINGS, QUALITIES, SETTINGS_TABS, TABLE_WOOD_SETTINGS, useSettings, type SettingKey, type SettingsTab, type SettingValue } from './settings';
+import { AUDIO_BUSES, CARD_ARTS, FOCUS_SETTINGS, PAINT_LOOKS, QUALITIES, SETTINGS_TABS, TABLE_WOOD_SETTINGS, useSettings, type SettingKey, type SettingsTab, type SettingValue } from './settings';
 import { Button, Dialog, Tabs } from './ui';
 
 function Select<K extends SettingKey>({ k, label, options, note }: { k: K; label: string; options: readonly string[]; note?: ReactNode }) {
@@ -76,6 +76,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
         <>
           <Select k="graphics.quality" label={t('settings.graphics.quality')} options={QUALITIES} />
           <Select k="graphics.focus" label={t('settings.graphics.focus')} options={FOCUS_SETTINGS} note={needsReload ? note('settings.appliesAfterReload') : undefined} />
+          <Select k="graphics.paint" label={t('settings.graphics.paint')} options={PAINT_LOOKS} note={note('settings.graphics.paintNote')} />
           <Select k="graphics.table" label={t('settings.graphics.table')} options={TABLE_WOOD_SETTINGS} note={note('settings.graphics.tableNote')} />
           <Select k="graphics.cardArt" label={t('settings.graphics.cardArt')} options={CARD_ARTS} />
           <Check k="graphics.autoReplay" label={t('camera.autoReplay')} />

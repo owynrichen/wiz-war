@@ -2,7 +2,7 @@
 // animation player, or replays a spell effect. Loaded only when a 3D entry is opened.
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { CLIPS, OPTIONAL, type Clip } from './animation';
 import { Figure, FxView, ObjectStandIn, StunStars, type Fx } from './Board3D';
 import { Board, colorHex } from './Board';
@@ -27,8 +27,13 @@ import { useTopDown, type TopDownSpec } from './useTopDown';
 import { TREASURE_STYLES, treasureParts } from './treasureKit';
 import { ARTIFACT_MODEL, artifactSize } from './artifactKit';
 import { t } from './i18n';
+import { PAINT_MODES, paintFor } from './paintFlag';
+import { useSetting } from './settings';
 import { optionLabel, slotLabel } from './wizardLook';
 
+// painterly looks (wiz-war-8ew.48): the preview's Look chooser is the Graphics > Look setting, so a pick here is the
+// board's look too; the pass loads lazily on the first look that's on and never on low quality
+const PaintPass = lazy(() => import('./PaintPass'));
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];
 const FORM_OF: Record<string, string> = {
@@ -270,6 +275,11 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   const [look, setLook] = useState<WizardLook>(() => Object.fromEntries(LOOK_SLOTS.map((s) => [s, LOOK_VARIANTS[s][0]])) as WizardLook);
   const [shot, setShot] = useState(1);
   const [fxs, setFxs] = useState<Fx[]>([]);
+  const [paintLook, setPaintLook] = useSetting('graphics.paint');
+  const [quality] = useSetting('graphics.quality');
+  const lowQuality = quality === 'low';
+  const paint = paintFor(paintLook, lowQuality);
+  const [paintLoaded, setPaintLoaded] = useState(paint !== 'off');
   const play = (c: Clip) => {
     setClip(c);
     setStarted(performance.now());
@@ -289,9 +299,16 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       <div className={effect && sampleEvent(effect, 1) ? 'library-fx-pair' : undefined}>
       <figure className="library-fx-panel">
       <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
-        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1)); setOn2d(true); } }}>
+        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} gl={{ alpha: true, premultipliedAlpha: true }} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1)); setOn2d(true); } }}>
+          {/* opaque backdrop: additive effect sprites leave dark boxes on a see-through canvas (their alpha isn't
+              premultiplied for it); the canvas itself keeps alpha, which the paint passes carry through */}
           <color attach="background" args={['#15100c']} />
           <Lighting cx={0} cz={0} shadows />
+          {paintLoaded && !lowQuality && (
+            <Suspense fallback={null}>
+              <PaintPass mode={paint} half />
+            </Suspense>
+          )}
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, -0.001, 0]}>
             <circleGeometry args={[1.6, 48]} />
             <meshStandardMaterial color="#2a2b30" roughness={0.95} />
@@ -310,6 +327,15 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       </div>
       {effect && sampleEvent(effect, 1) && <figcaption className="small muted">{t('library.preview.3d')}</figcaption>}
       </figure>
+      {!lowQuality && (
+        <div className="row library-paint" role="group" aria-label={t('preview.paintLook')}>
+          {PAINT_MODES.map((m) => (
+            <button key={m} className={`chip ${paintLook === m ? 'on' : ''}`} aria-pressed={paintLook === m} onClick={() => (setPaintLook(m), m !== 'off' && setPaintLoaded(true))}>
+              {t(`preview.paint.${m}`)}
+            </button>
+          ))}
+        </div>
+      )}
       {effect && <Effect2D effect={effect} shot={on2d ? shot : 0} />}
       </div>
       {isPiece && (

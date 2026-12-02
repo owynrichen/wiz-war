@@ -1,5 +1,5 @@
 // Player settings (wiz-war-3e3.14.1, specs/007-ui-redesign): one typed, versioned store kept in localStorage on this
-// device. Each setting has a default and a check; URL parameters (?quality=, ?focus=, ?table=, ?cards=, ?lang=, the
+// device. Each setting has a default and a check; URL parameters (?quality=, ?focus=, ?paint=, ?table=, ?cards=, ?lang=, the
 // focus tuning) override a setting for this page load only and are never saved. The old scattered keys
 // (wizwar.table, wizwar.cards, ...) are read once, moved in, and removed.
 import { useSyncExternalStore } from 'react';
@@ -14,6 +14,8 @@ export const QUALITIES = ['auto', 'low', 'high'] as const;
 export const FOCUS_SETTINGS = ['default', 'off', 'spotlight', 'vignette', 'vignette-layer'] as const;
 export const TABLE_WOOD_SETTINGS = ['oak', 'walnut', 'inlay'] as const;
 export const CARD_ARTS = ['drawn', 'scans'] as const;
+/** painterly looks (wiz-war-8ew.48): a post-process over the 3D scene; low quality always draws Off */
+export const PAINT_LOOKS = ['off', 'kuwahara', 'paper', 'toon', 'watercolour', 'hybrid'] as const;
 export const AUDIO_BUSES = ['master', 'music', 'sfx', 'voice', 'ambience'] as const;
 export type AudioBus = (typeof AUDIO_BUSES)[number];
 
@@ -57,6 +59,8 @@ export const SETTINGS = {
   'graphics.focusCurve': def<number | null>({ tab: 'graphics', default: null, check: finiteOrNull, param: 'focusCurve', parse: fromText }),
   'graphics.table': def({ tab: 'graphics', default: 'oak' as (typeof TABLE_WOOD_SETTINGS)[number], check: oneOf(TABLE_WOOD_SETTINGS), param: 'table' }),
   'graphics.cardArt': def({ tab: 'graphics', default: 'drawn' as (typeof CARD_ARTS)[number], check: oneOf(CARD_ARTS), param: 'cards' }),
+  /** the painterly look (Owyn: Hybrid by default); ?paint= overrides it for the page, unknown values read as off */
+  'graphics.paint': def({ tab: 'graphics', default: 'hybrid' as (typeof PAINT_LOOKS)[number], check: oneOf(PAINT_LOOKS), param: 'paint', parse: (v) => ((PAINT_LOOKS as readonly string[]).includes(v) ? v : 'off') }),
   'graphics.autoReplay': def({ tab: 'graphics', default: false, check: bool }),
   ...audioDefs,
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),

@@ -1,4 +1,13 @@
-// The painterly exploration's eager part (wiz-war-8ew.48): whether ?paint is on, and the layer that skips the paint
-// filter. Kept apart from PaintPass so the pass itself (its shaders) loads only when asked for.
+// The painterly look's eager part (wiz-war-8ew.48): the modes, the chosen look (Settings > Graphics > Look, or
+// ?paint= for the page), and the crisp layer that skips the paint filter. Kept apart from PaintPass so the pass
+// itself (its shaders) loads only when a look is on.
+import type { Object3D } from 'three';
+import { PAINT_LOOKS } from './settings';
+
+export const PAINT_MODES = PAINT_LOOKS;
+export type PaintMode = (typeof PAINT_MODES)[number];
 export const PAINT_CRISP_LAYER = 2;
-export const paintRequested = typeof location !== 'undefined' && new URLSearchParams(location.search).has('paint');
+/** Objects (in-scene labels) a mounted PaintPass moves onto the crisp layer, and back to layer 0 when it goes. */
+export const crispObjects = new Set<Object3D>();
+/** The look to draw at this quality: low quality is always off. */
+export const paintFor = (look: PaintMode, low: boolean): PaintMode => (low ? 'off' : look);

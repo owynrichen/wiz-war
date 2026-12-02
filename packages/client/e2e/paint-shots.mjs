@@ -17,7 +17,7 @@ const browser = await chromium.launch(
 );
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
-await page.goto(`${base}/?view=3d&debug3d&quality=high&paint=off`);
+await page.goto(`${base}/?view=3d&debug3d&quality=high`);
 await page.getByLabel('Players').selectOption('4');
 await page.getByLabel('Fill empty seats with').selectOption('competitive');
 await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');

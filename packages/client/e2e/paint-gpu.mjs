@@ -16,7 +16,7 @@ const browser = await chromium.launch({ headless: false, args: ['--ignore-gpu-bl
 for (const name of (process.env.PROFILES ?? 'phone,desktop').split(',')) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
-  await page.goto(`${base}/?view=3d&debug3d&perf&quality=high&paint=off${process.env.HALF ? `&paintHalf=${process.env.HALF}` : ''}`);
+  await page.goto(`${base}/?view=3d&debug3d&perf&quality=high${process.env.HALF ? `&paintHalf=${process.env.HALF}` : ''}`);
   await page.getByLabel('Players').selectOption('4');
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
   await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');

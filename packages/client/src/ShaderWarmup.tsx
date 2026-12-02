@@ -35,7 +35,25 @@ function effectMaterials(): THREE.Object3D {
   return g;
 }
 
-function WarmModel({ url }: { url: string }) {
+/** Uploads a piece's textures to the GPU one per idle slice, so they don't all land in the frame that first draws it. */
+function uploadTextures(gl: THREE.WebGLRenderer, root: THREE.Object3D, done: () => void) {
+  const texs = new Set<THREE.Texture>();
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material;
+    for (const mat of Array.isArray(m) ? m : m ? [m] : [])
+      for (const v of Object.values(mat)) if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) texs.add(v);
+  });
+  const list = [...texs];
+  const next = () => {
+    const t = list.shift();
+    if (!t) return done();
+    gl.initTexture(t);
+    idle(next);
+  };
+  next();
+}
+
+function WarmModel({ url, done }: { url: string; done: () => void }) {
   const { scene } = useGLTF(url, false, true);
   const { gl, camera, scene: board } = useThree();
   useEffect(
@@ -44,17 +62,23 @@ function WarmModel({ url }: { url: string }) {
         // prepared as the board prepares it (shadows, team colour, metal reflections), so the shaders match
         const piece = preparePiece(scene);
         applyMetalEnvironment(piece, metalEnvironment(gl));
-        void gl.compileAsync(piece, camera, board).catch(() => {});
+        void gl
+          .compileAsync(piece, camera, board)
+          .catch(() => {})
+          .finally(() => uploadTextures(gl, piece, done));
       }),
-    [scene, gl, camera, board],
+    [scene, gl, camera, board], // eslint-disable-line react-hooks/exhaustive-deps
   );
   return null;
 }
 
 /** Mount once the table is set up (ready); models: the match's likely arrivals (forms, items), as URLs. */
-export function ShaderWarmup({ ready, models }: { ready: boolean; models: string[] }) {
+/** onSettled: called once every model has been compiled and uploaded (the board's loading is over). */
+export function ShaderWarmup({ ready, models, onSettled }: { ready: boolean; models: string[]; onSettled?: () => void }) {
   const { gl, camera, scene } = useThree();
   const [go, setGo] = useState(false);
+  // one model at a time (fetch, parse, compile, textures), each in idle time, rather than all of them at once
+  const [count, setCount] = useState(1);
   useEffect(() => {
     if (!ready || go) return;
     idle(() => {
@@ -67,13 +91,18 @@ export function ShaderWarmup({ ready, models }: { ready: boolean; models: string
         .finally(() => setGo(true));
     });
   }, [ready, go, gl, camera, scene]);
-  if (!go) return null;
+  const urls = [...new Set([...models, ...FX_MODELS.map((id) => fxUrl(id))])].filter((u): u is string => !!u);
+  const settled = go && count > urls.length;
+  useEffect(() => {
+    if (settled) onSettled?.();
+  }, [settled]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!go || settled) return null;
   return (
     <Suspense fallback={null}>
-      {[...new Set([...models, ...FX_MODELS.map((id) => fxUrl(id))])]
-        .filter((u): u is string => !!u)
-        .map((u) => (
-          <WarmModel key={u} url={u} />
+      {urls
+        .slice(0, count)
+        .map((u, i) => (
+          <WarmModel key={u} url={u} done={() => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)))} />
         ))}
     </Suspense>
   );

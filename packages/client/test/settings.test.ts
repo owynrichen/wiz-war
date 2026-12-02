@@ -29,6 +29,19 @@ describe('settings store', () => {
     expect(s.get('language.locale')).toBeNull();
   });
 
+  it('Look (wiz-war-8ew.48): Hybrid by default, also for settings saved before it existed; ?paint= overrides for the page', () => {
+    expect(createSettingsStore(memory()).get('graphics.paint')).toBe('hybrid');
+    const old = memory({ [STORAGE_KEY]: JSON.stringify({ v: 1, values: { 'graphics.table': 'walnut' } }) });
+    const s = createSettingsStore(old, '?paint=toon');
+    expect(s.get('graphics.table')).toBe('walnut');
+    expect(s.get('graphics.paint')).toBe('toon');
+    expect(s.saved('graphics.paint')).toBe('hybrid');
+    expect(overridesFrom('?paint=nonsense')['graphics.paint']).toBe('off');
+    expect(migrate({ v: 1, values: { 'graphics.paint': 'oil' } })['graphics.paint']).toBe('hybrid');
+    s.set('graphics.paint', 'paper');
+    expect(JSON.parse(old.map.get(STORAGE_KEY)!).values['graphics.paint']).toBe('paper');
+  });
+
   it('moves the old keys in once and removes them', () => {
     const st = memory({
       'wizwar.table': 'walnut',

@@ -1,23 +1,18 @@
 // Painterly rendering exploration (wiz-war-8ew.48): post-processes the 3D scene so it reads like the painted cards and
-// fx flipbooks. Prototype only, loaded lazily when the page has ?paint=<mode>; Ctrl+Shift+P cycles the modes (dev toggle).
+// fx flipbooks. The Look setting (Settings > Graphics, ?paint= for the page) picks the mode; loaded lazily when a look
+// is on; Ctrl+Shift+P cycles the modes for this page (dev toggle).
 // One uber shader per pass with the mode as a uniform, so switching modes never recompiles anything.
 // The scene is drawn into a multisampled target (premultiplied colour, as the alpha canvas expects), filtered, and
 // written to the canvas with its depth, so objects on PAINT_CRISP_LAYER can then be drawn on top unfiltered.
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { PAINT_CRISP_LAYER } from './paintFlag';
+import { crispObjects, PAINT_CRISP_LAYER, PAINT_MODES, type PaintMode } from './paintFlag';
 
-export const PAINT_MODES = ['off', 'kuwahara', 'paper', 'toon', 'watercolour', 'hybrid'] as const;
-export type PaintMode = (typeof PAINT_MODES)[number];
-
+export { PAINT_MODES, type PaintMode };
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const url = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
-export const paintParam = (): PaintMode | null => {
-  const p = url.get('paint');
-  return p === null ? null : (PAINT_MODES as readonly string[]).includes(p) ? (p as PaintMode) : 'off';
-};
-// ?paintHalf=0|1 overrides the Kuwahara resolution (default: half when the canvas is over 1.25 device pixels per px)
+// ?paintHalf=0|1 overrides the Kuwahara resolution (default: half)
 const halfParam = url.get('paintHalf');
 
 const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -239,17 +234,34 @@ const timer = (() => {
 })();
 
 const modeIndex = (m: PaintMode) => PAINT_MODES.indexOf(m);
-const state = { mode: paintParam() ?? 'off' };
+// the dev toggle (Ctrl+Shift+P) and scripts override the setting for this page without saving it
+const state: { override: PaintMode | null; painted: number } = { override: null, painted: 0 };
 declare global {
   interface Window {
-    __wizwarPaint?: { get: () => PaintMode; set: (m: PaintMode) => void; gpu: () => GpuTimes };
+    /** get: the look drawn; painted: frames drawn with a look on so far (e2e: the pass is still running) */
+    __wizwarPaint?: { get: () => PaintMode; set: (m: PaintMode | null) => void; painted: () => number; gpu: () => GpuTimes };
   }
 }
 
-export default function PaintPass() {
-  const { gl, scene, camera, size, raycaster } = useThree();
+/** Draws the scene with the painterly `mode` (from the Look setting). The Kuwahara runs at half resolution (radius
+ * 3, the cheaper tuning) unless `half` is false or ?paintHalf=0. */
+export default function PaintPass({ mode: chosen, half: halfProp = true }: { mode: PaintMode; half?: boolean }) {
+  const { gl: renderer } = useThree();
+  // software GL (SwiftShader, llvmpipe: no GPU) can't afford the Kuwahara: those looks draw as Paper there
+  const soft = useMemo(() => {
+    const c = renderer.getContext();
+    const info = c.getExtension('WEBGL_debug_renderer_info');
+    return /swiftshader|llvmpipe|software/i.test(String(c.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : c.RENDERER)));
+  }, [renderer]);
+  const look = (): PaintMode => {
+    const m = state.override ?? chosen;
+    return soft && (m === 'kuwahara' || m === 'hybrid') ? 'paper' : m;
+  };
+  const { gl, scene, camera, raycaster } = useThree();
   const p = useMemo(() => {
-    const make = (opts?: THREE.RenderTargetOptions) => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, ...opts });
+    // half float keeps the scene's HDR for the tone mapping; GPUs that can't draw into it (software GL) get 8-bit
+    const half = gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float');
+    const make = (opts?: THREE.RenderTargetOptions) => new THREE.WebGLRenderTarget(1, 1, { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, ...opts });
     const depth = new THREE.DepthTexture(1, 1);
     const sceneRT = make({ samples: 4, depthTexture: depth });
     const tensorRT = make();
@@ -279,27 +291,30 @@ export default function PaintPass() {
     const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     for (const q of [tensor, kuwahara, final]) q.frustumCulled = false;
     return { sceneRT, tensorRT, paintRT, depth, tensor, kuwahara, final, ortho };
-  }, []);
+  }, [gl]);
 
   useEffect(() => {
     const info = gl.info.autoReset;
     gl.info.autoReset = false; // count every pass of a frame, not just the last (perf3d reads renderer.info)
     raycaster.layers.enable(PAINT_CRISP_LAYER);
     if (gl.capabilities.isWebGL2) timer.init(gl.getContext() as WebGL2RenderingContext);
-    window.__wizwarPaint = { get: () => state.mode, set: (m) => void (state.mode = m), gpu: () => timer.read() };
+    window.__wizwarPaint = { get: look, set: (m) => void (state.override = m), painted: () => state.painted, gpu: () => timer.read() };
     const key = (e: KeyboardEvent) => {
       if (!e.ctrlKey || !e.shiftKey || e.code !== 'KeyP' || (e.target as HTMLElement)?.closest?.('input, textarea')) return;
-      state.mode = PAINT_MODES[(modeIndex(state.mode) + 1) % PAINT_MODES.length];
-      console.info(`paint: ${state.mode}`);
+      state.override = PAINT_MODES[(modeIndex(look()) + 1) % PAINT_MODES.length];
+      console.info(`paint: ${state.override}`);
     };
     addEventListener('keydown', key);
-    // compile the three programs now, so the first switch to a mode never stalls
+    // compile the three programs off the first frame (in parallel where the browser can), so a switch never stalls
     const s = new THREE.Scene();
     s.add(p.tensor, p.kuwahara, p.final);
-    gl.compile(s, p.ortho);
-    s.clear();
+    const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : (f: () => void) => setTimeout(f, 50);
+    let live = true;
+    idle(() => live && void gl.compileAsync(s, p.ortho).catch(() => {}));
     return () => {
+      live = false;
       gl.info.autoReset = info;
+      for (const o of crispObjects) o.layers.set(0);
       removeEventListener('keydown', key);
       delete window.__wizwarPaint;
       for (const rt of [p.sceneRT, p.tensorRT, p.paintRT]) rt.dispose();
@@ -312,17 +327,22 @@ export default function PaintPass() {
 
   useFrame(({ clock }) => {
     if (gl.info.autoReset === false) gl.info.reset();
-    const mode = modeIndex(state.mode);
+    const mode = modeIndex(look());
+    for (const o of crispObjects) o.layers.set(PAINT_CRISP_LAYER);
     if (mode <= 0) {
       gl.setRenderTarget(null);
+      const mask = camera.layers.mask;
+      camera.layers.enable(PAINT_CRISP_LAYER);
       timer.time('sceneMs', () => gl.render(scene, camera));
+      camera.layers.mask = mask;
       timer.time('paintMs', () => {});
       return;
     }
     const buf = gl.getDrawingBufferSize(new THREE.Vector2());
     const w = buf.x, h = buf.y;
     if (p.sceneRT.width !== w || p.sceneRT.height !== h) p.sceneRT.setSize(w, h);
-    const half = halfParam !== null ? halfParam === '1' : w / Math.max(1, size.width) > 1.25;
+    const half = halfParam !== null ? halfParam === '1' : halfProp;
+    state.painted++;
     // scene without the crisp layer
     const layers = camera.layers.mask;
     camera.layers.disable(PAINT_CRISP_LAYER);
@@ -349,13 +369,14 @@ export default function PaintPass() {
         p.tensorRT.setSize(kw, kh);
         p.paintRT.setSize(kw, kh);
       }
-      (p.tensor.material as THREE.ShaderMaterial).uniforms.uTexel.value.set(1 / w, 1 / h);
+      // half resolution: taps two scene pixels apart, radius 3 (in those taps); full: radius 4, one pixel apart
+      const step = half ? 2 : 1;
+      (p.tensor.material as THREE.ShaderMaterial).uniforms.uTexel.value.set(step / w, step / h);
       gl.setRenderTarget(p.tensorRT);
       gl.render(p.tensor, p.ortho);
       const ku = (p.kuwahara.material as THREE.ShaderMaterial).uniforms;
-      ku.uTexel.value.set(1 / w, 1 / h);
-      // radius in source pixels; at half resolution each tap still reads the full-resolution scene
-      ku.uRadius.value = half ? 6 : 4;
+      ku.uTexel.value.set(step / w, step / h);
+      ku.uRadius.value = half ? 3 : 4;
       gl.setRenderTarget(p.paintRT);
       gl.render(p.kuwahara, p.ortho);
     }

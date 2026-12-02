@@ -22,7 +22,7 @@ flowchart LR
 ## The store
 
 - **Definitions**: `SETTINGS` maps each key (`graphics.quality`, `graphics.focus`, `graphics.focusStart|Width|Curve`,
-  `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `audio.<bus>` and `audio.<bus>Muted` for the buses
+  `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `audio.<bus>` and `audio.<bus>Muted` for the buses
   master, music, sfx, voice and ambience, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
@@ -56,6 +56,7 @@ accessibility, language, controls, privacy); only settings the game already uses
 |---|---|
 | `graphics.quality` | `Board3D.tsx` quality tier (with `PerformanceMonitor`; the tier sets the `textureBudget.ts` cap) |
 | `graphics.focus*` | `FocusLight.tsx`, `focusShader.ts` (see [rendering-3d.md](rendering-3d.md#focus-and-the-table)) |
+| `graphics.paint` | the Look: `Board3D.tsx` and `LibraryPreview3D.tsx` mount `PaintPass.tsx` (Hybrid by default, Off on low quality, `?paint=` overrides; see [rendering-3d.md](rendering-3d.md#painterly-look-wiz-war-8ew48)). Added without a version bump: older saved settings get the default |
 | `graphics.table`, `graphics.cardArt` | `Model3D.tsx` `tableWood()`, `CardFace.tsx` drawn or scanned art |
 | `graphics.autoReplay` | `Camera3D.tsx` instant replays |
 | `audio.*` | `audio/audioSettings.ts` → `mixer.ts` (wired in `main.tsx` with `setSettingsSource`) |
