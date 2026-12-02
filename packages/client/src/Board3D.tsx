@@ -5,6 +5,9 @@ import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import * as THREE from 'three';
+import { capTexture, textureCap } from './textureBudget';
+import { LightBudget } from './LightBudget';
+import { ShaderWarmup } from './ShaderWarmup';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
@@ -139,6 +142,7 @@ function useTexture(url: string): THREE.Texture | null {
       (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = 8;
+        capTexture(t);
         loaded = t;
         if (live) setTex(t);
         else t.dispose();
@@ -1487,6 +1491,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
     if (pinned) setLow(pinned === 'low');
   }, [pinned]);
   fxQuality.low = low;
+  textureCap.max = low ? 1024 : 4096;
   const [focusSetting] = useSetting('graphics.focus');
   const [focus, setFocus] = useState(() => initialFocus(low));
   // a changed Focus setting applies now (vignette-layer only on a canvas made with alpha: see the settings menu)
@@ -1497,6 +1502,9 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
     setFocus(f === 'vignette-layer' && !(focusAlpha && !low) ? 'vignette' : f);
   }, [focusSetting]); // eslint-disable-line react-hooks/exhaustive-deps
   const alpha = focusAlpha && !low;
+  const ready = !props.settingUp;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const warmModels = useMemo(() => (ready ? modelPlan(view, me).later.map((id) => modelUrl(id)).filter((u): u is string => !!u) : []), [ready]);
   // dropping to low quality mid-match falls back to the colour vignette
   useEffect(() => {
     if (low) setFocus((f) => (f === 'vignette-layer' ? 'vignette' : f));
@@ -1532,6 +1540,8 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         <fog attach="fog" args={['#120d09', 26, 48]} />
         <Lighting cx={cx} cz={cz} shadows={!low} />
         <ShadowCache />
+        <LightBudget />
+        <ShaderWarmup ready={!props.settingUp} models={warmModels} />
         <Suspense fallback={null}>
           {view.board.sectors.map((s, i) => (
             <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
