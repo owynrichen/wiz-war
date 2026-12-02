@@ -3,6 +3,7 @@
 // Usage: BASE=http://localhost:3130 OUT=/Volumes/Shared_Drive/wiz-war-art/review/table node e2e/table-shots.mjs
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
 const out = process.env.OUT ?? '.';
@@ -21,7 +22,7 @@ for (const opt of OPTIONS) {
   await page.locator('.board3d canvas').waitFor({ state: 'attached', timeout: 60000 });
   await page.waitForTimeout(15000);
   for (const v of VIEWS) {
-    await page.getByRole('button', { name: v === 'top' ? 'Top' : 'Angled', exact: true }).dispatchEvent('click');
+    await pressCamera(page, v === 'top' ? 'Top' : 'Angled');
     await page.waitForTimeout(2500);
     if (v === 'wide') {
       const box = await page.locator('.board3d canvas').boundingBox();

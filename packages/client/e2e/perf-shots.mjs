@@ -4,6 +4,7 @@
 // Usage: BASE=http://localhost:3130 OUT=/Volumes/Shared_Drive/wiz-war-art/review/perf TAG=before node e2e/perf-shots.mjs
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
 const out = process.env.OUT ?? '.';
@@ -24,7 +25,7 @@ for (const [name, profile] of Object.entries(PROFILES)) {
   await page.waitForFunction(() => window.__wizwar3d?.cam, null, { timeout: 60000 });
   await page.waitForTimeout(15000);
   for (const v of ['Top', 'Angled']) {
-    await page.getByRole('button', { name: v, exact: true }).dispatchEvent('click');
+    await pressCamera(page, v);
     await page.waitForTimeout(4000);
     const path = `${out}/${tag}-${name}-${v.toLowerCase()}.png`;
     await page.screenshot({ path });

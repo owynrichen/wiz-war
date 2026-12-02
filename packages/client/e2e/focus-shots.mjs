@@ -3,6 +3,7 @@
 // Usage: BASE=http://localhost:3130 OUT=/Volumes/Shared_Drive/wiz-war-art/review/table node e2e/focus-shots.mjs
 // EXTRA='&focusStart=0&piles=ring:1.5' adds tuning options. Layer comparison: MODES=vignette,vignette-layer PREFIX=focus-layer VIEWS=top,angled,follow (also BROWSER=webkit)
 import { chromium } from 'playwright';
+import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
 const out = process.env.OUT ?? '.';
@@ -37,7 +38,7 @@ async function setMode(page, m) {
   await page.waitForTimeout(3000);
 }
 async function shoot(page, view, tag) {
-  if (view) await page.getByRole('button', { name: view, exact: true }).dispatchEvent('click');
+  if (view) await pressCamera(page, view);
   await page.waitForTimeout(2500);
   for (const m of MODES) {
     await setMode(page, m);

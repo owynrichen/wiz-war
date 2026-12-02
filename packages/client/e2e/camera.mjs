@@ -6,6 +6,7 @@
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { cameraButton } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
@@ -33,7 +34,7 @@ await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
 for (let i = 0; i < 40; i++) {
   const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
   if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
-  if (await page.getByRole('button', { name: 'Follow', exact: true, includeHidden: true }).evaluate((el) => el.click(), null, { timeout: 2000 }).then(() => true, () => false)) break;
+  if (await cameraButton(page, 'Follow').evaluate((el) => el.click(), null, { timeout: 2000 }).then(() => true, () => false)) break;
 }
 await page.waitForTimeout(3000);
 // the AI keeps attacking: its automatic replays would take the camera mid-check, so only the test's own replays run
@@ -131,7 +132,7 @@ for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
   await page.setViewportSize({ width: w, height: h });
   await page.waitForTimeout(500);
   for (const view of ['Top', 'Angled']) {
-    await press(page.getByRole('button', { name: view, exact: true, includeHidden: true }));
+    await press(cameraButton(page, view));
     await settle();
     // a resize re-frames a frame or two later (later still under software GL): wait (bounded) for it
     const off = await until(async () => offscreen(await cardsIn()), (o) => !o.length, 10000);
@@ -141,7 +142,7 @@ for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
   }
 }
 await page.setViewportSize({ width: vw, height: vh });
-await press(page.getByRole('button', { name: 'Angled', exact: true, includeHidden: true }));
+await press(cameraButton(page, 'Angled'));
 await settle();
 // pan: Shift+arrows move along the table but never past the bounds
 await page.locator('.board3d canvas').focus().catch(() => {});
@@ -154,7 +155,7 @@ const pan = await page.evaluate(() => {
 });
 if (!pan.inside) errors.push(`pan left the bounds: ${JSON.stringify(pan)}`);
 await shot('panned');
-await press(page.getByRole('button', { name: 'Reset view', includeHidden: true }));
+await press(cameraButton(page, 'Reset view'));
 await settle();
 // per-player views: the wizard and their play area in frame, announced
 const players = await page.locator('.camera-player').count();
@@ -175,14 +176,15 @@ for (let i = 0; i < players; i++) {
   await shot(`player-${i + 1}`);
 }
 // replay: starts slow, then returns to the view it left
-await press(page.getByRole('button', { name: 'Angled', exact: true, includeHidden: true }));
+await press(cameraButton(page, 'Angled'));
 await settle();
 const before = await page.evaluate(() => window.__wizwar3d.camera.position.toArray());
 await page.evaluate(() => window.__wizwar3d.cam.testReplay());
 // software GL runs at a few frames a second: wait for the slow motion to start rather than a fixed time
 await page.waitForFunction(() => window.__wizwar3d.cam.timeScale() < 1, null, { timeout: 10000 }).catch(() => {});
 const during = await page.evaluate(() => ({ replaying: window.__wizwar3d.cam.replaying, scale: window.__wizwar3d.cam.timeScale() }));
-const banner = await page.locator('.replay-banner').isVisible();
+// the banner renders a frame after the replay starts (slow under software GL): wait for it
+const banner = await page.locator('.replay-banner').waitFor({ timeout: 8000 }).then(() => true, () => false);
 if (!banner) errors.push('no replay banner');
 await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 8000 }).catch(() => {});
 const away = await page.evaluate((b) => Math.hypot(...window.__wizwar3d.camera.position.toArray().map((v, i) => v - b[i])), before);
@@ -219,7 +221,7 @@ const fpShot = async (name) => {
   }
 };
 const firstPerson = {};
-await press(page.getByRole('button', { name: 'First person', exact: true, includeHidden: true }));
+await press(cameraButton(page, 'First person'));
 await settle();
 const fpPose = () =>
   page.evaluate(() => {
@@ -238,16 +240,25 @@ if (!fpp.hidden || fpp.hidden !== fpp.id) errors.push('first person: own figure 
 await fpShot('enter');
 // drag to look around: the pitch changes and stays clamped
 // the AI keeps playing: answer any prompt (a counter-spell window, a choice) that covers the board first
-for (let i = 0; i < 20 && (await page.locator('.overlay .prompt').isVisible().catch(() => false)); i++) {
-  const pass = page.locator('.overlay .prompt').getByRole('button', { name: /^Pass/ });
-  if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 2000 }).catch(() => {});
-  else {
-    // pick the first option, then the first enabled button (confirm)
-    await page.locator('.overlay .prompt input, .overlay .prompt .option, .overlay .prompt .card').first().click({ timeout: 1000 }).catch(() => {});
-    await page.locator('.overlay .prompt button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {});
+// a prompt click that timed out between press and release leaves the mouse button held: the next press is then
+// sent to the page as a move (no pointerdown), so the drag never starts. Release it first.
+const releaseMouse = async () => {
+  await page.mouse.up().catch(() => {});
+  await page.mouse.up({ button: 'right' }).catch(() => {});
+};
+const clearPrompts = async () => {
+  for (let i = 0; i < 20 && (await page.locator('.overlay .prompt').isVisible().catch(() => false)); i++) {
+    const pass = page.locator('.overlay .prompt').getByRole('button', { name: /^Pass/ });
+    if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 2000 }).catch(() => {});
+    else {
+      // pick the first option, then the first enabled button (confirm)
+      await page.locator('.overlay .prompt input, .overlay .prompt .option, .overlay .prompt .card').first().click({ timeout: 1000 }).catch(() => {});
+      await page.locator('.overlay .prompt button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {});
+    }
+    await page.waitForTimeout(500);
   }
-  await page.waitForTimeout(500);
-}
+};
+await clearPrompts();
 // start the drags on bare canvas (not under the hand of cards or the camera bar)
 const findGrip = () => page.evaluate(() => {
   const c = document.querySelector('.board3d canvas').getBoundingClientRect();
@@ -271,30 +282,41 @@ if (!grip)
 // check the point again right before pressing, judge each try against the pose just before it, and retry
 const bareAt = (g) => page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName === 'CANVAS', g);
 let looked = fpp;
-for (let i = 0; i < 4; i++) {
+// (a counter-spell prompt can open at any time and cover the whole board for its 30 s window: answer it and retry)
+let covered = null;
+const probe = [];
+for (let i = 0, tries = 0; i < 30 && tries < 4; i++) {
+  await clearPrompts();
   const g = (await findGrip()) ?? grip;
   if (!(await bareAt(g))) {
-    await page.waitForTimeout(500);
+    covered = await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return `${el?.tagName}.${el?.className}`; }, g);
+    await page.waitForTimeout(1000);
     continue;
   }
+  tries++;
   // an auto-replay (the AI's attack) takes the camera out of first person for a while: drag once it's back
   await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => {});
   fpp = await fpPose();
+  await page.evaluate(() => { window.__ev = []; if (!window.__evOn) { window.__evOn = 1; for (const t of ['pointerdown', 'pointermove', 'pointerup']) window.addEventListener(t, (e) => window.__ev?.push(`${t[7]}${e.buttons}${e.target.tagName[0]}`), true); } });
+  await releaseMouse();
   await page.mouse.move(g.x, g.y);
   await page.mouse.down();
   await page.mouse.move(g.x + 120, g.y + 2000, { steps: 8 });
   await page.mouse.up();
+  probe.push(await page.evaluate(() => ({ ev: window.__ev.join(' '), fp: window.__wizwar3d.cam.firstPerson(), mode: window.__wizwar3d.cam.mode, rep: window.__wizwar3d.cam.replaying })));
   // down as far as it goes (an earlier try may already have reached the -1.1 clamp) and turned
   const tilted = (p) => (p.pitch < fpp.pitch || p.pitch <= -1.1 + 1e-6) && p.look !== fpp.look;
   looked = await until(fpPose, tilted, 5000);
   if (tilted(looked)) break;
 }
-if (!(looked.pitch < -0.5) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)}`);
+if (!(looked.pitch < -0.5) || looked.pitch < -1.11 || looked.look === fpp.look) errors.push(`drag did not look around: ${JSON.stringify(looked)} (last cover: ${covered}; probe ${JSON.stringify(probe)})`);
 await fpShot('look');
 // and the other way: dragging up stops at the upward clamp
 // the AI keeps playing (new cards in hand, prompts): find bare canvas again for each try
 for (let i = 0; i < 3; i++) {
+  await clearPrompts();
   const g = (await findGrip()) ?? grip;
+  await releaseMouse();
   await page.mouse.move(g.x, g.y);
   await page.mouse.down();
   await page.mouse.move(g.x, g.y - 4000, { steps: 10 });
@@ -325,7 +347,7 @@ firstPerson.afterReplay = fpp;
 if (!nearWizard(fpp) || fpp.hidden !== fpp.id) errors.push(`first person did not return after the replay: ${JSON.stringify(fpp)}`);
 await fpShot('return');
 // and back out: Angled restores the orbit view and shows the figure
-await press(page.getByRole('button', { name: 'Angled', exact: true, includeHidden: true }));
+await press(cameraButton(page, 'Angled'));
 await settle();
 const out = await until(fpPose, (p) => !p.hidden && p.cam[1] >= 3, 10000);
 if (out.hidden || out.cam[1] < 3) errors.push(`leaving first person did not restore the view: ${JSON.stringify(out)}`);

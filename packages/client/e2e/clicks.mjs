@@ -4,6 +4,7 @@
 // first, an opponent stands in sight and the hand holds Zots.
 // Usage: BASE=http://localhost:3200 node e2e/clicks.mjs
 import { chromium } from 'playwright';
+import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const t0 = Date.now();
@@ -127,8 +128,7 @@ try {
     mark(`${label}: moved to ${s.id}`);
   };
   const view = async (name) => {
-    // the camera controls are in the folded Camera panel (inert): include hidden ones
-    await page.getByRole('button', { name, exact: true, includeHidden: true }).evaluate((e) => e.click());
+    await pressCamera(page, name);
     mark(`${name} pressed`);
     await page.waitForTimeout(300);
     // the glide can keep easing for a while under software GL: wait a little, then for the camera to hold still

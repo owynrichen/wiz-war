@@ -315,6 +315,29 @@
   border-color: var(--ui-gold);
 }
 
+/* controls on the hand row (end a lasting spell): parchment, as in the panels (the row has no dark backing any more) */
+.stage .hand-row button:not(.card) {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+
+/* the replay banner: the top-start corner of the board, clear of the centred prompt (inside the board's
+   stacking context, so it can't rise over the HUD; on phones the prompt spans the width, so it sits low) */
+.stage .replay-banner {
+  inset-block-start: var(--ui-space-3);
+  inset-inline-start: var(--ui-space-3);
+  inset-inline-end: auto;
+  background: var(--ui-parchment-glass);
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-gold);
+}
+.stage .replay-banner button {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+
 /* the board's own menus (several actions on one square; pick squares): small glass panels */
 .stage .panel.menu {
   border: var(--ui-frame-width) solid transparent;
@@ -372,6 +395,10 @@
   }
   .stage .inplay-cards {
     display: none;
+  }
+  .stage .replay-banner {
+    inset-block-start: auto;
+    inset-block-end: calc(var(--card-h) * 0.3);
   }
   .stage .action-bar {
     inset-inline: 0;
