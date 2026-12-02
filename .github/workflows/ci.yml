@@ -32,6 +32,8 @@ jobs:
       - name: Typecheck engine, AI, server, client
         run: npm run typecheck
 
+      - name: Lint (errors fail; warnings are reported)
+        run: npm run -s lint
 
       - name: Build game client
         run: npm run build
