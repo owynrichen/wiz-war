@@ -136,15 +136,15 @@
       },
       "loop": true,
       "layer": "music-game-2-tension",
-      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 202; prompt in tools/audio/music-batch.mjs",
       "source": "MusicGen (facebook/musicgen-stereo-medium)",
       "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, mischievous wizard mischief, clarinet and celesta, plucked harp, bouncy, E minor, 90 bpm, loopable",
-      "seed": 101,
-      "bpm": 92.5,
+      "seed": 202,
+      "bpm": 90.5,
       "loopFrom": {
-        "start": 7.9758,
-        "length": 20.7568,
-        "xfade": 0.6486
+        "start": 0.8017,
+        "length": 23.8674,
+        "xfade": 0.663
       }
     },
     "music-game-2-tension": {
@@ -153,15 +153,15 @@
         "m4a": "assets/audio/music-game-2-tension.m4a"
       },
       "loop": true,
-      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
+      "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 202; prompt in tools/audio/music-batch.mjs",
       "source": "MusicGen (facebook/musicgen-stereo-medium)",
       "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, gameplay loop, tense chase, rapid strings ostinato, brass stabs, toms, exciting but playful, E minor, 90 bpm, loopable",
-      "seed": 101,
-      "bpm": 90.5,
+      "seed": 202,
+      "bpm": 88,
       "loopFrom": {
-        "start": 1.5286,
-        "length": 20.7568,
-        "xfade": 0.663
+        "start": 0.6613,
+        "length": 23.8674,
+        "xfade": 0.6818
       }
     },
     "music-game-3": {

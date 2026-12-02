@@ -83,7 +83,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (existsSync(rawFile(id, seed))) continue;
       const t = TRACKS[id];
       for (let attempt = 0; ; attempt++) {
-        const r = spawnSync('node', ['tools/music-gen.mjs', 'run', '--prompt', t.prompt, '--duration', String(t.duration), '--seed', String(seed), '--name', id, '--keep-loaded', '--force-reload'], { cwd: root, stdio: 'inherit' });
+        const r = spawnSync('node', ['tools/music-gen.mjs', 'run', '--prompt', t.prompt, '--duration', String(t.duration), '--seed', String(seed), '--name', id], { cwd: root, stdio: 'inherit' });
         if (r.status === 0) break;
         if (attempt >= 20) process.exit(1);
         spawnSync('sleep', ['30']); // queue busy or a transient error: wait and retry

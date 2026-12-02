@@ -12,8 +12,8 @@
     "auto": true
   },
   "game-2": {
-    "seed": 101,
-    "auto": true
+    "seed": 202,
+    "auto": false
   },
   "game-3": {
     "seed": 101,

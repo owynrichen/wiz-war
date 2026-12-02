@@ -4704,8 +4704,13 @@
       "audio": "assets/audio/music-menu.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "f8fd1062af"
     },
     {
@@ -4715,8 +4720,13 @@
       "audio": "assets/audio/music-lobby.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "3fbfefae1c"
     },
     {
@@ -4726,8 +4736,13 @@
       "audio": "assets/audio/music-game-1.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "9bffd61f2c"
     },
     {
@@ -4737,8 +4752,13 @@
       "audio": "assets/audio/music-game-1-tension.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "593a18767c"
     },
     {
@@ -4748,9 +4768,14 @@
       "audio": "assets/audio/music-game-2.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
-      "rev": "7e55e1c1a4"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
+      "rev": "8431a5b799"
     },
     {
       "id": "music-game-2-tension",
@@ -4759,9 +4784,14 @@
       "audio": "assets/audio/music-game-2-tension.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
-      "rev": "f76fc1b656"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
+      "rev": "9166104c6c"
     },
     {
       "id": "music-game-3",
@@ -4770,8 +4800,13 @@
       "audio": "assets/audio/music-game-3.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "416a3a2105"
     },
     {
@@ -4781,8 +4816,13 @@
       "audio": "assets/audio/music-game-3-tension.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "81262b8d04"
     },
     {
@@ -4792,8 +4832,13 @@
       "audio": "assets/audio/music-tutorial.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 303; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "444e586aab"
     },
     {
@@ -4803,8 +4848,13 @@
       "audio": "assets/audio/music-victory.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "15ac1cb2a7"
     },
     {
@@ -4814,8 +4864,13 @@
       "audio": "assets/audio/music-defeat.webm",
       "source": "original",
       "licence": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta); seed 101; prompt in tools/audio/music-batch.mjs",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-01",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
+      },
       "rev": "aec711c249"
     }
   ]
