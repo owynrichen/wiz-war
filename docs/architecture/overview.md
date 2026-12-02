@@ -147,5 +147,5 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
-first screen JS 150 KB, first-screen CSS 8 KB, `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
+first screen JS 150 KB, first-screen CSS 12 KB (the painted main menu), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
 visualisers 20 KB, telemetry SDK 50 KB, UI fonts 60 KB.

@@ -1,0 +1,229 @@
+/* The menu screens (spec 007 "Menu", phase 3): main menu (Lobby) and waiting room. A tall emerald panel to one side
+   with the title, greeting and gem buttons; the painted scene fills the rest, with the open section in a glass
+   sheet. Tokens only (FR-001); logical properties, so it mirrors for right-to-left. */
+
+.lobby.menu-screen {
+  --menu-pad: max(var(--ui-space-6), env(safe-area-inset-top, 0px));
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
+  gap: var(--ui-space-7);
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--menu-pad) max(var(--ui-space-6), env(safe-area-inset-right, 0px)) max(var(--ui-space-6), env(safe-area-inset-bottom, 0px))
+    max(var(--ui-space-6), env(safe-area-inset-left, 0px));
+  background: var(--ui-img-bg-menu) center / cover;
+  color: var(--ui-ink);
+  /* light form controls on parchment */
+  color-scheme: light;
+  overflow: auto;
+}
+
+/* the tall panel */
+.menu-screen .menu-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-4);
+  min-block-size: 0;
+  padding-block: var(--ui-space-7) var(--ui-space-5);
+  overflow: auto;
+}
+.menu-screen .menu-panel .ui-title {
+  margin: 0;
+  text-align: center;
+}
+.menu-screen .menu-greeting,
+.menu-screen .menu-status {
+  margin: 0;
+  text-align: center;
+  color: var(--ui-ink);
+}
+.menu-screen .menu-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-4);
+  inline-size: 100%;
+  padding-block: var(--ui-space-3);
+}
+.menu-screen .menu-buttons .ui-btn {
+  inline-size: min(100% - 2 * var(--ui-cap-w), 280px);
+  /* the top bar's link styles must not shift a gem */
+  margin-inline: 0;
+}
+.menu-screen .menu-footer {
+  margin-block-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-ink-muted);
+}
+.menu-screen .menu-footer .view-toggle {
+  margin: 0;
+}
+
+/* the scene, and the open section over it */
+.menu-screen .menu-stage {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: end;
+  min-block-size: 0;
+}
+.menu-screen .menu-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* the scene fades into the parchment on every side, never a hard edge */
+  background: var(--ui-img-scene) center / cover no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 45%, transparent 100%);
+  pointer-events: none;
+}
+.menu-screen .menu-sheet {
+  position: relative;
+  inline-size: min(680px, 100%);
+  max-block-size: 100%;
+  overflow: auto;
+  animation: menu-sheet-in var(--ui-dur-screen) var(--ui-ease-out);
+}
+@keyframes menu-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--ui-space-6);
+  }
+}
+
+/* the sections' own content on parchment */
+.menu-screen .panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.menu-screen h2,
+.menu-screen h3 {
+  font-family: var(--ui-font-heading);
+  color: var(--ui-ink-heading);
+}
+.menu-screen .muted,
+.menu-screen label,
+.menu-screen legend {
+  color: var(--ui-ink-muted);
+}
+.menu-screen label.check {
+  color: var(--ui-ink);
+}
+.menu-screen input:not([type='checkbox'], [type='radio'], [type='file']),
+.menu-screen select {
+  background: var(--ui-parchment);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+.menu-screen input[type='checkbox'],
+.menu-screen input[type='radio'] {
+  accent-color: var(--ui-emerald);
+}
+.menu-screen button:not(.ui-btn, .ui-edgetab) {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+.menu-screen button:not(.ui-btn):hover:not(:disabled) {
+  border-color: var(--ui-emerald);
+}
+.menu-screen .chip.on {
+  background: var(--ui-emerald);
+  border-color: var(--ui-emerald-dark);
+  color: var(--ui-on-gem);
+}
+.menu-screen .ui-btn.primary {
+  /* the legacy button.primary look must not paint over the gem */
+  background: var(--ui-emerald) content-box;
+  border-color: transparent;
+  border-radius: 0;
+  color: var(--ui-on-gem);
+}
+.menu-screen .matchlist li,
+.menu-screen .seat {
+  background: var(--ui-parchment-2);
+  box-shadow: inset 0 0 0 1px var(--ui-gold);
+}
+.menu-screen .seatno {
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+}
+.menu-screen code {
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+}
+.menu-screen .schools {
+  border-color: var(--ui-gold);
+}
+.menu-screen .error-text {
+  color: var(--ui-danger);
+}
+.menu-screen :focus-visible {
+  outline: 3px solid var(--ui-focus);
+}
+
+/* tablets and narrow windows: the panel above the scene; phones: two columns of gems */
+@media (max-width: 800px) {
+  .lobby.menu-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: var(--ui-space-5);
+    padding-inline: max(var(--ui-space-3), env(safe-area-inset-left, 0px)) max(var(--ui-space-3), env(safe-area-inset-right, 0px));
+  }
+  .menu-screen .menu-panel {
+    padding-block: var(--ui-space-5) var(--ui-space-4);
+    min-block-size: auto;
+    overflow: visible;
+  }
+  .menu-screen .menu-panel .ui-title-text {
+    font-size: var(--ui-text-2xl);
+  }
+  .menu-screen .menu-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+    gap: var(--ui-space-3) var(--ui-space-6);
+    padding-inline: var(--ui-space-5);
+  }
+  .menu-screen .menu-buttons .ui-btn {
+    inline-size: auto;
+    margin-inline: calc(var(--ui-cap-w) * 0.35);
+    --ui-btn-h: 48px;
+    font-size: var(--ui-text-sm);
+  }
+  .menu-screen .menu-stage {
+    justify-items: stretch;
+    align-items: start;
+    min-block-size: auto;
+  }
+  .menu-screen .menu-sheet {
+    inline-size: 100%;
+    max-block-size: none;
+  }
+}
+/* phones: one column of compact gems (two would leave too little room for longer languages) */
+@media (max-width: 480px) {
+  .menu-screen .menu-buttons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-2);
+    padding-inline: var(--ui-space-7);
+  }
+  .menu-screen .menu-buttons .ui-btn {
+    --ui-btn-h: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-screen .menu-sheet {
+    animation: none;
+  }
+}

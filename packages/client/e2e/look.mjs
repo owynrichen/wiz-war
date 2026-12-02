@@ -21,6 +21,8 @@ async function player(name) {
     }),
   );
   await page.goto(base);
+  // the main menu's sections: My wizard (name, appearance), Play (create), Join a game
+  await page.getByRole('button', { name: 'My wizard' }).click();
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   return { page, states };
@@ -40,14 +42,17 @@ try {
   await choose(bo.page, { Body: 'male', Hat: 'floppy', Robe: 'belted', 'Held item': 'book' });
   // the choice survives a reload
   await ann.page.reload();
+  await ann.page.getByRole('button', { name: 'My wizard' }).click();
   await ann.page.getByRole('button', { name: 'Appearance' }).click();
   const kept = await ann.page.locator('.look-picker [aria-live]').innerText();
   if (!kept.includes('female, mushroom hat, cloak robe, lantern')) errors.push(`look not kept after reload: ${kept}`);
   await ann.page.getByRole('button', { name: 'Done' }).click();
 
+  await ann.page.getByRole('button', { name: 'Play', exact: true }).click();
   await ann.page.getByRole('button', { name: 'Create match' }).click();
   await ann.page.getByText('Start match').waitFor();
-  await bo.page.getByRole('button', { name: /^Join/ }).first().click();
+  await bo.page.getByRole('button', { name: /^Join a game/ }).click();
+  await bo.page.locator('.matchlist').getByRole('button', { name: /^Join/ }).first().click();
   await bo.page.getByText('Waiting').first().waitFor().catch(() => {});
   // US4: Bo changes look in the waiting room (Randomise, then a fixed choice); Ann sees it within 2 s
   await bo.page.getByRole('button', { name: 'Change look' }).click();

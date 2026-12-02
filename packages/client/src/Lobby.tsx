@@ -1,15 +1,29 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import type { MatchSettings } from './net';
 import type { ReplaySource } from './Replay';
 import { defaultLook } from './wizardLook';
 import { formatList, lang, languages, setLocale, t } from './i18n';
+import { MenuShell } from './MenuShell';
+import { SettingsButton } from './SettingsButton';
+import { Button } from './ui';
+
+/** The app's links the main menu shows as gems (App.tsx owns the screens they open). */
+export interface MenuNav {
+  openLibrary: () => void;
+  openRules: () => void;
+  /** board view toggle, version and the like */
+  footer?: ReactNode;
+}
+
+type Section = 'play' | 'join' | 'wizard' | 'replays';
 
 const LookPicker = lazy(() => import('./LookPicker'));
 
 export const SCHOOLS = ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'];
 
-export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src: ReplaySource) => void }) {
+export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?: (src: ReplaySource) => void; nav?: MenuNav }) {
+  const [section, setSection] = useState<Section>('play');
   const [fileError, setFileError] = useState<string | null>(null);
   const finished = st.lobby.filter((m) => m.status === 'finished');
   const openFile = async (file: File | undefined) => {
@@ -31,8 +45,45 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
   const open = st.lobby.filter((m) => m.status === 'lobby');
   const playing = st.lobby.filter((m) => m.status === 'playing');
 
+  const resume = playing.find((m) => m.seats.some((x) => x.guestId === st.guestId));
+  const gem = (id: Section, label: string) => (
+    <Button key={id} pressed={section === id} aria-controls="menu-sheet" onClick={() => setSection(id)}>
+      {label}
+    </Button>
+  );
+  const buttons = (
+    <>
+      {gem('play', t('lobby.menu.play'))}
+      {gem('join', open.length + playing.length ? t('lobby.menu.joinN', { n: open.length + playing.length }) : t('lobby.menu.join'))}
+      {gem('wizard', t('lobby.menu.wizard'))}
+      {gem('replays', t('lobby.replays.title'))}
+      {nav && (
+        <Button className="library-link" onClick={nav.openLibrary}>
+          {t('app.library')}
+        </Button>
+      )}
+      {nav && (
+        <Button className="rules-link" onClick={nav.openRules}>
+          {t('rules.link')}
+        </Button>
+      )}
+      <SettingsButton gem />
+      <Button disabled={!resume} onClick={() => resume && api.join(resume.id)}>
+        {resume ? t('lobby.menu.resume') : t('lobby.menu.resumeNone')}
+      </Button>
+    </>
+  );
+
   return (
-    <main className="lobby">
+    <MenuShell
+      label={t('lobby.menu.label')}
+      greeting={st.connected ? t('lobby.menu.greeting', { name: st.name }) : t('app.reconnecting')}
+      buttons={buttons}
+      footer={nav?.footer}
+      sheetLabel={t(`lobby.menu.${section}`)}
+    >
+      <div id="menu-sheet">
+      {section === 'wizard' && (
       <section className="panel">
         <h2>{t('lobby.wizard.title')}</h2>
         <form
@@ -76,7 +127,9 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
           </Suspense>
         )}
       </section>
+      )}
 
+      {section === 'play' && (
       <section className="panel">
         <h2>{t('lobby.create.title')}</h2>
         <form
@@ -115,13 +168,15 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
             </select>
           </label>
           <div className="span2 row end">
-            <button type="submit" className="primary">
+            <Button type="submit" className="primary">
               {t('lobby.create.submit')}
-            </button>
+            </Button>
           </div>
         </form>
       </section>
+      )}
 
+      {section === 'join' && (
       <section className="panel span-all">
         <h2>{t('lobby.open.title')}</h2>
         {open.length === 0 && <p className="muted">{t('lobby.open.none')}</p>}
@@ -155,7 +210,9 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
           </>
         )}
       </section>
+      )}
 
+      {section === 'replays' && (
       <section className="panel span-all">
         <h2>{t('lobby.replays.title')}</h2>
         {finished.length > 0 ? (
@@ -182,6 +239,8 @@ export function Lobby({ st, api, onReplay }: { st: St; api: Api; onReplay?: (src
         </label>
         {fileError && <p className="small error-text">{fileError}</p>}
       </section>
-    </main>
+      )}
+      </div>
+    </MenuShell>
   );
 }

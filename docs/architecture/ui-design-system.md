@@ -67,6 +67,14 @@ layouts for narrow (≤ 1000 px), phone (≤ 600 px), landscape phone (height �
 logical properties (start/end) throughout. A `.tutorial-slot` is reserved for the tutorial guide
 ([tutorial.md](tutorial.md)).
 
+### The menu screens
+
+`MenuShell.tsx` with `menuScreen.css` (phase 3, `wiz-war-830.7.5.6.2`): the main menu (`Lobby.tsx`) and the waiting
+room are a tall panel to one side (the replaceable `Title`, a greeting, gem buttons, the board-view toggle and
+version at its foot) and the painted scene filling the rest, where the chosen section (Play, Join a game, My wizard,
+Replays; the match setup in the waiting room) opens in a glass sheet. Library, Rules and Settings are gems too, so
+these screens have no top bar. Below 800 px the panel sits above the sheet with the gems in two columns.
+
 ### The 2D board camera
 
 `Board2DView.tsx` (`wiz-war-830.7.5.5.1`): the 2D board fills the board area and pans and zooms through the svg
@@ -101,7 +109,7 @@ stateDiagram-v2
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).
-- `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB and UI fonts ≤ 60 KB gzipped
+- `tools/check-bundle.mjs`: first-screen styles ≤ 12 KB (the painted main menu and the shared components) and UI fonts ≤ 60 KB gzipped
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
 - e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
   for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,

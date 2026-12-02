@@ -30,6 +30,8 @@
   overflow: hidden;
   background: var(--ui-img-bg-game) center / cover;
   color: var(--ui-ink);
+  /* light form controls on parchment */
+  color-scheme: light;
   /* the whole screen is the stage: no page scroll on phones */
   overscroll-behavior: none;
 }

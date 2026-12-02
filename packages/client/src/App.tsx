@@ -69,20 +69,8 @@ export function App() {
   const inGame = !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
-  const controls = (
-    <>
-        <h1>Wiz-War</h1>
-        <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
-        {!(st.match && st.match.status === 'playing') && (
-          <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
-            {t('app.library')}
-          </button>
-        )}
-        <button className={`chip rules-link ${rules ? 'on' : ''}`} aria-pressed={rules} onClick={() => openRules(!rules)}>
-          {t('rules.link')}
-        </button>
-        <SettingsButton />
-        <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
+  const viewToggle = (
+      <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
           {(['2d', '3d'] as const).map((m) => (
             <button
               key={m}
@@ -96,14 +84,43 @@ export function App() {
             </button>
           ))}
         </div>
+  );
+  const version = (
         <span className="version muted small" title={t('app.versionTitle')}>
           v{CLIENT_VERSION}
           {st.serverVersion && st.serverVersion !== CLIENT_VERSION && t('app.serverVersion', { version: st.serverVersion })}
         </span>
+  );
+  const controls = (
+    <>
+        <h1>Wiz-War</h1>
+        <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
+        {!(st.match && st.match.status === 'playing') && (
+          <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
+            {t('app.library')}
+          </button>
+        )}
+        <button className={`chip rules-link ${rules ? 'on' : ''}`} aria-pressed={rules} onClick={() => openRules(!rules)}>
+          {t('rules.link')}
+        </button>
+        <SettingsButton />
+        {viewToggle}
+        {version}
     </>
   );
   let body;
+  // the game and the menu screens carry these controls themselves (the Menu panel, the main menu's gems)
   let gameScreen = false;
+  const menuNav = {
+    openLibrary: () => openLibrary(true),
+    openRules: () => openRules(true),
+    footer: (
+      <>
+        {viewToggle}
+        {version}
+      </>
+    ),
+  };
   // during a match the rules open over the game, which keeps running underneath
   if (rules && !playing) body = rulesScreen;
   else if (library)
@@ -118,8 +135,13 @@ export function App() {
     gameScreen = true;
     body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} controls={controls} />;
   }
-  else if (st.match) body = <WaitingRoom st={st} api={api} />;
-  else body = <Lobby st={st} api={api} onReplay={setReplay} />;
+  else if (st.match) {
+    gameScreen = true;
+    body = <WaitingRoom st={st} api={api} nav={menuNav} />;
+  } else {
+    gameScreen = true;
+    body = <Lobby st={st} api={api} onReplay={setReplay} nav={menuNav} />;
+  }
   return (
     <div className="app">
       {!gameScreen && <header className="topbar">{controls}</header>}

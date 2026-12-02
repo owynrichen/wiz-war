@@ -106,6 +106,21 @@ export function Board2DView({
   const anim = useRef<number | null>(null);
   const [announce, setAnnounce] = useState('');
 
+  // Moves (drags, glides) write the svg's viewBox directly, without re-rendering the board each frame; React state
+  // catches up when the move settles.
+  const commit = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draw = useCallback(
+    (c: Cam2D, settle: boolean) => {
+      camRef.current = c;
+      const svg = wrap.current?.querySelector('svg.board');
+      svg?.setAttribute('viewBox', `${c.cx - c.span / 2} ${c.cy - (c.span * aspect) / 2} ${c.span} ${c.span * aspect}`);
+      wrap.current?.setAttribute('data-cam', `${Math.round(c.cx)},${Math.round(c.cy)},${Math.round(c.span)}`);
+      if (commit.current) clearTimeout(commit.current);
+      if (settle) setCamState(c);
+      else commit.current = setTimeout(() => setCamState(camRef.current), 150);
+    },
+    [aspect],
+  );
   const setCam = useCallback(
     (next: Cam2D | ((c: Cam2D) => Cam2D), glide = false) => {
       const from = camRef.current;
@@ -114,24 +129,21 @@ export function Board2DView({
       const to = clampCam(raw, box, aspect);
       if (anim.current !== null) cancelAnimationFrame(anim.current);
       anim.current = null;
-      if (!glide || reduced || !from) {
-        camRef.current = to;
-        setCamState(to);
-        return;
-      }
+      if (!glide || reduced || !from) return draw(to, !from);
       const t0 = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / 320);
         const e = 1 - (1 - k) ** 3;
-        const c = { cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e, span: from.span + (to.span - from.span) * e };
-        camRef.current = c;
-        setCamState(c);
+        draw({ cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e, span: from.span + (to.span - from.span) * e }, k >= 1);
         anim.current = k < 1 ? requestAnimationFrame(step) : null;
       };
       anim.current = requestAnimationFrame(step);
     },
-    [box, aspect, reduced],
+    [box, aspect, reduced, draw],
   );
+  useEffect(() => () => {
+    if (commit.current) clearTimeout(commit.current);
+  }, []);
   useEffect(() => () => void (anim.current !== null && cancelAnimationFrame(anim.current)), []);
 
   useLayoutEffect(() => {
@@ -260,7 +272,8 @@ export function Board2DView({
     return () => window.removeEventListener('keydown', onKey);
   }, [setCam, zoom, reset]);
 
-  const c = cam ?? fillWidth(box, aspect, focus);
+  // between renders the latest view lives in camRef (drags and glides write the svg directly)
+  const c = camRef.current ?? cam ?? fillWidth(box, aspect, focus);
   const viewBox = `${c.cx - c.span / 2} ${c.cy - (c.span * aspect) / 2} ${c.span} ${c.span * aspect}`;
   const controls = (
     <div className="camera-bar camera-bar-2d" role="group" aria-label={t('camera.label')}>

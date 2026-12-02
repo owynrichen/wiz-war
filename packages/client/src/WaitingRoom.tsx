@@ -3,6 +3,10 @@ import type { Api, St } from './App';
 import { SCHOOLS } from './Lobby';
 import { describeLook } from './wizardLook';
 import { t } from './i18n';
+import type { MenuNav } from './Lobby';
+import { MenuShell } from './MenuShell';
+import { SettingsButton } from './SettingsButton';
+import { Button } from './ui';
 
 const LookPicker = lazy(() => import('./LookPicker'));
 
@@ -10,7 +14,7 @@ const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'pe
 
 const STYLES = ['casual', 'tactical', 'competitive'] as const;
 
-export function WaitingRoom({ st, api }: { st: St; api: Api }) {
+export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav }) {
   const m = st.match!;
   const host = m.hostId === st.guestId;
   const s = m.settings;
@@ -21,13 +25,29 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
   const mySeat = m.seats.findIndex((x) => x.kind === 'human' && x.guestId === st.guestId);
   useEffect(() => setPicked(s.schools ?? []), [s.schools?.join()]);
 
+  const buttons = (
+    <>
+      {host ? (
+        <Button className="primary" onClick={() => api.start(m.id)}>
+          {t('wait.start')}
+        </Button>
+      ) : (
+        <p className="menu-status" role="status">
+          {t('wait.waiting')}
+        </p>
+      )}
+      <Button onClick={api.leave}>{t('wait.leave')}</Button>
+      {nav && (
+        <Button className="rules-link" onClick={nav.openRules}>
+          {t('rules.link')}
+        </Button>
+      )}
+      <SettingsButton gem />
+    </>
+  );
   return (
-    <main className="lobby">
+    <MenuShell label={t('wait.menu')} greeting={<strong data-i18n-skip>{s.name}</strong>} buttons={buttons} footer={nav?.footer} sheetLabel={t('wait.seats')}>
       <section className="panel span-all">
-        <div className="row spread">
-          <h2>{s.name}</h2>
-          <button onClick={api.leave}>{t('wait.leave')}</button>
-        </div>
         <p className="muted small">
           {t('wait.invite')} <code className="selectable">{link}</code>
         </p>
@@ -170,16 +190,7 @@ export function WaitingRoom({ st, api }: { st: St; api: Api }) {
             </label>
           ))}
         </fieldset>
-        <div className="row end">
-          {host ? (
-            <button className="primary" onClick={() => api.start(m.id)}>
-              {t('wait.start')}
-            </button>
-          ) : (
-            <span className="muted">{t('wait.waiting')}</span>
-          )}
-        </div>
       </section>
-    </main>
+    </MenuShell>
   );
 }

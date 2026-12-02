@@ -573,5 +573,15 @@
   "camera2d.zoomIn": "Zoom in",
   "camera2d.zoomOut": "Zoom out",
   "camera2d.wholeBoard": "Whole board",
-  "camera2d.keys": "Drag to pan · scroll or pinch to zoom · Shift+arrows pan · +/− or R/F zoom · 0 reset"
+  "camera2d.keys": "Drag to pan · scroll or pinch to zoom · Shift+arrows pan · +/− or R/F zoom · 0 reset",
+  "lobby.menu.label": "Main menu",
+  "lobby.menu.greeting": "Welcome back, {name}",
+  "lobby.menu.play": "Play",
+  "lobby.menu.join": "Join a game",
+  "lobby.menu.joinN": "Join a game ({n})",
+  "lobby.menu.wizard": "My wizard",
+  "lobby.menu.replays": "Replays",
+  "lobby.menu.resume": "Resume",
+  "lobby.menu.resumeNone": "Resume (no game)",
+  "wait.menu": "Match setup"
 }
