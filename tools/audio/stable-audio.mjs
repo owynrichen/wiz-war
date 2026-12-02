@@ -1,9 +1,10 @@
 // Generates the Stable Audio candidates (tools/audio/sfx-sa.mjs) in ComfyUI, one job at a time, into
 // audio/raw/stable-audio/<id>/<seed>.flac on the share (with <seed>.json: the prompt and settings).
-// Usage: node tools/audio/stable-audio.mjs [id ...]   (skips candidates already on the share)
+// Usage: node tools/audio/stable-audio.mjs [--set natural|batch2] [id ...]   (skips candidates already on the share)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { NEGATIVE, SA, SEEDS, SETTINGS } from './sfx-sa.mjs';
+import { NEGATIVE as NEGATIVE2, SA2, SEEDS as SEEDS2 } from './sfx-batch2.mjs';
+import { NATURAL, NATURAL_NEGATIVE, NATURAL_SEEDS, NEGATIVE, SA, SEEDS, SETTINGS } from './sfx-sa.mjs';
 
 const root = new URL('../..', import.meta.url).pathname;
 const cfg = JSON.parse(readFileSync(join(root, 'tools/comfy/comfy.json'), 'utf8'));
@@ -26,7 +27,7 @@ async function idle() {
   }
 }
 
-async function generate(id, s, seed) {
+async function generate(id, s, seed, negative) {
   const dir = join(OUT, id);
   const file = join(dir, `${seed}.flac`);
   if (existsSync(file)) return;
@@ -34,7 +35,7 @@ async function generate(id, s, seed) {
   const wf = JSON.parse(readFileSync(join(root, W.file), 'utf8'));
   const n = W.nodes;
   wf[n.prompt].inputs.text = s.prompt;
-  wf[n.negative].inputs.text = NEGATIVE;
+  wf[n.negative].inputs.text = negative;
   wf[n.conditioning].inputs.seconds_total = s.seconds;
   wf[n.length].inputs.seconds = s.seconds;
   Object.assign(wf[n.seed].inputs, { seed, steps: SETTINGS.steps, cfg: SETTINGS.cfg, sampler_name: SETTINGS.sampler, scheduler: SETTINGS.scheduler });
@@ -54,14 +55,19 @@ async function generate(id, s, seed) {
   writeFileSync(file, Buffer.from(await (await api(`/view?${q}`)).arrayBuffer()));
   writeFileSync(
     join(dir, `${seed}.json`),
-    `${JSON.stringify({ id, seed, prompt: s.prompt, negative: NEGATIVE, seconds: s.seconds, ...SETTINGS, model: 'stable-audio-open-1.0.safetensors' }, null, 2)}\n`,
+    `${JSON.stringify({ id, seed, prompt: s.prompt, negative, seconds: s.seconds, ...SETTINGS, model: 'stable-audio-open-1.0.safetensors' }, null, 2)}\n`,
   );
   console.log(`${id}/${seed}: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   await sleep(2000); // a breather for the GPU between jobs
 }
 
-const only = process.argv.slice(2);
-for (const [id, s] of Object.entries(SA)) {
-  if (only.length && !only.includes(id)) continue;
-  for (const seed of SEEDS) await generate(id, s, seed);
+const argv = process.argv.slice(2);
+const setAt = argv.indexOf('--set');
+const set = setAt >= 0 ? argv.splice(setAt, 2)[1] : 'batch1';
+const SETS = { batch1: [SA, SEEDS, NEGATIVE], natural: [NATURAL, NATURAL_SEEDS, NATURAL_NEGATIVE], batch2: [SA2, SEEDS2, NEGATIVE2] };
+if (!SETS[set]) throw new Error(`unknown set ${set} (${Object.keys(SETS).join(', ')})`);
+const [defs, seeds, negative] = SETS[set];
+for (const [id, s] of Object.entries(defs)) {
+  if (argv.length && !argv.includes(id)) continue;
+  for (const seed of seeds) await generate(id, s, seed, negative);
 }

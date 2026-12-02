@@ -67,6 +67,21 @@ clicks, cards, dice, footsteps, doors) stay Kenney CC0.
    1.2 s from the middle and crossfade the end into the start), and `node tools/audio-process.mjs sa-review` writes
    `review/audio/batch1-sa/index.html` on the share: every candidate beside the batch-1 version.
 
+### Natural pass (wiz-war-nzy.8)
+
+Owyn found the Fireball, water and lightning sounds (whoosh, travel loop, impact) "too computery". `NATURAL` in
+`tools/audio/sfx-sa.mjs` prompts them as recorded foley and field recordings (a torch swung through the air, a
+campfire, a wave crash, a real thunder crack, static discharge) with a strong negative prompt (synth, electronic,
+sci-fi, laser, 8-bit, digital, video game), on their own seeds (4404, 5505, 6606) beside batch 1's:
+`node tools/audio/stable-audio.mjs --set natural`, `node tools/audio/sa-pick.mjs natural` (updates just those
+PICKS), `node tools/audio-process.mjs build`, and `node tools/audio-process.mjs natural-review` for
+`review/audio/natural/index.html` (each candidate beside the sound it replaces). CC0 field recordings were not
+layered: Kenney has none, Freesound needs a login, and the Sonniss GDC bundles are tens of GB of royalty-free (not
+CC0) audio, so they are left for a later pass if the generated ones aren't natural enough.
+
+`build` now always re-mixes from the current recipes and picks first (a stale mix from an earlier `raw` had kept the
+dropped Stable Audio death).
+
 ## Music (wiz-war-nzy.3)
 
 - **Generation:** MusicGen (`facebook/musicgen-stereo-medium`, CC-BY-NC 4.0; fine for a game that is never

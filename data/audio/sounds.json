@@ -40,7 +40,7 @@
     },
     "sfx-magic": {
       "bus": "sfx",
-      "licence": "CC0 1.0: procedural (tools/audio/sfx-batch1.mjs); Stable Audio Open 1.0 (Stability AI Community License): cast-alchemy (seed 1101), cast-conjuring (seed 1101), cast-elemental (seed 1101), cast-mentalism (seed 3303), cast-mutation (seed 1101), cast-thaumaturgy (seed 1101), cast-cantrip (seed 1101), fire-whoosh (seed 1101), fire-loop (seed 1101), fire-impact (seed 1101), lightning-whoosh (seed 1101), lightning-impact (seed 1101), water-whoosh (seed 2202), water-loop (seed 1101), water-impact (seed 3303); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-alchemy (seed 1101), cast-conjuring (seed 1101), cast-elemental (seed 1101), cast-mentalism (seed 3303), cast-mutation (seed 1101), cast-thaumaturgy (seed 1101), cast-cantrip (seed 1101), fire-whoosh (seed 5505), fire-loop (seed 4404), fire-impact (seed 6606), lightning-whoosh (seed 4404), lightning-loop (seed 5505), lightning-impact (seed 5505), water-whoosh (seed 4404), water-loop (seed 6606), water-impact (seed 4404); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
       "source": "Stable Audio Open 1.0 (Stability AI Community License)",
       "files": {
         "webm": "assets/audio/sfx-magic.webm",

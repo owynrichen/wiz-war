@@ -43,11 +43,49 @@ export const SA = {
   'wall-thud': { prompt: `heavy stone block thud, a wall slamming down on a stone floor with dust and rubble, ${STYLE}`, seconds: 2, expect: 'start' },
 };
 
+// Natural pass (wiz-war-nzy.8): Owyn found the Fireball, water and lightning sounds "too computery", so these are
+// prompted as recorded foley and field recordings, with a strong negative against anything synthetic. Their own seeds
+// keep them apart from batch 1 in audio/raw/stable-audio/<id>/; a pick from NATURAL_SEEDS uses the NATURAL prompt.
+const FOLEY = 'real foley field recording, natural organic acoustic sound, close microphone, high quality, isolated, no music';
+export const NATURAL_NEGATIVE = 'synth, synthesizer, electronic, sci-fi, laser, 8-bit, chiptune, digital, video game, beeps, bleeps, cartoon, music, speech, voice, low quality, distortion, clipping';
+export const NATURAL_SEEDS = [4404, 5505, 6606];
+export const NATURAL = {
+  'fire-whoosh': { prompt: `a burning torch swung fast through the air, whoosh of fire, ${FOLEY}`, seconds: 1.5, expect: 'start' },
+  'fire-loop': { prompt: `campfire roaring and crackling, burning wood, steady fire, ${FOLEY}`, seconds: 3, expect: 'start', loop: true },
+  'fire-impact': { prompt: `big fire burst igniting with a roar, flames flaring up and burning wood crackling, ${FOLEY}`, seconds: 2.5, expect: 'start' },
+  'water-whoosh': { prompt: `a bucket of water thrown through the air, splashing swoosh, ${FOLEY}`, seconds: 1.5, expect: 'start' },
+  'water-loop': { prompt: `water pouring and splashing from a jug, steady stream of water, ${FOLEY}`, seconds: 3, expect: 'start', loop: true },
+  'water-impact': { prompt: `a wave crashing on rocks, big water splash and spray, ${FOLEY}`, seconds: 2, expect: 'start' },
+  'lightning-whoosh': { prompt: `crackling static electricity discharge, sparks snapping, ${FOLEY}`, seconds: 1.5, expect: 'start' },
+  'lightning-loop': { prompt: `continuous crackling static discharge, sparks and buzzing arcs of a real tesla coil, ${FOLEY}`, seconds: 3, expect: 'start', loop: true },
+  'lightning-impact': { prompt: `a real close thunder crack followed by a rolling rumble of thunder, thunderstorm, ${FOLEY}`, seconds: 2.5, expect: 'start' },
+};
+/** The batch-1 picks the natural pass replaces, for the review page (review/audio/natural). */
+export const BEFORE_NATURAL = {
+  'fire-whoosh': 1101,
+  'fire-loop': 1101,
+  'fire-impact': 1101,
+  'lightning-whoosh': 1101,
+  'lightning-loop': null,
+  'lightning-impact': 1101,
+  'water-whoosh': 2202,
+  'water-loop': 1101,
+  'water-impact': 3303,
+};
+
+/** The prompt, negative and settings a candidate was made with (by its seed's set). */
+export function promptFor(id, seed) {
+  const natural = NATURAL_SEEDS.includes(seed) && NATURAL[id];
+  return natural ? { ...NATURAL[id], negative: NATURAL_NEGATIVE, set: 'natural' } : { ...SA[id], negative: NEGATIVE, set: 'batch1' };
+}
+
 /**
  * The default picks: the seed used in the game for each sound (null keeps the batch-1 recipe). Filled in by
  * tools/audio/sa-pick.mjs; edit by hand to override after listening. wall-thud's pick replaces both variations
  * (the best two seeds, in order).
  */
+// fire-impact 6606 by hand (wiz-war-nzy.8): every natural candidate clips briefly, which sa-pick rejects; 6606 has the
+// impact's shape (peak at once) and the crackle masks the clipping. Re-running `sa-pick natural` would drop it.
 export const PICKS = {
   'cast-alchemy': 1101,
   'cast-conjuring': 1101,
@@ -58,17 +96,18 @@ export const PICKS = {
   'cast-cantrip': 1101,
   heal: 2202,
   stun: 1101,
-  'fire-whoosh': 1101,
-  'fire-loop': 1101,
-  'fire-impact': 1101,
-  'lightning-whoosh': 1101,
-  'lightning-impact': 1101,
-  'water-whoosh': 2202,
-  'water-loop': 1101,
-  'water-impact': 3303,
+  'fire-whoosh': 5505,
+  'fire-loop': 4404,
+  'fire-impact': 6606,
+  'lightning-whoosh': 4404,
+  'lightning-impact': 5505,
+  'water-whoosh': 4404,
+  'water-loop': 6606,
+  'water-impact': 4404,
   'turn-start': 1101,
   'ui-toast': 1101,
   win: 2202,
   lose: 1101,
   'wall-thud': [1101, 2202],
+  'lightning-loop': 5505,
 };

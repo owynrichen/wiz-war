@@ -3,7 +3,7 @@
 //
 //   node tools/audio-process.mjs fetch    download the Kenney CC0 packs into raw/kenney/ on the share
 //   node tools/audio-process.mjs raw      mix each sprite's layers (Kenney files, procedural sources) into raw/mix/
-//   node tools/audio-process.mjs build    master (trim, fades, room reverb, loudness, true-peak limit, mono/stereo),
+//   node tools/audio-process.mjs build    mix (as raw), master (trim, fades, room reverb, loudness, true-peak limit, mono/stereo),
 //                                         pack each sheet, encode Opus .webm + AAC .m4a, write the offsets JSON and
 //                                         data/audio/sounds.json
 //   node tools/audio-process.mjs review   a listening page on the share: review/audio/batch1/index.html
@@ -17,7 +17,8 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { KENNEY, SHEETS as BATCH1 } from './audio/sfx-batch1.mjs';
-import { LICENCE as SA_LICENCE, MODEL as SA_MODEL, PICKS, SA, SEEDS as SA_SEEDS, SETTINGS as SA_SETTINGS } from './audio/sfx-sa.mjs';
+import { PICKS2, READY as BATCH2, SA2, saSprite, SEEDS as SEEDS2, SHEETS2 } from './audio/sfx-batch2.mjs';
+import { BEFORE_NATURAL, LICENCE as SA_LICENCE, MODEL as SA_MODEL, NATURAL, NATURAL_SEEDS, PICKS, promptFor, SA, SEEDS as SA_SEEDS, SETTINGS as SA_SETTINGS } from './audio/sfx-sa.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
@@ -101,6 +102,7 @@ const SHEETS = Object.fromEntries(
       ),
     },
   ]),
+  ...(BATCH2 ? Object.entries(SHEETS2) : []),
 );
 const saFile = (id, seed) => join(RAW, 'stable-audio', id, `${seed}.flac`);
 
@@ -237,6 +239,8 @@ function master(id, r, channels, mixDir = join(RAW, 'mix')) {
 }
 
 function build() {
+  // always mix from the current recipes and picks (a stale mix from an earlier `raw` once kept a dropped pick)
+  makeRaw();
   rmSync(TMP, { recursive: true, force: true });
   mkdirSync(TMP, { recursive: true });
   mkdirSync(OUT, { recursive: true });
@@ -363,6 +367,101 @@ function saReview() {
   console.log(`review page: ${join(OUTD, 'index.html')}`);
 }
 
+// --- natural-review: the natural pass (wiz-war-nzy.8) beside the picks it replaces -------------------------------
+function naturalReview() {
+  const OUTD = join(SHARE, 'review/audio/natural');
+  const mixDir = join(TMP, 'natural-mix');
+  mkdirSync(mixDir, { recursive: true });
+  mkdirSync(OUTD, { recursive: true });
+  const scoresFile = join(RAW, 'stable-audio/scores-natural.json');
+  const scores = existsSync(scoresFile) ? JSON.parse(readFileSync(scoresFile, 'utf8')) : {};
+  const enc = (name, wav) => ff(['-i', wav, '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', join(OUTD, `${name}.m4a`)]);
+  const rows = [];
+  for (const [id, n] of Object.entries(NATURAL)) {
+    const [def, base] = Object.values(BATCH1).map((d) => [d, d.sprites[id]]).find(([, r]) => r) ?? [];
+    if (!base) continue;
+    const before = BEFORE_NATURAL[id];
+    const old = before ? saRecipe(id, before, base) : base;
+    mix(`before-${id}`, old, mixDir);
+    enc(`before-${id}`, master(`before-${id}`, old, def.channels, mixDir));
+    const cells = [`<td><b>before</b> (${before ? `Stable Audio seed ${before}` : 'batch 1'})<br><audio controls preload="none" src="before-${id}.m4a"></audio></td>`];
+    for (const seed of NATURAL_SEEDS) {
+      if (!existsSync(saFile(id, seed))) continue;
+      const r = saRecipe(id, seed, base);
+      mix(`${id}-${seed}`, r, mixDir);
+      enc(`${id}-${seed}`, master(`${id}-${seed}`, r, def.channels, mixDir));
+      const sc = scores[id]?.find((x) => x.seed === seed);
+      const picked = PICKS[id] === seed;
+      cells.push(
+        `<td class="${picked ? 'pick' : ''}"><b>seed ${seed}</b>${picked ? ' ★ default' : ''}<br><audio controls preload="none" src="${id}-${seed}.m4a"></audio><br><small>${sc ? `score ${sc.score}${sc.why.length ? `: ${sc.why.join(', ')}` : ''}` : ''}</small></td>`,
+      );
+    }
+    rows.push(`<tr><th>${id}${n.loop ? '<br><small>loop (plays repeated in game)</small>' : ''}<br><small>${n.prompt}</small></th>${cells.join('')}</tr>`);
+  }
+  const neg = promptFor('fire-whoosh', NATURAL_SEEDS[0]).negative;
+  writeFileSync(
+    join(OUTD, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Wiz-War sound effects: natural pass</title>
+<style>body{font:14px system-ui;background:#1b1410;color:#eadbc0;margin:2em}td,th{padding:6px 10px;vertical-align:top;text-align:start}th{max-width:24em;font-weight:normal}th small,small{color:#a08f74}.pick{background:#2c2216;outline:1px solid #b08a3e}</style>
+<h1>Fireball, water and lightning: natural pass (wiz-war-nzy.8)</h1>
+<p>${SA_MODEL} prompted as recorded foley and field recordings; negative prompt: <i>${neg}</i>. ${SA_SETTINGS.steps} steps, cfg ${SA_SETTINGS.cfg}.
+"before" is the sound in the game until now. ★ marks the new default (objective checks, tools/audio/sa-pick.mjs natural); to choose another seed (or put
+"before" back) edit PICKS in tools/audio/sfx-sa.mjs and run <code>node tools/audio-process.mjs build</code>. All mastered the same way as the game's sheets.</p>
+<table>${rows.join('\n')}</table>`,
+  );
+  console.log(`review page: ${join(OUTD, 'index.html')}`);
+}
+
+// --- batch2-review: every batch-2 sound (wiz-war-nzy.6), Stable Audio candidates side by side --------------------
+function batch2Review() {
+  const OUTD = join(SHARE, 'review/audio/batch2');
+  const mixDir = join(TMP, 'batch2-mix');
+  mkdirSync(mixDir, { recursive: true });
+  mkdirSync(OUTD, { recursive: true });
+  const scoresFile = join(RAW, 'stable-audio/scores-batch2.json');
+  const scores = existsSync(scoresFile) ? JSON.parse(readFileSync(scoresFile, 'utf8')) : {};
+  const enc = (name, wav) => ff(['-i', wav, '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', join(OUTD, `${name}.m4a`)]);
+  const out = [];
+  for (const [sheet, def] of Object.entries(SHEETS2)) {
+    out.push(`<h2>${sheet} <small>(${def.bus} bus, ${def.channels === 1 ? 'mono, positional' : 'stereo'})</small></h2><table>`);
+    for (const [id, r] of Object.entries(def.sprites)) {
+      const cells = [];
+      if (SA2[id]) {
+        for (const seed of SEEDS2) {
+          if (!existsSync(saFile(id, seed))) continue;
+          const rr = saSprite(id, seed, r.lufs);
+          const name = `${id}-${seed}`;
+          mix(name, rr, mixDir);
+          enc(name, master(name, rr, def.channels, mixDir));
+          const sc = scores[id]?.find((x) => x.seed === seed);
+          const picked = (PICKS2[id] ?? SEEDS2[0]) === seed;
+          cells.push(
+            `<td class="${picked ? 'pick' : ''}"><b>seed ${seed}</b>${picked ? ' ★ default' : ''}<br><audio controls ${rr.loop ? 'loop ' : ''}preload="none" src="${name}.m4a"></audio><br><small>${sc ? `score ${sc.score}${sc.why.length ? `: ${sc.why.join(', ')}` : ''}` : ''}</small></td>`,
+          );
+        }
+      } else {
+        mix(id, r, mixDir);
+        enc(id, master(id, r, def.channels, mixDir));
+        cells.push(`<td class="pick"><b>Kenney CC0</b><br><audio controls preload="none" src="${id}.m4a"></audio><br><small>${r.layers.map((l) => l.k).join(' + ')}</small></td>`);
+      }
+      out.push(`<tr><th>${id}${r.loop ? '<br><small>loop</small>' : ''}${SA2[id] ? `<br><small>${SA2[id].prompt}</small>` : ''}</th>${cells.join('')}</tr>`);
+    }
+    out.push('</table>');
+  }
+  writeFileSync(
+    join(OUTD, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Wiz-War sound effects, batch 2</title>
+<style>body{font:14px system-ui;background:#1b1410;color:#eadbc0;margin:2em}td,th{padding:6px 10px;vertical-align:top;text-align:start}th{max-width:24em;font-weight:normal}th small,small{color:#a08f74}.pick{background:#2c2216;outline:1px solid #b08a3e}h2{margin-top:1.5em}</style>
+<h1>Sound effects batch 2 (wiz-war-nzy.6)</h1>
+<p>Shields, counters, traps, treasure, items, walls, doors, portals, transform, teleport, swap, the punch, the energy boost, the other spell effects, and the
+lasting effects' loops (ambience bus). ${SA_MODEL} prompted as recorded foley (three seeds each; ★ = default from the objective checks) and Kenney CC0 for
+the mundane sounds; all mastered as in the game. To choose another seed, edit <code>tools/audio/sfx-batch2-picks.json</code> and run
+<code>node tools/audio-process.mjs build</code>. In the game: the Library's Sounds section and its spell-effect panels.</p>
+${out.join('\n')}`,
+  );
+  console.log(`review page: ${join(OUTD, 'index.html')}`);
+}
+
 const step = process.argv[2];
 mkdirSync(TMP, { recursive: true });
 if (step === 'fetch') fetchKenney();
@@ -370,8 +469,9 @@ else if (step === 'raw') makeRaw();
 else if (step === 'build') build();
 else if (step === 'review') review();
 else if (step === 'sa-review') saReview();
+else if (step === 'natural-review') naturalReview();
+else if (step === 'batch2-review') batch2Review();
 else {
-  makeRaw();
   build();
   review();
 }

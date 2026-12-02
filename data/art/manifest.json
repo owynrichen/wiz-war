@@ -4663,7 +4663,7 @@
         "checklist": "docs/architecture/audio.md",
         "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
       },
-      "rev": "b5a03395ae"
+      "rev": "9f87ef0dbe"
     },
     {
       "id": "sfx-magic",
@@ -4672,14 +4672,9 @@
       "audio": "assets/audio/sfx-magic.webm",
       "source": "original",
       "licence": "CC0 1.0: Kenney sci-fi-sounds (https://kenney.nl/assets/sci-fi-sounds); Kenney impact-sounds (https://kenney.nl/assets/impact-sounds); procedural (tools/audio/sfx-batch1.mjs)",
-      "status": "approved",
-      "approval": {
-        "by": "Owyn Richen",
-        "date": "2026-12-01",
-        "checklist": "docs/architecture/audio.md",
-        "notes": "Sound effects batch 1 with Stable Audio picks; death from batch 1; fireball/water/lightning to be redone more natural in a later pass"
-      },
-      "rev": "66eb11ebad"
+      "status": "in-review",
+      "approval": null,
+      "rev": "ab1f521614"
     },
     {
       "id": "sfx-stingers",

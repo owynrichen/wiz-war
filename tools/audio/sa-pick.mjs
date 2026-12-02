@@ -6,12 +6,13 @@
 //    should begin early and peak late (its loudest window in the back half of its sound);
 //  - envelope: the sound should end (fall 40 dB below its peak) well before the padded length, not trail on;
 //  - loops: steady level through the middle (low spread of the window levels).
-// Usage: node tools/audio/sa-pick.mjs
+// Usage: node tools/audio/sa-pick.mjs [natural|batch2]   (natural: update just those picks; batch2: tools/audio/sfx-batch2-picks.json)
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { SA, SEEDS } from './sfx-sa.mjs';
+import { SA2, SEEDS as SEEDS2 } from './sfx-batch2.mjs';
+import { NATURAL, NATURAL_SEEDS, PICKS, SA, SEEDS } from './sfx-sa.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
@@ -81,10 +82,14 @@ export function measure(x, s) {
   return { clipped, peak: +peak.toFixed(1), peakAt, onset, endAt, spread: +spread.toFixed(1), score: +score.toFixed(1), why };
 }
 
+const mode = process.argv[2] ?? 'batch1';
+const natural = mode === 'natural';
+const batch2 = mode === 'batch2';
+const scoresFile = join(RAW, mode === 'batch1' ? 'scores.json' : `scores-${mode}.json`);
 const scores = {};
-const picks = {};
-for (const [id, s] of Object.entries(SA)) {
-  const c = SEEDS.filter((seed) => existsSync(join(RAW, id, `${seed}.flac`))).map((seed) => ({ seed, ...measure(decode(join(RAW, id, `${seed}.flac`)), s) }));
+const picks = natural ? { ...PICKS } : {};
+for (const [id, s] of Object.entries(natural ? NATURAL : batch2 ? SA2 : SA)) {
+  const c = (natural ? NATURAL_SEEDS : batch2 ? SEEDS2 : SEEDS).filter((seed) => existsSync(join(RAW, id, `${seed}.flac`))).map((seed) => ({ seed, ...measure(decode(join(RAW, id, `${seed}.flac`)), s) }));
   if (!c.length) continue;
   c.sort((a, b) => a.score - b.score);
   scores[id] = c;
@@ -92,7 +97,11 @@ for (const [id, s] of Object.entries(SA)) {
   picks[id] = id === 'wall-thud' ? c.slice(0, 2).map((x) => x.seed) : c[0].seed;
   console.log(`${id}: ${c.map((x) => `${x.seed} ${x.score}${x.why.length ? ` (${x.why.join(', ')})` : ''}`).join(' | ')}`);
 }
-writeFileSync(join(RAW, 'scores.json'), `${JSON.stringify(scores, null, 2)}\n`);
+writeFileSync(scoresFile, `${JSON.stringify(scores, null, 2)}\n`);
+if (batch2) {
+  writeFileSync(join(root, 'tools/audio/sfx-batch2-picks.json'), `${JSON.stringify(picks, null, 2)}\n`);
+  process.exit(0);
+}
 const f = join(root, 'tools/audio/sfx-sa.mjs');
 // (run prettier on sfx-sa.mjs afterwards)
 const src = readFileSync(f, 'utf8');
