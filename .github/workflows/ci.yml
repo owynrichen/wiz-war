@@ -243,6 +243,10 @@ jobs:
         if: matrix.suite == 'game'
         run: VIEW=3d TURNS=3 VIEWPORT=1024x700 BASE=http://localhost:3000 node packages/client/e2e/play.mjs
 
+      - name: 3D performance budgets (draw calls, triangles, texture memory, lights)
+        if: matrix.suite == 'game'
+        run: BUDGET=1 PROFILES=phone,desktop SECONDS=5 SETTLE=8000 BASE=http://localhost:3000 node packages/client/e2e/perf3d.mjs
+
       - name: Server log
         if: always()
         run: cat server.log

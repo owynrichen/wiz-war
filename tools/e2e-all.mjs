@@ -1,6 +1,6 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, pseudo, cards, telemetry)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, pseudo, cards, telemetry, perf3d)
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -20,6 +20,8 @@ const SUITES = {
   clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // the whole game in the test languages (pseudo, pseudo-rtl): no English left, nothing clipped, RTL mirrored
   pseudo: { env: { TURNS: '20' } },
+  // 3D budgets: draw calls, triangles, texture memory and lights on phone and desktop (wiz-war-8ew.47)
+  perf3d: { env: { BUDGET: '1', PROFILES: 'phone,desktop', SECONDS: '5', SETTLE: '8000' } },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
   cards: {},
   // client spans through the relay join the server's traces (starts its own server and fake OTLP collector)

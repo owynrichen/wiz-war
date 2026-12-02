@@ -1,19 +1,24 @@
 // 3D board frame-time profile (wiz-war-8ew.42): a 4-player AI match in 3D at phone, tablet and desktop sizes,
 // with the CPU throttled, reporting requestAnimationFrame deltas (median/p95) while idle on your turn and while
 // the AIs play (moves, hits, effects), plus draw calls, triangles and lights from renderer.info (?perf).
-// Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4  FOCUS=spotlight|vignette|off)
+// Also: load time and bytes, GPU memory (textures, an estimate in MB), shader compiles that cost a frame, and long frames.
+// Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4
+//   FOCUS=spotlight|vignette|off  BUDGET=1 (fail over budget)  GPU=1 (headed, real GPU)  PROGRAMS=1 (new shaders)
+//   LOAF=1 (long frames with their scripts)  TEXLIST=1 (every texture)  OUT=file.json)
 import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
 const SECONDS = Number(process.env.SECONDS ?? 10);
-const THROTTLE = Number(process.env.THROTTLE ?? 4);
+const THROTTLE = Number(process.env.THROTTLE ?? (process.env.GPU ? 1 : 4));
 const PROFILES = {
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 };
 const pick = (process.env.PROFILES ?? 'phone,tablet,desktop').split(',');
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+// GPU=1: a headed window on the real GPU (frame times are then the machine's own, unthrottled unless THROTTLE is set)
+const GPU = !!process.env.GPU;
+const browser = await chromium.launch(GPU ? { headless: false, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] } : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 
 const stats = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -26,6 +31,13 @@ async function sample(page, secs, act) {
     const w = window;
     w.__dt = [];
     w.__info = [];
+    w.__loaf = [];
+    w.__loafObs?.disconnect();
+    w.__loafObs = new PerformanceObserver((l) => {
+      for (const e of l.getEntries())
+        w.__loaf.push({ d: Math.round(e.duration), render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0), scripts: e.scripts.map((x) => `${x.invoker}|${x.sourceFunctionName}@${(x.sourceURL || '').split('/').pop()}:${x.sourceCharPosition} ${Math.round(x.duration)}`).slice(0, 4) });
+    });
+    try { w.__loafObs.observe({ type: 'long-animation-frame' }); } catch {}
     let last = performance.now();
     const tick = (now) => {
       w.__dt.push(now - last);
@@ -38,10 +50,65 @@ async function sample(page, secs, act) {
   });
   const end = Date.now() + secs * 1000;
   while (Date.now() < end) await (act ? act() : page.waitForTimeout(500));
-  const { dt, info } = await page.evaluate(() => (cancelAnimationFrame(window.__raf), { dt: window.__dt.slice(1), info: window.__info }));
+  const { dt, info, loaf } = await page.evaluate(() => (cancelAnimationFrame(window.__raf), { dt: window.__dt.slice(1), info: window.__info, loaf: window.__loaf }));
+  if (process.env.LOAF) for (const l of loaf.filter((x) => x.d > 60)) console.log('loaf', JSON.stringify(l));
   const max = (k) => Math.max(0, ...info.map((r) => r[k]));
   const med = (k) => stats(info.map((r) => r[k])).median;
-  return { ...stats(dt), calls: med(0), maxCalls: max(0), tris: med(1), lights: max(2), programs: max(3) };
+  // hitches: frames over 50 ms (shader compiles when a new material or effect first draws show up here)
+  // frames that built new shader programs
+  const compiles = info.filter((r, i) => i > 0 && r[3] > info[i - 1][3]).length;
+  return { ...stats(dt), compiles, max: +Math.max(0, ...dt).toFixed(1), hitches: dt.filter((d) => d > 50).length, calls: med(0), maxCalls: max(0), tris: med(1), lights: max(2), programs: max(3) };
+}
+
+// bytes fetched by kind (model, texture, script) and the total
+function loadInfo() {
+  const out = {};
+  for (const e of performance.getEntriesByType('resource')) {
+    const ext = /\.(\w+)(\?|$)/.exec(new URL(e.name).pathname)?.[1] ?? '';
+    const kind = ext === 'glb' ? 'model' : /^(png|webp|jpe?g|ktx2|avif)$/.test(ext) ? 'texture' : ext === 'js' ? 'script' : 'other';
+    out[kind] = (out[kind] ?? 0) + (e.encodedBodySize || e.transferSize || 0);
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [`${k}KB`, Math.round(v / 1024)]));
+}
+// GPU memory: renderer.info counts plus an estimate of texture bytes (RGBA8 with mips, or the compressed size)
+function memInfo() {
+  const w = window.__wizwar3d;
+  const seen = new Set();
+  const big = [];
+  let bytes = 0;
+  w.scene.traverse((o) => {
+    for (const m of [o.material].flat()) {
+      if (!m) continue;
+      for (const v of Object.values(m)) {
+        if (!v?.isTexture || seen.has(v)) continue;
+        seen.add(v);
+        const img = v.image ?? {};
+        const wd = img.width ?? 0;
+        const ht = img.height ?? 0;
+        if (v.isCompressedTexture) bytes += (v.mipmaps ?? []).reduce((a, mm) => a + (mm.data?.byteLength ?? 0), 0) || wd * ht;
+        else bytes += wd * ht * 4 * (v.generateMipmaps === false ? 1 : 1.33);
+        big.push([`${o.name || o.parent?.name || o.type}/${m.name}`, `${wd}x${ht}`, v.isCompressedTexture ? 'ktx2' : img.constructor?.name]);
+      }
+    }
+  });
+  const i = w.gl.info;
+  return { geometries: i.memory.geometries, textures: i.memory.textures, sceneTextures: seen.size, textureMB: +(bytes / 1048576).toFixed(1), programs: i.programs?.length ?? 0, ...(new URLSearchParams(location.search).has('texlist') ? { list: big } : {}) };
+}
+
+// Budgets per profile (wiz-war-8ew.47), checked with BUDGET=1 (CI runs phone and desktop). Phone and tablet start in low
+// quality (1024 px texture cap, no shadows), desktop in high. Frame times under software WebGL with the CPU throttled
+// swing with the machine's load, so they're reported, not budgeted (judge them on the real-GPU run, GPU=1); draw
+// calls, triangles, texture memory and lights are what the scene itself costs, and are budgeted. Measured: docs/architecture/rendering-3d.md.
+const BUDGETS = {
+  phone: { calls: 330, tris: 130000, textureMB: 140, lights: 14 },
+  tablet: { calls: 330, tris: 130000, textureMB: 140, lights: 14 },
+  desktop: { calls: 360, tris: 130000, textureMB: 360, lights: 14 },
+};
+const over = [];
+function check(name, r) {
+  const b = BUDGETS[name];
+  const got = { calls: Math.max(r.idle.calls, r.active.calls), tris: Math.max(r.idle.tris, r.active.tris), textureMB: r.mem.textureMB, lights: Math.max(r.idle.lights, r.active.lights) };
+  for (const k of Object.keys(b)) if (got[k] > b[k]) over.push(`${name}: ${k} ${got[k]} over the budget of ${b[k]}`);
 }
 
 const results = {};
@@ -49,15 +116,22 @@ for (const name of pick) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`${base}/?view=3d&debug3d&perf${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}`);
+  await page.goto(`${base}/?view=3d&debug3d&perf${process.env.TEXLIST ? '&texlist' : ''}${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}`);
   await page.getByLabel('Players').selectOption('4');
   await page.getByLabel('Fill empty seats with').selectOption('competitive');
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
+  const t0 = Date.now();
   await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');
   await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
+  const canvasMs = Date.now() - t0;
+  await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+  const readyMs = Date.now() - t0;
   await page.waitForTimeout(Number(process.env.SETTLE ?? 12000));
+  const load = { canvasMs, readyMs, ...(await page.evaluate(loadInfo)) };
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
   // idle: your turn, nothing happening but ambient animation (bobbing treasures, glow pulses, torches)
+  const progs = () => page.evaluate(() => window.__wizwar3d.gl.info.programs.map((p) => p.name + ':' + p.cacheKey.length));
+  const before = new Set(await progs());
   const idle = await sample(page, SECONDS);
   // effects: end turns and let the AIs move, fight and cast
   const play = async () => {
@@ -72,9 +146,26 @@ for (const name of pick) {
     await page.waitForTimeout(300);
   };
   const active = await sample(page, SECONDS * 2, play);
-  results[name] = { idle, active };
-  console.log(name, JSON.stringify({ idle, active }));
+  const mem = await page.evaluate(memInfo);
+  if (process.env.PROGRAMS) {
+    console.log('new programs', (await progs()).filter((p) => !before.has(p)));
+    const keys = await page.evaluate(() => window.__wizwar3d.gl.info.programs.map((p) => [p.name, p.cacheKey]));
+    const old = keys.filter(([n, k]) => before.has(n + ':' + k.length));
+    for (const [n, k] of keys.filter(([n, k]) => !before.has(n + ':' + k.length))) {
+      const sib = old.find(([m]) => m === n) ?? old[0];
+      const a = k.split(','), b = sib[1].split(',');
+      console.log('  ', n || '(unnamed)', 'vs', sib[0], a.map((x, i) => (x !== b[i] ? `${i}:${x}/${b[i]}` : '')).filter(Boolean).slice(0, 12).join(' '), '|', k.slice(0, 160));
+    }
+  }
+  results[name] = { load, mem, idle, active };
+  console.log(name, JSON.stringify(results[name]));
+  if (process.env.BUDGET) check(name, results[name]);
   await ctx.close();
 }
 await browser.close();
 if (process.env.OUT) (await import('node:fs')).writeFileSync(process.env.OUT, JSON.stringify(results, null, 2));
+if (over.length) {
+  console.error(`✗ 3D performance budgets:\n  ${over.join('\n  ')}`);
+  process.exit(1);
+}
+if (process.env.BUDGET) console.log('✓ 3D performance within budget');
