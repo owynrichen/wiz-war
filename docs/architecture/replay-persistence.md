@@ -1,5 +1,7 @@
 # Replay and persistence
 
+Last reviewed: 2026-12-02
+
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
 build on that. Nothing stores game state, only the **config (with seed) and the list of accepted actions**.
@@ -153,8 +155,13 @@ sequenceDiagram
 
 ## Tutorials
 
+The tutorial engine itself is described in [tutorial.md](tutorial.md).
+
 Tutorials (`TutorialRun` in `packages/engine/src/tutorial.ts`) run in the client and are never stored. They keep
 `actions` in the same `{ playerId, action }` shape, and a lesson that restarts drops the actions it undoes. So
 `tutorialConfig` plus `actions` replays the run, as long as no lesson `setup` step had to change the state. A lesson
 `setup` (for example, the advanced ambush making sure you hold both shields) edits state outside the action log. It
 leaves a run that arrives as planned unchanged.
+
+Not to be confused with the 3D board's *instant replays* of key moments during a match: those re-play effects
+from the current view in slow motion and use no stored data ([rendering-3d.md](rendering-3d.md#camera)).

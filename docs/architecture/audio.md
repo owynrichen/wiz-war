@@ -1,5 +1,7 @@
 # Audio engine (wiz-war-nzy.1)
 
+Last reviewed: 2026-12-02
+
 `packages/client/src/audio/`:
 
 - `index.ts` — the always-loaded facade (a few hundred bytes): `installAudio()` (main.tsx) waits for the first
@@ -16,12 +18,17 @@
 - `mixer.ts` — buses master, music, sfx, voice, ambience; gain = volume × not muted; music and ambience pass through a
   duck stage (`DUCK_LEVEL`).
 - `spatial.ts` — pan and gain from a board position relative to the camera (`listenerFromMatrix(camera.matrixWorld.elements)`).
-- `audioSettings.ts` — reads `audio.<bus>` (0..1) and `audio.<bus>Muted` from the settings store; defaults until it
-  is wired (`setSettingsSource`).
+- `audioSettings.ts` — reads `audio.<bus>` (0..1) and `audio.<bus>Muted` from the settings store
+  ([settings.md](settings.md)); defaults until `main.tsx` wires it (`setSettingsSource`).
 
 Reduced motion does not change audio.
 
 ## Assets
+
+The whole generation and processing pipeline, with the other asset kinds, is summarised in
+[asset-pipeline.md](asset-pipeline.md). Sequences for replay slow motion and music tension:
+[sequences.md](sequences.md#instant-replay-with-slow-motion-and-audio-time-scale),
+[sequences.md](sequences.md#music-tension).
 
 `data/audio/sounds.json` lists sprite sheets (`bus`, `files` by format, `offsets`) and music tracks. Files live in
 `assets/audio/`. Each has a manifest entry (`kind: 'audio'`, `audio`, `source`, `licence`, `status`, `approval`)

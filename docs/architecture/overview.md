@@ -1,5 +1,7 @@
 # Architecture overview
 
+Last reviewed: 2026-12-02
+
 ## System context
 
 ```mermaid
@@ -34,25 +36,35 @@ The art toolchain is build-time only: models, images and effects end up as files
 ```mermaid
 flowchart TB
   subgraph browser[Browser]
-    client[Web client<br/>React 18 SPA<br/>packages/client]
+    client["Web client<br/>React 18 SPA<br/>packages/client"]
     b2d[2D SVG board]
-    b3d[3D board<br/>react-three-fiber, lazy chunk]
+    b3d["3D board<br/>react-three-fiber, lazy chunk"]
+    settings["settings store<br/>localStorage"]
+    audioc["audio engine<br/>Web Audio, lazy after first gesture"]
+    tel["telemetry facade<br/>OTel SDK lazy chunk"]
     client --> b2d & b3d
+    client --> settings & audioc & tel
   end
-  subgraph node[Node server process<br/>packages/server]
-    http[HTTP: static files, /api/*]
+  subgraph node["Node server process<br/>packages/server"]
+    http["HTTP: static files, /api/*"]
     ws[WebSocket /ws]
+    relay["telemetry relay<br/>/api/telemetry/v1/*"]
     mgr[MatchManager]
     engine["@wizwar/engine"]
     ai["@wizwar/ai"]
     store[FileStore]
+    otel["OTel SDK<br/>logs, traces, metrics"]
     ws --> mgr --> engine
     mgr --> ai --> engine
     mgr --> store
   end
-  files[(DATA_DIR<br/>matches/*.json, guests.json)]
-  client -- JSON messages --> ws
-  client -- GET assets, client bundle, replay --> http
+  files[("DATA_DIR<br/>matches/*.json, guests.json")]
+  col["OTel Collector, Tempo,<br/>Prometheus, Grafana<br/>optional, --profile otel"]
+  client -- "JSON messages + traceparent" --> ws
+  client -- "GET assets, client bundle, replay" --> http
+  tel -- "OTLP/JSON" --> relay
+  relay --> col
+  otel --> col
   store --> files
 ```
 
@@ -61,7 +73,12 @@ flowchart TB
 - **AI** (`packages/ai`): picks actions by simulating legal actions with the engine and scoring the result.
 - **Server** (`packages/server`): one Node process, HTTP and WebSocket on the same port (`PORT`, default 3000).
   It is the only authority on game state.
-- **Client** (`packages/client`): Vite-built React app served from `packages/client/dist`.
+- **Client** (`packages/client`): Vite-built React app served from `packages/client/dist`, split into lazy chunks
+  (see [Bundles and lazy chunks](#bundles-and-lazy-chunks)). Player settings live in the browser
+  ([settings.md](settings.md)); sound in [audio.md](audio.md); the painted UI in
+  [ui-design-system.md](ui-design-system.md); the 3D board in [rendering-3d.md](rendering-3d.md).
+- **Telemetry**: the server and the browser emit OpenTelemetry logs, traces and metrics; browser data goes through
+  the server's relay to an optional collector stack ([observability.md](observability.md)).
 - **Store**: JSON files, written atomically (`packages/server/src/store.ts`). There is no database.
 
 ## Tech stack
@@ -90,8 +107,12 @@ flowchart LR
 ```
 
 Server settings come from environment variables: `PORT`, `DATA_DIR`, `PERSIST=0` (no store), `RETENTION_DAYS`,
-`AI_DELAY`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`, `APP_VERSION`. See
-[../deploy.md](../deploy.md).
+`AI_DELAY`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
+`MATCH_CREATES_PER_MINUTE`, `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP` ([auth.md](auth.md)), `APP_VERSION`, and the
+telemetry ones (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER`, `PROMETHEUS_METRICS`, `CLIENT_TELEMETRY`, see
+[observability.md](observability.md#pointing-it-at-a-collector)). `E2E_SCENARIO` is for tests only
+([ci.md](ci.md#no-win-servers-and-e2e_scenario)). The collector stack is an optional compose profile
+(`--profile otel`). See [../deploy.md](../deploy.md).
 
 ## Build and release
 
@@ -101,15 +122,30 @@ Server settings come from environment variables: `PORT`, `DATA_DIR`, `PERSIST=0`
   newer build is being served.
 - **Docker**: a two-stage `Dockerfile`; `assets/` is copied in an early layer so it stays cached; the version is
   set last.
-- **CI** (`.github/workflows/ci.yml`):
-
-```mermaid
-flowchart LR
-  push[push / PR] --> game[typecheck, build,<br/>bundle and model budgets]
-  push --> test[vitest, 2 shards] --> cov[coverage gate ≥ 90% lines<br/>engine, AI, server]
-  push --> docker[docker build + smoke test<br/>health, version, assets, compose config]
-  push --> e2e[e2e 2D: play, a11y, view toggle,<br/>Library, look]
-  push --> e2e3d[e2e 3D: camera, game]
-```
+- **CI** (`.github/workflows/ci.yml`): typecheck, build and budgets; unit tests in two shards with a coverage
+  gate; a Docker build and smoke test; 2D e2e (including telemetry) and two 3D e2e runners. Details in
+  [ci.md](ci.md).
 
 Deploying is manual: `DOMAIN=… ./deploy/deploy.sh` on the VM.
+
+## Bundles and lazy chunks
+
+The first screen (lobby) downloads as little as possible; everything else is a lazy chunk (`React.lazy` or a
+dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in two:
+
+| Chunk | Loaded when | Source |
+|---|---|---|
+| entry + `engine-core` (engine messages, card, board, art and look data, engine locales) | first screen | `main.tsx`, `App.tsx`, `Lobby.tsx` |
+| `engine` (rules) | a match, replay or Library opens | `packages/engine/src/*` |
+| `Game`, `WaitingRoom`, `Replay`, `Library`, `Rules`, `LookPicker`, `SettingsMenu`, `ui/Gallery` | the screen or dialog is opened | `App.tsx`, `Lobby.tsx`, `SettingsButton.tsx`, `main.tsx` |
+| `Board3D` (three.js, react-three-fiber, drei) | the 3D view is used and WebGL works | `Game.tsx` |
+| `Gltf`, `GltfInstances` | a real model exists (else stand-ins) | `Model3D.tsx` |
+| `topDown` | a top-down render is missing from the cache | `topDownCache.ts` |
+| audio `engine` | the first pointer, key or touch gesture | `audio/index.ts` |
+| `SoundPreview` visualisers | with the Library or gallery (shared chunk) | `audio/viz/` |
+| `telemetrySdk` | after `load`, when idle, only if not opted out | `telemetry.ts` |
+
+`tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
+downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
+first screen JS 150 KB, first-screen CSS 8 KB, `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
+visualisers 20 KB, telemetry SDK 50 KB, UI fonts 60 KB.

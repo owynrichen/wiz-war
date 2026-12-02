@@ -1,5 +1,7 @@
 # Threat model (STRIDE)
 
+Last reviewed: 2026-12-02
+
 Scope: the game server and client in production (Caddy → Node), the store, and the art supply chain. Mitigations
 cite the code and tests that cover them; open risks link beads issues. See also [../security.md](../security.md)
 and [auth.md](auth.md).
@@ -59,11 +61,13 @@ flowchart LR
 | D7 | Forced trace sampling via a client `traceparent` | B1 | The default `parentbased_*` samplers follow a sampled client parent, so one client can make its own messages traced; bounded by the message rate limit (D1). Set `OTEL_TRACES_SAMPLER=traceidratio` to ignore client sampling decisions | Accepted |
 | I7 | Server internals exposed via `/metrics` | B1 | Off unless `PROMETHEUS_METRICS=1`; then refused (404) for requests that came through the proxy (`X-Forwarded-For`/`Forwarded`) unless `PROMETHEUS_METRICS_TOKEN` is set and sent as a bearer token; metrics carry no guest ids or addresses | Mitigated (wiz-war-ydz) |
 | I6 | Personal data in logs | — | Tokens never logged; client reports scrubbed; security events carry `client.address` and guest ids only | Accepted: IP addresses are kept for abuse handling, retention set by the log destination. Spans carry `client.address` and the guest id on WebSocket message spans (never tokens or names); relayed browser telemetry is stripped of `client.*`, `user.*`, `enduser.*`, `session.*`, `user_agent.*`, header, host, geo and `wizwar.guest.*` attributes and anything named like a token, its strings are scrubbed of UUIDs, guest ids, e-mails and query strings, and GPC, DNT or `X-Wizwar-Telemetry: off` drop it entirely |
-| I8 | Browser telemetry leaking player data | B1, B6 | The browser half (`client/src/telemetry*.ts`) only loads its SDK when the player hasn't opted out (GPC, DNT, `localStorage['wizwar.telemetry'] = 'off'`): opted-out browsers download and send nothing. Before export, log bodies and string attributes are scrubbed with the relay's rules, at most 50 log records a page (3 of each), traces sampled (default 25%); no names, tokens, guest ids, user agents or query strings are set as attributes, `auth` messages get no interaction span, and the fetch instrumentation never traces the telemetry or error-report endpoints. The relay scrubs again (I6) | Mitigated (wiz-war-hml, wiz-war-ydz) |
+| I8 | Browser telemetry leaking player data | B1, B6 | The browser half (`client/src/telemetry*.ts`) only loads its SDK when the player hasn't opted out (GPC, DNT, or Settings → Privacy, `privacy.telemetry`): opted-out browsers download and send nothing. Before export, log bodies and string attributes are scrubbed with the relay's rules, at most 50 log records a page (3 of each), traces sampled (default 25%); no names, tokens, guest ids, user agents or query strings are set as attributes, `auth` messages get no interaction span, and the fetch instrumentation never traces the telemetry or error-report endpoints. The relay scrubs again (I6) | Mitigated (wiz-war-hml, wiz-war-ydz) |
 | T5 | Client trace context in WebSocket messages | B1 | `traceparent`/`tracestate` are optional and only read by the server's propagator (malformed or overlong values start a root span); they never change game behaviour. See D7 for sampling | Mitigated (wiz-war-hml) |
 | D4 | Disk growth | B3 | Retention purge of finished matches and stale guests on load | Partly: purge only on restart |
 | E1 | Non-host changes seats or starts | B1 | Host checks in `configure` and `start`; "guards seat configuration" test | Mitigated |
 | E2 | Code execution through card params or names | B1 | No eval; params are data passed to card implementations; names cleaned | Mitigated |
+| T6 | `E2E_SCENARIO` left set in production would fix every match's seed and start | B5 | Read only from the server's environment, set only by CI and `tools/e2e-all.mjs` ([ci.md](ci.md#no-win-servers-and-e2e_scenario)); not in the Dockerfile or compose file | Mitigated (operational) |
+| I9 | Client-only state (settings, tutorials, instant replays) | — | Kept in the browser (settings in `localStorage`), never sent to the server; tutorials run a local engine and cannot affect online matches ([settings.md](settings.md), [tutorial.md](tutorial.md)) | Accepted |
 | E3 | Supply chain: malicious dependency or asset | B5 | `npm ci` from lockfile; assets are static files (glb, images) served with fixed content types; CI builds and smoke-tests the image | Accepted, standard practice; consider `npm audit` in CI |
 
 ## Open risks

@@ -1,0 +1,87 @@
+# Asset pipeline
+
+Last reviewed: 2026-12-02
+
+How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
+All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
+an NVIDIA GPU) and moves through the NAS share; the repo receives finished files in `assets/` and entries in
+`data/art/manifest.json`, which the server serves as static files. Nothing at runtime talks to the art PC.
+Setting the machines up and the art flows step by step: [../art-pipeline.md](../art-pipeline.md). The look:
+[../3d-style-guide.md](../3d-style-guide.md). Agents follow the `.opencode/skills/wizwar-*` skills.
+
+```mermaid
+flowchart LR
+  subgraph artpc[Art PC]
+    blender["Blender + blendermcp<br/>tools/blender/*.py"]
+    comfy["ComfyUI<br/>card-repaint, Stable Audio,<br/>wizwar_musicgen node"]
+  end
+  share[("NAS share wiz-war-art/<br/>export/, review/, audio/raw/")]
+  subgraph dev[Dev machine]
+    sync["npm run art:sync<br/>tools/art-share.mjs"]
+    imp["import-illustrations, import-icons,<br/>import-ui-kit.py"]
+    audio["tools/audio-process.mjs<br/>tools/audio/music-process.mjs<br/>ffmpeg-static"]
+    man["npm run art:manifest"]
+  end
+  repo[("assets/ models, fx, boards, cards,<br/>tokens, ui, audio<br/>data/art/manifest.json<br/>data/audio/sounds.json")]
+  checks{"checks: check-models, check-audio,<br/>check-bundle, art:check,<br/>check-board-floor"}
+  blender --> share
+  comfy --> share
+  share --> sync --> repo
+  share --> imp --> repo
+  share --> audio --> repo
+  repo --> man --> repo
+  repo --> checks
+  repo -- "docker build, served at /assets" --> game[Game server]
+```
+
+## The manifest
+
+`data/art/manifest.json` has one entry per asset with `kind` (`model`, `fx`, `board`, `card`, `illustration`,
+`token`, `ui`, `audio`), the file, `source`, `licence`, `status` (placeholder, in-review, approved) and `approval`.
+`npm run art:manifest` (`tools/art-manifest.ts`) adds entries for new cards, boards and sounds and keeps the
+existing ones' fields. The engine reads it (`artFor` in `engine/src/art.ts`); the client only loads an approved or
+in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. `npm run art:check`
+(`tools/art-check.ts --production`) is the release gate: no scanned or unapproved art left. Kits: wizard parts
+(`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
+(`clips.json`), board floors and card icons and illustrations.
+
+## Flows
+
+| Asset | Made with | Into the repo | Check |
+|---|---|---|---|
+| Models (pieces, walls, doors, table, props, artifacts) | `tools/blender/*.py` via blendermcp, `gltf-transform optimize` (meshopt) | `npm run art:sync -- models` → `assets/models/` | `tools/check-models.mjs`: exists, glTF binary, per-kind size budget (wizards and table 1.5 MB, artifacts 1 MB, walls, doors, items 256 KB, default 512 KB; 8 MB total), wizards carry every required clip from `clips.json` |
+| Effects (flipbooks, fx models) | `tools/blender/fx_*.py` | `art:sync -- fx` → `assets/fx/` | `check-models.mjs`; review in the Library ([../fx-audit.md](../fx-audit.md)) |
+| Sector board floors | Blender renders (`tools/blender/board_floors.py`, `data/art/board-floors.json`) repainted in ComfyUI | `art:sync -- boards` | `tools/check-board-floor.mjs <sector> <png>`: doors show sills, no wall grew one |
+| Card illustrations | staged in Blender (`card_scenes.py`), repainted with `tools/paint-cards.mjs` (ComfyUI `card-repaint`), picked in `npm run art:pick` | `tools/import-illustrations.mjs` → WebP | manifest status; `e2e/cards.mjs` (every card fits, snapshots) |
+| Card icons, seals, back | `tools/icon-bases.mjs`, `tools/paint-icons.mjs` | `tools/import-icons.mjs` (cut out with `tools/cutout.py`) | manifest |
+| UI kit | ComfyUI `card-repaint` from rough layouts | `tools/import-ui-kit.py` → `assets/ui/` | [ui-design-system.md](ui-design-system.md) |
+| Sound effects | Kenney CC0 + procedural ffmpeg + Stable Audio Open in ComfyUI (`tools/audio/stable-audio.mjs`, `sa-pick.mjs`) | `node tools/audio-process.mjs build` → sprite sheets in `assets/audio/`, `data/audio/sounds.json` | `tools/check-audio.mjs` |
+| Music | MusicGen in ComfyUI through `tools/comfyui/wizwar_musicgen` (`tools/audio/music-batch.mjs`, `tools/music-gen.mjs`) | `node tools/audio/music-process.mjs pick` and `build` → loops, tension layers, stingers | `tools/check-audio.mjs` |
+
+ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
+never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
+`tools/comfy/comfy.json`), `tools/audio/stable-audio.mjs` for sound, `tools/music-gen.mjs` for music. Install
+scripts for the art PC: `tools/install-audio-models.ps1`, `install-musicgen.ps1`, `install-musicgen-node.ps1`.
+Seeds are fixed and picks are recorded in the repo (`card-illustrations.json`, `sfx-sa.mjs` `PICKS`,
+`sfx-batch2-picks.json`, `music-picks.json`), so results can be rebuilt. Review pages are written to the share's
+`review/` folder.
+
+## Audio processing
+
+Details in [audio.md](audio.md); in short:
+
+- `tools/audio-process.mjs [fetch|raw|build|review|sa-review|natural-review|batch2-review]` mixes each sprite from
+  its recipe (`tools/audio/sfx-batch1.mjs`, `sfx-batch2.mjs`, Stable Audio picks), masters it (trim, fades, a shared
+  room reverb, loudness per recipe, -2 dBFS limiter), packs sheets (mono for positional sounds) and encodes Opus
+  `.webm` and AAC `.m4a` with an offsets JSON.
+- `tools/audio/music-process.mjs` finds tempo and a seamless whole-bar loop, crossfades the seam, cuts each tension
+  layer to its base's length, normalises to -18 LUFS and encodes both formats.
+- `tools/check-audio.mjs` (CI): every sheet and track exists with an offsets file and a manifest entry, real sounds
+  have both formats, and budgets hold (512 KB a sheet, 3 MB a track, 20 MB in total).
+- Licences: Kenney CC0; Stable Audio Open (Stability AI Community License) and MusicGen weights (CC-BY-NC 4.0) are
+  acceptable because the game is never monetised. Each sheet and track records its licence and sources.
+
+## Client-side budgets
+
+The client's own bundle budgets (`tools/check-bundle.mjs`) and the 3D runtime budgets (`e2e/perf3d.mjs`) are in
+[overview.md](overview.md#bundles-and-lazy-chunks) and [rendering-3d.md](rendering-3d.md#measurements-and-budgets-wiz-war-8ew47).

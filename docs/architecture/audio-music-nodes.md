@@ -1,5 +1,7 @@
 # ComfyUI MusicGen nodes: survey and decision
 
+Last reviewed: 2026-12-02
+
 Bead wiz-war-nzy.3.1. Surveyed 2026-12-01 (GitHub search + repo contents). Goal: music generation as ComfyUI API jobs
 on the art PC (RTX 2070, 8 GB), through ComfyUI's single queue, using the MusicGen folders that
 `tools/install-musicgen.ps1` downloads (transformers format, default `musicgen-stereo-medium`).

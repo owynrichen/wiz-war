@@ -1,5 +1,7 @@
 # 3D rendering pipeline
 
+Last reviewed: 2026-12-02
+
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
 [../fx-audit.md](../fx-audit.md) and [../../specs/003-special-effects/](../../specs/003-special-effects/). The asset
@@ -98,13 +100,56 @@ sequenceDiagram
 
 ## Camera
 
-`Camera3D.tsx` (`useCamera`) has presets that frame the board with every play area, plus bounded panning and
-per-player views (`cameraBus.focusPlayer`). It caps travel speed and can replay key battle moments
-(`keyMoments.ts`) in slow motion.
+`Camera3D.tsx` (`useCamera`) returns the camera bar (in the game's Camera floating panel) and the rig. The maths is
+pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
+
+- **Presets** (`top`, `angle`, `follow`, `first`, keys 1 to 4, remembered in `localStorage`): `tablePoints` collects
+  the board and every play area (cards, life dial), and `fitPose` fits them to the viewport with an inset for the
+  hand. `playerPoints` and `cameraBus.focusPlayer` (used by the side panel, which doesn't load three.js) frame one
+  player. Panning is bounded (`panBounds`, `clampTarget`); motion is `smoothDamp` with a capped speed.
+- **First person**: eyes at `EYE_H` over the wizard (yours, or the active one when spectating or out), facing
+  `facingYaw` (last step or the nearest opponent), pitch clamped to `PITCH_MIN..PITCH_MAX`; Q and E turn, dragging
+  looks. The wizard being looked through is hidden (`firstPerson.hide`) and `NearFade` dissolves walls, doors and
+  columns near the camera. A self-target button appears when casting on yourself (`selfTarget.ts`).
+- **Click versus drag** (`pointerGesture.ts`, wiz-war-8ew.45): a press that moves less than `dragThreshold` (6 px
+  mouse, 9 pen, 12 touch) is a click: it reaches the board and any tiny orbit or pan it caused is undone. Past it,
+  or with two fingers, it is a drag (orbit, pan or first-person look) and the click that follows is dropped
+  (`Board3D.tsx` checks `gesture.dragged`). Sequence: [sequences.md](sequences.md#first-person-click-versus-drag).
+  Tested by `e2e/clicks.mjs`.
+- **Instant replay** (`keyMoments.ts`): key battle events (hits, deaths, big spells) give a `KeyMoment`. With
+  `graphics.autoReplay` on, or on request, the camera glides to a `cinematicPose` from caster to target, scales the
+  scene clock by `REPLAY_SLOW` (0.35) through `timeScale` (every clip and effect reads the patched `clock.getDelta`),
+  calls the audio facade's `setTimeScale` so sound slows too, re-sends the moment's events via `onReplayFx`, then
+  returns. The camera itself runs on real time. Sequence: [sequences.md](sequences.md#instant-replay-with-slow-motion-and-audio-time-scale).
+- **Audio listener**: the camera's world matrix is passed to `setListener` whenever it moves, for positional sound.
+- `?debug3d` exposes the camera for `e2e/camera.mjs` (smoothness, framing at three sizes, first person, replay).
+
+## Focus and the table
+
+- **Focus** (`FocusLight.tsx`, `focusShader.ts`, wiz-war-8ew.50): beyond the board, play areas and piles the table
+  falls off. Modes: `spotlight` (a warm pool, darkness beyond), `vignette` (fade to the scene colour), and the
+  default `vignette-layer` (the table fades to transparent over the page's painted background, which needs an alpha
+  canvas fixed when the canvas is created, so it is only offered when it is the starting mode; low quality falls
+  back to `vignette`), or `off`. No extra lights: every built-in material gets a world-position rounded-rectangle
+  falloff injected with `onBeforeCompile`, sharing one set of uniforms, so switching is free. Tuning
+  `focusStart`, `focusWidth`, `focusCurve` (defaults 0, 10, 1.8). Set from `graphics.focus*` or the URL
+  ([settings.md](settings.md)).
+- **Table** (`Tabletop3D.tsx`): the wooden table (`graphics.table`: oak, walnut, inlay), lamp lighting, thrown dice,
+  life dials.
+- **Card piles** (`TablePiles.tsx`, `pileLayout.ts`): the deck and discard grow and shrink with the game, beyond the
+  board corner farthest from every home; cards slide to the drawing player or the discard.
+- **Table dressing** (`TableDressing.tsx`, `dressingLayout.ts`, wiz-war-8ew.40): a candle, coins, spellbook,
+  teacup, dice tray, scroll and gems at real-world size round the board edge, plus a marker in each player's colour,
+  kept clear of the board, play areas, dials and piles.
+- **Artifact piles** (`artifactKit.ts`, `dressingLayout.ts`, wiz-war-8ew.43): one model, `assets/models/artifacts.glb`,
+  holds every magical artifact as a node `artifact-<name>` on one atlas (`data/art/artifact-kit.json`). Piles are
+  placed outside a clear ring (`ARTIFACT_CLEAR` 1.5 squares) at `PILE_SPACING` 0.5 with up to `PILE_BUDGET` 90
+  pieces, small ones stacked on tomes and maps, and drawn instanced (`GltfInstances`). `?piles=ring:1.5,spacing:0.5,budget:90`
+  tunes it.
 
 ## Performance and fallbacks
 
-- **Adaptive quality**: `?quality=high|low` pins the quality. Otherwise touch devices and devices with 4 cores or
+- **Adaptive quality**: the `graphics.quality` setting (auto, low, high; `?quality=` overrides it for the page) pins the quality. Otherwise touch devices and devices with 4 cores or
   fewer start low (no shadows, dpr 1). `PerformanceMonitor` switches to low when the frame rate drops and never
   switches back, because toggling shadows recompiles shaders.
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Each frame hashes the world matrices of the visible shadow casters

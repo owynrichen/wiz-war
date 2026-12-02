@@ -1,5 +1,7 @@
 # Authentication and authorization
 
+Last reviewed: 2026-12-02
+
 See also [../security.md](../security.md).
 
 ## Identity: anonymous guests

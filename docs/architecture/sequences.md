@@ -1,5 +1,7 @@
 # Use cases and sequences
 
+Last reviewed: 2026-12-02
+
 ## Use cases
 
 | Use case | Where |
@@ -13,6 +15,10 @@
 | Timeouts and AI takeover | `kick`, `timeout`, `disconnectTimeout` |
 | Language and wizard look on the profile | `lang`, `look` messages, stored on the guest |
 | Library and rules browsing | client only (`Library.tsx`, `Rules.tsx`), no server calls besides assets |
+| Change settings (graphics, audio, accessibility, language, privacy) | client only, `SettingsMenu` over `settings.ts` ([settings.md](settings.md)) |
+| Learn with a tutorial | client only, `TutorialRun` ([tutorial.md](tutorial.md)) |
+| Look around in 3D (presets, per-player, first person), watch instant replays | client only, `Camera3D.tsx` ([rendering-3d.md](rendering-3d.md#camera)) |
+| Hear sound and adaptive music | client only, `sfx.ts`, `music.ts` ([audio.md](audio.md)) |
 
 ## Connect and authenticate
 
@@ -193,3 +199,118 @@ sequenceDiagram
   Note over MM: Board3D waits on essentialsReady() ("setting up the table")
   Note over TD: 2D board: render each piece's model from above (one offscreen renderer, priority queue),<br/>cache PNG per piece and state in memory and IndexedDB
 ```
+
+## An action traced from click to board
+
+The browser's span for a message becomes the parent of the server's spans (W3C trace context in the WebSocket
+envelope), so one trace covers click → server → AI reply → board painted. See
+[observability.md](observability.md#traces).
+
+```mermaid
+sequenceDiagram
+  participant UI as Game UI
+  participant T as telemetry.ts (client)
+  participant N as net.ts
+  participant S as server.ts
+  participant M as MatchManager
+  participant E as Engine
+  participant R as Relay and collector
+  UI->>N: send action
+  N->>T: traceSend(msg): start span "wizwar.ui action <type>"
+  T-->>N: msg + traceparent, tracestate (if sampled and the SDK is loaded)
+  N->>S: {t:'action', ..., traceparent}
+  S->>S: extractContext(msg), span "ws action" as a child
+  S->>M: action
+  M->>E: span wizwar.match.action, then wizwar.engine.apply
+  M-->>N: state
+  N->>T: event reply, then after the next frame board.updated, end span
+  Note over M: an AI move scheduled by this message continues the same trace (wizwar.timer ai, wizwar.ai.decide)
+  T->>R: POST /api/telemetry/v1/traces (batched, scrubbed)
+  S->>R: OTLP spans (if OTEL_EXPORTER_OTLP_ENDPOINT is set)
+```
+
+## First person: click versus drag
+
+`pointerGesture.ts` holds the one rule; `Camera3D.tsx` applies it to the canvas, `Board3D.tsx` drops clicks that
+were drags. See [rendering-3d.md](rendering-3d.md#camera).
+
+```mermaid
+sequenceDiagram
+  participant P as Pointer
+  participant C as Camera3D handlers (capture)
+  participant G as gesture {down, dragged}
+  participant B as Board3D onClick
+  P->>C: pointerdown
+  C->>G: down = true, dragged = false, remember camera pose
+  alt second finger
+    C->>G: dragged = true (pinch, orbit)
+  end
+  P->>C: pointermove
+  alt moved more than dragThreshold (6 px mouse, 9 pen, 12 touch)
+    C->>G: dragged = true, take the camera from presets
+    C->>C: first person: yaw look and clamped pitch from the motion
+  else within the threshold
+    C->>C: ignore (frame loop holds the camera still while down)
+  end
+  P->>C: pointerup
+  alt not dragged
+    C->>C: restore the pose the press began from (undo any tiny orbit or pan)
+    P->>B: click reaches the board → onTarget
+  else dragged
+    P->>B: click
+    B->>G: dragged is true → click dropped
+  end
+  C->>G: after the click event (setTimeout 0): dragged = false
+```
+
+## Instant replay with slow motion and audio time scale
+
+```mermaid
+sequenceDiagram
+  participant V as GameView
+  participant C as Camera3D (useCamera)
+  participant K as keyMoments.ts
+  participant FX as Effects
+  participant A as audio facade
+  V->>C: new log events
+  C->>K: keyMoment(view, events)
+  alt auto replay on (graphics.autoReplay) or the player presses Replay
+    K-->>C: moment (events, board then, caster and target)
+    C->>C: glide to cinematicPose(caster → target)
+    C->>C: after the lead: timeScale.v = REPLAY_SLOW (0.35), scene clock scaled
+    C->>A: setTimeScale(0.35): playing and new SFX playbackRate scaled
+    C->>FX: onReplayFx(view, events): re-mount the moment's effects
+    Note over FX: clips and effects read the scaled clock, the camera runs on real time
+    C->>C: after REPLAY_SECS: timeScale.v = 1
+    C->>A: setTimeScale(1)
+    C->>C: back to the view it left (re-framed), unless the player took the camera
+  end
+```
+
+Reduced motion skips the lead. The replay is client-side only: nothing is sent to the server.
+
+## Music tension
+
+```mermaid
+sequenceDiagram
+  participant G as Game (useMatchMusic)
+  participant MU as music.ts
+  participant A as audio facade
+  participant EN as AudioEngine
+  G->>MU: matchTrack(view, me, matchId)
+  MU-->>G: gameplay loop by match id, tutorial loop for scenario games, stinger at the end
+  G->>A: music.play(id, {loop, fade 2})
+  A->>EN: playMusic: stream base, and its tension layer in sync, both on the music bus
+  loop every new view
+    G->>MU: musicIntensity(view, me)
+    Note over MU: enemy within 3 squares → 1, within 6 → 0.5, life ≤ 5 → 1, ≤ 8 → 0.5, carrying treasure → 0.7
+    G->>A: music.intensity(x) (only when it changed)
+    A->>EN: setMusicIntensity(x, 3 s)
+    EN->>EN: layerGains(x): base 1 − 0.45x, tension 0.9x, setTargetAtTime
+    EN->>EN: resync the layer if it drifts over 0.06 s
+  end
+  G->>A: on leave: music.intensity(0)
+```
+
+Before the first gesture nothing streams; the wanted track starts when audio unlocks. Settings' music volume and
+mute apply through the mixer ([audio.md](audio.md#music-wiz-war-nzy3)).

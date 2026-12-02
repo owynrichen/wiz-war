@@ -1,5 +1,7 @@
 # Observability and analytics
 
+Last reviewed: 2026-12-02
+
 ## What exists today
 
 | Signal | Where |
@@ -198,8 +200,8 @@ fetched when the player opted out. `window.__wizwarTelemetry.ready` is set once 
 | Setting | Effect |
 |---|---|
 | `navigator.globalPrivacyControl` or `navigator.doNotTrack === '1'` | Off: the SDK is not loaded, nothing is sent (the relay also drops requests with `Sec-GPC`/`DNT`) |
-| `localStorage['wizwar.telemetry'] = 'off'` (`TELEMETRY_KEY`) | Off for this browser. Temporary switch for the future settings menu, which should write this key |
-| `localStorage['wizwar.telemetry.sample']` (`SAMPLE_KEY`), else `VITE_TELEMETRY_SAMPLE_RATIO` at build time, else 0.25 | Share of traces sampled (`ParentBased(TraceIdRatioBased)`); metrics and logs are not sampled |
+| Settings → Privacy (`privacy.telemetry` in the settings store, [settings.md](settings.md); the old `localStorage['wizwar.telemetry'] = 'off'` key is migrated into it) | Off for this browser |
+| `privacy.telemetrySample` (migrated from `localStorage['wizwar.telemetry.sample']`), else `VITE_TELEMETRY_SAMPLE_RATIO` at build time, else 0.25 | Share of traces sampled (`ParentBased(TraceIdRatioBased)`); metrics and logs are not sampled |
 | `?debug` | Debug-level client logs are exported too (otherwise they stay in the console) |
 
 Export: spans in batches of up to 64 every 10 s, logs every 10 s, metrics every 60 s (cumulative); bodies over

@@ -60,5 +60,19 @@ describe('architecture docs (wiz-war-etf.7)', () => {
         expect(lintMermaid(m[1])).toEqual([]);
       }
     });
+
+    it(`${f}: has a "Last reviewed:" date`, () => expect(text).toMatch(/^Last reviewed: \d{4}-\d{2}-\d{2}$/m));
+
+    it(`${f}: repo paths in backticks exist`, () => {
+      const missing = [...text.matchAll(/`((?:packages|tools|data|docs|deploy|specs|assets|\.github)\/[^`\s]*)`/g)]
+        .map((m) => m[1])
+        .filter((p) => !/[<>*{}|…]/.test(p))
+        .filter((p) => !existsSync(join(REPO_ROOT, p)));
+      expect(missing).toEqual([]);
+    });
   }
+  it('README links every page', () => {
+    const readme = readFileSync(join(DIR, 'README.md'), 'utf8');
+    expect(docs.filter((f) => f !== 'README.md' && !readme.includes(`](${f})`))).toEqual([]);
+  });
 });

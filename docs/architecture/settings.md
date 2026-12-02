@@ -1,0 +1,66 @@
+# Player settings
+
+Last reviewed: 2026-12-02
+
+One typed, versioned store for everything a player can change on this device (wiz-war-3e3.14.1,
+[specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md)). Code: `packages/client/src/settings.ts`, the menu in
+`SettingsMenu.tsx` and `SettingsButton.tsx`. Settings are never sent to the server; the guest profile keeps only the
+name, look and language (see [auth.md](auth.md)).
+
+```mermaid
+flowchart LR
+  ls[("localStorage<br/>wizwar.settings = {v, values}")] --> mig["migrate: version up, check each value"]
+  legacy[("old keys<br/>wizwar.table, wizwar.cards, wizwar.lang,<br/>wizwar.telemetry ...")] -- "read once, removed" --> mig
+  mig --> store["SettingsStore<br/>get, saved, overridden, atLoad, set, reset, subscribe"]
+  url["URL ?quality= ?focus= ?table= ?cards= ?lang=<br/>?focusStart= ?focusWidth= ?focusCurve="] -- "this page only, never saved" --> store
+  store --> menu["SettingsMenu (lazy), O key"]
+  store --> users["useSetting / getSetting:<br/>Board3D quality, FocusLight, Model3D table wood,<br/>CardFace, Camera3D autoReplay, i18n, ui/motion"]
+  store -- setSettingsSource --> audio["audio/audioSettings.ts: bus volumes and mutes"]
+  store --> tel["telemetry.ts optedOut, telemetryCore sample ratio"]
+```
+
+## The store
+
+- **Definitions**: `SETTINGS` maps each key (`graphics.quality`, `graphics.focus`, `graphics.focusStart|Width|Curve`,
+  `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `audio.<bus>` and `audio.<bus>Muted` for the buses
+  master, music, sfx, voice and ambience, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
+  `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
+  the URL parameter that overrides it (`param`, `parse`).
+- **Saved form**: `localStorage['wizwar.settings'] = {"v": SETTINGS_VERSION, "values": {...}}`. Unknown keys and
+  values that fail their check fall back to the default, so a corrupt or older file never breaks the app. Storage
+  that throws (private mode, blocked) leaves settings for this page only.
+- **Migrations** (`migrate`): version 0 (no saved settings) reads the old scattered keys listed in `LEGACY`, maps
+  them in and removes them, plus the Library's old `wizwar.fxVariant.*` picks. The migrated form is written back
+  straight away so the old keys are read once. Future versions add `if (v < n)` steps there and bump
+  `SETTINGS_VERSION`.
+- **URL overrides** (`overridesFrom`): a bad value is ignored. `get` returns the override, `saved` the stored
+  value, `overridden(k)` lets the menu say "set by the page address", and `set` drops the override. `atLoad` gives
+  the value the page started with, for settings that need a reload (the canvas alpha for the `vignette-layer` focus).
+- **React**: `useSetting(k)` and `useSettings()` use `useSyncExternalStore`; non-React code calls `getSetting` or
+  `settings().subscribe`.
+
+Not in the store yet: the 2D/3D view (`wizwar.view`, `viewMode.ts`), the camera preset (`Camera3D.tsx`), floating
+panel open state (`wizwar.ui.panel.*`, `ui/FloatingPanel.tsx`), and the token and name (`net.ts`).
+
+## The menu
+
+`SettingsButton` (main menu and the game's Menu panel) opens the menu with a click or the O key and lazily loads
+`SettingsMenu` on first open (so it costs nothing on the first screen, see [overview.md](overview.md#bundles-and-lazy-chunks)).
+The menu is a `ui/Dialog` with `ui/Tabs`, one tab per `SETTINGS_TABS` entry (graphics, audio, gameplay,
+accessibility, language, controls, privacy); only settings the game already uses have controls. Each tab has
+"Reset tab" and there is "Reset all". All labels are `t('settings.*')` keys.
+
+## Consumers
+
+| Setting | Read by |
+|---|---|
+| `graphics.quality` | `Board3D.tsx` quality tier (with `PerformanceMonitor`; the tier sets the `textureBudget.ts` cap) |
+| `graphics.focus*` | `FocusLight.tsx`, `focusShader.ts` (see [rendering-3d.md](rendering-3d.md#focus-and-the-table)) |
+| `graphics.table`, `graphics.cardArt` | `Model3D.tsx` `tableWood()`, `CardFace.tsx` drawn or scanned art |
+| `graphics.autoReplay` | `Camera3D.tsx` instant replays |
+| `audio.*` | `audio/audioSettings.ts` → `mixer.ts` (wired in `main.tsx` with `setSettingsSource`) |
+| `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`) |
+| `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |
+| `privacy.telemetry`, `privacy.telemetrySample` | `telemetry.ts`, `telemetryCore.ts` (see [observability.md](observability.md#opt-out-and-settings)) |
+
+Tests: `packages/client/test/settings.test.ts` (defaults, checks, legacy migration, URL overrides, reset, blocked storage).

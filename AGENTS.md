@@ -48,6 +48,14 @@ bd close <id>         # Complete work
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
 
+## Architecture docs
+
+Any change that adds or changes a system, protocol, data format, pipeline, security boundary or CI job must update
+the relevant `docs/architecture/` page in the same change: add new pages to the table in
+`docs/architecture/README.md`, and bump the page's `Last reviewed:` line and its date there. Validate every new or
+changed Mermaid diagram with `npx -y -p @mermaid-js/mermaid-cli mmdc -i <file> -o <tmp>`; `npm test` runs
+`packages/server/test/docs.test.ts` (links, repo paths, dates, diagram lint). This is part of "done".
+
 ## Localization (required for every feature)
 
 Every player-visible string is localizable from the start (constitution III, docs/localization.md):
