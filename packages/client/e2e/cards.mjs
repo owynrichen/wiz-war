@@ -31,7 +31,15 @@ for (const lang of ['en', 'pseudo', 'pseudo-rtl']) {
 // snapshots: draw in English at 335 px (the hand's size) and compare with the saved image
 await page.evaluate(() => window.wizwarCardCheck.checkCards('en'));
 for (const id of SNAPSHOT) {
-  const dataUrl = await page.evaluate((d) => window.wizwarCardCheck.cardFaceUrl(d, 335), id);
+  const dataUrl = await page.evaluate(async (d) => {
+    const u = await window.wizwarCardCheck.cardFaceUrl(d, 335);
+    const b = await (await fetch(u)).blob();
+    return new Promise((ok) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result);
+      r.readAsDataURL(b);
+    });
+  }, id);
   const buf = Buffer.from(dataUrl.split(',')[1], 'base64');
   const file = join(snaps, `${id}.png`);
   if (update || !existsSync(file)) {

@@ -522,7 +522,9 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
       const g = c.getContext('2d')!;
       g.scale(scale, scale);
       drawCard(g, defId, img, (id) => got.get(id));
-      return c.toDataURL('image/png');
+      // encoded off the main thread (toDataURL's PNG encode stalled a frame for each new card on the 3D table)
+      const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
+      return blob ? URL.createObjectURL(blob) : c.toDataURL('image/png');
     })();
     cache.set(key, p);
   }

@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import * as THREE from 'three';
 import { LOOPING, resolveClip, WALK_SPEED, type Clip } from './animation';
 import { loadedModels } from './modelCache';
+import { capTextures } from './textureBudget';
 import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnvironment, preparePiece } from './modelPrep';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -22,7 +23,7 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
   const partsKey = (parts ?? FIRST_PARTS).join('|');
   // Cloned once per model: useAnimations binds its actions to the first object it sees, so tint, glow and
   // part changes are applied to this same object below rather than to a fresh clone (wiz-war-8ew.24).
-  const object = useMemo(() => preparePiece(scene), [scene]);
+  const object = useMemo(() => (capTextures(scene), preparePiece(scene)), [scene]);
   // metals (gold, iron) reflect a soft studio environment, so they read as metal rather than black
   const gl = useThree((s) => s.gl);
   useLayoutEffect(() => applyMetalEnvironment(object, metalEnvironment(gl)), [object, gl]);

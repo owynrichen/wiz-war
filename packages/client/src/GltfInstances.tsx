@@ -5,6 +5,7 @@
 import { useGLTF } from '@react-three/drei';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { capTextures } from './textureBudget';
 
 export interface Instance {
   matrix: THREE.Matrix4;
@@ -23,6 +24,7 @@ interface Part {
 export default function GltfInstances({ url, items, node }: { url: string; items: Instance[]; node?: string }) {
   const { scene } = useGLTF(url, false, true);
   const parts = useMemo(() => {
+    capTextures(scene);
     scene.updateMatrixWorld(true);
     const out: Part[] = [];
     scene.traverse((n) => {

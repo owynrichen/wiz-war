@@ -4,6 +4,7 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { capTexture } from './textureBudget';
 import type { GameView } from '@wizwar/engine';
 import { Label } from './Label3D';
 import { playAreaSlots } from './Board3D';
@@ -28,6 +29,7 @@ function useTex(url: string | null): THREE.Texture | null {
       (tx) => {
         tx.colorSpace = THREE.SRGBColorSpace;
         tx.anisotropy = 8;
+        capTexture(tx);
         loaded = tx;
         if (live) setTex(tx);
         else tx.dispose();
