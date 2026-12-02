@@ -127,7 +127,8 @@ try {
     mark(`${label}: moved to ${s.id}`);
   };
   const view = async (name) => {
-    await page.getByRole('button', { name, exact: true }).evaluate((e) => e.click());
+    // the camera controls are in the folded Camera panel (inert): include hidden ones
+    await page.getByRole('button', { name, exact: true, includeHidden: true }).evaluate((e) => e.click());
     mark(`${name} pressed`);
     await page.waitForTimeout(300);
     // the glide can keep easing for a while under software GL: wait a little, then for the camera to hold still
@@ -139,6 +140,8 @@ try {
   // turn 1 (Angled): plain, jittered and touch moves, then cast Zot at the opponent with a jittered click
   await myMove('first turn');
   mark('our move');
+  // fold the turn panel: squares under it can't be clicked, and the walk below must reach the opponent's sight
+  await page.locator('.game-prompt-fold').evaluate((e) => e.click());
   await view('Angled');
   for (const how of ['plain', 'jitter', 'touch']) await moveBy(how, `${how} click`);
   // after the moves: an opponent may answer a spell, holding the game until they do

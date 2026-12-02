@@ -1,0 +1,424 @@
+/* The gameplay screen (spec 007 "Gameplay"): the board and the hand fill about 80 % of the screen; everything else
+   floats over them in glass panels that fold into edge tabs. Tokens only (FR-001). */
+
+.game.stage {
+  /* sizes per form factor (overridden below) */
+  --stage-pad: var(--ui-space-3);
+  /* room at each side for the edge tabs and the portrait strip */
+  --stage-side: calc(var(--ui-tab-min-w) + var(--ui-portrait-size) * 0.5);
+  /* the strip's small portraits (40 px) and their gap */
+  --stage-portrait-step: calc(40px + var(--ui-space-3));
+  --card-w: clamp(64px, min(10.5vw, 17vh), 150px);
+  --card-h: calc(var(--card-w) * 1052 / 670);
+  /* the board's bottom edge sits this far above the screen's: the hand overlaps it a little */
+  --stage-board-bottom: calc(var(--card-h) * 0.72 + var(--safe-bottom));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-start: env(safe-area-inset-left, 0px);
+  --safe-end: env(safe-area-inset-right, 0px);
+  --stage-portraits-top: calc(var(--safe-top) + var(--ui-space-6));
+  --stage-wizards-top: calc(var(--stage-portraits-top) + var(--n-wizards, 4) * var(--stage-portrait-step) + var(--ui-space-8));
+  --stage-camera-top: calc(var(--stage-wizards-top) + var(--ui-tab-min-h) + var(--ui-space-8) * 1.5);
+  --stage-chronicle-top: calc(var(--safe-top) + 18vh);
+  --stage-menu-top: calc(var(--stage-chronicle-top) + var(--ui-tab-min-h) + var(--ui-space-8) * 1.5);
+
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ui-img-bg-game) center / cover;
+  color: var(--ui-ink);
+  /* the whole screen is the stage: no page scroll on phones */
+  overscroll-behavior: none;
+}
+
+/* the board: the full width between the edge tabs, down to where the hand begins */
+.stage .board-wrap {
+  position: absolute;
+  inset-block-start: calc(var(--safe-top) + var(--stage-pad));
+  inset-block-end: var(--stage-board-bottom);
+  inset-inline-start: calc(var(--safe-start) + var(--stage-side));
+  inset-inline-end: calc(var(--safe-end) + var(--stage-side));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: 0;
+}
+.stage .board {
+  display: block;
+  /* the largest square that fits */
+  inline-size: min(100cqi, 100cqb);
+  block-size: min(100cqi, 100cqb);
+  max-inline-size: none;
+  max-block-size: none;
+  flex: 0 0 auto;
+}
+.stage .board-wrap {
+  container-type: size;
+}
+.stage .board3d {
+  min-block-size: 0;
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow-pop);
+}
+
+/* the overlay layer: only its panels, tabs and buttons take the pointer */
+.stage .hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.stage .hud .ui-floating {
+  pointer-events: none;
+}
+.stage .hud .ui-floating-body > .ui-panel {
+  max-block-size: calc(100dvh - var(--ui-floating-top, 0px) - var(--stage-board-bottom) * 0.5);
+  overflow: auto;
+}
+.stage .hud .ui-floating[data-edge='start'] {
+  inset-inline-start: var(--safe-start);
+}
+.stage .hud .ui-floating[data-edge='end'] {
+  inset-inline-end: var(--safe-end);
+}
+
+/* the prompt: the only panel open by default, centred over the board's top edge */
+.stage .game-prompt {
+  position: absolute;
+  inset-block-start: calc(var(--safe-top) + var(--stage-pad));
+  inset-inline-start: 50%;
+  translate: calc(-50% * var(--ui-flip, 1)) 0;
+  inline-size: min(640px, calc(100% - 2 * var(--stage-side) - 2 * var(--ui-space-8)));
+  max-block-size: 42dvh;
+  overflow: auto;
+  pointer-events: auto;
+}
+.stage .game-prompt .side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  overflow: visible;
+}
+.stage .game-prompt-fold {
+  min-inline-size: var(--ui-space-7);
+}
+
+.stage .game-prompt .swatch {
+  display: inline-block;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  margin-inline: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-round);
+  box-shadow: var(--ui-badge-ring);
+}
+.stage .clock {
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-gold-dark);
+}
+.stage .clock.urgent {
+  background: var(--ui-danger);
+  color: var(--ui-on-danger);
+}
+
+/* legacy blocks inside the painted panels: the glass is the surface */
+.stage .ui-panel .panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--ui-ink);
+}
+.stage .ui-panel .panel + .panel {
+  border-block-start: 1px solid var(--ui-gold);
+  padding-block-start: var(--ui-space-3);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) .muted,
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) label {
+  color: var(--ui-ink-muted);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) h1 {
+  display: none;
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) button:not(.ui-btn, .ui-portrait-btn, .card, .ui-edgetab),
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) a.button {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) button:not(.ui-btn, .ui-portrait-btn, .card, .ui-edgetab):hover:not(:disabled) {
+  border-color: var(--ui-emerald);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) button.primary:not(.ui-btn),
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) .chip.on {
+  background: var(--ui-emerald);
+  border-color: var(--ui-emerald-dark);
+  color: var(--ui-on-gem);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) :focus-visible {
+  outline: 3px solid var(--ui-focus);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) .tag {
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+}
+.stage .game-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: center;
+}
+.stage .game-menu .view-toggle {
+  margin-inline-start: 0;
+}
+.stage .log {
+  min-block-size: 0;
+  max-block-size: 60dvh;
+  border: 0;
+}
+.stage .log-turn {
+  color: var(--ui-ink-heading);
+}
+.stage .log-death,
+.stage .log-win {
+  color: var(--ui-danger);
+}
+/* the camera controls, in their panel instead of over the board */
+.stage .camera-slot .camera-bar {
+  position: static;
+  max-inline-size: none;
+  background: none;
+  padding: 0;
+}
+
+/* the wizards: small portraits down the start edge (3D: tap one to show them) */
+.stage .game-portraits {
+  position: absolute;
+  inset-block-start: var(--stage-portraits-top);
+  inset-inline-start: calc(var(--safe-start) + var(--ui-space-2));
+  pointer-events: auto;
+}
+
+/* End turn floats at the bottom corner, beside the hand (never over it) */
+.stage .action-bar {
+  position: absolute;
+  inset-inline-end: calc(var(--safe-end) + var(--stage-side) + var(--ui-space-4));
+  inset-block-end: calc(var(--safe-bottom) + var(--card-h) * 0.35);
+  max-inline-size: calc(50% - var(--card-w) * 2.4 - var(--stage-side));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ui-space-3);
+  pointer-events: auto;
+}
+
+.stage .action-bar .ui-btn {
+  /* the legacy button.primary look must not paint over the gem */
+  background: var(--ui-emerald) content-box;
+  border-color: transparent;
+  border-radius: 0;
+  color: var(--ui-on-gem);
+}
+
+/* kept free for the tutorial guide's overlay (bottom start, above the hand) */
+.stage .tutorial-slot {
+  position: absolute;
+  inset-inline-start: calc(var(--safe-start) + var(--stage-side) + var(--ui-space-4));
+  inset-block-end: calc(var(--stage-board-bottom) + var(--ui-space-4));
+}
+
+/* the hand: fanned along the bottom, overlapping the board slightly, never clipped */
+.stage .hand-row {
+  position: absolute;
+  inset-inline: calc(var(--safe-start) + var(--stage-side)) calc(var(--safe-end) + var(--stage-side));
+  inset-block-end: calc(var(--safe-bottom) + var(--ui-space-2));
+  min-block-size: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--ui-space-5);
+  overflow: visible;
+  z-index: 7;
+  pointer-events: none;
+  /* the legacy narrow-window rule sets its own card size on the row */
+  --card-w: inherit;
+  background: none;
+  border: 0;
+}
+.stage .hand-row .card,
+.stage .hand-row button,
+.stage .inplay-cards {
+  pointer-events: auto;
+}
+.stage .hand.fan {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding-block-start: var(--ui-space-5);
+  perspective: 900px;
+}
+.stage .hand.fan .card {
+  inline-size: var(--card-w);
+  flex: 0 0 auto;
+  /* overlap more as the hand grows, so the whole hand fits the screen's width */
+  margin-inline-start: min(
+    calc(var(--card-w) * -0.12),
+    calc((100vw - 2 * var(--stage-side) - var(--ui-space-7) - var(--n-cards, 5) * var(--card-w)) / max(1, var(--n-cards, 5) - 1))
+  );
+  transform: rotate(calc(var(--fan, 0) * 10deg * var(--ui-flip, 1))) translateY(calc(var(--fan, 0) * var(--fan, 0) * 12px));
+  transform-origin: 50% 120%;
+  transition: transform var(--ui-dur-fast) var(--ui-ease-out);
+}
+.stage .hand.fan .card:first-child {
+  margin-inline-start: 0;
+}
+.stage .hand.fan .card:hover,
+.stage .hand.fan .card:focus-visible,
+.stage .hand.fan .card.selected {
+  transform: translateY(calc(var(--card-h) * -0.12));
+  z-index: 3;
+}
+.stage .inplay-cards {
+  border-inline-start: 1px solid var(--ui-gold);
+  --card-w: clamp(44px, 5vw, 72px);
+}
+
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) :is(.card-text, .muted) {
+  color: var(--ui-ink-muted);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) .menu-item.on {
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) .spell-notes {
+  background: var(--ui-parchment-2);
+  border-inline-start-color: var(--ui-gold);
+}
+.stage :is(.ui-panel, .panel.prompt, .panel.menu) input[type='checkbox'] {
+  accent-color: var(--ui-emerald);
+}
+.stage .tag.item,
+.stage .tag.spell,
+.stage .tag.affected {
+  border: 1px solid var(--ui-gold);
+}
+.stage .tag.affected {
+  border-color: var(--ui-danger);
+}
+
+.stage .player.active {
+  background: var(--ui-parchment-2);
+  border-color: var(--ui-gold);
+}
+
+/* the board's own menus (several actions on one square; pick squares): small glass panels */
+.stage .panel.menu {
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame-glass);
+  background: var(--ui-parchment-glass) padding-box;
+  color: var(--ui-ink);
+  border-radius: 0;
+  filter: var(--ui-shadow-float);
+}
+
+/* the turn's dialogs (respond, discard, choose): the glass frame */
+.stage .overlay {
+  background: var(--ui-scrim);
+}
+.stage .overlay .panel.prompt {
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame-glass);
+  background: var(--ui-parchment-glass) padding-box;
+  color: var(--ui-ink);
+  border-radius: 0;
+  filter: var(--ui-shadow-float);
+}
+
+/* ------------------------------------------------------------ form factors (FR-006) */
+/* tablet and narrow windows */
+@media (max-width: 1000px) {
+  .game.stage {
+    --stage-side: calc(var(--ui-tab-min-w) + var(--ui-space-3));
+    --card-w: clamp(64px, min(13vw, 16vh), 120px);
+  }
+}
+/* phone portrait: the board takes the full width, the tabs overlap its edges, End turn sits under the hand */
+@media (max-width: 600px) {
+  .game.stage {
+    --stage-side: var(--ui-space-3);
+    --card-w: clamp(64px, 30vw, 120px);
+    --stage-board-bottom: calc(var(--card-h) * 0.62 + var(--ui-btn-h) + var(--safe-bottom));
+    /* under the prompt, so the camera tab clears the hand */
+    --stage-portraits-top: calc(var(--safe-top) + 128px);
+    --stage-wizards-top: calc(var(--stage-portraits-top) + var(--n-wizards, 4) * var(--stage-portrait-step) + var(--ui-space-7));
+    --stage-camera-top: calc(var(--stage-wizards-top) + var(--ui-tab-min-h) + var(--ui-space-7) + var(--ui-space-3));
+    --stage-chronicle-top: calc(var(--safe-top) + 30dvh);
+  }
+  .stage .game-prompt {
+    inline-size: calc(100% - 2 * var(--ui-space-4));
+    max-block-size: 34dvh;
+  }
+  .stage .hand-row {
+    inset-inline: var(--ui-space-2);
+    inset-block-end: calc(var(--safe-bottom) + var(--ui-btn-h) + var(--ui-space-2));
+  }
+  /* the board sits on the hand, the prompt above it */
+  .stage .board-wrap {
+    align-items: flex-end;
+  }
+  .stage .inplay-cards {
+    display: none;
+  }
+  .stage .action-bar {
+    inset-inline: 0;
+    max-inline-size: none;
+    inset-block-end: calc(var(--safe-bottom) + var(--ui-space-1));
+    align-items: center;
+  }
+}
+/* phone landscape: short; smaller cards that overlap the board more */
+@media (max-height: 500px) {
+  .game.stage {
+    --card-w: clamp(48px, 15vh, 84px);
+    --stage-board-bottom: calc(var(--card-h) * 0.5 + var(--safe-bottom));
+    --stage-chronicle-top: calc(var(--safe-top) + var(--ui-space-8));
+    /* the portraits run along the top (below), so the tabs start near the top */
+    --stage-wizards-top: calc(var(--safe-top) + var(--ui-space-8));
+    --stage-camera-top: calc(var(--stage-wizards-top) + var(--ui-tab-min-h) + var(--ui-space-7) + var(--ui-space-3));
+    --stage-menu-top: calc(var(--stage-chronicle-top) + var(--ui-tab-min-h) + var(--ui-space-7) + var(--ui-space-3));
+  }
+  .stage .game-portraits {
+    inset-block-start: calc(var(--safe-top) + var(--ui-space-2));
+    inset-inline-start: calc(var(--safe-start) + var(--ui-tab-min-w) + var(--ui-space-5));
+  }
+  .stage .game-portraits .ui-portraits {
+    flex-direction: row;
+  }
+  /* beside the board, not over it */
+  .stage .game-prompt {
+    max-block-size: 60dvh;
+    inline-size: min(360px, calc(50% - 50dvh * 0.5));
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--safe-end) + var(--ui-tab-min-w) + var(--ui-space-7));
+    translate: none;
+  }
+  .stage .action-bar {
+    inset-block-end: var(--ui-space-3);
+  }
+}
+/* touch: every control at least 44 px */
+@media (pointer: coarse) {
+  .stage :is(.ui-panel, .panel.prompt, .panel.menu) button:not(.card) {
+    min-block-size: var(--ui-touch);
+    min-inline-size: var(--ui-touch);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .hand.fan .card {
+    transition: none;
+  }
+}

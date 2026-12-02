@@ -45,10 +45,14 @@ await page
   .catch(() => fail('2D board has no top-down model images'));
 if (chunks.length) fail('3D chunk loaded while in 2D view');
 
+// the board view is in the game's Menu panel
+const menuTab = page.locator('.ui-floating[data-panel=menu] .ui-edgetab');
+await menuTab.evaluate((e) => e.click());
 await whenFree(() => page.getByRole('button', { name: '3D', exact: true }).click({ timeout: 3000 }));
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
 if (!chunks.length) fail('3D chunk was not loaded on demand');
 if ((await page.getByRole('button', { name: '3D', exact: true }).getAttribute('aria-pressed')) !== 'true') fail('3D button not pressed');
+await menuTab.evaluate((e) => e.click());
 
 // a zoomed hand card must be drawn over the board, not behind it
 const handCard = page.locator('.hand3d .card').nth(1);

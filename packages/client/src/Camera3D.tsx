@@ -3,11 +3,12 @@
 
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import type { GameEvent, GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
-import { onFocusPlayer } from './cameraBus';
+import { CameraSlot, onFocusPlayer } from './cameraBus';
 import { ANGLE_DIR, angleDiff, cinematicPose, clampPitch, clampTarget, eyePose, facingYaw, fitPose, FP_PITCH, panBounds, playerDir, playerPoints, tablePoints, TOP_DIR, type FramePlayer, type Pose, type V3 } from './cameraFraming';
 import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
@@ -265,8 +266,8 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
   });
 
   const preset = mode.kind === 'preset' ? mode.preset : null;
-  const bar = (
-    <>
+  const slot = useContext(CameraSlot);
+  const controlsBar = (
       <div className="camera-bar" role="group" aria-label={t('camera.label')}>
         {PRESETS.map((p, i) => (
           <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => setPreset(p)} title={t('camera.viewKey', { view: t(`camera.${p}`), n: i + 1 })}>
@@ -311,6 +312,10 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
           {announce}
         </span>
       </div>
+  );
+  const bar = (
+    <>
+      {slot ? createPortal(controlsBar, slot) : controlsBar}
       {onTargetSelf && showSelfTarget(preset === 'first', !!replay, me, highlights ?? new Set()) && (
         <button
           className="chip primary self-target"

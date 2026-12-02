@@ -141,7 +141,7 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
     ...(join ? { ['--ui-join-top' as string]: `${join.top}px`, ['--ui-join-h' as string]: `${join.h}px` } : {}),
   };
   return (
-    <div ref={wrap} className="ui-floating" data-edge={edge} data-join={join?.side} data-open={open ? '' : undefined}
+    <div ref={wrap} className="ui-floating" data-panel={id} data-edge={edge} data-join={join?.side} data-open={open ? '' : undefined}
       data-closing={closing && !open ? '' : undefined}
       style={style}
       onKeyDown={onKey}

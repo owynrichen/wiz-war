@@ -117,7 +117,7 @@ for (const lang of langs) {
       await page.waitForTimeout(300);
       continue;
     }
-    const end = page.locator('.panel.turn button.primary').first();
+    const end = page.locator('.action-bar .end-turn').first();
     if (await end.isVisible().catch(() => false)) {
       // select a usable card now and then, to show the card panel and its options
       const card = page.locator('.hand .card.usable').first();
@@ -128,13 +128,17 @@ for (const lang of langs) {
       }
       if (turns % 4 === 0) await look(`turn ${turns}`);
       if (turns === 3) {
-        // the same match in 3D
+        // the same match in 3D (the board view is in the game's Menu panel)
+        const menu = page.locator('.ui-floating[data-panel=menu] .ui-edgetab');
+        await menu.click();
         await page.locator('.view-toggle button').nth(1).click();
         await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
         await page.waitForTimeout(3000);
         await look('3D board');
+        if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
         await page.locator('.view-toggle button').nth(0).click();
         await page.locator('svg.board').waitFor();
+        await menu.click();
       }
       await end.click().catch(() => {});
       turns++;

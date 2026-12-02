@@ -33,7 +33,7 @@ await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
 for (let i = 0; i < 40; i++) {
   const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
   if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
-  if (await page.getByRole('button', { name: 'Follow', exact: true }).click({ timeout: 2000 }).then(() => true, () => false)) break;
+  if (await page.getByRole('button', { name: 'Follow', exact: true, includeHidden: true }).evaluate((el) => el.click(), null, { timeout: 2000 }).then(() => true, () => false)) break;
 }
 await page.waitForTimeout(3000);
 // the AI keeps attacking: its automatic replays would take the camera mid-check, so only the test's own replays run
@@ -131,7 +131,7 @@ for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
   await page.setViewportSize({ width: w, height: h });
   await page.waitForTimeout(500);
   for (const view of ['Top', 'Angled']) {
-    await press(page.getByRole('button', { name: view, exact: true }));
+    await press(page.getByRole('button', { name: view, exact: true, includeHidden: true }));
     await settle();
     // a resize re-frames a frame or two later (later still under software GL): wait (bounded) for it
     const off = await until(async () => offscreen(await cardsIn()), (o) => !o.length, 10000);
@@ -141,7 +141,7 @@ for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
   }
 }
 await page.setViewportSize({ width: vw, height: vh });
-await press(page.getByRole('button', { name: 'Angled', exact: true }));
+await press(page.getByRole('button', { name: 'Angled', exact: true, includeHidden: true }));
 await settle();
 // pan: Shift+arrows move along the table but never past the bounds
 await page.locator('.board3d canvas').focus().catch(() => {});
@@ -154,7 +154,7 @@ const pan = await page.evaluate(() => {
 });
 if (!pan.inside) errors.push(`pan left the bounds: ${JSON.stringify(pan)}`);
 await shot('panned');
-await press(page.getByRole('button', { name: 'Reset view' }));
+await press(page.getByRole('button', { name: 'Reset view', includeHidden: true }));
 await settle();
 // per-player views: the wizard and their play area in frame, announced
 const players = await page.locator('.camera-player').count();
@@ -175,7 +175,7 @@ for (let i = 0; i < players; i++) {
   await shot(`player-${i + 1}`);
 }
 // replay: starts slow, then returns to the view it left
-await press(page.getByRole('button', { name: 'Angled', exact: true }));
+await press(page.getByRole('button', { name: 'Angled', exact: true, includeHidden: true }));
 await settle();
 const before = await page.evaluate(() => window.__wizwar3d.camera.position.toArray());
 await page.evaluate(() => window.__wizwar3d.cam.testReplay());
@@ -219,7 +219,7 @@ const fpShot = async (name) => {
   }
 };
 const firstPerson = {};
-await press(page.getByRole('button', { name: 'First person', exact: true }));
+await press(page.getByRole('button', { name: 'First person', exact: true, includeHidden: true }));
 await settle();
 const fpPose = () =>
   page.evaluate(() => {
@@ -321,7 +321,7 @@ firstPerson.afterReplay = fpp;
 if (!nearWizard(fpp) || fpp.hidden !== fpp.id) errors.push(`first person did not return after the replay: ${JSON.stringify(fpp)}`);
 await fpShot('return');
 // and back out: Angled restores the orbit view and shows the figure
-await press(page.getByRole('button', { name: 'Angled', exact: true }));
+await press(page.getByRole('button', { name: 'Angled', exact: true, includeHidden: true }));
 await settle();
 const out = await until(fpPose, (p) => !p.hidden && p.cam[1] >= 3, 10000);
 if (out.hidden || out.cam[1] < 3) errors.push(`leaving first person did not restore the view: ${JSON.stringify(out)}`);

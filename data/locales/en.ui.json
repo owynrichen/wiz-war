@@ -542,5 +542,12 @@
   "ui.audioViz.summaryLoop": "{duration} second loop, peak level {peak} decibels. The gold band marks the crossfaded seam before the loop point.",
   "ui.audioViz.loading": "Loading the waveform…",
   "ui.audioViz.elapsed": "{elapsed} of {duration} s",
-  "ui.audioViz.seek": "{name}: play from (arrow keys move 5 s)"
+  "ui.audioViz.seek": "{name}: play from (arrow keys move 5 s)",
+  "game.panel.wizards": "Wizards",
+  "game.panel.chronicle": "Chronicle",
+  "game.panel.menu": "Menu",
+  "game.panel.prompt": "Turn",
+  "game.panel.fold": "Fold the turn panel",
+  "game.panel.unfold": "Show the turn panel",
+  "game.actions": "Turn actions"
 }

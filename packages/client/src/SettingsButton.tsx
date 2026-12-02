@@ -1,5 +1,6 @@
 // The settings button and its O key; the menu itself (SettingsMenu.tsx) loads on first open, off the first screen.
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { t } from './i18n';
 
 const SettingsMenu = lazy(() => import('./SettingsMenu').then((m) => ({ default: m.SettingsMenu })));
@@ -29,11 +30,14 @@ export function SettingsButton() {
       <button className={`chip settings-link ${open ? 'on' : ''}`} aria-haspopup="dialog" title={t('settings.key')} onClick={() => setOpen(true)}>
         {t('settings.open')}
       </button>
-      {(open || used) && (
-        <Suspense fallback={null}>
-          <SettingsMenu open={open} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
+      {/* on the body: the button may sit in a folded (inert) game panel */}
+      {(open || used) &&
+        createPortal(
+          <Suspense fallback={null}>
+            <SettingsMenu open={open} onClose={() => setOpen(false)} />
+          </Suspense>,
+          document.body,
+        )}
     </>
   );
 }

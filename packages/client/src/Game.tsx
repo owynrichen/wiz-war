@@ -1,6 +1,6 @@
 import { CardFace, drawnCards } from './CardFace';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex, colorText } from './Board';
 import { useGameInteraction } from './useGameInteraction';
@@ -11,7 +11,9 @@ import { cardName, cardRulesText, engineText, formatList, msgText, t } from './i
 import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
 
-import { focusPlayer } from './cameraBus';
+import { CameraSlot, focusPlayer } from './cameraBus';
+import { Button, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
+import './gameStage.css';
 import { useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
 import { useMatchMusic } from './music';
 
@@ -100,7 +102,20 @@ export function CardImg({
   );
 }
 
-export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; onReplay?: (matchId: string) => void; view3d?: boolean }) {
+export function Game({
+  st,
+  api,
+  onReplay,
+  view3d = false,
+  controls,
+}: {
+  st: St;
+  api: Api;
+  onReplay?: (matchId: string) => void;
+  view3d?: boolean;
+  /** the app's menu (rules, settings, board view), shown in the game's Menu panel */
+  controls?: ReactNode;
+}) {
   const use3D = view3d;
   const view = st.view!;
   const me = st.seat;
@@ -114,6 +129,9 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
   const [zoom, setZoom] = useState<{ cardId: string; box: DOMRect } | null>(null);
   const zoomOn = (cardId: string) => (box: DOMRect | null) => setZoom((z) => (box ? { cardId, box } : z?.cardId === cardId ? null : z));
   const [selBox, setSelBox] = useState<DOMRect | null>(null);
+  // the 3D camera controls render into the Camera panel (Camera3D portals them here)
+  const [camSlot, setCamSlot] = useState<HTMLElement | null>(null);
+  const [promptOpen, setPromptOpen] = useState(true);
   const {
     mine,
     pending,
@@ -148,7 +166,8 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
 
 
   return (
-    <main className={`game ${use3D ? 'view3d' : ''}`}>
+    <main className={`game stage ${use3D ? 'view3d' : ''}`} style={{ '--n-wizards': view.players.length } as CSSProperties}>
+      <CameraSlot.Provider value={use3D ? camSlot : null}>
       <section className="board-wrap">
         {use3D ? (
           <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
@@ -197,19 +216,36 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
           </div>
         )}
       </section>
+      </CameraSlot.Provider>
 
-      <aside className="side">
+      <div className="hud">
+      <Panel glass corners={false} className="game-prompt" data-folded={promptOpen ? undefined : ''}>
+      <div className="side">
         <div className="panel turn">
           <div className="row spread">
             <span>
-              {t('game.turnLine', { n: view.turn.number })}<strong style={{ color: colorText(active?.color ?? '') }}>{active?.name}</strong> · {phaseText}{' '}
+              {t('game.turnLine', { n: view.turn.number })}
+              <span className="swatch" style={{ background: colorHex(active?.color ?? '') }} />
+              <strong>{active?.name}</strong> · {phaseText}{' '}
               <a className="rules-help" href={`/rules/${sectionForPhase(view.turn.phase)}`} title={t('rules.phaseHelp')} aria-label={t('rules.phaseHelp')} onClick={(e) => (e.preventDefault(), navigate(`/rules/${sectionForPhase(view.turn.phase)}`))}>?</a>{' '}
               {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
             </span>
-            <button className="small" onClick={() => confirm(t('game.leaveConfirm')) && api.leave()}>
-              {t('game.leave')}
-            </button>
+            <span className="row">
+              <button className="small" onClick={() => confirm(t('game.leaveConfirm')) && api.leave()}>
+                {t('game.leave')}
+              </button>
+              <button
+                className="small game-prompt-fold"
+                aria-expanded={promptOpen}
+                aria-label={t(promptOpen ? 'game.panel.fold' : 'game.panel.unfold')}
+                title={t(promptOpen ? 'game.panel.fold' : 'game.panel.unfold')}
+                onClick={() => setPromptOpen((o) => !o)}
+              >
+                <span aria-hidden="true">{promptOpen ? '▴' : '▾'}</span>
+              </button>
+            </span>
           </div>
+          <div className="game-prompt-more" hidden={!promptOpen}>
           {myTurn && view.turn.phase === 'moveCast' && (
             <div className="muted small">
               {t('game.movement')}<strong>{view.turn.movement}</strong>{t('game.attacks', { n: view.turn.attacks })}
@@ -241,13 +277,6 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
           {myTurn && view.turn.phase === 'moveCast' && (
             <div className="row wrap">
               {actions
-                .filter((a) => a.kind === 'endPhase')
-                .map((a, i) => (
-                  <button key={i} className="primary" onClick={() => run(a.action)}>
-                    {t('game.endMoveCast')}
-                  </button>
-                ))}
-              {actions
                 .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
                 .map((a, i) => (
                   <button key={`p${i}`} onClick={() => run(a.action)}>
@@ -257,7 +286,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             </div>
           )}
           {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
-            <div className="discard-draw">
+            <div className="discard-hint">
               {!view.turn.flags.discarded && (
                 <p className="small">
                   {t('game.discardHint')}{' '}
@@ -266,21 +295,13 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                   )}
                 </p>
               )}
-              <div className="row wrap">
-                {actions
-                  .filter((a) => a.kind === 'draw')
-                  .map((a, i) => (
-                    <button key={i} className={i === 0 ? 'primary' : ''} onClick={() => run(a.action)}>
-                      {engineText(a)}
-                    </button>
-                  ))}
-              </div>
             </div>
           )}
+          </div>
         </div>
 
         {selected && (
-          <div className="panel">
+          <div className="panel selected-card" hidden={!promptOpen}>
             <div className="row spread">
               <strong>{defOf(view, selected)?.name}</strong>
               <button className="small" onClick={() => setSelected(null)}>
@@ -339,6 +360,19 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
           </div>
         )}
 
+      </div>
+      </Panel>
+
+      <FloatingPanelGroup storageKey="game">
+        <div className="game-portraits">
+          <PortraitStrip
+            label={t('game.panel.wizards')}
+            size="sm"
+            wizards={view.players.map((p) => ({ id: p.id, name: p.name, life: Math.max(0, p.life), colour: colorHex(p.color), active: p.id === active?.id, out: !p.alive }))}
+            onSelect={use3D ? focusPlayer : undefined}
+          />
+        </div>
+        <FloatingPanel id="wizards" title={t('game.panel.wizards')} edge="start" top="var(--stage-wizards-top)" width="380px">
         <div className="panel players">
           {view.players.map((p) => {
             const seat = seatInfo(p.id);
@@ -351,11 +385,6 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                       {p.name}
                       {p.id === me && t('game.you')}
                     </strong>
-                    {use3D && (
-                      <button className="chip small camera-show" onClick={() => focusPlayer(p.id)} aria-label={t('camera.showPlayer', { name: p.name })} title={t('camera.showPlayer', { name: p.name })}>
-                        {t('camera.show')}
-                      </button>
-                    )}
                     <span title={t('game.vp')}>★ {p.vp}</span>
                   </div>
                   <div className="small muted">
@@ -397,14 +426,52 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
             {t('game.deckLine', { deck: view.deckSize, discard: view.discard.length, schools: formatList(view.schools.map((sc) => t(`school.${sc}`))) })}
           </div>
         </div>
+        </FloatingPanel>
+        {use3D && (
+          <FloatingPanel id="camera" title={t('camera.label')} edge="start" top="var(--stage-camera-top)" width="420px">
+            <div className="camera-slot" ref={setCamSlot} />
+          </FloatingPanel>
+        )}
+        <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
+          <Log view={view} />
+        </FloatingPanel>
+        {controls && (
+          <FloatingPanel id="menu" title={t('game.panel.menu')} edge="end" top="var(--stage-menu-top)" width="360px">
+            <div className="game-menu">{controls}</div>
+          </FloatingPanel>
+        )}
+      </FloatingPanelGroup>
 
-        <Log view={view} />
-      </aside>
+      {myTurn && view.turn.phase === 'moveCast' && (
+        <div className="action-bar" role="group" aria-label={t('game.actions')}>
+          {actions
+            .filter((a) => a.kind === 'endPhase')
+            .map((a, i) => (
+              <Button key={i} className="primary end-turn" onClick={() => run(a.action)}>
+                {t('game.endMoveCast')}
+              </Button>
+            ))}
+        </div>
+      )}
+      {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
+        <div className="action-bar discard-draw" role="group" aria-label={t('game.actions')}>
+          {actions
+            .filter((a) => a.kind === 'draw')
+            .map((a, i) => (
+              <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} onClick={() => run(a.action)}>
+                {engineText(a)}
+              </Button>
+            ))}
+        </div>
+      )}
+      {/* reserved for the tutorial guide's overlay */}
+      <div className="tutorial-slot" />
+      </div>
 
       {zoom ? <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} /> : selected && selBox && mine?.hand?.includes(selected) ? <CardZoom view={view} cardId={selected} box={selBox} /> : null}
       {drag.ghost && <img className="drag-ghost" src={drag.ghost.img} alt="" style={{ left: drag.ghost.x, top: drag.ghost.y }} />}
       <footer className="hand-row">
-        <div className={`hand ${use3D ? 'hand3d' : ''}`}>
+        <div className={`hand fan ${use3D ? 'hand3d' : ''}`} style={{ '--n-cards': mine?.hand?.length ?? 0 } as CSSProperties}>
           {mine?.hand?.map((c, i, all) => {
             const usable = actions.some((a) => a.cardId === c && (a.kind === 'cast' || a.kind === 'item' || a.kind === 'boost'));
             const marked = discardSel.includes(c);
@@ -416,7 +483,7 @@ export function Game({ st, api, onReplay, view3d = false }: { st: St; api: Api; 
                 cardId={c}
                 className={`${selected === c ? 'selected' : ''} ${usable ? 'usable' : ''} ${marked ? 'marked' : ''}`}
                 // 3D: cards fan out like a held hand and can be dragged onto the board
-                style={use3D ? ({ '--fan': (i - (all.length - 1) / 2) / Math.max(1, all.length - 1) } as React.CSSProperties) : undefined}
+                style={{ '--fan': (i - (all.length - 1) / 2) / Math.max(1, all.length - 1) } as React.CSSProperties}
                 onPointerDown={use3D && usable && !inDiscard ? drag.onPointerDown(c) : undefined}
                 onHover={zoomOn(c)}
                 onClick={(e?: React.MouseEvent<HTMLElement>) => {

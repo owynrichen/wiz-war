@@ -69,23 +69,8 @@ export function App() {
   const inGame = !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
-  let body;
-  // during a match the rules open over the game, which keeps running underneath
-  if (rules && !playing) body = rulesScreen;
-  else if (library)
-    body = (
-      <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
-        <Library onClose={() => openLibrary(false)} />
-      </Suspense>
-    );
-  else if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
-  else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
-  else if (st.match && st.view && st.match.status !== 'lobby') body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} />;
-  else if (st.match) body = <WaitingRoom st={st} api={api} />;
-  else body = <Lobby st={st} api={api} onReplay={setReplay} />;
-  return (
-    <div className="app">
-      <header className="topbar">
+  const controls = (
+    <>
         <h1>Wiz-War</h1>
         <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
         {!(st.match && st.match.status === 'playing') && (
@@ -115,7 +100,29 @@ export function App() {
           v{CLIENT_VERSION}
           {st.serverVersion && st.serverVersion !== CLIENT_VERSION && t('app.serverVersion', { version: st.serverVersion })}
         </span>
-      </header>
+    </>
+  );
+  let body;
+  let gameScreen = false;
+  // during a match the rules open over the game, which keeps running underneath
+  if (rules && !playing) body = rulesScreen;
+  else if (library)
+    body = (
+      <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
+        <Library onClose={() => openLibrary(false)} />
+      </Suspense>
+    );
+  else if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
+  else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
+  else if (st.match && st.view && st.match.status !== 'lobby') {
+    gameScreen = true;
+    body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} controls={controls} />;
+  }
+  else if (st.match) body = <WaitingRoom st={st} api={api} />;
+  else body = <Lobby st={st} api={api} onReplay={setReplay} />;
+  return (
+    <div className="app">
+      {!gameScreen && <header className="topbar">{controls}</header>}
       {staleClient(st.servedClientVersion) && (
         <div className="update-banner" role="status">
           {t('app.newVersion')} <button onClick={() => location.reload()}>{t('app.reload')}</button>
