@@ -5,7 +5,8 @@ import { artFor, artUrl } from '@wizwar/engine';
 import { t } from '../i18n';
 import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, Panel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip } from '.';
 import { setReduceMotion, useReducedMotion } from './motion';
-import { audioReady, play } from '../audio';
+import { play } from '../audio';
+import { SoundPreview } from '../audio/viz/SoundPreview';
 import { BUSES } from '../audio/audioSettings';
 import { SOUNDS, variantsOf } from '../sfx';
 import './gallery.css';
@@ -234,12 +235,12 @@ export default function Gallery() {
         {[...new Set(SOUNDS.map((x) => x.group))].map((g) => (
           <div key={g}>
             <h3 className="ui-heading">{t(`library.soundGroup.${g}`)}</h3>
-            <div className="ui-gallery-row ui-gallery-buttons">
+            <div className="ui-gallery-sounds">
               {SOUNDS.filter((x) => x.group === g).flatMap((x) =>
                 variantsOf(x.id).map((id, i, all) => (
-                  <button key={id} type="button" className="ui-gallery-sound" onClick={() => void audioReady().then(() => play(id))}>
-                    ▶ {all.length > 1 ? t('ui.gallery.sounds.variation', { name: t(`library.sound.${x.id}`), n: i + 1 }) : t(`library.sound.${x.id}`)}
-                  </button>
+                  <div key={id}>
+                    <SoundPreview id={id} label={<>▶ {all.length > 1 ? t('ui.gallery.sounds.variation', { name: t(`library.sound.${x.id}`), n: i + 1 }) : t(`library.sound.${x.id}`)}</>} />
+                  </div>
                 )),
               )}
             </div>

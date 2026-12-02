@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import type { AudioEngine, MusicOptions, PlayOptions } from './engine';
 import type { Listener } from './spatial';
+import type { Bus } from './audioSettings';
 
 export type { MusicOptions, PlayOptions };
 
@@ -103,6 +104,20 @@ export function setTimeScale(s: number) {
 
 /** The engine once unlocked (the Library's audio test waits on it). */
 export const audioReady = () => loading ?? Promise.resolve(null);
+
+/** An AnalyserNode on a bus (master by default), for visualisers: null before audio is unlocked. Created on first use,
+ * so it costs nothing otherwise; call releaseAnalyser with the same bus when done. */
+export function getAnalyser(bus?: Bus): AnalyserNode | null {
+  return engine?.analyser(bus) ?? null;
+}
+export function releaseAnalyser(bus?: Bus) {
+  engine?.releaseAnalyser(bus);
+}
+
+/** The playing music track's position (seconds), or null (nothing playing, muted, or not unlocked). */
+export const musicTime = () => (mutedAll ? null : (engine?.musicTime() ?? null));
+/** Jumps the playing music track to `t` seconds. */
+export const seekMusic = (t: number) => engine?.seekMusic(t);
 
 export function useSound() {
   return useMemo(() => ({ play, music, muteAll, setListener, setTimeScale }), []);

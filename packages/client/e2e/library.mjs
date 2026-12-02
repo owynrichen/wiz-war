@@ -77,6 +77,50 @@ await check('table artifact', async () => {
   const png = await page.locator('.library-stage canvas').screenshot(process.env.SHOT_DIR ? { path: `${process.env.SHOT_DIR}/library-artifact-orrery.png` } : {});
   if (png.length < 4_000) throw new Error(`preview looks blank (${png.length} bytes)`);
 });
+// the audio visualisers (wiz-war-nzy.9): audio is muted under webdriver, so the spectrum falls back to the clip's own
+// spectrum at the playhead; both canvases must have drawn something
+const inked = (sel) =>
+  page.locator(sel).first().evaluate((c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+    return n;
+  });
+await check('sound visualisers', async () => {
+  await page.goto(`${base}/library/sounds/ui-toast`);
+  await page.locator('.sound-viz[data-ready]').first().waitFor({ timeout: 20000 });
+  await page.locator('.sound-viz button').first().click();
+  await page.locator('.sound-viz[data-playing]').first().waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  const wave = await inked('.sound-viz-wave');
+  const spec = await inked('.sound-viz-spectrum');
+  if (wave < 50 || spec < 50) throw new Error(`visualisers look blank (wave ${wave}, spectrum ${spec} pixels)`);
+  if (!/seconds/.test(await page.locator('.sound-viz-text').first().innerText())) throw new Error('no text alternative');
+  if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-sound-ui-toast.png` });
+});
+await check('music visualisers', async () => {
+  await page.goto(`${base}/library/music/music-menu`);
+  await page.locator('.sound-viz[data-ready]').first().waitFor({ timeout: 30000 });
+  const slider = page.getByRole('slider').first();
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.locator('.sound-viz[data-playing]').first().waitFor({ timeout: 5000 });
+  await page.waitForTimeout(600);
+  const spec = await inked('.sound-viz-spectrum');
+  if (spec < 50) throw new Error(`spectrum looks blank (${spec} pixels)`);
+  if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-music-menu.png` });
+  await page.locator('.sound-viz button', { hasText: 'Stop' }).click();
+});
+await check('visualisers with reduced motion', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${base}/library/music/music-menu`);
+  await page.locator('.sound-viz[data-ready]').first().waitFor({ timeout: 30000 });
+  await page.locator('.sound-viz button', { hasText: 'Play' }).click();
+  await page.locator('.sound-viz-text', { hasText: / of / }).waitFor({ timeout: 5000 });
+  if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-music-reduced-motion.png` });
+  await page.locator('.sound-viz button', { hasText: 'Stop' }).click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+});
 await check('back to lobby', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 15000 });

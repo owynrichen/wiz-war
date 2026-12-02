@@ -108,3 +108,22 @@ dropped Stable Audio death).
   base dipping only a little (`layerGains`). All of it is on the music bus, so the settings' music volume and mute
   apply; nothing streams before the first gesture. The Library's Music section plays each track, with a tension
   toggle for gameplay loops.
+
+## Visualisers (wiz-war-nzy.9)
+
+`packages/client/src/audio/viz/` (lazy, loaded with the Library or `?ui=gallery`; `SoundPreview-*.js` counts in the
+Library bundle budget): `SoundPreview` shows a play button, the clip's waveform and a log-frequency spectrum with peak
+hold, in the Library's Sounds and Music sections, the effect panels and the gallery's sound rows.
+
+- `clips.ts` decodes clips with an `OfflineAudioContext` (no gesture needed, works muted), slicing sheet sprites by
+  their offsets; waveform min/max peaks are cached per clip and width. `dsp.ts` is the pure maths (peaks, sprite
+  slices, log bins, an FFT, peak hold, the reduced-motion choice), unit tested in `test/audioViz.test.ts`.
+- The engine's `getAnalyser(bus?)` / `releaseAnalyser(bus?)` (facade `index.ts`) create a refcounted `AnalyserNode`
+  tap on a bus only while a visualiser animates. When it hears nothing (muted, automation) the spectrum is computed
+  from the clip itself at the playhead, so e2e sees it draw.
+- Music: the playhead follows the streamed element (`musicTime()`); click or arrow keys on the waveform (a slider)
+  play from that point (`seekMusic`). Loops show markers at both ends and the crossfaded seam in gold. One-shots
+  replay on click.
+- One shared rAF loop (`ticker.ts`) runs only while something plays, is on screen (IntersectionObserver) and the tab
+  is visible. Reduced motion: a static spectrum snapshot, no moving playhead, the elapsed time as text.
+- Canvases are `aria-hidden`; the text below gives the duration and peak level.

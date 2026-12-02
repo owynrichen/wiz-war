@@ -537,5 +537,10 @@
   "settings.audio.percent": "{n}%",
   "settings.accessibility.reduceMotion": "Reduce motion (even if the system allows it)",
   "settings.privacy.telemetry": "Send anonymous performance and error reports",
-  "settings.privacy.telemetryNote": "Applies after you reload the page. Do Not Track and Global Privacy Control always turn reports off."
+  "settings.privacy.telemetryNote": "Applies after you reload the page. Do Not Track and Global Privacy Control always turn reports off.",
+  "ui.audioViz.summary": "{duration} seconds long, peak level {peak} decibels.",
+  "ui.audioViz.summaryLoop": "{duration} second loop, peak level {peak} decibels. The gold band marks the crossfaded seam before the loop point.",
+  "ui.audioViz.loading": "Loading the waveform…",
+  "ui.audioViz.elapsed": "{elapsed} of {duration} s",
+  "ui.audioViz.seek": "{name}: play from (arrow keys move 5 s)"
 }

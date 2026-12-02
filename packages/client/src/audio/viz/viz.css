@@ -1,0 +1,41 @@
+/* Audio visualisers (wiz-war-nzy.9): waveform and spectrum beside a sound's play button. */
+@import '../../ui/tokens.css';
+.sound-viz {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin-block-end: var(--ui-space-3);
+}
+.sound-viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: center;
+}
+.sound-viz-canvases {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2);
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+  touch-action: none;
+}
+.sound-viz-canvases:focus-visible {
+  outline: 2px solid var(--ui-ink-heading);
+  outline-offset: 2px;
+}
+.sound-viz canvas {
+  inline-size: 100%;
+  block-size: 48px;
+  min-inline-size: 0;
+  display: block;
+}
+[dir='rtl'] .sound-viz-wave {
+  transform: scaleX(-1);
+}
+.sound-viz-text {
+  margin: 0;
+  font-size: 0.85em;
+}

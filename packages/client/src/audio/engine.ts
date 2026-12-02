@@ -45,6 +45,8 @@ interface Catalogue {
   music: Record<string, Track>;
 }
 const CAT = catalogue as unknown as Catalogue;
+/** The sound catalogue (sheets and music tracks), for the Library's visualisers. */
+export const audioCatalogue: Readonly<Catalogue> = CAT;
 
 /** Formats in order of preference, with the MIME type canPlayType is asked about. */
 export const FORMATS: [keyof Files, string][] = [
@@ -98,6 +100,7 @@ export class AudioEngine {
   private music: Playing | null = null;
   private intensity = 0;
   private canPlay: (mime: string) => string;
+  private taps = new Map<Bus, { node: AnalyserNode; users: number }>();
 
   constructor(
     readonly ctx: AudioContext,
@@ -297,6 +300,42 @@ export class AudioEngine {
         fade * 1000 + 200,
       );
     }
+  }
+
+  /** An AnalyserNode tapping a bus (master by default), created on first use; release it when done. */
+  analyser(bus: Bus = 'master'): AnalyserNode {
+    let tap = this.taps.get(bus);
+    if (!tap) {
+      const node = this.ctx.createAnalyser();
+      node.fftSize = 2048;
+      node.smoothingTimeConstant = 0.6;
+      this.mixer.buses[bus].connect(node);
+      tap = { node, users: 0 };
+      this.taps.set(bus, tap);
+    }
+    tap.users++;
+    return tap.node;
+  }
+
+  releaseAnalyser(bus: Bus = 'master') {
+    const tap = this.taps.get(bus);
+    if (!tap || --tap.users > 0) return;
+    this.mixer.buses[bus].disconnect(tap.node);
+    this.taps.delete(bus);
+  }
+
+  /** The playing track's position and length (seconds), or null. */
+  musicTime(): { id: string; t: number; duration: number } | null {
+    const m = this.music;
+    return m ? { id: m.id, t: m.el.currentTime, duration: m.el.duration } : null;
+  }
+
+  /** Jumps the playing track (and its tension layer) to `t` seconds. */
+  seekMusic(t: number) {
+    const m = this.music;
+    if (!m) return;
+    m.el.currentTime = t;
+    if (m.layer) m.layer.el.currentTime = t;
   }
 
   /** Page hidden: suspend everything; visible again: resume. */
