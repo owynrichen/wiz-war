@@ -2484,8 +2484,13 @@
       "image": null,
       "model": "assets/models/guide.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Tutorial guide wizard, concept A (Star sage), with its animations and mouth shapes (wiz-war-3e3.4.2.7)."
+      },
       "rev": "a94e752e0c"
     },
     {
