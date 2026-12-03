@@ -82,10 +82,11 @@ export function ModelInstances({ id, items, fallback, node }: { id: string; item
   );
 }
 
-/** Start loading these models in the background (by manifest id; all models when omitted), so pieces show their
+/** Start loading these models in the background (by manifest id; all board and table models when omitted: not the
+ * tutorial guide), so pieces show their
  * model rather than a stand-in when they first appear. */
 export function preloadModels(ids?: string[]): void {
-  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-')).map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
+  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-') && e.id !== 'guide').map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
   if (!urls.length) return;
   void import('./Gltf').then((m) => urls.forEach((u) => m.preloadModel(u)));
 }

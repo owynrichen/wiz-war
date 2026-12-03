@@ -11,12 +11,14 @@ import { effectSounds, variantsOf } from './sfx';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
 import { formatDate, t } from './i18n';
+import { GUIDE_CLIPS, VISEMES, type GuideClip, type Viseme } from './guide';
 import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
 
 /** The rules section that explains each Library section (specs/006-rules-reference). */
 const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks' };
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
+const GuideWizard = lazy(() => import('./GuideWizard'));
 
 function parsePath(): { section: LibSection; id: string | null } {
   const [, , section, id] = location.pathname.split('/');
@@ -223,10 +225,42 @@ function PreviewView({ entry: e }: { entry: LibEntry }) {
   if (p.type === 'sound') return <SoundButtons ids={p.ids} sprites />;
   if (p.type === 'music') return <MusicButtons id={p.id} layered={p.layered} />;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
+  if (p.type === 'guide') return <GuidePreview name={e.name} />;
   return (
     <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
       <Preview3D preview={p} name={e.name} />
     </Suspense>
+  );
+}
+
+/** The tutorial guide with its clips and mouth shapes (the overlay drives the same component). */
+function GuidePreview({ name }: { name: string }) {
+  const [clip, setClip] = useState<GuideClip>('idle');
+  const [viseme, setViseme] = useState<Viseme>('rest');
+  // a clip button replays its clip
+  const [shot, setShot] = useState(0);
+  return (
+    <div>
+      <div className="library-stage" role="img" aria-label={t('preview.ariaClip', { name, clip: t(`guide.clip.${clip}`) })}>
+        <Suspense fallback={<div className="muted">{t('library.loading3d')}</div>}>
+          <GuideWizard cue={shot} clip={clip} viseme={viseme} />
+        </Suspense>
+      </div>
+      <div className="library-clips" role="group" aria-label={t('preview.animations')}>
+        {GUIDE_CLIPS.map((c) => (
+          <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => (setClip(c), setShot((n) => n + 1))}>
+            {t(`guide.clip.${c}`)}
+          </button>
+        ))}
+      </div>
+      <div className="row" role="group" aria-label={t('preview.visemes')}>
+        {VISEMES.map((v) => (
+          <button key={v} className={`chip ${viseme === v ? 'on' : ''}`} aria-pressed={viseme === v} onClick={() => setViseme(v)}>
+            {t(`guide.viseme.${v}`)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

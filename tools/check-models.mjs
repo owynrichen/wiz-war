@@ -8,7 +8,7 @@ const root = new URL('..', import.meta.url).pathname;
 const KB = 1024;
 // pieces with skeletal animation get more room than static props
 // the artifact kit is one file for every table artifact (~19 props sharing one atlas), not one prop
-const BUDGET = { wizard: 1536 * KB, table: 1536 * KB, artifacts: 1024 * KB, wall: 256 * KB, item: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
+const BUDGET = { wizard: 1536 * KB, guide: 1536 * KB, table: 1536 * KB, artifacts: 1024 * KB, wall: 256 * KB, item: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
 const TOTAL = 8 * 1024 * KB;
 const entries = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'model');
 // wizard and form models must carry every required animation clip (data/art/clips.json)
@@ -53,6 +53,16 @@ for (const e of entries) {
     const parts = [...kit.shared, ...Object.entries(kit.slots).flatMap(([s, vs]) => vs.map((v) => `${s}-${v}`))];
     const missing = parts.filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing kit parts ${missing.join(', ')} (data/art/wizard-kit.json)`);
+  }
+  if (e.id === 'guide') {
+    // the tutorial guide: its own clips, and a viseme morph target per mouth shape (clips.json "guide")
+    const json = glbJson(readFileSync(file));
+    const have = new Set((json.animations ?? []).map((a) => a.name));
+    const missing = clips.guide.clips.filter((c) => !have.has(c));
+    if (missing.length) bad(`${e.id}: missing animation clips ${missing.join(', ')}`);
+    const targets = new Set((json.meshes ?? []).flatMap((m) => m.extras?.targetNames ?? []));
+    const noShape = clips.guide.visemes.filter((v) => v !== 'rest' && !targets.has(`viseme-${v}`));
+    if (noShape.length) bad(`${e.id}: missing viseme shape keys ${noShape.join(', ')}`);
   }
   if (e.id === 'treasure') {
     // every chest style (and carried-only part) the game can show must be a mesh node in the model

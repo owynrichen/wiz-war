@@ -4,6 +4,7 @@
 import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
 import { ARTIFACT_MODEL, ARTIFACTS } from './artifactKit';
 import { CLIPS } from './animation';
+import { GUIDE_CLIPS, VISEMES } from './guide';
 import { PROJECTILE_ART } from './fxArt';
 import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
 import { SOUNDS, variantsOf } from './sfx';
@@ -31,6 +32,8 @@ export type Preview =
   /** a painted 2D token, shown beside a slice of the board where it appears */
   | { type: 'token'; token: string; src: string }
   | { type: 'piece'; piece: string; model?: string; clips?: boolean }
+  /** the tutorial guide wizard (GuideWizard): its clips and mouth shapes */
+  | { type: 'guide' }
   | { type: 'effect'; effect: string }
   | { type: 'layout'; players: 3 | 4 }
   /** sound effects: a play button for each variation (wiz-war-nzy.2) */
@@ -275,6 +278,17 @@ export function libraryEntries(): LibEntry[] {
       related: card ? [cardLink(card)] : [],
     });
   }
+  out.push({
+    section: 'wizards',
+    id: 'guide',
+    name: t('library.entry.guide'),
+    group: t('library.group.tutorial'),
+    summary: t('library.summary.guide', { n: GUIDE_CLIPS.length }),
+    preview: { type: 'guide' },
+    art: arts([model('guide')]),
+    data: { clips: GUIDE_CLIPS, visemes: VISEMES },
+    related: [],
+  });
   for (const o of OBJECTS)
     out.push({
       section: 'objects',

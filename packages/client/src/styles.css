@@ -948,6 +948,10 @@ span.card {
   border-radius: 8px;
   overflow: hidden;
 }
+.guide-wizard {
+  width: 100%;
+  height: 100%;
+}
 .library-clips {
   display: flex;
   flex-wrap: wrap;

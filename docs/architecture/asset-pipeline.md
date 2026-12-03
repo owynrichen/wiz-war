@@ -43,13 +43,13 @@ existing ones' fields. The engine reads it (`artFor` in `engine/src/art.ts`); th
 in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. `npm run art:check`
 (`tools/art-check.ts --production`) is the release gate: no scanned or unapproved art left. Kits: wizard parts
 (`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
-(`clips.json`), board floors and card icons and illustrations.
+(`clips.json`, including the tutorial guide's own clips and visemes under `guide`), board floors and card icons and illustrations.
 
 ## Flows
 
 | Asset | Made with | Into the repo | Check |
 |---|---|---|---|
-| Models (pieces, walls, doors, table, props, artifacts) | `tools/blender/*.py` via blendermcp, `gltf-transform optimize` (meshopt) | `npm run art:sync -- models` → `assets/models/` | `tools/check-models.mjs`: exists, glTF binary, per-kind size budget (wizards and table 1.5 MB, artifacts 1 MB, walls, doors, items 256 KB, default 512 KB; 8 MB total), wizards carry every required clip from `clips.json` |
+| Models (pieces, walls, doors, table, props, artifacts) | `tools/blender/*.py` via blendermcp, `gltf-transform optimize` (meshopt) | `npm run art:sync -- models` → `assets/models/` | `tools/check-models.mjs`: exists, glTF binary, per-kind size budget (wizards and table 1.5 MB, artifacts 1 MB, walls, doors, items 256 KB, default 512 KB; 8 MB total), wizards carry every required clip from `clips.json`; the tutorial guide (`guide.glb`, `tools/blender/guide.py` and `guide_bake.py`, 1.5 MB) carries every `clips.json` `guide` clip and a `viseme-<name>` shape key per mouth shape |
 | Effects (flipbooks, fx models) | `tools/blender/fx_*.py` | `art:sync -- fx` → `assets/fx/` | `check-models.mjs`; review in the Library ([../fx-audit.md](../fx-audit.md)) |
 | Sector board floors | Blender renders (`tools/blender/board_floors.py`, `data/art/board-floors.json`) repainted in ComfyUI | `art:sync -- boards` | `tools/check-board-floor.mjs <sector> <png>`: doors show sills, no wall grew one |
 | Card illustrations | staged in Blender (`card_scenes.py`), repainted with `tools/paint-cards.mjs` (ComfyUI `card-repaint`), picked in `npm run art:pick` | `tools/import-illustrations.mjs` → WebP | manifest status; `e2e/cards.mjs` (every card fits, snapshots) |

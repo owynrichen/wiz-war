@@ -12,7 +12,8 @@ game. It runs entirely in the browser and is never sent to or stored by the serv
 | Lessons, scripts, checks, the run | `packages/engine/src/tutorial.ts` (`TUTORIALS`, `TutorialRun`, `checkMet`, `nextScriptedAction`) |
 | Lesson data | `data/tutorial/basic.json`, `data/tutorial/advanced.json` |
 | Lesson text | `data/locales/en.tutorial.json` (step `title`, `say`), Why? links into `en.rules.json` |
-| Client | `Game.tsx` reserves a `.tutorial-slot` for the guide's overlay; `music.ts` plays the tutorial loop for scripted games. The guide UI is still to come |
+| Client | `Game.tsx` reserves a `.tutorial-slot` for the guide's overlay; `music.ts` plays the tutorial loop for scripted games. The overlay UI is still to come |
+| Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), model `assets/models/guide.glb` from `tools/blender/guide.py` |
 | Tests | `packages/engine/test/tutorial.test.ts` (both lessons played end to end, restart, setup, scripts) |
 
 ## Scenario
@@ -76,3 +77,28 @@ sequenceDiagram
   replays. `skip()` moves on whatever the check.
 - **Replays**: `actions` keeps every applied `{playerId, action}`; with `tutorialConfig` it replays the run, unless
   a step `setup` changed the state (see [replay-persistence.md](replay-persistence.md#tutorials)).
+
+## The guide wizard
+
+The guide is its own model (`guide.glb`, built by `tools/blender/guide.py` from the wizard kit's parts): an old
+wizard with big spectacles, a star-patterned robe, a staff and an owl familiar. It isn't a player wizard: no `team`
+material, no kit swapping. `data/art/clips.json` (`guide`) lists its clips and mouth shapes, and
+`tools/check-models.mjs` checks the model carries them.
+
+| Clip | Use | Kind |
+|---|---|---|
+| `idle` | breathing, the owl looking round | loop |
+| `talk` | gesturing while a bubble is new | loop |
+| `point-left`, `point-right` | at a highlight, on the viewer's left or right of the guide (`pointClip`) | loop |
+| `think` | pondering (hand on the beard) | loop |
+| `cheer` | lesson complete | one-shot |
+| `wave` | hello and goodbye | one-shot |
+| `surprised` | "You've fallen" | one-shot |
+
+Mouth shapes for lip sync are morph targets `viseme-A`, `viseme-E`, `viseme-O` and `viseme-MBP` on the `mouth` mesh
+(the basis is `rest`). `<GuideWizard clip viseme cue />` fills its container with a small canvas, plays the clip
+(one-shots settle back into `idle`; `cue` replays), eases the mouth to the viseme, holds a still pose under reduced
+motion, and is `aria-hidden` (the speech bubble carries the words). Steps name player-wizard clips (`clip` in the
+lesson data); `guideClip` maps them to the nearest guide clip (`victory` → `cheer`, `death` → `surprised`, others →
+`talk`). The Library shows it under Wizards & forms › Tutorial (`/library/wizards/guide`). It isn't preloaded with
+the board models.

@@ -2479,6 +2479,16 @@
       "rev": "04548011dc"
     },
     {
+      "id": "guide",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/guide.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a94e752e0c"
+    },
+    {
       "id": "item-large-rock",
       "kind": "model",
       "image": null,

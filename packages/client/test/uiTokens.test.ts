@@ -19,7 +19,7 @@ export function literals(source: string, css: boolean): string[] {
 // the 3D scene, canvas drawing and effect data: colours are part of the scene, not the UI (FR-001 allow-list)
 const SCENE: Record<string, number> = {
   'AuraFx.tsx': 8, 'FocusLight.tsx': 1, 'Board3D.tsx': 40, 'cardRender.ts': 39, 'FeedbackFx.tsx': 13, 'Fx2D.tsx': 8, 'Fx3D.tsx': 7,
-  'FxProjectiles.tsx': 14, 'Label3D.tsx': 4, 'LibraryPreview3D.tsx': 17, 'LifeAbsorbFx.tsx': 6,
+  'FxProjectiles.tsx': 14, 'GuideWizard.tsx': 3, 'Label3D.tsx': 4, 'LibraryPreview3D.tsx': 17, 'LifeAbsorbFx.tsx': 6,
   'modelPrep.ts': 2, 'pieceModels.ts': 18, 'Pieces3D.tsx': 8, 'portalColors.ts': 5, 'SpellFx.tsx': 66,
   'spellFxData.ts': 84, 'Spells3D.tsx': 17, 'TableDressing.tsx': 1, 'TablePiles.tsx': 6, 'Tabletop3D.tsx': 13, 'Walls3D.tsx': 21,
 };

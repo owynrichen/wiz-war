@@ -77,6 +77,8 @@ export const MODELS = [
   'prop-candle', 'prop-coins', 'prop-book', 'prop-gems', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-marker',
   // magical table artifacts: one kit model, a node per artifact (wiz-war-8ew.43.1, data/art/artifact-kit.json)
   'artifacts',
+  // the tutorial guide wizard (wiz-war-3e3.4.2.7, tools/blender/guide.py)
+  'guide',
 ];
 // one model per item card (dropped on the board) and per trap card (seen only by its owner)
 const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;

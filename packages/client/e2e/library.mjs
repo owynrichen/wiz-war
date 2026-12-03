@@ -68,6 +68,18 @@ await check('deep link', async () => {
   await page.locator('.library-detail h2', { hasText: 'Treasure' }).waitFor({ timeout: 15000 });
   await page.locator('.library-stage canvas').waitFor({ timeout: 20000 });
 });
+await check('tutorial guide', async () => {
+  // the guide wizard (wiz-war-3e3.4.2.7): its clips and mouth shapes play on the same component the overlay uses
+  await page.goto(`${base}/library/wizards/guide`);
+  await page.locator('.library-detail h2', { hasText: 'Tutorial guide' }).waitFor({ timeout: 15000 });
+  await page.locator('.guide-wizard canvas').waitFor({ timeout: 20000 });
+  await page.getByRole('button', { name: 'wave', exact: true }).click();
+  await page.getByRole('button', { name: 'A (ah)', exact: true }).click();
+  if ((await page.getByRole('button', { name: 'wave', exact: true }).getAttribute('aria-pressed')) !== 'true') throw new Error('clip not selected');
+  await page.waitForTimeout(1500);
+  const png = await page.locator('.guide-wizard canvas').screenshot(process.env.SHOT_DIR ? { path: `${process.env.SHOT_DIR}/library-guide.png` } : {});
+  if (png.length < 4_000) throw new Error(`guide looks blank (${png.length} bytes)`);
+});
 await check('table artifact', async () => {
   // one node of the shared artifact kit model, fitted to the stage (wiz-war-8ew.43.1)
   await page.goto(`${base}/library/table/artifact-orrery`);

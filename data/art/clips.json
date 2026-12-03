@@ -40,5 +40,32 @@
     "kick",
     "maintain",
     "read"
-  ]
+  ],
+  "guide": {
+    "_doc": "The tutorial guide wizard (assets/models/guide.glb, tools/blender/guide.py): its own clips and the viseme shape keys on its 'mouth' mesh (morph targets viseme-<name>; rest is the basis). Loops: idle, talk, point-left, point-right, think. Left and right are the viewer's.",
+    "clips": [
+      "idle",
+      "talk",
+      "point-left",
+      "point-right",
+      "cheer",
+      "think",
+      "wave",
+      "surprised"
+    ],
+    "loops": [
+      "idle",
+      "talk",
+      "point-left",
+      "point-right",
+      "think"
+    ],
+    "visemes": [
+      "rest",
+      "A",
+      "E",
+      "O",
+      "MBP"
+    ]
+  }
 }
