@@ -48,6 +48,22 @@ bd close <id>         # Complete work
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
 
+## Parallel agents
+
+When more than one agent works at once, every agent that edits code works in its own git worktree, never in the
+shared main checkout:
+
+- **Create it** with OpenCode's worktree tool (or `git worktree add ../wiz-war-<task> -b <task> origin/main`), run
+  `npm ci` there, and work, build and test only inside it. Its `dist`, test servers and ports are its own (pick ports
+  away from 3000/5173 and from other agents).
+- **Land it** by committing on the worktree's branch, then `git fetch && git rebase origin/main`, re-running the gates
+  that the rebase could affect, and `git push origin HEAD:main`. Resolve conflicts at rebase; never `git stash` or
+  reset files in another agent's checkout. Remove the worktree when the task is done.
+- **Shared resources stay one at a time**: the art PC's GPU (Blender, ComfyUI, MusicGen, Stable Audio: check
+  `http://192.168.1.9:8188/queue` is idle first) and the art share are outside git.
+- **Exceptions**: docs-only or art-only work that doesn't build or run tests may use the main checkout, committing only
+  its own files by path.
+
 ## Architecture docs
 
 Any change that adds or changes a system, protocol, data format, pipeline, security boundary or CI job must update
