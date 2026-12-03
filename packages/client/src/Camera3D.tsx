@@ -749,6 +749,9 @@ function CameraRig({
     const pointers = new Map<number, { x: number; y: number }>();
     let start: { x: number; y: number; type: string; pos: THREE.Vector3; target: THREE.Vector3 | null } | null = null;
     let last: { x: number; y: number } | null = null;
+    // where the mouse last rested with no button held (a press the browser reports only as a move starts there)
+    let hoverOnCanvas = false;
+    let hoverAt: { x: number; y: number } | null = null;
     const becomeDrag = () => {
       gesture.dragged = true;
       if (!fpLookRef.current) takeCamera.current();
@@ -765,8 +768,14 @@ function CameraRig({
       // a mouse press or release the browser sent as a chorded move (no pointerdown/up, seen in headless Chrome
       // after an interrupted click): start or end the gesture from the button state
       if (e.pointerType === 'mouse') {
-        if (!start && e.buttons & 1 && e.target === el) return down(e);
-        if (start && !e.buttons && pointers.has(e.pointerId)) return up(e);
+        if (!start && e.buttons & 1 && (e.target === el || hoverOnCanvas)) {
+          // the press happened where the pointer last rested (on the canvas): start there, then take this move
+          down(hoverAt ? ({ pointerId: e.pointerId, clientX: hoverAt.x, clientY: hoverAt.y, pointerType: e.pointerType } as PointerEvent) : e);
+        } else if (start && !e.buttons && pointers.has(e.pointerId)) return up(e);
+        if (!e.buttons) {
+          hoverOnCanvas = e.target === el;
+          hoverAt = { x: e.clientX, y: e.clientY };
+        }
       }
       if (!start || !last || !pointers.has(e.pointerId)) return;
       if (!gesture.dragged) {
