@@ -1,22 +1,22 @@
 :root {
   /* design tokens */
-  --bg: #12100e;
-  --panel: #1f1b17;
-  --panel-2: #29231d;
-  --border: #4a3d2e;
-  --text: #efe6d6;
-  --muted: #a8998a;
-  --accent: #e0a43a;
-  --accent-2: #f3c96b;
-  --danger: #d9534f;
+  --bg: var(--ui-parchment);
+  --panel: var(--ui-parchment);
+  --panel-2: var(--ui-parchment-2);
+  --border: var(--ui-gold-dark);
+  --text: var(--ui-ink);
+  --muted: var(--ui-ink-muted);
+  --accent: var(--ui-gold-dark);
+  --accent-2: var(--ui-ink-heading);
+  --danger: var(--ui-danger);
   /* white text on red needs a darker red for 4.5:1 contrast (WCAG AA) */
-  --danger-strong: #a93226;
-  --focus: #7fc4ff;
+  --danger-strong: var(--ui-danger);
+  --focus: var(--ui-focus);
   --radius: 8px;
   --gap: 10px;
   --font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --card-w: 112px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
@@ -29,7 +29,7 @@ body,
   margin: 0;
 }
 body {
-  background: radial-gradient(circle at 30% 10%, #2a221a, var(--bg) 60%);
+  background: var(--ui-img-bg-menu) center / cover fixed, var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: 15px;
@@ -55,9 +55,15 @@ button:disabled {
   cursor: default;
 }
 button.primary {
-  background: linear-gradient(#b7781f, #8a5612);
+  background: var(--ui-emerald);
   border-color: var(--accent);
-  color: #fff8e8;
+  color: var(--ui-on-gem);
+}
+/* the painted gem (ui.css) keeps its look when it is also a legacy primary button */
+button.ui-btn.primary {
+  background: var(--ui-emerald) content-box;
+  border-color: transparent;
+  border-radius: 0;
 }
 button.small,
 .small button {
@@ -70,7 +76,7 @@ button.small,
 }
 input,
 select {
-  background: #15120f;
+  background: var(--ui-parchment-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 6px 8px;
@@ -93,7 +99,7 @@ label.check input {
   width: auto;
 }
 code {
-  background: #0d0b09;
+  background: var(--ui-parchment-2);
   padding: 2px 6px;
   border-radius: 4px;
 }
@@ -110,7 +116,7 @@ h3 {
 h1 {
   font-size: 26px;
   color: var(--accent-2);
-  text-shadow: 0 0 12px rgba(224, 164, 58, 0.5);
+  text-shadow: var(--ui-heading-shadow);
 }
 .muted {
   color: var(--muted);
@@ -153,19 +159,19 @@ h1 {
   gap: 16px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--ui-parchment-glass);
 }
 .clock {
   font-family: ui-monospace, monospace;
   font-size: 13px;
   padding: 0 6px;
   border-radius: 4px;
-  background: #2a2016;
+  background: var(--ui-parchment-2);
   white-space: nowrap;
 }
 .clock.urgent {
   background: var(--danger-strong);
-  color: #fff;
+  color: var(--ui-on-danger);
 }
 .view-toggle {
   margin-inline-start: auto;
@@ -177,7 +183,7 @@ h1 {
   font-size: 12px;
 }
 .update-banner {
-  background: #4a3412;
+  background: var(--ui-gold-light);
   border-bottom: 1px solid var(--accent);
   padding: 6px 16px;
   text-align: center;
@@ -206,7 +212,7 @@ h1 {
   margin: 8px 0;
 }
 .error-text {
-  color: #ff8a80;
+  color: var(--ui-danger);
 }
 a.button {
   background: var(--panel-2);
@@ -299,7 +305,7 @@ label.file input {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #000;
+  background: var(--ui-emerald);
   color: var(--accent);
 }
 .schools {
@@ -333,5 +339,6 @@ label.file input {
 }
 .chip.on {
   border-color: var(--accent);
-  background: #4a3412;
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
 }

@@ -83,8 +83,8 @@
   z-index: 5;
   display: grid;
   place-items: center;
-  background: #120d09;
-  color: var(--muted, #b9ad9c);
+  background: var(--ui-parchment);
+  color: var(--ui-ink-muted);
   pointer-events: none;
 }
 .board3d-fallback {
@@ -96,7 +96,7 @@
   align-items: center;
 }
 .notice {
-  background: #4a3412;
+  background: var(--ui-gold-light);
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   padding: 4px 10px;
@@ -152,7 +152,7 @@
   align-items: center;
   flex-wrap: wrap;
   max-width: calc(100% - 16px);
-  background: rgba(15, 12, 10, 0.75);
+  background: var(--ui-parchment-glass);
   padding: 4px 8px;
   border-radius: var(--radius);
 }
@@ -276,8 +276,9 @@
 }
 .menu-item.on,
 .chip.on {
-  border-color: var(--accent);
-  background: #4a3412;
+  border-color: var(--ui-emerald-dark);
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
 }
 .options {
   display: flex;
@@ -427,23 +428,26 @@ span.card {
   font-size: 12px;
 }
 .tag.item {
-  background: #4b3a15;
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold);
 }
 .tag.spell {
-  background: #2a3550;
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-emerald);
 }
 .tag.spell.expiring,
 .tokens.expiring {
   outline: 1px dashed var(--accent-2);
 }
 .tag.affected {
-  background: #4a1f1f;
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-danger);
 }
 .spell-notes {
   margin: 6px 0;
   padding: 6px 8px;
   border-inline-start: 3px solid var(--accent);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--ui-parchment-2);
   border-radius: 4px;
 }
 
@@ -467,14 +471,14 @@ span.card {
 }
 .log-death,
 .log-win {
-  color: #ff8a80;
+  color: var(--ui-danger);
   font-weight: bold;
 }
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--ui-scrim);
   display: grid;
   place-items: center;
   z-index: 40;
@@ -1249,7 +1253,7 @@ span.card {
   display: flex;
   gap: 8px;
   align-items: center;
-  background: rgba(15, 12, 10, 0.85);
+  background: var(--ui-parchment-glass);
   padding: 6px 12px;
   border-radius: var(--radius);
 }

@@ -712,18 +712,18 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
               <div className="row">
                 <button onClick={() => setCounter(variant && group.variants.length > 1 ? { ...counter, variant: null, energy: '' } : { card: null, variant: null, energy: '' })}>{t('prompt.back')}</button>
                 {chosen && (
-                  <button className="primary respond-confirm" onClick={() => api.act(chosen.action)}>
+                  <Button className="primary respond-confirm" onClick={() => api.act(chosen.action)}>
                     {t('prompt.counterConfirm', { action: engineText(chosen) })}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
           )}
           <div className="row end">
             {/* Pass is the default until a counter is chosen; then confirming it is */}
-            <button className={group ? '' : 'primary'} onClick={() => api.act({ type: 'respond', cardId: null })}>
+            <Button size={group ? 'sm' : 'md'} className={group ? '' : 'primary'} onClick={() => api.act({ type: 'respond', cardId: null })}>
               {left !== null ? t('prompt.passSeconds', { n: left }) : t('prompt.pass')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -743,9 +743,9 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
             ))}
           </div>
           <div className="row end">
-            <button className="primary" disabled={sel.length !== d.count} onClick={() => api.act({ type: 'discard', cardIds: sel })}>
+            <Button className="primary" disabled={sel.length !== d.count} onClick={() => api.act({ type: 'discard', cardIds: sel })}>
               {t('prompt.discardCount', { sel: sel.length, n: d.count })}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -773,9 +773,9 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
         </div>
         {pick > 1 && (
           <div className="row end">
-            <button className="primary" disabled={sel.length < min} onClick={() => api.act({ type: 'choose', optionIds: sel })}>
+            <Button className="primary" disabled={sel.length < min} onClick={() => api.act({ type: 'choose', optionIds: sel })}>
               {t('prompt.confirmCount', { sel: sel.length, pick })}
-            </button>
+            </Button>
           </div>
         )}
       </div>

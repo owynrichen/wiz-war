@@ -92,6 +92,15 @@ panel with the result, the wizards' portraits, the scores and gem buttons (Back 
 chronicle in parchment panels beside the board. `tools/make-replay.ts` writes a seeded AI-vs-AI replay file and
 `e2e/endgame-scenario.json` starts a match that is won at once, for `e2e/end-shots.mjs`.
 
+### Everything else (phase 6)
+
+`wiz-war-830.7.5.6.5`: the legacy colour variables in `styles.css` now point at the tokens (parchment, ink, gold,
+emerald), so every remaining screen (connecting, loading, the top bar where it still shows) is on the painted
+parchment, and `styles.css` has no literal colours left. Server errors are a `Toast` (error tone, dismissable) in a
+`ToastRegion`; the turn's prompts (respond, discard, choose) use gem buttons for their default actions; the board's
+info tags and notes are parchment with coloured rims. A legacy `button.primary` that is also a gem keeps the gem's
+look. The tutorial guide's overlay space stays reserved (`.tutorial-slot` in the game stage).
+
 ### The 2D board camera
 
 `Board2DView.tsx` (`wiz-war-830.7.5.5.1`): the 2D board fills the board area and pans and zooms through the svg

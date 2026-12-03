@@ -16,7 +16,7 @@ const toasts = [];
 async function watchToasts(context, label) {
   await context.addInitScript(() => {
     new MutationObserver(() => {
-      for (const t of document.querySelectorAll('.toast')) {
+      for (const t of document.querySelectorAll('.toast, .ui-toast[data-tone=error]')) {
         const text = t.textContent?.trim();
         if (text && !(window.__toasts ??= []).includes(text)) window.__toasts.push(text);
       }

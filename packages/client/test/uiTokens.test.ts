@@ -25,7 +25,7 @@ const SCENE: Record<string, number> = {
 };
 // TODO(wiz-war-830.7.5.6): legacy screens, still on hard-coded values. Lower these as screens move to the tokens.
 // styles.css was split (first screen vs the lazy chunks); its legacy literals moved with the rules (139 in total)
-const LEGACY: Record<string, number> = { 'styles.css': 25, 'play.css': 108, 'library.css': 5, 'lookPicker.css': 2, 'Board.tsx': 30, 'LookPicker.tsx': 2 };
+const LEGACY: Record<string, number> = { 'styles.css': 0, 'play.css': 96, 'library.css': 5, 'lookPicker.css': 2, 'Board.tsx': 30, 'LookPicker.tsx': 2 };
 
 const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .map((f) => f.replace(/\\/g, '/'))

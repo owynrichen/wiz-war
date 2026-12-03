@@ -6,6 +6,7 @@ import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
+import { Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
@@ -158,11 +159,13 @@ export function App() {
           {t('app.newVersion')} <button onClick={() => location.reload()}>{t('app.reload')}</button>
         </div>
       )}
-      {st.error && (
-        <div className="toast" role="alert" onClick={api.clearError}>
-          {st.error}
-        </div>
-      )}
+      <ToastRegion>
+        {st.error && (
+          <Toast tone="error" onDismiss={api.clearError}>
+            {st.error}
+          </Toast>
+        )}
+      </ToastRegion>
       <Suspense fallback={<div className="center muted">{t('app.loading')}</div>}>{body}</Suspense>
       {rules && playing && <div className="rules-overlay">{rulesScreen}</div>}
     </div>

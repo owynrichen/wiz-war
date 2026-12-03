@@ -29,6 +29,13 @@ for (const size of sizes) {
       await gems.nth(i).click();
       await page.waitForTimeout(400);
       await shot(name);
+      if (name === 'menu-wizard') {
+        // the appearance picker (its 3D preview needs WebGL; the controls are what's checked here)
+        await page.locator('.wizard-form button[aria-expanded]').click();
+        await page.locator('.look-picker').waitFor({ timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(1500);
+        await shot('look-picker');
+      }
     }
     await gems.nth(0).click();
     await page.locator('form button[type=submit]').click();
