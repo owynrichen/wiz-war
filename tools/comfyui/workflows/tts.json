@@ -1,0 +1,20 @@
+{
+  "_doc": "API-format workflow for tools/voice-gen.mjs (wiz-war-nzy.4): 1 = LoadAudio (the reference clip, uploaded to ComfyUI's input folder), 2 = TTS Voice, 3 = TTS Speak (Chatterbox), 4 = SaveAudio (FLAC), 5 = TTS Word Timings (Whisper), 6 = Text Output (the words JSON, read from the job history). The client fills in 1's audio, 3's text and settings, 4's filename_prefix and 5's text.",
+  "1": { "class_type": "LoadAudio", "_meta": { "title": "Reference clip" }, "inputs": { "audio": "wizwar-voice-ref.flac" } },
+  "2": { "class_type": "WizWarTTSVoice", "_meta": { "title": "TTS Voice" }, "inputs": { "clip": "(default voice)", "audio": ["1", 0] } },
+  "3": {
+    "class_type": "WizWarTTSSpeak",
+    "_meta": { "title": "TTS Speak" },
+    "inputs": {
+      "voice": ["2", 0], "model": "chatterbox", "text": "Welcome, apprentice!",
+      "exaggeration": 0.6, "cfg_weight": 0.4, "temperature": 0.8, "speed": 1.0, "seed": 0, "keep_loaded": true
+    }
+  },
+  "4": { "class_type": "SaveAudio", "_meta": { "title": "Save Audio" }, "inputs": { "audio": ["3", 0], "filename_prefix": "wizwar/voice/line" } },
+  "5": {
+    "class_type": "WizWarTTSAlign",
+    "_meta": { "title": "Word timings" },
+    "inputs": { "audio": ["3", 0], "model": "whisper-base.en", "text": "Welcome, apprentice!", "keep_loaded": false }
+  },
+  "6": { "class_type": "WizWarTTSText", "_meta": { "title": "Words JSON" }, "inputs": { "text": ["5", 0] } }
+}

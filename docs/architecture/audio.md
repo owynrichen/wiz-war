@@ -135,6 +135,16 @@ Sounds section, and the effect panels play their sound.
   apply; nothing streams before the first gesture. The Library's Music section plays each track, with a tension
   toggle for gameplay loops.
 
+## Tutorial voice (wiz-war-nzy.4)
+
+The guide's lines are spoken by Chatterbox (MIT), cloned from a reference clip designed with Parler-TTS, through our
+`tools/comfyui/wizwar_tts` node, which runs the models in isolated Python 3.11 venvs as workers inside ComfyUI's
+queue. `node tools/voice-gen.mjs design` makes the candidate voices and `review/audio/voice/index.html`; `run`
+voices every line in `data/locales/en.tutorial.json`, keyed `<text key>-<text hash>`, and post-processes each (trim,
+de-ess, -16 LUFS, Opus and AAC) with a lip-sync JSON of viseme keyframes from Whisper word timings (or the amplitude
+envelope). Research, decision and details: [audio-voice.md](audio-voice.md). Playback on the `voice` bus (ducking
+music and ambience) is the engine's existing voice-line path.
+
 ## Visualisers (wiz-war-nzy.9)
 
 `packages/client/src/audio/viz/` (lazy, loaded with the Library or `?ui=gallery`; `SoundPreview-*.js` counts in the

@@ -102,3 +102,8 @@ motion, and is `aria-hidden` (the speech bubble carries the words). Steps name p
 lesson data); `guideClip` maps them to the nearest guide clip (`victory` → `cheer`, `death` → `surprised`, others →
 `talk`). The Library shows it under Wizards & forms › Tutorial (`/library/wizards/guide`). It isn't preloaded with
 the board models.
+
+Voiced lines (wiz-war-nzy.4, [audio-voice.md](audio-voice.md)): each spoken line has a `<key>-<hash>.lipsync.json`
+beside its audio with `duration` and `visemes: [{t, v}]` keyframes (`v` one of `VISEMES`, times in seconds from the
+start of the trimmed audio), from Whisper word timings mapped to mouth shapes, or from the amplitude envelope. The
+player holds each viseme until the next keyframe and passes it as `viseme`; captions stay in the speech bubble.

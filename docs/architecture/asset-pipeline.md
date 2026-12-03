@@ -13,7 +13,7 @@ Setting the machines up and the art flows step by step: [../art-pipeline.md](../
 flowchart LR
   subgraph artpc[Art PC]
     blender["Blender + blendermcp<br/>tools/blender/*.py"]
-    comfy["ComfyUI<br/>card-repaint, Stable Audio,<br/>wizwar_musicgen node"]
+    comfy["ComfyUI<br/>card-repaint, Stable Audio,<br/>wizwar_musicgen, wizwar_tts nodes"]
   end
   share[("NAS share wiz-war-art/<br/>export/, review/, audio/raw/")]
   subgraph dev[Dev machine]
@@ -56,12 +56,14 @@ in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. 
 | Card icons, seals, back | `tools/icon-bases.mjs`, `tools/paint-icons.mjs` | `tools/import-icons.mjs` (cut out with `tools/cutout.py`) | manifest |
 | UI kit | ComfyUI `card-repaint` from rough layouts | `tools/import-ui-kit.py` → `assets/ui/` | [ui-design-system.md](ui-design-system.md) |
 | Sound effects | Kenney CC0 + procedural ffmpeg + Stable Audio Open in ComfyUI (`tools/audio/stable-audio.mjs`, `sa-pick.mjs`) | `node tools/audio-process.mjs build` → sprite sheets in `assets/audio/`, `data/audio/sounds.json` | `tools/check-audio.mjs` |
+| Tutorial voice | Chatterbox + Parler-TTS + Whisper in isolated venvs, driven by `tools/comfyui/wizwar_tts` (`tools/voice-gen.mjs`, [audio-voice.md](audio-voice.md)) | `voice-gen.mjs run` → Opus, AAC and lip-sync JSON per line on the share (`audio/voice/`); into `assets/` once a voice is chosen | `tools/audio/voice-lines.mjs` tests |
 | Music | MusicGen in ComfyUI through `tools/comfyui/wizwar_musicgen` (`tools/audio/music-batch.mjs`, `tools/music-gen.mjs`) | `node tools/audio/music-process.mjs pick` and `build` → loops, tension layers, stingers | `tools/check-audio.mjs` |
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
-`tools/comfy/comfy.json`), `tools/audio/stable-audio.mjs` for sound, `tools/music-gen.mjs` for music. Install
-scripts for the art PC: `tools/install-audio-models.ps1`, `install-musicgen.ps1`, `install-musicgen-node.ps1`.
+`tools/comfy/comfy.json`), `tools/audio/stable-audio.mjs` for sound, `tools/music-gen.mjs` for music, `tools/voice-gen.mjs` for the tutorial voice. Install scripts for the art PC:
+`tools/install-audio-models.ps1`, `install-musicgen.ps1`, `install-musicgen-node.ps1`, `install-tts.ps1`,
+`install-tts-node.ps1`.
 Seeds are fixed and picks are recorded in the repo (`card-illustrations.json`, `sfx-sa.mjs` `PICKS`,
 `sfx-batch2-picks.json`, `music-picks.json`), so results can be rebuilt. Review pages are written to the share's
 `review/` folder.
@@ -78,7 +80,9 @@ Details in [audio.md](audio.md); in short:
   layer to its base's length, normalises to -18 LUFS and encodes both formats.
 - `tools/check-audio.mjs` (CI): every sheet and track exists with an offsets file and a manifest entry, real sounds
   have both formats, and budgets hold (512 KB a sheet, 3 MB a track, 20 MB in total).
-- Licences: Kenney CC0; Stable Audio Open (Stability AI Community License) and MusicGen weights (CC-BY-NC 4.0) are
+- `tools/voice-gen.mjs` trims each voice line, de-esses, normalises to -16 LUFS, encodes both formats and writes a
+  lip-sync JSON ([audio-voice.md](audio-voice.md)).
+- Licences: Kenney CC0; Chatterbox, Whisper (MIT) and Parler-TTS (Apache-2.0); Stable Audio Open (Stability AI Community License) and MusicGen weights (CC-BY-NC 4.0) are
   acceptable because the game is never monetised. Each sheet and track records its licence and sources.
 
 ## Client-side budgets

@@ -1,0 +1,35 @@
+{
+  "_doc": "Guide voice candidates for tools/voice-gen.mjs design (wiz-war-nzy.4). Each candidate is either a Parler-TTS description (designed into a reference clip with refScript, then cloned by Chatterbox) or a `ref` file (e.g. a CC0 recording, path relative to the repo) used as the reference directly. speak: the Chatterbox settings for that voice. `chosen` names the candidate `voice-gen.mjs run` uses by default.",
+  "chosen": null,
+  "parlerModel": "parler-tts-mini-v1.1",
+  "refScript": "Ah, there you are! Come in, come in, and mind the cobwebs. I have been a wizard for three hundred years, and I still love a good trick. Now then, shall we begin?",
+  "samples": [
+    "tutorial.basic.welcome.say",
+    "tutorial.basic.counter.missed",
+    "tutorial.advanced.ambush.say",
+    "tutorial.advanced.win.say"
+  ],
+  "candidates": [
+    {
+      "id": "sage",
+      "label": "Warm sage: deep, slow, kindly",
+      "description": "An elderly man with a warm, deep and slightly husky voice speaks slowly and kindly, with a gentle smile in his voice, in a very close recording with almost no background noise.",
+      "seed": 11,
+      "speak": { "exaggeration": 0.55, "cfg_weight": 0.4, "temperature": 0.8, "speed": 1.0, "seed": 1 }
+    },
+    {
+      "id": "trickster",
+      "label": "Mischievous: raspy, lively, twinkling",
+      "description": "An old man with a raspy, slightly high-pitched voice speaks in a lively, playful and expressive way, quite fast, in a very close recording with almost no background noise.",
+      "seed": 22,
+      "speak": { "exaggeration": 0.75, "cfg_weight": 0.35, "temperature": 0.85, "speed": 1.0, "seed": 1 }
+    },
+    {
+      "id": "storyteller",
+      "label": "Storyteller: rich, theatrical, measured",
+      "description": "An old man with a rich, low and resonant voice speaks expressively and theatrically at a moderate pace, like a storyteller by the fire, in a very close recording with almost no background noise.",
+      "seed": 33,
+      "speak": { "exaggeration": 0.65, "cfg_weight": 0.3, "temperature": 0.8, "speed": 0.95, "seed": 1 }
+    }
+  ]
+}
