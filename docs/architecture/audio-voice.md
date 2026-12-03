@@ -117,3 +117,55 @@ flowchart LR
 
 Bringing the chosen voice into `assets/` and playing it in the tutorial (the voice bus, captions, skip and replay)
 is the next step of the bead, after Owyn picks a candidate.
+
+## Native nodes in ComfyUI Desktop's own Python (re-check, 2026-12-02)
+
+Owyn asked whether any local voice node installs natively in Desktop 0.47 (Python 3.13.12, torch 2.12.1+cu130,
+Windows, RTX 2070 8 GB). Checked without installing anything: each node's `requirements.txt`, `pyproject.toml` and
+`install.py` on GitHub, and every compiled dependency's wheel list on PyPI (cp313 / abi3 / py3-none for win_amd64).
+Baseline: ComfyUI v0.47.0 `requirements.txt` pins nothing that matters here (`torch`, `torchvision` unpinned,
+`numpy>=1.25.0`, `transformers>=4.50.3`, `av>=17.1.0`, `comfy-aimdo==0.6.0`, `comfy-kitchen==0.2.42`); the actual
+installed `transformers` and `numpy` on the art PC are unknown until `tools/install-native-tts-check.ps1` runs.
+The partner (cloud) nodes built into ComfyUI (Breeze, ElevenLabs, Fish Audio, HeyGen) are the paid cloud
+alternative and aren't considered.
+
+| Node | Model(s) | Requirements (actual) | Wheels for cp313 win_amd64 | Replaces anything? | Old-wizard fit (cloning / design) | VRAM on 8 GB | Licence | Maintenance | Grade |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [wildminder/ComfyUI-Chatterbox](https://github.com/wildminder/ComfyUI-Chatterbox) 2.0.6 | Chatterbox, Turbo (350M), Nano, Multilingual | `s3tokenizer` only (Chatterbox is vendored, so no `torch==2.6` pin); imports `soundfile` and `torchaudio` from the env | all: s3tokenizer pure, `onnx` cp312-abi3, soundfile pure | No (torch, transformers, numpy unpinned) | Same model as our pick: zero-shot cloning from an AUDIO input, `exaggeration`; Turbo adds tags like `[chuckle]`. No voice design | ~2.5–4 GB | node Apache-2.0, model MIT | 107 stars, pushed 2026-10, `requires-comfyui>=0.37` | **GREEN** (risk: `soundfile` must be present; an open 2025 issue about `aifc` on 3.13 predates the librosa-free rewrite; uses `models/tts/chatterbox`, our folder) |
+| [flybirdxx/ComfyUI-Qwen-TTS](https://github.com/flybirdxx/ComfyUI-Qwen-TTS) 1.0.7 | Qwen3-TTS 0.6B / 1.7B Base, CustomVoice, **VoiceDesign** | `transformers>=4.57` (pyproject caps `<5`), `librosa`, `tiktoken`, `sentencepiece`, `sox`, `onnxruntime-openvino`, `scipy` | all present (`onnxruntime-openvino` 1.24.1 cp313; `sox` pure sdist) | `onnxruntime-openvino` shares the `onnxruntime` module with `onnxruntime(-gpu)`: installing it beside them breaks whichever loads second; librosa 1.0 needs numpy>=2.1 | Best fit on paper: describe-a-voice (VoiceDesign) **and** cloning (Base) in one family | 1.7B: ~4.5 GB fp16; the 2070 has no bf16, so fp16/fp32 (fp32 1.7B ~7 GB, tight) | Apache-2.0 | 2k stars, pushed 2026-11; open issues: transformers 5.8.1 incompatibility (#97), `pad_token_id` (#52, #112), v5 shim breaks 4.57.3 (#108) | **AMBER** (works only on some transformers versions; drop the `onnxruntime-openvino` line) |
+| [Anonymzx/ComfyUI-Supertonic3TTS](https://github.com/Anonymzx/ComfyUI-Supertonic3TTS) 1.0.0 | Supertonic-3 (ONNX) | `supertonic>=1.3` (→ `onnxruntime>=1.20`), numpy, soundfile, librosa | all (onnxruntime 1.32 cp313) | Only if the env has `onnxruntime-gpu`: CPU `onnxruntime` beside it clashes | 10 preset voices, expression tags; no cloning, no design; not an old wizard | CPU / tiny | node MIT, model OpenRAIL-M | 2 stars, pushed 2026-07 | **GREEN** install, poor fit |
+| kokoro-onnx 0.6.1 (in [Burgstall-labs/ComfyUI-BS_Kokoro-onnx](https://github.com/Burgstall-labs/ComfyUI-BS_Kokoro-onnx), or ours) | Kokoro-82M ONNX | `espeakng-loader`, `numpy>=2.0.2`, `onnxruntime>=1.20.1`, `phonemizer` | all (espeakng-loader py3 win_amd64) | numpy upgraded only if < 2.0.2; same onnxruntime clash | Preset voices (blendable), no cloning; the voices are narrators, none old | CPU / < 1 GB | Apache-2.0 (phonemizer GPL-3 code) | node stale (2025-01) | **GREEN** install, poor fit |
+| [wildminder/ComfyUI-VibeVoice](https://github.com/wildminder/ComfyUI-VibeVoice) 2.12.3 | VibeVoice 1.5B / 7B | accelerate, torchaudio, huggingface_hub, soundfile, transformers (unbounded), diffusers, bitsandbytes | all (bitsandbytes py3 win_amd64) | None pinned; diffusers 0.43 wants huggingface-hub>=1.32 (may upgrade it) | Cloning from a clip; built for long conversations, single-line expressiveness is weaker | 1.5B ~6 GB, 7B needs 4-bit | MIT (Microsoft withdrew the official repo) | 614 stars, pushed 2026-10 | **AMBER** (huggingface-hub upgrade) |
+| [Saganaki22/Zonos2_TTS-ComfyUI](https://github.com/Saganaki22/Zonos2_TTS-ComfyUI) 0.1.7 | ZONOS2 | accelerate, huggingface-hub, safetensors, tqdm; needs transformers 5.0–5.12 (never installs it) | all pure | No | Cloning, emotion | **15.5 GB BF16, 10.7 GB FP8** (its own pyproject) | node MIT | 13 stars, pushed 2026-06 | **RED** (doesn't fit 8 GB) |
+| [Scenema/ComfyUI-ScenemaAudio](https://github.com/Scenema/ComfyUI-ScenemaAudio) 0.1.3 | Scenema (LTX-based), Kokoro, SeedVC | `transformers>=4.45,<5`, `kokoro>=0.9` (**requires Python <3.13**), faster-whisper, funasr, bitsandbytes, openimageio, diffusers, ... | kokoro has no 3.13 release: the resolver fails | Downgrades transformers 5.x to 4.x | Cloning and presets, claims 8 GB | 8 GB claimed | MIT | 15 stars, pushed 2026-08 | **RED** |
+| [diodiogod/TTS-Audio-Suite](https://github.com/diodiogod/TTS-Audio-Suite) | ChatterBox (+ Multilingual), F5, IndexTTS 2/2.5, Higgs 2, VibeVoice, CosyVoice3, RVC, ... | ~60 packages in requirements.txt plus ~30 more from a 98 KB `install.py` (`--no-deps` for librosa, onnxruntime, gradio, opencv, descript-audio-codec, `mediapipe==1.2.0`, `numpy=={installed}`), `transformers>=5.3,<6` | `pyworld` has **no** cp313 wheel (last wheels cp38): built from source, needs MSVC; the rest present | Upgrades transformers to >= 5.3 if older; `--no-deps` installs leave unresolved deps; it moves "legacy transformers 4" engines into isolated runtimes itself | Everything: cloning, IndexTTS2 emotion vectors, F5, Chatterbox | per engine | NOASSERTION (mixed engine licences) | 1.3k stars, pushed 2026-12-01, 62 open issues | **AMBER→RED** (too much of the shared env changes; hard to roll back) |
+
+Other 2026 nodes seen: IndexTTS2 wrappers (yolain, T8mars; bilibili non-commercial licence, ~8 GB+ with fp16 and
+`ninja`/CUDA kernel builds), Fill-ChatterBox and other Qwen3-TTS forks (DarioFT, 1038lab GPL, filliptm). None
+better than the two above.
+
+### Recommendation
+
+**wildminder/ComfyUI-Chatterbox is a green native option** and runs the same model as our isolated setup, so it can
+replace the Chatterbox venv: it vendors Chatterbox and drops its `torch==2.6.0` / `transformers==5.2.0` pins, needs
+only `s3tokenizer` (+ `soundfile`), takes a native AUDIO reference, and is maintained. Voice design (Parler) and
+Whisper word timings still need a home: Qwen3-TTS VoiceDesign (amber, transformers-version sensitive) could replace
+Parler natively once the dry run shows Desktop's transformers is in a range it supports; otherwise keep the Parler
+venv for the one-off design step. Whisper timings can stay in a venv or move to the envelope fallback.
+
+Plan: run `tools/install-native-tts-check.ps1` on the art PC. If `wm-chatterbox` comes out GREEN there, install it
+natively (below) and point `voice-gen.mjs` at its nodes; keep our `wizwar_tts` node for design and alignment only.
+If it isn't GREEN, the isolated setup stands.
+
+### Safe native install (wm-chatterbox)
+
+1. Close ComfyUI. `.\install-native-tts-check.ps1 -Candidates wm-chatterbox`: snapshots `pip freeze` and shows the
+   resolver's real result. Continue only if it says GREEN.
+2. Install: ComfyUI Manager → Custom Nodes → "WM Chatterbox TTS Revised" (wildai) → Install, or
+   `git clone https://github.com/wildminder/ComfyUI-Chatterbox <base>\custom_nodes\ComfyUI-Chatterbox` and
+   `<venv>\Scripts\python.exe -m pip install s3tokenizer soundfile` (Desktop's venv may only have uv:
+   `uv pip install --python <venv python> s3tokenizer soundfile`).
+3. Verify: `.\install-native-tts-check.ps1 -Verify <snapshot.txt>` lists every changed package (torch must be
+   unchanged: `torch 2.12.1+cu130 cuda True`); start ComfyUI and check `/system_stats` and that the node loads.
+4. Rollback: delete the node folder and
+   `uv pip sync --python <venv python> <snapshot.txt> --extra-index-url https://download.pytorch.org/whl/cu130`.

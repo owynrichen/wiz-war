@@ -63,7 +63,7 @@ ComfyUI jobs are driven over its HTTP API one at a time (each client waits for a
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
 `tools/comfy/comfy.json`), `tools/audio/stable-audio.mjs` for sound, `tools/music-gen.mjs` for music, `tools/voice-gen.mjs` for the tutorial voice. Install scripts for the art PC:
 `tools/install-audio-models.ps1`, `install-musicgen.ps1`, `install-musicgen-node.ps1`, `install-tts.ps1`,
-`install-tts-node.ps1`.
+`install-tts-node.ps1`, `install-native-tts-check.ps1` (read-only dry run of native TTS nodes).
 Seeds are fixed and picks are recorded in the repo (`card-illustrations.json`, `sfx-sa.mjs` `PICKS`,
 `sfx-batch2-picks.json`, `music-picks.json`), so results can be rebuilt. Review pages are written to the share's
 `review/` folder.
