@@ -1,0 +1,178 @@
+/* The Library and the rules reference (phase 4): painted parchment panels on the painted background, tokens only
+   (FR-001); logical properties throughout, so it mirrors for right-to-left. The legacy layout (library.css) stays;
+   this gives it the painted look and the phone layout. */
+
+.library.ref-screen {
+  flex: 1;
+  block-size: auto;
+  min-block-size: 0;
+  gap: var(--ui-space-5);
+  padding: max(var(--ui-space-5), env(safe-area-inset-top, 0px)) max(var(--ui-space-5), env(safe-area-inset-right, 0px))
+    max(var(--ui-space-5), env(safe-area-inset-bottom, 0px)) max(var(--ui-space-5), env(safe-area-inset-left, 0px));
+  background: var(--ui-img-bg-menu) center / cover fixed;
+  color: var(--ui-ink);
+  color-scheme: light;
+}
+.rules-overlay .library.ref-screen {
+  block-size: 100%;
+}
+/* every column is a painted panel */
+.ref-screen > .panel {
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame);
+  border-radius: 0;
+  background: var(--ui-parchment) padding-box;
+  filter: var(--ui-shadow-panel);
+  color: var(--ui-ink);
+  padding: var(--ui-frame-pad);
+}
+.ref-screen h2,
+.ref-screen h3 {
+  font-family: var(--ui-font-heading);
+  color: var(--ui-ink-heading);
+}
+.ref-screen .muted,
+.ref-screen label,
+.ref-screen .small.muted {
+  color: var(--ui-ink-muted);
+}
+.ref-screen input,
+.ref-screen select {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+.ref-screen button:not(.ui-btn) {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+.ref-screen button:not(.ui-btn):hover:not(:disabled),
+.ref-screen a.menu-item:hover {
+  border-color: var(--ui-emerald);
+}
+/* the section list: the current one is an emerald plate */
+.ref-screen .library-nav .menu-item {
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ui-ink);
+}
+.ref-screen .library-nav .menu-item.on,
+.ref-screen .library-nav .menu-item[aria-current='page'] {
+  background: var(--ui-emerald);
+  border-color: var(--ui-emerald-dark);
+  color: var(--ui-on-gem);
+}
+.ref-screen .library-nav .menu-item.on .small,
+.ref-screen .library-nav .menu-item[aria-current='page'] .small {
+  color: var(--ui-on-gem);
+}
+.ref-screen .chip.on {
+  background: var(--ui-emerald);
+  border-color: var(--ui-emerald-dark);
+  color: var(--ui-on-gem);
+}
+/* the list's tiles */
+.ref-screen .library-item {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold);
+}
+.ref-screen .library-item.on {
+  box-shadow: var(--ui-ring-selected);
+  border-color: var(--ui-gold-dark);
+}
+.ref-screen .badge {
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-gold-dark);
+}
+.ref-screen .badge.approved {
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+  box-shadow: none;
+}
+.ref-screen .badge.in-review {
+  background: var(--ui-gold-light);
+  color: var(--ui-ink);
+}
+/* links and tables in the detail and the rules */
+.ref-screen a {
+  color: var(--ui-ink-heading);
+}
+.ref-screen .rules-body a,
+.ref-screen .library-detail a,
+.ref-screen .library-rules-link {
+  color: var(--ui-ink-heading);
+  text-decoration-color: var(--ui-gold);
+}
+.ref-screen .art-table th,
+.ref-screen .art-table td {
+  border-color: var(--ui-gold);
+}
+.ref-screen code {
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+}
+.ref-screen mark {
+  background: var(--ui-gold-light);
+  color: var(--ui-ink);
+}
+.ref-screen :focus-visible {
+  outline: 3px solid var(--ui-focus);
+}
+/* the 3D preview's stage keeps its own backdrop inside the parchment */
+.ref-screen .library-stage {
+  border-radius: var(--ui-radius-md);
+}
+
+/* the nav's header (title, the other screen's link, Back) wraps when long */
+.ref-screen .library-nav > .row.spread {
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+}
+.ref-screen .library-paint {
+  flex-wrap: wrap;
+}
+/* the rules: the section list and a readable column, centred */
+.library.rules.ref-screen {
+  grid-template-columns: minmax(220px, 280px) minmax(0, 80ch);
+  justify-content: center;
+}
+
+/* phones: one column, the page scrolls (not each panel), nothing wider than the screen */
+@media (max-width: 800px) {
+  .library.ref-screen {
+    display: flex;
+    flex-direction: column;
+    block-size: auto;
+    overflow: auto;
+    padding-inline: max(var(--ui-space-3), env(safe-area-inset-left, 0px)) max(var(--ui-space-3), env(safe-area-inset-right, 0px));
+    background-attachment: scroll;
+  }
+  .ref-screen > .panel {
+    flex: none;
+    overflow: visible;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .ref-screen .library-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+  }
+  .ref-screen .library-nav li {
+    flex: 1 1 auto;
+  }
+  .ref-screen .library-detail,
+  .ref-screen .rules-body {
+    overflow-wrap: anywhere;
+  }
+  .ref-screen .art-table {
+    display: block;
+    overflow-x: auto;
+  }
+  .ref-screen .library-art,
+  .ref-screen img {
+    max-inline-size: 100%;
+  }
+}

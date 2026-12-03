@@ -75,6 +75,14 @@ version at its foot) and the painted scene filling the rest, where the chosen se
 Replays; the match setup in the waiting room) opens in a glass sheet. Library, Rules and Settings are gems too, so
 these screens have no top bar. Below 800 px the panel sits above the sheet with the gems in two columns.
 
+### The Library and the rules reference
+
+`referenceScreen.css` (phase 4, `wiz-war-830.7.5.6.3`) gives `Library.tsx` and `Rules.tsx` (class `ref-screen`) the
+painted look over their existing layout: every column is a parchment 9-slice panel on the painted background, the
+current section is an emerald plate, badges and links use the tokens, and below 800 px the columns stack and the page
+scrolls (nothing wider than the screen). They have no top bar: the nav header links to the other screen (Rules ⇄
+Library) and Back. The rules column is a readable 80ch, centred beside the section list.
+
 ### The 2D board camera
 
 `Board2DView.tsx` (`wiz-war-830.7.5.5.1`): the 2D board fills the board area and pans and zooms through the svg

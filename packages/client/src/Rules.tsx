@@ -17,8 +17,10 @@ import {
   type RulesSection,
 } from './rulesData';
 import './library.css';
+import './referenceScreen.css';
+import type { MenuNav } from './Lobby';
 
-export default function Rules({ onClose }: { onClose: () => void }) {
+export default function Rules({ onClose, nav }: { onClose: () => void; nav?: MenuNav }) {
   const [section, setSection] = useState<RulesSection>(() => parseRulesPath(location.pathname));
   const [query, setQuery] = useState('');
   useEffect(() => {
@@ -34,11 +36,18 @@ export default function Rules({ onClose }: { onClose: () => void }) {
   const def = rulesSection(section);
 
   return (
-    <main className="library rules">
+    <main className="library rules ref-screen">
       <nav className="panel library-nav" aria-label={t('rules.sections')}>
         <div className="row spread">
           <h2>{t('rules.title')}</h2>
-          <button onClick={onClose}>{t('common.back')}</button>
+          <div className="row">
+            {nav && (
+              <button className="chip library-link" onClick={nav.openLibrary}>
+                {t('app.library')}
+              </button>
+            )}
+            <button onClick={onClose}>{t('common.back')}</button>
+          </div>
         </div>
         <label className="small">
           {t('rules.search')}

@@ -14,6 +14,8 @@ import { formatDate, t } from './i18n';
 import { GUIDE_CLIPS, VISEMES, type GuideClip, type Viseme } from './guide';
 import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
 import './library.css';
+import './referenceScreen.css';
+import type { MenuNav } from './Lobby';
 
 /** The rules section that explains each Library section (specs/006-rules-reference). */
 const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks' };
@@ -29,7 +31,7 @@ function parsePath(): { section: LibSection; id: string | null } {
 
 const sectionTitle = (id: LibSection) => t(`library.section.${id}`);
 
-export default function Library({ onClose }: { onClose: () => void }) {
+export default function Library({ onClose, nav }: { onClose: () => void; nav?: MenuNav }) {
   const [{ section, id }, setRoute] = useState(parsePath);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ArtFilter>('all');
@@ -53,11 +55,18 @@ export default function Library({ onClose }: { onClose: () => void }) {
   const progress = artProgress();
 
   return (
-    <main className="library">
+    <main className="library ref-screen">
       <nav className="panel library-nav" aria-label={t('library.sections')}>
         <div className="row spread">
           <h2>{t('library.title')}</h2>
-          <button onClick={onClose}>{t('common.back')}</button>
+          <div className="row">
+            {nav && (
+              <button className="chip rules-link" onClick={nav.openRules}>
+                {t('rules.link')}
+              </button>
+            )}
+            <button onClick={onClose}>{t('common.back')}</button>
+          </div>
         </div>
         <ul>
           {SECTIONS.map((s) => (

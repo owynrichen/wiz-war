@@ -61,11 +61,6 @@ export function App() {
   useEffect(() => {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rulesScreen = (
-    <Suspense fallback={<div className="center muted">{t('rules.opening')}</div>}>
-      <Rules onClose={() => openRules(false)} />
-    </Suspense>
-  );
   const inGame = !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
@@ -122,13 +117,23 @@ export function App() {
     ),
   };
   // during a match the rules open over the game, which keeps running underneath
-  if (rules && !playing) body = rulesScreen;
-  else if (library)
+  const rulesScreen = (
+    <Suspense fallback={<div className="center muted">{t('rules.opening')}</div>}>
+      <Rules onClose={() => openRules(false)} nav={playing ? undefined : menuNav} />
+    </Suspense>
+  );
+  // the Library and rules carry their own links (Rules ⇄ Library, Back): no top bar
+  if (rules && !playing) {
+    gameScreen = true;
+    body = rulesScreen;
+  } else if (library) {
+    gameScreen = true;
     body = (
       <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
-        <Library onClose={() => openLibrary(false)} />
+        <Library onClose={() => openLibrary(false)} nav={menuNav} />
       </Suspense>
     );
+  }
   else if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
   else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') {
