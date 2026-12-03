@@ -206,6 +206,15 @@ flowchart LR
   soft luminance steps tinted by a painted ramp, ink edges from depth and luminance), `watercolour` (edge darkening,
   granulation in the darks, bleed toward a blur and paper colour, a UV wobble that holds still under reduced motion),
   `hybrid` (Kuwahara, light paper grain, soft depth ink).
+- **Detail-adaptive Kuwahara** (Owyn: Hybrid blurred the board from afar): the Kuwahara pass reads the scene depth
+  and shrinks its radius past 8 world units from the camera as (8/z)^0.8, down to 35% (under 0.75 px it copies the
+  scene). Zoomed out (camera over 14 units from the table along its view) it runs at full resolution with radius 2.5
+  instead of half resolution with radius 3. The final pass then puts the unfiltered scene back on strong contrast and
+  depth edges (55%, more so far away) and adds a light unsharp mask (0.35) on the filtered image. All are uniforms
+  (`SHARP` in `PaintPass.tsx`; `?paintSharp=current|depth|hold|full` compares them, `full` is the default). Grid:
+  `e2e/sharp-shots.mjs` → `review/paint/sharp-grid.png` (Top zoomed out, Angled, far zoom; Off, the old Hybrid,
+  depth only, depth + hold + sharpen, and that plus full resolution when zoomed out). Hybrid GPU time, desktop 1x:
+  old 3.3 to 3.5 ms; depth 1.7 to 2.2; hold 2.0 to 2.3; full (default) 3.8 to 5.1 ms.
 - **Library**: the 3D preview (`LibraryPreview3D.tsx`, the only Library canvas: pieces, forms, props, artifacts and
   effect panels) has a Look chooser under the stage (`preview.paintLook`, `preview.paint.*`; chips with
   `aria-pressed`) that reads and writes the same `graphics.paint` setting, hidden on low quality. It mounts

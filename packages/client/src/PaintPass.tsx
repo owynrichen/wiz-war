@@ -28,9 +28,16 @@ void main() {
 
 // anisotropic Kuwahara with polynomial sector weights (Kyprianidis et al. 2011)
 const KUWAHARA = `
-uniform sampler2D tSrc; uniform sampler2D tTensor; uniform vec2 uTexel; uniform float uRadius; varying vec2 vUv;
+#include <packing>
+uniform sampler2D tSrc; uniform sampler2D tTensor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uRadius;
+uniform float uNear; uniform float uFar; uniform vec3 uFalloff; varying vec2 vUv;
 const int MAXR = 6;
 void main() {
+  // detail-adaptive radius: full at uFalloff.x world units from the camera or nearer, shrinking with distance (exponent
+  // uFalloff.y, never below uFalloff.z of it), so far walls, tokens and runes keep their edges
+  float z = -perspectiveDepthToViewZ(texture2D(tDepth, vUv).x, uNear, uFar);
+  float R = uRadius * (uFalloff.x > 0.0 ? clamp(pow(uFalloff.x / max(z, 0.01), uFalloff.y), uFalloff.z, 1.0) : 1.0);
+  if (R < 0.75) { gl_FragColor = texture2D(tSrc, vUv); return; }
   vec3 g = vec3(0.0);
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) g += texture2D(tTensor, vUv + vec2(i, j) * uTexel * 2.0).xyz;
   g /= 9.0;
@@ -40,12 +47,12 @@ void main() {
   t = length(t) > 1e-6 ? normalize(t) : vec2(0.0, 1.0);
   float phi = -atan(t.y, t.x);
   float A = l1 + l2 > 1e-6 ? (l1 - l2) / (l1 + l2) : 0.0;
-  float a = uRadius * clamp(1.0 + A, 0.1, 2.0), b = uRadius * clamp(1.0 / (1.0 + A), 0.1, 2.0);
+  float a = R * clamp(1.0 + A, 0.1, 2.0), b = R * clamp(1.0 / (1.0 + A), 0.1, 2.0);
   float c = cos(phi), sn = sin(phi);
   mat2 SR = mat2(0.5 / a, 0.0, 0.0, 0.5 / b) * mat2(c, -sn, sn, c);
   int mx = int(min(float(MAXR), sqrt(a * a * c * c + b * b * sn * sn)));
   int my = int(min(float(MAXR), sqrt(a * a * sn * sn + b * b * c * c)));
-  float zeta = 2.0 / uRadius, zc = 0.58, sz = sin(zc), eta = (zeta + cos(zc)) / (sz * sz);
+  float zeta = 2.0 / R, zc = 0.58, sz = sin(zc), eta = (zeta + cos(zc)) / (sz * sz);
   vec4 m[8]; vec3 s[8];
   for (int k = 0; k < 8; k++) { m[k] = vec4(0.0); s[k] = vec3(0.0); }
   float alpha = 0.0, aw = 0.0;
@@ -88,6 +95,7 @@ const FINAL = `
 #include <packing>
 uniform sampler2D tScene; uniform sampler2D tPaint; uniform sampler2D tDepth; uniform sampler2D tRamp;
 uniform int uMode; uniform float uTime; uniform vec2 uTexel; uniform vec2 uRes; uniform float uNear; uniform float uFar;
+uniform vec2 uPaintTexel; uniform float uHold; uniform float uSharpen; uniform vec3 uFalloff;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -144,7 +152,22 @@ void main() {
     vec2 w = vec2(noise(px / 40.0 + uTime * 0.25), noise(px / 40.0 + 31.0 + uTime * 0.25)) - 0.5;
     uv += w * 3.0 * uTexel;
   }
-  if (uMode == 1 || uMode == 5) c = disp(texture2D(tPaint, uv));
+  if (uMode == 1 || uMode == 5) {
+    vec4 pc = texture2D(tPaint, uv);
+    if (uSharpen > 0.0) {
+      // light unsharp mask on the filtered image (its own pixel grid), so the strokes read crisper without halos
+      vec4 n = texture2D(tPaint, uv + vec2(uPaintTexel.x, 0.0)) + texture2D(tPaint, uv - vec2(uPaintTexel.x, 0.0))
+             + texture2D(tPaint, uv + vec2(0.0, uPaintTexel.y)) + texture2D(tPaint, uv - vec2(0.0, uPaintTexel.y));
+      pc.rgb = max(pc.rgb + uSharpen * (pc.rgb - 0.25 * n.rgb), 0.0);
+    }
+    c = disp(pc);
+    if (uHold > 0.0) {
+      // hold edges: the unfiltered scene back in on strong contrast and depth edges, more so far away
+      float far = uFalloff.x > 0.0 ? 1.0 - clamp(pow(uFalloff.x / max(viewZ(uv), 0.01), uFalloff.y), 0.0, 1.0) : 0.5;
+      float e = max(lumEdge(uv, 1.0), depthEdge(uv, 1.0));
+      c.rgb = mix(c.rgb, scene(uv).rgb, uHold * e * (0.35 + 0.65 * far));
+    }
+  }
   else if (uMode == 2) c = brush(uv, px, 5.0);
   else c = scene(uv);
   vec3 col = c.rgb;
@@ -233,13 +256,29 @@ const timer = (() => {
   };
 })();
 
+/**
+ * Detail-adaptive tuning of the Kuwahara looks (Owyn: Hybrid blurred the board from afar). ref/exp/min: the radius
+ * shrinks past `ref` world units from the camera as (ref/z)^exp, down to `min` of itself (ref 0: no falloff); hold:
+ * the unfiltered scene back in on edges; sharpen: unsharp-mask amount; fullFar: past this camera distance the filter
+ * runs at full resolution with `farRadius`. ?paintSharp=<name> picks one for comparison.
+ */
+const SHARP = {
+  current: { ref: 0, exp: 1, min: 1, hold: 0, sharpen: 0, fullFar: 0, farRadius: 4 },
+  depth: { ref: 8, exp: 0.8, min: 0.35, hold: 0, sharpen: 0, fullFar: 0, farRadius: 4 },
+  hold: { ref: 8, exp: 0.8, min: 0.35, hold: 0.55, sharpen: 0.35, fullFar: 0, farRadius: 4 },
+  full: { ref: 8, exp: 0.8, min: 0.35, hold: 0.55, sharpen: 0.35, fullFar: 14, farRadius: 2.5 },
+};
+type SharpName = keyof typeof SHARP;
+const sharpParam = url.get('paintSharp');
+const tmpDir = new THREE.Vector3();
+
 const modeIndex = (m: PaintMode) => PAINT_MODES.indexOf(m);
 // the dev toggle (Ctrl+Shift+P) and scripts override the setting for this page without saving it
-const state: { override: PaintMode | null; painted: number } = { override: null, painted: 0 };
+const state: { override: PaintMode | null; painted: number; sharp: SharpName } = { override: null, painted: 0, sharp: sharpParam && sharpParam in SHARP ? (sharpParam as SharpName) : 'full' };
 declare global {
   interface Window {
     /** get: the look drawn; painted: frames drawn with a look on so far (e2e: the pass is still running) */
-    __wizwarPaint?: { get: () => PaintMode; set: (m: PaintMode | null) => void; painted: () => number; gpu: () => GpuTimes };
+    __wizwarPaint?: { get: () => PaintMode; set: (m: PaintMode | null) => void; painted: () => number; gpu: () => GpuTimes; sharp: (n: string) => void };
   }
 }
 
@@ -269,7 +308,8 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     const quad = (frag: string, uniforms: Record<string, THREE.IUniform>, toneMapped = false) =>
       new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: !!toneMapped, blending: THREE.NoBlending, toneMapped }));
     const tensor = quad(TENSOR, { tSrc: { value: sceneRT.texture }, uTexel: { value: new THREE.Vector2() } });
-    const kuwahara = quad(KUWAHARA, { tSrc: { value: sceneRT.texture }, tTensor: { value: tensorRT.texture }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 4 } });
+    const falloff = new THREE.Vector3();
+    const kuwahara = quad(KUWAHARA, { tSrc: { value: sceneRT.texture }, tTensor: { value: tensorRT.texture }, tDepth: { value: depth }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 4 }, uNear: { value: 0.1 }, uFar: { value: 100 }, uFalloff: { value: falloff } });
     const final = quad(
       FINAL,
       {
@@ -283,6 +323,10 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
         uRes: { value: new THREE.Vector2() },
         uNear: { value: 0.1 },
         uFar: { value: 100 },
+        uPaintTexel: { value: new THREE.Vector2() },
+        uHold: { value: 0 },
+        uSharpen: { value: 0 },
+        uFalloff: { value: falloff },
       },
       true,
     );
@@ -298,7 +342,7 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     gl.info.autoReset = false; // count every pass of a frame, not just the last (perf3d reads renderer.info)
     raycaster.layers.enable(PAINT_CRISP_LAYER);
     if (gl.capabilities.isWebGL2) timer.init(gl.getContext() as WebGL2RenderingContext);
-    window.__wizwarPaint = { get: look, set: (m) => void (state.override = m), painted: () => state.painted, gpu: () => timer.read() };
+    window.__wizwarPaint = { get: look, set: (m) => void (state.override = m), painted: () => state.painted, gpu: () => timer.read(), sharp: (n) => void (n in SHARP && (state.sharp = n as SharpName)) };
     const key = (e: KeyboardEvent) => {
       if (!e.ctrlKey || !e.shiftKey || e.code !== 'KeyP' || (e.target as HTMLElement)?.closest?.('input, textarea')) return;
       state.override = PAINT_MODES[(modeIndex(look()) + 1) % PAINT_MODES.length];
@@ -362,7 +406,15 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     gl.autoClear = auto;
   }, 1);
 
-  function post(mode: number, w: number, h: number, half: boolean, time: number) {
+  function post(mode: number, w: number, h: number, halfWanted: boolean, time: number) {
+    const sh = SHARP[state.sharp];
+    const cam = camera as THREE.PerspectiveCamera;
+    // how far the camera is from the board (along its view to the table plane): zoomed out, the filter runs at full
+    // resolution with a smaller radius, since half resolution is much of the blur at a distance
+    const dir = cam.getWorldDirection(tmpDir);
+    const dist = dir.y < -0.05 ? cam.position.y / -dir.y : cam.position.length();
+    const zoomedOut = sh.fullFar > 0 && dist > sh.fullFar;
+    const half = halfWanted && !zoomedOut;
     const kw = half ? Math.ceil(w / 2) : w, kh = half ? Math.ceil(h / 2) : h;
     if (mode === 1 || mode === 5) {
       if (p.tensorRT.width !== kw || p.tensorRT.height !== kh) {
@@ -376,7 +428,10 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
       gl.render(p.tensor, p.ortho);
       const ku = (p.kuwahara.material as THREE.ShaderMaterial).uniforms;
       ku.uTexel.value.set(step / w, step / h);
-      ku.uRadius.value = half ? 3 : 4;
+      ku.uRadius.value = half ? 3 : zoomedOut ? sh.farRadius : 4;
+      ku.uNear.value = cam.near;
+      ku.uFar.value = cam.far;
+      ku.uFalloff.value.set(sh.ref, sh.exp, sh.min);
       gl.setRenderTarget(p.paintRT);
       gl.render(p.kuwahara, p.ortho);
     }
@@ -385,7 +440,9 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     u.uTime.value = reducedMotion ? 0 : time;
     u.uTexel.value.set(1 / w, 1 / h);
     u.uRes.value.set(w, h);
-    const cam = camera as THREE.PerspectiveCamera;
+    u.uPaintTexel.value.set(half ? 2 / w : 1 / w, half ? 2 / h : 1 / h);
+    u.uHold.value = sh.hold;
+    u.uSharpen.value = sh.sharpen;
     u.uNear.value = cam.near;
     u.uFar.value = cam.far;
     gl.setRenderTarget(null);

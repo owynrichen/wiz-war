@@ -3,6 +3,7 @@
 // (vignette-layer) the table's far corners are see-through. TRACE=1 prints the state every second while loading.
 // Usage: BASE=http://localhost:3160 node e2e/paint-alive.mjs   (PAINT=hybrid adds ?paint=, GPU=1 headed real GPU)
 import { chromium } from 'playwright';
+import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3160';
 const GPU = !!process.env.GPU;
@@ -52,7 +53,10 @@ while (Date.now() < settleBy) {
   if (process.env.TRACE) console.log(JSON.stringify(s));
   await page.waitForTimeout(1000);
 }
-const before = s.painted;
+// a fixed framing for the transparency check (a replay or follow view can fill the canvas with table)
+await pressCamera(page, 'Top');
+await page.waitForTimeout(4000);
+const before = (await state()).painted;
 await page.waitForTimeout(1500);
 s = await state();
 console.log('settled', JSON.stringify(s));
