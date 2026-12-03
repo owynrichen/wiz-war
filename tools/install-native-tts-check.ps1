@@ -44,6 +44,15 @@ param(
 $ErrorActionPreference = 'Stop'
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 
+# Run a native command and capture stdout+stderr as text. Windows PowerShell 5.1 turns redirected stderr lines into
+# errors, which $ErrorActionPreference = 'Stop' makes fatal (pip and uv print warnings and progress there); the exit
+# code, not stderr, decides success.
+function Invoke-Native([scriptblock]$cmd) {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { & $cmd 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $prev }
+}
+
 # requirement files as the ComfyUI Manager would install them (requirements.txt; extra lines in `add`)
 $All = [ordered]@{
   'wm-chatterbox'   = @{ repo = 'wildminder/ComfyUI-Chatterbox'; add = @('soundfile') }
@@ -74,7 +83,7 @@ if (-not $Python -or -not (Test-Path $Python)) { throw 'ComfyUI Desktop venv pyt
 Write-Step "ComfyUI Python: $Python"
 
 $hasPip = $true
-& $Python -m pip --version *> $null
+Invoke-Native { & $Python -m pip --version } | Out-Null
 if ($LASTEXITCODE -ne 0) { $hasPip = $false }
 $uv = (Get-Command uv -ErrorAction SilentlyContinue).Source
 if (-not $uv) {
@@ -154,7 +163,7 @@ foreach ($n in $names) {
   $failed = $null
   if ($hasPip) {
     $report = Join-Path $tmp "$n.report.json"
-    $out = & $Python -m pip install --dry-run --quiet --report $report -r $reqFile 2>&1
+    $out = Invoke-Native { & $Python -m pip install --dry-run --quiet --report $report -r $reqFile }
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $report)) { $failed = ($out | Select-Object -Last 8) -join "`n" }
     else {
       foreach ($i in (Get-Content -Raw $report | ConvertFrom-Json).install) {
@@ -162,7 +171,7 @@ foreach ($n in $names) {
       }
     }
   } else {
-    $out = & $uv pip install --dry-run --python $Python -r $reqFile 2>&1
+    $out = Invoke-Native { & $uv pip install --dry-run --python $Python -r $reqFile }
     if ($LASTEXITCODE -ne 0) { $failed = ($out | Select-Object -Last 8) -join "`n" }
     else {
       foreach ($l in $out) { if ("$l" -match '^\s*\+\s+([A-Za-z0-9_.\-]+)==(\S+)') { $changes += @{ name = $Matches[1].ToLower().Replace('_', '-'); version = $Matches[2] } } }

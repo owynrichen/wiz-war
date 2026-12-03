@@ -53,6 +53,15 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
+
+# Run a native command and capture stdout+stderr as text. Windows PowerShell 5.1 turns redirected stderr lines into
+# errors, which $ErrorActionPreference = 'Stop' makes fatal (pip and uv print warnings and progress there); the exit
+# code, not stderr, decides success.
+function Invoke-Native([scriptblock]$cmd) {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { & $cmd 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $prev }
+}
 function Invoke-Checked([string]$what, [scriptblock]$cmd) {
   & $cmd
   if ($LASTEXITCODE -ne 0) { throw "$what failed (exit $LASTEXITCODE)." }
@@ -154,7 +163,7 @@ if (-not $worker) { throw "Can't find wizwar_tts\worker.py next to this script f
 
 function Test-Worker([string]$py, [hashtable[]]$requests) {
   $lines = ($requests | ForEach-Object { $_ | ConvertTo-Json -Compress }) -join "`n"
-  $out = $lines | & $py -u $worker 2>$null
+  $out = Invoke-Native { $lines | & $py -u $worker }
   $replies = $out | Where-Object { $_ -like '@@WIZWAR@@ *' } | ForEach-Object { $_.Substring(11) | ConvertFrom-Json }
   foreach ($r in $replies) {
     if (-not $r.ok) { throw "Smoke test failed: $($r.error)" }
