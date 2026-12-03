@@ -33,6 +33,9 @@ export interface Instruments {
   clientErrors: Counter;
   clientTelemetry: Counter;
   httpDuration: Histogram;
+  matchesStarted: Counter;
+  matchesEnded: Counter;
+  connectionCloses: Counter;
 }
 
 let eventLoop: ReturnType<typeof monitorEventLoopDelay> | null = null;
@@ -69,6 +72,9 @@ function create(provider: MeterProvider): Instruments {
     rateLimitHits: meter.createCounter('wizwar.rate_limit.hits', { description: 'Requests refused by an abuse limit, by wizwar.limit', unit: '{request}' }),
     clientErrors: meter.createCounter('wizwar.client.errors', { description: 'Client error reports accepted', unit: '{report}' }),
     clientTelemetry: meter.createCounter('wizwar.client.telemetry', { description: 'Client OTLP batches through the relay, by signal and outcome', unit: '{batch}' }),
+    matchesStarted: meter.createCounter('wizwar.matches.started', { description: 'Matches started, by whether any seat is AI', unit: '{match}' }),
+    matchesEnded: meter.createCounter('wizwar.matches.ended', { description: 'Matches finished, by wizwar.match.outcome', unit: '{match}' }),
+    connectionCloses: meter.createCounter('wizwar.connection.closes', { description: 'WebSocket connections closed, by wizwar.close.reason', unit: '{connection}' }),
     httpDuration: meter.createHistogram('http.server.request.duration', {
       description: 'Duration of HTTP server requests',
       unit: 's',

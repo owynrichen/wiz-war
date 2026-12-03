@@ -1,7 +1,8 @@
 import { context, createContextKey, ROOT_CONTEXT, trace, type Context } from '@opentelemetry/api';
 import { ATTR_DB_COLLECTION_NAME, ATTR_DB_OPERATION_NAME, ATTR_DB_SYSTEM_NAME } from '@opentelemetry/semantic-conventions';
-import { ATTR, log, withSpan } from './telemetry.js';
+import { ATTR, withSpan } from './telemetry.js';
 import { metrics, since } from './metrics.js';
+import { event, EVT, guestHash } from './events.js';
 import { m as msg, applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type Scenario, type WizardLook, type Msg } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
@@ -60,6 +61,8 @@ export interface Match {
   timeouts?: Record<string, number>;
   /** address the match was created from (AI match limits, wiz-war-39c); not persisted */
   hostIp?: string;
+  /** when play began (match length in wizwar.match.ended); not persisted */
+  startedAt?: number;
 }
 
 export interface TimerInfo {
@@ -271,6 +274,7 @@ export class MatchManager {
           actions: rec.actions,
         };
         this.matches.set(m.id, m);
+        event(EVT.matchRestored, { [ATTR.matchId]: m.id, [ATTR.matchStatus]: m.status, 'wizwar.match.actions': m.actions.length });
         if (m.status === 'playing') {
           m.seats.forEach((s, idx) => {
             if (s.kind === 'human') this.schedule(`dc:${m.id}:${idx}`, () => this.disconnectTimeout(m, idx), m.settings.reconnectSeconds * 1000);
@@ -278,7 +282,7 @@ export class MatchManager {
           this.kick(m);
         }
       } catch (e) {
-        log('WARN', `Could not restore match: ${(e as Error).message}`, { 'wizwar.match.id': rec.id });
+        event(EVT.restoreFailed, { [ATTR.matchId]: rec.id, 'error.type': (e as Error)?.name ?? 'Error', 'exception.message': String((e as Error)?.message ?? e) }, 'WARN');
       }
     }
   }
@@ -300,10 +304,20 @@ export class MatchManager {
       sch(() => {
         this.timers.delete(key);
         const parent: Context = (child ? from : ROOT_CONTEXT).setValue(TIMER_SPAN, true);
-        withSpan(`wizwar.timer ${kind}`, { 'wizwar.timer.kind': kind, [ATTR.matchId]: key.split(':')[1] ?? '' }, fn, {
-          parent,
-          links: !child && fromSpan && trace.isSpanContextValid(fromSpan) ? [{ context: fromSpan }] : undefined,
-        });
+        try {
+          withSpan(`wizwar.timer ${kind}`, { 'wizwar.timer.kind': kind, [ATTR.matchId]: key.split(':')[1] ?? '' }, fn, {
+            parent,
+            links: !child && fromSpan && trace.isSpanContextValid(fromSpan) ? [{ context: fromSpan }] : undefined,
+          });
+        } catch (e) {
+          // a failed timer must not take the process down; record it against the match instead
+          if (!isUserError(e)) metrics().errors.add(1, { 'error.type': (e as Error)?.name ?? 'Error' });
+          event(
+            EVT.matchError,
+            { [ATTR.matchId]: key.split(':')[1] ?? '', 'wizwar.timer.kind': kind, 'exception.type': (e as Error)?.name ?? 'Error', 'exception.message': String((e as Error)?.message ?? e), 'exception.stacktrace': String((e as Error)?.stack ?? '') },
+            isUserError(e) ? 'WARN' : 'ERROR',
+          );
+        }
       }, ms),
     );
   }
@@ -478,10 +492,12 @@ export class MatchManager {
     const seat = m.seats[idx] as Extract<Seat, { kind: 'human' }>;
     seat.connected = false;
     if (m.status === 'lobby') {
+      event(EVT.playerLeft, { ...this.seatAttrs(m, idx, g.id), [ATTR.reason]: 'disconnected' });
       m.seats[idx] = { kind: 'open' };
       g.matchId = null;
       if (m.hostId === g.id) this.reassignHost(m);
     } else if (m.status === 'playing') {
+      event(EVT.playerDisconnected, this.seatAttrs(m, idx, g.id), 'INFO');
       this.schedule(`dc:${m.id}:${idx}`, () => this.disconnectTimeout(m, idx), m.settings.reconnectSeconds * 1000);
     }
     this.broadcast(m);
@@ -491,10 +507,12 @@ export class MatchManager {
   private disconnectTimeout(m: Match, idx: number) {
     const seat = m.seats[idx];
     if (seat.kind !== 'human' || seat.connected || m.status !== 'playing' || !m.state) return;
+    event(EVT.timedOut, { ...this.seatAttrs(m, idx, seat.guestId), [ATTR.reason]: 'reconnect_window', 'wizwar.disconnect.policy': m.settings.disconnectPolicy }, 'WARN');
     if (m.settings.disconnectPolicy === 'forfeit') {
       this.apply(m, `s${idx}`, { type: 'concede' }, 'system');
     } else {
       seat.aiTakeover = true;
+      event(EVT.aiTakeover, { ...this.seatAttrs(m, idx, seat.guestId), [ATTR.reason]: 'disconnected' });
       this.broadcast(m);
       this.kick(m);
     }
@@ -504,6 +522,7 @@ export class MatchManager {
     const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === g.id);
     if (idx >= 0) {
       const seat = m.seats[idx] as Extract<Seat, { kind: 'human' }>;
+      if (!seat.connected || seat.aiTakeover) event(EVT.playerReconnected, { ...this.seatAttrs(m, idx, g.id), 'wizwar.ai.took_over': seat.aiTakeover });
       seat.connected = true;
       seat.aiTakeover = false;
       this.clearTimer(`dc:${m.id}:${idx}`);
@@ -514,7 +533,15 @@ export class MatchManager {
   private reassignHost(m: Match) {
     const h = m.seats.find((s) => s.kind === 'human') as Extract<Seat, { kind: 'human' }> | undefined;
     if (h) m.hostId = h.guestId;
-    else this.matches.delete(m.id);
+    else {
+      this.matches.delete(m.id);
+      event(EVT.matchAbandoned, { [ATTR.matchId]: m.id, [ATTR.matchStatus]: m.status, 'wizwar.match.age': Math.round((Date.now() - m.createdAt) / 1000) }, 'WARN');
+    }
+  }
+
+  /** Attributes naming a seat in a match (the guest only as a salted hash). */
+  private seatAttrs(m: Match, idx: number, guestId?: string) {
+    return { [ATTR.matchId]: m.id, 'wizwar.seat.index': idx, [ATTR.matchStatus]: m.status, ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}) };
   }
 
   // --- lobby ------------------------------------------------------------------
@@ -590,6 +617,17 @@ export class MatchManager {
     m.seats[0] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false, look: sanitizeLook(this.lookOf(g), g.id) };
     g.matchId = m.id;
     this.matches.set(m.id, m);
+    event(EVT.matchCreated, {
+      [ATTR.matchId]: m.id,
+      'wizwar.guest.hash': guestHash(g.id),
+      'wizwar.match.seats': s.maxPlayers,
+      'wizwar.match.ai_fill': s.aiFill ?? 'none',
+      'wizwar.match.side': s.side,
+      'wizwar.match.victory_points': s.victoryPoints,
+      'wizwar.match.disconnect_policy': s.disconnectPolicy,
+      'wizwar.match.turn_seconds': s.turnSeconds,
+      'wizwar.match.optional_rules': Object.entries(s.optionalRules ?? {}).filter(([, v]) => v).map(([k]) => k).sort(),
+    });
     this.broadcast(m);
     this.broadcastLobby();
     return m;
@@ -610,6 +648,7 @@ export class MatchManager {
       m.spectators.add(g.id);
     } else {
       m.seats[idx] = { kind: 'human', guestId: g.id, name: g.name, connected: true, aiTakeover: false, look: sanitizeLook(this.lookOf(g), g.id) };
+      event(EVT.playerJoined, this.seatAttrs(m, idx, g.id));
     }
     this.broadcast(m);
     this.broadcastLobby();
@@ -624,6 +663,7 @@ export class MatchManager {
     m.spectators.delete(g.id);
     const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === g.id);
     if (idx >= 0) {
+      event(EVT.playerLeft, { ...this.seatAttrs(m, idx, g.id), [ATTR.reason]: 'left' });
       if (m.status === 'lobby') {
         m.seats[idx] = { kind: 'open' };
         if (m.hostId === g.id) this.reassignHost(m);
@@ -697,6 +737,10 @@ export class MatchManager {
     m.status = 'playing';
     m.seed = seed;
     m.actions = [];
+    m.startedAt = this.now();
+    const ai = m.seats.filter((x) => x.kind === 'ai').length;
+    event(EVT.matchStarted, { [ATTR.matchId]: m.id, 'wizwar.match.players': m.seats.length, 'wizwar.match.ai_seats': ai, 'wizwar.match.human_seats': m.seats.length - ai });
+    metrics().matchesStarted.add(1, { 'wizwar.match.has_ai': ai > 0 });
     this.persistMatch(m);
     this.persistGuests();
     this.kick(m);
@@ -718,12 +762,12 @@ export class MatchManager {
   private apply(m: Match, pid: string, action: Action, source: ActionSource = 'human') {
     const attrs = { [ATTR.matchId]: m.id, [ATTR.actionType]: action.type, [ATTR.actionSource]: source };
     const start = performance.now();
-    withSpan('wizwar.match.action', { ...attrs, 'wizwar.player.id': pid }, () => this.applyInner(m, pid, action), { expected: isUserError });
+    withSpan('wizwar.match.action', { ...attrs, 'wizwar.player.id': pid }, () => this.applyInner(m, pid, action, source), { expected: isUserError });
     metrics().actions.add(1, attrs);
     metrics().actionDuration.record(since(start), { [ATTR.actionType]: action.type, [ATTR.actionSource]: source });
   }
 
-  private applyInner(m: Match, pid: string, action: Action) {
+  private applyInner(m: Match, pid: string, action: Action, source: ActionSource) {
     const s = m.state!;
     const backup = structuredClone(s);
     try {
@@ -735,11 +779,29 @@ export class MatchManager {
     m.actions.push({ playerId: pid, action });
     if (s.winner) {
       m.status = 'finished';
+      this.ended(m, action, source);
       this.broadcastLobby();
     }
     this.persistMatch(m);
     this.kick(m);
     this.broadcast(m);
+  }
+
+  private ended(m: Match, last: Action, source: ActionSource) {
+    const s = m.state!;
+    const w = m.seats[Number(String(s.winner).slice(1))];
+    const outcome = !w ? 'none' : w.kind === 'ai' ? 'ai_won' : 'human_won';
+    const how = last.type === 'concede' ? (source === 'human' ? 'concede' : source === 'timeout' ? 'forfeit_timeout' : 'forfeit') : 'victory';
+    event(EVT.matchEnded, {
+      [ATTR.matchId]: m.id,
+      'wizwar.match.outcome': outcome,
+      [ATTR.reason]: how,
+      'wizwar.match.turns': s.turn.number,
+      'wizwar.match.actions': m.actions.length,
+      'wizwar.match.players': m.seats.length,
+      ...(m.startedAt !== undefined ? { 'wizwar.match.duration': Math.round((this.now() - m.startedAt) / 1000) } : {}),
+    });
+    metrics().matchesEnded.add(1, { 'wizwar.match.outcome': outcome, [ATTR.reason]: how });
   }
 
   /** Whose input the game is waiting for. */
@@ -800,12 +862,15 @@ export class MatchManager {
     m.timeouts ??= {};
     m.timeouts[pid] = (m.timeouts[pid] ?? 0) + 1;
     const seat = m.seats[Number(pid.slice(1))];
+    const idx = Number(pid.slice(1));
+    event(EVT.timedOut, { ...this.seatAttrs(m, idx, seat?.kind === 'human' ? seat.guestId : undefined), [ATTR.reason]: timer.kind, 'wizwar.timeouts': m.timeouts[pid] }, 'WARN');
     if (m.timeouts[pid] >= MAX_TIMEOUTS && seat?.kind === 'human' && !seat.aiTakeover) {
       if (m.settings.disconnectPolicy === 'forfeit') {
         this.apply(m, pid, { type: 'concede' }, 'timeout');
         return;
       }
       seat.aiTakeover = true;
+      event(EVT.aiTakeover, { ...this.seatAttrs(m, idx, seat.guestId), [ATTR.reason]: 'timeouts' });
       this.kick(m);
       this.broadcast(m);
       return;

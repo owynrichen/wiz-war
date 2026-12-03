@@ -6,7 +6,7 @@ Last reviewed: 2026-12-02
 
 | Signal | Where |
 |---|---|
-| Structured logs in the OpenTelemetry log data model (startup, warnings, unhandled errors, security events, client errors) | `server/src/telemetry.ts` |
+| Structured logs in the OpenTelemetry log data model (startup, warnings, unhandled errors, security events, match and connection lifecycle events, client errors) | `server/src/telemetry.ts` |
 | Health: `GET /api/health` → `{ok, version}`; Docker `HEALTHCHECK` uses it | `server.ts`, `Dockerfile` |
 | Version: `GET /api/version` → server and served client versions; the client shows when a newer build is out | `server.ts`, `client/src/version.ts` |
 | Client error reports: `POST /api/client-errors` (rate limited, scrubbed) | `client/src/errorReporting.tsx`, `server/src/clientErrors.ts` |
@@ -79,6 +79,38 @@ Event names are `wizwar.security.<name>` (severity WARN unless noted), wiz-war-2
 | `input_rejected` | bad JSON or message shape, `ValidationError` (actions, look, language), malformed or oversized client error report | `wizwar.reason`, `wizwar.message.type` |
 | `origin_rejected` | WebSocket or client error report from a foreign origin | `client.address`, `url.path` |
 
+### Match and connection events
+
+`events.ts` (wiz-war-4wk) logs lifecycle events with `event(name, attributes, severity)`: the body is the event
+name, and they carry the active `trace_id`/`span_id` like every record. Guests appear only as `wizwar.guest.hash`, a
+16-hex-digit SHA-256 of the guest id with a random per-process salt (correlates one guest within a server run, can't
+be matched to a guest id, token or name). No names, tokens or addresses are attached. Security events keep their own
+names (`wizwar.security.*`, above) and are not repeated here.
+
+| Event | Severity | When | Main attributes |
+|---|---|---|---|
+| `wizwar.connection.open` | INFO | WebSocket accepted | `network.protocol.name` |
+| `wizwar.connection.authenticated` | INFO | `auth` that issued a new guest (`new`, `unknown`, `expired`) | `wizwar.guest.hash`, `wizwar.auth.status`, `wizwar.guest.in_match` |
+| `wizwar.connection.reconnect` | INFO | `auth` with a known token (`ok`, `rotated`) | same |
+| `wizwar.connection.closed` | INFO | socket closed (either side) | `websocket.close.code`, `wizwar.close.reason` (`normal`, `going_away`, `no_status`, `abnormal`, `policy`, `too_big`, `server_error`, `application`, `other`), `wizwar.connection.duration` (s), `wizwar.authenticated`, `wizwar.guest.hash` |
+| `wizwar.match.created` | INFO | lobby created | `wizwar.match.id`, `wizwar.guest.hash` (host), `wizwar.match.seats`, `wizwar.match.ai_fill`, `wizwar.match.side`, `wizwar.match.victory_points`, `wizwar.match.disconnect_policy`, `wizwar.match.turn_seconds`, `wizwar.match.optional_rules` |
+| `wizwar.match.started` | INFO | host started | `wizwar.match.id`, `wizwar.match.players`, `wizwar.match.ai_seats`, `wizwar.match.human_seats` |
+| `wizwar.match.player_joined` | INFO | a guest took a lobby seat | `wizwar.match.id`, `wizwar.seat.index`, `wizwar.match.status`, `wizwar.guest.hash` |
+| `wizwar.match.player_left` | INFO | `leave`, or a lobby seat freed by a disconnect | same + `wizwar.reason` (`left`, `disconnected`) |
+| `wizwar.match.player_disconnected` | INFO | a seated player's last socket closed during play | same |
+| `wizwar.match.player_reconnected` | INFO | they came back | same + `wizwar.ai.took_over` |
+| `wizwar.match.timed_out` | WARN | reconnect window ran out, or a turn/response clock ran out | same + `wizwar.reason` (`reconnect_window`, `turn`, `response`), `wizwar.timeouts`, `wizwar.disconnect.policy` |
+| `wizwar.match.ai_takeover` | INFO | the AI plays for a human | same + `wizwar.reason` (`disconnected`, `timeouts`) |
+| `wizwar.match.ended` | INFO | the game has a winner | `wizwar.match.id`, `wizwar.match.outcome` (`human_won`, `ai_won`, `none`), `wizwar.reason` (`victory`, `concede`, `forfeit`, `forfeit_timeout`), `wizwar.match.turns`, `wizwar.match.actions`, `wizwar.match.players`, `wizwar.match.duration` (s, absent after a restart) |
+| `wizwar.match.abandoned` | WARN | the last human left a lobby and it was dropped | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.age` (s) |
+| `wizwar.match.restored` | INFO | a stored match was rebuilt at startup | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.actions` |
+| `wizwar.match.restore_failed` | WARN | a stored match could not be rebuilt | `wizwar.match.id`, `error.type`, `exception.message` |
+| `wizwar.match.replay_downloaded` | INFO | `GET /api/matches/:id/replay` served | `wizwar.match.id`, `wizwar.match.actions` |
+| `wizwar.match.error` | ERROR (WARN for rule errors in timers) | unhandled error in a message handler, or any error in a match timer (AI move, timeout); timers no longer crash the process | `exception.*`, `wizwar.match.id`, `wizwar.message.type` or `wizwar.timer.kind`, `wizwar.guest.hash` |
+
+`packages/server/test/events.test.ts` asserts the events, attributes and trace ids and that no guest id, token or name
+appears in any record.
+
 ### Client errors
 
 `client/src/errorReporting.tsx` (installed in `main.tsx`) reports `window` errors, unhandled rejections and render
@@ -142,6 +174,9 @@ standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPL
 | `wizwar.ai.decision.duration` | histogram | s | `wizwar.ai.style` |
 | `wizwar.errors` | counter | `{error}` | `error.type` (unhandled errors in message or HTTP handling) |
 | `wizwar.reconnects` | counter | `{connection}` | sign-ins with a known token |
+| `wizwar.matches.started` | counter | `{match}` | `wizwar.match.has_ai` |
+| `wizwar.matches.ended` | counter | `{match}` | `wizwar.match.outcome`, `wizwar.reason` |
+| `wizwar.connection.closes` | counter | `{connection}` | `wizwar.close.reason` |
 | `wizwar.rate_limit.hits` | counter | `{request}` | `wizwar.limit` (every `rate_limited` security event) |
 | `wizwar.client.errors` | counter | `{report}` | `wizwar.client.error.kind` |
 | `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
@@ -298,7 +333,7 @@ flowchart LR
   store[(match records)] -- offline job --> stats[gameplay stats<br/>aggregates only]
 ```
 
-1. **Structured logs** (`wiz-war-5uj`, done — see [Logs](#logs-opentelemetry); match lifecycle events are still to add): one JSON line per event with `level`, `event`, `matchId`, `guestId`
+1. **Structured logs** (`wiz-war-5uj`, done — see [Logs](#logs-opentelemetry); match and connection lifecycle events done in wiz-war-4wk, see [Match and connection events](#match-and-connection-events)): one JSON line per event with `level`, `event`, `matchId`, `guestId`
    (never tokens), duration. Events: connect/disconnect, auth (new vs returning), match create/start/finish,
    rule errors (rate only), rate-limit closes, AI takeovers, timeouts.
 2. **Metrics** (`wiz-war-ydz`, done — see [Metrics](#metrics) and [Client metrics](#client-metrics)): open WebSockets, matches by status, guests online, actions/s, action handling

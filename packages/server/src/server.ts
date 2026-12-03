@@ -27,6 +27,7 @@ import { context, trace } from '@opentelemetry/api';
 import { ATTR, extractContext, failSpan, log, securityEvent, SpanKind, tracer } from './telemetry.js';
 import { clientErrorAttributes } from './clientErrors.js';
 import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
+import { closeCategory, event, EVT, guestHash } from './events.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -333,7 +334,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       if (!manager.matches.has(replay[1])) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
       try {
         res.setHeader('Content-Disposition', `attachment; filename="wizwar-replay-${replay[1]}.json"`);
-        return json(res, 200, manager.replayFor(replay[1]));
+        const body = manager.replayFor(replay[1]);
+        event(EVT.replayDownloaded, { [ATTR.matchId]: replay[1], 'wizwar.match.actions': body.actions?.length ?? 0 });
+        return json(res, 200, body);
       } catch (e) {
         res.removeHeader('Content-Disposition');
         return json(res, 409, { error: (e as Error).message });
@@ -424,6 +427,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   wss.on('connection', (ws, req) => {
     const ip = ipOf(req);
     connectionsByIp.set(ip, (connectionsByIp.get(ip) ?? 0) + 1);
+    const openedAt = performance.now();
+    event(EVT.connectionOpen, { [ATTR_NETWORK_PROTOCOL_NAME]: 'websocket' });
     alive.set(ws, true);
     ws.on('pong', () => alive.set(ws, true));
     // e.g. oversized frames: ws closes the socket itself; just don't crash the process
@@ -475,6 +480,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             if (status === 'unknown' || status === 'expired') securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `token_${status}`, [ATTR.guestId]: g.id }, 'INFO');
             else if (status === 'rotated') securityEvent('token_rotated', { [ATTR.guestId]: g.id }, 'INFO');
             if (status === 'ok' || status === 'rotated') metrics().reconnects.add(1);
+            const returning = status === 'ok' || status === 'rotated';
+            event(returning ? EVT.connectionReconnect : EVT.connectionAuthenticated, { 'wizwar.guest.hash': guestHash(g.id), 'wizwar.auth.status': status, 'wizwar.guest.in_match': !!g.matchId });
             if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
             guestId = g.id;
             if (!sockets.has(g.id)) sockets.set(g.id, new Set());
@@ -533,8 +540,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
               [ATTR_EXCEPTION_TYPE]: e?.name ?? 'Error',
               [ATTR_EXCEPTION_MESSAGE]: String(e?.message ?? e),
               [ATTR_EXCEPTION_STACKTRACE]: String(e?.stack ?? ''),
-              ...(guestId ? { [ATTR.guestId]: guestId } : {}),
-            });
+              ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}),
+              ...(msg && typeof msg.matchId === 'string' ? { [ATTR.matchId]: msg.matchId.slice(0, 64) } : {}),
+            }, EVT.matchError);
             reply(errorMsg(m('server.something-went-wrong')));
           }
         } finally {
@@ -544,7 +552,10 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         }
       });
     });
-    ws.on('close', () => {
+    ws.on('close', (code) => {
+      const reason = closeCategory(code);
+      event(EVT.connectionClosed, { 'websocket.close.code': code, 'wizwar.close.reason': reason, 'wizwar.connection.duration': Math.round((performance.now() - openedAt) / 1000), 'wizwar.authenticated': !!guestId, ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}) });
+      metrics().connectionCloses.add(1, { 'wizwar.close.reason': reason });
       const n = (connectionsByIp.get(ip) ?? 1) - 1;
       if (n <= 0) connectionsByIp.delete(ip);
       else connectionsByIp.set(ip, n);
