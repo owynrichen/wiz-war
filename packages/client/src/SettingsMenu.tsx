@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { languages, lang, setLocale, t } from './i18n';
 import { AUDIO_BUSES, CARD_ARTS, FOCUS_SETTINGS, PAINT_LOOKS, QUALITIES, SETTINGS_TABS, TABLE_WOOD_SETTINGS, useSettings, type SettingKey, type SettingsTab, type SettingValue } from './settings';
 import { Button, Dialog, Tabs } from './ui';
+import './settingsMenu.css';
 
 function Select<K extends SettingKey>({ k, label, options, note }: { k: K; label: string; options: readonly string[]; note?: ReactNode }) {
   const s = useSettings();

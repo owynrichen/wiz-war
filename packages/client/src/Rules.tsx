@@ -16,6 +16,7 @@ import {
   sectionTitle,
   type RulesSection,
 } from './rulesData';
+import './library.css';
 
 export default function Rules({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<RulesSection>(() => parseRulesPath(location.pathname));

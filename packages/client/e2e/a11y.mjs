@@ -2,6 +2,7 @@
 // Usage: BASE=http://localhost:3000 [OUT=dir] node e2e/a11y.mjs
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
+import { tabRowInside } from './tabRow.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
@@ -125,6 +126,7 @@ async function settingsJourney(viewport, label, lang = 'en') {
   for (let i = 0; i < n; i++) {
     await tabs.nth(i).click();
     await audit(page, `${label} settings tab ${i}`);
+    for (const m of await tabRowInside(dialog)) fail(`settings tab ${i}: ${m}`);
     if (out) await page.screenshot({ path: `${out}/a11y-${label}-settings-${i}.png` });
   }
   // keyboard: arrows move between tabs

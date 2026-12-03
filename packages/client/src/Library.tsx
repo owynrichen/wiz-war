@@ -13,6 +13,7 @@ import { webglAvailable } from './viewMode';
 import { formatDate, t } from './i18n';
 import { GUIDE_CLIPS, VISEMES, type GuideClip, type Viseme } from './guide';
 import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
+import './library.css';
 
 /** The rules section that explains each Library section (specs/006-rules-reference). */
 const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks' };

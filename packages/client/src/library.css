@@ -1,0 +1,234 @@
+/* The Library and the rules reference (Library.tsx, Rules.tsx): loaded with them, never on the first screen. */
+/* Library (wiz-war-3e3.10) */
+.library-link {
+  margin-inline-start: auto;
+}
+.library-link + .view-toggle {
+  margin-inline-start: 0;
+}
+.library {
+  display: grid;
+  grid-template-columns: 240px minmax(260px, 1fr) minmax(320px, 1.3fr);
+  gap: 12px;
+  padding: 12px;
+  height: calc(100vh - 60px);
+  min-height: 0;
+}
+.library > .panel {
+  overflow: auto;
+  min-height: 0;
+}
+.library-nav ul,
+.library-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.library-nav label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.library-nav .menu-item.on {
+  border-color: var(--accent);
+}
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+.library-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  font-size: 13px;
+  text-align: center;
+}
+.library-item.on {
+  border-color: var(--accent);
+}
+.library-item img {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.library-icon {
+  font-size: 34px;
+  line-height: 1.6;
+}
+.badge {
+  font-size: 11px;
+  border-radius: 8px;
+  padding: 0 6px;
+  background: #3a2a1d;
+}
+.badge.approved {
+  background: #1f4d2a;
+}
+.badge.in-review {
+  background: #4a3412;
+}
+.library-art {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 8px;
+}
+.library-stage {
+  width: 100%;
+  height: 340px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.guide-wizard {
+  width: 100%;
+  height: 100%;
+}
+.library-clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+.library-layout .board {
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+}
+.library-data {
+  max-height: 320px;
+  overflow: auto;
+  font-size: 12px;
+  background: #120d09;
+  padding: 8px;
+  border-radius: 6px;
+}
+.art-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.art-table th,
+.art-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 2px 6px;
+  text-align: start;
+  word-break: break-all;
+}
+@media (max-width: 1100px) {
+  .library {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
+.library-detail a {
+  color: var(--accent);
+}
+
+/* Library: a card's scan beside the card drawn from data (specs/004-card-system) */
+.library-card-compare {
+  align-items: flex-start;
+  gap: 16px;
+}
+.library-card-compare figure {
+  margin: 0;
+}
+.library-card-compare img {
+  width: 300px;
+  height: auto;
+}
+
+/* rules reference (specs/006-rules-reference) */
+.library.rules {
+  grid-template-columns: 240px minmax(320px, 1fr);
+}
+.rules-body {
+  overflow: auto;
+  max-width: 72ch;
+}
+.rules .library-nav a.menu-item {
+  display: block;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.rules-body a,
+.library-rules-link {
+  color: var(--accent);
+}
+.rules-glossary div {
+  display: grid;
+  grid-template-columns: minmax(8em, max-content) 1fr;
+  gap: 8px;
+}
+.rules-glossary dt {
+  font-weight: 600;
+}
+.rules-glossary dd {
+  margin: 0;
+}
+.rules-help {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8em;
+  color: var(--accent);
+  text-decoration: none;
+}
+.rules-overlay {
+  position: fixed;
+  inset: 48px 0 0 0;
+  z-index: 50;
+  background: var(--bg, #111);
+  overflow: auto;
+}
+@media (max-width: 800px) {
+  .library.rules {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* a 2D token in context in the Library: the art beside a few squares of the board (wiz-war-830.7.6) */
+.library-token figure {
+  margin: 0;
+}
+.library-token .library-art {
+  max-width: 180px;
+}
+.library-token-board {
+  width: 300px;
+}
+.library-token-board .board {
+  width: 100%;
+  height: auto;
+}
+.library-token-cards {
+  --card-w: 90px;
+}
+/* Library effects: the 3D preview and the 2D board version side by side (wiz-war-txh) */
+.library-fx-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.library-fx-panel {
+  margin: 0;
+}
+.library-fx-2d svg {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+@media (max-width: 700px) {
+  .library-fx-pair {
+    grid-template-columns: 1fr;
+  }
+}

@@ -13,6 +13,7 @@ import { useDoorPasses } from './doorMotion';
 import { Fx2D } from './Fx2D';
 import type { ReactNode } from 'react';
 import { objectName, t, t as tr } from './i18n';
+import './play.css';
 
 const COLOR_HEX: Record<string, string> = {
   red: '#d33b2c',

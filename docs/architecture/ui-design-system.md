@@ -109,7 +109,7 @@ stateDiagram-v2
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).
-- `tools/check-bundle.mjs`: first-screen styles ≤ 12 KB (the painted main menu and the shared components) and UI fonts ≤ 60 KB gzipped
+- `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) and UI fonts ≤ 60 KB gzipped
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
 - e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
   for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,

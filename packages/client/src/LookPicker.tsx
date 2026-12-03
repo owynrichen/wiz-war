@@ -9,6 +9,7 @@ import { Model } from './Model3D';
 import { Lighting } from './Tabletop3D';
 import { describeLook, LOOK_SLOTS, LOOK_VARIANTS, lookParts, randomLook, slotLabel, optionLabel, withSlot } from './wizardLook';
 import { t } from './i18n';
+import './lookPicker.css';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'];

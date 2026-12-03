@@ -4,6 +4,7 @@
 // its box, and, right to left, whether the layout mirrored.
 // Usage: BASE=http://localhost:3000 [LANGS=pseudo,pseudo-rtl] [TURNS=12] [OUT=dir] node e2e/pseudo.mjs
 import { chromium } from 'playwright';
+import { tabRowInside } from './tabRow.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const langs = (process.env.LANGS ?? 'pseudo,pseudo-rtl').split(',');
@@ -80,6 +81,8 @@ for (const lang of langs) {
   for (let i = 0; i < (await stabs.count()); i++) {
     await stabs.nth(i).click();
     await look(`settings tab ${i}`);
+    // the tab row (tabs and scroll arrows) stays inside the dialog's frame
+    problems.push(...(await tabRowInside(settings)).map((m) => `[${lang}] settings tab ${i}: ${m}`));
   }
   await stabs.first().click();
   await settings.locator('select').first().selectOption('high');
@@ -128,19 +131,19 @@ for (const lang of langs) {
       }
       if (turns % 4 === 0) await look(`turn ${turns}`);
       if (turns === 3) {
-        // the same match in 3D (the board view is in the game's Menu panel; put any selected card back first)
+        // the same match in 3D (DOM clicks: an opponent's prompt can open over the panel at any moment; the board view is in the game's Menu panel; put any selected card back first)
         await page.keyboard.press('Escape');
         const menu = page.locator('.ui-floating[data-panel=menu] .ui-edgetab');
-        await menu.click();
-        await page.locator('.view-toggle button').nth(1).click();
+        await menu.evaluate((e) => e.click());
+        await page.locator('.view-toggle button').nth(1).evaluate((e) => e.click());
         await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
         await page.waitForTimeout(3000);
         await look('3D board');
         await page.keyboard.press('Escape');
-        if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
-        await page.locator('.view-toggle button').nth(0).click();
+        if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.evaluate((e) => e.click());
+        await page.locator('.view-toggle button').nth(0).evaluate((e) => e.click());
         await page.locator('svg.board').waitFor();
-        await menu.click();
+        await menu.evaluate((e) => e.click());
       }
       await end.click().catch(() => {});
       turns++;
