@@ -1,0 +1,11 @@
+{
+  "victoryPoints": 1,
+  "seed": "end",
+  "scenario": {
+    "first": "s0",
+    "treasures": { "s1:0": { "x": 2, "y": 2 } },
+    "players": {
+      "s0": { "turnsTaken": 2 }
+    }
+  }
+}

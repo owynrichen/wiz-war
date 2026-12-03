@@ -42,24 +42,29 @@ export function fillWidth(box: { w: number; h: number }, aspect: number, focus: 
   return clampCam({ span: Math.min(box.w, box.h / aspect), cx: at(focus?.x, box.w), cy: at(focus?.y, box.h) }, box, aspect);
 }
 
-/** Move (and zoom out if it must) so every point (board units) is inside the inner 80 % of the view. */
-export function frameAll(c: Cam2D, pts: { x: number; y: number }[], box: { w: number; h: number }, aspect: number): Cam2D {
+/** Move (and zoom out if it must) so every point (board units) is inside the inner 80 % of the view's clear part:
+ * `inset` is how much of the view's height the turn panel covers at the top and the hand at the bottom (fractions). */
+export function frameAll(c: Cam2D, pts: { x: number; y: number }[], box: { w: number; h: number }, aspect: number, inset = { top: 0, bottom: 0 }): Cam2D {
   if (!pts.length) return c;
+  const clear = Math.max(0.3, 1 - inset.top - inset.bottom);
+  // the clear band's centre sits this far (in view heights) below the view's centre
+  const shift = (inset.top - inset.bottom) / 2;
   const minX = Math.min(...pts.map((p) => p.x)) - CELL / 2;
   const maxX = Math.max(...pts.map((p) => p.x)) + CELL / 2;
   const minY = Math.min(...pts.map((p) => p.y)) - CELL / 2;
   const maxY = Math.max(...pts.map((p) => p.y)) + CELL / 2;
   const inner = 0.8;
   let span = c.span;
-  span = Math.max(span, (maxX - minX) / inner, (maxY - minY) / inner / aspect);
+  span = Math.max(span, (maxX - minX) / inner, (maxY - minY) / inner / aspect / clear);
   const halfW = (span * inner) / 2;
-  const halfH = (span * aspect * inner) / 2;
-  let { cx, cy } = c;
+  const halfH = (span * aspect * clear * inner) / 2;
+  let { cx } = c;
+  let mid = c.cy + shift * span * aspect;
   if (minX < cx - halfW) cx = minX + halfW;
   if (maxX > cx + halfW) cx = maxX - halfW;
-  if (minY < cy - halfH) cy = minY + halfH;
-  if (maxY > cy + halfH) cy = maxY - halfH;
-  return clampCam({ cx, cy, span }, box, aspect);
+  if (minY < mid - halfH) mid = minY + halfH;
+  if (maxY > mid + halfH) mid = maxY - halfH;
+  return clampCam({ cx, cy: mid - shift * span * aspect, span }, box, aspect);
 }
 
 /** Board-unit centres of highlighted targets that are squares or wizards (others are near them anyway). */
@@ -75,6 +80,19 @@ function targetPoints(view: GameView, highlights: Set<string>) {
     }
   }
   return out;
+}
+
+/** How much of the board view the turn panel (top) and the hand of cards (bottom) cover, as fractions of its height. */
+function coveredEdges(el: HTMLElement | null): { top: number; bottom: number } {
+  if (!el) return { top: 0, bottom: 0 };
+  const r = el.getBoundingClientRect();
+  const prompt = document.querySelector('.stage .game-prompt')?.getBoundingClientRect();
+  const cards = [...document.querySelectorAll('.stage .hand .card')].map((c) => c.getBoundingClientRect().top);
+  const h = Math.max(1, r.height);
+  return {
+    top: prompt ? Math.min(0.5, Math.max(0, prompt.bottom - r.top) / h) : 0,
+    bottom: cards.length ? Math.min(0.5, Math.max(0, r.bottom - Math.min(...cards)) / h) : 0,
+  };
 }
 
 export function Board2DView({
@@ -179,7 +197,7 @@ export function Board2DView({
     if (!myTurn || !camRef.current) return;
     const pts = targetPoints(view, highlights);
     if (focus) pts.push({ x: (focus.x + 0.5) * CELL, y: (focus.y + 0.5) * CELL });
-    const next = frameAll(camRef.current, pts, box, aspect);
+    const next = frameAll(camRef.current, pts, box, aspect, coveredEdges(wrap.current));
     const c = camRef.current;
     if (Math.abs(next.cx - c.cx) + Math.abs(next.cy - c.cy) + Math.abs(next.span - c.span) > 1) setCam(next, true);
   }, [myTurn, view.turn.number, focus?.x, focus?.y, hlKey]); // eslint-disable-line react-hooks/exhaustive-deps

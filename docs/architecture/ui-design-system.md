@@ -83,6 +83,15 @@ current section is an emerald plate, badges and links use the tokens, and below 
 scrolls (nothing wider than the screen). They have no top bar: the nav header links to the other screen (Rules ⇄
 Library) and Back. The rules column is a readable 80ch, centred beside the section list.
 
+### Settings, end of match and the replay viewer
+
+Phase 5 (`wiz-war-830.7.5.6.4`): the settings dialog is a little wider than other dialogs and its tab row scrolls
+inside the frame (`settingsMenu.css`; `e2e/tabRow.mjs` checks it in a11y and pseudo). The end of a match is a painted
+panel with the result, the wizards' portraits, the scores and gem buttons (Back to lobby focused). The replay viewer
+(`replayScreen.css`, no top bar; the board view toggle and version at its foot) puts its controls, wizards and
+chronicle in parchment panels beside the board. `tools/make-replay.ts` writes a seeded AI-vs-AI replay file and
+`e2e/endgame-scenario.json` starts a match that is won at once, for `e2e/end-shots.mjs`.
+
 ### The 2D board camera
 
 `Board2DView.tsx` (`wiz-war-830.7.5.5.1`): the 2D board fills the board area and pans and zooms through the svg

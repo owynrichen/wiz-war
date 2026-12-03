@@ -36,3 +36,14 @@ describe('2D board camera (wiz-war-830.7.5.5.1)', () => {
     expect(frameAll(start, [], box, 0.6)).toBe(start);
   });
 });
+
+describe('2D board camera framing under the HUD', () => {
+  it('keeps the points out from under the turn panel and the hand', () => {
+    const start = { cx: 640, cy: 300, span: 1300 };
+    const foe = { x: 160, y: 300 + (1300 * 0.55) / 2 - 20 }; // near the view's bottom edge, under the hand
+    const c = frameAll(start, [foe], box, 0.55, { top: 0.15, bottom: 0.25 });
+    const viewH = c.span * 0.55;
+    const clearBottom = c.cy + viewH / 2 - 0.25 * viewH;
+    expect(foe.y).toBeLessThanOrEqual(clearBottom);
+  });
+});

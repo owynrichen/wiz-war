@@ -411,7 +411,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
           const wm = wizardModel(view, p);
           const active = view.players[view.turn.active]?.id === pid;
           return (
-            <g key={pid} className={`wiz ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
+            <g key={pid} data-player={pid} className={`wiz ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
               <title>{t('board.wizardLife', { name: p.name, life: p.life })}</title>
               {active && <circle cx={cx} cy={cy} r={22} className="active-ring" />}
               <ModelImage

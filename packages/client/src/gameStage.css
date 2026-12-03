@@ -573,3 +573,70 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+/* the end of the match: a painted panel with the result, the wizards and the scores */
+.stage .overlay .panel.endgame {
+  inline-size: min(560px, calc(100vw - var(--ui-space-6)));
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-4);
+  padding-block: var(--ui-space-7) var(--ui-space-5);
+  text-align: center;
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame);
+  border-radius: 0;
+  background: var(--ui-parchment) padding-box;
+  color: var(--ui-ink);
+  animation: card-lift var(--ui-dur-screen) var(--ui-ease-out);
+}
+.stage .endgame .endgame-title {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-text-2xl);
+  color: var(--ui-ink-heading);
+  text-shadow: var(--ui-heading-shadow);
+}
+.stage .endgame .ui-portraits {
+  justify-content: center;
+}
+.stage .endgame-scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ui-space-2);
+  color: var(--ui-ink);
+}
+.stage .endgame-scores li[data-winner] {
+  font-weight: var(--ui-weight-strong);
+  color: var(--ui-ink-heading);
+}
+.stage .endgame-scores .swatch {
+  display: inline-block;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  margin-inline-end: var(--ui-space-2);
+  border-radius: var(--ui-radius-round);
+}
+.stage .endgame-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ui-space-3) var(--ui-space-6);
+}
+.stage .endgame-actions .ui-btn {
+  background: var(--ui-emerald) content-box;
+  border-color: transparent;
+  border-radius: 0;
+  color: var(--ui-on-gem);
+}
+.stage .endgame-download {
+  color: var(--ui-ink-heading);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--ui-gold);
+}

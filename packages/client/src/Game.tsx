@@ -2,7 +2,7 @@ import { CardFace, drawnCards } from './CardFace';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
 import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
-import { Board, colorHex, colorText } from './Board';
+import { Board, colorHex } from './Board';
 import { useGameInteraction } from './useGameInteraction';
 import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
@@ -568,25 +568,41 @@ export function Game({
 
       {winner && (
         <div className="overlay">
-          <div className="panel endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
-            <h2 id="endgame-title" style={{ color: colorText(winner.color) }}>{winner.id === me ? t('game.victory') : t('game.wins', { name: winner.name })}</h2>
-            <p>
-              {view.players
-                .map((p) => t(p.alive ? 'game.score' : 'game.scoreSlain', { name: p.name, vp: p.vp }))
-                .join(' · ')}
-            </p>
-            <div className="row end wrap">
-              {st.match && onReplay && <button onClick={() => onReplay(st.match!.id)}>{t('lobby.replays.watch')}</button>}
+          <Panel clasp className="panel endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
+            <h2 id="endgame-title" className="endgame-title">
+              {winner.id === me ? t('game.victory') : t('game.wins', { name: winner.name })}
+            </h2>
+            <PortraitStrip
+              label={t('game.panel.wizards')}
+              orientation="horizontal"
+              wizards={view.players.map((p) => ({ id: p.id, name: p.name, life: Math.max(0, p.life), colour: colorHex(p.color), active: p.id === winner.id, out: !p.alive }))}
+            />
+            <ul className="endgame-scores">
+              {[...view.players]
+                .sort((a, b) => b.vp - a.vp)
+                .map((p) => (
+                  <li key={p.id} data-winner={p.id === winner.id ? '' : undefined}>
+                    <span className="swatch" style={{ background: colorHex(p.color) }} />
+                    {t(p.alive ? 'game.score' : 'game.scoreSlain', { name: p.name, vp: p.vp })}
+                  </li>
+                ))}
+            </ul>
+            <div className="endgame-actions">
+              {st.match && onReplay && (
+                <Button size="sm" onClick={() => onReplay(st.match!.id)}>
+                  {t('lobby.replays.watch')}
+                </Button>
+              )}
               {st.match && (
-                <a className="button" href={`/api/matches/${st.match.id}/replay`} download>
+                <a className="button endgame-download" href={`/api/matches/${st.match.id}/replay`} download>
                   {t('replay.download')}
                 </a>
               )}
-              <button className="primary" onClick={api.leave}>
+              <Button className="primary" onClick={api.leave} autoFocus>
                 {t('game.backToLobby')}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Panel>
         </div>
       )}
     </main>

@@ -1,0 +1,122 @@
+/* The replay viewer (phase 5): the board on the painted background, the controls, wizards and chronicle in painted
+   parchment panels beside it. Tokens only; logical properties (mirrors for right-to-left). */
+
+.game.replay.replay-screen {
+  gap: var(--ui-space-5);
+  padding: max(var(--ui-space-4), env(safe-area-inset-top, 0px)) max(var(--ui-space-4), env(safe-area-inset-right, 0px))
+    max(var(--ui-space-4), env(safe-area-inset-bottom, 0px)) max(var(--ui-space-4), env(safe-area-inset-left, 0px));
+  background: var(--ui-img-bg-game) center / cover;
+  color: var(--ui-ink);
+  color-scheme: light;
+}
+.replay-screen .board {
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow-pop);
+}
+.replay-screen .side > .panel {
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame);
+  border-radius: 0;
+  background: var(--ui-parchment) padding-box;
+  filter: var(--ui-shadow-panel);
+  color: var(--ui-ink);
+}
+.replay-screen .muted {
+  color: var(--ui-ink-muted);
+}
+.replay-screen strong {
+  color: var(--ui-ink-heading);
+}
+.replay-screen button:not(.ui-btn),
+.replay-screen select,
+.replay-screen a.button {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}
+.replay-screen button.primary:not(.ui-btn),
+.replay-screen .chip.on {
+  background: var(--ui-emerald);
+  border-color: var(--ui-emerald-dark);
+  color: var(--ui-on-gem);
+}
+.replay-screen input[type='range'] {
+  accent-color: var(--ui-emerald);
+}
+.replay-screen .player.active {
+  background: var(--ui-parchment-2);
+  border-color: var(--ui-gold);
+}
+.replay-screen .swatch {
+  display: inline-block;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  margin-inline: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-round);
+}
+.replay-screen .log-turn {
+  color: var(--ui-ink-heading);
+}
+.replay-screen .log-death,
+.replay-screen .log-win {
+  color: var(--ui-danger);
+}
+.replay-screen .replay-hand .card {
+  inline-size: 40px;
+}
+/* a card still being drawn keeps the card's shape at this size */
+.replay-screen .replay-hand .card :is(img, .card-face-loading) {
+  inline-size: 100% !important;
+  block-size: auto;
+}
+.replay-screen .replay-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-ink-muted);
+}
+.replay-screen :focus-visible {
+  outline: 3px solid var(--ui-focus);
+}
+/* phones and narrow windows: the board on top, the panels below; the page scrolls */
+@media (max-width: 1000px) {
+  .game.replay.replay-screen {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .replay-screen .board-wrap {
+    flex: none;
+  }
+  .replay-screen .side {
+    overflow: visible;
+  }
+}
+/* a replay that can't be shown: a painted panel with the reason and Back */
+.lobby.replay-unavailable {
+  display: grid;
+  place-items: start center;
+  grid-template-columns: minmax(0, 640px);
+  max-inline-size: none;
+  background: var(--ui-img-bg-menu) center / cover;
+  color: var(--ui-ink);
+  color-scheme: light;
+}
+.replay-unavailable > .panel {
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame);
+  border-radius: 0;
+  background: var(--ui-parchment) padding-box;
+  color: var(--ui-ink);
+}
+.replay-unavailable h2 {
+  font-family: var(--ui-font-heading);
+  color: var(--ui-ink-heading);
+}
+.replay-unavailable button {
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+}

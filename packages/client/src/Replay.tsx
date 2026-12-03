@@ -1,6 +1,8 @@
 import { isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { Board, colorHex, colorText } from './Board';
+import { Board, colorHex } from './Board';
+import type { ReactNode } from 'react';
+import './replayScreen.css';
 import { focusPlayer } from './cameraBus';
 import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
@@ -39,7 +41,7 @@ class ReplayPlayer {
   }
 }
 
-export function ReplayViewer({ source, onClose, view3d = false }: { source: ReplaySource; onClose: () => void; view3d?: boolean }) {
+export function ReplayViewer({ source, onClose, view3d = false, footer }: { source: ReplaySource; onClose: () => void; view3d?: boolean; footer?: ReactNode }) {
   const [rec, setRec] = useState<ReplayRecord | null>('record' in source ? source.record : null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
@@ -87,7 +89,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
 
   if (loadError)
     return (
-      <main className="lobby">
+      <main className="lobby replay-unavailable">
         <section className="panel span-all">
           <h2>{t('replay.unavailable')}</h2>
           <p>{loadError}</p>
@@ -112,7 +114,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
   };
 
   return (
-    <main className="game replay">
+    <main className="game replay replay-screen">
       <section className="board-wrap">
         {view3d ? (
           <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
@@ -161,7 +163,9 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
           </div>
           <input type="range" min={0} max={player.total} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label={t('replay.position')} />
           <div className="small">
-            {t('replay.status', { step, total: player.total, turn: view.turn.number })}<span style={{ color: colorText(active?.color ?? '') }}>{active?.name}</span>
+            {t('replay.status', { step, total: player.total, turn: view.turn.number })}
+            <span className="swatch" style={{ background: colorHex(active?.color ?? '') }} />
+            <strong>{active?.name}</strong>
             {lastBy && t('replay.lastAction', { name: lastBy, action: last!.action.type })}
           </div>
           <div className="row">
@@ -206,6 +210,7 @@ export function ReplayViewer({ source, onClose, view3d = false }: { source: Repl
               </div>
             ))}
         </div>
+        {footer && <div className="replay-footer">{footer}</div>}
       </aside>
     </main>
   );

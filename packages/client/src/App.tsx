@@ -134,7 +134,10 @@ export function App() {
       </Suspense>
     );
   }
-  else if (replay) body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} />;
+  else if (replay) {
+    gameScreen = true;
+    body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} footer={menuNav.footer} />;
+  }
   else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') {
     gameScreen = true;
