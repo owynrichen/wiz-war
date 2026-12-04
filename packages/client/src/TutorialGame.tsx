@@ -29,7 +29,6 @@ import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
 import { useGuideVoice } from './guideVoice';
-import { useSetting } from './settings';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import './tutorial.css';
 
