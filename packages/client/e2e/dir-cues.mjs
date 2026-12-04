@@ -59,7 +59,14 @@ async function select(page, name) {
   }
   if (!(await inspect.count())) throw new Error(`${name} could not be selected`);
   const target = page.locator('.card-inspect .card-target');
-  if (await target.isVisible({ timeout: 3000 }).catch(() => false)) await target.click({ timeout: 10000 }).catch(() => target.dispatchEvent('click'));
+  // the same for the button that folds the panel into targeting: it can go (the fold happened) while a click waits
+  for (let until = Date.now() + 30000; Date.now() < until && (await target.isVisible().catch(() => false));) {
+    await target
+      .click({ timeout: 5000 })
+      .catch(() => target.dispatchEvent('click', {}, { timeout: 2000 }))
+      .catch(() => {});
+    await target.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+  }
   await page.evaluate(() => document.activeElement?.blur());
 }
 
@@ -140,27 +147,35 @@ for (const view of ['2d', '3d']) {
         await page.locator('[data-testid=cues-2d] .cue .cue-end').first().dispatchEvent('click');
       }
     } else {
-      // click where a cue ends, projected to the screen (a cue that ends on the caster is skipped)
-      const spot = await page.evaluate(() => {
-        const { camera, cam } = window.__wizwar3d;
-        camera.updateMatrixWorld();
-        const me = cam.wizard(cam.firstPerson().id);
-        const c = document.querySelector('.board3d canvas').getBoundingClientRect();
-        for (const q of window.__wizwar3dBoard.cues) {
-          if (me && Math.floor(me[0]) === q.end.x && Math.floor(me[2]) === q.end.y) continue;
-          const v = new camera.position.constructor(q.end.x + 0.5, 0.03, q.end.y + 0.5).project(camera);
-          const x = c.left + ((v.x + 1) / 2) * c.width;
-          const y = c.top + ((1 - v.y) / 2) * c.height;
-          if (Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && document.elementFromPoint(x, y)?.tagName === 'CANVAS') return { x, y, key: q.key };
+      // click where a cue ends, projected to the screen (a cue that ends on the caster is skipped). Under software GL
+      // the camera can still be gliding to frame the cues, and a click can land between slow frames before the board
+      // has hit-tested the pointer: project once the camera is still, and try again (fresh projection) if it missed
+      const bolt = page.locator('.hand .card', { hasText: 'Lightning Bolt' });
+      for (let i = 0; i < 3 && (await bolt.count()); i++) {
+        await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 15000 }).catch(() => {});
+        const spot = await page.evaluate(() => {
+          const { camera, cam } = window.__wizwar3d;
+          camera.updateMatrixWorld();
+          const me = cam.wizard(cam.firstPerson().id);
+          const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+          for (const q of window.__wizwar3dBoard.cues) {
+            if (me && Math.floor(me[0]) === q.end.x && Math.floor(me[2]) === q.end.y) continue;
+            const v = new camera.position.constructor(q.end.x + 0.5, 0.03, q.end.y + 0.5).project(camera);
+            const x = c.left + ((v.x + 1) / 2) * c.width;
+            const y = c.top + ((1 - v.y) / 2) * c.height;
+            if (Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && document.elementFromPoint(x, y)?.tagName === 'CANVAS') return { x, y, key: q.key };
+          }
+          return null;
+        });
+        if (!spot) {
+          errors.push('3d: no Lightning Bolt cue on screen to click');
+          break;
         }
-        return null;
-      });
-      if (!spot) errors.push('3d: no Lightning Bolt cue on screen to click');
-      else {
         await page.mouse.move(spot.x, spot.y);
-        await page.waitForTimeout(200);
-        if (out) await page.screenshot({ path: `${out}/3d-bolt-hover.png` });
+        await page.waitForTimeout(500);
+        if (out && i === 0) await page.screenshot({ path: `${out}/3d-bolt-hover.png` });
         await page.mouse.click(spot.x, spot.y);
+        await bolt.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
       }
     }
     await page

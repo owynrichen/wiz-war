@@ -22,7 +22,7 @@ flowchart LR
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
 | PR (fast) | every pull request | `2d-game` (play, view, look), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry), `2d-cues` (cardActions, dirCues), `3d-game` (play3d) |
-| main | every push to `main`, plus the above | `3d-camera` (camera, about 9 minutes), `3d-perf` (perf3d `BUDGET=1`) |
+| main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, framing, pan, per-player views), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow|replay`, the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`) |
 | slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl) |
 
 Typecheck, lint, format, the unit tests and coverage run in every lane. **Docs-only changes** (every changed file under
@@ -80,9 +80,10 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 | a11y `color-contrast` on the tutorial Leave dialog (wiz-war-4g3) | the audit ran while the dialog's `ui-pop-in` animation still had it partly transparent | `a11y.mjs` `audit()` waits for every finite animation and transition to finish before axe runs |
 | camera: "Skip did not end the replay" | a fixed 300 ms after the click: under software GL the re-render that ends the replay can wait behind a slow frame | wait (up to 3.5 s, inside the replay's own 5.2 s) for `replaying` to clear |
 | perf3d: phone texture memory 114 to 168 MB against 140 | measured after the AIs played, on a random layout: the board's contents (board objects, effects, items) change it | measured on the settled board (unchanged for 3 s) on a fixed-seed server; 128.7 MB every run |
-| dir-cues 3D: `locator.dispatchEvent: Timeout 30000ms` | the hand card re-rendered between the check and the click; the fallback DOM click then waited 30 s for a card that had gone | retry the click (real, then DOM, 5 s each) until the card's inspect panel opens |
+| dir-cues 3D: `locator.dispatchEvent: Timeout 30000ms`, then "clicking a cue did not cast" | the card and its fold-into-targeting button re-render or go while a click waits, and the fallback DOM click then waited 30 s for an element that had gone; the cue click was projected while the camera was still gliding to frame the cues | retry each click (real, then DOM, short timeouts) until its effect shows; project the cue once the camera is still, and re-project and retry a missed click |
 | counterPrompt: Pass off screen at 844×390 (wiz-war-1u5) | a real layout bug: the respond dialog grew taller than a phone on its side, centred in a fixed overlay that can't scroll | `.overlay > .prompt` is at most the screen's height and scrolls |
 | look: menu tab click timeout, docker build failure | one-offs from commits that broke and were fixed on main | — |
+| counterPrompt: `net::ERR_UNSAFE_PORT` | `tools/e2e-all.mjs` picked a random port that Chromium refuses (4045) | ports 3659, 4045 and 4190 are skipped |
 | Playwright browser install hanging | apt and the full browser download on every cache miss (the key changed with any lockfile change) | headless shell only, keyed on the Playwright version, apt only when needed |
 | unit shard `Timeout calling "onTaskUpdate"` | a worker starved by long synchronous tests | already fixed by wiz-war-3cd (yields); kept |
 

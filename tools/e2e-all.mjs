@@ -6,8 +6,16 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
-const port = 3200 + Math.floor(Math.random() * 500);
+// Chromium refuses some ports (net::ERR_UNSAFE_PORT): 3659, 4045 and 4190 fall in the ranges used here
+const UNSAFE = new Set([3659, 4045, 4190]);
+const safe = (p) => {
+  while (UNSAFE.has(p)) p++;
+  return p;
+};
+const port = safe(3200 + Math.floor(Math.random() * 500));
 const BASE = `http://localhost:${port}`;
+// the camera checks run for minutes while the AI plays: no one may win (or die) before they finish
+const NO_WIN = JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } });
 const SUITES = {
   play: {},
   play3d: { script: 'play', env: { VIEW: '3d', TURNS: '3', VIEWPORT: '1024x700' } },
@@ -21,11 +29,10 @@ const SUITES = {
   tutorial: {},
   tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
   tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
-  // the camera checks run for minutes while the AI plays: no one may win (or die) before they finish
-  camera: {
-    env: { SECONDS: '20', VIEWPORT: '1024x700' },
-    server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) },
-  },
+  camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
+  // the same in two halves for CI's runners: follow smoothness, framing, pan, per-player views; replays and first person
+  cameraFollow: { script: 'camera', env: { PART: 'follow', SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
+  cameraReplay: { script: 'camera', env: { PART: 'replay', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
   // clicks reach the 3D board (its own server with a fixed start: your move first, an opponent in sight, spells in hand)
   clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // the selected card's actions at every size: visible, never covered, and the default proceeds (same fixed start)
@@ -95,7 +102,11 @@ await startServer(port);
 // suites with server settings get a server of their own
 const bases = {};
 let next = port + 500;
-for (const name of pick) if (SUITES[name]?.server) bases[name] = await startServer(next++, SUITES[name].server);
+for (const name of pick) {
+  if (!SUITES[name].server) continue;
+  next = safe(next);
+  bases[name] = await startServer(next++, SUITES[name].server);
+}
 const run = (name) =>
   new Promise((ok) => {
     const s = SUITES[name];
