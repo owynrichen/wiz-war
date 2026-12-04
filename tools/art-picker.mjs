@@ -20,7 +20,12 @@ const share = JSON.parse(execFileSync('node', [join(root, 'tools/art-share.mjs')
 const comfy = join(share.review, 'comfy');
 const thumbs = join(tmpdir(), 'wizwar-art-picker');
 mkdirSync(thumbs, { recursive: true });
-const slug = (k) => k.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+const slug = (k) =>
+  k
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 const load = () => JSON.parse(readFileSync(dataFile, 'utf8'));
 
 /** Every card with its paintings: main passes first (by seed), then v3, v4. */
@@ -47,8 +52,7 @@ const making = new Map();
 function thumb(file) {
   const out = join(thumbs, file.replace(/\.png$/, '.jpg'));
   if (existsSync(out)) return Promise.resolve(out);
-  if (!making.has(file))
-    making.set(file, new Promise((ok, fail) => execFile('magick', [join(comfy, file), '-resize', '720x', '-quality', '82', out], (e) => (e ? fail(e) : ok(out)))));
+  if (!making.has(file)) making.set(file, new Promise((ok, fail) => execFile('magick', [join(comfy, file), '-resize', '720x', '-quality', '82', out], (e) => (e ? fail(e) : ok(out)))));
   return making.get(file);
 }
 

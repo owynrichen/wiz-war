@@ -1,22 +1,17 @@
 import { applyActionMut, listActions, newGame, viewFor, type GameState } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
-import {
-  candidateActions,
-  energyOptions,
-  filterByEnergy,
-  highlightsFor,
-  matchesForTarget,
-  moveSquaresFor,
-  pieceSquare,
-  splitByOrigin,
-  squareChoiceOf,
-  targetId,
-  untargeted,
-} from '../src/interaction';
+import { candidateActions, energyOptions, filterByEnergy, highlightsFor, matchesForTarget, moveSquaresFor, pieceSquare, splitByOrigin, squareChoiceOf, targetId, untargeted } from '../src/interaction';
 
 /** A real game where p0 is on turn 2 with a known hand. */
 function scene() {
-  const s: GameState = newGame({ seed: 'ix', side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+  const s: GameState = newGame({
+    seed: 'ix',
+    side: 'A',
+    players: [
+      { id: 'p0', name: 'A' },
+      { id: 'p1', name: 'B' },
+    ],
+  });
   s.turn.active = 0;
   s.turnsTaken.p0 = 2;
   for (const e of Object.values(s.board.edges)) if (!e.outer) e.kind = 'open';
@@ -61,7 +56,7 @@ describe('shared interaction logic', () => {
   it('groups energy options and filters by the chosen boost', () => {
     const { s, zot, e5, view } = scene();
     const cands = candidateActions(listActions(s, 'p0'), zot, false);
-    const names = energyOptions(cands, (c) => view().cards[c] ? 'Energy 5' : '?');
+    const names = energyOptions(cands, (c) => (view().cards[c] ? 'Energy 5' : '?'));
     expect([...names.keys()].sort()).toEqual(['', e5]);
     expect(filterByEnergy(cands, e5).every((a) => (a.action as any).energyCardIds?.[0] === e5)).toBe(true);
     expect(filterByEnergy(cands, '').every((a) => !(a.action as any).energyCardIds?.length)).toBe(true);
@@ -86,7 +81,17 @@ describe('shared interaction logic', () => {
 
   it('recognises square choices and target ids', () => {
     const { s, view } = scene();
-    s.pending.push({ kind: 'choice', playerId: 'p0', prompt: 'p', options: [{ id: '1,1', label: 'a' }, { id: '2,2', label: 'b' }], handler: 'x', data: {} });
+    s.pending.push({
+      kind: 'choice',
+      playerId: 'p0',
+      prompt: 'p',
+      options: [
+        { id: '1,1', label: 'a' },
+        { id: '2,2', label: 'b' },
+      ],
+      handler: 'x',
+      data: {},
+    });
     expect(squareChoiceOf(view(), 'p0')?.options).toHaveLength(2);
     expect(squareChoiceOf(view(), 'p1')).toBeNull();
     expect(highlightsFor([], squareChoiceOf(view(), 'p0'), ['1,1'])).toEqual(new Set(['sq:2,2']));
@@ -97,7 +102,14 @@ describe('shared interaction logic', () => {
 
 describe('a click on a piece falls through to its square', () => {
   it('finds the square under a treasure, an object and a wizard', () => {
-    const s: GameState = newGame({ seed: 'ps', side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+    const s: GameState = newGame({
+      seed: 'ps',
+      side: 'A',
+      players: [
+        { id: 'p0', name: 'A' },
+        { id: 'p1', name: 'B' },
+      ],
+    });
     s.players[1].pos = { x: 3, y: 2 };
     const v = viewFor(s, 'p0');
     const tr = v.treasures.find((t) => t.pos)!;

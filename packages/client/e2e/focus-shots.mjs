@@ -55,9 +55,9 @@ async function shoot(page, view, tag) {
 }
 {
   if (VIEWS.includes('phone')) {
-  const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await shoot(page, null, 'phone');
-  await ctx.close();
+    const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await shoot(page, null, 'phone');
+    await ctx.close();
   }
 }
 

@@ -64,7 +64,9 @@ function translate(s: GameState, pid: string, a: any): Action {
   return out as Action;
 }
 
-const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
+const files = readdirSync(DIR)
+  .filter((f) => f.endsWith('.json'))
+  .sort();
 
 describe('canonical scenarios', () => {
   it('has at least 10 scenarios', () => expect(files.length).toBeGreaterThanOrEqual(10));

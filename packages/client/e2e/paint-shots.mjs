@@ -13,7 +13,9 @@ const MODES = ['off', 'kuwahara', 'paper', 'toon', 'watercolour', 'hybrid'];
 const STRIP = (process.env.STRIP ?? 'hybrid,kuwahara').split(',');
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch(
-  process.env.SOFT ? { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] } : { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] },
+  process.env.SOFT
+    ? { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }
+    : { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] },
 );
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
@@ -23,7 +25,10 @@ await page.getByLabel('Fill empty seats with').selectOption('competitive');
 await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
 await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');
 await page.waitForFunction(() => window.__wizwar3d?.cam && window.__wizwarPaint, null, { timeout: 90000 });
-await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+await page
+  .locator('.board3d-setup')
+  .waitFor({ state: 'detached', timeout: 60000 })
+  .catch(() => {});
 await page.waitForTimeout(10000);
 const canvas = page.locator('.board3d canvas');
 const setMode = (m) => page.evaluate((m) => window.__wizwarPaint.set(m), m);
@@ -61,11 +66,33 @@ rows.push('wizard');
 const play = async () => {
   const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
   if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
-  else if (await page.getByRole('button', { name: 'End Move & Cast' }).isVisible().catch(() => false)) await page.getByRole('button', { name: 'End Move & Cast' }).click({ timeout: 3000 }).catch(() => {});
-  else if (await page.getByRole('button', { name: /^End turn/ }).isVisible().catch(() => false)) await page.getByRole('button', { name: /^End turn/ }).click({ timeout: 3000 }).catch(() => {});
+  else if (
+    await page
+      .getByRole('button', { name: 'End Move & Cast' })
+      .isVisible()
+      .catch(() => false)
+  )
+    await page
+      .getByRole('button', { name: 'End Move & Cast' })
+      .click({ timeout: 3000 })
+      .catch(() => {});
+  else if (
+    await page
+      .getByRole('button', { name: /^End turn/ })
+      .isVisible()
+      .catch(() => false)
+  )
+    await page
+      .getByRole('button', { name: /^End turn/ })
+      .click({ timeout: 3000 })
+      .catch(() => {});
   else {
     const draw = page.locator('.discard-draw button.primary');
-    if (await draw.isVisible().catch(() => false)) await draw.first().click({ timeout: 3000 }).catch(() => {});
+    if (await draw.isVisible().catch(() => false))
+      await draw
+        .first()
+        .click({ timeout: 3000 })
+        .catch(() => {});
   }
   await page.waitForTimeout(300);
 };
@@ -73,7 +100,10 @@ await setMode('off');
 const until = Date.now() + Number(process.env.PLAY ?? 60000);
 while (Date.now() < until) await play();
 const replay = async () => {
-  await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
+  await page
+    .locator('body')
+    .click({ position: { x: 5, y: 5 } })
+    .catch(() => {});
   await page.keyboard.press('p');
   await page.waitForTimeout(Number(process.env.FX_AT ?? 1400));
 };

@@ -7,7 +7,11 @@ import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3160';
 const GPU = !!process.env.GPU;
-const browser = await chromium.launch(GPU ? { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] } : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(
+  GPU
+    ? { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] }
+    : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] },
+);
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));

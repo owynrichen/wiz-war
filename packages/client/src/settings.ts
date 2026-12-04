@@ -60,7 +60,13 @@ export const SETTINGS = {
   'graphics.table': def({ tab: 'graphics', default: 'oak' as (typeof TABLE_WOOD_SETTINGS)[number], check: oneOf(TABLE_WOOD_SETTINGS), param: 'table' }),
   'graphics.cardArt': def({ tab: 'graphics', default: 'drawn' as (typeof CARD_ARTS)[number], check: oneOf(CARD_ARTS), param: 'cards' }),
   /** the painterly look (Owyn: Hybrid by default); ?paint= overrides it for the page, unknown values read as off */
-  'graphics.paint': def({ tab: 'graphics', default: 'hybrid' as (typeof PAINT_LOOKS)[number], check: oneOf(PAINT_LOOKS), param: 'paint', parse: (v) => ((PAINT_LOOKS as readonly string[]).includes(v) ? v : 'off') }),
+  'graphics.paint': def({
+    tab: 'graphics',
+    default: 'hybrid' as (typeof PAINT_LOOKS)[number],
+    check: oneOf(PAINT_LOOKS),
+    param: 'paint',
+    parse: (v) => ((PAINT_LOOKS as readonly string[]).includes(v) ? v : 'off'),
+  }),
   'graphics.autoReplay': def({ tab: 'graphics', default: false, check: bool }),
   ...audioDefs,
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),

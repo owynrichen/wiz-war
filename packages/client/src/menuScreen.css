@@ -12,8 +12,7 @@
   inline-size: 100%;
   max-inline-size: none;
   margin: 0;
-  padding: var(--menu-pad) max(var(--ui-space-6), env(safe-area-inset-right, 0px)) max(var(--ui-space-6), env(safe-area-inset-bottom, 0px))
-    max(var(--ui-space-6), env(safe-area-inset-left, 0px));
+  padding: var(--menu-pad) max(var(--ui-space-6), env(safe-area-inset-right, 0px)) max(var(--ui-space-6), env(safe-area-inset-bottom, 0px)) max(var(--ui-space-6), env(safe-area-inset-left, 0px));
   background: var(--ui-img-bg-menu) center / cover;
   color: var(--ui-ink);
   /* light form controls on parchment */

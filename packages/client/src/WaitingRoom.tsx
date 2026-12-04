@@ -68,7 +68,11 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
                 </span>
               )}
               {seat.kind !== 'human' && host && (
-                <select aria-label={t('wait.seatLabel', { n: i + 1 })} value={seat.kind === 'ai' ? seat.style : 'open'} onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}>
+                <select
+                  aria-label={t('wait.seatLabel', { n: i + 1 })}
+                  value={seat.kind === 'ai' ? seat.style : 'open'}
+                  onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}
+                >
                   <option value="open">{t('wait.seatOpenHuman')}</option>
                   {STYLES.map((v) => (
                     <option key={v} value={v}>
@@ -158,7 +162,8 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
           <label className="check" title={t('wait.schoolsAllTitle')}>
             <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length} onChange={() => set({ schools: SCHOOLS })} /> {t('wait.schoolsAll')}
           </label>
-          {s.schools && s.schools.length === 3 &&
+          {s.schools &&
+            s.schools.length === 3 &&
             SCHOOLS.map((sc) => (
               <label key={sc} className="check">
                 <input
@@ -180,12 +185,7 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
           <legend>{t('wait.optional')}</legend>
           {OPTIONAL_RULES.map((key) => (
             <label key={key} className="check" title={t(`rule.${key}.help`)}>
-              <input
-                type="checkbox"
-                checked={!!s.optionalRules?.[key]}
-                onChange={(e) => set({ optionalRules: { ...s.optionalRules, [key]: e.target.checked } })}
-              />{' '}
-              {t(`rule.${key}`)}
+              <input type="checkbox" checked={!!s.optionalRules?.[key]} onChange={(e) => set({ optionalRules: { ...s.optionalRules, [key]: e.target.checked } })} /> {t(`rule.${key}`)}
               <span className="muted small"> — {t(`rule.${key}.help`)}</span>
             </label>
           ))}

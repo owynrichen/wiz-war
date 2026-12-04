@@ -39,18 +39,14 @@ function cancel(s: GameState, f: Frame): Frame | undefined {
 }
 
 register('full-shield', {
-  counterVariants: (ctx, f) =>
-    cancellable(ctx.s, f) && !uncancelable(f) && f.casterId !== ctx.casterId && threatens(ctx.s, f, ctx.casterId) && !f.mods.area
-      ? [spellTarget(ctx.s, f)]
-      : [],
+  counterVariants: (ctx, f) => (cancellable(ctx.s, f) && !uncancelable(f) && f.casterId !== ctx.casterId && threatens(ctx.s, f, ctx.casterId) && !f.mods.area ? [spellTarget(ctx.s, f)] : []),
   resolve: (s, f) => {
     cancel(s, f);
   },
 });
 
 register('negate-neutral', {
-  counterVariants: (ctx, f) =>
-    cancellable(ctx.s, f) && !uncancelable(f) && f.casterId !== ctx.casterId && cardDef(ctx.s, f.cardId).type === 'neutral' ? [spellTarget(ctx.s, f)] : [],
+  counterVariants: (ctx, f) => (cancellable(ctx.s, f) && !uncancelable(f) && f.casterId !== ctx.casterId && cardDef(ctx.s, f.cardId).type === 'neutral' ? [spellTarget(ctx.s, f)] : []),
   resolve: (s, f) => {
     cancel(s, f);
   },
@@ -79,9 +75,7 @@ register('anti-anti', {
 
 register('backlash', {
   counterVariants: (ctx, f) =>
-    cancellable(ctx.s, f) && !uncancelable(f) && f.isAttack && cardDef(ctx.s, f.cardId).type === 'attack' && attackedBy(ctx.s, f, ctx.casterId) && !f.mods.area
-      ? [spellTarget(ctx.s, f)]
-      : [],
+    cancellable(ctx.s, f) && !uncancelable(f) && f.isAttack && cardDef(ctx.s, f.cardId).type === 'attack' && attackedBy(ctx.s, f, ctx.casterId) && !f.mods.area ? [spellTarget(ctx.s, f)] : [],
   resolve: (s, f) => {
     const t = cancel(s, f);
     if (t) {

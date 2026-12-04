@@ -3,19 +3,7 @@
 import { useEffect, useState } from 'react';
 import { findEntry } from './libraryData';
 import { label, t, traitName } from './i18n';
-import {
-  CARD_DURATIONS,
-  CARD_RANGES,
-  CARD_TRAITS,
-  CARD_TYPES,
-  navigate,
-  paragraphs,
-  parseRulesPath,
-  rulesSection,
-  searchRules,
-  sectionTitle,
-  type RulesSection,
-} from './rulesData';
+import { CARD_DURATIONS, CARD_RANGES, CARD_TRAITS, CARD_TYPES, navigate, paragraphs, parseRulesPath, rulesSection, searchRules, sectionTitle, type RulesSection } from './rulesData';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';

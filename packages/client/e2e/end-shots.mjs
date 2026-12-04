@@ -28,7 +28,10 @@ for (const size of sizes) {
       const create = page.locator('form', { has: page.locator('option[value="competitive"]') }).first();
       await create.locator('button[type=submit]').click();
       await page.locator('.seats').waitFor();
-      await page.locator('button.primary').last().evaluate((e) => e.click());
+      await page
+        .locator('button.primary')
+        .last()
+        .evaluate((e) => e.click());
       // an enemy treasure already lies in your home base and the match is to 1 point: the match is won at once
       await page.locator('.endgame').waitFor({ timeout: 30000 });
       await page.waitForTimeout(600);
@@ -43,7 +46,10 @@ for (const size of sizes) {
       const page = await ctx2.newPage();
       const shot = async (name) => page.screenshot({ path: `${out}/${name}-${size}-${lang}.png` });
       await page.goto(`${base}/?lang=${lang}&view=2d`);
-      await page.locator('.menu-buttons .ui-btn').nth(3).evaluate((e) => e.click());
+      await page
+        .locator('.menu-buttons .ui-btn')
+        .nth(3)
+        .evaluate((e) => e.click());
       await page.locator('input[type=file]').setInputFiles(replay);
       await page.locator('.replay-controls').waitFor({ timeout: 30000 });
       await page.locator('input[type=range]').fill('120');

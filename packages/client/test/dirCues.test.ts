@@ -27,7 +27,14 @@ describe('screen-relative directions', () => {
 });
 
 function scene() {
-  const s: GameState = newGame({ seed: 'cues', side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+  const s: GameState = newGame({
+    seed: 'cues',
+    side: 'A',
+    players: [
+      { id: 'p0', name: 'A' },
+      { id: 'p1', name: 'B' },
+    ],
+  });
   s.turn.active = 0;
   s.turnsTaken.p0 = 2;
   for (const e of Object.values(s.board.edges)) if (!e.outer) e.kind = 'open';
@@ -53,7 +60,13 @@ describe('board cues', () => {
     for (const c of cues) expect(c.from).toEqual({ x: 2, y: 2 });
     expect(cues.find((c) => c.dir === 'E')!.path[0]).toEqual({ x: 3, y: 2 });
     // moves are never cues (their squares are lit already)
-    expect(cuesFor(viewFor(s, 'p0'), 'p0', listActions(s, 'p0').filter((a) => a.kind === 'move'))).toHaveLength(0);
+    expect(
+      cuesFor(
+        viewFor(s, 'p0'),
+        'p0',
+        listActions(s, 'p0').filter((a) => a.kind === 'move'),
+      ),
+    ).toHaveLength(0);
   });
 
   it('turns a pending direction choice into cues that answer it', () => {
@@ -82,7 +95,11 @@ describe('board cues', () => {
   it('steps through the cues one way with repeated presses', () => {
     const { s, give } = scene();
     const wr = give('elemental-windrider');
-    const cues = cuesFor(viewFor(s, 'p0'), 'p0', listActions(s, 'p0').filter((a) => a.cardId === wr));
+    const cues = cuesFor(
+      viewFor(s, 'p0'),
+      'p0',
+      listActions(s, 'p0').filter((a) => a.cardId === wr),
+    );
     const south = cues.filter((c) => c.dir === 'S');
     expect(south.length).toBeGreaterThan(1);
     const first = nextCue(cues, 'S', null)!;

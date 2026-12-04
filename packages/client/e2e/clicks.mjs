@@ -30,7 +30,11 @@ try {
   await step('open', page.goto(`${base}/?view=3d&debug3d&quality=low`));
   await page.getByRole('button', { name: 'Create match' }).click({ timeout: 10000 });
   await page.getByRole('button', { name: 'Start match' }).click({ timeout: 10000 });
-  await step('3D board', page.waitForFunction(() => window.__wizwar3d?.cam && window.__wizwar3dBoard, null, { timeout: 30000 }), 31000);
+  await step(
+    '3D board',
+    page.waitForFunction(() => window.__wizwar3d?.cam && window.__wizwar3dBoard, null, { timeout: 30000 }),
+    31000,
+  );
   mark('board up');
   const ME = await page.evaluate(() => window.__wizwar3d.cam.firstPerson().id);
 
@@ -77,7 +81,12 @@ try {
   const walkable = () =>
     page.evaluate(() => {
       const { cam } = window.__wizwar3d;
-      const taken = new Set(Object.keys(cam.playAreas()).map((id) => cam.wizard(id)).filter(Boolean).map((w) => `${w[0] - 0.5},${w[2] - 0.5}`));
+      const taken = new Set(
+        Object.keys(cam.playAreas())
+          .map((id) => cam.wizard(id))
+          .filter(Boolean)
+          .map((w) => `${w[0] - 0.5},${w[2] - 0.5}`),
+      );
       return window.__wizwar3dBoard.moveSquares.filter((k) => !taken.has(k));
     });
   const at = () => page.evaluate((me) => window.__wizwar3d.cam.wizard(me), ME);
@@ -107,11 +116,25 @@ try {
     if (!s)
       throw new Error(
         `${label}: no square to walk onto in view (${JSON.stringify(
-          await page.evaluate(async (ids) => {
-            const { camera, cam } = window.__wizwar3d;
-            const c = document.querySelector('.board3d canvas').getBoundingClientRect();
-            return { fp: cam.firstPerson(), cam: camera.position.toArray().map((v) => +v.toFixed(2)), wiz: cam.wizard(cam.firstPerson().id), ids, proj: ids.map((id) => { const [x, y] = id.split(',').map(Number); const v = new camera.position.constructor(x + 0.5, 0.02, y + 0.5).project(camera); const el = document.elementFromPoint(c.left + ((v.x + 1) / 2) * c.width, c.top + ((1 - v.y) / 2) * c.height); return [id, +v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3), el?.tagName + '.' + el?.className]; }) };
-          }, await walkable()),
+          await page.evaluate(
+            async (ids) => {
+              const { camera, cam } = window.__wizwar3d;
+              const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+              return {
+                fp: cam.firstPerson(),
+                cam: camera.position.toArray().map((v) => +v.toFixed(2)),
+                wiz: cam.wizard(cam.firstPerson().id),
+                ids,
+                proj: ids.map((id) => {
+                  const [x, y] = id.split(',').map(Number);
+                  const v = new camera.position.constructor(x + 0.5, 0.02, y + 0.5).project(camera);
+                  const el = document.elementFromPoint(c.left + ((v.x + 1) / 2) * c.width, c.top + ((1 - v.y) / 2) * c.height);
+                  return [id, +v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3), el?.tagName + '.' + el?.className];
+                }),
+              };
+            },
+            await walkable(),
+          ),
         )})`,
       );
     const before = await at();
@@ -122,9 +145,22 @@ try {
     });
     await tap(how, s);
     const moved = await page
-      .waitForFunction(([b, me]) => { const w = window.__wizwar3d.cam.wizard(me); return w && (w[0] !== b[0] || w[2] !== b[2]); }, [before, ME], { timeout: 8000 })
-      .then(() => true, () => false);
-    if (!moved) throw new Error(`${label}: clicking square ${s.id} did not move the wizard (the click reached ${JSON.stringify(await page.evaluate(() => ({ board: window.__wizwar3dLastTarget, element: window.__clickedEl, moves: window.__wizwar3dBoard.moveSquares })))})`);
+      .waitForFunction(
+        ([b, me]) => {
+          const w = window.__wizwar3d.cam.wizard(me);
+          return w && (w[0] !== b[0] || w[2] !== b[2]);
+        },
+        [before, ME],
+        { timeout: 8000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!moved)
+      throw new Error(
+        `${label}: clicking square ${s.id} did not move the wizard (the click reached ${JSON.stringify(await page.evaluate(() => ({ board: window.__wizwar3dLastTarget, element: window.__clickedEl, moves: window.__wizwar3dBoard.moveSquares })))})`,
+      );
     mark(`${label}: moved to ${s.id}`);
   };
   const view = async (name) => {
@@ -156,7 +192,12 @@ try {
   const [foe] = await spotsFor(targets);
   if (!foe) throw new Error(`cast: no wizard target in view (highlights ${JSON.stringify(targets)})`);
   await tap('jitter', foe);
-  const cast = await page.waitForFunction(() => window.__wizwar3dBoard.highlights.length === 0 || !!document.querySelector('.menu[role="menu"]'), null, { timeout: 5000 }).then(() => true, () => false);
+  const cast = await page
+    .waitForFunction(() => window.__wizwar3dBoard.highlights.length === 0 || !!document.querySelector('.menu[role="menu"]'), null, { timeout: 5000 })
+    .then(
+      () => true,
+      () => false,
+    );
   if (!cast) throw new Error(`cast: a jittered click on ${foe.id} did not cast`);
   mark(`cast at ${foe.id}`);
   await page.keyboard.press('Escape');
@@ -199,7 +240,12 @@ try {
     const btn = page.getByRole('button', { name: 'Target yourself with the selected spell' });
     await btn.focus();
     await page.keyboard.press('Enter');
-    const cast = await page.waitForFunction(() => window.__wizwar3dBoard.highlights.length === 0 || !!document.querySelector('.menu[role="menu"]'), null, { timeout: 5000 }).then(() => true, () => false);
+    const cast = await page
+      .waitForFunction(() => window.__wizwar3dBoard.highlights.length === 0 || !!document.querySelector('.menu[role="menu"]'), null, { timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      );
     if (!cast) throw new Error('first person: "Target yourself" did not cast');
     mark('first person: cast on yourself');
     self = true;

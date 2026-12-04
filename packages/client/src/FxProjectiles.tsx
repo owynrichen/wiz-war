@@ -116,7 +116,16 @@ export class Rings {
     const map = this.sheet.texture.clone();
     map.repeat.set(1 / this.sheet.cols, 1 / this.sheet.rows);
     setFrame(map, this.sheet, 0);
-    const mat = new THREE.MeshBasicMaterial({ map, color: o.color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, opacity: o.opacity ?? 1 });
+    const mat = new THREE.MeshBasicMaterial({
+      map,
+      color: o.color,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+      opacity: o.opacity ?? 1,
+    });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
     mesh.renderOrder = 2;
     mesh.position.copy(o.at);
@@ -217,7 +226,15 @@ export class Ribbon {
     geo.setIndex(idx);
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(this.uv, 2));
-    const mat = new THREE.MeshBasicMaterial({ map: this.map, color, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, ...(additive ? { blending: THREE.AdditiveBlending } : {}) });
+    const mat = new THREE.MeshBasicMaterial({
+      map: this.map,
+      color,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+      ...(additive ? { blending: THREE.AdditiveBlending } : {}),
+    });
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
@@ -235,7 +252,9 @@ export class Ribbon {
     for (let i = 0; i <= n; i++) {
       const u = u0 + ((u1 - u0) * i) / n;
       const p = path(u);
-      const tangent = path(Math.min(1, u + 0.01)).sub(path(Math.max(0, u - 0.01))).normalize();
+      const tangent = path(Math.min(1, u + 0.01))
+        .sub(path(Math.max(0, u - 0.01)))
+        .normalize();
       const side = new THREE.Vector3().crossVectors(tangent, camera.position.clone().sub(p)).normalize();
       // keep the ribbon's edge from flipping where the path turns toward the camera (a coil): that pinches it
       // into a point. Hold the side it had, easing toward the camera-facing one.
@@ -248,7 +267,10 @@ export class Ribbon {
       const w = width * (shape ? shape(u) : 0.55 + 0.45 * Math.min(1, (u - u0) / 0.3));
       along += p.distanceTo(prev);
       prev = p;
-      for (const [k, sgn] of [[0, 1], [1, -1]] as const) {
+      for (const [k, sgn] of [
+        [0, 1],
+        [1, -1],
+      ] as const) {
         const v = p.clone().addScaledVector(side, (sgn * w) / 2);
         this.pos.set([v.x, v.y, v.z], (2 * i + k) * 3);
         // the tile is four times as long as it is tall
@@ -296,7 +318,16 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
   const HIT = f.CHARGE + f.TRAVEL;
   const dir = useMemo(() => f.b.clone().sub(f.a).setY(0).normalize(), [f.a, f.b]);
   // Acid Bath pours from the mouth of the flask held at the hand
-  const mouth = useMemo(() => (kind === 'acid' ? f.a.clone().add(dir.clone().multiplyScalar(0.1)).add(new THREE.Vector3(0, 0.08, 0)) : f.a.clone()), [kind, f.a, dir]);
+  const mouth = useMemo(
+    () =>
+      kind === 'acid'
+        ? f.a
+            .clone()
+            .add(dir.clone().multiplyScalar(0.1))
+            .add(new THREE.Vector3(0, 0.08, 0))
+        : f.a.clone(),
+    [kind, f.a, dir],
+  );
   const path = (u: number) => {
     const p = mouth.clone().lerp(f.b, u);
     p.y += Math.sin(Math.PI * u) * Math.min(0.5, f.dist * 0.12);
@@ -306,7 +337,19 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
   const end = useEnd(L.name, done);
   const fumes = (at: THREE.Vector3, n: number, big: boolean) => {
     for (let k = 0; k < n; k++)
-      sprites.add(smoke, { at: at.clone().add(randomDir().multiplyScalar(big ? 0.2 : 0.1)), vel: new THREE.Vector3(rand(-0.15, 0.15), rand(0.25, 0.5), rand(-0.15, 0.15)), drag: 0.6, size: big ? [0.5, 1.3] : [0.3, 0.8], life: rand(1.6, 2.4), additive: false, span: [3, 14], opacity: 0.65, delay: rand(0, 0.25), fadeIn: 0.25, color: '#a8e05a' });
+      sprites.add(smoke, {
+        at: at.clone().add(randomDir().multiplyScalar(big ? 0.2 : 0.1)),
+        vel: new THREE.Vector3(rand(-0.15, 0.15), rand(0.25, 0.5), rand(-0.15, 0.15)),
+        drag: 0.6,
+        size: big ? [0.5, 1.3] : [0.3, 0.8],
+        life: rand(1.6, 2.4),
+        additive: false,
+        span: [3, 14],
+        opacity: 0.65,
+        delay: rand(0, 0.25),
+        fadeIn: 0.25,
+        color: '#a8e05a',
+      });
   };
   useFrame((_, d) => {
     const dt = step(d);
@@ -320,7 +363,16 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
     // 1. wind-up: liquid swirls at the hand (or the flask is drawn and tipped toward the target)
     if (st.t < f.CHARGE && st.t - st.last > 0.05) {
       st.last = st.t;
-      sprites.add(splash, { spin: rand(-0.15, 0.15), at: mouth.clone().add(randomDir().multiplyScalar(0.05)), size: [0.08, 0.22], life: 0.25, additive: false, span: [1, 7], color: L.color, opacity: 0.8 });
+      sprites.add(splash, {
+        spin: rand(-0.15, 0.15),
+        at: mouth.clone().add(randomDir().multiplyScalar(0.05)),
+        size: [0.08, 0.22],
+        life: 0.25,
+        additive: false,
+        span: [1, 7],
+        color: L.color,
+        opacity: 0.8,
+      });
     }
     if (flaskRef.current) {
       const g = flaskRef.current;
@@ -346,7 +398,16 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
       st.last = st.t;
       // spray thrown off the jet, and drops falling from it
       const p = path(rand(tail, head));
-      sprites.add(splash, { spin: rand(-0.15, 0.15), at: p.clone().add(randomDir().multiplyScalar(0.05)), size: [0.18, 0.3], life: 0.35, additive: false, span: [4, 12], color: L.color, opacity: 0.6 });
+      sprites.add(splash, {
+        spin: rand(-0.15, 0.15),
+        at: p.clone().add(randomDir().multiplyScalar(0.05)),
+        size: [0.18, 0.3],
+        life: 0.35,
+        additive: false,
+        span: [4, 12],
+        color: L.color,
+        opacity: 0.6,
+      });
       spray(sprites, p, low() ? 1 : 2, { color: L.color, speed: [0.2, 0.7], gravity: 4, size: [0.05, 0.025], life: [0.3, 0.55], white: true });
     }
     if (light.current && !low()) {
@@ -359,14 +420,32 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
       st.lastHit = st.t;
       moment(L.name, 'impact');
       sprites.add(splash, { spin: rand(-0.15, 0.15), at: f.b.clone(), size: [0.6, 1.5], life: 0.9, additive: false, color: L.color });
-      sprites.add(splash, { spin: rand(-0.15, 0.15), at: f.b.clone().add(new THREE.Vector3(0.08, 0.05, 0)), size: [0.4, 1.1], life: 0.75, additive: false, span: [1, 15], color: L.pale, opacity: 0.8 });
+      sprites.add(splash, {
+        spin: rand(-0.15, 0.15),
+        at: f.b.clone().add(new THREE.Vector3(0.08, 0.05, 0)),
+        size: [0.4, 1.1],
+        life: 0.75,
+        additive: false,
+        span: [1, 15],
+        color: L.pale,
+        opacity: 0.8,
+      });
       spray(sprites, f.b, low() ? 6 : 18, { color: L.color, speed: [1.2, 2.8], gravity: 6, size: [0.08, 0.03], life: [0.45, 0.8], white: true });
       if (L.fumes) fumes(f.b, low() ? 3 : 7, true);
       shake(0.06, 0.3);
     }
     if (st.impact && !reducedMotion && st.t < HIT + POUR && st.t - st.lastHit > (low() ? 0.2 : 0.11)) {
       st.lastHit = st.t;
-      sprites.add(splash, { spin: rand(-0.15, 0.15), at: f.b.clone().add(randomDir().multiplyScalar(0.08)), size: [0.35, 0.9], life: 0.6, additive: false, span: [1, 13], color: L.color, opacity: 0.85 });
+      sprites.add(splash, {
+        spin: rand(-0.15, 0.15),
+        at: f.b.clone().add(randomDir().multiplyScalar(0.08)),
+        size: [0.35, 0.9],
+        life: 0.6,
+        additive: false,
+        span: [1, 13],
+        color: L.color,
+        opacity: 0.85,
+      });
       spray(sprites, f.b, low() ? 2 : 5, { color: L.color, speed: [0.9, 2], gravity: 6, size: [0.07, 0.03], life: [0.35, 0.6], white: true });
       if (L.fumes) fumes(f.b, 1, false);
     }
@@ -393,7 +472,6 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
 
 const Waterbolt = (p: { from: Vec; to: Vec; done: () => void }) => <LiquidStream {...p} kind="water" />;
 const AcidBath = (p: { from: Vec; to: Vec; done: () => void }) => <LiquidStream {...p} kind="acid" />;
-
 
 // ---------------------------------------------------------------------------------------- Fire Darts
 
@@ -513,7 +591,10 @@ function LightningBolt({ from, to, done }: { from: Vec; to: Vec; done: () => voi
       strips[0].place(f.a, f.b, camera, strobe * fade);
       strips[1].place(f.a, f.b, camera, low() ? 0 : 0.5 * strobe * fade);
       if (light.current) {
-        light.current.position.copy(f.a).lerp(f.b, 0.6).add(new THREE.Vector3(0, 0.5, 0));
+        light.current.position
+          .copy(f.a)
+          .lerp(f.b, 0.6)
+          .add(new THREE.Vector3(0, 0.5, 0));
         light.current.intensity = low() ? 0 : (reducedMotion ? 10 : 26 * strobe) * fade;
       }
     }
@@ -653,7 +734,10 @@ function useOrbStandIn() {
     const seen = new Set<string>();
     for (let i = 0; i < dirs.count; i++) {
       const d = new THREE.Vector3().fromBufferAttribute(dirs, i).normalize();
-      const key = d.toArray().map((x) => x.toFixed(2)).join();
+      const key = d
+        .toArray()
+        .map((x) => x.toFixed(2))
+        .join();
       if (seen.has(key)) continue;
       seen.add(key);
       const m = new THREE.Mesh(thorn, mat);
@@ -680,7 +764,15 @@ function useThornBurst(n: number) {
     return m;
   }, [shard, n]);
   useEffect(() => () => (mesh.material as THREE.Material).dispose(), [mesh]);
-  const vel = useMemo(() => Array.from({ length: n }, () => randomDir().multiplyScalar(rand(1.2, 2.6)).add(new THREE.Vector3(0, 0.8, 0))), [n]);
+  const vel = useMemo(
+    () =>
+      Array.from({ length: n }, () =>
+        randomDir()
+          .multiplyScalar(rand(1.2, 2.6))
+          .add(new THREE.Vector3(0, 0.8, 0)),
+      ),
+    [n],
+  );
   const spin = useMemo(() => Array.from({ length: n }, () => randomDir()), [n]);
   const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), m: new THREE.Matrix4() }), []);
   /** Places the shards `k` seconds after the burst at `at`. */
@@ -688,7 +780,10 @@ function useThornBurst(n: number) {
     mesh.visible = k >= 0 && k < 0.9;
     if (!mesh.visible) return;
     for (let i = 0; i < n; i++) {
-      tmp.p.copy(at).addScaledVector(vel[i], k).add(new THREE.Vector3(0, -3 * k * k, 0));
+      tmp.p
+        .copy(at)
+        .addScaledVector(vel[i], k)
+        .add(new THREE.Vector3(0, -3 * k * k, 0));
       tmp.p.y = Math.max(0.02, tmp.p.y);
       tmp.q.setFromAxisAngle(spin[i], k * 14 + i);
       tmp.s.setScalar(1.6 * (1 - k / 0.9));
@@ -755,7 +850,15 @@ function GlobeOfPain({ from, to, done }: { from: Vec; to: Vec; done: () => void 
     // 2. in flight: a trail of hot sparks and a few thorns shed
     if (flying && st.t - st.last > (low() ? 0.05 : 0.025)) {
       st.last = st.t;
-      sprites.add(glow('white'), { at: pos.clone().add(randomDir().multiplyScalar(0.05)), vel: randomDir().multiplyScalar(0.3), drag: 1.5, size: [0.09, 0.02], life: rand(0.2, 0.4), additive: true, color: Math.random() < 0.5 ? PAIN : PAIN_GOLD });
+      sprites.add(glow('white'), {
+        at: pos.clone().add(randomDir().multiplyScalar(0.05)),
+        vel: randomDir().multiplyScalar(0.3),
+        drag: 1.5,
+        size: [0.09, 0.02],
+        life: rand(0.2, 0.4),
+        additive: true,
+        color: Math.random() < 0.5 ? PAIN : PAIN_GOLD,
+      });
     }
     // 3. impact
     if (!st.impact && st.t >= f.CHARGE + f.TRAVEL) {

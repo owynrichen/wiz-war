@@ -7,7 +7,11 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3160';
 const GPU = !!process.env.GPU;
-const browser = await chromium.launch(GPU ? { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] } : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(
+  GPU
+    ? { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] }
+    : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] },
+);
 const runs = [];
 for (let r = 0; r < Number(process.env.RUNS ?? 2); r++) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -18,7 +22,15 @@ for (let r = 0; r < Number(process.env.RUNS ?? 2); r++) {
     try {
       new PerformanceObserver((l) => {
         for (const e of l.getEntries())
-          if (e.duration > 100) window.__long.push({ at: Math.round(e.startTime), ms: Math.round(e.duration), what: (e.scripts ?? []).slice(0, 2).map((s) => `${s.sourceFunctionName || s.invoker || '?'}@${(s.sourceURL || '').split('/').pop()}`).join(', ') });
+          if (e.duration > 100)
+            window.__long.push({
+              at: Math.round(e.startTime),
+              ms: Math.round(e.duration),
+              what: (e.scripts ?? [])
+                .slice(0, 2)
+                .map((s) => `${s.sourceFunctionName || s.invoker || '?'}@${(s.sourceURL || '').split('/').pop()}`)
+                .join(', '),
+            });
       }).observe({ type: 'long-animation-frame', buffered: true });
     } catch {
       new PerformanceObserver((l) => {
@@ -46,7 +58,10 @@ for (let r = 0; r < Number(process.env.RUNS ?? 2); r++) {
   const canvasAt = await page.evaluate(() => performance.now());
   await page.waitForFunction(() => (window.__wizwar3d?.gl?.info.render.frame ?? 0) > 0, null, { timeout: 60000 });
   const firstFrameAt = await page.evaluate(() => performance.now());
-  await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 90000 }).catch(() => {});
+  await page
+    .locator('.board3d-setup')
+    .waitFor({ state: 'detached', timeout: 90000 })
+    .catch(() => {});
   const interactiveAt = await page.evaluate(() => performance.now());
   await page.waitForTimeout(12000);
   if (tracing) await browser.stopTracing();
@@ -54,12 +69,18 @@ for (let r = 0; r < Number(process.env.RUNS ?? 2); r++) {
   await page.waitForTimeout(8000);
   const res = await page.evaluate(
     ({ t0, steadyFrom }) => {
-      const dt = window.__frames.filter(([t]) => t > steadyFrom).map(([, d]) => d).sort((a, b) => a - b);
+      const dt = window.__frames
+        .filter(([t]) => t > steadyFrom)
+        .map(([, d]) => d)
+        .sort((a, b) => a - b);
       const q = (p) => dt[Math.min(dt.length - 1, Math.floor(p * dt.length))];
       return {
         long: window.__long.filter((l) => l.at >= t0).map((l) => ({ ...l, at: l.at - Math.round(t0) })),
         steady: { median: q(0.5), p95: q(0.95), max: dt[dt.length - 1] },
-        loadFrames: window.__frames.filter(([t]) => t > t0 && t < steadyFrom).map(([, d]) => d).filter((d) => d > 50).length,
+        loadFrames: window.__frames
+          .filter(([t]) => t > t0 && t < steadyFrom)
+          .map(([, d]) => d)
+          .filter((d) => d > 50).length,
         programs: window.__wizwar3d.gl.info.programs.length,
         look: window.__wizwarPaint?.get() ?? null,
         layer: !!document.querySelector('.board3d.focus-layer'),
@@ -67,7 +88,15 @@ for (let r = 0; r < Number(process.env.RUNS ?? 2); r++) {
     },
     { t0, steadyFrom },
   );
-  const run = { canvasMs: Math.round(canvasAt - t0), firstFrameMs: Math.round(firstFrameAt - t0), interactiveMs: Math.round(interactiveAt - t0), ...res, longOver100: res.long.length, longTotalMs: res.long.reduce((a, l) => a + l.ms, 0), downgrades: logs };
+  const run = {
+    canvasMs: Math.round(canvasAt - t0),
+    firstFrameMs: Math.round(firstFrameAt - t0),
+    interactiveMs: Math.round(interactiveAt - t0),
+    ...res,
+    longOver100: res.long.length,
+    longTotalMs: res.long.reduce((a, l) => a + l.ms, 0),
+    downgrades: logs,
+  };
   runs.push(run);
   console.log(JSON.stringify({ ...run, long: run.long.slice(0, 12) }));
   await ctx.close();

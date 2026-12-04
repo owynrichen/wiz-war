@@ -18,16 +18,47 @@ import { SHARE_ART } from '../artpc.mjs';
 import { LICENCE, MODEL, SETTINGS } from './sfx-sa.mjs';
 
 const FOLEY = 'real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music';
-export const AMB_NEGATIVE = 'music, melody, synth, synthesizer, electronic, sci-fi, drone pad, video game, beeps, speech, voice, talking, footsteps, birdsong chorus, thunder, sudden loud noises, low quality, distortion, clipping';
+export const AMB_NEGATIVE =
+  'music, melody, synth, synthesizer, electronic, sci-fi, drone pad, video game, beeps, speech, voice, talking, footsteps, birdsong chorus, thunder, sudden loud noises, low quality, distortion, clipping';
 export const AMB_SEEDS = [7101, 7202, 7303];
 /** id: prompt, generated seconds, loop length, loudness, where it plays */
 export const AMB = {
-  'amb-study': { prompt: `quiet cosy old library study room tone at night, a crackling fireplace far away, an old clock ticking softly, gentle wooden creaks, ${FOLEY}`, seconds: 47, loop: 36, lufs: -32, about: 'room tone under the table (menu, lobby, game)' },
-  'amb-candle': { prompt: `close up of a single candle flame burning, soft wax sizzle and tiny gentle crackles and flutters of the flame, quiet room, ${FOLEY}`, seconds: 30, loop: 20, lufs: -34, about: 'positional, at the table candle' },
-  'amb-ember': { prompt: `warm stone hall with a forge glowing, low rumble of embers and soft crackling coals, distant bellows breathing, ${FOLEY}`, seconds: 47, loop: 36, lufs: -34, about: 'sector bed: red and yellow sectors' },
-  'amb-arcane': { prompt: `vast echoing stone crypt, slow water drips, faint low wind moaning through corridors, distant chains creaking, ${FOLEY}`, seconds: 47, loop: 36, lufs: -34, about: 'sector bed: purple sectors' },
+  'amb-study': {
+    prompt: `quiet cosy old library study room tone at night, a crackling fireplace far away, an old clock ticking softly, gentle wooden creaks, ${FOLEY}`,
+    seconds: 47,
+    loop: 36,
+    lufs: -32,
+    about: 'room tone under the table (menu, lobby, game)',
+  },
+  'amb-candle': {
+    prompt: `close up of a single candle flame burning, soft wax sizzle and tiny gentle crackles and flutters of the flame, quiet room, ${FOLEY}`,
+    seconds: 30,
+    loop: 20,
+    lufs: -34,
+    about: 'positional, at the table candle',
+  },
+  'amb-ember': {
+    prompt: `warm stone hall with a forge glowing, low rumble of embers and soft crackling coals, distant bellows breathing, ${FOLEY}`,
+    seconds: 47,
+    loop: 36,
+    lufs: -34,
+    about: 'sector bed: red and yellow sectors',
+  },
+  'amb-arcane': {
+    prompt: `vast echoing stone crypt, slow water drips, faint low wind moaning through corridors, distant chains creaking, ${FOLEY}`,
+    seconds: 47,
+    loop: 36,
+    lufs: -34,
+    about: 'sector bed: purple sectors',
+  },
   'amb-tide': { prompt: `damp sea cave, gentle waves lapping and washing on rocks inside a cavern, trickling water, ${FOLEY}`, seconds: 47, loop: 36, lufs: -34, about: 'sector bed: blue sectors' },
-  'amb-grove': { prompt: `quiet overgrown stone ruin in a forest, soft breeze through leaves, rustling foliage, a few insects, distant single bird, ${FOLEY}`, seconds: 47, loop: 36, lufs: -34, about: 'sector bed: green sectors' },
+  'amb-grove': {
+    prompt: `quiet overgrown stone ruin in a forest, soft breeze through leaves, rustling foliage, a few insects, distant single bird, ${FOLEY}`,
+    seconds: 47,
+    loop: 36,
+    lufs: -34,
+    about: 'sector bed: green sectors',
+  },
 };
 /** the sector colour each bed plays in (data/boards/sectors.json colours) */
 export const SECTOR_BED = { red: 'amb-ember', yellow: 'amb-ember', purple: 'amb-arcane', blue: 'amb-tide', green: 'amb-grove' };
@@ -87,12 +118,26 @@ function master(id, seed, dir, name) {
   // a gentle high-pass for rumble, then loudness (linear gain, measured first so the loop seam is untouched) and a limit
   const meas = ff(['-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', pcm, '-af', 'highpass=f=40,ebur128=framelog=quiet', '-f', 'null', '-']);
   const I = Number(/I:\s+(-?[\d.]+) LUFS/.exec(meas.split('Summary:').pop())[1]);
-  ff(['-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', pcm, '-af', `highpass=f=40,volume=${(d.lufs - I).toFixed(2)}dB,alimiter=limit=${LIMIT}:level=false:attack=20:release=200`, '-c:a', 'pcm_s16le', wav]);
+  ff([
+    '-f',
+    'f32le',
+    '-ar',
+    String(SR),
+    '-ac',
+    '2',
+    '-i',
+    pcm,
+    '-af',
+    `highpass=f=40,volume=${(d.lufs - I).toFixed(2)}dB,alimiter=limit=${LIMIT}:level=false:attack=20:release=200`,
+    '-c:a',
+    'pcm_s16le',
+    wav,
+  ]);
   mkdirSync(dir, { recursive: true });
   ff(['-i', wav, '-c:a', 'libopus', '-b:a', '64k', join(dir, `${name}.webm`)]);
   ff(['-i', wav, '-c:a', 'aac', '-b:a', '96k', join(dir, `${name}.m4a`)]);
   rmSync(pcm);
-  return { lufs: d.lufs, measured: I, seconds: Math.min(d.loop, (readF32(wav).length / 2) / SR) };
+  return { lufs: d.lufs, measured: I, seconds: Math.min(d.loop, readF32(wav).length / 2 / SR) };
 }
 
 function review() {
@@ -106,12 +151,17 @@ function review() {
     });
     rows.push(`<tr><th>${id}<br><small>${d.about}</small><br><small>${d.prompt}</small></th>${cells.join('')}</tr>`);
   }
-  writeFileSync(join(REVIEW, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Wiz-War ambience</title>
+  writeFileSync(
+    join(REVIEW, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Wiz-War ambience</title>
 <style>body{font-family:sans-serif;background:#1d1a16;color:#eee;margin:20px}td,th{border:1px solid #555;padding:8px;vertical-align:top;text-align:start}th{max-width:340px}small{color:#bbb}.pick{background:#24402c}</style>
 <h1>Ambience beds (wiz-war-nzy.5)</h1><p>${MODEL}, prompted as natural field recordings; three seeds each, processed into seamless loops
 (${XFADE} s equal-power crossfade; press play, the players loop, listen across the seam). ★ = the default wired in the branch.
-Sector beds: ${Object.entries(SECTOR_BED).map(([k, v]) => `${k} → ${v}`).join(', ')}.</p>
-<table>${rows.join('\n')}</table>`);
+Sector beds: ${Object.entries(SECTOR_BED)
+      .map(([k, v]) => `${k} → ${v}`)
+      .join(', ')}.</p>
+<table>${rows.join('\n')}</table>`,
+  );
   console.log(`review: ${join(REVIEW, 'index.html')}`);
 }
 

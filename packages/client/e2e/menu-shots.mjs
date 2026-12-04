@@ -25,14 +25,21 @@ for (const size of sizes) {
     };
     await shot('menu-play');
     const gems = page.locator('.menu-buttons .ui-btn');
-    for (const [i, name] of [[1, 'menu-join'], [2, 'menu-wizard'], [3, 'menu-replays']]) {
+    for (const [i, name] of [
+      [1, 'menu-join'],
+      [2, 'menu-wizard'],
+      [3, 'menu-replays'],
+    ]) {
       await gems.nth(i).click();
       await page.waitForTimeout(400);
       await shot(name);
       if (name === 'menu-wizard') {
         // the appearance picker (its 3D preview needs WebGL; the controls are what's checked here)
         await page.locator('.wizard-form button[aria-expanded]').click();
-        await page.locator('.look-picker').waitFor({ timeout: 20000 }).catch(() => {});
+        await page
+          .locator('.look-picker')
+          .waitFor({ timeout: 20000 })
+          .catch(() => {});
         await page.waitForTimeout(1500);
         await shot('look-picker');
       }

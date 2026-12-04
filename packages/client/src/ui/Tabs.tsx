@@ -46,7 +46,10 @@ export interface TabsProps {
 export function Tabs({ items, selected, onSelect, label }: TabsProps) {
   const base = useId();
   const list = useRef<HTMLDivElement>(null);
-  const current = Math.max(0, items.findIndex((t) => t.id === selected));
+  const current = Math.max(
+    0,
+    items.findIndex((t) => t.id === selected),
+  );
   const onKey = (e: KeyboardEvent) => {
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
     const i = nextTabIndex(items, current, e.key, rtl);
@@ -105,22 +108,22 @@ export function Tabs({ items, selected, onSelect, label }: TabsProps) {
       <div className="ui-tabbar">
         {arrow(false)}
         <div ref={list} role="tablist" aria-label={label} className="ui-tablist" onKeyDown={onKey} onScroll={measure}>
-        {items.map((t, i) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`${base}-tab-${t.id}`}
-            className="ui-tab"
-            aria-selected={i === current}
-            aria-controls={i === current ? `${base}-panel-${t.id}` : undefined}
-            tabIndex={i === current ? 0 : -1}
-            disabled={t.disabled}
-            onClick={() => onSelect(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
+          {items.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`${base}-tab-${t.id}`}
+              className="ui-tab"
+              aria-selected={i === current}
+              aria-controls={i === current ? `${base}-panel-${t.id}` : undefined}
+              tabIndex={i === current ? 0 : -1}
+              disabled={t.disabled}
+              onClick={() => onSelect(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
         {arrow(true)}
       </div>

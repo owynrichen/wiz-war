@@ -33,7 +33,9 @@ function devAssets(): Plugin {
     configureServer(server) {
       server.middlewares.use('/assets', (req, res) => {
         const rel = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\/+/, '');
-        const file = [ASSETS_DIR, PRIVATE_ASSETS_DIR].map((d) => normalize(join(d, rel))).find((f, i) => f.startsWith([ASSETS_DIR, PRIVATE_ASSETS_DIR][i] + sep) && existsSync(f) && statSync(f).isFile());
+        const file = [ASSETS_DIR, PRIVATE_ASSETS_DIR]
+          .map((d) => normalize(join(d, rel)))
+          .find((f, i) => f.startsWith([ASSETS_DIR, PRIVATE_ASSETS_DIR][i] + sep) && existsSync(f) && statSync(f).isFile());
         if (!file) {
           // a real 404, not the app's index page, so a wrong art path shows up as an error
           res.statusCode = 404;

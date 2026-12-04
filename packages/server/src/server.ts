@@ -213,10 +213,19 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     aiMatchesPerIp: limits.aiMatchesPerIp,
   });
 
-  const allowlist = opts.allowedOrigins ?? (process.env.ALLOWED_ORIGINS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const allowlist =
+    opts.allowedOrigins ??
+    (process.env.ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
   const trustProxy = opts.trustProxy ?? process.env.TRUST_PROXY === '1';
   const ipOf = (req: IncomingMessage) => {
-    const fwd = trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : '';
+    const fwd = trustProxy
+      ? String(req.headers['x-forwarded-for'] ?? '')
+          .split(',')[0]
+          .trim()
+      : '';
     return fwd || req.socket.remoteAddress || 'unknown';
   };
   const connectionsByIp = new Map<string, number>();
@@ -401,7 +410,11 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       } catch (e) {
         failSpan(span, e);
         metrics().errors.add(1, { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });
-        log('ERROR', 'Unhandled error handling HTTP request', { [ATTR_HTTP_ROUTE]: route, [ATTR_EXCEPTION_TYPE]: (e as Error)?.name ?? 'Error', [ATTR_EXCEPTION_MESSAGE]: String((e as Error)?.message ?? e) });
+        log('ERROR', 'Unhandled error handling HTTP request', {
+          [ATTR_HTTP_ROUTE]: route,
+          [ATTR_EXCEPTION_TYPE]: (e as Error)?.name ?? 'Error',
+          [ATTR_EXCEPTION_MESSAGE]: String((e as Error)?.message ?? e),
+        });
         if (!res.headersSent) json(res, 500, { error: 'Internal error' });
       }
     });
@@ -478,7 +491,15 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       const start = performance.now();
       const span = tracer().startSpan(
         `ws ${type}`,
-        { kind: SpanKind.SERVER, attributes: { [ATTR_NETWORK_PROTOCOL_NAME]: 'websocket', [ATTR.messageType]: type, [ATTR_CLIENT_ADDRESS]: ip, ...(msg && typeof msg.matchId === 'string' ? { [ATTR.matchId]: msg.matchId.slice(0, 64) } : {}) } },
+        {
+          kind: SpanKind.SERVER,
+          attributes: {
+            [ATTR_NETWORK_PROTOCOL_NAME]: 'websocket',
+            [ATTR.messageType]: type,
+            [ATTR_CLIENT_ADDRESS]: ip,
+            ...(msg && typeof msg.matchId === 'string' ? { [ATTR.matchId]: msg.matchId.slice(0, 64) } : {}),
+          },
+        },
         extractContext(msg && typeof msg === 'object' ? msg : null),
       );
       context.with(trace.setSpan(context.active(), span), () => {
@@ -548,20 +569,27 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
               reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
           }
         } catch (e: any) {
-          if (e instanceof ValidationError) securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.messageType]: msg.t.slice(0, 32), [ATTR.reason]: e.message.slice(0, 80) });
-          else if (e instanceof RuleError && /^server\.too-many-ai-matches/.test(e.msg?.key ?? '')) securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.limit]: 'ai_matches' });
+          if (e instanceof ValidationError)
+            securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.messageType]: msg.t.slice(0, 32), [ATTR.reason]: e.message.slice(0, 80) });
+          else if (e instanceof RuleError && /^server\.too-many-ai-matches/.test(e.msg?.key ?? ''))
+            securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId ?? '', [ATTR.limit]: 'ai_matches' });
           failSpan(span, e, isUserError(e));
           if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message, ...((e as RuleError).msg ? { msg: (e as RuleError).msg } : {}) });
           else {
             metrics().errors.add(1, { [ATTR_ERROR_TYPE]: e?.name ?? 'Error' });
-            log('ERROR', 'Unhandled error handling message', {
-              [ATTR.messageType]: String(msg.t).slice(0, 32),
-              [ATTR_EXCEPTION_TYPE]: e?.name ?? 'Error',
-              [ATTR_EXCEPTION_MESSAGE]: String(e?.message ?? e),
-              [ATTR_EXCEPTION_STACKTRACE]: String(e?.stack ?? ''),
-              ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}),
-              ...(msg && typeof msg.matchId === 'string' ? { [ATTR.matchId]: msg.matchId.slice(0, 64) } : {}),
-            }, EVT.matchError);
+            log(
+              'ERROR',
+              'Unhandled error handling message',
+              {
+                [ATTR.messageType]: String(msg.t).slice(0, 32),
+                [ATTR_EXCEPTION_TYPE]: e?.name ?? 'Error',
+                [ATTR_EXCEPTION_MESSAGE]: String(e?.message ?? e),
+                [ATTR_EXCEPTION_STACKTRACE]: String(e?.stack ?? ''),
+                ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}),
+                ...(msg && typeof msg.matchId === 'string' ? { [ATTR.matchId]: msg.matchId.slice(0, 64) } : {}),
+              },
+              EVT.matchError,
+            );
             reply(errorMsg(m('server.something-went-wrong')));
           }
         } finally {
@@ -573,7 +601,13 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     });
     ws.on('close', (code) => {
       const reason = closeCategory(code);
-      event(EVT.connectionClosed, { 'websocket.close.code': code, 'wizwar.close.reason': reason, 'wizwar.connection.duration': Math.round((performance.now() - openedAt) / 1000), 'wizwar.authenticated': !!guestId, ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}) });
+      event(EVT.connectionClosed, {
+        'websocket.close.code': code,
+        'wizwar.close.reason': reason,
+        'wizwar.connection.duration': Math.round((performance.now() - openedAt) / 1000),
+        'wizwar.authenticated': !!guestId,
+        ...(guestId ? { 'wizwar.guest.hash': guestHash(guestId) } : {}),
+      });
       metrics().connectionCloses.add(1, { 'wizwar.close.reason': reason });
       const n = (connectionsByIp.get(ip) ?? 1) - 1;
       if (n <= 0) connectionsByIp.delete(ip);

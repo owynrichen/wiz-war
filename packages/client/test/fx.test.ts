@@ -3,7 +3,14 @@ import { CARD_DEFS, newGame, viewFor, type GameEvent } from '@wizwar/engine';
 import { fxFor } from '../src/Board3D';
 
 const view = () => {
-  const s = newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+  const s = newGame({
+    seed: 1,
+    side: 'A',
+    players: [
+      { id: 'p0', name: 'A' },
+      { id: 'p1', name: 'B' },
+    ],
+  });
   return viewFor(s, 'p0');
 };
 const cast = (defId: string, target: unknown): GameEvent => ({ seq: 1, turn: 1, type: 'cast', playerId: 'p0', text: '', data: { defId, target } });
@@ -15,8 +22,18 @@ describe('3D spell effects', () => {
     const v = view();
     expect(fxFor(v, cast('elemental-fireball', { kind: 'wizard', playerId: 'p1' }), next)[0]).toMatchObject({ kind: 'fireball' }); // the painted fireball (wiz-war-txh.1); the old bolt plays only without its assets
     // the painted projectiles (wiz-war-txh.2)
-    for (const [card, effect] of [['elemental-waterbolt', 'waterbolt'], ['elemental-lightning-bolt', 'lightning-bolt'], ['elemental-fire-darts', 'fire-darts'], ['cantrip-zot', 'zot'], ['mentalism-mental-force', 'mental-force'], ['alchemy-acid-bath', 'acid-bath']])
-      expect(fxFor(v, cast(card, { kind: 'wizard', playerId: 'p1' }), next)).toMatchObject([{ kind: 'projectile', effect }, { kind: 'spell', effect: 'cast' }]);
+    for (const [card, effect] of [
+      ['elemental-waterbolt', 'waterbolt'],
+      ['elemental-lightning-bolt', 'lightning-bolt'],
+      ['elemental-fire-darts', 'fire-darts'],
+      ['cantrip-zot', 'zot'],
+      ['mentalism-mental-force', 'mental-force'],
+      ['alchemy-acid-bath', 'acid-bath'],
+    ])
+      expect(fxFor(v, cast(card, { kind: 'wizard', playerId: 'p1' }), next)).toMatchObject([
+        { kind: 'projectile', effect },
+        { kind: 'spell', effect: 'cast' },
+      ]);
     expect(fxFor(v, cast('mentalism-psychic-storm', { kind: 'none' }), next)[1]).toMatchObject({ kind: 'spell', effect: 'psychic-storm' });
   });
   it('erupts walls of earth and smashed walls at their edge; floods and fogs sweep the board', () => {
@@ -55,7 +72,10 @@ describe('feedback effects (wiz-war-txh.7)', () => {
   });
   it('teleports implode at the start and burst at the destination', () => {
     const fx = fxFor(view(), ev('move', { teleport: true, from: { x: 1, y: 1 }, to: { x: 5, y: 6 } }), next);
-    expect(fx).toMatchObject([{ style: 'implode', at: [1.5, 0.45, 1.5] }, { style: 'burst', at: [5.5, 0.45, 6.5] }]);
+    expect(fx).toMatchObject([
+      { style: 'implode', at: [1.5, 0.45, 1.5] },
+      { style: 'burst', at: [5.5, 0.45, 6.5] },
+    ]);
   });
   it('colours transforms, item use and other spells by school, including Alchemy and Cantrip', () => {
     const v = view();

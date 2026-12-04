@@ -37,8 +37,7 @@ describe('wizard looks on the server (spec 002, US1)', () => {
     const { m } = mgr();
     const g = m.resolveGuest(undefined, 'Ann');
     m.setLook(g.id, LOOK);
-    for (const bad of [{ ...LOOK, hat: 'crown' }, { ...LOOK, extra: 1 }, 'female', null, { body: 'male' }])
-      expect(() => m.setLook(g.id, bad)).toThrow(/appearance/i);
+    for (const bad of [{ ...LOOK, hat: 'crown' }, { ...LOOK, extra: 1 }, 'female', null, { body: 'male' }]) expect(() => m.setLook(g.id, bad)).toThrow(/appearance/i);
     expect(m.guests.get(g.id)!.look).toEqual(LOOK);
   });
 });

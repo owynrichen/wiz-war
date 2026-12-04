@@ -142,7 +142,24 @@ export class Sprites {
   private parts: Particle[] = [];
 
   /** `color` tints the sheet (multiplies it): the white sheets (splash, shockwave, spark) take any colour. */
-  add(sheet: Sheet, o: { at: THREE.Vector3; vel?: THREE.Vector3; gravity?: number; drag?: number; size: [number, number]; life: number; additive: boolean; span?: [number, number]; opacity?: number; spin?: number; delay?: number; fadeIn?: number; color?: string }) {
+  add(
+    sheet: Sheet,
+    o: {
+      at: THREE.Vector3;
+      vel?: THREE.Vector3;
+      gravity?: number;
+      drag?: number;
+      size: [number, number];
+      life: number;
+      additive: boolean;
+      span?: [number, number];
+      opacity?: number;
+      spin?: number;
+      delay?: number;
+      fadeIn?: number;
+      color?: string;
+    },
+  ) {
     const map = sheet.texture.clone(); // shares the image; only its offset differs
     map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     const mat = new THREE.SpriteMaterial({
@@ -166,7 +183,20 @@ export class Sprites {
     map.offset.set((span[0] % sheet.cols) / sheet.cols, 1 - (Math.floor(span[0] / sheet.cols) + 1) / sheet.rows);
     mat.opacity = o.fadeIn ? 0 : (o.opacity ?? 1);
     this.group.add(sprite);
-    this.parts.push({ sprite, sheet, pos: o.at.clone(), vel: o.vel?.clone() ?? new THREE.Vector3(), gravity: o.gravity ?? 0, drag: o.drag ?? 0, size: o.size, life: o.life, age: -(o.delay ?? 0), span: o.span ?? [0, sheet.frames - 1], opacity: o.opacity ?? 1, fadeIn: o.fadeIn ?? 0 });
+    this.parts.push({
+      sprite,
+      sheet,
+      pos: o.at.clone(),
+      vel: o.vel?.clone() ?? new THREE.Vector3(),
+      gravity: o.gravity ?? 0,
+      drag: o.drag ?? 0,
+      size: o.size,
+      life: o.life,
+      age: -(o.delay ?? 0),
+      span: o.span ?? [0, sheet.frames - 1],
+      opacity: o.opacity ?? 1,
+      fadeIn: o.fadeIn ?? 0,
+    });
   }
 
   update(dt: number) {
@@ -267,7 +297,11 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
   const low = fxQuality.low;
   const GLOW = low ? 0 : 0.7;
   const LIFT = new THREE.Vector3(0, 0.3, 0);
-  const at = (u: number) => a.clone().lerp(b, u).add(new THREE.Vector3(0, Math.sin(Math.PI * u) * Math.min(1.2, dist * 0.18), 0));
+  const at = (u: number) =>
+    a
+      .clone()
+      .lerp(b, u)
+      .add(new THREE.Vector3(0, Math.sin(Math.PI * u) * Math.min(1.2, dist * 0.18), 0));
 
   useEffect(() => moment('fireball', 'start'), []);
   useEffect(() => projectileSounds('fire', from, to, CHARGE * FX_SLOW, TRAVEL * FX_SLOW), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -321,7 +355,18 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
       sprites.add(fire, { at: c.clone().add(new THREE.Vector3(0.1, 0.1, 0)), size: [0.3, 1.1], life: 0.6, additive: true, span: [1, 14] });
       for (let k = 0; k < (low ? 2 : 4); k++)
         // the smoke rolls out of the burst as it peaks, and covers the dying flames
-        sprites.add(smoke, { at: c.clone().add(randomDir().multiplyScalar(0.15)), vel: new THREE.Vector3(rand(-0.2, 0.2), rand(0.35, 0.6), rand(-0.2, 0.2)), drag: 0.8, size: [0.6, 1.3], life: rand(1.2, 1.6), additive: false, span: [4, 14], opacity: 0.85, delay: rand(0.22, 0.32), fadeIn: 0.25 });
+        sprites.add(smoke, {
+          at: c.clone().add(randomDir().multiplyScalar(0.15)),
+          vel: new THREE.Vector3(rand(-0.2, 0.2), rand(0.35, 0.6), rand(-0.2, 0.2)),
+          drag: 0.8,
+          size: [0.6, 1.3],
+          life: rand(1.2, 1.6),
+          additive: false,
+          span: [4, 14],
+          opacity: 0.85,
+          delay: rand(0.22, 0.32),
+          fadeIn: 0.25,
+        });
       const sparks = glow();
       for (let k = 0; k < (low ? 10 : 26); k++) {
         const d = randomDir();
@@ -368,7 +413,26 @@ export function useFxGeometries(id: string): THREE.BufferGeometry[] {
 
 /** Starts loading the fire effects' assets, so the first fireball doesn't wait for them. */
 export function preloadFx() {
-  for (const id of ['fx-fire-burst', 'fx-smoke-puff', 'fx-splash', 'fx-water-stream', 'fx-lightning', 'fx-shockwave', 'fx-runes', 'fx-hex', 'fx-shatter', 'fx-vortex', 'fx-fog', 'fx-wave', 'fx-gravity', 'fx-glue', 'fx-wind', 'fx-door', 'fx-slash', 'fx-foam']) {
+  for (const id of [
+    'fx-fire-burst',
+    'fx-smoke-puff',
+    'fx-splash',
+    'fx-water-stream',
+    'fx-lightning',
+    'fx-shockwave',
+    'fx-runes',
+    'fx-hex',
+    'fx-shatter',
+    'fx-vortex',
+    'fx-fog',
+    'fx-wave',
+    'fx-gravity',
+    'fx-glue',
+    'fx-wind',
+    'fx-door',
+    'fx-slash',
+    'fx-foam',
+  ]) {
     const u = fxUrl(id);
     if (u) useLoader.preload(THREE.TextureLoader, u);
   }

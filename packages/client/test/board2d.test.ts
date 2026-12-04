@@ -27,7 +27,10 @@ describe('2D board camera (wiz-war-830.7.5.5.1)', () => {
 
   it('frames every point (the wizard and the targets), zooming out if it must', () => {
     const start = { cx: 300, cy: 300, span: 400 };
-    const pts = [{ x: 100, y: 100 }, { x: 1100, y: 900 }];
+    const pts = [
+      { x: 100, y: 100 },
+      { x: 1100, y: 900 },
+    ];
     const c = frameAll(start, pts, box, 0.6);
     for (const p of pts) {
       expect(Math.abs(p.x - c.cx)).toBeLessThanOrEqual(c.span / 2);

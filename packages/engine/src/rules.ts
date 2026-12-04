@@ -1,17 +1,4 @@
-import {
-  DELTA,
-  edgeBlocksLos,
-  edgeKeyOf,
-  edgeSquares,
-  getEdge,
-  hasLos,
-  isAdjacentSquare,
-  OPPOSITE,
-  onBoard,
-  posKey,
-  samePos,
-  step,
-} from './board.js';
+import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjacentSquare, OPPOSITE, onBoard, posKey, samePos, step } from './board.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
@@ -45,9 +32,7 @@ export function effectKey(e: Effect): string {
 
 /** Effects whose target is the given wizard. */
 export function effectsOn(s: GameState, pid: PlayerId, key?: string): Effect[] {
-  return s.effects.filter(
-    (e) => e.target.kind === 'wizard' && e.target.playerId === pid && (!key || effectKey(e) === key),
-  );
+  return s.effects.filter((e) => e.target.kind === 'wizard' && e.target.playerId === pid && (!key || effectKey(e) === key));
 }
 
 export function globalEffect(s: GameState, key: string): Effect | undefined {
@@ -84,9 +69,7 @@ export function handCount(s: GameState, p: PlayerState): number {
 
 export function victoryPoints(s: GameState, p: PlayerState): number {
   const home = s.board.homes[p.id];
-  const stolen = s.treasures.filter(
-    (t) => t.ownerId !== p.id && !t.carriedBy && t.pos && samePos(t.pos, home),
-  ).length;
+  const stolen = s.treasures.filter((t) => t.ownerId !== p.id && !t.carriedBy && t.pos && samePos(t.pos, home)).length;
   return (s.options?.treasureHunters ? 0 : p.killVP) + stolen;
 }
 
@@ -96,9 +79,7 @@ export function checkDeadlyTreasures(s: GameState) {
   for (const p of s.players) {
     if (!p.alive) continue;
     const mine = s.treasures.filter((t) => t.ownerId === p.id);
-    const lost = mine.filter(
-      (t) => !t.carriedBy && t.pos && Object.entries(s.board.homes).some(([pid, h]) => pid !== p.id && samePos(h, t.pos!)),
-    );
+    const lost = mine.filter((t) => !t.carriedBy && t.pos && Object.entries(s.board.homes).some(([pid, h]) => pid !== p.id && samePos(h, t.pos!)));
     if (mine.length && lost.length === mine.length) {
       log(s, 'death', m('log.deadlyTreasures', { name: p.name }), p.id);
       killWizard(s, p.id, null);
@@ -126,12 +107,7 @@ export function isHome(s: GameState, pos: Pos): boolean {
 }
 
 export function squareEmpty(s: GameState, pos: Pos): boolean {
-  return (
-    onBoard(s.board, pos) &&
-    objectsAt(s, pos).filter((o) => o.kind !== 'trap').length === 0 &&
-    treasuresAt(s, pos).length === 0 &&
-    wizardsAt(s, pos).length === 0
-  );
+  return onBoard(s.board, pos) && objectsAt(s, pos).filter((o) => o.kind !== 'trap').length === 0 && treasuresAt(s, pos).length === 0 && wizardsAt(s, pos).length === 0;
 }
 
 /** Square valid for a Creation (empty, not a home base). */
@@ -184,10 +160,12 @@ export function canSeeEdge(s: GameState, from: Pos, key: string): boolean {
   return sides.some((p) => {
     if (samePos(p, from)) return true;
     if (globalEffect(s, 'fog') && !isAdjacentSquare(s.board, from, p)) return false;
-    return hasLos(s.board, from, p, {
-      squareBlocks: (q) => squareBlocksLos(s, q) && !samePos(q, p),
-      edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== key,
-    }) && !crossesEdge(from, p, key);
+    return (
+      hasLos(s.board, from, p, {
+        squareBlocks: (q) => squareBlocksLos(s, q) && !samePos(q, p),
+        edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== key,
+      }) && !crossesEdge(from, p, key)
+    );
   });
 }
 
@@ -292,7 +270,8 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
   // a wizard walking through a closed door opens it as they pass (the client animates it from this data)
   for (const k of chk.edges!) {
     const e = getEdge(s.board, k);
-    if (e?.kind === 'door' && !e.heldBy && !e.sealed && !opts.ignoreWalls && form(s, p) !== 'mist-body') log(s, 'door', m('log.passesDoor', { name: p.name }), p.id, { key: k, action: 'pass', from, to: { ...chk.to } });
+    if (e?.kind === 'door' && !e.heldBy && !e.sealed && !opts.ignoreWalls && form(s, p) !== 'mist-body')
+      log(s, 'door', m('log.passesDoor', { name: p.name }), p.id, { key: k, action: 'pass', from, to: { ...chk.to } });
   }
   // relock doors that were passed
   const unlocked: string[] = s.turn.flags.unlocked ?? [];
@@ -491,10 +470,11 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   }
   if (info.element === 'fire') destroyMagicStones(s, p);
   if (info.element === 'water') {
-    for (const c of [...p.items]) if (keyOfCard(s, c) === 'fire-cloak') {
-      log(s, 'item', m('log.fireCloakOut', { name: p.name }), pid);
-      loseItemToDiscard(s, p, c);
-    }
+    for (const c of [...p.items])
+      if (keyOfCard(s, c) === 'fire-cloak') {
+        log(s, 'item', m('log.fireCloakOut', { name: p.name }), pid);
+        loseItemToDiscard(s, p, c);
+      }
   }
   // Fire Cloak retaliation
   if (info.sourceId && info.sourceId !== pid && info.element !== 'water') {
@@ -707,11 +687,7 @@ export function removeObject(s: GameState, objectId: string) {
 // Effects
 // ---------------------------------------------------------------------------
 
-export function createEffect(
-  s: GameState,
-  frame: Frame,
-  opts: { target?: Target; tokens?: number | null; maintained?: boolean; data?: Record<string, any> } = {},
-): Effect {
+export function createEffect(s: GameState, frame: Frame, opts: { target?: Target; tokens?: number | null; maintained?: boolean; data?: Record<string, any> } = {}): Effect {
   const def = cardDef(s, frame.cardId);
   if (s.options?.permanentCreations && def.traits.includes('Creation')) opts = { ...opts, tokens: null, maintained: false };
   const tokens = opts.tokens !== undefined ? opts.tokens : def.duration === 'temporary' ? Math.max(0, frame.energy - frame.durationReduction) : null;
@@ -731,17 +707,7 @@ export function createEffect(
   return e;
 }
 
-export type EndReason =
-  | 'expired'
-  | 'ended by caster'
-  | 'dispelled'
-  | 'destroyed'
-  | 'replaced'
-  | 'caster died'
-  | 'target died'
-  | 'washed away'
-  | 'to make room'
-  | 'spent';
+export type EndReason = 'expired' | 'ended by caster' | 'dispelled' | 'destroyed' | 'replaced' | 'caster died' | 'target died' | 'washed away' | 'to make room' | 'spent';
 
 export function endEffect(s: GameState, effectId: string, reason?: EndReason) {
   const e = s.effects.find((x) => x.id === effectId);
@@ -764,13 +730,21 @@ export function endEffect(s: GameState, effectId: string, reason?: EndReason) {
   for (const p of s.players) if (p.transformation === effectId) p.transformation = null;
   s.discard.push(e.cardId);
   const caster = s.players.find((p) => p.id === e.casterId)?.name ?? '?';
-  log(s, 'end', reason ? m('log.effectEndsReason', { name: caster, card: card(s.cards[e.cardId].defId), reason: reason.replace(/ /g, '-') }) : m('log.effectEnds', { name: caster, card: card(s.cards[e.cardId].defId) }), e.casterId, {
-    effectId: e.id,
-    cardId: e.cardId,
-    defId: e.defId,
-    reason: reason ?? null,
-    targetId: e.target.kind === 'wizard' ? e.target.playerId : null,
-  });
+  log(
+    s,
+    'end',
+    reason
+      ? m('log.effectEndsReason', { name: caster, card: card(s.cards[e.cardId].defId), reason: reason.replace(/ /g, '-') })
+      : m('log.effectEnds', { name: caster, card: card(s.cards[e.cardId].defId) }),
+    e.casterId,
+    {
+      effectId: e.id,
+      cardId: e.cardId,
+      defId: e.defId,
+      reason: reason ?? null,
+      targetId: e.target.kind === 'wizard' ? e.target.playerId : null,
+    },
+  );
   // end spells affecting this spell
   for (const x of [...s.effects]) if (x.target.kind === 'effect' && x.target.effectId === effectId) endEffect(s, x.id, reason);
 }

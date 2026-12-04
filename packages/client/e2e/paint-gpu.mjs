@@ -12,7 +12,10 @@ const PROFILES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   desktop2x: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
 };
-const browser = await chromium.launch({ headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] });
+const browser = await chromium.launch({
+  headless: false,
+  args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'],
+});
 for (const name of (process.env.PROFILES ?? 'phone,desktop').split(',')) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
@@ -21,7 +24,10 @@ for (const name of (process.env.PROFILES ?? 'phone,desktop').split(',')) {
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
   await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');
   await page.waitForFunction(() => window.__wizwar3d?.cam && window.__wizwarPaint, null, { timeout: 90000 });
-  await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+  await page
+    .locator('.board3d-setup')
+    .waitFor({ state: 'detached', timeout: 60000 })
+    .catch(() => {});
   await page.waitForTimeout(8000);
   await pressCamera(page, 'Angled');
   await page.waitForTimeout(3000);

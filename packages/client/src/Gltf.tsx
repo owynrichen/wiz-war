@@ -15,7 +15,31 @@ const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-
  * stage: damage taken - shows nodes "crack-1".."crack-n", hides "whole-n" from n on, dims "wall-energy";
  * ghost: see-through, with this opacity;
  * standIn: the stand-in that was showing while this loaded: it fades out as the model fades in (wiz-war-8ew.34). */
-export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stage, ghost, dial, standIn }: { url: string; clip: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number; standIn?: ReactNode }) {
+export default function Gltf({
+  url,
+  clip,
+  tint,
+  glow,
+  parts,
+  swing,
+  sealed,
+  stage,
+  ghost,
+  dial,
+  standIn,
+}: {
+  url: string;
+  clip: Clip;
+  tint?: string;
+  glow?: string | [string, string];
+  parts?: string[];
+  swing?: number;
+  sealed?: boolean;
+  stage?: number;
+  ghost?: number;
+  dial?: number;
+  standIn?: ReactNode;
+}) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
   const { scene, animations } = useGLTF(url, false, true);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
@@ -113,7 +137,10 @@ export default function Gltf({ url, clip, tint, glow, parts, swing, sealed, stag
   });
   const { actions, ref } = useAnimations(animations, object);
   // the held prop (wizard kit), whose clip variants (<clip>@<prop>) win over the plain clip
-  const prop = partsKey.split('|').find((p) => p.startsWith('prop-'))?.slice('prop-'.length);
+  const prop = partsKey
+    .split('|')
+    .find((p) => p.startsWith('prop-'))
+    ?.slice('prop-'.length);
   useEffect(() => {
     const name = resolveClip(Object.keys(actions), clip);
     const action = (prop && actions[`${name}@${prop}`]) || actions[name];

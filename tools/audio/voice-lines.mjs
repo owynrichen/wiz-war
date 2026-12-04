@@ -10,9 +10,13 @@ export const VISEMES = ['rest', 'A', 'E', 'O', 'MBP'];
 export function formatIcu(msg, params, locale = 'en') {
   const rules = new Intl.PluralRules(locale);
   let out = '';
-  for (let i = 0; i < msg.length; ) {
-    if (msg[i] !== '{') { out += msg[i++]; continue; }
-    let depth = 0, j = i;
+  for (let i = 0; i < msg.length;) {
+    if (msg[i] !== '{') {
+      out += msg[i++];
+      continue;
+    }
+    let depth = 0,
+      j = i;
     for (; j < msg.length; j++) {
       if (msg[j] === '{') depth++;
       else if (msg[j] === '}' && --depth === 0) break;
@@ -20,9 +24,15 @@ export function formatIcu(msg, params, locale = 'en') {
     const body = msg.slice(i + 1, j);
     i = j + 1;
     const m = body.match(/^\s*(\w+)\s*(?:,\s*plural\s*,([\s\S]*))?$/);
-    if (!m) { out += `{${body}}`; continue; }
+    if (!m) {
+      out += `{${body}}`;
+      continue;
+    }
     const v = params[m[1]];
-    if (!m[2]) { out += v ?? `{${m[1]}}`; continue; }
+    if (!m[2]) {
+      out += v ?? `{${m[1]}}`;
+      continue;
+    }
     const forms = {};
     for (const f of m[2].matchAll(/(=\d+|\w+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) forms[f[1]] = f[2];
     const n = Number(v);
@@ -46,7 +56,11 @@ export function spokenText(text, cardNames) {
   const names = [...new Set(cardNames)].filter((n) => IN_NAME.test(n)).sort((a, b) => b.length - a.length);
   let out = text;
   for (const name of names) {
-    const said = name.replace(/[!?.,:;\u00a1\u00bf]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    const said = name
+      .replace(/[!?.,:;\u00a1\u00bf]/g, '')
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     const ends = /[!?]$/.test(name);
     out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}'-])${escapeRe(name)}(?![\\p{L}\\p{N}])`, 'gu'), (_m, at, all) => {
       // a name ending in ! or ? that also ends the sentence keeps a plain full stop
@@ -66,13 +80,14 @@ export function tutorialLines(tutorials, strings, cards = {}) {
   const cardNames = Object.values(cards);
   const seen = new Map();
   const walk = (node, params, tutorial) => {
-    if (Array.isArray(node)) { for (const n of node) walk(n, params, tutorial); return; }
+    if (Array.isArray(node)) {
+      for (const n of node) walk(n, params, tutorial);
+      return;
+    }
     if (!node || typeof node !== 'object') return;
     const p = node.say && node.params && typeof node.params === 'object' ? node.params : params;
     if (typeof node.say === 'string' && strings[node.say] !== undefined) {
-      const resolved = Object.fromEntries(
-        Object.entries(p ?? {}).map(([k, v]) => [k, strings[`tutorial.name.${v}`] ?? cards[v] ?? v]),
-      );
+      const resolved = Object.fromEntries(Object.entries(p ?? {}).map(([k, v]) => [k, strings[`tutorial.name.${v}`] ?? cards[v] ?? v]));
       const text = formatIcu(strings[node.say], resolved).replace(/\s+/g, ' ').trim();
       const spoken = spokenText(text, cardNames);
       // the cache key is the spoken text: a change to what is said regenerates the line
@@ -90,7 +105,12 @@ const LETTER = { a: 'A', e: 'E', i: 'E', y: 'E', o: 'O', u: 'O', w: 'O', m: 'MBP
 
 /** Rough grapheme-to-viseme classes for one word: vowels and lip closures, consonants folded into neighbours. */
 export function wordVisemes(word) {
-  const w = word.toLowerCase().replace(/[^a-z]/g, '').replace(/ee|ea|ie/g, 'i').replace(/oo|ou|ow/g, 'o').replace(/ph/g, 'f');
+  const w = word
+    .toLowerCase()
+    .replace(/[^a-z]/g, '')
+    .replace(/ee|ea|ie/g, 'i')
+    .replace(/oo|ou|ow/g, 'o')
+    .replace(/ph/g, 'f');
   const seq = [];
   for (const ch of w) {
     const v = LETTER[ch];
@@ -105,7 +125,10 @@ export function visemesFromWords(words, duration, { pause = 0.15 } = {}) {
   const push = (t, v) => {
     const last = keys[keys.length - 1];
     if (last.v === v) return;
-    if (t - last.t < 0.04 && keys.length > 1) { last.v = v; return; }
+    if (t - last.t < 0.04 && keys.length > 1) {
+      last.v = v;
+      return;
+    }
     keys.push({ t: Math.max(last.t, round(t)), v });
   };
   words.forEach((w, i) => {
@@ -144,7 +167,8 @@ export function visemesFromEnvelope(samples, sampleRate, { fps = 30, minHold = 0
 
 /** First and last sample above `threshold` (linear), padded, as [startSeconds, endSeconds]. */
 export function speechBounds(samples, sampleRate, { threshold = 10 ** (-45 / 20), padStart = 0.05, padEnd = 0.15 } = {}) {
-  let a = 0, b = samples.length - 1;
+  let a = 0,
+    b = samples.length - 1;
   while (a < samples.length && Math.abs(samples[a]) < threshold) a++;
   while (b > a && Math.abs(samples[b]) < threshold) b--;
   if (a >= samples.length) return [0, samples.length / sampleRate];

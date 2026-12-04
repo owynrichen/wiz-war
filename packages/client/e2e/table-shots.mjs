@@ -45,7 +45,14 @@ for (const opt of OPTIONS) {
 const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
 const img = (p) => `data:image/png;base64,${readFileSync(p).toString('base64')}`;
 const renders = OPTIONS.map((o) => `${out}/wood-${o}-render.png`);
-const have = (p) => { try { readFileSync(p); return true; } catch { return false; } };
+const have = (p) => {
+  try {
+    readFileSync(p);
+    return true;
+  } catch {
+    return false;
+  }
+};
 await page.setContent(`<body style="margin:0;background:#222;color:#eee;font:16px sans-serif">
 <table style="border-spacing:6px"><tr><th></th>${[...(renders.some(have) ? ['render'] : []), ...VIEWS].map((v) => `<th>${v}</th>`).join('')}</tr>
 ${OPTIONS.map((o, i) => `<tr><th>${o}</th>${have(renders[i]) ? `<td><img style="width:360px" src="${img(renders[i])}"></td>` : ''}${VIEWS.map((v) => `<td><img style="width:400px" src="${img(shots.find((s) => s.opt === o && s.v === v).path)}"></td>`).join('')}</tr>`).join('')}

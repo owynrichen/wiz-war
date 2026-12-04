@@ -33,7 +33,15 @@ describe('art manifest', () => {
   });
 
   it('treats a token drawn from a model as that model (wiz-war-8ew.31)', () => {
-    const model: ArtEntry = { id: 'door', kind: 'model', image: null, model: 'assets/models/door.glb', source: 'original', status: 'approved', approval: { by: 'Art lead', date: '2026-11-22', checklist: 'v1' } };
+    const model: ArtEntry = {
+      id: 'door',
+      kind: 'model',
+      image: null,
+      model: 'assets/models/door.glb',
+      source: 'original',
+      status: 'approved',
+      approval: { by: 'Art lead', date: '2026-11-22', checklist: 'v1' },
+    };
     const token: ArtEntry = { id: 'sealed-door', kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null, from: 'door' };
     const m: ArtManifest = { version: 1, entries: [model, token] };
     expect(sourceArt(token, m)).toBe(model);
@@ -45,7 +53,12 @@ describe('art manifest', () => {
     const tokens = ART_MANIFEST.entries.filter((e) => e.kind === 'token');
     expect(tokens.filter((e) => e.from).map((e) => e.id)).toEqual(expect.arrayContaining(['wizard', 'sealed-door', 'created-wall', 'destroyed-wall']));
     for (const t of tokens.filter((e) => e.from)) expect(artFor('model', t.from!), t.id).toBeDefined();
-    expect(tokens.filter((e) => !e.from).map((e) => e.id).sort()).toEqual(['card-back', 'crack', 'dust-cloud', 'energy-token', 'stun', 'wall-of-fire']);
+    expect(
+      tokens
+        .filter((e) => !e.from)
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual(['card-back', 'crack', 'dust-cloud', 'energy-token', 'stun', 'wall-of-fire']);
   });
 
   it('tags art URLs with their content hash, so updated files bypass caches', () => {

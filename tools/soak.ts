@@ -40,7 +40,13 @@ for (let seed = start; seed < start + games; seed++) {
   } catch (e: any) {
     failures++;
     console.log(`seed ${seed}: ERROR ${e?.stack ?? e}`);
-    if (s) console.log(s.log.slice(-8).map((l) => '   ' + l.text).join('\n'));
+    if (s)
+      console.log(
+        s.log
+          .slice(-8)
+          .map((l) => '   ' + l.text)
+          .join('\n'),
+      );
   }
 }
 const pct = (a: number[], p: number) => a.sort((x, y) => x - y)[Math.floor(a.length * p)]?.toFixed(2);

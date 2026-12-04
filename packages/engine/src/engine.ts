@@ -37,16 +37,7 @@ import {
   checkDeadlyTreasures,
 } from './rules.js';
 import { activePlayer, cardDef, cardName, log, newId, player } from './state.js';
-import {
-  castRestricted,
-  ctxFor,
-  frameIsLos,
-  frameLabel,
-  frameTargets,
-  targetLabel,
-  targetPos,
-  variantKey,
-} from './targeting.js';
+import { castRestricted, ctxFor, frameIsLos, frameLabel, frameTargets, targetLabel, targetPos, variantKey } from './targeting.js';
 import type { Action, ActionEnvelope, Dir, Edge, Frame, GameState, Modifier, PlayerId, PlayerState, Pos, Target } from './types.js';
 
 /** A move the rules don't allow: `message` in English, `msg` for showing in the player's language. */
@@ -159,7 +150,13 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
   let info;
   try {
     info = modifierInfo(s, p, mods);
-    validateEnergyCards(s, p, input.energyCardIds ?? [], [input.cardId, ...mods.map((m) => m.cardId)], mods.some((m) => keyOfCard(s, m.cardId) === 'add'));
+    validateEnergyCards(
+      s,
+      p,
+      input.energyCardIds ?? [],
+      [input.cardId, ...mods.map((m) => m.cardId)],
+      mods.some((m) => keyOfCard(s, m.cardId) === 'add'),
+    );
   } catch {
     return [];
   }
@@ -206,7 +203,7 @@ export interface CounterOption {
 
 export function counterOptions(s: GameState, pid: PlayerId, frame: Frame, energyCardIds: string[] = []): CounterOption[] {
   const p = player(s, pid);
-  if (!p.alive || frame.casterId === pid && frame.kind !== 'card') return [];
+  if (!p.alive || (frame.casterId === pid && frame.kind !== 'card')) return [];
   const out: CounterOption[] = [];
   const energy = spellEnergy(s, p, energyCardIds);
   for (const c of p.hand) {
@@ -455,9 +452,7 @@ export function startTurn(s: GameState) {
     log(s, 'stun', m('log.stunned', { name: p.name }), p.id);
   }
   // tacks adjacent at start of turn may be collected
-  s.turn.flags.tacksEligible = s.objects
-    .filter((o) => o.kind === 'tacks' && isAdjacentSquare(s.board, p.pos, o.pos))
-    .map((o) => o.id);
+  s.turn.flags.tacksEligible = s.objects.filter((o) => o.kind === 'tacks' && isAdjacentSquare(s.board, p.pos, o.pos)).map((o) => o.id);
   // 2. Move and cast
   s.turn.phase = 'moveCast';
   s.turn.baseSpeed = baseSpeed(s, p);
@@ -565,13 +560,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
 // ---------------------------------------------------------------------------
 
 export function punchTargets(s: GameState, p: PlayerState, stretch = false): PlayerState[] {
-  return s.players.filter(
-    (o) =>
-      o.alive &&
-      o.id !== p.id &&
-      form(s, o) !== 'mist-body' &&
-      (stretch ? canSee(s, p.pos, o.pos) : isAdjacentSquare(s.board, p.pos, o.pos) && canSee(s, p.pos, o.pos)),
-  );
+  return s.players.filter((o) => o.alive && o.id !== p.id && form(s, o) !== 'mist-body' && (stretch ? canSee(s, p.pos, o.pos) : isAdjacentSquare(s.board, p.pos, o.pos) && canSee(s, p.pos, o.pos)));
 }
 
 export function resolvePunch(s: GameState, f: Frame) {
@@ -900,7 +889,18 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (impl.area) f.mods.area = true;
       removeFromHand(p, [a.cardId, ...energyIds, ...f.modifierCardIds]);
       if (f.isAttack) markAttack(s, p);
-      log(s, 'cast', m('log.casts', { name: p.name, card: card(def.id), energy: energyIds.length ? m('log.castEnergy', { n: energy }) : '', target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.castAt', { target: targetLabel(s, v.target) }) : '' }), p.id, { cardId: a.cardId, defId: def.id, target: v.target, energy });
+      log(
+        s,
+        'cast',
+        m('log.casts', {
+          name: p.name,
+          card: card(def.id),
+          energy: energyIds.length ? m('log.castEnergy', { n: energy }) : '',
+          target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.castAt', { target: targetLabel(s, v.target) }) : '',
+        }),
+        p.id,
+        { cardId: a.cardId, defId: def.id, target: v.target, energy },
+      );
       pushFrame(s, f);
       // choices made as the spell is cast are settled before the response window opens
       impl.onCast?.(s, f);
@@ -927,7 +927,13 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       f.isAttack = impl.useIsAttack ? impl.useIsAttack(f) : false;
       removeFromHand(p, energyIds);
       if (f.isAttack) markAttack(s, p);
-      log(s, 'use', m('log.uses', { name: p.name, card: card(def.id), target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.useOn', { target: targetLabel(s, v.target) }) : '' }), p.id, { defId: def.id, target: v.target });
+      log(
+        s,
+        'use',
+        m('log.uses', { name: p.name, card: card(def.id), target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.useOn', { target: targetLabel(s, v.target) }) : '' }),
+        p.id,
+        { defId: def.id, target: v.target },
+      );
       pushFrame(s, f);
       s.turn.flags.acted = true;
       break;

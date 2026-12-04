@@ -38,7 +38,15 @@ async function api(path, init) {
 async function check() {
   const s = await (await api('/system_stats')).json();
   const q = await (await api('/queue')).json();
-  const gpus = s.devices.map((d) => `${d.name.replace(/^cuda:\d+\s*/, '').split(' : ')[0].trim()} (${(d.vram_total / 2 ** 30).toFixed(0)} GB)`).join(', ');
+  const gpus = s.devices
+    .map(
+      (d) =>
+        `${d.name
+          .replace(/^cuda:\d+\s*/, '')
+          .split(' : ')[0]
+          .trim()} (${(d.vram_total / 2 ** 30).toFixed(0)} GB)`,
+    )
+    .join(', ');
   console.log(`✓ ComfyUI ${s.system.comfyui_version} at ${url}: ${gpus}; queue ${q.queue_running.length} running, ${q.queue_pending.length} pending`);
   for (const [key, w] of Object.entries(cfg.workflows)) {
     const wf = JSON.parse(readFileSync(join(root, w.file), 'utf8'));
@@ -71,7 +79,9 @@ async function runOnce(w, wf, image, prompt, seed, out, name) {
     const h = (await (await api(`/history/${id}`)).json())[id];
     if (!h) continue;
     if (h.status?.status_str === 'error') throw new Error(`run failed: ${JSON.stringify(h.status.messages?.find((m) => m[0] === 'execution_error')?.[1] ?? h.status).slice(0, 800)}`);
-    const imgs = Object.values(h.outputs ?? {}).flatMap((o) => o.images ?? []).filter((i) => i.type === 'output');
+    const imgs = Object.values(h.outputs ?? {})
+      .flatMap((o) => o.images ?? [])
+      .filter((i) => i.type === 'output');
     if (!h.status?.completed || !imgs.length) continue;
     const saved = [];
     for (const [k, i] of imgs.entries()) {

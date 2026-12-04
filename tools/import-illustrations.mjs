@@ -20,7 +20,12 @@ const to = join(root, 'assets/cards/illustrations');
 mkdirSync(to, { recursive: true });
 const manifestFile = join(root, 'data/art/manifest.json');
 const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
-const slug = (k) => k.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+const slug = (k) =>
+  k
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 const results = readdirSync(from);
 
 let imported = 0;

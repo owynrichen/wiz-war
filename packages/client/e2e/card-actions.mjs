@@ -49,7 +49,10 @@ async function startMatch(s) {
   }
   await create.locator('button[type=submit]').click();
   await page.locator('.seats').waitFor({ timeout: 20000 });
-  await page.locator('button.primary').last().evaluate((e) => e.click());
+  await page
+    .locator('button.primary')
+    .last()
+    .evaluate((e) => e.click());
   await page.locator('svg.board').waitFor({ timeout: 30000 });
   return { ctx, page };
 }
@@ -120,7 +123,10 @@ for (const s of SIZES) {
       const unusable = page.locator('.hand .card:not(.usable)').first();
       if (await unusable.count()) {
         await unusable.click({ timeout: 5000 });
-        const reason = await page.locator('.card-inspect .card-inspect-reason').isVisible().catch(() => false);
+        const reason = await page
+          .locator('.card-inspect .card-inspect-reason')
+          .isVisible()
+          .catch(() => false);
         if (!reason) errors.push(`${s.name}: no reason shown for a card that can't be played`);
         if (await page.locator('.card-inspect .card-action').count()) errors.push(`${s.name}: actions shown for a card that can't be played`);
         await page.keyboard.press('Escape');

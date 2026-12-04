@@ -16,7 +16,14 @@ const ON_SQUARE: SpellEffect[] = ['dust-cloud', 'glue', 'vines', 'thorns', 'ston
 
 /** The board the sample plays on, with no log yet. */
 export function sampleView(): GameView {
-  const s = newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+  const s = newGame({
+    seed: 1,
+    side: 'A',
+    players: [
+      { id: 'p0', name: 'A' },
+      { id: 'p1', name: 'B' },
+    ],
+  });
   s.players[0].pos = { ...CASTER };
   s.players[1].pos = { ...TARGET };
   const v = viewFor(s, 'p0');
@@ -38,7 +45,12 @@ export function sampleEvent(effect: string, seq: number): GameEvent | null {
   if (spell === 'mark') return { ...base, type: 'cast', data: { defId: defFor('adrenaline'), target: foe } };
   const defId = defFor(SPELL_EFFECTS.find((e) => e.id === spell)!.cards[0]);
   if (!defId) return null;
-  if (ITEM_EFFECTS.includes(spell)) return { ...base, type: 'use', data: { defId, target: spell === 'tacks' ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y } } : spell === 'gem-pulse' || spell === 'null-powder' ? { kind: 'none' } : foe } };
+  if (ITEM_EFFECTS.includes(spell))
+    return {
+      ...base,
+      type: 'use',
+      data: { defId, target: spell === 'tacks' ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y } } : spell === 'gem-pulse' || spell === 'null-powder' ? { kind: 'none' } : foe },
+    };
   if (spell === 'solvent') return { ...base, type: 'use', data: { defId, target: { kind: 'edge', key: `v:${TARGET.x - 1},${TARGET.y}` } } };
   if (COUNTERS.includes(spell)) return { ...base, type: 'counter', data: { defId, target: { kind: 'spell', frameId: 'sample' }, against: 'p1' } };
   const target: Target = ON_EDGE.includes(spell)

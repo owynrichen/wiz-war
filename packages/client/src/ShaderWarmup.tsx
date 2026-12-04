@@ -40,8 +40,7 @@ function uploadTextures(gl: THREE.WebGLRenderer, root: THREE.Object3D, done: () 
   const texs = new Set<THREE.Texture>();
   root.traverse((o) => {
     const m = (o as THREE.Mesh).material;
-    for (const mat of Array.isArray(m) ? m : m ? [m] : [])
-      for (const v of Object.values(mat)) if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) texs.add(v);
+    for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) texs.add(v);
   });
   const list = [...texs];
   const next = () => {
@@ -99,11 +98,9 @@ export function ShaderWarmup({ ready, models, onSettled }: { ready: boolean; mod
   if (!go || settled) return null;
   return (
     <Suspense fallback={null}>
-      {urls
-        .slice(0, count)
-        .map((u, i) => (
-          <WarmModel key={u} url={u} done={() => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)))} />
-        ))}
+      {urls.slice(0, count).map((u, i) => (
+        <WarmModel key={u} url={u} done={() => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)))} />
+      ))}
     </Suspense>
   );
 }

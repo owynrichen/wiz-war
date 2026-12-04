@@ -61,5 +61,7 @@ for (const [locale, guides] of Object.entries(voice.lines)) {
   }
 }
 if (total > TOTAL) bad(`audio total ${(total / KB).toFixed(0)} KB is over the ${TOTAL / KB} KB budget`);
-console.log(`${failed ? '✗' : '✓'} audio: ${Object.keys(sounds.sheets).length} sheets, ${Object.keys(sounds.music).length} tracks, ${voiced} voice lines, ${(total / KB).toFixed(1)} KB of ${TOTAL / KB} KB`);
+console.log(
+  `${failed ? '✗' : '✓'} audio: ${Object.keys(sounds.sheets).length} sheets, ${Object.keys(sounds.music).length} tracks, ${voiced} voice lines, ${(total / KB).toFixed(1)} KB of ${TOTAL / KB} KB`,
+);
 if (failed) process.exit(1);

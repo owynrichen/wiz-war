@@ -22,7 +22,10 @@ export function validateCard(c: Partial<CardData> & Record<string, unknown>): st
   need(Array.isArray(c.types) && c.types.length > 0 && c.types.every((t) => isIn(CARD_TYPES, t)) && c.types.includes(c.type as never), 'types must list the card type icons, including its type');
   const energy = c.type === 'energy';
   need(energy ? c.range === null : isIn(RANGES, c.range), energy ? 'energy cards have no range' : `range must be one of ${RANGES.join(', ')}`);
-  need(Array.isArray(c.ranges) && c.ranges.every((r) => isIn(RANGES, r)) && (energy ? c.ranges.length === 0 : c.ranges.includes(c.range as never)), 'ranges must list the range icons, including its range');
+  need(
+    Array.isArray(c.ranges) && c.ranges.every((r) => isIn(RANGES, r)) && (energy ? c.ranges.length === 0 : c.ranges.includes(c.range as never)),
+    'ranges must list the range icons, including its range',
+  );
   need(energy ? c.duration === null : isIn(DURATIONS, c.duration), energy ? 'energy cards have no duration' : `duration must be one of ${DURATIONS.join(', ')}`);
   need(Array.isArray(c.traits) && c.traits.every((t) => isIn(TRAITS, t)), `traits must be from ${TRAITS.join(', ')}`);
   need(c.energyValue === null || (Number.isInteger(c.energyValue) && (c.energyValue as number) > 0), 'energyValue is a positive whole number or null');

@@ -32,7 +32,26 @@ for (const [id, seed] of picks) {
 // icons and seals: the model finds the painted shape (glows and smoke included) and drops the parchment; the base
 // shape fills in anything painted that the model missed
 const icons = jobs.filter((j) => j.id !== 'back-card');
-execFileSync('uv', ['run', '-q', '-p', '3.12', '--no-build', '--with', 'rembg[cpu]', '--with', 'pillow', '--with', 'numpy', 'python', join(root, 'tools/cutout.py'), ...icons.flatMap((j) => [j.src, join(share, 'review/icons/masks', `${j.id}.png`), join(tmp, `${j.id}.png`)])], { stdio: 'inherit' });
+execFileSync(
+  'uv',
+  [
+    'run',
+    '-q',
+    '-p',
+    '3.12',
+    '--no-build',
+    '--with',
+    'rembg[cpu]',
+    '--with',
+    'pillow',
+    '--with',
+    'numpy',
+    'python',
+    join(root, 'tools/cutout.py'),
+    ...icons.flatMap((j) => [j.src, join(share, 'review/icons/masks', `${j.id}.png`), join(tmp, `${j.id}.png`)]),
+  ],
+  { stdio: 'inherit' },
+);
 let n = 0;
 for (const { id, src } of jobs) {
   if (data.icons[id]?.kind === 'token') {
@@ -52,7 +71,26 @@ for (const { id, src } of jobs) {
   // the card back fills its card: cut to the card's rounded shape
   const mask = join(share, 'review/icons/masks', `${id}.png`);
   const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', src], { encoding: 'utf8' }).split(' ').map(Number);
-  execFileSync('magick', [src, '(', mask, '-alpha', 'extract', '-resize', `${w}x${h}!`, ')', '-alpha', 'off', '-compose', 'copy_opacity', '-composite', '-resize', '768x768>', '-quality', '88', join(out, `${id}.webp`)]);
+  execFileSync('magick', [
+    src,
+    '(',
+    mask,
+    '-alpha',
+    'extract',
+    '-resize',
+    `${w}x${h}!`,
+    ')',
+    '-alpha',
+    'off',
+    '-compose',
+    'copy_opacity',
+    '-composite',
+    '-resize',
+    '768x768>',
+    '-quality',
+    '88',
+    join(out, `${id}.webp`),
+  ]);
   n++;
 }
 const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));

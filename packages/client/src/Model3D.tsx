@@ -53,7 +53,31 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 }
 
 /** A modeled piece, or its procedural stand-in until a model is available. */
-export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, sealed, stage, ghost, dial }: { id: string; fallback: ReactNode; clip?: Clip; tint?: string; glow?: string | [string, string]; parts?: string[]; swing?: number; sealed?: boolean; stage?: number; ghost?: number; dial?: number }) {
+export function Model({
+  id,
+  fallback,
+  clip = 'idle',
+  tint,
+  glow,
+  parts,
+  swing,
+  sealed,
+  stage,
+  ghost,
+  dial,
+}: {
+  id: string;
+  fallback: ReactNode;
+  clip?: Clip;
+  tint?: string;
+  glow?: string | [string, string];
+  parts?: string[];
+  swing?: number;
+  sealed?: boolean;
+  stage?: number;
+  ghost?: number;
+  dial?: number;
+}) {
   const url = modelUrl(id);
   // the stand-in shows while the model loads; when the model arrives it fades in over the stand-in
   const [waited] = useState(() => !!url && !loadedModels.has(url));
@@ -63,7 +87,20 @@ export function Model({ id, fallback, clip = 'idle', tint, glow, parts, swing, s
       <Suspense fallback={fallback}>
         {/* keyed by model: switching models (a wizard transforming) must start a fresh animation player, or
             the old model's cached clips and bone bindings play on the new skeleton and distort it */}
-        <Gltf key={url} url={url} clip={clip} tint={tint} glow={glow} parts={parts} swing={swing} sealed={sealed} stage={stage} ghost={ghost} dial={dial} standIn={waited && !loadedModels.has(url) ? fallback : undefined} />
+        <Gltf
+          key={url}
+          url={url}
+          clip={clip}
+          tint={tint}
+          glow={glow}
+          parts={parts}
+          swing={swing}
+          sealed={sealed}
+          stage={stage}
+          ghost={ghost}
+          dial={dial}
+          standIn={waited && !loadedModels.has(url) ? fallback : undefined}
+        />
       </Suspense>
     </ModelBoundary>
   );
@@ -86,7 +123,9 @@ export function ModelInstances({ id, items, fallback, node }: { id: string; item
  * tutorial guide), so pieces show their
  * model rather than a stand-in when they first appear. */
 export function preloadModels(ids?: string[]): void {
-  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-') && e.id !== 'guide' && e.id !== 'guide-moon').map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
+  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-') && e.id !== 'guide' && e.id !== 'guide-moon').map((e) => e.id))
+    .map(modelUrl)
+    .filter((u): u is string => !!u && !loadedModels.has(u));
   if (!urls.length) return;
   void import('./Gltf').then((m) => urls.forEach((u) => m.preloadModel(u)));
 }

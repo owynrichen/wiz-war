@@ -36,12 +36,7 @@ await new Promise<void>((done) => {
     if (times.length >= samples || m.view.winner) return done();
     const acts = m.actions as { kind: string; action: any }[];
     if (!acts.length) return;
-    const pick =
-      acts.find((a) => a.kind === 'move') ??
-      acts.find((a) => a.kind === 'pass') ??
-      acts.find((a) => a.kind === 'endPhase') ??
-      acts.find((a) => a.kind === 'draw') ??
-      acts[0];
+    const pick = acts.find((a) => a.kind === 'move') ?? acts.find((a) => a.kind === 'pass') ?? acts.find((a) => a.kind === 'endPhase') ?? acts.find((a) => a.kind === 'draw') ?? acts[0];
     act(pick.action);
   });
 });

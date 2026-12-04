@@ -7,16 +7,28 @@ import { pressCamera } from './cameraPanel.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3161';
 const out = process.env.OUT ?? './sharp-shots';
-const COLS = [['off', 'off', 'current'], ['hybrid', 'hybrid', 'current'], ['depth', 'hybrid', 'depth'], ['hold', 'hybrid', 'hold'], ['full', 'hybrid', 'full']];
+const COLS = [
+  ['off', 'off', 'current'],
+  ['hybrid', 'hybrid', 'current'],
+  ['depth', 'hybrid', 'depth'],
+  ['hold', 'hybrid', 'hold'],
+  ['full', 'hybrid', 'full'],
+];
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] });
+const browser = await chromium.launch({
+  headless: false,
+  args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'],
+});
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(`${base}/?view=3d&debug3d&quality=high`);
 await page.getByLabel('Players').selectOption('4');
 await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
 await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');
 await page.waitForFunction(() => window.__wizwar3d?.cam && window.__wizwarPaint, null, { timeout: 90000 });
-await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+await page
+  .locator('.board3d-setup')
+  .waitFor({ state: 'detached', timeout: 60000 })
+  .catch(() => {});
 await page.waitForTimeout(10000);
 const canvas = page.locator('.board3d canvas');
 const zoom = (k) =>

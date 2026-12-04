@@ -102,7 +102,13 @@ for (const lang of langs) {
   let turns = 0;
   const t0 = Date.now();
   while (turns < maxTurns && Date.now() - t0 < 6 * 60_000) {
-    if (await page.locator('.endgame').isVisible().catch(() => false)) break;
+    if (
+      await page
+        .locator('.endgame')
+        .isVisible()
+        .catch(() => false)
+    )
+      break;
     const prompt = page.locator('.prompt');
     if (await prompt.isVisible().catch(() => false)) {
       await look(`prompt ${turns}`);
@@ -128,13 +134,19 @@ for (const lang of langs) {
         await page.keyboard.press('Escape');
         const menu = page.locator('.ui-floating[data-panel=menu] .ui-edgetab');
         await menu.evaluate((e) => e.click());
-        await page.locator('.view-toggle button').nth(1).evaluate((e) => e.click());
+        await page
+          .locator('.view-toggle button')
+          .nth(1)
+          .evaluate((e) => e.click());
         await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
         await page.waitForTimeout(3000);
         await look('3D board');
         await page.keyboard.press('Escape');
         if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.evaluate((e) => e.click());
-        await page.locator('.view-toggle button').nth(0).evaluate((e) => e.click());
+        await page
+          .locator('.view-toggle button')
+          .nth(0)
+          .evaluate((e) => e.click());
         await page.locator('svg.board').waitFor();
         await menu.evaluate((e) => e.click());
       }
@@ -147,7 +159,12 @@ for (const lang of langs) {
   }
   await look('game log');
 
-  if (await page.locator('.endgame').isVisible().catch(() => false)) {
+  if (
+    await page
+      .locator('.endgame')
+      .isVisible()
+      .catch(() => false)
+  ) {
     await look('end of game');
     await page.locator('.endgame button').first().click();
     await page.locator('main.replay').waitFor({ timeout: 30000 });

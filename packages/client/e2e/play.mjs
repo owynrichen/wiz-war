@@ -35,7 +35,7 @@ let casts = 0;
 let moves = 0;
 let turns = 0;
 let rng = 12345;
-const rand = () => ((rng = (rng * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const rand = () => (rng = (rng * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
 
 async function visible(locator) {
   return (await locator.count()) > 0 && (await locator.first().isVisible());
@@ -47,21 +47,44 @@ while (Date.now() - start < limitMs) {
   const prompt = page.locator('.prompt');
   if (await visible(prompt)) {
     // the prompt can close between the check and the read
-    const title = (await prompt.locator('h3').textContent({ timeout: 2000 }).catch(() => '')) ?? '';
+    const title =
+      (await prompt
+        .locator('h3')
+        .textContent({ timeout: 2000 })
+        .catch(() => '')) ?? '';
     if (title.startsWith('Respond')) {
       // prompts can close on their own (timers, other players), so in-game clicks never fail the run
       const counters = prompt.locator('.options .menu-item');
       const confirmCounter = prompt.locator('.respond-confirm');
       if (await visible(confirmCounter)) await confirmCounter.click({ timeout: 5000 }).catch(() => {});
-      else if ((await counters.count()) && rand() < 0.7) await counters.first().click({ timeout: 5000 }).catch(() => {});
-      else await prompt.getByRole('button', { name: /^Pass/ }).click({ timeout: 5000 }).catch(() => {});
+      else if ((await counters.count()) && rand() < 0.7)
+        await counters
+          .first()
+          .click({ timeout: 5000 })
+          .catch(() => {});
+      else
+        await prompt
+          .getByRole('button', { name: /^Pass/ })
+          .click({ timeout: 5000 })
+          .catch(() => {});
     } else if (title.startsWith('Discard')) {
       const need = Number(title.match(/\d+/)[0]);
-      for (let i = 0; i < need; i++) await prompt.locator('.card').nth(i).click({ timeout: 5000 }).catch(() => {});
-      await prompt.getByRole('button', { name: /^Discard/ }).click({ timeout: 5000 }).catch(() => {});
+      for (let i = 0; i < need; i++)
+        await prompt
+          .locator('.card')
+          .nth(i)
+          .click({ timeout: 5000 })
+          .catch(() => {});
+      await prompt
+        .getByRole('button', { name: /^Discard/ })
+        .click({ timeout: 5000 })
+        .catch(() => {});
     } else {
       const opts = prompt.locator('.options > *');
-      await opts.first().click({ timeout: 5000 }).catch(() => {});
+      await opts
+        .first()
+        .click({ timeout: 5000 })
+        .catch(() => {});
       const confirm = prompt.getByRole('button', { name: /^Confirm/ });
       if (await visible(confirm)) await confirm.click({ timeout: 5000 }).catch(() => {});
     }
@@ -74,7 +97,16 @@ while (Date.now() - start < limitMs) {
     const usable = page.locator('.hand .card.usable');
     if ((await usable.count()) && rand() < 0.6) {
       // the hand can change under us (an opponent's spell, the turn ending): skip and look again
-      if (!(await usable.nth(Math.floor(rand() * (await usable.count()))).click({ timeout: 5000 }).then(() => true, () => false))) continue;
+      if (
+        !(await usable
+          .nth(Math.floor(rand() * (await usable.count())))
+          .click({ timeout: 5000 })
+          .then(
+            () => true,
+            () => false,
+          ))
+      )
+        continue;
       await page.waitForTimeout(100);
       // the selected card's actions (wiz-war-830.7.5.6.1.1): "Choose a target" folds it into the turn panel's chip
       const chooseTarget = page.locator('.card-inspect .card-target');
@@ -83,15 +115,35 @@ while (Date.now() - start < limitMs) {
       const targets = !targeted ? page.locator('.no-targets') : view === '3d' ? page.locator('.side .options details .menu-item') : page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl');
       const opts = page.locator('.card-inspect .card-action');
       // open the targeted list (a summary click would close it again if it is already open)
-      if (view === '3d') await page.locator('.side .options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true))).catch(() => {});
+      if (view === '3d')
+        await page
+          .locator('.side .options details')
+          .evaluateAll((ds) => ds.forEach((d) => (d.open = true)))
+          .catch(() => {});
       if (await targets.count()) {
         // the selection can end under us (the turn ending, an opponent's spell): skip and look again
-        if (!(await targets.nth(Math.floor(rand() * (await targets.count()))).click({ force: true, timeout: 5000 }).then(() => true, () => false))) continue;
+        if (
+          !(await targets
+            .nth(Math.floor(rand() * (await targets.count())))
+            .click({ force: true, timeout: 5000 })
+            .then(
+              () => true,
+              () => false,
+            ))
+        )
+          continue;
         const menu = page.locator('.menu .menu-item');
-        if (await visible(menu)) await menu.first().click({ timeout: 5000 }).catch(() => {});
+        if (await visible(menu))
+          await menu
+            .first()
+            .click({ timeout: 5000 })
+            .catch(() => {});
         casts++;
       } else if (await opts.count()) {
-        await opts.first().click({ timeout: 5000 }).catch(() => {});
+        await opts
+          .first()
+          .click({ timeout: 5000 })
+          .catch(() => {});
         casts++;
       } else await page.keyboard.press('Escape');
       await page.waitForTimeout(250);
@@ -118,7 +170,10 @@ while (Date.now() - start < limitMs) {
   }
   const draw = page.locator('.discard-draw button.primary');
   if (await visible(draw)) {
-    await draw.first().click({ timeout: 5000 }).catch(() => {}); // the panel may close as the turn moves on
+    await draw
+      .first()
+      .click({ timeout: 5000 })
+      .catch(() => {}); // the panel may close as the turn moves on
     await page.waitForTimeout(150);
     continue;
   }
@@ -140,11 +195,20 @@ if (done) {
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.waitForTimeout(1200);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  const played = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
+  const played = await page
+    .locator('.side .panel .small')
+    .filter({ hasText: /^Step / })
+    .textContent();
   await page.locator('input[type=range]').fill(String(Math.floor(total / 2)));
-  const mid = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
+  const mid = await page
+    .locator('.side .panel .small')
+    .filter({ hasText: /^Step / })
+    .textContent();
   await page.getByRole('button', { name: 'Last step', exact: true }).click();
-  const end = await page.locator('.side .panel .small').filter({ hasText: /^Step / }).textContent();
+  const end = await page
+    .locator('.side .panel .small')
+    .filter({ hasText: /^Step / })
+    .textContent();
   if (out) await page.screenshot({ path: `${out}/e2e-replay.png` });
   const boards = view === '3d' ? 4 : await page.locator('svg.board image').count();
   replay = { total, played, mid, end, boards, format: rec.format };
@@ -153,11 +217,21 @@ if (done) {
 // one click on Back to lobby is enough (wiz-war-3e3.7)
 let lobbyOneClick = null;
 if (done) {
-  await page.getByRole('button', { name: 'Close', exact: true }).first().click({ timeout: 5000 }).catch(() => {});
+  await page
+    .getByRole('button', { name: 'Close', exact: true })
+    .first()
+    .click({ timeout: 5000 })
+    .catch(() => {});
   const back = page.getByRole('button', { name: 'Back to lobby' });
   if (await back.isVisible().catch(() => false)) {
     await back.click();
-    lobbyOneClick = await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+    lobbyOneClick = await page
+      .getByRole('button', { name: 'Create match' })
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      );
     if (!lobbyOneClick) errors.push('Back to lobby needed more than one click');
   }
 }

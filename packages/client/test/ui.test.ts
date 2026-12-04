@@ -78,7 +78,17 @@ describe('Tabs', () => {
   });
 
   it('marks up a tab list with one tab stop', () => {
-    const out = html(h(Tabs, { label: 'Hand', selected: 'b', onSelect: () => {}, items: [{ id: 'a', label: 'A', content: 'one' }, { id: 'b', label: 'B', content: 'two' }] }));
+    const out = html(
+      h(Tabs, {
+        label: 'Hand',
+        selected: 'b',
+        onSelect: () => {},
+        items: [
+          { id: 'a', label: 'A', content: 'one' },
+          { id: 'b', label: 'B', content: 'two' },
+        ],
+      }),
+    );
     expect(out).toContain('role="tablist" aria-label="Hand"');
     expect(out.match(/role="tab"/g)).toHaveLength(2);
     expect(out.match(/tabindex="0"/g)).toHaveLength(2); // the selected tab and the panel

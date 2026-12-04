@@ -8,9 +8,24 @@ import { SPELL_SECS } from '../src/SpellFx';
 import { LIBRARY_ID, SCHOOL_FX, SPELL_EFFECTS, spellCues } from '../src/spellFxData';
 import en from '../../../data/locales/en.library.json';
 
-const game = () => newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] });
+const game = () =>
+  newGame({
+    seed: 1,
+    side: 'A',
+    players: [
+      { id: 'p0', name: 'A' },
+      { id: 'p1', name: 'B' },
+    ],
+  });
 const view = () => viewFor(game(), 'p0');
-const ev = (type: string, defId: string, target: Target = { kind: 'none' }, extra: Record<string, unknown> = {}): GameEvent => ({ seq: 1, turn: 1, type, playerId: 'p0', text: '', data: { defId, target, ...extra } });
+const ev = (type: string, defId: string, target: Target = { kind: 'none' }, extra: Record<string, unknown> = {}): GameEvent => ({
+  seq: 1,
+  turn: 1,
+  type,
+  playerId: 'p0',
+  text: '',
+  data: { defId, target, ...extra },
+});
 let n = 0;
 const next = () => ++n;
 const spells = (fx: { kind: string; effect?: string }[]) => fx.filter((f) => f.kind === 'spell').map((f) => f.effect);
@@ -19,7 +34,10 @@ describe('casting and countering effects (wiz-war-txh.6)', () => {
   it('puts a rune circle in the school colour under every caster, and marks targets of plain spells', () => {
     const v = view();
     const fx = fxFor(v, ev('cast', 'mutation-adrenaline', { kind: 'wizard', playerId: 'p1' }), next);
-    expect(fx).toMatchObject([{ kind: 'spell', effect: 'cast', color: SCHOOL_FX.Mutation }, { kind: 'spell', effect: 'mark' }]);
+    expect(fx).toMatchObject([
+      { kind: 'spell', effect: 'cast', color: SCHOOL_FX.Mutation },
+      { kind: 'spell', effect: 'mark' },
+    ]);
     // the circle stands at the caster, the marker at the target
     const p0 = v.players[0].pos;
     expect((fx[0] as { at: number[] }).at).toEqual([p0.x + 0.5, 0.45, p0.y + 0.5]);
@@ -43,7 +61,7 @@ describe('casting and countering effects (wiz-war-txh.6)', () => {
     expect(spells(fxFor(v, ev('cast', 'cantrip-dispel', { kind: 'effect', effectId: 'gone' }), next))).toEqual(['cast', 'dispel']);
     expect(spells(fxFor(v, ev('cast', 'alchemy-add'), next))).toEqual(['cast', 'add']);
   });
-  it('plays a counter aimed at a spell at that spell\'s caster', () => {
+  it("plays a counter aimed at a spell at that spell's caster", () => {
     const v = view();
     const p1 = v.players[1].pos;
     expect(fxFor(v, ev('counter', 'cantrip-dispel', { kind: 'spell', frameId: 'f1' } as Target, { against: 'p1' }), next)[1]).toMatchObject({ effect: 'dispel', at: [p1.x + 0.5, 0.45, p1.y + 0.5] });
@@ -75,7 +93,9 @@ describe('area, cloud, aura and wall effects (wiz-war-txh.3, .4, .5)', () => {
     expect(spells(fxFor(v, ev('cast', 'alchemy-stone-dead', foe), next))).toEqual(['cast', 'stone-dead']);
     // items: their own effect instead of the plain pulse, and the rock's lob instead of the plain throw
     expect(fxFor(v, { seq: 3, turn: 1, type: 'use', playerId: 'p0', text: '', data: { defId: 'cantrip-large-rock', target: foe } }, next)).toMatchObject([{ kind: 'spell', effect: 'rock-throw' }]);
-    expect(fxFor(v, { seq: 3, turn: 1, type: 'use', playerId: 'p0', text: '', data: { defId: 'alchemy-lifestone', target: { kind: 'none' } } }, next)).toMatchObject([{ kind: 'spell', effect: 'gem-pulse', color: '#3ddc84' }]);
+    expect(fxFor(v, { seq: 3, turn: 1, type: 'use', playerId: 'p0', text: '', data: { defId: 'alchemy-lifestone', target: { kind: 'none' } } }, next)).toMatchObject([
+      { kind: 'spell', effect: 'gem-pulse', color: '#3ddc84' },
+    ]);
   });
   it('launches Globe of Pain at its target as a projectile', () => {
     const v = view();

@@ -79,7 +79,14 @@ export function VoicePreview({ lineKey, locale, guide }: { lineKey: string; loca
   const ref = credits?.reference;
   return (
     <div className="library-voice">
-      <div className="library-stage library-voice-stage" role="img" aria-label={t('library.voice.stageLabel', { name: guideName(guide) })} ref={stage} data-viseme="rest" data-talking={talking ? '' : undefined}>
+      <div
+        className="library-stage library-voice-stage"
+        role="img"
+        aria-label={t('library.voice.stageLabel', { name: guideName(guide) })}
+        ref={stage}
+        data-viseme="rest"
+        data-talking={talking ? '' : undefined}
+      >
         {webglAvailable() ? (
           <Suspense fallback={<div className="muted">{t('library.loading3d')}</div>}>
             <GuideWizard clip={talking && !reduced ? 'talk' : 'idle'} mouth={mouth} still={reduced} />
@@ -90,9 +97,7 @@ export function VoicePreview({ lineKey, locale, guide }: { lineKey: string; loca
       </div>
       <p ref={bubble} className="library-voice-bubble" lang={locale === 'pseudo' || locale === 'pseudo-rtl' ? undefined : locale}>
         {words.map((w, i) => (
-          <span key={i}>
-            {w}{' '}
-          </span>
+          <span key={i}>{w} </span>
         ))}
       </p>
       {entry ? (

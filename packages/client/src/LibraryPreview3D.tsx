@@ -55,7 +55,27 @@ const BOARD = {
 } as never;
 const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
 
-function Piece({ piece, model, clip, started, color, parts, portal = 'purple', cracks = 0, chest = TREASURE_STYLES[0] }: { piece: string; model?: string; clip: Clip; started: number; color: string; parts?: string[]; portal?: string; cracks?: number; chest?: string }) {
+function Piece({
+  piece,
+  model,
+  clip,
+  started,
+  color,
+  parts,
+  portal = 'purple',
+  cracks = 0,
+  chest = TREASURE_STYLES[0],
+}: {
+  piece: string;
+  model?: string;
+  clip: Clip;
+  started: number;
+  color: string;
+  parts?: string[];
+  portal?: string;
+  cracks?: number;
+  chest?: string;
+}) {
   const tint = colorHex(color);
   const standIn = (() => {
     if (piece === 'wizard' || piece.startsWith('form-'))
@@ -81,8 +101,7 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
     }
     if (piece === 'trap-booby-trap') return <TrapStandIn mine real />;
     if (piece === 'dust-cloud') return <DustCloud />;
-    if (piece in WALL_CRACKS)
-      return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece], maxCracks: 5 }]} board={BOARD} />;
+    if (piece in WALL_CRACKS) return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece], maxCracks: 5 }]} board={BOARD} />;
     if (piece === 'created-wall') return <CreatedWall horizontal color={tint} cracks={cracks} />;
     if (piece === 'column') return <Columns points={[[0, 0]]} />;
     if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
@@ -105,10 +124,21 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
         </mesh>
       );
       // resting on a face, as it lands after a roll
-      return modelUrl('die') ? <group position={[0, 0.06, 0]}><Model id="die" fallback={tetra} /></group> : tetra;
+      return modelUrl('die') ? (
+        <group position={[0, 0.06, 0]}>
+          <Model id="die" fallback={tetra} />
+        </group>
+      ) : (
+        tetra
+      );
     }
     if (piece === 'wall-of-fire') return <FlameSheet length={1.1} horizontal />;
-    if (piece === 'stun') return <group position={[0, -0.6, 0]}><StunStars /></group>;
+    if (piece === 'stun')
+      return (
+        <group position={[0, -0.6, 0]}>
+          <StunStars />
+        </group>
+      );
     if (piece === 'table')
       return (
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -121,7 +151,22 @@ function Piece({ piece, model, clip, started, color, parts, portal = 'purple', c
   // printed walls pick their own damage model and sector glows
   // pieces whose game component drives the model (damage stages, instancing, a door's hinge and seal, a
   // portal's colour)
-  if (model && (piece in WALL_CRACKS || piece === 'door' || piece === 'column' || piece === 'portal' || piece === 'created-wall' || piece === 'rubble' || piece === 'treasure' || piece === 'trap' || piece === 'life-dial' || piece === 'die' || piece.startsWith('prop-') || piece.startsWith('artifact-'))) return standIn;
+  if (
+    model &&
+    (piece in WALL_CRACKS ||
+      piece === 'door' ||
+      piece === 'column' ||
+      piece === 'portal' ||
+      piece === 'created-wall' ||
+      piece === 'rubble' ||
+      piece === 'treasure' ||
+      piece === 'trap' ||
+      piece === 'life-dial' ||
+      piece === 'die' ||
+      piece.startsWith('prop-') ||
+      piece.startsWith('artifact-'))
+  )
+    return standIn;
   if (model && ITEM_GLOW[model])
     return (
       <>
@@ -147,8 +192,23 @@ function sampleFx(effect: string, id: number): Fx[] {
   if (spell) {
     const color = colorOf(spell, 'Conjuring');
     const at: [number, number, number] = TWO_POINT.includes(spell) ? from : ON_EDGE.includes(spell) ? [0, 0.05, 0] : spell === 'rotate-sector' ? [0, 0.05, 0] : [0, 0.45, 0];
-    const fx: Fx = { id, kind: 'spell', effect: spell, color, at, ...(TWO_POINT.includes(spell) ? { to } : {}), ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}), ...(AREA.includes(spell) ? { scale: 0.45 } : {}), ...(spell === 'rotate-sector' ? { size: 2 } : {}) };
-    const rocks: Fx[] = effect === 'erupt-earth' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.05, 0], color: '#7a5a3a' }] : effect === 'erupt-debris' ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }] : [];
+    const fx: Fx = {
+      id,
+      kind: 'spell',
+      effect: spell,
+      color,
+      at,
+      ...(TWO_POINT.includes(spell) ? { to } : {}),
+      ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}),
+      ...(AREA.includes(spell) ? { scale: 0.45 } : {}),
+      ...(spell === 'rotate-sector' ? { size: 2 } : {}),
+    };
+    const rocks: Fx[] =
+      effect === 'erupt-earth'
+        ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.05, 0], color: '#7a5a3a' }]
+        : effect === 'erupt-debris'
+          ? [{ id: id * 10 + 1, kind: 'erupt', at: [0, 0.2, 0], color: '#5d5f66' }]
+          : [];
     return [fx, ...rocks];
   }
   switch (effect) {
@@ -167,25 +227,40 @@ function sampleFx(effect: string, id: number): Fx[] {
     case 'acid-bath':
       return [{ id, kind: 'bolt', from, to, color: '#9cff5a', size: 0.08 }];
     case 'damage':
-      return [{ id: id * 10 + 1, kind: 'burst', at: [0, 0.45, 0], color: HIT, style: 'sparks' }, { id, kind: 'number', at: [0, 0.9, 0], text: '−3' }];
+      return [
+        { id: id * 10 + 1, kind: 'burst', at: [0, 0.45, 0], color: HIT, style: 'sparks' },
+        { id, kind: 'number', at: [0, 0.9, 0], text: '−3' },
+      ];
     case 'death':
       return [{ id, kind: 'burst', at: [0, 0.3, 0], color: SOUL, style: 'wisp' }];
     case 'heal':
-      return [{ id, kind: 'burst', at: [0, 0.2, 0], color: HEAL, style: 'sparkles' }, { id: id * 10 + 1, kind: 'number', at: [0, 0.9, 0], text: '+2', color: HEAL }];
+      return [
+        { id, kind: 'burst', at: [0, 0.2, 0], color: HEAL, style: 'sparkles' },
+        { id: id * 10 + 1, kind: 'number', at: [0, 0.9, 0], text: '+2', color: HEAL },
+      ];
     case 'stun':
       return [{ id, kind: 'burst', at: [0, 0.45, 0], color: STUN, style: 'stars' }];
     case 'deflect':
       return [{ id, kind: 'burst', at: [0, 0.45, 0], color: DEFLECT, style: 'deflect' }];
     case 'teleport':
-      return [{ id, kind: 'burst', at: from, color: TELEPORT, style: 'implode' }, { id: id * 10 + 1, kind: 'burst', at: to, color: TELEPORT, style: 'burst', delay: 0.45 }];
+      return [
+        { id, kind: 'burst', at: from, color: TELEPORT, style: 'implode' },
+        { id: id * 10 + 1, kind: 'burst', at: to, color: TELEPORT, style: 'burst', delay: 0.45 },
+      ];
     case 'transform':
       return [{ id, kind: 'burst', at: [0, 0.45, 0], color: '#7cd67c', style: 'morph' }];
     case 'item-use':
       return [{ id, kind: 'burst', at: [0, 0.45, 0], color: '#3ddc84', style: 'pulse' }];
     case 'throw':
-      return [{ id, kind: 'bolt', from, to, color: '#a1887f', size: 0.08 }, { id: id * 10 + 1, kind: 'burst', at: to, color: HIT, style: 'sparks', delay: 0.5 }];
+      return [
+        { id, kind: 'bolt', from, to, color: '#a1887f', size: 0.08 },
+        { id: id * 10 + 1, kind: 'burst', at: to, color: HIT, style: 'sparks', delay: 0.5 },
+      ];
     case 'trap-sprung':
-      return [{ id, kind: 'burst', at: [0, 0.2, 0], color: TRAP, style: 'burst' }, { id: id * 10 + 1, kind: 'burst', at: [0, 0.1, 0], color: '#8a8580', style: 'smoke', delay: 0.15 }];
+      return [
+        { id, kind: 'burst', at: [0, 0.2, 0], color: TRAP, style: 'burst' },
+        { id: id * 10 + 1, kind: 'burst', at: [0, 0.1, 0], color: '#8a8580', style: 'smoke', delay: 0.15 },
+      ];
     default:
       return [];
   }
@@ -236,7 +311,8 @@ function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: 
   if (piece === 'treasure') return { extent: 0.6, tint: s.tint, glow: s.tint, parts: treasureParts(s.chest) };
   if (piece in WALL_CRACKS) return { extent: 1.2, glow: wallSideGlows(BOARD, { center: [0, 0, 0], horizontal: true }) };
   if (piece === 'created-wall') return { extent: 1.2, tint: s.tint, glow: s.tint, stage: s.cracks };
-  if (piece === 'door') return { extent: 1.2, tilt: UPRIGHT_TILT, swing: doorSwing(s.clip === 'open-door' || s.clip === 'hold-door', s.clip === 'hold-door' ? 'back' : 'front'), sealed: s.clip === 'cast' };
+  if (piece === 'door')
+    return { extent: 1.2, tilt: UPRIGHT_TILT, swing: doorSwing(s.clip === 'open-door' || s.clip === 'hold-door', s.clip === 'hold-door' ? 'back' : 'front'), sealed: s.clip === 'cast' };
   if (piece === 'portal') return { extent: 1.2, tilt: UPRIGHT_TILT, glow: portalColor(s.portal) };
   if (piece === 'rubble') return { extent: 1.2 };
   if (piece === 'column') return { extent: 0.4 };
@@ -258,9 +334,7 @@ function TopDownPreview({ model, spec }: { model: string; spec: TopDownSpec }) {
         <div className="library-2d-square" style={{ width: square, height: square }} />
         {src ? <img src={src} alt="" width={w} height={w} /> : <span className="small muted">{t('preview.rendering')}</span>}
       </div>
-      <figcaption className="small muted">
-        {t(spec.tilt ? 'preview.topDownTilt' : 'preview.topDown')}
-      </figcaption>
+      <figcaption className="small muted">{t(spec.tilt ? 'preview.topDownTilt' : 'preview.topDown')}</figcaption>
     </figure>
   );
 }
@@ -297,63 +371,78 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
   return (
     <div>
       <div className={effect && sampleEvent(effect, 1) ? 'library-fx-pair' : undefined}>
-      <figure className="library-fx-panel">
-      <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
-        <Canvas shadows camera={{ position: [1.6, 1.4, 2.2], fov: 40 }} dpr={[1, 1.5]} gl={{ alpha: true, premultipliedAlpha: true }} onCreated={() => { if (effect) { setFxs(sampleFx(effect, 1)); setOn2d(true); } }}>
-          {/* opaque backdrop: additive effect sprites leave dark boxes on a see-through canvas (their alpha isn't
+        <figure className="library-fx-panel">
+          <div className="library-stage" role="img" aria-label={isPiece && preview.clips ? t('preview.ariaClip', { name, clip: t(`clip.${clip}`) }) : t('preview.aria', { name })}>
+            <Canvas
+              shadows
+              camera={{ position: [1.6, 1.4, 2.2], fov: 40 }}
+              dpr={[1, 1.5]}
+              gl={{ alpha: true, premultipliedAlpha: true }}
+              onCreated={() => {
+                if (effect) {
+                  setFxs(sampleFx(effect, 1));
+                  setOn2d(true);
+                }
+              }}
+            >
+              {/* opaque backdrop: additive effect sprites leave dark boxes on a see-through canvas (their alpha isn't
               premultiplied for it); the canvas itself keeps alpha, which the paint passes carry through */}
-          <color attach="background" args={['#15100c']} />
-          <Lighting cx={0} cz={0} shadows />
-          {paintLoaded && !lowQuality && (
-            <Suspense fallback={null}>
-              <PaintPass mode={paint} half />
-            </Suspense>
-          )}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, -0.001, 0]}>
-            <circleGeometry args={[1.6, 48]} />
-            <meshStandardMaterial color="#2a2b30" roughness={0.95} />
-          </mesh>
-          {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} chest={chest} />}
-          {effect && <Lasting effect={effect} />}
-          <group scale={(effect && STAGE_SCALE[effect]) || 1}>
-          {fxs.map((f) => (
-            <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
-          ))}
-          </group>
-          <OrbitControls target={[0, 0.35, 0]} autoRotate={!reducedMotion && !effect} autoRotateSpeed={1.2} minDistance={1.2} maxDistance={6} />
-          <CameraShake />
-          <FxFlash />
-        </Canvas>
+              <color attach="background" args={['#15100c']} />
+              <Lighting cx={0} cz={0} shadows />
+              {paintLoaded && !lowQuality && (
+                <Suspense fallback={null}>
+                  <PaintPass mode={paint} half />
+                </Suspense>
+              )}
+              <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, -0.001, 0]}>
+                <circleGeometry args={[1.6, 48]} />
+                <meshStandardMaterial color="#2a2b30" roughness={0.95} />
+              </mesh>
+              {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} chest={chest} />}
+              {effect && <Lasting effect={effect} />}
+              <group scale={(effect && STAGE_SCALE[effect]) || 1}>
+                {fxs.map((f) => (
+                  <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />
+                ))}
+              </group>
+              <OrbitControls target={[0, 0.35, 0]} autoRotate={!reducedMotion && !effect} autoRotateSpeed={1.2} minDistance={1.2} maxDistance={6} />
+              <CameraShake />
+              <FxFlash />
+            </Canvas>
+          </div>
+          {effect && sampleEvent(effect, 1) && <figcaption className="small muted">{t('library.preview.3d')}</figcaption>}
+        </figure>
+        {!lowQuality && (
+          <div className="row library-paint" role="group" aria-label={t('preview.paintLook')}>
+            {PAINT_MODES.map((m) => (
+              <button key={m} className={`chip ${paintLook === m ? 'on' : ''}`} aria-pressed={paintLook === m} onClick={() => (setPaintLook(m), m !== 'off' && setPaintLoaded(true))}>
+                {t(`preview.paint.${m}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        {effect && <Effect2D effect={effect} shot={on2d ? shot : 0} />}
       </div>
-      {effect && sampleEvent(effect, 1) && <figcaption className="small muted">{t('library.preview.3d')}</figcaption>}
-      </figure>
-      {!lowQuality && (
-        <div className="row library-paint" role="group" aria-label={t('preview.paintLook')}>
-          {PAINT_MODES.map((m) => (
-            <button key={m} className={`chip ${paintLook === m ? 'on' : ''}`} aria-pressed={paintLook === m} onClick={() => (setPaintLook(m), m !== 'off' && setPaintLoaded(true))}>
-              {t(`preview.paint.${m}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {effect && <Effect2D effect={effect} shot={on2d ? shot : 0} />}
-      </div>
-      {isPiece && (
-        <p className="small muted">
-          {t(hasModel ? 'preview.model' : 'preview.standIn')}
-        </p>
-      )}
+      {isPiece && <p className="small muted">{t(hasModel ? 'preview.model' : 'preview.standIn')}</p>}
       {isPiece && hasModel && preview.model && spec2d && <TopDownPreview model={preview.model} spec={spec2d} />}
       {isPiece && !hasModel && spec2d && <p className="small muted">{t('preview.no2d')}</p>}
-      {isPiece && (preview.piece === 'wizard' || preview.piece.startsWith('form-') || preview.piece === 'treasure' || preview.piece === 'life-dial' || preview.piece === 'prop-marker' || preview.piece === 'created-wall' || preview.piece === 'trap' || preview.piece === 'trap-booby-trap') && (
-        <div className="row" role="group" aria-label={t('preview.playerColour')}>
-          {COLORS.map((c) => (
-            <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
-              {t(`colour.${c}`)}
-            </button>
-          ))}
-        </div>
-      )}
+      {isPiece &&
+        (preview.piece === 'wizard' ||
+          preview.piece.startsWith('form-') ||
+          preview.piece === 'treasure' ||
+          preview.piece === 'life-dial' ||
+          preview.piece === 'prop-marker' ||
+          preview.piece === 'created-wall' ||
+          preview.piece === 'trap' ||
+          preview.piece === 'trap-booby-trap') && (
+          <div className="row" role="group" aria-label={t('preview.playerColour')}>
+            {COLORS.map((c) => (
+              <button key={c} className={`chip ${color === c ? 'on' : ''}`} aria-pressed={color === c} onClick={() => setColor(c)}>
+                {t(`colour.${c}`)}
+              </button>
+            ))}
+          </div>
+        )}
       {isPiece && preview.piece === 'treasure' && (
         <div className="row" role="group" aria-label={t('preview.chest')}>
           {TREASURE_STYLES.map((c) => (
@@ -383,7 +472,9 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
           ))}
         </div>
       )}
-      {isPiece && (preview.piece === 'wizard' || preview.piece === 'form-big-man') && hasModel &&
+      {isPiece &&
+        (preview.piece === 'wizard' || preview.piece === 'form-big-man') &&
+        hasModel &&
         LOOK_SLOTS.filter((s) => preview.piece === 'wizard' || s === 'body').map((s) => (
           <div key={s} className="row" role="group" aria-label={t('preview.wizardSlot', { slot: slotLabel(s) })}>
             {LOOK_VARIANTS[s].map((v) => (
@@ -405,13 +496,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && preview.piece === 'trap' && (
         <div className="row" role="group" aria-label={t('preview.trap')}>
-          {(
-            [
-              'idle',
-              'cast',
-              'dispel',
-            ] as const
-          ).map((c) => (
+          {(['idle', 'cast', 'dispel'] as const).map((c) => (
             <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)}>
               {t(`preview.trap.${c}`)}
             </button>
@@ -420,14 +505,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
       )}
       {isPiece && preview.piece === 'door' && (
         <div className="row" role="group" aria-label={t('preview.door')}>
-          {(
-            [
-              'idle',
-              'open-door',
-              'hold-door',
-              'cast',
-            ] as const
-          ).map((c) => (
+          {(['idle', 'open-door', 'hold-door', 'cast'] as const).map((c) => (
             <button key={c} className={`chip ${clip === c ? 'on' : ''}`} aria-pressed={clip === c} onClick={() => play(c)}>
               {t(`preview.door.${c}`)}
             </button>

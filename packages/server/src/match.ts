@@ -3,7 +3,28 @@ import { ATTR_DB_COLLECTION_NAME, ATTR_DB_OPERATION_NAME, ATTR_DB_SYSTEM_NAME } 
 import { ATTR, withSpan } from './telemetry.js';
 import { metrics, since } from './metrics.js';
 import { event, EVT, guestHash } from './events.js';
-import { m as msg, applyActionMut, defaultLook, isValidLook, listActions, sanitizeLook, newGame, RuleError, SELECTABLE_SCHOOLS, viewFor, type Action, type GameState, type GameView, type LegalAction, type MatchConfig, type OptionalRules, type ReplayRecord, type Scenario, type WizardLook, type Msg } from '@wizwar/engine';
+import {
+  m as msg,
+  applyActionMut,
+  defaultLook,
+  isValidLook,
+  listActions,
+  sanitizeLook,
+  newGame,
+  RuleError,
+  SELECTABLE_SCHOOLS,
+  viewFor,
+  type Action,
+  type GameState,
+  type GameView,
+  type LegalAction,
+  type MatchConfig,
+  type OptionalRules,
+  type ReplayRecord,
+  type Scenario,
+  type WizardLook,
+  type Msg,
+} from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
@@ -16,10 +37,7 @@ const TIMER_SPAN = createContextKey('wizwar.timer');
 const isUserError = (e: unknown) => e instanceof RuleError || e instanceof ValidationError;
 const storeAttrs = (operation: string, collection: string) => ({ [ATTR_DB_SYSTEM_NAME]: 'wizwar.json_files', [ATTR_DB_OPERATION_NAME]: operation, [ATTR_DB_COLLECTION_NAME]: collection });
 
-export type Seat =
-  | { kind: 'open' }
-  | { kind: 'human'; guestId: string; name: string; connected: boolean; aiTakeover: boolean; look?: WizardLook }
-  | { kind: 'ai'; style: AIStyle; name: string };
+export type Seat = { kind: 'open' } | { kind: 'human'; guestId: string; name: string; connected: boolean; aiTakeover: boolean; look?: WizardLook } | { kind: 'ai'; style: AIStyle; name: string };
 
 export interface MatchSettings {
   name: string;
@@ -244,7 +262,16 @@ export class MatchManager {
   private persistGuests() {
     const store = this.opts.store;
     if (!store) return;
-    const list = [...this.guests.values()].map((g) => ({ id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen ?? Date.now(), tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(g.look ? { look: g.look } : {}), ...(g.lang ? { lang: g.lang } : {}) }));
+    const list = [...this.guests.values()].map((g) => ({
+      id: g.id,
+      token: g.token,
+      name: g.name,
+      matchId: g.matchId,
+      lastSeen: g.lastSeen ?? Date.now(),
+      tokenIssuedAt: g.tokenIssuedAt ?? Date.now(),
+      ...(g.look ? { look: g.look } : {}),
+      ...(g.lang ? { lang: g.lang } : {}),
+    }));
     withSpan('wizwar.store saveGuests', storeAttrs('saveGuests', 'guests'), () => store.saveGuests(list));
   }
 
@@ -253,7 +280,16 @@ export class MatchManager {
     const store = this.opts.store!;
     const { matches, guests } = withSpan('wizwar.store load', storeAttrs('load', 'matches'), () => store.load());
     for (const g of guests) {
-      const guest: Guest = { id: g.id, token: g.token, name: g.name, matchId: g.matchId, lastSeen: g.lastSeen, tokenIssuedAt: g.tokenIssuedAt ?? Date.now(), ...(isValidLook(g.look) ? { look: g.look } : {}), ...(typeof g.lang === 'string' ? { lang: g.lang } : {}) };
+      const guest: Guest = {
+        id: g.id,
+        token: g.token,
+        name: g.name,
+        matchId: g.matchId,
+        lastSeen: g.lastSeen,
+        tokenIssuedAt: g.tokenIssuedAt ?? Date.now(),
+        ...(isValidLook(g.look) ? { look: g.look } : {}),
+        ...(typeof g.lang === 'string' ? { lang: g.lang } : {}),
+      };
       this.guests.set(g.id, guest);
       this.byToken.set(g.token, guest);
     }
@@ -314,7 +350,13 @@ export class MatchManager {
           if (!isUserError(e)) metrics().errors.add(1, { 'error.type': (e as Error)?.name ?? 'Error' });
           event(
             EVT.matchError,
-            { [ATTR.matchId]: key.split(':')[1] ?? '', 'wizwar.timer.kind': kind, 'exception.type': (e as Error)?.name ?? 'Error', 'exception.message': String((e as Error)?.message ?? e), 'exception.stacktrace': String((e as Error)?.stack ?? '') },
+            {
+              [ATTR.matchId]: key.split(':')[1] ?? '',
+              'wizwar.timer.kind': kind,
+              'exception.type': (e as Error)?.name ?? 'Error',
+              'exception.message': String((e as Error)?.message ?? e),
+              'exception.stacktrace': String((e as Error)?.stack ?? ''),
+            },
             isUserError(e) ? 'WARN' : 'ERROR',
           );
         }
@@ -626,7 +668,10 @@ export class MatchManager {
       'wizwar.match.victory_points': s.victoryPoints,
       'wizwar.match.disconnect_policy': s.disconnectPolicy,
       'wizwar.match.turn_seconds': s.turnSeconds,
-      'wizwar.match.optional_rules': Object.entries(s.optionalRules ?? {}).filter(([, v]) => v).map(([k]) => k).sort(),
+      'wizwar.match.optional_rules': Object.entries(s.optionalRules ?? {})
+        .filter(([, v]) => v)
+        .map(([k]) => k)
+        .sort(),
     });
     this.broadcast(m);
     this.broadcastLobby();
@@ -720,9 +765,7 @@ export class MatchManager {
     const m = this.mustMatch(matchId);
     if (m.hostId !== guestId) throw new RuleError(msg('server.only-the-host-can-start-the-match'));
     if (m.status !== 'lobby') throw new RuleError(msg('server.already-started'));
-    const seats = m.seats.map((s) =>
-      s.kind === 'open' && m.settings.aiFill ? ({ kind: 'ai', style: m.settings.aiFill, name: '' } as Seat) : s,
-    );
+    const seats = m.seats.map((s) => (s.kind === 'open' && m.settings.aiFill ? ({ kind: 'ai', style: m.settings.aiFill, name: '' } as Seat) : s));
     if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError(msg('server.need-at-least-2-players'));
     if (seats.some((s) => s.kind === 'ai')) {
       const n = this.aiMatchCounts(m.hostId, m.hostIp);
@@ -839,8 +882,7 @@ export class MatchManager {
     let timer: TimerInfo | null = null;
     if (s.pending.length) {
       // every new decision (counter spell, discard, choice) gets a fresh response clock
-      if (m.settings.responseSeconds > 0)
-        timer = { playerId: pid, kind: 'response', deadline: this.now() + m.settings.responseSeconds * 1000, turn: s.turn.number };
+      if (m.settings.responseSeconds > 0) timer = { playerId: pid, kind: 'response', deadline: this.now() + m.settings.responseSeconds * 1000, turn: s.turn.number };
     } else if (m.settings.turnSeconds > 0) {
       // one clock for the whole turn: it keeps running across actions and other players' prompts
       const c = m.turnClock;

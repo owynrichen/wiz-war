@@ -105,15 +105,7 @@ function ModelImage({ id, spec, cx, cy, w, rotate = 0, fallback }: { id: string 
           {fallback}
         </g>
       )}
-      <image
-        href={src}
-        x={cx - w / 2}
-        y={cy - w / 2}
-        width={w}
-        height={w}
-        className={`model-img${waited ? ' model-fade-in' : ''}`}
-        transform={rotate ? `rotate(${rotate} ${cx} ${cy})` : undefined}
-      />
+      <image href={src} x={cx - w / 2} y={cy - w / 2} width={w} height={w} className={`model-img${waited ? ' model-fade-in' : ''}`} transform={rotate ? `rotate(${rotate} ${cx} ${cy})` : undefined} />
     </>
   );
 }
@@ -181,18 +173,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         const x = sec.origin.x * CELL;
         const y = sec.origin.y * CELL;
         const size = 5 * CELL;
-        return (
-          <image
-            key={i}
-            href={href}
-            x={x}
-            y={y}
-            width={size}
-            height={size}
-            preserveAspectRatio="none"
-            transform={`rotate(${sec.rotation * 90} ${x + size / 2} ${y + size / 2})`}
-          />
-        );
+        return <image key={i} href={href} x={x} y={y} width={size} height={size} preserveAspectRatio="none" transform={`rotate(${sec.rotation * 90} ${x + size / 2} ${y + size / 2})`} />;
       })}
 
       {/* home bases */}
@@ -207,11 +188,28 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         const mx = (l.x1 + l.x2) / 2;
         const my = (l.y1 + l.y2) / 2;
         const edge = (id: string, spec: Omit<TopDownSpec, 'extent' | 'turn'>, fallback: ReactNode) => (
-          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, turn: horizontal ? 0 : Math.PI / 2, priority: EDGE_PRIORITY, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} fallback={fallback} />
+          <ModelImage
+            key={id}
+            id={id}
+            spec={{ extent: EDGE_EXTENT, turn: horizontal ? 0 : Math.PI / 2, priority: EDGE_PRIORITY, ...spec }}
+            cx={mx}
+            cy={my}
+            w={EDGE_EXTENT * CELL}
+            fallback={fallback}
+          />
         );
         // doors show their face in a raised view, turned to lie along a vertical edge (see UPRIGHT_TILT)
         const upright = (id: string, spec: Omit<TopDownSpec, 'extent'>, fallback: ReactNode) => (
-          <ModelImage key={id} id={id} spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, priority: UPRIGHT_PRIORITY, ...spec }} cx={mx} cy={my} w={EDGE_EXTENT * CELL} rotate={horizontal ? 0 : -90} fallback={fallback} />
+          <ModelImage
+            key={id}
+            id={id}
+            spec={{ extent: EDGE_EXTENT, tilt: UPRIGHT_TILT, priority: UPRIGHT_PRIORITY, ...spec }}
+            cx={mx}
+            cy={my}
+            w={EDGE_EXTENT * CELL}
+            rotate={horizontal ? 0 : -90}
+            fallback={fallback}
+          />
         );
         const parts = [];
         let modelShowsCracks = false;
@@ -229,13 +227,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         if (e.kind === 'door') {
           const passing = passes[e.key];
           const away = doorAway(view, e.heldBy, horizontal, [mx / CELL, my / CELL], e.heldBy ? undefined : passing);
-          parts.push(
-            upright(
-              'door',
-              { swing: doorSwing(!!e.heldBy || !!passing, away), sealed: !!e.sealed },
-              e.createdBy && <line {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />,
-            ),
-          );
+          parts.push(upright('door', { swing: doorSwing(!!e.heldBy || !!passing, away), sealed: !!e.sealed }, e.createdBy && <line {...l} stroke="#4fc3f7" strokeWidth={8} strokeLinecap="round" />));
         }
         if (e.sealed && !modelUrl('door')) parts.push(<line key="s" {...l} stroke="#b388ff" strokeWidth={4} strokeDasharray="2 3" />);
         if (e.destroyed && e.kind === 'open') parts.push(edge('rubble', {}, <line {...l} stroke="#c0763a" strokeWidth={7} strokeDasharray="4 6" opacity={0.95} />));
@@ -243,7 +235,17 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
           parts.push(
             tokenUrl('wall-of-fire') ? (
               // the painted band of flames, laid along the border
-              <image key="f" href={tokenUrl('wall-of-fire')!} x={mx - CELL * 0.6} y={my - CELL * 0.19} width={CELL * 1.2} height={CELL * 0.38} preserveAspectRatio="none" transform={horizontal ? undefined : `rotate(90 ${mx} ${my})`} className="fire" />
+              <image
+                key="f"
+                href={tokenUrl('wall-of-fire')!}
+                x={mx - CELL * 0.6}
+                y={my - CELL * 0.19}
+                width={CELL * 1.2}
+                height={CELL * 0.38}
+                preserveAspectRatio="none"
+                transform={horizontal ? undefined : `rotate(90 ${mx} ${my})`}
+                className="fire"
+              />
             ) : (
               <line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />
             ),
@@ -275,7 +277,15 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
 
       {/* columns at wall ends and corners, each turned a quarter turn like on the 3D board */}
       {columns.map(([x, y]) => (
-        <ModelImage key={`col-${x},${y}`} id="column" spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2), priority: EDGE_PRIORITY }} cx={x * CELL} cy={y * CELL} w={0.4 * CELL} fallback={null} />
+        <ModelImage
+          key={`col-${x},${y}`}
+          id="column"
+          spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2), priority: EDGE_PRIORITY }}
+          cx={x * CELL}
+          cy={y * CELL}
+          w={0.4 * CELL}
+          fallback={null}
+        />
       ))}
 
       {/* portals (3-player layout): matching colours are connected */}
@@ -428,7 +438,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
                   <>
                     <circle cx={cx} cy={cy} r={16} fill={colorHex(p.color)} stroke={pid === me ? '#fff' : '#111'} strokeWidth={3} />
                     <text x={cx} y={cy + 5} className="wiz-initial">
-                      {f ? FORM_GLYPH[f] ?? '?' : p.name.slice(0, 1).toUpperCase()}
+                      {f ? (FORM_GLYPH[f] ?? '?') : p.name.slice(0, 1).toUpperCase()}
                     </text>
                   </>
                 }
@@ -443,12 +453,12 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
                     <>
                       <TreasureHalo id={`c-${pid}`} cx={cx + 14} cy={cy - 14} r={CELL * 0.24} color={tm.tint} />
                       <ModelImage
-                      id="treasure"
-                      spec={{ extent: 0.6, tint: tm.tint, glow: tm.glow, parts: tm.parts }}
-                      cx={cx + 14}
-                      cy={cy - 14}
-                      w={CELL * 0.38}
-                      fallback={<rect x={cx + 8} y={cy - 20} width={10} height={10} transform={`rotate(45 ${cx + 13} ${cy - 15})`} fill={tm.tint} stroke="#ffd54f" strokeWidth={2} />}
+                        id="treasure"
+                        spec={{ extent: 0.6, tint: tm.tint, glow: tm.glow, parts: tm.parts }}
+                        cx={cx + 14}
+                        cy={cy - 14}
+                        w={CELL * 0.38}
+                        fallback={<rect x={cx + 8} y={cy - 20} width={10} height={10} transform={`rotate(45 ${cx + 13} ${cy - 15})`} fill={tm.tint} stroke="#ffd54f" strokeWidth={2} />}
                       />
                     </>
                   );
@@ -551,14 +561,7 @@ function TreasureHalo({ id, cx, cy, r, color }: { id: string; cx: number; cy: nu
         </radialGradient>
       </defs>
       <circle cx={cx} cy={cy} r={r} fill={`url(#${gid})`} />
-      <path
-        d={`M${cx} ${cy - d}L${cx + d} ${cy}L${cx} ${cy + d}L${cx - d} ${cy}Z`}
-        fill="none"
-        stroke="#ffd54f"
-        strokeWidth={1.5}
-        strokeDasharray="3 3"
-        opacity={0.85}
-      />
+      <path d={`M${cx} ${cy - d}L${cx + d} ${cy}L${cx} ${cy + d}L${cx - d} ${cy}Z`} fill="none" stroke="#ffd54f" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.85} />
     </g>
   );
 }

@@ -47,8 +47,11 @@ export function findSegment(samples, sr, { offset = 0, min = 8, max = 12, maxGap
   const voiced = db.map((d) => d > thr);
   // pauses: runs of unvoiced frames
   const pauses = [];
-  for (let i = 0; i < voiced.length; ) {
-    if (voiced[i]) { i++; continue; }
+  for (let i = 0; i < voiced.length;) {
+    if (voiced[i]) {
+      i++;
+      continue;
+    }
     let j = i;
     while (j < voiced.length && !voiced[j]) j++;
     pauses.push([i, j]);
@@ -99,19 +102,48 @@ async function main() {
     }
     const out = join(REFS_DIR, `${r.id}.flac`);
     const len = r.end - r.start;
-    ff(['-ss', String(r.start), '-to', String(r.end), '-i', mp3, '-af',
+    ff([
+      '-ss',
+      String(r.start),
+      '-to',
+      String(r.end),
+      '-i',
+      mp3,
+      '-af',
       `highpass=f=60,afade=t=in:d=0.03,afade=t=out:st=${(len - 0.03).toFixed(3)}:d=0.03,loudnorm=I=-20:TP=-2`,
-      '-ac', '1', '-ar', '44100', out]);
+      '-ac',
+      '1',
+      '-ar',
+      '44100',
+      out,
+    ]);
     console.log(`✓ ${out} (${len.toFixed(1)} s)`);
   }
   writeFileSync(CFG, `${JSON.stringify(cfg, null, 2)}\n`);
-  writeFileSync(join(REFS_DIR, 'credits.json'), `${JSON.stringify(cfg.refs.map((r) => ({
-    id: r.id, file: `${r.id}.flac`, reader: r.reader, work: r.work, chapter: r.chapter, licence: r.licence,
-    source: `https://archive.org/details/${r.item}`, sourceFile: `https://archive.org/download/${r.item}/${r.file}`,
-    start: r.start, end: r.end,
-  })), null, 2)}\n`);
+  writeFileSync(
+    join(REFS_DIR, 'credits.json'),
+    `${JSON.stringify(
+      cfg.refs.map((r) => ({
+        id: r.id,
+        file: `${r.id}.flac`,
+        reader: r.reader,
+        work: r.work,
+        chapter: r.chapter,
+        licence: r.licence,
+        source: `https://archive.org/details/${r.item}`,
+        sourceFile: `https://archive.org/download/${r.item}/${r.file}`,
+        start: r.start,
+        end: r.end,
+      })),
+      null,
+      2,
+    )}\n`,
+  );
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((e) => { console.error(`✗ ${e.message}`); process.exit(1); });
+  main().catch((e) => {
+    console.error(`✗ ${e.message}`);
+    process.exit(1);
+  });
 }

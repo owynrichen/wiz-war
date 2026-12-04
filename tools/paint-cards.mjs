@@ -53,11 +53,18 @@ let done = 0;
 const jobs = entries.flatMap(([key, spec]) =>
   repaints
     ? spec.repaint
-      ? [{ key: `${key} ${spec.repaint.id}`, name: `ill-${slug(key)}-${spec.repaint.id}`, prompt: spec.repaint.prompt, from: spec.repaint.from.startsWith('render:') ? join(renders, `${spec.repaint.from.slice(7)}.png`) : join(out, `ill-${slug(key)}-${spec.repaint.from}.png`) }]
+      ? [
+          {
+            key: `${key} ${spec.repaint.id}`,
+            name: `ill-${slug(key)}-${spec.repaint.id}`,
+            prompt: spec.repaint.prompt,
+            from: spec.repaint.from.startsWith('render:') ? join(renders, `${spec.repaint.from.slice(7)}.png`) : join(out, `ill-${slug(key)}-${spec.repaint.from}.png`),
+          },
+        ]
       : []
     : variants
-    ? (spec.variants ?? []).filter((v) => !onlyVariant || v.id === onlyVariant).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))
-    : [{ key, name: `ill-${slug(key)}`, prompt: spec.prompt }],
+      ? (spec.variants ?? []).filter((v) => !onlyVariant || v.id === onlyVariant).map((v) => ({ key: `${key} ${v.id}`, name: `ill-${slug(key)}-${v.id}`, prompt: v.prompt }))
+      : [{ key, name: `ill-${slug(key)}`, prompt: spec.prompt }],
 );
 for (const job of jobs) {
   const image = job.from ?? join(renders, `${job.name}.png`);
@@ -71,7 +78,9 @@ for (const job of jobs) {
   for (let n = have; n < seeds; n++) {
     let ok = false;
     for (let attempt = 0; attempt < 2 && !ok; attempt++) {
-      const r = spawnSync('node', [join(root, 'tools/comfy.mjs'), 'run', 'card-repaint', '--image', image, '--prompt-file', prompt, '--seeds', '1', '--out', out, '--name', job.name], { encoding: 'utf8' });
+      const r = spawnSync('node', [join(root, 'tools/comfy.mjs'), 'run', 'card-repaint', '--image', image, '--prompt-file', prompt, '--seeds', '1', '--out', out, '--name', job.name], {
+        encoding: 'utf8',
+      });
       ok = r.status === 0;
       say(ok ? `✓ ${job.key}: ${r.stdout.trim()}` : `✗ ${job.key} (attempt ${attempt + 1}): ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
     }

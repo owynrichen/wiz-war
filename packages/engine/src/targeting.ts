@@ -238,8 +238,7 @@ export function isFireCard(s: GameState, cardId: string): boolean {
 export function castRestricted(s: GameState, p: PlayerState, cardId: string, asCounter: boolean): Msg | null {
   const def = cardDef(s, cardId);
   const f = form(s, p);
-  if (!asCounter && (f === 'golem-form' || f === 'werewolf-form' || f === 'slime-form') && def.type !== 'item' && !def.traits.includes('Mundane'))
-    return m('restrict.form');
+  if (!asCounter && (f === 'golem-form' || f === 'werewolf-form' || f === 'slime-form') && def.type !== 'item' && !def.traits.includes('Mundane')) return m('restrict.form');
   if (globalEffect(s, 'flood') && def.traits.includes('Fire')) return m('restrict.flood');
   return null;
 }

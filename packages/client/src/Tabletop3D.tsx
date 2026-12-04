@@ -80,7 +80,15 @@ export function Table({ width, height }: { width: number; height: number }) {
   if (!modelUrl('table')) return standIn;
   return (
     <group position={[width / 2, -0.1, height / 2]} scale={fit}>
-      <Model id="table" parts={['table-top']} fallback={<group scale={1 / fit} position={[-width / 2, 0.1, -height / 2]}>{standIn}</group>} />
+      <Model
+        id="table"
+        parts={['table-top']}
+        fallback={
+          <group scale={1 / fit} position={[-width / 2, 0.1, -height / 2]}>
+            {standIn}
+          </group>
+        }
+      />
       {stains.map((s) => (
         <group key={s.part} position={s.pos}>
           <Model id="table" parts={[s.part]} fallback={null} />

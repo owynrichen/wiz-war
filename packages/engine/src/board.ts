@@ -83,15 +83,17 @@ function rotateDir(d: Dir, rot: number): Dir {
 }
 
 export function layoutOrigins(n: number): Pos[] {
-  if (n === 2) return [
-    { x: 0, y: 0 },
-    { x: 5, y: 0 },
-  ];
-  if (n === 3) return [
-    { x: 0, y: 0 },
-    { x: 5, y: 0 },
-    { x: 0, y: 5 },
-  ];
+  if (n === 2)
+    return [
+      { x: 0, y: 0 },
+      { x: 5, y: 0 },
+    ];
+  if (n === 3)
+    return [
+      { x: 0, y: 0 },
+      { x: 5, y: 0 },
+      { x: 0, y: 5 },
+    ];
   return [
     { x: 0, y: 0 },
     { x: 5, y: 0 },

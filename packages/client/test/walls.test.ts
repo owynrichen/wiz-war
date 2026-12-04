@@ -16,7 +16,12 @@ describe('printed wall glow sides', () => {
     expect(wallSideGlows(board, { center: [0.5, 0, 0], horizontal: true })).toEqual([BLUE, RED]);
   });
   it('turns with vertical walls: the front faces +x', () => {
-    const lr = { sectors: [{ sectorId: 'red-A', origin: { x: -5, y: -2 } }, { sectorId: 'blue-A', origin: { x: 0, y: -2 } }] } as never;
+    const lr = {
+      sectors: [
+        { sectorId: 'red-A', origin: { x: -5, y: -2 } },
+        { sectorId: 'blue-A', origin: { x: 0, y: -2 } },
+      ],
+    } as never;
     expect(wallSideGlows(lr, { center: [0, 0, 0.5], horizontal: false })).toEqual([BLUE, RED]);
   });
   it('uses the inner sector on both faces of an outer wall', () => {

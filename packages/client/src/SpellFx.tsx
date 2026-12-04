@@ -112,7 +112,10 @@ const G = {
   // Ka-Bong!'s mallet until fx-mallet has art: a handle along Y with a fat head across its top
   mallet: (() => {
     const handle = new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6).translate(0, 0.1, 0).toNonIndexed();
-    const head = new THREE.CylinderGeometry(0.045, 0.045, 0.13, 10).rotateZ(Math.PI / 2).translate(0, 0.22, 0).toNonIndexed();
+    const head = new THREE.CylinderGeometry(0.045, 0.045, 0.13, 10)
+      .rotateZ(Math.PI / 2)
+      .translate(0, 0.22, 0)
+      .toNonIndexed();
     const pos = new Float32Array([...(handle.getAttribute('position').array as Float32Array), ...(head.getAttribute('position').array as Float32Array)]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -146,7 +149,7 @@ function runes(): THREE.Texture {
   circle(54, 2);
   // a band of glyphs between the rings: little strokes, hooks and dots
   let seed = 7;
-  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   g.lineWidth = 2.5;
   for (let i = 0; i < 18; i++) {
     g.save();
@@ -154,12 +157,7 @@ function runes(): THREE.Texture {
     g.translate(0, -110);
     g.beginPath();
     const k = Math.floor(rnd() * 4);
-    const strokes: number[] = [
-      [-5, -5, 0, 6, 5, -5],
-      [0, -6, 0, 6],
-      [],
-      [-5, 6, 0, -6, 5, 6],
-    ][k];
+    const strokes: number[] = [[-5, -5, 0, 6, 5, -5], [0, -6, 0, 6], [], [-5, 6, 0, -6, 5, 6]][k];
     if (k === 2) g.arc(0, 0, 5, 0, Math.PI * 1.4);
     for (let j = 0; j < strokes.length; j += 2) (j ? g.lineTo : g.moveTo).call(g, strokes[j], strokes[j + 1]);
     if (k === 1) {
@@ -234,7 +232,6 @@ function useT(c: Clock, fn: (t: number) => void) {
 
 type RuneProps = { c: Clock; at: Vec; r: number; color: string; spin?: number; grow?: [number, number]; fade?: (t: number) => number; upright?: boolean; yaw?: number; k?: number; cell?: number };
 
-
 /** A rune circle lying on the floor (or standing, `upright`), turning, scaling in and fading: the painted
  * circle `cell` of fx-runes once it has art, else one drawn on a canvas. */
 function Runes(p: RuneProps) {
@@ -271,7 +268,37 @@ function RunesView({ c, at, r, color, spin = 0.6, grow = [0.6, 1], fade = env, u
 }
 
 /** A painted flipbook lying on the floor (the Psychic Storm's vortex), looping at `fps`, turning and growing. */
-function FloorFlip({ c, at, sheet: id, r, color, fps = 18, spin = 0, grow = [1, 1], fade = env, k = 1, normal, upright, yaw = 0, once }: { c: Clock; at: Vec; sheet: string; r: number; color: string; fps?: number; spin?: number; grow?: [number, number]; fade?: (t: number) => number; k?: number; normal?: boolean; upright?: boolean; yaw?: number; once?: boolean }) {
+function FloorFlip({
+  c,
+  at,
+  sheet: id,
+  r,
+  color,
+  fps = 18,
+  spin = 0,
+  grow = [1, 1],
+  fade = env,
+  k = 1,
+  normal,
+  upright,
+  yaw = 0,
+  once,
+}: {
+  c: Clock;
+  at: Vec;
+  sheet: string;
+  r: number;
+  color: string;
+  fps?: number;
+  spin?: number;
+  grow?: [number, number];
+  fade?: (t: number) => number;
+  k?: number;
+  normal?: boolean;
+  upright?: boolean;
+  yaw?: number;
+  once?: boolean;
+}) {
   const sheet = useSheet(id, 16);
   const ref = useRef<THREE.Mesh>(null);
   const map = useMemo(() => {
@@ -331,7 +358,25 @@ function hexMaterial(color: string, map: THREE.Texture, rep: [number, number]) {
     toneMapped: false,
   });
 }
-function HexShell({ c, at, color, geo, scale, alpha, rep, sy = 1 }: { c: Clock; at: Vec; color: string; geo: THREE.BufferGeometry; scale: (t: number) => number; alpha: (t: number) => number; rep: [number, number]; sy?: number }) {
+function HexShell({
+  c,
+  at,
+  color,
+  geo,
+  scale,
+  alpha,
+  rep,
+  sy = 1,
+}: {
+  c: Clock;
+  at: Vec;
+  color: string;
+  geo: THREE.BufferGeometry;
+  scale: (t: number) => number;
+  alpha: (t: number) => number;
+  rep: [number, number];
+  sy?: number;
+}) {
   const sheet = useSheet('fx-hex', 16);
   const ref = useRef<THREE.Mesh>(null);
   const mat = useMemo(() => hexMaterial(color, sheet.texture, rep), [color, sheet, rep]);
@@ -399,7 +444,25 @@ function Glow({ c, at, color, size, curve = (t) => env(t) }: { c: Clock; at: Vec
 }
 
 /** A shell (sphere or dome): `scale(t)` and `alpha(t)` drive it. */
-function Shell({ c, at, color, geo = G.shell, scale, alpha, normal, sy = 1 }: { c: Clock; at: Vec; color: string; geo?: THREE.BufferGeometry; scale: (t: number) => number; alpha: (t: number) => number; normal?: boolean; sy?: number }) {
+function Shell({
+  c,
+  at,
+  color,
+  geo = G.shell,
+  scale,
+  alpha,
+  normal,
+  sy = 1,
+}: {
+  c: Clock;
+  at: Vec;
+  color: string;
+  geo?: THREE.BufferGeometry;
+  scale: (t: number) => number;
+  alpha: (t: number) => number;
+  normal?: boolean;
+  sy?: number;
+}) {
   const flat = geo === G.disc;
   const rim = !normal && (geo === G.shell || geo === G.dome);
   const ref = useRef<THREE.Mesh>(null);
@@ -418,13 +481,38 @@ function Shell({ c, at, color, geo = G.shell, scale, alpha, normal, sy = 1 }: { 
 type Path = (i: number, n: number, t: number, k: number, p: THREE.Vector3, q: THREE.Quaternion, s: THREE.Vector3) => void;
 
 /** Many small pieces in one draw call. */
-function Motes({ c, at = [0, 0, 0], n, color, path, geo = G.mote, lit, normal, alpha = env, material }: { c: Clock; at?: Vec; n: number; color: string; path: Path; geo?: THREE.BufferGeometry; lit?: boolean; normal?: boolean; alpha?: (t: number) => number; material?: THREE.Material & { opacity: number } }) {
+function Motes({
+  c,
+  at = [0, 0, 0],
+  n,
+  color,
+  path,
+  geo = G.mote,
+  lit,
+  normal,
+  alpha = env,
+  material,
+}: {
+  c: Clock;
+  at?: Vec;
+  n: number;
+  color: string;
+  path: Path;
+  geo?: THREE.BufferGeometry;
+  lit?: boolean;
+  normal?: boolean;
+  alpha?: (t: number) => number;
+  material?: THREE.Material & { opacity: number };
+}) {
   const N = count(n);
   const ref = useRef<THREE.InstancedMesh>(null);
   const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), m: new THREE.Matrix4() }), []);
   const seeds = useMemo(() => Array.from({ length: N }, (_, i) => Math.abs(Math.sin(i * 12.9898 + N * 78.233) * 43758.5453) % 1), [N]);
   const mat = useMemo(
-    () => (lit ? new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: color === '#ffca28' ? 0.8 : 0, transparent: true, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ ...add(color), side: THREE.FrontSide, ...(normal ? { blending: THREE.NormalBlending } : {}) })),
+    () =>
+      lit
+        ? new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: color === '#ffca28' ? 0.8 : 0, transparent: true, side: THREE.DoubleSide })
+        : new THREE.MeshBasicMaterial({ ...add(color), side: THREE.FrontSide, ...(normal ? { blending: THREE.NormalBlending } : {}) }),
     [color, lit, normal],
   );
   useEffect(() => () => mat.dispose(), [mat]);
@@ -546,12 +634,18 @@ function Chain({ c, a, b, color }: { c: Clock; a: Vec; b: Vec; color: string }) 
   const tan = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
   const roll = new THREE.Quaternion();
-  const point = (u: number, t: number, out: THREE.Vector3) => out.copy(A).addScaledVector(dir, u).add(new THREE.Vector3(0, -Math.sin(Math.PI * u) * 0.25 + Math.sin(u * 9 + t * 8) * 0.03, 0));
+  const point = (u: number, t: number, out: THREE.Vector3) =>
+    out
+      .copy(A)
+      .addScaledVector(dir, u)
+      .add(new THREE.Vector3(0, -Math.sin(Math.PI * u) * 0.25 + Math.sin(u * 9 + t * 8) * 0.03, 0));
   const path: Path = (i, N, t, _k, p, q, s) => {
     const u = i / (N - 1);
     const grown = ease(Math.min(1, t / 0.35));
     point(u, t, p);
-    point(Math.min(1, u + 0.01), t, tan).sub(p).normalize();
+    point(Math.min(1, u + 0.01), t, tan)
+      .sub(p)
+      .normalize();
     q.setFromUnitVectors(up, tan);
     if (i % 2) q.multiply(roll.setFromAxisAngle(up, Math.PI / 2));
     s.setScalar(u <= grown ? 1 : 0);
@@ -685,7 +779,15 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'shield':
       return (
         <>
-          <Shield c={c} at={floor} geo={G.dome} color={color} rep={HEX_DOME} scale={(t) => 0.36 + 0.12 * ease(Math.min(1, t * 3))} alpha={(t) => 0.55 * (t < 0.12 ? t / 0.12 : Math.exp(-(t - 0.12) * 4))} />
+          <Shield
+            c={c}
+            at={floor}
+            geo={G.dome}
+            color={color}
+            rep={HEX_DOME}
+            scale={(t) => 0.36 + 0.12 * ease(Math.min(1, t * 3))}
+            alpha={(t) => 0.55 * (t < 0.12 ? t / 0.12 : Math.exp(-(t - 0.12) * 4))}
+          />
           <Runes c={c} at={floor} r={0.48} color={color} spin={0.3} k={0.7} cell={RUNE.ward} />
           <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color={color} scale={(t) => 0.3 + ease(t) * 0.5} />
           <Bang c={c} at={0.08} pos={at} color={color} peak={5} />
@@ -698,7 +800,16 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           <Shield c={c} at={offset(at, 0, -0.05, 0)} geo={G.shell} color={color} rep={HEX_BUBBLE} scale={(t) => 0.52 * ease(Math.min(1, t * 2.5))} alpha={(t) => 0.3 * env(t, 0.2, 0.4)} />
           <Shell c={c} at={offset(at, 0, -0.05, 0)} color="#ffffff" scale={(t) => 0.55 * ease(Math.min(1, t * 2.5))} alpha={(t) => 0.2 * Math.max(0, 1 - Math.abs(t - 0.4) * 5)} />
           <Bang c={c} at={0.38} pos={at} color={color} peak={6} />
-          <Motes c={c} at={at} n={12} color={color} path={(i, n, t, k, p, _q, s) => (p.setFromSphericalCoords(0.52, Math.acos(1 - 2 * ((i + 0.5) / n)), (i * 2.4 + t * 3) % (Math.PI * 2)), s.setScalar(env(t) * (0.6 + 0.4 * Math.sin(t * 20 + k * 9))))} />
+          <Motes
+            c={c}
+            at={at}
+            n={12}
+            color={color}
+            path={(i, n, t, k, p, _q, s) => (
+              p.setFromSphericalCoords(0.52, Math.acos(1 - 2 * ((i + 0.5) / n)), (i * 2.4 + t * 3) % (Math.PI * 2)),
+              s.setScalar(env(t) * (0.6 + 0.4 * Math.sin(t * 20 + k * 9)))
+            )}
+          />
         </>
       );
     case 'ward':
@@ -707,7 +818,13 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           <Runes c={c} at={floor} r={0.6} color={color} spin={1.4} cell={RUNE.ward} />
           <Bang c={c} at={0.2} pos={floor} color={color} peak={4} />
           <Runes c={c} at={offset(floor, 0, 0.02, 0)} r={0.34} color={color} spin={-2} k={0.8} cell={RUNE.ward} />
-          <Motes c={c} at={floor} n={12} color={color} path={(i, n, t, k, p, _q, s) => (p.set(Math.cos((i / n) * Math.PI * 2) * 0.58, ease(t) * (0.3 + k * 0.5), Math.sin((i / n) * Math.PI * 2) * 0.58), s.setScalar(1 - t))} />
+          <Motes
+            c={c}
+            at={floor}
+            n={12}
+            color={color}
+            path={(i, n, t, k, p, _q, s) => (p.set(Math.cos((i / n) * Math.PI * 2) * 0.58, ease(t) * (0.3 + k * 0.5), Math.sin((i / n) * Math.PI * 2) * 0.58), s.setScalar(1 - t))}
+          />
         </>
       );
     case 'negate':
@@ -715,10 +832,23 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           <Gather c={c} at={hand} color={color} />
-          <Glow c={c} at={hand} color={color} size={0.6} curve={(t) => (t < 0.15 ? t / 0.3 : Math.max(0, 1 - (t - 0.15) * 4)) + (f.effect === 'anti-anti' ? Math.max(0, 1 - Math.abs(t - 0.45) * 6) : 0)} />
+          <Glow
+            c={c}
+            at={hand}
+            color={color}
+            size={0.6}
+            curve={(t) => (t < 0.15 ? t / 0.3 : Math.max(0, 1 - (t - 0.15) * 4)) + (f.effect === 'anti-anti' ? Math.max(0, 1 - Math.abs(t - 0.45) * 6) : 0)}
+          />
           <Shards c={c} at={hand} n={14} color={color} path={burst(0.85, 0.5, 0.15)} />
           {f.effect === 'anti-anti' && <Shards c={c} at={hand} n={14} color="#ffffff" path={burst(0.95, 0.6, 0.45)} />}
-          <Sheet c={c} sheet="fx-shatter" puffs={[{ t0: 0.15, at: hand, size: [0.45, 1.05], life: 0.5, additive: true, color }, ...(f.effect === 'anti-anti' ? [{ t0: 0.45, at: hand, size: [0.5, 1.2] as [number, number], life: 0.5, additive: true, color: '#ffffff' }] : [])]} />
+          <Sheet
+            c={c}
+            sheet="fx-shatter"
+            puffs={[
+              { t0: 0.15, at: hand, size: [0.45, 1.05], life: 0.5, additive: true, color },
+              ...(f.effect === 'anti-anti' ? [{ t0: 0.45, at: hand, size: [0.5, 1.2] as [number, number], life: 0.5, additive: true, color: '#ffffff' }] : []),
+            ]}
+          />
           <Bang c={c} at={0.15} pos={hand} color={color} peak={9} nudge={0.03} />
           {f.effect === 'anti-anti' && <Bang c={c} at={0.45} pos={hand} color="#ffffff" peak={10} nudge={0.035} />}
         </>
@@ -784,7 +914,7 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'add':
       return (
         <>
-          <Motes c={c} at={hand} n={f.effect === 'add' ? 14 : 9} color={color} path={(i, n, t, k, p, _q, s) => (spiral(0.5, 0.3)(i, n, t, k, p, _q, s), p.y -= 0.15)} />
+          <Motes c={c} at={hand} n={f.effect === 'add' ? 14 : 9} color={color} path={(i, n, t, k, p, _q, s) => (spiral(0.5, 0.3)(i, n, t, k, p, _q, s), (p.y -= 0.15))} />
           <Glow c={c} at={hand} color={color} size={0.4} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.75) * 4)} />
           <Bang c={c} at={0.75} pos={hand} color={color} peak={4} />
           <Sheet c={c} sheet="fx-shockwave" puffs={[{ t0: 0.72, at: hand, size: [0.1, 0.6], life: 0.35, additive: true, color }]} />
@@ -804,14 +934,35 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'psychic-storm':
       return (
         <>
-          {fxUrl('fx-vortex') ? <FloorFlip c={c} at={offset(floor, 0, 0.02, 0)} sheet="fx-vortex" r={2.5} color={color} spin={-0.5} grow={[0.2, 1]} k={0.9} /> : <Runes c={c} at={floor} r={2.4} color={color} spin={0.8} grow={[0.3, 1]} k={0.5} />}
-          <Motes c={c} at={floor} n={36} color={color} path={(i, n, t, k, p, _q, s) => {
-            const a = (i / n) * Math.PI * 2 + t * (6 + k * 4);
-            const r = 0.3 + ease(t) * 2.2 * (0.3 + k * 0.7);
-            p.set(Math.cos(a) * r, 0.15 + k * 0.6 + Math.sin(t * 10 + i) * 0.08, Math.sin(a) * r);
-            s.setScalar(1.3);
-          }} />
-          <Sheet c={c} sheet="fx-lightning" puffs={Array.from({ length: 7 }, (_, i) => ({ t0: 0.15 + i * 0.1, at: offset(floor, Math.cos(i * 2.3) * (0.6 + (i % 3) * 0.6), 0.3, Math.sin(i * 2.3) * (0.6 + (i % 3) * 0.6)), size: [0.5, 0.6] as [number, number], life: 0.18, additive: true, color }))} />
+          {fxUrl('fx-vortex') ? (
+            <FloorFlip c={c} at={offset(floor, 0, 0.02, 0)} sheet="fx-vortex" r={2.5} color={color} spin={-0.5} grow={[0.2, 1]} k={0.9} />
+          ) : (
+            <Runes c={c} at={floor} r={2.4} color={color} spin={0.8} grow={[0.3, 1]} k={0.5} />
+          )}
+          <Motes
+            c={c}
+            at={floor}
+            n={36}
+            color={color}
+            path={(i, n, t, k, p, _q, s) => {
+              const a = (i / n) * Math.PI * 2 + t * (6 + k * 4);
+              const r = 0.3 + ease(t) * 2.2 * (0.3 + k * 0.7);
+              p.set(Math.cos(a) * r, 0.15 + k * 0.6 + Math.sin(t * 10 + i) * 0.08, Math.sin(a) * r);
+              s.setScalar(1.3);
+            }}
+          />
+          <Sheet
+            c={c}
+            sheet="fx-lightning"
+            puffs={Array.from({ length: 7 }, (_, i) => ({
+              t0: 0.15 + i * 0.1,
+              at: offset(floor, Math.cos(i * 2.3) * (0.6 + (i % 3) * 0.6), 0.3, Math.sin(i * 2.3) * (0.6 + (i % 3) * 0.6)),
+              size: [0.5, 0.6] as [number, number],
+              life: 0.18,
+              additive: true,
+              color,
+            }))}
+          />
           <At c={c} at={0.2} fn={() => shake(0.05, 0.6)} />
           {[0.15, 0.35, 0.55, 0.75].map((t0, i) => (
             <Bang key={t0} c={c} at={t0} pos={offset(floor, Math.cos(i * 2.3) * 0.9, 0.4, Math.sin(i * 2.3) * 0.9)} color={color} peak={7} secs={0.18} />
@@ -833,10 +984,20 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'gravity':
       return (
         <>
-          {fxUrl('fx-gravity') ? <FloorFlip c={c} at={offset(floor, 0, 0.015, 0)} sheet="fx-gravity" r={2.3} color="#ffffff" normal fps={14} spin={0.2} grow={[1.5, 1]} fade={(t) => env(t, 0.15, 0.3)} /> : <GravityLens c={c} at={floor} color="#1d1030" />}
+          {fxUrl('fx-gravity') ? (
+            <FloorFlip c={c} at={offset(floor, 0, 0.015, 0)} sheet="fx-gravity" r={2.3} color="#ffffff" normal fps={14} spin={0.2} grow={[1.5, 1]} fade={(t) => env(t, 0.15, 0.3)} />
+          ) : (
+            <GravityLens c={c} at={floor} color="#1d1030" />
+          )}
           <Runes c={c} at={offset(floor, 0, 0.01, 0)} r={1.8} color={color} spin={-0.3} grow={[1.4, 0.9]} k={0.55} cell={RUNE.gravity} />
           <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color={color} scale={(t) => (t < 0.55 ? 0.01 : 0.3 + (t - 0.55) * 5)} />
-          <Motes c={c} at={floor} n={24} color="#b39ddb" path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * (0.3 + k * 1.6), 1.6 * (1 - ((t * 2 + k) % 1)) ** 2, Math.sin(i * 2.4) * (0.3 + k * 1.6)), s.set(0.6, 3, 0.6))} />
+          <Motes
+            c={c}
+            at={floor}
+            n={24}
+            color="#b39ddb"
+            path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * (0.3 + k * 1.6), 1.6 * (1 - ((t * 2 + k) % 1)) ** 2, Math.sin(i * 2.4) * (0.3 + k * 1.6)), s.set(0.6, 3, 0.6))}
+          />
           <At c={c} at={0.55} fn={() => shake(0.08, 0.4)} />
           <Bang c={c} at={0.55} pos={floor} color={color} peak={8} secs={0.4} />
         </>
@@ -846,44 +1007,98 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Outline c={c} at={floor} half={f.size ?? 2.5} color={color} />
           {/* dust shaken up along the sector's edges as it grinds round */}
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 8 }, (_, i) => {
-            const h = f.size ?? 2.5;
-            const side = i % 4;
-            const u = ((i * 0.37) % 1) * 2 - 1;
-            return { t0: 0.15 + (i >> 2) * 0.2, at: offset(floor, side < 2 ? u * h : side === 2 ? -h : h, 0.1, side < 2 ? (side === 0 ? -h : h) : u * h), vel: V(0, 0.2, 0), drag: 1, size: [0.4, 1] as [number, number], life: 1, additive: false, color: '#bfa98a', opacity: 0.7, fadeIn: 0.1 };
-          })} />
-          <Motes c={c} at={floor} n={24} color="#bfa98a" normal path={(i, n, t, k, p, _q, s) => {
-            const h = f.size ?? 2.5;
-            const side = i % 4;
-            const u = (k * 2 - 1) * h;
-            p.set(side < 2 ? u : side === 2 ? -h : h, 0.05 + Math.abs(Math.sin(t * 30 + i)) * 0.12, side < 2 ? (side === 0 ? -h : h) : u);
-            s.setScalar(1.6 * env(t));
-          }} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={Array.from({ length: 8 }, (_, i) => {
+              const h = f.size ?? 2.5;
+              const side = i % 4;
+              const u = ((i * 0.37) % 1) * 2 - 1;
+              return {
+                t0: 0.15 + (i >> 2) * 0.2,
+                at: offset(floor, side < 2 ? u * h : side === 2 ? -h : h, 0.1, side < 2 ? (side === 0 ? -h : h) : u * h),
+                vel: V(0, 0.2, 0),
+                drag: 1,
+                size: [0.4, 1] as [number, number],
+                life: 1,
+                additive: false,
+                color: '#bfa98a',
+                opacity: 0.7,
+                fadeIn: 0.1,
+              };
+            })}
+          />
+          <Motes
+            c={c}
+            at={floor}
+            n={24}
+            color="#bfa98a"
+            normal
+            path={(i, n, t, k, p, _q, s) => {
+              const h = f.size ?? 2.5;
+              const side = i % 4;
+              const u = (k * 2 - 1) * h;
+              p.set(side < 2 ? u : side === 2 ? -h : h, 0.05 + Math.abs(Math.sin(t * 30 + i)) * 0.12, side < 2 ? (side === 0 ? -h : h) : u);
+              s.setScalar(1.6 * env(t));
+            }}
+          />
           <At c={c} at={0.2} fn={() => shake(0.06, 1)} />
         </>
       );
     case 'stone-spikes':
       return (
         <>
-        <Motes c={c} at={floor} n={10} color="#a1887f" normal alpha={(t) => 0.6 * env(t, 0.05, 0.5)} path={(i, n, t, k, p, _q, s) => {
-          // dust trembles up from the ground first, then is thrown out as the spikes burst through
-          const a = (i / n) * Math.PI * 2 + k;
-          const out = t < 0.15 ? 0.25 : 0.25 + ease((t - 0.15) / 0.85) * 0.35;
-          p.set(Math.cos(a) * out + Math.sin(t * 90 + i) * 0.01, 0.03 + (t < 0.15 ? Math.abs(Math.sin(t * 80 + i)) * 0.03 : ease((t - 0.15) / 0.85) * 0.25 * k), Math.sin(a) * out);
-          s.setScalar(1.6 + k * 1.4);
-        }} />
-        <Bang c={c} at={0.15} pos={floor} color="#ffcc80" peak={5} nudge={0.05} />
-        <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.15, 0.18, 0.21].map((t0, i) => ({ t0, at: offset(floor, Math.cos(i * 2.1) * 0.25, 0.08, Math.sin(i * 2.1) * 0.25), vel: V(Math.cos(i * 2.1) * 0.4, 0.2, Math.sin(i * 2.1) * 0.4), drag: 1.5, size: [0.25, 0.7] as [number, number], life: 0.9, additive: false, color: '#a1887f', opacity: 0.75, fadeIn: 0.05 }))} />
-        <Rocks c={c} at={offset(floor, 0, 0.1, 0)} n={8} color="#8d8173" path={burst(0.6, 0.9, 0.15)} />
-        <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color="#d7ccc8" scale={(t) => (t < 0.15 ? 0.01 : 0.3 + ease((t - 0.15) / 0.85) * 0.7)} />
-        <Motes c={c} at={floor} n={8} color={color} geo={G.spike} lit alpha={() => 1} path={(i, n, t0, _k, p, q, s) => {
-          const a = (i / n) * Math.PI * 2;
-          const t = Math.max(0, (t0 - 0.15) / 0.85);
-          const up = t0 < 0.15 ? 0 : t < 0.2 ? ease(t / 0.2) * 1.2 : t < 0.3 ? 1.2 - (t - 0.2) * 2 : t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1;
-          p.set(Math.cos(a) * 0.36, (up - 1) * 0.21 + 0.17, Math.sin(a) * 0.36);
-          q.setFromAxisAngle(AX.set(-Math.sin(a), 0, Math.cos(a)), -0.35);
-          s.setScalar(Math.max(0, up));
-        }} />
+          <Motes
+            c={c}
+            at={floor}
+            n={10}
+            color="#a1887f"
+            normal
+            alpha={(t) => 0.6 * env(t, 0.05, 0.5)}
+            path={(i, n, t, k, p, _q, s) => {
+              // dust trembles up from the ground first, then is thrown out as the spikes burst through
+              const a = (i / n) * Math.PI * 2 + k;
+              const out = t < 0.15 ? 0.25 : 0.25 + ease((t - 0.15) / 0.85) * 0.35;
+              p.set(Math.cos(a) * out + Math.sin(t * 90 + i) * 0.01, 0.03 + (t < 0.15 ? Math.abs(Math.sin(t * 80 + i)) * 0.03 : ease((t - 0.15) / 0.85) * 0.25 * k), Math.sin(a) * out);
+              s.setScalar(1.6 + k * 1.4);
+            }}
+          />
+          <Bang c={c} at={0.15} pos={floor} color="#ffcc80" peak={5} nudge={0.05} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.15, 0.18, 0.21].map((t0, i) => ({
+              t0,
+              at: offset(floor, Math.cos(i * 2.1) * 0.25, 0.08, Math.sin(i * 2.1) * 0.25),
+              vel: V(Math.cos(i * 2.1) * 0.4, 0.2, Math.sin(i * 2.1) * 0.4),
+              drag: 1.5,
+              size: [0.25, 0.7] as [number, number],
+              life: 0.9,
+              additive: false,
+              color: '#a1887f',
+              opacity: 0.75,
+              fadeIn: 0.05,
+            }))}
+          />
+          <Rocks c={c} at={offset(floor, 0, 0.1, 0)} n={8} color="#8d8173" path={burst(0.6, 0.9, 0.15)} />
+          <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color="#d7ccc8" scale={(t) => (t < 0.15 ? 0.01 : 0.3 + ease((t - 0.15) / 0.85) * 0.7)} />
+          <Motes
+            c={c}
+            at={floor}
+            n={8}
+            color={color}
+            geo={G.spike}
+            lit
+            alpha={() => 1}
+            path={(i, n, t0, _k, p, q, s) => {
+              const a = (i / n) * Math.PI * 2;
+              const t = Math.max(0, (t0 - 0.15) / 0.85);
+              const up = t0 < 0.15 ? 0 : t < 0.2 ? ease(t / 0.2) * 1.2 : t < 0.3 ? 1.2 - (t - 0.2) * 2 : t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1;
+              p.set(Math.cos(a) * 0.36, (up - 1) * 0.21 + 0.17, Math.sin(a) * 0.36);
+              q.setFromAxisAngle(AX.set(-Math.sin(a), 0, Math.cos(a)), -0.35);
+              s.setScalar(Math.max(0, up));
+            }}
+          />
         </>
       );
     case 'disease':
@@ -891,7 +1106,21 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <DiseaseAura at={at} k={1.8} />
           <Motes c={c} at={floor} n={16} color={color} path={rise(0.3, 0.9, 0.4)} alpha={(t) => 0.8 * env(t)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0, 0.2, 0.4].map((t0, i) => ({ t0, at: offset(floor, Math.cos(i * 2) * 0.15, 0.15, Math.sin(i * 2) * 0.15), vel: V(0, 0.25, 0), size: [0.3, 0.6] as [number, number], life: 0.9, additive: false, color, opacity: 0.6, fadeIn: 0.15 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0, 0.2, 0.4].map((t0, i) => ({
+              t0,
+              at: offset(floor, Math.cos(i * 2) * 0.15, 0.15, Math.sin(i * 2) * 0.15),
+              vel: V(0, 0.25, 0),
+              size: [0.3, 0.6] as [number, number],
+              life: 0.9,
+              additive: false,
+              color,
+              opacity: 0.6,
+              fadeIn: 0.15,
+            }))}
+          />
         </>
       );
     case 'slow-death':
@@ -910,7 +1139,9 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           <Bang c={c} at={0.35} pos={at} color={color} peak={4} />
           <Bang c={c} at={0.36} pos={to} color={color} peak={4} nudge={0.02} />
         </>
-      ) : <Runes c={c} at={floor} r={0.4} color={color} spin={-0.5} cell={RUNE.mark} />;
+      ) : (
+        <Runes c={c} at={floor} r={0.4} color={color} spin={-0.5} cell={RUNE.mark} />
+      );
     case 'share-life':
       if (f.to && lifeAbsorbReady())
         return (
@@ -929,18 +1160,85 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'dust-cloud':
       return (
         <>
-          {!sheetOn('fx-smoke-puff') && <Motes c={c} at={floor} n={16} color={color} normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * ease(t) * 0.45, 0.06 + k * 0.4 * ease(t), Math.sin(i * 2.4) * ease(t) * 0.45), s.setScalar(1.5 + k * 1.5))} alpha={(t) => 0.35 * env(t, 0.1, 0.4)} />}
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 5 }, (_, i) => ({ t0: i * 0.08, at: offset(floor, Math.cos(i * 1.3) * 0.1, 0.08, Math.sin(i * 1.3) * 0.1), vel: V(Math.cos(i * 1.3) * 0.5, 0.25, Math.sin(i * 1.3) * 0.5), drag: 2, size: [0.3, 0.8] as [number, number], life: 1.1, additive: false, color, opacity: 0.85, fadeIn: 0.1 }))} />
+          {!sheetOn('fx-smoke-puff') && (
+            <Motes
+              c={c}
+              at={floor}
+              n={16}
+              color={color}
+              normal
+              path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * ease(t) * 0.45, 0.06 + k * 0.4 * ease(t), Math.sin(i * 2.4) * ease(t) * 0.45), s.setScalar(1.5 + k * 1.5))}
+              alpha={(t) => 0.35 * env(t, 0.1, 0.4)}
+            />
+          )}
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={Array.from({ length: 5 }, (_, i) => ({
+              t0: i * 0.08,
+              at: offset(floor, Math.cos(i * 1.3) * 0.1, 0.08, Math.sin(i * 1.3) * 0.1),
+              vel: V(Math.cos(i * 1.3) * 0.5, 0.25, Math.sin(i * 1.3) * 0.5),
+              drag: 2,
+              size: [0.3, 0.8] as [number, number],
+              life: 1.1,
+              additive: false,
+              color,
+              opacity: 0.85,
+              fadeIn: 0.1,
+            }))}
+          />
         </>
       );
     case 'fog':
       return (
         <>
-          {!sheetOn('fx-smoke-puff') && !sheetOn('fx-fog') && <Motes c={c} at={floor} n={20} color={color} normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * (0.3 + ease(t) * 3 * k), 0.15 + k * 0.2, Math.sin(i * 2.4) * (0.3 + ease(t) * 3 * k)), s.setScalar(3 + k * 3))} alpha={(t) => 0.2 * env(t, 0.15, 0.4)} />}
+          {!sheetOn('fx-smoke-puff') && !sheetOn('fx-fog') && (
+            <Motes
+              c={c}
+              at={floor}
+              n={20}
+              color={color}
+              normal
+              path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * (0.3 + ease(t) * 3 * k), 0.15 + k * 0.2, Math.sin(i * 2.4) * (0.3 + ease(t) * 3 * k)), s.setScalar(3 + k * 3))}
+              alpha={(t) => 0.2 * env(t, 0.15, 0.4)}
+            />
+          )}
           {sheetOn('fx-fog') ? (
-            <Sheet c={c} sheet="fx-fog" frames={16} puffs={Array.from({ length: 9 }, (_, i) => ({ t0: i * 0.04, at: offset(floor, 0, 0.2, 0), vel: V(Math.cos(i * 0.7) * 1.7, 0.03, Math.sin(i * 0.7) * 1.7), drag: 1, size: [0.8, 2.4] as [number, number], life: 1.9, additive: false, color, opacity: 0.8, fadeIn: 0.3, spin: 0 }))} />
+            <Sheet
+              c={c}
+              sheet="fx-fog"
+              frames={16}
+              puffs={Array.from({ length: 9 }, (_, i) => ({
+                t0: i * 0.04,
+                at: offset(floor, 0, 0.2, 0),
+                vel: V(Math.cos(i * 0.7) * 1.7, 0.03, Math.sin(i * 0.7) * 1.7),
+                drag: 1,
+                size: [0.8, 2.4] as [number, number],
+                life: 1.9,
+                additive: false,
+                color,
+                opacity: 0.8,
+                fadeIn: 0.3,
+                spin: 0,
+              }))}
+            />
           ) : (
-            <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 8 }, (_, i) => ({ t0: i * 0.05, at: offset(floor, 0, 0.15, 0), vel: V(Math.cos(i * 0.8) * 1.6, 0.05, Math.sin(i * 0.8) * 1.6), drag: 1, size: [0.5, 1.6] as [number, number], life: 1.8, additive: false, color, opacity: 0.6, fadeIn: 0.3 }))} />
+            <Sheet
+              c={c}
+              sheet="fx-smoke-puff"
+              puffs={Array.from({ length: 8 }, (_, i) => ({
+                t0: i * 0.05,
+                at: offset(floor, 0, 0.15, 0),
+                vel: V(Math.cos(i * 0.8) * 1.6, 0.05, Math.sin(i * 0.8) * 1.6),
+                drag: 1,
+                size: [0.5, 1.6] as [number, number],
+                life: 1.8,
+                additive: false,
+                color,
+                opacity: 0.6,
+                fadeIn: 0.3,
+              }))}
+            />
           )}
         </>
       );
@@ -950,36 +1248,122 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           <Shell c={c} at={offset(floor, 0, 0.02, 0)} geo={G.disc} color={color} normal scale={(t) => 0.2 + ease(t) * 3.5} alpha={(t) => 0.5 * env(t, 0.05, 0.3)} />
           <FloorRing c={c} at={offset(floor, 0, 0.04, 0)} color="#cfefff" scale={(t) => 0.2 + ease(t) * 3.5} />
           <Bang c={c} at={0.03} pos={floor} color="#5ec8ff" peak={6} secs={0.5} nudge={0.03} />
-          <Sheet c={c} sheet="fx-splash" puffs={[0, 0.12, 0.25].map((t0, i) => ({ t0, at: offset(floor, Math.cos(i * 2) * 0.2, 0.2, Math.sin(i * 2) * 0.2), size: [0.4, 0.9] as [number, number], life: 0.6, additive: false, color: '#9fd3ff' }))} />
+          <Sheet
+            c={c}
+            sheet="fx-splash"
+            puffs={[0, 0.12, 0.25].map((t0, i) => ({
+              t0,
+              at: offset(floor, Math.cos(i * 2) * 0.2, 0.2, Math.sin(i * 2) * 0.2),
+              size: [0.4, 0.9] as [number, number],
+              life: 0.6,
+              additive: false,
+              color: '#9fd3ff',
+            }))}
+          />
           {/* three rings of waves rolling out after one another, overlapping, each crest breaking as it goes */}
-          <Sheet c={c} sheet="fx-wave" frames={16} puffs={Array.from({ length: fxQuality.low ? 10 : 24 }, (_, i) => {
-            const ring = i % 3;
-            const a = (i / 8) * Math.PI * 2 + ring * 0.4;
-            const sp = 2.8 - ring * 0.5;
-            return { t0: 0.03 + ring * 0.13, at: offset(floor, Math.cos(a) * 0.35, 0.25, Math.sin(a) * 0.35), vel: V(Math.cos(a) * sp, 0, Math.sin(a) * sp), drag: 0.8, size: [0.7, 1.4 - ring * 0.15] as [number, number], life: 1.1, additive: false, color: ring === 1 ? '#a9d8fa' : '#8fcaf5', opacity: 0.9, fadeIn: 0.05, spin: 0 };
-          })} />
-          <Sheet c={c} sheet="fx-splash" puffs={Array.from({ length: 6 }, (_, i) => ({ t0: 0.15 + i * 0.07, at: offset(floor, Math.cos(i * 1.9) * (0.8 + i * 0.25), 0.2, Math.sin(i * 1.9) * (0.8 + i * 0.25)), size: [0.3, 0.7] as [number, number], life: 0.5, additive: false, color: '#cfe8f6', opacity: 0.8 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-wave"
+            frames={16}
+            puffs={Array.from({ length: fxQuality.low ? 10 : 24 }, (_, i) => {
+              const ring = i % 3;
+              const a = (i / 8) * Math.PI * 2 + ring * 0.4;
+              const sp = 2.8 - ring * 0.5;
+              return {
+                t0: 0.03 + ring * 0.13,
+                at: offset(floor, Math.cos(a) * 0.35, 0.25, Math.sin(a) * 0.35),
+                vel: V(Math.cos(a) * sp, 0, Math.sin(a) * sp),
+                drag: 0.8,
+                size: [0.7, 1.4 - ring * 0.15] as [number, number],
+                life: 1.1,
+                additive: false,
+                color: ring === 1 ? '#a9d8fa' : '#8fcaf5',
+                opacity: 0.9,
+                fadeIn: 0.05,
+                spin: 0,
+              };
+            })}
+          />
+          <Sheet
+            c={c}
+            sheet="fx-splash"
+            puffs={Array.from({ length: 6 }, (_, i) => ({
+              t0: 0.15 + i * 0.07,
+              at: offset(floor, Math.cos(i * 1.9) * (0.8 + i * 0.25), 0.2, Math.sin(i * 1.9) * (0.8 + i * 0.25)),
+              size: [0.3, 0.7] as [number, number],
+              life: 0.5,
+              additive: false,
+              color: '#cfe8f6',
+              opacity: 0.8,
+            }))}
+          />
         </>
       );
     case 'mist-body':
       return (
         <>
           <Motes c={c} at={at} n={18} color={color} path={spiral(0.25, 0.6, true)} alpha={(t) => 0.7 * env(t)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0, 0.15, 0.3].map((t0, i) => ({ t0, at: offset(at, Math.cos(i * 2) * 0.1, -0.1, Math.sin(i * 2) * 0.1), vel: V(0, 0.3, 0), drag: 1, size: [0.4, 0.8] as [number, number], life: 1, additive: false, color, opacity: 0.7, fadeIn: 0.15 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0, 0.15, 0.3].map((t0, i) => ({
+              t0,
+              at: offset(at, Math.cos(i * 2) * 0.1, -0.1, Math.sin(i * 2) * 0.1),
+              vel: V(0, 0.3, 0),
+              drag: 1,
+              size: [0.4, 0.8] as [number, number],
+              life: 1,
+              additive: false,
+              color,
+              opacity: 0.7,
+              fadeIn: 0.15,
+            }))}
+          />
         </>
       );
     case 'windrider':
       return (
         <>
           <Motes c={c} at={floor} n={14} color={color} geo={G.streak} path={streaks(0.35, 0.9, true)} alpha={(t) => 0.8 * env(t)} />
-          <Sheet c={c} sheet="fx-wind" frames={16} puffs={[0, 0.2, 0.4].map((t0, i) => ({ t0, at: offset(floor, Math.cos(i * 2.1) * 0.2, 0.25 + i * 0.2, Math.sin(i * 2.1) * 0.2), vel: V(0, 0.2, 0), size: [0.7, 0.9] as [number, number], life: 0.8, additive: true, color, opacity: 0.9, spin: i * 0.4 - 0.4 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-wind"
+            frames={16}
+            puffs={[0, 0.2, 0.4].map((t0, i) => ({
+              t0,
+              at: offset(floor, Math.cos(i * 2.1) * 0.2, 0.25 + i * 0.2, Math.sin(i * 2.1) * 0.2),
+              vel: V(0, 0.2, 0),
+              size: [0.7, 0.9] as [number, number],
+              life: 0.8,
+              additive: true,
+              color,
+              opacity: 0.9,
+              spin: i * 0.4 - 0.4,
+            }))}
+          />
         </>
       );
     case 'mad-dash':
       return (
         <>
           <Motes c={c} at={floor} n={12} color={color} geo={G.streak} path={streaks(0.6, 0.6, false)} alpha={(t) => 0.8 * env(t)} />
-          <Sheet c={c} sheet="fx-wind" frames={16} puffs={[0, 0.25].map((t0, i) => ({ t0, at: offset(floor, 0.3, 0.3 + i * 0.15, 0), vel: V(-1.2, 0, 0), drag: 1, size: [0.8, 1] as [number, number], life: 0.6, additive: true, color, opacity: 0.9, spin: 0 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-wind"
+            frames={16}
+            puffs={[0, 0.25].map((t0, i) => ({
+              t0,
+              at: offset(floor, 0.3, 0.3 + i * 0.15, 0),
+              vel: V(-1.2, 0, 0),
+              drag: 1,
+              size: [0.8, 1] as [number, number],
+              life: 0.6,
+              additive: true,
+              color,
+              opacity: 0.9,
+              spin: 0,
+            }))}
+          />
         </>
       );
     case 'invisible':
@@ -1003,7 +1387,19 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Motes c={c} at={floor} n={14} color={color} path={rise(0.28, 0.8, 1.2)} />
           <Bang c={c} at={0.05} pos={at} color="#ff8a2a" peak={9} secs={0.9} />
-          <Sheet c={c} sheet="fx-fire-burst" puffs={Array.from({ length: 8 }, (_, i) => ({ t0: i * 0.07, at: offset(floor, Math.cos(i * 0.8) * 0.28, 0.15 + i * 0.07, Math.sin(i * 0.8) * 0.28), vel: V(0, 0.4, 0), size: [0.15, 0.35] as [number, number], life: 0.5, additive: true, span: [3, 12] as [number, number] }))} />
+          <Sheet
+            c={c}
+            sheet="fx-fire-burst"
+            puffs={Array.from({ length: 8 }, (_, i) => ({
+              t0: i * 0.07,
+              at: offset(floor, Math.cos(i * 0.8) * 0.28, 0.15 + i * 0.07, Math.sin(i * 0.8) * 0.28),
+              vel: V(0, 0.4, 0),
+              size: [0.15, 0.35] as [number, number],
+              life: 0.5,
+              additive: true,
+              span: [3, 12] as [number, number],
+            }))}
+          />
         </>
       );
 
@@ -1011,28 +1407,69 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'wall-of-fire':
       return (
         <>
-          <Motes c={c} at={floor} n={16} color={color} path={(i, n, t, k, p, _q, s) => {
-            const u = (i / (n - 1)) - 0.5;
-            const lit = t * 2 > i / n;
-            p.set(Math.cos(yaw) * u, 0.05 + ((t * 3 + k) % 1) * 0.5, -Math.sin(yaw) * u);
-            s.setScalar(lit ? 1.6 * (1 - ((t * 3 + k) % 1)) : 0);
-          }} />
+          <Motes
+            c={c}
+            at={floor}
+            n={16}
+            color={color}
+            path={(i, n, t, k, p, _q, s) => {
+              const u = i / (n - 1) - 0.5;
+              const lit = t * 2 > i / n;
+              p.set(Math.cos(yaw) * u, 0.05 + ((t * 3 + k) % 1) * 0.5, -Math.sin(yaw) * u);
+              s.setScalar(lit ? 1.6 * (1 - ((t * 3 + k) % 1)) : 0);
+            }}
+          />
           <Bang c={c} at={0.05} pos={floor} color="#ff7a1a" peak={12} secs={0.8} nudge={0.03} />
-          <Sheet c={c} sheet="fx-fire-burst" puffs={Array.from({ length: 7 }, (_, i) => ({ t0: i * 0.06, at: offset(along((i / 6 - 0.5) * 0.95), 0, 0.15 - at[1], 0), vel: V(0, 0.5, 0), size: [0.25, 0.5] as [number, number], life: 0.6, additive: true, span: [2, 13] as [number, number] }))} />
+          <Sheet
+            c={c}
+            sheet="fx-fire-burst"
+            puffs={Array.from({ length: 7 }, (_, i) => ({
+              t0: i * 0.06,
+              at: offset(along((i / 6 - 0.5) * 0.95), 0, 0.15 - at[1], 0),
+              vel: V(0, 0.5, 0),
+              size: [0.25, 0.5] as [number, number],
+              life: 0.6,
+              additive: true,
+              span: [2, 13] as [number, number],
+            }))}
+          />
         </>
       );
     case 'wall-rise':
     case 'wall-smash':
       return (
         <>
-          <Motes c={c} at={floor} n={14} color={color} normal path={(i, n, t, k, p, _q, s) => {
-            const u = (i / (n - 1)) - 0.5;
-            p.set(Math.cos(yaw) * u + Math.sin(yaw) * (k - 0.5) * ease(t) * 0.5, 0.05 + ease(t) * 0.3 * k, -Math.sin(yaw) * u + Math.cos(yaw) * (k - 0.5) * ease(t) * 0.5);
-            s.setScalar(2 + k * 2);
-          }} alpha={(t) => 0.5 * env(t, 0.05, 0.6)} />
+          <Motes
+            c={c}
+            at={floor}
+            n={14}
+            color={color}
+            normal
+            path={(i, n, t, k, p, _q, s) => {
+              const u = i / (n - 1) - 0.5;
+              p.set(Math.cos(yaw) * u + Math.sin(yaw) * (k - 0.5) * ease(t) * 0.5, 0.05 + ease(t) * 0.3 * k, -Math.sin(yaw) * u + Math.cos(yaw) * (k - 0.5) * ease(t) * 0.5);
+              s.setScalar(2 + k * 2);
+            }}
+            alpha={(t) => 0.5 * env(t, 0.05, 0.6)}
+          />
           {f.effect === 'wall-smash' && <Rocks c={c} at={offset(floor, 0, 0.3, 0)} n={12} color={color} path={burst(0.8, 0.9)} />}
           {f.effect === 'wall-smash' && <Bang c={c} at={0.03} pos={offset(floor, 0, 0.3, 0)} color="#ffd8a0" peak={6} />}
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[-0.35, 0, 0.35].map((u, i) => ({ t0: i * 0.05, at: offset(along(u), 0, 0.12 - at[1], 0), vel: V(0, 0.25, 0), drag: 1.5, size: [0.3, 0.7] as [number, number], life: 1, additive: false, color: '#b7a58c', opacity: 0.75, fadeIn: 0.1 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[-0.35, 0, 0.35].map((u, i) => ({
+              t0: i * 0.05,
+              at: offset(along(u), 0, 0.12 - at[1], 0),
+              vel: V(0, 0.25, 0),
+              drag: 1.5,
+              size: [0.3, 0.7] as [number, number],
+              life: 1,
+              additive: false,
+              color: '#b7a58c',
+              opacity: 0.75,
+              fadeIn: 0.1,
+            }))}
+          />
           <At c={c} at={0.05} fn={() => shake(f.effect === 'wall-smash' ? 0.06 : 0.04, 0.3)} />
         </>
       );
@@ -1047,11 +1484,17 @@ function layers(f: SpellFx, c: Clock): ReactNode {
               <Shell c={c} at={[0, 0, 0]} geo={G.plane} color={color} scale={(t) => 0.3 * ease(Math.min(1, t * 2))} sy={1.3} alpha={(t) => 0.3 * env(t)} />
             </group>
           )}
-          <Motes c={c} at={floor} n={14} color={color} path={(i, n, t, k, p, _q, s) => {
-            const u = (i / (n - 1)) * 2 - 1;
-            p.set(Math.cos(yaw) * u * 0.3, (t * 0.8 + k) % 1 * 0.75, -Math.sin(yaw) * u * 0.3);
-            s.setScalar(env(t));
-          }} />
+          <Motes
+            c={c}
+            at={floor}
+            n={14}
+            color={color}
+            path={(i, n, t, k, p, _q, s) => {
+              const u = (i / (n - 1)) * 2 - 1;
+              p.set(Math.cos(yaw) * u * 0.3, ((t * 0.8 + k) % 1) * 0.75, -Math.sin(yaw) * u * 0.3);
+              s.setScalar(env(t));
+            }}
+          />
         </>
       );
     case 'seal-door':
@@ -1065,7 +1508,16 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'pick-lock':
       return (
         <>
-          <Motes c={c} at={offset(floor, 0, 0.3, 0)} n={12} color={color} path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * 0.18 * (1 + t), Math.sin(i * 1.7) * 0.18 * (1 + t), Math.sin(i * 2.4) * 0.18 * (1 + t)), s.setScalar(1.6 * Math.abs(Math.sin(t * 14 + k * 9)) * (1 - t)))} />
+          <Motes
+            c={c}
+            at={offset(floor, 0, 0.3, 0)}
+            n={12}
+            color={color}
+            path={(i, n, t, k, p, _q, s) => (
+              p.set(Math.cos(i * 2.4) * 0.18 * (1 + t), Math.sin(i * 1.7) * 0.18 * (1 + t), Math.sin(i * 2.4) * 0.18 * (1 + t)),
+              s.setScalar(1.6 * Math.abs(Math.sin(t * 14 + k * 9)) * (1 - t))
+            )}
+          />
           <Glow c={c} at={offset(floor, 0, 0.3, 0)} color={color} size={0.4} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.6) * 5)} />
           {/* the lock's seal turns, and breaks open */}
           <Runes c={c} at={offset(floor, 0, 0.3, 0)} r={0.2} color={color} upright yaw={yaw} spin={-1.5} grow={[0.6, 1.5]} cell={RUNE.seal} fade={(t) => env(t, 0.1, 0.4)} />
@@ -1078,16 +1530,46 @@ function layers(f: SpellFx, c: Clock): ReactNode {
             <UprightRing key={d} c={c} at={offset(floor, 0, 0.35, 0)} yaw={yaw} color={color} delay={d} />
           ))}
           <Glow c={c} at={offset(floor, 0, 0.35, 0)} color={color} size={0.5} curve={(t) => Math.sin(Math.PI * t) * 0.8} />
-          <Sheet c={c} sheet="fx-shockwave" puffs={[0.1, 0.35].map((t0) => ({ t0, at: offset(floor, 0, 0.35, 0), size: [0.2, 0.8] as [number, number], life: 0.4, additive: true, color, opacity: 0.7 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-shockwave"
+            puffs={[0.1, 0.35].map((t0) => ({ t0, at: offset(floor, 0, 0.35, 0), size: [0.2, 0.8] as [number, number], life: 0.4, additive: true, color, opacity: 0.7 }))}
+          />
         </group>
       );
     case 'stone-block':
       return (
         <>
           <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color="#d7ccc8" scale={(t) => 0.3 + ease(t) * 0.6} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 4 }, (_, i) => ({ t0: 0.02, at: offset(floor, Math.cos(i * 1.57) * 0.35, 0.08, Math.sin(i * 1.57) * 0.35), vel: V(Math.cos(i * 1.57) * 0.5, 0.15, Math.sin(i * 1.57) * 0.5), drag: 1.5, size: [0.3, 0.8] as [number, number], life: 0.9, additive: false, color: '#a1887f', opacity: 0.75, fadeIn: 0.05 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={Array.from({ length: 4 }, (_, i) => ({
+              t0: 0.02,
+              at: offset(floor, Math.cos(i * 1.57) * 0.35, 0.08, Math.sin(i * 1.57) * 0.35),
+              vel: V(Math.cos(i * 1.57) * 0.5, 0.15, Math.sin(i * 1.57) * 0.5),
+              drag: 1.5,
+              size: [0.3, 0.8] as [number, number],
+              life: 0.9,
+              additive: false,
+              color: '#a1887f',
+              opacity: 0.75,
+              fadeIn: 0.05,
+            }))}
+          />
           <Rocks c={c} at={offset(floor, 0, 0.1, 0)} n={8} color="#9e9e9e" path={burst(0.5, 0.9)} />
-          <Motes c={c} at={floor} n={12} color="#a1887f" normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 0.52) * (0.35 + ease(t) * 0.25), 0.04 + Math.sin(Math.PI * t) * 0.15 * k, Math.sin(i * 0.52) * (0.35 + ease(t) * 0.25)), s.setScalar(1.8))} alpha={(t) => 0.7 * (1 - t)} />
+          <Motes
+            c={c}
+            at={floor}
+            n={12}
+            color="#a1887f"
+            normal
+            path={(i, n, t, k, p, _q, s) => (
+              p.set(Math.cos(i * 0.52) * (0.35 + ease(t) * 0.25), 0.04 + Math.sin(Math.PI * t) * 0.15 * k, Math.sin(i * 0.52) * (0.35 + ease(t) * 0.25)),
+              s.setScalar(1.8)
+            )}
+            alpha={(t) => 0.7 * (1 - t)}
+          />
           <At c={c} at={0} fn={() => shake(0.05, 0.25)} />
         </>
       );
@@ -1095,30 +1577,65 @@ function layers(f: SpellFx, c: Clock): ReactNode {
     case 'thorns':
       return (
         <>
-        {/* the ground bursts as they break through */}
-        <Sheet c={c} sheet="fx-smoke-puff" puffs={[0, 0.05].map((t0, i) => ({ t0, at: offset(floor, (i - 0.5) * 0.12, 0.08, 0), vel: V((i - 0.5) * 0.4, 0.3, 0), drag: 1.5, size: [0.2, 0.55] as [number, number], life: 0.8, additive: false, color: '#8a7a5c', opacity: 0.7, fadeIn: 0.05 }))} />
-        <At c={c} at={0.02} fn={() => shake(0.025, 0.2)} />
-        {fxUrl('fx-vines') ? (
-          <FxMotes art="fx-vines" part={f.effect === 'thorns' ? 1 : 0} fallback={G.leaf} c={c} at={floor} n={9} color={color} lit alpha={() => 1} path={(i, n, t, k, p, q, s) => {
-            // sprigs burst up in a ring, leaning out, and grow into the bush; they wither back at the end
-            const a = (i / n) * Math.PI * 2 + k;
-            const r = i % 3 === 0 ? 0.05 : 0.16 + k * 0.08;
-            const g = ease(THREE.MathUtils.clamp((t - (i % 3) * 0.08) * 2.2, 0, 1));
-            p.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-            q.setFromAxisAngle(AX.set(-Math.sin(a), 0, Math.cos(a)), -(0.25 + k * 0.35)).multiply(new THREE.Quaternion().setFromAxisAngle(Y, a * 3));
-            s.set(g, g * (1.1 + 0.6 * k), g).multiplyScalar((0.9 + k * 0.6) * (t > 0.85 ? (1 - t) / 0.15 : 1));
-          }} />
-        ) : (
-        <Motes c={c} at={floor} n={18} color={color} geo={f.effect === 'thorns' ? G.shard : G.leaf} lit alpha={() => 1} path={(i, n, t, k, p, q, s) => {
-          const strand = i % 3;
-          const u = Math.floor(i / 3) / Math.ceil(n / 3);
-          const grown = ease(Math.min(1, t * 1.6));
-          const a = strand * 2.1 + u * 5;
-          p.set(Math.cos(a) * 0.25 * (1 - u * 0.4), u * 0.55, Math.sin(a) * 0.25 * (1 - u * 0.4));
-          q.setFromAxisAngle(Y, a + k);
-          s.setScalar(u <= grown ? (t > 0.8 ? (1 - t) * 5 : 1) : 0);
-        }} />
-        )}
+          {/* the ground bursts as they break through */}
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0, 0.05].map((t0, i) => ({
+              t0,
+              at: offset(floor, (i - 0.5) * 0.12, 0.08, 0),
+              vel: V((i - 0.5) * 0.4, 0.3, 0),
+              drag: 1.5,
+              size: [0.2, 0.55] as [number, number],
+              life: 0.8,
+              additive: false,
+              color: '#8a7a5c',
+              opacity: 0.7,
+              fadeIn: 0.05,
+            }))}
+          />
+          <At c={c} at={0.02} fn={() => shake(0.025, 0.2)} />
+          {fxUrl('fx-vines') ? (
+            <FxMotes
+              art="fx-vines"
+              part={f.effect === 'thorns' ? 1 : 0}
+              fallback={G.leaf}
+              c={c}
+              at={floor}
+              n={9}
+              color={color}
+              lit
+              alpha={() => 1}
+              path={(i, n, t, k, p, q, s) => {
+                // sprigs burst up in a ring, leaning out, and grow into the bush; they wither back at the end
+                const a = (i / n) * Math.PI * 2 + k;
+                const r = i % 3 === 0 ? 0.05 : 0.16 + k * 0.08;
+                const g = ease(THREE.MathUtils.clamp((t - (i % 3) * 0.08) * 2.2, 0, 1));
+                p.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+                q.setFromAxisAngle(AX.set(-Math.sin(a), 0, Math.cos(a)), -(0.25 + k * 0.35)).multiply(new THREE.Quaternion().setFromAxisAngle(Y, a * 3));
+                s.set(g, g * (1.1 + 0.6 * k), g).multiplyScalar((0.9 + k * 0.6) * (t > 0.85 ? (1 - t) / 0.15 : 1));
+              }}
+            />
+          ) : (
+            <Motes
+              c={c}
+              at={floor}
+              n={18}
+              color={color}
+              geo={f.effect === 'thorns' ? G.shard : G.leaf}
+              lit
+              alpha={() => 1}
+              path={(i, n, t, k, p, q, s) => {
+                const strand = i % 3;
+                const u = Math.floor(i / 3) / Math.ceil(n / 3);
+                const grown = ease(Math.min(1, t * 1.6));
+                const a = strand * 2.1 + u * 5;
+                p.set(Math.cos(a) * 0.25 * (1 - u * 0.4), u * 0.55, Math.sin(a) * 0.25 * (1 - u * 0.4));
+                q.setFromAxisAngle(Y, a + k);
+                s.setScalar(u <= grown ? (t > 0.8 ? (1 - t) * 5 : 1) : 0);
+              }}
+            />
+          )}
         </>
       );
     case 'glue':
@@ -1126,7 +1643,11 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Shell c={c} at={offset(floor, 0, 0.005, 0)} geo={G.disc} color={color} normal scale={(t) => 0.4 * ease(Math.min(1, t * 4))} alpha={(t) => 0.75 * env(t, 0.02, 0.3)} sy={1} />
           <Motes c={c} at={floor} n={10} color={color} lit alpha={() => 1} path={burst(0.4, 0.4)} />
-          {sheetOn('fx-glue') ? <Sheet c={c} sheet="fx-glue" frames={16} puffs={[{ t0: 0, at: offset(floor, 0, 0.12, 0), size: [0.8, 0.8], life: 1, additive: false, color, spin: 0 }]} /> : <Sheet c={c} sheet="fx-splash" puffs={[{ t0: 0, at: offset(floor, 0, 0.15, 0), size: [0.3, 0.7], life: 0.5, additive: false, color }]} />}
+          {sheetOn('fx-glue') ? (
+            <Sheet c={c} sheet="fx-glue" frames={16} puffs={[{ t0: 0, at: offset(floor, 0, 0.12, 0), size: [0.8, 0.8], life: 1, additive: false, color, spin: 0 }]} />
+          ) : (
+            <Sheet c={c} sheet="fx-splash" puffs={[{ t0: 0, at: offset(floor, 0, 0.15, 0), size: [0.3, 0.7], life: 0.5, additive: false, color }]} />
+          )}
         </>
       );
     case 'trap-set':
@@ -1134,7 +1655,15 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Runes c={c} at={floor} r={0.3} color={color} spin={-1} grow={[1, 0.4]} cell={RUNE.trap} />
           <Bang c={c} at={0.7} pos={floor} color={color} peak={3} />
-          <Motes c={c} at={floor} n={8} color="#8a8580" normal path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 0.8) * 0.2 * t, 0.05 + t * 0.2, Math.sin(i * 0.8) * 0.2 * t), s.setScalar(2.5 * (1 - t)))} alpha={(t) => 0.6 * (1 - t)} />
+          <Motes
+            c={c}
+            at={floor}
+            n={8}
+            color="#8a8580"
+            normal
+            path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 0.8) * 0.2 * t, 0.05 + t * 0.2, Math.sin(i * 0.8) * 0.2 * t), s.setScalar(2.5 * (1 - t)))}
+            alpha={(t) => 0.6 * (1 - t)}
+          />
         </>
       );
     case 'solvent':
@@ -1142,7 +1671,21 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Motes c={c} at={offset(floor, 0, 0.1, 0)} n={12} color={color} path={(i, n, t, k, p, _q, s) => (fall(0.2, 0.6, 0)(i, n, t, k, p, _q, s), s.set(0.7, 1.6, 0.7))} />
           <Shell c={c} at={offset(floor, 0, 0.01, 0)} geo={G.disc} color={color} normal scale={(t) => 0.35 * ease(t)} alpha={(t) => 0.5 * env(t, 0.3, 0.3)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.4, 0.6].map((t0) => ({ t0, at: offset(floor, 0, 0.1, 0), vel: V(0, 0.3, 0), size: [0.2, 0.5] as [number, number], life: 0.7, additive: false, color: '#c5e1a5', opacity: 0.5, fadeIn: 0.1 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.4, 0.6].map((t0) => ({
+              t0,
+              at: offset(floor, 0, 0.1, 0),
+              vel: V(0, 0.3, 0),
+              size: [0.2, 0.5] as [number, number],
+              life: 0.7,
+              additive: false,
+              color: '#c5e1a5',
+              opacity: 0.5,
+              fadeIn: 0.1,
+            }))}
+          />
           {/* the splat played backward: whatever it touched dissolves away */}
           <Sheet c={c} sheet="fx-glue" frames={16} puffs={[{ t0: 0.1, at: offset(floor, 0, 0.12, 0), size: [0.7, 0.6], life: 1.1, additive: false, color, opacity: 0.8, span: [15, 3], spin: 0 }]} />
         </>
@@ -1155,25 +1698,44 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           <Glow c={c} at={hand} color={color} size={0.35} curve={(t) => Math.max(0, 1 - t * 5)} />
-          <FxMotes art="fx-mallet" turn={ALONG_Y} fallback={G.mallet} c={c} at={hand} n={1} color="#c89a5a" lit alpha={() => 1} path={(i, n, t, k, p, q, s) => {
-            if (t < 0.5) lob(top, 0.6, 0.05, 0.5, 9)(i, n, t, k, p, q, s);
-            else {
-              // the slam: from above the head, swung down hard
-              const u = Math.min(1, (t - 0.5) / 0.1);
-              p.set(top[0], top[1] - 0.25 * u, top[2]);
-              q.setFromAxisAngle(AX.set(1, 0, 0), -1.2 + 1.9 * u);
-              s.setScalar(i === 0 && t < 0.85 ? 1.2 : 0);
-            }
-          }} />
+          <FxMotes
+            art="fx-mallet"
+            turn={ALONG_Y}
+            fallback={G.mallet}
+            c={c}
+            at={hand}
+            n={1}
+            color="#c89a5a"
+            lit
+            alpha={() => 1}
+            path={(i, n, t, k, p, q, s) => {
+              if (t < 0.5) lob(top, 0.6, 0.05, 0.5, 9)(i, n, t, k, p, q, s);
+              else {
+                // the slam: from above the head, swung down hard
+                const u = Math.min(1, (t - 0.5) / 0.1);
+                p.set(top[0], top[1] - 0.25 * u, top[2]);
+                q.setFromAxisAngle(AX.set(1, 0, 0), -1.2 + 1.9 * u);
+                s.setScalar(i === 0 && t < 0.85 ? 1.2 : 0);
+              }
+            }}
+          />
           <Bang c={c} at={0.6} pos={to} color={color} peak={10} nudge={0.06} />
           <Sheet c={c} sheet="fx-shockwave" puffs={[{ t0: 0.6, at: offset(to, 0, 0.2, 0), size: [0.2, 1], life: 0.4, additive: true, color }]} />
           {/* stars knocked loose, circling the head */}
-          <Motes c={c} at={offset(to, 0, 0.35, 0)} n={6} color={color} geo={G.star} path={(i, n, t, _k, p, q, s) => {
-            const a = (i / n) * Math.PI * 2 + t * 9;
-            p.set(Math.cos(a) * 0.2, 0.05 * Math.sin(a * 2), Math.sin(a) * 0.2);
-            q.setFromAxisAngle(Y, a * 2);
-            s.setScalar(t > 0.6 ? 1.3 * Math.min(1, (t - 0.6) * 8) * Math.min(1, (1 - t) * 5) : 0);
-          }} alpha={() => 1} />
+          <Motes
+            c={c}
+            at={offset(to, 0, 0.35, 0)}
+            n={6}
+            color={color}
+            geo={G.star}
+            path={(i, n, t, _k, p, q, s) => {
+              const a = (i / n) * Math.PI * 2 + t * 9;
+              p.set(Math.cos(a) * 0.2, 0.05 * Math.sin(a * 2), Math.sin(a) * 0.2);
+              q.setFromAxisAngle(Y, a * 2);
+              s.setScalar(t > 0.6 ? 1.3 * Math.min(1, (t - 0.6) * 8) * Math.min(1, (1 - t) * 5) : 0);
+            }}
+            alpha={() => 1}
+          />
           <FloorRing c={c} at={V(to[0], 0.05, to[2])} color={color} scale={(t) => (t < 0.6 ? 0.01 : 0.2 + (t - 0.6) * 2)} />
         </>
       );
@@ -1184,14 +1746,45 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Gather c={c} at={hand} color={color} until={0.2} />
           <Glow c={c} at={hand} color={color} size={0.45} curve={(t) => (t < 0.2 ? t * 5 : Math.max(0, 1 - (t - 0.2) * 4))} />
-          <Beam c={c} a={hand} b={offset(to, 0, 0.1, 0)} color={color} reach={(t) => ease(THREE.MathUtils.clamp((t - 0.2) / 0.1, 0, 1)) * (t > 0.5 ? Math.max(0, 1 - (t - 0.5) / 0.2) : 1)} width={(t) => 0.05 * (t < 0.3 ? 1 : 1 + (t - 0.3))} alpha={(t) => Math.max(0, Math.min(1, (0.75 - t) * 4))} />
-          <Beam c={c} a={hand} b={offset(to, 0, 0.1, 0)} color="#ffffff" reach={(t) => ease(THREE.MathUtils.clamp((t - 0.2) / 0.1, 0, 1)) * (t > 0.5 ? Math.max(0, 1 - (t - 0.5) / 0.2) : 1)} width={() => 0.018} alpha={(t) => Math.max(0, Math.min(1, (0.75 - t) * 4))} />
+          <Beam
+            c={c}
+            a={hand}
+            b={offset(to, 0, 0.1, 0)}
+            color={color}
+            reach={(t) => ease(THREE.MathUtils.clamp((t - 0.2) / 0.1, 0, 1)) * (t > 0.5 ? Math.max(0, 1 - (t - 0.5) / 0.2) : 1)}
+            width={(t) => 0.05 * (t < 0.3 ? 1 : 1 + (t - 0.3))}
+            alpha={(t) => Math.max(0, Math.min(1, (0.75 - t) * 4))}
+          />
+          <Beam
+            c={c}
+            a={hand}
+            b={offset(to, 0, 0.1, 0)}
+            color="#ffffff"
+            reach={(t) => ease(THREE.MathUtils.clamp((t - 0.2) / 0.1, 0, 1)) * (t > 0.5 ? Math.max(0, 1 - (t - 0.5) / 0.2) : 1)}
+            width={() => 0.018}
+            alpha={(t) => Math.max(0, Math.min(1, (0.75 - t) * 4))}
+          />
           {[0.3, 0.38, 0.46].map((d) => (
             <UprightRing key={d} c={c} at={offset(to, 0, 0.1, 0)} yaw={Math.atan2(to[0] - at[0], to[2] - at[2]) + Math.PI / 2} color={color} delay={d} />
           ))}
           <Bang c={c} at={0.3} pos={to} color={color} peak={10} nudge={0.06} />
           <Sheet c={c} sheet="fx-shockwave" puffs={[{ t0: 0.3, at: to, size: [0.2, 1], life: 0.4, additive: true, color }]} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.3, 0.34].map((t0, i) => ({ t0, at: V(to[0], 0.1, to[2]), vel: V((to[0] - at[0]) * 0.4, 0.15, (to[2] - at[2]) * 0.4), drag: 1.5, size: [0.25, 0.6] as [number, number], life: 0.8, additive: false, color: '#b7a58c', opacity: 0.6 - i * 0.2, fadeIn: 0.05 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.3, 0.34].map((t0, i) => ({
+              t0,
+              at: V(to[0], 0.1, to[2]),
+              vel: V((to[0] - at[0]) * 0.4, 0.15, (to[2] - at[2]) * 0.4),
+              drag: 1.5,
+              size: [0.25, 0.6] as [number, number],
+              life: 0.8,
+              additive: false,
+              color: '#b7a58c',
+              opacity: 0.6 - i * 0.2,
+              fadeIn: 0.05,
+            }))}
+          />
         </>
       );
     case 'brain-burn': {
@@ -1200,10 +1793,55 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           <Glow c={c} at={offset(at, 0, 0.28, 0)} color={color} size={0.3} curve={(t) => env(t, 0.1, 0.4)} />
-          <Beam c={c} a={offset(at, 0, 0.28, 0)} b={head} color={color} reach={(t) => ease(THREE.MathUtils.clamp((t - 0.1) / 0.12, 0, 1))} width={() => 0.022} alpha={(t) => (t < 0.7 ? 1 : Math.max(0, 1 - (t - 0.7) / 0.15))} flicker />
-          <Beam c={c} a={offset(at, 0, 0.28, 0)} b={head} color="#ffffff" reach={(t) => ease(THREE.MathUtils.clamp((t - 0.1) / 0.12, 0, 1))} width={() => 0.007} alpha={(t) => (t < 0.7 ? 1 : 0)} flicker />
-          <Sheet c={c} sheet="fx-fire-burst" puffs={Array.from({ length: 6 }, (_, i) => ({ t0: 0.22 + i * 0.08, at: offset(head, Math.cos(i * 2) * 0.04, 0, Math.sin(i * 2) * 0.04), vel: V(0, 0.3, 0), size: [0.12, 0.32] as [number, number], life: 0.4, additive: true, span: [2, 12] as [number, number] }))} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.5, 0.65].map((t0) => ({ t0, at: head, vel: V(0, 0.35, 0), drag: 1, size: [0.15, 0.5] as [number, number], life: 0.9, additive: false, color: '#5a5048', opacity: 0.6, fadeIn: 0.1 }))} />
+          <Beam
+            c={c}
+            a={offset(at, 0, 0.28, 0)}
+            b={head}
+            color={color}
+            reach={(t) => ease(THREE.MathUtils.clamp((t - 0.1) / 0.12, 0, 1))}
+            width={() => 0.022}
+            alpha={(t) => (t < 0.7 ? 1 : Math.max(0, 1 - (t - 0.7) / 0.15))}
+            flicker
+          />
+          <Beam
+            c={c}
+            a={offset(at, 0, 0.28, 0)}
+            b={head}
+            color="#ffffff"
+            reach={(t) => ease(THREE.MathUtils.clamp((t - 0.1) / 0.12, 0, 1))}
+            width={() => 0.007}
+            alpha={(t) => (t < 0.7 ? 1 : 0)}
+            flicker
+          />
+          <Sheet
+            c={c}
+            sheet="fx-fire-burst"
+            puffs={Array.from({ length: 6 }, (_, i) => ({
+              t0: 0.22 + i * 0.08,
+              at: offset(head, Math.cos(i * 2) * 0.04, 0, Math.sin(i * 2) * 0.04),
+              vel: V(0, 0.3, 0),
+              size: [0.12, 0.32] as [number, number],
+              life: 0.4,
+              additive: true,
+              span: [2, 12] as [number, number],
+            }))}
+          />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.5, 0.65].map((t0) => ({
+              t0,
+              at: head,
+              vel: V(0, 0.35, 0),
+              drag: 1,
+              size: [0.15, 0.5] as [number, number],
+              life: 0.9,
+              additive: false,
+              color: '#5a5048',
+              opacity: 0.6,
+              fadeIn: 0.1,
+            }))}
+          />
           <Bang c={c} at={0.22} pos={head} color={color} peak={8} secs={0.6} nudge={0.03} />
         </>
       );
@@ -1216,9 +1854,25 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Beam c={c} a={hand} b={grip} color={color} reach={reach} width={() => 0.012} alpha={(t) => (t < 0.78 ? 0.9 : 0)} />
           <Glow c={c} at={grip} color={color} size={0.35} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.36) * 8)} />
-          <Motes c={c} at={grip} n={1} color={color} geo={G.item} lit alpha={() => 1} path={(i, n, t, k, p, q, s) => (lob(rel(hand).map((v, j) => v - rel(grip)[j]) as Vec, 0.15, 0.4, 0.76, 8)(i, n, t, k, p, q, s))} />
+          <Motes
+            c={c}
+            at={grip}
+            n={1}
+            color={color}
+            geo={G.item}
+            lit
+            alpha={() => 1}
+            path={(i, n, t, k, p, q, s) => lob(rel(hand).map((v, j) => v - rel(grip)[j]) as Vec, 0.15, 0.4, 0.76, 8)(i, n, t, k, p, q, s)}
+          />
           <Bang c={c} at={0.36} pos={grip} color={color} peak={5} />
-          <Sheet c={c} sheet="fx-shockwave" puffs={[{ t0: 0.36, at: grip, size: [0.1, 0.5], life: 0.3, additive: true, color }, { t0: 0.76, at: hand, size: [0.1, 0.45], life: 0.3, additive: true, color }]} />
+          <Sheet
+            c={c}
+            sheet="fx-shockwave"
+            puffs={[
+              { t0: 0.36, at: grip, size: [0.1, 0.5], life: 0.3, additive: true, color },
+              { t0: 0.76, at: hand, size: [0.1, 0.45], life: 0.3, additive: true, color },
+            ]}
+          />
           <Bang c={c} at={0.76} pos={hand} color={color} peak={6} />
         </>
       );
@@ -1232,15 +1886,42 @@ function layers(f: SpellFx, c: Clock): ReactNode {
         <>
           <Glow c={c} at={from} color={color} size={0.4} curve={(t) => env(t, 0.1, 0.4) * (0.7 + 0.3 * Math.sin(t * 25))} />
           <Glow c={c} at={into} color={color} size={0.35} curve={(t) => Math.max(0, Math.min(1, (t - 0.3) * 3)) * env(t, 0.1, 0.25)} />
-          <CardStream c={c} at={at} n={7} path={(i, n, t, _k, p, q, s) => {
-            const u = THREE.MathUtils.clamp((t - 0.1 - i * 0.09) / 0.45, 0, 1);
-            p.set(from[0] - at[0] + d[0] * u, from[1] - at[1] + d[1] * u + Math.sin(Math.PI * u) * 0.35 + Math.sin(u * 12 + i) * 0.03, from[2] - at[2] + d[2] * u);
-            q.setFromEuler(new THREE.Euler(Math.sin(u * 9 + i) * 0.6, u * 6 + i, Math.sin(u * 7) * 0.4));
-            s.setScalar(u > 0 && u < 1 ? 1 : 0);
-          }} />
+          <CardStream
+            c={c}
+            at={at}
+            n={7}
+            path={(i, n, t, _k, p, q, s) => {
+              const u = THREE.MathUtils.clamp((t - 0.1 - i * 0.09) / 0.45, 0, 1);
+              p.set(from[0] - at[0] + d[0] * u, from[1] - at[1] + d[1] * u + Math.sin(Math.PI * u) * 0.35 + Math.sin(u * 12 + i) * 0.03, from[2] - at[2] + d[2] * u);
+              q.setFromEuler(new THREE.Euler(Math.sin(u * 9 + i) * 0.6, u * 6 + i, Math.sin(u * 7) * 0.4));
+              s.setScalar(u > 0 && u < 1 ? 1 : 0);
+            }}
+          />
           {/* wisps of thought pulled out of the head, streaming over to the caster's */}
-          <PaintedStream c={c} path={arcPath(from, into, 0.22)} color={color} width={0.16} span={(t) => [smooth(0.5, 0.8, t), smooth(0.08, 0.5, t)]} shape={(u) => 0.3 + 0.7 * Math.sin(Math.PI * u) ** 0.6} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.05, 0.15, 0.25].map((t0, i) => ({ t0, at: offset(from, 0, 0.05, 0), vel: V(0, 0.12, 0), drag: 1, size: [0.12, 0.4] as [number, number], life: 0.8, additive: true, color, opacity: 0.6 - i * 0.1, fadeIn: 0.1 }))} />
+          <PaintedStream
+            c={c}
+            path={arcPath(from, into, 0.22)}
+            color={color}
+            width={0.16}
+            span={(t) => [smooth(0.5, 0.8, t), smooth(0.08, 0.5, t)]}
+            shape={(u) => 0.3 + 0.7 * Math.sin(Math.PI * u) ** 0.6}
+          />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.05, 0.15, 0.25].map((t0, i) => ({
+              t0,
+              at: offset(from, 0, 0.05, 0),
+              vel: V(0, 0.12, 0),
+              drag: 1,
+              size: [0.12, 0.4] as [number, number],
+              life: 0.8,
+              additive: true,
+              color,
+              opacity: 0.6 - i * 0.1,
+              fadeIn: 0.1,
+            }))}
+          />
           <Bang c={c} at={0.75} pos={into} color={color} peak={6} />
         </>
       );
@@ -1254,11 +1935,26 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           {/* a whirl of runes and smoke wraps each wizard, and they cross over in two streams of light */}
           <Runes c={c} at={V(at[0], 0.04, at[2])} r={0.45} color={color} spin={3} grow={[0.3, 1.1]} cell={schoolCell(color)} fade={(t) => env(t, 0.1, 0.3)} />
           <Runes c={c} at={V(to[0], 0.04, to[2])} r={0.45} color={color} spin={-3} grow={[0.3, 1.1]} cell={schoolCell(color)} fade={(t) => env(t, 0.1, 0.3)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 10 }, (_, i) => {
-            const end = i % 2 ? to : at;
-            const a = i * 1.3;
-            return { t0: 0.05 + (i >> 1) * 0.05, at: offset(end, Math.cos(a) * 0.25, -0.25, Math.sin(a) * 0.25), vel: V(-Math.sin(a) * 0.6, 0.25, Math.cos(a) * 0.6), drag: 1.2, size: [0.25, 0.6] as [number, number], life: 0.9, additive: false, color: '#cfe8f6', opacity: 0.6, fadeIn: 0.1 };
-          })} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={Array.from({ length: 10 }, (_, i) => {
+              const end = i % 2 ? to : at;
+              const a = i * 1.3;
+              return {
+                t0: 0.05 + (i >> 1) * 0.05,
+                at: offset(end, Math.cos(a) * 0.25, -0.25, Math.sin(a) * 0.25),
+                vel: V(-Math.sin(a) * 0.6, 0.25, Math.cos(a) * 0.6),
+                drag: 1.2,
+                size: [0.25, 0.6] as [number, number],
+                life: 0.9,
+                additive: false,
+                color: '#cfe8f6',
+                opacity: 0.6,
+                fadeIn: 0.1,
+              };
+            })}
+          />
           <PaintedStream c={c} path={arcPath(at, to, 0.4, 0.25)} color={color} width={0.14} span={(t) => [smooth(0.55, 0.75, t), smooth(0.3, 0.6, t)]} />
           <PaintedStream c={c} path={arcPath(to, at, 0.4, 0.25)} color={color} width={0.14} span={(t) => [smooth(0.55, 0.75, t), smooth(0.3, 0.6, t)]} />
           <Bang c={c} at={0.3} pos={at} color={color} peak={6} />
@@ -1270,14 +1966,36 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           <Glow c={c} at={hand} color={color} size={0.35} curve={(t) => Math.max(0, 1 - t * 4)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.08, 0.7].map((t0, i) => ({ t0, at: V(to[0], 0.1, to[2]), vel: V(0, 0.2, 0), drag: 1, size: [0.3, 0.9 + i * 0.2] as [number, number], life: 0.9, additive: false, color: '#b7a58c', opacity: 0.8, fadeIn: 0.05 }))} />
-          <Motes c={c} at={V(to[0], 0.1, to[2])} n={10} color={color} geo={G.streak} path={(i, n, t, k, p, q, s) => {
-            const u = THREE.MathUtils.clamp((t - 0.08) / 0.6, 0, 1);
-            const a = (i / n) * Math.PI * 2 + u * 6;
-            p.set(Math.cos(a) * 0.25, Math.sin(Math.PI * u) * 0.9 + k * 0.2, Math.sin(a) * 0.25);
-            q.setFromAxisAngle(Y, -a);
-            s.set(1, 1, u > 0 && u < 1 ? 0.6 : 0);
-          }} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.08, 0.7].map((t0, i) => ({
+              t0,
+              at: V(to[0], 0.1, to[2]),
+              vel: V(0, 0.2, 0),
+              drag: 1,
+              size: [0.3, 0.9 + i * 0.2] as [number, number],
+              life: 0.9,
+              additive: false,
+              color: '#b7a58c',
+              opacity: 0.8,
+              fadeIn: 0.05,
+            }))}
+          />
+          <Motes
+            c={c}
+            at={V(to[0], 0.1, to[2])}
+            n={10}
+            color={color}
+            geo={G.streak}
+            path={(i, n, t, k, p, q, s) => {
+              const u = THREE.MathUtils.clamp((t - 0.08) / 0.6, 0, 1);
+              const a = (i / n) * Math.PI * 2 + u * 6;
+              p.set(Math.cos(a) * 0.25, Math.sin(Math.PI * u) * 0.9 + k * 0.2, Math.sin(a) * 0.25);
+              q.setFromAxisAngle(Y, -a);
+              s.set(1, 1, u > 0 && u < 1 ? 0.6 : 0);
+            }}
+          />
           <Bang c={c} at={0.7} pos={to} color="#ffd8a0" peak={6} nudge={0.07} />
           <FloorRing c={c} at={V(to[0], 0.04, to[2])} color="#d7ccc8" scale={(t) => (t < 0.7 ? 0.01 : 0.3 + (t - 0.7) * 2.5)} />
         </>
@@ -1287,17 +2005,39 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           <Glow c={c} at={hand} color={color} size={0.4} curve={(t) => Math.max(0, 1 - t * 5)} />
-          <Motes c={c} at={hand} n={1} color={color} geo={G.item} lit alpha={() => 1} path={(i, n, t, _k, p, q, s) => {
-            // two bounces, each lower
-            const u = Math.min(1, t / 0.7);
-            const hop = u < 0.5 ? Math.sin((Math.PI * u) / 0.5) * 0.3 : Math.sin((Math.PI * (u - 0.5)) / 0.5) * 0.1;
-            p.set(0.35 * u, -0.08 - 0.07 * u + hop, 0.2 * u);
-            q.setFromAxisAngle(AX.set(1, 0.4, 0.2).normalize(), u * 12);
-            s.setScalar(i === 0 ? 1 : 0);
-          }} />
+          <Motes
+            c={c}
+            at={hand}
+            n={1}
+            color={color}
+            geo={G.item}
+            lit
+            alpha={() => 1}
+            path={(i, n, t, _k, p, q, s) => {
+              // two bounces, each lower
+              const u = Math.min(1, t / 0.7);
+              const hop = u < 0.5 ? Math.sin((Math.PI * u) / 0.5) * 0.3 : Math.sin((Math.PI * (u - 0.5)) / 0.5) * 0.1;
+              p.set(0.35 * u, -0.08 - 0.07 * u + hop, 0.2 * u);
+              q.setFromAxisAngle(AX.set(1, 0.4, 0.2).normalize(), u * 12);
+              s.setScalar(i === 0 ? 1 : 0);
+            }}
+          />
           <Bang c={c} at={0} pos={hand} color={color} peak={4} />
-          <Sheet c={c} sheet="fx-shockwave" puffs={[{ t0: 0.36, at: offset(hand, 0.18, -0.12, 0.1), size: [0.08, 0.3], life: 0.25, additive: true, color }, { t0: 0.7, at: offset(hand, 0.35, -0.12, 0.2), size: [0.05, 0.25], life: 0.25, additive: true, color }]} />
-          <Motes c={c} at={offset(hand, 0.35, -0.1, 0.2)} n={6} color="#ffffff" path={(i, n, t, k, p, _q, s) => (rise(0.08, 0.25)(i, n, Math.max(0, (t - 0.7) / 0.3), k, p, _q, s), s.multiplyScalar(t > 0.7 ? 0.8 : 0))} />
+          <Sheet
+            c={c}
+            sheet="fx-shockwave"
+            puffs={[
+              { t0: 0.36, at: offset(hand, 0.18, -0.12, 0.1), size: [0.08, 0.3], life: 0.25, additive: true, color },
+              { t0: 0.7, at: offset(hand, 0.35, -0.12, 0.2), size: [0.05, 0.25], life: 0.25, additive: true, color },
+            ]}
+          />
+          <Motes
+            c={c}
+            at={offset(hand, 0.35, -0.1, 0.2)}
+            n={6}
+            color="#ffffff"
+            path={(i, n, t, k, p, _q, s) => (rise(0.08, 0.25)(i, n, Math.max(0, (t - 0.7) / 0.3), k, p, _q, s), s.multiplyScalar(t > 0.7 ? 0.8 : 0))}
+          />
         </>
       );
     case 'stone-dead':
@@ -1307,7 +2047,22 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           <RisingShell c={c} at={floor} color={color} />
           <Runes c={c} at={floor} r={0.35} color="#8d8173" spin={0.2} k={0.6} cell={RUNE.decay} />
           <Rocks c={c} at={offset(floor, 0, 0.3, 0)} n={8} color={color} path={burst(0.4, 0.8, 0.65)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.1, 0.4, 0.66].map((t0, i) => ({ t0, at: offset(floor, 0, 0.1 + i * 0.15, 0), vel: V(0, 0.15, 0), drag: 1.2, size: [0.25, 0.6] as [number, number], life: 0.9, additive: false, color: '#a9a39b', opacity: 0.6, fadeIn: 0.1 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.1, 0.4, 0.66].map((t0, i) => ({
+              t0,
+              at: offset(floor, 0, 0.1 + i * 0.15, 0),
+              vel: V(0, 0.15, 0),
+              drag: 1.2,
+              size: [0.25, 0.6] as [number, number],
+              life: 0.9,
+              additive: false,
+              color: '#a9a39b',
+              opacity: 0.6,
+              fadeIn: 0.1,
+            }))}
+          />
           <Bang c={c} at={0.66} pos={at} color="#e0dcd4" peak={6} nudge={0.04} />
         </>
       );
@@ -1316,18 +2071,53 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       const spot = offset(floor, 0.35, 0, 0.1);
       return (
         <>
-          <FxMotes art="fx-flask" fallback={G.item} c={c} at={hand} n={1} color="#9ccc65" lit alpha={() => 1} path={(i, _n, t, _k, p, q, s) => {
-            p.set(0.12, 0.05, 0);
-            q.setFromAxisAngle(AX.set(0, 0, 1), -1.6 * ease(Math.min(1, t / 0.25)));
-            s.setScalar(i === 0 && t < 0.6 ? 1.3 : 0);
-          }} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 5 }, (_, i) => ({ t0: 0.2 + i * 0.06, at: offset(spot, 0, 0.1, 0), vel: V(0, 0.25, 0), drag: 1, size: [0.2, 0.7] as [number, number], life: 1.1, additive: false, color: '#8fbf5a', opacity: 0.75, fadeIn: 0.1 }))} />
-          <FxMotes art="fx-ghost" fallback={G.ghost} c={c} at={spot} n={1} color="#a9c98a" lit alpha={() => 1} path={(i, _n, t, _k, p, q, s) => {
-            const u = ease(THREE.MathUtils.clamp((t - 0.4) / 0.35, 0, 1));
-            p.set(0, 0.13 * u, 0);
-            q.setFromAxisAngle(Y, t * 3);
-            s.setScalar(i === 0 ? 0.42 * Math.max(1e-3, u) : 0);
-          }} />
+          <FxMotes
+            art="fx-flask"
+            fallback={G.item}
+            c={c}
+            at={hand}
+            n={1}
+            color="#9ccc65"
+            lit
+            alpha={() => 1}
+            path={(i, _n, t, _k, p, q, s) => {
+              p.set(0.12, 0.05, 0);
+              q.setFromAxisAngle(AX.set(0, 0, 1), -1.6 * ease(Math.min(1, t / 0.25)));
+              s.setScalar(i === 0 && t < 0.6 ? 1.3 : 0);
+            }}
+          />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={Array.from({ length: 5 }, (_, i) => ({
+              t0: 0.2 + i * 0.06,
+              at: offset(spot, 0, 0.1, 0),
+              vel: V(0, 0.25, 0),
+              drag: 1,
+              size: [0.2, 0.7] as [number, number],
+              life: 1.1,
+              additive: false,
+              color: '#8fbf5a',
+              opacity: 0.75,
+              fadeIn: 0.1,
+            }))}
+          />
+          <FxMotes
+            art="fx-ghost"
+            fallback={G.ghost}
+            c={c}
+            at={spot}
+            n={1}
+            color="#a9c98a"
+            lit
+            alpha={() => 1}
+            path={(i, _n, t, _k, p, q, s) => {
+              const u = ease(THREE.MathUtils.clamp((t - 0.4) / 0.35, 0, 1));
+              p.set(0, 0.13 * u, 0);
+              q.setFromAxisAngle(Y, t * 3);
+              s.setScalar(i === 0 ? 0.42 * Math.max(1e-3, u) : 0);
+            }}
+          />
           <Bang c={c} at={0.6} pos={spot} color={color} peak={6} />
         </>
       );
@@ -1337,28 +2127,68 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           <Runes c={c} at={floor} r={0.35} color={color} spin={0.8} k={0.7} />
-          <PaintedStream c={c} path={(u, out) => out.set(hand[0] + Math.sin(u * Math.PI * 0.5) * 0.7, hand[1] + 0.05 * Math.sin(u * 6), hand[2] + (1 - Math.cos(u * Math.PI * 0.5)) * 0.7)} color={color} width={0.1} span={(t) => [smooth(0.6, 0.95, t), smooth(0.05, 0.5, t)]} shape={(u) => 1 - 0.6 * u} />
+          <PaintedStream
+            c={c}
+            path={(u, out) => out.set(hand[0] + Math.sin(u * Math.PI * 0.5) * 0.7, hand[1] + 0.05 * Math.sin(u * 6), hand[2] + (1 - Math.cos(u * Math.PI * 0.5)) * 0.7)}
+            color={color}
+            width={0.1}
+            span={(t) => [smooth(0.6, 0.95, t), smooth(0.05, 0.5, t)]}
+            shape={(u) => 1 - 0.6 * u}
+          />
         </>
       );
     case 'rock-throw':
       // a big rock lobbed, trailing grit, that lands with a thud and a spray of chips
       return (
         <>
-          <Rocks c={c} at={hand} n={1} color={color} path={(i, n, t, k, p, q, s) => (lob(rel(to), 0.55, 0.05, 0.55, 8, 3)(i, n, t, k, p, q, s))} />
-          <Motes c={c} at={hand} n={8} color="#a1887f" normal path={(i, n, t, k, p, q, s) => (lob(rel(to), 0.55, 0.05 + i * 0.03, 0.55 + i * 0.03, 0, 1.4 * (1 - i / n))(0, n, t, k, p, q, s))} alpha={() => 0.6} />
+          <Rocks c={c} at={hand} n={1} color={color} path={(i, n, t, k, p, q, s) => lob(rel(to), 0.55, 0.05, 0.55, 8, 3)(i, n, t, k, p, q, s)} />
+          <Motes
+            c={c}
+            at={hand}
+            n={8}
+            color="#a1887f"
+            normal
+            path={(i, n, t, k, p, q, s) => lob(rel(to), 0.55, 0.05 + i * 0.03, 0.55 + i * 0.03, 0, 1.4 * (1 - i / n))(0, n, t, k, p, q, s)}
+            alpha={() => 0.6}
+          />
           <Bang c={c} at={0.55} pos={to} color="#ffd8a0" peak={6} nudge={0.06} />
           <Rocks c={c} at={V(to[0], 0.15, to[2])} n={10} color={color} path={burst(0.6, 0.8, 0.55)} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[{ t0: 0.55, at: V(to[0], 0.1, to[2]), vel: V(0, 0.2, 0), drag: 1, size: [0.3, 0.9], life: 0.9, additive: false, color: '#b7a58c', opacity: 0.8, fadeIn: 0.05 }]} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[{ t0: 0.55, at: V(to[0], 0.1, to[2]), vel: V(0, 0.2, 0), drag: 1, size: [0.3, 0.9], life: 0.9, additive: false, color: '#b7a58c', opacity: 0.8, fadeIn: 0.05 }]}
+          />
         </>
       );
     case 'boomstone':
       // a glowing stone lobbed, and a fiery blast where it lands
       return (
         <>
-          <Rocks c={c} at={hand} n={1} color="#5a4030" path={(i, n, t, k, p, q, s) => (lob(rel(to), 0.6, 0.05, 0.5, 10, 2)(i, n, t, k, p, q, s))} />
-          <Motes c={c} at={hand} n={1} color={color} path={(i, n, t, k, p, q, s) => (lob(rel(to), 0.6, 0.05, 0.5, 0, 2.4 + Math.sin(t * 60) * 0.4)(i, n, t, k, p, q, s))} />
-          <Sheet c={c} sheet="fx-fire-burst" puffs={[{ t0: 0.5, at: V(to[0], 0.3, to[2]), size: [0.4, 1.5], life: 0.7, additive: true }, { t0: 0.53, at: V(to[0] + 0.1, 0.35, to[2]), size: [0.3, 1.1], life: 0.6, additive: true, span: [1, 14] }]} />
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={[0.7, 0.75].map((t0) => ({ t0, at: V(to[0], 0.3, to[2]), vel: V(0, 0.5, 0), drag: 0.8, size: [0.5, 1.2] as [number, number], life: 1.2, additive: false, opacity: 0.8, fadeIn: 0.2 }))} />
+          <Rocks c={c} at={hand} n={1} color="#5a4030" path={(i, n, t, k, p, q, s) => lob(rel(to), 0.6, 0.05, 0.5, 10, 2)(i, n, t, k, p, q, s)} />
+          <Motes c={c} at={hand} n={1} color={color} path={(i, n, t, k, p, q, s) => lob(rel(to), 0.6, 0.05, 0.5, 0, 2.4 + Math.sin(t * 60) * 0.4)(i, n, t, k, p, q, s)} />
+          <Sheet
+            c={c}
+            sheet="fx-fire-burst"
+            puffs={[
+              { t0: 0.5, at: V(to[0], 0.3, to[2]), size: [0.4, 1.5], life: 0.7, additive: true },
+              { t0: 0.53, at: V(to[0] + 0.1, 0.35, to[2]), size: [0.3, 1.1], life: 0.6, additive: true, span: [1, 14] },
+            ]}
+          />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={[0.7, 0.75].map((t0) => ({
+              t0,
+              at: V(to[0], 0.3, to[2]),
+              vel: V(0, 0.5, 0),
+              drag: 0.8,
+              size: [0.5, 1.2] as [number, number],
+              life: 1.2,
+              additive: false,
+              opacity: 0.8,
+              fadeIn: 0.2,
+            }))}
+          />
           <Rocks c={c} at={V(to[0], 0.2, to[2])} n={10} color="#5a4030" path={burst(1, 1, 0.5)} />
           <Bang c={c} at={0.5} pos={to} color={color} peak={18} secs={0.5} nudge={0.09} />
         </>
@@ -1367,23 +2197,43 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       // a handful of tacks flung out, scattering and glinting where they fall
       return (
         <>
-          <FxMotes art="fx-shard" fallback={G.shard} c={c} at={hand} n={14} color={color} lit alpha={() => 1} path={(i, n, t, k, p, q, s) => {
-            const u = THREE.MathUtils.clamp((t - 0.05) / 0.5, 0, 1);
-            const spread = 0.35 * u;
-            const a = i * 2.4;
-            const d = rel(to);
-            p.set(d[0] * u + Math.cos(a) * spread * k, d[1] * u - 0.35 * u * u + Math.sin(Math.PI * u) * 0.35, d[2] * u + Math.sin(a) * spread * k);
-            q.setFromAxisAngle(AX.set(Math.cos(a), 1, Math.sin(a)).normalize(), u * 14);
-            s.setScalar(t > 0.05 ? 0.6 : 0);
-          }} />
-          <Motes c={c} at={V(to[0], 0.04, to[2])} n={8} color="#ffffff" path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * 0.3 * k, 0.02, Math.sin(i * 2.4) * 0.3 * k), s.setScalar(t > 0.55 ? Math.abs(Math.sin(t * 30 + i)) * 0.9 : 0))} />
+          <FxMotes
+            art="fx-shard"
+            fallback={G.shard}
+            c={c}
+            at={hand}
+            n={14}
+            color={color}
+            lit
+            alpha={() => 1}
+            path={(i, n, t, k, p, q, s) => {
+              const u = THREE.MathUtils.clamp((t - 0.05) / 0.5, 0, 1);
+              const spread = 0.35 * u;
+              const a = i * 2.4;
+              const d = rel(to);
+              p.set(d[0] * u + Math.cos(a) * spread * k, d[1] * u - 0.35 * u * u + Math.sin(Math.PI * u) * 0.35, d[2] * u + Math.sin(a) * spread * k);
+              q.setFromAxisAngle(AX.set(Math.cos(a), 1, Math.sin(a)).normalize(), u * 14);
+              s.setScalar(t > 0.05 ? 0.6 : 0);
+            }}
+          />
+          <Motes
+            c={c}
+            at={V(to[0], 0.04, to[2])}
+            n={8}
+            color="#ffffff"
+            path={(i, n, t, k, p, _q, s) => (p.set(Math.cos(i * 2.4) * 0.3 * k, 0.02, Math.sin(i * 2.4) * 0.3 * k), s.setScalar(t > 0.55 ? Math.abs(Math.sin(t * 30 + i)) * 0.9 : 0))}
+          />
         </>
       );
     case 'wizardblade':
       // a blade of light slashes across, sparks flying from the cut
       return (
         <>
-          {sheetOn('fx-slash') ? <Sheet c={c} sheet="fx-slash" frames={16} puffs={[{ t0: 0, at: offset(at, 0, 0.1, 0), size: [0.8, 0.9], life: 0.55, additive: true, color, spin: -0.4 }]} /> : <Crescent c={c} at={offset(at, 0, 0.1, 0)} color={color} />}
+          {sheetOn('fx-slash') ? (
+            <Sheet c={c} sheet="fx-slash" frames={16} puffs={[{ t0: 0, at: offset(at, 0, 0.1, 0), size: [0.8, 0.9], life: 0.55, additive: true, color, spin: -0.4 }]} />
+          ) : (
+            <Crescent c={c} at={offset(at, 0, 0.1, 0)} color={color} />
+          )}
           <Motes c={c} at={offset(at, 0, 0.1, 0)} n={12} color={color} path={burst(0.8, 0.8, 0.15)} />
           <Bang c={c} at={0.12} pos={at} color={color} peak={9} nudge={0.04} />
         </>
@@ -1393,8 +2243,30 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       return (
         <>
           {/* the crimson shard, held up and turning; life is drawn from the target into it, and it flares blood red */}
-          <FxMotes art="fx-shard" fallback={G.shard} c={c} at={offset(hand, 0, 0.12, 0)} n={1} color="#c4122e" lit alpha={() => 1} path={(i, _n, t, _k, p, q, s) => (p.set(0, 0.03 * Math.sin(t * 8), 0), q.setFromAxisAngle(Y, t * 7), s.setScalar(i === 0 ? 3.2 * env(t, 0.08, 0.2) * (1 + 0.25 * Math.exp(-(((t - 0.72) / 0.05) ** 2))) : 0))} />
-          <PaintedStream c={c} path={arcPath(offset(to, 0, 0.1, 0), offset(hand, 0, 0.12, 0), 0.3)} color={color} core="#ffb3b3" width={0.13} span={(t) => [smooth(0.45, 0.75, t), smooth(0.12, 0.45, t)]} shape={(u) => 0.25 + 0.75 * (1 - u * 0.6)} />
+          <FxMotes
+            art="fx-shard"
+            fallback={G.shard}
+            c={c}
+            at={offset(hand, 0, 0.12, 0)}
+            n={1}
+            color="#c4122e"
+            lit
+            alpha={() => 1}
+            path={(i, _n, t, _k, p, q, s) => (
+              p.set(0, 0.03 * Math.sin(t * 8), 0),
+              q.setFromAxisAngle(Y, t * 7),
+              s.setScalar(i === 0 ? 3.2 * env(t, 0.08, 0.2) * (1 + 0.25 * Math.exp(-(((t - 0.72) / 0.05) ** 2))) : 0)
+            )}
+          />
+          <PaintedStream
+            c={c}
+            path={arcPath(offset(to, 0, 0.1, 0), offset(hand, 0, 0.12, 0), 0.3)}
+            color={color}
+            core="#ffb3b3"
+            width={0.13}
+            span={(t) => [smooth(0.45, 0.75, t), smooth(0.12, 0.45, t)]}
+            shape={(u) => 0.25 + 0.75 * (1 - u * 0.6)}
+          />
           <Glow c={c} at={offset(hand, 0, 0.12, 0)} color={color} size={0.45} curve={(t) => Math.min(1, t * 1.5) * env(t, 0.01, 0.25) + 1.2 * Math.exp(-(((t - 0.72) / 0.05) ** 2))} />
           <Sheet c={c} sheet="fx-shatter" puffs={[{ t0: 0.72, at: offset(hand, 0, 0.12, 0), size: [0.3, 0.9], life: 0.45, additive: true, color }]} />
           <Bang c={c} at={0.72} pos={hand} color={color} peak={10} nudge={0.025} />
@@ -1406,7 +2278,16 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       // the stone flares in the hand: a spinning gem of light, a ring of its colour, sparkles rising
       return (
         <>
-          <Motes c={c} at={offset(hand, 0, 0.15, 0)} n={1} color={color} geo={G.gem} lit alpha={() => 1} path={(i, _n, t, _k, p, q, s) => (p.set(0, 0.05 * Math.sin(t * 6), 0), q.setFromAxisAngle(Y, t * 10), s.setScalar(i === 0 ? 1.4 * env(t, 0.1, 0.25) : 0))} />
+          <Motes
+            c={c}
+            at={offset(hand, 0, 0.15, 0)}
+            n={1}
+            color={color}
+            geo={G.gem}
+            lit
+            alpha={() => 1}
+            path={(i, _n, t, _k, p, q, s) => (p.set(0, 0.05 * Math.sin(t * 6), 0), q.setFromAxisAngle(Y, t * 10), s.setScalar(i === 0 ? 1.4 * env(t, 0.1, 0.25) : 0))}
+          />
           <Glow c={c} at={offset(hand, 0, 0.15, 0)} color={color} size={0.5} curve={(t) => env(t, 0.1, 0.3) * (0.7 + 0.3 * Math.sin(t * 20))} />
           <FloorRing c={c} at={offset(floor, 0, 0.01, 0)} color={color} scale={(t) => 0.2 + ease(t) * 0.7} />
           <Motes c={c} at={floor} n={10} color={color} path={rise(0.3, 0.8, 0.8)} />
@@ -1418,7 +2299,22 @@ function layers(f: SpellFx, c: Clock): ReactNode {
       // a pinch of grey powder thrown: a sparkling puff that dulls whatever it touches
       return (
         <>
-          <Sheet c={c} sheet="fx-smoke-puff" puffs={Array.from({ length: 4 }, (_, i) => ({ t0: i * 0.05, at: offset(hand, Math.cos(i * 1.6) * 0.08, 0, Math.sin(i * 1.6) * 0.08), vel: V(Math.cos(i * 1.6) * 0.4, 0.15, Math.sin(i * 1.6) * 0.4), drag: 1.8, size: [0.2, 0.7] as [number, number], life: 1, additive: false, color, opacity: 0.75, fadeIn: 0.05 }))} />
+          <Sheet
+            c={c}
+            sheet="fx-smoke-puff"
+            puffs={Array.from({ length: 4 }, (_, i) => ({
+              t0: i * 0.05,
+              at: offset(hand, Math.cos(i * 1.6) * 0.08, 0, Math.sin(i * 1.6) * 0.08),
+              vel: V(Math.cos(i * 1.6) * 0.4, 0.15, Math.sin(i * 1.6) * 0.4),
+              drag: 1.8,
+              size: [0.2, 0.7] as [number, number],
+              life: 1,
+              additive: false,
+              color,
+              opacity: 0.75,
+              fadeIn: 0.05,
+            }))}
+          />
           <Motes c={c} at={hand} n={14} color="#ffffff" path={(i, n, t, k, p, _q, s) => (burst(0.5, -0.1)(i, n, t, k, p, _q, s), s.multiplyScalar(0.5 * Math.abs(Math.sin(t * 25 + i))))} />
         </>
       );
@@ -1496,7 +2392,25 @@ function GhostArt({ refMesh, at, mat }: { refMesh: React.RefObject<THREE.Mesh | 
 
 /** A beam of force or light between two points, thrust out from `a` toward `b` and drawn back: `reach(t)` is
  * how far along it reaches (0..1), `width(t)` its radius, flickering if `flicker`. */
-function Beam({ c, a, b, color, reach, width, alpha, flicker }: { c: Clock; a: Vec; b: Vec; color: string; reach: (t: number) => number; width: (t: number) => number; alpha: (t: number) => number; flicker?: boolean }) {
+function Beam({
+  c,
+  a,
+  b,
+  color,
+  reach,
+  width,
+  alpha,
+  flicker,
+}: {
+  c: Clock;
+  a: Vec;
+  b: Vec;
+  color: string;
+  reach: (t: number) => number;
+  width: (t: number) => number;
+  alpha: (t: number) => number;
+  flicker?: boolean;
+}) {
   const ref = useRef<THREE.Mesh>(null);
   const mat = useMemo(() => new THREE.MeshBasicMaterial(add(color)), [color]);
   useEffect(() => () => mat.dispose(), [mat]);
@@ -1591,11 +2505,39 @@ const lob =
  * space), its visible stretch [tail, head] given by `span(t)`: wisps of thought, life drawn out, a sight line
  * bending round a corner. A bright core runs inside a wider, softer sheath. Without the art (or on low quality, the
  * sheath) it falls back to `fallback`. */
-function PaintedStream(p: { c: Clock; path: (u: number, out: THREE.Vector3) => THREE.Vector3; color: string; core?: string; width: number; span: (t: number) => [number, number]; fade?: (t: number) => number; shape?: (u: number) => number; fallback?: ReactNode }) {
+function PaintedStream(p: {
+  c: Clock;
+  path: (u: number, out: THREE.Vector3) => THREE.Vector3;
+  color: string;
+  core?: string;
+  width: number;
+  span: (t: number) => [number, number];
+  fade?: (t: number) => number;
+  shape?: (u: number) => number;
+  fallback?: ReactNode;
+}) {
   if (!fxUrl('fx-water-stream')) return <>{p.fallback ?? null}</>;
   return <StreamRibbons {...p} />;
 }
-function StreamRibbons({ c, path, color, core = '#ffffff', width, span, fade = () => 1, shape = (u) => 0.4 + 0.6 * Math.sin(Math.PI * THREE.MathUtils.clamp(u, 0, 1)) ** 0.5 }: { c: Clock; path: (u: number, out: THREE.Vector3) => THREE.Vector3; color: string; core?: string; width: number; span: (t: number) => [number, number]; fade?: (t: number) => number; shape?: (u: number) => number }) {
+function StreamRibbons({
+  c,
+  path,
+  color,
+  core = '#ffffff',
+  width,
+  span,
+  fade = () => 1,
+  shape = (u) => 0.4 + 0.6 * Math.sin(Math.PI * THREE.MathUtils.clamp(u, 0, 1)) ** 0.5,
+}: {
+  c: Clock;
+  path: (u: number, out: THREE.Vector3) => THREE.Vector3;
+  color: string;
+  core?: string;
+  width: number;
+  span: (t: number) => [number, number];
+  fade?: (t: number) => number;
+  shape?: (u: number) => number;
+}) {
   const jet = useLoader(THREE.TextureLoader, fxUrl('fx-water-stream')!);
   useMemo(() => (jet.colorSpace = THREE.SRGBColorSpace), [jet]);
   const camera = useThree((st) => st.camera);
@@ -1621,13 +2563,15 @@ function StreamRibbons({ c, path, color, core = '#ffffff', width, span, fade = (
   );
 }
 /** An arc from `a` to `b`, lifted by `lift` and bowed sideways by `bow`. */
-const arcPath = (a: Vec, b: Vec, lift: number, bow = 0) => (u: number, out: THREE.Vector3) => {
-  const dx = b[0] - a[0];
-  const dz = b[2] - a[2];
-  const len = Math.hypot(dx, dz) || 1;
-  const w = Math.sin(Math.PI * u);
-  return out.set(lerp(a[0], b[0], u) - (dz / len) * bow * w, lerp(a[1], b[1], u) + lift * w, lerp(a[2], b[2], u) + (dx / len) * bow * w);
-};
+const arcPath =
+  (a: Vec, b: Vec, lift: number, bow = 0) =>
+  (u: number, out: THREE.Vector3) => {
+    const dx = b[0] - a[0];
+    const dz = b[2] - a[2];
+    const len = Math.hypot(dx, dz) || 1;
+    const w = Math.sin(Math.PI * u);
+    return out.set(lerp(a[0], b[0], u) - (dz / len) * bow * w, lerp(a[1], b[1], u) + lift * w, lerp(a[2], b[2], u) + (dx / len) * bow * w);
+  };
 
 /** Plays one spell effect, after its delay; calls `done` when finished. */
 function Spell({ fx, done }: { fx: SpellFx; done: () => void }) {

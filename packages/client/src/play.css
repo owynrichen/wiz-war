@@ -564,10 +564,14 @@ span.card {
   pointer-events: none;
 }
 @keyframes model-fade-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 @keyframes model-fade-out {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .model-fade-in,
@@ -577,8 +581,16 @@ span.card {
 }
 
 /* Respond prompt: multistep counter choice (wiz-war-3e3.12) */
-.prompt .counter-choice { display: flex; align-items: center; gap: 0.5rem; }
-.prompt .respond-step { display: flex; flex-direction: column; gap: 0.5rem; }
+.prompt .counter-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.prompt .respond-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
 
 /* 2D projectile effects (Fx2D.tsx, wiz-war-txh.2): a streak along the path, then a flash at the target */
 .fx2d .fx2d-path {

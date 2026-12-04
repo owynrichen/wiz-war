@@ -1,12 +1,7 @@
 {
   "_doc": "Guide voice candidates for tools/voice-gen.mjs design (wiz-war-nzy.4). Each candidate clones a reference clip from tools/audio/voice-refs.json (public-domain LibriVox readings, cut by tools/audio/voice-refs.mjs into <share>/audio/voice-refs/) with the native ChatterboxTTS node, reading the same `samples` at each `exaggeration` level. `speak` holds the other Chatterbox settings. `chosen` is \"<candidate id>\" or \"<candidate id>@<exaggeration>\" and is what `voice-gen.mjs run` uses.",
   "chosen": "yearsley@0.8",
-  "samples": [
-    "tutorial.basic.welcome.say",
-    "tutorial.basic.counter.missed",
-    "tutorial.advanced.ambush.say",
-    "tutorial.advanced.win.say"
-  ],
+  "samples": ["tutorial.basic.welcome.say", "tutorial.basic.counter.missed", "tutorial.advanced.ambush.say", "tutorial.advanced.win.say"],
   "candidates": [
     {
       "id": "chenevert",

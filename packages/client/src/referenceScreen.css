@@ -7,8 +7,8 @@
   block-size: auto;
   min-block-size: 0;
   gap: var(--ui-space-5);
-  padding: max(var(--ui-space-5), env(safe-area-inset-top, 0px)) max(var(--ui-space-5), env(safe-area-inset-right, 0px))
-    max(var(--ui-space-5), env(safe-area-inset-bottom, 0px)) max(var(--ui-space-5), env(safe-area-inset-left, 0px));
+  padding: max(var(--ui-space-5), env(safe-area-inset-top, 0px)) max(var(--ui-space-5), env(safe-area-inset-right, 0px)) max(var(--ui-space-5), env(safe-area-inset-bottom, 0px))
+    max(var(--ui-space-5), env(safe-area-inset-left, 0px));
   background: var(--ui-img-bg-menu) center / cover fixed;
   color: var(--ui-ink);
   color-scheme: light;

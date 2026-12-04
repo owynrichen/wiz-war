@@ -19,7 +19,11 @@ function lintMermaid(src: string): string[] {
     if (kind === 'flowchart' || kind === 'graph') {
       // brackets outside quoted labels must balance on each line
       const bare = line.replace(/"[^"]*"/g, '""');
-      for (const [o, c] of [['[', ']'], ['(', ')'], ['{', '}']])
+      for (const [o, c] of [
+        ['[', ']'],
+        ['(', ')'],
+        ['{', '}'],
+      ])
         if (bare.split(o).length !== bare.split(c).length) problems.push(`line ${n}: unbalanced ${o}${c}`);
       // special characters inside an unquoted node label
       for (const m of bare.matchAll(/\w[[({]+([^\])}"]*)[\])}]+/g)) if (/[@;]/.test(m[1])) problems.push(`line ${n}: quote the label "${m[1]}"`);

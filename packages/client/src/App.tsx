@@ -78,46 +78,46 @@ export function App() {
   useEffect(() => {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
-  const inGame = !!tutorial || !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
+  const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby'));
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
   const viewToggle = (
-      <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
-          {(['2d', '3d'] as const).map((m) => (
-            <button
-              key={m}
-              className={`chip ${viewMode.mode === m ? 'on' : ''}`}
-              aria-pressed={viewMode.mode === m}
-              disabled={m === '3d' && !viewMode.canUse3D}
-              title={m === '3d' && !viewMode.canUse3D ? t('app.no3d') : t('app.showBoard', { mode: m.toUpperCase() })}
-              onClick={() => viewMode.setMode(m)}
-            >
-              {m.toUpperCase()}
-            </button>
-          ))}
-        </div>
+    <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
+      {(['2d', '3d'] as const).map((m) => (
+        <button
+          key={m}
+          className={`chip ${viewMode.mode === m ? 'on' : ''}`}
+          aria-pressed={viewMode.mode === m}
+          disabled={m === '3d' && !viewMode.canUse3D}
+          title={m === '3d' && !viewMode.canUse3D ? t('app.no3d') : t('app.showBoard', { mode: m.toUpperCase() })}
+          onClick={() => viewMode.setMode(m)}
+        >
+          {m.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
   const version = (
-        <span className="version muted small" title={t('app.versionTitle')}>
-          v{CLIENT_VERSION}
-          {st.serverVersion && st.serverVersion !== CLIENT_VERSION && t('app.serverVersion', { version: st.serverVersion })}
-        </span>
+    <span className="version muted small" title={t('app.versionTitle')}>
+      v{CLIENT_VERSION}
+      {st.serverVersion && st.serverVersion !== CLIENT_VERSION && t('app.serverVersion', { version: st.serverVersion })}
+    </span>
   );
   const controls = (
     <>
-        <h1>Wiz-War</h1>
-        <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
-        {!(st.match && st.match.status === 'playing') && (
-          <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
-            {t('app.library')}
-          </button>
-        )}
-        <button className={`chip rules-link ${rules ? 'on' : ''}`} aria-pressed={rules} onClick={() => openRules(!rules)}>
-          {t('rules.link')}
+      <h1>Wiz-War</h1>
+      <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
+      {!(st.match && st.match.status === 'playing') && (
+        <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
+          {t('app.library')}
         </button>
-        <SettingsButton />
-        {viewToggle}
-        {version}
+      )}
+      <button className={`chip rules-link ${rules ? 'on' : ''}`} aria-pressed={rules} onClick={() => openRules(!rules)}>
+        {t('rules.link')}
+      </button>
+      <SettingsButton />
+      {viewToggle}
+      {version}
     </>
   );
   let body;
@@ -151,8 +151,7 @@ export function App() {
         <Library onClose={() => openLibrary(false)} nav={menuNav} />
       </Suspense>
     );
-  }
-  else if (tutorial) {
+  } else if (tutorial) {
     gameScreen = true;
     body = (
       <TutorialGame
@@ -170,17 +169,14 @@ export function App() {
         }}
       />
     );
-  }
-  else if (replay) {
+  } else if (replay) {
     gameScreen = true;
     body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} footer={menuNav.footer} />;
-  }
-  else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
+  } else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') {
     gameScreen = true;
     body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} controls={controls} />;
-  }
-  else if (st.match) {
+  } else if (st.match) {
     gameScreen = true;
     body = <WaitingRoom st={st} api={api} nav={menuNav} />;
   } else {

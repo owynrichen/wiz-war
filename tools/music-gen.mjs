@@ -58,14 +58,22 @@ async function runOnce(wf, seed, opts) {
   delete g._doc;
   Object.assign(g[NODES.loader].inputs, { model_name: opts.model, force_reload: opts.forceReload });
   Object.assign(g[NODES.generate].inputs, {
-    prompt: opts.prompt, duration: opts.duration, seed, guidance_scale: opts.guidance, temperature: opts.temperature,
-    top_k: opts.topK, keep_loaded: opts.keepLoaded,
+    prompt: opts.prompt,
+    duration: opts.duration,
+    seed,
+    guidance_scale: opts.guidance,
+    temperature: opts.temperature,
+    top_k: opts.topK,
+    keep_loaded: opts.keepLoaded,
   });
   g[NODES.save].inputs.filename_prefix = `wizwar/music/${opts.name}-${seed}`;
-  const res = await (await api('/prompt', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ prompt: g, client_id: randomUUID() }),
-  })).json();
+  const res = await (
+    await api('/prompt', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ prompt: g, client_id: randomUUID() }),
+    })
+  ).json();
   if (res.node_errors && Object.keys(res.node_errors).length) throw new Error(`node errors: ${JSON.stringify(res.node_errors)}`);
   const id = res.prompt_id;
   const started = Date.now();
@@ -109,9 +117,16 @@ async function run(a) {
   const wf = JSON.parse(readFileSync(workflow, 'utf8'));
   const first = a.seed !== undefined ? Number(a.seed) : Math.floor(Math.random() * 2 ** 31);
   const opts = {
-    prompt, model, out, name: a.name ?? 'music',
-    duration: Number(a.duration ?? 30), guidance: Number(a.guidance ?? 3), temperature: Number(a.temperature ?? 1),
-    topK: Number(a['top-k'] ?? 250), keepLoaded: Boolean(a['keep-loaded']), forceReload: Boolean(a['force-reload']),
+    prompt,
+    model,
+    out,
+    name: a.name ?? 'music',
+    duration: Number(a.duration ?? 30),
+    guidance: Number(a.guidance ?? 3),
+    temperature: Number(a.temperature ?? 1),
+    topK: Number(a['top-k'] ?? 250),
+    keepLoaded: Boolean(a['keep-loaded']),
+    forceReload: Boolean(a['force-reload']),
   };
   for (let i = 0; i < Number(a.seeds ?? 1); i++) await runOnce(wf, first + i, opts);
 }
@@ -122,7 +137,12 @@ try {
   if (cmd === 'check') await check();
   else if (cmd === 'run') await run(a);
   else {
-    console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).join('\n'));
+    console.log(
+      readFileSync(fileURLToPath(import.meta.url), 'utf8')
+        .split('\n')
+        .slice(1, 11)
+        .join('\n'),
+    );
     process.exit(cmd ? 1 : 0);
   }
 } catch (e) {

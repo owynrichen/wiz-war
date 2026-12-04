@@ -21,7 +21,13 @@ async function whenFree(fn) {
     for (let i = 0; i < 60; i++) {
       const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
       if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
-      else if (!(await page.locator('.overlay').isVisible().catch(() => false))) break;
+      else if (
+        !(await page
+          .locator('.overlay')
+          .isVisible()
+          .catch(() => false))
+      )
+        break;
       await page.waitForTimeout(300);
     }
     try {
@@ -64,17 +70,23 @@ if (await handCard.count()) {
     await page.waitForTimeout(400);
     const bb = await handCard.boundingBox();
     if (!bb) continue;
-    hiddenBy = await page.evaluate(({ x, y }) => {
-      const el = document.elementFromPoint(x, y);
-      return el?.closest('.card') ? null : (el?.className || el?.tagName || 'nothing');
-    }, { x: bb.x + bb.width / 2, y: bb.y + 8 });
+    hiddenBy = await page.evaluate(
+      ({ x, y }) => {
+        const el = document.elementFromPoint(x, y);
+        return el?.closest('.card') ? null : el?.className || el?.tagName || 'nothing';
+      },
+      { x: bb.x + bb.width / 2, y: bb.y + 8 },
+    );
     if (!hiddenBy) break;
   }
   if (hiddenBy) fail(`zoomed hand card is hidden (top element: ${hiddenBy})`);
 }
 
 await page.reload();
-await page.locator('.board3d canvas').waitFor({ timeout: 30000 }).catch(() => fail('3D choice did not persist across reload'));
+await page
+  .locator('.board3d canvas')
+  .waitFor({ timeout: 30000 })
+  .catch(() => fail('3D choice did not persist across reload'));
 
 // losing the WebGL context mid-game falls back to the 2D board with a notice
 // (mid-game: let the board textures finish loading first, as they would have in a real game)
@@ -84,11 +96,23 @@ await page.evaluate(() => {
   const gl = c && (c.getContext('webgl2') || c.getContext('webgl'));
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
 });
-await page.locator('.board3d-fallback svg.board').waitFor({ timeout: 10000 }).catch(() => fail('no 2D fallback after context loss'));
-if (!(await page.locator('.board3d-fallback .notice').isVisible().catch(() => false))) fail('no fallback notice');
+await page
+  .locator('.board3d-fallback svg.board')
+  .waitFor({ timeout: 10000 })
+  .catch(() => fail('no 2D fallback after context loss'));
+if (
+  !(await page
+    .locator('.board3d-fallback .notice')
+    .isVisible()
+    .catch(() => false))
+)
+  fail('no fallback notice');
 
 await page.goto(`${base}/?view=2d`);
-await page.locator('svg.board').waitFor({ timeout: 30000 }).catch(() => fail('?view=2d did not override'));
+await page
+  .locator('svg.board')
+  .waitFor({ timeout: 30000 })
+  .catch(() => fail('?view=2d did not override'));
 
 const result = { chunksLoaded: chunks.length, errors };
 console.log(JSON.stringify(result));

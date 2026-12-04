@@ -23,7 +23,10 @@ const ACCENTS: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u:
 const accent = (x: string) => x.replace(/[a-zA-Z]/g, (ch) => ACCENTS[ch] ?? ch);
 /** Bracket a pseudo-translated message and lengthen it by ~35% of its template's words. */
 function pseudoWrap(out: string, template: string): string {
-  const words = template.replace(/\{[^{}]*\}/g, '').split(/\s+/).filter(Boolean).length;
+  const words = template
+    .replace(/\{[^{}]*\}/g, '')
+    .split(/\s+/)
+    .filter(Boolean).length;
   const pad = Array.from({ length: Math.ceil(words * 0.35) }, (_, i) => ['lörém', 'ípsüm', 'dölör', 'šít'][i % 4]).join(' ');
   return `⟦${out}${pad ? ' ' + pad : ''}⟧`;
 }
@@ -32,7 +35,10 @@ export function pseudo(s: string): string {
   const ACCENT: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', n: 'ñ', A: 'Å', E: 'É', I: 'Î', O: 'Ø', U: 'Ü', C: 'Ç', N: 'Ñ', y: 'ý', s: 'š' };
   const parts = s.split(/(\{[^}]+\})/);
   const body = parts.map((p) => (p.startsWith('{') ? p : p.replace(/[a-zA-Z]/g, (ch) => ACCENT[ch] ?? ch))).join('');
-  const words = s.replace(/\{[^}]+\}/g, '').split(/\s+/).filter(Boolean).length;
+  const words = s
+    .replace(/\{[^}]+\}/g, '')
+    .split(/\s+/)
+    .filter(Boolean).length;
   const pad = Array.from({ length: Math.ceil(words * 0.35) }, (_, i) => ['lörém', 'ípsüm', 'dölör', 'šít'][i % 4]).join(' ');
   return `⟦${body}${pad ? ' ' + pad : ''}⟧`;
 }
@@ -150,7 +156,11 @@ const intlTag = () => (currentTag && !isPseudo(currentTag) ? currentTag : 'en');
 /** Keys and placeholders in `messages` that differ from English (for the key-sync check). */
 export function keyProblems(messages: Messages): string[] {
   const out: string[] = [];
-  const names = (m: string) => [...m.matchAll(/\{\s*([\w.]+)/g)].map((x) => x[1]).sort().join(',');
+  const names = (m: string) =>
+    [...m.matchAll(/\{\s*([\w.]+)/g)]
+      .map((x) => x[1])
+      .sort()
+      .join(',');
   for (const k of Object.keys(ENGLISH_UI)) {
     if (!(k in messages)) out.push(`missing ${k}`);
     else if (names(messages[k]) !== names(ENGLISH_UI[k])) out.push(`placeholders differ in ${k}`);

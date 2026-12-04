@@ -31,7 +31,12 @@ describe('direction cues', () => {
     const shots = listActions(s, 'p0').filter((a) => a.cardId === lb && (a.action as { energyCardIds?: string[] }).energyCardIds?.includes(e));
     expect(shots).toHaveLength(4);
     const east = shots.find((a) => a.cue?.dir === 'E')!;
-    expect(east.cue!.path).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }, { x: 5, y: 2 }, { x: 6, y: 2 }]);
+    expect(east.cue!.path).toEqual([
+      { x: 3, y: 2 },
+      { x: 4, y: 2 },
+      { x: 5, y: 2 },
+      { x: 6, y: 2 },
+    ]);
     expect(east.label).toContain('row 3, column 7');
     for (const a of shots) expect(a.label).not.toMatch(COMPASS);
   });

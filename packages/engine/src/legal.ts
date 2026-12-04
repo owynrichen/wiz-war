@@ -1,4 +1,17 @@
-import { astralSquares, extraArmsLoot, castVariants, counterOptions, energyValueOf, itemUseVariants, maxDraw, MODIFIER_KEYS, punchTargets, canAttackNow, treasureGlued, objectGlued } from './engine.js';
+import {
+  astralSquares,
+  extraArmsLoot,
+  castVariants,
+  counterOptions,
+  energyValueOf,
+  itemUseVariants,
+  maxDraw,
+  MODIFIER_KEYS,
+  punchTargets,
+  canAttackNow,
+  treasureGlued,
+  objectGlued,
+} from './engine.js';
 import { canHoldDoor, checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
 import { activePlayer, cardDef, player } from './state.js';
 import { both, card, list, m, type Msg, type Text } from './msg.js';
@@ -34,9 +47,7 @@ export function energyChoices(s: GameState, pid: PlayerId, exclude: string[]): s
 
 function bestPair(s: GameState, pid: PlayerId, exclude: string[]): string[] | null {
   const p = player(s, pid);
-  const cards = p.hand
-    .filter((c) => !exclude.includes(c) && energyValueOf(s, p, c) !== null)
-    .sort((a, b) => energyValueOf(s, p, b)! - energyValueOf(s, p, a)!);
+  const cards = p.hand.filter((c) => !exclude.includes(c) && energyValueOf(s, p, c) !== null).sort((a, b) => energyValueOf(s, p, b)! - energyValueOf(s, p, a)!);
   return cards.length >= 2 ? cards.slice(0, 2) : null;
 }
 
@@ -80,7 +91,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
       for (const opt of counterOptions(s, pid, frame)) {
         const energies = opt.fromItem ? [[]] : energyChoices(s, pid, [opt.cardId]);
         for (const e of energies) {
-          const vs = e.length ? counterOptions(s, pid, frame, e).find((o) => o.cardId === opt.cardId)?.variants ?? [] : opt.variants;
+          const vs = e.length ? (counterOptions(s, pid, frame, e).find((o) => o.cardId === opt.cardId)?.variants ?? []) : opt.variants;
           for (const v of vs)
             out.push(
               act({
@@ -122,8 +133,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   const stunBlock = s.turn.stunned && s.turn.attacked && !(effectsOn(s, pid, 'adrenaline').length && s.turn.attacks < 2);
   if (s.turn.movement >= 1 && !stunBlock && !s.turn.flags.noMove) {
     const inDust = objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body';
-    for (const d of ['N', 'E', 'S', 'W'] as Dir[])
-      if (inDust || checkStep(s, p, d).ok) out.push(act({ action: { type: 'move', dir: d }, label: m('action.move', { dir: d }), kind: 'move' }));
+    for (const d of ['N', 'E', 'S', 'W'] as Dir[]) if (inDust || checkStep(s, p, d).ok) out.push(act({ action: { type: 'move', dir: d }, label: m('action.move', { dir: d }), kind: 'move' }));
   }
   if (!s.turn.boostUsed)
     for (const c of p.hand) {
@@ -138,7 +148,8 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     const treasureCostsMove = form(s, p) === 'golem-form' || effectsOn(s, pid, 'extra-arms').length > 0;
     if (!p.treasure && !s.turn.flags.noTreasure && (!treasureCostsMove || s.turn.movement >= 1))
       for (const t of treasuresAt(s, p.pos))
-        if (!treasureGlued(s, t.id)) out.push(act({ action: { type: 'pickUp', treasureId: t.id }, label: m('action.pickUpTreasure', { colour: m('colour', { c: player(s, t.ownerId).color }) }), kind: 'pickup' }));
+        if (!treasureGlued(s, t.id))
+          out.push(act({ action: { type: 'pickUp', treasureId: t.id }, label: m('action.pickUpTreasure', { colour: m('colour', { c: player(s, t.ownerId).color }) }), kind: 'pickup' }));
     const elig: string[] = s.turn.flags.tacksEligible ?? [];
     if (!s.turn.moved && !s.turn.attacked && !s.turn.flags.acted)
       for (const o of s.objects) if (o.kind === 'tacks' && elig.includes(o.id)) out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.gatherTacks'), kind: 'pickup' }));
@@ -238,7 +249,14 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   for (const c of usable) {
     for (const e of energyChoices(s, pid, [c])) {
       for (const v of itemUseVariants(s, pid, c, e))
-        out.push(act({ action: { type: 'useItem', cardId: c, target: v.target, params: v.params, energyCardIds: e }, label: m('action.cardTarget', { card: cardOf(s, c), target: v.label, energy: energyLabel(s, pid, e) }), kind: 'use', cardId: c }));
+        out.push(
+          act({
+            action: { type: 'useItem', cardId: c, target: v.target, params: v.params, energyCardIds: e },
+            label: m('action.cardTarget', { card: cardOf(s, c), target: v.label, energy: energyLabel(s, pid, e) }),
+            kind: 'use',
+            cardId: c,
+          }),
+        );
     }
   }
   for (const e of s.effects.filter((x) => x.casterId === pid && !(s.options?.permanentCreations && cardDef(s, x.cardId).traits.includes('Creation'))))
@@ -246,6 +264,5 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   out.push(act({ action: { type: 'endMoveCast' }, label: m('action.endMoveCast'), kind: 'endPhase' }));
   return out;
 }
-
 
 export { canAttackNow };

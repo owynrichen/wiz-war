@@ -28,15 +28,18 @@ try {
   const page = await browser.newPage();
   await page.goto(`http://localhost:${PORT}/`);
   for (const [id, icon] of Object.entries(icons)) {
-    const dataUrl = await page.evaluate(async ({ kind, key, masks }) => {
-      const m = await import('/src/cardRender.ts');
-      const c = document.createElement('canvas');
-      const back = kind === 'back';
-      c.width = back ? 1340 : 1024;
-      c.height = back ? Math.round((1340 * 1052) / 670) : 1024;
-      m.drawIconBase(c.getContext('2d'), kind, key, c.width, { background: !masks });
-      return c.toDataURL('image/png');
-    }, { ...icon, masks });
+    const dataUrl = await page.evaluate(
+      async ({ kind, key, masks }) => {
+        const m = await import('/src/cardRender.ts');
+        const c = document.createElement('canvas');
+        const back = kind === 'back';
+        c.width = back ? 1340 : 1024;
+        c.height = back ? Math.round((1340 * 1052) / 670) : 1024;
+        m.drawIconBase(c.getContext('2d'), kind, key, c.width, { background: !masks });
+        return c.toDataURL('image/png');
+      },
+      { ...icon, masks },
+    );
     writeFileSync(join(out, `${id}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
     console.log(`✓ ${id}`);
   }

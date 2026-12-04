@@ -21,7 +21,10 @@ const SUITES = {
   tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
   tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
   // the camera checks run for minutes while the AI plays: no one may win (or die) before they finish
-  camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) } },
+  camera: {
+    env: { SECONDS: '20', VIEWPORT: '1024x700' },
+    server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) },
+  },
   // clicks reach the 3D board (its own server with a fixed start: your move first, an opponent in sight, spells in hand)
   clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // the selected card's actions at every size: visible, never covered, and the default proceeds (same fixed start)
@@ -47,9 +50,32 @@ const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(
 
 const servers = [];
 async function startServer(p, extra = {}) {
-  servers.push(spawn('npx', ['tsx', 'packages/server/src/main.ts'], { cwd: root, env: { ...process.env, ...extra, PORT: String(p), AI_DELAY: '100', PERSIST: '0', NEW_GUESTS_PER_MINUTE: '200', CONNECTIONS_PER_IP: '200', MATCH_CREATES_PER_MINUTE: '200', AI_MATCHES_PER_IP: '200', AI_MATCHES_PER_GUEST: '200' }, stdio: 'ignore' }));
+  servers.push(
+    spawn('npx', ['tsx', 'packages/server/src/main.ts'], {
+      cwd: root,
+      env: {
+        ...process.env,
+        ...extra,
+        PORT: String(p),
+        AI_DELAY: '100',
+        PERSIST: '0',
+        NEW_GUESTS_PER_MINUTE: '200',
+        CONNECTIONS_PER_IP: '200',
+        MATCH_CREATES_PER_MINUTE: '200',
+        AI_MATCHES_PER_IP: '200',
+        AI_MATCHES_PER_GUEST: '200',
+      },
+      stdio: 'ignore',
+    }),
+  );
   for (let i = 0; i < 60; i++) {
-    if (await fetch(`http://localhost:${p}/api/health`).then((r) => r.ok, () => false)) break;
+    if (
+      await fetch(`http://localhost:${p}/api/health`).then(
+        (r) => r.ok,
+        () => false,
+      )
+    )
+      break;
     await new Promise((r) => setTimeout(r, 500));
   }
   return `http://localhost:${p}`;
@@ -67,7 +93,19 @@ const run = (name) =>
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
-    p.on('close', (code) => ok({ name, code, secs: Math.round((Date.now() - t0) / 1000), out: out.trim().split('\n').filter((l) => !/^\s+at /.test(l)).slice(-12).join('\n') }));
+    p.on('close', (code) =>
+      ok({
+        name,
+        code,
+        secs: Math.round((Date.now() - t0) / 1000),
+        out: out
+          .trim()
+          .split('\n')
+          .filter((l) => !/^\s+at /.test(l))
+          .slice(-12)
+          .join('\n'),
+      }),
+    );
   });
 // software WebGL is CPU-heavy: running every suite at once overloads a laptop and makes timings flaky
 const POOL = Number(process.env.E2E_PARALLEL ?? 3);

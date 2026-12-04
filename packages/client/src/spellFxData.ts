@@ -157,11 +157,35 @@ export const itemEffect = (defId: string | undefined): SpellEffect | undefined =
 export const ITEM_EFFECTS: SpellEffect[] = ['rock-throw', 'boomstone', 'tacks', 'wizardblade', 'bloodshard', 'gem-pulse', 'null-powder'];
 
 /** The Library previews these from one wizard to another (the rest play at one spot). */
-export const TWO_POINT: SpellEffect[] = ['absorb', 'backlash', 'pain-link', 'share-life', 'ka-bong', 'powerthrust', 'brain-burn', 'yoink', 'thought-steal', 'swap', 'heave-ho', 'rock-throw', 'boomstone', 'tacks', 'bloodshard'];
+export const TWO_POINT: SpellEffect[] = [
+  'absorb',
+  'backlash',
+  'pain-link',
+  'share-life',
+  'ka-bong',
+  'powerthrust',
+  'brain-burn',
+  'yoink',
+  'thought-steal',
+  'swap',
+  'heave-ho',
+  'rock-throw',
+  'boomstone',
+  'tacks',
+  'bloodshard',
+];
 /** These stand on an edge (a wall or door), turned along it. */
 export const ON_EDGE: SpellEffect[] = ['wall-of-fire', 'wall-rise', 'wall-smash', 'create-door', 'seal-door', 'pick-lock', 'pass-wall'];
 
-export const SCHOOL_FX: Record<string, string> = { Elemental: '#ff8a3d', Mentalism: '#c77dff', Mutation: '#7cd67c', Conjuring: '#4fc3f7', Thaumaturgy: '#ffd54f', Alchemy: '#4dd0b0', 'White Cantrip': '#eceff1' };
+export const SCHOOL_FX: Record<string, string> = {
+  Elemental: '#ff8a3d',
+  Mentalism: '#c77dff',
+  Mutation: '#7cd67c',
+  Conjuring: '#4fc3f7',
+  Thaumaturgy: '#ffd54f',
+  Alchemy: '#4dd0b0',
+  'White Cantrip': '#eceff1',
+};
 export const ENERGY = '#ffe082';
 
 /** Each effect's own colour; `null` takes the casting school's colour. */
@@ -228,7 +252,15 @@ const COLOR: Partial<Record<SpellEffect, string>> = {
 };
 
 /** Each stone's glow (as on its model). */
-const STONE_GLOW: Record<string, string> = { lifestone: '#3ddc84', mightstone: '#d0402e', powerstone: '#f1c40f', speedstone: '#4fc3f7', spellstone: '#3d6bfe', visionstone: '#a7f3eb', brainstone: '#9b5de5' };
+const STONE_GLOW: Record<string, string> = {
+  lifestone: '#3ddc84',
+  mightstone: '#d0402e',
+  powerstone: '#f1c40f',
+  speedstone: '#4fc3f7',
+  spellstone: '#3d6bfe',
+  visionstone: '#a7f3eb',
+  brainstone: '#9b5de5',
+};
 
 /** Where an effect plays: a wizard, a spell's target, a sector, or a square. */
 export type Anchor = { player: string } | { target: Target } | { sector: number } | { pos: Pos };
@@ -263,7 +295,17 @@ const SCHOOL_CELL: Record<string, number> = { '#ff8a3d': 1, '#c77dff': 2, '#7cd6
 /** The rune circle a school casts with (by the school's colour). */
 export const schoolCell = (color: string) => SCHOOL_CELL[color.toLowerCase()] ?? RUNE.cast;
 /** The rune circle an effect's 2D sign shows. */
-export const RUNE_OF: Partial<Record<SpellEffect, number>> = { mark: RUNE.mark, ward: RUNE.ward, dispel: RUNE.dispel, meditate: RUNE.meditate, 'seal-door': RUNE.seal, 'trap-set': RUNE.trap, 'slow-death': RUNE.decay, gravity: RUNE.gravity, 'pain-link': RUNE.mark };
+export const RUNE_OF: Partial<Record<SpellEffect, number>> = {
+  mark: RUNE.mark,
+  ward: RUNE.ward,
+  dispel: RUNE.dispel,
+  meditate: RUNE.meditate,
+  'seal-door': RUNE.seal,
+  'trap-set': RUNE.trap,
+  'slow-death': RUNE.decay,
+  gravity: RUNE.gravity,
+  'pain-link': RUNE.mark,
+};
 
 export const colorOf = (effect: SpellEffect, school: string | undefined) => COLOR[effect] ?? SCHOOL_FX[school ?? ''] ?? '#f3c96b';
 
@@ -284,7 +326,8 @@ const real = (t: Target | undefined): t is Target => !!t && t.kind !== 'none' &&
 export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
   if (ev.type === 'boost') return ev.playerId ? [{ effect: 'boost', color: ENERGY, at: { player: ev.playerId } }] : [];
   // items mostly pulse (FeedbackFx); the solvent eats away at what it's poured on
-  if (ev.type === 'use' && ev.data?.defId && cardSlug(ev.data.defId) === 'universal-solvent' && real(ev.data.target)) return [{ effect: 'solvent', color: COLOR.solvent!, at: { target: ev.data.target } }];
+  if (ev.type === 'use' && ev.data?.defId && cardSlug(ev.data.defId) === 'universal-solvent' && real(ev.data.target))
+    return [{ effect: 'solvent', color: COLOR.solvent!, at: { target: ev.data.target } }];
   // items with an effect of their own: thrown at, slashed at, drained from, or glowing in the hand
   if (ev.type === 'use' && ev.data?.defId && ev.playerId) {
     const item = BY_CARD[cardSlug(ev.data.defId)];

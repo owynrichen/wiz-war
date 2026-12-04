@@ -19,10 +19,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** The painted gem button (3-slice, KIT.md), with sprigs at both ends. */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { size = 'md', busy, pressed, preview, className, children, type = 'button', onClick, onPointerEnter, ...rest },
-  ref,
-) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ size = 'md', busy, pressed, preview, className, children, type = 'button', onClick, onPointerEnter, ...rest }, ref) {
   return (
     <button
       ref={ref}
@@ -61,10 +58,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 /** A round gem in a gold ring, for icon-only actions. */
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, icon, size = 'md', pressed, className, type = 'button', onClick, ...rest },
-  ref,
-) {
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ label, icon, size = 'md', pressed, className, type = 'button', onClick, ...rest }, ref) {
   return (
     <button
       ref={ref}

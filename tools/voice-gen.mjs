@@ -125,10 +125,13 @@ async function uploadRef(file, name) {
 async function runJob(graph) {
   const g = structuredClone(graph);
   delete g._doc;
-  const res = await (await api('/prompt', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ prompt: g, client_id: randomUUID() }),
-  })).json();
+  const res = await (
+    await api('/prompt', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ prompt: g, client_id: randomUUID() }),
+    })
+  ).json();
   if (res.node_errors && Object.keys(res.node_errors).length) throw new Error(`node errors: ${JSON.stringify(res.node_errors)}`);
   const id = res.prompt_id;
   const started = Date.now();
@@ -175,10 +178,10 @@ function localeProblem(locale) {
 function loadLines() {
   const strings = JSON.parse(readFileSync(join(root, `data/locales/${LOCALE}.tutorial.json`), 'utf8'));
   const tutorials = ['basic', 'advanced'].map((id) => ({
-    id, json: JSON.parse(readFileSync(join(root, `data/tutorial/${id}.json`), 'utf8')),
+    id,
+    json: JSON.parse(readFileSync(join(root, `data/tutorial/${id}.json`), 'utf8')),
   }));
-  const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools'))
-    .flatMap((f) => JSON.parse(readFileSync(join(root, 'data/cards/schools', f), 'utf8')).map((c) => [c.id, c.name])));
+  const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => JSON.parse(readFileSync(join(root, 'data/cards/schools', f), 'utf8')).map((c) => [c.id, c.name])));
   return { lines: tutorialLines(tutorials, strings, cards), strings };
 }
 
@@ -241,9 +244,9 @@ function processLine(rawBase, outBase, meta) {
   const samples = decodeMono(raw);
   const [start, end] = speechBounds(samples, SR);
   const pre = `atrim=start=${start}:end=${end},asetpts=N/SR/TB,highpass=f=70,deesser=i=0.3:m=0.5:f=0.5,afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse`;
-  const measured = JSON.parse(ff(['-i', raw, '-af', `${pre},loudnorm=I=${LUFS}:TP=-1.5:LRA=11:print_format=json`, '-f', 'null', '-'])
-    .match(/\{[^{}]*"input_i"[^{}]*\}/)[0]);
-  const ln = `loudnorm=I=${LUFS}:TP=-1.5:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}` +
+  const measured = JSON.parse(ff(['-i', raw, '-af', `${pre},loudnorm=I=${LUFS}:TP=-1.5:LRA=11:print_format=json`, '-f', 'null', '-']).match(/\{[^{}]*"input_i"[^{}]*\}/)[0]);
+  const ln =
+    `loudnorm=I=${LUFS}:TP=-1.5:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}` +
     `:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true`;
   mkdirSync(dirname(outBase), { recursive: true });
   const wav = `${outBase}.tmp.wav`;
@@ -255,14 +258,21 @@ function processLine(rawBase, outBase, meta) {
   const duration = final.length / SR;
 
   let words = [];
-  try { words = JSON.parse(readFileSync(`${rawBase}.words.json`, 'utf8')).words ?? []; } catch { /* no timings */ }
-  words = words
-    .map((w) => ({ word: w.word, start: round(w.start - start), end: round(w.end - start) }))
-    .filter((w) => w.end > 0 && w.start < duration);
+  try {
+    words = JSON.parse(readFileSync(`${rawBase}.words.json`, 'utf8')).words ?? [];
+  } catch {
+    /* no timings */
+  }
+  words = words.map((w) => ({ word: w.word, start: round(w.start - start), end: round(w.end - start) })).filter((w) => w.end > 0 && w.start < duration);
   const spoken = ((meta.spoken ?? meta.text).match(/[\p{L}\p{N}']+/gu) ?? []).length;
   const aligned = words.length > 0 && Math.abs(words.length - spoken) <= Math.max(2, spoken * 0.25);
   const lipsync = {
-    key: meta.key, hash: meta.hash, text: meta.text, spoken: meta.spoken ?? meta.text, locale: LOCALE, duration: round(duration),
+    key: meta.key,
+    hash: meta.hash,
+    text: meta.text,
+    spoken: meta.spoken ?? meta.text,
+    locale: LOCALE,
+    duration: round(duration),
     source: aligned ? 'whisper' : 'envelope',
     words: aligned ? words : [],
     visemes: aligned ? visemesFromWords(words, duration) : visemesFromEnvelope(final, SR),
@@ -279,14 +289,18 @@ const engineOf = (a) => (a.engine === 'wizwar' ? 'wizwar' : 'native');
 
 /** Every candidate x exaggeration: { vid: 'chenevert@0.8', dir: 'chenevert-x0.8', candidate, exaggeration }. */
 function variants(cfg, ids = []) {
-  return cfg.candidates
-    .filter((c) => !ids.length || ids.includes(c.id))
-    .flatMap((c) => c.exaggerations.map((x) => ({ vid: `${c.id}@${x}`, dir: `${c.id}-x${x}`, candidate: c, exaggeration: x })));
+  return cfg.candidates.filter((c) => !ids.length || ids.includes(c.id)).flatMap((c) => c.exaggerations.map((x) => ({ vid: `${c.id}@${x}`, dir: `${c.id}-x${x}`, candidate: c, exaggeration: x })));
 }
 
 function sampleLines(cfg) {
   const { lines } = loadLines();
-  return cfg.samples.map((k) => lines.find((l) => l.key === k) ?? (() => { throw new Error(`sample ${k} is not a spoken line`); })());
+  return cfg.samples.map(
+    (k) =>
+      lines.find((l) => l.key === k) ??
+      (() => {
+        throw new Error(`sample ${k} is not a spoken line`);
+      })(),
+  );
 }
 
 async function design(a) {
@@ -303,8 +317,14 @@ async function design(a) {
         const dest = join(RAW, 'candidates', v.dir, `sample-${i + 1}`);
         if (existsSync(`${dest}.flac`) && !a.redo) continue;
         await speak({
-          text: s.spoken, ref: v.candidate.ref, settings: { ...v.candidate.speak, exaggeration: v.exaggeration },
-          engine, models, dest, keepLoaded: true, force: a.force,
+          text: s.spoken,
+          ref: v.candidate.ref,
+          settings: { ...v.candidate.speak, exaggeration: v.exaggeration },
+          engine,
+          models,
+          dest,
+          keepLoaded: true,
+          force: a.force,
         });
       }
     }
@@ -321,7 +341,7 @@ async function design(a) {
 
 /** The chosen voice: --voice <id>[@<exaggeration>] or `chosen` in voice-candidates.json. */
 function voiceId(a) {
-  const want = a.voice === true ? undefined : a.voice ?? candidates().chosen;
+  const want = a.voice === true ? undefined : (a.voice ?? candidates().chosen);
   if (!want) throw new Error('no voice chosen yet: pass --voice <candidate id>[@<exaggeration>], or set "chosen" in tools/audio/voice-candidates.json');
   const [id, x] = String(want).split('@');
   const c = candidates().candidates.find((v) => v.id === id);
@@ -348,8 +368,14 @@ async function run(a) {
   try {
     for (const [i, l] of todo.entries()) {
       await speak({
-        text: l.spoken, ref: c.ref, settings: c.settings, engine, models, dest: join(rawDir, l.id),
-        keepLoaded: i < todo.length - 1, force: a.force,
+        text: l.spoken,
+        ref: c.ref,
+        settings: c.settings,
+        engine,
+        models,
+        dest: join(rawDir, l.id),
+        keepLoaded: i < todo.length - 1,
+        force: a.force,
       });
     }
   } finally {
@@ -363,7 +389,10 @@ function processAll(c, lines) {
   const outDir = join(OUT, c.id, LOCALE);
   const index = {};
   for (const l of lines) {
-    if (!existsSync(join(rawDir, `${l.id}.flac`))) { console.warn(`! missing raw ${l.id}`); continue; }
+    if (!existsSync(join(rawDir, `${l.id}.flac`))) {
+      console.warn(`! missing raw ${l.id}`);
+      continue;
+    }
     const ls = processLine(join(rawDir, l.id), join(outDir, l.id), l);
     index[l.id] = { key: l.key, hash: l.hash, duration: ls.duration, lipsync: ls.source };
     console.log(`✓ processed ${l.id} (${ls.duration.toFixed(1)} s, ${ls.source})`);
@@ -379,28 +408,33 @@ function review() {
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   const player = (src) => `<audio controls preload="none"><source src="${src}.webm" type="audio/webm"><source src="${src}.m4a" type="audio/mp4"></audio>`;
   mkdirSync(join(REVIEW, 'refs'), { recursive: true });
-  const sections = cfg.candidates.map((c) => {
-    const r = refs[c.ref];
-    const refOut = join(REVIEW, 'refs', `${c.ref}.m4a`);
-    const refIn = join(REFS_DIR, `${c.ref}.flac`);
-    if (existsSync(refIn) && !existsSync(refOut)) ff(['-i', refIn, '-c:a', 'aac', '-b:a', '96k', refOut]);
-    const vs = c.exaggerations.filter((x) => existsSync(join(REVIEW, `${c.id}-x${x}`)));
-    if (!vs.length) return '';
-    const head = `<tr><th>Line</th>${vs.map((x) => `<th>exaggeration ${x}</th>`).join('')}</tr>`;
-    const rows = samples.map((s, i) => `<tr><td><q>${esc(s.text)}</q></td>${vs.map((x) => `<td>${player(`${c.id}-x${x}/sample-${i + 1}`)}</td>`).join('')}</tr>`);
-    return `
+  const sections = cfg.candidates
+    .map((c) => {
+      const r = refs[c.ref];
+      const refOut = join(REVIEW, 'refs', `${c.ref}.m4a`);
+      const refIn = join(REFS_DIR, `${c.ref}.flac`);
+      if (existsSync(refIn) && !existsSync(refOut)) ff(['-i', refIn, '-c:a', 'aac', '-b:a', '96k', refOut]);
+      const vs = c.exaggerations.filter((x) => existsSync(join(REVIEW, `${c.id}-x${x}`)));
+      if (!vs.length) return '';
+      const head = `<tr><th>Line</th>${vs.map((x) => `<th>exaggeration ${x}</th>`).join('')}</tr>`;
+      const rows = samples.map((s, i) => `<tr><td><q>${esc(s.text)}</q></td>${vs.map((x) => `<td>${player(`${c.id}-x${x}/sample-${i + 1}`)}</td>`).join('')}</tr>`);
+      return `
 <section><h2>${esc(c.id)}: ${esc(c.label)}</h2>
 <p class="d"><b>Reference</b> <audio controls preload="none" src="refs/${esc(c.ref)}.m4a"></audio><br>
 ${esc(r.reader)}, <i>${esc(r.work)}</i>, chapter ${esc(r.chapter)}, ${r.start}–${r.end} s of
 <a href="https://archive.org/details/${esc(r.item)}">${esc(r.file)}</a> (LibriVox). ${esc(r.licence)}.<br>
 Settings: ChatterboxTTS pack chatterbox, ${esc(JSON.stringify(c.speak))}, fp32. Pick with <code>"chosen": "${esc(c.id)}@&lt;exaggeration&gt;"</code>.</p>
 <table>${head}${rows.join('')}</table></section>`;
-  }).filter(Boolean);
-  writeFileSync(join(REVIEW, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Guide voice candidates</title>
+    })
+    .filter(Boolean);
+  writeFileSync(
+    join(REVIEW, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Guide voice candidates</title>
 <style>body{font:15px system-ui;max-width:72rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;padding:.5rem 0}.d{color:#444}td,th{padding:.3rem .5rem;text-align:start;vertical-align:middle}td:first-child{max-width:28rem}audio{height:2rem}</style>
 <h1>${CANDIDATES.includes('voice2') ? 'Second tutor (the Moon aunt) voice candidates (wiz-war-3e3.4.2.9.2)' : 'Guide voice candidates (wiz-war-nzy.4)'}</h1>
 <p>${CANDIDATES.includes('voice2') ? 'A warm, wise, playful witch.' : 'A warm, wise, slightly mischievous old wizard.'} Each candidate clones a public-domain LibriVox reading with Chatterbox and reads the same four tutorial lines at two exaggeration levels (0.5 is neutral; higher is more theatrical). Processed as in the game: trimmed, de-essed, -16 LUFS. Pick one and set <code>chosen</code> in <code>tools/audio/${basename(CANDIDATES)}</code>.</p>
-${sections.join('\n')}`);
+${sections.join('\n')}`,
+  );
   console.log(`✓ review page: ${join(REVIEW, 'index.html')} (${sections.length} candidates)`);
 }
 
@@ -415,9 +449,12 @@ function importLines(a) {
   mkdirSync(dest, { recursive: true });
   const ref = refsCfg().find((r) => r.id === c.ref);
   const lookup = existsSync(LOOKUP) ? JSON.parse(readFileSync(LOOKUP, 'utf8')) : { version: 1, guides: {}, lines: {} };
-  lookup._doc = 'Voiced tutorial lines (wiz-war-nzy.4), written by `node tools/voice-gen.mjs import --locale <code>`. lines[locale][guide][text key]: hash = sha256 of the spoken text (file names), captionHash = FNV-1a of the caption (the client plays a line only when it matches the caption it shows), files, lipsync (viseme keyframes). A locale or key that is missing means captions only; there is no fallback to another language.';
+  lookup._doc =
+    'Voiced tutorial lines (wiz-war-nzy.4), written by `node tools/voice-gen.mjs import --locale <code>`. lines[locale][guide][text key]: hash = sha256 of the spoken text (file names), captionHash = FNV-1a of the caption (the client plays a line only when it matches the caption it shows), files, lipsync (viseme keyframes). A locale or key that is missing means captions only; there is no fallback to another language.';
   lookup.guides[GUIDE] = {
-    voice: c.id, ref: c.ref, settings: c.settings,
+    voice: c.id,
+    ref: c.ref,
+    settings: c.settings,
     // the reference clip's provenance, shown in the Library's Tutorial voice credits
     reference: { reader: ref.reader, work: ref.work, chapter: ref.chapter, start: ref.start, end: ref.end, licence: ref.licence, url: `https://archive.org/details/${ref.item}` },
     licence: `Voice generated with Chatterbox (Resemble AI, MIT) cloning ${ref.reader}'s LibriVox reading of ${ref.work}, chapter ${ref.chapter}, ${ref.start}-${ref.end} s (${ref.licence}; https://archive.org/details/${ref.item})`,
@@ -426,7 +463,10 @@ function importLines(a) {
   const out = {};
   for (const l of lines) {
     const base = join(src, l.id);
-    if (!existsSync(`${base}.webm`)) { console.warn(`! ${l.id} not voiced yet; captions only`); continue; }
+    if (!existsSync(`${base}.webm`)) {
+      console.warn(`! ${l.id} not voiced yet; captions only`);
+      continue;
+    }
     const files = {};
     for (const ext of ['webm', 'm4a']) {
       writeFileSync(join(dest, `${l.id}.${ext}`), readFileSync(`${base}.${ext}`));
@@ -458,11 +498,14 @@ function finalReview(a) {
     return `<tr><td>${i + 1}</td><td><code>${esc(l.key)}</code><br><small>${l.tutorial}, ${ls.duration.toFixed(1)} s</small></td><td>${esc(l.text)}${spoken}</td><td><audio controls preload="none"><source src="${LOCALE}/${l.id}.webm" type="audio/webm"><source src="${LOCALE}/${l.id}.m4a" type="audio/mp4"></audio></td></tr>`;
   });
   const ref = refsCfg().find((r) => r.id === c.ref);
-  writeFileSync(join(REVIEW, 'final', 'index.html'), `<!doctype html><meta charset="utf-8"><title>Guide voice: final lines (${LOCALE})</title>
+  writeFileSync(
+    join(REVIEW, 'final', 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Guide voice: final lines (${LOCALE})</title>
 <style>body{font:15px system-ui;max-width:76rem;margin:2rem auto;padding:0 1rem}td,th{padding:.35rem .5rem;text-align:start;vertical-align:top;border-top:1px solid #ddd}small{color:#666}audio{height:2rem}</style>
 <h1>${GUIDE === 'guide' ? 'Guide' : 'Moon aunt'} voice: every tutorial line (${LOCALE}, ${lines.length} lines)</h1>
 <p>Voice <b>${esc(c.id)}</b>: Chatterbox cloning ${esc(ref.reader)}, <i>${esc(ref.work)}</i>, chapter ${esc(ref.chapter)}, ${ref.start}-${ref.end} s (LibriVox, ${esc(ref.licence)}). Settings ${esc(JSON.stringify(c.settings))}. Captions show the real card names; the spoken text drops punctuation inside card names (Zot! is read "Zot"). Lip sync: amplitude envelope.</p>
-<table><tr><th>#</th><th>Key</th><th>Caption</th><th>Audio</th></tr>${rows.join('\n')}</table>`);
+<table><tr><th>#</th><th>Key</th><th>Caption</th><th>Audio</th></tr>${rows.join('\n')}</table>`,
+  );
   console.log(`✓ final review: ${join(REVIEW, 'final', 'index.html')}`);
 }
 
@@ -492,7 +535,12 @@ try {
   else if (cmd === 'import') importLines(a);
   else if (cmd === 'final-review') finalReview(a);
   else {
-    console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 20).join('\n'));
+    console.log(
+      readFileSync(fileURLToPath(import.meta.url), 'utf8')
+        .split('\n')
+        .slice(1, 20)
+        .join('\n'),
+    );
     process.exit(cmd ? 1 : 0);
   }
 } catch (e) {

@@ -10,10 +10,7 @@
       "file": "storyofdoctordolittle_01_lofting_64kb.mp3",
       "licence": "CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/), LibriVox public-domain recording",
       "character": "playful, twinkling American storyteller",
-      "window": [
-        30,
-        300
-      ],
+      "window": [30, 300],
       "start": 266.15,
       "end": 275.44
     },
@@ -26,10 +23,7 @@
       "file": "storyofalchemy_02_muir_64kb.mp3",
       "licence": "Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording",
       "character": "measured, learned older English voice",
-      "window": [
-        40,
-        600
-      ],
+      "window": [40, 600],
       "start": 142.73,
       "end": 153.5
     },
@@ -42,10 +36,7 @@
       "file": "wessextales_02_hardy_64kb.mp3",
       "licence": "Public Domain Mark 1.0 (http://creativecommons.org/publicdomain/mark/1.0/), LibriVox recording",
       "character": "warm Irish fireside storyteller",
-      "window": [
-        40,
-        600
-      ],
+      "window": [40, 600],
       "start": 76.17,
       "end": 86.04
     },
@@ -58,10 +49,7 @@
       "file": "magicworld_01_nesbit_64kb.mp3",
       "licence": "Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording",
       "character": "warm, wise older Englishwoman telling fairy tales",
-      "window": [
-        40,
-        600
-      ],
+      "window": [40, 600],
       "start": 88.27,
       "end": 97.12
     },
@@ -74,10 +62,7 @@
       "file": "more_william_01_crompton_64kb.mp3",
       "licence": "Public Domain Mark 1.0 (http://creativecommons.org/publicdomain/mark/1.0/), LibriVox recording",
       "character": "bright, amused, kindly American storyteller",
-      "window": [
-        40,
-        600
-      ],
+      "window": [40, 600],
       "start": 578.41,
       "end": 587.18
     },
@@ -90,10 +75,7 @@
       "file": "candyrabbit_01_hope_64kb.mp3",
       "licence": "CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/), LibriVox recording",
       "character": "playful, twinkling English storyteller",
-      "window": [
-        30,
-        500
-      ],
+      "window": [30, 500],
       "start": 381.97,
       "end": 392.8
     }

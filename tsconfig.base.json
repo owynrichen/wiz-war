@@ -12,8 +12,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": false,
     "forceConsistentCasingInFileNames": true,
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   }
 }

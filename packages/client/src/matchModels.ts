@@ -42,7 +42,13 @@ export function modelPlan(view: GameView | null, me: string | null): ModelPlan {
       const defId = view.cards[c]?.defId;
       const def = defId ? CARD_DEFS[defId] : undefined;
       if (!def) continue;
-      likely.unshift(`item-${slug(def.id)}`, `form-${def.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-(form|body)$/, '')}`);
+      likely.unshift(
+        `item-${slug(def.id)}`,
+        `form-${def.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/-(form|body)$/, '')}`,
+      );
     }
   } else essential.push('portal');
   const has = (id: string) => all.includes(id) && !!modelUrl(id);

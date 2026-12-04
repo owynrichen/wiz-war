@@ -202,11 +202,7 @@ register('brain-burn', {
       kind: 'choice',
       playerId: t.id,
       ...prompt(m('attacks.brainBurn.prompt', { card: cardOf(s, f.cardId) })),
-      options: [
-        option('keep', m('attacks.brainBurn.keep', { n: t.hand.length + maint })),
-        option('hand', m('attacks.brainBurn.hand', { n: maint })),
-        option('all', m('attacks.brainBurn.all')),
-      ],
+      options: [option('keep', m('attacks.brainBurn.keep', { n: t.hand.length + maint })), option('hand', m('attacks.brainBurn.hand', { n: maint })), option('all', m('attacks.brainBurn.all'))],
       handler: 'brain-burn',
       data: { casterId: f.casterId, reduce: f.reduce[t.id] ?? 0 },
     });
@@ -394,7 +390,9 @@ register('lightning-bolt', {
     DIRS.map((d) => {
       const path = lightningPath(ctx.s, ctx.origin, d, ctx.energy);
       const end = path[path.length - 1] ?? ctx.origin;
-      return vm(ctx.s, { kind: 'none' }, m('attacks.shoot', { dir: dirMsg(d), n: path.length, row: end.y + 1, col: end.x + 1, back: path.length === 1 && samePos(end, ctx.origin) ? 'yes' : 'no' }), { dir: d });
+      return vm(ctx.s, { kind: 'none' }, m('attacks.shoot', { dir: dirMsg(d), n: path.length, row: end.y + 1, col: end.x + 1, back: path.length === 1 && samePos(end, ctx.origin) ? 'yes' : 'no' }), {
+        dir: d,
+      });
     }),
   resolve: (s, f) => {
     const path = lightningPath(s, f.origin, f.params.dir, f.energy);
@@ -491,10 +489,13 @@ function globeDistance(s: GameState, from: Pos, to: Pos, casterId: string): numb
       for (const d of DIRS) {
         const st = step(s.board, p, d);
         if (!st) continue;
-        if (st.edges.some((k) => {
-          const e = s.board.edges[k];
-          return e && (e.kind === 'wall' || (e.kind === 'door' && e.homeOf !== casterId));
-        })) continue;
+        if (
+          st.edges.some((k) => {
+            const e = s.board.edges[k];
+            return e && (e.kind === 'wall' || (e.kind === 'door' && e.homeOf !== casterId));
+          })
+        )
+          continue;
         if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind))) continue;
         const k = posKey(st.to);
         if (seen.has(k)) continue;
@@ -542,8 +543,7 @@ register('waterbolt', {
           return { row: end.y + 1, col: end.x + 1 };
         };
         out.push(vm(ctx.s, t, m('attacks.water.knock', { name: w.name, n: ctx.energy, dir: dirMsg(d), ...to(ctx.energy) }), { damage: 0, dir: d }));
-        for (let k = 1; k < ctx.energy; k++)
-          out.push(vm(ctx.s, t, m('attacks.water.both', { name: w.name, k, n: ctx.energy - k, dir: dirMsg(d), ...to(ctx.energy - k) }), { damage: k, dir: d }));
+        for (let k = 1; k < ctx.energy; k++) out.push(vm(ctx.s, t, m('attacks.water.both', { name: w.name, k, n: ctx.energy - k, dir: dirMsg(d), ...to(ctx.energy - k) }), { damage: k, dir: d }));
       }
     }
     for (const t of objectTargets(ctx, 'los')) out.push(v(ctx.s, t, undefined, { damage: ctx.energy }));
@@ -584,8 +584,7 @@ register('heave-ho', {
     const me = player(ctx.s, ctx.casterId);
     if (!me.treasure) return [];
     const out: Variant[] = [...wizardTargets(ctx, 'los', { attack: true }), ...objectTargets(ctx, 'los')].map((t) => v(ctx.s, t));
-    for (const t of squareTargets(ctx, 'los', (p) => !samePos(p, ctx.origin) && objectsAt(ctx.s, p).length === 0 && wizardsAt(ctx.s, p).length === 0))
-      out.push(v(ctx.s, t));
+    for (const t of squareTargets(ctx, 'los', (p) => !samePos(p, ctx.origin) && objectsAt(ctx.s, p).length === 0 && wizardsAt(ctx.s, p).length === 0)) out.push(v(ctx.s, t));
     return out;
   },
   resolve: (s, f) => {

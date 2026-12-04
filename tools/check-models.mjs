@@ -8,7 +8,20 @@ const root = new URL('..', import.meta.url).pathname;
 const KB = 1024;
 // pieces with skeletal animation get more room than static props
 // the artifact kit is one file for every table artifact (~19 props sharing one atlas), not one prop
-const BUDGET = { wizard: 1536 * KB, guide: 1536 * KB, 'guide-moon': 1536 * KB, table: 1536 * KB, artifacts: 1024 * KB, wall: 256 * KB, item: 256 * KB, 'created-wall': 256 * KB, column: 256 * KB, door: 256 * KB, portal: 256 * KB, default: 512 * KB };
+const BUDGET = {
+  wizard: 1536 * KB,
+  guide: 1536 * KB,
+  'guide-moon': 1536 * KB,
+  table: 1536 * KB,
+  artifacts: 1024 * KB,
+  wall: 256 * KB,
+  item: 256 * KB,
+  'created-wall': 256 * KB,
+  column: 256 * KB,
+  door: 256 * KB,
+  portal: 256 * KB,
+  default: 512 * KB,
+};
 const TOTAL = 8 * 1024 * KB;
 const entries = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'model');
 // wizard and form models must carry every required animation clip (data/art/clips.json)
@@ -49,7 +62,11 @@ for (const e of entries) {
   }
   if (e.id === 'wizard') {
     // every part the game can show (data/art/wizard-kit.json) must be a mesh node in the model
-    const nodes = new Set(glbJson(readFileSync(file)).nodes?.filter((n) => n.mesh !== undefined).map((n) => n.name));
+    const nodes = new Set(
+      glbJson(readFileSync(file))
+        .nodes?.filter((n) => n.mesh !== undefined)
+        .map((n) => n.name),
+    );
     const parts = [...kit.shared, ...Object.entries(kit.slots).flatMap(([s, vs]) => vs.map((v) => `${s}-${v}`))];
     const missing = parts.filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing kit parts ${missing.join(', ')} (data/art/wizard-kit.json)`);
@@ -66,15 +83,25 @@ for (const e of entries) {
   }
   if (e.id === 'treasure') {
     // every chest style (and carried-only part) the game can show must be a mesh node in the model
-    const nodes = new Set(glbJson(readFileSync(file)).nodes?.filter((n) => n.mesh !== undefined).map((n) => n.name));
+    const nodes = new Set(
+      glbJson(readFileSync(file))
+        .nodes?.filter((n) => n.mesh !== undefined)
+        .map((n) => n.name),
+    );
     const parts = [...treasureKit.styles.map((s) => `chest-${s}`), ...Object.values(treasureKit.carried)];
     const missing = parts.filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing chest parts ${missing.join(', ')} (data/art/treasure-kit.json)`);
   }
   if (e.id === 'artifacts') {
     // every table artifact is a mesh node in the kit model (data/art/artifact-kit.json)
-    const nodes = new Set(glbJson(readFileSync(file)).nodes?.filter((n) => n.mesh !== undefined).map((n) => n.name));
-    const missing = Object.keys(artifactKit.artifacts).map((a) => `artifact-${a}`).filter((p) => !nodes.has(p));
+    const nodes = new Set(
+      glbJson(readFileSync(file))
+        .nodes?.filter((n) => n.mesh !== undefined)
+        .map((n) => n.name),
+    );
+    const missing = Object.keys(artifactKit.artifacts)
+      .map((a) => `artifact-${a}`)
+      .filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing artifacts ${missing.join(', ')} (data/art/artifact-kit.json)`);
   }
   const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id] ?? BUDGET.default;

@@ -232,7 +232,14 @@ export function chooseAction(s: GameState, meId: PlayerId, ai: AIContext): Actio
     const nonEnd = acts.filter((a) => a.kind !== 'endPhase' && a.kind !== 'drop' && a.kind !== 'end');
     if (nonEnd.length && rand(rs) < 0.7) return nonEnd[Math.floor(rand(rs) * nonEnd.length)].action;
   }
-  const best = bestBySim(s, meId, acts.filter((a) => a.kind !== 'endPhase'), w, rs, evaluate(s, meId, w) + 0.5);
+  const best = bestBySim(
+    s,
+    meId,
+    acts.filter((a) => a.kind !== 'endPhase'),
+    w,
+    rs,
+    evaluate(s, meId, w) + 0.5,
+  );
   return best ?? { type: 'endMoveCast' };
 }
 

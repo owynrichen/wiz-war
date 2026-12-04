@@ -69,10 +69,7 @@ export function FlameSheet({ length, horizontal }: { length: number; horizontal:
       c.position.x = Math.sin(t * 2 + i) * 0.02;
     });
   });
-  const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ map: flame(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }),
-    [],
-  );
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ map: flame(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }), []);
   return (
     <group rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
       <group ref={a}>
@@ -113,7 +110,16 @@ export function DustCloud() {
 
 /** Fog: low banks of mist drifting across the whole board (painted, churning banks once fx-fog has art). */
 export function Fog({ width, height }: { width: number; height: number }) {
-  const banks = useMemo(() => Array.from({ length: Math.max(4, Math.round((width * height) / 6)) }, (_, i) => ({ x: ((i * 7.3) % width) + 0.5, z: ((i * 4.1) % height) + 0.5, s: 2.2 + (i % 3) * 0.8, v: 0.15 + (i % 4) * 0.05 })), [width, height]);
+  const banks = useMemo(
+    () =>
+      Array.from({ length: Math.max(4, Math.round((width * height) / 6)) }, (_, i) => ({
+        x: ((i * 7.3) % width) + 0.5,
+        z: ((i * 4.1) % height) + 0.5,
+        s: 2.2 + (i % 3) * 0.8,
+        v: 0.15 + (i % 4) * 0.05,
+      })),
+    [width, height],
+  );
   if (!fxUrl('fx-fog')) return <PuffFog banks={banks} width={width} />;
   return (
     <Suspense fallback={<PuffFog banks={banks} width={width} />}>
@@ -129,7 +135,7 @@ function useDrift(banks: Bank[], width: number) {
     const t = clock.elapsedTime;
     ref.current.children.forEach((c, i) => {
       const b = banks[i];
-      c.position.x = ((b.x + t * b.v) % width + width) % width;
+      c.position.x = (((b.x + t * b.v) % width) + width) % width;
     });
   });
   return ref;
@@ -192,7 +198,14 @@ function canvasFoam() {
     const y = rnd() * 256;
     const len = 30 + rnd() * 60;
     g.lineWidth = 1 + rnd() * 2.5;
-    for (const [dx, dy] of [[0, 0], [-256, 0], [0, -256], [-256, -256], [256, 0], [0, 256]]) {
+    for (const [dx, dy] of [
+      [0, 0],
+      [-256, 0],
+      [0, -256],
+      [-256, -256],
+      [256, 0],
+      [0, 256],
+    ]) {
       g.beginPath();
       for (let k = 0; k <= 12; k++) {
         const px = x + dx + (k / 12) * len;
@@ -357,7 +370,10 @@ function WallFoam({ walls, foam, x0, z0 }: { walls: Wall[]; foam: THREE.Texture;
 function RollingWaves({ width, height }: { width: number; height: number }) {
   const sheet = useSheet('fx-wave', 16);
   const n = Math.min(fxQuality.low ? 8 : 22, Math.max(6, Math.round((width * height) / 5)));
-  const waves = useMemo(() => Array.from({ length: n }, (_, i) => ({ x: ((i * 7.3) % width) + 0.3, z: ((i * 3.7 + (i % 3) * 1.3) % height) + 0.3, ph: (i * 0.37) % 1, s: 0.9 + (i % 4) * 0.25 })), [n, width, height]);
+  const waves = useMemo(
+    () => Array.from({ length: n }, (_, i) => ({ x: ((i * 7.3) % width) + 0.3, z: ((i * 3.7 + (i % 3) * 1.3) % height) + 0.3, ph: (i * 0.37) % 1, s: 0.9 + (i % 4) * 0.25 })),
+    [n, width, height],
+  );
   const mats = useMemo(
     () =>
       waves.map(() => {
@@ -378,7 +394,7 @@ function RollingWaves({ width, height }: { width: number; height: number }) {
       const f = Math.min(sheet.frames - 1, Math.floor(u * sheet.frames));
       mats[i].map!.offset.set((f % sheet.cols) / sheet.cols, 1 - (Math.floor(f / sheet.cols) + 1) / sheet.rows);
       mats[i].opacity = Math.min(1, u * 6, (1 - u) * 4) * 0.9;
-      c.position.set(((w.x + u * 0.8) % width + width) % width, 0.28 * w.s, w.z);
+      c.position.set((((w.x + u * 0.8) % width) + width) % width, 0.28 * w.s, w.z);
     });
   });
   return (
@@ -406,7 +422,14 @@ export function Ambience({ view }: { view: GameView }) {
   return (
     <group>
       {hasEffect(view, 'fog') && <Fog width={view.board.width} height={view.board.height} />}
-      {hasEffect(view, 'flood') && <Flood width={view.board.width} height={view.board.height} pieces={view.players.filter((p) => p.pos).map((p) => [p.pos!.x + 0.5, p.pos!.y + 0.5] as [number, number])} walls={floodWalls(view)} />}
+      {hasEffect(view, 'flood') && (
+        <Flood
+          width={view.board.width}
+          height={view.board.height}
+          pieces={view.players.filter((p) => p.pos).map((p) => [p.pos!.x + 0.5, p.pos!.y + 0.5] as [number, number])}
+          walls={floodWalls(view)}
+        />
+      )}
     </group>
   );
 }

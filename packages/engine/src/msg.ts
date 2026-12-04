@@ -57,7 +57,10 @@ export function english(x: Text): string {
   if (x.key === 'card') return CARD_DEFS[String(x.params?.id)]?.name ?? String(x.params?.id);
   // `exact`: the English shows the kind as written ("stone-block"), as some labels always have
   if (x.key === 'object') return x.params?.exact ? String(x.params.kind) : String(x.params?.kind).replace(/-/g, ' ');
-  if (x.key === 'list') return Object.values(x.params ?? {}).map((v) => (isMsg(v) ? english(v) : String(v))).join(', ');
+  if (x.key === 'list')
+    return Object.values(x.params ?? {})
+      .map((v) => (isMsg(v) ? english(v) : String(v)))
+      .join(', ');
   const template = ENGINE_MESSAGES[x.key];
   if (template === undefined) throw new Error(`Unknown engine message ${x.key}`);
   const params: Record<string, unknown> = {};

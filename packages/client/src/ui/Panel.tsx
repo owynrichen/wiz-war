@@ -49,8 +49,7 @@ export function Panel({ ref: outer, as: Tag = 'div', corners = true, clasp = fal
       data-narrow={flags.narrow ? '' : undefined}
       {...rest}
     >
-      {corners &&
-        (['tl', 'tr', 'bl', 'br'] as const).map((c) => <span key={c} className={`ui-orn ui-orn-corner ui-orn-${c}`} aria-hidden="true" />)}
+      {corners && (['tl', 'tr', 'bl', 'br'] as const).map((c) => <span key={c} className={`ui-orn ui-orn-corner ui-orn-${c}`} aria-hidden="true" />)}
       {clasp && <span className="ui-orn ui-orn-clasp" aria-hidden="true" />}
       {children}
     </Tag>

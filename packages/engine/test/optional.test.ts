@@ -66,7 +66,16 @@ describe('optional rules', () => {
   });
 
   it('options are part of the match config (and fix the VP target for Treasure Hunters)', () => {
-    const s = newGame({ seed: 1, side: 'A', victoryPoints: 4, options: { treasureHunters: true }, players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] });
+    const s = newGame({
+      seed: 1,
+      side: 'A',
+      victoryPoints: 4,
+      options: { treasureHunters: true },
+      players: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+    });
     expect(s.options.treasureHunters).toBe(true);
     expect(s.victoryPoints).toBe(2);
   });

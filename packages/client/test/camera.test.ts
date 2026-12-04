@@ -1,11 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { CARD_DEFS, newGame, viewFor, type GameEvent } from '@wizwar/engine';
-import { ANGLE_DIR, angleDiff, cinematicPose, clampPitch, EYE_H, eyePose, facingYaw, PITCH_MAX, PITCH_MIN, clampTarget, fitPose, panBounds, playerDir, playerPoints, project, tablePoints, TOP_DIR, type FramePlayer } from '../src/cameraFraming';
+import {
+  ANGLE_DIR,
+  angleDiff,
+  cinematicPose,
+  clampPitch,
+  EYE_H,
+  eyePose,
+  facingYaw,
+  PITCH_MAX,
+  PITCH_MIN,
+  clampTarget,
+  fitPose,
+  panBounds,
+  playerDir,
+  playerPoints,
+  project,
+  tablePoints,
+  TOP_DIR,
+  type FramePlayer,
+} from '../src/cameraFraming';
 import { isKeyEvent, keyMoment } from '../src/keyMoments';
 import { dragThreshold, isDrag } from '../src/pointerGesture';
 import { playAreaSlots } from '../src/Board3D';
 
-const s = newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }, { id: 'p2', name: 'C' }, { id: 'p3', name: 'D' }] });
+const s = newGame({
+  seed: 1,
+  side: 'A',
+  players: [
+    { id: 'p0', name: 'A' },
+    { id: 'p1', name: 'B' },
+    { id: 'p2', name: 'C' },
+    { id: 'p3', name: 'D' },
+  ],
+});
 const view = viewFor(s, 'p0');
 const board = view.board;
 const players: FramePlayer[] = view.players.map((p) => ({ id: p.id, home: board.homes[p.id] ?? null, pos: p.pos ?? null, cards: 5 }));
@@ -14,12 +42,14 @@ const inside = (q: { x: number; y: number }) => Math.abs(q.x) <= 1 && Math.abs(q
 describe('camera framing', () => {
   // phone portrait and landscape, tablet, desktop
   for (const aspect of [390 / 700, 844 / 330, 1024 / 700, 1600 / 850])
-    for (const [name, dir] of [['top', TOP_DIR], ['angle', ANGLE_DIR]] as const)
+    for (const [name, dir] of [
+      ['top', TOP_DIR],
+      ['angle', ANGLE_DIR],
+    ] as const)
       it(`${name} at aspect ${aspect.toFixed(2)} shows the board, every play area card and the piles`, () => {
         const pose = fitPose(tablePoints(board, players), dir, 45, aspect);
         for (const p of tablePoints(board, players)) expect(inside(project(p, pose, 45, aspect))).toBe(true);
-        for (const p of players)
-          for (const slot of playAreaSlots(board, p.home!, 6)) expect(inside(project(slot.pos, pose, 45, aspect))).toBe(true);
+        for (const p of players) for (const slot of playAreaSlots(board, p.home!, 6)) expect(inside(project(slot.pos, pose, 45, aspect))).toBe(true);
         expect(pose.target[1]).toBeCloseTo(0);
       });
 
@@ -94,7 +124,12 @@ describe('first-person eye pose', () => {
     expect(facingYaw(at, { dx: 1, dy: 0 }, [{ x: 5, y: 0 }])).toBeCloseTo(Math.PI / 2);
     expect(facingYaw(at, { dx: 0, dy: -1 }, [])).toBeCloseTo(Math.PI);
     // no step: the nearest opponent (west), not the far one (south)
-    expect(facingYaw(at, null, [{ x: 5, y: 12 }, { x: 2, y: 5 }])).toBeCloseTo(-Math.PI / 2);
+    expect(
+      facingYaw(at, null, [
+        { x: 5, y: 12 },
+        { x: 2, y: 5 },
+      ]),
+    ).toBeCloseTo(-Math.PI / 2);
     expect(facingYaw(at, { dx: 0, dy: 0 }, [])).toBe(0);
   });
   it('a press that moves past the drag threshold is a look, not a click', () => {
@@ -127,10 +162,7 @@ describe('key moments', () => {
   });
 
   it('names the caster and the target, and marks damage as big', () => {
-    const m = keyMoment(view, [
-      ev({ seq: 4, type: 'cast', playerId: 'p0', data: { defId: attack.id, target: { kind: 'wizard', playerId: 'p1' } } }),
-      ev({ seq: 5, type: 'damage', playerId: 'p1' }),
-    ])!;
+    const m = keyMoment(view, [ev({ seq: 4, type: 'cast', playerId: 'p0', data: { defId: attack.id, target: { kind: 'wizard', playerId: 'p1' } } }), ev({ seq: 5, type: 'damage', playerId: 'p1' })])!;
     expect(m.casterId).toBe('p0');
     expect(m.targetId).toBe('p1');
     expect(m.big).toBe(true);

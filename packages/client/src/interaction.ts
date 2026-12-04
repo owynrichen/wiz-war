@@ -4,11 +4,7 @@ import { step, type BoardState, type Dir, type GameView, type LegalAction, type 
 
 /** Board-clickable things. */
 export type BoardTarget =
-  | { kind: 'square'; pos: Pos }
-  | { kind: 'wizard'; playerId: string }
-  | { kind: 'edge'; key: string }
-  | { kind: 'object'; objectId: string }
-  | { kind: 'treasure'; treasureId: string };
+  { kind: 'square'; pos: Pos } | { kind: 'wizard'; playerId: string } | { kind: 'edge'; key: string } | { kind: 'object'; objectId: string } | { kind: 'treasure'; treasureId: string };
 
 /** Stable id for a target, shared by highlights and click matching (null when not on the board). */
 export function targetId(t: Target | BoardTarget): string | null {
@@ -107,8 +103,7 @@ export function matchesForTarget(actions: LegalAction[], t: BoardTarget, view: G
   let matches = actions.filter((a) => {
     const tt = actionTarget(a);
     if (tt && targetId(tt) === id) return true;
-    if (a.action.type === 'pickUp')
-      return (t.kind === 'treasure' && a.action.treasureId === t.treasureId) || (t.kind === 'object' && a.action.objectId === t.objectId);
+    if (a.action.type === 'pickUp') return (t.kind === 'treasure' && a.action.treasureId === t.treasureId) || (t.kind === 'object' && a.action.objectId === t.objectId);
     return false;
   });
   if (!matches.length && t.kind === 'square') {

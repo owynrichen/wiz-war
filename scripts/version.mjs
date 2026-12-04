@@ -21,7 +21,10 @@ export function getVersion(root = REPO_ROOT, env = process.env) {
     // keep default
   }
   try {
-    const git = (...args) => execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim();
     return `${base}+${git('rev-list', '--count', 'HEAD')}.${git('rev-parse', '--short', 'HEAD')}`;
   } catch {
     return `${base}+unknown`;

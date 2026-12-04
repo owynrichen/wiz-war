@@ -17,9 +17,34 @@ export interface RulesSectionDef {
 export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'overview', paragraphs: 3, see: ['turn', 'treasures'], library: [{ section: 'boards', id: 'layout-4' }] },
   { id: 'turn', paragraphs: 5, see: ['movement', 'durations', 'spells'], library: [] },
-  { id: 'movement', paragraphs: 4, see: ['energy', 'walls'], library: [{ section: 'objects', id: 'stone-block' }, { section: 'cards', id: 'alchemy-speedstone' }] },
-  { id: 'walls', paragraphs: 4, see: ['movement'], library: [{ section: 'boards', id: 'wall' }, { section: 'boards', id: 'door' }, { section: 'boards', id: 'portal' }] },
-  { id: 'attacks', paragraphs: 4, see: ['spells', 'treasures'], library: [{ section: 'cards', id: 'elemental-fireball' }, { section: 'table', id: 'stun' }] },
+  {
+    id: 'movement',
+    paragraphs: 4,
+    see: ['energy', 'walls'],
+    library: [
+      { section: 'objects', id: 'stone-block' },
+      { section: 'cards', id: 'alchemy-speedstone' },
+    ],
+  },
+  {
+    id: 'walls',
+    paragraphs: 4,
+    see: ['movement'],
+    library: [
+      { section: 'boards', id: 'wall' },
+      { section: 'boards', id: 'door' },
+      { section: 'boards', id: 'portal' },
+    ],
+  },
+  {
+    id: 'attacks',
+    paragraphs: 4,
+    see: ['spells', 'treasures'],
+    library: [
+      { section: 'cards', id: 'elemental-fireball' },
+      { section: 'table', id: 'stun' },
+    ],
+  },
   { id: 'spells', paragraphs: 3, see: ['energy', 'durations', 'cards'], library: [{ section: 'cards', id: 'cantrip-full-shield' }] },
   { id: 'energy', paragraphs: 2, see: ['movement', 'spells'], library: [{ section: 'cards', id: 'alchemy-energy-4' }] },
   { id: 'durations', paragraphs: 3, see: ['turn', 'optional'], library: [{ section: 'cards', id: 'cantrip-dispel' }] },

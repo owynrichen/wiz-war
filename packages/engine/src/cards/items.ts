@@ -70,8 +70,7 @@ register('universal-solvent', {
 });
 
 register('null-powder', {
-  itemUses: (ctx) =>
-    ctx.s.effects.map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, m('items.end', { target: targetLabel(ctx.s, { kind: 'effect', effectId: e.id }) }))),
+  itemUses: (ctx) => ctx.s.effects.map((e) => v(ctx.s, { kind: 'effect', effectId: e.id }, m('items.end', { target: targetLabel(ctx.s, { kind: 'effect', effectId: e.id }) }))),
   itemCounterUses: (ctx, f) =>
     !f.canceled && f.isSpell && f.casterId !== ctx.casterId && frameIsLos(ctx.s, f) && threatens(ctx.s, f, ctx.casterId) && !f.mods.area
       ? [{ target: { kind: 'spell', frameId: f.id }, label: m('items.nullPowder') }]
@@ -99,8 +98,11 @@ register('wizardblade', {
 
 register('handful-of-tacks', {
   itemUses: (ctx) =>
-    squareTargets(ctx, 'adjacent', (p) => canCreateAt(ctx.s, p) || (objectsAt(ctx.s, p).length === 0 && isAdjacentSquare(ctx.s.board, ctx.origin, p) && !ctx.s.players.some((w) => w.alive && posKey(w.pos) === posKey(p))))
-      .map((t) => v(ctx.s, t, m('items.scatterAt', { key: posKey((t as any).pos) }))),
+    squareTargets(
+      ctx,
+      'adjacent',
+      (p) => canCreateAt(ctx.s, p) || (objectsAt(ctx.s, p).length === 0 && isAdjacentSquare(ctx.s.board, ctx.origin, p) && !ctx.s.players.some((w) => w.alive && posKey(w.pos) === posKey(p))),
+    ).map((t) => v(ctx.s, t, m('items.scatterAt', { key: posKey((t as any).pos) }))),
   resolve: () => {},
   resolveUse: (s, f) => {
     if (f.target.kind !== 'square') return;

@@ -3,8 +3,8 @@
 
 .game.replay.replay-screen {
   gap: var(--ui-space-5);
-  padding: max(var(--ui-space-4), env(safe-area-inset-top, 0px)) max(var(--ui-space-4), env(safe-area-inset-right, 0px))
-    max(var(--ui-space-4), env(safe-area-inset-bottom, 0px)) max(var(--ui-space-4), env(safe-area-inset-left, 0px));
+  padding: max(var(--ui-space-4), env(safe-area-inset-top, 0px)) max(var(--ui-space-4), env(safe-area-inset-right, 0px)) max(var(--ui-space-4), env(safe-area-inset-bottom, 0px))
+    max(var(--ui-space-4), env(safe-area-inset-left, 0px));
   background: var(--ui-img-bg-game) center / cover;
   color: var(--ui-ink);
   color-scheme: light;

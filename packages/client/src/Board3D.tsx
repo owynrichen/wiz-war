@@ -79,10 +79,7 @@ function useHover(label: string | null, clickable: boolean) {
       document.body.style.cursor = '';
     },
   };
-  const tip =
-    hover && label ? (
-      <Label text={label} position={[0, 1.1, 0]} />
-    ) : null;
+  const tip = hover && label ? <Label text={label} position={[0, 1.1, 0]} /> : null;
   return { handlers, tip, hover };
 }
 
@@ -179,7 +176,11 @@ function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x:
       {[0, 1, 2, 3, 4, 5].map((i) =>
         // keyed on the texture: a material compiled without a map ignores one added later (three.js needs a
         // shader rebuild), which left every board plain white
-        i === 2 ? <meshStandardMaterial key={`${i}-${tex ? tex.uuid : 'none'}`} attach={`material-${i}`} map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} /> : <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />,
+        i === 2 ? (
+          <meshStandardMaterial key={`${i}-${tex ? tex.uuid : 'none'}`} attach={`material-${i}`} map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} />
+        ) : (
+          <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />
+        ),
       )}
     </mesh>
   );
@@ -226,7 +227,9 @@ function EdgePiece({ e, view, highlighted, onTarget, passing }: { e: Edge; view:
     );
   } else if (e.kind === 'door') {
     // the door opens away from whoever holds it, or walks through it
-    body = <Door horizontal={g.horizontal} open={!!e.heldBy || !!passing} away={doorAway(view, e.heldBy, g.horizontal, [g.center[0], g.center[2]], e.heldBy ? undefined : passing)} sealed={!!e.sealed} />;
+    body = (
+      <Door horizontal={g.horizontal} open={!!e.heldBy || !!passing} away={doorAway(view, e.heldBy, g.horizontal, [g.center[0], g.center[2]], e.heldBy ? undefined : passing)} sealed={!!e.sealed} />
+    );
   } else if (e.overlay === 'fire') {
     body = <FlameSheet length={len} horizontal={g.horizontal} />;
   } else if (e.destroyed) {
@@ -264,8 +267,7 @@ function EdgePiece({ e, view, highlighted, onTarget, passing }: { e: Edge; view:
 function Columns({ view }: { view: GameView }) {
   const cols = useMemo(() => {
     const out: [number, number][] = [];
-    for (let x = 0; x <= view.board.width; x++)
-      for (let y = 0; y <= view.board.height; y++) if (isColumn(view.board, x, y)) out.push([x, y]);
+    for (let x = 0; x <= view.board.width; x++) for (let y = 0; y <= view.board.height; y++) if (isColumn(view.board, x, y)) out.push([x, y]);
     return out;
   }, [view.board]);
   return <ColumnPillars points={cols} />;
@@ -335,7 +337,6 @@ function Squares({ view, highlights, moveSquares, onTarget }: Pick<Props, 'view'
 // ---------------------------------------------------------------------------
 // Pieces
 // ---------------------------------------------------------------------------
-
 
 /** Wizard figure; transformed wizards get a distinct shape. */
 export function Figure({ form, color, isMe }: { form: string | null; color: string; isMe: boolean }) {
@@ -643,13 +644,21 @@ function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highl
   const actions = useWizardActions(view);
   const bySquare = new Map<string, string[]>();
   // a wizard who just died stays on the board while the death animation plays
-  for (const p of view.players)
-    if (p.alive || actions[p.id]?.clip === 'death') bySquare.set(`${p.pos.x},${p.pos.y}`, [...(bySquare.get(`${p.pos.x},${p.pos.y}`) ?? []), p.id]);
+  for (const p of view.players) if (p.alive || actions[p.id]?.clip === 'death') bySquare.set(`${p.pos.x},${p.pos.y}`, [...(bySquare.get(`${p.pos.x},${p.pos.y}`) ?? []), p.id]);
   return (
     <group>
       {[...bySquare.values()].flatMap((ids) =>
         ids.map((pid, i) => (
-          <Wizard key={pid} view={view} pid={pid} offset={ids.length > 1 ? (i - (ids.length - 1) / 2) * 0.28 : 0} highlighted={highlights.has(`wz:${pid}`)} me={me} onTarget={onTarget} action={actions[pid]} />
+          <Wizard
+            key={pid}
+            view={view}
+            pid={pid}
+            offset={ids.length > 1 ? (i - (ids.length - 1) / 2) * 0.28 : 0}
+            highlighted={highlights.has(`wz:${pid}`)}
+            me={me}
+            onTarget={onTarget}
+            action={actions[pid]}
+          />
         )),
       )}
     </group>
@@ -681,7 +690,10 @@ function treasureStuds() {
   if (studGeo) return studGeo;
   const parts = [0, 1, 2, 3].map((i) => {
     const a = (i * Math.PI) / 2;
-    return new THREE.PlaneGeometry(0.0625, 0.0625).rotateZ(Math.PI / 4).rotateX(-Math.PI / 2).translate(Math.cos(a) * 0.8, 0, Math.sin(a) * 0.8);
+    return new THREE.PlaneGeometry(0.0625, 0.0625)
+      .rotateZ(Math.PI / 4)
+      .rotateX(-Math.PI / 2)
+      .translate(Math.cos(a) * 0.8, 0, Math.sin(a) * 0.8);
   });
   const pos = parts.flatMap((g) => [...(g.getAttribute('position').array as Float32Array)]);
   const idx = parts.flatMap((g, i) => Array.from(g.getIndex()!.array).map((n) => n + i * 4));
@@ -745,10 +757,31 @@ function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlig
   return (
     <group>
       {ground.map((t) => (
-        <TreasureGem key={t.id} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} spot={spots.get(t.id)!} highlighted={highlights.has(`tr:${t.id}`)} onTarget={onTarget} phase={initial.current.has(t.id) ? 'still' : 'drop'} />
+        <TreasureGem
+          key={t.id}
+          view={view}
+          id={t.id}
+          pos={t.pos!}
+          owner={t.ownerId}
+          spot={spots.get(t.id)!}
+          highlighted={highlights.has(`tr:${t.id}`)}
+          onTarget={onTarget}
+          phase={initial.current.has(t.id) ? 'still' : 'drop'}
+        />
       ))}
       {leaving.map((t) => (
-        <TreasureGem key={`gone-${t.id}`} view={view} id={t.id} pos={t.pos!} owner={t.ownerId} spot={spots.get(t.id) ?? { dx: 0.5, dz: 0.5, turn: 0.4 }} highlighted={false} onTarget={() => {}} phase="lift" onGone={() => done(t.id)} />
+        <TreasureGem
+          key={`gone-${t.id}`}
+          view={view}
+          id={t.id}
+          pos={t.pos!}
+          owner={t.ownerId}
+          spot={spots.get(t.id) ?? { dx: 0.5, dz: 0.5, turn: 0.4 }}
+          highlighted={false}
+          onTarget={() => {}}
+          phase="lift"
+          onGone={() => done(t.id)}
+        />
       ))}
     </group>
   );
@@ -901,9 +934,7 @@ function ObjectPiece({
 }) {
   const itemName = o.kind === 'item' && o.cardId ? objectName('item', view.cards[o.cardId]?.defId) : null;
   const ownTrap = o.kind === 'trap' && o.ownerId === me;
-  const label =
-    itemName ??
-    (o.kind === 'trap' ? t(ownTrap ? (o.data?.real ? 'board.yourBoobyTrap' : 'board.yourBlankTrap') : 'board.trapDown') : objectName(o.kind));
+  const label = itemName ?? (o.kind === 'trap' ? t(ownTrap ? (o.data?.real ? 'board.yourBoobyTrap' : 'board.yourBlankTrap') : 'board.trapDown') : objectName(o.kind));
   const { handlers, tip } = useHover(label, highlighted);
   let body: ReactNode = <ObjectStandIn kind={o.kind} mine={ownTrap} real={!!o.data?.real} />;
   if (o.kind === 'trap') {
@@ -1008,14 +1039,21 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
     const a = anchorAt(view, cue.at);
     if (!a) return [];
     const b = cue.to ? anchorAt(view, cue.to) : null;
-    return [{ id: nextId(), kind: 'spell' as const, effect: cue.effect, color: cue.color, at: a.at, ...(b ? { to: b.at } : {}), ...(a.yaw !== undefined ? { yaw: a.yaw } : {}), ...(cue.delay ? { delay: cue.delay } : {}), ...(cue.effect === 'rotate-sector' ? { size: SECTOR_SIZE / 2 } : {}) }];
+    return [
+      {
+        id: nextId(),
+        kind: 'spell' as const,
+        effect: cue.effect,
+        color: cue.color,
+        at: a.at,
+        ...(b ? { to: b.at } : {}),
+        ...(a.yaw !== undefined ? { yaw: a.yaw } : {}),
+        ...(cue.delay ? { delay: cue.delay } : {}),
+        ...(cue.effect === 'rotate-sector' ? { size: SECTOR_SIZE / 2 } : {}),
+      },
+    ];
   });
-  const feedback = feedbackFx(
-    view,
-    ev,
-    { wizardAt: (pid) => wizardAt(view, pid), targetAt: (t) => targetAt(view, t), schoolColor: (school) => SCHOOL_FX[school] },
-    nextId,
-  );
+  const feedback = feedbackFx(view, ev, { wizardAt: (pid) => wizardAt(view, pid), targetAt: (t) => targetAt(view, t), schoolColor: (school) => SCHOOL_FX[school] }, nextId);
   if (feedback) return [...feedback, ...spells];
   if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId) return spells;
   const from = wizardAt(view, ev.playerId);
@@ -1256,9 +1294,7 @@ function TableCard({ defId, label, tokens, position, rotation }: { defId: string
         {/* keyed on the texture: a material compiled before the card face arrived wouldn't show it until recompiled */}
         <meshStandardMaterial key={tex ? tex.uuid : 'none'} map={tex} color={tex ? '#ffffff' : '#e8d8b0'} side={THREE.DoubleSide} roughness={0.7} depthTest={!hover} transparent={hover} />
       </mesh>
-      {tokens !== undefined && (
-        <Label text={tokens === null ? '∞' : String(tokens)} position={[CARD_W / 2, 0.15, -h / 2]} height={0.16} />
-      )}
+      {tokens !== undefined && <Label text={tokens === null ? '∞' : String(tokens)} position={[CARD_W / 2, 0.15, -h / 2]} height={0.16} />}
       {tip}
     </group>
   );
@@ -1302,20 +1338,15 @@ function PlayArea({ view }: { view: GameView }) {
         ].filter((c) => c.defId && cardImageUrl(c.defId));
         // the life dial comes first, then the cards
         const slots = playAreaSlots(view.board, home, cards.length + 1);
-        const dial = (
-          <LifeDial key={`life-${p.id}`} life={p.life} color={colorHex(p.color)} name={p.name} position={slots[0].pos} rotation={slots[0].rot} />
-        );
-        return [dial, ...cards.map((c, i) => (
-          <Suspense key={c.key} fallback={null}>
-            <TableCard
-              defId={c.defId!}
-              label={t(c.what, { name: p.name, card: cardName(c.defId!) })}
-              tokens={c.tokens}
-              position={slots[i + 1].pos}
-              rotation={slots[i + 1].rot}
-            />
-          </Suspense>
-        ))];
+        const dial = <LifeDial key={`life-${p.id}`} life={p.life} color={colorHex(p.color)} name={p.name} position={slots[0].pos} rotation={slots[0].rot} />;
+        return [
+          dial,
+          ...cards.map((c, i) => (
+            <Suspense key={c.key} fallback={null}>
+              <TableCard defId={c.defId!} label={t(c.what, { name: p.name, card: cardName(c.defId!) })} tokens={c.tokens} position={slots[i + 1].pos} rotation={slots[i + 1].rot} />
+            </Suspense>
+          )),
+        ];
       })}
     </group>
   );
@@ -1351,7 +1382,16 @@ function ShadowCache() {
     scene.traverseVisible((o) => {
       if (!o.castShadow || !((o as THREE.Mesh).isMesh || (o as THREE.Light).isLight)) return;
       const e = o.matrixWorld.elements;
-      for (const [i, k] of [[0, 997], [1, 13], [5, 991], [8, 17], [10, 983], [12, 7919], [13, 7907], [14, 7901]]) {
+      for (const [i, k] of [
+        [0, 997],
+        [1, 13],
+        [5, 991],
+        [8, 17],
+        [10, 983],
+        [12, 7919],
+        [13, 7907],
+        [14, 7901],
+      ]) {
         coarse = add(coarse, e[i], k, 10);
         fine = add(fine, e[i], k, 50);
       }
@@ -1482,9 +1522,21 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
       }),
     [wallKeys],
   );
-  const cam = useCamera({ view, me, livePos: (pid) => livePos.get(pid), slots: (pid) => playAreaSlotsFor(view, pid), highlights, onTargetSelf: () => me && onTarget({ kind: 'wizard', playerId: me }) });
+  const cam = useCamera({
+    view,
+    me,
+    livePos: (pid) => livePos.get(pid),
+    slots: (pid) => playAreaSlotsFor(view, pid),
+    highlights,
+    onTargetSelf: () => me && onTarget({ kind: 'wizard', playerId: me }),
+  });
   // ?debug3d: what a click can do right now (e2e/camera.mjs clicks only legal squares and targets)
-  if (debug3d) (window as unknown as { __wizwar3dBoard: unknown }).__wizwar3dBoard = { moveSquares: [...props.moveSquares], highlights: [...highlights], cues: props.cues?.cues.map((c) => ({ key: c.key, dir: c.dir, end: c.path[c.path.length - 1] })) ?? [] };
+  if (debug3d)
+    (window as unknown as { __wizwar3dBoard: unknown }).__wizwar3dBoard = {
+      moveSquares: [...props.moveSquares],
+      highlights: [...highlights],
+      cues: props.cues?.cues.map((c) => ({ key: c.key, dir: c.dir, end: c.path[c.path.length - 1] })) ?? [],
+    };
   const posOf = (pid: string) => {
     const v = wizardAt(view, pid);
     return v ? new THREE.Vector3(v[0], 0, v[2]) : null;
@@ -1539,7 +1591,15 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   paintMounted.current ||= paint !== 'off';
   const ready = !props.settingUp;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const warmModels = useMemo(() => (ready ? modelPlan(view, me).later.map((id) => modelUrl(id)).filter((u): u is string => !!u) : []), [ready]);
+  const warmModels = useMemo(
+    () =>
+      ready
+        ? modelPlan(view, me)
+            .later.map((id) => modelUrl(id))
+            .filter((u): u is string => !!u)
+        : [],
+    [ready],
+  );
   // dropping to low quality mid-match falls back to the colour vignette
   useEffect(() => {
     if (low) setFocus((f) => (f === 'vignette-layer' ? 'vignette' : f));
@@ -1554,65 +1614,65 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
       {cam.bar}
       <FocusToggle mode={focus} onChange={setFocus} />
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
-      <Canvas
-        shadows={!low}
-        camera={{ position: cam.initial.pos, fov: 45 }}
-        dpr={low ? 1 : [1, 1.5]}
-        gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
-        onCreated={({ gl }) =>
-          gl.domElement.addEventListener('webglcontextlost', (e) => {
-            e.preventDefault();
-            props.onContextLost();
-          })
-        }
-      >
-        {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
-        {!pinned && watchFps && <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />}
-        <FrameStats tier={low ? 'low' : 'high'} />
-        <CameraShake />
-        <FxFlash />
-        <color attach="background" args={['#120d09']} />
-        <fog attach="fog" args={['#120d09', 26, 48]} />
-        <Lighting cx={cx} cz={cz} shadows={!low} />
-        <ShadowCache />
-        <LightBudget />
-        <ShaderWarmup ready={!props.settingUp} models={warmModels} onSettled={() => setWarmed(true)} />
-        {paintMounted.current && (
+        <Canvas
+          shadows={!low}
+          camera={{ position: cam.initial.pos, fov: 45 }}
+          dpr={low ? 1 : [1, 1.5]}
+          gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
+          onCreated={({ gl }) =>
+            gl.domElement.addEventListener('webglcontextlost', (e) => {
+              e.preventDefault();
+              props.onContextLost();
+            })
+          }
+        >
+          {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
+          {!pinned && watchFps && <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />}
+          <FrameStats tier={low ? 'low' : 'high'} />
+          <CameraShake />
+          <FxFlash />
+          <color attach="background" args={['#120d09']} />
+          <fog attach="fog" args={['#120d09', 26, 48]} />
+          <Lighting cx={cx} cz={cz} shadows={!low} />
+          <ShadowCache />
+          <LightBudget />
+          <ShaderWarmup ready={!props.settingUp} models={warmModels} onSettled={() => setWarmed(true)} />
+          {paintMounted.current && (
+            <Suspense fallback={null}>
+              <PaintPass mode={paint} />
+            </Suspense>
+          )}
           <Suspense fallback={null}>
-            <PaintPass mode={paint} />
+            {view.board.sectors.map((s, i) => (
+              <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
+            ))}
           </Suspense>
-        )}
-        <Suspense fallback={null}>
-          {view.board.sectors.map((s, i) => (
-            <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
-          ))}
-        </Suspense>
-        <Table width={view.board.width} height={view.board.height} />
-        <Dice view={view} posOf={posOf} />
-        {dressed && <TablePiles view={view} />}
-        {dressed && <TableDressing view={view} />}
-        <FocusLight view={view} mode={focus} />
-        <Homes view={view} />
-        <NearFade>
-          <Columns view={view} />
-          <PrintedWalls walls={printedWalls} board={view.board} />
-          {edges.map((e) => (
-            <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
-          ))}
-        </NearFade>
-        <Portals view={view} />
-        <Squares {...props} onTarget={onTarget} />
-        <YawTracker />
-        {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
-        <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
-        <Treasures view={view} highlights={highlights} onTarget={onTarget} />
-        <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
-        <PlayArea view={view} />
-        <Effects view={view} />
-        <Ambience view={view} />
-        <Auras view={view} wizardAt={(pid) => wizardAt(view, pid)} />
-        {cam.rig}
-      </Canvas>
+          <Table width={view.board.width} height={view.board.height} />
+          <Dice view={view} posOf={posOf} />
+          {dressed && <TablePiles view={view} />}
+          {dressed && <TableDressing view={view} />}
+          <FocusLight view={view} mode={focus} />
+          <Homes view={view} />
+          <NearFade>
+            <Columns view={view} />
+            <PrintedWalls walls={printedWalls} board={view.board} />
+            {edges.map((e) => (
+              <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
+            ))}
+          </NearFade>
+          <Portals view={view} />
+          <Squares {...props} onTarget={onTarget} />
+          <YawTracker />
+          {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
+          <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
+          <Treasures view={view} highlights={highlights} onTarget={onTarget} />
+          <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
+          <PlayArea view={view} />
+          <Effects view={view} />
+          <Ambience view={view} />
+          <Auras view={view} wizardAt={(pid) => wizardAt(view, pid)} />
+          {cam.rig}
+        </Canvas>
       </div>
     </div>
   );

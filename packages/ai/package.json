@@ -5,5 +5,7 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "dependencies": { "@wizwar/engine": "0.1.0" }
+  "dependencies": {
+    "@wizwar/engine": "0.1.0"
+  }
 }

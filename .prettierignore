@@ -13,3 +13,8 @@ docs
 .opencode
 package-lock.json
 *.md
+tools/blender
+assets-private
+reference-private
+review
+*.py

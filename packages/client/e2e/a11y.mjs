@@ -23,14 +23,13 @@ async function watchToasts(context, label) {
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   return async (page) => {
-    for (const t of (await page.evaluate(() => window.__toasts ?? []).catch(() => []))) toasts.push(`${label}: ${t}`);
+    for (const t of await page.evaluate(() => window.__toasts ?? []).catch(() => [])) toasts.push(`${label}: ${t}`);
   };
 }
 
 async function audit(page, name) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  for (const v of r.violations)
-    results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
+  for (const v of r.violations) results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
 }
 
 /** The Library: a card with its art and status, a 3D wizard preview, and a board layout. */
@@ -97,7 +96,12 @@ async function journey(viewport, label, view = '2d') {
       .click({ timeout: T(10000) })
       .then(
         () => true,
-        async () => (await usable.count()) > 0 && (await usable.first().dispatchEvent('click').then(() => true)),
+        async () =>
+          (await usable.count()) > 0 &&
+          (await usable
+            .first()
+            .dispatchEvent('click')
+            .then(() => true)),
       );
     if (clicked) {
       await audit(page, `${label} card selected`);
@@ -193,8 +197,20 @@ async function cornerCheck(page, label, fail) {
           };
           const [a, b] = [await px(shown), await px(hidden)];
           const k = 2; // two device px in from each corner
-          const pts = [[k, k], [a.w - 1 - k, k], ...(which === 'all' ? [[k, a.h - 1 - k], [a.w - 1 - k, a.h - 1 - k]] : [])];
-          const lum = (o, x, y) => { const i = (y * o.w + x) * 4; return (o.d[i] + o.d[i + 1] + o.d[i + 2]) / 3; };
+          const pts = [
+            [k, k],
+            [a.w - 1 - k, k],
+            ...(which === 'all'
+              ? [
+                  [k, a.h - 1 - k],
+                  [a.w - 1 - k, a.h - 1 - k],
+                ]
+              : []),
+          ];
+          const lum = (o, x, y) => {
+            const i = (y * o.w + x) * 4;
+            return (o.d[i] + o.d[i + 1] + o.d[i + 2]) / 3;
+          };
           return pts.filter(([x, y]) => lum(a, x, y) - lum(b, x, y) > 24).map(([x, y]) => `${x},${y}: ${Math.round(lum(b, x, y))}->${Math.round(lum(a, x, y))}`);
         },
         { shown, hidden, which },
@@ -231,7 +247,10 @@ async function joinCheck(page, fail) {
         g.drawImage(img, 0, 0);
         const d = g.getImageData(0, 0, c.width, c.height).data;
         const k = c.width / 60;
-        const at = (cssX, y) => { const i = (y * c.width + Math.round(cssX * k)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+        const at = (cssX, y) => {
+          const i = (y * c.width + Math.round(cssX * k)) * 4;
+          return [d[i], d[i + 1], d[i + 2]];
+        };
         const lum = (p) => (p[0] + p[1] + p[2]) / 3;
         const dir = side === 'left' ? 1 : -1;
         // the join (the middle of the panel's rim, under the tab) must match the parchment on both sides of it: the gold
@@ -260,8 +279,15 @@ async function closedPanelsClickThrough(page, fail) {
       const body = f.querySelector('.ui-floating-body');
       body.scrollIntoView({ block: 'center' });
       const r = body.getBoundingClientRect();
-      const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + 4], [r.right - 4, r.bottom - 4]];
-      return pts.map(([x, y]) => document.elementFromPoint(x, y)).filter((el) => el && el.closest('.ui-floating') === f && !el.closest('.ui-edgetab')).map((el) => el.className);
+      const pts = [
+        [r.left + r.width / 2, r.top + r.height / 2],
+        [r.left + 4, r.top + 4],
+        [r.right - 4, r.bottom - 4],
+      ];
+      return pts
+        .map(([x, y]) => document.elementFromPoint(x, y))
+        .filter((el) => el && el.closest('.ui-floating') === f && !el.closest('.ui-edgetab'))
+        .map((el) => el.className);
     }),
   );
   if (hits.length) fail(`a closed floating panel takes pointer events (${hits.join(', ')})`);
@@ -301,10 +327,17 @@ async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   await page.keyboard.press(lang.endsWith('rtl') ? 'ArrowLeft' : 'ArrowRight');
   if ((await tabs.nth(1).getAttribute('aria-selected')) !== 'true') fail('arrow key did not move the tab selection');
   // dialog: opens modal, Esc closes, focus goes back to the opener
-  const opener = page.locator('.ui-gallery-section').filter({ has: page.locator('dialog') }).locator('button').first();
+  const opener = page
+    .locator('.ui-gallery-section')
+    .filter({ has: page.locator('dialog') })
+    .locator('button')
+    .first();
   await opener.focus();
   await page.keyboard.press('Enter');
-  await page.locator('dialog[open]').waitFor({ timeout: T(5000) }).catch(() => fail('dialog did not open'));
+  await page
+    .locator('dialog[open]')
+    .waitFor({ timeout: T(5000) })
+    .catch(() => fail('dialog did not open'));
   await audit(page, `${label} gallery dialog`);
   if (!(await page.evaluate(() => !!document.activeElement?.closest('dialog')))) fail('focus is not inside the open dialog');
   await page.keyboard.press('Escape');
@@ -336,7 +369,8 @@ async function tutorialJourney(viewport, label, lang = 'en') {
   await page.locator('.guide-highlights .guide-ring').first().waitFor();
   await audit(page, `${label} tutorial bubble`);
   // the step is announced, and Next has focus
-  if (!(await page.locator('.guide [role=status]').textContent())?.trim()) results.push({ screen: `${label} tutorial`, id: 'no-announcement', impact: 'serious', help: 'the step is not announced', nodes: 1 });
+  if (!(await page.locator('.guide [role=status]').textContent())?.trim())
+    results.push({ screen: `${label} tutorial`, id: 'no-announcement', impact: 'serious', help: 'the step is not announced', nodes: 1 });
   await page.locator('.guide-leave').click();
   await page.locator('dialog.ui-dialog[open]').waitFor();
   await audit(page, `${label} tutorial leave`);

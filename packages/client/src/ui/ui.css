@@ -228,7 +228,9 @@
   padding: 0;
   border: 0;
   border-radius: var(--ui-radius-round);
-  background: var(--ui-img-ring) center / contain no-repeat, radial-gradient(circle, var(--ui-emerald) 60%, transparent 62%);
+  background:
+    var(--ui-img-ring) center / contain no-repeat,
+    radial-gradient(circle, var(--ui-emerald) 60%, transparent 62%);
   color: var(--ui-on-gem);
   font-size: calc(var(--ui-icon-size) * 0.42);
   line-height: 1;

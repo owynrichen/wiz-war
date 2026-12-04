@@ -85,14 +85,28 @@ export function tablePoints(board: BoardSize, players: FramePlayer[]): V3[] {
   const homes = players.flatMap((p) => (p.home ? [p.home] : []));
   for (const p of players) if (p.home) pts.push(...playAreaPoints(board, p.home, p.cards));
   const { deck, discard } = pilePlacement(board, homes);
-  for (const at of [deck, discard]) for (const [dx, dz] of [[-0.5, -0.8], [0.5, -0.8], [-0.5, 0.8], [0.5, 0.8]]) pts.push([at[0] + dx, 0.1, at[2] + dz]);
+  for (const at of [deck, discard])
+    for (const [dx, dz] of [
+      [-0.5, -0.8],
+      [0.5, -0.8],
+      [-0.5, 0.8],
+      [0.5, 0.8],
+    ])
+      pts.push([at[0] + dx, 0.1, at[2] + dz]);
   return pts;
 }
 
 /** Points for one player's view: their wizard (with a little room around) and their play area. */
 export function playerPoints(board: BoardSize, p: FramePlayer): V3[] {
   const pts: V3[] = p.home ? playAreaPoints(board, p.home, p.cards) : [];
-  if (p.pos) for (const [dx, dz] of [[-0.5, -0.5], [1.5, -0.5], [-0.5, 1.5], [1.5, 1.5]]) pts.push([p.pos.x + dx, 0, p.pos.y + dz], [p.pos.x + dx, 1, p.pos.y + dz]);
+  if (p.pos)
+    for (const [dx, dz] of [
+      [-0.5, -0.5],
+      [1.5, -0.5],
+      [-0.5, 1.5],
+      [1.5, 1.5],
+    ])
+      pts.push([p.pos.x + dx, 0, p.pos.y + dz], [p.pos.x + dx, 1, p.pos.y + dz]);
   return pts.length ? pts : tablePoints(board, [p]);
 }
 

@@ -78,8 +78,7 @@ if (uFocusMode > 0) {
 `;
 
 const patched = new WeakSet<THREE.Material>();
-const PATCHABLE = (m: THREE.Material) =>
-  !(m instanceof THREE.ShaderMaterial) && !(m instanceof THREE.PointsMaterial) && !(m instanceof THREE.SpriteMaterial) && 'isMaterial' in m;
+const PATCHABLE = (m: THREE.Material) => !(m instanceof THREE.ShaderMaterial) && !(m instanceof THREE.PointsMaterial) && !(m instanceof THREE.SpriteMaterial) && 'isMaterial' in m;
 
 export function patch(m: THREE.Material) {
   if (patched.has(m) || !PATCHABLE(m) || m.onBeforeCompile.toString().includes('vFocusW')) return;
@@ -91,9 +90,7 @@ export function patch(m: THREE.Material) {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = VERT_PARS + shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${VERT}`);
     const frag = FRAG_PARS + shader.fragmentShader;
-    shader.fragmentShader = frag.includes('#include <fog_fragment>')
-      ? frag.replace('#include <fog_fragment>', `#include <fog_fragment>\n${FRAG}`)
-      : frag.replace(/}\s*$/, `${FRAG}\n}`);
+    shader.fragmentShader = frag.includes('#include <fog_fragment>') ? frag.replace('#include <fog_fragment>', `#include <fog_fragment>\n${FRAG}`) : frag.replace(/}\s*$/, `${FRAG}\n}`);
   };
   m.customProgramCacheKey = () => `${prevKey()}|focus`;
   m.needsUpdate = true;

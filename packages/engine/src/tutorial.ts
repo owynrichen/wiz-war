@@ -198,10 +198,14 @@ export function checkMet(s: GameState, c: TutorialCheck, sinceSeq: number): bool
     }
     case 'hidden': {
       const p = pl(c.player);
-      return !!p && p.alive && c.from.every((id) => {
-        const o = pl(id);
-        return !o?.alive || !canSee(s, o.pos, p.pos);
-      });
+      return (
+        !!p &&
+        p.alive &&
+        c.from.every((id) => {
+          const o = pl(id);
+          return !o?.alive || !canSee(s, o.pos, p.pos);
+        })
+      );
     }
     case 'effect':
       return s.effects.some((e) => e.casterId === c.player && cardMatches(e.defId, c.card)) === c.present;
@@ -427,9 +431,7 @@ export class TutorialRun {
       else floors[pid] = sp.minLife;
     }
     if (st?.setup) applyStepSetup(this.state, st.setup);
-    this.snapshot = st?.restart
-      ? { state: structuredClone(this.state), cursors: structuredClone(this.cursors), actions: this.actions.length, stepSeq: this.stepSeq }
-      : null;
+    this.snapshot = st?.restart ? { state: structuredClone(this.state), cursors: structuredClone(this.cursors), actions: this.actions.length, stepSeq: this.stepSeq } : null;
   }
 
   /** Mark the current step done or missed if its check is met; returns true if the step changed. */
@@ -483,4 +485,3 @@ export class TutorialRun {
     throw new Error('tutorial scripts did not settle');
   }
 }
-

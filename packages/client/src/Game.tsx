@@ -188,46 +188,40 @@ export function Game({
 
   const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
   const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
-  const phaseText =
-    t(view.turn.phase === 'moveCast' ? 'game.phase.moveCast' : view.turn.phase === 'discardDraw' ? 'game.phase.discardDraw' : view.turn.phase === 'over' ? 'game.phase.over' : 'game.phase.timePasses');
-
+  const phaseText = t(
+    view.turn.phase === 'moveCast' ? 'game.phase.moveCast' : view.turn.phase === 'discardDraw' ? 'game.phase.discardDraw' : view.turn.phase === 'over' ? 'game.phase.over' : 'game.phase.timePasses',
+  );
 
   return (
     <main className={`game stage ${use3D ? 'view3d' : ''}`} style={{ '--n-wizards': view.players.length } as CSSProperties}>
       <CameraSlot.Provider value={use3D ? camSlot : null}>
-      <section className="board-wrap">
-        {use3D ? (
-          <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
-            <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} cues={cueLayer} />
-          </Suspense>
-        ) : (
-          <Board2DView view={view} me={me} myTurn={myTurn} highlights={highlights} controlsSlot={camSlot}>
-            {(viewBox) => <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} viewBox={viewBox} cues={cueLayer} />}
-          </Board2DView>
-        )}
-      </section>
+        <section className="board-wrap">
+          {use3D ? (
+            <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
+              <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} cues={cueLayer} />
+            </Suspense>
+          ) : (
+            <Board2DView view={view} me={me} myTurn={myTurn} highlights={highlights} controlsSlot={camSlot}>
+              {(viewBox) => <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} viewBox={viewBox} cues={cueLayer} />}
+            </Board2DView>
+          )}
+        </section>
       </CameraSlot.Provider>
 
       <div className="hud">
-      {/* the board's own choices (several actions on one square, squares to pick): over the board, under nothing */}
+        {/* the board's own choices (several actions on one square, squares to pick): over the board, under nothing */}
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
             <strong id="square-choice-title">{engineText({ prompt: squareChoice.prompt, msg: squareChoice.promptMsg })}</strong>
             <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label={t('game.timeToChoose')} />
-            <p className="small muted">
-              {(squareChoice.pick ?? 1) > 1 ? t('game.clickSquaresN', { n: picked.length, pick: squareChoice.pick }) : t('game.clickSquares')}
-            </p>
+            <p className="small muted">{(squareChoice.pick ?? 1) > 1 ? t('game.clickSquaresN', { n: picked.length, pick: squareChoice.pick }) : t('game.clickSquares')}</p>
             {picked.length > 0 && <p className="small">{t('game.chosen', { list: picked.join(' · ') })}</p>}
             {(squareChoice.pick ?? 1) > 1 && (
               <div className="row end">
                 <button onClick={() => setPicked([])} disabled={!picked.length}>
                   {t('common.clear')}
                 </button>
-                <button
-                  className="primary"
-                  disabled={picked.length < (squareChoice.min ?? squareChoice.pick ?? 1)}
-                  onClick={() => run({ type: 'choose', optionIds: picked })}
-                >
+                <button className="primary" disabled={picked.length < (squareChoice.min ?? squareChoice.pick ?? 1)} onClick={() => run({ type: 'choose', optionIds: picked })}>
                   {t('common.confirm')}
                 </button>
               </div>
@@ -249,7 +243,15 @@ export function Game({
         )}
         {cues.length > 0 && (
           <div className="sr-only" role="status" aria-live="polite" data-testid="cue-announce">
-            {focusedCue ? engineText(focusedCue.text) : t('cues.available', { n: cues.length, list: formatList(cues.map((c) => engineText(c.text)), 'disjunction') })}
+            {focusedCue
+              ? engineText(focusedCue.text)
+              : t('cues.available', {
+                  n: cues.length,
+                  list: formatList(
+                    cues.map((c) => engineText(c.text)),
+                    'disjunction',
+                  ),
+                })}
           </div>
         )}
         {menu && (
@@ -267,222 +269,231 @@ export function Game({
             ))}
           </div>
         )}
-      <Panel glass corners={false} className="game-prompt" data-folded={promptOpen ? undefined : ''}>
-      <div className="side">
-        <div className="panel turn">
-          <div className="row spread">
-            <span>
-              {t('game.turnLine', { n: view.turn.number })}
-              <span className="swatch" style={{ background: colorHex(active?.color ?? '') }} />
-              <strong>{active?.name}</strong> · {phaseText}{' '}
-              <a className="rules-help" href={`/rules/${sectionForPhase(view.turn.phase)}`} title={t('rules.phaseHelp')} aria-label={t('rules.phaseHelp')} onClick={(e) => (e.preventDefault(), navigate(`/rules/${sectionForPhase(view.turn.phase)}`))}>?</a>{' '}
-              {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
-            </span>
-            <span className="row">
-              <button className="small" onClick={() => confirm(t(tutorial ? 'tutorial.leaveConfirm' : 'game.leaveConfirm')) && api.leave()}>
-                {t('game.leave')}
-              </button>
-              <button
-                className="small game-prompt-fold"
-                aria-expanded={promptOpen}
-                aria-label={t(promptOpen ? 'game.panel.fold' : 'game.panel.unfold')}
-                title={t(promptOpen ? 'game.panel.fold' : 'game.panel.unfold')}
-                onClick={() => setPromptOpen((o) => !o)}
-              >
-                <span aria-hidden="true">{promptOpen ? '▴' : '▾'}</span>
-              </button>
-            </span>
-          </div>
-          <div className="game-prompt-more" hidden={!promptOpen}>
-          {myTurn && view.turn.phase === 'moveCast' && (
-            <div className="muted small">
-              {t('game.movement')}<strong>{view.turn.movement}</strong>{t('game.attacks', { n: view.turn.attacks })}
-              {view.turn.stunned && t('game.stunnedHint')}
-              <br />
-              {t('game.moveHint')}
-            </div>
-          )}
-          {!myTurn && !myDecision && !winner && (
-            <div className="muted small">
-              {t('game.waitingFor', { name: pending ? view.players.find((p) => p.id === pending.playerId)?.name : active?.name })}{' '}
-              {st.timer?.kind === 'response' && <Countdown deadline={st.timer.deadline} label={t('game.timeToRespond')} />}
-            </div>
-          )}
-          {me && (expiringSoon(view, me).length > 0 || recentlyEnded(view, me).length > 0) && !winner && (
-            <div className="spell-notes small">
-              {expiringSoon(view, me).length > 0 && (
-                <div title={t('game.durationHelp')}>
-                  {t('game.endsNextTurn', { list: formatList(expiringSoon(view, me).map((e) => defOf(view, e.cardId)?.name ?? '')) })}
-                </div>
-              )}
-              {recentlyEnded(view, me).map((x) => (
-                <div key={x.seq} className="muted">
-                  ✓ {x.text}
-                </div>
-              ))}
-            </div>
-          )}
-          {myTurn && view.turn.phase === 'moveCast' && (
-            <div className="row wrap">
-              {actions
-                .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
-                .map((a, i) => (
-                  <button key={`p${i}`} data-tutorial={a.kind === 'pickup' ? 'pickUp' : a.kind === 'drop' && !(a.action.type === 'drop' && a.action.treasure) ? 'dropItem' : a.kind} onClick={() => run(a.action)}>
-                    {engineText(a)}
+        <Panel glass corners={false} className="game-prompt" data-folded={promptOpen ? undefined : ''}>
+          <div className="side">
+            <div className="panel turn">
+              <div className="row spread">
+                <span>
+                  {t('game.turnLine', { n: view.turn.number })}
+                  <span className="swatch" style={{ background: colorHex(active?.color ?? '') }} />
+                  <strong>{active?.name}</strong> · {phaseText}{' '}
+                  <a
+                    className="rules-help"
+                    href={`/rules/${sectionForPhase(view.turn.phase)}`}
+                    title={t('rules.phaseHelp')}
+                    aria-label={t('rules.phaseHelp')}
+                    onClick={(e) => (e.preventDefault(), navigate(`/rules/${sectionForPhase(view.turn.phase)}`))}
+                  >
+                    ?
+                  </a>{' '}
+                  {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
+                </span>
+                <span className="row">
+                  <button className="small" onClick={() => confirm(t(tutorial ? 'tutorial.leaveConfirm' : 'game.leaveConfirm')) && api.leave()}>
+                    {t('game.leave')}
                   </button>
-                ))}
-            </div>
-          )}
-          {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
-            <div className="discard-hint">
-              {!view.turn.flags.discarded && (
-                <p className="small">
-                  {t('game.discardHint')}{' '}
-                  {discardSel.length > 0 && (
-                    <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>{t('game.discardN', { n: discardSel.length })}</button>
-                  )}
-                </p>
-              )}
-            </div>
-          )}
-          </div>
-        </div>
-
-        {/* targeting: the selected card as a compact chip, the board shows the legal targets */}
-        {selected && targeting && (
-          <div className="panel selected-card target-chip">
-            <div className="row spread">
-              <strong>{t('cardActions.targeting', { card: defOf(view, selected)?.name ?? '' })}</strong>
-              <button className="small" onClick={() => setSelected(null)}>
-                {t('common.cancel')}
-              </button>
-            </div>
-            <div className="options" role="group" aria-label={t('game.cardOptions')}>
-              {nonTargeted.map((a, i) => (
-                <button key={i} className="menu-item" onClick={() => run(a.action)} {...previewCue(a.action)}>
-                  {engineText(a)}
-                </button>
-              ))}
-              {filtered.length - nonTargeted.length > 0 && (
-                <details>
-                  <summary className="small muted">{t('game.allTargeted', { n: filtered.length - nonTargeted.length })}</summary>
-                  {filtered
-                    .filter((a) => !nonTargeted.includes(a))
-                    .map((a, i) => (
-                      <button key={i} className="menu-item" onClick={() => run(a.action)}>
-                        {engineText(a)}
-                      </button>
+                  <button
+                    className="small game-prompt-fold"
+                    aria-expanded={promptOpen}
+                    aria-label={t(promptOpen ? 'game.panel.fold' : 'game.panel.unfold')}
+                    title={t(promptOpen ? 'game.panel.fold' : 'game.panel.unfold')}
+                    onClick={() => setPromptOpen((o) => !o)}
+                  >
+                    <span aria-hidden="true">{promptOpen ? '▴' : '▾'}</span>
+                  </button>
+                </span>
+              </div>
+              <div className="game-prompt-more" hidden={!promptOpen}>
+                {myTurn && view.turn.phase === 'moveCast' && (
+                  <div className="muted small">
+                    {t('game.movement')}
+                    <strong>{view.turn.movement}</strong>
+                    {t('game.attacks', { n: view.turn.attacks })}
+                    {view.turn.stunned && t('game.stunnedHint')}
+                    <br />
+                    {t('game.moveHint')}
+                  </div>
+                )}
+                {!myTurn && !myDecision && !winner && (
+                  <div className="muted small">
+                    {t('game.waitingFor', { name: pending ? view.players.find((p) => p.id === pending.playerId)?.name : active?.name })}{' '}
+                    {st.timer?.kind === 'response' && <Countdown deadline={st.timer.deadline} label={t('game.timeToRespond')} />}
+                  </div>
+                )}
+                {me && (expiringSoon(view, me).length > 0 || recentlyEnded(view, me).length > 0) && !winner && (
+                  <div className="spell-notes small">
+                    {expiringSoon(view, me).length > 0 && (
+                      <div title={t('game.durationHelp')}>{t('game.endsNextTurn', { list: formatList(expiringSoon(view, me).map((e) => defOf(view, e.cardId)?.name ?? '')) })}</div>
+                    )}
+                    {recentlyEnded(view, me).map((x) => (
+                      <div key={x.seq} className="muted">
+                        ✓ {x.text}
+                      </div>
                     ))}
-                </details>
-              )}
-            </div>
-          </div>
-        )}
-
-      </div>
-      </Panel>
-
-      <FloatingPanelGroup storageKey="game">
-        <div className="game-portraits">
-          <PortraitStrip
-            label={t('game.panel.wizards')}
-            size="sm"
-            wizards={view.players.map((p) => ({ id: p.id, name: p.name, life: Math.max(0, p.life), colour: colorHex(p.color), active: p.id === active?.id, out: !p.alive }))}
-            onSelect={use3D ? focusPlayer : undefined}
-          />
-        </div>
-        <FloatingPanel id="wizards" title={t('game.panel.wizards')} edge="start" top="var(--stage-wizards-top)" width="380px">
-        <div className="panel players">
-          {view.players.map((p) => {
-            const seat = seatInfo(p.id);
-            return (
-              <div key={p.id} className={`player ${p.alive ? '' : 'dead'} ${p.id === active?.id ? 'active' : ''}`}>
-                <span className="swatch" style={{ background: colorHex(p.color) }} />
-                <div className="grow">
-                  <div className="row spread">
-                    <strong>
-                      {p.name}
-                      {p.id === me && t('game.you')}
-                    </strong>
-                    <span title={t('game.vp')}>★ {p.vp}</span>
                   </div>
-                  <div className="small muted">
-                    {t('game.stats', { life: Math.max(0, p.life), hand: p.handSize, limit: p.handLimit, speed: p.baseSpeed })}
-                    {p.stun > 0 && t('game.stunned', { n: p.stun })}
-                    {p.treasure && t('game.carryingTreasure')}
-                    {seat?.kind === 'ai' && t('game.aiStyle', { style: t(`ai.${seat.style}`) })}
-                    {seat?.kind === 'human' && !seat.connected && t('game.disconnected')}
-                    {seat?.aiTakeover && t('game.aiControlling')}
-                  </div>
-                  {(p.items.length > 0 || view.effects.some((e) => e.casterId === p.id || (e.target.kind === 'wizard' && e.target.playerId === p.id))) && (
-                    <div className="small inplay">
-                      {p.items.map((c) => (
-                        <span key={c} className="tag item" title={defOf(view, c)?.text}>
-                          {defOf(view, c)?.name}
-                        </span>
+                )}
+                {myTurn && view.turn.phase === 'moveCast' && (
+                  <div className="row wrap">
+                    {actions
+                      .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
+                      .map((a, i) => (
+                        <button
+                          key={`p${i}`}
+                          data-tutorial={a.kind === 'pickup' ? 'pickUp' : a.kind === 'drop' && !(a.action.type === 'drop' && a.action.treasure) ? 'dropItem' : a.kind}
+                          onClick={() => run(a.action)}
+                        >
+                          {engineText(a)}
+                        </button>
                       ))}
-                      {view.effects
-                        .filter((e) => e.casterId === p.id)
-                        .map((e) => (
-                          <span key={e.id} className={`tag spell ${e.tokens === 1 ? 'expiring' : ''}`} title={effectTooltip(view, e, me)}>
-                            {defOf(view, e.cardId)?.name} · {durationShort(e)}
-                          </span>
+                  </div>
+                )}
+                {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
+                  <div className="discard-hint">
+                    {!view.turn.flags.discarded && (
+                      <p className="small">
+                        {t('game.discardHint')}{' '}
+                        {discardSel.length > 0 && (
+                          <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>{t('game.discardN', { n: discardSel.length })}</button>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* targeting: the selected card as a compact chip, the board shows the legal targets */}
+            {selected && targeting && (
+              <div className="panel selected-card target-chip">
+                <div className="row spread">
+                  <strong>{t('cardActions.targeting', { card: defOf(view, selected)?.name ?? '' })}</strong>
+                  <button className="small" onClick={() => setSelected(null)}>
+                    {t('common.cancel')}
+                  </button>
+                </div>
+                <div className="options" role="group" aria-label={t('game.cardOptions')}>
+                  {nonTargeted.map((a, i) => (
+                    <button key={i} className="menu-item" onClick={() => run(a.action)} {...previewCue(a.action)}>
+                      {engineText(a)}
+                    </button>
+                  ))}
+                  {filtered.length - nonTargeted.length > 0 && (
+                    <details>
+                      <summary className="small muted">{t('game.allTargeted', { n: filtered.length - nonTargeted.length })}</summary>
+                      {filtered
+                        .filter((a) => !nonTargeted.includes(a))
+                        .map((a, i) => (
+                          <button key={i} className="menu-item" onClick={() => run(a.action)}>
+                            {engineText(a)}
+                          </button>
                         ))}
-                      {view.effects
-                        .filter((e) => e.casterId !== p.id && e.target.kind === 'wizard' && e.target.playerId === p.id)
-                        .map((e) => (
-                          <span key={e.id} className="tag affected" title={effectTooltip(view, e, me)}>
-                            {t('game.affectedBy', { card: defOf(view, e.cardId)?.name, name: view.players.find((x) => x.id === e.casterId)?.name, duration: durationShort(e) })}
-                          </span>
-                        ))}
-                    </div>
+                    </details>
                   )}
                 </div>
               </div>
-            );
-          })}
-          <div className="small muted">
-            {t('game.deckLine', { deck: view.deckSize, discard: view.discard.length, schools: formatList(view.schools.map((sc) => t(`school.${sc}`))) })}
+            )}
           </div>
-        </div>
-        </FloatingPanel>
-        <FloatingPanel id="camera" title={t('camera.label')} edge="start" top="var(--stage-camera-top)" width="420px">
-          <div className="camera-slot" ref={setCamSlot} />
-        </FloatingPanel>
-        <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
-          <Log view={view} />
-        </FloatingPanel>
-        {controls && (
-          <FloatingPanel id="menu" title={t('game.panel.menu')} edge="end" top="var(--stage-menu-top)" width="360px">
-            <div className="game-menu">{controls}</div>
-          </FloatingPanel>
-        )}
-      </FloatingPanelGroup>
+        </Panel>
 
-      {myTurn && view.turn.phase === 'moveCast' && (
-        <div className="action-bar" role="group" aria-label={t('game.actions')}>
-          {actions
-            .filter((a) => a.kind === 'endPhase')
-            .map((a, i) => (
-              <Button key={i} className="primary end-turn" data-tutorial="endMoveCast" onClick={() => run(a.action)}>
-                {t('game.endMoveCast')}
-              </Button>
-            ))}
-        </div>
-      )}
-      {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
-        <div className="action-bar discard-draw" role="group" aria-label={t('game.actions')}>
-          {actions
-            .filter((a) => a.kind === 'draw')
-            .map((a, i) => (
-              <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} data-tutorial="draw" onClick={() => run(a.action)}>
-                {engineText(a)}
-              </Button>
-            ))}
-        </div>
-      )}
-      {/* where the tutorial guide's overlay sits (TutorialGame.tsx places it over this, above the prompts) */}
-      <div className="tutorial-slot" />
+        <FloatingPanelGroup storageKey="game">
+          <div className="game-portraits">
+            <PortraitStrip
+              label={t('game.panel.wizards')}
+              size="sm"
+              wizards={view.players.map((p) => ({ id: p.id, name: p.name, life: Math.max(0, p.life), colour: colorHex(p.color), active: p.id === active?.id, out: !p.alive }))}
+              onSelect={use3D ? focusPlayer : undefined}
+            />
+          </div>
+          <FloatingPanel id="wizards" title={t('game.panel.wizards')} edge="start" top="var(--stage-wizards-top)" width="380px">
+            <div className="panel players">
+              {view.players.map((p) => {
+                const seat = seatInfo(p.id);
+                return (
+                  <div key={p.id} className={`player ${p.alive ? '' : 'dead'} ${p.id === active?.id ? 'active' : ''}`}>
+                    <span className="swatch" style={{ background: colorHex(p.color) }} />
+                    <div className="grow">
+                      <div className="row spread">
+                        <strong>
+                          {p.name}
+                          {p.id === me && t('game.you')}
+                        </strong>
+                        <span title={t('game.vp')}>★ {p.vp}</span>
+                      </div>
+                      <div className="small muted">
+                        {t('game.stats', { life: Math.max(0, p.life), hand: p.handSize, limit: p.handLimit, speed: p.baseSpeed })}
+                        {p.stun > 0 && t('game.stunned', { n: p.stun })}
+                        {p.treasure && t('game.carryingTreasure')}
+                        {seat?.kind === 'ai' && t('game.aiStyle', { style: t(`ai.${seat.style}`) })}
+                        {seat?.kind === 'human' && !seat.connected && t('game.disconnected')}
+                        {seat?.aiTakeover && t('game.aiControlling')}
+                      </div>
+                      {(p.items.length > 0 || view.effects.some((e) => e.casterId === p.id || (e.target.kind === 'wizard' && e.target.playerId === p.id))) && (
+                        <div className="small inplay">
+                          {p.items.map((c) => (
+                            <span key={c} className="tag item" title={defOf(view, c)?.text}>
+                              {defOf(view, c)?.name}
+                            </span>
+                          ))}
+                          {view.effects
+                            .filter((e) => e.casterId === p.id)
+                            .map((e) => (
+                              <span key={e.id} className={`tag spell ${e.tokens === 1 ? 'expiring' : ''}`} title={effectTooltip(view, e, me)}>
+                                {defOf(view, e.cardId)?.name} · {durationShort(e)}
+                              </span>
+                            ))}
+                          {view.effects
+                            .filter((e) => e.casterId !== p.id && e.target.kind === 'wizard' && e.target.playerId === p.id)
+                            .map((e) => (
+                              <span key={e.id} className="tag affected" title={effectTooltip(view, e, me)}>
+                                {t('game.affectedBy', { card: defOf(view, e.cardId)?.name, name: view.players.find((x) => x.id === e.casterId)?.name, duration: durationShort(e) })}
+                              </span>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="small muted">{t('game.deckLine', { deck: view.deckSize, discard: view.discard.length, schools: formatList(view.schools.map((sc) => t(`school.${sc}`))) })}</div>
+            </div>
+          </FloatingPanel>
+          <FloatingPanel id="camera" title={t('camera.label')} edge="start" top="var(--stage-camera-top)" width="420px">
+            <div className="camera-slot" ref={setCamSlot} />
+          </FloatingPanel>
+          <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
+            <Log view={view} />
+          </FloatingPanel>
+          {controls && (
+            <FloatingPanel id="menu" title={t('game.panel.menu')} edge="end" top="var(--stage-menu-top)" width="360px">
+              <div className="game-menu">{controls}</div>
+            </FloatingPanel>
+          )}
+        </FloatingPanelGroup>
+
+        {myTurn && view.turn.phase === 'moveCast' && (
+          <div className="action-bar" role="group" aria-label={t('game.actions')}>
+            {actions
+              .filter((a) => a.kind === 'endPhase')
+              .map((a, i) => (
+                <Button key={i} className="primary end-turn" data-tutorial="endMoveCast" onClick={() => run(a.action)}>
+                  {t('game.endMoveCast')}
+                </Button>
+              ))}
+          </div>
+        )}
+        {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
+          <div className="action-bar discard-draw" role="group" aria-label={t('game.actions')}>
+            {actions
+              .filter((a) => a.kind === 'draw')
+              .map((a, i) => (
+                <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} data-tutorial="draw" onClick={() => run(a.action)}>
+                  {engineText(a)}
+                </Button>
+              ))}
+          </div>
+        )}
+        {/* where the tutorial guide's overlay sits (TutorialGame.tsx places it over this, above the prompts) */}
+        <div className="tutorial-slot" />
       </div>
 
       {zoom && !selected && !peek && <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} />}
@@ -514,7 +525,14 @@ export function Game({
             </Button>
           )}
           {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
-            <Button key={i} size={highlights.size === 0 && i === 0 ? 'md' : 'sm'} data-primary={highlights.size === 0 && i === 0 ? '' : undefined} className="card-action" onClick={() => run(a.action)} {...previewCue(a.action)}>
+            <Button
+              key={i}
+              size={highlights.size === 0 && i === 0 ? 'md' : 'sm'}
+              data-primary={highlights.size === 0 && i === 0 ? '' : undefined}
+              className="card-action"
+              onClick={() => run(a.action)}
+              {...previewCue(a.action)}
+            >
               {engineText(a)}
             </Button>
           ))}
@@ -687,7 +705,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
     const cardOf = (c: string) => (view.cards[c] ? cardName(view.cards[c].defId) : '?');
     const energyKeys = variant ? energyOptions(variant.actions, cardOf, t('game.noBoost')) : new Map<string, string>();
     const energyKey = energyKeys.has(counter.energy) ? counter.energy : '';
-    const chosen = variant ? filterByEnergy(variant.actions, energyKey)[0] ?? variant.actions[0] : null;
+    const chosen = variant ? (filterByEnergy(variant.actions, energyKey)[0] ?? variant.actions[0]) : null;
     const variantLabel = (a: LegalAction) => {
       const tg = a.msg?.params?.target;
       return tg === undefined ? engineText(a) : typeof tg === 'object' && tg !== null ? msgText(tg as Msg) : String(tg);
@@ -704,7 +722,12 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
           {!group && (
             <div className="options" role="group" aria-label={t('prompt.counters')} tabIndex={0}>
               {groups.map((g) => (
-                <button key={g.cardId} className="menu-item counter-choice" data-def={view.cards[g.cardId]?.defId} onClick={() => setCounter({ card: g.cardId, variant: g.variants.length === 1 ? g.variants[0].key : null, energy: '' })}>
+                <button
+                  key={g.cardId}
+                  className="menu-item counter-choice"
+                  data-def={view.cards[g.cardId]?.defId}
+                  onClick={() => setCounter({ card: g.cardId, variant: g.variants.length === 1 ? g.variants[0].key : null, energy: '' })}
+                >
                   <CardImg view={view} cardId={g.cardId} className="small" inert />
                   <span>{cardOf(g.cardId)}</span>
                 </button>
@@ -744,7 +767,9 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
                 </>
               )}
               <div className="row">
-                <button onClick={() => setCounter(variant && group.variants.length > 1 ? { ...counter, variant: null, energy: '' } : { card: null, variant: null, energy: '' })}>{t('prompt.back')}</button>
+                <button onClick={() => setCounter(variant && group.variants.length > 1 ? { ...counter, variant: null, energy: '' } : { card: null, variant: null, energy: '' })}>
+                  {t('prompt.back')}
+                </button>
                 {chosen && (
                   <Button className="primary respond-confirm" onClick={() => api.act(chosen.action)}>
                     {t('prompt.counterConfirm', { action: engineText(chosen) })}
@@ -773,7 +798,13 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
           <p className="small muted">{t('prompt.overLimit')}</p>
           <div className="hand">
             {me.hand?.map((c) => (
-              <CardImg key={c} view={view} cardId={c} className={sel.includes(c) ? 'marked' : 'usable'} onClick={() => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : s.length < d.count ? [...s, c] : s))} />
+              <CardImg
+                key={c}
+                view={view}
+                cardId={c}
+                className={sel.includes(c) ? 'marked' : 'usable'}
+                onClick={() => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : s.length < d.count ? [...s, c] : s))}
+              />
             ))}
           </div>
           <div className="row end">
@@ -797,9 +828,19 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
         <div className="options" role="group" aria-label={t('prompt.choices')} tabIndex={0}>
           {d.options.map((o) =>
             view.cards[o.id] ? (
-              <CardImg key={o.id} view={view} cardId={o.id} className={sel.includes(o.id) ? 'marked' : 'usable'} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))} />
+              <CardImg
+                key={o.id}
+                view={view}
+                cardId={o.id}
+                className={sel.includes(o.id) ? 'marked' : 'usable'}
+                onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))}
+              />
             ) : (
-              <button key={o.id} className={`menu-item ${sel.includes(o.id) ? 'on' : ''}`} onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))}>
+              <button
+                key={o.id}
+                className={`menu-item ${sel.includes(o.id) ? 'on' : ''}`}
+                onClick={() => (pick === 1 ? api.act({ type: 'choose', optionIds: [o.id] }) : setSel((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : s.length < pick ? [...s, o.id] : s)))}
+              >
                 {engineText(o)}
               </button>
             ),

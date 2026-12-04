@@ -61,10 +61,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
   const filtered = filterByEnergy(origin.actions, energyKey);
   const highlights = useMemo(() => highlightsFor(filtered, squareChoice, picked), [filtered, squareChoice, picked]);
-  const moveSquares = useMemo(
-    () => (selected || !myTurn ? new Map() : moveSquaresFor(actions, view.board, mine?.pos ?? null)),
-    [actions, selected, myTurn, mine, view.board],
-  );
+  const moveSquares = useMemo(() => (selected || !myTurn ? new Map() : moveSquaresFor(actions, view.board, mine?.pos ?? null)), [actions, selected, myTurn, mine, view.board]);
 
   const dirChoice = dirChoiceOf(view, me);
   const cues = useMemo<BoardCue[]>(() => cuesFor(view, me, menu ?? (selected ? filtered : [])), [view, me, menu, selected, filtered]);

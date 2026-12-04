@@ -267,10 +267,7 @@
   inline-size: var(--card-w);
   flex: 0 0 auto;
   /* overlap more as the hand grows, so the whole hand fits the screen's width */
-  margin-inline-start: min(
-    calc(var(--card-w) * -0.12),
-    calc((100vw - 2 * var(--stage-side) - var(--ui-space-7) - var(--n-cards, 5) * var(--card-w)) / max(1, var(--n-cards, 5) - 1))
-  );
+  margin-inline-start: min(calc(var(--card-w) * -0.12), calc((100vw - 2 * var(--stage-side) - var(--ui-space-7) - var(--n-cards, 5) * var(--card-w)) / max(1, var(--n-cards, 5) - 1)));
   transform: rotate(calc(var(--fan, 0) * 10deg * var(--ui-flip, 1))) translateY(calc(var(--fan, 0) * var(--fan, 0) * 12px));
   transform-origin: 50% 120%;
   transition: transform var(--ui-dur-fast) var(--ui-ease-out);

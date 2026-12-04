@@ -133,7 +133,8 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
             </button>
           </div>
           <div className="small muted">
-            {formatDate(new Date(rec.createdAt))} · {winner ? t('replay.won', { name: winner }) : t('replay.noWinner')} · <span data-i18n-skip>{t('replay.recordedOn', { version: rec.serverVersion })}</span>
+            {formatDate(new Date(rec.createdAt))} · {winner ? t('replay.won', { name: winner }) : t('replay.noWinner')} ·{' '}
+            <span data-i18n-skip>{t('replay.recordedOn', { version: rec.serverVersion })}</span>
             {rec.serverVersion !== CLIENT_VERSION && t('replay.otherVersion')}
           </div>
           {player.error && <p className="small error-text">{player.error}</p>}
@@ -181,11 +182,11 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
               <div className="grow">
                 <div className="row spread">
                   <strong>{p.name}</strong>
-                    {view3d && (
-                      <button className="chip small camera-show" onClick={() => focusPlayer(p.id)} aria-label={t('camera.showPlayer', { name: p.name })} title={t('camera.showPlayer', { name: p.name })}>
-                        {t('camera.show')}
-                      </button>
-                    )}
+                  {view3d && (
+                    <button className="chip small camera-show" onClick={() => focusPlayer(p.id)} aria-label={t('camera.showPlayer', { name: p.name })} title={t('camera.showPlayer', { name: p.name })}>
+                      {t('camera.show')}
+                    </button>
+                  )}
                   <span>★ {p.vp}</span>
                 </div>
                 <div className="small muted">

@@ -159,9 +159,12 @@ export function Board2DView({
     },
     [box, aspect, reduced, draw],
   );
-  useEffect(() => () => {
-    if (commit.current) clearTimeout(commit.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (commit.current) clearTimeout(commit.current);
+    },
+    [],
+  );
   useEffect(() => () => void (anim.current !== null && cancelAnimationFrame(anim.current)), []);
 
   useLayoutEffect(() => {
@@ -184,12 +187,16 @@ export function Board2DView({
     setCam(fillWidth(box, aspect, focus), true);
     setAnnounce(t('camera.announceReset'));
   }, [box, aspect, focus, setCam]);
-  const zoom = useCallback((k: number, at?: { x: number; y: number }) => setCam((c) => {
-    const span = c.span * k;
-    if (!at) return { ...c, span };
-    // keep the point under the pointer (board units) where it is
-    return { span, cx: at.x + (c.cx - at.x) * (span / c.span), cy: at.y + (c.cy - at.y) * (span / c.span) };
-  }), [setCam]);
+  const zoom = useCallback(
+    (k: number, at?: { x: number; y: number }) =>
+      setCam((c) => {
+        const span = c.span * k;
+        if (!at) return { ...c, span };
+        // keep the point under the pointer (board units) where it is
+        return { span, cx: at.x + (c.cx - at.x) * (span / c.span), cy: at.y + (c.cy - at.y) * (span / c.span) };
+      }),
+    [setCam],
+  );
 
   // follow on your turn: your wizard and the legal targets stay in sight
   const hlKey = [...highlights].sort().join('|');
@@ -224,7 +231,12 @@ export function Board2DView({
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   // drag to pan, two fingers to pinch; a drag drops the click that follows it
-  const press = useRef<{ pointers: Map<number, { x: number; y: number }>; dragged: boolean; start: { x: number; y: number; type: string } | null; pinch: number | null }>({ pointers: new Map(), dragged: false, start: null, pinch: null });
+  const press = useRef<{ pointers: Map<number, { x: number; y: number }>; dragged: boolean; start: { x: number; y: number; type: string } | null; pinch: number | null }>({
+    pointers: new Map(),
+    dragged: false,
+    start: null,
+    pinch: null,
+  });
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const p = press.current;

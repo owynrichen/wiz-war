@@ -48,7 +48,9 @@ function coilPoints(from: [number, number], c: [number, number], cell: number, l
     // seen from above the coil is an ellipse: across the path, and a little along it
     const bow = Math.sin(Math.PI * u) * len * 0.12;
     const j = jitter ? (((i * 7919 + lane * 31) % 13) / 13 - 0.5) * jitter : 0;
-    pts.push(`${(from[0] + dx * u + nx * (Math.cos(a) * r + bow + j) + (dx / len) * Math.sin(a) * r * 0.5).toFixed(1)},${(from[1] + dy * u + ny * (Math.cos(a) * r + bow + j) + (dy / len) * Math.sin(a) * r * 0.5).toFixed(1)}`);
+    pts.push(
+      `${(from[0] + dx * u + nx * (Math.cos(a) * r + bow + j) + (dx / len) * Math.sin(a) * r * 0.5).toFixed(1)},${(from[1] + dy * u + ny * (Math.cos(a) * r + bow + j) + (dy / len) * Math.sin(a) * r * 0.5).toFixed(1)}`,
+    );
   }
   return pts.join(' ');
 }
@@ -113,7 +115,13 @@ function TwoView({ s, cell }: { s: Sign; cell: number }) {
   const hit = k === 'lob' ? cell * s.size * 0.8 : cell * 0.25;
   return (
     <g className={`fx2d fx2d-sign fx2d-two fx2d-${k}`} style={{ color: s.color }} pointerEvents="none" aria-hidden="true">
-      {k === 'lob' && <path className="fx2d-two-path" pathLength={1} d={`M${a.join(',')}Q${((a[0] + b[0]) / 2).toFixed(1)},${(Math.min(a[1], b[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.4).toFixed(1)} ${b.join(',')}`} />}
+      {k === 'lob' && (
+        <path
+          className="fx2d-two-path"
+          pathLength={1}
+          d={`M${a.join(',')}Q${((a[0] + b[0]) / 2).toFixed(1)},${(Math.min(a[1], b[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.4).toFixed(1)} ${b.join(',')}`}
+        />
+      )}
       {(k === 'beam' || k === 'tether') && <line className="fx2d-two-path" pathLength={1} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />}
       {k === 'drain' && (
         <>
@@ -121,7 +129,9 @@ function TwoView({ s, cell }: { s: Sign; cell: number }) {
           <path className="fx2d-two-path fx2d-drain-core" pathLength={1} d={bowed(b, a, 0.12)} />
         </>
       )}
-      {k === 'drain' && s.effect === 'bloodshard' && <polygon className="fx2d-shard" points={`${a[0]},${a[1] - cell * 0.28} ${a[0] + cell * 0.1},${a[1]} ${a[0]},${a[1] + cell * 0.12} ${a[0] - cell * 0.1},${a[1]}`} />}
+      {k === 'drain' && s.effect === 'bloodshard' && (
+        <polygon className="fx2d-shard" points={`${a[0]},${a[1] - cell * 0.28} ${a[0] + cell * 0.1},${a[1]} ${a[0]},${a[1] + cell * 0.12} ${a[0] - cell * 0.1},${a[1]}`} />
+      )}
       {k === 'swap' && (
         <>
           <circle className="fx2d-swap-ring" cx={a[0]} cy={a[1]} r={cell * 0.4} />
@@ -279,7 +289,11 @@ const TWO_2D: Shape2D[] = ['link', 'life', 'absorb', 'rebound', 'lob', 'beam', '
 
 /** The 2D spell signs for an event: [effect, shape, size in squares, colour, centre, second point] in board
  * squares (centres are fractional: a sector's middle, a wall's edge). */
-export function spells2dFor(view: GameView, ev: GameView['log'][number], targetSquare: (t: Target) => Pos | null): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number] }[] {
+export function spells2dFor(
+  view: GameView,
+  ev: GameView['log'][number],
+  targetSquare: (t: Target) => Pos | null,
+): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number] }[] {
   const where = (a: Anchor): [number, number] | null => {
     if ('player' in a) {
       const p = view.players.find((x) => x.id === a.player)?.pos;
@@ -354,10 +368,7 @@ function ShotView({ s }: { s: Shot }) {
           <path className="fx2d-jet fx2d-flow" pathLength={1} d={`M${a.join(',')}Q${mid2(a, b).join(',')} ${b.join(',')}`} />
         </>
       )}
-      {s.shape === 'darts' &&
-        [-6, 0, 6].map((o, i) => (
-          <line key={o} className="fx2d-path" pathLength={1} style={{ animationDelay: `${i * 0.08}s` }} x1={a[0]} y1={a[1] + o} x2={b[0]} y2={b[1]} />
-        ))}
+      {s.shape === 'darts' && [-6, 0, 6].map((o, i) => <line key={o} className="fx2d-path" pathLength={1} style={{ animationDelay: `${i * 0.08}s` }} x1={a[0]} y1={a[1] + o} x2={b[0]} y2={b[1]} />)}
       {s.shape === 'orb' && (
         <>
           <path className="fx2d-orb-path" pathLength={1} d={`M${a.join(',')}Q${mid2(a, b).join(',')} ${b.join(',')}`} />
@@ -389,7 +400,8 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
       // the shot's sounds: it flies for 0.4 s and hits (the .fx2d-hit animation)
       const family = hit && projectileFamily(hit[0]);
       if (hit && family) projectileSounds(family, [hit[1].x + 0.5, 0.45, hit[1].y + 0.5], [hit[2].x + 0.5, 0.3, hit[2].y + 0.5], 0, 0.4);
-      for (const g of spells2dFor(view, e, targetSquare)) add.push({ id: ++counter.current, sign: true, effect: g.effect, shape: g.shape, size: g.size, color: g.color, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
+      for (const g of spells2dFor(view, e, targetSquare))
+        add.push({ id: ++counter.current, sign: true, effect: g.effect, shape: g.shape, size: g.size, color: g.color, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
     }
     if (!add.length) return;
     setShots((cur) => [...cur, ...add]);
@@ -397,9 +409,5 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
     timers.current.push(setTimeout(() => setShots((cur) => cur.filter((s) => !ids.has(s.id))), 2000));
   }, [view, cell, targetSquare]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  return (
-    <>
-      {shots.map((s) => ('sign' in s ? <SignView key={s.id} s={s} cell={cell} /> : <ShotView key={s.id} s={s} />))}
-    </>
-  );
+  return <>{shots.map((s) => ('sign' in s ? <SignView key={s.id} s={s} cell={cell} /> : <ShotView key={s.id} s={s} />))}</>;
 }

@@ -126,9 +126,23 @@ export function useNet() {
           case 'welcome':
             localStorage.setItem(TOKEN_KEY, msg.token);
             localStorage.setItem(NAME_KEY, msg.name);
-            return { ...s, guestId: msg.guestId, name: msg.name, look: msg.look ?? s.look, lookChosen: !!msg.lookChosen, serverVersion: msg.serverVersion ?? s.serverVersion, servedClientVersion: msg.clientVersion ?? s.servedClientVersion };
+            return {
+              ...s,
+              guestId: msg.guestId,
+              name: msg.name,
+              look: msg.look ?? s.look,
+              lookChosen: !!msg.lookChosen,
+              serverVersion: msg.serverVersion ?? s.serverVersion,
+              servedClientVersion: msg.clientVersion ?? s.servedClientVersion,
+            };
           case 'lobby':
-            return { ...s, lobby: msg.matches, ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby' ? { match: null, view: null, seat: null } : {}) };
+            return {
+              ...s,
+              lobby: msg.matches,
+              ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby'
+                ? { match: null, view: null, seat: null }
+                : {}),
+            };
           case 'match':
             return { ...s, match: msg.match, seat: msg.seat };
           case 'state':

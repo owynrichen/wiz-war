@@ -9,28 +9,12 @@ import sectorsJson from '../../../data/boards/sectors.json';
 import type { CardData } from './types.js';
 import type { SectorData } from './board.js';
 
-export const BASE_SCHOOLS = [
-  'White Cantrip',
-  'Alchemy',
-  'Conjuring',
-  'Elemental',
-  'Mentalism',
-  'Mutation',
-  'Thaumaturgy',
-] as const;
+export const BASE_SCHOOLS = ['White Cantrip', 'Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'] as const;
 
 /** Schools a match may choose from besides White Cantrip (always included). */
 export const SELECTABLE_SCHOOLS = BASE_SCHOOLS.filter((s) => s !== 'White Cantrip');
 
-export const ALL_CARDS: CardData[] = [
-  ...cantrip,
-  ...alchemy,
-  ...conjuring,
-  ...elemental,
-  ...mentalism,
-  ...mutation,
-  ...thaumaturgy,
-] as CardData[];
+export const ALL_CARDS: CardData[] = [...cantrip, ...alchemy, ...conjuring, ...elemental, ...mentalism, ...mutation, ...thaumaturgy] as CardData[];
 
 export const CARD_DEFS: Record<string, CardData> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 

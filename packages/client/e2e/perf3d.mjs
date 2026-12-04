@@ -18,7 +18,14 @@ const PROFILES = {
 const pick = (process.env.PROFILES ?? 'phone,tablet,desktop').split(',');
 // GPU=1: a headed window on the real GPU (frame times are then the machine's own, unthrottled unless THROTTLE is set)
 const GPU = !!process.env.GPU;
-const browser = await chromium.launch(GPU ? { headless: false, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] } : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(
+  GPU
+    ? {
+        headless: false,
+        args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'],
+      }
+    : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] },
+);
 
 const stats = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -35,9 +42,15 @@ async function sample(page, secs, act) {
     w.__loafObs?.disconnect();
     w.__loafObs = new PerformanceObserver((l) => {
       for (const e of l.getEntries())
-        w.__loaf.push({ d: Math.round(e.duration), render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0), scripts: e.scripts.map((x) => `${x.invoker}|${x.sourceFunctionName}@${(x.sourceURL || '').split('/').pop()}:${x.sourceCharPosition} ${Math.round(x.duration)}`).slice(0, 4) });
+        w.__loaf.push({
+          d: Math.round(e.duration),
+          render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0),
+          scripts: e.scripts.map((x) => `${x.invoker}|${x.sourceFunctionName}@${(x.sourceURL || '').split('/').pop()}:${x.sourceCharPosition} ${Math.round(x.duration)}`).slice(0, 4),
+        });
     });
-    try { w.__loafObs.observe({ type: 'long-animation-frame' }); } catch {}
+    try {
+      w.__loafObs.observe({ type: 'long-animation-frame' });
+    } catch {}
     let last = performance.now();
     const tick = (now) => {
       w.__dt.push(now - last);
@@ -92,7 +105,14 @@ function memInfo() {
     }
   });
   const i = w.gl.info;
-  return { geometries: i.memory.geometries, textures: i.memory.textures, sceneTextures: seen.size, textureMB: +(bytes / 1048576).toFixed(1), programs: i.programs?.length ?? 0, ...(new URLSearchParams(location.search).has('texlist') ? { list: big } : {}) };
+  return {
+    geometries: i.memory.geometries,
+    textures: i.memory.textures,
+    sceneTextures: seen.size,
+    textureMB: +(bytes / 1048576).toFixed(1),
+    programs: i.programs?.length ?? 0,
+    ...(new URLSearchParams(location.search).has('texlist') ? { list: big } : {}),
+  };
 }
 
 // Budgets per profile (wiz-war-8ew.47), checked with BUDGET=1 (CI runs phone and desktop). Phone and tablet start in low
@@ -116,7 +136,9 @@ for (const name of pick) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`${base}/?view=3d&debug3d&perf${process.env.TEXLIST ? '&texlist' : ''}${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}${process.env.PAINT ? `&paint=${process.env.PAINT}` : ''}${process.env.QUALITY ? `&quality=${process.env.QUALITY}` : ''}`);
+  await page.goto(
+    `${base}/?view=3d&debug3d&perf${process.env.TEXLIST ? '&texlist' : ''}${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}${process.env.PAINT ? `&paint=${process.env.PAINT}` : ''}${process.env.QUALITY ? `&quality=${process.env.QUALITY}` : ''}`,
+  );
   await page.getByLabel('Players').selectOption('4');
   await page.getByLabel('Fill empty seats with').selectOption('competitive');
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
@@ -124,7 +146,10 @@ for (const name of pick) {
   await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');
   await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
   const canvasMs = Date.now() - t0;
-  await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+  await page
+    .locator('.board3d-setup')
+    .waitFor({ state: 'detached', timeout: 60000 })
+    .catch(() => {});
   const readyMs = Date.now() - t0;
   await page.waitForTimeout(Number(process.env.SETTLE ?? 12000));
   const load = { canvasMs, readyMs, ...(await page.evaluate(loadInfo)) };
@@ -137,24 +162,62 @@ for (const name of pick) {
   const play = async () => {
     const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
     if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 3000 }).catch(() => {});
-    else if (await page.getByRole('button', { name: 'End Move & Cast' }).isVisible().catch(() => false)) await page.getByRole('button', { name: 'End Move & Cast' }).click({ timeout: 3000 }).catch(() => {});
-    else if (await page.getByRole('button', { name: /^End turn/ }).isVisible().catch(() => false)) await page.getByRole('button', { name: /^End turn/ }).click({ timeout: 3000 }).catch(() => {});
+    else if (
+      await page
+        .getByRole('button', { name: 'End Move & Cast' })
+        .isVisible()
+        .catch(() => false)
+    )
+      await page
+        .getByRole('button', { name: 'End Move & Cast' })
+        .click({ timeout: 3000 })
+        .catch(() => {});
+    else if (
+      await page
+        .getByRole('button', { name: /^End turn/ })
+        .isVisible()
+        .catch(() => false)
+    )
+      await page
+        .getByRole('button', { name: /^End turn/ })
+        .click({ timeout: 3000 })
+        .catch(() => {});
     else {
       const draw = page.locator('.discard-draw button.primary');
-      if (await draw.isVisible().catch(() => false)) await draw.first().click({ timeout: 3000 }).catch(() => {});
+      if (await draw.isVisible().catch(() => false))
+        await draw
+          .first()
+          .click({ timeout: 3000 })
+          .catch(() => {});
     }
     await page.waitForTimeout(300);
   };
   const active = await sample(page, SECONDS * 2, play);
   const mem = await page.evaluate(memInfo);
   if (process.env.PROGRAMS) {
-    console.log('new programs', (await progs()).filter((p) => !before.has(p)));
+    console.log(
+      'new programs',
+      (await progs()).filter((p) => !before.has(p)),
+    );
     const keys = await page.evaluate(() => window.__wizwar3d.gl.info.programs.map((p) => [p.name, p.cacheKey]));
     const old = keys.filter(([n, k]) => before.has(n + ':' + k.length));
     for (const [n, k] of keys.filter(([n, k]) => !before.has(n + ':' + k.length))) {
       const sib = old.find(([m]) => m === n) ?? old[0];
-      const a = k.split(','), b = sib[1].split(',');
-      console.log('  ', n || '(unnamed)', 'vs', sib[0], a.map((x, i) => (x !== b[i] ? `${i}:${x}/${b[i]}` : '')).filter(Boolean).slice(0, 12).join(' '), '|', k.slice(0, 160));
+      const a = k.split(','),
+        b = sib[1].split(',');
+      console.log(
+        '  ',
+        n || '(unnamed)',
+        'vs',
+        sib[0],
+        a
+          .map((x, i) => (x !== b[i] ? `${i}:${x}/${b[i]}` : ''))
+          .filter(Boolean)
+          .slice(0, 12)
+          .join(' '),
+        '|',
+        k.slice(0, 160),
+      );
     }
   }
   results[name] = { load, mem, idle, active };

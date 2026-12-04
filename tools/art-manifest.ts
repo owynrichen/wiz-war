@@ -46,15 +46,48 @@ for (const s of sectors) add({ id: s.id, kind: 'board', image: null, source: 'pr
 // the browser, wiz-war-8ew.31), so it isn't separate art: `from` names the model, whose status it shares.
 // The rest are drawn by the client as SVG shapes or emoji until original art replaces them.
 export const TOKEN_MODEL: Record<string, string> = {
-  wizard: 'wizard', 'form-big-man': 'form-big-man', 'form-golem': 'form-golem', 'form-werewolf': 'form-werewolf',
-  'form-slime': 'form-slime', 'form-gnome': 'form-gnome', 'form-mist': 'form-mist', treasure: 'treasure',
-  rosebush: 'rosebush', thornbush: 'thornbush', 'stone-block': 'stone-block', tacks: 'tacks',
-  trap: 'trap', 'dropped-item': 'dropped-item', 'created-wall': 'created-wall', 'destroyed-wall': 'rubble', 'sealed-door': 'door',
+  wizard: 'wizard',
+  'form-big-man': 'form-big-man',
+  'form-golem': 'form-golem',
+  'form-werewolf': 'form-werewolf',
+  'form-slime': 'form-slime',
+  'form-gnome': 'form-gnome',
+  'form-mist': 'form-mist',
+  treasure: 'treasure',
+  rosebush: 'rosebush',
+  thornbush: 'thornbush',
+  'stone-block': 'stone-block',
+  tacks: 'tacks',
+  trap: 'trap',
+  'dropped-item': 'dropped-item',
+  'created-wall': 'created-wall',
+  'destroyed-wall': 'rubble',
+  'sealed-door': 'door',
 };
 const TOKENS = [
-  'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
-  'treasure', 'rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'tacks', 'trap', 'dropped-item',
-  'created-wall', 'destroyed-wall', 'wall-of-fire', 'sealed-door', 'crack', 'stun', 'energy-token', 'card-back',
+  'wizard',
+  'form-big-man',
+  'form-golem',
+  'form-werewolf',
+  'form-slime',
+  'form-gnome',
+  'form-mist',
+  'treasure',
+  'rosebush',
+  'thornbush',
+  'stone-block',
+  'dust-cloud',
+  'tacks',
+  'trap',
+  'dropped-item',
+  'created-wall',
+  'destroyed-wall',
+  'wall-of-fire',
+  'sealed-door',
+  'crack',
+  'stun',
+  'energy-token',
+  'card-back',
 ];
 for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null });
 for (const e of fresh) {
@@ -68,15 +101,45 @@ for (const e of fresh) {
 /** Cards that hide trap tokens on the board (base game: Booby Trap). */
 export const TRAP_CARDS = ['booby-trap'];
 export const MODELS = [
-  'wizard', 'form-big-man', 'form-golem', 'form-werewolf', 'form-slime', 'form-gnome', 'form-mist',
+  'wizard',
+  'form-big-man',
+  'form-golem',
+  'form-werewolf',
+  'form-slime',
+  'form-gnome',
+  'form-mist',
   // (no 'dust-cloud': the 3D dust cloud is drawn by its effect, from the approved fx-smoke-puff sheet; its 2D token is
   // a painted image, assets/tokens/dust-cloud.webp)
-  'treasure', 'trap', 'dropped-item', 'rosebush', 'thornbush', 'stone-block', 'tacks',
-  'wall', 'wall-cracked', 'wall-broken', 'created-wall', 'rubble', 'door', 'column', 'portal', 'table', 'die', 'life-dial',
+  'treasure',
+  'trap',
+  'dropped-item',
+  'rosebush',
+  'thornbush',
+  'stone-block',
+  'tacks',
+  'wall',
+  'wall-cracked',
+  'wall-broken',
+  'created-wall',
+  'rubble',
+  'door',
+  'column',
+  'portal',
+  'table',
+  'die',
+  'life-dial',
   // the other table woods, options in the Graphics settings (wiz-war-8ew.46; oak is 'table')
-  'table-walnut', 'table-inlay',
+  'table-walnut',
+  'table-inlay',
   // table dressing (wiz-war-8ew.40, tools/blender/table_props.py)
-  'prop-candle', 'prop-coins', 'prop-book', 'prop-gems', 'prop-teacup', 'prop-dice-tray', 'prop-scroll', 'prop-marker',
+  'prop-candle',
+  'prop-coins',
+  'prop-book',
+  'prop-gems',
+  'prop-teacup',
+  'prop-dice-tray',
+  'prop-scroll',
+  'prop-marker',
   // magical table artifacts: one kit model, a node per artifact (wiz-war-8ew.43.1, data/art/artifact-kit.json)
   'artifacts',
   // the tutorial guide wizard (wiz-war-3e3.4.2.7, tools/blender/guide.py)
@@ -97,13 +160,50 @@ for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, m
 // Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets
 // (`image`, .webp in assets/fx) and small effect meshes (`model`, .glb in assets/fx). Made by tools/blender/fx_*.py.
 // The client draws its procedural effects until an entry points at an approved file.
-export const FX = ['fx-fire-burst', 'fx-smoke-puff', 'fx-fireball', 'fx-splash', 'fx-water-stream', 'fx-flask', 'fx-lightning', 'fx-shockwave', 'fx-fire-dart', 'fx-runes', 'fx-hex', 'fx-shatter', 'fx-shard', 'fx-vortex', 'fx-fog', 'fx-wave', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines', 'fx-gravity', 'fx-glue', 'fx-wind', 'fx-door', 'fx-pain-orb', 'fx-mallet', 'fx-fly', 'fx-slash', 'fx-foam'];
+export const FX = [
+  'fx-fire-burst',
+  'fx-smoke-puff',
+  'fx-fireball',
+  'fx-splash',
+  'fx-water-stream',
+  'fx-flask',
+  'fx-lightning',
+  'fx-shockwave',
+  'fx-fire-dart',
+  'fx-runes',
+  'fx-hex',
+  'fx-shatter',
+  'fx-shard',
+  'fx-vortex',
+  'fx-fog',
+  'fx-wave',
+  'fx-rocks',
+  'fx-coin',
+  'fx-feather',
+  'fx-link',
+  'fx-ghost',
+  'fx-vines',
+  'fx-gravity',
+  'fx-glue',
+  'fx-wind',
+  'fx-door',
+  'fx-pain-orb',
+  'fx-mallet',
+  'fx-fly',
+  'fx-slash',
+  'fx-foam',
+];
 for (const f of FX) add({ id: f, kind: 'fx', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Card illustrations (wiz-war-830.7.4): one painting per unique card face, keyed by the card's `illustration`
 // (cards in several schools share one; energy cards one per value). Imported by tools/import-illustrations.mjs.
 const illustrations = JSON.parse(readFileSync(join(REPO_ROOT, 'data/art/card-illustrations.json'), 'utf8')).illustrations as Record<string, unknown>;
-export const illustrationSlug = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+export const illustrationSlug = (key: string) =>
+  key
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 for (const key of Object.keys(illustrations)) add({ id: illustrationSlug(key), kind: 'illustration', image: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Painted UI kit (specs/007-ui-redesign/painted-3/KIT.md, wiz-war-830.7.5.2): 9-slice frames, buttons, ornaments
@@ -120,7 +220,11 @@ if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
 
 // audio (wiz-war-nzy.1): one entry per sprite sheet and music track in data/audio/sounds.json; the file is the
 // preferred (Opus) one when present. Placeholders are generated tones (tools/make-audio-placeholder.mjs).
-const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json'), 'utf8')) as { sheets: Record<string, AudioDef>; music: Record<string, AudioDef>; ambience?: Record<string, AudioDef> };
+const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json'), 'utf8')) as {
+  sheets: Record<string, AudioDef>;
+  music: Record<string, AudioDef>;
+  ambience?: Record<string, AudioDef>;
+};
 interface AudioDef {
   files: Record<string, string>;
   placeholder?: boolean;
@@ -129,7 +233,16 @@ interface AudioDef {
 }
 const audioFile = (d: AudioDef) => d.files.webm ?? d.files.m4a ?? Object.values(d.files)[0] ?? null;
 for (const [id, d] of [...Object.entries(sounds.sheets), ...Object.entries(sounds.music), ...Object.entries(sounds.ambience ?? {})])
-  add({ id, kind: 'audio', image: null, audio: audioFile(d), source: d.placeholder ? 'procedural' : 'original', licence: d.placeholder ? 'generated placeholder (CC0)' : (d.licence ?? 'unknown'), status: d.placeholder ? 'placeholder' : 'in-review', approval: null });
+  add({
+    id,
+    kind: 'audio',
+    image: null,
+    audio: audioFile(d),
+    source: d.placeholder ? 'procedural' : 'original',
+    licence: d.placeholder ? 'generated placeholder (CC0)' : (d.licence ?? 'unknown'),
+    status: d.placeholder ? 'placeholder' : 'in-review',
+    approval: null,
+  });
 
 // voiced tutorial lines (wiz-war-nzy.4): one entry per locale, guide and line in data/audio/voice-lines.json
 const voiceFile = join(REPO_ROOT, 'data/audio/voice-lines.json');
@@ -141,7 +254,16 @@ if (existsSync(voiceFile)) {
   for (const [locale, guides] of Object.entries(voice.lines))
     for (const [guide, lines] of Object.entries(guides))
       for (const [key, l] of Object.entries(lines))
-        add({ id: `voice-${locale}-${guide}-${key}`, kind: 'audio', image: null, audio: audioFile(l), source: 'original', licence: voice.guides[guide]?.licence ?? 'unknown', status: 'in-review', approval: null });
+        add({
+          id: `voice-${locale}-${guide}-${key}`,
+          kind: 'audio',
+          image: null,
+          audio: audioFile(l),
+          source: 'original',
+          licence: voice.guides[guide]?.licence ?? 'unknown',
+          status: 'in-review',
+          approval: null,
+        });
 }
 
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache

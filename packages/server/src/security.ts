@@ -151,13 +151,16 @@ export function validateAction(v: unknown): Record<string, unknown> {
         ...(params(v.params) ? { params: v.params } : {}),
       };
     case 'choose':
-      return { type: 'choose', optionIds: (() => {
-        if (!Array.isArray(v.optionIds) || v.optionIds.length > 30) fail('Invalid choice');
-        return v.optionIds.map((o) => {
-          if (typeof o !== 'string' || o.length > 64) fail('Invalid choice');
-          return o;
-        });
-      })() };
+      return {
+        type: 'choose',
+        optionIds: (() => {
+          if (!Array.isArray(v.optionIds) || v.optionIds.length > 30) fail('Invalid choice');
+          return v.optionIds.map((o) => {
+            if (typeof o !== 'string' || o.length > 64) fail('Invalid choice');
+            return o;
+          });
+        })(),
+      };
     default:
       fail('Unknown action');
   }
@@ -166,7 +169,10 @@ export function validateAction(v: unknown): Record<string, unknown> {
 /** Display names: printable, trimmed, at most 24 characters. */
 export function cleanName(v: unknown): string | undefined {
   if (typeof v !== 'string') return undefined;
-  const s = v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim().slice(0, 24);
+  const s = v
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '')
+    .trim()
+    .slice(0, 24);
   return s || undefined;
 }
 

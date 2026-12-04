@@ -116,9 +116,7 @@ export class FileStore implements MatchStore {
       }
     }
     const live = new Set(matches.map((m) => m.id));
-    guests = guests
-      .map((g) => (g.matchId && !live.has(g.matchId) ? { ...g, matchId: null } : g))
-      .filter((g) => g.lastSeen >= cutoff || (g.matchId && live.has(g.matchId)));
+    guests = guests.map((g) => (g.matchId && !live.has(g.matchId) ? { ...g, matchId: null } : g)).filter((g) => g.lastSeen >= cutoff || (g.matchId && live.has(g.matchId)));
     return { matches, guests };
   }
 }

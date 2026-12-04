@@ -2,10 +2,7 @@
   "9": {
     "inputs": {
       "filename_prefix": "flux3_klein_int8_i2i",
-      "images": [
-        "128:108",
-        0
-      ]
+      "images": ["128:108", 0]
     },
     "class_type": "SaveImage",
     "_meta": {
@@ -22,10 +19,7 @@
       "last_incoming": {
         "__value__": []
       },
-      "background": [
-        "133",
-        0
-      ]
+      "background": ["133", 0]
     },
     "class_type": "CreateBoundingBoxes",
     "_meta": {
@@ -43,10 +37,7 @@
   },
   "113": {
     "inputs": {
-      "source": [
-        "127:116",
-        0
-      ]
+      "source": ["127:116", 0]
     },
     "class_type": "PreviewAny",
     "_meta": {
@@ -65,14 +56,8 @@
   "145:144": {
     "inputs": {
       "switch": true,
-      "on_false": [
-        "145:141",
-        1
-      ],
-      "on_true": [
-        "145:142",
-        1
-      ]
+      "on_false": ["145:141", 1],
+      "on_true": ["145:142", 1]
     },
     "class_type": "ComfySwitchNode",
     "_meta": {
@@ -84,10 +69,7 @@
       "upscale_method": "lanczos",
       "megapixels": 4,
       "resolution_steps": 16,
-      "image": [
-        "133",
-        0
-      ]
+      "image": ["133", 0]
     },
     "class_type": "ImageScaleToTotalPixels",
     "_meta": {
@@ -107,10 +89,7 @@
   },
   "145:142": {
     "inputs": {
-      "image": [
-        "145:138",
-        0
-      ]
+      "image": ["145:138", 0]
     },
     "class_type": "GetImageSize",
     "_meta": {
@@ -120,14 +99,8 @@
   "145:143": {
     "inputs": {
       "switch": true,
-      "on_false": [
-        "145:141",
-        0
-      ],
-      "on_true": [
-        "145:142",
-        0
-      ]
+      "on_false": ["145:141", 0],
+      "on_true": ["145:142", 0]
     },
     "class_type": "ComfySwitchNode",
     "_meta": {
@@ -148,14 +121,8 @@
   "127:116": {
     "inputs": {
       "switch": false,
-      "on_false": [
-        "127:27",
-        0
-      ],
-      "on_true": [
-        "127:111",
-        0
-      ]
+      "on_false": ["127:27", 0],
+      "on_true": ["127:111", 0]
     },
     "class_type": "ComfySwitchNode",
     "_meta": {
@@ -164,14 +131,8 @@
   },
   "127:27": {
     "inputs": {
-      "prompt": [
-        "28",
-        0
-      ],
-      "element": [
-        "25",
-        2
-      ]
+      "prompt": ["28", 0],
+      "element": ["25", 2]
     },
     "class_type": "Flux3LayoutPrompt",
     "_meta": {
@@ -181,10 +142,7 @@
   "127:118": {
     "inputs": {
       "prompt": "",
-      "element": [
-        "25",
-        2
-      ]
+      "element": ["25", 2]
     },
     "class_type": "Flux3LayoutPrompt",
     "_meta": {
@@ -193,10 +151,7 @@
   },
   "127:119": {
     "inputs": {
-      "string": [
-        "127:118",
-        0
-      ],
+      "string": ["127:118", 0],
       "mode": "Both"
     },
     "class_type": "StringTrim",
@@ -206,10 +161,7 @@
   },
   "127:120": {
     "inputs": {
-      "string": [
-        "127:119",
-        0
-      ],
+      "string": ["127:119", 0],
       "substring": "\"bbox\"",
       "case_sensitive": true
     },
@@ -220,10 +172,7 @@
   },
   "127:126": {
     "inputs": {
-      "string": [
-        "28",
-        0
-      ],
+      "string": ["28", 0],
       "mode": "Both"
     },
     "class_type": "StringTrim",
@@ -234,10 +183,7 @@
   "127:121": {
     "inputs": {
       "string_a": "ORIGINAL PROMPT:\n",
-      "string_b": [
-        "127:126",
-        0
-      ],
+      "string_b": ["127:126", 0],
       "delimiter": ""
     },
     "class_type": "StringConcatenate",
@@ -247,14 +193,8 @@
   },
   "127:122": {
     "inputs": {
-      "string_a": [
-        "127:121",
-        0
-      ],
-      "string_b": [
-        "127:119",
-        0
-      ],
+      "string_a": ["127:121", 0],
+      "string_b": ["127:119", 0],
       "delimiter": "\n\nLOCKED BOUNDING-BOX ANNOTATIONS ([y_min, x_min, y_max, x_max] on a 0-1000 canvas, with (0, 0) at the top-left). This is an authoritative JSON list of dictionaries; preserve every supplied identity, provenance value, null, and coordinate exactly:\n"
     },
     "class_type": "StringConcatenate",
@@ -264,18 +204,9 @@
   },
   "127:123": {
     "inputs": {
-      "switch": [
-        "127:120",
-        0
-      ],
-      "on_false": [
-        "127:134",
-        0
-      ],
-      "on_true": [
-        "127:135",
-        0
-      ]
+      "switch": ["127:120", 0],
+      "on_false": ["127:134", 0],
+      "on_true": ["127:135", 0]
     },
     "class_type": "ComfySwitchNode",
     "_meta": {
@@ -302,18 +233,9 @@
   },
   "127:125": {
     "inputs": {
-      "switch": [
-        "127:120",
-        0
-      ],
-      "on_false": [
-        "127:114",
-        0
-      ],
-      "on_true": [
-        "127:124",
-        0
-      ]
+      "switch": ["127:120", 0],
+      "on_false": ["127:114", 0],
+      "on_true": ["127:124", 0]
     },
     "class_type": "ComfySwitchNode",
     "_meta": {
@@ -322,10 +244,7 @@
   },
   "127:111": {
     "inputs": {
-      "prompt": [
-        "127:123",
-        0
-      ],
+      "prompt": ["127:123", 0],
       "max_length": 3584,
       "sampling_mode": "on",
       "sampling_mode.temperature": 1,
@@ -338,18 +257,9 @@
       "thinking": false,
       "use_default_template": true,
       "mtp": "off",
-      "clip": [
-        "127:112",
-        0
-      ],
-      "image": [
-        "127:146",
-        0
-      ],
-      "system_prompt": [
-        "127:125",
-        0
-      ]
+      "clip": ["127:112", 0],
+      "image": ["127:146", 0],
+      "system_prompt": ["127:125", 0]
     },
     "class_type": "TextGenerate",
     "_meta": {
@@ -359,10 +269,7 @@
   "127:134": {
     "inputs": {
       "f_string": "Reference images follow in order (the first image, the second image, ...).\nUser request: {a}\nOutput the caption.",
-      "values.a": [
-        "28",
-        0
-      ]
+      "values.a": ["28", 0]
     },
     "class_type": "StringFormat",
     "_meta": {
@@ -372,10 +279,7 @@
   "127:135": {
     "inputs": {
       "f_string": "Reference images follow in attachment order: ref_image_0, ref_image_1, ...\nUser editing instruction: {a}\nDecide the edit, imagine the target image, and output the annotation record.",
-      "values.a": [
-        "127:122",
-        0
-      ]
+      "values.a": ["127:122", 0]
     },
     "class_type": "StringFormat",
     "_meta": {
@@ -384,10 +288,7 @@
   },
   "127:146": {
     "inputs": {
-      "images.image0": [
-        "133",
-        0
-      ]
+      "images.image0": ["133", 0]
     },
     "class_type": "BatchImagesNode",
     "_meta": {
@@ -426,14 +327,8 @@
   },
   "128:104": {
     "inputs": {
-      "text": [
-        "113",
-        0
-      ],
-      "clip": [
-        "128:102",
-        0
-      ]
+      "text": ["113", 0],
+      "clip": ["128:102", 0]
     },
     "class_type": "CLIPTextEncode",
     "_meta": {
@@ -443,10 +338,7 @@
   "128:105": {
     "inputs": {
       "text": "",
-      "clip": [
-        "128:102",
-        0
-      ]
+      "clip": ["128:102", 0]
     },
     "class_type": "CLIPTextEncode",
     "_meta": {
@@ -461,22 +353,10 @@
       "sampler_name": "euler",
       "scheduler": "simple",
       "denoise": 1,
-      "model": [
-        "128:132",
-        0
-      ],
-      "positive": [
-        "128:136",
-        0
-      ],
-      "negative": [
-        "128:136",
-        1
-      ],
-      "latent_image": [
-        "128:137",
-        0
-      ]
+      "model": ["128:132", 0],
+      "positive": ["128:136", 0],
+      "negative": ["128:136", 1],
+      "latent_image": ["128:137", 0]
     },
     "class_type": "KSampler",
     "_meta": {
@@ -485,14 +365,8 @@
   },
   "128:108": {
     "inputs": {
-      "samples": [
-        "128:107",
-        0
-      ],
-      "vae": [
-        "128:103",
-        0
-      ]
+      "samples": ["128:107", 0],
+      "vae": ["128:103", 0]
     },
     "class_type": "VAEDecode",
     "_meta": {
@@ -511,10 +385,7 @@
   "128:131": {
     "inputs": {
       "expression": "log(a)",
-      "values.a": [
-        "128:130",
-        0
-      ]
+      "values.a": ["128:130", 0]
     },
     "class_type": "ComfyMathExpression",
     "_meta": {
@@ -523,20 +394,11 @@
   },
   "128:132": {
     "inputs": {
-      "max_shift": [
-        "128:131",
-        0
-      ],
-      "base_shift": [
-        "128:131",
-        0
-      ],
+      "max_shift": ["128:131", 0],
+      "base_shift": ["128:131", 0],
       "width": 1024,
       "height": 1024,
-      "model": [
-        "128:101",
-        0
-      ]
+      "model": ["128:101", 0]
     },
     "class_type": "ModelSamplingFlux",
     "_meta": {
@@ -547,22 +409,10 @@
     "inputs": {
       "resolution": "resize",
       "resolution.megapixels": 1,
-      "positive": [
-        "128:104",
-        0
-      ],
-      "negative": [
-        "128:105",
-        0
-      ],
-      "vae": [
-        "128:103",
-        0
-      ],
-      "images.image0": [
-        "145:138",
-        0
-      ]
+      "positive": ["128:104", 0],
+      "negative": ["128:105", 0],
+      "vae": ["128:103", 0],
+      "images.image0": ["145:138", 0]
     },
     "class_type": "ReferenceMultiLatent",
     "_meta": {
@@ -572,10 +422,7 @@
   "128:137": {
     "inputs": {
       "amount": 1,
-      "samples": [
-        "128:139",
-        0
-      ]
+      "samples": ["128:139", 0]
     },
     "class_type": "RepeatLatentBatch",
     "_meta": {
@@ -584,14 +431,8 @@
   },
   "128:139": {
     "inputs": {
-      "width": [
-        "145:143",
-        0
-      ],
-      "height": [
-        "145:144",
-        0
-      ],
+      "width": ["145:143", 0],
+      "height": ["145:144", 0],
       "batch_size": 1
     },
     "class_type": "EmptyFlux2LatentImage",

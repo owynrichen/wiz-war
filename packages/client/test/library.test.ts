@@ -13,7 +13,11 @@ describe('Library catalogue', () => {
   it('shows every art manifest entry somewhere (no orphans)', () => {
     const shown = new Set(entries.flatMap((e) => e.art.map((a) => `${a.kind}:${a.id}`)));
     // a token drawn from a model is shown as that model; the painted UI kit and the audio (its "Audio test" row) are on the style page (?ui=gallery)
-    const orphans = ART_MANIFEST.entries.filter((a) => a.kind !== 'ui' && a.kind !== 'audio').map((a) => sourceArt(a)).map((a) => `${a.kind}:${a.id}`).filter((k) => !shown.has(k));
+    const orphans = ART_MANIFEST.entries
+      .filter((a) => a.kind !== 'ui' && a.kind !== 'audio')
+      .map((a) => sourceArt(a))
+      .map((a) => `${a.kind}:${a.id}`)
+      .filter((k) => !shown.has(k));
     expect(orphans).toEqual([]);
   });
 

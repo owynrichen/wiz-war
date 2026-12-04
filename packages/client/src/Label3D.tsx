@@ -61,7 +61,12 @@ export function Label({
         if (!sp) return;
         crispObjects.add(sp);
         return () => void crispObjects.delete(sp);
-      }} raycast={() => null} position={position} scale={[height * aspect, height, 1]} renderOrder={20}>
+      }}
+      raycast={() => null}
+      position={position}
+      scale={[height * aspect, height, 1]}
+      renderOrder={20}
+    >
       <spriteMaterial map={tex} depthTest={false} transparent opacity={opacity} />
     </sprite>
   );

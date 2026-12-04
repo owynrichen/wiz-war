@@ -1,16 +1,7 @@
 import { edgeSquares, onBoard, samePos } from '../board.js';
 import { adjustSpeed, evades, hitWizard, HitOptions } from '../engine.js';
 import type { CastCtx, Variant } from '../registry.js';
-import {
-  createEffect,
-  damageEdge,
-  damageObject,
-  effectKey,
-  effectsOn,
-  endEffect,
-  keyOfCard,
-  loseItemToDiscard,
-} from '../rules.js';
+import { createEffect, damageEdge, damageObject, effectKey, effectsOn, endEffect, keyOfCard, loseItemToDiscard } from '../rules.js';
 import { cardDef, log, player } from '../state.js';
 import { card, m, type Text } from '../msg.js';
 import { objectTargets, targetLabel, wizardTargets } from '../targeting.js';

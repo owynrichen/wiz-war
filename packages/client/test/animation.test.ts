@@ -4,7 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { newGame, viewFor, type GameEvent } from '@wizwar/engine';
 import { CLIPS, clipForEvent, FALLBACK, OPTIONAL, resolveClip, type Clip } from '../src/animation';
 
-const view = () => viewFor(newGame({ seed: 1, side: 'A', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }] }), 'p0');
+const view = () =>
+  viewFor(
+    newGame({
+      seed: 1,
+      side: 'A',
+      players: [
+        { id: 'p0', name: 'A' },
+        { id: 'p1', name: 'B' },
+      ],
+    }),
+    'p0',
+  );
 const ev = (type: string, data?: Record<string, unknown>, text = '', playerId = 'p0'): GameEvent => ({ seq: 1, turn: 1, type, playerId, text, data });
 
 describe('wizard animation states', () => {

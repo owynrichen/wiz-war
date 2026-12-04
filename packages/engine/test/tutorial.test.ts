@@ -510,7 +510,15 @@ describe('advanced tutorial', () => {
       ['boost', () => (r.act({ type: 'boost', cardId: handCard(r, 'elemental-energy-4') }), (['S', 'S', 'E', 'E'] as const).forEach((dir) => r.act({ type: 'move', dir })))],
       ['portal', () => r.act({ type: 'move', dir: 'S' })],
       ['durations', () => (r.act({ type: 'cast', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } }), r.act({ type: 'endMoveCast' }), draw(r))],
-      ['evade', () => (r.act({ type: 'endMoveCast' }), draw(r), r.act({ type: 'respond', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } }), r.act({ type: 'respond', cardId: null }))],
+      [
+        'evade',
+        () => (
+          r.act({ type: 'endMoveCast' }),
+          draw(r),
+          r.act({ type: 'respond', cardId: handCard(r, 'thaumaturgy-invisible'), target: { kind: 'wizard', playerId: 'you' } }),
+          r.act({ type: 'respond', cardId: null })
+        ),
+      ],
       ['opponents', () => ((['E', 'W'] as const).forEach((dir) => r.act({ type: 'move', dir })), r.act({ type: 'endMoveCast' }))],
       ['infighting', () => draw(r)],
     ];
@@ -751,6 +759,7 @@ describe('card names in tutorial text', () => {
     const ambush = TUTORIALS.advanced.steps.find((x) => x.id === 'ambush')!;
     expect(ambush.params).toMatchObject({ fullShield: 'thaumaturgy-full-shield', shield: 'conjuring-shield' });
     // no card's English name is typed into a line
-    for (const [k, v] of Object.entries(TEXT)) if (k.endsWith('.say') || k.endsWith('.missed') || k.endsWith('.fallen')) expect(v, k).not.toMatch(/\b(Fireball|Shield|Zot!|Speedstone|Invisible|Create Wall)\b/);
+    for (const [k, v] of Object.entries(TEXT))
+      if (k.endsWith('.say') || k.endsWith('.missed') || k.endsWith('.fallen')) expect(v, k).not.toMatch(/\b(Fireball|Shield|Zot!|Speedstone|Invisible|Create Wall)\b/);
   });
 });

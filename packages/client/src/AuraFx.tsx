@@ -133,7 +133,16 @@ function Miasma({ at, k }: { at: THREE.Vector3; k: number }) {
   const last = useRef(-1);
   useMemo(() => {
     // a few already hanging there, so a lasting aura doesn't start from nothing
-    for (let i = 0; i < 4; i++) sprites.add(smoke, { at: at.clone().add(new THREE.Vector3(rand(-0.2, 0.2), rand(-0.35, 0), rand(-0.2, 0.2))), size: [0.45, 0.6], life: 3, additive: false, span: [6, 10], opacity: 0.45 * k, color: MIASMA[i % 3] });
+    for (let i = 0; i < 4; i++)
+      sprites.add(smoke, {
+        at: at.clone().add(new THREE.Vector3(rand(-0.2, 0.2), rand(-0.35, 0), rand(-0.2, 0.2))),
+        size: [0.45, 0.6],
+        life: 3,
+        additive: false,
+        span: [6, 10],
+        opacity: 0.45 * k,
+        color: MIASMA[i % 3],
+      });
   }, [sprites, smoke, at, k]);
   useFrame(({ clock }, d) => {
     if (reducedMotion) return;
@@ -142,7 +151,21 @@ function Miasma({ at, k }: { at: THREE.Vector3; k: number }) {
     if (t - last.current > (fxQuality.low ? 0.6 : 0.3) / k) {
       last.current = t;
       const dir = randomDir().setY(0).normalize();
-      sprites.add(smoke, { at: at.clone().addScaledVector(dir, 0.1).add(new THREE.Vector3(0, rand(-0.35, -0.1), 0)), vel: dir.multiplyScalar(0.12).add(new THREE.Vector3(0, 0.06, 0)), drag: 0.4, size: [0.3, 0.75], life: rand(2.2, 3.2), additive: false, span: [2, 14], opacity: 0.5 * Math.min(1, k), fadeIn: 0.5, color: MIASMA[Math.floor(Math.random() * 3)] });
+      sprites.add(smoke, {
+        at: at
+          .clone()
+          .addScaledVector(dir, 0.1)
+          .add(new THREE.Vector3(0, rand(-0.35, -0.1), 0)),
+        vel: dir.multiplyScalar(0.12).add(new THREE.Vector3(0, 0.06, 0)),
+        drag: 0.4,
+        size: [0.3, 0.75],
+        life: rand(2.2, 3.2),
+        additive: false,
+        span: [2, 14],
+        opacity: 0.5 * Math.min(1, k),
+        fadeIn: 0.5,
+        color: MIASMA[Math.floor(Math.random() * 3)],
+      });
     }
   });
   return <primitive object={sprites.group} />;
@@ -186,7 +209,18 @@ export function SlowDeathAura({ at, k = 1 }: { at: Vec; k?: number }) {
     if (!reducedMotion && t - st.current.last > (fxQuality.low ? 0.18 : 0.07) / k) {
       st.current.last = t;
       const off = randomDir().multiplyScalar(0.08);
-      sprites.add(glow('white'), { at: A.clone().add(off).add(new THREE.Vector3(0, 0.05, 0)), vel: off.multiplyScalar(2).add(new THREE.Vector3(rand(-0.08, 0.08), rand(0.25, 0.45), rand(-0.08, 0.08))), drag: 0.6, size: [0.12, 0.01], life: rand(1.1, 1.8), additive: true, color: Math.random() < 0.7 ? BLOOD : '#ffb0a0', opacity: 1 });
+      sprites.add(glow('white'), {
+        at: A.clone()
+          .add(off)
+          .add(new THREE.Vector3(0, 0.05, 0)),
+        vel: off.multiplyScalar(2).add(new THREE.Vector3(rand(-0.08, 0.08), rand(0.25, 0.45), rand(-0.08, 0.08))),
+        drag: 0.6,
+        size: [0.12, 0.01],
+        life: rand(1.1, 1.8),
+        additive: true,
+        color: Math.random() < 0.7 ? BLOOD : '#ffb0a0',
+        opacity: 1,
+      });
     }
   });
   return (

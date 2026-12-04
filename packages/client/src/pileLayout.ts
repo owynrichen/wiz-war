@@ -21,8 +21,7 @@ export function pilePlacement(board: { width: number; height: number }, homes: {
     { x: 0, z: board.height, sx: -1, sz: 1 },
     { x: board.width, z: board.height, sx: 1, sz: 1 },
   ];
-  const near = (c: { x: number; z: number }) =>
-    homes.length ? Math.min(...homes.map((h) => Math.hypot(h.x + 0.5 - c.x, h.y + 0.5 - c.z))) : 0;
+  const near = (c: { x: number; z: number }) => (homes.length ? Math.min(...homes.map((h) => Math.hypot(h.x + 0.5 - c.x, h.y + 0.5 - c.z))) : 0);
   const best = corners.reduce((a, b) => (near(b) > near(a) + 1e-9 ? b : a));
   const z = best.z + best.sz * 2.6;
   const deck: [number, number, number] = [best.x + best.sx * 2.35, 0, z];

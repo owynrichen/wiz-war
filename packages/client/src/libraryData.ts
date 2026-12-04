@@ -66,7 +66,14 @@ const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumat
 const slug = (id: string) => id.replace(SCHOOL, '');
 const model = (id: string) => artFor('model', id);
 /** An entry's art: tokens drawn from a model count as that model (listed once). */
-const arts = (xs: (ArtEntry | undefined)[]): ArtEntry[] => [...new Map(xs.filter((x): x is ArtEntry => !!x).map((a) => sourceArt(a)).map((a) => [`${a.kind}:${a.id}`, a])).values()];
+const arts = (xs: (ArtEntry | undefined)[]): ArtEntry[] => [
+  ...new Map(
+    xs
+      .filter((x): x is ArtEntry => !!x)
+      .map((a) => sourceArt(a))
+      .map((a) => [`${a.kind}:${a.id}`, a]),
+  ).values(),
+];
 const title = (s: string) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const cardLink = (c: { id: string }) => ({ section: 'cards' as const, id: c.id, label: cardName(c.id) });
 
@@ -252,7 +259,17 @@ export function libraryEntries(): LibEntry[] {
       group: t(`school.${c.school}`),
       summary: cardRulesText(c.id) || t(`library.summary.card.${c.type}`),
       preview: { type: 'card', defId: c.id },
-      art: arts([art, artFor('illustration', c.illustration.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''))]),
+      art: arts([
+        art,
+        artFor(
+          'illustration',
+          c.illustration
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, ''),
+        ),
+      ]),
       data: { ...c, implemented: !!IMPLS[implKey(c.id)] },
       related,
     });
@@ -312,10 +329,7 @@ export function libraryEntries(): LibEntry[] {
       group: t(o.id.startsWith('trap') ? 'library.group.traps' : o.id === 'treasure' ? 'library.group.treasure' : 'library.group.createdObjects'),
       summary: t(`library.summary.object.${o.id}`),
       // an object drawn by an effect rather than a model (the dust cloud) shows its painted 2D token
-      preview:
-        !model(o.id) && o.token && artFor('token', o.token)?.image
-          ? { type: 'token', token: o.token, src: `/${artFor('token', o.token)!.image}` }
-          : { type: 'piece', piece: o.id, model: o.id },
+      preview: !model(o.id) && o.token && artFor('token', o.token)?.image ? { type: 'token', token: o.token, src: `/${artFor('token', o.token)!.image}` } : { type: 'piece', piece: o.id, model: o.id },
       art: arts([model(o.id), o.token ? artFor('token', o.token) : undefined]),
       data: { kind: o.id },
       related: o.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),

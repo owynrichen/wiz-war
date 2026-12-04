@@ -46,9 +46,16 @@ for (const view of views)
       await create.locator('select').nth(2).selectOption('competitive');
       await create.locator('button[type=submit]').click();
       await page.locator('.seats').waitFor({ timeout: 20000 });
-      await page.locator('button.primary').last().evaluate((e) => e.click());
+      await page
+        .locator('button.primary')
+        .last()
+        .evaluate((e) => e.click());
       await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: 60000 });
-      await page.locator('.hand .card img').first().waitFor({ timeout: 20000 }).catch(() => {});
+      await page
+        .locator('.hand .card img')
+        .first()
+        .waitFor({ timeout: 20000 })
+        .catch(() => {});
       await page.waitForTimeout(view === '3d' ? 6000 : 2500);
       const name = `${view}-${size}-${lang}`;
       await page.screenshot({ path: `${out}/${name}.png` });

@@ -49,7 +49,13 @@ export function breakLines(text: string, width: number, size: number, measure: M
     let w = 0;
     const space = measure(' ', size);
     for (const part of textParts(para)) {
-      const tokens: TextPart[] = 'icon' in part ? [part] : part.text.split(/\s+/).filter(Boolean).map((t) => ({ text: t }));
+      const tokens: TextPart[] =
+        'icon' in part
+          ? [part]
+          : part.text
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((t) => ({ text: t }));
       for (const tok of tokens) {
         const tw = 'icon' in tok ? icon : measure(tok.text, size);
         const add = (cur.length ? space : 0) + tw;
@@ -96,7 +102,7 @@ function parchment(g: CanvasRenderingContext2D, x: number, y: number, w: number,
   g.fillStyle = '#e8dbb6';
   g.fillRect(x, y, w, h);
   let s = seed;
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 40; i++) {
     const cx = x + rnd() * w;
     const cy = y + rnd() * h;
@@ -290,7 +296,11 @@ function schoolSeal(g: CanvasRenderingContext2D, school: string, cx: number, cy:
 // The painted icons, seals and card back (wiz-war-830.7.9; tools/import-icons.mjs): cut-out paintings in
 // assets/cards/icons/<id>.webp. A card draws them when loaded, else the simple shapes above.
 
-const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugOf = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 export const iconId = {
   school: (school: string) => `school-${slugOf(school)}`,
   type: (type: string) => `type-${type}`,
@@ -378,7 +388,14 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
   g.fill();
   roundRect(g, 12, 12, CARD_W - 24, CARD_H - 24, 24);
   g.clip();
-  parchment(g, 0, 0, CARD_W, CARD_H, [...def.id].reduce((a, c) => a + c.charCodeAt(0), 0));
+  parchment(
+    g,
+    0,
+    0,
+    CARD_W,
+    CARD_H,
+    [...def.id].reduce((a, c) => a + c.charCodeAt(0), 0),
+  );
   // title bar
   g.fillStyle = 'rgba(80, 64, 36, 0.12)';
   g.fillRect(12, 40, CARD_W - 24, 104);
@@ -481,7 +498,12 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
 // ---------------------------------------------------------------------------------------------- images
 
 /** The painting for an illustration key (data/art/card-illustrations.json), as listed in the art manifest. */
-export const illustrationSlug = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+export const illustrationSlug = (key: string) =>
+  key
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 export function illustrationUrl(defId: string): string | null {
   const def = CARD_DEFS[defId];
   const a = def ? artFor('illustration', illustrationSlug(def.illustration)) : undefined;
@@ -583,7 +605,8 @@ export function drawIconBase(g: CanvasRenderingContext2D, kind: IconKind, key: s
   const c = size / 2;
   const r = size * 0.4;
   if (kind === 'token') tokenBase(g, key, c, r);
-  else if (kind === 'school') schoolSeal(g, key, c, c, r, false); // no letter: the painting adds the school's motif
+  else if (kind === 'school')
+    schoolSeal(g, key, c, c, r, false); // no letter: the painting adds the school's motif
   else if (kind === 'type') typeSeal(g, key, c, c, r);
   else if (kind === 'range') rangeIcon(g, key, c, c, r);
   else if (kind === 'duration') durationIcon(g, key, c, c, r);

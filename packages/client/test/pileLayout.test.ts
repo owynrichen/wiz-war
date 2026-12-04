@@ -11,7 +11,11 @@ describe('table piles', () => {
 
   it('sits off the board at the corner farthest from the homes, clear of the play areas', () => {
     const board = { width: 10, height: 10 };
-    const { deck, discard } = pilePlacement(board, [{ x: 0, y: 0 }, { x: 9, y: 9 }, { x: 9, y: 0 }]);
+    const { deck, discard } = pilePlacement(board, [
+      { x: 0, y: 0 },
+      { x: 9, y: 9 },
+      { x: 9, y: 0 },
+    ]);
     // free corner is south-west
     expect(deck[0]).toBeLessThan(-0.75 - 0.31);
     expect(deck[2]).toBeGreaterThan(10 + 0.75 + 0.48);

@@ -90,8 +90,7 @@ export function dressingPlacement(board: { width: number; height: number }, play
     if (c) {
       // the corner with the deck and discard: a far-side prop moves on past them, away from the camera, where the
       // Angled view still sees it; a near-side one moves out sideways, level with the board
-      if (pileCorner(c))
-        return c.sz < 0 ? [c.x - c.sx * 0.5, c.z + c.sz * (PILE_REACH_Z + 0.3 + PROP_RADIUS[id])] : [c.x + c.sx * (PILE_REACH_X + 0.3 + PROP_RADIUS[id]), c.z + c.sz * 1.0];
+      if (pileCorner(c)) return c.sz < 0 ? [c.x - c.sx * 0.5, c.z + c.sz * (PILE_REACH_Z + 0.3 + PROP_RADIUS[id])] : [c.x + c.sx * (PILE_REACH_X + 0.3 + PROP_RADIUS[id]), c.z + c.sz * 1.0];
       return [c.x + c.sx * out(id), c.z + c.sz * out(id)];
     }
     // edges: the scroll's quill on the far side, gems and coins either side; the near side stays clear
@@ -327,8 +326,7 @@ export function artifactPlacement(
   const grid = new Map<string, Box[]>();
   const cells = (b: Box, f: (k: string) => void) => {
     const r = (b.r ??= Math.hypot(b.hu, b.hv));
-    for (let i = Math.floor((b.c[0] - r) / CELL); i <= Math.floor((b.c[0] + r) / CELL); i++)
-      for (let j = Math.floor((b.c[1] - r) / CELL); j <= Math.floor((b.c[1] + r) / CELL); j++) f(`${i},${j}`);
+    for (let i = Math.floor((b.c[0] - r) / CELL); i <= Math.floor((b.c[0] + r) / CELL); i++) for (let j = Math.floor((b.c[1] - r) / CELL); j <= Math.floor((b.c[1] + r) / CELL); j++) f(`${i},${j}`);
   };
   const addBox = (b: Box) => cells(b, (k) => (grid.get(k) ?? grid.set(k, []).get(k)!).push(b));
   const hits = (b: Box, slack = 0) => {
@@ -375,45 +373,45 @@ export function artifactPlacement(
   // two rounds: piles near the ring, then more filling the gaps further out
   for (let round = 0; round < 2; round++, along = rand() * 4) placePiles(round);
   function placePiles(round: number) {
-  while (along < perimeter && placed.length < budget && work > 0) {
-    const [px, pz] = spot(along, room * (round ? 0.45 + 0.5 * rand() : 0.1 + 0.4 * rand()));
-    // spot already taken (piles crowd in): move on
-    if (hits(rectBox(px - 0.3, pz - 0.3, px + 0.3, pz + 0.3))) {
-      along += spacing * (1 + rand() * 0.75);
-      continue;
-    }
-    const size = 3 + Math.floor(rand() * 4);
-    let misses = 0;
-    for (let k = 0; k < size && placed.length < budget; k++) {
-      // most piles start from something to lean on or stand things on
-      const name = (k === 0 && rand() < 0.6 && pick(px, pz, BASES)) || pick(px, pz, all);
-      if (!name) break;
-      // a crowded spot: once two pieces find no room, the pile is done (keeps dense layouts quick)
-      if (misses >= 2) break;
-      let fitted = false;
-      for (let tries = 0; tries < 12; tries++) {
-        const spread = 1.5 + k + tries * 0.25;
-        const ang = rand() * Math.PI * 2;
-        const a: PlacedArtifact = {
-          id: `artifact-${name}`,
-          pos: [px + Math.cos(ang) * spread * rand(), 0, pz + Math.sin(ang) * spread * rand()],
-          rot: rand() * Math.PI * 2,
-          scale: 0.8 + rand() * 0.35,
-        };
-        if (!fits(a)) continue;
-        placed.push(a);
-        addBox(artifactBox(a));
-        used[name] = (used[name] ?? 0) + 1;
-        // now and then a small piece stands on the tomes or the map
-        const top = ARTIFACT_SHAPE[name].top;
-        if (top && rand() < 0.75 && placed.length < budget) stackOn(placed.length - 1, top);
-        fitted = true;
-        break;
+    while (along < perimeter && placed.length < budget && work > 0) {
+      const [px, pz] = spot(along, room * (round ? 0.45 + 0.5 * rand() : 0.1 + 0.4 * rand()));
+      // spot already taken (piles crowd in): move on
+      if (hits(rectBox(px - 0.3, pz - 0.3, px + 0.3, pz + 0.3))) {
+        along += spacing * (1 + rand() * 0.75);
+        continue;
       }
-      if (!fitted) misses++;
+      const size = 3 + Math.floor(rand() * 4);
+      let misses = 0;
+      for (let k = 0; k < size && placed.length < budget; k++) {
+        // most piles start from something to lean on or stand things on
+        const name = (k === 0 && rand() < 0.6 && pick(px, pz, BASES)) || pick(px, pz, all);
+        if (!name) break;
+        // a crowded spot: once two pieces find no room, the pile is done (keeps dense layouts quick)
+        if (misses >= 2) break;
+        let fitted = false;
+        for (let tries = 0; tries < 12; tries++) {
+          const spread = 1.5 + k + tries * 0.25;
+          const ang = rand() * Math.PI * 2;
+          const a: PlacedArtifact = {
+            id: `artifact-${name}`,
+            pos: [px + Math.cos(ang) * spread * rand(), 0, pz + Math.sin(ang) * spread * rand()],
+            rot: rand() * Math.PI * 2,
+            scale: 0.8 + rand() * 0.35,
+          };
+          if (!fits(a)) continue;
+          placed.push(a);
+          addBox(artifactBox(a));
+          used[name] = (used[name] ?? 0) + 1;
+          // now and then a small piece stands on the tomes or the map
+          const top = ARTIFACT_SHAPE[name].top;
+          if (top && rand() < 0.75 && placed.length < budget) stackOn(placed.length - 1, top);
+          fitted = true;
+          break;
+        }
+        if (!fitted) misses++;
+      }
+      along += spacing * (1 + rand() * 0.75);
     }
-    along += spacing * (1 + rand() * 0.75);
-  }
   }
   function stackOn(i: number, top: number) {
     const base = placed[i];

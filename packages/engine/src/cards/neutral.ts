@@ -177,9 +177,7 @@ register('wall-of-fire', {
       return e.kind === 'open' && !e.overlay;
     }).map((t) => v(ctx.s, t, m('neutral.wallOfFireAt', { key: (t as any).key }))),
   counterVariants: (ctx, f) =>
-    !f.canceled && f.isSpell && f.casterId !== ctx.casterId && cardDef(ctx.s, f.cardId).traits.includes('Water')
-      ? [{ target: { kind: 'spell', frameId: f.id }, label: m('neutral.cancelWater') }]
-      : [],
+    !f.canceled && f.isSpell && f.casterId !== ctx.casterId && cardDef(ctx.s, f.cardId).traits.includes('Water') ? [{ target: { kind: 'spell', frameId: f.id }, label: m('neutral.cancelWater') }] : [],
   resolve: (s, f) => {
     if (f.target.kind === 'spell') {
       const id = f.target.frameId;
@@ -272,8 +270,12 @@ registerChoice('booby-trap-real', (s, d, [real]) => {
 register('glue', {
   variants: (ctx) => {
     const out: Variant[] = [];
-    for (const o of ctx.s.objects) if (o.kind !== 'trap' && inRange(ctx, o.pos, 'los')) out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('neutral.glue', { thing: o.kind === 'item' ? card(ctx.s.cards[o.cardId!].defId) : objectMsg(o.kind, true) })));
-    for (const t of ctx.s.treasures) if (!t.carriedBy && t.pos && inRange(ctx, t.pos, 'los')) out.push(v(ctx.s, { kind: 'treasure', treasureId: t.id }, m('neutral.glueTreasure', { colour: m('colour', { c: player(ctx.s, t.ownerId).color }) })));
+    for (const o of ctx.s.objects)
+      if (o.kind !== 'trap' && inRange(ctx, o.pos, 'los'))
+        out.push(v(ctx.s, { kind: 'object', objectId: o.id }, m('neutral.glue', { thing: o.kind === 'item' ? card(ctx.s.cards[o.cardId!].defId) : objectMsg(o.kind, true) })));
+    for (const t of ctx.s.treasures)
+      if (!t.carriedBy && t.pos && inRange(ctx, t.pos, 'los'))
+        out.push(v(ctx.s, { kind: 'treasure', treasureId: t.id }, m('neutral.glueTreasure', { colour: m('colour', { c: player(ctx.s, t.ownerId).color }) })));
     return out.filter((x) => !(x.target.kind === 'treasure' && treasureGlued(ctx.s, x.target.treasureId)) && !(x.target.kind === 'object' && objectGlued(ctx.s, x.target.objectId)));
   },
   resolve: (s, f) => {
@@ -323,7 +325,10 @@ register(
     m('neutral.floodCounter'),
   ),
 );
-register('fog', globalSpell('fog', (s) => log(s, 'global', m('neutral.fog'))));
+register(
+  'fog',
+  globalSpell('fog', (s) => log(s, 'global', m('neutral.fog'))),
+);
 register(
   'gravity',
   globalSpell('gravity', (s) => {
@@ -475,10 +480,13 @@ function windriderStops(s: GameState, from: Pos, dir: Dir, pid: PlayerId): Pos[]
   for (let i = 0; i < 40; i++) {
     const st = step(s.board, cur, d);
     if (!st) break;
-    if (st.edges.some((k) => {
-      const e = s.board.edges[k];
-      return e && (e.kind === 'wall' || (e.kind === 'door' && e.homeOf !== pid && !(s.turn.flags.unlocked ?? []).includes(k)));
-    })) break;
+    if (
+      st.edges.some((k) => {
+        const e = s.board.edges[k];
+        return e && (e.kind === 'wall' || (e.kind === 'door' && e.homeOf !== pid && !(s.turn.flags.unlocked ?? []).includes(k)));
+      })
+    )
+      break;
     if (objectsAt(s, st.to).some((o) => o.kind === 'stone-block')) break;
     if (samePos(st.to, from) || out.some((p) => samePos(p, st.to))) break;
     cur = st.to;
@@ -573,10 +581,12 @@ register('stretch', {
     const out: Variant[] = [];
     if (s.turn.movement >= 1)
       for (const o of s.objects)
-        if (o.kind === 'item' && !objectGlued(s, o.id) && inRange(ctx, o.pos, 'los')) out.push(v(s, { kind: 'object', objectId: o.id }, m('neutral.grab', { card: card(s.cards[o.cardId!].defId) }), { mode: 'pickup' }));
+        if (o.kind === 'item' && !objectGlued(s, o.id) && inRange(ctx, o.pos, 'los'))
+          out.push(v(s, { kind: 'object', objectId: o.id }, m('neutral.grab', { card: card(s.cards[o.cardId!].defId) }), { mode: 'pickup' }));
     if (!me.treasure && !s.turn.flags.noTreasure)
       for (const t of s.treasures)
-        if (!t.carriedBy && t.pos && !treasureGlued(s, t.id) && inRange(ctx, t.pos, 'los')) out.push(v(s, { kind: 'treasure', treasureId: t.id }, m('neutral.grabTreasure', { colour: m('colour', { c: player(s, t.ownerId).color }) }), { mode: 'pickup' }));
+        if (!t.carriedBy && t.pos && !treasureGlued(s, t.id) && inRange(ctx, t.pos, 'los'))
+          out.push(v(s, { kind: 'treasure', treasureId: t.id }, m('neutral.grabTreasure', { colour: m('colour', { c: player(s, t.ownerId).color }) }), { mode: 'pickup' }));
     const squares = squareTargets(ctx, 'los', () => true);
     for (const sq of squares) {
       if (sq.kind !== 'square') continue;
@@ -704,8 +714,7 @@ register('rotate-sector', {
     const out: Variant[] = [];
     ctx.s.board.sectors.forEach((sec, i) => {
       const owner = player(ctx.s, sec.ownerId);
-      for (const rot of [1, 2, 3])
-        out.push(v(ctx.s, { kind: 'sector', index: i }, m('neutral.rotate', { colour: m('colour', { c: owner.color }), rot }), { rot }));
+      for (const rot of [1, 2, 3]) out.push(v(ctx.s, { kind: 'sector', index: i }, m('neutral.rotate', { colour: m('colour', { c: owner.color }), rot }), { rot }));
     });
     return out;
   },

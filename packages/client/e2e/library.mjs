@@ -35,7 +35,10 @@ await check('related effect link', async () => {
 await page.getByLabel('Search').fill('');
 await check('wizard animation', async () => {
   await page.getByRole('button', { name: /^Wizards & forms/ }).click();
-  await page.locator('.library-item').filter({ has: page.locator('span', { hasText: /^Wizard$/ }) }).click();
+  await page
+    .locator('.library-item')
+    .filter({ has: page.locator('span', { hasText: /^Wizard$/ }) })
+    .click();
   await page.locator('.library-stage canvas').waitFor({ timeout: 20000 });
   await page.getByRole('button', { name: 'punch', exact: true }).click();
   if ((await page.getByRole('button', { name: 'punch', exact: true }).getAttribute('aria-pressed')) !== 'true') throw new Error('clip not selected');
@@ -59,8 +62,7 @@ await check('art filter', async () => {
   const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
   const want = ['Printed wall,', 'cracked', 'broken', 'Column', 'Portal', 'Door', 'Created wall', 'Rubble'];
   const pieces = await page.locator('.library-item', { has: page.locator('.library-icon') }).count();
-  if (pieces !== 8 || want.some((w) => !approved.includes(w)))
-    throw new Error(`approved filter should list all eight 3D board pieces; got ${JSON.stringify(approved)}`);
+  if (pieces !== 8 || want.some((w) => !approved.includes(w))) throw new Error(`approved filter should list all eight 3D board pieces; got ${JSON.stringify(approved)}`);
   await page.getByLabel('Art status').selectOption('all');
 });
 await check('deep link', async () => {
@@ -92,12 +94,15 @@ await check('table artifact', async () => {
 // the audio visualisers (wiz-war-nzy.9): audio is muted under webdriver, so the spectrum falls back to the clip's own
 // spectrum at the playhead; both canvases must have drawn something
 const inked = (sel) =>
-  page.locator(sel).first().evaluate((c) => {
-    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
-    return n;
-  });
+  page
+    .locator(sel)
+    .first()
+    .evaluate((c) => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+      return n;
+    });
 await check('sound visualisers', async () => {
   await page.goto(`${base}/library/sounds/ui-toast`);
   await page.locator('.sound-viz[data-ready]').first().waitFor({ timeout: 20000 });
@@ -171,7 +176,12 @@ await check('tutorial voice', async () => {
   const before = await page.evaluate(() => Math.max(...window.__guideInk));
   if (before < 100) throw new Error(`guide canvas blank before speaking (${before} pixels)`);
   await page.locator('.sound-viz button', { hasText: /^▶/ }).click();
-  await page.locator('.library-voice-stage[data-talking]').waitFor({ timeout: 10000 }).catch(() => { throw new Error('guide not talking'); });
+  await page
+    .locator('.library-voice-stage[data-talking]')
+    .waitFor({ timeout: 10000 })
+    .catch(() => {
+      throw new Error('guide not talking');
+    });
   const shapes = new Set();
   for (let i = 0; i < 25; i++) {
     shapes.add(await page.locator('.library-voice-stage').getAttribute('data-viseme'));
@@ -190,7 +200,12 @@ await check('tutorial voice', async () => {
   // stop (unless the line already ended under a slow software renderer); the guide goes back to idle either way
   const stop = page.locator('.sound-viz button', { hasText: /^■/ });
   if (await stop.count()) await stop.click();
-  await page.locator('.library-voice-stage:not([data-talking])').waitFor({ timeout: 10000 }).catch(() => { throw new Error('guide still talking after stop'); });
+  await page
+    .locator('.library-voice-stage:not([data-talking])')
+    .waitFor({ timeout: 10000 })
+    .catch(() => {
+      throw new Error('guide still talking after stop');
+    });
   if ((await page.locator('.library-voice-stage').getAttribute('data-viseme')) !== 'rest') throw new Error('mouth not at rest after stop');
   if (!/LibriVox/.test(await page.locator('.library-voice-credits').innerText())) throw new Error('no reference credit');
   if (process.env.SHOT_DIR) await page.locator('.library').screenshot({ path: `${process.env.SHOT_DIR}/library-voice-list.png` });

@@ -88,7 +88,15 @@ export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
       const map = mat.map?.clone() ?? null;
       map?.center.set(0.5, 0.5);
       const light = mat.name === 'portal-energy';
-      const m = new THREE.MeshBasicMaterial({ name: mat.name, map, transparent: light, blending: light ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !light, side: THREE.DoubleSide, toneMapped: false });
+      const m = new THREE.MeshBasicMaterial({
+        name: mat.name,
+        map,
+        transparent: light,
+        blending: light ? THREE.AdditiveBlending : THREE.NormalBlending,
+        depthWrite: !light,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      });
       m.userData.base = [m.color.clone(), m.color.clone()];
       mesh.material = m;
       mesh.castShadow = false;

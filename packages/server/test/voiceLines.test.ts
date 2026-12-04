@@ -10,9 +10,7 @@ const json = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 describe('tutorial voice lines (tools/audio/voice-lines.mjs)', () => {
   const strings = json('data/locales/en.tutorial.json');
   const tutorials = ['basic', 'advanced'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
-  const cards = Object.fromEntries(
-    readdirSync(join(root, 'data/cards/schools')).flatMap((f) => json(`data/cards/schools/${f}`).map((c: { id: string; name: string }) => [c.id, c.name])),
-  );
+  const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => json(`data/cards/schools/${f}`).map((c: { id: string; name: string }) => [c.id, c.name])));
   const lines = v.tutorialLines(tutorials, strings, cards);
 
   it('voices every say line of both tutorials, with params filled in', () => {
@@ -61,7 +59,13 @@ describe('tutorial voice lines (tools/audio/voice-lines.mjs)', () => {
     expect(v.wordVisemes('Boom!')).toEqual(['MBP', 'O', 'MBP']);
     expect(v.wordVisemes('psst')).toEqual(['MBP']);
     expect(v.wordVisemes('th')).toEqual(['E']);
-    const keys = v.visemesFromWords([{ word: 'Hello', start: 0.1, end: 0.4 }, { word: 'apprentice', start: 0.9, end: 1.5 }], 1.7);
+    const keys = v.visemesFromWords(
+      [
+        { word: 'Hello', start: 0.1, end: 0.4 },
+        { word: 'apprentice', start: 0.9, end: 1.5 },
+      ],
+      1.7,
+    );
     expect(keys[0]).toEqual({ t: 0, v: 'rest' });
     expect(keys.at(-1).v).toBe('rest');
     expect(keys.some((k: { t: number; v: string }) => k.v === 'rest' && k.t > 0.39 && k.t < 0.9)).toBe(true);

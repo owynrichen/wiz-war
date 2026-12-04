@@ -35,7 +35,7 @@ type Particle = { dir: THREE.Vector3; speed: number; phase: number };
 
 function particles(n: number, seed: number): Particle[] {
   let r = seed * 9301 + 49297;
-  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   return Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2 + rnd() * 0.5;
     const up = rnd();
@@ -102,7 +102,10 @@ export const BURST_ART: Record<BurstStyle, Paint[]> = {
   sparkles: [['fx-shockwave', 16, [0.2, 0.9], true, 0.6, -0.35]],
   wisp: [['fx-smoke-puff', 15, [0.25, 0.8], false, 0.5]],
   stars: [['fx-shockwave', 16, [0.1, 0.5], true, 0.7, 0.15]],
-  deflect: [['fx-hex', 16, [0.5, 0.7], true, 0.6], ['fx-shockwave', 16, [0.2, 0.8], true, 0.8]],
+  deflect: [
+    ['fx-hex', 16, [0.5, 0.7], true, 0.6],
+    ['fx-shockwave', 16, [0.2, 0.8], true, 0.8],
+  ],
   implode: [['fx-shockwave', 16, [0.9, 0.1], true, 0.8]],
   burst: [['fx-shockwave', 16, [0.2, 1], true, 0.9]],
   morph: [['fx-smoke-puff', 15, [0.3, 0.9], false, 0.7]],
@@ -128,7 +131,17 @@ function PaintPiece({ at, color, paint: [id, frames, size, additive, opacity, dy
   useMemo(() => {
     // smoke is tinted lightly toward the burst's colour
     const tint = id === 'fx-smoke-puff' ? new THREE.Color(color).lerp(new THREE.Color('#9a958f'), 0.6).getStyle() : color;
-    sprites.add(sheet, { at: new THREE.Vector3(at[0], at[1] + dy, at[2]), vel: id === 'fx-smoke-puff' ? new THREE.Vector3(0, 0.3, 0) : undefined, drag: 1, size: [size[0] * scale, size[1] * scale], life: Math.min(secs, 0.9), additive, opacity, color: tint, fadeIn: additive ? 0 : 0.1 });
+    sprites.add(sheet, {
+      at: new THREE.Vector3(at[0], at[1] + dy, at[2]),
+      vel: id === 'fx-smoke-puff' ? new THREE.Vector3(0, 0.3, 0) : undefined,
+      drag: 1,
+      size: [size[0] * scale, size[1] * scale],
+      life: Math.min(secs, 0.9),
+      additive,
+      opacity,
+      color: tint,
+      fadeIn: additive ? 0 : 0.1,
+    });
   }, [sprites, sheet, at, color, id, size, additive, opacity, dy, secs, scale]);
   useFrame((_, d) => sprites.update(Math.min(d, 0.05) / FX_SLOW));
   return <primitive object={sprites.group} />;
@@ -180,26 +193,26 @@ export function Burst({ at, color, style, done, scale = 1 }: { at: Vec; color: s
   });
   return (
     <>
-    <Suspense fallback={null}>
-      <PaintLayer at={at} color={color} style={style} scale={scale} />
-    </Suspense>
-    <group position={at}>
-      {ps.map((_, i) => (
-        <mesh key={i} ref={(m) => (refs.current[i] = m)} geometry={style === 'stars' ? GEO.star : smoke ? GEO.smoke : style === 'wisp' ? GEO.wisp : GEO.spark}>
-          <meshBasicMaterial color={smoke ? '#8a8580' : color} transparent depthWrite={false} blending={smoke ? THREE.NormalBlending : THREE.AdditiveBlending} />
-        </mesh>
-      ))}
-      {hasShell && (
-        <mesh ref={shell} position={[0, style === 'wisp' ? 0.1 : 0, 0]} geometry={style === 'deflect' ? GEO.dome : GEO.shell}>
-          <meshBasicMaterial color={color} transparent depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
-        </mesh>
-      )}
-      {hasRing && (
-        <mesh ref={ring} position={[0, 0.06 - at[1], 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={GEO.ring}>
-          <meshBasicMaterial color={color} transparent depthWrite={false} side={THREE.DoubleSide} />
-        </mesh>
-      )}
-    </group>
+      <Suspense fallback={null}>
+        <PaintLayer at={at} color={color} style={style} scale={scale} />
+      </Suspense>
+      <group position={at}>
+        {ps.map((_, i) => (
+          <mesh key={i} ref={(m) => (refs.current[i] = m)} geometry={style === 'stars' ? GEO.star : smoke ? GEO.smoke : style === 'wisp' ? GEO.wisp : GEO.spark}>
+            <meshBasicMaterial color={smoke ? '#8a8580' : color} transparent depthWrite={false} blending={smoke ? THREE.NormalBlending : THREE.AdditiveBlending} />
+          </mesh>
+        ))}
+        {hasShell && (
+          <mesh ref={shell} position={[0, style === 'wisp' ? 0.1 : 0, 0]} geometry={style === 'deflect' ? GEO.dome : GEO.shell}>
+            <meshBasicMaterial color={color} transparent depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
+          </mesh>
+        )}
+        {hasRing && (
+          <mesh ref={ring} position={[0, 0.06 - at[1], 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={GEO.ring}>
+            <meshBasicMaterial color={color} transparent depthWrite={false} side={THREE.DoubleSide} />
+          </mesh>
+        )}
+      </group>
     </>
   );
 }
@@ -238,7 +251,10 @@ export function feedbackFx(_view: unknown, ev: GameEvent, where: Where, nextId: 
       return [burst(at, HIT, 'sparks'), { id: nextId(), kind: 'number', at: [at[0], 1.1, at[2]], text: `−${ev.data!.amount}` }];
     case 'heal':
       if (!at) return [];
-      return [burst([at[0], 0.2, at[2]], HEAL, 'sparkles'), ...(ev.data?.amount > 0 ? [{ id: nextId(), kind: 'number' as const, at: [at[0], 1.1, at[2]] as Vec, text: `+${ev.data!.amount}`, color: HEAL }] : [])];
+      return [
+        burst([at[0], 0.2, at[2]], HEAL, 'sparkles'),
+        ...(ev.data?.amount > 0 ? [{ id: nextId(), kind: 'number' as const, at: [at[0], 1.1, at[2]] as Vec, text: `+${ev.data!.amount}`, color: HEAL }] : []),
+      ];
     case 'death':
       return at ? [burst([at[0], 0.3, at[2]], SOUL, 'wisp')] : [];
     case 'stun':

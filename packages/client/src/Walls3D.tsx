@@ -33,7 +33,7 @@ function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D)
 /** Deterministic pseudo-random numbers, so textures look the same every load. */
 function rng(seed: number) {
   let s = seed;
-  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
 /** Fitted stone blocks with mortar lines and chipped edges. `rough` gives the freshly conjured look. */

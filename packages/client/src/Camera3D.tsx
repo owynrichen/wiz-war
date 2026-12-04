@@ -9,7 +9,25 @@ import * as THREE from 'three';
 import type { GameEvent, GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
 import { CameraSlot, onFocusPlayer } from './cameraBus';
-import { ANGLE_DIR, angleDiff, cinematicPose, clampPitch, clampTarget, eyePose, facingYaw, fitPose, FP_PITCH, panBounds, playerDir, playerPoints, tablePoints, TOP_DIR, type FramePlayer, type Pose, type V3 } from './cameraFraming';
+import {
+  ANGLE_DIR,
+  angleDiff,
+  cinematicPose,
+  clampPitch,
+  clampTarget,
+  eyePose,
+  facingYaw,
+  fitPose,
+  FP_PITCH,
+  panBounds,
+  playerDir,
+  playerPoints,
+  tablePoints,
+  TOP_DIR,
+  type FramePlayer,
+  type Pose,
+  type V3,
+} from './cameraFraming';
 import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
 import { showSelfTarget } from './selfTarget';
@@ -40,7 +58,10 @@ export function smoothDamp(cur: THREE.Vector3, to: THREE.Vector3, v: THREE.Vecto
   const omega = 2 / smoothTime;
   const x = omega * dt;
   const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-  const change = cur.clone().sub(to).clampLength(0, maxSpeed * smoothTime);
+  const change = cur
+    .clone()
+    .sub(to)
+    .clampLength(0, maxSpeed * smoothTime);
   const temp = v.clone().addScaledVector(change, omega).multiplyScalar(dt);
   v.sub(temp.clone().multiplyScalar(omega)).multiplyScalar(exp);
   const target = cur.clone().sub(change);
@@ -268,50 +289,45 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
   const preset = mode.kind === 'preset' ? mode.preset : null;
   const slot = useContext(CameraSlot);
   const controlsBar = (
-      <div className="camera-bar" role="group" aria-label={t('camera.label')}>
-        {PRESETS.map((p, i) => (
-          <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => setPreset(p)} title={t('camera.viewKey', { view: t(`camera.${p}`), n: i + 1 })}>
-            {t(`camera.${p}`)}
+    <div className="camera-bar" role="group" aria-label={t('camera.label')}>
+      {PRESETS.map((p, i) => (
+        <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => setPreset(p)} title={t('camera.viewKey', { view: t(`camera.${p}`), n: i + 1 })}>
+          {t(`camera.${p}`)}
+        </button>
+      ))}
+      {view.players.map((p, i) => {
+        const on = mode.kind === 'player' && mode.id === p.id;
+        return (
+          <button
+            key={p.id}
+            className={`chip camera-player ${on ? 'on' : ''}`}
+            aria-pressed={on}
+            aria-label={playerLabel(p.id)}
+            title={i < 5 ? t('camera.viewKey', { view: playerLabel(p.id), n: i + 5 }) : playerLabel(p.id)}
+            onClick={() => focusOn(p.id)}
+          >
+            <span className="swatch" style={{ background: colorHex(p.color) }} />
+            {p.name}
           </button>
-        ))}
-        {view.players.map((p, i) => {
-          const on = mode.kind === 'player' && mode.id === p.id;
-          return (
-            <button
-              key={p.id}
-              className={`chip camera-player ${on ? 'on' : ''}`}
-              aria-pressed={on}
-              aria-label={playerLabel(p.id)}
-              title={i < 5 ? t('camera.viewKey', { view: playerLabel(p.id), n: i + 5 }) : playerLabel(p.id)}
-              onClick={() => focusOn(p.id)}
-            >
-              <span className="swatch" style={{ background: colorHex(p.color) }} />
-              {p.name}
-            </button>
-          );
-        })}
-        <button className="chip" onClick={resetView} title={t('camera.resetKey')}>
-          {t('camera.reset')}
-        </button>
-        <button className="chip" onClick={startReplay} disabled={!moment || !!replay} title={t('camera.replayKey')}>
-          {t('camera.replay')}
-        </button>
-        <label className="small camera-auto" title={reducedMotion ? t('camera.autoReduced') : undefined}>
-          <input
-            type="checkbox"
-            checked={auto}
-            disabled={reducedMotion}
-            onChange={(e) => setAuto(e.target.checked)}
-          />
-          {t('camera.autoReplay')}
-        </label>
-        <span className="muted small" title={t('camera.dragHint')}>
-          {t('camera.keys')}
-        </span>
-        <span className="sr-only" aria-live="polite">
-          {announce}
-        </span>
-      </div>
+        );
+      })}
+      <button className="chip" onClick={resetView} title={t('camera.resetKey')}>
+        {t('camera.reset')}
+      </button>
+      <button className="chip" onClick={startReplay} disabled={!moment || !!replay} title={t('camera.replayKey')}>
+        {t('camera.replay')}
+      </button>
+      <label className="small camera-auto" title={reducedMotion ? t('camera.autoReduced') : undefined}>
+        <input type="checkbox" checked={auto} disabled={reducedMotion} onChange={(e) => setAuto(e.target.checked)} />
+        {t('camera.autoReplay')}
+      </label>
+      <span className="muted small" title={t('camera.dragHint')}>
+        {t('camera.keys')}
+      </span>
+      <span className="sr-only" aria-live="polite">
+        {announce}
+      </span>
+    </div>
   );
   const bar = (
     <>
@@ -567,11 +583,14 @@ function CameraRig({
     const saved = { pos: camera.position.clone(), target: controls.target.clone() };
     const ends = momentEnds(replay, livePos);
     if (ends) setGoal(cinematicPose(ends.from, ends.to, FOV, aspect, ...handInset(gl.domElement)));
-    const start = setTimeout(() => {
-      timeScale.v = REPLAY_SLOW;
-      setTimeScale(REPLAY_SLOW);
-      replayBus.dispatchEvent(new CustomEvent('replay', { detail: replay }));
-    }, reducedMotion ? 0 : REPLAY_LEAD * 1000);
+    const start = setTimeout(
+      () => {
+        timeScale.v = REPLAY_SLOW;
+        setTimeScale(REPLAY_SLOW);
+        replayBus.dispatchEvent(new CustomEvent('replay', { detail: replay }));
+      },
+      reducedMotion ? 0 : REPLAY_LEAD * 1000,
+    );
     const end = setTimeout(() => onDone.current(), (REPLAY_LEAD + REPLAY_SECS) * 1000);
     return () => {
       clearTimeout(start);

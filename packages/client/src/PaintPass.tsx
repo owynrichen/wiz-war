@@ -192,7 +192,13 @@ void main() {
 
 function rampTexture() {
   // a painted four-band ramp: cool plum shadow, warm umber, ochre mid, cream light, soft steps
-  const stops: [number, [number, number, number]][] = [[0, [40, 28, 44]], [0.22, [92, 62, 52]], [0.5, [176, 140, 96]], [0.8, [236, 214, 170]], [1, [255, 246, 222]]];
+  const stops: [number, [number, number, number]][] = [
+    [0, [40, 28, 44]],
+    [0.22, [92, 62, 52]],
+    [0.5, [176, 140, 96]],
+    [0.8, [236, 214, 170]],
+    [1, [255, 246, 222]],
+  ];
   const n = 64;
   const d = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
@@ -306,10 +312,22 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     const tensorRT = make();
     const paintRT = make();
     const quad = (frag: string, uniforms: Record<string, THREE.IUniform>, toneMapped = false) =>
-      new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: !!toneMapped, blending: THREE.NoBlending, toneMapped }));
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: !!toneMapped, blending: THREE.NoBlending, toneMapped }),
+      );
     const tensor = quad(TENSOR, { tSrc: { value: sceneRT.texture }, uTexel: { value: new THREE.Vector2() } });
     const falloff = new THREE.Vector3();
-    const kuwahara = quad(KUWAHARA, { tSrc: { value: sceneRT.texture }, tTensor: { value: tensorRT.texture }, tDepth: { value: depth }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 4 }, uNear: { value: 0.1 }, uFar: { value: 100 }, uFalloff: { value: falloff } });
+    const kuwahara = quad(KUWAHARA, {
+      tSrc: { value: sceneRT.texture },
+      tTensor: { value: tensorRT.texture },
+      tDepth: { value: depth },
+      uTexel: { value: new THREE.Vector2() },
+      uRadius: { value: 4 },
+      uNear: { value: 0.1 },
+      uFar: { value: 100 },
+      uFalloff: { value: falloff },
+    });
     const final = quad(
       FINAL,
       {
@@ -342,7 +360,13 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     gl.info.autoReset = false; // count every pass of a frame, not just the last (perf3d reads renderer.info)
     raycaster.layers.enable(PAINT_CRISP_LAYER);
     if (gl.capabilities.isWebGL2) timer.init(gl.getContext() as WebGL2RenderingContext);
-    window.__wizwarPaint = { get: look, set: (m) => void (state.override = m), painted: () => state.painted, gpu: () => timer.read(), sharp: (n) => void (n in SHARP && (state.sharp = n as SharpName)) };
+    window.__wizwarPaint = {
+      get: look,
+      set: (m) => void (state.override = m),
+      painted: () => state.painted,
+      gpu: () => timer.read(),
+      sharp: (n) => void (n in SHARP && (state.sharp = n as SharpName)),
+    };
     const key = (e: KeyboardEvent) => {
       if (!e.ctrlKey || !e.shiftKey || e.code !== 'KeyP' || (e.target as HTMLElement)?.closest?.('input, textarea')) return;
       state.override = PAINT_MODES[(modeIndex(look()) + 1) % PAINT_MODES.length];
@@ -383,7 +407,8 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
       return;
     }
     const buf = gl.getDrawingBufferSize(new THREE.Vector2());
-    const w = buf.x, h = buf.y;
+    const w = buf.x,
+      h = buf.y;
     if (p.sceneRT.width !== w || p.sceneRT.height !== h) p.sceneRT.setSize(w, h);
     const half = halfParam !== null ? halfParam === '1' : halfProp;
     state.painted++;
@@ -415,7 +440,8 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
     const dist = dir.y < -0.05 ? cam.position.y / -dir.y : cam.position.length();
     const zoomedOut = sh.fullFar > 0 && dist > sh.fullFar;
     const half = halfWanted && !zoomedOut;
-    const kw = half ? Math.ceil(w / 2) : w, kh = half ? Math.ceil(h / 2) : h;
+    const kw = half ? Math.ceil(w / 2) : w,
+      kh = half ? Math.ceil(h / 2) : h;
     if (mode === 1 || mode === 5) {
       if (p.tensorRT.width !== kw || p.tensorRT.height !== kh) {
         p.tensorRT.setSize(kw, kh);
