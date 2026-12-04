@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import type { AudioEngine, BedOptions, MusicOptions, PlayOptions, SpokenLine } from './engine';
 import type { Listener } from './spatial';
-import type { Bus } from './audioSettings';
+import { audioFlag, onAudioSettings, type Bus } from './audioSettings';
 
 export type { BedOptions, MusicOptions, PlayOptions, SpokenLine };
 
@@ -43,11 +43,14 @@ function unlock() {
     e.mixer.muteAll(mutedAll);
     e.setTimeScale(scale);
     e.setListener(listener);
-    document.addEventListener('visibilitychange', () => e.visibility(document.hidden));
+    // a hidden tab goes quiet unless the Audio setting "mute when the tab is hidden" is off
+    document.addEventListener('visibilitychange', () => (!document.hidden || audioFlag('muteHidden')) && e.visibility(document.hidden));
     engine = e;
+    ambienceWas = audioFlag('ambienceOn');
+    onAudioSettings(syncAmbience);
     e.setMusicIntensity(intensity, 0);
     if (wantMusic && !mutedAll) e.playMusic(wantMusic.id, wantMusic.o);
-    if (!mutedAll) for (const [id, o] of wantBeds) e.playBed(id, o);
+    if (!mutedAll && audioFlag('ambienceOn')) for (const [id, o] of wantBeds) e.playBed(id, o);
     return e;
   });
 }
@@ -95,7 +98,7 @@ export const music = {
 export const ambience = {
   play(id: string, o?: BedOptions) {
     wantBeds.set(id, o ?? {});
-    if (!mutedAll) engine?.playBed(id, o);
+    if (!mutedAll && audioFlag('ambienceOn')) engine?.playBed(id, o);
   },
   stop(id: string, fade?: number) {
     wantBeds.delete(id);
@@ -114,8 +117,19 @@ export function muteAll(on: boolean) {
     for (const id of engine?.bedIds() ?? []) engine?.stopBed(id, 0.1);
   } else {
     if (wantMusic) engine?.playMusic(wantMusic.id, wantMusic.o);
-    for (const [id, o] of wantBeds) engine?.playBed(id, o);
+    if (audioFlag('ambienceOn')) for (const [id, o] of wantBeds) engine?.playBed(id, o);
   }
+}
+
+/** The Audio "ambience" setting: off stops the beds (nothing streams), on starts the wanted ones again. */
+let ambienceWas: boolean | null = null;
+function syncAmbience() {
+  const on = audioFlag('ambienceOn');
+  if (on === ambienceWas) return;
+  ambienceWas = on;
+  if (!engine || mutedAll) return;
+  if (on) for (const [id, o] of wantBeds) engine.playBed(id, o);
+  else for (const id of engine.bedIds()) engine.stopBed(id, 0.3);
 }
 
 /** The camera, for positional board sounds: call per frame (or when it moves) with the camera's listener. */

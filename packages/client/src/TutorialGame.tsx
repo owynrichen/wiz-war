@@ -24,6 +24,7 @@ import { Game } from './Game';
 import { guideClip, pointClip, type GuideClip, type Viseme } from './guide';
 import { registerMessages, cardName, lang, msgText, t } from './i18n';
 import { speak } from './audio';
+import { useSetting } from './settings';
 import { warn } from './telemetry';
 import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
@@ -282,10 +283,14 @@ function Highlights({ boxes }: { boxes: Box[] }) {
  * returns the mouth shape and whether the guide is talking. Otherwise no audio (never another language's): the
  * captions (the bubble) and the talk clip only.
  */
-function useVoice(key: string | null, shown: string, cue: number): { viseme: Viseme; talking: boolean } {
+function useVoice(key: string | null, shown: string, cue: number): { viseme: Viseme; talking: boolean; voiced: boolean } {
   const [viseme, setViseme] = useState<Viseme>('rest');
   const [talking, setTalking] = useState(false);
+  const [voiced, setVoiced] = useState(false);
+  // the Audio setting "tutorial voice": off leaves the captions and the talk clip
+  const [voiceOn] = useSetting('audio.tutorialVoice');
   useEffect(() => {
+    setVoiced(false);
     if (!key) return;
     let alive = true;
     let stop: (() => void) | null = null;
@@ -293,7 +298,7 @@ function useVoice(key: string | null, shown: string, cue: number): { viseme: Vis
     setTalking(true);
     // without a voice line: the talk clip for about as long as the bubble takes to read
     let fallback: ReturnType<typeof setTimeout> | null = setTimeout(() => alive && setTalking(false), talkSeconds(shown) * 1000);
-    const entry = voiceLine(lang(), key, shown);
+    const entry = voiceOn ? voiceLine(lang(), key, shown) : null;
     if (entry)
       void (async () => {
         const [keys, line] = await Promise.all([loadVisemes(entry), speak(entry.files)]);
@@ -301,6 +306,7 @@ function useVoice(key: string | null, shown: string, cue: number): { viseme: Vis
         if (fallback) clearTimeout(fallback);
         fallback = null;
         stop = () => line.stop();
+        setVoiced(true);
         const tickMouth = () => {
           const tm = line.time();
           setViseme(visemeAt(keys, tm));
@@ -316,8 +322,8 @@ function useVoice(key: string | null, shown: string, cue: number): { viseme: Vis
       stop?.();
       setViseme('rest');
     };
-  }, [key, shown, cue]);
-  return { viseme, talking };
+  }, [key, shown, cue, voiceOn]);
+  return { viseme, talking, voiced };
 }
 
 /**
@@ -392,7 +398,10 @@ export function GuideOverlay({
   const total = run.tutorial.steps.length;
   const title = run.fallen ? t('tutorial.fallen') : t(step.title);
   const lineCue = run.restarts;
-  const { viseme, talking } = useVoice(sayKey, said, lineCue);
+  const { viseme, talking, voiced } = useVoice(sayKey, said, lineCue);
+  // the Audio setting "voice captions": only when not voiced hides the words of a line being spoken
+  const [captions] = useSetting('audio.captions');
+  const captionHidden = captions === 'unvoiced' && voiced;
   const canNext = run.fallen || run.missed || step.complete.kind === 'next';
   // the bubble's buttons move when the step changes: the second click of a double click must not press what slid
   // under the pointer (a press soon after a press on the step before is ignored)
@@ -507,7 +516,7 @@ export function GuideOverlay({
             {title}
           </h2>
           {/* focusable: a long line scrolls inside the bubble on a phone */}
-          <p className="guide-say" hidden={folded} tabIndex={0}>
+          <p className="guide-say" hidden={folded || captionHidden} tabIndex={0}>
             {richText(said, cards)}
           </p>
           {hint && (

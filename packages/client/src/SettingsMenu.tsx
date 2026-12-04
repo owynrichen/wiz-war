@@ -1,10 +1,12 @@
 // The settings menu (wiz-war-3e3.14.1, specs/007-ui-redesign): a dialog with a tab per area over the settings store
 // (settings.ts). Only settings the game already has get controls; the rest arrive with their tasks (3e3.14.2-.4).
 import { useId, useState, type ReactNode } from 'react';
+import { audioReady, play } from './audio';
 import { formatNumber, languages, lang, setLocale, t } from './i18n';
 import {
   AUDIO_BUSES,
   CAMERA_VIEWS,
+  CAPTION_MODES,
   CARD_ARTS,
   DENSITIES,
   EFFECTS_DETAIL,
@@ -56,6 +58,11 @@ function Check({ k, label, note, disabled }: { k: SettingKey; label: string; not
   );
 }
 
+/** A short sound on one bus (the first click also unlocks audio, so wait for the engine). */
+function testSound(bus: (typeof AUDIO_BUSES)[number]) {
+  void audioReady().then(() => play(bus === 'music' || bus === 'ambience' ? 'placeholder-low' : 'placeholder-blip', bus === 'master' ? undefined : { bus }));
+}
+
 function Volume({ bus }: { bus: (typeof AUDIO_BUSES)[number] }) {
   const s = useSettings();
   const id = useId();
@@ -75,6 +82,9 @@ function Volume({ bus }: { bus: (typeof AUDIO_BUSES)[number] }) {
         aria-valuetext={t('settings.audio.percent', { n: Math.round(v * 100) })}
         onChange={(e) => s.set(`audio.${bus}`, Number(e.target.value) / 100)}
       />
+      <Button size="sm" className="settings-test" onClick={() => testSound(bus)}>
+        {t('settings.audio.test', { bus: t(`settings.audio.${bus}`) })}
+      </Button>
       <label className="settings-check">
         <input type="checkbox" checked={muted} onChange={(e) => s.set(`audio.${bus}Muted`, e.target.checked)} />
         {t('settings.audio.mute', { bus: t(`settings.audio.${bus}`) })}
@@ -134,10 +144,14 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
     case 'audio':
       return (
         <>
-          {note('settings.audio.soon')}
           {AUDIO_BUSES.map((b) => (
             <Volume key={b} bus={b} />
           ))}
+          <Check k="audio.ambienceOn" label={t('settings.audio.ambienceOn')} note={note('settings.audio.ambienceOnNote')} />
+          <Check k="audio.muteHidden" label={t('settings.audio.muteHidden')} />
+          <h3 className="settings-heading">{t('settings.audio.voiceHeading')}</h3>
+          <Check k="audio.tutorialVoice" label={t('settings.audio.tutorialVoice')} />
+          <Select k="audio.captions" label={t('settings.audio.captions')} options={CAPTION_MODES} />
         </>
       );
     case 'accessibility':

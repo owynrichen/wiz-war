@@ -36,6 +36,7 @@ export const DENSITIES = ['low', 'normal', 'high'] as const;
 export const PROP_DENSITIES = ['off', 'low', 'normal', 'high'] as const;
 export const FPS_CAPS = ['30', '60', 'unlimited'] as const;
 export const RESOLUTIONS = ['auto', '0.75', '1', '1.5', '2'] as const;
+export const CAPTION_MODES = ['always', 'unvoiced'] as const;
 export const CAMERA_VIEWS = ['last', 'angle', 'top', 'follow', 'first'] as const;
 
 interface Def<T> {
@@ -95,6 +96,14 @@ export const SETTINGS = {
   'graphics.lookSensitivity': def({ tab: 'graphics', default: 1, check: range(0.25, 3) }),
   'graphics.invertLook': def({ tab: 'graphics', default: false, check: bool }),
   ...audioDefs,
+  /** a hidden tab goes quiet (the audio context suspends) */
+  'audio.muteHidden': def({ tab: 'audio', default: true, check: bool }),
+  /** off: no ambience beds at all (nothing streams); mute keeps them loaded but silent */
+  'audio.ambienceOn': def({ tab: 'audio', default: true, check: bool }),
+  /** the tutorial guide's voiced lines (captions show either way) */
+  'audio.tutorialVoice': def({ tab: 'audio', default: true, check: bool }),
+  /** voice captions: always, or only when a line isn't voiced */
+  'audio.captions': def({ tab: 'audio', default: 'always' as (typeof CAPTION_MODES)[number], check: oneOf(CAPTION_MODES) }),
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),
   /** null: English until chosen (or the profile's language) */
   'language.locale': def<string | null>({ tab: 'language', default: null, check: tagOrNull, param: 'lang' }),

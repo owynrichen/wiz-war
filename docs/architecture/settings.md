@@ -24,7 +24,7 @@ flowchart LR
 - **Definitions**: `SETTINGS` maps each key (`graphics.quality`, `graphics.focus`, `graphics.focusStart|Width|Curve`,
   `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `graphics.shadows|effects|particles|tableProps|fpsCap|resolution|board3d`,
   `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `audio.<bus>` and `audio.<bus>Muted` for the buses
-  master, music, sfx, voice and ambience, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
+  master, music, sfx, voice and ambience, `audio.muteHidden|ambienceOn|tutorialVoice|captions`, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
 - **Saved form**: `localStorage['wizwar.settings'] = {"v": SETTINGS_VERSION, "values": {...}}`. Unknown keys and
@@ -65,7 +65,9 @@ accessibility, language, controls, privacy); only settings the game already uses
 | `graphics.tableProps` | `TableDressing.tsx` artifact piles: `propsBudget()` in `dressingLayout.ts` (none 0, few 24, normal 90, many 144; `?piles=budget:` wins; low quality still caps at 24) |
 | `graphics.board3d` | `viewMode.ts`: off forces the 2D board and disables the 3D toggle (the saved view comes back when turned on) |
 | `graphics.cameraView`, `graphics.lookSensitivity`, `graphics.invertLook` | `Camera3D.tsx`: the view a match starts in (`last` = the saved `wizwar.camera`), the first-person drag look speed and vertical invert |
-| `audio.*` | `audio/audioSettings.ts` → `mixer.ts` (wired in `main.tsx` with `setSettingsSource`) |
+| `audio.<bus>`, `audio.<bus>Muted` | `audio/audioSettings.ts` → `mixer.ts` (wired in `main.tsx` with `setSettingsSource`); each bus row in the menu has a test-sound button (`play` on that bus once `audioReady`) |
+| `audio.muteHidden`, `audio.ambienceOn` | `audio/index.ts` via `audioFlag()`: a hidden tab suspends the engine only when on; ambience off never starts (or stops) the beds, on starts the wanted ones again |
+| `audio.tutorialVoice`, `audio.captions` | `TutorialGame.tsx` `useVoice`: off plays no guide line; `unvoiced` hides the bubble's words while a line is actually voiced (the live region still announces it) |
 | `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`) |
 | `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |
 | `privacy.telemetry`, `privacy.telemetrySample` | `telemetry.ts`, `telemetryCore.ts` (see [observability.md](observability.md#opt-out-and-settings)) |

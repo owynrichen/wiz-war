@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 `packages/client/src/audio/`:
 
@@ -13,7 +13,7 @@ Last reviewed: 2026-12-03
 - `engine.ts` (lazy chunk) — sound loading (fetched and decoded once, cached; Opus `.webm` preferred, AAC `.m4a`
   fallback, chosen with `canPlayType`), SFX sprite sheets (one file plus an offsets JSON), positional board sounds
   (`StereoPannerNode` + gain), voice lines (bus `voice`) that duck music and ambience, streamed music
-  (`HTMLAudioElement` → `MediaElementSource`, looping, crossfaded), suspend/resume on page visibility. A failed load
+  (`HTMLAudioElement` → `MediaElementSource`, looping, crossfaded), suspend/resume on page visibility (unless the Audio setting `audio.muteHidden` is off). A failed load
   logs `warn('wizwar.client.asset.failed')` once with `wizwar.asset.kind = audio` and stays silent.
 - `mixer.ts` — buses master, music, sfx, voice, ambience; gain = volume × not muted; music and ambience pass through a
   duck stage (`DUCK_LEVEL`).

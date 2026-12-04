@@ -43,3 +43,9 @@ export function readAudioSettings(): AudioSettings {
 }
 
 export const onAudioSettings = (fn: () => void) => source.subscribe(fn);
+
+/** A boolean audio setting (`audio.muteHidden`, `audio.ambienceOn`, `audio.tutorialVoice`), or its default. */
+export function audioFlag(key: 'muteHidden' | 'ambienceOn' | 'tutorialVoice', fallback = true): boolean {
+  const v = source.get(`audio.${key}`);
+  return typeof v === 'boolean' ? v : fallback;
+}

@@ -547,7 +547,6 @@
   "settings.graphics.cardArt": "Card art",
   "settings.option.graphics.cardArt.drawn": "Drawn",
   "settings.option.graphics.cardArt.scans": "Original scans",
-  "settings.audio.soon": "Sound is coming soon: these levels are saved for it.",
   "settings.audio.master": "Master volume",
   "settings.audio.music": "Music",
   "settings.audio.sfx": "Sound effects",
@@ -652,5 +651,14 @@
   "settings.option.graphics.cameraView.first": "First person",
   "settings.graphics.cameraShake": "Camera shake and nudges",
   "settings.graphics.lookSensitivity": "First-person look sensitivity",
-  "settings.graphics.invertLook": "Invert first-person look (up and down)"
+  "settings.graphics.invertLook": "Invert first-person look (up and down)",
+  "settings.audio.test": "Test {bus}",
+  "settings.audio.ambienceOn": "Ambience",
+  "settings.audio.ambienceOnNote": "Off: the background sounds of the study and the candle never play or download.",
+  "settings.audio.muteHidden": "Mute when the tab is hidden",
+  "settings.audio.voiceHeading": "Voice",
+  "settings.audio.tutorialVoice": "The tutorial guide speaks",
+  "settings.audio.captions": "Voice captions",
+  "settings.option.audio.captions.always": "Always shown",
+  "settings.option.audio.captions.unvoiced": "Only when a line isn’t voiced"
 }

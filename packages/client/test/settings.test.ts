@@ -1,5 +1,6 @@
 // Settings store (wiz-war-3e3.14.1): defaults, the move from the old keys, URL overrides, resets and saving.
 import { describe, expect, it } from 'vitest';
+import { audioFlag, setSettingsSource } from '../src/audio/audioSettings';
 import { artifactPlacement, PILE_BUDGET, propsBudget } from '../src/dressingLayout';
 import { createSettingsStore, defaults, migrate, overridesFrom, SETTINGS_VERSION, STORAGE_KEY, type Storage } from '../src/settings';
 
@@ -144,5 +145,24 @@ describe('graphics settings (wiz-war-3e3.14.2)', () => {
   it('table props set the artifact pile budget', () => {
     expect([propsBudget('off'), propsBudget('low'), propsBudget('normal'), propsBudget('high')]).toEqual([0, 24, undefined, Math.round(PILE_BUDGET * 1.6)]);
     expect(artifactPlacement({ width: 18, height: 18 } as never, [], 'seed', { budget: 0 })).toHaveLength(0);
+  });
+});
+
+describe('audio settings (wiz-war-3e3.14.3)', () => {
+  it('defaults: quiet when hidden, ambience and the tutorial voice on, captions always', () => {
+    const d = defaults();
+    expect([d['audio.muteHidden'], d['audio.ambienceOn'], d['audio.tutorialVoice'], d['audio.captions']]).toEqual([true, true, true, 'always']);
+    expect(migrate({ v: 1, values: { 'audio.captions': 'never' } })['audio.captions']).toBe('always');
+  });
+
+  it('the mixer reads the flags through its settings source', () => {
+    const s = createSettingsStore(memory());
+    setSettingsSource({ get: (k) => s.get(k as never), subscribe: s.subscribe });
+    expect([audioFlag('muteHidden'), audioFlag('ambienceOn')]).toEqual([true, true]);
+    s.set('audio.ambienceOn', false);
+    s.set('audio.muteHidden', false);
+    expect([audioFlag('muteHidden'), audioFlag('ambienceOn')]).toEqual([false, false]);
+    setSettingsSource(null);
+    expect(audioFlag('tutorialVoice')).toBe(true);
   });
 });
