@@ -1,6 +1,7 @@
 import { DELTA, edgeSquares, manhattan, onBoard, posKey, samePos, step } from '../board.js';
-import { evades, hitWizard, resolvePunch, takeTreasure } from '../engine.js';
+import { evades, hitWizard, resolvePunch, spellEnergy, takeTreasure } from '../engine.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
+import { registerCue } from '../cues.js';
 import {
   canSee,
   createEffect,
@@ -324,6 +325,29 @@ export function lightningEdges(s: GameState, from: Pos, dir: Dir, n: number): st
   return [...new Set(out)];
 }
 
+/** Squares a knockback of `n` in `dir` from `pos` passes through (stops at the first barrier). */
+export function knockbackPath(s: GameState, pos: Pos, dir: Dir, n: number): Pos[] {
+  const out: Pos[] = [];
+  let cur = pos;
+  for (let i = 0; i < n; i++) {
+    const st = step(s.board, cur, dir);
+    if (!st || st.edges.some((k) => s.board.edges[k] && s.board.edges[k].kind !== 'open')) break;
+    cur = st.to;
+    dir = st.dir;
+    out.push(cur);
+  }
+  return out;
+}
+
+const energyOf = (s: GameState, pid: string, a: { energyCardIds?: string[] }) => spellEnergy(s, player(s, pid), a.energyCardIds ?? []);
+
+registerCue('lightning-bolt', (s, pid, origin, a) => lightningPath(s, origin, (a.params as { dir: Dir }).dir, energyOf(s, pid, a)));
+registerCue('waterbolt', (s, pid, _origin, a) => {
+  const t = a.target?.kind === 'wizard' ? s.players.find((p) => p.id === (a.target as { playerId: string }).playerId) : undefined;
+  const pr = a.params as { dir: Dir; damage?: number };
+  return t ? knockbackPath(s, t.pos, pr.dir, energyOf(s, pid, a) - (pr.damage ?? 0)) : [];
+});
+
 /** Border lines crossed by knocking `pos` back `n` squares in `dir` (stops at the first barrier). */
 export function knockbackEdges(s: GameState, pos: Pos, dir: Dir, n: number): string[] {
   const out: string[] = [];
@@ -366,7 +390,12 @@ function lightningPath(s: GameState, from: Pos, dir: Dir, n: number, crossed?: s
 
 register('lightning-bolt', {
   area: true,
-  variants: (ctx) => DIRS.map((d) => vm(ctx.s, { kind: 'none' }, m('attacks.shoot', { dir: dirMsg(d) }), { dir: d })),
+  variants: (ctx) =>
+    DIRS.map((d) => {
+      const path = lightningPath(ctx.s, ctx.origin, d, ctx.energy);
+      const end = path[path.length - 1] ?? ctx.origin;
+      return vm(ctx.s, { kind: 'none' }, m('attacks.shoot', { dir: dirMsg(d), n: path.length, row: end.y + 1, col: end.x + 1, back: path.length === 1 && samePos(end, ctx.origin) ? 'yes' : 'no' }), { dir: d });
+    }),
   resolve: (s, f) => {
     const path = lightningPath(s, f.origin, f.params.dir, f.energy);
     const stunned = new Set<string>();
@@ -507,9 +536,14 @@ register('waterbolt', {
         return d === away;
       });
       for (const d of kb) {
-        out.push(vm(ctx.s, t, m('attacks.water.knock', { name: w.name, n: ctx.energy, dir: dirMsg(d) }), { damage: 0, dir: d }));
+        const to = (n: number) => {
+          const path = knockbackPath(ctx.s, w.pos, d, n);
+          const end = path[path.length - 1] ?? w.pos;
+          return { row: end.y + 1, col: end.x + 1 };
+        };
+        out.push(vm(ctx.s, t, m('attacks.water.knock', { name: w.name, n: ctx.energy, dir: dirMsg(d), ...to(ctx.energy) }), { damage: 0, dir: d }));
         for (let k = 1; k < ctx.energy; k++)
-          out.push(vm(ctx.s, t, m('attacks.water.both', { name: w.name, k, n: ctx.energy - k, dir: dirMsg(d) }), { damage: k, dir: d }));
+          out.push(vm(ctx.s, t, m('attacks.water.both', { name: w.name, k, n: ctx.energy - k, dir: dirMsg(d), ...to(ctx.energy - k) }), { damage: k, dir: d }));
       }
     }
     for (const t of objectTargets(ctx, 'los')) out.push(v(ctx.s, t, undefined, { damage: ctx.energy }));

@@ -1,0 +1,10 @@
+{
+  "seed": "cam",
+  "scenario": {
+    "first": "s0",
+    "players": {
+      "s0": { "pos": { "x": 2, "y": 4 }, "hand": ["elemental-windrider", "elemental-lightning-bolt", "cantrip-zot"], "turnsTaken": 2 },
+      "s1": { "pos": { "x": 8, "y": 8 }, "turnsTaken": 2 }
+    }
+  }
+}

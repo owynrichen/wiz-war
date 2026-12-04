@@ -3,7 +3,8 @@ import { canHoldDoor, checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, 
 import { activePlayer, cardDef, player } from './state.js';
 import { both, card, list, m, type Msg, type Text } from './msg.js';
 import { variantKey, withVisibilityCache } from './targeting.js';
-import type { Action, Dir, GameState, PlayerId } from './types.js';
+import { actionCue } from './cues.js';
+import type { Action, Dir, DirCue, GameState, PlayerId } from './types.js';
 
 export interface LegalAction {
   action: Action;
@@ -14,6 +15,8 @@ export interface LegalAction {
   kind: string;
   /** primary card involved */
   cardId?: string;
+  /** chosen by direction: the squares it leads through, for drawing on the board (wiz-war-3e3.15) */
+  cue?: DirCue;
 }
 
 /** Distinct energy options for boosting: none, each distinct value, and (with Add) the best pair. */
@@ -55,7 +58,12 @@ function act(a: Omit<LegalAction, 'label' | 'msg'> & { label: Text }): LegalActi
 
 /** Legal actions for a player (read-only: does not mutate the state). */
 export function listActions(s: GameState, pid: PlayerId): LegalAction[] {
-  return withVisibilityCache(() => listActionsUncached(s, pid));
+  return withVisibilityCache(() =>
+    listActionsUncached(s, pid).map((a) => {
+      const cue = actionCue(s, pid, a.action);
+      return cue ? { ...a, cue } : a;
+    }),
+  );
 }
 
 function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {

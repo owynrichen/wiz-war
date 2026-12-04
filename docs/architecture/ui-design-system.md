@@ -139,6 +139,34 @@ stateDiagram-v2
   ReadOnly --> Hand: Close / Esc
 ```
 
+### Direction choices on the board
+
+A choice made by direction (wiz-war-3e3.15) never names a compass point: it is drawn on the board, in 2D (`Board.tsx`
+`Cues2D`) and 3D (`Cues3D.tsx`), as the path it leads along, from the piece that moves or shoots to the square where
+it ends. The engine gives every such choice its squares: legal actions carry `cue: { dir, path }` (moves, and cards
+that register a path with `registerCue`: Lightning Bolt's line, Waterbolt's knockback, Windrider's ride) and so do
+the options of a pending choice (a Big Man's shove, Featherweight's float). Their labels name where they end ("Ride
+the wind to row 4, column 7 (3 squares)"). `dirCues.ts` (pure, `test/dirCues.test.ts`) turns these into board cues:
+a pending direction choice, the open menu's actions, or the selected card's.
+
+- **Pointer**: clicking a cue's end square or arrow picks it; hovering a cue, or its button in the HUD, previews it
+  (the others dim). A pending direction choice shows its options as buttons in a HUD panel instead of a modal prompt.
+- **Keys**: the arrow keys (and WASD) pick the cue the way they point on screen: `screenToDir` turns the key by the
+  view's yaw (the 3D camera's, 0 for the 2D board); pressing the same way again steps to the next cue that way (a
+  ride's further stops), and Enter confirms. With no cues they move the wizard, also screen-relative.
+- **Screen readers**: a polite status region lists the choices, then reads the picked one's outcome.
+- e2e: `dir-cues.mjs` (2D and 3D: cues drawn, arrow keys follow the turned camera, Enter and a click cast).
+
+```mermaid
+flowchart LR
+  E[engine: action or option with cue] --> D[dirCues.cuesFor]
+  D --> B2[2D Cues2D]
+  D --> B3[3D Cues3D]
+  K[arrow key] --> S[screenToDir with boardView.yaw] --> D
+  B2 --> P[pick: run the action]
+  B3 --> P
+```
+
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).

@@ -1,3 +1,4 @@
+import { cueEnd, type CueLayer } from './dirCues';
 import { artFor, artUrl, CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useMemo, useState } from 'react';
 
@@ -65,6 +66,8 @@ interface Props {
   moveSquares: Set<string>;
   onTarget: (t: BoardTarget) => void;
   me: string | null;
+  /** direction choices to draw as paths (wiz-war-3e3.15) */
+  cues?: CueLayer;
   /** show only this region (in squares), e.g. a few squares in the Library */
   crop?: { x: number; y: number; w: number; h: number };
   /** an explicit view (the game's pan and zoom, Board2DView); the svg then fills its box */
@@ -128,7 +131,7 @@ const EDGE_PRIORITY = 2;
 
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
 
-export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewBox }: Props) {
+export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewBox, cues }: Props) {
   const { board } = view;
   const passes = useDoorPasses(view);
   const W = board.width * CELL;
@@ -474,8 +477,46 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
             </line>
           );
         })}
+      {cues && cues.cues.length > 0 && <Cues2D layer={cues} />}
       <Fx2D view={view} cell={CELL} targetSquare={(tg) => targetSquare(view, tg)} />
     </svg>
+  );
+}
+
+/** Direction choices: a ghosted path from the piece to where it ends, with the end square and arrowhead to click. */
+function Cues2D({ layer }: { layer: CueLayer }) {
+  const c = (p: Pos) => [p.x * CELL + CELL / 2, p.y * CELL + CELL / 2];
+  // the active cue last, so it draws on top
+  const ordered = [...layer.cues].sort((a, b) => Number(a.key === layer.active) - Number(b.key === layer.active));
+  return (
+    <g className={`cues ${layer.active ? 'has-active' : ''}`} data-testid="cues-2d">
+      <defs>
+        <marker id="cue-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10Z" className="cue-arrowhead" />
+        </marker>
+      </defs>
+      {ordered.map((cue) => {
+        const end = cueEnd(cue);
+        const pts = [cue.from, ...cue.path].map((p) => c(p).join(',')).join(' ');
+        const label = layer.label(cue);
+        const on = cue.key === layer.active;
+        const handlers = {
+          onClick: (e: { stopPropagation: () => void }) => (e.stopPropagation(), layer.pick(cue)),
+          onPointerEnter: () => layer.hover(cue.key),
+          onPointerLeave: () => layer.hover(null),
+        };
+        return (
+          <g key={cue.key} className={`cue ${on ? 'on' : ''}`} data-cue={cue.key} data-dir={cue.dir} role="button" aria-label={label} {...handlers}>
+            <title>{label}</title>
+            {cue.path.slice(0, -1).map((p) => (
+              <rect key={`${p.x},${p.y}`} x={p.x * CELL + 8} y={p.y * CELL + 8} width={CELL - 16} height={CELL - 16} rx={8} className="cue-step" />
+            ))}
+            <polyline points={pts} className="cue-path" markerEnd="url(#cue-arrow)" />
+            <rect x={end.x * CELL + 4} y={end.y * CELL + 4} width={CELL - 8} height={CELL - 8} rx={8} className="cue-end" />
+          </g>
+        );
+      })}
+    </g>
   );
 }
 

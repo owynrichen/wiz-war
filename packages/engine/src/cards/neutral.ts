@@ -1,6 +1,7 @@
 import { DELTA, edgeKeyOf, isAdjacentSquare, manhattan, onBoard, posKey, samePos, sectorToBoard, SECTOR_SIZE, step } from '../board.js';
 import { adjustSpeed, drawCards, registerChoice, resolvePunch, takeTreasure, treasureGlued, objectGlued } from '../engine.js';
 import { implKey, register, type CastCtx, type Variant } from '../registry.js';
+import { registerCue } from '../cues.js';
 import { rollDie, shuffle } from '../rng.js';
 import {
   canCreateAt,
@@ -488,12 +489,19 @@ function windriderStops(s: GameState, from: Pos, dir: Dir, pid: PlayerId): Pos[]
   return out;
 }
 
+registerCue('windrider', (s, pid, origin, a) => {
+  const stops = windriderStops(s, origin, (a.params as { dir: Dir }).dir, pid);
+  const dest = a.target?.kind === 'square' ? a.target.pos : null;
+  const i = dest ? stops.findIndex((p) => samePos(p, dest)) : -1;
+  return i >= 0 ? stops.slice(0, i + 1) : stops;
+});
+
 register('windrider', {
   variants: (ctx) => {
     const out: Variant[] = [];
     for (const d of DIRS)
       windriderStops(ctx.s, ctx.origin, d, ctx.casterId).forEach((p, i) =>
-        out.push(v(ctx.s, { kind: 'square', pos: p }, m('neutral.windrider', { dir: d, n: i + 1 }), { dir: d })),
+        out.push(v(ctx.s, { kind: 'square', pos: p }, m('neutral.windrider', { dir: d, n: i + 1, row: p.y + 1, col: p.x + 1 }), { dir: d })),
       );
     return out;
   },

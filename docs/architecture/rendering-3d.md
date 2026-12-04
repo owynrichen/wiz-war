@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -122,6 +122,11 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   calls the audio facade's `setTimeScale` so sound slows too, re-sends the moment's events via `onReplayFx`, then
   returns. The camera itself runs on real time. Sequence: [sequences.md](sequences.md#instant-replay-with-slow-motion-and-audio-time-scale).
 - **Audio listener**: the camera's world matrix is passed to `setListener` whenever it moves, for positional sound.
+- **Direction cues** (`Cues3D.tsx`, wiz-war-3e3.15): a choice made by direction is drawn on the table as a ghosted
+  path from the piece, an arrowhead and the end square to click (the same click-versus-drag rule). `YawTracker`
+  writes the camera's yaw on the table into `dirCues.boardView` every frame, so the arrow keys pick the way they point
+  on screen (`screenToDir`, to the nearest quarter turn); it resets to 0 when the 3D board goes (the 2D board is
+  always seen top up). See [ui-design-system.md](ui-design-system.md#direction-choices-on-the-board).
 - `?debug3d` exposes the camera for `e2e/camera.mjs` (smoothness, framing at three sizes, first person, replay).
 
 ## Focus and the table

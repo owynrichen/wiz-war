@@ -2,13 +2,13 @@
 import { CARD_DEFS, type Action, type GameView, type LegalAction, type Pos } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { cardName, t } from './i18n';
+import { boardView, cueEnd, cuesFor, dirChoiceOf, nextCue, SCREEN_KEYS, screenToDir, type BoardCue } from './dirCues';
 import {
   pieceSquare,
   candidateActions,
   energyOptions,
   filterByEnergy,
   highlightsFor,
-  KEY_DIRS,
   matchesForTarget,
   moveSquaresFor,
   splitByOrigin,
@@ -34,11 +34,16 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   const [menu, setMenu] = useState<LegalAction[] | null>(null);
   const [discardSel, setDiscardSel] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
+  // the direction cue chosen with the arrow keys, and the one under the pointer (wiz-war-3e3.15)
+  const [cueFocus, setCueFocus] = useState<string | null>(null);
+  const [cueHover, setCueHover] = useState<string | null>(null);
 
   // reset transient selections whenever a new state arrives
   useEffect(() => {
     setMenu(null);
     setPicked([]);
+    setCueFocus(null);
+    setCueHover(null);
     if (selected && !actions.some((a) => a.cardId === selected)) setSelected(null);
     setDiscardSel((d) => d.filter((c) => mine?.hand?.includes(c)));
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -61,6 +66,9 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     [actions, selected, myTurn, mine, view.board],
   );
 
+  const dirChoice = dirChoiceOf(view, me);
+  const cues = useMemo<BoardCue[]>(() => cuesFor(view, me, menu ?? (selected ? filtered : [])), [view, me, menu, selected, filtered]);
+
   const run = (a: Action) => {
     act(a);
     setMenu(null);
@@ -74,6 +82,13 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     const under = pieceSquare(clicked, view);
     const onSquare = under ? ({ kind: 'square', pos: under } as const) : null;
     const behind = ground && clicked.kind !== 'square' ? ({ kind: 'square', pos: ground } as const) : null;
+    // a click on where a direction cue ends picks it (when only one ends there)
+    for (const sq of [clicked.kind === 'square' ? clicked.pos : null, behind?.pos, under]) {
+      const ends = sq ? cues.filter((c) => cueEnd(c).x === sq.x && cueEnd(c).y === sq.y) : [];
+      if (ends.length === 1) return run(ends[0].action);
+      if (ends.length > 1 && !dirChoice) break;
+    }
+    if (dirChoice) return;
     if (squareChoice) {
       const t = clicked.kind === 'square' ? clicked : behind && squareChoice.options.some((o) => o.id === `${behind.pos.x},${behind.pos.y}`) ? behind : onSquare;
       if (!t) return;
@@ -106,12 +121,32 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     setAstralMode(false);
   };
 
-  // keyboard: arrows/WASD move, Escape cancels
+  // keyboard: arrows/WASD move (or pick a direction cue) the way they point on screen, Enter confirms a cue,
+  // Escape cancels
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      // Shift + arrows / WASD pan the 3D camera
-      const d = e.shiftKey || e.ctrlKey || e.metaKey || e.altKey ? undefined : KEY_DIRS[e.key];
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))) return;
+      // Shift + arrows / WASD pan the camera
+      const k = e.shiftKey || e.ctrlKey || e.metaKey || e.altKey ? undefined : SCREEN_KEYS[e.key];
+      const d = k && screenToDir(k, boardView.yaw);
+      if (d && cues.length) {
+        const c = nextCue(cues, d, cueFocus);
+        if (c) {
+          e.preventDefault();
+          setCueFocus(c.key);
+          setCueHover(null);
+        }
+        return;
+      }
+      if (e.key === 'Enter' && cueFocus && !el?.closest?.('button, a, summary, select')) {
+        const c = cues.find((x) => x.key === cueFocus);
+        if (c) {
+          e.preventDefault();
+          run(c.action);
+          return;
+        }
+      }
       if (d && actions.some((a) => a.action.type === 'move' && a.action.dir === d)) {
         e.preventDefault();
         act({ type: 'move', dir: d });
@@ -119,11 +154,15 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
       if (e.key === 'Escape') {
         setSelected(null);
         setMenu(null);
+        setCueFocus(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actions, act]);
+  }, [actions, act, cues, cueFocus]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // e2e tests read which cue the keys picked
+  (window as unknown as { __wizwarActiveCue?: () => BoardCue | undefined }).__wizwarActiveCue = () => cues.find((c) => c.key === cueFocus);
 
   return {
     mine,
@@ -132,6 +171,13 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     myTurn,
     active,
     squareChoice,
+    dirChoice,
+    /** direction choices drawn on the board, the one picked with the keys, and the one under the pointer */
+    cues,
+    cueFocus,
+    setCueFocus,
+    cueHover,
+    setCueHover,
     selected,
     selectCard,
     setSelected,

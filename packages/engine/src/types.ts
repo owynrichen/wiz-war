@@ -2,6 +2,12 @@ import type { Msg } from './msg.js';
 export type PlayerId = string;
 import type { WizardLook } from './look.js';
 export type Dir = 'N' | 'E' | 'S' | 'W';
+
+/** A choice made by direction, as the squares it leads through (the last is where it ends), for drawing on the board. */
+export interface DirCue {
+  dir: Dir;
+  path: Pos[];
+}
 export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
 
 export interface Pos {
@@ -208,7 +214,8 @@ export type Decision =
       playerId: PlayerId;
       prompt: string;
       promptMsg?: Msg;
-      options: { id: string; label: string; msg?: Msg }[];
+      /** `cue`: a choice of direction, drawn on the board as the path it leads along (wiz-war-3e3.15) */
+      options: { id: string; label: string; msg?: Msg; cue?: DirCue }[];
       /** number of options to pick (default 1); `min` allows fewer */
       pick?: number;
       min?: number;

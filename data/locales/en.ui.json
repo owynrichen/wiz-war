@@ -116,6 +116,8 @@
   "game.phase.over": "Game over",
   "game.phase.timePasses": "Time passes",
   "game.timeToChoose": "Time to choose",
+  "cues.hint": "Click a highlighted path on the board, or use the arrow keys to pick the way they point on screen and Enter to confirm.",
+  "cues.available": "{n, plural, one {One way to go} other {# ways to go}}: {list}. Use the arrow keys to pick one and Enter to confirm.",
   "game.clickSquares": "Click highlighted squares on the board.",
   "game.clickSquaresN": "Click highlighted squares on the board ({n}/{pick} chosen).",
   "game.chosen": "Chosen: {list}",

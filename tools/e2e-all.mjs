@@ -21,6 +21,8 @@ const SUITES = {
   clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // the selected card's actions at every size: visible, never covered, and the default proceeds (same fixed start)
   cardActions: { script: 'card-actions', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
+  // direction choices as cues on the board, 2D and 3D: arrow keys follow the screen, clicks and Enter cast (wiz-war-3e3.15)
+  dirCues: { script: 'dir-cues', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dir-scenario.json', import.meta.url), 'utf8') } },
   // a counter-spell prompt at every size: the opponent attacks first and you hold counters
   counterPrompt: { script: 'card-actions', env: { MODE: 'counter' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/counter-scenario.json', import.meta.url), 'utf8') } },
   // the whole game in the test languages (pseudo, pseudo-rtl): no English left, nothing clipped, RTL mirrored

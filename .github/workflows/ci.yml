@@ -199,6 +199,12 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/api/health && break; sleep 2; done
           BASE=http://localhost:3001 node packages/client/e2e/card-actions.mjs
 
+      - name: Direction choices as board cues, 2D and 3D (own fixed-start server)
+        run: |
+          PORT=3002 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 E2E_SCENARIO="$(cat packages/client/e2e/dir-scenario.json)" npm start > server-cues.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3002/api/health && break; sleep 2; done
+          BASE=http://localhost:3002 node packages/client/e2e/dir-cues.mjs
+
       - name: Browser telemetry reaches the relay and joins the server's traces (own server and fake collector)
         run: node packages/client/e2e/telemetry.mjs
 

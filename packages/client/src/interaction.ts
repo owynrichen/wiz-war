@@ -137,8 +137,6 @@ export function untargeted(actions: LegalAction[]): LegalAction[] {
   });
 }
 
-export const KEY_DIRS: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W', w: 'N', d: 'E', s: 'S', a: 'W' };
-
 /** One counter card/item in a respond prompt, with its distinct targets/variants (wiz-war-3e3.12). */
 export interface CounterGroup {
   cardId: string;

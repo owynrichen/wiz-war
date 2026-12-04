@@ -15,6 +15,7 @@ import {
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
+import { stepCue } from './cues.js';
 import { BASE_SPEED, cardDef, cardName, HAND_LIMIT, log, MAX_LIFE, newId, player } from './state.js';
 import type { BoardObject, Dir, Edge, Effect, Frame, GameState, PlayerId, PlayerState, Pos, Target } from './types.js';
 
@@ -274,7 +275,7 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
           playerId: o.id,
           prompt: english(m('prompt.bigManShove', { name: p.name })),
           promptMsg: m('prompt.bigManShove', { name: p.name }),
-          options: ways.map((d) => ({ id: d, label: english(m('option.go', { dir: d })), msg: m('option.go', { dir: d }) })),
+          options: ways.map((d) => dirOption(s, o.pos, d, 'option.go')),
           handler: 'pushed',
           data: {},
         });
@@ -528,6 +529,14 @@ export function closeAbandonedDoors(s: GameState) {
   }
 }
 
+/** A one-square choice of direction, labelled by where it lands rather than by compass (wiz-war-3e3.15). */
+function dirOption(s: GameState, from: Pos, d: Dir, key: 'option.go' | 'option.float') {
+  const cue = stepCue(s, from, d);
+  const to = cue.path[0] ?? from;
+  const msg = m(key, { dir: d, row: to.y + 1, col: to.x + 1 });
+  return { id: d, label: english(msg), msg, cue };
+}
+
 export const DIR_WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 
 /**
@@ -547,7 +556,7 @@ export function featherMove(s: GameState, pid: PlayerId, remaining: number, last
         playerId: pid,
         prompt: english(m('prompt.featherweight', { n: remaining })),
         promptMsg: m('prompt.featherweight', { n: remaining }),
-        options: open.map((d) => ({ id: d, label: english(m('option.float', { dir: d })), msg: m('option.float', { dir: d }) })),
+        options: open.map((d) => dirOption(s, p.pos, d, 'option.float')),
         handler: 'featherweight',
         data: { remaining, info },
       });

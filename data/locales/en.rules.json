@@ -26,7 +26,7 @@
   "rules.turn.p5": "No wizard may attack on their very first turn.",
 
   "rules.movement.title": "Movement",
-  "rules.movement.p1": "Your speed is 3 squares a turn, moving north, east, south or west one square at a time. Some items and forms change your speed.",
+  "rules.movement.p1": "Your speed is 3 squares a turn, moving one square at a time to a neighbouring square (not diagonally). Some items and forms change your speed.",
   "rules.movement.p2": "Boosting: once per turn during Move & Cast, you may discard a card with an energy value to gain that many extra squares of movement.",
   "rules.movement.p3": "Other wizards do not block you, but stone blocks do. Leaving the board's edge wraps around to the far side where the maze allows it.",
   "rules.movement.p4": "A stunned wizard may either move or attack on that turn, not both.",

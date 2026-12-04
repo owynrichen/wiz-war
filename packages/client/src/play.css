@@ -1268,3 +1268,45 @@ span.card {
     bottom: 50%;
   }
 }
+
+/* direction choices drawn on the board (wiz-war-3e3.15): a ghosted path, the end square to click, an arrowhead */
+.cue {
+  cursor: pointer;
+}
+.cue-path {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 9;
+  opacity: 0.7;
+}
+.cue-arrowhead {
+  fill: var(--accent-2);
+}
+.cue-step {
+  fill: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  stroke: none;
+}
+.cue-end {
+  fill: color-mix(in srgb, var(--accent-2) 22%, transparent);
+  stroke: var(--accent-2);
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+}
+.cues.has-active .cue:not(.on) {
+  opacity: 0.45;
+}
+.cue.on .cue-path {
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.cue.on .cue-step {
+  fill: color-mix(in srgb, var(--accent-2) 30%, transparent);
+}
+.cue.on .cue-end {
+  fill: color-mix(in srgb, var(--accent-2) 45%, transparent);
+  stroke: var(--ui-focus-halo);
+  stroke-dasharray: none;
+}

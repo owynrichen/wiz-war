@@ -14,6 +14,8 @@ import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
 import { cardDrag } from './cardDrag';
 import { gesture } from './pointerGesture';
+import { Cues3D, YawTracker } from './Cues3D';
+import type { CueLayer } from './dirCues';
 import { Model, modelUrl, preloadModels } from './Model3D';
 import { FrameStats, qualityDowngraded, webglContextLost, webglFailed } from './FrameStats';
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
@@ -50,6 +52,8 @@ interface Props {
   /** `ground`: for a click on a piece, the square under the pointer behind it */
   onTarget: (t: BoardTarget, ground?: Pos) => void;
   me: string | null;
+  /** direction choices to draw as paths (wiz-war-3e3.15) */
+  cues?: CueLayer;
 }
 
 const HL = '#f3c96b';
@@ -1480,7 +1484,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   );
   const cam = useCamera({ view, me, livePos: (pid) => livePos.get(pid), slots: (pid) => playAreaSlotsFor(view, pid), highlights, onTargetSelf: () => me && onTarget({ kind: 'wizard', playerId: me }) });
   // ?debug3d: what a click can do right now (e2e/camera.mjs clicks only legal squares and targets)
-  if (debug3d) (window as unknown as { __wizwar3dBoard: unknown }).__wizwar3dBoard = { moveSquares: [...props.moveSquares], highlights: [...highlights] };
+  if (debug3d) (window as unknown as { __wizwar3dBoard: unknown }).__wizwar3dBoard = { moveSquares: [...props.moveSquares], highlights: [...highlights], cues: props.cues?.cues.map((c) => ({ key: c.key, dir: c.dir, end: c.path[c.path.length - 1] })) ?? [] };
   const posOf = (pid: string) => {
     const v = wizardAt(view, pid);
     return v ? new THREE.Vector3(v[0], 0, v[2]) : null;
@@ -1598,6 +1602,8 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         </NearFade>
         <Portals view={view} />
         <Squares {...props} onTarget={onTarget} />
+        <YawTracker />
+        {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
         <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
         <Treasures view={view} highlights={highlights} onTarget={onTarget} />
         <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />

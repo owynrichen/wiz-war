@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties, type 
 import type { Api, St } from './App';
 import { Board, colorHex } from './Board';
 import { useGameInteraction } from './useGameInteraction';
+import { cueForAction, type CueLayer } from './dirCues';
 import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
@@ -143,6 +144,8 @@ export function Game({
     myTurn,
     active,
     squareChoice,
+    dirChoice,
+    cues,
     selected,
     setSelected,
     energyKeys,
@@ -161,6 +164,14 @@ export function Game({
     nonTargeted,
   } = ix;
   const { hasAstral, hasDirect, useAstral, setMode: setAstralMode } = ix.astral;
+  // direction choices drawn on the board (wiz-war-3e3.15)
+  const cueActive = ix.cueHover ?? ix.cueFocus;
+  const cueLayer: CueLayer = { cues, active: cueActive, label: (c) => engineText(c.text), hover: ix.setCueHover, pick: (c) => run(c.action) };
+  const previewCue = (a: Action) => {
+    const c = cueForAction(cues, a);
+    return c ? { onMouseEnter: () => ix.setCueHover(c.key), onMouseLeave: () => ix.setCueHover(null), onFocus: () => ix.setCueHover(c.key), onBlur: () => ix.setCueHover(null) } : {};
+  };
+  const focusedCue = cues.find((c) => c.key === ix.cueFocus);
   const drag = useCardDrag(ix.selectCard);
   useEffect(() => setTargeting(false), [selected]);
   useEffect(() => {
@@ -182,11 +193,11 @@ export function Game({
       <section className="board-wrap">
         {use3D ? (
           <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
-            <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} />
+            <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} cues={cueLayer} />
           </Suspense>
         ) : (
           <Board2DView view={view} me={me} myTurn={myTurn} highlights={highlights} controlsSlot={camSlot}>
-            {(viewBox) => <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} viewBox={viewBox} />}
+            {(viewBox) => <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} viewBox={viewBox} cues={cueLayer} />}
           </Board2DView>
         )}
       </section>
@@ -218,6 +229,24 @@ export function Game({
             )}
           </div>
         )}
+        {/* a choice of direction: the paths are drawn on the board; the same choices as buttons for any input */}
+        {dirChoice && (
+          <div className="menu panel square-choice dir-choice" role="dialog" aria-labelledby="dir-choice-title">
+            <strong id="dir-choice-title">{engineText({ prompt: dirChoice.prompt, msg: dirChoice.promptMsg })}</strong>
+            <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label={t('game.timeToChoose')} />
+            <p className="small muted">{t('cues.hint')}</p>
+            {cues.map((c) => (
+              <button key={c.key} className={`menu-item ${c.key === cueActive ? 'on' : ''}`} onClick={() => run(c.action)} {...previewCue(c.action)}>
+                {engineText(c.text)}
+              </button>
+            ))}
+          </div>
+        )}
+        {cues.length > 0 && (
+          <div className="sr-only" role="status" aria-live="polite" data-testid="cue-announce">
+            {focusedCue ? engineText(focusedCue.text) : t('cues.available', { n: cues.length, list: formatList(cues.map((c) => engineText(c.text)), 'disjunction') })}
+          </div>
+        )}
         {menu && (
           <div className="menu panel" role="menu">
             <div className="row spread">
@@ -227,7 +256,7 @@ export function Game({
               </button>
             </div>
             {menu.map((a, i) => (
-              <button key={i} className="menu-item" onClick={() => run(a.action)}>
+              <button key={i} className="menu-item" onClick={() => run(a.action)} {...previewCue(a.action)}>
                 {engineText(a)}
               </button>
             ))}
@@ -325,7 +354,7 @@ export function Game({
             </div>
             <div className="options" role="group" aria-label={t('game.cardOptions')}>
               {nonTargeted.map((a, i) => (
-                <button key={i} className="menu-item" onClick={() => run(a.action)}>
+                <button key={i} className="menu-item" onClick={() => run(a.action)} {...previewCue(a.action)}>
                   {engineText(a)}
                 </button>
               ))}
@@ -480,7 +509,7 @@ export function Game({
             </Button>
           )}
           {(highlights.size > 0 ? nonTargeted : filtered).map((a, i) => (
-            <Button key={i} size={highlights.size === 0 && i === 0 ? 'md' : 'sm'} data-primary={highlights.size === 0 && i === 0 ? '' : undefined} className="card-action" onClick={() => run(a.action)}>
+            <Button key={i} size={highlights.size === 0 && i === 0 ? 'md' : 'sm'} data-primary={highlights.size === 0 && i === 0 ? '' : undefined} className="card-action" onClick={() => run(a.action)} {...previewCue(a.action)}>
               {engineText(a)}
             </Button>
           ))}
@@ -564,7 +593,7 @@ export function Game({
         )}
       </footer>
 
-      {myDecision && !squareChoice && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
+      {myDecision && !squareChoice && !dirChoice && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
 
       {winner && (
         <div className="overlay">

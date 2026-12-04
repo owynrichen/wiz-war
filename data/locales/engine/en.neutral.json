@@ -56,7 +56,7 @@
   "neutral.extraArms": "{name} grows extra arms!",
   "neutral.disease": "{name} becomes a plague carrier!",
   "neutral.madDash": "{name} makes a mad dash!",
-  "neutral.windrider": "Ride the wind {dir, select, N {north} E {east} S {south} other {west}} {n} square(s)",
+  "neutral.windrider": "Ride the wind to row {row}, column {col} ({n, plural, one {# square} other {# squares}})",
   "neutral.ridesWind": "{name} rides the wind.",
   "neutral.teleportTo": "Teleport to {pos}",
   "neutral.teleports": "{name} teleports.",

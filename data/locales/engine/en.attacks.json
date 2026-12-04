@@ -24,15 +24,15 @@
   "attacks.takeItem": "{name}: take {card}",
   "attacks.yoink": "{name} yoinks {card} from {from}.",
   "attacks.storm": "A psychic storm howls!",
-  "attacks.shoot": "Shoot {dir}",
+  "attacks.shoot": "{back, select, yes {Shoot into the wall beside you (it bounces back to your square)} other {Shoot along the path to row {row}, column {col}}}",
   "attacks.lightningStun": "{name} is stunned by the lightning.",
   "attacks.push": "Push {name} to {pos}",
   "attacks.forced": "{name} is forced to move.",
   "attacks.swap": "{name} swaps places with {with}.",
   "attacks.douse": "Douse yourself",
   "attacks.water.damage": "{name}: {n} damage",
-  "attacks.water.knock": "{name}: knock back {n} {dir}",
-  "attacks.water.both": "{name}: {k} damage, knock back {n} {dir}",
+  "attacks.water.knock": "{name}: knock back {n, plural, one {# square} other {# squares}}, to row {row}, column {col}",
+  "attacks.water.both": "{name}: {k} damage, knock back {n, plural, one {# square} other {# squares}}, to row {row}, column {col}",
   "attacks.knockedBack": "{name} is knocked back.",
   "attacks.heave": "{name} heaves a treasure!"
 }

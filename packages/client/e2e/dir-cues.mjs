@@ -1,0 +1,147 @@
+// Direction choices are cues on the board (wiz-war-3e3.15), in 2D and 3D: a selected Windrider or Lightning Bolt
+// draws its paths from the wizard, the arrow keys pick the path the way they point on screen (also after turning the
+// 3D camera), the announcement names the outcome and never a compass point, Enter or a click on a path casts it.
+// Needs a server started with E2E_SCENARIO=<dir-scenario.json> (tools/e2e-all.mjs does this).
+// Usage: BASE=http://localhost:3200 [OUT=dir] node e2e/dir-cues.mjs
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const out = process.env.OUT;
+const gl = process.env.E2E_GL ?? (process.platform === 'darwin' ? '--use-angle=metal' : '--use-gl=swiftshader');
+const browser = await chromium.launch({ args: [gl, '--enable-webgl', '--ignore-gpu-blocklist'] });
+const errors = [];
+const results = [];
+const COMPASS = /\b(north|east|south|west)\b/i;
+const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+const DIRS = ['N', 'E', 'S', 'W'];
+/** The board direction an arrow key points to on screen for a view yaw (src/dirCues.ts screenToDir). */
+const expected = (key, yaw) => DIRS[(((KEYS[key] + Math.round(yaw / (Math.PI / 2))) % 4) + 4) % 4];
+
+async function start(view) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  page.on('pageerror', (e) => errors.push(`${view}: ${e.message}`));
+  await page.goto(`${base}/?view=${view}${view === '3d' ? '&debug3d&quality=low' : ''}`);
+  await page.getByRole('button', { name: 'Create match' }).click({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Start match' }).click({ timeout: 20000 });
+  await page.locator('.action-bar .end-turn').waitFor({ timeout: 60000 });
+  return page;
+}
+
+/** Select a hand card by name and fold its inspect panel into targeting, leaving focus on the page. */
+async function select(page, name) {
+  await page.locator('.hand .card.usable', { hasText: name }).first().click({ timeout: 10000 });
+  const target = page.locator('.card-inspect .card-target');
+  if (await target.isVisible({ timeout: 3000 }).catch(() => false)) await target.click();
+  await page.evaluate(() => document.activeElement?.blur());
+}
+
+const announce = (page) => page.locator('[data-testid=cue-announce]').textContent({ timeout: 5000 });
+
+/** Press the arrow keys in turn until one points (on screen) at a way with a cue; checks the cue picked matches. */
+async function arrowPick(page, cueDirs, yaw, label) {
+  for (const key of Object.keys(KEYS)) {
+    const want = expected(key, yaw);
+    if (!cueDirs.includes(want)) continue;
+    await page.keyboard.press(key);
+    const got = await page.evaluate(() => window.__wizwarActiveCue?.());
+    if (got?.dir !== want) errors.push(`${label}: ${key} at yaw ${yaw.toFixed(2)} picked ${got?.dir} (expected ${want})`);
+    const text = await announce(page);
+    if (COMPASS.test(text)) errors.push(`${label}: the announcement names a compass point: ${text}`);
+    if (!/row \d+, column \d+/.test(text)) errors.push(`${label}: the announcement does not say where it ends: ${text}`);
+    return { key, dir: want, text };
+  }
+  errors.push(`${label}: no arrow key points at a cue (${cueDirs.join('')})`);
+  return null;
+}
+
+for (const view of ['2d', '3d']) {
+  const page = await start(view);
+  const r = { view };
+  try {
+    // ---- Windrider: cues, arrow keys, Enter casts
+    await select(page, 'Windrider');
+    const cues = () =>
+      view === '2d'
+        ? page.$$eval('[data-testid=cues-2d] .cue', (els) => els.map((e) => ({ key: e.dataset.cue, dir: e.dataset.dir, label: e.getAttribute('aria-label') })))
+        : page.evaluate(() => window.__wizwar3dBoard.cues);
+    await page.waitForFunction((v) => (v === '2d' ? document.querySelectorAll('[data-testid=cues-2d] .cue').length : window.__wizwar3dBoard?.cues?.length) > 0, view, { timeout: 10000 });
+    const list = await cues();
+    r.cues = list.length;
+    for (const c of list) if (c.label && COMPASS.test(c.label)) errors.push(`${view}: a cue names a compass point: ${c.label}`);
+    if (view === '3d') {
+      // turn the camera a quarter (Q turns it 15° a press), then the arrow keys follow the screen
+      for (let i = 0; i < 6; i++) await page.keyboard.press('q');
+      await page.waitForTimeout(300);
+    }
+    const yaw = await page.evaluate(() => window.__wizwarBoardView.yaw);
+    r.yaw = +yaw.toFixed(2);
+    if (view === '3d' && Math.abs(yaw) < 0.5) errors.push(`3d: the camera did not turn (yaw ${yaw})`);
+    if (out) await page.screenshot({ path: `${out}/${view}-windrider.png` });
+    const picked = await arrowPick(page, [...new Set(list.map((c) => c.dir))], yaw, view);
+    r.picked = picked;
+    if (out) await page.screenshot({ path: `${out}/${view}-windrider-picked.png` });
+    await page.keyboard.press('Enter');
+    await page.locator('.hand .card', { hasText: 'Windrider' }).waitFor({ state: 'detached', timeout: 15000 }).catch(() => errors.push(`${view}: Enter did not cast Windrider`));
+    // ---- Lightning Bolt: clicking a cue casts it
+    await page.locator('.prompt').getByRole('button', { name: /^Pass/ }).click({ timeout: 3000 }).catch(() => {});
+    await select(page, 'Lightning Bolt');
+    await page.waitForFunction((v) => (v === '2d' ? document.querySelectorAll('[data-testid=cues-2d] .cue').length : window.__wizwar3dBoard?.cues?.length) >= 4, view, { timeout: 10000 });
+    if (view === '2d') {
+      // a cue whose end is in view (the card's panel may cover part of the board)
+      const spot = await page.$$eval('[data-testid=cues-2d] .cue', (els) => {
+        for (const g of els) {
+          const r = g.querySelector('.cue-end').getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          if (document.elementFromPoint(x, y)?.closest('.cue') === g) return { x, y };
+        }
+        return null;
+      });
+      if (spot) {
+        await page.mouse.move(spot.x, spot.y);
+        if (!(await page.locator('[data-testid=cues-2d] .cue.on').count())) errors.push('2d: hovering a cue does not preview it');
+        if (out) await page.screenshot({ path: `${out}/2d-bolt-hover.png` });
+        await page.mouse.click(spot.x, spot.y);
+      } else {
+        // the card's actions panel covers the wizard at this size: hovering its button previews the path instead
+        await page.locator('.card-inspect .card-action').first().hover();
+        if (!(await page.locator('[data-testid=cues-2d] .cue.on').count())) errors.push('2d: hovering an action does not preview its path');
+        if (out) await page.screenshot({ path: `${out}/2d-bolt-hover.png` });
+        await page.locator('[data-testid=cues-2d] .cue .cue-end').first().dispatchEvent('click');
+      }
+    } else {
+      // click where a cue ends, projected to the screen (a cue that ends on the caster is skipped)
+      const spot = await page.evaluate(() => {
+        const { camera, cam } = window.__wizwar3d;
+        camera.updateMatrixWorld();
+        const me = cam.wizard(cam.firstPerson().id);
+        const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+        for (const q of window.__wizwar3dBoard.cues) {
+          if (me && Math.floor(me[0]) === q.end.x && Math.floor(me[2]) === q.end.y) continue;
+          const v = new camera.position.constructor(q.end.x + 0.5, 0.03, q.end.y + 0.5).project(camera);
+          const x = c.left + ((v.x + 1) / 2) * c.width;
+          const y = c.top + ((1 - v.y) / 2) * c.height;
+          if (Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && document.elementFromPoint(x, y)?.tagName === 'CANVAS') return { x, y, key: q.key };
+        }
+        return null;
+      });
+      if (!spot) errors.push('3d: no Lightning Bolt cue on screen to click');
+      else {
+        await page.mouse.move(spot.x, spot.y);
+        await page.waitForTimeout(200);
+        if (out) await page.screenshot({ path: `${out}/3d-bolt-hover.png` });
+        await page.mouse.click(spot.x, spot.y);
+      }
+    }
+    await page.locator('.hand .card', { hasText: 'Lightning Bolt' }).waitFor({ state: 'detached', timeout: 15000 }).catch(() => errors.push(`${view}: clicking a cue did not cast Lightning Bolt`));
+    r.done = true;
+  } catch (e) {
+    errors.push(`${view}: ${e.message.split('\n')[0]}`);
+    if (out) await page.screenshot({ path: `${out}/fail-${view}.png` }).catch(() => {});
+  }
+  results.push(r);
+  await page.close();
+}
+console.log(JSON.stringify({ results, errors }));
+await browser.close();
+process.exit(errors.length ? 1 : 0);
