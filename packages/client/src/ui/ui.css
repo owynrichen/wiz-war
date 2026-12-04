@@ -34,6 +34,7 @@
 }
 .ui-title-img {
   display: block;
+  inline-size: min(480px, 100%);
   max-inline-size: 100%;
   block-size: auto;
   margin-inline: auto;

@@ -4616,10 +4616,11 @@
     {
       "id": "title",
       "kind": "ui",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/ui/title.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "aad3ac2bcc"
     },
     {
       "id": "placeholder-sfx",

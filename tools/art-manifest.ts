@@ -110,7 +110,11 @@ for (const key of Object.keys(illustrations)) add({ id: illustrationSlug(key), k
 // layer (wiz-war-830.7.5.9): until ui:title has an image the client shows the name in the display face.
 export const UI = ['frame', 'frame-glass', 'frame-top', 'btn', 'tab', 'tab-glass', 'portrait-ring', 'corner', 'clasp', 'gem-pull', 'btn-cap', 'bg-menu', 'bg-game', 'scene'];
 for (const u of UI) add({ id: u, kind: 'ui', image: `assets/ui/${u}.webp`, source: 'original', status: 'in-review', approval: null });
-add({ id: 'title', kind: 'ui', image: existsSync(join(REPO_ROOT, 'assets/ui/title.webp')) ? 'assets/ui/title.webp' : null, source: 'procedural', status: 'placeholder', approval: null });
+// The painted title (specs/007-ui-redesign/title): one 2x WebP, 960 px wide, shown at up to 480 CSS px.
+if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
+  const t = keep.get('ui:title');
+  fresh.push(t?.image ? t : { id: 'title', kind: 'ui', image: 'assets/ui/title.webp', source: 'original', status: 'in-review', approval: null });
+} else add({ id: 'title', kind: 'ui', image: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // audio (wiz-war-nzy.1): one entry per sprite sheet and music track in data/audio/sounds.json; the file is the
 // preferred (Opus) one when present. Placeholders are generated tones (tools/make-audio-placeholder.mjs).
