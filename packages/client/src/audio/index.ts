@@ -2,11 +2,11 @@
 // The AudioContext is created inside the first user gesture (autoplay policy) and the engine (./engine.ts) is
 // imported then. Calls before that are dropped, except the wanted music track, which starts once unlocked.
 import { useMemo } from 'react';
-import type { AudioEngine, MusicOptions, PlayOptions } from './engine';
+import type { AudioEngine, MusicOptions, PlayOptions, SpokenLine } from './engine';
 import type { Listener } from './spatial';
 import type { Bus } from './audioSettings';
 
-export type { MusicOptions, PlayOptions };
+export type { MusicOptions, PlayOptions, SpokenLine };
 
 let engine: AudioEngine | null = null;
 let loading: Promise<AudioEngine | null> | null = null;
@@ -60,6 +60,12 @@ export function installAudio() {
 /** Plays a sound effect sprite. `at` is a board position for positional sound. */
 export function play(id: string, o?: PlayOptions): Promise<void> {
   return engine && !mutedAll ? engine.play(id, o) : Promise.resolve();
+}
+
+/** Plays a voiced line (see ./voiceLines.ts for the lookup). Null when audio is locked, muted or the line can't
+ * load; the caption is shown either way. */
+export function speak(files: Partial<Record<'webm' | 'm4a', string>>): Promise<SpokenLine | null> {
+  return engine && !mutedAll ? engine.speakLine(files) : Promise.resolve(null);
 }
 
 export const music = {

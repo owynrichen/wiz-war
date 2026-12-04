@@ -1,6 +1,6 @@
 # Tutorial engine
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 Guided lessons ([specs/006-rules-reference](../../specs/006-rules-reference/), US3). A tutorial is an ordinary match:
 the same engine and rules, started from a fixed scenario, with scripted opponents and a list of steps that watch the
@@ -107,3 +107,7 @@ Voiced lines (wiz-war-nzy.4, [audio-voice.md](audio-voice.md)): each spoken line
 beside its audio with `duration` and `visemes: [{t, v}]` keyframes (`v` one of `VISEMES`, times in seconds from the
 start of the trimmed audio), from Whisper word timings mapped to mouth shapes, or from the amplitude envelope. The
 player holds each viseme until the next keyframe and passes it as `viseme`; captions stay in the speech bubble.
+The lookup for the UI is `packages/client/src/audio/voiceLines.ts`: `voiceLine(locale, textKey, caption)` → the
+line or null (captions only: no voice for that locale, or a stale caption; never English audio for another
+locale), `speak(line.files)` from `audio/index.ts` → a handle with `time()`, `stop()` and `done`, `loadVisemes(line)`
+and `visemeAt(keys, handle.time())` → the `viseme` prop. Details: [audio-voice.md](audio-voice.md#locales).

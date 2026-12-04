@@ -224,3 +224,64 @@ was used because chapter 2 has the parrot's voices), not by ear. The cloned samp
 first load took about a minute), and `review/audio/voice/index.html` on the share plays each reference with its
 credit and settings beside the takes. Owyn picks with `"chosen": "<id>@<exaggeration>"`; then
 `node tools/voice-gen.mjs run` voices all 26 lines.
+
+## The voiced lines (2026-12-03)
+
+Owyn picked **`yearsley@0.8`** (`"chosen"` in `tools/audio/voice-candidates.json`): Peter Yearsley's reference,
+exaggeration 0.8, cfg_weight 0.4, temperature 0.8, seed 101. All 26 English lines are in
+`assets/audio/voice/en/guide/` (Opus 32 kbps and AAC 48 kbps, mono 48 kHz, -16 LUFS, envelope lip sync; about
+2.4 MB, largest file 95 KB), each with a manifest entry `voice-en-guide-<key>` (`status: in-review`, licence naming
+Chatterbox and the LibriVox source) pending Owyn's approval. Spot-check page: `review/audio/voice/final/index.html`
+on the share (every line, its caption and, where different, the spoken text).
+
+### Spoken text vs captions
+
+`spokenText()` (`tools/audio/voice-lines.mjs`) is what the narrator reads: punctuation that belongs to a card name
+is dropped and hyphens become spaces ("Zot!" → "Zot", "Ka-Bong!" → "Ka Bong", "Yoink!" → "Yoink"), so the voice
+doesn't exclaim mid-sentence. Only names from the card data (`data/cards/schools/*.json`, and card ids passed as
+step params) are touched, so sentence punctuation ("Ouch!", "Wiz-War") stays; a name ending in `!`/`?` that also
+ends the sentence keeps a full stop. Captions and the speech bubble keep the real names. The file hash is over the
+spoken text, so changing what is said regenerates the line.
+
+### Locales
+
+Every `voice-gen.mjs` command takes `--locale <code>` (default `en`): it reads `data/locales/<code>.tutorial.json`,
+writes raw and processed files under `<voice>/<code>/` on the share and `assets/audio/voice/<code>/<guide>/`, and
+`import` rewrites only that locale in `data/audio/voice-lines.json`.
+
+- **Model:** English uses ChatterboxTTS (`chatterbox-tts.api.json`). Other languages use the pack's
+  **ChatterboxMTLTTS** node with the official multilingual weights (pack `chatterbox`, `t3_mtl23ls_v3` from
+  `ResembleAI/chatterbox`; `chatterbox-mtl-tts.api.json`) and `language` from the locale (`chatterboxLanguage`:
+  `pt-BR` → `pt`, `nb`/`nn` → `no`). Supported: ar, da, de, el, en, es, fi, fr, he, hi, it, ja, ko, ms, nl, no,
+  pl, pt, ru, sv, sw, tr, zh.
+- **Skips:** pseudo locales (`pseudo`, `pseudo-rtl`), locales without a tutorial file, and languages outside that
+  list exit with "skipping locale <code>: <why>; the tutorial shows captions only".
+- **Lookup** (`data/audio/voice-lines.json`): `lines[locale][guide][text key]` → `hash` (sha256 of the spoken text),
+  `captionHash` (FNV-1a of the caption), `duration`, `files` (webm, m4a), `lipsync` (a small JSON of viseme
+  keyframes). `guides.guide` records the voice, reference, settings and licence.
+- **Client** (`packages/client/src/audio/voiceLines.ts`): `voiceLine(locale, key, caption, guide?)` returns the entry
+  only when that locale and guide have the key **and** `captionHash(caption)` matches the caption on screen;
+  otherwise null, and the UI shows captions only. It never falls back to English audio. `loadVisemes(entry)`
+  fetches the keyframes, `visemeAt(keys, t)` gives the mouth shape at a time, and `speak(entry.files)` (the audio
+  facade) plays the line on the voice bus (ducking music and ambience, one line at a time) and returns a handle with
+  `time()` for lip sync, `stop()` for skip and `done`. Tests: `packages/client/test/voiceLines.test.ts` (lookup,
+  stale caption, missing locale, no English fallback, hash parity with the generator, every current English line
+  voiced) and `packages/server/test/voiceLines.test.ts` (spoken text, locale mapping, hashes).
+- **Checks:** `tools/check-audio.mjs` checks every voiced line (both formats, lip-sync file, manifest entry,
+  128 KB per file, counted in the 20 MB total); `npm run art:manifest` adds the entries.
+
+### Voicing a new language
+
+Once `data/locales/<code>.tutorial.json` is translated:
+
+1. `npm run art:check-pc` (the queue must be idle), then `node tools/voice-gen.mjs lines --locale <code>` to see the
+   spoken lines (it says so and stops if the locale can't be voiced).
+2. `node tools/voice-gen.mjs run --locale <code>`: one job at a time, the chosen voice cloned into that language by
+   ChatterboxMTLTTS. A native-speaker reference clip (a public-domain or CC0 reading in `tools/audio/voice-refs.json`)
+   with a candidate in `voice-candidates.json` sounds more natural than the English reference speaking the language;
+   pass `--voice <id>@<exaggeration>`.
+3. `node tools/voice-gen.mjs final-review --locale <code>` and listen; `--redo --keys <key>` re-takes a line.
+4. `node tools/voice-gen.mjs import --locale <code>`, `npm run art:manifest`, `node tools/check-audio.mjs`, commit.
+
+A line whose translation changes later is stale (its caption hash no longer matches), so it falls silent with
+captions until it is re-voiced.

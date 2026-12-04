@@ -143,8 +143,9 @@ in ComfyUI, cloning a public-domain LibriVox reference clip (`tools/audio/voice-
 candidate voices and `review/audio/voice/index.html`; `run` voices every line in `data/locales/en.tutorial.json`,
 keyed `<text key>-<text hash>`, and post-processes each (trim, de-ess, -16 LUFS, Opus and AAC) with a lip-sync
 JSON of viseme keyframes from the amplitude envelope (Whisper word timings only with the optional isolated
-`wizwar_tts` route). Research, decision and details: [audio-voice.md](audio-voice.md). Playback on the `voice` bus
-(ducking music and ambience) is the engine's existing voice-line path.
+`wizwar_tts` route). Research, decision and details: [audio-voice.md](audio-voice.md). The 26 English lines (voice `yearsley@0.8`) are in
+`assets/audio/voice/en/guide/`, looked up per locale by `packages/client/src/audio/voiceLines.ts` (`voiceLine`,
+`visemeAt`) and played with `speak(files)` on the `voice` bus, which ducks music and ambience (`engine.speakLine`).
 
 ## Visualisers (wiz-war-nzy.9)
 

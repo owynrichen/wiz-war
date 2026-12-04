@@ -4951,6 +4951,292 @@
         "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
       },
       "rev": "aec711c249"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.welcome.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.welcome.say-ca1a606276.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "08c9d0ac69"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.move.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.move.say-f117b78b8b.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "219bdad396"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.endPhase.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.endPhase.say-f729b33df5.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "7d651a91d1"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.counter.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.counter.say-5b3deeaf1e.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c86336148a"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.counter.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.counter.missed-045fa9dcc9.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ab640f4305"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.attack.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.attack.say-5d79fc87fc.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3610044dae"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.treasure.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.treasure.say-4d4c7b6765.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "78adce9343"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.energy.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.energy.say-074f48d2a7.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "05784ce72f"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.items.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.items.say-68decd7061.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "facf51e028"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.home.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.home.say-ab66efebba.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0b695bbe74"
+    },
+    {
+      "id": "voice-en-guide-tutorial.basic.next.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.next.say-a809906ff8.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "46f985c2cf"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.welcome.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.welcome.say-edb9125200.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5b8c908fda"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.boost.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.boost.say-34d6878c2b.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "433e5571cd"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.portal.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.portal.say-b021770255.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "04543f556c"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.durations.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.durations.say-276eefff65.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "bc3f4fa98e"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.evade.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.evade.say-15d78224f6.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f5439bcdfb"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.evade.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.evade.missed-e22cd107d8.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a64f59e552"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.opponents.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.opponents.say-4aaae3787c.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d175aadbf6"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.opponents.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.opponents.missed-be4472428d.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "edccd43f73"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.infighting.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.infighting.say-7715dfb7e5.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0df20c382b"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.infighting.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.infighting.missed-493dff8098.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "99948f3fcf"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.ambush.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.ambush.say-a732e8e8b4.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a32f6bbd5b"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.ambush.fallen",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.ambush.fallen-708d5e11ab.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "4cb27323ea"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.ambush.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.ambush.missed-21f135e3ff.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "147807183e"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.win.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.win.say-405cb51259.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "720891cfaa"
+    },
+    {
+      "id": "voice-en-guide-tutorial.advanced.next.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.advanced.next.say-05b2e7cc98.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d783575c15"
     }
   ]
 }

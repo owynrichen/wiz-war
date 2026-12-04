@@ -11,19 +11,22 @@
 //   node tools/voice-gen.mjs run [--voice <id>[@<exag>]] [--keys k1,k2] [--redo] [--force]   every tutorial line
 //   node tools/voice-gen.mjs process [--voice ...]       redo post-processing and lip sync from raw; no GPU
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
+//   node tools/voice-gen.mjs import [--voice ...]        chosen voice -> assets/audio/voice/<locale>/guide/, lookup
+//   node tools/voice-gen.mjs final-review                review/audio/voice/final/index.html: every line + caption
+// Every command takes --locale <code> (default en); English uses ChatterboxTTS, other languages ChatterboxMTLTTS.
 //
 // Lines are named <text key>-<hash of the spoken text>, so a line regenerates only when its text changes.
 // Raw takes: <share>/audio/raw/voice/<voice>/<locale>/; processed (Opus, AAC, lip-sync JSON):
 // <share>/audio/voice/<voice>/<locale>/. Candidates: <share>/audio/raw/voice/candidates/<variant>/.
 // Reference clips are uploaded only to ComfyUI's input/wizwar-voice-refs/.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { COMFY_URL, SHARE_ART } from './artpc.mjs';
-import { speechBounds, tutorialLines, visemesFromEnvelope, visemesFromWords } from './audio/voice-lines.mjs';
+import { captionHash, chatterboxLanguage, speechBounds, tutorialLines, visemesFromEnvelope, visemesFromWords } from './audio/voice-lines.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
@@ -41,8 +44,13 @@ const WF_WIZWAR = join(root, 'tools/comfyui/workflows/tts.json');
 const REF_SUBFOLDER = 'wizwar-voice-refs';
 const SR = 48000;
 const LUFS = -16;
-const BITRATE = { opus: '32k', aac: '64k' };
-const LOCALE = 'en';
+const BITRATE = { opus: '32k', aac: '48k' };
+/** Set from --locale (default en); every path and lookup is per locale. */
+let LOCALE = 'en';
+const GUIDE = 'guide';
+const ASSETS = join(root, 'assets/audio/voice');
+const LOOKUP = join(root, 'data/audio/voice-lines.json');
+const WF_MTL = join(root, 'tools/comfy/workflows/chatterbox-mtl-tts.api.json');
 
 function args(argv) {
   const out = { _: [] };
@@ -154,12 +162,23 @@ async function unloadJob() {
 
 // --- lines -------------------------------------------------------------------------------------------------------
 
+/** Why a locale can't be voiced (null when it can): no tutorial text, a pseudo locale, or a language Chatterbox
+ * doesn't speak. */
+function localeProblem(locale) {
+  if (/^pseudo/.test(locale)) return 'pseudo locales are for layout testing';
+  if (!existsSync(join(root, `data/locales/${locale}.tutorial.json`))) return `no data/locales/${locale}.tutorial.json yet`;
+  if (!chatterboxLanguage(locale)) return 'Chatterbox has no voice for this language';
+  return null;
+}
+
 function loadLines() {
   const strings = JSON.parse(readFileSync(join(root, `data/locales/${LOCALE}.tutorial.json`), 'utf8'));
   const tutorials = ['basic', 'advanced'].map((id) => ({
     id, json: JSON.parse(readFileSync(join(root, `data/tutorial/${id}.json`), 'utf8')),
   }));
-  return { lines: tutorialLines(tutorials, strings), strings };
+  const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools'))
+    .flatMap((f) => JSON.parse(readFileSync(join(root, 'data/cards/schools', f), 'utf8')).map((c) => [c.id, c.name])));
+  return { lines: tutorialLines(tutorials, strings, cards), strings };
 }
 
 const candidates = () => JSON.parse(readFileSync(CANDIDATES, 'utf8'));
@@ -175,9 +194,10 @@ async function speak({ text, ref, settings, engine, models, dest, keepLoaded, fo
   const started = Date.now();
   let out;
   if (engine === 'native') {
-    const wf = JSON.parse(readFileSync(WF_NATIVE, 'utf8'));
+    const language = chatterboxLanguage(LOCALE);
+    const wf = JSON.parse(readFileSync(language === 'en' ? WF_NATIVE : WF_MTL, 'utf8'));
     wf['1'].inputs.audio = await uploadRef(refFile, `${ref}.flac`);
-    Object.assign(wf['2'].inputs, { text, ...settings });
+    Object.assign(wf['2'].inputs, { text, ...settings }, language === 'en' ? {} : { language });
     if (!wf['2'].inputs.seed) throw new Error('seed 0 is random in ChatterboxTTS; set a fixed non-zero seed');
     wf['3'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
     out = await runJob(wf);
@@ -221,7 +241,7 @@ function processLine(rawBase, outBase, meta) {
   const [start, end] = speechBounds(samples, SR);
   const pre = `atrim=start=${start}:end=${end},asetpts=N/SR/TB,highpass=f=70,deesser=i=0.3:m=0.5:f=0.5,afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse`;
   const measured = JSON.parse(ff(['-i', raw, '-af', `${pre},loudnorm=I=${LUFS}:TP=-1.5:LRA=11:print_format=json`, '-f', 'null', '-'])
-    .match(/\{[\s\S]*\}/)[0]);
+    .match(/\{[^{}]*"input_i"[^{}]*\}/)[0]);
   const ln = `loudnorm=I=${LUFS}:TP=-1.5:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}` +
     `:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true`;
   mkdirSync(dirname(outBase), { recursive: true });
@@ -238,10 +258,10 @@ function processLine(rawBase, outBase, meta) {
   words = words
     .map((w) => ({ word: w.word, start: round(w.start - start), end: round(w.end - start) }))
     .filter((w) => w.end > 0 && w.start < duration);
-  const spoken = (meta.text.match(/[\p{L}\p{N}']+/gu) ?? []).length;
+  const spoken = ((meta.spoken ?? meta.text).match(/[\p{L}\p{N}']+/gu) ?? []).length;
   const aligned = words.length > 0 && Math.abs(words.length - spoken) <= Math.max(2, spoken * 0.25);
   const lipsync = {
-    key: meta.key, hash: meta.hash, text: meta.text, locale: LOCALE, duration: round(duration),
+    key: meta.key, hash: meta.hash, text: meta.text, spoken: meta.spoken ?? meta.text, locale: LOCALE, duration: round(duration),
     source: aligned ? 'whisper' : 'envelope',
     words: aligned ? words : [],
     visemes: aligned ? visemesFromWords(words, duration) : visemesFromEnvelope(final, SR),
@@ -282,7 +302,7 @@ async function design(a) {
         const dest = join(RAW, 'candidates', v.dir, `sample-${i + 1}`);
         if (existsSync(`${dest}.flac`) && !a.redo) continue;
         await speak({
-          text: s.text, ref: v.candidate.ref, settings: { ...v.candidate.speak, exaggeration: v.exaggeration },
+          text: s.spoken, ref: v.candidate.ref, settings: { ...v.candidate.speak, exaggeration: v.exaggeration },
           engine, models, dest, keepLoaded: true, force: a.force,
         });
       }
@@ -327,7 +347,7 @@ async function run(a) {
   try {
     for (const [i, l] of todo.entries()) {
       await speak({
-        text: l.text, ref: c.ref, settings: c.settings, engine, models, dest: join(rawDir, l.id),
+        text: l.spoken, ref: c.ref, settings: c.settings, engine, models, dest: join(rawDir, l.id),
         keepLoaded: i < todo.length - 1, force: a.force,
       });
     }
@@ -383,15 +403,85 @@ ${sections.join('\n')}`);
   console.log(`✓ review page: ${join(REVIEW, 'index.html')} (${sections.length} candidates)`);
 }
 
+/** Copies the chosen voice's processed lines for LOCALE into assets/audio/voice/<locale>/<guide>/ and rewrites that
+ * locale's part of data/audio/voice-lines.json (the client lookup: locale -> guide -> text key). */
+function importLines(a) {
+  const c = voiceId(a);
+  const { lines } = loadLines();
+  const src = join(OUT, c.id, LOCALE);
+  const dest = join(ASSETS, LOCALE, GUIDE);
+  rmSync(dest, { recursive: true, force: true });
+  mkdirSync(dest, { recursive: true });
+  const ref = refsCfg().find((r) => r.id === c.ref);
+  const lookup = existsSync(LOOKUP) ? JSON.parse(readFileSync(LOOKUP, 'utf8')) : { version: 1, guides: {}, lines: {} };
+  lookup._doc = 'Voiced tutorial lines (wiz-war-nzy.4), written by `node tools/voice-gen.mjs import --locale <code>`. lines[locale][guide][text key]: hash = sha256 of the spoken text (file names), captionHash = FNV-1a of the caption (the client plays a line only when it matches the caption it shows), files, lipsync (viseme keyframes). A locale or key that is missing means captions only; there is no fallback to another language.';
+  lookup.guides[GUIDE] = {
+    voice: c.id, ref: c.ref, settings: c.settings,
+    licence: `Voice generated with Chatterbox (Resemble AI, MIT) cloning ${ref.reader}'s LibriVox reading of ${ref.work}, chapter ${ref.chapter}, ${ref.start}-${ref.end} s (${ref.licence}; https://archive.org/details/${ref.item})`,
+    source: `Chatterbox (ResembleAI/chatterbox, native ChatterboxTTS node); reference ${ref.reader} (LibriVox)`,
+  };
+  const out = {};
+  for (const l of lines) {
+    const base = join(src, l.id);
+    if (!existsSync(`${base}.webm`)) { console.warn(`! ${l.id} not voiced yet; captions only`); continue; }
+    const files = {};
+    for (const ext of ['webm', 'm4a']) {
+      writeFileSync(join(dest, `${l.id}.${ext}`), readFileSync(`${base}.${ext}`));
+      files[ext] = `assets/audio/voice/${LOCALE}/${GUIDE}/${l.id}.${ext}`;
+    }
+    const ls = JSON.parse(readFileSync(`${base}.lipsync.json`, 'utf8'));
+    const lipsync = `assets/audio/voice/${LOCALE}/${GUIDE}/${l.id}.lipsync.json`;
+    writeFileSync(join(root, lipsync), `${JSON.stringify({ duration: ls.duration, source: ls.source, visemes: ls.visemes })}\n`);
+    out[l.key] = { hash: l.hash, captionHash: captionHash(l.text), duration: ls.duration, files, lipsync };
+  }
+  lookup.lines[LOCALE] = { ...(lookup.lines[LOCALE] ?? {}), [GUIDE]: out };
+  writeFileSync(LOOKUP, `${JSON.stringify(lookup, null, 1)}\n`);
+  console.log(`✓ ${Object.keys(out).length}/${lines.length} lines for ${LOCALE}/${GUIDE} in ${relative(root, dest)}; lookup ${relative(root, LOOKUP)}`);
+}
+
+/** Final review page: every voiced line with its caption (and the spoken text when it differs). */
+function finalReview(a) {
+  const c = voiceId(a);
+  const { lines } = loadLines();
+  const dir = join(REVIEW, 'final', LOCALE);
+  mkdirSync(dir, { recursive: true });
+  const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const rows = lines.map((l, i) => {
+    const base = join(OUT, c.id, LOCALE, l.id);
+    if (!existsSync(`${base}.webm`)) return `<tr><td>${i + 1}</td><td><code>${esc(l.key)}</code></td><td>${esc(l.text)}</td><td>not voiced</td></tr>`;
+    for (const ext of ['webm', 'm4a']) writeFileSync(join(dir, `${l.id}.${ext}`), readFileSync(`${base}.${ext}`));
+    const ls = JSON.parse(readFileSync(`${base}.lipsync.json`, 'utf8'));
+    const spoken = l.spoken !== l.text ? `<br><small>spoken: ${esc(l.spoken)}</small>` : '';
+    return `<tr><td>${i + 1}</td><td><code>${esc(l.key)}</code><br><small>${l.tutorial}, ${ls.duration.toFixed(1)} s</small></td><td>${esc(l.text)}${spoken}</td><td><audio controls preload="none"><source src="${LOCALE}/${l.id}.webm" type="audio/webm"><source src="${LOCALE}/${l.id}.m4a" type="audio/mp4"></audio></td></tr>`;
+  });
+  const ref = refsCfg().find((r) => r.id === c.ref);
+  writeFileSync(join(REVIEW, 'final', 'index.html'), `<!doctype html><meta charset="utf-8"><title>Guide voice: final lines (${LOCALE})</title>
+<style>body{font:15px system-ui;max-width:76rem;margin:2rem auto;padding:0 1rem}td,th{padding:.35rem .5rem;text-align:start;vertical-align:top;border-top:1px solid #ddd}small{color:#666}audio{height:2rem}</style>
+<h1>Guide voice: every tutorial line (${LOCALE}, ${lines.length} lines)</h1>
+<p>Voice <b>${esc(c.id)}</b>: Chatterbox cloning ${esc(ref.reader)}, <i>${esc(ref.work)}</i>, chapter ${esc(ref.chapter)}, ${ref.start}-${ref.end} s (LibriVox, ${esc(ref.licence)}). Settings ${esc(JSON.stringify(c.settings))}. Captions show the real card names; the spoken text drops punctuation inside card names (Zot! is read "Zot"). Lip sync: amplitude envelope.</p>
+<table><tr><th>#</th><th>Key</th><th>Caption</th><th>Audio</th></tr>${rows.join('\n')}</table>`);
+  console.log(`✓ final review: ${join(REVIEW, 'final', 'index.html')}`);
+}
+
 const a = args(process.argv.slice(2));
 const cmd = a._[0];
+if (typeof a.locale === 'string') LOCALE = a.locale;
+if (['design', 'run', 'process', 'import', 'final-review', 'lines'].includes(cmd)) {
+  const why = localeProblem(LOCALE);
+  if (why) {
+    console.log(`– skipping locale ${LOCALE}: ${why}; the tutorial shows captions only`);
+    process.exit(0);
+  }
+}
 try {
   if (cmd === 'check') await check(engineOf(a));
-  else if (cmd === 'lines') for (const l of loadLines().lines) console.log(`${l.id}\t${l.text}`);
+  else if (cmd === 'lines') for (const l of loadLines().lines) console.log(`${l.id}\t${l.spoken}`);
   else if (cmd === 'design') await design(a);
   else if (cmd === 'run') await run(a);
   else if (cmd === 'process') processAll(voiceId(a), selected(a));
   else if (cmd === 'review') review();
+  else if (cmd === 'import') importLines(a);
+  else if (cmd === 'final-review') finalReview(a);
   else {
     console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 20).join('\n'));
     process.exit(cmd ? 1 : 0);

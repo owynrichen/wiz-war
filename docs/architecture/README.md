@@ -16,7 +16,7 @@ check them.
 | [ci.md](ci.md) | CI jobs, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-02 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-02 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-03 |
-| [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart | 2026-12-02 |
+| [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart | 2026-12-03 |
 | [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, and their checks | 2026-12-03 |
 | [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-03 |
 | [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, tutorial voice, visualisers | 2026-12-03 |

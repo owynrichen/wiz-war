@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs tool module without types
@@ -10,7 +10,10 @@ const json = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 describe('tutorial voice lines (tools/audio/voice-lines.mjs)', () => {
   const strings = json('data/locales/en.tutorial.json');
   const tutorials = ['basic', 'advanced'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
-  const lines = v.tutorialLines(tutorials, strings);
+  const cards = Object.fromEntries(
+    readdirSync(join(root, 'data/cards/schools')).flatMap((f) => json(`data/cards/schools/${f}`).map((c: { id: string; name: string }) => [c.id, c.name])),
+  );
+  const lines = v.tutorialLines(tutorials, strings, cards);
 
   it('voices every say line of both tutorials, with params filled in', () => {
     const keys = new Set(lines.map((l: { key: string }) => l.key));
@@ -22,8 +25,30 @@ describe('tutorial voice lines (tools/audio/voice-lines.mjs)', () => {
 
   it('keys each file by text key and text hash', () => {
     const l = lines[0];
-    expect(l.id).toBe(`${l.key}-${v.textHash(l.text)}`);
-    expect(v.textHash(`${l.text}!`)).not.toBe(l.hash);
+    expect(l.id).toBe(`${l.key}-${v.textHash(l.spoken)}`);
+    expect(v.textHash(`${l.spoken}!`)).not.toBe(l.hash);
+  });
+
+  it('reads card names without their own punctuation, captions unchanged', () => {
+    const names = ['Zot!', 'Ka-Bong!', 'Yoink!', 'Anti-Anti', "Fool's Gold", 'Shield'];
+    expect(v.spokenText('Grimbald is casting Zot! at you.', names)).toBe('Grimbald is casting Zot at you.');
+    expect(v.spokenText('Ouch! That Zot! hit you.', names)).toBe('Ouch! That Zot hit you.');
+    expect(v.spokenText('Cast Ka-Bong! now, then Yoink! Next.', names)).toBe('Cast Ka Bong now, then Yoink. Next.');
+    expect(v.spokenText('Anti-Anti, not Anti-Antimony? Wiz-War!', names)).toBe('Anti Anti, not Anti-Antimony? Wiz-War!');
+    expect(v.spokenText("Fool's Gold glitters.", names)).toBe("Fool's Gold glitters.");
+    const counter = lines.find((l: { key: string }) => l.key === 'tutorial.basic.counter.say');
+    expect(counter.text).toContain('Zot!');
+    expect(counter.spoken).not.toContain('Zot!');
+    expect(counter.hash).toBe(v.textHash(counter.spoken));
+  });
+
+  it('maps locales to Chatterbox languages', () => {
+    expect(v.chatterboxLanguage('en')).toBe('en');
+    expect(v.chatterboxLanguage('pt-BR')).toBe('pt');
+    expect(v.chatterboxLanguage('nb')).toBe('no');
+    expect(v.chatterboxLanguage('pseudo')).toBeNull();
+    expect(v.chatterboxLanguage('pseudo-rtl')).toBeNull();
+    expect(v.chatterboxLanguage('cy')).toBeNull();
   });
 
   it('formats ICU plurals', () => {

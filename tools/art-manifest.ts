@@ -123,6 +123,19 @@ const audioFile = (d: AudioDef) => d.files.webm ?? d.files.m4a ?? Object.values(
 for (const [id, d] of [...Object.entries(sounds.sheets), ...Object.entries(sounds.music)])
   add({ id, kind: 'audio', image: null, audio: audioFile(d), source: d.placeholder ? 'procedural' : 'original', licence: d.placeholder ? 'generated placeholder (CC0)' : (d.licence ?? 'unknown'), status: d.placeholder ? 'placeholder' : 'in-review', approval: null });
 
+// voiced tutorial lines (wiz-war-nzy.4): one entry per locale, guide and line in data/audio/voice-lines.json
+const voiceFile = join(REPO_ROOT, 'data/audio/voice-lines.json');
+if (existsSync(voiceFile)) {
+  const voice = JSON.parse(readFileSync(voiceFile, 'utf8')) as {
+    guides: Record<string, { licence: string; source: string }>;
+    lines: Record<string, Record<string, Record<string, { files: Record<string, string> }>>>;
+  };
+  for (const [locale, guides] of Object.entries(voice.lines))
+    for (const [guide, lines] of Object.entries(guides))
+      for (const [key, l] of Object.entries(lines))
+        add({ id: `voice-${locale}-${guide}-${key}`, kind: 'audio', image: null, audio: audioFile(l), source: 'original', licence: voice.guides[guide]?.licence ?? 'unknown', status: 'in-review', approval: null });
+}
+
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache
 for (const e of fresh) {
   const path = e.model ?? e.audio ?? e.image;

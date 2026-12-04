@@ -84,6 +84,14 @@ export function layerGains(x: number): [number, number] {
 /** Seconds of drift between a layer and its base before it is nudged back. */
 const DRIFT = 0.06;
 
+/** A voiced line that is playing: `time()` is seconds since it started (null once stopped), for lip sync. */
+export interface SpokenLine {
+  duration: number;
+  time(): number | null;
+  stop(): void;
+  done: Promise<void>;
+}
+
 interface Loaded {
   buffer: AudioBuffer;
   sprites: Record<string, [number, number]>;
@@ -220,6 +228,65 @@ export class AudioEngine {
 
   setListener(l: Listener | null) {
     this.listener = l;
+  }
+
+  private lines = new Map<string, Promise<AudioBuffer | null>>();
+  private speaking: SpokenLine | null = null;
+
+  /** Plays one voiced line (a tutorial guide line) on the voice bus, ducking music and ambience. One line at a
+   * time: a new line stops the previous one. Resolves to a handle once it starts, or null if it can't play. */
+  async speakLine(files: Partial<Record<'webm' | 'm4a', string>>): Promise<SpokenLine | null> {
+    const file = pickFile(files, this.canPlay);
+    if (!file) return null;
+    let p = this.lines.get(file);
+    if (!p) {
+      p = (async () => {
+        try {
+          const r = await this.fetcher(url(file));
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return await this.ctx.decodeAudioData(await r.arrayBuffer());
+        } catch (e) {
+          this.fail(file, file, e);
+          return null;
+        }
+      })();
+      this.lines.set(file, p);
+    }
+    const buffer = await p;
+    if (!buffer) return null;
+    this.speaking?.stop();
+    const { ctx } = this;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.mixer.input('voice'));
+    const endVoice = this.mixer.voiceStart();
+    const started = ctx.currentTime;
+    let stopped = false;
+    const done = new Promise<void>((resolve) => {
+      src.onended = () => {
+        endVoice();
+        src.disconnect();
+        if (this.speaking === handle) this.speaking = null;
+        resolve();
+      };
+    });
+    const handle: SpokenLine = {
+      duration: buffer.duration,
+      time: () => (stopped ? null : Math.min(buffer.duration, ctx.currentTime - started)),
+      stop: () => {
+        if (stopped) return;
+        stopped = true;
+        try {
+          src.stop();
+        } catch {
+          /* not started */
+        }
+      },
+      done,
+    };
+    this.speaking = handle;
+    src.start();
+    return handle;
   }
 
   /** Replay slow motion: SFX (playing and new) follow the camera's time scale. */

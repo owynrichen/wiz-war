@@ -34,11 +34,36 @@ export function formatIcu(msg, params, locale = 'en') {
 
 export const textHash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10);
 
+const IN_NAME = /[!?.,:;\u00a1\u00bf-]/;
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The text the narrator reads: card names lose the punctuation that is part of the name ("Zot!" -> "Zot",
+ * "Ka-Bong!" -> "Ka Bong"), so the voice doesn't exclaim or pause mid-sentence. Only names from the card data
+ * (`cardNames`) are touched, so ordinary sentence punctuation stays. Captions keep the real names.
+ */
+export function spokenText(text, cardNames) {
+  const names = [...new Set(cardNames)].filter((n) => IN_NAME.test(n)).sort((a, b) => b.length - a.length);
+  let out = text;
+  for (const name of names) {
+    const said = name.replace(/[!?.,:;\u00a1\u00bf]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    const ends = /[!?]$/.test(name);
+    out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}'-])${escapeRe(name)}(?![\\p{L}\\p{N}])`, 'gu'), (_m, at, all) => {
+      // a name ending in ! or ? that also ends the sentence keeps a plain full stop
+      const rest = all.slice(at + name.length);
+      return ends && (/^\s*$/.test(rest) || /^\s+\p{Lu}/u.test(rest)) ? `${said}.` : said;
+    });
+  }
+  return out;
+}
+
 /**
  * Every spoken line: each `say` in the tutorial scripts, with the nearest step's params (names resolved through
- * `tutorial.name.<id>`). The same key with different params gives separate lines (different hashes).
+ * `tutorial.name.<id>`, card ids through `cards`, id -> name). `text` is the caption, `spoken` what the narrator
+ * reads (spokenText) and `hash` is over `spoken`. The same key with different params gives separate lines (different hashes).
  */
-export function tutorialLines(tutorials, strings) {
+export function tutorialLines(tutorials, strings, cards = {}) {
+  const cardNames = Object.values(cards);
   const seen = new Map();
   const walk = (node, params, tutorial) => {
     if (Array.isArray(node)) { for (const n of node) walk(n, params, tutorial); return; }
@@ -46,12 +71,14 @@ export function tutorialLines(tutorials, strings) {
     const p = node.say && node.params && typeof node.params === 'object' ? node.params : params;
     if (typeof node.say === 'string' && strings[node.say] !== undefined) {
       const resolved = Object.fromEntries(
-        Object.entries(p ?? {}).map(([k, v]) => [k, strings[`tutorial.name.${v}`] ?? v]),
+        Object.entries(p ?? {}).map(([k, v]) => [k, strings[`tutorial.name.${v}`] ?? cards[v] ?? v]),
       );
       const text = formatIcu(strings[node.say], resolved).replace(/\s+/g, ' ').trim();
-      const hash = textHash(text);
+      const spoken = spokenText(text, cardNames);
+      // the cache key is the spoken text: a change to what is said regenerates the line
+      const hash = textHash(spoken);
       const id = `${node.say}-${hash}`;
-      if (!seen.has(id)) seen.set(id, { key: node.say, hash, id, text, tutorial });
+      if (!seen.has(id)) seen.set(id, { key: node.say, hash, id, text, spoken, captionHash: textHash(text), tutorial });
     }
     for (const [k, v] of Object.entries(node)) if (k !== 'params') walk(v, p, tutorial);
   };
@@ -125,3 +152,25 @@ export function speechBounds(samples, sampleRate, { threshold = 10 ** (-45 / 20)
 }
 
 const round = (t) => Math.round(t * 1000) / 1000;
+
+/** FNV-1a (32-bit, hex) of a caption; the client computes the same (packages/client/src/audio/voiceLines.ts). */
+export function captionHash(text) {
+  let h = 0x811c9dc5;
+  for (const ch of text) {
+    const c = ch.codePointAt(0);
+    h ^= c;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+/** Languages of the official multilingual Chatterbox (ChatterboxMTLTTS `language`, t3_mtl23ls_v3). */
+export const CHATTERBOX_LANGUAGES = ['ar', 'da', 'de', 'el', 'en', 'es', 'fi', 'fr', 'he', 'hi', 'it', 'ja', 'ko', 'ms', 'nl', 'no', 'pl', 'pt', 'ru', 'sv', 'sw', 'tr', 'zh'];
+
+/** The Chatterbox language for a locale ('pt-BR' -> 'pt', 'nb' -> 'no'), or null when it isn't spoken. */
+export function chatterboxLanguage(locale) {
+  if (/^pseudo/i.test(locale)) return null;
+  const base = locale.toLowerCase().split(/[-_]/)[0];
+  const lang = { nb: 'no', nn: 'no', iw: 'he', cmn: 'zh' }[base] ?? base;
+  return CHATTERBOX_LANGUAGES.includes(lang) ? lang : null;
+}

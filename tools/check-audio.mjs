@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
 const KB = 1024;
 /** per file: short SFX sheets are small; music streams, but a loop should still stay compact */
-const BUDGET = { sheet: 512 * KB, music: 3 * 1024 * KB };
+const BUDGET = { sheet: 512 * KB, music: 3 * 1024 * KB, voice: 128 * KB };
 const TOTAL = 20 * 1024 * KB;
 const FORMATS = ['webm', 'm4a', 'ogg', 'mp3', 'wav'];
 const sounds = JSON.parse(readFileSync(join(root, 'data/audio/sounds.json'), 'utf8'));
@@ -47,6 +47,19 @@ for (const [id, s] of Object.entries(sounds.sheets)) {
   else if (!Object.keys(JSON.parse(readFileSync(off, 'utf8')).sprites ?? {}).length) bad(`${id}: offsets file has no sprites`);
 }
 for (const [id, t] of Object.entries(sounds.music)) check(id, t, 'music');
+// voiced tutorial lines (wiz-war-nzy.4): data/audio/voice-lines.json, one manifest entry per line
+const voiceFile = join(root, 'data/audio/voice-lines.json');
+const voice = existsSync(voiceFile) ? JSON.parse(readFileSync(voiceFile, 'utf8')) : { lines: {} };
+let voiced = 0;
+for (const [locale, guides] of Object.entries(voice.lines)) {
+  for (const [guide, lines] of Object.entries(guides)) {
+    for (const [key, l] of Object.entries(lines)) {
+      voiced++;
+      check(`voice-${locale}-${guide}-${key}`, l, 'voice');
+      if (!existsSync(join(root, l.lipsync))) bad(`voice ${locale}/${guide}/${key}: lip sync ${l.lipsync} not found`);
+    }
+  }
+}
 if (total > TOTAL) bad(`audio total ${(total / KB).toFixed(0)} KB is over the ${TOTAL / KB} KB budget`);
-console.log(`${failed ? '✗' : '✓'} audio: ${Object.keys(sounds.sheets).length} sheets, ${Object.keys(sounds.music).length} tracks, ${(total / KB).toFixed(1)} KB of ${TOTAL / KB} KB`);
+console.log(`${failed ? '✗' : '✓'} audio: ${Object.keys(sounds.sheets).length} sheets, ${Object.keys(sounds.music).length} tracks, ${voiced} voice lines, ${(total / KB).toFixed(1)} KB of ${TOTAL / KB} KB`);
 if (failed) process.exit(1);
