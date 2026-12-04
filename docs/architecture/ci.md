@@ -52,3 +52,7 @@ production.
   first, an opponent in sight and spells in hand, so every click has a known result.
 - **counterPrompt** (local only, about 10 minutes): `packages/client/e2e/counter-scenario.json`: the opponent goes
   first with Zot! in hand and you hold counters, so its counter-spell prompts are checked at five sizes.
+
+### Timeouts and browser cache
+
+The e2e jobs time out after 45 minutes. Their install step has a 12-minute limit, retries the Playwright browser install up to three times (4 minutes each) and caches `~/.cache/ms-playwright`, so a hung npm, apt or browser download fails fast instead of holding a runner for hours.

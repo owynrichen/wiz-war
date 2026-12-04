@@ -153,6 +153,7 @@ jobs:
   e2e:
     name: e2e (2D, accessibility, view toggle)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,10 +166,23 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install dependencies and browser
+        # a hung download (npm, apt or the browser) must fail fast and retry, not hold the runner for hours
+        timeout-minutes: 12
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          ok=
+          for i in 1 2 3; do
+            if timeout 240 npx playwright install --with-deps chromium; then ok=1; break; fi
+            echo "playwright install attempt $i failed or hung, retrying"; sleep 10
+          done
+          test -n "$ok"
 
       - name: Build client
         run: npm run build
@@ -219,6 +233,7 @@ jobs:
     # software WebGL on 2-CPU runners is the slowest part of CI, so each 3D check gets its own runner
     name: e2e (3D ${{ matrix.suite }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -235,10 +250,23 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install dependencies and browser
+        # a hung download (npm, apt or the browser) must fail fast and retry, not hold the runner for hours
+        timeout-minutes: 12
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          ok=
+          for i in 1 2 3; do
+            if timeout 240 npx playwright install --with-deps chromium; then ok=1; break; fi
+            echo "playwright install attempt $i failed or hung, retrying"; sleep 10
+          done
+          test -n "$ok"
 
       - name: Build client
         run: npm run build
