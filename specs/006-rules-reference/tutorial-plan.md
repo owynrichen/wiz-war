@@ -108,3 +108,7 @@ Estimate: about 10–15 minutes (not bound by SC-004, which applies to the basic
   dead), stops the game, shows `say`, and Next (or `TutorialRun.restart()`) restores the snapshot, cursors and action
   list (so `actions` stays a replayable surviving run). Skip on a fall restarts, then moves on. New checks: `at`,
   `hidden`, `life`, `effect`, and `count` on `event`.
+- Runner, UI and tests (wiz-war-3e3.4.2.3/.4/.5): the run lives in the client, paced (`TutorialRun` `paced`,
+  `tick()`); menu entry (Basic and Advanced, Advanced always available), guide overlay, highlights, the fall and Try
+  again, the end screen; e2e `packages/client/e2e/tutorial.mjs` (also the pseudo soak), a11y journeys. Details:
+  [docs/architecture/tutorial.md](../../docs/architecture/tutorial.md).
