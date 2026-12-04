@@ -7,7 +7,7 @@ check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
-| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-02 |
+| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-03 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-02 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-02 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-02 |
@@ -15,7 +15,7 @@ check them.
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack | 2026-12-02 |
 | [ci.md](ci.md) | CI jobs, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-02 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-02 |
-| [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-02 |
+| [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-03 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart | 2026-12-02 |
 | [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, and their checks | 2026-12-03 |
 | [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-03 |

@@ -1,6 +1,7 @@
 // The audio engine (wiz-war-nzy.1), loaded only after the first user gesture (see ./index.ts): lazy, cached sound
 // loading (decoded once), SFX sprite sheets, positional board sounds, voice with ducking, streamed music with
 // crossfades, and the replay time scale. Sounds that fail to load are logged once and then stay silent.
+import { assetUrl } from '@wizwar/engine/src/art.js';
 import { warn } from '../telemetry';
 import { onAudioSettings, readAudioSettings, type Bus } from './audioSettings';
 import { Mixer } from './mixer';
@@ -63,7 +64,7 @@ export function pickFile(files: Files, canPlay: (mime: string) => string): strin
   return null;
 }
 
-const url = (path: string) => encodeURI(`/${path}`);
+const url = assetUrl;
 
 interface Voice {
   el: HTMLAudioElement;

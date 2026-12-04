@@ -49,6 +49,18 @@ in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. 
 (`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
 (`clips.json`, including the tutorial guide's own clips and visemes under `guide`), board floors and card icons and illustrations.
 
+## Cache-busting
+
+Every served asset URL changes when its file does, so updated art is never served stale:
+
+- Art looked up through the manifest (`artUrl`, and `assetUrl` for files such as audio by path) carries
+  `?v=<rev>`, the entry's content hash written by `npm run art:manifest`.
+- Art referenced from CSS (the UI kit, the card back) and the card icons (`import.meta.glob` in `cardRender.ts`) are
+  bundled by Vite as content-hashed files under `/static/`.
+- The server sends `Cache-Control: public, max-age=31536000, immutable` for `/static/` and for `/assets/` URLs with
+  `?v=`, and `no-cache` with an `ETag` (304 when unchanged) for everything else, including `index.html`. There is no
+  service worker. See [overview.md](overview.md#build-and-release).
+
 ## Flows
 
 | Asset | Made with | Into the repo | Check |

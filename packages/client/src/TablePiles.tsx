@@ -8,14 +8,14 @@ import { capTexture } from './textureBudget';
 import type { GameView } from '@wizwar/engine';
 import { Label } from './Label3D';
 import { playAreaSlots } from './Board3D';
-import { cardFaceUrl } from './cardRender';
+import { cardFaceUrl, iconUrl } from './cardRender';
 import { cardName, t } from './i18n';
 import { pileHeight, pilePlacement } from './pileLayout';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CARD_W = 0.93; // matches the cards in play (Board3D)
 const CARD_H = (CARD_W * 1052) / 670;
-const BACK_URL = '/assets/cards/icons/back-card.webp';
+const BACK_URL = iconUrl('back-card');
 const FLIGHT_SECS = 0.7;
 
 function useTex(url: string | null): THREE.Texture | null {

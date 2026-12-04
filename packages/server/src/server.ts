@@ -56,14 +56,30 @@ function withHeaders(res: ServerResponse) {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
 }
 
-function serveFile(res: ServerResponse, root: string, rel: string): boolean {
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+
+/**
+ * Caching (wiz-war-830.7.5.13): content-addressed URLs are cached forever: the build's hashed /static/ files and art
+ * tagged `?v=<rev>` from the art manifest. Everything else (index.html, version.json, untagged art) is revalidated
+ * on each use against its ETag, so an update shows at once and an unchanged file costs a 304.
+ */
+export function cacheControl(rel: string, versioned: boolean, isAsset: boolean): string {
+  return versioned || (!isAsset && rel.startsWith('static/')) ? IMMUTABLE : 'no-cache';
+}
+
+function serveFile(req: IncomingMessage, res: ServerResponse, root: string, rel: string, versioned = false): boolean {
   const file = normalize(join(root, rel));
   if (!file.startsWith(root + sep) && file !== root) return false;
-  if (!existsSync(file) || !statSync(file).isFile()) return false;
-  res.writeHead(200, {
-    'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    'Cache-Control': root === ASSETS_DIR ? 'public, max-age=86400' : 'no-cache',
-  });
+  if (!existsSync(file)) return false;
+  const st = statSync(file);
+  if (!st.isFile()) return false;
+  const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+  const headers = { 'Cache-Control': cacheControl(rel, versioned, root === ASSETS_DIR), ETag: etag };
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers).end();
+    return true;
+  }
+  res.writeHead(200, { 'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream', ...headers });
   createReadStream(file).pipe(res);
   return true;
 }
@@ -313,7 +329,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     return !req.headers['x-forwarded-for'] && !req.headers.forwarded;
   };
 
-  const handle = (req: IncomingMessage, res: ServerResponse, path: string) => {
+  const handle = (req: IncomingMessage, res: ServerResponse, path: string, versioned = false) => {
     if (path === '/metrics' && prometheus) {
       if (!metricsAllowed(req)) return json(res, 404, { error: 'not found' });
       void prometheus.text().then(
@@ -343,12 +359,12 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       }
     }
     if (path.startsWith('/assets/')) {
-      if (serveFile(res, ASSETS_DIR, path.slice('/assets/'.length))) return;
+      if (serveFile(req, res, ASSETS_DIR, path.slice('/assets/'.length), versioned)) return;
       res.writeHead(404).end('not found');
       return;
     }
-    if (path !== '/' && serveFile(res, clientDir, path.slice(1))) return;
-    if (serveFile(res, clientDir, 'index.html')) return;
+    if (path !== '/' && serveFile(req, res, clientDir, path.slice(1))) return;
+    if (serveFile(req, res, clientDir, 'index.html')) return;
     res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Wiz-War server running. Build the client with `npm run build`, or run `npm run dev` for development.');
   };
 
@@ -378,7 +394,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     });
     context.with(trace.setSpan(context.active(), span), () => {
       try {
-        handle(req, res, path);
+        handle(req, res, path, url.searchParams.has('v'));
       } catch (e) {
         failSpan(span, e);
         metrics().errors.add(1, { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });

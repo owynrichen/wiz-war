@@ -1,6 +1,7 @@
 // Decoded clips for the Library's visualisers (wiz-war-nzy.9): a sprite (a slice of its sheet, by the offsets
 // JSON) or a music track, decoded once with an OfflineAudioContext (no user gesture needed, works while muted) and
 // cached; waveform peaks are cached per clip and width.
+import { assetUrl } from '@wizwar/engine/src/art.js';
 import { audioCatalogue, pickFile } from '../engine';
 import { extractPeaks, spriteSlice, type Peaks } from './dsp';
 
@@ -16,7 +17,7 @@ export interface Clip {
   music: boolean;
 }
 
-const url = (path: string) => encodeURI(`/${path}`);
+const url = assetUrl;
 const probe = typeof document !== 'undefined' ? document.createElement('audio') : null;
 const canPlay = (m: string) => probe?.canPlayType(m) ?? '';
 

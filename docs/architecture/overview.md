@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 ## System context
 
@@ -120,6 +120,10 @@ telemetry ones (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER`, `PROMETHEU
 - **Version stamping**: `scripts/version.mjs` derives the version from git (or `APP_VERSION`). The server reports it
   at `/api/version` with the version of the client bundle on disk (`dist/version.json`), so clients can tell when a
   newer build is being served.
+- **HTTP caching**: content-addressed URLs are immutable for a year: the build's hashed `/static/` files (scripts,
+  styles, fonts, the bundled UI kit) and art tagged `?v=<rev>` from the art manifest. `index.html`, `version.json` and
+  untagged `/assets/` files are `no-cache` with an `ETag`, so a deploy shows at once
+  ([asset-pipeline.md](asset-pipeline.md#cache-busting)). There is no service worker.
 - **Docker**: a two-stage `Dockerfile`; `assets/` is copied in an early layer so it stays cached; the version is
   set last.
 - **CI** (`.github/workflows/ci.yml`): typecheck, build and budgets; unit tests in two shards with a coverage

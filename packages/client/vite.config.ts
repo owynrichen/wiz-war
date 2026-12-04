@@ -58,6 +58,8 @@ export default defineConfig({
   ],
   build: {
     assetsDir: 'static',
+    // art bundled from CSS (the UI kit) stays a separate cacheable file, never inlined into the first-screen styles
+    assetsInlineLimit: (file) => (file.startsWith(ASSETS_DIR + sep) ? false : undefined),
     rollupOptions: {
       output: {
         // the lobby needs only the engine's messages, card data, looks and art manifest (engine-core, preloaded);
@@ -76,7 +78,12 @@ export default defineConfig({
   optimizeDeps: {
     include: ['three', '@react-three/fiber', '@react-three/drei', 'three/examples/jsm/utils/SkeletonUtils.js', 'three/examples/jsm/environments/RoomEnvironment.js'],
   },
-  resolve: { dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'] },
+  resolve: {
+    dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'],
+    // CSS url('/assets/...') (the painted UI kit, the card back): bundled from the repo's assets/ as content-hashed
+    // /static/ files, so updated art gets a new URL and the server can cache it forever (wiz-war-830.7.5.13)
+    alias: [{ find: /^\/assets\//, replacement: ASSETS_DIR + '/' }],
+  },
   define: { __APP_VERSION__: JSON.stringify(CLIENT_VERSION) },
   server: {
     port: 5173,

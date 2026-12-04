@@ -4,11 +4,15 @@
  * only; test/uiTokens.test.ts fails on literal colours or durations anywhere else.
  *
  * Painted pieces live in assets/ui/ at 1x (name.webp) and 2x (name@2x.webp). KIT.md slice insets are in 2x image px;
- * the 1x insets are half. Re-import with tools/import-ui-kit.py.
+ * the 1x insets are half. Re-import with tools/import-ui-kit.py. The build bundles every url('/assets/...') here
+ * under a content-hashed /static/ name (vite.config.ts), so updated art is never served stale.
  */
 
 /* Display face: Cinzel Decorative (title fallback, big headings); heading face: Cinzel. Both SIL OFL 1.1
-   (fonts/OFL.txt), self-hosted, Latin + Latin Extended subsets. Other scripts fall back to the body serif. */
+   (fonts/OFL.txt), self-hosted, Latin + Latin Extended subsets. Cinzel has no Cyrillic or Greek, so both faces
+   take those from Alegreya SC 700 (SIL OFL 1.1, fonts/OFL-AlegreyaSC.txt; small caps in the same inscriptional
+   spirit, wiz-war-830.7.5.11). unicode-range means a Latin page downloads none of it. Other scripts fall back to
+   the body serif. */
 @font-face {
   font-family: 'Wizwar Display';
   font-style: normal;
@@ -40,6 +44,39 @@
   font-display: swap;
   src: url('./fonts/cinzel-600-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Wizwar Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/alegreya-sc-700-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Wizwar Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/alegreya-sc-700-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Wizwar Heading';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/alegreya-sc-700-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Wizwar Heading';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/alegreya-sc-700-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
 }
 
 :root {
@@ -215,12 +252,34 @@
     --ui-img-clasp: url('/assets/ui/clasp@2x.webp');
     --ui-img-gem-pull: url('/assets/ui/gem-pull@2x.webp');
     --ui-img-btn-cap: url('/assets/ui/btn-cap@2x.webp');
-    --ui-img-bg-menu: url('/assets/ui/bg-menu@2x.webp');
-    --ui-img-bg-game: url('/assets/ui/bg-game@2x.webp');
-    --ui-img-scene: url('/assets/ui/scene@2x.webp');
     --ui-frame-slice: 32 fill;
     --ui-btn-slice: 0 64 fill;
     --ui-tab-slice: 48 32 fill;
+  }
+}
+
+/* Full-screen pieces (wiz-war-830.7.5.10): image-set lets the browser pick 1x or 2x (browsers without it keep the
+   min-resolution swap above, minus these three), and portrait screens get a 3:4 centre crop of the 2x piece, which is
+   all `cover` shows there anyway. Like every url() here they are fetched only when a screen uses them, so the game
+   background never loads on the menu. */
+@media (min-resolution: 1.5dppx) {
+  :root {
+    --ui-img-bg-menu: url('/assets/ui/bg-menu@2x.webp');
+    --ui-img-bg-game: url('/assets/ui/bg-game@2x.webp');
+    --ui-img-scene: url('/assets/ui/scene@2x.webp');
+  }
+}
+@supports (background-image: image-set(linear-gradient(#000, #000) 1x)) {
+  :root {
+    --ui-img-bg-menu: image-set('/assets/ui/bg-menu.webp' 1x, '/assets/ui/bg-menu@2x.webp' 2x);
+    --ui-img-bg-game: image-set('/assets/ui/bg-game.webp' 1x, '/assets/ui/bg-game@2x.webp' 2x);
+    --ui-img-scene: image-set('/assets/ui/scene.webp' 1x, '/assets/ui/scene@2x.webp' 2x);
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  :root {
+    --ui-img-bg-menu: url('/assets/ui/bg-menu-portrait.webp');
+    --ui-img-bg-game: url('/assets/ui/bg-game-portrait.webp');
   }
 }
 

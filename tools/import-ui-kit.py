@@ -31,6 +31,11 @@ PIECES = {"frame": ("frame", 512), "frame-glass": ("frame", 512), "frame-top": (
           "portrait-ring": ("portrait-ring", 256), "btn-cap": ("btn-cap", 160), "btn": ("btn-normal", 640),
           "corner": ("corner", 320), "clasp": ("clasp", 480), "bg-menu": ("bg-menu", 1920), "bg-game": ("bg-game", 1920),
           "scene": ("scene", 1280)}
+# WebP quality per piece (wiz-war-830.7.5.10, FR-003's 400 KB for the 2x kit): the sliced frames and ornaments keep
+# crisp rims; the soft painted backgrounds and the scene hold up at a lower quality.
+QUALITY = {"*": 84, "bg-menu": 70, "bg-game": 70, "scene": 72}
+# full-viewport backgrounds that also get a portrait crop for phones (name-portrait.webp, served by tokens.css)
+PORTRAIT = {"bg-menu", "bg-game"}
 # glass panels: parchment opacity inside the rim, and the rim / feather widths in 2x px
 GLASS_ALPHA = 0.8
 RIM, FEATHER = 11, 9
@@ -92,7 +97,13 @@ for name, (src, w) in PIECES.items():
         im = glass_inset(im, w, 48, 32)
     if name == "frame-top":
         im = im.crop((0, 0, im.width, im.height // 2))
-    q = 85 if name.startswith("bg-") or name == "scene" else 90
+    q = QUALITY.get(name, QUALITY["*"])
     for scale, out in ((1, f"{name}@2x.webp"), (2, f"{name}.webp")):
         resize(im, w // scale).save(OUT / out, quality=q, method=6, exact=True)
+    if name in PORTRAIT:
+        # the centre 3:4 of the 2x piece: what `cover` shows on a portrait screen, so it looks the same there
+        big = resize(im, w)
+        cw = round(big.height * 3 / 4)
+        x = (big.width - cw) // 2
+        big.crop((x, 0, x + cw, big.height)).save(OUT / f"{name}-portrait.webp", quality=q, method=6, exact=True)
     print(name, "share" if cut.exists() else "kit", im.size)

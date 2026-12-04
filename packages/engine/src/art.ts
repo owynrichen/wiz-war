@@ -59,6 +59,18 @@ export function artUrl(path: string, entry?: ArtEntry): string {
   return entry?.rev && path === (entry.model ?? entry.image) ? `${url}?v=${entry.rev}` : url;
 }
 
+const stem = (p: string) => p.replace(/\.[^./]+$/, '');
+const revByStem = new Map(ART_MANIFEST.entries.flatMap((e) => (e.rev && (e.model ?? e.audio ?? e.image) ? [[stem((e.model ?? e.audio ?? e.image)!), e.rev] as const] : [])));
+
+/**
+ * Served URL of any art file by path, tagged with its manifest entry's content hash when it has one. Matches by name
+ * without the extension, so every format of a sound (webm, m4a) shares its entry's rev.
+ */
+export function assetUrl(path: string): string {
+  const rev = revByStem.get(stem(path));
+  return rev ? `${encodeURI(`/${path}`)}?v=${rev}` : encodeURI(`/${path}`);
+}
+
 /** Problems that block a public release: scanned or unapproved art. */
 export function artReleaseProblems(m: ArtManifest = ART_MANIFEST): string[] {
   const out: string[] = [];

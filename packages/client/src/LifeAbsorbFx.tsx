@@ -8,6 +8,7 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { artFor, artUrl } from '@wizwar/engine';
+import { iconUrl } from './cardRender';
 import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useSheet } from './Fx3D';
 import { Rings, Ribbon, STREAM_ROWS } from './FxProjectiles';
 
@@ -202,7 +203,7 @@ export function ShareLife({ at, to, secs }: { at: Vec; to: Vec; secs: number }) 
 /** The card held up to catch the spell: the painted card back, glowing at its edge. */
 export function useCardBack() {
   const a = artFor('token', 'card-back');
-  const url = a?.image ? artUrl(a.image, a) : '/assets/cards/icons/back-card.webp';
+  const url = a?.image ? artUrl(a.image, a) : iconUrl('back-card');
   const tex = useLoader(THREE.TextureLoader, url);
   useMemo(() => (tex.colorSpace = THREE.SRGBColorSpace), [tex]);
   return tex;

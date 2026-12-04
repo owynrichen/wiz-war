@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -23,8 +23,9 @@ flowchart LR
 ## Tokens
 
 `packages/client/src/ui/tokens.css` is the one place for colours (parchment, ink, gold, emerald, gems, danger),
-fonts (self-hosted Cinzel Decorative and Cinzel, SIL OFL, Latin and Latin Extended subsets, in `ui/fonts/`; other
-scripts fall back to the body serif), spacing, radii, shadows, motion durations and easings, and the painted kit's
+fonts (self-hosted Cinzel Decorative and Cinzel, SIL OFL, Latin and Latin Extended subsets, in `ui/fonts/`;
+Cyrillic and Greek come from Alegreya SC 700, also SIL OFL, as `unicode-range` subsets of the same two faces, so a
+Latin page downloads none of it; other scripts fall back to the body serif), spacing, radii, shadows, motion durations and easings, and the painted kit's
 image URLs and 9-slice insets. Components use `var(--ui-*)` only. `packages/client/test/uiTokens.test.ts` fails on
 literal colours or non-zero durations outside the token file; older code is allow-listed at its current count, so
 the number can only go down. The 3D scene, canvas drawing and effects stay allow-listed (their colours are data).
@@ -33,7 +34,13 @@ the number can only go down. The 3D scene, canvas drawing and effects stay allow
 
 The kit (round 3, "Emerald") was painted piece by piece with ComfyUI `card-repaint` from rough layouts, cut out with
 `tools/cutout.py`, and imported by `tools/import-ui-kit.py` into `assets/ui/` as WebP at 1x and 2x (2x is the
-source; 1 CSS px = 2 image px). `KIT.md` lists each piece's `border-image-slice` insets (2x px), CSS border widths
+source; 1 CSS px = 2 image px). The import encodes each piece at a tuned WebP quality (frames and ornaments 84, the
+soft backgrounds 70, the scene 72) to keep the 2x kit within FR-003's 400 KB, and cuts a 3:4 centre crop of each
+full-screen background (`bg-*-portrait.webp`) for portrait screens, where `cover` shows only that much anyway.
+`tokens.css` picks 1x or 2x with `image-set` (a `min-resolution` swap where it isn't supported) and the portrait
+crop under `max-aspect-ratio: 3/4`. Every kit `url()` is fetched only when a screen uses it, so the game background
+never loads on the menu. The build bundles each `url('/assets/...')` in CSS as a content-hashed `/static/` file
+(`vite.config.ts` alias), so a re-imported piece gets a new URL and is cached forever. `KIT.md` lists each piece's `border-image-slice` insets (2x px), CSS border widths
 and minimum sizes. Frames and buttons are drawn with `border-image` so edges stretch or tile cleanly; ornaments
 (corners, clasp, caps) are separate pieces placed over them and dropped on small panels (`ornamentFlags`: corners
 under 160 px, the clasp under 240 px wide). Derived pieces made at import: the one button base (`btn`; hover,
@@ -135,7 +142,8 @@ stateDiagram-v2
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).
-- `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) and UI fonts ≤ 60 KB gzipped
+- `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
+  (`assets/ui/*@2x.webp`) ≤ 400 KB and the portrait backgrounds ≤ 100 KB
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
 - e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
   for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,

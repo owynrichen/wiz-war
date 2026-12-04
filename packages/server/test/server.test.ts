@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { MatchManager, type ServerMessage } from '../src/match.js';
-import { startServer } from '../src/server.js';
+import { cacheControl, startServer } from '../src/server.js';
+
+describe('cache headers', () => {
+  it('caches content-hashed build files and rev-tagged art forever, revalidates the rest', () => {
+    expect(cacheControl('static/index-Ab12.js', false, false)).toContain('immutable');
+    expect(cacheControl('index.html', false, false)).toBe('no-cache');
+    expect(cacheControl('ui/frame.webp', true, true)).toContain('immutable');
+    expect(cacheControl('static/x.webp', false, true)).toBe('no-cache');
+  });
+});
 
 /** Manager with a manual clock. */
 function harness() {
@@ -152,6 +161,12 @@ describe('WebSocket server', () => {
       const res = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png`);
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toBe('image/png');
+      // untagged art revalidates (ETag, 304); art tagged with its manifest rev is cached forever
+      expect(res.headers.get('cache-control')).toBe('no-cache');
+      const again = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png`, { headers: { 'If-None-Match': res.headers.get('etag')! } });
+      expect(again.status).toBe(304);
+      const tagged = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png?v=abc`);
+      expect(tagged.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
       ws.close();
     } finally {
       await srv.close();

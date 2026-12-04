@@ -1,6 +1,6 @@
 // Bundle size budgets (ADR 001): fails if the gzipped client bundles grow past their budgets.
 // Usage: node tools/check-bundle.mjs   (after `npm run build`)
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -21,8 +21,11 @@ const budgets = [
   // the first screen is the painted main menu: base styles, tokens, the shared components and the menu shell; the
   // board, game, Library, rules, settings and picker styles load with their own chunks
   { name: 'first-screen styles (linked from index.html)', match: (f) => firstCss.has(f), max: 8 * KB },
-  // spec 007 FR-002/FR-009: the self-hosted display and heading faces (Latin + Latin Extended subsets)
-  { name: 'UI fonts (*.woff2)', match: /\.woff2$/, max: 60 * KB },
+  // spec 007 FR-002/FR-009: the self-hosted display and heading faces. A browser downloads only the unicode-range
+  // subsets a page uses: Latin pages stay within the Latin budget; the Cyrillic and Greek subsets
+  // (wiz-war-830.7.5.11, one Alegreya SC file each, shared by both faces) are counted in the total.
+  { name: 'UI fonts, Latin (cinzel-*.woff2)', match: /^cinzel-.*\.woff2$/, max: 60 * KB },
+  { name: 'UI fonts, all scripts (*.woff2)', match: /\.woff2$/, max: 72 * KB },
 ];
 let failed = false;
 const files = readdirSync(dir);
@@ -37,5 +40,20 @@ for (const b of budgets) {
   const ok = size <= b.max;
   if (!ok) failed = true;
   console.log(`${ok ? '✓' : '✗'} ${b.name}: ${(size / KB).toFixed(1)} KB gzipped (budget ${b.max / KB} KB)`);
+}
+
+// spec 007 FR-003 (wiz-war-830.7.5.10): the painted UI kit at 2x, as files on disk (WebP doesn't gzip), and the
+// portrait background crops phones get instead of the 2x backgrounds
+const uiDir = new URL('../assets/ui/', import.meta.url).pathname;
+const uiFiles = readdirSync(uiDir);
+for (const k of [
+  { name: 'UI kit at 2x (assets/ui/*@2x.webp)', match: /@2x\.webp$/, max: 400 * KB },
+  { name: 'UI portrait backgrounds (assets/ui/*-portrait.webp)', match: /-portrait\.webp$/, max: 100 * KB },
+]) {
+  const hits = uiFiles.filter((f) => k.match.test(f));
+  const size = hits.reduce((n, f) => n + statSync(join(uiDir, f)).size, 0);
+  const ok = hits.length > 0 && size <= k.max;
+  if (!ok) failed = true;
+  console.log(`${ok ? '✓' : '✗'} ${k.name}: ${(size / KB).toFixed(1)} KB in ${hits.length} files (budget ${k.max / KB} KB)`);
 }
 process.exit(failed ? 1 : 0);

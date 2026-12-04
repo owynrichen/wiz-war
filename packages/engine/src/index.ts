@@ -19,7 +19,7 @@ export { hashSeed } from './rng.js';
 export { defaultLook, isValidLook, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type LookSlot, type WizardLook } from './look.js';
 export { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS, validateCard } from './cardSchema.js';
 export { englishLocale, toLocaleText, type Locale } from './locale.js';
-export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';
+export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';
 
 /** Create a match and advance to the first player's Move and Cast phase. */
 export function newGame(config: MatchConfig): GameState {
