@@ -48,7 +48,7 @@ const LUFS = -16;
 const BITRATE = { opus: '32k', aac: '48k' };
 /** Set from --locale (default en); every path and lookup is per locale. */
 let LOCALE = 'en';
-const GUIDE = 'guide';
+let GUIDE = 'guide';
 const ASSETS = join(root, 'assets/audio/voice');
 const LOOKUP = join(root, 'data/audio/voice-lines.json');
 const WF_MTL = join(root, 'tools/comfy/workflows/chatterbox-mtl-tts.api.json');
@@ -460,7 +460,7 @@ function finalReview(a) {
   const ref = refsCfg().find((r) => r.id === c.ref);
   writeFileSync(join(REVIEW, 'final', 'index.html'), `<!doctype html><meta charset="utf-8"><title>Guide voice: final lines (${LOCALE})</title>
 <style>body{font:15px system-ui;max-width:76rem;margin:2rem auto;padding:0 1rem}td,th{padding:.35rem .5rem;text-align:start;vertical-align:top;border-top:1px solid #ddd}small{color:#666}audio{height:2rem}</style>
-<h1>Guide voice: every tutorial line (${LOCALE}, ${lines.length} lines)</h1>
+<h1>${GUIDE === 'guide' ? 'Guide' : 'Moon aunt'} voice: every tutorial line (${LOCALE}, ${lines.length} lines)</h1>
 <p>Voice <b>${esc(c.id)}</b>: Chatterbox cloning ${esc(ref.reader)}, <i>${esc(ref.work)}</i>, chapter ${esc(ref.chapter)}, ${ref.start}-${ref.end} s (LibriVox, ${esc(ref.licence)}). Settings ${esc(JSON.stringify(c.settings))}. Captions show the real card names; the spoken text drops punctuation inside card names (Zot! is read "Zot"). Lip sync: amplitude envelope.</p>
 <table><tr><th>#</th><th>Key</th><th>Caption</th><th>Audio</th></tr>${rows.join('\n')}</table>`);
   console.log(`✓ final review: ${join(REVIEW, 'final', 'index.html')}`);
@@ -473,6 +473,7 @@ if (typeof a.locale === 'string') LOCALE = a.locale;
 if (a.guide === 'moon') {
   CANDIDATES = join(root, 'tools/audio/voice2-candidates.json');
   REVIEW = join(SHARE, 'review/audio/voice2');
+  GUIDE = 'guide-moon';
 }
 if (['design', 'run', 'process', 'import', 'final-review', 'lines'].includes(cmd)) {
   const why = localeProblem(LOCALE);

@@ -2499,8 +2499,13 @@
       "image": null,
       "model": "assets/models/guide-moon.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-04",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Second tutorial guide, the Moon aunt, with animations and mouth shapes (wiz-war-3e3.4.2.9.1)."
+      },
       "rev": "1fec304ae6"
     },
     {
@@ -5349,6 +5354,292 @@
       "status": "in-review",
       "approval": null,
       "rev": "d783575c15"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.welcome.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.welcome.say-ca1a606276.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2ab1fe543b"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.move.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.move.say-f117b78b8b.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c94ceb77b8"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.endPhase.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.endPhase.say-f729b33df5.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "778c5a1349"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.counter.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.counter.say-5b3deeaf1e.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2f894850b8"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.counter.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.counter.missed-045fa9dcc9.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "27115f1f5b"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.attack.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.attack.say-5d79fc87fc.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d4ca706752"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.treasure.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.treasure.say-4d4c7b6765.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8b24c013d8"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.energy.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.energy.say-074f48d2a7.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "44405ebd26"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.items.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.items.say-68decd7061.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "7b10559f25"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.home.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.home.say-ab66efebba.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1e9ad7be52"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.basic.next.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.next.say-a809906ff8.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5b9c4e5e99"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.welcome.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.welcome.say-edb9125200.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "85b9c9d833"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.boost.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.boost.say-34d6878c2b.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ba990e1286"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.portal.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.portal.say-b021770255.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "abef82f1c5"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.durations.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.durations.say-276eefff65.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b8d84d3631"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.evade.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.evade.say-15d78224f6.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2d02cb0565"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.evade.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.evade.missed-e22cd107d8.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "58ad5ef625"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.opponents.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.opponents.say-4aaae3787c.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d67718f047"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.opponents.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.opponents.missed-be4472428d.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e03bca1094"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.infighting.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.infighting.say-7715dfb7e5.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d15bbb81a6"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.infighting.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.infighting.missed-493dff8098.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0c94ef96d0"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.ambush.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.ambush.say-a732e8e8b4.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2c572b432f"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.ambush.fallen",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.ambush.fallen-708d5e11ab.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "b924c4f35e"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.ambush.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.ambush.missed-21f135e3ff.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "874bbfdfd8"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.win.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.win.say-405cb51259.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a2ff659290"
+    },
+    {
+      "id": "voice-en-guide-moon-tutorial.advanced.next.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide-moon/tutorial.advanced.next.say-05b2e7cc98.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
+      "status": "in-review",
+      "approval": null,
+      "rev": "262c0f80b5"
     }
   ]
 }

@@ -59,3 +59,16 @@ describe('voice line lookup (wiz-war-nzy.4)', () => {
     expect(visemeAt([], 1)).toBe('rest');
   });
 });
+
+describe('voice lines per guide (wiz-war-3e3.4.2.9.2)', () => {
+  const real = table as unknown as VoiceLineTable;
+  it('keeps each tutor’s lines apart: the same key resolves to its own guide’s file', () => {
+    const sage = real.lines.en.guide;
+    const moon = real.lines.en['guide-moon'];
+    expect(Object.keys(moon).sort()).toEqual(Object.keys(sage).sort());
+    for (const [key, e] of Object.entries(moon)) {
+      expect(e.files.webm).toMatch(/^assets\/audio\/voice\/en\/guide-moon\//);
+      expect(sage[key].files.webm).toMatch(/^assets\/audio\/voice\/en\/guide\//);
+    }
+  });
+});

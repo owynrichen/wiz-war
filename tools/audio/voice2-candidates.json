@@ -1,6 +1,6 @@
 {
   "_doc": "Voice candidates for the second tutor, the Moon aunt (wiz-war-3e3.4.2.9.2): like voice-candidates.json, for tools/voice-gen.mjs --guide moon. Same samples and settings as the Star sage's.",
-  "chosen": null,
+  "chosen": "golding@0.5",
   "samples": [
     "tutorial.basic.welcome.say",
     "tutorial.basic.counter.missed",
