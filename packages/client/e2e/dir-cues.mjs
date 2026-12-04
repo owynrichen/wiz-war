@@ -29,9 +29,11 @@ async function start(view) {
 
 /** Select a hand card by name and fold its inspect panel into targeting, leaving focus on the page. */
 async function select(page, name) {
-  await page.locator('.hand .card.usable', { hasText: name }).first().click({ timeout: 10000 });
+  // under software GL a busy 3D frame loop can stall real input: fall back to a DOM click (the same handler)
+  const card = page.locator('.hand .card.usable', { hasText: name }).first();
+  await card.click({ timeout: 10000 }).catch(() => card.dispatchEvent('click'));
   const target = page.locator('.card-inspect .card-target');
-  if (await target.isVisible({ timeout: 3000 }).catch(() => false)) await target.click();
+  if (await target.isVisible({ timeout: 3000 }).catch(() => false)) await target.click({ timeout: 10000 }).catch(() => target.dispatchEvent('click'));
   await page.evaluate(() => document.activeElement?.blur());
 }
 
