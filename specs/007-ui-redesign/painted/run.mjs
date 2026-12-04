@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const [file, group, stageDir, outDir, ...only] = process.argv.slice(2);
 const P = JSON.parse(readFileSync(file, 'utf8'));
-const url = 'http://192.168.1.9:8188';
+const url = (await import('../../../tools/artpc.mjs')).COMFY_URL;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const [name, text] of Object.entries(P[group])) {
   if (only.length && !only.includes(name)) continue;

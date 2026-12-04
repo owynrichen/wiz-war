@@ -3,15 +3,15 @@
 // Usage: node tools/audio/stable-audio.mjs [--set natural|batch2] [id ...]   (skips candidates already on the share)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { COMFY_URL, SHARE_ART } from '../artpc.mjs';
 import { NEGATIVE as NEGATIVE2, SA2, SEEDS as SEEDS2 } from './sfx-batch2.mjs';
 import { NATURAL, NATURAL_NEGATIVE, NATURAL_SEEDS, NEGATIVE, SA, SEEDS, SETTINGS } from './sfx-sa.mjs';
 
 const root = new URL('../..', import.meta.url).pathname;
 const cfg = JSON.parse(readFileSync(join(root, 'tools/comfy/comfy.json'), 'utf8'));
-const URL_ = process.env.WIZWAR_COMFY_URL ?? cfg.url;
+const URL_ = COMFY_URL;
 const W = cfg.workflows['stable-audio-sfx'];
-const share = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
-const OUT = join(process.env.WIZWAR_ART_SHARE_DEV ?? share.roots.dev, share.folder, 'audio/raw/stable-audio');
+const OUT = join(SHARE_ART, 'audio/raw/stable-audio');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const api = async (path, init) => {
   const r = await fetch(URL_ + path, init);

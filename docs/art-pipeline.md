@@ -21,8 +21,8 @@ art PC's disks.
 ### 1. Shared folder
 
 1. Create `wiz-war-art/` on the NAS share.
-2. Mount the share on both machines. On the Mac: Finder → Go → Connect to Server → `smb://<nas>` (it appears as
-   `/Volumes/Shared_Drive`). On the art PC, map it as a drive (we use `Y:`).
+2. Mount the share on both machines. On the Mac: `npm run art:check-pc` mounts it from `SHARE_URL` in
+   `tools/artpc.mjs` (it appears as `/Volumes/Shared_Drive`). On the art PC, map it as a drive (we use `Y:`).
 3. If your paths differ, edit `data/art/share.json` (`roots`) or set `WIZWAR_ART_SHARE_DEV` /
    `WIZWAR_ART_SHARE_BLENDER`. Check with `npm run art:paths`.
 
@@ -53,7 +53,8 @@ experiments).
    GPU.
 2. Let the dev machine reach it: start ComfyUI with `--listen 0.0.0.0` (default port 8188; the desktop app has a
    "listen on all interfaces" setting) and allow the port through Windows Firewall for the private network.
-3. Put its address in `tools/comfy/comfy.json` (`url`), or set `WIZWAR_COMFY_URL`.
+3. Its address is `COMFY_URL` in `tools/artpc.mjs` (default the WARP address); override with `WIZWAR_COMFY_URL` or
+   `tools/artpc.local.json`. Away from home see [architecture/remote-access.md](architecture/remote-access.md).
 4. Check from the dev machine: `node tools/comfy.mjs check` prints the ComfyUI version, the GPU and the queue, and
    confirms every configured workflow has the nodes the script fills in.
 5. **Licensing:** check the licence of every model before making release art with it (some Flux variants are
@@ -146,8 +147,8 @@ fissure, thin glowing core) rather than drawing lines on top.
 - *Share not found*: mount it, or set `WIZWAR_ART_SHARE_DEV`. The Mac's SMB client can show stale file contents;
   read status files through Blender when in doubt.
 - *Copying to the share hangs*: copy in the background with a timeout (the NAS sometimes stalls).
-- *ComfyUI unreachable*: check it was started with `--listen 0.0.0.0` and the firewall rule; find it with
-  `curl http://<ip>:8188/system_stats`.
+- *ComfyUI, Blender or the share unreachable*: run `npm run art:check-pc`; it names the failing piece and hints at
+  WARP or routing problems. Check ComfyUI was started with `--listen 0.0.0.0` and the firewall rule.
 - *A workflow fails to queue*: re-export it in API format after any change in the editor, and re-check the node
   ids in `comfy.json`.
 

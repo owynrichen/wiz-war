@@ -13,10 +13,11 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { COMFY_URL } from './artpc.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'tools/comfy/comfy.json'), 'utf8'));
-const url = (process.env.WIZWAR_COMFY_URL ?? cfg.url).replace(/\/$/, '');
+const url = COMFY_URL;
 
 function args(argv) {
   const out = { _: [] };

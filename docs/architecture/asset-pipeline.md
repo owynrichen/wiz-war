@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -8,6 +8,10 @@ an NVIDIA GPU) and moves through the NAS share; the repo receives finished files
 `data/art/manifest.json`, which the server serves as static files. Nothing at runtime talks to the art PC.
 Setting the machines up and the art flows step by step: [../art-pipeline.md](../art-pipeline.md). The look:
 [../3d-style-guide.md](../3d-style-guide.md). Agents follow the `.opencode/skills/wizwar-*` skills.
+
+Every tool takes the art PC and share addresses from `tools/artpc.mjs` (`COMFY_URL`, `BLENDER_HOST`/`BLENDER_PORT`,
+`SHARE_URL`, `SHARE_MOUNT`), overridable by env vars or an untracked `artpc.local.json` next to it; `npm run art:check-pc`
+checks all of them before a job. How the Mac reaches them from anywhere: [remote-access.md](remote-access.md).
 
 ```mermaid
 flowchart LR

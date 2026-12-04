@@ -16,6 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SHARE_ART } from './artpc.mjs';
 import { KENNEY, SHEETS as BATCH1 } from './audio/sfx-batch1.mjs';
 import { PICKS2, READY as BATCH2, SA2, saSprite, SEEDS as SEEDS2, SHEETS2 } from './audio/sfx-batch2.mjs';
 import { BEFORE_NATURAL, LICENCE as SA_LICENCE, MODEL as SA_MODEL, NATURAL, NATURAL_SEEDS, PICKS, promptFor, SA, SEEDS as SA_SEEDS, SETTINGS as SA_SETTINGS } from './audio/sfx-sa.mjs';
@@ -23,8 +24,7 @@ import { BEFORE_NATURAL, LICENCE as SA_LICENCE, MODEL as SA_MODEL, NATURAL, NATU
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
 const root = new URL('..', import.meta.url).pathname;
-const share = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
-const SHARE = join(process.env.WIZWAR_ART_SHARE_DEV ?? share.roots.dev, share.folder);
+const SHARE = SHARE_ART;
 const RAW = join(SHARE, 'audio/raw');
 const REVIEW = join(SHARE, 'review/audio/batch1');
 const TMP = join(tmpdir(), 'wizwar-audio');

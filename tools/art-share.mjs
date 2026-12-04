@@ -5,11 +5,12 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, dirname, join, relative } from 'node:path';
+import { SHARE_MOUNT } from './artpc.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const cfg = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
 const blenderRoot = process.env.WIZWAR_ART_SHARE_BLENDER ?? cfg.roots.blender;
-const devRoot = process.env.WIZWAR_ART_SHARE_DEV ?? cfg.roots.dev;
+const devRoot = SHARE_MOUNT;
 
 /** Folder paths for one side. Blender paths use forward slashes, which Windows accepts. */
 function side(base) {

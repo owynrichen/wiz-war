@@ -17,13 +17,14 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SHARE_ART } from '../artpc.mjs';
 import { LICENCE, MODEL, rawFile, SEEDS, SETTINGS, TRACKS } from './music-batch.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
 const root = new URL('../..', import.meta.url).pathname;
 const OUT = join(root, 'assets/audio');
-const REVIEW = '/Volumes/Shared_Drive/wiz-war-art/review/audio/music';
+const REVIEW = join(SHARE_ART, 'review/audio/music');
 const TMP = join(tmpdir(), 'wizwar-music');
 const PICKS_FILE = join(root, 'tools/audio/music-picks.json');
 const SR = 48000;

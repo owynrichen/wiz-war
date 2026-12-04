@@ -12,12 +12,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { COMFY_URL, SHARE_ART } from './artpc.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const cfg = JSON.parse(readFileSync(join(root, 'tools/comfy/comfy.json'), 'utf8'));
-const url = (process.env.WIZWAR_COMFY_URL ?? cfg.url).replace(/\/$/, '');
+const url = COMFY_URL;
 const workflow = join(root, 'tools/comfyui/workflows/musicgen.json');
-const defaultOut = '/Volumes/Shared_Drive/wiz-war-art/audio/raw/music';
+const defaultOut = join(SHARE_ART, 'audio/raw/music');
 const NODES = { loader: '1', generate: '2', save: '3' };
 
 function args(argv) {

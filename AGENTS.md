@@ -60,7 +60,8 @@ shared main checkout:
   that the rebase could affect, and `git push origin HEAD:main`. Resolve conflicts at rebase; never `git stash` or
   reset files in another agent's checkout. Remove the worktree when the task is done.
 - **Shared resources stay one at a time**: the art PC's GPU (Blender, ComfyUI, MusicGen, Stable Audio: check
-  `http://192.168.1.9:8188/queue` is idle first) and the art share are outside git.
+  the ComfyUI queue is idle first with `npm run art:check-pc`; addresses are in `tools/artpc.mjs`, see
+  `docs/architecture/remote-access.md`) and the art share are outside git.
 - **Exceptions**: docs-only or art-only work that doesn't build or run tests may use the main checkout, committing only
   its own files by path.
 

@@ -11,9 +11,10 @@ Source of truth: `docs/3d-style-guide.md` (3D) and `docs/release/art-replacement
 
 Blender runs on a separate Windows PC, reached through the `blendermcp` MCP server. It cannot see this repo, and this repo cannot see its disk. Files move through a shared NAS folder configured in `data/art/share.json`.
 
+- Before any art or GPU job (Blender, ComfyUI, audio generation, share sync), run `npm run art:check-pc` (`tools/check-artpc.mjs`). It checks ComfyUI and its queue, the Blender MCP port and the share (mounting it if needed), and prints hints when WARP is down. Stop and tell the user if it fails. Addresses come from `tools/artpc.mjs` (WARP defaults `100.96.0.3` for the art PC, `smb://owynrichen@192.168.1.245/Shared_Drive` for the NAS); never hard-code an IP, hostname or SMB URL — override with `WIZWAR_COMFY_URL`, `WIZWAR_BLENDER_HOST`, `WIZWAR_SHARE_URL` or `tools/artpc.local.json`. See `docs/architecture/remote-access.md`.
 - Run `npm run art:paths` to get both sides' paths. Use the `blender` paths inside `execute_blender_code` and the `dev` paths in shell commands. Never hard-code `Y:/` or `/Volumes/Shared_Drive`.
 - Layout: `source/` for `.blend` files, `export/{models,boards,cards,tokens}/` for deliverables, `review/` for screenshots and renders.
-- `npm run art:sync [-- kind] [--dry-run]` copies newer exports into the repo. If it says the share is missing, ask the user to mount it (Finder → Go → Connect to Server) or set `WIZWAR_ART_SHARE_DEV`.
+- `npm run art:sync [-- kind] [--dry-run]` copies newer exports into the repo. If it says the share is missing, run `npm run art:check-pc` (it mounts the share), or ask the user to mount it, or set `WIZWAR_ART_SHARE_DEV`.
 - Save every asset as `source/<id>.blend` so work survives between sessions.
 - Record sources in the repo: `npm run art:sync -- source` copies `source/` into `art-source/`, which Git LFS stores (`.gitattributes`). Commit it with the asset's export. On a fresh clone, run `git lfs install --local`; if the beads `pre-push` hook blocks that, add `git lfs pre-push "$@"` to the hook by hand, before the beads section, replaying stdin as `.git/hooks/pre-push` does in the main checkout.
 

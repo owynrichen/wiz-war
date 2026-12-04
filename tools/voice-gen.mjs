@@ -18,15 +18,14 @@ import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { COMFY_URL, SHARE_ART } from './artpc.mjs';
 import { speechBounds, tutorialLines, visemesFromEnvelope, visemesFromWords } from './audio/voice-lines.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const comfyCfg = JSON.parse(readFileSync(join(root, 'tools/comfy/comfy.json'), 'utf8'));
-const url = (process.env.WIZWAR_COMFY_URL ?? comfyCfg.url).replace(/\/$/, '');
-const share = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
-const SHARE = join(process.env.WIZWAR_ART_SHARE_DEV ?? share.roots.dev, share.folder);
+const url = COMFY_URL;
+const SHARE = SHARE_ART;
 const RAW = join(SHARE, 'audio/raw/voice');
 const OUT = join(SHARE, 'audio/voice');
 const REVIEW = join(SHARE, 'review/audio/voice');

@@ -1,6 +1,5 @@
 {
-  "_doc": "ComfyUI setup for the art pipeline (docs/art-pipeline-comfyui.md). url: the ComfyUI server (override with WIZWAR_COMFY_URL). Each workflow is an API-format export in tools/comfy/workflows/, plus the ids of the nodes tools/comfy.mjs fills in: image (LoadImage), prompt (a string primitive), seed (the sampler), save (SaveImage).",
-  "url": "http://192.168.1.9:8188",
+  "_doc": "ComfyUI setup for the art pipeline (docs/art-pipeline-comfyui.md). The ComfyUI server address lives in tools/artpc.mjs (override with WIZWAR_COMFY_URL or tools/artpc.local.json). Each workflow is an API-format export in tools/comfy/workflows/, plus the ids of the nodes tools/comfy.mjs fills in: image (LoadImage), prompt (a string primitive), seed (the sampler), save (SaveImage).",
   "workflows": {
     "card-repaint": {
       "file": "tools/comfy/workflows/card-repaint.api.json",

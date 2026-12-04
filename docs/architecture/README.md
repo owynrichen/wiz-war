@@ -17,7 +17,8 @@ check them.
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-02 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-02 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart | 2026-12-02 |
-| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, and their checks | 2026-12-02 |
+| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, and their checks | 2026-12-03 |
+| [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-03 |
 | [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, visualisers | 2026-12-02 |
 | [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-02 |
 | [audio-voice.md](audio-voice.md) | Tutorial voice: TTS model and node research, the `wizwar_tts` node, isolated venvs, `voice-gen.mjs` and lip sync | 2026-12-02 |

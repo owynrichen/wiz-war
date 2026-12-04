@@ -8,6 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { SHARE_ART } from '../artpc.mjs';
 
 export const MODEL = 'facebook/musicgen-stereo-medium';
 export const LICENCE = 'CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta)';
@@ -72,7 +73,7 @@ export const TRACKS = {
   defeat: { kind: 'stinger', duration: 8, prompt: `${TONE}, short sad defeat jingle, descending woodwinds, soft strings, gentle and comic, ending, C minor` },
 };
 
-export const RAW = '/Volumes/Shared_Drive/wiz-war-art/audio/raw/music';
+export const RAW = join(SHARE_ART, 'audio/raw/music');
 export const rawFile = (id, seed) => join(RAW, `${id}-${seed}.flac`);
 
 if (import.meta.url === `file://${process.argv[1]}`) {

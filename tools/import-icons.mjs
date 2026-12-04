@@ -7,9 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SHARE_ART } from './artpc.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
-const share = process.env.ART_SHARE ?? '/Volumes/Shared_Drive/wiz-war-art';
+const share = process.env.ART_SHARE ?? SHARE_ART;
 const data = JSON.parse(readFileSync(join(root, 'data/art/card-icons.json'), 'utf8'));
 const manifestFile = join(root, 'data/art/manifest.json');
 /** Token entries to record; applied to a fresh read of the manifest at the end (other tools may write it meanwhile). */

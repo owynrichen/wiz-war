@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [stage, out, ...only] = process.argv.slice(2);
-const url = 'http://192.168.1.9:8188';
+const url = (await import('../../../tools/artpc.mjs')).COMFY_URL;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const j of JSON.parse(readFileSync(join(stage, 'jobs.json'), 'utf8'))) {
   if (only.length && !only.includes(j.name)) continue;

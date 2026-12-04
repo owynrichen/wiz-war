@@ -11,14 +11,14 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { SHARE_ART } from '../artpc.mjs';
 import { SA2, SEEDS as SEEDS2 } from './sfx-batch2.mjs';
 import { NATURAL, NATURAL_SEEDS, PICKS, SA, SEEDS } from './sfx-sa.mjs';
 
 const require = createRequire(import.meta.url);
 const FF = require('ffmpeg-static');
 const root = new URL('../..', import.meta.url).pathname;
-const share = JSON.parse(readFileSync(join(root, 'data/art/share.json'), 'utf8'));
-const RAW = join(process.env.WIZWAR_ART_SHARE_DEV ?? share.roots.dev, share.folder, 'audio/raw/stable-audio');
+const RAW = join(SHARE_ART, 'audio/raw/stable-audio');
 const SR = 48000;
 const WIN = SR / 50;
 
