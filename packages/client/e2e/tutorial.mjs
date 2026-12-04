@@ -36,6 +36,9 @@ async function open(path) {
 }
 
 const shot = async (page, name) => {
+  // no card zoom from a mouse left resting on the hand
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(150);
   if (lang) errors.push(...(await scan(page, `[${lang}] ${name}`)));
   if (shots) await page.screenshot({ path: `${shots}/${tag}${name}.png` });
 };
