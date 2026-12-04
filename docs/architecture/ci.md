@@ -70,8 +70,9 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 
 | | Before (run 47377585257, one 2D e2e job and two 3D jobs, each building) | After |
 |---|---|---|
-| Push to main | 19 m 40 s (critical path: the 3D camera job, 9 m 22 s; the 2D e2e job 8 m 20 s) | AFTER_MAIN |
-| Pull request | same as main (no PR lane) | AFTER_PR |
+| Push to main | 16 to 23 minutes (run 47377585257: 19 m 40 s; critical path the 3D camera job, 9 to 18 minutes; the 2D e2e job 8 m 20 s) | 11 m (run 47411578433: longest shard `3d-camera-replay` 9 m 36 s, the others 3 to 5 minutes) |
+| Pull request | same as main (no PR lane) | 5 m 35 s to 6 m (runs 47395339707, 47405660724, 47409690769: longest shard `2d-a11y`, 3 to 5 minutes) |
+| Nightly, manual or `full-e2e` | — | about 12 minutes (run 47405659317: `counter-prompt` 10 m 40 s) |
 
 ## Flakes fixed (wiz-war-5lk)
 
