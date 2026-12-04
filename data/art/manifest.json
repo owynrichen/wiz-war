@@ -4618,9 +4618,14 @@
       "kind": "ui",
       "image": "assets/ui/title.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "aad3ac2bcc"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "specs/007-ui-redesign/title/stage.py",
+        "notes": "Vines option of the painted Wiz-War title (ComfyUI card-repaint over staged lettering, cut out with tools/cutout.py); wiz-war-830.7.5.9."
+      },
+      "rev": "f55028e5fe"
     },
     {
       "id": "placeholder-sfx",
@@ -4952,6 +4957,102 @@
         "notes": "Music: default picks, game-2 and its tension layer from seed 202 (wiz-war-nzy.3)."
       },
       "rev": "aec711c249"
+    },
+    {
+      "id": "amb-study",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/amb-study.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7303; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "review/audio/ambience/index.html (share)",
+        "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
+      },
+      "rev": "d3041493eb"
+    },
+    {
+      "id": "amb-candle",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/amb-candle.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7101; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "review/audio/ambience/index.html (share)",
+        "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
+      },
+      "rev": "aa6b54b2b8"
+    },
+    {
+      "id": "amb-ember",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/amb-ember.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7202; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "review/audio/ambience/index.html (share)",
+        "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
+      },
+      "rev": "ca08bef1f5"
+    },
+    {
+      "id": "amb-arcane",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/amb-arcane.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7202; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "review/audio/ambience/index.html (share)",
+        "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
+      },
+      "rev": "17fcd0cb80"
+    },
+    {
+      "id": "amb-tide",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/amb-tide.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7303; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "review/audio/ambience/index.html (share)",
+        "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
+      },
+      "rev": "b71619565c"
+    },
+    {
+      "id": "amb-grove",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/amb-grove.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7202; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-03",
+        "checklist": "review/audio/ambience/index.html (share)",
+        "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
+      },
+      "rev": "62e54d9528"
     },
     {
       "id": "voice-en-guide-tutorial.basic.welcome.say",

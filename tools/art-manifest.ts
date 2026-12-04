@@ -118,7 +118,7 @@ if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
 
 // audio (wiz-war-nzy.1): one entry per sprite sheet and music track in data/audio/sounds.json; the file is the
 // preferred (Opus) one when present. Placeholders are generated tones (tools/make-audio-placeholder.mjs).
-const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json'), 'utf8')) as { sheets: Record<string, AudioDef>; music: Record<string, AudioDef> };
+const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json'), 'utf8')) as { sheets: Record<string, AudioDef>; music: Record<string, AudioDef>; ambience?: Record<string, AudioDef> };
 interface AudioDef {
   files: Record<string, string>;
   placeholder?: boolean;
@@ -126,7 +126,7 @@ interface AudioDef {
   licence?: string;
 }
 const audioFile = (d: AudioDef) => d.files.webm ?? d.files.m4a ?? Object.values(d.files)[0] ?? null;
-for (const [id, d] of [...Object.entries(sounds.sheets), ...Object.entries(sounds.music)])
+for (const [id, d] of [...Object.entries(sounds.sheets), ...Object.entries(sounds.music), ...Object.entries(sounds.ambience ?? {})])
   add({ id, kind: 'audio', image: null, audio: audioFile(d), source: d.placeholder ? 'procedural' : 'original', licence: d.placeholder ? 'generated placeholder (CC0)' : (d.licence ?? 'unknown'), status: d.placeholder ? 'placeholder' : 'in-review', approval: null });
 
 // voiced tutorial lines (wiz-war-nzy.4): one entry per locale, guide and line in data/audio/voice-lines.json
