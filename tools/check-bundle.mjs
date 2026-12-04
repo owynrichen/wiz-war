@@ -15,6 +15,8 @@ const budgets = [
   { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 150 * KB },
   { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
+  // the tutorial (wiz-war-3e3.4.2.4): its own chunk with its text, loaded only when a tutorial starts
+  { name: 'tutorial (TutorialGame-*.js, lazy)', match: /^TutorialGame-.*\.js$/, max: 15 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)', match: /^(Library(Preview3D)?|SoundPreview)-.*\.js$/, max: 20 * KB },
   // OpenTelemetry SDK (wiz-war-hml/ydz): loaded after the first paint, never with telemetry off
   { name: 'telemetry SDK (telemetrySdk-*.js, lazy)', match: /^telemetrySdk-.*\.js$/, max: 50 * KB },

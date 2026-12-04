@@ -365,9 +365,10 @@ await Promise.all([
   settingsJourney({ width: 390, height: 844 }, 'phone-rtl', 'pseudo-rtl'),
   libraryJourney({ width: 1440, height: 900 }, 'library-desktop'),
   libraryJourney({ width: 768, height: 1024 }, 'library-tablet'),
-  tutorialJourney({ width: 1440, height: 900 }, 'tutorial-desktop'),
-  tutorialJourney({ width: 390, height: 844 }, 'tutorial-phone-rtl', 'pseudo-rtl'),
 ]);
+// the tutorial overlay after the rest, so the parallel batch above isn't slowed further
+await tutorialJourney({ width: 1440, height: 900 }, 'tutorial-desktop');
+await tutorialJourney({ width: 390, height: 844 }, 'tutorial-phone-rtl', 'pseudo-rtl');
 
 const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');
 const byRule = {};

@@ -45,9 +45,13 @@ for (const lang of langs) {
   await page.waitForTimeout(800);
   await look('tutorial-welcome');
   {
-    const r = await page.locator('.guide-bubble').boundingBox();
-    const mid = r.x + r.width / 2;
-    if (lang.endsWith('rtl') ? mid < 720 : mid > 720) problems.push(`[${lang}] tutorial guide is on the wrong side (bubble centre ${Math.round(mid)})`);
+    // the guide's corner (the reserved slot) is the start corner: on the right, right to left
+    const r = await page.locator('.tutorial-slot').boundingBox();
+    if (lang.endsWith('rtl') ? r.x < 720 : r.x > 720) problems.push(`[${lang}] tutorial guide's corner is on the wrong side (x ${Math.round(r.x)})`);
+    const place = await page.locator('.guide').getAttribute('data-place');
+    const b = await page.locator('.guide-portrait').boundingBox();
+    const startSide = lang.endsWith('rtl') ? b.x > 720 : b.x < 720;
+    if ((place === 'home' || place === 'top') !== startSide) problems.push(`[${lang}] guide placed ${place} but drawn on the other side`);
   }
   await page.locator('.guide-next').click();
   await page.locator('.guide[data-step="move"]').waitFor();

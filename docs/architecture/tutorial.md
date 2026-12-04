@@ -1,6 +1,6 @@
 # Tutorial engine
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 Guided lessons ([specs/006-rules-reference](../../specs/006-rules-reference/), US3). A tutorial is an ordinary match:
 the same engine and rules, started from a fixed scenario, with scripted opponents and a list of steps that watch the
@@ -12,9 +12,60 @@ game. It runs entirely in the browser and is never sent to or stored by the serv
 | Lessons, scripts, checks, the run | `packages/engine/src/tutorial.ts` (`TUTORIALS`, `TutorialRun`, `checkMet`, `nextScriptedAction`) |
 | Lesson data | `data/tutorial/basic.json`, `data/tutorial/advanced.json` |
 | Lesson text | `data/locales/en.tutorial.json` (step `title`, `say`), Why? links into `en.rules.json` |
-| Client | `Game.tsx` reserves a `.tutorial-slot` for the guide's overlay; `music.ts` plays the tutorial loop for scripted games. The overlay UI is still to come |
+| Client | `TutorialGame.tsx` (the run, the guide overlay, highlights, end screen; a lazy chunk with `en.tutorial.json`), `tutorialLayout.ts` (where the guide sits), `tutorial.css`; the main menu's Tutorial sheet (`Lobby.tsx`), routes `/tutorial/basic` and `/tutorial/advanced` (`App.tsx`); `music.ts` plays the tutorial loop |
 | Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), model `assets/models/guide.glb` from `tools/blender/guide.py` |
-| Tests | `packages/engine/test/tutorial.test.ts` (both lessons played end to end, restart, setup, scripts) |
+| Tests | `packages/engine/test/tutorial.test.ts` (both tutorials end to end, restart, setup, scripts, paced runs), `packages/client/test/tutorial.test.ts` (text namespace, card names, voice per locale, placement), `packages/client/e2e/tutorial.mjs` (both tutorials through the UI, the fall, timing; with `LANG_TAG` the pseudo soak), the tutorial journeys in `e2e/a11y.mjs` |
+
+## Where it runs: the client (wiz-war-3e3.4.2.3)
+
+The tutorials run entirely in the browser: `TutorialGame.tsx` holds a `TutorialRun` from the shared engine and shows
+it through the normal `Game` screen with a local `St`/`Api` (`viewFor` and `listActions` for the human; `act` calls
+`run.act`). Nothing is sent to the server, so a tutorial needs no match, seat, timer or persistence, works while
+reconnecting, and can't be abused to create server load. Leaving or reloading starts the tutorial again (no resume).
+A server-side match would have needed a special match kind, scripted seats and restart support in `MatchManager`
+for no gain: the lessons are single-player and the engine is the same on both sides.
+
+- **Pacing**: the client's run is `paced` (`new TutorialRun(t, names, look, { paced: true })`): `act`, `next` and
+  `restart` only check the steps, and the UI calls `tick()` for each scripted action after a natural delay (700 ms,
+  `?pace=<ms>` overrides it). `scriptedTurn` says whether one is due. Unpaced runs (tests, tools) settle at once.
+- **No step waits forever**: a scripted action that throws is retried, and after three failures the step is skipped
+  (logged as `wizwar.client.tutorial.script`); Skip is always there. The e2e gives each step a deadline and the basic
+  tutorial 10 minutes (SC-004; about 30 s when driven by the test).
+- **Advanced is always available** in the menu; it suggests the basic tutorial first until that's finished on this
+  device (`localStorage` `wizwar.tutorial.done`, the only thing remembered).
+- **Text** comes with the chunk: `TutorialGame.tsx` calls `registerMessages(en.tutorial.json)` (`i18n.ts`), so the first
+  screen doesn't carry it. Step `params` naming a player become names; naming a card id they become the card's name
+  in the reader's language (`stepParams`), shown in bold. The lobby's own tutorial strings are in `en.ui.json`.
+
+## The guide overlay (wiz-war-3e3.4.2.4)
+
+- The guide (`GuideWizard`, the step's `guideClip` while talking, `pointClip` towards the first highlight after,
+  `surprised` on a fall, `cheer` at the end) and its speech bubble (lesson n of total, title, the line; Next for
+  read-only, missed and fallen steps, Why? into the rules (they open over the tutorial, which keeps running), Skip,
+  Leave with a confirmation `Dialog`) sit at the game stage's `.tutorial-slot`, measured, but drawn outside the
+  game's layers (`position: fixed`, z 45) so they stay above its prompts.
+- **Placement** (`guidePlacement`): the slot's corner, else the other bottom corner, else the top under the turn
+  panel (start, then end), whichever covers no highlight and none of the game's pop-ups (respond prompt, a card's
+  actions, board choices); if every place covers something, the least. While you aim a card and nowhere is clear the
+  bubble folds to its title and buttons (the line stays in the live region). With a respond prompt up the guide goes
+  to the top and the prompt moves down below it. Never over the hand.
+- **Highlights**: each step's `highlight` is found on screen (2D board squares `data-sq`, wizards `data-player`,
+  treasures `data-treasure`, edges between two squares; hand and prompt cards `data-def`; controls `data-tutorial`:
+  `endMoveCast`, `draw`, `pickUp`, `drop`, `respond`, and `energy` for the energy cards in hand) and followed as the
+  board moves. A painted gold glow ring goes round each over a dimmed backdrop with holes; the layer is
+  `pointer-events: none`, so nothing under it is blocked. The 3D board shows no rings (the bubble still says what
+  to do).
+- **Accessibility**: the guide is `aria-hidden`; each step (and a fall) is announced in a polite live region; Next
+  (or Try again) takes focus on steps that wait for it, otherwise focus stays in the game; the end screen focuses
+  its first choice. Reduced motion: still guide, no pulsing rings.
+- **Phone** (≤ 600 px): a small portrait with the bubble across the width above the hand.
+- **The fall** (advanced lesson 8): "You've fallen" with the restart line and Try again (`run.next()` restores the
+  snapshot).
+- **The end**: the game's own end screen is hidden (`Game tutorial`); the last step shows the guide cheering and its
+  choices (Advanced tutorial, Play a match, Read the rules) and Back to the menu.
+- **Voice**: `voiceLine(lang(), sayKey, caption)`: a voiced line only when the current locale has one whose caption
+  hash matches the bubble's text; then `speak(files)` on the voice bus (music ducks) and `visemeAt` drives the mouth.
+  Otherwise no audio (never another language's), the caption and the talk clip for about reading time.
 
 ## Scenario
 

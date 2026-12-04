@@ -2,7 +2,20 @@
 // played entirely in the browser, shown through the normal game screen (Game.tsx) with the guide's overlay in its
 // reserved slot. Scripted wizards act one action at a time with a natural delay; steps advance on the run's checks.
 // Loaded lazily (App.tsx), with the game screen.
-import { CARD_DEFS, edgeSquares, listActions, RuleError, TUTORIALS, TutorialRun, viewFor, type Action, type GameState, type TutorialHighlight, type TutorialStep, type WizardLook } from '@wizwar/engine';
+import {
+  CARD_DEFS,
+  edgeSquares,
+  listActions,
+  RuleError,
+  TUTORIALS,
+  TutorialRun,
+  viewFor,
+  type Action,
+  type GameState,
+  type TutorialHighlight,
+  type TutorialStep,
+  type WizardLook,
+} from '@wizwar/engine';
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Game } from './Game';
@@ -13,13 +26,12 @@ import { warn } from './telemetry';
 import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
-import { parseLipSync, talkSeconds, visemeAt, voiceId, voiceLineFor, type LipSync } from './tutorialVoice';
+import { talkSeconds } from './tutorialVoice';
+import { loadVisemes, visemeAt, voiceLine } from './audio/voiceLines';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import './tutorial.css';
 
 const GuideWizard = lazy(() => import('./GuideWizard'));
-/** The voice lines there are, every voice and locale (their lip-sync files, loaded when spoken): a line without one is text only. */
-const VOICE_LINES = import.meta.glob<{ default: unknown }>('../../../assets/audio/voice/*/*/*.lipsync.json');
 // the tutorial's text comes with its chunk
 registerMessages(enTutorial);
 
@@ -113,7 +125,6 @@ function richText(text: string, cards: string[]): ReactNode[] {
     ),
   );
 }
-
 
 /** The on-screen boxes of a step's highlights (the 2D board's squares, wizards and treasures; cards; controls). */
 function highlightBoxes(hl: TutorialHighlight[], homes: Homes): Box[] {
@@ -234,8 +245,9 @@ function Highlights({ boxes }: { boxes: Box[] }) {
 }
 
 /**
- * Speaks a line when the current locale has a voice for it whose hash matches the text shown; returns the mouth shape
- * and whether the guide is talking. Otherwise no audio: the captions (the bubble) and the talk clip only.
+ * Speaks a line when the current locale has a voice for it whose caption matches the text shown (audio/voiceLines.ts);
+ * returns the mouth shape and whether the guide is talking. Otherwise no audio (never another language's): the
+ * captions (the bubble) and the talk clip only.
  */
 function useVoice(key: string | null, shown: string, cue: number): { viseme: Viseme; talking: boolean } {
   const [viseme, setViseme] = useState<Viseme>('rest');
@@ -248,24 +260,22 @@ function useVoice(key: string | null, shown: string, cue: number): { viseme: Vis
     setTalking(true);
     // without a voice line: the talk clip for about as long as the bubble takes to read
     let fallback: ReturnType<typeof setTimeout> | null = setTimeout(() => alive && setTalking(false), talkSeconds(shown) * 1000);
-    void (async () => {
-      const base = voiceLineFor(Object.keys(VOICE_LINES).map((f) => f.replace(/^(\.\.\/)+/, '')), lang(), await voiceId(key, shown));
-      if (!base || !alive) return;
-      const ls: LipSync | null = parseLipSync((await VOICE_LINES[`../../../${base}.lipsync.json`]()).default);
-      if (!ls || !alive) return;
-      const line = await speak(base);
-      if (!line || !alive) return line?.stop();
-      if (fallback) clearTimeout(fallback);
-      fallback = null;
-      stop = line.stop;
-      const tickMouth = () => {
-        const tm = line.time();
-        setViseme(visemeAt(ls, tm));
-        if (tm === null) setTalking(false);
-        else raf = requestAnimationFrame(tickMouth);
-      };
-      raf = requestAnimationFrame(tickMouth);
-    })();
+    const entry = voiceLine(lang(), key, shown);
+    if (entry)
+      void (async () => {
+        const [keys, line] = await Promise.all([loadVisemes(entry), speak(entry.files)]);
+        if (!line || !alive) return line?.stop();
+        if (fallback) clearTimeout(fallback);
+        fallback = null;
+        stop = () => line.stop();
+        const tickMouth = () => {
+          const tm = line.time();
+          setViseme(visemeAt(keys, tm));
+          if (tm === null || tm >= line.duration) setTalking(false);
+          else raf = requestAnimationFrame(tickMouth);
+        };
+        raf = requestAnimationFrame(tickMouth);
+      })();
     return () => {
       alive = false;
       if (fallback) clearTimeout(fallback);
@@ -294,7 +304,9 @@ function useSlot(): { style: CSSProperties; start: number; bottom: number; top: 
       // at the top it sits under the turn panel (its buttons: pick up, drop, open a door)
       const top = Math.round((document.querySelector('.stage .game-prompt')?.getBoundingClientRect().bottom ?? 0) + 8);
       setPos((p) =>
-        p.start === start && p.bottom === bottom && p.top === top ? p : { style: { '--guide-start': `${start}px`, '--guide-bottom': `${bottom}px`, '--guide-top': `${top}px` } as CSSProperties, start, bottom, top },
+        p.start === start && p.bottom === bottom && p.top === top
+          ? p
+          : { style: { '--guide-start': `${start}px`, '--guide-bottom': `${bottom}px`, '--guide-top': `${top}px` } as CSSProperties, start, bottom, top },
       );
     };
     place();
@@ -425,7 +437,17 @@ export function GuideOverlay({
   return (
     <>
       <Highlights boxes={boxes} />
-      <div className="guide" ref={guideRef} style={anchor.style} data-place={place} data-folded={folded ? '' : undefined} data-reduced-motion={reduced ? '' : undefined} data-step={step.id} data-fallen={run.fallen ? '' : undefined} data-missed={run.missed ? '' : undefined}>
+      <div
+        className="guide"
+        ref={guideRef}
+        style={anchor.style}
+        data-place={place}
+        data-folded={folded ? '' : undefined}
+        data-reduced-motion={reduced ? '' : undefined}
+        data-step={step.id}
+        data-fallen={run.fallen ? '' : undefined}
+        data-missed={run.missed ? '' : undefined}
+      >
         <div className="guide-portrait" ref={slotRef}>
           <Suspense fallback={null}>
             <GuideWizard clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
@@ -436,9 +458,10 @@ export function GuideOverlay({
           <h2 id="guide-title" className="guide-title">
             {title}
           </h2>
-          <p className="guide-say" hidden={folded}>
-          {richText(said, cards)}
-        </p>
+          {/* focusable: a long line scrolls inside the bubble on a phone */}
+          <p className="guide-say" hidden={folded} tabIndex={0}>
+            {richText(said, cards)}
+          </p>
           <div className="sr-only" role="status" aria-live="polite">
             {announce}
           </div>

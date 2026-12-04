@@ -67,7 +67,13 @@ async function cast(page, def, target, { energy } = {}) {
   if (energy) await page.locator('.card-inspect .chip, [role="dialog"] .chip').filter({ hasText: energy }).first().click();
   const aim = page.locator('.card-target');
   if (target) {
-    if (await aim.waitFor({ timeout: 3000 }).then(() => true, () => false)) await aim.click();
+    if (
+      await aim.waitFor({ timeout: 3000 }).then(
+        () => true,
+        () => false,
+      )
+    )
+      await aim.click();
     await page.waitForTimeout(400);
     // a thin SVG edge line can read as "not visible" to Playwright: click its centre, once nothing covers it
     const loc = page.locator(target).first();
@@ -249,7 +255,7 @@ async function advanced() {
   await shot(page, 'advanced-08-ambush');
   await pass(page);
   await page.locator('.guide[data-fallen]').waitFor({ timeout: STEP_MS });
-    if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Try again is not focused');
+  if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Try again is not focused');
   await shot(page, 'advanced-08b-fallen');
   await page.locator('.guide-next').click();
   await lesson(page, 'ambush', t0);
@@ -282,7 +288,10 @@ async function skipAndMotion() {
   await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 20000 });
   await next(page);
   await page.locator('.guide[data-step="move"]').waitFor({ timeout: 5000 });
-  const anim = await page.locator('.guide-ring').first().evaluate((el) => getComputedStyle(el).animationName);
+  const anim = await page
+    .locator('.guide-ring')
+    .first()
+    .evaluate((el) => getComputedStyle(el).animationName);
   if (anim !== 'none') throw new Error(`rings pulse under reduced motion (${anim})`);
   await page.locator('.guide-skip').click();
   await page.locator('.guide[data-step="endPhase"]').waitFor({ timeout: 5000 });

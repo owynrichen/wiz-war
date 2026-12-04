@@ -1,21 +1,25 @@
 // The tutorial's client pieces (TutorialGame.tsx): its text namespace loaded with its chunk, card names through the
 // card helper, the per-locale voice lookup, lip sync, and where the guide sits.
-import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cardParams, TUTORIALS, TutorialRun } from '@wizwar/engine';
+import { TUTORIALS, TutorialRun } from '@wizwar/engine';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import { registerMessages, cardName, setLocale, t } from '../src/i18n';
-import { parseLipSync, spokenText, talkSeconds, visemeAt, voiceId, voiceLineFor } from '../src/tutorialVoice';
+import { talkSeconds } from '../src/tutorialVoice';
+import { voiceLine } from '../src/audio/voiceLines';
+import { stepParams } from '../src/TutorialGame';
 import { guidePlacement } from '../src/tutorialLayout';
 
 const TEXT = enTutorial as Record<string, string>;
 const sayKeys = Object.values(TUTORIALS).flatMap((tu) => tu.steps.flatMap((s) => [s.title, s.say, s.missed?.say, s.restart?.say].filter((k): k is string => !!k)));
 
 describe('tutorial text (en.tutorial.json, loaded with the tutorial chunk)', () => {
-  it('is not in the first bundle, and t() finds it once the namespace is added', () => {
+  it('is not in the first bundle: the tutorial chunk adds it, then t() finds it', () => {
+    const src = (f: string) => readFileSync(join(__dirname, '../src', f), 'utf8');
+    expect(src('i18n.ts')).not.toMatch(/import .*en\.tutorial\.json/);
+    expect(src('TutorialGame.tsx')).toMatch(/registerMessages\(enTutorial\)/);
     setLocale('en');
-    expect(t('tutorial.next')).toBe('tutorial.next');
-    registerMessages(TEXT);
     expect(t('tutorial.next')).toBe('Next');
     expect(t('tutorial.step', { n: 2, total: 10 })).toBe('Lesson 2 of 10');
   });
@@ -25,11 +29,15 @@ describe('tutorial text (en.tutorial.json, loaded with the tutorial chunk)', () 
     for (const tag of ['en', 'pseudo', 'pseudo-rtl']) {
       setLocale(tag);
       for (const key of sayKeys) {
-        const out = t(key, { opponent: 'Grimbald', first: 'Grimbald', second: 'Morwen', speed: 3, energy: 4, points: 2, ...cardParams(TEXT[key], cardName) });
+        const step = Object.values(TUTORIALS)
+          .flatMap((tu) => tu.steps)
+          .find((x) => [x.title, x.say, x.missed?.say, x.restart?.say].includes(key))!;
+        const out = t(key, { first: 'Grimbald', second: 'Morwen', points: 2, ...stepParams(step, { grimbald: 'Grimbald', morwen: 'Morwen' }) });
         expect(out, `${tag} ${key}`).not.toMatch(/[{}]/);
         if (tag !== 'en') expect(out, key).toMatch(/^⟦/);
       }
-      const shield = t('tutorial.basic.counter.say', { opponent: 'G', ...cardParams(TEXT['tutorial.basic.counter.say'], cardName) });
+      const counter = TUTORIALS.basic.steps.find((x) => x.id === 'counter')!;
+      const shield = t(counter.say, stepParams(counter, { grimbald: 'G' }));
       expect(shield).toContain(cardName('conjuring-shield'));
       expect(t('tutorial.basic.move.say', { speed: 1 })).toMatch(/1 square\b|1 šqüáré/);
     }
@@ -37,35 +45,22 @@ describe('tutorial text (en.tutorial.json, loaded with the tutorial chunk)', () 
   });
 });
 
-describe('the guide voice (per locale, keyed by text hash)', () => {
-  const text = 'Welcome,  apprentice!';
-  const hash = createHash('sha256').update(spokenText(text)).digest('hex').slice(0, 10);
-  const id = `tutorial.basic.welcome.say-${hash}`;
-  const files = [`assets/audio/voice/guide/en/${id}.lipsync.json`];
-
-  it('hashes the text shown like tools/audio/voice-lines.mjs', async () => {
-    expect(await voiceId('tutorial.basic.welcome.say', text)).toBe(id);
-  });
-
-  it('plays a line only in its own locale and only when its hash matches the text', async () => {
-    expect(voiceLineFor(files, 'en', id)).toBe(`assets/audio/voice/guide/en/${id}`);
-    // never English audio under another language
-    expect(voiceLineFor(files, 'fr', id)).toBeNull();
-    expect(voiceLineFor(files, 'pseudo', id)).toBeNull();
-    expect(voiceLineFor(files, 'pseudo-rtl', id)).toBeNull();
-    // the line was reworded since it was voiced
-    expect(voiceLineFor(files, 'en', await voiceId('tutorial.basic.welcome.say', 'Welcome, wizard!'))).toBeNull();
-    expect(voiceLineFor(files, 'en', null)).toBeNull();
-    expect(voiceLineFor([], 'en', id)).toBeNull();
-  });
-
-  it('holds each mouth shape to the next keyframe, rest outside the line', () => {
-    const ls = parseLipSync({ duration: 1, visemes: [{ t: 0.5, v: 'O' }, { t: 0, v: 'A' }, { t: 0.2, v: 'bogus' }] })!;
-    expect(visemeAt(ls, 0.1)).toBe('A');
-    expect(visemeAt(ls, 0.6)).toBe('O');
-    expect(visemeAt(ls, 2)).toBe('rest');
-    expect(visemeAt(ls, null)).toBe('rest');
-    expect(parseLipSync('<!doctype html>')).toBeNull();
+describe('the guide voice (per locale, keyed by caption hash)', () => {
+  it('voices the English captions shown, and never plays them under another language', () => {
+    registerMessages(TEXT);
+    setLocale('en');
+    const step = TUTORIALS.basic.steps.find((x) => x.id === 'counter')!;
+    const caption = t(step.say, stepParams(step, { you: 'Ada', grimbald: 'Grimbald' }));
+    expect(caption).toContain('play Shield on his spell');
+    const line = voiceLine('en', step.say, caption);
+    expect(line, 'the recorded counter line matches its caption').not.toBeNull();
+    // the same key under another language or a pseudo-locale: captions only
+    for (const tag of ['fr', 'de', 'pseudo', 'pseudo-rtl']) expect(voiceLine(tag, step.say, caption)).toBeNull();
+    setLocale('pseudo');
+    expect(voiceLine('pseudo', step.say, t(step.say, stepParams(step, { grimbald: 'Grimbald' })))).toBeNull();
+    setLocale('en');
+    // a reworded caption no longer matches its recording
+    expect(voiceLine('en', step.say, `${caption} Now!`)).toBeNull();
     expect(talkSeconds('one')).toBe(2);
     expect(talkSeconds('word '.repeat(100))).toBe(8);
   });
@@ -78,9 +73,28 @@ describe('where the guide sits', () => {
     const lowStart = { x: 100, y: 450, w: 50, h: 50 };
     expect(guidePlacement(size, 16, 200, 1280, 800, false, [lowStart])).toBe('flip');
     expect(guidePlacement(size, 16, 200, 1280, 800, false, [{ x: 0, y: 450, w: 1280, h: 50 }])).toBe('top');
-    expect(guidePlacement(size, 16, 200, 1280, 800, false, [{ x: 0, y: 450, w: 1280, h: 50 }, { x: 100, y: 50, w: 20, h: 20 }], 40)).toBe('top-flip');
+    expect(
+      guidePlacement(
+        size,
+        16,
+        200,
+        1280,
+        800,
+        false,
+        [
+          { x: 0, y: 450, w: 1280, h: 50 },
+          { x: 100, y: 50, w: 20, h: 20 },
+        ],
+        40,
+      ),
+    ).toBe('top-flip');
     // nowhere free: the place covering least
-    expect(guidePlacement(size, 16, 200, 1280, 800, false, [{ x: 0, y: 0, w: 1280, h: 800 }, { x: 20, y: 450, w: 10, h: 10 }])).toBe('flip');
+    expect(
+      guidePlacement(size, 16, 200, 1280, 800, false, [
+        { x: 0, y: 0, w: 1280, h: 800 },
+        { x: 20, y: 450, w: 10, h: 10 },
+      ]),
+    ).toBe('flip');
     // right to left its corner is on the right
     expect(guidePlacement(size, 16, 200, 1280, 800, true, [lowStart])).toBe('home');
   });
@@ -94,7 +108,10 @@ describe('the paced run the UI drives', () => {
     r.act({ type: 'endMoveCast' });
     r.act({ type: 'draw', count: 2 });
     let ticks = 0;
-    while (r.scriptedTurn && ticks < 100) (r.tick(), ticks++);
+    while (r.scriptedTurn && ticks < 100) {
+      r.tick();
+      ticks++;
+    }
     expect(ticks).toBeGreaterThan(1);
     expect(r.step!.id).toBe('counter');
     expect(r.state.pending[0]).toMatchObject({ kind: 'respond', playerId: 'you' });

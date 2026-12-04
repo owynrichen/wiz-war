@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -71,8 +71,10 @@ about 80 % of the screen and everything else floats over them in glass panels (W
 that fold into edge tabs, beside a portrait strip of the wizards and an End turn action bar. Stage sizes are CSS
 custom properties (`--stage-*`, `--card-w` clamped to the viewport, `--n-wizards`) with safe-area insets, and
 layouts for narrow (≤ 1000 px), phone (≤ 600 px), landscape phone (height ≤ 500 px) and coarse pointers. CSS uses
-logical properties (start/end) throughout. A `.tutorial-slot` is reserved for the tutorial guide
-([tutorial.md](tutorial.md)).
+logical properties (start/end) throughout. The `.tutorial-slot` marks the tutorial guide's corner: the overlay
+(`TutorialGame.tsx`, `tutorial.css`) measures it and draws the guide there above the stage's layers, moving to the
+other corner or the top when it would cover a highlight or a prompt ([tutorial.md](tutorial.md#the-guide-overlay-wiz-war-3e3424)).
+Its highlight layer and dimmed backdrop never take clicks (`pointer-events: none`); only the bubble's buttons do.
 
 ### The menu screens
 
@@ -106,7 +108,7 @@ emerald), so every remaining screen (connecting, loading, the top bar where it s
 parchment, and `styles.css` has no literal colours left. Server errors are a `Toast` (error tone, dismissable) in a
 `ToastRegion`; the turn's prompts (respond, discard, choose) use gem buttons for their default actions; the board's
 info tags and notes are parchment with coloured rims. A legacy `button.primary` that is also a gem keeps the gem's
-look. The tutorial guide's overlay space stays reserved (`.tutorial-slot` in the game stage).
+look. The tutorial guide sits at `.tutorial-slot` in the game stage.
 
 ### The 2D board camera
 

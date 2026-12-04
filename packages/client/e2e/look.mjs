@@ -79,9 +79,10 @@ try {
     if ((view?.players ?? []).some((x) => !x.look)) errors.push(`${who}: a seat has no look`);
   }
 
-  // the board view is in the game's Menu panel
-  await ann.page.locator('.ui-floating[data-panel=menu] .ui-edgetab').click();
-  await ann.page.getByRole('button', { name: '3D', exact: true }).click();
+  // the board view is in the game's Menu panel. DOM clicks: a decision prompt (the game's modal .overlay, e.g. a
+  // choice dealt at the start) can be open over the panel, as in pseudo.mjs (CI run 47258498507)
+  await ann.page.locator('.ui-floating[data-panel=menu] .ui-edgetab').evaluate((e) => e.click());
+  await ann.page.getByRole('button', { name: '3D', exact: true }).evaluate((e) => e.click());
   await ann.page.locator('canvas').first().waitFor({ timeout: 20000 });
   await ann.page.waitForTimeout(3000);
 } catch (e) {
