@@ -100,6 +100,16 @@ A deep link opens the detail directly, and its Back goes to that section's list.
 dropdown and a search toggle, so the text starts near the top. `e2e/library.mjs` and `e2e/rules.mjs` check both at
 390×844 and 844×390. Desktop is unchanged.
 
+The rules are illustrated (`wiz-war-3e3.4.3`), data-driven from `rulesData.ts`: `RULES_FIGURES` maps a section to
+example cards (drawn by `CardFace`, lazy, a button that zooms into a `Dialog` with a link to the card's Library
+entry) and board snippets (`RulesFigures.tsx` builds a real `newGame` state and draws it with the 2D `Board`: the
+squares the active wizard can reach, its line of sight, a door and a cracked wall, the 3-player portals);
+"Reading a card" shows `EXAMPLE_CARD` with numbered `CALLOUTS` (card units, kept left-to-right on the picture) and
+each glossary entry with its painted icon from `assets/cards/icons/`. Captions and alt text are `rules.fig.*` and
+`rules.cards.callout.*` keys; the icons are decorative beside their text. `RulesFigures` is its own lazy chunk
+(`check-bundle`: ≤ 6 KB gzipped) loaded after the text; on phones the figures stack two to a row.
+`packages/client/test/rules.test.ts` checks every referenced icon, card, Library entry and caption exists.
+
 ### Settings, end of match and the replay viewer
 
 Phase 5 (`wiz-war-830.7.5.6.4`): the settings dialog is a little wider than other dialogs and its tab row scrolls

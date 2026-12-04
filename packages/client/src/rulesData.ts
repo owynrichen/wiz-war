@@ -54,10 +54,58 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'board3d', paragraphs: 3, see: ['attacks', 'durations'], library: [] },
 ];
 
+/** Board snippets drawn from a real game: 2D tokens in context (RulesFigures.tsx). */
+export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals';
+
+/**
+ * The illustrations beside a section's text (wiz-war-3e3.4.3): example cards (drawn, zoomable, linking to the
+ * Library; caption rules.fig.card.<id>) and board snippets (caption rules.fig.board.<id>, alt
+ * rules.fig.board.<id>.alt).
+ */
+export const RULES_FIGURES: Partial<Record<RulesSection, { cards: string[]; boards: BoardSnippet[] }>> = {
+  movement: { cards: ['alchemy-speedstone', 'mutation-golem-form'], boards: ['movement'] },
+  walls: { cards: ['cantrip-destroy-wall', 'thaumaturgy-seal-door'], boards: ['walls', 'portals'] },
+  attacks: { cards: ['elemental-fireball', 'thaumaturgy-wizardblade'], boards: ['los'] },
+  spells: { cards: ['cantrip-full-shield', 'mentalism-absorb-spell'], boards: [] },
+  energy: { cards: ['alchemy-energy-4', 'cantrip-pick-lock'], boards: [] },
+  durations: { cards: ['conjuring-glue', 'elemental-stone-block', 'cantrip-dispel'], boards: [] },
+  treasures: { cards: ['conjuring-ward', 'cantrip-drop-object'], boards: [] },
+};
+
+/** "Reading a card": the annotated example, and where each numbered callout sits (card units, 670 x 1052, beside each part
+ * rather than over it; the explanation is rules.cards.callout.<id>, its icon one of the painted card icons). */
+export const EXAMPLE_CARD = 'elemental-waterbolt';
+export const CALLOUTS: { id: string; x: number; y: number; icon?: string }[] = [
+  { id: 'school', x: 136, y: 52, icon: 'school-elemental' },
+  { id: 'name', x: 330, y: 40 },
+  { id: 'range', x: 640, y: 52, icon: 'range-los' },
+  { id: 'art', x: 62, y: 198 },
+  { id: 'traits', x: 120, y: 560, icon: 'trait-water' },
+  { id: 'text', x: 37, y: 760 },
+  { id: 'type', x: 140, y: 935, icon: 'type-attack' },
+  { id: 'energy', x: 390, y: 935, icon: 'energy-badge' },
+  { id: 'duration', x: 640, y: 935, icon: 'duration-instant' },
+];
+
 export const CARD_TYPES = ['attack', 'counter', 'neutral', 'item', 'energy'] as const;
 export const CARD_RANGES = ['caster', 'adjacent', 'los', 'anywhere'] as const;
 export const CARD_DURATIONS = ['instant', 'temporary', 'permanent'] as const;
 export const CARD_TRAITS = Object.keys(en.traits);
+
+/** The painted icon (assets/cards/icons/<id>.webp) beside each glossary entry. */
+export const glossaryIcon = (kind: 'type' | 'range' | 'duration', key: string) => `${kind}-${key}`;
+export const traitIcon = (trait: string) => `trait-${trait.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+/** Every painted icon the rules show. */
+export function rulesIcons(): string[] {
+  return [
+    ...CARD_TYPES.map((k) => glossaryIcon('type', k)),
+    ...CARD_RANGES.map((k) => glossaryIcon('range', k)),
+    ...CARD_DURATIONS.map((k) => glossaryIcon('duration', k)),
+    ...CARD_TRAITS.map(traitIcon),
+    ...CALLOUTS.flatMap((c) => (c.icon ? [c.icon] : [])),
+  ];
+}
 
 export const isRulesSection = (id: string | undefined): id is RulesSection => RULES_SECTIONS.some((s) => s.id === id);
 export const rulesSection = (id: RulesSection): RulesSectionDef => RULES_SECTIONS.find((s) => s.id === id)!;
@@ -67,11 +115,14 @@ export const paragraphs = (s: RulesSectionDef): string[] => Array.from({ length:
 /** All the text of a section in the active language (the card glossary included), for search. */
 export function sectionText(s: RulesSectionDef): string {
   const parts = [sectionTitle(s.id), ...paragraphs(s)];
+  const figs = RULES_FIGURES[s.id];
+  if (figs) parts.push(...figs.cards.map((c) => t(`rules.fig.card.${c}`)), ...figs.boards.map((b) => t(`rules.fig.board.${b}`)));
   if (s.id === 'cards') {
     for (const k of CARD_TYPES) parts.push(label('type', k), t(`rules.cards.type.${k}`));
     for (const k of CARD_RANGES) parts.push(label('range', k), t(`rules.cards.range.${k}`));
     for (const k of CARD_DURATIONS) parts.push(label('duration', k), t(`rules.cards.duration.${k}`));
-    parts.push(...CARD_TRAITS.map(traitName), t('rules.cards.traitsNote'));
+    parts.push(...CARD_TRAITS.map(traitName), t('rules.cards.traitsNote'), t('rules.cards.energyBadge'));
+    parts.push(...CALLOUTS.map((c) => t(`rules.cards.callout.${c.id}`)));
   }
   return parts.join('\n');
 }

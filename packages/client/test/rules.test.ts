@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { findEntry } from '../src/libraryData';
 import { hasKey, setLocale, t } from '../src/i18n';
-import { parseRulesPath, paragraphs, RULES_SECTIONS, searchRules, sectionForPhase } from '../src/rulesData';
+import { CALLOUTS, EXAMPLE_CARD, parseRulesPath, paragraphs, RULES_FIGURES, RULES_SECTIONS, rulesIcons, searchRules, sectionForPhase } from '../src/rulesData';
+import { CARD_DEFS } from '@wizwar/engine';
+import { existsSync } from 'node:fs';
 import enRules from '../../../data/locales/en.rules.json';
 
 describe('rules reference', () => {
@@ -49,5 +51,26 @@ describe('rules reference', () => {
     expect(sectionForPhase('discardDraw')).toBe('turn');
     expect(sectionForPhase('over')).toBe('treasures');
     expect(t('rules.matches', { n: 2 })).toBe('2 sections match');
+  });
+
+  it('every illustration exists: painted icons, example cards (in the Library) and their captions', () => {
+    for (const id of rulesIcons()) expect(existsSync(new URL(`../../../assets/cards/icons/${id}.webp`, import.meta.url)), id).toBe(true);
+    expect(CARD_DEFS[EXAMPLE_CARD]).toBeTruthy();
+    for (const c of CALLOUTS) expect(hasKey(`rules.cards.callout.${c.id}`), c.id).toBe(true);
+    const sections = new Set(RULES_SECTIONS.map((s) => s.id));
+    for (const [section, figs] of Object.entries(RULES_FIGURES)) {
+      expect(sections.has(section as never), section).toBe(true);
+      for (const c of figs!.cards) {
+        expect(CARD_DEFS[c], c).toBeTruthy();
+        expect(findEntry('cards', c), `Library entry ${c}`).toBeTruthy();
+        expect(hasKey(`rules.fig.card.${c}`), c).toBe(true);
+      }
+      for (const b of figs!.boards) for (const k of [`rules.fig.board.${b}`, `rules.fig.board.${b}.alt`]) expect(hasKey(k), k).toBe(true);
+    }
+    // and no caption is left over from a figure that was removed
+    const used = new Set(
+      Object.values(RULES_FIGURES).flatMap((f) => [...f!.cards.map((c) => `rules.fig.card.${c}`), ...f!.boards.flatMap((b) => [`rules.fig.board.${b}`, `rules.fig.board.${b}.alt`])]),
+    );
+    for (const k of Object.keys(enRules)) if (/^rules\.fig\.(card|board)\./.test(k)) expect(used.has(k), k).toBe(true);
   });
 });

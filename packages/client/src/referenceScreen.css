@@ -197,3 +197,11 @@
 .ref-screen.phone .library-art {
   max-block-size: 60vh;
 }
+/* the rules' illustrations stack: cards two to a row, boards and the example card full width */
+.ref-screen.phone .rules-figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ref-screen.phone .rules-glossary div {
+  grid-template-columns: 1fr;
+  gap: 0;
+}

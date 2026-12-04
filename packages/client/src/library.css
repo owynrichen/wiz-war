@@ -282,3 +282,123 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* rules illustrations (wiz-war-3e3.4.3): example cards, board snippets and the annotated card */
+.rules-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+.rules-figure {
+  margin: 0;
+  min-inline-size: 0;
+}
+.rules-board {
+  grid-column: 1 / -1;
+}
+.rules-board .board {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 320px;
+}
+.rules-zoom {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  max-inline-size: 100%;
+}
+.rules-zoom img,
+.rules-zoom .card-face-loading {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+.rules-zoomed {
+  display: block;
+  margin-inline: auto;
+  max-inline-size: 100%;
+  inline-size: auto;
+  block-size: auto;
+  max-block-size: 55vh;
+}
+.ui-dialog a.ui-btn {
+  text-decoration: none;
+}
+.rules-example .rules-example-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.rules-callout-card {
+  position: relative;
+  margin: 0;
+  inline-size: 300px;
+  max-inline-size: 100%;
+}
+.rules-callout-card img,
+.rules-callout-card .card-face-loading {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.rules-callout,
+.rules-callout-n {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  border-radius: 50%;
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+}
+.rules-callout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px var(--ui-parchment);
+}
+.rules-callouts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rules-callouts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rules-icon {
+  inline-size: 32px;
+  block-size: 32px;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.rules-callouts img {
+  flex: none;
+}
+.rules-glossary dt {
+  display: flex;
+  align-items: center;
+}
+.rules-traits {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.rules-traits li,
+.rules-energy {
+  display: flex;
+  align-items: center;
+}

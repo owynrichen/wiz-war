@@ -18,6 +18,8 @@ const budgets = [
   // the tutorial (wiz-war-3e3.4.2.4): its own chunk with its text, loaded only when a tutorial starts
   { name: 'tutorial (TutorialGame-*.js, lazy)', match: /^TutorialGame-.*\.js$/, max: 15 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)', match: /^(Library(Preview3D)?|SoundPreview)-.*\.js$/, max: 20 * KB },
+  // the rules' illustrations (wiz-war-3e3.4.3): example cards, board snippets, the annotated card; after the text
+  { name: 'rules illustrations (RulesFigures-*.js, lazy)', match: /^RulesFigures-.*\.js$/, max: 6 * KB },
   // OpenTelemetry SDK (wiz-war-hml/ydz): loaded after the first paint, never with telemetry off
   { name: 'telemetry SDK (telemetrySdk-*.js, lazy)', match: /^telemetrySdk-.*\.js$/, max: 50 * KB },
   // the first screen is the painted main menu: base styles, tokens, the shared components and the menu shell; the

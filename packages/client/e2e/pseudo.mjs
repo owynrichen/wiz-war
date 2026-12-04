@@ -196,7 +196,8 @@ for (const lang of langs) {
   const rulesSections = await page.locator('.library-nav ul a').count();
   for (let i = 0; i < rulesSections; i++) {
     await page.locator('.library-nav ul a').nth(i).click();
-    await page.waitForTimeout(200);
+    // the illustrations load after the text (wiz-war-3e3.4.3)
+    await page.waitForTimeout(600);
     await look(`rules ${i}`);
   }
   // the style page (spec 007 FR-010): every shared component

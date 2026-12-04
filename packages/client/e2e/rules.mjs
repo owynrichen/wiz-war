@@ -74,6 +74,48 @@ await check('help from the game', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.locator('.panel.turn').waitFor({ timeout: 10000 });
 });
+// illustrations (wiz-war-3e3.4.3): the annotated card with the painted icons, example cards that zoom and link to the
+// Library, board snippets
+const fig = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+fig.on('pageerror', (e) => errors.push(e.message));
+const shot = (name) => (process.env.SHOT_DIR ? { path: `${process.env.SHOT_DIR}/${name}.png`, fullPage: true } : {});
+await check('reading a card illustrated', async () => {
+  await fig.goto(`${base}/rules/cards`);
+  await fig.locator('.rules-callout-card img').waitFor({ timeout: 15000 });
+  if ((await fig.locator('.rules-callout').count()) !== 9) throw new Error('callouts missing');
+  if ((await fig.locator('.rules-callouts li').count()) !== 9) throw new Error('callout list missing');
+  const icons = fig.locator('.rules-glossary img.rules-icon');
+  if ((await icons.count()) < 12) throw new Error(`glossary icons: ${await icons.count()}`);
+  await fig.waitForTimeout(500);
+  const broken = await fig.locator('.rules-body img').evaluateAll((imgs) => imgs.filter((i) => i.complete && !i.naturalWidth).map((i) => i.src));
+  if (broken.length) throw new Error(`broken images ${broken.join(', ')}`);
+  await fig.screenshot(shot('rules-cards'));
+});
+await check('example cards zoom and link', async () => {
+  await fig.goto(`${base}/rules/durations`);
+  const zoom = fig.getByRole('button', { name: 'Zoom in on Glue' });
+  await zoom.waitFor({ timeout: 15000 });
+  await zoom.scrollIntoViewIfNeeded();
+  await fig.locator('.rules-card img').first().waitFor({ timeout: 15000 });
+  await fig.screenshot(shot('rules-durations'));
+  await zoom.click();
+  await fig.locator('dialog[open] img.rules-zoomed').waitFor({ timeout: 10000 });
+  await fig.screenshot(shot('rules-durations-zoom'));
+  await fig.getByRole('link', { name: 'Open Glue in the Library' }).click();
+  await fig.locator('.library-detail h2', { hasText: 'Glue' }).waitFor({ timeout: 15000 });
+});
+for (const s of ['movement', 'walls', 'attacks', 'spells', 'energy', 'treasures']) {
+  await check(`${s} illustrated`, async () => {
+    await fig.goto(`${base}/rules/${s}`);
+    await fig.locator('.rules-figures').waitFor({ timeout: 15000 });
+    await fig.locator('.rules-card').first().scrollIntoViewIfNeeded();
+    await fig.locator('.rules-card img').first().waitFor({ timeout: 15000 });
+    if (['movement', 'walls', 'attacks'].includes(s)) await fig.locator('.rules-board svg.board').first().waitFor({ timeout: 5000 });
+    await fig.screenshot(shot(`rules-${s}`));
+  });
+}
+await fig.close();
+
 // phones (wiz-war-830.7.5.6.6): the section picker is a dropdown above the text, not a list pushing it down
 for (const [w, h] of [
   [390, 844],
@@ -92,6 +134,19 @@ for (const [w, h] of [
     if (top > h * 0.6) throw new Error(`rules text starts at ${top}px`);
     if (new URL(phone.url()).pathname !== '/rules/walls') throw new Error(`url ${phone.url()}`);
     if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/rules-phone-${w}x${h}.png` });
+    // the illustrations stack, nothing wider than the screen
+    for (const sec of ['cards', 'walls']) {
+      await phone.goto(`${base}/rules/${sec}`);
+      await phone.locator('.rules-figures, .rules-example').first().waitFor({ timeout: 15000 });
+      await phone.waitForTimeout(800);
+      const wide = await phone.evaluate(() => document.querySelector('main.library').scrollWidth - innerWidth);
+      if (wide > 1) throw new Error(`${sec}: ${wide}px wider than the screen`);
+      if (process.env.SHOT_DIR) {
+        await phone.locator('.rules-figures, .rules-example').first().scrollIntoViewIfNeeded();
+        await phone.waitForTimeout(500);
+        await phone.screenshot({ path: `${process.env.SHOT_DIR}/rules-phone-${w}x${h}-${sec}.png` });
+      }
+    }
     await phone.close();
   });
 }

@@ -1,13 +1,31 @@
 // In-app rules reference (specs/006-rules-reference): the rules as this app implements them, in sections, with
 // search, cross-links between sections and to the Library. Deep links: /rules/<section>.
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { findEntry } from './libraryData';
 import { label, t, traitName } from './i18n';
-import { CARD_DURATIONS, CARD_RANGES, CARD_TRAITS, CARD_TYPES, navigate, paragraphs, parseRulesPath, rulesSection, searchRules, sectionTitle, type RulesSection } from './rulesData';
+import { iconUrl } from './cardRender';
+import {
+  CARD_DURATIONS,
+  CARD_RANGES,
+  CARD_TRAITS,
+  CARD_TYPES,
+  glossaryIcon,
+  navigate,
+  traitIcon,
+  paragraphs,
+  parseRulesPath,
+  rulesSection,
+  searchRules,
+  sectionTitle,
+  type RulesSection,
+} from './rulesData';
 import { usePhone } from './usePhone';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
+
+// the illustrations load after the text (wiz-war-3e3.4.3)
+const RulesFigures = lazy(() => import('./RulesFigures'));
 
 export default function Rules({ onClose, nav }: { onClose: () => void; nav?: MenuNav }) {
   const [section, setSection] = useState<RulesSection>(() => parseRulesPath(location.pathname));
@@ -95,6 +113,9 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
         {paragraphs(def).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
+        <Suspense fallback={null}>
+          <RulesFigures section={section} />
+        </Suspense>
         {section === 'cards' && <CardGlossary />}
         {def.see.length > 0 && (
           <p className="small">
@@ -146,7 +167,10 @@ function CardGlossary() {
       <dl className="rules-glossary">
         {keys.map((k) => (
           <div key={k}>
-            <dt>{label(kind, k)}</dt>
+            <dt>
+              <img className="rules-icon" src={iconUrl(glossaryIcon(kind, k))} alt="" width={32} height={32} loading="lazy" />
+              {label(kind, k)}
+            </dt>
             <dd>{t(`rules.cards.${kind}.${k}`)}</dd>
           </div>
         ))}
@@ -159,8 +183,20 @@ function CardGlossary() {
       {group('rules.cards.ranges', 'range', CARD_RANGES)}
       {group('rules.cards.durations', 'duration', CARD_DURATIONS)}
       <h3>{t('rules.cards.traits')}</h3>
-      <p>{CARD_TRAITS.map(traitName).join(' · ')}</p>
+      <ul className="rules-traits">
+        {CARD_TRAITS.map((tr) => (
+          <li key={tr}>
+            <img className="rules-icon" src={iconUrl(traitIcon(tr))} alt="" width={32} height={32} loading="lazy" />
+            {traitName(tr)}
+          </li>
+        ))}
+      </ul>
       <p className="small muted">{t('rules.cards.traitsNote')}</p>
+      <h3>{t('rules.cards.energyTitle')}</h3>
+      <p className="rules-energy">
+        <img className="rules-icon" src={iconUrl('energy-badge')} alt="" width={32} height={32} loading="lazy" />
+        {t('rules.cards.energyBadge')}
+      </p>
     </>
   );
 }
