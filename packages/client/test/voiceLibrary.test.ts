@@ -74,6 +74,7 @@ describe('Library: Tutorial voice (wiz-war-nzy.11)', () => {
     const e = findEntry('voice', 'tutorial.basic.welcome.say')!;
     expect(e.name).toContain('Grimbald');
     expect(e.group).toBe('Basic tutorial · Welcome');
-    expect(e.art.map((a) => a.id)).toEqual(['voice-en-guide-tutorial.basic.welcome.say']);
+    // every tutor's recording of the line: the Star sage and the Moon aunt (wiz-war-3e3.4.2.9.2)
+    expect(e.art.map((a) => a.id)).toEqual(['voice-en-guide-tutorial.basic.welcome.say', 'voice-en-guide-moon-tutorial.basic.welcome.say']);
   });
 });
