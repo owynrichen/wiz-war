@@ -12,13 +12,23 @@ import { Button } from './ui';
 export interface MenuNav {
   openLibrary: () => void;
   openRules: () => void;
+  /** start a tutorial (basic or advanced) */
+  openTutorial?: (id: string) => void;
   /** board view toggle, version and the like */
   footer?: ReactNode;
 }
 
-type Section = 'play' | 'join' | 'wizard' | 'replays';
+type Section = 'play' | 'join' | 'wizard' | 'replays' | 'tutorial';
 
 const LookPicker = lazy(() => import('./LookPicker'));
+const TUTORIAL_KEY = 'wizwar.tutorial.done';
+const finishedTutorials = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(TUTORIAL_KEY) ?? '[]') as string[];
+  } catch {
+    return [];
+  }
+};
 
 export const SCHOOLS = ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'];
 
@@ -54,6 +64,7 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
   const buttons = (
     <>
       {gem('play', t('lobby.menu.play'))}
+      {nav?.openTutorial && gem('tutorial', t('lobby.menu.tutorial'))}
       {gem('join', open.length + playing.length ? t('lobby.menu.joinN', { n: open.length + playing.length }) : t('lobby.menu.join'))}
       {gem('wizard', t('lobby.menu.wizard'))}
       {gem('replays', t('lobby.replays.title'))}
@@ -212,6 +223,29 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
       </section>
       )}
 
+      {section === 'tutorial' && nav?.openTutorial && (
+        <section className="panel tutorial-menu">
+          <h2>{t('lobby.tutorial.menu.title')}</h2>
+          <p className="muted small">{t('lobby.tutorial.menu.intro')}</p>
+          {(['basic', 'advanced'] as const).map((id) => {
+            const done = finishedTutorials().includes(id);
+            return (
+              <div key={id} className="tutorial-choice row wrap" data-tutorial-id={id}>
+                <div className="grow">
+                  <h3>
+                    {t(`lobby.tutorial.menu.${id}Title`)} {done && <span className="tag">{t('lobby.tutorial.menu.done')}</span>}
+                  </h3>
+                  <p className="small">{t(`lobby.tutorial.menu.${id}`)}</p>
+                  {id === 'advanced' && !finishedTutorials().includes('basic') && <p className="small muted">{t('lobby.tutorial.menu.suggested')}</p>}
+                </div>
+                <Button className={id === 'basic' ? 'primary' : ''} aria-label={t('lobby.tutorial.menu.start', { title: t(`lobby.tutorial.menu.${id}Title`) })} onClick={() => nav.openTutorial!(id)}>
+                  {t(`lobby.tutorial.menu.${id}Title`)}
+                </Button>
+              </div>
+            );
+          })}
+        </section>
+      )}
       {section === 'replays' && (
       <section className="panel span-all">
         <h2>{t('lobby.replays.title')}</h2>

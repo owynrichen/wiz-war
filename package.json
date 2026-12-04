@@ -29,7 +29,7 @@
     "ci:timings": "node tools/ci-timings.mjs",
     "art:comfy": "node tools/comfy.mjs",
     "locale:extract": "tsx tools/locale-extract.ts",
-    "soak:i18n": "node tools/e2e-all.mjs pseudo",
+    "soak:i18n": "node tools/e2e-all.mjs pseudo tutorialPseudo tutorialPseudoRtl",
     "art:pick": "node tools/art-picker.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",

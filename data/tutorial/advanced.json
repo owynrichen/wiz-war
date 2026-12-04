@@ -101,7 +101,7 @@
       "id": "boost",
       "title": "tutorial.advanced.boost.title",
       "say": "tutorial.advanced.boost.say",
-      "params": { "speed": 3, "energy": 4 },
+      "params": { "speed": 3, "energy": 4, "energyCard": "elemental-energy-4" },
       "highlight": [
         { "kind": "card", "card": "elemental-energy-4" },
         { "kind": "path", "squares": [{ "x": 5, "y": 3 }, { "x": 5, "y": 4 }, { "x": 6, "y": 4 }, { "x": 7, "y": 4 }] }
@@ -132,6 +132,7 @@
       "id": "durations",
       "title": "tutorial.advanced.durations.title",
       "say": "tutorial.advanced.durations.say",
+      "params": { "invisible": "thaumaturgy-invisible" },
       "highlight": [{ "kind": "card", "card": "thaumaturgy-invisible" }],
       "rules": ["durations", "spells"],
       "clip": "maintain",
@@ -148,7 +149,7 @@
       "id": "evade",
       "title": "tutorial.advanced.evade.title",
       "say": "tutorial.advanced.evade.say",
-      "params": { "opponent": "grimbald" },
+      "params": { "opponent": "grimbald", "invisible": "thaumaturgy-invisible" },
       "highlight": [
         { "kind": "wizard", "player": "grimbald" },
         { "kind": "card", "card": "thaumaturgy-invisible" },
@@ -226,7 +227,7 @@
       "id": "ambush",
       "title": "tutorial.advanced.ambush.title",
       "say": "tutorial.advanced.ambush.say",
-      "params": { "opponent": "morwen" },
+      "params": { "opponent": "morwen", "fullShield": "thaumaturgy-full-shield", "shield": "conjuring-shield" },
       "highlight": [
         { "kind": "wizard", "player": "morwen" },
         { "kind": "card", "card": "thaumaturgy-full-shield" },
@@ -261,7 +262,7 @@
       "id": "win",
       "title": "tutorial.advanced.win.title",
       "say": "tutorial.advanced.win.say",
-      "params": { "opponent": "morwen" },
+      "params": { "opponent": "morwen", "fireball": "elemental-fireball" },
       "highlight": [
         { "kind": "wizard", "player": "morwen" },
         { "kind": "card", "card": "elemental-fireball" }

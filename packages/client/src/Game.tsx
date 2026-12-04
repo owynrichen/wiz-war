@@ -97,6 +97,7 @@ export function CardImg({
       onFocus={onHover && ((e) => onHover(e.currentTarget.getBoundingClientRect()))}
       onBlur={onHover && (() => onHover(null))}
       style={style}
+      data-def={def.id}
       title={title ?? `${def.name} — ${def.text}`}
     >
       {face}
@@ -111,6 +112,7 @@ export function Game({
   onReplay,
   view3d = false,
   controls,
+  tutorial = false,
 }: {
   st: St;
   api: Api;
@@ -118,6 +120,8 @@ export function Game({
   view3d?: boolean;
   /** the app's menu (rules, settings, board view), shown in the game's Menu panel */
   controls?: ReactNode;
+  /** a tutorial (TutorialGame.tsx): its guide sits over the reserved slot, and it shows its own ending */
+  tutorial?: boolean;
 }) {
   const use3D = view3d;
   const view = st.view!;
@@ -274,7 +278,7 @@ export function Game({
               {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
             </span>
             <span className="row">
-              <button className="small" onClick={() => confirm(t('game.leaveConfirm')) && api.leave()}>
+              <button className="small" onClick={() => confirm(t(tutorial ? 'tutorial.leaveConfirm' : 'game.leaveConfirm')) && api.leave()}>
                 {t('game.leave')}
               </button>
               <button
@@ -322,7 +326,7 @@ export function Game({
               {actions
                 .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
                 .map((a, i) => (
-                  <button key={`p${i}`} onClick={() => run(a.action)}>
+                  <button key={`p${i}`} data-tutorial={a.kind === 'pickup' ? 'pickUp' : a.kind === 'drop' && !(a.action.type === 'drop' && a.action.treasure) ? 'dropItem' : a.kind} onClick={() => run(a.action)}>
                     {engineText(a)}
                   </button>
                 ))}
@@ -459,7 +463,7 @@ export function Game({
           {actions
             .filter((a) => a.kind === 'endPhase')
             .map((a, i) => (
-              <Button key={i} className="primary end-turn" onClick={() => run(a.action)}>
+              <Button key={i} className="primary end-turn" data-tutorial="endMoveCast" onClick={() => run(a.action)}>
                 {t('game.endMoveCast')}
               </Button>
             ))}
@@ -470,13 +474,13 @@ export function Game({
           {actions
             .filter((a) => a.kind === 'draw')
             .map((a, i) => (
-              <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} onClick={() => run(a.action)}>
+              <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} data-tutorial="draw" onClick={() => run(a.action)}>
                 {engineText(a)}
               </Button>
             ))}
         </div>
       )}
-      {/* reserved for the tutorial guide's overlay */}
+      {/* where the tutorial guide's overlay sits (TutorialGame.tsx places it over this, above the prompts) */}
       <div className="tutorial-slot" />
       </div>
 
@@ -595,7 +599,7 @@ export function Game({
 
       {myDecision && !squareChoice && !dirChoice && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
 
-      {winner && (
+      {winner && !tutorial && (
         <div className="overlay">
           <Panel clasp className="panel endgame" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
             <h2 id="endgame-title" className="endgame-title">
@@ -689,7 +693,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
     };
     return (
       <div className="overlay">
-        <div className="panel prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst}>
+        <div className="panel prompt" role="dialog" aria-modal="true" aria-labelledby="prompt-title" ref={focusFirst} data-tutorial="respond">
           <h3 id="prompt-title">{t('prompt.respond')}</h3>
           <p>
             <strong>{caster?.name}</strong> — {what}
@@ -699,7 +703,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
           {!group && (
             <div className="options" role="group" aria-label={t('prompt.counters')} tabIndex={0}>
               {groups.map((g) => (
-                <button key={g.cardId} className="menu-item counter-choice" onClick={() => setCounter({ card: g.cardId, variant: g.variants.length === 1 ? g.variants[0].key : null, energy: '' })}>
+                <button key={g.cardId} className="menu-item counter-choice" data-def={view.cards[g.cardId]?.defId} onClick={() => setCounter({ card: g.cardId, variant: g.variants.length === 1 ? g.variants[0].key : null, energy: '' })}>
                   <CardImg view={view} cardId={g.cardId} className="small" inert />
                   <span>{cardOf(g.cardId)}</span>
                 </button>

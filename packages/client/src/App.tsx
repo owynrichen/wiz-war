@@ -15,18 +15,26 @@ const WaitingRoom = lazy(() => import('./WaitingRoom').then((m) => ({ default: m
 const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.ReplayViewer })));
 const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
+const TutorialGame = lazy(() => import('./TutorialGame'));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
+/** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
+const tutorialAt = () => /^\/tutorial\/(basic|advanced)\/?$/.exec(location.pathname)?.[1] ?? null;
 
 export function App() {
   const { st, api } = useNet();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);
+  const [tutorial, setTutorial] = useState(tutorialAt);
+  // a new run each time a tutorial starts (also when going from Basic straight into Advanced)
+  const [tutorialRun, setTutorialRun] = useState(0);
   useEffect(() => {
     const onPop = () => {
       setLibrary(inLibrary());
       setRules(inRules());
+      // the rules open over a tutorial (/rules/... while it runs) and close back to it
+      if (!inRules()) setTutorial(tutorialAt());
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -35,10 +43,18 @@ export function App() {
     history.pushState(null, '', open ? '/library/cards' : '/');
     setLibrary(open);
     setRules(false);
+    if (open) setTutorial(null);
   };
   const openRules = (open: boolean) => {
-    history.pushState(null, '', open ? '/rules/overview' : '/');
+    history.pushState(null, '', open ? '/rules/overview' : tutorial ? `/tutorial/${tutorial}` : '/');
     setRules(open);
+    setLibrary(false);
+  };
+  const openTutorial = (id: string | null) => {
+    history.pushState(null, '', id ? `/tutorial/${id}` : '/');
+    setTutorial(id);
+    setTutorialRun((n) => n + 1);
+    setRules(false);
     setLibrary(false);
   };
   const [replay, setReplay] = useState<ReplaySource | null>(() => {
@@ -57,12 +73,12 @@ export function App() {
       history.replaceState(null, '', '/');
     }
   }, [st.guestId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const playing = !!(st.match && st.view && st.match.status === 'playing');
+  const playing = !!(st.match && st.view && st.match.status === 'playing') || !!tutorial;
   // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
   useEffect(() => {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
-  const inGame = !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
+  const inGame = !!tutorial || !library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby');
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
   const viewToggle = (
@@ -110,6 +126,7 @@ export function App() {
   const menuNav = {
     openLibrary: () => openLibrary(true),
     openRules: () => openRules(true),
+    openTutorial: (id: string) => openTutorial(id),
     footer: (
       <>
         {viewToggle}
@@ -133,6 +150,25 @@ export function App() {
       <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
         <Library onClose={() => openLibrary(false)} nav={menuNav} />
       </Suspense>
+    );
+  }
+  else if (tutorial) {
+    gameScreen = true;
+    body = (
+      <TutorialGame
+        key={`${tutorial}-${tutorialRun}`}
+        id={tutorial}
+        name={st.name || t('lobby.wizard.defaultName')}
+        look={st.look ?? undefined}
+        view3d={viewMode.mode === '3d'}
+        controls={controls}
+        onLeave={() => openTutorial(null)}
+        onStart={(id) => openTutorial(id)}
+        onRules={() => {
+          setTutorial(null);
+          openRules(true);
+        }}
+      />
     );
   }
   else if (replay) {

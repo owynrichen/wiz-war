@@ -5,6 +5,7 @@
 // Usage: BASE=http://localhost:3000 [LANGS=pseudo,pseudo-rtl] [TURNS=12] [OUT=dir] node e2e/pseudo.mjs
 import { chromium } from 'playwright';
 import { tabRowInside } from './tabRow.mjs';
+import { scan } from './scanText.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const langs = (process.env.LANGS ?? 'pseudo,pseudo-rtl').split(',');
@@ -12,45 +13,6 @@ const maxTurns = Number(process.env.TURNS ?? 12);
 const out = process.env.OUT;
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const problems = [];
-
-/** English left on the page: whole ASCII words of 3+ letters (pseudo accents every word of every message). */
-const scan = (page, where) =>
-  page.evaluate((where) => {
-    const SKIP = 'code, pre, script, style, .version, [data-i18n-skip]';
-    const names = new Set([...document.querySelectorAll('.player strong, .seat span, .players strong')].flatMap((e) => e.textContent.split(/[^\p{L}]+/u)));
-    const english = (text) =>
-      text
-        .split(/[^\p{L}]+/u)
-        .filter((w) => w.length >= 3 && /^[A-Za-z]+$/.test(w) && !names.has(w) && !/^(and|or|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|AM|PM|Wiz|War|WebGL|Mordrax|Zephyria|Grimbald|Ostara|Quill|Vesper|Thorne|Ysolde|Wizard)$/.test(w));
-    const found = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const el = n.parentElement;
-      if (!el || el.closest(SKIP) || !el.checkVisibility?.()) continue;
-      const w = english(n.textContent);
-      if (w.length) found.push(`text "${n.textContent.trim().slice(0, 80)}" <- ${w.join(' ')}`);
-    }
-    for (const el of document.querySelectorAll('[title], [aria-label], [placeholder], img[alt]')) {
-      if (el.closest(SKIP)) continue;
-      for (const a of ['title', 'aria-label', 'placeholder', 'alt']) {
-        const v = el.getAttribute(a);
-        const w = v ? english(v) : [];
-        if (w.length) found.push(`${a} "${v.slice(0, 80)}" <- ${w.join(' ')}`);
-      }
-    }
-    // clipped text: a box narrower than its content that hides the rest
-    for (const el of document.querySelectorAll('button, label, .tag, .badge, h1, h2, h3, legend, .menu-item, .chip')) {
-      if (!el.checkVisibility?.() || el.closest(SKIP)) continue;
-      const cs = getComputedStyle(el);
-      if ((cs.overflow === 'hidden' || cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap') && el.scrollWidth > el.clientWidth + 2)
-        found.push(`clipped <${el.tagName.toLowerCase()} class="${el.className}">: "${el.textContent.trim().slice(0, 60)}"`);
-    }
-    // fields squeezed by long labels beside them
-    for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select')) {
-      if (el.checkVisibility?.() && el.getBoundingClientRect().width < 80) found.push(`squeezed <${el.tagName.toLowerCase()}> (${Math.round(el.getBoundingClientRect().width)}px wide)`);
-    }
-    return [...new Set(found)].map((f) => `${where}: ${f}`);
-  }, where);
 
 for (const lang of langs) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -73,6 +35,33 @@ for (const lang of langs) {
     const [a, b] = await page.locator('main.lobby > section').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().left));
     if (!(a > b)) problems.push(`[${lang}] lobby is not mirrored (first panel at ${a}, second at ${b})`);
   }
+
+  // the tutorials (wiz-war-3e3.4.2.4): the menu sheet, the guide's bubble, the Leave confirmation and the end screen; right to left, the guide sits in the right-hand corner
+  await page.locator('.menu-buttons button').nth(1).click();
+  await page.locator('.tutorial-menu').waitFor();
+  await look('tutorial-menu');
+  await page.goto(`${base}/tutorial/basic?lang=${lang}&view=2d`);
+  await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(800);
+  await look('tutorial-welcome');
+  {
+    const r = await page.locator('.guide-bubble').boundingBox();
+    const mid = r.x + r.width / 2;
+    if (lang.endsWith('rtl') ? mid < 720 : mid > 720) problems.push(`[${lang}] tutorial guide is on the wrong side (bubble centre ${Math.round(mid)})`);
+  }
+  await page.locator('.guide-next').click();
+  await page.locator('.guide[data-step="move"]').waitFor();
+  await page.waitForTimeout(500);
+  await look('tutorial-move');
+  await page.locator('.guide-leave').click();
+  await page.locator('dialog.ui-dialog[open]').waitFor();
+  await look('tutorial-leave');
+  await page.keyboard.press('Escape');
+  for (let i = 0; i < 8; i++) await page.locator('.guide-skip').click();
+  await page.locator('.guide-end').waitFor({ timeout: 15000 });
+  await look('tutorial-end');
+  await page.goto(`${base}/?lang=${lang}&view=2d`);
+  await page.locator('main.lobby').waitFor();
 
   // the settings menu (wiz-war-3e3.14.1): every tab, then a change kept across a reload (?lang stays an override)
   await page.locator('.settings-link').click();

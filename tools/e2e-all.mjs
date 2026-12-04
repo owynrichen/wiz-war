@@ -1,6 +1,6 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, pseudo, cards, telemetry, perf3d)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, tutorial, pseudo, cards, telemetry, perf3d)
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -15,6 +15,11 @@ const SUITES = {
   library: {},
   look: {},
   rules: {},
+  // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test
+  // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)
+  tutorial: {},
+  tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
+  tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
   // the camera checks run for minutes while the AI plays: no one may win (or die) before they finish
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: JSON.stringify({ victoryPoints: 99, scenario: { players: Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, { minLife: 1 }])) } }) } },
   // clicks reach the 3D board (its own server with a fixed start: your move first, an opponent in sight, spells in hand)

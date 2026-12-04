@@ -1,0 +1,228 @@
+/* The tutorial guide's overlay (TutorialGame.tsx, docs/architecture/ui-design-system.md): the guide in the game
+   stage's reserved corner (.tutorial-slot, measured into --guide-start / --guide-bottom), its speech bubble, and the
+   highlight rings over a dimmed backdrop. Logical properties throughout, so it mirrors right to left. */
+
+.guide {
+  position: fixed;
+  inset-inline-start: var(--guide-start, var(--ui-space-4));
+  inset-block-end: var(--guide-bottom, 30dvh);
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ui-space-2);
+  pointer-events: none;
+  max-inline-size: min(720px, calc(100vw - 2 * var(--ui-space-3)));
+}
+
+.guide .ui-dialog {
+  pointer-events: auto;
+}
+
+.guide-portrait {
+  flex: none;
+  inline-size: 132px;
+  block-size: 168px;
+}
+.guide-portrait .guide-wizard {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.guide-bubble {
+  position: relative;
+  pointer-events: auto;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  border: 2px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow-float);
+  font-family: var(--ui-font-body);
+  line-height: var(--ui-leading);
+}
+/* the tail, pointing back at the guide */
+.guide-bubble::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -10px;
+  inset-block-end: var(--ui-space-5);
+  inline-size: 16px;
+  block-size: 16px;
+  background: var(--ui-parchment);
+  border-inline-start: 2px solid var(--ui-gold-dark);
+  border-block-end: 2px solid var(--ui-gold-dark);
+  transform: rotate(45deg);
+}
+:dir(rtl) .guide-bubble::before {
+  transform: rotate(-45deg);
+}
+.guide-bubble.fallen {
+  border-color: var(--ui-danger);
+}
+.guide-progress {
+  margin: 0;
+}
+.guide-title {
+  margin: 0 0 var(--ui-space-1);
+  font-family: var(--ui-font-heading);
+  color: var(--ui-ink-heading);
+  font-size: 1.1rem;
+}
+.guide-say {
+  margin: 0 0 var(--ui-space-2);
+  max-block-size: 30dvh;
+  overflow: auto;
+}
+.guide-card {
+  color: var(--ui-gold-dark);
+}
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+/* flipped to the other corner (it would cover a highlight): the guide on the outside, the bubble towards the middle */
+.guide[data-place='flip'],
+.guide[data-place='top-flip'] {
+  inset-inline-start: auto;
+  inset-inline-end: var(--guide-start, var(--ui-space-4));
+  flex-direction: row-reverse;
+}
+.guide[data-place='flip'] .guide-bubble::before,
+.guide[data-place='top-flip'] .guide-bubble::before {
+  inset-inline-start: auto;
+  inset-inline-end: -10px;
+  transform: rotate(-135deg);
+}
+
+/* no room at the bottom (a respond prompt is up, say): the guide goes to the top and the prompt moves down below it */
+.guide[data-place='top'],
+.guide[data-place='top-flip'] {
+  inset-block-start: var(--guide-top, var(--ui-space-2));
+  inset-block-end: auto;
+  align-items: flex-start;
+}
+.guide[data-place='top'] .guide-portrait,
+.guide[data-place='top-flip'] .guide-portrait {
+  inline-size: 72px;
+  block-size: 92px;
+}
+.guide[data-place='top'] .guide-bubble,
+.guide[data-place='top-flip'] .guide-bubble {
+  margin-block-end: 0;
+}
+.guide[data-place='top'] .guide-say,
+.guide[data-place='top-flip'] .guide-say {
+  max-block-size: 4.5em;
+}
+.guide[data-place='top'] .guide-bubble::before,
+.guide[data-place='top-flip'] .guide-bubble::before {
+  inset-block-start: var(--ui-space-4);
+  inset-block-end: auto;
+}
+body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
+  padding-block-start: var(--guide-prompt-room, 190px);
+}
+
+/* the highlights: a dim layer with holes and a soft painted glow ring round each; neither takes clicks */
+.guide-highlights {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+}
+.guide-dim {
+  fill: var(--ui-scrim);
+}
+.guide-ring {
+  fill: none;
+  stroke: var(--ui-gold-light);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px var(--ui-gold)) drop-shadow(0 0 12px var(--ui-gold));
+  animation: guide-glow calc(var(--ui-dur-screen) * 4) ease-in-out infinite;
+}
+@keyframes guide-glow {
+  50% {
+    stroke-opacity: 0.55;
+  }
+}
+
+/* the end of a tutorial: what next */
+.guide-end {
+  z-index: 46;
+}
+.guide-end-panel {
+  display: grid;
+  gap: var(--ui-space-2);
+  justify-items: center;
+  max-inline-size: min(520px, calc(100vw - 2 * var(--ui-space-4)));
+  text-align: center;
+}
+.guide-end-portrait {
+  inline-size: 150px;
+  block-size: 180px;
+  margin-inline: auto;
+}
+.guide-end-portrait .guide-wizard {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.guide-end-panel h2,
+.guide-end-panel .guide-say {
+  margin: 0;
+}
+.guide-end-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-block-start: var(--ui-space-2);
+  gap: var(--ui-space-2);
+}
+
+/* the menu's tutorial sheet */
+.tutorial-choice {
+  gap: var(--ui-space-3);
+  align-items: center;
+  padding-block: var(--ui-space-2);
+  border-block-start: 1px solid var(--ui-gold-dark);
+}
+.tutorial-choice h3 {
+  margin: 0;
+}
+
+/* reduced motion: a still guide (GuideWizard) and still rings */
+@media (prefers-reduced-motion: reduce) {
+  .guide-ring {
+    animation: none;
+  }
+}
+.guide[data-reduced-motion] .guide-ring {
+  animation: none;
+}
+
+/* phone: the guide is a small portrait, the bubble above the hand across the width */
+@media (max-width: 600px) {
+  .guide {
+    inset-inline: var(--ui-space-2);
+    inset-block-end: calc(var(--card-h, 150px) * 0.62 + var(--ui-btn-h, 44px) + var(--ui-space-3));
+    max-inline-size: none;
+  }
+  .guide-portrait {
+    inline-size: 56px;
+    block-size: 72px;
+  }
+  .guide-bubble {
+    margin-block-end: 0;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    font-size: 0.9rem;
+  }
+  .guide-say {
+    max-block-size: 22dvh;
+  }
+  .guide-bubble::before {
+    display: none;
+  }
+}

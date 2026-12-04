@@ -320,6 +320,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
             height={CELL - 4}
             rx={6}
             className={`sq ${hl ? 'hl' : ''} ${mv ? 'mv' : ''}`}
+            data-sq={k}
             onClick={() => onTarget({ kind: 'square', pos: { x, y } })}
           >
             <title>
@@ -385,7 +386,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
           const cy = (t.pos!.y + spot.dz) * CELL;
           const hl = highlights.has(`tr:${t.id}`);
           return (
-            <g key={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
+            <g key={t.id} data-treasure={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
               <title>{tr('board.treasureOf', { colour: tr(`colour.${colorOf(t.ownerId)}`) })}</title>
               <TreasureHalo id={t.id} cx={cx} cy={cy} r={0.42 * CELL} color={colorHex(colorOf(t.ownerId))} />
               <ModelImage
@@ -472,7 +473,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         .map((e) => {
           const l = edgeLine(e.key);
           return (
-            <line key={`hl-${e.key}`} {...l} className="edge-hl" onClick={() => onTarget({ kind: 'edge', key: e.key })}>
+            <line key={`hl-${e.key}`} {...l} className="edge-hl" data-edge={e.key} onClick={() => onTarget({ kind: 'edge', key: e.key })}>
               <title>{t(`edge.${e.kind}`)}</title>
             </line>
           );

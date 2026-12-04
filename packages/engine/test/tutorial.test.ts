@@ -94,8 +94,11 @@ describe('tutorial data', () => {
           const params = Object.fromEntries(
             Object.entries(s.params ?? {}).map(([k, v]) => [k, typeof v === 'string' && t.players.some((p) => p.id === v) ? (names[v as keyof typeof names] ?? v) : v]),
           );
-          const out = formatMessage(TEXT[s.say], params, 'en', String);
-          expect(out, s.id).not.toMatch(/[{}]/);
+          for (const key of [s.say, s.missed?.say, s.restart?.say].filter((k): k is string => !!k)) {
+            const named = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, typeof v === 'string' && CARD_DEFS[v] ? CARD_DEFS[v].name : v]));
+            const out = formatMessage(TEXT[key], named, 'en', String);
+            expect(out, key).not.toMatch(/[{}]/);
+          }
         }
       });
 
@@ -698,5 +701,56 @@ describe('advanced tutorial', () => {
     r.restart();
     expect(JSON.stringify(r.state)).toBe(before);
     expect(r.restarts).toBe(0);
+  });
+});
+
+describe('paced runs (the client)', () => {
+  /** Play every scripted action one tick at a time, as the client does with its delay. */
+  const drain = (r: TutorialRun) => {
+    let n = 0;
+    while (r.scriptedTurn) {
+      expect(r.tick()).toBe(true);
+      expect(++n).toBeLessThan(500);
+    }
+    expect(r.tick()).toBe(false);
+    return n;
+  };
+
+  it('waits for tick() between scripted actions and ends where an unpaced run does', () => {
+    const fast = new TutorialRun(basic, names);
+    const slow = new TutorialRun(basic, names, undefined, { paced: true });
+    const both = (f: (r: TutorialRun) => void) => {
+      f(fast);
+      f(slow);
+      drain(slow);
+      expect(slow.step!.id).toBe(fast.step!.id);
+      expect(JSON.stringify(slow.state)).toBe(JSON.stringify(fast.state));
+    };
+    both((r) => r.next());
+    for (const dir of ['E', 'S', 'E'] as const) both((r) => r.act({ type: 'move', dir }));
+    both((r) => r.act({ type: 'endMoveCast' }));
+    // Grimbald's turn is played tick by tick: several actions, each its own tick
+    slow.act({ type: 'draw', count: 2 });
+    fast.act({ type: 'draw', count: 2 });
+    expect(slow.state.pending).toEqual([]);
+    expect(drain(slow)).toBeGreaterThan(3);
+    expect(slow.step!.id).toBe('counter');
+    expect(JSON.stringify(slow.state)).toBe(JSON.stringify(fast.state));
+  });
+
+  it('never ticks while the guide is talking', () => {
+    const r = new TutorialRun(basic, names, undefined, { paced: true });
+    expect(r.step!.complete.kind).toBe('next');
+    expect(r.scriptedTurn).toBe(false);
+    expect(r.tick()).toBe(false);
+  });
+});
+
+describe('card names in tutorial text', () => {
+  it('are params naming the card, filled by the language in use', () => {
+    const ambush = TUTORIALS.advanced.steps.find((x) => x.id === 'ambush')!;
+    expect(ambush.params).toMatchObject({ fullShield: 'thaumaturgy-full-shield', shield: 'conjuring-shield' });
+    // no card's English name is typed into a line
+    for (const [k, v] of Object.entries(TEXT)) if (k.endsWith('.say') || k.endsWith('.missed') || k.endsWith('.fallen')) expect(v, k).not.toMatch(/\b(Fireball|Shield|Zot!|Speedstone|Invisible|Create Wall)\b/);
   });
 });

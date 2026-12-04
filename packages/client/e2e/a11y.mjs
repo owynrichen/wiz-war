@@ -325,6 +325,30 @@ async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   await context.close();
 }
 
+/** The tutorial guide's overlay: the bubble with its highlights, the Leave confirmation, the end screen. */
+async function tutorialJourney(viewport, label, lang = 'en') {
+  const context = await browser.newContext({ viewport });
+  const collect = await watchToasts(context, label);
+  const page = await context.newPage();
+  page.setDefaultTimeout(T(30000));
+  await page.goto(`${base}/tutorial/basic?view=2d&lang=${lang}`);
+  await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: T(60000) });
+  await page.locator('.guide-highlights .guide-ring').first().waitFor();
+  await audit(page, `${label} tutorial bubble`);
+  // the step is announced, and Next has focus
+  if (!(await page.locator('.guide [role=status]').textContent())?.trim()) results.push({ screen: `${label} tutorial`, id: 'no-announcement', impact: 'serious', help: 'the step is not announced', nodes: 1 });
+  await page.locator('.guide-leave').click();
+  await page.locator('dialog.ui-dialog[open]').waitFor();
+  await audit(page, `${label} tutorial leave`);
+  await page.keyboard.press('Escape');
+  await page.locator('.guide-next').click();
+  for (let i = 0; i < 8; i++) await page.locator('.guide-skip').click();
+  await page.locator('.guide-end').waitFor();
+  await audit(page, `${label} tutorial end`);
+  await collect(page);
+  await context.close();
+}
+
 // journeys are independent matches in separate browser contexts, so run them side by side
 await Promise.all([
   galleryJourney({ width: 1440, height: 900 }, 'desktop'),
@@ -341,6 +365,8 @@ await Promise.all([
   settingsJourney({ width: 390, height: 844 }, 'phone-rtl', 'pseudo-rtl'),
   libraryJourney({ width: 1440, height: 900 }, 'library-desktop'),
   libraryJourney({ width: 768, height: 1024 }, 'library-tablet'),
+  tutorialJourney({ width: 1440, height: 900 }, 'tutorial-desktop'),
+  tutorialJourney({ width: 390, height: 844 }, 'tutorial-phone-rtl', 'pseudo-rtl'),
 ]);
 
 const serious = results.filter((r) => r.impact === 'serious' || r.impact === 'critical');

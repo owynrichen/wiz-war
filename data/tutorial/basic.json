@@ -94,7 +94,7 @@
       "id": "counter",
       "title": "tutorial.basic.counter.title",
       "say": "tutorial.basic.counter.say",
-      "params": { "opponent": "grimbald" },
+      "params": { "opponent": "grimbald", "zot": "cantrip-zot", "shield": "conjuring-shield" },
       "highlight": [
         { "kind": "card", "card": "conjuring-shield" },
         { "kind": "control", "id": "respond" }
@@ -117,7 +117,7 @@
       "id": "attack",
       "title": "tutorial.basic.attack.title",
       "say": "tutorial.basic.attack.say",
-      "params": { "opponent": "grimbald" },
+      "params": { "opponent": "grimbald", "fireball": "elemental-fireball" },
       "highlight": [
         { "kind": "card", "card": "elemental-fireball" },
         { "kind": "wizard", "player": "grimbald" }
@@ -149,7 +149,7 @@
       "id": "energy",
       "title": "tutorial.basic.energy.title",
       "say": "tutorial.basic.energy.say",
-      "params": { "opponent": "grimbald", "energy": 4 },
+      "params": { "opponent": "grimbald", "energy": 4, "wall": "cantrip-create-wall", "energyCard": "alchemy-energy-4" },
       "highlight": [
         { "kind": "control", "id": "energy" },
         { "kind": "card", "card": "cantrip-create-wall" },
@@ -176,7 +176,7 @@
       "id": "items",
       "title": "tutorial.basic.items.title",
       "say": "tutorial.basic.items.say",
-      "params": { "speed": 4 },
+      "params": { "speed": 4, "speedstone": "alchemy-speedstone" },
       "highlight": [{ "kind": "card", "card": "alchemy-speedstone" }],
       "rules": ["cards"],
       "clip": "use-item",

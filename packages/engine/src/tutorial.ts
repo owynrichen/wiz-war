@@ -54,7 +54,10 @@ export interface TutorialStep {
   /** locale keys (data/locales/en.tutorial.json) */
   title: string;
   say: string;
-  /** placeholders for `say`; values naming a player id in `players` are replaced by that wizard's name */
+  /**
+   * placeholders for `say` (and `missed`, `restart`): values naming a player id in `players` become that wizard's
+   * name, values naming a card definition id become the card's name in the reader's language (the card helper)
+   */
   params?: Record<string, string | number>;
   highlight: TutorialHighlight[];
   /** rules reference sections (data/locales/en.rules.json) behind the Why? button */
@@ -333,7 +336,14 @@ export class TutorialRun {
   /** the game as the current step began, for steps that can restart */
   private snapshot: { state: GameState; cursors: ScriptCursors; actions: number; stepSeq: number } | null = null;
 
-  constructor(t: Tutorial, names: Record<PlayerId, string>, look?: WizardLook) {
+  /**
+   * Paced runs (the client) don't play the scripted wizards straight away: the caller calls tick() for each of their
+   * actions, with a natural delay between them. Unpaced runs (tests, tools) settle at once.
+   */
+  readonly paced: boolean;
+
+  constructor(t: Tutorial, names: Record<PlayerId, string>, look?: WizardLook, opts: { paced?: boolean } = {}) {
+    this.paced = !!opts.paced;
     this.tutorial = t;
     this.human = tutorialHuman(t);
     this.state = newGameFromConfig(tutorialConfig(t, names, look));
@@ -438,21 +448,39 @@ export class TutorialRun {
     return false;
   }
 
-  /** Run scripted wizards and step checks until the human is needed. Scripts wait while the guide is talking. */
-  private settle() {
-    for (let guard = 0; guard < 500; guard++) {
-      while (this.evaluate());
-      const st = this.step;
-      if (this.status !== 'playing' || !st || st.complete.kind === 'next' || this.missed || this.fallen) return;
-      const n = nextScriptedAction(this.state, this.tutorial, this.cursors);
-      if (!n) return;
-      try {
-        this.apply(n.playerId, n.action);
-      } catch (e) {
-        // a scripted move that isn't legal (the board changed): skip it; a fallback that fails is a script bug
-        if (!n.scripted) throw e;
-      }
+  /** Whether a scripted wizard is due to act (the guide isn't talking and the game waits on a scripted wizard). */
+  get scriptedTurn(): boolean {
+    while (this.evaluate());
+    const st = this.step;
+    if (this.status !== 'playing' || !st || st.complete.kind === 'next' || this.missed || this.fallen) return false;
+    return !!nextScriptedAction(structuredClone(this.state), this.tutorial, structuredClone(this.cursors));
+  }
+
+  /** One scripted wizard's action (paced runs); returns false when none was due. Steps are checked after it. */
+  tick(): boolean {
+    while (this.evaluate());
+    const st = this.step;
+    if (this.status !== 'playing' || !st || st.complete.kind === 'next' || this.missed || this.fallen) return false;
+    const n = nextScriptedAction(this.state, this.tutorial, this.cursors);
+    if (!n) return false;
+    try {
+      this.apply(n.playerId, n.action);
+    } catch (e) {
+      // a scripted move that isn't legal (the board changed): skip it; a fallback that fails is a script bug
+      if (!n.scripted) throw e;
     }
+    while (this.evaluate());
+    return true;
+  }
+
+  /** Run scripted wizards and step checks until the human is needed (paced runs only check the steps). */
+  private settle() {
+    if (this.paced) {
+      while (this.evaluate());
+      return;
+    }
+    for (let guard = 0; guard < 500; guard++) if (!this.tick()) return;
     throw new Error('tutorial scripts did not settle');
   }
 }
+

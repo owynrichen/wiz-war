@@ -193,6 +193,9 @@ jobs:
       - name: Wizard appearance (spec 002)
         run: BASE=http://localhost:3000 node packages/client/e2e/look.mjs
 
+      - name: Tutorials walked through the UI, basic and advanced (spec 006 US3)
+        run: BASE=http://localhost:3000 node packages/client/e2e/tutorial.mjs
+
       - name: Selected card actions at five sizes (own fixed-start server)
         run: |
           PORT=3001 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 E2E_SCENARIO="$(cat packages/client/e2e/camera-scenario.json)" npm start > server-cards.log 2>&1 &

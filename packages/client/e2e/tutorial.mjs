@@ -1,0 +1,309 @@
+// Tutorial walkthroughs (specs/006-rules-reference US3, wiz-war-3e3.4.2.5), driven through the UI only: the menu
+// entry, every lesson of the basic tutorial and of the advanced one (with the death in lesson 8 and the restart),
+// the guide's bubble (Next, Why?, Skip, Leave with its confirmation), the highlights, the end screen's choices, and
+// timing: no step may wait forever (each has a deadline, scripted opponents included) and the basic tutorial must
+// finish in under 10 minutes (SC-004) at the normal pace. SHOTS=<dir> saves a screenshot per lesson.
+// Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|both, VIEWPORT=1280x800,
+// LANG_TAG=pseudo|pseudo-rtl for the i18n soak)
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+import { scan } from './scanText.mjs';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const which = process.env.TUTORIAL ?? 'both';
+const shots = process.env.SHOTS ?? '';
+/** LANG=pseudo or pseudo-rtl: the soak (npm run soak:i18n), checking every screen for English left and clipped text */
+const lang = process.env.LANG_TAG ?? '';
+const q = lang ? `&lang=${lang}` : '';
+const tag = lang ? `${lang}-` : '';
+const [vw, vh] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
+/** The longest any step may take, scripted wizards' turns included. */
+// CI runners are slower (software WebGL on 2 CPUs): the deadlines scale
+const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
+const STEP_MS = Number(process.env.STEP_MS ?? 45000 * SLOW);
+if (shots) mkdirSync(shots, { recursive: true });
+
+const browser = await chromium.launch();
+const errors = [];
+const timings = [];
+
+async function open(path) {
+  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  await page.goto(`${base}${path}${q}`);
+  return page;
+}
+
+const shot = async (page, name) => {
+  if (lang) errors.push(...(await scan(page, `[${lang}] ${name}`)));
+  if (shots) await page.screenshot({ path: `${shots}/${tag}${name}.png` });
+};
+
+/** Wait for a lesson (by step id) within the step deadline, and record how long it took. */
+async function lesson(page, id, t0) {
+  const start = Date.now();
+  await page.locator(`.guide[data-step="${id}"]`).waitFor({ timeout: STEP_MS });
+  timings.push({ id, ms: Date.now() - start, at: Date.now() - t0 });
+}
+const myTurn = (page) => page.locator('[data-tutorial="endMoveCast"]').waitFor({ timeout: STEP_MS });
+const key = async (page, ...keys) => {
+  for (const k of keys) {
+    await page.keyboard.press(k);
+    await page.waitForTimeout(250);
+  }
+};
+const ARROW = { N: 'ArrowUp', S: 'ArrowDown', E: 'ArrowRight', W: 'ArrowLeft' };
+const walk = (page, dirs) => key(page, ...dirs.map((d) => ARROW[d]));
+const next = (page) => page.locator('.guide-next').click();
+const endMove = (page) => page.locator('[data-tutorial="endMoveCast"]').click();
+const draw = async (page) => {
+  await page.locator('[data-tutorial="draw"]').first().click();
+};
+const hand = (page, def) => page.locator(`.hand [data-def="${def}"]`).first();
+/** Select a card in hand and aim it at a board target (a wizard, a square or an edge). */
+async function cast(page, def, target, { energy } = {}) {
+  await hand(page, def).click();
+  if (energy) await page.locator('.card-inspect .chip, [role="dialog"] .chip').filter({ hasText: energy }).first().click();
+  const aim = page.locator('.card-target');
+  if (target) {
+    if (await aim.waitFor({ timeout: 3000 }).then(() => true, () => false)) await aim.click();
+    await page.waitForTimeout(400);
+    // a thin SVG edge line can read as "not visible" to Playwright: click its centre, once nothing covers it
+    const loc = page.locator(target).first();
+    await loc.waitFor({ state: 'attached', timeout: 10000 });
+    for (let i = 0; ; i++) {
+      const r = await loc.boundingBox();
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+      const free = await page.evaluate(([x, y, sel]) => !!document.elementFromPoint(x, y)?.closest(sel), [x, y, target]);
+      if (free) {
+        await page.mouse.click(x, y);
+        break;
+      }
+      if (i > 40) throw new Error(`${target} stays covered by ${await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y])}`);
+      await page.waitForTimeout(250);
+    }
+    if (process.env.DEBUG_SHOT) await page.screenshot({ path: '/tmp/castdbg.png' });
+  } else {
+    await page.locator('.card-action').first().click();
+  }
+}
+/** Counter in the respond prompt with a card. */
+async function counter(page, def) {
+  await page.locator(`.prompt [data-def="${def}"]`).first().click();
+  // a counter with several targets asks which: the first (the spell, or yourself)
+  await page.waitForTimeout(200);
+  const v = page.locator('.prompt .respond-step .menu-item');
+  if (await v.count()) await v.first().click();
+  await page.locator('.prompt .respond-confirm').click();
+}
+const pass = (page) => page.locator('.prompt .ui-btn').last().click();
+const promptUp = (page) => page.locator('.prompt').waitFor({ timeout: STEP_MS });
+async function highlighted(page, what) {
+  // the step lights something up: rings over a dimmed backdrop that doesn't take clicks
+  await page.locator('.guide-highlights .guide-ring').first().waitFor({ timeout: 20000 });
+  const pe = await page.locator('.guide-highlights').evaluate((el) => getComputedStyle(el).pointerEvents);
+  if (pe !== 'none') throw new Error(`${what}: the highlight layer takes clicks (${pe})`);
+}
+
+async function basic() {
+  const page = await open('/?view=2d');
+  // the menu's Tutorial entry
+  await page.locator('.menu-buttons .ui-btn').nth(1).click();
+  await page.locator('.tutorial-menu').waitFor({ timeout: 20000 });
+  await shot(page, 'basic-00-menu');
+  await page.locator('[data-tutorial-id="basic"] .ui-btn').click();
+  const t0 = Date.now();
+  await lesson(page, 'welcome', t0);
+  if (new URL(page.url()).pathname !== '/tutorial/basic') throw new Error(`url ${page.url()}`);
+  // the bubble is announced and Next has focus
+  await page.locator('.guide [role="status"]', { hasText: '10' }).waitFor({ timeout: 5000 });
+  if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Next is not focused');
+  await highlighted(page, 'welcome');
+  await shot(page, 'basic-01-welcome');
+  // Why? opens the rules over the tutorial, and closing them comes back to the same lesson
+  await page.locator('.guide-why').click();
+  await page.locator('.rules-body h2').first().waitFor({ timeout: 15000 });
+  await page.goBack();
+  await lesson(page, 'welcome', t0);
+  // Leave asks first
+  await page.locator('.guide-leave').click();
+  await page.locator('dialog.ui-dialog[open]').waitFor({ timeout: 5000 });
+  await shot(page, 'basic-01b-leave');
+  await page.locator('dialog[open] .ui-btn:not(.guide-leave-confirm)').click();
+  await next(page);
+
+  await lesson(page, 'move', t0);
+  await highlighted(page, 'move');
+  await shot(page, 'basic-02-move');
+  await walk(page, ['E', 'S', 'E']);
+
+  await lesson(page, 'endPhase', t0);
+  await shot(page, 'basic-03-endPhase');
+  await endMove(page);
+  await draw(page);
+
+  // Grimbald walks over (paced) and casts Zot!
+  await lesson(page, 'counter', t0);
+  await promptUp(page);
+  await shot(page, 'basic-04-counter');
+  await counter(page, 'conjuring-shield');
+
+  await lesson(page, 'attack', t0);
+  await myTurn(page);
+  await shot(page, 'basic-05-attack');
+  await cast(page, 'elemental-fireball', '.board-wrap [data-player="grimbald"]');
+
+  await lesson(page, 'treasure', t0);
+  await shot(page, 'basic-06-treasure');
+  await walk(page, ['S']);
+  await page.locator('[data-tutorial="pickUp"]').click();
+
+  await lesson(page, 'energy', t0);
+  await shot(page, 'basic-07-energy');
+  await draw(page);
+  await myTurn(page);
+  await cast(page, 'cantrip-create-wall', '.board-wrap [data-edge="h:4,3"]');
+
+  await lesson(page, 'items', t0);
+  await shot(page, 'basic-08-items');
+  await cast(page, 'alchemy-speedstone');
+
+  await lesson(page, 'home', t0);
+  await shot(page, 'basic-09-home');
+  await walk(page, ['N', 'W', 'N']);
+  await endMove(page);
+  await draw(page);
+  await myTurn(page);
+  await walk(page, ['W']);
+  await page.locator('[data-tutorial="drop"]').click();
+
+  // the end screen: three choices, the first focused; the game's own end screen stays hidden
+  await page.locator('.guide-end').waitFor({ timeout: STEP_MS });
+  timings.push({ id: 'next', ms: 0, at: Date.now() - t0 });
+  const choices = await page.locator('.guide-end [data-choice]').evaluateAll((els) => els.map((e) => e.getAttribute('data-choice')));
+  if (choices.join() !== 'advanced,match,rules') throw new Error(`choices ${choices}`);
+  if (await page.locator('.endgame').count()) throw new Error('the match end screen shows over the tutorial');
+  await shot(page, 'basic-10-end');
+  const total = Date.now() - t0;
+  console.log(`basic: ${Math.round(total / 1000)}s`);
+  if (total > 10 * 60 * 1000) throw new Error(`basic tutorial took ${Math.round(total / 1000)}s (SC-004: under 10 minutes)`);
+  // Advanced tutorial goes straight on
+  await page.locator('.guide-end [data-choice="advanced"]').click();
+  await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 15000 });
+  if (new URL(page.url()).pathname !== '/tutorial/advanced') throw new Error(`url ${page.url()}`);
+  // and the menu now marks Basic finished
+  await page.locator('.guide-leave').click();
+  await page.locator('.guide-leave-confirm').click();
+  await page.locator('.menu-buttons .ui-btn').nth(1).click();
+  await page.locator('[data-tutorial-id="basic"] .tag').waitFor({ timeout: 5000 });
+  await page.close();
+}
+
+async function advanced() {
+  const page = await open('/tutorial/advanced?view=2d');
+  const t0 = Date.now();
+  await lesson(page, 'welcome', t0);
+  await shot(page, 'advanced-01-welcome');
+  await next(page);
+
+  await lesson(page, 'boost', t0);
+  await shot(page, 'advanced-02-boost');
+  await hand(page, 'elemental-energy-4').click();
+  await page.locator('.card-action').first().click();
+  await walk(page, ['S', 'S', 'E', 'E']);
+
+  await lesson(page, 'portal', t0);
+  await shot(page, 'advanced-03-portal');
+  await walk(page, ['S']);
+
+  await lesson(page, 'durations', t0);
+  await shot(page, 'advanced-04-durations');
+  await cast(page, 'thaumaturgy-invisible', '.board-wrap [data-player="you"]');
+  await endMove(page);
+  await draw(page);
+
+  await lesson(page, 'evade', t0);
+  await myTurn(page);
+  await shot(page, 'advanced-05-evade');
+  await endMove(page);
+  await draw(page);
+  await promptUp(page);
+  await counter(page, 'thaumaturgy-invisible');
+  await promptUp(page).catch(() => {});
+  if (await page.locator('.prompt').count()) await pass(page);
+
+  await lesson(page, 'opponents', t0);
+  await myTurn(page);
+  await shot(page, 'advanced-06-opponents');
+  await walk(page, ['E', 'W']);
+  await endMove(page);
+
+  await lesson(page, 'infighting', t0);
+  await shot(page, 'advanced-07-infighting');
+  await draw(page);
+
+  // the ambush: let it through, fall, and try again from just before it
+  await lesson(page, 'ambush', t0);
+  await promptUp(page);
+  await shot(page, 'advanced-08-ambush');
+  await pass(page);
+  await page.locator('.guide[data-fallen]').waitFor({ timeout: STEP_MS });
+    if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Try again is not focused');
+  await shot(page, 'advanced-08b-fallen');
+  await page.locator('.guide-next').click();
+  await lesson(page, 'ambush', t0);
+  if (await page.locator('.guide[data-fallen]').count()) throw new Error('still fallen after Try again');
+  await promptUp(page);
+  await counter(page, 'thaumaturgy-full-shield');
+
+  await lesson(page, 'win', t0);
+  await myTurn(page);
+  await shot(page, 'advanced-09-win');
+  await cast(page, 'elemental-fireball', '.board-wrap [data-player="morwen"]');
+
+  await page.locator('.guide-end').waitFor({ timeout: STEP_MS });
+  const choices = await page.locator('.guide-end [data-choice]').evaluateAll((els) => els.map((e) => e.getAttribute('data-choice')));
+  if (choices.join() !== 'match,rules') throw new Error(`choices ${choices}`);
+  await shot(page, 'advanced-10-end');
+  console.log(`advanced: ${Math.round((Date.now() - t0) / 1000)}s`);
+  // Play a match: back to the menu
+  await page.locator('.guide-end [data-choice="match"]').click();
+  await page.locator('main.lobby').waitFor({ timeout: 15000 });
+  await page.close();
+}
+
+/** Skip goes on without doing the lesson; the reduced-motion guide holds still and its rings don't pulse. */
+async function skipAndMotion() {
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${base}/tutorial/basic?view=2d${q}`);
+  await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 20000 });
+  await next(page);
+  await page.locator('.guide[data-step="move"]').waitFor({ timeout: 5000 });
+  const anim = await page.locator('.guide-ring').first().evaluate((el) => getComputedStyle(el).animationName);
+  if (anim !== 'none') throw new Error(`rings pulse under reduced motion (${anim})`);
+  await page.locator('.guide-skip').click();
+  await page.locator('.guide[data-step="endPhase"]').waitFor({ timeout: 5000 });
+  await ctx.close();
+}
+
+const check = async (what, fn) => {
+  try {
+    await fn();
+  } catch (e) {
+    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')}`);
+  }
+};
+if (which !== 'advanced') await check('basic', basic);
+if (which !== 'basic') await check('advanced', advanced);
+if (which === 'both') await check('skip and reduced motion', skipAndMotion);
+await browser.close();
+const slow = timings.filter((x) => x.ms > STEP_MS * 0.8);
+if (slow.length) errors.push(`steps near the deadline: ${JSON.stringify(slow)}`);
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
+console.log(`tutorial e2e ok (${timings.length} lessons reached)`);
