@@ -251,10 +251,18 @@ const back = Math.hypot(...after.pos.map((v, i) => v - after.home[i]));
 if (back > 0.3 || after.scale !== 1) errors.push(`replay did not return (off by ${back.toFixed(2)}, time scale ${after.scale})`);
 // Skip ends a replay at once
 await page.evaluate(() => window.__wizwar3d.cam.testReplay());
-await page.waitForTimeout(500);
+await page.waitForFunction(() => window.__wizwar3d.cam.replaying, null, { timeout: 10000 * SLOW });
 await press(page.locator('.replay-banner').getByRole('button', { name: 'Skip' }));
-await page.waitForTimeout(300);
-if (await page.evaluate(() => window.__wizwar3d.cam.replaying)) errors.push('Skip did not end the replay');
+// the click's state change commits on React's next render, which under software GL can wait behind a slow frame:
+// wait for it (a fixed 300 ms flaked) rather than sampling once, but well inside the replay's own 5.2 s so that only
+// Skip can have ended it
+const skipped = await page
+  .waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 3500 })
+  .then(
+    () => true,
+    () => false,
+  );
+if (!skipped) errors.push('Skip did not end the replay');
 
 // --- first person (wiz-war-8ew.45): eye height over the wizard, own figure hidden, clicks still target squares ---
 const FP_DIR = process.env.FP_SHOTS ?? fileURLToPath(new URL('../../../review/camera', import.meta.url));

@@ -47,7 +47,17 @@ async function select(page, name) {
         .allTextContents()
         .then((t) => t.join(' | '))})`,
     );
-  await card.click({ timeout: 10000 }).catch(() => card.dispatchEvent('click'));
+  // a busy software-GL frame can stall both real input and the re-render after a pass, and the hand re-renders
+  // under the locator meanwhile: retry the click (real, then DOM) on short timeouts until the card is selected
+  const inspect = page.locator('.card-inspect-title', { hasText: name });
+  for (let until = Date.now() + 60000; Date.now() < until && !(await inspect.count());) {
+    await card
+      .click({ timeout: 5000 })
+      .catch(() => card.dispatchEvent('click', {}, { timeout: 5000 }))
+      .catch(() => {});
+    await inspect.waitFor({ timeout: 5000 }).catch(() => {});
+  }
+  if (!(await inspect.count())) throw new Error(`${name} could not be selected`);
   const target = page.locator('.card-inspect .card-target');
   if (await target.isVisible({ timeout: 3000 }).catch(() => false)) await target.click({ timeout: 10000 }).catch(() => target.dispatchEvent('click'));
   await page.evaluate(() => document.activeElement?.blur());

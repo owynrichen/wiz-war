@@ -28,6 +28,19 @@ async function watchToasts(context, label) {
 }
 
 async function audit(page, name) {
+  // axe reads computed colours: a dialog still fading in (ui-pop-in) has partial opacity and fails contrast, so let
+  // every finite animation and transition end first (looping ones, like the highlight pulse, never do)
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+          .map((a) => a.finished.catch(() => {})),
+      ),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]),
+  );
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   for (const v of r.violations) results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
 }

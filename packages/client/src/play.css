@@ -486,6 +486,13 @@ span.card {
 .prompt {
   width: min(520px, 92vw);
 }
+/* never taller than the screen (a phone on its side is 390 px high): the dialog scrolls, so Pass and Confirm below
+   the counter's details stay reachable */
+.overlay > .prompt {
+  max-block-size: calc(100dvh - 2 * var(--ui-space-3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .prompt.wide {
   width: min(900px, 96vw);
 }

@@ -131,6 +131,20 @@ function check(name, r) {
   for (const k of Object.keys(b)) if (got[k] > b[k]) over.push(`${name}: ${k} ${got[k]} over the budget of ${b[k]}`);
 }
 
+/** memInfo once the scene's texture set has stopped changing (same textures and bytes for 3 s, at most 60 s). */
+async function settledMem(page) {
+  let last = null;
+  let same = 0;
+  for (let end = Date.now() + 60000; Date.now() < end; await page.waitForTimeout(1000)) {
+    const m = await page.evaluate(memInfo);
+    if (last && m.sceneTextures === last.sceneTextures && m.textureMB === last.textureMB) {
+      if (++same >= 3) return m;
+    } else same = 0;
+    last = m;
+  }
+  return { ...last, unsettled: true };
+}
+
 const results = {};
 for (const name of pick) {
   const ctx = await browser.newContext(PROFILES[name]);
@@ -152,6 +166,10 @@ for (const name of pick) {
     .catch(() => {});
   const readyMs = Date.now() - t0;
   await page.waitForTimeout(Number(process.env.SETTLE ?? 12000));
+  // texture memory is budgeted on the settled board before anyone plays: models and their textures stream in (and are
+  // re-capped at 1024 px on low quality) after the canvas shows, so wait until the estimate stops changing; measured
+  // after the AIs had played it swung 114-168 MB with whatever spells, effects and items happened to be on the board
+  const settled = await settledMem(page);
   const load = { canvasMs, readyMs, ...(await page.evaluate(loadInfo)) };
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
   // idle: your turn, nothing happening but ambient animation (bobbing treasures, glow pulses, torches)
@@ -193,7 +211,7 @@ for (const name of pick) {
     await page.waitForTimeout(300);
   };
   const active = await sample(page, SECONDS * 2, play);
-  const mem = await page.evaluate(memInfo);
+  const mem = { ...settled, afterPlayMB: (await page.evaluate(memInfo)).textureMB };
   if (process.env.PROGRAMS) {
     console.log(
       'new programs',

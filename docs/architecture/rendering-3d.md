@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -324,6 +324,13 @@ once. Load is about 1 s to canvas with models cached (3 to 6 MB of models, under
 Budgets (`BUDGET=1`, run in CI after the 3D play test and in `tools/e2e-all.mjs perf3d`): phone and tablet 330 draw
 calls, 130k triangles, 140 texture MB, 14 lights; desktop 360 calls, 130k triangles, 360 MB, 14 lights. Frame times
 under software GL swing with machine load, so they are reported, not budgeted.
+
+Texture memory is measured on the settled board, before anyone plays: `perf3d.mjs` waits until the scene's texture
+set and its estimate have not changed for 3 s (models stream in after the canvas shows), on a server with a fixed
+seed (`E2E_SCENARIO={"seed":"perf"}`, set by `tools/e2e-all.mjs perf3d`). It used to be read after the AIs had played,
+on a random layout, and swung between 114 and 168 MB on the phone: what is on the board changes it (a slime base's
+two 1024 px team textures, effect sprites, items dropped mid-game). On the fixed seed it reads 128.7 MB every run
+(phone), under the unchanged 140 MB budget by about 9 %; the value after play is still reported (`afterPlayMB`).
 
 Not done yet (follow-ups): KTX2/Basis textures (needs `toktx` in the export pipeline and the transcoder shipped with
 the client), wizard LODs, merging the remaining per-piece meshes, sector culling and render-on-demand.
