@@ -3,10 +3,7 @@
   "id": "basic",
   "title": "tutorial.basic.title",
   "deathAllowed": false,
-  "players": [
-    { "id": "you", "scripted": false },
-    { "id": "grimbald", "name": "tutorial.name.grimbald", "scripted": true }
-  ],
+  "players": [{ "id": "you", "scripted": false }, { "id": "grimbald", "name": "tutorial.name.grimbald", "scripted": true }],
   "match": { "seed": "wizwar-tutorial-basic", "side": "A", "schools": ["Alchemy", "Conjuring", "Elemental"], "victoryPoints": 1 },
   "scenario": {
     "first": "you",
@@ -18,13 +15,7 @@
         "turnsTaken": 1,
         "minLife": 1
       },
-      "grimbald": {
-        "color": "red",
-        "rotation": 0,
-        "hand": ["cantrip-zot", "elemental-energy-5", "cantrip-dispel"],
-        "turnsTaken": 1,
-        "minLife": 1
-      }
+      "grimbald": { "color": "red", "rotation": 0, "hand": ["cantrip-zot", "elemental-energy-5", "cantrip-dispel"], "turnsTaken": 1, "minLife": 1 }
     },
     "deckTop": ["cantrip-zot", "conjuring-rosebush", "elemental-fireball", "elemental-energy-5"],
     "treasures": { "grimbald:0": { "x": 4, "y": 4 } }
@@ -50,11 +41,7 @@
       "title": "tutorial.basic.welcome.title",
       "say": "tutorial.basic.welcome.say",
       "params": { "opponent": "grimbald" },
-      "highlight": [
-        { "kind": "wizard", "player": "you" },
-        { "kind": "home", "player": "you" },
-        { "kind": "treasure", "owner": "grimbald", "index": 0 }
-      ],
+      "highlight": [{ "kind": "wizard", "player": "you" }, { "kind": "home", "player": "you" }, { "kind": "treasure", "owner": "grimbald", "index": 0 }],
       "rules": ["overview"],
       "clip": "idle",
       "complete": { "kind": "next" }
@@ -63,65 +50,50 @@
       "id": "move",
       "title": "tutorial.basic.move.title",
       "say": "tutorial.basic.move.say",
-      "params": { "speed": 3 },
-      "highlight": [
-        { "kind": "path", "squares": [{ "x": 3, "y": 2 }, { "x": 3, "y": 3 }, { "x": 4, "y": 3 }] },
-        { "kind": "edge", "key": "v:4,3" }
-      ],
+      "params": { "speed": 3, "opponent": "grimbald" },
+      "highlight": [{ "kind": "path", "squares": [{ "x": 3, "y": 2 }, { "x": 3, "y": 3 }, { "x": 4, "y": 3 }] }, { "kind": "edge", "key": "v:4,3" }],
       "rules": ["movement", "walls"],
       "clip": "cast-target",
-      "complete": { "kind": "event", "type": "door", "player": "you", "data": { "key": "v:4,3", "action": "pass" } }
+      "complete": { "kind": "event", "type": "door", "player": "you", "data": { "key": "v:4,3", "action": "pass" } },
+      "guard": [{ "action": "endTurn" }],
+      "missed": { "when": { "kind": "turn", "player": "grimbald" }, "say": "tutorial.basic.move.missed" }
     },
     {
       "id": "endPhase",
       "title": "tutorial.basic.endPhase.title",
       "say": "tutorial.basic.endPhase.say",
-      "highlight": [
-        { "kind": "control", "id": "endMoveCast" },
-        { "kind": "control", "id": "draw" }
-      ],
+      "highlight": [{ "kind": "control", "id": "endMoveCast" }, { "kind": "control", "id": "draw" }],
       "rules": ["turn"],
       "clip": "read",
-      "complete": {
-        "kind": "any",
-        "of": [
-          { "kind": "event", "type": "draw", "player": "you" },
-          { "kind": "turn", "player": "grimbald" }
-        ]
-      }
+      "complete": { "kind": "any", "of": [{ "kind": "event", "type": "draw", "player": "you" }, { "kind": "turn", "player": "grimbald" }] }
     },
     {
       "id": "counter",
       "title": "tutorial.basic.counter.title",
       "say": "tutorial.basic.counter.say",
       "params": { "opponent": "grimbald", "zot": "cantrip-zot", "shield": "conjuring-shield" },
-      "highlight": [
-        { "kind": "card", "card": "conjuring-shield" },
-        { "kind": "control", "id": "respond" }
-      ],
+      "highlight": [{ "kind": "card", "card": "conjuring-shield" }, { "kind": "control", "id": "respond" }],
       "rules": ["spells"],
       "clip": "block",
       "complete": { "kind": "event", "type": "counter", "player": "you", "card": "shield" },
-      "missed": {
-        "when": {
-          "kind": "all",
-          "of": [
-            { "kind": "event", "type": "cast", "player": "grimbald", "card": "zot" },
-            { "kind": "settled" }
-          ]
+      "missed": [
+        {
+          "when": { "kind": "all", "of": [{ "kind": "event", "type": "cast", "player": "grimbald", "card": "zot" }, { "kind": "settled" }] },
+          "say": "tutorial.basic.counter.missed"
         },
-        "say": "tutorial.basic.counter.missed"
-      }
+        {
+          "when": { "kind": "all", "of": [{ "kind": "event", "type": "turn", "player": "you" }, { "kind": "settled" }] },
+          "say": "tutorial.basic.counter.noZot"
+        }
+      ],
+      "guard": [{ "action": "pass", "when": { "kind": "holds", "player": "you", "card": "conjuring-shield" } }]
     },
     {
       "id": "attack",
       "title": "tutorial.basic.attack.title",
       "say": "tutorial.basic.attack.say",
       "params": { "opponent": "grimbald", "fireball": "elemental-fireball" },
-      "highlight": [
-        { "kind": "card", "card": "elemental-fireball" },
-        { "kind": "wizard", "player": "grimbald" }
-      ],
+      "highlight": [{ "kind": "card", "card": "elemental-fireball" }, { "kind": "wizard", "player": "grimbald" }],
       "rules": ["attacks"],
       "clip": "cast",
       "complete": {
@@ -130,6 +102,11 @@
           { "kind": "event", "type": "cast", "player": "you", "card": "fireball", "data": { "target": { "kind": "wizard", "playerId": "grimbald" } } },
           { "kind": "settled" }
         ]
+      },
+      "guard": [{ "action": "endTurn", "when": { "kind": "holds", "player": "you", "card": "elemental-fireball" } }],
+      "missed": {
+        "when": { "kind": "all", "of": [{ "kind": "not", "of": { "kind": "holds", "player": "you", "card": "elemental-fireball" } }, { "kind": "settled" }] },
+        "say": "tutorial.basic.attack.missed"
       }
     },
     {
@@ -137,13 +114,11 @@
       "title": "tutorial.basic.treasure.title",
       "say": "tutorial.basic.treasure.say",
       "params": { "opponent": "grimbald" },
-      "highlight": [
-        { "kind": "treasure", "owner": "grimbald", "index": 0 },
-        { "kind": "control", "id": "pickUp" }
-      ],
+      "highlight": [{ "kind": "treasure", "owner": "grimbald", "index": 0 }, { "kind": "control", "id": "pickUp" }],
       "rules": ["treasures"],
       "clip": "pick-up",
-      "complete": { "kind": "carrying", "player": "you", "owner": "grimbald" }
+      "complete": { "kind": "carrying", "player": "you", "owner": "grimbald" },
+      "guard": [{ "action": "endTurn" }]
     },
     {
       "id": "energy",
@@ -163,13 +138,22 @@
         "of": [
           {
             "kind": "any",
-            "of": [
-              { "kind": "event", "type": "create", "player": "you" },
-              { "kind": "event", "type": "cast", "player": "you", "minEnergy": 2 }
-            ]
+            "of": [{ "kind": "event", "type": "create", "player": "you" }, { "kind": "event", "type": "cast", "player": "you", "minEnergy": 2 }]
           },
           { "kind": "settled" }
         ]
+      },
+      "guard": [{ "action": "endTurn", "when": { "kind": "holds", "player": "you", "card": "cantrip-create-wall" } }],
+      "missed": {
+        "when": {
+          "kind": "all",
+          "of": [
+            { "kind": "not", "of": { "kind": "holds", "player": "you", "card": "cantrip-create-wall" } },
+            { "kind": "not", "of": { "kind": "holds", "player": "you", "type": "energy" } },
+            { "kind": "settled" }
+          ]
+        },
+        "say": "tutorial.basic.energy.missed"
       }
     },
     {
@@ -180,22 +164,25 @@
       "highlight": [{ "kind": "card", "card": "alchemy-speedstone" }],
       "rules": ["cards"],
       "clip": "use-item",
-      "complete": {
-        "kind": "all",
-        "of": [
-          { "kind": "hasItem", "player": "you", "card": "speedstone" },
-          { "kind": "speed", "player": "you", "atLeast": 4 }
-        ]
+      "complete": { "kind": "all", "of": [{ "kind": "hasItem", "player": "you", "card": "speedstone" }, { "kind": "speed", "player": "you", "atLeast": 4 }] },
+      "guard": [{ "action": "endTurn", "when": { "kind": "holds", "player": "you", "card": "alchemy-speedstone" } }],
+      "missed": {
+        "when": {
+          "kind": "all",
+          "of": [
+            { "kind": "not", "of": { "kind": "holds", "player": "you", "card": "alchemy-speedstone" } },
+            { "kind": "not", "of": { "kind": "hasItem", "player": "you", "card": "speedstone" } },
+            { "kind": "settled" }
+          ]
+        },
+        "say": "tutorial.basic.items.missed"
       }
     },
     {
       "id": "home",
       "title": "tutorial.basic.home.title",
       "say": "tutorial.basic.home.say",
-      "highlight": [
-        { "kind": "home", "player": "you" },
-        { "kind": "control", "id": "drop" }
-      ],
+      "highlight": [{ "kind": "home", "player": "you" }, { "kind": "control", "id": "drop" }],
       "rules": ["treasures"],
       "clip": "walk-carrying",
       "complete": { "kind": "winner", "player": "you" }

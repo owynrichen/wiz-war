@@ -4,6 +4,7 @@
 import advanced from '../../../data/tutorial/advanced.json';
 import basic from '../../../data/tutorial/basic.json';
 import { applyActionMut, maxDraw } from './engine.js';
+import { CARD_DEFS } from './data.js';
 import { implKey } from './registry.js';
 import { baseSpeed, canSee } from './rules.js';
 import { newGameFromConfig } from './setup.js';
@@ -34,8 +35,36 @@ export type TutorialCheck =
   | { kind: 'settled' }
   | { kind: 'winner'; player: PlayerId }
   | { kind: 'dead'; player: PlayerId }
+  /** a card in the wizard's hand: by definition id or rules key (`card`), or any card of a type (`type`, e.g. 'energy') */
+  | { kind: 'holds'; player: PlayerId; card?: string; type?: string }
+  | { kind: 'not'; of: TutorialCheck }
   | { kind: 'all'; of: TutorialCheck[] }
   | { kind: 'any'; of: TutorialCheck[] };
+
+/** A way a step can no longer be done as asked: when `when` is met, the guide says `say` and Next moves on. */
+export interface TutorialMissed {
+  when: TutorialCheck;
+  say: string;
+}
+
+/**
+ * Guard rails: an action outside the lesson's intent ('endTurn': ending Move & Cast; 'pass': passing on a respond
+ * prompt) is held once with a gentle "not yet" hint while the step isn't done (and `when`, if given, holds); doing it
+ * again goes ahead, so the legal game is never blocked.
+ */
+export interface TutorialGuard {
+  action: 'endTurn' | 'pass';
+  when?: TutorialCheck;
+}
+
+/** One line of the run's trace (?tutorialDebug, tests): who did what during which step. */
+export interface TutorialTraceEntry {
+  seq: number;
+  step: string;
+  who: PlayerId | 'guide';
+  scripted: boolean;
+  what: string;
+}
 
 /** What the board and controls light up during a step. */
 export type TutorialHighlight =
@@ -64,9 +93,14 @@ export interface TutorialStep {
   rules: string[];
   /** the guide wizard's clip while speaking (data/art/clips.json) */
   clip: string;
+  /**
+   * The step's goal. Its event checks look back to the start of the tutorial, so a goal reached early (while the
+   * guide was still talking, or out of order) still counts and the step moves straight on.
+   */
   complete: TutorialCheck;
-  /** the step can no longer be done as asked: say this and move on */
-  missed?: { when: TutorialCheck; say: string };
+  /** the step can no longer be done as asked (event checks look from the step's start): say this and move on */
+  missed?: TutorialMissed | TutorialMissed[];
+  guard?: TutorialGuard[];
   /** wizards who can die during this step: their scenario minLife is lifted until the step ends */
   mortal?: PlayerId[];
   /**
@@ -217,6 +251,10 @@ export function checkMet(s: GameState, c: TutorialCheck, sinceSeq: number): bool
       return s.winner === c.player;
     case 'dead':
       return pl(c.player)?.alive === false;
+    case 'holds':
+      return !!pl(c.player)?.hand.some((id) => (!c.card || cardMatches(s.cards[id]?.defId, c.card)) && (!c.type || CARD_DEFS[s.cards[id]?.defId]?.type === c.type));
+    case 'not':
+      return !checkMet(s, c.of, sinceSeq);
     case 'all':
       return c.of.every((x) => checkMet(s, x, sinceSeq));
     case 'any':
@@ -316,19 +354,52 @@ export function nextScriptedAction(s: GameState, t: Tutorial, cursors: ScriptCur
 
 export type TutorialStatus = 'playing' | 'done' | 'left';
 
+/** The step's ways to be missed, as a list. */
+export function stepMissed(st: TutorialStep): TutorialMissed[] {
+  return !st.missed ? [] : Array.isArray(st.missed) ? st.missed : [st.missed];
+}
+
+/** A short description of an action for the trace. */
+function describe(a: Action): string {
+  switch (a.type) {
+    case 'move':
+      return `move ${a.dir}`;
+    case 'respond':
+      return a.cardId ? `respond ${a.cardId}` : 'pass';
+    case 'cast':
+    case 'useItem':
+      return `${a.type} ${a.cardId} → ${JSON.stringify(a.target)}${a.energyCardIds?.length ? ` +${a.energyCardIds.join(',')}` : ''}`;
+    case 'draw':
+      return `draw ${a.count}`;
+    default:
+      return a.type;
+  }
+}
+
+const TRACE_MAX = 300;
+
 /**
  * A tutorial in progress: the game, the current step and the scripted wizards. The human acts with act(); the
  * scripted wizards then play until the human is needed, and the current step advances when its check is met.
+ *
+ * Staying in step with the player (wiz-war-3e3.4.2.10): a step's goal counts if it was reached at any time in the
+ * tutorial (early, or while the guide talked), so the guide never asks for something already done; a step that can
+ * no longer be done as asked is `missed` (the guide says so, the scripted wizards wait, Next moves on); a won game
+ * jumps to the end; scripted wizards never act while the guide talks; and guards hold an action outside the lesson
+ * once with a hint (hint()).
  */
 export class TutorialRun {
   readonly tutorial: Tutorial;
   readonly human: PlayerId;
   state: GameState;
   stepIndex = 0;
-  /** log sequence when the current step began (its event checks look after this) */
+  /** log sequence when the current step began (its missed and restart checks look after this) */
   stepSeq = 0;
-  /** the current step was missed: the guide says `step.missed.say` and Next moves on */
+  /** log sequence when the tutorial began (step goals look after this) */
+  readonly lessonSeq: number;
+  /** the current step was missed: the guide says `missedSay` and Next moves on */
   missed = false;
+  missedSay: string | null = null;
   status: TutorialStatus = 'playing';
   cursors: ScriptCursors = {};
   /** every action applied, for replays (the engine is deterministic); a restart drops the actions it undoes */
@@ -337,6 +408,10 @@ export class TutorialRun {
   fallen = false;
   /** how many times a step has been restarted */
   restarts = 0;
+  /** every action and step change, newest last (the last 300), for ?tutorialDebug and tests */
+  trace: TutorialTraceEntry[] = [];
+  /** guards already shown in this step (a second try goes ahead) */
+  private warned = new Set<string>();
   /** the game as the current step began, for steps that can restart */
   private snapshot: { state: GameState; cursors: ScriptCursors; actions: number; stepSeq: number } | null = null;
 
@@ -351,7 +426,8 @@ export class TutorialRun {
     this.tutorial = t;
     this.human = tutorialHuman(t);
     this.state = newGameFromConfig(tutorialConfig(t, names, look));
-    this.stepSeq = this.state.seq;
+    this.stepSeq = this.lessonSeq = this.state.seq;
+    this.note('guide', `step ${this.step?.id}`);
     this.beginStep();
     this.settle();
   }
@@ -362,8 +438,28 @@ export class TutorialRun {
 
   /** The human's action. Throws the engine's RuleError when it isn't legal. */
   act(action: Action) {
-    this.apply(this.human, action);
+    this.apply(this.human, action, false);
     this.settle();
+  }
+
+  /**
+   * Whether the human's action is outside the current step's intent: the "not yet" hint's locale key the first time
+   * (the caller shows it and doesn't act), null otherwise (and on the second try, which goes ahead).
+   */
+  hint(action: Action): string | null {
+    const st = this.step;
+    if (!st?.guard || this.status !== 'playing' || this.missed || this.fallen) return null;
+    const kind = action.type === 'endMoveCast' ? 'endTurn' : action.type === 'respond' && !action.cardId ? 'pass' : null;
+    if (!kind) return null;
+    const g = st.guard.find((x) => x.action === kind);
+    if (!g || this.warned.has(kind)) return null;
+    if (st.complete.kind !== 'next' && checkMet(this.state, st.complete, this.lessonSeq)) return null;
+    if (g.when && !checkMet(this.state, g.when, this.stepSeq)) return null;
+    // passing on your own spell (the stack's top is yours) is never held
+    if (kind === 'pass' && this.state.stack.at(-1)?.casterId === this.human) return null;
+    this.warned.add(kind);
+    this.note('guide', `hint ${kind}`);
+    return `tutorial.guard.${kind}`;
   }
 
   /** Next in the guide's bubble: finishes a read-only step, moves on from a missed one, or restarts after a fall. */
@@ -372,6 +468,7 @@ export class TutorialRun {
     if (!st || this.status !== 'playing') return;
     if (this.fallen) return this.restart();
     if (st.complete.kind !== 'next' && !this.missed) return;
+    this.note('guide', this.missed ? 'next (missed)' : 'next');
     if (st.end) {
       this.status = 'done';
       return;
@@ -384,6 +481,7 @@ export class TutorialRun {
   skip() {
     if (this.status !== 'playing') return;
     if (this.fallen) this.restart();
+    this.note('guide', 'skip');
     if (this.step?.end) this.status = 'done';
     else this.advanceStep();
     this.settle();
@@ -402,21 +500,33 @@ export class TutorialRun {
     this.actions.length = snap.actions;
     this.stepSeq = snap.stepSeq;
     this.missed = false;
+    this.missedSay = null;
     this.fallen = false;
+    this.warned.clear();
     this.restarts++;
+    this.note('guide', `restart ${this.step?.id}`);
     this.settle();
   }
 
-  private apply(playerId: PlayerId, action: Action) {
+  private note(who: PlayerId | 'guide', what: string, scripted = false) {
+    this.trace.push({ seq: this.state.seq, step: this.step?.id ?? '', who, scripted, what });
+    if (this.trace.length > TRACE_MAX) this.trace.splice(0, this.trace.length - TRACE_MAX);
+  }
+
+  private apply(playerId: PlayerId, action: Action, scripted: boolean) {
     applyActionMut(this.state, { playerId, action });
     this.actions.push({ playerId, action: structuredClone(action) });
+    this.note(playerId, describe(action), scripted);
   }
 
   private advanceStep() {
     this.stepIndex = Math.min(this.stepIndex + 1, this.tutorial.steps.length - 1);
     this.stepSeq = this.state.seq;
     this.missed = false;
+    this.missedSay = null;
     this.fallen = false;
+    this.warned.clear();
+    this.note('guide', `step ${this.step?.id}`);
     this.beginStep();
   }
 
@@ -440,13 +550,25 @@ export class TutorialRun {
     if (!st || this.missed || this.fallen || st.end) return false;
     if (st.restart && checkMet(this.state, st.restart.when, this.stepSeq)) {
       this.fallen = true;
+      this.note('guide', 'fallen');
       return false;
     }
-    if (st.complete.kind !== 'next' && checkMet(this.state, st.complete, this.stepSeq)) {
+    if (st.complete.kind !== 'next' && checkMet(this.state, st.complete, this.lessonSeq)) {
       this.advanceStep();
       return true;
     }
-    if (st.missed && checkMet(this.state, st.missed.when, this.stepSeq)) this.missed = true;
+    // the game is over (won early, out of order): on to the end, through any steps it completes
+    if (this.state.winner) {
+      this.note('guide', `resync (won) from ${st.id}`);
+      this.advanceStep();
+      return true;
+    }
+    const m = stepMissed(st).find((x) => checkMet(this.state, x.when, this.stepSeq));
+    if (m) {
+      this.missed = true;
+      this.missedSay = m.say;
+      this.note('guide', `missed: ${m.say}`);
+    }
     return false;
   }
 
@@ -466,9 +588,10 @@ export class TutorialRun {
     const n = nextScriptedAction(this.state, this.tutorial, this.cursors);
     if (!n) return false;
     try {
-      this.apply(n.playerId, n.action);
+      this.apply(n.playerId, n.action, true);
     } catch (e) {
       // a scripted move that isn't legal (the board changed): skip it; a fallback that fails is a script bug
+      this.note(n.playerId, `skipped ${describe(n.action)}`, true);
       if (!n.scripted) throw e;
     }
     while (this.evaluate());

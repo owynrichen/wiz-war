@@ -14,7 +14,7 @@ game. It runs entirely in the browser and is never sent to or stored by the serv
 | Lesson text | `data/locales/en.tutorial.json` (step `title`, `say`), Why? links into `en.rules.json` |
 | Client | `TutorialGame.tsx` (the run, the guide overlay, highlights, end screen; a lazy chunk with `en.tutorial.json`), `tutorialLayout.ts` (where the guide sits), `tutorial.css`; the main menu's Tutorial sheet (`Lobby.tsx`), routes `/tutorial/basic` and `/tutorial/advanced` (`App.tsx`); `music.ts` plays the tutorial loop |
 | Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), model `assets/models/guide.glb` from `tools/blender/guide.py` |
-| Tests | `packages/engine/test/tutorial.test.ts` (both tutorials end to end, restart, setup, scripts, paced runs), `packages/client/test/tutorial.test.ts` (text namespace, card names, voice per locale, placement), `packages/client/e2e/tutorial.mjs` (both tutorials through the UI, the fall, timing; with `LANG_TAG` the pseudo soak), the tutorial journeys in `e2e/a11y.mjs` |
+| Tests | `packages/engine/test/tutorial.test.ts` (both tutorials end to end, restart, setup, scripts, paced runs), `packages/engine/test/tutorialOffScript.test.ts` (off-script play and a seeded fuzz, see [Staying in step](#staying-in-step-with-the-player-wiz-war-3e34210)), `packages/client/test/tutorial.test.ts` (text namespace, card names, voice per locale, placement), `packages/client/e2e/tutorial.mjs` (both tutorials through the UI, the fall, timing; with `LANG_TAG` the pseudo soak), `packages/client/e2e/tutorialOffScript.mjs` (every lesson off script, with `?tutorialDebug`), the tutorial journeys in `e2e/a11y.mjs` |
 
 ## Where it runs: the client (wiz-war-3e3.4.2.3)
 
@@ -85,11 +85,48 @@ points), the scenario, each scripted wizard's `WizardScript` and the `steps`. A 
 
 - `title`, `say` (locale keys) and `params`; `highlight` (wizard, home, treasure, square, path, edge, card or a UI
   control); `rules` (Why? sections); the guide's animation `clip`;
-- `complete`: a `TutorialCheck` (`next`, `event`, `carrying`, `hasItem`, `speed`, `life`, `at`, `hidden`, `effect`,
-  `turn`, `settled`, `winner`, `dead`, `all`, `any`), evaluated by `checkMet` against log events since the step began;
-- optional `missed` (the step can no longer be done: say so and move on), `mortal` (lift these wizards' `minLife`
+- `complete`: a `TutorialCheck` (`next`, `event`, `carrying`, `hasItem`, `holds`, `speed`, `life`, `at`, `hidden`,
+  `effect`, `turn`, `settled`, `winner`, `dead`, `not`, `all`, `any`), evaluated by `checkMet` against log events
+  since the **tutorial** began (a goal reached early still counts);
+- optional `missed` (one or a list of `{when, say}`, event checks since the step began: the step can no longer be
+  done as asked, say why and move on), `guard` (actions held once with a "not yet" hint), `mortal` (lift these wizards' `minLife`
   floor), `restart` (a condition such as the human dying that puts the step back), `setup` (cards that must be in
   hand and life, applied as the step begins) and `end` (the choices offered at the end).
+
+## Staying in step with the player (wiz-war-3e3.4.2.10)
+
+Players don't follow the script: they walk before reading, end the turn early, pass, play other cards first,
+double-click. The guide and the board must never disagree (the guide asking for something already done, or waiting
+for something that can no longer happen, or an opponent acting while the guide talks about something else).
+
+| Divergence (found by the off-script tests) | Fix |
+|---|---|
+| Walking through the door (or boosting through the portal) while the welcome is still up: the next lesson waited for an event that had already happened | **Tolerant goals**: `complete` event checks look back to the start of the tutorial (`run.lessonSeq`); `missed` and `restart` still look from the step's start. The boost lesson's goal also accepts being already through the portal |
+| Ending the turn before a lesson's goal: Grimbald (or both rivals) played their scripted turn under the wrong lesson, and the counter lesson then waited for a Zot! already cast | **Missed, then re-sync**: own-turn lessons (`move`, `boost`, `portal`) are missed when the turn passes; the guide says so and the scripted wizards wait until Next |
+| A scripted attack that never comes (the wizard can't see you: no Zot!, no Fireball) | `missed` when your next turn begins with nothing cast (`counter`, `evade`), with its own line |
+| The lesson's card gone (discarded or used elsewhere) | `missed` with `holds`/`not` checks (`attack`, `energy`, `items`, `durations` after a round without Invisible) |
+| Winning before the last lessons | the run jumps to the end when the game has a winner |
+| Ending the turn or passing too soon | **Guard rails** (`guard`): `run.hint(action)` returns `tutorial.guard.endTurn` / `tutorial.guard.pass` the first time in a step while the goal isn't met (and its `when` holds, e.g. you still hold Shield); the client shows it in the bubble and doesn't act. Pressing again goes ahead, so the legal game is never blocked. Passing on your own spell is never held |
+| Double clicks: Next then Why? sliding under the pointer; Try again restarting twice; a guarded action pressed twice | a guide button pressed within 350 ms of a press on the previous step is ignored; a held action pressed again within 600 ms of its hint is ignored (Skip is not debounced: each press counts) |
+
+- **Scripted wizards never act while the guide talks** (a read-only, missed or fallen step): `tick()` and
+  `scriptedTurn` stop there, in paced and unpaced runs.
+- **Restart snapshots** restore the state, script cursors, the action count and the step's start; the guard hints
+  reset, so the restarted step behaves as the first time (tested falling twice).
+- **Trace**: `run.trace` keeps the last 300 entries `{seq, step, who, scripted, what}`: every action (human and
+  scripted, including skipped scripted moves) and every guide event (step, missed with its line, fallen, restart,
+  skip, hint, re-sync).
+- **`?tutorialDebug`**: an overlay (top end, `pointer-events: none`) with the step, the turn, its goal and missed
+  checks (met or not) and the latest trace; `window.__tutorialDebug` has the same for tests. Screenshots:
+  `review/tutorial/sync/` on the share.
+- **Tests**: `tutorialOffScript.test.ts` plays named off-script cases for every lesson, then a seeded fuzz (random
+  legal actions at random points, then following the guide, the AI standing in where the lesson needs a player's
+  own judgement) asserting after every action that the guide's goal isn't already met, its text exists, a won game
+  is at the end, no scripted action happened during a read-only step, and the tutorial reaches the end (12 seeds per
+  tutorial in CI; `TUTORIAL_FUZZ=<n>` for more: 150 seeds each pass except 2 advanced seeds where the stand-in AI
+  dithers on the last lesson, picking a treasure up and dropping it, not a tutorial fault).
+  `e2e/tutorialOffScript.mjs` (suite `tutorialOffScript`, CI shard `2d-tutorial-sync`, main lane, about a minute)
+  does the same through the UI for every lesson of both tutorials.
 
 ## Scripted opponents
 
@@ -122,7 +159,8 @@ sequenceDiagram
   end
 ```
 
-- Scripts wait while the guide is talking (a `next` step, a missed or fallen step).
+- Scripts wait while the guide is talking (a `next` step, a missed or fallen step), so they never run ahead of the
+  guide.
 - **Snapshots and restart**: a step with `restart` takes a snapshot (state, script cursors, action count, step
   sequence) as it begins, after its `setup`. `restart()` restores it and truncates `actions`, so the log still
   replays. `skip()` moves on whatever the check.

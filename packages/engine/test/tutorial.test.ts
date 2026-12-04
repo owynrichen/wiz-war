@@ -13,6 +13,7 @@ import {
   maxDraw,
   newGame,
   replayMatch,
+  stepMissed,
   tutorialConfig,
   victoryPoints,
   type Action,
@@ -84,7 +85,7 @@ describe('tutorial data', () => {
         const keys = [
           t.title,
           ...t.players.flatMap((p) => (p.name ? [p.name] : [])),
-          ...t.steps.flatMap((s) => [s.title, s.say, ...(s.missed ? [s.missed.say] : []), ...(s.restart ? [s.restart.say] : []), ...(s.end?.choices.map((c) => c.label) ?? [])]),
+          ...t.steps.flatMap((s) => [s.title, s.say, ...stepMissed(s).map((m) => m.say), ...(s.restart ? [s.restart.say] : []), ...(s.end?.choices.map((c) => c.label) ?? [])]),
         ];
         for (const k of keys) {
           expect(TEXT[k], k).toBeTypeOf('string');
@@ -94,7 +95,7 @@ describe('tutorial data', () => {
           const params = Object.fromEntries(
             Object.entries(s.params ?? {}).map(([k, v]) => [k, typeof v === 'string' && t.players.some((p) => p.id === v) ? (names[v as keyof typeof names] ?? v) : v]),
           );
-          for (const key of [s.say, s.missed?.say, s.restart?.say].filter((k): k is string => !!k)) {
+          for (const key of [s.say, ...stepMissed(s).map((m) => m.say), s.restart?.say].filter((k): k is string => !!k)) {
             const named = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, typeof v === 'string' && CARD_DEFS[v] ? CARD_DEFS[v].name : v]));
             const out = formatMessage(TEXT[key], named, 'en', String);
             expect(out, key).not.toMatch(/[{}]/);

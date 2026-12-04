@@ -4,6 +4,8 @@
 // Loaded lazily (App.tsx), with the game screen.
 import {
   CARD_DEFS,
+  checkMet,
+  stepMissed,
   edgeSquares,
   listActions,
   RuleError,
@@ -40,6 +42,13 @@ export function scriptedDelay(): number {
   const q = Number(new URLSearchParams(location.search).get('pace'));
   return Number.isFinite(q) && q >= 0 && location.search.includes('pace=') ? q : 700;
 }
+/** `?tutorialDebug`: an overlay with the step, its checks and the trace of actions (window.__tutorialDebug too). */
+export const tutorialDebug = typeof location !== 'undefined' && new URLSearchParams(location.search).has('tutorialDebug');
+/** A guarded action pressed again this soon after its hint is a double click, not a second try (ms). */
+const HINT_REPEAT_MS = 600;
+/** A guide button pressed this soon after a press on the step before is the end of a double click (ms). */
+const NEXT_REPEAT_MS = 350;
+
 /** A scripted action that fails is skipped past after this many retries, so no step waits forever. */
 const MAX_TICK_FAILURES = 3;
 
@@ -73,6 +82,8 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
   const [error, setError] = useState<string | null>(null);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
   const failures = useRef(0);
+  /** the guide's "not yet" hint for an action outside the lesson (shown in the bubble until the next change) */
+  const [hint, setHint] = useState<{ key: string; at: number; step: number } | null>(null);
   useEffect(() => {
     if (!run.scriptedTurn) return;
     const h = setTimeout(() => {
@@ -92,6 +103,15 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
   }, [run, version, bump]);
   const act = useCallback(
     (a: Action) => {
+      // a guarded action is held once with a hint; pressing it again (not a double click) goes ahead
+      if (hint && hint.step === run.stepIndex && Date.now() - hint.at < HINT_REPEAT_MS) return;
+      const h = run.hint(a);
+      if (h) {
+        setHint({ key: h, at: Date.now(), step: run.stepIndex });
+        bump();
+        return;
+      }
+      setHint(null);
       try {
         run.act(a);
         setError(null);
@@ -100,9 +120,22 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
       }
       bump();
     },
-    [run, bump],
+    [run, bump, hint],
   );
-  return { run, version, act, bump, names, error, clearError: () => setError(null) };
+  useEffect(() => {
+    if (!tutorialDebug) return;
+    (window as unknown as { __tutorialDebug: unknown }).__tutorialDebug = {
+      step: run.step?.id,
+      index: run.stepIndex,
+      missed: run.missed,
+      fallen: run.fallen,
+      status: run.status,
+      trace: run.trace,
+      turn: { player: run.state.players[run.state.turn.active]?.id, phase: run.state.turn.phase },
+    };
+  }, [run, version]);
+  const shownHint = hint && hint.step === run.stepIndex && !run.missed && !run.fallen ? hint.key : null;
+  return { run, version, act, bump, names, error, hint: shownHint, clearError: () => setError(null) };
 }
 
 /** The step's text params: player ids become their names, card ids the card's name in the language in use. */
@@ -328,9 +361,12 @@ export function GuideOverlay({
   onSkip,
   onLeave,
   onChoice,
+  hint,
 }: {
   run: TutorialRun;
   version: number;
+  /** the "not yet" hint for an action outside the lesson, if one is showing */
+  hint?: string | null;
   names: Record<string, string>;
   onNext: () => void;
   onSkip: () => void;
@@ -348,7 +384,7 @@ export function GuideOverlay({
   const hl = useMemo(() => (run.fallen || run.missed ? [] : step.highlight), [step, run.fallen, run.missed]);
   const { boxes, obstacles } = useBoxes(hl, homes, version);
   const params = stepParams(step, names);
-  const sayKey = run.fallen ? step.restart!.say : run.missed ? step.missed!.say : step.say;
+  const sayKey = run.fallen ? step.restart!.say : run.missed ? (run.missedSay ?? stepMissed(step)[0].say) : step.say;
   const said = t(sayKey, params);
   // the card names in it, in bold
   const cards = Object.values(step.params ?? {}).flatMap((v) => (typeof v === 'string' && CARD_DEFS[v] ? [cardName(v)] : []));
@@ -358,6 +394,18 @@ export function GuideOverlay({
   const lineCue = run.restarts;
   const { viseme, talking } = useVoice(sayKey, said, lineCue);
   const canNext = run.fallen || run.missed || step.complete.kind === 'next';
+  // the bubble's buttons move when the step changes: the second click of a double click must not press what slid
+  // under the pointer (a press soon after a press on the step before is ignored)
+  const stepKey = `${index}:${run.missed}:${run.fallen}`;
+  const lastPress = useRef({ key: '', at: 0 });
+  const settled =
+    <A extends unknown[]>(fn: (...a: A) => void) =>
+    (...a: A) => {
+      const now = Date.now();
+      if (lastPress.current.key !== stepKey && now - lastPress.current.at < NEXT_REPEAT_MS) return;
+      lastPress.current = { key: stepKey, at: now };
+      fn(...a);
+    };
 
   // the guide moves to the other bottom corner, or the top, when it would cover a highlight or the game's pop-ups
   const guideRef = useRef<HTMLDivElement>(null);
@@ -462,17 +510,23 @@ export function GuideOverlay({
           <p className="guide-say" hidden={folded} tabIndex={0}>
             {richText(said, cards)}
           </p>
+          {hint && (
+            <p className="guide-hint" data-hint={hint}>
+              {t(hint)}
+            </p>
+          )}
           <div className="sr-only" role="status" aria-live="polite">
             {announce}
+            {hint ? ` ${t(hint)}` : ''}
           </div>
           <div className="guide-actions">
             {canNext && (
-              <Button size="sm" className="primary guide-next" onClick={onNext}>
+              <Button size="sm" className="primary guide-next" onClick={settled(onNext)}>
                 {t(run.fallen ? 'tutorial.tryAgain' : 'tutorial.next')}
               </Button>
             )}
             {why && (
-              <Button size="sm" className="guide-why" onClick={() => navigate(`/rules/${why}`)}>
+              <Button size="sm" className="guide-why" onClick={settled(() => navigate(`/rules/${why}`))}>
                 {t('tutorial.why')}
               </Button>
             )}
@@ -481,7 +535,7 @@ export function GuideOverlay({
                 {t('tutorial.skip')}
               </Button>
             )}
-            <Button size="sm" className="guide-leave" onClick={() => setConfirmLeave(true)}>
+            <Button size="sm" className="guide-leave" onClick={settled(() => setConfirmLeave(true))}>
               {t('tutorial.leave')}
             </Button>
           </div>
@@ -489,6 +543,42 @@ export function GuideOverlay({
         {leaveDialog}
       </div>
     </>
+  );
+}
+
+/** `?tutorialDebug`: the step, its goal and missed checks (met or not), and the latest actions, newest last. */
+function TutorialDebug({ run, version }: { run: TutorialRun; version: number }) {
+  const step = run.step;
+  void version;
+  if (!step) return null;
+  const met = (c: Parameters<typeof checkMet>[1], since: number) => t(checkMet(run.state, c, since) ? 'tutorial.debug.met' : 'tutorial.debug.notMet');
+  const flags = [run.status, run.missed && 'missed', run.fallen && 'fallen', `${run.state.players[run.state.turn.active]?.id}/${run.state.turn.phase}`].filter(Boolean).join(' · ');
+  return (
+    <aside className="tutorial-debug" aria-label={t('tutorial.debug.title')} data-step={step.id}>
+      <strong>{t('tutorial.debug.step', { n: run.stepIndex + 1, id: step.id })}</strong>
+      <div>
+        {t('tutorial.debug.state')}: <code>{flags}</code>
+      </div>
+      <div>
+        {t('tutorial.debug.complete')} ({step.complete.kind === 'next' ? 'next' : met(step.complete, run.lessonSeq)}): <code>{JSON.stringify(step.complete)}</code>
+      </div>
+      {stepMissed(step).map((m, i) => (
+        <div key={i}>
+          {t('tutorial.debug.missed')} ({met(m.when, run.stepSeq)}): <code>{JSON.stringify(m.when)}</code>
+        </div>
+      ))}
+      <div>{t('tutorial.debug.log')}:</div>
+      <ol className="tutorial-debug-log">
+        {run.trace.slice(-14).map((e, i) => (
+          <li key={i} data-who={e.who} data-scripted={e.scripted ? '' : undefined}>
+            <code>
+              #{e.seq} [{e.step}] {e.who}
+              {e.scripted ? '*' : ''}: {e.what}
+            </code>
+          </li>
+        ))}
+      </ol>
+    </aside>
   );
 }
 
@@ -545,6 +635,7 @@ export default function TutorialGame({
       run={run}
       version={version}
       names={tr.names}
+      hint={tr.hint}
       onNext={() => {
         run.next();
         if (run.status === 'done') onLeave();
@@ -570,6 +661,7 @@ export default function TutorialGame({
     <>
       <Game st={st} api={api} view3d={view3d} controls={controls} tutorial />
       {guide}
+      {tutorialDebug && <TutorialDebug run={run} version={version} />}
       <ToastRegion>
         {tr.error && (
           <Toast tone="error" onDismiss={tr.clearError}>

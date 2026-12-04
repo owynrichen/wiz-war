@@ -1,7 +1,7 @@
 // The Library's Tutorial voice section (wiz-war-nzy.11): every spoken tutorial line, grouped by tutorial and lesson,
 // with its caption in a locale and whether that locale and guide have a current recording. Pure data and timing
 // helpers, so tests can check the list, the filters and the lip-sync timing. Loaded with the Library chunk only.
-import { ALL_CARDS, TUTORIALS } from '@wizwar/engine';
+import { ALL_CARDS, stepMissed, TUTORIALS } from '@wizwar/engine';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import voiceData from '../../../data/audio/voice-lines.json';
 import { cardName, format, hasKey, lang, registerMessages, t } from './i18n';
@@ -55,9 +55,9 @@ export function spokenKeys(): SpokenKey[] {
   const out: SpokenKey[] = [];
   for (const tut of Object.values(TUTORIALS))
     for (const s of tut.steps)
-      for (const key of [s.say, s.restart?.say, s.missed?.say]) {
+      for (const [key, kind] of [[s.say, 'say'], [s.restart?.say, 'fallen'], ...stepMissed(s).map((m) => [m.say, 'missed'])] as [string | undefined, string][]) {
         if (!key || out.some((o) => o.key === key)) continue;
-        out.push({ key, tutorial: tut.id, lesson: s.id, tutorialTitle: tut.title, lessonTitle: s.title, kind: key.slice(key.lastIndexOf('.') + 1), params: s.params ?? {} });
+        out.push({ key, tutorial: tut.id, lesson: s.id, tutorialTitle: tut.title, lessonTitle: s.title, kind, params: s.params ?? {} });
       }
   return out;
 }

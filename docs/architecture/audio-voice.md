@@ -1,6 +1,6 @@
 # Tutorial voice: TTS research and the `wizwar_tts` node
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 Bead wiz-war-nzy.4. Goal: voice every guide line in `data/locales/en.tutorial.json` (the basic and advanced
 tutorials, 26 lines) with a warm, wise, slightly mischievous old wizard, on the art PC (RTX 2070, 8 GB; ComfyUI
@@ -228,7 +228,8 @@ credit and settings beside the takes. Owyn picks with `"chosen": "<id>@<exaggera
 ## The voiced lines (2026-12-03)
 
 Owyn picked **`yearsley@0.8`** (`"chosen"` in `tools/audio/voice-candidates.json`): Peter Yearsley's reference,
-exaggeration 0.8, cfg_weight 0.4, temperature 0.8, seed 101. All 26 English lines are in
+exaggeration 0.8, cfg_weight 0.4, temperature 0.8, seed 101. All 26 English lines (35 since the tutorial-sync lines of 2026-12-04: the new missed lines, voiced for both
+guides with the same settings) are in
 `assets/audio/voice/en/guide/` (Opus 32 kbps and AAC 48 kbps, mono 48 kHz, -16 LUFS, envelope lip sync; about
 2.4 MB, largest file 95 KB), each with a manifest entry `voice-en-guide-<key>` (`status: in-review`, licence naming
 Chatterbox and the LibriVox source) pending Owyn's approval. Spot-check page: `review/audio/voice/final/index.html`

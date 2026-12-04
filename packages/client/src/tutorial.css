@@ -226,3 +226,42 @@ body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
     display: none;
   }
 }
+
+/* the guide's "not yet" hint for an action outside the lesson (wiz-war-3e3.4.2.10) */
+.guide-hint {
+  margin: 0.4em 0 0;
+  padding: 0.3em 0.6em;
+  border-inline-start: 3px solid var(--ui-gold);
+  font-style: italic;
+}
+
+/* ?tutorialDebug: step, checks and trace; never takes clicks */
+.tutorial-debug {
+  position: fixed;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  z-index: 60;
+  max-inline-size: min(460px, 60vw);
+  max-block-size: 60vh;
+  overflow: hidden;
+  padding: 6px 8px;
+  background: var(--ui-scrim);
+  color: var(--ui-on-gem);
+  font-size: 11px;
+  line-height: 1.35;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.tutorial-debug code {
+  background: none;
+  color: inherit;
+  font-size: 10.5px;
+  word-break: break-all;
+}
+.tutorial-debug-log {
+  margin: 0;
+  padding-inline-start: 1.2em;
+}
+.tutorial-debug-log [data-scripted] {
+  color: var(--ui-gold-light);
+}

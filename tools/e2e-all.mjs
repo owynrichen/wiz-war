@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, tutorial, pseudo, cards, telemetry, perf3d)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, tutorial, tutorialOffScript, pseudo, cards, telemetry, perf3d)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -29,6 +29,9 @@ const SUITES = {
   tutorial: {},
   tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
   tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
+  // every lesson of both tutorials played off script (acting before reading, other orders, early ends and passes,
+  // double clicks, a fall), checking the guide and the board stay in step through ?tutorialDebug
+  tutorialOffScript: {},
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
   // the same in three parts for CI's runners: follow smoothness, pan and per-player views; framing at four sizes;
   // replays and first person

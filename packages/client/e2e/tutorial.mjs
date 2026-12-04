@@ -256,6 +256,10 @@ async function advanced() {
   await lesson(page, 'ambush', t0);
   await promptUp(page);
   await shot(page, 'advanced-08-ambush');
+  // passing is held once with the guide's "not yet" hint (wiz-war-3e3.4.2.10); the second press goes ahead
+  await pass(page);
+  await page.locator('.guide-hint').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(700);
   await pass(page);
   await page.locator('.guide[data-fallen]').waitFor({ timeout: STEP_MS });
   if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Try again is not focused');

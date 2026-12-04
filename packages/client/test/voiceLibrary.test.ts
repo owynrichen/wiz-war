@@ -27,7 +27,7 @@ describe('Library: Tutorial voice (wiz-war-nzy.11)', () => {
     expect(groups.map((g) => g.tutorial)).toEqual(['basic', 'advanced']);
     expect(groups[0].lessons[0]).toMatchObject({ lesson: 'welcome', title: 'tutorial.basic.welcome.title' });
     const counter = groups[0].lessons.find((l) => l.lesson === 'counter')!;
-    expect(counter.rows.map((r) => r.kind)).toEqual(['say', 'missed']);
+    expect(counter.rows.map((r) => r.kind)).toEqual(['say', 'missed', 'missed']);
     const ambush = groups[1].lessons.find((l) => l.lesson === 'ambush')!;
     expect(ambush.rows.map((r) => r.kind)).toEqual(['say', 'fallen', 'missed']);
     expect(voicedCount(rows)).toBe(rows.length);

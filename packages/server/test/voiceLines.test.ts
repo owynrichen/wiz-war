@@ -15,7 +15,7 @@ describe('tutorial voice lines (tools/audio/voice-lines.mjs)', () => {
 
   it('voices every say line of both tutorials, with params filled in', () => {
     const keys = new Set(lines.map((l: { key: string }) => l.key));
-    const says = Object.keys(strings).filter((k) => /^tutorial\.(basic|advanced)\..*\.(say|missed|fallen)$/.test(k));
+    const says = Object.keys(strings).filter((k) => /^tutorial\.(basic|advanced)\..*\.(say|missed|fallen|noZot|noAttack)$/.test(k));
     expect([...keys].sort()).toEqual(says.sort());
     for (const l of lines) expect(l.text).not.toMatch(/[{}]/);
     expect(lines.find((l: { key: string }) => l.key === 'tutorial.basic.welcome.say').text).toContain('Grimbald');

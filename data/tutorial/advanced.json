@@ -21,20 +21,8 @@
         "turnsTaken": 2,
         "minLife": 1
       },
-      "grimbald": {
-        "color": "red",
-        "rotation": 0,
-        "life": 12,
-        "hand": ["elemental-fireball", "elemental-fireball"],
-        "turnsTaken": 2
-      },
-      "morwen": {
-        "color": "green",
-        "rotation": 0,
-        "life": 8,
-        "hand": ["thaumaturgy-powerthrust", "thaumaturgy-energy-5"],
-        "turnsTaken": 2
-      }
+      "grimbald": { "color": "red", "rotation": 0, "life": 12, "hand": ["elemental-fireball", "elemental-fireball"], "turnsTaken": 2 },
+      "morwen": { "color": "green", "rotation": 0, "life": 8, "hand": ["thaumaturgy-powerthrust", "thaumaturgy-energy-5"], "turnsTaken": 2 }
     },
     "deckTop": ["thaumaturgy-invisible", "thaumaturgy-full-shield", "elemental-energy-5", "conjuring-energy-4", "conjuring-rosebush", "elemental-energy-4"],
     "dice": [3],
@@ -43,13 +31,7 @@
   "scripts": {
     "grimbald": {
       "turns": [
-        {
-          "actions": [
-            { "type": "move", "dir": "S" },
-            { "type": "move", "dir": "W" },
-            { "type": "move", "dir": "S" }
-          ]
-        },
+        { "actions": [{ "type": "move", "dir": "S" }, { "type": "move", "dir": "W" }, { "type": "move", "dir": "S" }] },
         {
           "actions": [
             { "type": "move", "dir": "E" },
@@ -57,25 +39,22 @@
             { "type": "cast", "card": "elemental-fireball", "target": { "kind": "wizard", "playerId": "you" } }
           ]
         },
-        {
-          "actions": [{ "type": "cast", "card": "elemental-fireball", "target": { "kind": "wizard", "playerId": "morwen" } }]
-        }
+        { "actions": [{ "type": "cast", "card": "elemental-fireball", "target": { "kind": "wizard", "playerId": "morwen" } }] }
       ]
     },
     "morwen": {
       "turns": [
-        {
-          "actions": [
-            { "type": "move", "dir": "N" },
-            { "type": "move", "dir": "E" },
-            { "type": "move", "dir": "E" }
-          ]
-        },
+        { "actions": [{ "type": "move", "dir": "N" }, { "type": "move", "dir": "E" }, { "type": "move", "dir": "E" }] },
         { "actions": [{ "type": "move", "dir": "S" }] },
         {
           "actions": [
             { "type": "move", "dir": "E" },
-            { "type": "cast", "card": "thaumaturgy-powerthrust", "target": { "kind": "wizard", "playerId": "you" }, "energy": ["thaumaturgy-energy-5"] }
+            {
+              "type": "cast",
+              "card": "thaumaturgy-powerthrust",
+              "target": { "kind": "wizard", "playerId": "you" },
+              "energy": ["thaumaturgy-energy-5"]
+            }
           ]
         }
       ]
@@ -108,25 +87,20 @@
       ],
       "rules": ["movement", "energy"],
       "clip": "boost",
-      "complete": {
-        "kind": "all",
-        "of": [
-          { "kind": "event", "type": "boost", "player": "you" },
-          { "kind": "at", "player": "you", "pos": { "x": 7, "y": 4 } }
-        ]
-      }
+      "complete": { "kind": "all", "of": [{ "kind": "event", "type": "boost", "player": "you" }, { "kind": "any", "of": [{ "kind": "at", "player": "you", "pos": { "x": 7, "y": 4 } }, { "kind": "at", "player": "you", "pos": { "x": 4, "y": 7 } }] }] },
+      "guard": [{ "action": "endTurn" }],
+      "missed": { "when": { "kind": "not", "of": { "kind": "turn", "player": "you" } }, "say": "tutorial.advanced.boost.missed" }
     },
     {
       "id": "portal",
       "title": "tutorial.advanced.portal.title",
       "say": "tutorial.advanced.portal.say",
-      "highlight": [
-        { "kind": "square", "pos": { "x": 7, "y": 4 } },
-        { "kind": "square", "pos": { "x": 4, "y": 7 } }
-      ],
+      "highlight": [{ "kind": "square", "pos": { "x": 7, "y": 4 } }, { "kind": "square", "pos": { "x": 4, "y": 7 } }],
       "rules": ["walls", "movement"],
       "clip": "portal",
-      "complete": { "kind": "at", "player": "you", "pos": { "x": 4, "y": 7 } }
+      "complete": { "kind": "at", "player": "you", "pos": { "x": 4, "y": 7 } },
+      "guard": [{ "action": "endTurn" }],
+      "missed": { "when": { "kind": "not", "of": { "kind": "turn", "player": "you" } }, "say": "tutorial.advanced.portal.missed" }
     },
     {
       "id": "durations",
@@ -143,6 +117,11 @@
           { "kind": "effect", "player": "you", "card": "invisible", "present": false },
           { "kind": "settled" }
         ]
+      },
+      "guard": [{ "action": "endTurn", "when": { "kind": "holds", "player": "you", "card": "thaumaturgy-invisible" } }],
+      "missed": {
+        "when": { "kind": "all", "of": [{ "kind": "event", "type": "turn", "player": "you" }, { "kind": "not", "of": { "kind": "event", "type": "cast", "player": "you", "card": "invisible" } }] },
+        "say": "tutorial.advanced.durations.missed"
       }
     },
     {
@@ -150,24 +129,21 @@
       "title": "tutorial.advanced.evade.title",
       "say": "tutorial.advanced.evade.say",
       "params": { "opponent": "grimbald", "invisible": "thaumaturgy-invisible" },
-      "highlight": [
-        { "kind": "wizard", "player": "grimbald" },
-        { "kind": "card", "card": "thaumaturgy-invisible" },
-        { "kind": "control", "id": "respond" }
-      ],
+      "highlight": [{ "kind": "wizard", "player": "grimbald" }, { "kind": "card", "card": "thaumaturgy-invisible" }, { "kind": "control", "id": "respond" }],
       "rules": ["attacks", "durations"],
       "clip": "evade",
       "complete": { "kind": "event", "type": "roll", "player": "you" },
-      "missed": {
-        "when": {
-          "kind": "all",
-          "of": [
-            { "kind": "event", "type": "cast", "player": "grimbald", "card": "fireball" },
-            { "kind": "settled" }
-          ]
+      "missed": [
+        {
+          "when": { "kind": "all", "of": [{ "kind": "event", "type": "cast", "player": "grimbald", "card": "fireball" }, { "kind": "settled" }] },
+          "say": "tutorial.advanced.evade.missed"
         },
-        "say": "tutorial.advanced.evade.missed"
-      }
+        {
+          "when": { "kind": "all", "of": [{ "kind": "event", "type": "turn", "player": "you" }, { "kind": "settled" }] },
+          "say": "tutorial.advanced.evade.noAttack"
+        }
+      ],
+      "guard": [{ "action": "pass", "when": { "kind": "holds", "player": "you", "card": "thaumaturgy-invisible" } }]
     },
     {
       "id": "opponents",
@@ -183,25 +159,16 @@
       "clip": "read",
       "complete": {
         "kind": "all",
-        "of": [
-          { "kind": "turn", "player": "you", "phase": "discardDraw" },
-          { "kind": "hidden", "player": "you", "from": ["grimbald", "morwen"] }
-        ]
+        "of": [{ "kind": "turn", "player": "you", "phase": "discardDraw" }, { "kind": "hidden", "player": "you", "from": ["grimbald", "morwen"] }]
       },
-      "missed": {
-        "when": { "kind": "event", "type": "turn", "player": "grimbald" },
-        "say": "tutorial.advanced.opponents.missed"
-      }
+      "missed": { "when": { "kind": "event", "type": "turn", "player": "grimbald" }, "say": "tutorial.advanced.opponents.missed" }
     },
     {
       "id": "infighting",
       "title": "tutorial.advanced.infighting.title",
       "say": "tutorial.advanced.infighting.say",
       "params": { "first": "grimbald", "second": "morwen" },
-      "highlight": [
-        { "kind": "wizard", "player": "grimbald" },
-        { "kind": "wizard", "player": "morwen" }
-      ],
+      "highlight": [{ "kind": "wizard", "player": "grimbald" }, { "kind": "wizard", "player": "morwen" }],
       "rules": ["attacks"],
       "clip": "idle",
       "complete": {
@@ -218,10 +185,7 @@
           { "kind": "carrying", "player": "you", "owner": "morwen" }
         ]
       },
-      "missed": {
-        "when": { "kind": "event", "type": "turn", "player": "morwen" },
-        "say": "tutorial.advanced.infighting.missed"
-      }
+      "missed": { "when": { "kind": "event", "type": "turn", "player": "morwen" }, "say": "tutorial.advanced.infighting.missed" }
     },
     {
       "id": "ambush",
@@ -248,25 +212,28 @@
       },
       "restart": { "when": { "kind": "dead", "player": "you" }, "say": "tutorial.advanced.ambush.fallen" },
       "missed": {
-        "when": {
-          "kind": "all",
-          "of": [
-            { "kind": "turn", "player": "you", "phase": "moveCast" },
-            { "kind": "settled" }
-          ]
-        },
+        "when": { "kind": "all", "of": [{ "kind": "turn", "player": "you", "phase": "moveCast" }, { "kind": "settled" }] },
         "say": "tutorial.advanced.ambush.missed"
-      }
+      },
+      "guard": [
+        {
+          "action": "pass",
+          "when": {
+            "kind": "any",
+            "of": [
+              { "kind": "holds", "player": "you", "card": "thaumaturgy-full-shield" },
+              { "kind": "holds", "player": "you", "card": "conjuring-shield" }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "win",
       "title": "tutorial.advanced.win.title",
       "say": "tutorial.advanced.win.say",
       "params": { "opponent": "morwen", "fireball": "elemental-fireball" },
-      "highlight": [
-        { "kind": "wizard", "player": "morwen" },
-        { "kind": "card", "card": "elemental-fireball" }
-      ],
+      "highlight": [{ "kind": "wizard", "player": "morwen" }, { "kind": "card", "card": "elemental-fireball" }],
       "rules": ["treasures", "attacks"],
       "clip": "cast",
       "complete": { "kind": "winner", "player": "you" }
@@ -279,12 +246,7 @@
       "rules": [],
       "clip": "victory",
       "complete": { "kind": "next" },
-      "end": {
-        "choices": [
-          { "id": "match", "label": "tutorial.end.match" },
-          { "id": "rules", "label": "tutorial.end.rules" }
-        ]
-      }
+      "end": { "choices": [{ "id": "match", "label": "tutorial.end.match" }, { "id": "rules", "label": "tutorial.end.rules" }] }
     }
   ]
 }

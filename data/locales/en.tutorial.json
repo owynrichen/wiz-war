@@ -64,5 +64,25 @@
   "tutorial.advanced.win.title": "Winning with several opponents",
   "tutorial.advanced.win.say": "{opponent} is badly hurt and right in front of you. Defeating a wizard scores a point too. Cast {fireball} at her to score your second point and win.",
   "tutorial.advanced.next.title": "What next",
-  "tutorial.advanced.next.say": "You won against two wizards! You're ready for a real match. Play one now, or read the full rules."
+  "tutorial.advanced.next.say": "You won against two wizards! You're ready for a real match. Play one now, or read the full rules.",
+
+  "tutorial.guard.endTurn": "Not yet! There's still something to try this turn. Press it again if you really want to end your turn.",
+  "tutorial.guard.pass": "Not yet! You can stop this. Press Pass again if you'd rather let it through.",
+  "tutorial.basic.move.missed": "You ended your turn before going through the door. That's alright: doors will be there next turn. Now it's {opponent}'s turn.",
+  "tutorial.basic.counter.noZot": "{opponent} couldn't see you, so he had nothing to aim his {zot} at. When someone does cast at you, play {shield} to stop it.",
+  "tutorial.basic.attack.missed": "Your {fireball} is gone, so let's carry on. Any attack spell works this way: pick it, then pick a wizard you can see.",
+  "tutorial.basic.energy.missed": "You're out of energy cards and walls for now. Remember: an energy card adds its number to a spell's power.",
+  "tutorial.basic.items.missed": "Your {speedstone} is gone, so let's carry on. Items stay in front of you and help every turn.",
+  "tutorial.advanced.boost.missed": "Your turn ended before you reached the portal. That's alright: walk on next turn.",
+  "tutorial.advanced.portal.missed": "Your turn ended before you stepped through the portal. That's alright: try it next turn.",
+  "tutorial.advanced.durations.missed": "A new turn began before you cast {invisible}. Try a lasting spell when you get the chance: it keeps working until it runs out.",
+  "tutorial.advanced.evade.noAttack": "{opponent} couldn't see you, so no attack came. When one does, cast {invisible} as a counter and roll to evade.",
+  "tutorial.debug.title": "Tutorial debug",
+  "tutorial.debug.step": "Step {n}: {id}",
+  "tutorial.debug.complete": "Goal",
+  "tutorial.debug.missed": "Missed when",
+  "tutorial.debug.state": "State",
+  "tutorial.debug.met": "met",
+  "tutorial.debug.notMet": "not met",
+  "tutorial.debug.log": "Actions"
 }
