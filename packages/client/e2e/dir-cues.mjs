@@ -48,16 +48,30 @@ async function select(page, name) {
         .then((t) => t.join(' | '))})`,
     );
   // a busy software-GL frame can stall both real input and the re-render after a pass, and the hand re-renders
-  // under the locator meanwhile: retry the click (real, then DOM) on short timeouts until the card is selected
-  const inspect = page.locator('.card-inspect-title', { hasText: name });
-  for (let until = Date.now() + 60000; Date.now() < until && !(await inspect.count());) {
+  // under the locator meanwhile: retry the click (real, then DOM) until the card is selected, its panel open or
+  // already folded into targeting. A click toggles the selection, so each try waits long enough for a slow frame.
+  const inspect = page.locator(`.card-inspect-title:has-text("${name}"), .target-chip:has-text("${name}")`);
+  for (let until = Date.now() + 90000; Date.now() < until && !(await inspect.count());) {
     await card
-      .click({ timeout: 5000 })
+      .click({ timeout: 10000 })
       .catch(() => card.dispatchEvent('click', {}, { timeout: 5000 }))
       .catch(() => {});
-    await inspect.waitFor({ timeout: 5000 }).catch(() => {});
+    await inspect
+      .first()
+      .waitFor({ timeout: 20000 })
+      .catch(() => {});
   }
-  if (!(await inspect.count())) throw new Error(`${name} could not be selected`);
+  if (!(await inspect.count()))
+    throw new Error(
+      `${name} could not be selected (${await page.evaluate(() =>
+        JSON.stringify({
+          hand: [...document.querySelectorAll('.hand .card')].map((c) => c.className),
+          inspect: document.querySelector('.card-inspect')?.textContent?.slice(0, 80) ?? null,
+          chip: document.querySelector('.target-chip')?.textContent ?? null,
+          prompt: document.querySelector('.overlay .prompt')?.textContent?.slice(0, 80) ?? null,
+        }),
+      )})`,
+    );
   const target = page.locator('.card-inspect .card-target');
   // the same for the button that folds the panel into targeting: it can go (the fold happened) while a click waits
   for (let until = Date.now() + 30000; Date.now() < until && (await target.isVisible().catch(() => false));) {
