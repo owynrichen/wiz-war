@@ -1,6 +1,6 @@
 # Tutorial voice: TTS research and the `wizwar_tts` node
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 Bead wiz-war-nzy.4. Goal: voice every guide line in `data/locales/en.tutorial.json` (the basic and advanced
 tutorials, 26 lines) with a warm, wise, slightly mischievous old wizard, on the art PC (RTX 2070, 8 GB; ComfyUI
@@ -98,25 +98,33 @@ flowchart LR
 
 ## The client (`tools/voice-gen.mjs`)
 
+Since 2026-12-03 the default engine is the **native ChatterboxTTS node** (see "Current route" below);
+`--engine wizwar` uses the isolated `wizwar_tts` node, which is optional and not installed on the art PC.
+
 - `lines` lists the spoken lines (`tools/audio/voice-lines.mjs`): every `say` in `data/tutorial/*.json` (including
   `missed` and `fallen`), formatted with its step's params (names through `tutorial.name.<id>`, ICU plurals). Each
   is `<text key>-<first 10 hex of sha256(text)>`, so a line regenerates only when its spoken text changes.
-- `design [id ...]`: for each candidate in `tools/audio/voice-candidates.json`, Parler reads `refScript` with the
-  candidate's description and seed (`audio/raw/voice/candidates/<id>/ref.flac` on the share), then Chatterbox reads
-  the four `samples` lines cloned from it; `review/audio/voice/index.html` plays them side by side.
-- `run [--voice <id>] [--keys ...] [--redo]`: every missing line for the chosen voice, raw FLAC and Whisper words in
-  `audio/raw/voice/<voice>/en/`. One job at a time: the first check fails on a busy queue (unless `--force`), later
-  jobs wait for it to empty; the worker stays loaded across the batch and an Unload job ends it.
+- `design [id ...]`: every candidate in `tools/audio/voice-candidates.json` × each of its `exaggerations` reads the
+  four `samples` lines, cloned from its reference clip, into `audio/raw/voice/candidates/<id>-x<exaggeration>/`;
+  then processes them and writes the review page.
+- `run [--voice <id>[@<exaggeration>]] [--keys ...] [--redo]`: every missing line for the chosen voice (default:
+  `chosen` in the candidates file), raw FLAC in `audio/raw/voice/<id>-x<exaggeration>/en/`. One job at a time: the
+  first check fails on a busy queue (unless `--force`), later jobs wait for it to empty; afterwards `POST /free`
+  unloads the models.
 - Post-processing (`process` redoes it without the GPU): trim silence at -45 dBFS (50 ms / 150 ms pads), 70 Hz
   high-pass, light `deesser`, short fades, two-pass `loudnorm` to -16 LUFS / -1.5 dBTP, 48 kHz mono Opus `.webm`
   (32 kbps) and AAC `.m4a` (64 kbps), and `<id>.lipsync.json` (`duration`, `source` `whisper` or `envelope`,
   `words`, `visemes: [{t, v}]` shifted by the trim) plus an `index.json`, in `audio/voice/<voice>/en/`.
-- Lip sync: each word's letters map to shapes (a → A; e, i, y → E; o, u, w → O; m, b, p → MBP; other consonants fold
-  into their neighbours) spread over the word's span, with `rest` in pauses over 150 ms and at the end. Envelope
-  fallback: RMS at 30 fps, relative to the clip's peak (> 0.55 A, > 0.3 O, > 0.1 E, else rest), 60 ms minimum hold.
+- Lip sync: **with the native node there is no aligner, so every line uses the amplitude-envelope fallback**: RMS at
+  30 fps relative to the clip's peak (> 0.55 A, > 0.3 O, > 0.1 E, else rest), 60 ms minimum hold. That opens and
+  closes the mouth in time with the speech but doesn't shape real phonemes (no MBP closures). With `--engine wizwar`,
+  Whisper word timings map letters to shapes (a → A; e, i, y → E; o, u, w → O; m, b, p → MBP; other consonants fold
+  into their neighbours) with `rest` in pauses over 150 ms.
 
 Bringing the chosen voice into `assets/` and playing it in the tutorial (the voice bus, captions, skip and replay)
-is the next step of the bead, after Owyn picks a candidate.
+is the next step of the bead, after Owyn picks a candidate. The art manifest (`data/art/manifest.json`) gets the
+voice entries then, since it only lists files in `assets/`; each will carry the reference clip's provenance and
+licence.
 
 ## Native nodes in ComfyUI Desktop's own Python (re-check, 2026-12-02)
 
@@ -169,3 +177,50 @@ If it isn't GREEN, the isolated setup stands.
    unchanged: `torch 2.12.1+cu130 cuda True`); start ComfyUI and check `/system_stats` and that the node loads.
 4. Rollback: delete the node folder and
    `uv pip sync --python <venv python> <snapshot.txt> --extra-index-url https://download.pytorch.org/whl/cu130`.
+
+## Current route: native ChatterboxTTS + public-domain reference voices (2026-12-03)
+
+Owyn installed wildminder ComfyUI-Chatterbox 2.0.6 natively after a security review. `/object_info` shows
+ChatterboxTTS, ChatterboxMTLTTS, ChatterboxDialog, ChatterboxSRT and ChatterboxVC (category
+`WMNodes/sound/tts`). `install-tts.ps1` was not run, so there is no Parler (voice design) or Whisper (alignment).
+
+Rules from the review, followed by `voice-gen.mjs`:
+
+- Only **ChatterboxTTS** with `model_pack_name` **`chatterbox`** (the official `ResembleAI/chatterbox` weights). Not
+  ChatterboxVC, not the pack's `register_model_path` route, not the other packs (Turbo, Nano, Flash, the
+  multilingual ones).
+- Reference clips live in folders we control: the share's `audio/voice-refs/` and, uploaded by the client,
+  ComfyUI's `input/wizwar-voice-refs/`.
+
+Workflow `tools/comfy/workflows/chatterbox-tts.api.json`: LoadAudio → ChatterboxTTS (`audio_prompt`) → SaveAudio.
+Inputs used: `text`, `exaggeration` (0.25–2), `cfg_weight` (0.2–1, 0.4 here for slower pacing), `temperature`
+0.8, `seed` (fixed and non-zero: 0 means random in this node), `dtype` fp32 (the RTX 2070 has no bf16),
+`attention_mode` sdpa, `use_watermark` off, chunking on (400 characters); the Turbo/Flash-only inputs keep their
+defaults and are ignored by the classic pack.
+
+### Reference voices
+
+With no Parler, the candidates clone public-domain LibriVox readings by older male narrators.
+`tools/audio/voice-refs.json` records the provenance and `node tools/audio/voice-refs.mjs` reproduces the cuts: it
+downloads the chapter MP3 from archive.org into `audio/voice-refs/src/`, finds the cleanest 8–12 s of continuous
+narration in a window past the LibriVox preamble (pauses at both ends, no internal pause over 0.7 s), pins the
+times, and writes `audio/voice-refs/<id>.flac` (mono, 60 Hz high-pass, -20 LUFS, 30 ms fades) and `credits.json`.
+
+| Ref | Reader | Reading | Chapter, cut | Licence |
+| --- | --- | --- | --- | --- |
+| `chenevert-dolittle` | Phil Chenevert | *The Story of Doctor Dolittle* (Hugh Lofting), [storyofdrdolittle_pc_librivox](https://archive.org/details/storyofdrdolittle_pc_librivox) | 01 Puddleby, `storyofdoctordolittle_01_lofting_64kb.mp3` 266.15–275.44 s | CC0 1.0 |
+| `yearsley-alchemy` | Peter Yearsley | *The Story of Alchemy and the Beginnings of Chemistry* (M. M. Pattison Muir), [storyofalchemy_0906](https://archive.org/details/storyofalchemy_0906) | 02 A sketch of alchemical theory, `storyofalchemy_02_muir_64kb.mp3` 142.73–153.50 s | Public domain |
+| `hynes-wessex` | Tadhg Hynes | *Wessex Tales* (Thomas Hardy), [wessex_tales_th_librivox](https://archive.org/details/wessex_tales_th_librivox) | 02 The Three Strangers, `wessextales_02_hardy_64kb.mp3` 76.17–86.04 s | Public Domain Mark 1.0 |
+
+The cuts were checked by pitch (median F0 about 138, 96 and 117 Hz, all adult male narration; chapter 1 of Dolittle
+was used because chapter 2 has the parrot's voices), not by ear. The cloned samples keep each reference's pitch
+(median 132, 100 and 113 Hz at exaggeration 0.5).
+
+### Candidates and review
+
+`tools/audio/voice-candidates.json`: `chenevert`, `yearsley` and `hynes`, each at exaggeration 0.5 and 0.8, seed
+101, reading `tutorial.basic.welcome.say`, `tutorial.basic.counter.missed`, `tutorial.advanced.ambush.say` and
+`tutorial.advanced.win.say`. `node tools/voice-gen.mjs design` made the 24 takes (about 15 s each on the 2070; the
+first load took about a minute), and `review/audio/voice/index.html` on the share plays each reference with its
+credit and settings beside the takes. Owyn picks with `"chosen": "<id>@<exaggeration>"`; then
+`node tools/voice-gen.mjs run` voices all 26 lines.

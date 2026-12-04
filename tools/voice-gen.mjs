@@ -1,17 +1,21 @@
 #!/usr/bin/env node
-// Voices the tutorial guide (wiz-war-nzy.4) on the art PC's ComfyUI with the wizwar_tts nodes
-// (tools/comfyui/wizwar_tts, docs/architecture/audio-voice.md). One job at a time, each after an idle-queue check.
+// Voices the tutorial guide (wiz-war-nzy.4) on the art PC's ComfyUI (docs/architecture/audio-voice.md). Default
+// engine: the native ChatterboxTTS node (wildminder ComfyUI-Chatterbox, official ResembleAI weights) cloning a
+// public-domain reference clip from tools/audio/voice-refs.json. `--engine wizwar` uses the optional isolated
+// wizwar_tts node instead (adds Whisper word timings; needs tools/install-tts.ps1). One job at a time, each after an
+// idle-queue check.
 //
-//   node tools/voice-gen.mjs check                       nodes and models on the server
+//   node tools/voice-gen.mjs check [--engine native|wizwar]
 //   node tools/voice-gen.mjs lines                       the spoken lines (key, hash, text); no GPU
-//   node tools/voice-gen.mjs design [id ...]             candidate voices: reference clip + the 4 sample lines
-//   node tools/voice-gen.mjs run [--voice <id>] [--keys k1,k2] [--force]   every tutorial line (missing ones only)
-//   node tools/voice-gen.mjs process [--voice <id>]      redo post-processing and lip sync from raw; no GPU
+//   node tools/voice-gen.mjs design [id ...] [--redo]    each candidate x exaggeration reads the 4 sample lines
+//   node tools/voice-gen.mjs run [--voice <id>[@<exag>]] [--keys k1,k2] [--redo] [--force]   every tutorial line
+//   node tools/voice-gen.mjs process [--voice ...]       redo post-processing and lip sync from raw; no GPU
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
 //
 // Lines are named <text key>-<hash of the spoken text>, so a line regenerates only when its text changes.
-// Raw takes and word timings: <share>/audio/raw/voice/<voice>/<locale>/; processed (Opus, AAC, lip-sync JSON):
-// <share>/audio/voice/<voice>/<locale>/. Candidates: <share>/audio/raw/voice/candidates/<id>/.
+// Raw takes: <share>/audio/raw/voice/<voice>/<locale>/; processed (Opus, AAC, lip-sync JSON):
+// <share>/audio/voice/<voice>/<locale>/. Candidates: <share>/audio/raw/voice/candidates/<variant>/.
+// Reference clips are uploaded only to ComfyUI's input/wizwar-voice-refs/.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,8 +34,11 @@ const RAW = join(SHARE, 'audio/raw/voice');
 const OUT = join(SHARE, 'audio/voice');
 const REVIEW = join(SHARE, 'review/audio/voice');
 const CANDIDATES = join(root, 'tools/audio/voice-candidates.json');
-const WF_SPEAK = join(root, 'tools/comfyui/workflows/tts.json');
-const WF_DESIGN = join(root, 'tools/comfyui/workflows/tts-design.json');
+const REFS = join(root, 'tools/audio/voice-refs.json');
+const REFS_DIR = join(SHARE, 'audio/voice-refs');
+const WF_NATIVE = join(root, 'tools/comfy/workflows/chatterbox-tts.api.json');
+const WF_WIZWAR = join(root, 'tools/comfyui/workflows/tts.json');
+const REF_SUBFOLDER = 'wizwar-voice-refs';
 const SR = 48000;
 const LUFS = -16;
 const BITRATE = { opus: '32k', aac: '64k' };
@@ -71,30 +78,38 @@ async function waitIdle({ first = false, force = false } = {}) {
   }
 }
 
-async function check() {
+async function check(engine = 'native') {
   const info = await (await api('/object_info')).json();
-  const need = ['WizWarTTSVoice', 'WizWarTTSSpeak', 'WizWarTTSDesign', 'WizWarTTSAlign', 'WizWarTTSText'];
+  if (engine === 'native') {
+    if (!info.ChatterboxTTS || !info.LoadAudio) throw new Error('ChatterboxTTS (wildminder ComfyUI-Chatterbox) is not installed on ComfyUI');
+    const packs = info.ChatterboxTTS.input.required.model_pack_name[1]?.options ?? info.ChatterboxTTS.input.required.model_pack_name[0];
+    if (!packs.includes('chatterbox')) throw new Error(`ChatterboxTTS has no 'chatterbox' pack (has ${packs.join(', ')})`);
+    console.log(`✓ ComfyUI at ${url}; queue ${await queueBusy()} busy; ChatterboxTTS pack 'chatterbox'`);
+    return { chatterbox: ['chatterbox'] };
+  }
+  const need = ['WizWarTTSVoice', 'WizWarTTSSpeak', 'WizWarTTSAlign', 'WizWarTTSText'];
   const missing = need.filter((n) => !info[n]);
   if (missing.length) throw new Error(`not installed on ComfyUI: ${missing.join(', ')} (run tools/install-tts-node.ps1, restart ComfyUI)`);
   const models = {
     chatterbox: info.WizWarTTSSpeak.input.required.model[0],
-    parler: info.WizWarTTSDesign.input.required.model[0],
     whisper: info.WizWarTTSAlign.input.required.model[0],
   };
   for (const [k, v] of Object.entries(models)) {
     if (!v.length || v[0].startsWith('(no ')) throw new Error(`no ${k} model on the server (run tools/install-tts.ps1)`);
   }
-  console.log(`✓ ComfyUI at ${url}; queue ${await queueBusy()} busy`);
-  for (const [k, v] of Object.entries(models)) console.log(`✓ ${k}: ${v.join(', ')}`);
+  console.log(`✓ ComfyUI at ${url}; queue ${await queueBusy()} busy; wizwar_tts ${JSON.stringify(models)}`);
   return models;
 }
 
-async function upload(file, name) {
+/** Uploads a reference clip into ComfyUI's input/wizwar-voice-refs/ and returns the LoadAudio value. */
+async function uploadRef(file, name) {
   const form = new FormData();
   form.append('image', new Blob([readFileSync(file)]), name);
   form.append('type', 'input');
+  form.append('subfolder', REF_SUBFOLDER);
   form.append('overwrite', 'true');
-  return (await (await api('/upload/image', { method: 'POST', body: form })).json()).name;
+  const r = await (await api('/upload/image', { method: 'POST', body: form })).json();
+  return r.subfolder ? `${r.subfolder}/${r.name}` : r.name;
 }
 
 /** Queues a workflow and waits; returns { audio: [{filename, subfolder, type}], text: [string] }. */
@@ -131,7 +146,7 @@ async function fetchOutput(f, dest) {
 
 async function unloadJob() {
   try {
-    await runJob({ 1: { class_type: 'WizWarTTSUnload', inputs: {} } });
+    await api('/free', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ unload_models: true, free_memory: true }) });
   } catch (e) {
     console.warn(`! unload failed: ${e.message}`);
   }
@@ -149,19 +164,36 @@ function loadLines() {
 
 const candidates = () => JSON.parse(readFileSync(CANDIDATES, 'utf8'));
 
-/** Speaks one line with a reference clip (uploaded first) and returns the raw FLAC and the words JSON paths. */
-async function speak({ text, refFile, refName, settings, model, whisper, dest, keepLoaded, force }) {
-  const wf = JSON.parse(readFileSync(WF_SPEAK, 'utf8'));
+/**
+ * Speaks one line, cloning `ref` (an id in voice-refs.json), and saves <dest>.flac (and, with the wizwar engine,
+ * <dest>.words.json for lip sync; the native node has no aligner, so lip sync uses the amplitude envelope).
+ */
+async function speak({ text, ref, settings, engine, models, dest, keepLoaded, force }) {
+  const refFile = join(REFS_DIR, `${ref}.flac`);
+  if (!existsSync(refFile)) throw new Error(`reference clip ${refFile} missing; run node tools/audio/voice-refs.mjs`);
   await waitIdle({ force });
-  wf['1'].inputs.audio = await upload(refFile, refName);
-  Object.assign(wf['3'].inputs, { text, model, ...settings, keep_loaded: true });
-  wf['4'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
-  Object.assign(wf['5'].inputs, { text, model: whisper, keep_loaded: keepLoaded });
   const started = Date.now();
-  const out = await runJob(wf);
+  let out;
+  if (engine === 'native') {
+    const wf = JSON.parse(readFileSync(WF_NATIVE, 'utf8'));
+    wf['1'].inputs.audio = await uploadRef(refFile, `${ref}.flac`);
+    Object.assign(wf['2'].inputs, { text, ...settings });
+    if (!wf['2'].inputs.seed) throw new Error('seed 0 is random in ChatterboxTTS; set a fixed non-zero seed');
+    wf['3'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
+    out = await runJob(wf);
+    rmSync(`${dest}.words.json`, { force: true });
+  } else {
+    const wf = JSON.parse(readFileSync(WF_WIZWAR, 'utf8'));
+    wf['1'].inputs.audio = await uploadRef(refFile, `${ref}.flac`);
+    Object.assign(wf['3'].inputs, { text, model: models.chatterbox[0], ...settings, keep_loaded: true });
+    wf['4'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
+    Object.assign(wf['5'].inputs, { text, model: models.whisper[0], keep_loaded: keepLoaded });
+    out = await runJob(wf);
+  }
   if (!out.audio.length) throw new Error('job finished without audio');
+  mkdirSync(dirname(dest), { recursive: true });
   await fetchOutput(out.audio[0], `${dest}.flac`);
-  writeFileSync(`${dest}.words.json`, out.text[0] ?? '{"words":[]}');
+  if (engine !== 'native') writeFileSync(`${dest}.words.json`, out.text[0] ?? '{"words":[]}');
   console.log(`✓ ${relative(SHARE, dest)} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
 }
 
@@ -221,56 +253,60 @@ const round = (t) => Math.round(t * 1000) / 1000;
 
 // --- commands ----------------------------------------------------------------------------------------------------
 
+const refsCfg = () => JSON.parse(readFileSync(REFS, 'utf8')).refs;
+const engineOf = (a) => (a.engine === 'wizwar' ? 'wizwar' : 'native');
+
+/** Every candidate x exaggeration: { vid: 'chenevert@0.8', dir: 'chenevert-x0.8', candidate, exaggeration }. */
+function variants(cfg, ids = []) {
+  return cfg.candidates
+    .filter((c) => !ids.length || ids.includes(c.id))
+    .flatMap((c) => c.exaggerations.map((x) => ({ vid: `${c.id}@${x}`, dir: `${c.id}-x${x}`, candidate: c, exaggeration: x })));
+}
+
+function sampleLines(cfg) {
+  const { lines } = loadLines();
+  return cfg.samples.map((k) => lines.find((l) => l.key === k) ?? (() => { throw new Error(`sample ${k} is not a spoken line`); })());
+}
+
 async function design(a) {
   const cfg = candidates();
-  const ids = a._.slice(1);
-  const list = cfg.candidates.filter((c) => !ids.length || ids.includes(c.id));
-  if (!list.length) throw new Error(`no candidates match ${ids.join(', ')}`);
-  const models = await check();
+  const engine = engineOf(a);
+  const list = variants(cfg, a._.slice(1));
+  if (!list.length) throw new Error(`no candidates match ${a._.slice(1).join(', ')}`);
+  const models = await check(engine);
   await waitIdle({ first: true, force: a.force });
-  const { lines } = loadLines();
-  const samples = cfg.samples.map((k) => lines.find((l) => l.key === k) ?? (() => { throw new Error(`sample ${k} is not a spoken line`); })());
-  const parler = cfg.parlerModel ?? models.parler[0];
-  if (!models.parler.includes(parler)) throw new Error(`Parler model ${parler} not on the server (have ${models.parler.join(', ')})`);
+  const samples = sampleLines(cfg);
   try {
-    for (const c of list) {
-      const dir = join(RAW, 'candidates', c.id);
-      mkdirSync(dir, { recursive: true });
-      const ref = c.ref ? join(root, c.ref) : join(dir, 'ref.flac');
-      if (!c.ref && (!existsSync(ref) || a.redo)) {
-        const wf = JSON.parse(readFileSync(WF_DESIGN, 'utf8'));
-        Object.assign(wf['1'].inputs, { model: parler, description: c.description, text: cfg.refScript, seed: c.seed });
-        wf['2'].inputs.filename_prefix = `wizwar/voice/design-${c.id}`;
-        await waitIdle({ force: a.force });
-        const out = await runJob(wf);
-        await fetchOutput(out.audio[0], ref);
-        console.log(`✓ designed ${c.id}: ${relative(SHARE, ref)}`);
-      }
+    for (const v of list) {
       for (const [i, s] of samples.entries()) {
-        const dest = join(dir, `sample-${i + 1}`);
+        const dest = join(RAW, 'candidates', v.dir, `sample-${i + 1}`);
         if (existsSync(`${dest}.flac`) && !a.redo) continue;
         await speak({
-          text: s.text, refFile: ref, refName: `wizwar-voice-${c.id}.flac`, settings: c.speak, model: models.chatterbox[0],
-          whisper: models.whisper[0], dest, keepLoaded: true, force: a.force,
+          text: s.text, ref: v.candidate.ref, settings: { ...v.candidate.speak, exaggeration: v.exaggeration },
+          engine, models, dest, keepLoaded: true, force: a.force,
         });
       }
-      for (const [i, s] of samples.entries()) {
-        processLine(join(dir, `sample-${i + 1}`), join(REVIEW, c.id, `sample-${i + 1}`), s);
-      }
-      ff(['-i', ref, '-af', `loudnorm=I=${LUFS}:TP=-1.5`, '-c:a', 'aac', '-b:a', BITRATE.aac, join(REVIEW, c.id, 'ref.m4a')]);
     }
   } finally {
     await unloadJob();
   }
+  for (const v of list) {
+    for (const [i, s] of samples.entries()) {
+      processLine(join(RAW, 'candidates', v.dir, `sample-${i + 1}`), join(REVIEW, v.dir, `sample-${i + 1}`), s);
+    }
+  }
   review();
 }
 
+/** The chosen voice: --voice <id>[@<exaggeration>] or `chosen` in voice-candidates.json. */
 function voiceId(a) {
-  const id = a.voice === true ? undefined : a.voice ?? candidates().chosen;
-  if (!id) throw new Error('no voice chosen yet: pass --voice <candidate id>, or set "chosen" in tools/audio/voice-candidates.json');
-  const c = candidates().candidates.find((x) => x.id === id);
+  const want = a.voice === true ? undefined : a.voice ?? candidates().chosen;
+  if (!want) throw new Error('no voice chosen yet: pass --voice <candidate id>[@<exaggeration>], or set "chosen" in tools/audio/voice-candidates.json');
+  const [id, x] = String(want).split('@');
+  const c = candidates().candidates.find((v) => v.id === id);
   if (!c) throw new Error(`unknown voice ${id}`);
-  return c;
+  const exaggeration = x !== undefined ? Number(x) : c.exaggerations[0];
+  return { id: `${c.id}-x${exaggeration}`, ref: c.ref, settings: { ...c.speak, exaggeration } };
 }
 
 function selected(a) {
@@ -281,19 +317,18 @@ function selected(a) {
 
 async function run(a) {
   const c = voiceId(a);
-  const ref = c.ref ? join(root, c.ref) : join(RAW, 'candidates', c.id, 'ref.flac');
-  if (!existsSync(ref)) throw new Error(`no reference clip for ${c.id} (${ref}); run design ${c.id} first`);
-  const models = await check();
+  const engine = engineOf(a);
+  const models = await check(engine);
   await waitIdle({ first: true, force: a.force });
   const lines = selected(a);
   const rawDir = join(RAW, c.id, LOCALE);
   const todo = lines.filter((l) => a.redo || !existsSync(join(rawDir, `${l.id}.flac`)));
-  console.log(`${lines.length} lines, ${todo.length} to generate with ${c.id}`);
+  console.log(`${lines.length} lines, ${todo.length} to generate with ${c.id} (${engine})`);
   try {
     for (const [i, l] of todo.entries()) {
       await speak({
-        text: l.text, refFile: ref, refName: `wizwar-voice-${c.id}.flac`, settings: c.speak, model: models.chatterbox[0],
-        whisper: models.whisper[0], dest: join(rawDir, l.id), keepLoaded: i < todo.length - 1, force: a.force,
+        text: l.text, ref: c.ref, settings: c.settings, engine, models, dest: join(rawDir, l.id),
+        keepLoaded: i < todo.length - 1, force: a.force,
       });
     }
   } finally {
@@ -318,35 +353,47 @@ function processAll(c, lines) {
 
 function review() {
   const cfg = candidates();
-  const { lines } = loadLines();
-  const samples = cfg.samples.map((k) => lines.find((l) => l.key === k));
-  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const refs = Object.fromEntries(refsCfg().map((r) => [r.id, r]));
+  const samples = sampleLines(cfg);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   const player = (src) => `<audio controls preload="none"><source src="${src}.webm" type="audio/webm"><source src="${src}.m4a" type="audio/mp4"></audio>`;
-  const rows = cfg.candidates.filter((c) => existsSync(join(REVIEW, c.id))).map((c) => `
+  mkdirSync(join(REVIEW, 'refs'), { recursive: true });
+  const sections = cfg.candidates.map((c) => {
+    const r = refs[c.ref];
+    const refOut = join(REVIEW, 'refs', `${c.ref}.m4a`);
+    const refIn = join(REFS_DIR, `${c.ref}.flac`);
+    if (existsSync(refIn) && !existsSync(refOut)) ff(['-i', refIn, '-c:a', 'aac', '-b:a', '96k', refOut]);
+    const vs = c.exaggerations.filter((x) => existsSync(join(REVIEW, `${c.id}-x${x}`)));
+    if (!vs.length) return '';
+    const head = `<tr><th>Line</th>${vs.map((x) => `<th>exaggeration ${x}</th>`).join('')}</tr>`;
+    const rows = samples.map((s, i) => `<tr><td><q>${esc(s.text)}</q></td>${vs.map((x) => `<td>${player(`${c.id}-x${x}/sample-${i + 1}`)}</td>`).join('')}</tr>`);
+    return `
 <section><h2>${esc(c.id)}: ${esc(c.label)}</h2>
-<p class="d">${esc(c.description ?? `Reference: ${c.ref}`)}<br>Chatterbox: ${esc(JSON.stringify(c.speak))}</p>
-<p><b>Reference clip</b> <audio controls preload="none" src="${c.id}/ref.m4a"></audio></p>
-<ol>${samples.map((s, i) => `<li><q>${esc(s.text)}</q><br>${player(`${c.id}/sample-${i + 1}`)}</li>`).join('')}</ol></section>`);
-  mkdirSync(REVIEW, { recursive: true });
+<p class="d"><b>Reference</b> <audio controls preload="none" src="refs/${esc(c.ref)}.m4a"></audio><br>
+${esc(r.reader)}, <i>${esc(r.work)}</i>, chapter ${esc(r.chapter)}, ${r.start}–${r.end} s of
+<a href="https://archive.org/details/${esc(r.item)}">${esc(r.file)}</a> (LibriVox). ${esc(r.licence)}.<br>
+Settings: ChatterboxTTS pack chatterbox, ${esc(JSON.stringify(c.speak))}, fp32. Pick with <code>"chosen": "${esc(c.id)}@&lt;exaggeration&gt;"</code>.</p>
+<table>${head}${rows.join('')}</table></section>`;
+  }).filter(Boolean);
   writeFileSync(join(REVIEW, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Guide voice candidates</title>
-<style>body{font:15px system-ui;max-width:60rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;padding:.5rem 0}.d{color:#555}li{margin:.6rem 0}audio{height:2rem;vertical-align:middle}</style>
+<style>body{font:15px system-ui;max-width:72rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;padding:.5rem 0}.d{color:#444}td,th{padding:.3rem .5rem;text-align:start;vertical-align:middle}td:first-child{max-width:28rem}audio{height:2rem}</style>
 <h1>Guide voice candidates (wiz-war-nzy.4)</h1>
-<p>A warm, wise, slightly mischievous old wizard. Each candidate reads the same four lines. Pick one: set "chosen" in tools/audio/voice-candidates.json.</p>
-${rows.join('\n')}`);
-  console.log(`✓ review page: ${join(REVIEW, 'index.html')} (${rows.length} candidates)`);
+<p>A warm, wise, slightly mischievous old wizard. Each candidate clones a public-domain LibriVox reading with Chatterbox and reads the same four tutorial lines at two exaggeration levels (0.5 is neutral; higher is more theatrical). Processed as in the game: trimmed, de-essed, -16 LUFS. Pick one and set <code>chosen</code> in <code>tools/audio/voice-candidates.json</code>.</p>
+${sections.join('\n')}`);
+  console.log(`✓ review page: ${join(REVIEW, 'index.html')} (${sections.length} candidates)`);
 }
 
 const a = args(process.argv.slice(2));
 const cmd = a._[0];
 try {
-  if (cmd === 'check') await check();
+  if (cmd === 'check') await check(engineOf(a));
   else if (cmd === 'lines') for (const l of loadLines().lines) console.log(`${l.id}\t${l.text}`);
   else if (cmd === 'design') await design(a);
   else if (cmd === 'run') await run(a);
   else if (cmd === 'process') processAll(voiceId(a), selected(a));
   else if (cmd === 'review') review();
   else {
-    console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).join('\n'));
+    console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 20).join('\n'));
     process.exit(cmd ? 1 : 0);
   }
 } catch (e) {

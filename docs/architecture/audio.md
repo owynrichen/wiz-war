@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 `packages/client/src/audio/`:
 
@@ -137,13 +137,14 @@ Sounds section, and the effect panels play their sound.
 
 ## Tutorial voice (wiz-war-nzy.4)
 
-The guide's lines are spoken by Chatterbox (MIT), cloned from a reference clip designed with Parler-TTS, through our
-`tools/comfyui/wizwar_tts` node, which runs the models in isolated Python 3.11 venvs as workers inside ComfyUI's
-queue. `node tools/voice-gen.mjs design` makes the candidate voices and `review/audio/voice/index.html`; `run`
-voices every line in `data/locales/en.tutorial.json`, keyed `<text key>-<text hash>`, and post-processes each (trim,
-de-ess, -16 LUFS, Opus and AAC) with a lip-sync JSON of viseme keyframes from Whisper word timings (or the amplitude
-envelope). Research, decision and details: [audio-voice.md](audio-voice.md). Playback on the `voice` bus (ducking
-music and ambience) is the engine's existing voice-line path.
+The guide's lines are spoken by Chatterbox (official ResembleAI weights, MIT) through the native ChatterboxTTS node
+in ComfyUI, cloning a public-domain LibriVox reference clip (`tools/audio/voice-refs.json`, cut by
+`tools/audio/voice-refs.mjs` into the share's `audio/voice-refs/`). `node tools/voice-gen.mjs design` makes the
+candidate voices and `review/audio/voice/index.html`; `run` voices every line in `data/locales/en.tutorial.json`,
+keyed `<text key>-<text hash>`, and post-processes each (trim, de-ess, -16 LUFS, Opus and AAC) with a lip-sync
+JSON of viseme keyframes from the amplitude envelope (Whisper word timings only with the optional isolated
+`wizwar_tts` route). Research, decision and details: [audio-voice.md](audio-voice.md). Playback on the `voice` bus
+(ducking music and ambience) is the engine's existing voice-line path.
 
 ## Visualisers (wiz-war-nzy.9)
 

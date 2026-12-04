@@ -60,7 +60,7 @@ in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. 
 | Card icons, seals, back | `tools/icon-bases.mjs`, `tools/paint-icons.mjs` | `tools/import-icons.mjs` (cut out with `tools/cutout.py`) | manifest |
 | UI kit | ComfyUI `card-repaint` from rough layouts | `tools/import-ui-kit.py` → `assets/ui/` | [ui-design-system.md](ui-design-system.md) |
 | Sound effects | Kenney CC0 + procedural ffmpeg + Stable Audio Open in ComfyUI (`tools/audio/stable-audio.mjs`, `sa-pick.mjs`) | `node tools/audio-process.mjs build` → sprite sheets in `assets/audio/`, `data/audio/sounds.json` | `tools/check-audio.mjs` |
-| Tutorial voice | Chatterbox + Parler-TTS + Whisper in isolated venvs, driven by `tools/comfyui/wizwar_tts` (`tools/voice-gen.mjs`, [audio-voice.md](audio-voice.md)) | `voice-gen.mjs run` → Opus, AAC and lip-sync JSON per line on the share (`audio/voice/`); into `assets/` once a voice is chosen | `tools/audio/voice-lines.mjs` tests |
+| Tutorial voice | Native ChatterboxTTS node in ComfyUI cloning public-domain LibriVox reference clips (`tools/audio/voice-refs.mjs`, `tools/voice-gen.mjs`, [audio-voice.md](audio-voice.md)); optional isolated `wizwar_tts` route | `voice-gen.mjs run` → Opus, AAC and lip-sync JSON (amplitude envelope) per line on the share (`audio/voice/`); into `assets/` once a voice is chosen | `tools/audio/voice-lines.mjs` tests |
 | Music | MusicGen in ComfyUI through `tools/comfyui/wizwar_musicgen` (`tools/audio/music-batch.mjs`, `tools/music-gen.mjs`) | `node tools/audio/music-process.mjs pick` and `build` → loops, tension layers, stingers | `tools/check-audio.mjs` |
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is

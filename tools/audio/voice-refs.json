@@ -1,0 +1,53 @@
+{
+  "_doc": "Reference voices for cloning the tutorial guide (wiz-war-nzy.4): public-domain / CC0 LibriVox readings. tools/audio/voice-refs.mjs downloads each chapter from archive.org, finds a clean 8-12 s stretch of narration inside `window` (seconds into the chapter, past the LibriVox preamble), and saves <share>/audio/voice-refs/<id>.flac. `start`/`end` (seconds into the chapter file) pin the cut once picked; delete them to search again.",
+  "refs": [
+    {
+      "id": "chenevert-dolittle",
+      "reader": "Phil Chenevert",
+      "work": "The Story of Doctor Dolittle (Hugh Lofting, 1920)",
+      "chapter": "01 - Puddleby",
+      "item": "storyofdrdolittle_pc_librivox",
+      "file": "storyofdoctordolittle_01_lofting_64kb.mp3",
+      "licence": "CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/), LibriVox public-domain recording",
+      "character": "playful, twinkling American storyteller",
+      "window": [
+        30,
+        300
+      ],
+      "start": 266.15,
+      "end": 275.44
+    },
+    {
+      "id": "yearsley-alchemy",
+      "reader": "Peter Yearsley",
+      "work": "The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902)",
+      "chapter": "02 - A sketch of alchemical theory",
+      "item": "storyofalchemy_0906",
+      "file": "storyofalchemy_02_muir_64kb.mp3",
+      "licence": "Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording",
+      "character": "measured, learned older English voice",
+      "window": [
+        40,
+        600
+      ],
+      "start": 142.73,
+      "end": 153.5
+    },
+    {
+      "id": "hynes-wessex",
+      "reader": "Tadhg Hynes",
+      "work": "Wessex Tales (Thomas Hardy, 1888)",
+      "chapter": "02 - The Three Strangers",
+      "item": "wessex_tales_th_librivox",
+      "file": "wessextales_02_hardy_64kb.mp3",
+      "licence": "Public Domain Mark 1.0 (http://creativecommons.org/publicdomain/mark/1.0/), LibriVox recording",
+      "character": "warm Irish fireside storyteller",
+      "window": [
+        40,
+        600
+      ],
+      "start": 76.17,
+      "end": 86.04
+    }
+  ]
+}
