@@ -30,8 +30,10 @@ const SUITES = {
   tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
   tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
-  // the same in two halves for CI's runners: follow smoothness, framing, pan, per-player views; replays and first person
+  // the same in three parts for CI's runners: follow smoothness, pan and per-player views; framing at four sizes;
+  // replays and first person
   cameraFollow: { script: 'camera', env: { PART: 'follow', SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
+  cameraFraming: { script: 'camera', env: { PART: 'framing', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
   cameraReplay: { script: 'camera', env: { PART: 'replay', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
   // clicks reach the 3D board (its own server with a fixed start: your move first, an opponent in sight, spells in hand)
   clicks: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },

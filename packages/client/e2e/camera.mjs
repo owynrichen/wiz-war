@@ -48,9 +48,9 @@ await page.waitForTimeout(3000);
 // the AI keeps attacking: its automatic replays would take the camera mid-check, so only the test's own replays run
 const autoBox = page.locator('.camera-auto input');
 if (await autoBox.isChecked().catch(() => false)) await autoBox.uncheck();
-// PART=follow (smoothness, draw calls, framing, pan, per-player views) or PART=replay (replays, Skip, first person):
-// CI runs the two on separate runners, each well under 10 minutes; unset runs both
-const PART = process.env.PART ?? 'follow,replay';
+// PART: follow (smoothness, draw calls, pan, per-player views), framing (Top and Angled at four sizes), replay (replays,
+// Skip, first person); comma-separated. CI runs them on separate runners to keep each well under 10 minutes; unset runs all
+const PART = process.env.PART ?? 'follow,framing,replay';
 const part = (p) => PART.split(',').includes(p);
 const timings = {};
 let lap = Date.now();
@@ -171,7 +171,7 @@ const cardsIn = () => page.evaluate(() => Object.values(window.__wizwar3d.cam.pl
 const framing = {};
 let pan = null;
 const perPlayer = [];
-if (part('follow')) {
+if (part('framing')) {
   for (const size of ['390x700', '844x390', '1024x700', '1600x900']) {
     const [w, h] = size.split('x').map(Number);
     await page.setViewportSize({ width: w, height: h });
@@ -190,6 +190,10 @@ if (part('follow')) {
       await shot(`${view.toLowerCase()}-${size}`);
     }
   }
+  await page.setViewportSize({ width: vw, height: vh });
+  mark('framing');
+}
+if (part('follow')) {
   await page.setViewportSize({ width: vw, height: vh });
   await press(cameraButton(page, 'Angled'));
   await settle();
@@ -234,7 +238,7 @@ if (part('follow')) {
     if (!said?.startsWith('Camera:')) errors.push(`player view ${info.id} not announced`);
     await shot(`player-${i + 1}`);
   }
-  mark('views');
+  mark('players');
 }
 let during = null;
 let away = 0;

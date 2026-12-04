@@ -15,6 +15,7 @@ export const SHARDS = {
   '3d-game': { lane: 'pr', suites: ['play3d'] },
   // the main lane: every push to main
   '3d-camera-follow': { lane: 'main', suites: ['cameraFollow'] },
+  '3d-camera-framing': { lane: 'main', suites: ['cameraFraming'] },
   '3d-camera-replay': { lane: 'main', suites: ['cameraReplay'] },
   '3d-perf': { lane: 'main', suites: ['perf3d'] },
   // the slow lane: nightly, workflow_dispatch, or a pull request labelled full-e2e

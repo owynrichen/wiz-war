@@ -22,7 +22,7 @@ flowchart LR
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
 | PR (fast) | every pull request | `2d-game` (play, view, look), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry), `2d-cues` (cardActions, dirCues), `3d-game` (play3d) |
-| main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, framing, pan, per-player views), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow|replay`, the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`) |
+| main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`) |
 | slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl) |
 
 Typecheck, lint, format, the unit tests and coverage run in every lane. **Docs-only changes** (every changed file under
