@@ -7,6 +7,8 @@ import { getVersion } from '../../scripts/version.mjs';
 
 const CLIENT_VERSION = getVersion();
 const ASSETS_DIR = fileURLToPath(new URL('../../assets', import.meta.url));
+// the publisher's scans for private comparison (?cards=scans): git-ignored, filled by npm run art:fetch-reference
+const PRIVATE_ASSETS_DIR = fileURLToPath(new URL('../../assets-private', import.meta.url));
 const ASSET_TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -31,8 +33,8 @@ function devAssets(): Plugin {
     configureServer(server) {
       server.middlewares.use('/assets', (req, res) => {
         const rel = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\/+/, '');
-        const file = normalize(join(ASSETS_DIR, rel));
-        if (!file.startsWith(ASSETS_DIR + sep) || !existsSync(file) || !statSync(file).isFile()) {
+        const file = [ASSETS_DIR, PRIVATE_ASSETS_DIR].map((d) => normalize(join(d, rel))).find((f, i) => f.startsWith([ASSETS_DIR, PRIVATE_ASSETS_DIR][i] + sep) && existsSync(f) && statSync(f).isFile());
+        if (!file) {
           // a real 404, not the app's index page, so a wrong art path shows up as an error
           res.statusCode = 404;
           return res.end('not found');

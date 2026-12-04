@@ -38,7 +38,9 @@ for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism
   for (const c of cards) add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
 }
 const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.json'), 'utf8')).sectors;
-for (const s of sectors) add({ id: s.id, kind: 'board', image: s.image, source: 'scan', status: 'placeholder', approval: null });
+// sectors.json's `image` names the publisher's scan, which isn't in the repo (art share reference/boards/,
+// npm run art:fetch-reference); a new sector starts as a placeholder for its original painted floor
+for (const s of sectors) add({ id: s.id, kind: 'board', image: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // 2D board tokens. A token whose piece has a 3D model is drawn as that model seen from above (rendered in
 // the browser, wiz-war-8ew.31), so it isn't separate art: `from` names the model, whose status it shares.

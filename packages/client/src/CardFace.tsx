@@ -6,9 +6,23 @@ import { cardName } from './i18n';
 import { getSetting } from './settings';
 
 /** Cards are drawn by the game from their data (specs/004-card-system; approved 2026-11-29). The Graphics setting
- * (or ?cards=scans for this page) shows the original scans instead, for comparison. */
+ * (or ?cards=scans for this page) shows the original scans instead, for private comparison: they aren't in the repo
+ * (npm run art:fetch-reference copies them from the art share into the git-ignored assets-private/). */
 export function drawnCards(): boolean {
-  return getSetting('graphics.cardArt') !== 'scans';
+  if (getSetting('graphics.cardArt') !== 'scans') return true;
+  probeScans();
+  return scansMissing;
+}
+
+// The scans are only on a developer's machine (assets-private/); without them, scans mode falls back to drawn cards.
+let scansMissing = false;
+let probed = false;
+function probeScans() {
+  if (probed || typeof fetch !== 'function') return;
+  probed = true;
+  fetch('/assets/cards/Elemental/Fireball.png', { method: 'HEAD' })
+    .then((r) => (scansMissing = !r.ok))
+    .catch(() => (scansMissing = true));
 }
 
 export function CardFace({ defId, width = 335, className, decorative, lazy }: { defId: string; width?: number; className?: string; decorative?: boolean; lazy?: boolean }) {

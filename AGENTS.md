@@ -65,6 +65,13 @@ shared main checkout:
 - **Exceptions**: docs-only or art-only work that doesn't build or run tests may use the main checkout, committing only
   its own files by path.
 
+## Publisher reference material
+
+The published card/board scans and the official rules/FAQ PDFs are copyrighted and must never be committed: they
+live on the art share in `wiz-war-art/reference/` (cards/, boards/, rules/). `npm run art:fetch-reference` copies
+them into the git-ignored `assets-private/` and `reference-private/` for private comparison (`?cards=scans`). Commit
+with your personal git email, never a work address.
+
 ## Architecture docs
 
 Any change that adds or changes a system, protocol, data format, pipeline, security boundary or CI job must update

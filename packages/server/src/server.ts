@@ -33,6 +33,8 @@ import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal 
 const here = fileURLToPath(new URL('.', import.meta.url));
 export const REPO_ROOT = resolve(here, '../../..');
 const ASSETS_DIR = join(REPO_ROOT, 'assets');
+/** The publisher's card and board scans, for private comparison only: git-ignored, filled by npm run art:fetch-reference. */
+const PRIVATE_ASSETS_DIR = join(REPO_ROOT, 'assets-private');
 const CLIENT_DIR = join(REPO_ROOT, 'packages/client/dist');
 
 const TYPES: Record<string, string> = {
@@ -360,6 +362,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     }
     if (path.startsWith('/assets/')) {
       if (serveFile(req, res, ASSETS_DIR, path.slice('/assets/'.length), versioned)) return;
+      if (serveFile(req, res, PRIVATE_ASSETS_DIR, path.slice('/assets/'.length), versioned)) return;
       res.writeHead(404).end('not found');
       return;
     }

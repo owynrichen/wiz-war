@@ -49,6 +49,17 @@ in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. 
 (`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
 (`clips.json`, including the tutorial guide's own clips and visemes under `guide`), board floors and card icons and illustrations.
 
+## Publisher reference material (not in git)
+
+The published card scans, sector board scans and official rules/FAQ PDFs (with their text extracts) are
+copyrighted and live only on the art share, in `wiz-war-art/reference/` (`cards/<School>/`, `boards/`, `rules/`);
+they were removed from the repo and its history (wiz-war-830.8). `npm run art:fetch-reference`
+(`tools/art-fetch-reference.mjs`, share path from `tools/artpc.mjs`) copies them into the git-ignored
+`assets-private/` (cards, boards) and `reference-private/rules/`. The game server and the Vite dev server serve
+`/assets/*` from `assets/` first, then `assets-private/`, so `?cards=scans` works on a developer's machine; without
+them the client falls back to the drawn cards (`drawnCards()` in `CardFace.tsx`). Nothing else (the Library, the
+Rules, `npm run art:check`, the tests and CI) needs them.
+
 ## Cache-busting
 
 Every served asset URL changes when its file does, so updated art is never served stale:

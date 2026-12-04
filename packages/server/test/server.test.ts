@@ -158,14 +158,14 @@ describe('WebSocket server', () => {
       expect(st.view.players).toHaveLength(2);
       ws.send(JSON.stringify({ t: 'action', matchId: mm.match.id, action: { type: 'bogus' } }));
       // assets are served
-      const res = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png`);
+      const res = await fetch(`http://localhost:${srv.port}/assets/cards/illustrations/fireball.webp`);
       expect(res.status).toBe(200);
-      expect(res.headers.get('content-type')).toBe('image/png');
+      expect(res.headers.get('content-type')).toBe('image/webp');
       // untagged art revalidates (ETag, 304); art tagged with its manifest rev is cached forever
       expect(res.headers.get('cache-control')).toBe('no-cache');
-      const again = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png`, { headers: { 'If-None-Match': res.headers.get('etag')! } });
+      const again = await fetch(`http://localhost:${srv.port}/assets/cards/illustrations/fireball.webp`, { headers: { 'If-None-Match': res.headers.get('etag')! } });
       expect(again.status).toBe(304);
-      const tagged = await fetch(`http://localhost:${srv.port}/assets/cards/Elemental/Fireball.png?v=abc`);
+      const tagged = await fetch(`http://localhost:${srv.port}/assets/cards/illustrations/fireball.webp?v=abc`);
       expect(tagged.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
       ws.close();
     } finally {

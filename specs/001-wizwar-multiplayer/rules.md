@@ -1,16 +1,17 @@
 WizWar (8th ed.) Canonical Rules
 =================================
 
-Sources (INTERNAL):
-- specs/001-wizwar-multiplayer/sources/Wizwar-base-rules.v1.12.pdf
-- specs/001-wizwar-multiplayer/sources/Wizwar-bestial-forces-rules.pdf
-- specs/001-wizwar-multiplayer/sources/Wizwar-malefic-curses-rules.pdf
-- specs/001-wizwar-multiplayer/sources/Wizwar_FAQ_errata_v1.1.pdf
+Sources (INTERNAL, on the art share at wiz-war-art/reference/rules/, not in the repo):
+- Wizwar-base-rules.v1.12.pdf
+- Wizwar-bestial-forces-rules.pdf
+- Wizwar-malefic-curses-rules.pdf
+- Wizwar_FAQ_errata_v1.1.pdf
 
 This document collects canonical rules for engine implementation. For each
 section we include: (1) a brief canonical interpretation for the engine, and
 (2) a citation to the internal PDF source. Verbatim quotes and raw extracted
-text are stored under `specs/001-wizwar-multiplayer/sources/` (INTERNAL).
+text are kept off the repo, on the art share at wiz-war-art/reference/rules/
+(INTERNAL; `npm run art:fetch-reference` copies them to the git-ignored reference-private/rules/).
 
 1) Object of the Game / Victory Conditions
 - Canonical: A match ends when a player reaches 2 victory points or when only

@@ -15,9 +15,10 @@ This first version includes:
 > **Art & licensing:** Cards are drawn by the game from their data, with original painted
 > illustrations, icons and frames (specs/004-card-system); the board floors, 3D models and
 > effects are original art (data/art/manifest.json tracks every asset's source and approval).
-> The scans of the published game still in `assets/` are for private/development comparison only
-> (`?cards=scans`) and must not ship; `npm run art:check` lists anything that blocks a public
-> release. See [docs/release/licensing-review.md](docs/release/licensing-review.md).
+> The publisher's card and board scans and the official rules/FAQ PDFs are **not** in this
+> repository: they live on the private art share (`wiz-war-art/reference/`) and
+> `npm run art:fetch-reference` copies them into git-ignored folders for private comparison
+> (`?cards=scans`). `npm run art:check` lists anything that blocks a public release. See [docs/release/licensing-review.md](docs/release/licensing-review.md).
 
 ## Quick start
 

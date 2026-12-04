@@ -19,3 +19,7 @@ coverage/
 /*.jpg
 /*.webp
 tools/artpc.local.json
+
+# The publisher's card/board scans and rules PDFs live on the art share (reference/), never in git: npm run art:fetch-reference
+/assets-private/
+/reference-private/

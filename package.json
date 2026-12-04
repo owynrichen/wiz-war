@@ -22,6 +22,7 @@
     "art:check": "tsx tools/art-check.ts",
     "art:paths": "node tools/art-share.mjs paths",
     "art:check-pc": "node tools/check-artpc.mjs",
+    "art:fetch-reference": "node tools/art-fetch-reference.mjs",
     "art:sync": "node tools/art-share.mjs sync",
     "a11y": "node packages/client/e2e/a11y.mjs",
     "test:changed": "vitest run --changed",
