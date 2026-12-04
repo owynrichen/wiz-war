@@ -31,6 +31,12 @@ async function start(view) {
 async function select(page, name) {
   // under software GL a busy 3D frame loop can stall real input: fall back to a DOM click (the same handler)
   const card = page.locator('.hand .card.usable', { hasText: name }).first();
+  // the card is playable again once the last spell resolved (an opponent's counter prompt is passed)
+  for (let until = Date.now() + 60000; Date.now() < until && !(await card.count()); ) {
+    await page.locator('.prompt').getByRole('button', { name: /^Pass/ }).dispatchEvent('click', {}, { timeout: 500 }).catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  if (!(await card.count())) throw new Error(`${name} never became playable (${await page.locator('.hand .card').allTextContents().then((t) => t.join(' | '))})`);
   await card.click({ timeout: 10000 }).catch(() => card.dispatchEvent('click'));
   const target = page.locator('.card-inspect .card-target');
   if (await target.isVisible({ timeout: 3000 }).catch(() => false)) await target.click({ timeout: 10000 }).catch(() => target.dispatchEvent('click'));
@@ -85,7 +91,6 @@ for (const view of ['2d', '3d']) {
     await page.keyboard.press('Enter');
     await page.locator('.hand .card', { hasText: 'Windrider' }).waitFor({ state: 'detached', timeout: 15000 }).catch(() => errors.push(`${view}: Enter did not cast Windrider`));
     // ---- Lightning Bolt: clicking a cue casts it
-    await page.locator('.prompt').getByRole('button', { name: /^Pass/ }).click({ timeout: 3000 }).catch(() => {});
     await select(page, 'Lightning Bolt');
     await page.waitForFunction((v) => (v === '2d' ? document.querySelectorAll('[data-testid=cues-2d] .cue').length : window.__wizwar3dBoard?.cues?.length) >= 4, view, { timeout: 10000 });
     if (view === '2d') {
