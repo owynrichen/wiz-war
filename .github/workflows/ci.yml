@@ -1,19 +1,51 @@
 name: ci
 
+# Lanes (docs/architecture/ci.md#lanes): a pull request runs the checks, unit tests and the fast e2e shards; a push to
+# main adds the 3D camera and performance shards; nightly, a manual run or the `full-e2e` label on a PR add the slow
+# shards. Docs-only changes skip e2e and docker.
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: '17 9 * * *' # nightly, 01:17 Pacific
+  workflow_dispatch:
 
-# one run per PR (or main) at a time: a newer push cancels the run it supersedes
+# one run per PR (or ref) at a time: a newer push cancels the run it supersedes
+# (nightly and manual runs, and labelling a PR, get groups of their own so they don't cancel the push lane)
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && format('-{0}', github.event.label.name) || '' }}
   cancel-in-progress: true
 
 jobs:
-  game:
-    name: typecheck, build, budgets
+  plan:
+    name: plan (lanes, changed paths)
     runs-on: ubuntu-latest
+    # a label other than full-e2e changes nothing: don't re-run CI for it
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-e2e'
+    outputs:
+      code: ${{ steps.plan.outputs.code }}
+      e2e: ${{ steps.plan.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the diff against the base; blob:none keeps it to commits and trees
+          filter: blob:none
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node tools/ci-plan.mjs
+
+  build:
+    name: typecheck, lint, format, build, budgets
+    needs: plan
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +59,11 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install game workspace dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
+
+      - name: Compute version
+        id: version
+        run: echo "value=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
 
       - name: Typecheck engine, AI, server, client
         run: npm run typecheck
@@ -50,20 +86,25 @@ jobs:
       - name: Audio budgets
         run: node tools/check-audio.mjs
 
+      # built once: the e2e shards serve this bundle instead of rebuilding it
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: packages/client/dist
+          retention-days: 3
+
   # The 2-CPU runners give vitest one worker, so the unit tests are split across runners and the
   # coverage gate is checked on the merged result.
   test:
     name: tests (shard ${{ matrix.shard }}/2)
+    needs: plan
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
+      - uses: actions/checkout@v4 # no test reads git history or LFS files: a shallow checkout
 
       - uses: actions/setup-node@v4
         with:
@@ -72,7 +113,7 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install game workspace dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Game tests (shard ${{ matrix.shard }}/2)
         run: npx vitest run --coverage --coverage.thresholds.lines=0 --coverage.thresholds.statements=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --shard=${{ matrix.shard }}/2 --reporter=default --reporter=blob
@@ -98,7 +139,7 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install game workspace dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - uses: actions/download-artifact@v4
         with:
@@ -110,16 +151,11 @@ jobs:
         run: npx vitest --merge-reports --coverage
 
   docker:
+    needs: [plan, build]
+    if: needs.plan.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
-
-      - name: Compute version
-        id: version
-        run: echo "value=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -129,7 +165,7 @@ jobs:
           context: .
           load: true
           tags: wizwar:ci
-          build-args: APP_VERSION=${{ steps.version.outputs.value }}
+          build-args: APP_VERSION=${{ needs.build.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -141,7 +177,7 @@ jobs:
             sleep 2
           done
           # server and the client bundle it serves must both carry the build's version
-          test "$(curl -fsS http://localhost:3000/api/version)" = '{"version":"${{ steps.version.outputs.value }}","client":"${{ steps.version.outputs.value }}"}'
+          test "$(curl -fsS http://localhost:3000/api/version)" = '{"version":"${{ needs.build.outputs.version }}","client":"${{ needs.build.outputs.version }}"}'
           curl -fsS -o /dev/null "http://localhost:3000/assets/cards/illustrations/fireball.webp"
           curl -fsS http://localhost:3000/ | grep -q '<div id="root">'
           docker exec wizwar sh -c 'test -w /data && whoami' | grep -qx node
@@ -154,98 +190,19 @@ jobs:
         run: DOMAIN=example.com docker compose -f deploy/docker-compose.yml config -q
 
   e2e:
-    name: e2e (2D, accessibility, view toggle)
+    # each shard runs its tools/e2e-all.mjs suites one at a time on its own runner (software WebGL on 2 CPUs is slow
+    # and timing-sensitive), against the bundle the build job made
+    name: e2e (${{ matrix.name }})
+    needs: [plan, build]
+    if: needs.plan.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: package-lock.json
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
-      - name: Install dependencies and browser
-        # a hung download (npm, apt or the browser) must fail fast and retry, not hold the runner for hours
-        timeout-minutes: 12
-        run: |
-          npm ci
-          ok=
-          for i in 1 2 3; do
-            if timeout 240 npx playwright install --with-deps chromium; then ok=1; break; fi
-            echo "playwright install attempt $i failed or hung, retrying"; sleep 10
-          done
-          test -n "$ok"
-
-      - name: Build client
-        run: npm run build
-
-      - name: Start server
-        run: |
-          PORT=3000 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 npm start > server.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
-
-      - name: Play a full game (and its replay) in the browser
-        run: BASE=http://localhost:3000 node packages/client/e2e/play.mjs
-
-      - name: Accessibility audit (WCAG 2.1 AA, desktop + tablet, 2D + 3D)
-        run: BASE=http://localhost:3000 node packages/client/e2e/a11y.mjs
-
-      - name: 2D/3D view toggle
-        run: BASE=http://localhost:3000 node packages/client/e2e/view.mjs
-
-      - name: Library
-        run: BASE=http://localhost:3000 node packages/client/e2e/library.mjs
-
-      - name: Wizard appearance (spec 002)
-        run: BASE=http://localhost:3000 node packages/client/e2e/look.mjs
-
-      - name: Tutorials walked through the UI, basic and advanced (spec 006 US3)
-        run: BASE=http://localhost:3000 node packages/client/e2e/tutorial.mjs
-
-      - name: Selected card actions at five sizes (own fixed-start server)
-        run: |
-          PORT=3001 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 E2E_SCENARIO="$(cat packages/client/e2e/camera-scenario.json)" npm start > server-cards.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:3001/api/health && break; sleep 2; done
-          BASE=http://localhost:3001 node packages/client/e2e/card-actions.mjs
-
-      - name: Direction choices as board cues, 2D and 3D (own fixed-start server)
-        run: |
-          PORT=3002 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 E2E_SCENARIO="$(cat packages/client/e2e/dir-scenario.json)" npm start > server-cues.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:3002/api/health && break; sleep 2; done
-          BASE=http://localhost:3002 node packages/client/e2e/dir-cues.mjs
-
-      - name: Browser telemetry reaches the relay and joins the server's traces (own server and fake collector)
-        run: node packages/client/e2e/telemetry.mjs
-
-      - name: Server log
-        if: always()
-        run: cat server.log
-
-  e2e-3d:
-    # software WebGL on 2-CPU runners is the slowest part of CI, so each 3D check gets its own runner
-    name: e2e (3D ${{ matrix.suite }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        suite: [camera, game]
+        include: ${{ fromJSON(needs.plan.outputs.e2e) }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
+      - uses: actions/checkout@v4 # shallow, no LFS: the server takes its version from the build job
 
       - uses: actions/setup-node@v4
         with:
@@ -253,48 +210,50 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Cache Playwright browsers
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: pw-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-shell-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
-      - name: Install dependencies and browser
-        # a hung download (npm, apt or the browser) must fail fast and retry, not hold the runner for hours
-        timeout-minutes: 12
+      - name: Install browser and its system libraries
+        # the headless shell only (all the suites run headless). The download is skipped on a cache hit, and apt only
+        # runs when the cached browser can't start on this runner image. A hung download fails fast and retries.
+        timeout-minutes: 10
         run: |
-          npm ci
-          ok=
+          launches() { node -e "require('playwright').chromium.launch().then((b) => b.close())" 2>/dev/null; }
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = true ] && launches; then echo "cached browser starts"; exit 0; fi
           for i in 1 2 3; do
-            if timeout 240 npx playwright install --with-deps chromium; then ok=1; break; fi
+            if timeout 180 npx playwright install --with-deps --only-shell chromium && launches; then exit 0; fi
             echo "playwright install attempt $i failed or hung, retrying"; sleep 10
           done
-          test -n "$ok"
+          exit 1
 
-      - name: Build client
-        run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-dist
+          path: packages/client/dist
 
-      - name: Start server
-        run: |
-          # same as tools/e2e-all.mjs: the camera checks run on a server where no one can win or die
-          if [ "${{ matrix.suite }}" = camera ]; then
-            export E2E_SCENARIO='{"victoryPoints":99,"scenario":{"players":{"s0":{"minLife":1},"s1":{"minLife":1},"s2":{"minLife":1},"s3":{"minLife":1}}}}'
-          fi
-          PORT=3000 AI_DELAY=100 PERSIST=0 NEW_GUESTS_PER_MINUTE=200 CONNECTIONS_PER_IP=200 MATCH_CREATES_PER_MINUTE=200 AI_MATCHES_PER_GUEST=200 AI_MATCHES_PER_IP=200 npm start > server.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
+      - name: Suites ${{ matrix.suites }}
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          E2E_PARALLEL: '1'
+          E2E_LOGS: e2e-logs
+          E2E_VERBOSE: '1'
+        run: node tools/e2e-all.mjs ${{ matrix.suites }}
 
-      - name: 3D camera smoothness
-        if: matrix.suite == 'camera'
-        run: BASE=http://localhost:3000 SECONDS=20 VIEWPORT=1024x700 node packages/client/e2e/camera.mjs
-
-      - name: Play 3 turns in the 3D view
-        if: matrix.suite == 'game'
-        run: VIEW=3d TURNS=3 VIEWPORT=1024x700 BASE=http://localhost:3000 node packages/client/e2e/play.mjs
-
-      - name: 3D performance budgets (draw calls, triangles, texture memory, lights)
-        if: matrix.suite == 'game'
-        run: BUDGET=1 PROFILES=phone,desktop SECONDS=5 SETTLE=8000 BASE=http://localhost:3000 node packages/client/e2e/perf3d.mjs
-
-      - name: Server log
-        if: always()
-        run: cat server.log
+      - name: Logs and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs-${{ matrix.name }}
+          path: e2e-logs
+          retention-days: 7

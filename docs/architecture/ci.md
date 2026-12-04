@@ -2,39 +2,100 @@
 
 Last reviewed: 2026-12-04
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request. A newer push cancels the run it
-supersedes (`concurrency`). Checkouts use full history (the version's commit count) with `filter: blob:none` (the
-history holds gigabytes of art).
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, nightly (`schedule`) and by hand
+(`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
+build runs once and every e2e shard serves its bundle.
 
 ```mermaid
 flowchart LR
-  push["push to main / PR"] --> game["game: typecheck, build,<br/>check-bundle, check-models, check-audio"]
-  push --> test["test: vitest with coverage,<br/>2 shards"] --> cov["coverage: merge shards,<br/>≥ 90% lines on engine, AI, server"]
-  push --> docker["docker: build image (GHA cache),<br/>smoke test health, version, assets,<br/>USER node, compose config"]
-  push --> e2e["e2e 2D: play + replay, a11y, view toggle,<br/>Library, look, telemetry"]
-  push --> e3c["e2e-3d camera:<br/>no-win server, camera.mjs"]
-  push --> e3g["e2e-3d game:<br/>3 turns in 3D, perf3d BUDGET=1"]
+  ev["PR / push to main /<br/>nightly / manual"] --> plan["plan: lane and<br/>changed paths"]
+  plan --> build["build: typecheck, lint, format,<br/>build, bundle/model/audio budgets"]
+  plan --> test["test: vitest with coverage,<br/>2 shards"] --> cov["coverage: merge shards,<br/>≥ 90% lines on engine, AI, server"]
+  build -- "client-dist artifact,<br/>version" --> e2e["e2e matrix: one runner per shard,<br/>tools/e2e-all.mjs"]
+  build -- version --> docker["docker: image (GHA cache),<br/>smoke test, compose config"]
+  plan -- "docs-only: skip" --> e2e
+  plan -- "docs-only: skip" --> docker
 ```
+
+## Lanes
+
+| Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
+|---|---|---|
+| PR (fast) | every pull request | `2d-game` (play, view, look), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry), `2d-cues` (cardActions, dirCues), `3d-game` (play3d) |
+| main | every push to `main`, plus the above | `3d-camera` (camera, about 9 minutes), `3d-perf` (perf3d `BUDGET=1`) |
+| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl) |
+
+Typecheck, lint, format, the unit tests and coverage run in every lane. **Docs-only changes** (every changed file under
+`docs/`, `specs/`, `.beads/`, `.specify/`, `review/` or a `*.md`) skip e2e and docker; the unit tests still run (they
+lint the docs, `packages/server/test/docs.test.ts`). The slow lane always runs everything. `packages/server/test/ciPlan.test.ts` checks the plan.
+
+To run the slow suites on a pull request, add the `full-e2e` label (`gh pr edit <n> --add-label full-e2e`): labelling
+starts a run of its own, in its own concurrency group, so it does not cancel the PR's push run. Other labels start no
+jobs.
+
+**Concurrency**: one run per event and ref (or PR) at a time; a newer push cancels the run it supersedes.
+
+## Jobs
 
 | Job | What it checks |
 |---|---|
-| `game` | `npm run typecheck` (engine, AI, server, client), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)) |
+| `plan` | `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
+| `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports. The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
-| `docker` | builds the image with `APP_VERSION`, runs it, checks `/api/health`, that `/api/version` reports the build's version for server and client, an asset and the SPA are served, `/data` is writable by `node`; validates `deploy/docker-compose.yml` |
-| `e2e` | against one server (`AI_DELAY=100 PERSIST=0` and raised rate limits): `play.mjs` (a full game and its replay), `a11y.mjs` (axe WCAG 2.1 AA, desktop and tablet, 2D and 3D), `view.mjs`, `library.mjs`, `look.mjs`, `card-actions.mjs` (the selected card's actions at five sizes, on its own fixed-start server), `dir-cues.mjs` (direction choices as board cues in 2D and 3D, on its own `dir-scenario.json` server); `telemetry.mjs` starts its own server and fake OTLP collector ([observability.md](observability.md#browser-telemetry)) |
-| `e2e-3d` (camera, game) | software WebGL is the slowest part, so each suite gets a runner. `camera`: `camera.mjs` (follow smoothness, framing at three sizes, pan bounds, per-player views, first person, replay) on a no-win server. `game`: `play.mjs` with `VIEW=3d TURNS=3`, then `perf3d.mjs BUDGET=1` on phone and desktop ([rendering-3d.md](rendering-3d.md#measurements-and-budgets-wiz-war-8ew47)) |
+| `docker` | builds the image with the build job's `APP_VERSION`, runs it, checks `/api/health`, that `/api/version` reports that version for server and client, an asset and the SPA are served, `/data` is writable by `node`; validates `deploy/docker-compose.yml` |
+| `e2e` (matrix) | one runner per shard: downloads `client-dist`, then `node tools/e2e-all.mjs <suites>` with `E2E_PARALLEL=1` (software WebGL on 2 CPUs is timing-sensitive, so a shard's suites run one at a time), `APP_VERSION` from the build job (so the server and bundle agree without git history). The runner starts the servers each suite needs (no-win, fixed-start, fixed-seed). On failure it uploads `e2e-logs/` (every server's log and every suite's full output) as `e2e-logs-<shard>` |
 
-Lint (`npm run -s lint`) runs in the **typecheck, build, budgets** job, after typecheck: errors fail the build, warnings are reported only. Right after it, `npm run -s format:check` fails the job on any file Prettier would change (`.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`).
+**Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
+fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
+on separate runners give the parallelism instead.
+
+## Caches and checkouts
+
+- **npm**: `actions/setup-node` caches `~/.npm` on `package-lock.json`.
+- **Playwright**: only Chromium's headless shell (`install --only-shell`; every suite runs headless), cached in
+  `~/.cache/ms-playwright` under the installed Playwright version (not the whole lockfile, which changed the key on
+  any dependency bump). On a hit the step only checks the cached browser starts; the download and `--with-deps` apt
+  install run only on a miss or when the runner image lacks a library, three tries of 3 minutes each.
+- **Build**: built once per run and shared as an artifact; the Vite build takes under 10 s, so no build cache.
+- **Docker**: layers in the GHA cache (`type=gha,mode=max`).
+- **Checkouts**: only `plan` and `build` fetch history (`fetch-depth: 0`, `filter: blob:none`: commits and trees for
+  the diff and the version's commit count, not the gigabytes of art blobs). Tests, coverage, docker and e2e use a
+  shallow checkout. No job fetches Git LFS files (`art-source/**`, the Blender sources, are only used on the art PC):
+  `actions/checkout` leaves `lfs: false`.
+
+## Timings
+
+Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-timings.mjs`):
+
+| | Before (run 47377585257, one 2D e2e job and two 3D jobs, each building) | After |
+|---|---|---|
+| Push to main | 19 m 40 s (critical path: the 3D camera job, 9 m 22 s; the 2D e2e job 8 m 20 s) | AFTER_MAIN |
+| Pull request | same as main (no PR lane) | AFTER_PR |
+
+## Flakes fixed (wiz-war-5lk)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| a11y `color-contrast` on the tutorial Leave dialog (wiz-war-4g3) | the audit ran while the dialog's `ui-pop-in` animation still had it partly transparent | `a11y.mjs` `audit()` waits for every finite animation and transition to finish before axe runs |
+| camera: "Skip did not end the replay" | a fixed 300 ms after the click: under software GL the re-render that ends the replay can wait behind a slow frame | wait (up to 3.5 s, inside the replay's own 5.2 s) for `replaying` to clear |
+| perf3d: phone texture memory 114 to 168 MB against 140 | measured after the AIs played, on a random layout: the board's contents (board objects, effects, items) change it | measured on the settled board (unchanged for 3 s) on a fixed-seed server; 128.7 MB every run |
+| dir-cues 3D: `locator.dispatchEvent: Timeout 30000ms` | the hand card re-rendered between the check and the click; the fallback DOM click then waited 30 s for a card that had gone | retry the click (real, then DOM, 5 s each) until the card's inspect panel opens |
+| counterPrompt: Pass off screen at 844×390 (wiz-war-1u5) | a real layout bug: the respond dialog grew taller than a phone on its side, centred in a fixed overlay that can't scroll | `.overlay > .prompt` is at most the screen's height and scrolls |
+| look: menu tab click timeout, docker build failure | one-offs from commits that broke and were fixed on main | — |
+| Playwright browser install hanging | apt and the full browser download on every cache miss (the key changed with any lockfile change) | headless shell only, keyed on the Playwright version, apt only when needed |
+| unit shard `Timeout calling "onTaskUpdate"` | a worker starved by long synchronous tests | already fixed by wiz-war-3cd (yields); kept |
 
 ## Local runs: `tools/e2e-all.mjs`
 
-`npm run build && node tools/e2e-all.mjs [suite ...]` starts a server on a random port and runs the same scripts a
-few at a time (`E2E_PARALLEL`, default 3). Suites: `play`, `play3d`, `a11y`, `view`, `library`, `look`, `rules`,
-`camera`, `clicks`, `pseudo` (also `npm run soak:i18n`), `perf3d`, `cards`, `telemetry`. Suites that need special
-servers get their own. Suites only run locally: `clicks.mjs` (plain click, jitter, touch tap, click after a pan and
-after a first-person look all reach the 3D board), `rules.mjs`, `pseudo.mjs`, `cards.mjs` (cards fit with real fonts,
-snapshots).
+`npm run build && node tools/e2e-all.mjs [suite ...]` starts a server on a random port and runs the same scripts CI
+runs, a few at a time (`E2E_PARALLEL`, default 3; `E2E_LOGS=dir` keeps the logs, `E2E_VERBOSE=1` prints every
+suite's output). Suites: `play`, `play3d`, `a11y`, `view`, `library`, `look`, `rules`, `tutorial`,
+`tutorialPseudo`, `tutorialPseudoRtl`, `camera`, `clicks`, `cardActions`, `dirCues`, `counterPrompt`, `pseudo` (with
+the tutorial pseudo suites, `npm run soak:i18n`), `paintAlive`, `perf3d`, `cards`, `telemetry`. Suites that need
+special servers get their own. To reproduce a CI shard, pass its suites with `E2E_PARALLEL=1`. Suites only run
+locally: `clicks.mjs` (plain click, jitter, touch tap, click after a pan and after a first-person look all reach the
+3D board), `rules.mjs`, `cards.mjs` (cards fit with real fonts, snapshots), `paintAlive`.
 
 Review-only scripts (screenshots for the share, not pass/fail): `focus-shots.mjs`, `table-shots.mjs`,
 `perf-shots.mjs`, `rollout-shots.mjs`, `topdown-timing.mjs`, `shot.mjs`. `tools/ci-timings.mjs` and
@@ -50,9 +111,11 @@ production.
 - **camera**: `victoryPoints: 99` and `minLife: 1` for all four seats, so nobody wins or dies.
 - **clicks**, **perf-shots**, **cardActions**: `packages/client/e2e/camera-scenario.json`: seed `cam`, your move
   first, an opponent in sight and spells in hand, so every click has a known result.
-- **counterPrompt** (local only, about 10 minutes): `packages/client/e2e/counter-scenario.json`: the opponent goes
+- **perf3d**: seed `perf`, so texture memory is measured on the same board every run.
+- **counterPrompt** (slow lane, about 10 minutes): `packages/client/e2e/counter-scenario.json`: the opponent goes
   first with Zot! in hand and you hold counters, so its counter-spell prompts are checked at five sizes.
 
-### Timeouts and browser cache
+### Timeouts
 
-The e2e jobs time out after 45 minutes. Their install step has a 12-minute limit, retries the Playwright browser install up to three times (4 minutes each) and caches `~/.cache/ms-playwright`, so a hung npm, apt or browser download fails fast instead of holding a runner for hours.
+Each e2e shard times out after 30 minutes and its browser install after 10, so a hung npm, apt or browser download
+fails fast instead of holding a runner for hours.

@@ -1,0 +1,54 @@
+// Which CI lanes a run gets (docs/architecture/ci.md#lanes): the e2e shards for the event, and whether the change
+// touches anything but docs. Used by .github/workflows/ci.yml's plan job; prints GitHub outputs.
+// Usage: EVENT=pull_request LABELS='full-e2e' BASE_SHA=... HEAD_SHA=... node tools/ci-plan.mjs
+import { execFileSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+/** Each shard runs its tools/e2e-all.mjs suites one after another on its own runner. */
+export const SHARDS = {
+  // the fast lane: every pull request
+  '2d-game': { lane: 'pr', suites: ['play', 'view', 'look'] },
+  '2d-a11y': { lane: 'pr', suites: ['a11y', 'library'] },
+  '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'telemetry'] },
+  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues'] },
+  '3d-game': { lane: 'pr', suites: ['play3d'] },
+  // the main lane: every push to main
+  '3d-camera': { lane: 'main', suites: ['camera'] },
+  '3d-perf': { lane: 'main', suites: ['perf3d'] },
+  // the slow lane: nightly, workflow_dispatch, or a pull request labelled full-e2e
+  'counter-prompt': { lane: 'slow', suites: ['counterPrompt'] },
+  'i18n-soak': { lane: 'slow', suites: ['pseudo', 'tutorialPseudo', 'tutorialPseudoRtl'] },
+};
+
+/** Changes that can't affect the game, its build or its tests' browsers: they skip e2e and docker. */
+const DOCS_ONLY = [/^docs\//, /^specs\//, /^\.beads\//, /^\.specify\//, /^review\//, /\.md$/];
+export const docsOnly = (files) => files.length > 0 && files.every((f) => DOCS_ONLY.some((re) => re.test(f)));
+
+export const FULL_LABEL = 'full-e2e';
+
+export function plan({ event, labels = [], files = null }) {
+  const lanes = new Set(['pr']);
+  if (event === 'push' || event === 'schedule' || event === 'workflow_dispatch') lanes.add('main');
+  if (event === 'schedule' || event === 'workflow_dispatch' || labels.includes(FULL_LABEL)) lanes.add('main').add('slow');
+  // unknown changes (a new branch, a force push) count as code
+  const code = !(files && docsOnly(files)) || lanes.has('slow');
+  const shards = code ? Object.entries(SHARDS).filter(([, s]) => lanes.has(s.lane)) : [];
+  return { code, lanes: [...lanes], e2e: shards.map(([name, s]) => ({ name, suites: s.suites.join(' ') })) };
+}
+
+function changedFiles(base, head) {
+  if (!base || /^0+$/.test(base)) return null;
+  try {
+    return execFileSync('git', ['diff', '--name-only', base, head], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { EVENT, LABELS = '', BASE_SHA, HEAD_SHA = 'HEAD', GITHUB_OUTPUT } = process.env;
+  const p = plan({ event: EVENT, labels: LABELS.split(',').filter(Boolean), files: changedFiles(BASE_SHA, HEAD_SHA) });
+  console.log(JSON.stringify(p, null, 2));
+  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `code=${p.code}\ne2e=${JSON.stringify(p.e2e)}\n`);
+}

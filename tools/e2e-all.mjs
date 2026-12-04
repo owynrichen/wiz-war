@@ -1,8 +1,9 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
-// E2E_PARALLEL sets how many run at once (default 3).
+// E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
+// there (CI uploads it when a shard fails).
 // Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, a11y, view, camera, clicks, library, tutorial, pseudo, cards, telemetry, perf3d)
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
 const port = 3200 + Math.floor(Math.random() * 500);
@@ -40,16 +41,26 @@ const SUITES = {
   // GPU=1 node packages/client/e2e/paint-alive.mjs checks Hybrid with auto quality on a real GPU
   paintAlive: { script: 'paint-alive', env: { QUALITY: 'high', SECONDS: '30' } },
   // 3D budgets: draw calls, triangles, texture memory and lights on phone and desktop (wiz-war-8ew.47)
-  perf3d: { env: { BUDGET: '1', PROFILES: 'phone,desktop', SECONDS: '5', SETTLE: '8000' } },
+  // on a fixed seed: texture memory depends on what is on the board (board objects, wizards), so a random layout
+  // swung it by ~10 MB from run to run
+  perf3d: { env: { BUDGET: '1', PROFILES: 'phone,desktop', SECONDS: '5', SETTLE: '8000' }, server: { E2E_SCENARIO: JSON.stringify({ seed: 'perf' }) } },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
   cards: {},
   // client spans through the relay join the server's traces (starts its own server and fake OTLP collector)
   telemetry: {},
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
+const unknown = pick.filter((n) => !SUITES[n]);
+if (unknown.length) {
+  console.error(`unknown suite(s): ${unknown.join(', ')} (known: ${Object.keys(SUITES).join(', ')})`);
+  process.exit(2);
+}
 
+const LOGS = process.env.E2E_LOGS;
+if (LOGS) mkdirSync(LOGS, { recursive: true });
 const servers = [];
 async function startServer(p, extra = {}) {
+  const log = LOGS ? openSync(`${LOGS}/server-${p}.log`, 'w') : 'ignore';
   servers.push(
     spawn('npx', ['tsx', 'packages/server/src/main.ts'], {
       cwd: root,
@@ -65,7 +76,7 @@ async function startServer(p, extra = {}) {
         AI_MATCHES_PER_IP: '200',
         AI_MATCHES_PER_GUEST: '200',
       },
-      stdio: 'ignore',
+      stdio: ['ignore', log, log],
     }),
   );
   for (let i = 0; i < 60; i++) {
@@ -93,7 +104,8 @@ const run = (name) =>
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
-    p.on('close', (code) =>
+    p.on('close', (code) => {
+      if (LOGS) writeFileSync(`${LOGS}/${name}.log`, out);
       ok({
         name,
         code,
@@ -104,8 +116,8 @@ const run = (name) =>
           .filter((l) => !/^\s+at /.test(l))
           .slice(-12)
           .join('\n'),
-      }),
-    );
+      });
+    });
   });
 // software WebGL is CPU-heavy: running every suite at once overloads a laptop and makes timings flaky
 const POOL = Number(process.env.E2E_PARALLEL ?? 3);
@@ -117,5 +129,5 @@ await Promise.all(
   }),
 );
 for (const sv of servers) sv.kill();
-for (const r of results) console.log(`${r.code ? '✗' : '✓'} ${r.name} (${r.secs}s)${r.code ? `\n${r.out}` : ''}`);
+for (const r of results) console.log(`${r.code ? '✗' : '✓'} ${r.name} (${r.secs}s)${r.code || process.env.E2E_VERBOSE ? `\n${r.out}` : ''}`);
 process.exit(results.some((r) => r.code) ? 1 : 0);

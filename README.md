@@ -69,6 +69,7 @@ npm run a11y                 # axe-core WCAG 2.1 AA audit, desktop and tablet, 2
 BASE=... node packages/client/e2e/perf3d.mjs   # 3D frame time and draw calls on phone/tablet/desktop profiles
 npx tsx tools/soak.ts 200    # AI-vs-AI soak test with timing stats
 npm run ci:timings           # per-job and per-step timings of the latest CI run for this branch
+gh pr edit <n> --add-label full-e2e   # run the slow CI suites (counterPrompt, i18n soak) on a PR; or: gh workflow run ci --ref <branch>
 ```
 
 **Art pipeline** (Blender and ComfyUI on the art PC, files through a shared folder; see
