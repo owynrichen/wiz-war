@@ -1,0 +1,54 @@
+{
+  "_doc": "Voice candidates for the second tutor, the Moon aunt (wiz-war-3e3.4.2.9.2): like voice-candidates.json, for tools/voice-gen.mjs --guide moon. Same samples and settings as the Star sage's.",
+  "chosen": null,
+  "samples": [
+    "tutorial.basic.welcome.say",
+    "tutorial.basic.counter.missed",
+    "tutorial.advanced.ambush.say",
+    "tutorial.advanced.win.say"
+  ],
+  "candidates": [
+    {
+      "id": "golding",
+      "ref": "golding-magicworld",
+      "label": "Wise fairy-tale aunt (Ruth Golding)",
+      "exaggerations": [
+        0.5,
+        0.8
+      ],
+      "speak": {
+        "cfg_weight": 0.4,
+        "temperature": 0.8,
+        "seed": 101
+      }
+    },
+    {
+      "id": "shallenberg",
+      "ref": "shallenberg-william",
+      "label": "Bright, kindly storyteller (Kara Shallenberg)",
+      "exaggerations": [
+        0.5,
+        0.8
+      ],
+      "speak": {
+        "cfg_weight": 0.4,
+        "temperature": 0.8,
+        "seed": 101
+      }
+    },
+    {
+      "id": "samuel",
+      "ref": "samuel-candyrabbit",
+      "label": "Playful English storyteller (Cori Samuel)",
+      "exaggerations": [
+        0.5,
+        0.8
+      ],
+      "speak": {
+        "cfg_weight": 0.4,
+        "temperature": 0.8,
+        "seed": 101
+      }
+    }
+  ]
+}

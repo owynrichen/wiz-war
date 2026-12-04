@@ -11,6 +11,7 @@
 //   node tools/voice-gen.mjs run [--voice <id>[@<exag>]] [--keys k1,k2] [--redo] [--force]   every tutorial line
 //   node tools/voice-gen.mjs process [--voice ...]       redo post-processing and lip sync from raw; no GPU
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
+// --guide moon uses the second tutor's candidates (voice2-candidates.json) and review/audio/voice2/.
 //   node tools/voice-gen.mjs import [--voice ...]        chosen voice -> assets/audio/voice/<locale>/guide/, lookup
 //   node tools/voice-gen.mjs final-review                review/audio/voice/final/index.html: every line + caption
 // Every command takes --locale <code> (default en); English uses ChatterboxTTS, other languages ChatterboxMTLTTS.
@@ -35,8 +36,8 @@ const url = COMFY_URL;
 const SHARE = SHARE_ART;
 const RAW = join(SHARE, 'audio/raw/voice');
 const OUT = join(SHARE, 'audio/voice');
-const REVIEW = join(SHARE, 'review/audio/voice');
-const CANDIDATES = join(root, 'tools/audio/voice-candidates.json');
+let REVIEW = join(SHARE, 'review/audio/voice');
+let CANDIDATES = join(root, 'tools/audio/voice-candidates.json');
 const REFS = join(root, 'tools/audio/voice-refs.json');
 const REFS_DIR = join(SHARE, 'audio/voice-refs');
 const WF_NATIVE = join(root, 'tools/comfy/workflows/chatterbox-tts.api.json');
@@ -397,8 +398,8 @@ Settings: ChatterboxTTS pack chatterbox, ${esc(JSON.stringify(c.speak))}, fp32. 
   }).filter(Boolean);
   writeFileSync(join(REVIEW, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Guide voice candidates</title>
 <style>body{font:15px system-ui;max-width:72rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;padding:.5rem 0}.d{color:#444}td,th{padding:.3rem .5rem;text-align:start;vertical-align:middle}td:first-child{max-width:28rem}audio{height:2rem}</style>
-<h1>Guide voice candidates (wiz-war-nzy.4)</h1>
-<p>A warm, wise, slightly mischievous old wizard. Each candidate clones a public-domain LibriVox reading with Chatterbox and reads the same four tutorial lines at two exaggeration levels (0.5 is neutral; higher is more theatrical). Processed as in the game: trimmed, de-essed, -16 LUFS. Pick one and set <code>chosen</code> in <code>tools/audio/voice-candidates.json</code>.</p>
+<h1>${CANDIDATES.includes('voice2') ? 'Second tutor (the Moon aunt) voice candidates (wiz-war-3e3.4.2.9.2)' : 'Guide voice candidates (wiz-war-nzy.4)'}</h1>
+<p>${CANDIDATES.includes('voice2') ? 'A warm, wise, playful witch.' : 'A warm, wise, slightly mischievous old wizard.'} Each candidate clones a public-domain LibriVox reading with Chatterbox and reads the same four tutorial lines at two exaggeration levels (0.5 is neutral; higher is more theatrical). Processed as in the game: trimmed, de-essed, -16 LUFS. Pick one and set <code>chosen</code> in <code>tools/audio/${basename(CANDIDATES)}</code>.</p>
 ${sections.join('\n')}`);
   console.log(`✓ review page: ${join(REVIEW, 'index.html')} (${sections.length} candidates)`);
 }
@@ -468,6 +469,11 @@ function finalReview(a) {
 const a = args(process.argv.slice(2));
 const cmd = a._[0];
 if (typeof a.locale === 'string') LOCALE = a.locale;
+// --guide moon: the second tutor's candidates and review page (wiz-war-3e3.4.2.9.2)
+if (a.guide === 'moon') {
+  CANDIDATES = join(root, 'tools/audio/voice2-candidates.json');
+  REVIEW = join(SHARE, 'review/audio/voice2');
+}
 if (['design', 'run', 'process', 'import', 'final-review', 'lines'].includes(cmd)) {
   const why = localeProblem(LOCALE);
   if (why) {
