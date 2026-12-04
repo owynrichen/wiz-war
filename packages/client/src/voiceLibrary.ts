@@ -4,7 +4,7 @@
 import { ALL_CARDS, TUTORIALS } from '@wizwar/engine';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import voiceData from '../../../data/audio/voice-lines.json';
-import { format, hasKey, lang, registerMessages, t } from './i18n';
+import { cardName, format, hasKey, lang, registerMessages, t } from './i18n';
 import { DEFAULT_GUIDE, voiceLine, type VisemeKey, type VoiceLineEntry, type VoiceLineTable } from './audio/voiceLines';
 
 registerMessages(enTutorial as Record<string, string>);
@@ -75,7 +75,9 @@ export function captionIn(locale: string, key: string, params: Record<string, st
   const name = (v: string | number) => {
     const k = `tutorial.name.${v}`;
     if (own ? hasKey(k) : EN[k] !== undefined) return own ? t(k) : EN[k];
-    return cardNames.get(String(v)) ?? v;
+    // card names through the card helper in the language shown (the tutorial does the same: TutorialGame stepParams)
+    if (cardNames.has(String(v))) return own ? cardName(String(v)) : cardNames.get(String(v))!;
+    return v;
   };
   const filled = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, typeof v === 'number' ? v : name(v)]));
   return (own ? t(key, filled) : format(EN[key] ?? key, filled, 'en')).replace(/\s+/g, ' ').trim();
