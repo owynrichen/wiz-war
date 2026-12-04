@@ -144,6 +144,32 @@ await check('tutorial voice', async () => {
   await page.locator('.library-voice-stage canvas').waitFor({ timeout: 30000 });
   await page.waitForTimeout(1500);
   await page.locator('.sound-viz[data-ready]').waitFor({ timeout: 20000 });
+  // the guide must not flash while it speaks (wiz-war-nzy): sample how much of its canvas is drawn every frame, and
+  // tag the canvas element to prove it is never remounted
+  await page.locator('.library-voice-stage canvas').evaluate((c) => {
+    c.dataset.e2eTag = 'guide';
+    const off = document.createElement('canvas');
+    off.width = off.height = 48;
+    const g = off.getContext('2d', { willReadFrequently: true });
+    window.__guideInk = [];
+    const loop = () => {
+      const now = document.querySelector('.library-voice-stage canvas');
+      if (!now) window.__guideInk.push(-1);
+      else {
+        g.clearRect(0, 0, 48, 48);
+        g.drawImage(now, 0, 0, 48, 48);
+        const d = g.getImageData(0, 0, 48, 48).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 16) n++;
+        window.__guideInk.push(n);
+      }
+      if (window.__guideInk.length < 4000) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => Math.max(...window.__guideInk));
+  if (before < 100) throw new Error(`guide canvas blank before speaking (${before} pixels)`);
   await page.locator('.sound-viz button', { hasText: /^▶/ }).click();
   await page.locator('.library-voice-stage[data-talking]').waitFor({ timeout: 10000 }).catch(() => { throw new Error('guide not talking'); });
   const shapes = new Set();
@@ -152,6 +178,10 @@ await check('tutorial voice', async () => {
     await page.waitForTimeout(80);
   }
   if (shapes.size < 3) throw new Error(`mouth barely moved: ${[...shapes].join(', ')}`);
+  const ink = await page.evaluate(() => window.__guideInk);
+  const low = Math.min(...ink);
+  if (low < before * 0.6) throw new Error(`guide flashed while speaking: ${low} of ${before} pixels drawn in a frame (${ink.length} frames sampled)`);
+  if ((await page.locator('.library-voice-stage canvas').getAttribute('data-e2e-tag')) !== 'guide') throw new Error('guide canvas was remounted while speaking');
   if (!(await page.locator('.library-voice-bubble .on').count())) throw new Error('no spoken word marked');
   const wave = await inked('.sound-viz-wave');
   const spec = await inked('.sound-viz-spectrum');

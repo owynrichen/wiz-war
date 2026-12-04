@@ -1,7 +1,7 @@
 // The Library's Tutorial voice detail (wiz-war-nzy.11): the guide speaking a line (talk clip and lip sync from the
 // line's viseme keyframes), its caption in a speech bubble with the spoken word marked, the waveform and spectrum,
 // and the voice's credits. Stacks vertically, preview first, so it fits a phone's detail pane.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SoundPreview } from './audio/viz/SoundPreview';
 import { onFrame } from './audio/viz/ticker';
 import { loadVisemes, visemeAt, type VisemeKey } from './audio/voiceLines';
@@ -27,8 +27,12 @@ export function VoicePreview({ lineKey, locale, guide }: { lineKey: string; loca
   const reduced = useReducedMotion();
   const [keys, setKeys] = useState<VisemeKey[]>([]);
   const [position, setPosition] = useState<(() => number | null) | null>(null);
-  const [viseme, setViseme] = useState<Viseme>('rest');
-  const [word, setWord] = useState(-1);
+  // the mouth shape and spoken word change every frame: kept out of React state (a re-render per frame), the guide
+  // reads the shape inside its canvas frame loop and the stage's data-viseme and the marked word are set on the DOM
+  const viseme = useRef<Viseme>('rest');
+  const mouth = useCallback(() => viseme.current, []);
+  const stage = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLParagraphElement>(null);
   const entry = row?.entry ?? null;
 
   useEffect(() => {
@@ -47,15 +51,18 @@ export function VoicePreview({ lineKey, locale, guide }: { lineKey: string; loca
   // lip sync and the spoken word, on the visualisers' shared frame loop (a slow timer with reduced motion, where the
   // guide holds a still pose and the mouth stays at rest)
   useEffect(() => {
-    if (!position || !row) {
-      setViseme('rest');
-      setWord(-1);
-      return;
-    }
+    let word = -2;
+    const show = (v: Viseme, w: number) => {
+      viseme.current = v;
+      stage.current?.setAttribute('data-viseme', v);
+      if (w === word) return;
+      word = w;
+      bubble.current?.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === w));
+    };
+    if (!position || !row) return show('rest', -1);
     const tick = () => {
       const at = position();
-      setViseme(reduced ? 'rest' : visemeAt(keys, at));
-      setWord(wordAt(row.caption, keys, at));
+      show(reduced ? 'rest' : visemeAt(keys, at), wordAt(row.caption, keys, at));
     };
     tick();
     if (reduced) {
@@ -72,18 +79,18 @@ export function VoicePreview({ lineKey, locale, guide }: { lineKey: string; loca
   const ref = credits?.reference;
   return (
     <div className="library-voice">
-      <div className="library-stage library-voice-stage" role="img" aria-label={t('library.voice.stageLabel', { name: guideName(guide) })} data-viseme={viseme} data-talking={talking ? '' : undefined}>
+      <div className="library-stage library-voice-stage" role="img" aria-label={t('library.voice.stageLabel', { name: guideName(guide) })} ref={stage} data-viseme="rest" data-talking={talking ? '' : undefined}>
         {webglAvailable() ? (
           <Suspense fallback={<div className="muted">{t('library.loading3d')}</div>}>
-            <GuideWizard clip={talking && !reduced ? 'talk' : 'idle'} viseme={viseme} still={reduced} />
+            <GuideWizard clip={talking && !reduced ? 'talk' : 'idle'} mouth={mouth} still={reduced} />
           </Suspense>
         ) : (
           <p className="muted small">{t('library.noWebgl')}</p>
         )}
       </div>
-      <p className="library-voice-bubble" lang={locale === 'pseudo' || locale === 'pseudo-rtl' ? undefined : locale}>
+      <p ref={bubble} className="library-voice-bubble" lang={locale === 'pseudo' || locale === 'pseudo-rtl' ? undefined : locale}>
         {words.map((w, i) => (
-          <span key={i} className={i === word ? 'on' : undefined}>
+          <span key={i}>
             {w}{' '}
           </span>
         ))}

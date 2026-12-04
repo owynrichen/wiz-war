@@ -25,7 +25,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-function Guide({ url, clip, viseme, cue, still }: { url: string; clip: GuideClip; viseme: Viseme; cue: number; still: boolean }) {
+function Guide({ url, clip, viseme, mouth, cue, still }: { url: string; clip: GuideClip; viseme: Viseme; mouth?: () => Viseme; cue: number; still: boolean }) {
   const { scene, animations } = useGLTF(url, false, true);
   const object = useMemo(() => preparePiece(scene), [scene]);
   const gl = useThree((s) => s.gl);
@@ -69,11 +69,12 @@ function Guide({ url, clip, viseme, cue, still }: { url: string; clip: GuideClip
   }, [actions, mixer, clip, cue, still]);
   useFrame((_, dt) => {
     const k = Math.min(1, dt * 18);
+    const shape = mouth ? mouth() : viseme;
     for (const m of mouths) {
       const dict = m.morphTargetDictionary!;
       const inf = m.morphTargetInfluences!;
       for (const [name, i] of Object.entries(dict)) {
-        const target = name === `viseme-${viseme}` ? 1 : 0;
+        const target = name === `viseme-${shape}` ? 1 : 0;
         inf[i] += (target - inf[i]) * k;
       }
     }
@@ -81,24 +82,31 @@ function Guide({ url, clip, viseme, cue, still }: { url: string; clip: GuideClip
   return <primitive ref={ref} object={object} />;
 }
 
+// fixed canvas settings, so re-rendering the guide never reconfigures its canvas
+const CAMERA = { position: [0, 0.62, 1.5] as [number, number, number], fov: 30 };
+const DPR: [number, number] = [1, 1.5];
+const GL = { alpha: true, premultipliedAlpha: true };
+const aim = ({ camera }: { camera: THREE.Camera }) => camera.lookAt(0, 0.4, 0);
+
 /**
  * The guide in its own canvas, filling its container (give the container a size). `clip` restarts on change;
- * `viseme` is the current mouth shape (rest when silent); changing `cue` replays the clip. Renders nothing until the
+ * `viseme` is the current mouth shape (rest when silent); changing `cue` replays the clip. For lip sync pass `mouth`
+ * instead: a getter read every frame inside the canvas (no React re-render per mouth shape); it wins over `viseme`. Renders nothing until the
  * model is available. `still` holds the clip's opening frame (reduced motion: the system setting always does).
  */
-export default function GuideWizard({ clip = 'idle', viseme = 'rest', cue = 0, className, still = false }: { clip?: GuideClip; viseme?: Viseme; cue?: number; className?: string; still?: boolean }) {
+export default function GuideWizard({ clip = 'idle', viseme = 'rest', mouth, cue = 0, className, still = false }: { clip?: GuideClip; viseme?: Viseme; mouth?: () => Viseme; cue?: number; className?: string; still?: boolean }) {
   const url = modelUrl('guide');
   if (!url) return null;
   return (
     <div className={`guide-wizard ${className ?? ''}`} aria-hidden="true">
-      <Canvas camera={{ position: [0, 0.62, 1.5], fov: 30 }} dpr={[1, 1.5]} gl={{ alpha: true, premultipliedAlpha: true }} onCreated={({ camera }) => camera.lookAt(0, 0.4, 0)}>
+      <Canvas camera={CAMERA} dpr={DPR} gl={GL} onCreated={aim}>
         <ambientLight intensity={0.9} />
         <hemisphereLight args={['#fff3dd', '#3a2d22', 0.8]} />
         <directionalLight position={[1.2, 2, 2]} intensity={1.8} />
         <directionalLight position={[-1.5, 1, -1]} intensity={0.6} color="#bcd0ff" />
         <Boundary>
           <Suspense fallback={null}>
-            <Guide url={url} clip={clip} viseme={viseme} cue={cue} still={still || reducedMotion} />
+            <Guide url={url} clip={clip} viseme={viseme} mouth={mouth} cue={cue} still={still || reducedMotion} />
           </Suspense>
         </Boundary>
       </Canvas>
