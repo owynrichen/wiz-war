@@ -153,20 +153,23 @@ for (const view of ['2d', '3d']) {
       const bolt = page.locator('.hand .card', { hasText: 'Lightning Bolt' });
       for (let i = 0; i < 3 && (await bolt.count()); i++) {
         await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 15000 }).catch(() => {});
-        const spot = await page.evaluate(() => {
+        const spots = await page.evaluate(() => {
           const { camera, cam } = window.__wizwar3d;
           camera.updateMatrixWorld();
           const me = cam.wizard(cam.firstPerson().id);
           const c = document.querySelector('.board3d canvas').getBoundingClientRect();
+          const all = [];
           for (const q of window.__wizwar3dBoard.cues) {
             if (me && Math.floor(me[0]) === q.end.x && Math.floor(me[2]) === q.end.y) continue;
             const v = new camera.position.constructor(q.end.x + 0.5, 0.03, q.end.y + 0.5).project(camera);
             const x = c.left + ((v.x + 1) / 2) * c.width;
             const y = c.top + ((1 - v.y) / 2) * c.height;
-            if (Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && document.elementFromPoint(x, y)?.tagName === 'CANVAS') return { x, y, key: q.key };
+            if (Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && document.elementFromPoint(x, y)?.tagName === 'CANVAS') all.push({ x, y, key: q.key });
           }
-          return null;
+          return all;
         });
+        // each retry takes the next cue: a figure standing on one cue's end square takes the click there
+        const spot = spots[i % Math.max(1, spots.length)];
         if (!spot) {
           errors.push('3d: no Lightning Bolt cue on screen to click');
           break;
@@ -176,12 +179,13 @@ for (const view of ['2d', '3d']) {
         if (out && i === 0) await page.screenshot({ path: `${out}/3d-bolt-hover.png` });
         await page.mouse.click(spot.x, spot.y);
         await bolt.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+        if (await bolt.count()) (r.misses ??= []).push(`${spot.key}@${Math.round(spot.x)},${Math.round(spot.y)}: ${await announce(page).catch(() => '?')}`);
       }
     }
     await page
       .locator('.hand .card', { hasText: 'Lightning Bolt' })
       .waitFor({ state: 'detached', timeout: 15000 })
-      .catch(() => errors.push(`${view}: clicking a cue did not cast Lightning Bolt`));
+      .catch(() => errors.push(`${view}: clicking a cue did not cast Lightning Bolt${r.misses ? ` (missed: ${r.misses.join('; ')})` : ''}`));
     r.done = true;
   } catch (e) {
     errors.push(`${view}: ${e.message.split('\n')[0]}`);
