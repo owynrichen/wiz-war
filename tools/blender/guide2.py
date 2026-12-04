@@ -3,7 +3,8 @@
 # looks and small familiars. Reuses guide.py's clips (data/art/clips.json "guide") and viseme shape keys.
 # Run inside Blender:
 #   g = {"SHARE": "Y:/wiz-war-art", "LOOKS2": ["a", "b", "c"]}; exec(open(f"{SHARE}/scripts/guide2.py").read(), g)
-# Settings (globals): LOOKS2 (which concepts to build, default ["a"]), CLIPS_ON (default True).
+# Settings (globals): LOOKS2 (which concepts to build, default ["a"]), CLIPS_ON (default True), NAME (build the one
+# look as that model: Owyn picked a, the Moon aunt, as "guide-moon" - assets/models/guide-moon.glb).
 # Each look builds collection "guide2" (one look) or "guide2-<look>" (several).
 import math
 
@@ -12,6 +13,7 @@ from mathutils import Euler, Vector
 g = globals()
 SHARE = g.get("SHARE", "Y:/wiz-war-art")
 LOOKS2_ON = g.get("LOOKS2", ["a"])
+NAME2 = g.get("NAME")  # one look built as a named model (the chosen tutor: "guide-moon")
 g["LOOKS"] = []  # load guide.py's definitions without building the Star sage
 exec(open(f"{SHARE}/scripts/guide.py").read(), g)
 g["LOOKS_ON"] = LOOKS2_ON
@@ -44,7 +46,7 @@ g["LOOKS"] = LOOKS
 
 def palette(look):
     L = LOOKS[look]
-    p = f"guide2-{look}-" if len(LOOKS2_ON) > 1 else "guide2-"
+    p = f"{NAME2}-" if NAME2 else f"guide2-{look}-" if len(LOOKS2_ON) > 1 else "guide2-"
     mats = [
         ("team", material(p + "trim", L["trim_c"], 0.55, 0.6)),
         ("hatc", material(p + "hat", L["hat_c"], 0.85)),
@@ -290,7 +292,7 @@ def build2(look, name):
         part.bm.free()
         me.calc_loop_triangles()
         extra[part.name] = len(me.loop_triangles)
-        ob = bpy.data.objects.new(part.name if name == "guide2" else f"{name}-{part.name}", me)
+        ob = bpy.data.objects.new(f"{name}-{part.name}", me)
         bpy.data.collections[name].objects.link(ob)
         for gname in GROUPS:
             ob.vertex_groups.new(name=gname)
@@ -318,5 +320,5 @@ def _restore_build(saved, fn):
 
 RESULT = {}
 for lk in LOOKS2_ON:
-    RESULT[lk] = build2(lk, "guide2" if len(LOOKS2_ON) == 1 else f"guide2-{lk}")
+    RESULT[lk] = build2(lk, NAME2 or ("guide2" if len(LOOKS2_ON) == 1 else f"guide2-{lk}"))
 result = RESULT

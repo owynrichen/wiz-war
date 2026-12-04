@@ -94,8 +94,25 @@ const aim = ({ camera }: { camera: THREE.Camera }) => camera.lookAt(0, 0.4, 0);
  * instead: a getter read every frame inside the canvas (no React re-render per mouth shape); it wins over `viseme`. Renders nothing until the
  * model is available. `still` holds the clip's opening frame (reduced motion: the system setting always does).
  */
-export default function GuideWizard({ clip = 'idle', viseme = 'rest', mouth, cue = 0, className, still = false }: { clip?: GuideClip; viseme?: Viseme; mouth?: () => Viseme; cue?: number; className?: string; still?: boolean }) {
-  const url = modelUrl('guide');
+export default function GuideWizard({
+  clip = 'idle',
+  viseme = 'rest',
+  mouth,
+  cue = 0,
+  className,
+  still = false,
+  model = 'guide',
+}: {
+  clip?: GuideClip;
+  viseme?: Viseme;
+  mouth?: () => Viseme;
+  cue?: number;
+  className?: string;
+  still?: boolean;
+  /** which tutor: 'guide' (the Star sage) or 'guide-moon' (the Moon aunt) */
+  model?: string;
+}) {
+  const url = modelUrl(model);
   if (!url) return null;
   return (
     <div className={`guide-wizard ${className ?? ''}`} aria-hidden="true">

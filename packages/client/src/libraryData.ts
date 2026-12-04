@@ -35,7 +35,7 @@ export type Preview =
   | { type: 'token'; token: string; src: string }
   | { type: 'piece'; piece: string; model?: string; clips?: boolean }
   /** the tutorial guide wizard (GuideWizard): its clips and mouth shapes */
-  | { type: 'guide' }
+  | { type: 'guide'; model?: string }
   | { type: 'effect'; effect: string }
   | { type: 'layout'; players: 3 | 4 }
   /** sound effects: a play button for each variation (wiz-war-nzy.2) */
@@ -290,6 +290,17 @@ export function libraryEntries(): LibEntry[] {
     summary: t('library.summary.guide', { n: GUIDE_CLIPS.length }),
     preview: { type: 'guide' },
     art: arts([model('guide')]),
+    data: { clips: GUIDE_CLIPS, visemes: VISEMES },
+    related: [],
+  });
+  out.push({
+    section: 'wizards',
+    id: 'guide-moon',
+    name: t('library.entry.guideMoon'),
+    group: t('library.group.tutorial'),
+    summary: t('library.summary.guideMoon', { n: GUIDE_CLIPS.length }),
+    preview: { type: 'guide', model: 'guide-moon' },
+    art: arts([model('guide-moon')]),
     data: { clips: GUIDE_CLIPS, visemes: VISEMES },
     related: [],
   });

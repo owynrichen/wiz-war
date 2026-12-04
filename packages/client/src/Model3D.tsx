@@ -86,7 +86,7 @@ export function ModelInstances({ id, items, fallback, node }: { id: string; item
  * tutorial guide), so pieces show their
  * model rather than a stand-in when they first appear. */
 export function preloadModels(ids?: string[]): void {
-  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-') && e.id !== 'guide').map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
+  const urls = (ids ?? ART_MANIFEST.entries.filter((e) => e.kind === 'model' && !e.id.startsWith('table-') && e.id !== 'guide' && e.id !== 'guide-moon').map((e) => e.id)).map(modelUrl).filter((u): u is string => !!u && !loadedModels.has(u));
   if (!urls.length) return;
   void import('./Gltf').then((m) => urls.forEach((u) => m.preloadModel(u)));
 }

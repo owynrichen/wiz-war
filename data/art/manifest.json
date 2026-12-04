@@ -2494,6 +2494,16 @@
       "rev": "a94e752e0c"
     },
     {
+      "id": "guide-moon",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/guide-moon.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1fec304ae6"
+    },
+    {
       "id": "item-large-rock",
       "kind": "model",
       "image": null,

@@ -81,6 +81,8 @@ export const MODELS = [
   'artifacts',
   // the tutorial guide wizard (wiz-war-3e3.4.2.7, tools/blender/guide.py)
   'guide',
+  // the second tutor, the Moon aunt (wiz-war-3e3.4.2.9.1, tools/blender/guide2.py)
+  'guide-moon',
 ];
 // one model per item card (dropped on the board) and per trap card (seen only by its owner)
 const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;

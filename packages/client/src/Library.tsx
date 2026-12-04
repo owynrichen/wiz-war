@@ -251,7 +251,7 @@ function PreviewView({ entry: e, voice }: { entry: LibEntry; voice: VoiceFilter 
   if (p.type === 'sound') return <SoundButtons ids={p.ids} sprites />;
   if (p.type === 'music') return <MusicButtons id={p.id} layered={p.layered} />;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
-  if (p.type === 'guide') return <GuidePreview name={e.name} />;
+  if (p.type === 'guide') return <GuidePreview name={e.name} model={p.model} />;
   return (
     <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
       <Preview3D preview={p} name={e.name} />
@@ -260,7 +260,7 @@ function PreviewView({ entry: e, voice }: { entry: LibEntry; voice: VoiceFilter 
 }
 
 /** The tutorial guide with its clips and mouth shapes (the overlay drives the same component). */
-function GuidePreview({ name }: { name: string }) {
+function GuidePreview({ name, model }: { name: string; model?: string }) {
   const [clip, setClip] = useState<GuideClip>('idle');
   const [viseme, setViseme] = useState<Viseme>('rest');
   // a clip button replays its clip
@@ -269,7 +269,7 @@ function GuidePreview({ name }: { name: string }) {
     <div>
       <div className="library-stage" role="img" aria-label={t('preview.ariaClip', { name, clip: t(`guide.clip.${clip}`) })}>
         <Suspense fallback={<div className="muted">{t('library.loading3d')}</div>}>
-          <GuideWizard cue={shot} clip={clip} viseme={viseme} />
+          <GuideWizard cue={shot} clip={clip} viseme={viseme} model={model} />
         </Suspense>
       </div>
       <div className="library-clips" role="group" aria-label={t('preview.animations')}>
