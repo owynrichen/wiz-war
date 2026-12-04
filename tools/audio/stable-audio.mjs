@@ -1,9 +1,10 @@
 // Generates the Stable Audio candidates (tools/audio/sfx-sa.mjs) in ComfyUI, one job at a time, into
 // audio/raw/stable-audio/<id>/<seed>.flac on the share (with <seed>.json: the prompt and settings).
-// Usage: node tools/audio/stable-audio.mjs [--set natural|batch2] [id ...]   (skips candidates already on the share)
+// Usage: node tools/audio/stable-audio.mjs [--set natural|batch2|ambience] [id ...]   (skips candidates already on the share)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COMFY_URL, SHARE_ART } from '../artpc.mjs';
+import { AMB, AMB_NEGATIVE, AMB_SEEDS } from './ambience.mjs';
 import { NEGATIVE as NEGATIVE2, SA2, SEEDS as SEEDS2 } from './sfx-batch2.mjs';
 import { NATURAL, NATURAL_NEGATIVE, NATURAL_SEEDS, NEGATIVE, SA, SEEDS, SETTINGS } from './sfx-sa.mjs';
 
@@ -61,7 +62,7 @@ async function generate(id, s, seed, negative) {
 const argv = process.argv.slice(2);
 const setAt = argv.indexOf('--set');
 const set = setAt >= 0 ? argv.splice(setAt, 2)[1] : 'batch1';
-const SETS = { batch1: [SA, SEEDS, NEGATIVE], natural: [NATURAL, NATURAL_SEEDS, NATURAL_NEGATIVE], batch2: [SA2, SEEDS2, NEGATIVE2] };
+const SETS = { batch1: [SA, SEEDS, NEGATIVE], natural: [NATURAL, NATURAL_SEEDS, NATURAL_NEGATIVE], batch2: [SA2, SEEDS2, NEGATIVE2], ambience: [AMB, AMB_SEEDS, AMB_NEGATIVE] };
 if (!SETS[set]) throw new Error(`unknown set ${set} (${Object.keys(SETS).join(', ')})`);
 const [defs, seeds, negative] = SETS[set];
 for (const [id, s] of Object.entries(defs)) {

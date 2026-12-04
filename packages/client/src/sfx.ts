@@ -5,7 +5,9 @@
 import { useEffect, useRef } from 'react';
 import { CARD_DEFS, edgeSquares, SECTOR_SIZE, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { cardSlug, spellCues, type Anchor } from './spellFxData';
-import { play } from './audio';
+import { ambience, play } from './audio';
+import { dressingPlacement } from './dressingLayout';
+import catalogue from '../../../data/audio/sounds.json';
 import { sfx } from './audio/sfx';
 
 export { sfx, variantsOf, VARIANTS } from './audio/sfx';
@@ -360,6 +362,39 @@ export function useLastingLoops(view: GameView) {
     const t = setInterval(tick, LOOP_CHUNK * 1000);
     return () => clearInterval(t);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+const SECTOR_BED = (catalogue as { sectorBeds?: Record<string, string> }).sectorBeds ?? {};
+/** The bed for the sector colour a square lies in, if any. */
+export function sectorBedAt(board: GameView['board'], p: Pos): string | null {
+  const s = board.sectors.find((s) => p.x >= s.origin.x && p.x < s.origin.x + SECTOR_SIZE && p.y >= s.origin.y && p.y < s.origin.y + SECTOR_SIZE);
+  return (s && SECTOR_BED[s.sectorId.split('-')[0]]) ?? null;
+}
+
+/**
+ * The ambience beds (wiz-war-nzy.5): the study's room tone under the whole match, the candle's crackle at the 3D
+ * table's candle, and a quiet bed for the sector colour the player's wizard stands in, crossfading as it moves.
+ */
+export function useAmbienceBeds(view: GameView, me: string | null, view3d: boolean) {
+  useEffect(() => {
+    ambience.play('amb-study', { volume: 0.9 });
+    return () => ambience.stop('amb-study');
+  }, []);
+  const { width, height } = view.board;
+  useEffect(() => {
+    if (!view3d) return;
+    const p = dressingPlacement({ width, height }, []).find((d) => d.id === 'prop-candle')?.pos;
+    if (!p) return;
+    ambience.play('amb-candle', { at: [p[0], 1, p[2]], volume: 0.8 });
+    return () => ambience.stop('amb-candle');
+  }, [view3d, width, height]);
+  const pos = view.players.find((p) => p.id === me)?.pos;
+  const bed = pos ? sectorBedAt(view.board, pos) : null;
+  useEffect(() => {
+    if (!bed) return;
+    ambience.play(bed, { volume: 0.7, fade: 3 });
+    return () => ambience.stop(bed, 3);
+  }, [bed]);
 }
 
 /** The ticking warning as the player's own clock runs down: once at 10 seconds, then each of the last 5. */

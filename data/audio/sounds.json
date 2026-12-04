@@ -277,5 +277,86 @@
       "prompt": "whimsical storybook fantasy, cute chibi wizards, warm painterly, orchestral, high quality, short sad defeat jingle, descending woodwinds, soft strings, gentle and comic, ending, C minor",
       "seed": 101
     }
+  },
+  "ambience": {
+    "amb-study": {
+      "files": {
+        "webm": "assets/audio/amb-study.webm",
+        "m4a": "assets/audio/amb-study.m4a"
+      },
+      "loop": true,
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7303; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "source": "Stable Audio Open 1.0",
+      "prompt": "quiet cosy old library study room tone at night, a crackling fireplace far away, an old clock ticking softly, gentle wooden creaks, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
+      "seed": 7303,
+      "lufs": -32
+    },
+    "amb-candle": {
+      "files": {
+        "webm": "assets/audio/amb-candle.webm",
+        "m4a": "assets/audio/amb-candle.m4a"
+      },
+      "loop": true,
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7101; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "source": "Stable Audio Open 1.0",
+      "prompt": "close up of a single candle flame burning, soft wax sizzle and tiny gentle crackles and flutters of the flame, quiet room, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
+      "seed": 7101,
+      "lufs": -34
+    },
+    "amb-ember": {
+      "files": {
+        "webm": "assets/audio/amb-ember.webm",
+        "m4a": "assets/audio/amb-ember.m4a"
+      },
+      "loop": true,
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7202; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "source": "Stable Audio Open 1.0",
+      "prompt": "warm stone hall with a forge glowing, low rumble of embers and soft crackling coals, distant bellows breathing, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
+      "seed": 7202,
+      "lufs": -34
+    },
+    "amb-arcane": {
+      "files": {
+        "webm": "assets/audio/amb-arcane.webm",
+        "m4a": "assets/audio/amb-arcane.m4a"
+      },
+      "loop": true,
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7202; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "source": "Stable Audio Open 1.0",
+      "prompt": "vast echoing stone crypt, slow water drips, faint low wind moaning through corridors, distant chains creaking, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
+      "seed": 7202,
+      "lufs": -34
+    },
+    "amb-tide": {
+      "files": {
+        "webm": "assets/audio/amb-tide.webm",
+        "m4a": "assets/audio/amb-tide.m4a"
+      },
+      "loop": true,
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7303; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "source": "Stable Audio Open 1.0",
+      "prompt": "damp sea cave, gentle waves lapping and washing on rocks inside a cavern, trickling water, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
+      "seed": 7303,
+      "lufs": -34
+    },
+    "amb-grove": {
+      "files": {
+        "webm": "assets/audio/amb-grove.webm",
+        "m4a": "assets/audio/amb-grove.m4a"
+      },
+      "loop": true,
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): seed 7202; 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential; prompt in tools/audio/ambience.mjs",
+      "source": "Stable Audio Open 1.0",
+      "prompt": "quiet overgrown stone ruin in a forest, soft breeze through leaves, rustling foliage, a few insects, distant single bird, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
+      "seed": 7202,
+      "lufs": -34
+    }
+  },
+  "sectorBeds": {
+    "red": "amb-ember",
+    "yellow": "amb-ember",
+    "purple": "amb-arcane",
+    "blue": "amb-tide",
+    "green": "amb-grove"
   }
 }

@@ -17,7 +17,7 @@ import { CardInspect } from './CardInspect';
 import { Board2DView } from './Board2DView';
 import { Button, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
 import './gameStage.css';
-import { useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
+import { useAmbienceBeds, useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
 import { useMatchMusic } from './music';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
@@ -130,6 +130,7 @@ export function Game({
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
   useGameSounds(view, me);
   useLastingLoops(view);
+  useAmbienceBeds(view, me, use3D);
   useMatchMusic(view, me, st.match?.id ?? '');
   useTimerWarning(useSecondsLeft(st.timer?.playerId === me ? st.timer.deadline : null));
   // the large readable copy of a hovered or focused hand card (or of the selected one)

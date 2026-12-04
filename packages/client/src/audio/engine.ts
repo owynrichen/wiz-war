@@ -23,6 +23,15 @@ export interface PlayOptions {
   loop?: number;
 }
 
+export interface BedOptions {
+  /** board position (world units): pans and attenuates with the camera, like a board sound */
+  at?: V3;
+  /** 0..1, on top of the ambience bus volume */
+  volume?: number;
+  /** fade seconds (default 2) */
+  fade?: number;
+}
+
 export interface MusicOptions {
   /** crossfade seconds (default 1.5) */
   fade?: number;
@@ -44,6 +53,10 @@ interface Track {
 interface Catalogue {
   sheets: Record<string, Sheet>;
   music: Record<string, Track>;
+  /** long looping beds on the ambience bus, streamed like music (wiz-war-nzy.5) */
+  ambience?: Record<string, Track>;
+  /** the bed for each sector colour */
+  sectorBeds?: Record<string, string>;
 }
 const CAT = catalogue as unknown as Catalogue;
 /** The sound catalogue (sheets and music tracks), for the Library's visualisers. */
@@ -69,6 +82,11 @@ const url = assetUrl;
 interface Voice {
   el: HTMLAudioElement;
   gain: GainNode;
+}
+interface Bed extends Voice {
+  pan: StereoPannerNode | null;
+  at?: V3;
+  volume: number;
 }
 interface Playing extends Voice {
   id: string;
@@ -107,6 +125,7 @@ export class AudioEngine {
   private listener: Listener | null = null;
   private scale = 1;
   private music: Playing | null = null;
+  private beds = new Map<string, Bed>();
   private intensity = 0;
   private canPlay: (mime: string) => string;
   private taps = new Map<Bus, { node: AnalyserNode; users: number }>();
@@ -228,6 +247,73 @@ export class AudioEngine {
 
   setListener(l: Listener | null) {
     this.listener = l;
+    for (const b of this.beds.values()) this.placeBed(b, 0.3);
+  }
+
+  /** Pans and levels a positional bed for the current listener (unplaced beds sit at their volume, centred). */
+  private placeBed(b: Bed, glide: number) {
+    const s = b.at && this.listener ? spatialize(b.at, this.listener) : { pan: 0, gain: 1 };
+    const t = this.ctx.currentTime;
+    b.gain.gain.setTargetAtTime(b.volume * s.gain, t, glide / 3);
+    b.pan?.pan.setTargetAtTime(s.pan, t, glide / 3);
+  }
+
+  /** Starts (or moves, or re-levels) a looping ambience bed, streamed on the ambience bus and faded in. */
+  playBed(id: string, o: BedOptions = {}) {
+    const fade = o.fade ?? 2;
+    const old = this.beds.get(id);
+    if (old) {
+      old.at = o.at;
+      old.volume = o.volume ?? 1;
+      this.placeBed(old, fade);
+      return;
+    }
+    const t = CAT.ambience?.[id];
+    const file = t && pickFile(t.files, this.canPlay);
+    if (!file) {
+      if (t) this.fail(id, id, 'no playable format');
+      return;
+    }
+    const el = new Audio(url(file));
+    el.crossOrigin = 'anonymous';
+    el.preload = 'auto';
+    el.loop = true;
+    el.onerror = () => this.fail(id, file, el.error?.message ?? 'media error');
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    let node: AudioNode = this.ctx.createMediaElementSource(el);
+    const pan = o.at && this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+    if (pan) {
+      node.connect(pan);
+      node = pan;
+    }
+    node.connect(gain);
+    gain.connect(this.mixer.input('ambience'));
+    const b: Bed = { el, gain, pan, at: o.at, volume: o.volume ?? 1 };
+    this.beds.set(id, b);
+    this.placeBed(b, fade);
+    el.play().catch((e) => this.fail(id, file, e));
+  }
+
+  /** Fades a bed out and releases it. */
+  stopBed(id: string, fade = 2) {
+    const b = this.beds.get(id);
+    if (!b) return;
+    this.beds.delete(id);
+    b.gain.gain.setTargetAtTime(0, this.ctx.currentTime, fade / 3);
+    setTimeout(
+      () => {
+        b.el.pause();
+        b.el.removeAttribute('src');
+        b.gain.disconnect();
+      },
+      fade * 1000 + 200,
+    );
+  }
+
+  /** The beds playing now. */
+  bedIds(): string[] {
+    return [...this.beds.keys()];
   }
 
   private lines = new Map<string, Promise<AudioBuffer | null>>();
@@ -411,11 +497,13 @@ export class AudioEngine {
     if (hidden) {
       this.music?.el.pause();
       this.music?.layer?.el.pause();
+      for (const b of this.beds.values()) b.el.pause();
       void this.ctx.suspend();
     } else {
       void this.ctx.resume();
       void this.music?.el.play().catch(() => {});
       void this.music?.layer?.el.play().catch(() => {});
+      for (const b of this.beds.values()) void b.el.play().catch(() => {});
     }
   }
 }

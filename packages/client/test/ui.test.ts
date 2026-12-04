@@ -161,8 +161,9 @@ describe('Dialog, Toast, Tooltip, PortraitStrip, Title', () => {
     expect(html(h(PortraitStrip, { label: 'W', wizards: [w] }))).toContain('role="img"');
   });
 
-  it('the title falls back to localized text until a painted logo exists', () => {
-    expect(html(h(Title))).toBe('<h1 class="ui-title"><span class="ui-title-text">Wiz-War</span></h1>');
+  it('the title shows the painted logo with a localized alt text', () => {
+    const out = html(h(Title));
+    expect(out).toMatch(/<h1 class="ui-title"><img class="ui-title-img" src="[^"]*title\.webp[^"]*" alt="[^"]+"\/?><\/h1>$/);
   });
 });
 

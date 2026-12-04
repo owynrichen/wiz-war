@@ -135,6 +135,25 @@ Sounds section, and the effect panels play their sound.
   apply; nothing streams before the first gesture. The Library's Music section plays each track, with a tension
   toggle for gameplay loops.
 
+## Ambience beds (wiz-war-nzy.5)
+
+- **Generation:** Stable Audio Open 1.0, prompted as natural field recordings like the natural SFX pass:
+  `node tools/audio/stable-audio.mjs --set ambience` generates every bed in `AMB` (`tools/audio/ambience.mjs`) with
+  three seeds into `audio/raw/stable-audio/amb-<id>/<seed>.flac` on the share. Beds: `amb-study` (the cosy study's
+  room tone), `amb-candle` (the table candle) and four sector beds (`amb-ember`, `amb-arcane`, `amb-tide`,
+  `amb-grove`, mapped from the sector colours by `SECTOR_BED`).
+- **Processing:** `node tools/audio/ambience.mjs review|build`. Each loop drops the model's first 4 s, keeps a
+  steady 20 to 36 s stretch and crossfades (equal power) its last 3 s into its start; a 40 Hz high-pass, a linear
+  gain to the bed's loudness (-32 to -34 LUFS, well under music and SFX) and a limiter. `review` writes
+  `review/audio/ambience/index.html` on the share (every candidate, looping); `build` encodes the picks
+  (`AMB_PICKS`) as Opus `.webm` (64 kbps) and AAC `.m4a` (96 kbps) in `assets/audio/amb-<id>.*` and writes the
+  `ambience` and `sectorBeds` sections of `data/audio/sounds.json`.
+- **Playing:** streamed like music (`engine.playBed` / `stopBed`, the `ambience` facade in `audio/index.ts`) on the
+  ambience bus, so the ambience volume, mute and voice ducking apply. A positional bed has a `StereoPannerNode` and is
+  re-panned and re-levelled with `spatialize` whenever the camera listener moves. `useAmbienceBeds` (`sfx.ts`) plays
+  the room tone under a match, the candle at the 3D table's candle (`dressingPlacement`), and the bed of the sector
+  colour the player's wizard stands in, crossfading over 3 s as it moves.
+
 ## Tutorial voice (wiz-war-nzy.4)
 
 The guide's lines are spoken by Chatterbox (official ResembleAI weights, MIT) through the native ChatterboxTTS node

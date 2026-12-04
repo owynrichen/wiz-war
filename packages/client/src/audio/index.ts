@@ -2,11 +2,11 @@
 // The AudioContext is created inside the first user gesture (autoplay policy) and the engine (./engine.ts) is
 // imported then. Calls before that are dropped, except the wanted music track, which starts once unlocked.
 import { useMemo } from 'react';
-import type { AudioEngine, MusicOptions, PlayOptions, SpokenLine } from './engine';
+import type { AudioEngine, BedOptions, MusicOptions, PlayOptions, SpokenLine } from './engine';
 import type { Listener } from './spatial';
 import type { Bus } from './audioSettings';
 
-export type { MusicOptions, PlayOptions, SpokenLine };
+export type { BedOptions, MusicOptions, PlayOptions, SpokenLine };
 
 let engine: AudioEngine | null = null;
 let loading: Promise<AudioEngine | null> | null = null;
@@ -16,6 +16,8 @@ let scale = 1;
 let listener: Listener | null = null;
 let wantMusic: { id: string; o?: MusicOptions } | null = null;
 let intensity = 0;
+/** the ambience beds wanted now, started once audio unlocks */
+const wantBeds = new Map<string, BedOptions>();
 
 const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
 
@@ -45,6 +47,7 @@ function unlock() {
     engine = e;
     e.setMusicIntensity(intensity, 0);
     if (wantMusic && !mutedAll) e.playMusic(wantMusic.id, wantMusic.o);
+    if (!mutedAll) for (const [id, o] of wantBeds) e.playBed(id, o);
     return e;
   });
 }
@@ -88,12 +91,31 @@ export const music = {
   current: () => wantMusic?.id ?? null,
 };
 
+/** Ambience beds (wiz-war-nzy.5): long loops on the ambience bus, positional when given a board position. */
+export const ambience = {
+  play(id: string, o?: BedOptions) {
+    wantBeds.set(id, o ?? {});
+    if (!mutedAll) engine?.playBed(id, o);
+  },
+  stop(id: string, fade?: number) {
+    wantBeds.delete(id);
+    engine?.stopBed(id, fade);
+  },
+  /** The beds wanted now. */
+  current: () => [...wantBeds.keys()],
+};
+
 /** Silences everything (tests, automation). */
 export function muteAll(on: boolean) {
   mutedAll = on;
   engine?.mixer.muteAll(on);
-  if (on) engine?.stopMusic(0.1);
-  else if (wantMusic) engine?.playMusic(wantMusic.id, wantMusic.o);
+  if (on) {
+    engine?.stopMusic(0.1);
+    for (const id of engine?.bedIds() ?? []) engine?.stopBed(id, 0.1);
+  } else {
+    if (wantMusic) engine?.playMusic(wantMusic.id, wantMusic.o);
+    for (const [id, o] of wantBeds) engine?.playBed(id, o);
+  }
 }
 
 /** The camera, for positional board sounds: call per frame (or when it moves) with the camera's listener. */
