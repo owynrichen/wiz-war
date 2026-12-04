@@ -139,40 +139,61 @@
   justify-content: center;
 }
 
-/* phones: one column, the page scrolls (not each panel), nothing wider than the screen */
-@media (max-width: 800px) {
-  .library.ref-screen {
-    display: flex;
-    flex-direction: column;
-    block-size: auto;
-    overflow: auto;
-    padding-inline: max(var(--ui-space-3), env(safe-area-inset-left, 0px)) max(var(--ui-space-3), env(safe-area-inset-right, 0px));
-    background-attachment: scroll;
-  }
-  .ref-screen > .panel {
-    flex: none;
-    overflow: visible;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-  .ref-screen .library-nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-2);
-  }
-  .ref-screen .library-nav li {
-    flex: 1 1 auto;
-  }
-  .ref-screen .library-detail,
-  .ref-screen .rules-body {
-    overflow-wrap: anywhere;
-  }
-  .ref-screen .art-table {
-    display: block;
-    overflow-x: auto;
-  }
-  .ref-screen .library-art,
-  .ref-screen img {
-    max-inline-size: 100%;
-  }
+/* phones (usePhone: narrow portrait or short landscape): one column, the page scrolls (not each panel), nothing wider
+   than the screen; the Library is a list screen and a detail screen, the rules pick their section from a dropdown
+   (wiz-war-830.7.5.6.6) */
+.library.ref-screen.phone {
+  display: flex;
+  flex-direction: column;
+  block-size: auto;
+  overflow: auto;
+  gap: var(--ui-space-3);
+  padding-inline: max(var(--ui-space-3), env(safe-area-inset-left, 0px)) max(var(--ui-space-3), env(safe-area-inset-right, 0px));
+  background-attachment: scroll;
+}
+.ref-screen.phone > .panel {
+  flex: none;
+  overflow: visible;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ref-screen.phone .library-detail,
+.ref-screen.phone .rules-body {
+  overflow-wrap: anywhere;
+}
+.ref-screen.phone .art-table {
+  display: block;
+  overflow-x: auto;
+}
+.ref-screen.phone .library-art,
+.ref-screen.phone img {
+  max-inline-size: 100%;
+}
+.ref-screen.phone .library-phone-controls {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ui-space-2);
+}
+.ref-screen.phone .library-phone-section {
+  flex: 1 1 12em;
+  margin-top: 0;
+}
+.ref-screen.phone .library-grid {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+/* the detail's Back: a slim bar that stays at the top while the detail scrolls */
+.ref-screen.phone .library-phone-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  flex: none;
+}
+.ref-screen.phone .library-phone-back {
+  filter: var(--ui-shadow-panel);
+}
+.ref-screen.phone .library-stage {
+  block-size: min(340px, 60vh);
+}
+.ref-screen.phone .library-art {
+  max-block-size: 60vh;
 }

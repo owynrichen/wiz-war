@@ -74,6 +74,27 @@ await check('help from the game', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.locator('.panel.turn').waitFor({ timeout: 10000 });
 });
+// phones (wiz-war-830.7.5.6.6): the section picker is a dropdown above the text, not a list pushing it down
+for (const [w, h] of [
+  [390, 844],
+  [844, 390],
+]) {
+  await check(`${w}x${h} phone`, async () => {
+    const phone = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    await phone.goto(`${base}/rules/overview`);
+    await phone.locator('.rules-body h2', { hasText: 'Overview' }).waitFor({ timeout: 15000 });
+    await phone.getByRole('combobox', { name: /^Section/ }).selectOption('walls');
+    await phone.locator('.rules-body h2', { hasText: 'Walls, doors and portals' }).waitFor({ timeout: 5000 });
+    const top = await phone
+      .locator('.rules-body p')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top);
+    if (top > h * 0.6) throw new Error(`rules text starts at ${top}px`);
+    if (new URL(phone.url()).pathname !== '/rules/walls') throw new Error(`url ${phone.url()}`);
+    if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/rules-phone-${w}x${h}.png` });
+    await phone.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

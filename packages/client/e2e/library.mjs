@@ -229,6 +229,88 @@ await check('back to lobby', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 15000 });
 });
+// phones, portrait and landscape (wiz-war-830.7.5.6.6): the list and the detail are separate screens; a chosen
+// entry's preview is in the first viewport, and Back returns to the list where it was with the entry marked
+for (const [w, h] of [
+  [390, 844],
+  [844, 390],
+]) {
+  const tag = `${w}x${h}`;
+  const phone = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+  phone.on('pageerror', (e) => errors.push(`${tag}: ${e.message}`));
+  // the preview's top is on screen (polled: art and canvases size themselves once loaded)
+  const inView = async (loc) => {
+    for (let i = 0; i < 20; i++) {
+      const ok = await loc.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.top < innerHeight && r.height > 0;
+      });
+      if (ok) return true;
+      await phone.waitForTimeout(150);
+    }
+    return false;
+  };
+  const scrollPos = () => phone.evaluate(() => (document.querySelector('main.library')?.scrollTop ?? 0) + scrollY);
+  await check(`${tag} list then detail`, async () => {
+    await phone.goto(`${base}/library/cards`);
+    await phone.locator('.library-item').first().waitFor({ timeout: 15000 });
+    if (await phone.locator('.library-detail').count()) throw new Error('detail shown beside the list');
+    if (await phone.getByLabel('Search', { exact: true }).count()) throw new Error('search should start collapsed');
+    // well down the list
+    const item = phone.locator('.library-item').nth(24);
+    await item.scrollIntoViewIfNeeded();
+    const name = (await item.locator('span').first().innerText()).trim();
+    const tileTop = () => item.evaluate((el) => el.getBoundingClientRect().top);
+    // the list's lazy art settles before the tap: wait until the tile stops moving
+    let topBefore = await tileTop();
+    for (let i = 0; i < 20; i++) {
+      await phone.waitForTimeout(400);
+      const now = await tileTop();
+      if (now === topBefore) break;
+      topBefore = now;
+    }
+    const before = await scrollPos();
+    if (before < 200) throw new Error(`list did not scroll (${before})`);
+    if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/library-phone-${tag}-list.png` });
+    await item.click();
+    await phone.locator('.library-detail h2', { hasText: name }).waitFor({ timeout: 15000 });
+    const art = phone.locator('.library-detail .library-art').first();
+    await art.waitFor({ timeout: 15000 });
+    if (!(await inView(art))) throw new Error('preview not in the first viewport');
+    if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/library-phone-${tag}-detail.png` });
+    await phone.getByRole('button', { name: 'Back to Cards' }).click();
+    await phone.locator('.library-item.on').waitFor({ timeout: 5000 });
+    await phone.waitForTimeout(800);
+    const topAfter = await tileTop();
+    if (Math.abs(topAfter - topBefore) > 4) throw new Error(`entry at ${topAfter}px after Back, was ${topBefore}px`);
+    if (!(await phone.locator('.library-item.on').innerText()).includes(name)) throw new Error('selection not kept');
+  });
+  await check(`${tag} sections and filters`, async () => {
+    await phone.getByRole('combobox', { name: /^Section/ }).selectOption('wizards');
+    await phone.locator('.library-item', { hasText: 'Wizard' }).first().waitFor({ timeout: 5000 });
+    await phone.getByRole('button', { name: 'Search and filters' }).click();
+    await phone.getByLabel('Search', { exact: true }).fill('wizard');
+    await phone.getByLabel('Art status').waitFor({ timeout: 5000 });
+  });
+  await check(`${tag} deep link 3D`, async () => {
+    await phone.goto(`${base}/library/objects/treasure`);
+    const stage = phone.locator('.library-stage canvas');
+    await stage.waitFor({ timeout: 20000 });
+    if (!(await inView(stage))) throw new Error('3D preview not in the first viewport');
+    await phone.waitForTimeout(1000);
+    if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/library-phone-${tag}-treasure.png` });
+    await phone.getByRole('button', { name: 'Back to Tokens & objects' }).click();
+    await phone.locator('.library-item').first().waitFor({ timeout: 5000 });
+    if (!new URL(phone.url()).pathname.endsWith('/library/objects')) throw new Error(`url ${phone.url()}`);
+  });
+  await check(`${tag} sound`, async () => {
+    await phone.goto(`${base}/library/sounds/ui-toast`);
+    const viz = phone.locator('.sound-viz').first();
+    await viz.waitFor({ timeout: 20000 });
+    if (!(await inView(viz))) throw new Error('sound preview not in the first viewport');
+  });
+  await phone.close();
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

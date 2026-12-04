@@ -88,9 +88,17 @@ these screens have no top bar. Below 800 px the panel sits above the sheet with 
 
 `referenceScreen.css` (phase 4, `wiz-war-830.7.5.6.3`) gives `Library.tsx` and `Rules.tsx` (class `ref-screen`) the
 painted look over their existing layout: every column is a parchment 9-slice panel on the painted background, the
-current section is an emerald plate, badges and links use the tokens, and below 800 px the columns stack and the page
-scrolls (nothing wider than the screen). They have no top bar: the nav header links to the other screen (Rules ⇄
-Library) and Back. The rules column is a readable 80ch, centred beside the section list.
+current section is an emerald plate, badges and links use the tokens. They have no top bar: the nav header links to
+the other screen (Rules ⇄ Library) and Back. The rules column is a readable 80ch, centred beside the section list.
+
+On phones (`usePhone.ts`: width ≤ 800 px or height ≤ 500 px, so portrait and landscape; `wiz-war-830.7.5.6.6`) the
+columns become one scrolling page (class `phone`, nothing wider than the screen). The Library is master-detail: the
+list screen picks its section from a dropdown and hides search and filters behind a "Search and filters" toggle;
+choosing an entry opens the detail screen alone, preview first, with a sticky "Back to <section>" that returns to the
+list at the same place with the entry still marked (the tile is held where it was on screen while lazy art settles).
+A deep link opens the detail directly, and its Back goes to that section's list. The rules swap the section list for a
+dropdown and a search toggle, so the text starts near the top. `e2e/library.mjs` and `e2e/rules.mjs` check both at
+390×844 and 844×390. Desktop is unchanged.
 
 ### Settings, end of match and the replay viewer
 

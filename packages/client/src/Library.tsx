@@ -2,7 +2,7 @@
 // table piece and spell effect, with previews (art, 3D turntables and animations), backing data and art
 // status. Deep links: /library/<section>/<id>.
 import { CardFace } from './CardFace';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
 import { music } from './audio';
@@ -16,6 +16,7 @@ import { guideName, VoicePreview, voiceStatusText } from './LibraryVoice';
 import { voiceGuides, voiceLocales, voiceRows, type VoiceRow } from './voiceLibrary';
 import { GUIDE_CLIPS, VISEMES, type GuideClip, type Viseme } from './guide';
 import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
+import { usePhone } from './usePhone';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
@@ -46,10 +47,73 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  const phone = usePhone();
+  const mainRef = useRef<HTMLElement>(null);
+  // phones (wiz-war-830.7.5.6.6): the list and the detail are separate screens; Back from the detail returns to the
+  // list where it was, with the entry still marked
+  const listScroll = useRef<{ main: number; win: number; top: number | null } | null>(null);
+  const fromList = useRef(false);
+  const [lastId, setLastId] = useState<string | null>(id);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const go = (s: LibSection, i: string | null) => {
+    if (phone && !id && i) {
+      const tile = mainRef.current?.querySelector(`[data-entry="${CSS.escape(i)}"]`);
+      listScroll.current = { main: mainRef.current?.scrollTop ?? 0, win: window.scrollY, top: tile?.getBoundingClientRect().top ?? null };
+      fromList.current = true;
+    }
     history.pushState(null, '', `/library/${s}${i ? `/${encodeURIComponent(i)}` : ''}`);
     setRoute({ section: s, id: i });
+    if (i) setLastId(i);
   };
+  const backToList = () => {
+    if (fromList.current) {
+      fromList.current = false;
+      history.back();
+      return;
+    }
+    history.replaceState(null, '', `/library/${section}`);
+    setRoute({ section, id: null });
+  };
+  const showList = !phone || !id;
+  useLayoutEffect(() => {
+    if (!phone) return;
+    const main = mainRef.current;
+    if (id) {
+      main?.scrollTo(0, 0);
+      window.scrollTo(0, 0);
+      return;
+    }
+    const saved = listScroll.current;
+    if (!saved) return;
+    listScroll.current = null;
+    main?.scrollTo(0, saved.main);
+    window.scrollTo(0, saved.win);
+    const tile = () => main?.querySelector('.library-item.on') as HTMLElement | null;
+    tile()?.focus({ preventScroll: true });
+    // the list's lazy art may not be laid out yet: keep the chosen tile where it was on screen while it settles
+    const until = performance.now() + 1500;
+    let raf = 0;
+    const settle = () => {
+      const el = tile();
+      if (el && saved.top !== null) {
+        const off = el.getBoundingClientRect().top - saved.top;
+        if (Math.abs(off) > 1) {
+          if (main && main.scrollHeight > main.clientHeight) main.scrollBy(0, off);
+          else window.scrollBy(0, off);
+        }
+      }
+      if (performance.now() < until) raf = requestAnimationFrame(settle);
+    };
+    // ...unless the player scrolls first
+    const stop = () => cancelAnimationFrame(raf);
+    const opts = { once: true, passive: true } as const;
+    for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, stop, opts);
+    settle();
+    return () => {
+      stop();
+      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(ev, stop);
+    };
+  }, [phone, id]);
   const all = libraryEntries();
   const list = all.filter((e) => e.section === section && matches(e, query, filter));
   const groups = useMemo(() => {
@@ -58,87 +122,123 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
     return [...m];
   }, [list]);
   const entry = id ? findEntry(section, id) : null;
+  const marked = entry?.id ?? (phone ? lastId : null);
   const progress = artProgress();
 
   return (
-    <main className="library ref-screen">
-      <nav className="panel library-nav" aria-label={t('library.sections')}>
-        <div className="row spread">
-          <h2>{t('library.title')}</h2>
-          <div className="row">
-            {nav && (
-              <button className="chip rules-link" onClick={nav.openRules}>
-                {t('rules.link')}
-              </button>
-            )}
-            <button onClick={onClose}>{t('common.back')}</button>
-          </div>
+    <main ref={mainRef} className={`library ref-screen ${phone ? 'phone' : ''} ${showList ? '' : 'phone-detail'}`}>
+      {phone && !showList && (
+        <div className="library-phone-bar row">
+          <button className="library-phone-back" onClick={backToList}>
+            {t('library.backToList', { section: sectionTitle(section) })}
+          </button>
         </div>
-        <ul>
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <button className={`menu-item ${s.id === section ? 'on' : ''}`} aria-current={s.id === section ? 'page' : undefined} onClick={() => go(s.id, null)}>
-                {sectionTitle(s.id)} <span className="small">({all.filter((e) => e.section === s.id).length})</span>
+      )}
+      {showList && (
+        <nav className="panel library-nav" aria-label={t('library.sections')}>
+          <div className="row spread">
+            <h2>{t('library.title')}</h2>
+            <div className="row">
+              {nav && (
+                <button className="chip rules-link" onClick={nav.openRules}>
+                  {t('rules.link')}
+                </button>
+              )}
+              <button onClick={onClose}>{t('common.back')}</button>
+            </div>
+          </div>
+          {phone ? (
+            <div className="row library-phone-controls">
+              <label className="small library-phone-section">
+                {t('library.sectionPicker')}
+                <select value={section} onChange={(e) => go(e.target.value as LibSection, null)}>
+                  {SECTIONS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {sectionTitle(s.id)} ({all.filter((e) => e.section === s.id).length})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="chip" aria-expanded={filtersOpen} aria-controls="library-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+                {t('library.filters')}
               </button>
-            </li>
-          ))}
-        </ul>
-        <label className="small">
-          {t('library.search')}
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('library.searchHint')} />
-        </label>
-        <label className="small">
-          {t('library.artStatus')}
-          <select value={filter} onChange={(e) => setFilter(e.target.value as ArtFilter)}>
-            <option value="all">{t('library.status.all')}</option>
-            <option value="needs-art">{t('library.status.needs-art')}</option>
-            <option value="in-review">{t('library.status.in-review')}</option>
-            <option value="approved">{t('library.status.approved')}</option>
-          </select>
-        </label>
-        {section === 'voice' && <VoiceFilters value={voice} onChange={setVoice} rows={voiceByKey} />}
-        <p className="small muted" aria-label={t('library.progressLabel')}>
-          {t('library.progress', progress)}
-        </p>
-      </nav>
-
-      <section className="panel library-list" aria-label={t('library.listLabel', { section: sectionTitle(section), n: list.length })}>
-        {!list.length && <p className="muted">{t('library.nothing')}</p>}
-        {groups.map(([group, items]) => (
-          <div key={group}>
-            <h3>{group}</h3>
-            <ul className="library-grid">
-              {items.map((e) => (
-                <li key={e.id}>
-                  <button className={`library-item ${entry?.id === e.id ? 'on' : ''}`} aria-current={entry?.id === e.id ? 'true' : undefined} onClick={() => go(section, e.id)}>
-                    {e.section === 'voice' ? (
-                      <VoiceItem row={voiceByKey?.get(e.id)} fallback={e.name} />
-                    ) : e.preview.type === 'image' ? (
-                      <img src={encodeURI(e.preview.src)} alt="" loading="lazy" />
-                    ) : e.preview.type === 'card' ? (
-                      <CardFace defId={e.preview.defId} width={90} decorative lazy />
-                    ) : (
-                      <span className="library-icon" aria-hidden="true">
-                        {iconFor(e)}
-                      </span>
-                    )}
-                    {e.section !== 'voice' && (
-                      <>
-                        <span>{e.name}</span>
-                        <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
-                      </>
-                    )}
+            </div>
+          ) : (
+            <ul>
+              {SECTIONS.map((s) => (
+                <li key={s.id}>
+                  <button className={`menu-item ${s.id === section ? 'on' : ''}`} aria-current={s.id === section ? 'page' : undefined} onClick={() => go(s.id, null)}>
+                    {sectionTitle(s.id)} <span className="small">({all.filter((e) => e.section === s.id).length})</span>
                   </button>
                 </li>
               ))}
             </ul>
-          </div>
-        ))}
-      </section>
+          )}
+          {(!phone || filtersOpen || query || filter !== 'all') && (
+            <div id="library-filters" className="library-filters">
+              <label className="small">
+                {t('library.search')}
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('library.searchHint')} />
+              </label>
+              <label className="small">
+                {t('library.artStatus')}
+                <select value={filter} onChange={(e) => setFilter(e.target.value as ArtFilter)}>
+                  <option value="all">{t('library.status.all')}</option>
+                  <option value="needs-art">{t('library.status.needs-art')}</option>
+                  <option value="in-review">{t('library.status.in-review')}</option>
+                  <option value="approved">{t('library.status.approved')}</option>
+                </select>
+              </label>
+              {section === 'voice' && <VoiceFilters value={voice} onChange={setVoice} rows={voiceByKey} />}
+              <p className="small muted" aria-label={t('library.progressLabel')}>
+                {t('library.progress', progress)}
+              </p>
+            </div>
+          )}
+        </nav>
+      )}
 
-      <section className="panel library-detail" aria-live="polite">
-        {entry ? <Detail entry={entry} go={go} voice={voice} /> : <p className="muted">{t('library.choose')}</p>}
-      </section>
+      {showList && (
+        <section className="panel library-list" aria-label={t('library.listLabel', { section: sectionTitle(section), n: list.length })}>
+          {!list.length && <p className="muted">{t('library.nothing')}</p>}
+          {groups.map(([group, items]) => (
+            <div key={group}>
+              <h3>{group}</h3>
+              <ul className="library-grid">
+                {items.map((e) => (
+                  <li key={e.id}>
+                    <button data-entry={e.id} className={`library-item ${marked === e.id ? 'on' : ''}`} aria-current={marked === e.id ? 'true' : undefined} onClick={() => go(section, e.id)}>
+                      {e.section === 'voice' ? (
+                        <VoiceItem row={voiceByKey?.get(e.id)} fallback={e.name} />
+                      ) : e.preview.type === 'image' ? (
+                        <img src={encodeURI(e.preview.src)} alt="" loading="lazy" />
+                      ) : e.preview.type === 'card' ? (
+                        <CardFace defId={e.preview.defId} width={90} decorative lazy />
+                      ) : (
+                        <span className="library-icon" aria-hidden="true">
+                          {iconFor(e)}
+                        </span>
+                      )}
+                      {e.section !== 'voice' && (
+                        <>
+                          <span>{e.name}</span>
+                          <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
+                        </>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {(!phone || entry || id) && (
+        <section className="panel library-detail" aria-live="polite">
+          {entry ? <Detail entry={entry} go={go} voice={voice} /> : <p className="muted">{t('library.choose')}</p>}
+        </section>
+      )}
     </main>
   );
 }

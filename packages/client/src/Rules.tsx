@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { findEntry } from './libraryData';
 import { label, t, traitName } from './i18n';
 import { CARD_DURATIONS, CARD_RANGES, CARD_TRAITS, CARD_TYPES, navigate, paragraphs, parseRulesPath, rulesSection, searchRules, sectionTitle, type RulesSection } from './rulesData';
+import { usePhone } from './usePhone';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
@@ -11,6 +12,8 @@ import type { MenuNav } from './Lobby';
 export default function Rules({ onClose, nav }: { onClose: () => void; nav?: MenuNav }) {
   const [section, setSection] = useState<RulesSection>(() => parseRulesPath(location.pathname));
   const [query, setQuery] = useState('');
+  const phone = usePhone();
+  const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
     const onPop = () => setSection(parseRulesPath(location.pathname));
     window.addEventListener('popstate', onPop);
@@ -24,7 +27,7 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
   const def = rulesSection(section);
 
   return (
-    <main className="library rules ref-screen">
+    <main className={`library rules ref-screen ${phone ? 'phone' : ''}`}>
       <nav className="panel library-nav" aria-label={t('rules.sections')}>
         <div className="row spread">
           <h2>{t('rules.title')}</h2>
@@ -37,32 +40,54 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
             <button onClick={onClose}>{t('common.back')}</button>
           </div>
         </div>
-        <label className="small">
-          {t('rules.search')}
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('rules.searchHint')} />
-        </label>
+        {phone && (
+          <div className="row library-phone-controls">
+            <label className="small library-phone-section">
+              {t('rules.section')}
+              <select value={section} onChange={(e) => go(e.target.value as RulesSection)}>
+                {found.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {sectionTitle(s.id)}
+                  </option>
+                ))}
+                {!found.some((s) => s.id === section) && <option value={section}>{sectionTitle(section)}</option>}
+              </select>
+            </label>
+            <button className="chip" aria-expanded={searchOpen} aria-controls="rules-search" onClick={() => setSearchOpen(!searchOpen)}>
+              {t('rules.searchToggle')}
+            </button>
+          </div>
+        )}
+        {(!phone || searchOpen || query) && (
+          <label id="rules-search" className="small">
+            {t('rules.search')}
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('rules.searchHint')} />
+          </label>
+        )}
         {query && (
           <p className="small muted" role="status">
             {found.length ? t('rules.matches', { n: found.length }) : t('rules.nothing')}
           </p>
         )}
-        <ul>
-          {found.map((s) => (
-            <li key={s.id}>
-              <a
-                href={`/rules/${s.id}`}
-                className={`menu-item ${s.id === section ? 'on' : ''}`}
-                aria-current={s.id === section ? 'page' : undefined}
-                onClick={(ev) => {
-                  ev.preventDefault();
-                  go(s.id);
-                }}
-              >
-                {sectionTitle(s.id)}
-              </a>
-            </li>
-          ))}
-        </ul>
+        {!phone && (
+          <ul>
+            {found.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`/rules/${s.id}`}
+                  className={`menu-item ${s.id === section ? 'on' : ''}`}
+                  aria-current={s.id === section ? 'page' : undefined}
+                  onClick={(ev) => {
+                    ev.preventDefault();
+                    go(s.id);
+                  }}
+                >
+                  {sectionTitle(s.id)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </nav>
 
       <article className="panel rules-body" aria-live="polite">

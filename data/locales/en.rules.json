@@ -2,6 +2,8 @@
   "_comment": "In-app rules reference (specs/006-rules-reference): the rules as this app implements them, in our own words. Sections are listed in packages/client/src/rulesData.ts; each has a title and paragraphs rules.<section>.p1..pN.",
   "rules.title": "Rules",
   "rules.sections": "Rules sections",
+  "rules.section": "Section",
+  "rules.searchToggle": "Search",
   "rules.search": "Search the rules",
   "rules.searchHint": "e.g. door, stun, energy",
   "rules.nothing": "No rules match that search.",
