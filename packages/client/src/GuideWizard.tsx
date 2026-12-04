@@ -25,7 +25,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-function Guide({ url, clip, viseme, cue }: { url: string; clip: GuideClip; viseme: Viseme; cue: number }) {
+function Guide({ url, clip, viseme, cue, still }: { url: string; clip: GuideClip; viseme: Viseme; cue: number; still: boolean }) {
   const { scene, animations } = useGLTF(url, false, true);
   const object = useMemo(() => preparePiece(scene), [scene]);
   const gl = useThree((s) => s.gl);
@@ -45,7 +45,7 @@ function Guide({ url, clip, viseme, cue }: { url: string; clip: GuideClip; visem
     if (!action) return;
     const loops = GUIDE_LOOPS.includes(clip);
     action.reset().fadeIn(0.2).play();
-    if (reducedMotion) {
+    if (still) {
       // a still pose: the clip's opening frame, held
       action.paused = true;
       return () => void action.stop();
@@ -66,7 +66,7 @@ function Guide({ url, clip, viseme, cue }: { url: string; clip: GuideClip; visem
       if (idle && idle !== action) idle.fadeOut(0.2);
     };
     // cue: the same clip again replays it
-  }, [actions, mixer, clip, cue]);
+  }, [actions, mixer, clip, cue, still]);
   useFrame((_, dt) => {
     const k = Math.min(1, dt * 18);
     for (const m of mouths) {
@@ -84,9 +84,9 @@ function Guide({ url, clip, viseme, cue }: { url: string; clip: GuideClip; visem
 /**
  * The guide in its own canvas, filling its container (give the container a size). `clip` restarts on change;
  * `viseme` is the current mouth shape (rest when silent); changing `cue` replays the clip. Renders nothing until the
- * model is available.
+ * model is available. `still` holds the clip's opening frame (reduced motion: the system setting always does).
  */
-export default function GuideWizard({ clip = 'idle', viseme = 'rest', cue = 0, className }: { clip?: GuideClip; viseme?: Viseme; cue?: number; className?: string }) {
+export default function GuideWizard({ clip = 'idle', viseme = 'rest', cue = 0, className, still = false }: { clip?: GuideClip; viseme?: Viseme; cue?: number; className?: string; still?: boolean }) {
   const url = modelUrl('guide');
   if (!url) return null;
   return (
@@ -98,7 +98,7 @@ export default function GuideWizard({ clip = 'idle', viseme = 'rest', cue = 0, c
         <directionalLight position={[-1.5, 1, -1]} intensity={0.6} color="#bcd0ff" />
         <Boundary>
           <Suspense fallback={null}>
-            <Guide url={url} clip={clip} viseme={viseme} cue={cue} />
+            <Guide url={url} clip={clip} viseme={viseme} cue={cue} still={still || reducedMotion} />
           </Suspense>
         </Boundary>
       </Canvas>

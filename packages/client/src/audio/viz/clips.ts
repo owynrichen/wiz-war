@@ -53,7 +53,11 @@ function loadSheet(sheet: string) {
   let p = sheets.get(sheet);
   if (!p) {
     const file = pickFile(audioCatalogue.sheets[sheet].files, canPlay);
-    p = file ? Promise.all([fetchBuffer(file), offsets(sheet)]).then(([buffer, sprites]) => ({ buffer, sprites })).catch(() => null) : Promise.resolve(null);
+    p = file
+      ? Promise.all([fetchBuffer(file), offsets(sheet)])
+          .then(([buffer, sprites]) => ({ buffer, sprites }))
+          .catch(() => null)
+      : Promise.resolve(null);
     sheets.set(sheet, p);
   }
   return p;
@@ -101,6 +105,22 @@ export function loadClip(id: string): Promise<Clip | null> {
       const [start, end] = spriteSlice(sp, s.buffer.sampleRate, s.buffer.length);
       return { id, buffer: s.buffer, start, end, duration: (end - start) / s.buffer.sampleRate, loop: null, music: false };
     });
+    clips.set(id, p);
+  }
+  return p;
+}
+
+/** A voiced tutorial line (its own file, not a sprite), decoded once; `id` names it in the caches. */
+export function loadVoiceClip(id: string, files: Partial<Record<'webm' | 'm4a', string>>): Promise<Clip | null> {
+  let p = clips.get(id);
+  if (!p) {
+    const file = pickFile(files, canPlay);
+    p = file
+      ? fetchBuffer(file).then(
+          (buffer): Clip => ({ id, buffer, start: 0, end: buffer.length, duration: buffer.duration, loop: null, music: false }),
+          () => null,
+        )
+      : Promise.resolve(null);
     clips.set(id, p);
   }
   return p;

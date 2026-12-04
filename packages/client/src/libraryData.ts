@@ -10,8 +10,9 @@ import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
 import { SOUNDS, variantsOf } from './sfx';
 import { MUSIC_TRACKS } from './music';
 import { cardName, cardRulesText, lang, t } from './i18n';
+import { voiceRows } from './voiceLibrary';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -22,6 +23,7 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'effects', title: 'Spell effects' },
   { id: 'sounds', title: 'Sounds' },
   { id: 'music', title: 'Music' },
+  { id: 'voice', title: 'Tutorial voice' },
 ];
 
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
@@ -39,7 +41,9 @@ export type Preview =
   /** sound effects: a play button for each variation (wiz-war-nzy.2) */
   | { type: 'sound'; ids: string[] }
   /** a music track with play/stop (and, for a gameplay loop, its tension layer) (wiz-war-nzy.3) */
-  | { type: 'music'; id: string; layered: boolean };
+  | { type: 'music'; id: string; layered: boolean }
+  /** a spoken tutorial line: the guide saying it, its caption, waveform and spectrum (wiz-war-nzy.11) */
+  | { type: 'voice'; key: string };
 
 export interface LibEntry {
   section: LibSection;
@@ -415,6 +419,19 @@ export function libraryEntries(): LibEntry[] {
       related: [],
     });
   }
+  // tutorial voice lines: captions in the interface language; the section's own filters pick the locale and guide
+  for (const r of voiceRows(lang()))
+    out.push({
+      section: 'voice',
+      id: r.key,
+      name: r.caption,
+      group: `${t(r.tutorialTitle)} · ${t(r.lessonTitle)}`,
+      summary: '',
+      preview: { type: 'voice', key: r.key },
+      art: ART_MANIFEST.entries.filter((a) => a.kind === 'audio' && a.id.startsWith('voice-') && a.id.endsWith(`-${r.key}`)),
+      data: { key: r.key, tutorial: r.tutorial, lesson: r.lesson, params: r.params },
+      related: [],
+    });
   cache = { lang: lang(), entries: out };
   return out;
 }

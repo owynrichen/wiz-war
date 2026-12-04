@@ -270,6 +270,35 @@ writes raw and processed files under `<voice>/<code>/` on the share and `assets/
 - **Checks:** `tools/check-audio.mjs` checks every voiced line (both formats, lip-sync file, manifest entry,
   128 KB per file, counted in the 20 MB total); `npm run art:manifest` adds the entries.
 
+### The Library's Tutorial voice section (wiz-war-nzy.11)
+
+`/library/voice/<text key>` lists every spoken line, grouped by tutorial and lesson (heading "Basic tutorial ·
+Welcome"), each with its caption and duration, or "Captions only, not voiced yet" (or "... an older caption" for a
+stale recording). The nav adds two filters: **Guide** (the guides in `voice-lines.json`; a second tutor is planned,
+wiz-war-3e3.4.2.9) and **Language** (the interface languages plus any voiced locale), with "n of m lines voiced".
+
+- **Data** (`packages/client/src/voiceLibrary.ts`, pure, unit tested in `test/voiceLibrary.test.ts`):
+  `spokenKeys()` walks `TUTORIALS` (each step's say, restart and missed lines, with the step's params); `captionIn`
+  fills a caption as the generator does (wizard ids through `tutorial.name.<id>`, card ids by name: tested equal to
+  `tutorialLines`), through `t()` for the active language; `voiceRows(locale, guide)` adds the status and entry;
+  `groupRows`, `voiceGuides`, `voiceLocales`; `wordAt(caption, keys, t)` estimates the spoken word by spreading the
+  caption's characters over the span from the first mouth shape to the last rest. It registers
+  `en.tutorial.json` with `registerMessages` (i18n.ts), so tutorial text loads only with the Library chunk.
+- **Detail** (`packages/client/src/LibraryVoice.tsx`), stacked so it fits the phone master-detail layout
+  (wiz-war-830.7.5.6.6): the `GuideWizard` (lazy; the guide model loads only when a line opens) in the `talk` clip
+  while playing and `idle` after, its mouth `visemeAt(keys, t)` from the line's lip-sync JSON; the caption in a
+  speech bubble with the current word marked; `SoundPreview` with `voice` (waveform, playhead, spectrum, Play/Stop,
+  Replay), whose `onPlayback` getter (the `speak()` handle's time) feeds the lip sync on the visualisers' one rAF loop
+  (`ticker.ts`); and the credits: voice id, model, settings, and the reference clip (reader, book, chapter, excerpt,
+  link, licence) from `guides.<guide>.reference`, which `voice-gen.mjs import` now writes.
+- **Reduced motion:** the guide holds a still pose (`GuideWizard still`), the mouth stays at rest, and the elapsed
+  time shows as text instead of a moving playhead; the word marker updates on a slow timer.
+- **Tests:** the stage carries `data-viseme` and `data-talking`. Audio is muted under webdriver, so the playhead runs
+  on the wall clock and `e2e/library.mjs` ('tutorial voice') checks the mouth goes through several shapes from the
+  viseme data, a word is marked, both canvases draw and the guide returns to rest after Stop; the a11y journey audits
+  `/library/voice/tutorial.basic.welcome.say`; the pseudo soak walks the section. Screenshots:
+  `review/audio/voice/library/` on the share.
+
 ### Voicing a new language
 
 Once `data/locales/<code>.tutorial.json` is translated:

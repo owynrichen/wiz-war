@@ -151,7 +151,7 @@ JSON of viseme keyframes from the amplitude envelope (Whisper word timings only 
 
 `packages/client/src/audio/viz/` (lazy, loaded with the Library or `?ui=gallery`; `SoundPreview-*.js` counts in the
 Library bundle budget): `SoundPreview` shows a play button, the clip's waveform and a log-frequency spectrum with peak
-hold, in the Library's Sounds and Music sections, the effect panels and the gallery's sound rows.
+hold, in the Library's Sounds, Music and Tutorial voice sections, the effect panels and the gallery's sound rows.
 
 - `clips.ts` decodes clips with an `OfflineAudioContext` (no gesture needed, works muted), slicing sheet sprites by
   their offsets; waveform min/max peaks are cached per clip and width. `dsp.ts` is the pure maths (peaks, sprite
@@ -165,3 +165,7 @@ hold, in the Library's Sounds and Music sections, the effect panels and the gall
 - One shared rAF loop (`ticker.ts`) runs only while something plays, is on screen (IntersectionObserver) and the tab
   is visible. Reduced motion: a static spectrum snapshot, no moving playhead, the elapsed time as text.
 - Canvases are `aria-hidden`; the text below gives the duration and peak level.
+- Voice lines: `voice` (the line's files) loads the line's own file (`loadVoiceClip`), plays it with `speak()` on the
+  voice bus (analyser on `voice`), shows Play/Stop and Replay, and takes the playhead from the `speak()` handle's
+  `time()` (the wall clock when muted). `onPlayback` reports a playhead getter while playing and null when stopped or
+  ended; the Library's Tutorial voice section drives the guide from it (see audio-voice.md).

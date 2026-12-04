@@ -133,6 +133,53 @@ await check('visualisers with reduced motion', async () => {
   await page.locator('.sound-viz button', { hasText: 'Stop' }).click();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
+await check('tutorial voice', async () => {
+  // audio is muted under webdriver, so the playhead runs on the wall clock and the mouth follows the viseme data
+  await page.goto(`${base}/library/cards`);
+  await page.getByRole('button', { name: /^Tutorial voice/ }).click();
+  await page.locator('.library-voice-caption').first().waitFor({ timeout: 15000 });
+  if (!/\d s/.test(await page.locator('.library-item').first().innerText())) throw new Error('no duration in the list');
+  // the longest line (15 s), so a slow software renderer still has time to show the mouth moving
+  await page.locator('.library-item', { hasText: 'Wizards can see through portals' }).click();
+  await page.locator('.library-voice-stage canvas').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(1500);
+  await page.locator('.sound-viz[data-ready]').waitFor({ timeout: 20000 });
+  await page.locator('.sound-viz button', { hasText: /^▶/ }).click();
+  await page.locator('.library-voice-stage[data-talking]').waitFor({ timeout: 10000 }).catch(() => { throw new Error('guide not talking'); });
+  const shapes = new Set();
+  for (let i = 0; i < 25; i++) {
+    shapes.add(await page.locator('.library-voice-stage').getAttribute('data-viseme'));
+    await page.waitForTimeout(80);
+  }
+  if (shapes.size < 3) throw new Error(`mouth barely moved: ${[...shapes].join(', ')}`);
+  if (!(await page.locator('.library-voice-bubble .on').count())) throw new Error('no spoken word marked');
+  const wave = await inked('.sound-viz-wave');
+  const spec = await inked('.sound-viz-spectrum');
+  if (wave < 50 || spec < 50) throw new Error(`visualisers look blank (wave ${wave}, spectrum ${spec} pixels)`);
+  if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-voice-speaking.png` });
+  // stop (unless the line already ended under a slow software renderer); the guide goes back to idle either way
+  const stop = page.locator('.sound-viz button', { hasText: /^■/ });
+  if (await stop.count()) await stop.click();
+  await page.locator('.library-voice-stage:not([data-talking])').waitFor({ timeout: 10000 }).catch(() => { throw new Error('guide still talking after stop'); });
+  if ((await page.locator('.library-voice-stage').getAttribute('data-viseme')) !== 'rest') throw new Error('mouth not at rest after stop');
+  if (!/LibriVox/.test(await page.locator('.library-voice-credits').innerText())) throw new Error('no reference credit');
+  if (process.env.SHOT_DIR) await page.locator('.library').screenshot({ path: `${process.env.SHOT_DIR}/library-voice-list.png` });
+});
+await check('tutorial voice with reduced motion', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${base}/library/voice/${encodeURIComponent('tutorial.basic.counter.say')}`);
+  await page.locator('.sound-viz[data-ready]').waitFor({ timeout: 20000 });
+  await page.locator('.sound-viz button', { hasText: /^▶/ }).click();
+  await page.locator('.sound-viz-text', { hasText: / of / }).waitFor({ timeout: 5000 });
+  for (let i = 0; i < 5; i++) {
+    if ((await page.locator('.library-voice-stage').getAttribute('data-viseme')) !== 'rest') throw new Error('mouth moved under reduced motion');
+    await page.waitForTimeout(150);
+  }
+  if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-voice-reduced-motion.png` });
+  const stop = page.locator('.sound-viz button', { hasText: /^■/ });
+  if (await stop.count()) await stop.click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+});
 await check('back to lobby', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 15000 });

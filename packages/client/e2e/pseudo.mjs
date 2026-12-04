@@ -164,7 +164,7 @@ for (const lang of langs) {
     await page.locator('.endgame button.primary').click();
   } else {
     page.once('dialog', (d) => d.accept());
-    await page.locator('.panel.turn .row.spread button.small').click();
+    await page.locator('.panel.turn .row.spread button.small:not(.game-prompt-fold)').click();
   }
   await page.locator('main.lobby').waitFor({ timeout: 20000 });
   await page.locator('.library-link').click();

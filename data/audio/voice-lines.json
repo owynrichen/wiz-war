@@ -10,6 +10,15 @@
     "seed": 101,
     "exaggeration": 0.8
    },
+   "reference": {
+    "reader": "Peter Yearsley",
+    "work": "The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902)",
+    "chapter": "02 - A sketch of alchemical theory",
+    "start": 142.73,
+    "end": 153.5,
+    "licence": "Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording",
+    "url": "https://archive.org/details/storyofalchemy_0906"
+   },
    "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
    "source": "Chatterbox (ResembleAI/chatterbox, native ChatterboxTTS node); reference Peter Yearsley (LibriVox)"
   }

@@ -417,6 +417,8 @@ function importLines(a) {
   lookup._doc = 'Voiced tutorial lines (wiz-war-nzy.4), written by `node tools/voice-gen.mjs import --locale <code>`. lines[locale][guide][text key]: hash = sha256 of the spoken text (file names), captionHash = FNV-1a of the caption (the client plays a line only when it matches the caption it shows), files, lipsync (viseme keyframes). A locale or key that is missing means captions only; there is no fallback to another language.';
   lookup.guides[GUIDE] = {
     voice: c.id, ref: c.ref, settings: c.settings,
+    // the reference clip's provenance, shown in the Library's Tutorial voice credits
+    reference: { reader: ref.reader, work: ref.work, chapter: ref.chapter, start: ref.start, end: ref.end, licence: ref.licence, url: `https://archive.org/details/${ref.item}` },
     licence: `Voice generated with Chatterbox (Resemble AI, MIT) cloning ${ref.reader}'s LibriVox reading of ${ref.work}, chapter ${ref.chapter}, ${ref.start}-${ref.end} s (${ref.licence}; https://archive.org/details/${ref.item})`,
     source: `Chatterbox (ResembleAI/chatterbox, native ChatterboxTTS node); reference ${ref.reader} (LibriVox)`,
   };

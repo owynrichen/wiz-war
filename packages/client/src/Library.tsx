@@ -10,7 +10,10 @@ import { SoundPreview } from './audio/viz/SoundPreview';
 import { effectSounds, variantsOf } from './sfx';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
-import { formatDate, t } from './i18n';
+import { formatDate, lang, languages, t } from './i18n';
+import { DEFAULT_GUIDE } from './audio/voiceLines';
+import { guideName, VoicePreview, voiceStatusText } from './LibraryVoice';
+import { voiceGuides, voiceLocales, voiceRows, type VoiceRow } from './voiceLibrary';
 import { GUIDE_CLIPS, VISEMES, type GuideClip, type Viseme } from './guide';
 import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
 import './library.css';
@@ -35,6 +38,9 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
   const [{ section, id }, setRoute] = useState(parsePath);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ArtFilter>('all');
+  // Tutorial voice: which locale's captions and recordings, and which guide's voice
+  const [voice, setVoice] = useState<VoiceFilter>(() => ({ locale: lang(), guide: DEFAULT_GUIDE }));
+  const voiceByKey = useMemo(() => (section === 'voice' ? new Map(voiceRows(voice.locale, voice.guide).map((r) => [r.key, r])) : null), [section, voice]);
   useEffect(() => {
     const onPop = () => setRoute(parsePath());
     window.addEventListener('popstate', onPop);
@@ -90,6 +96,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
             <option value="approved">{t('library.status.approved')}</option>
           </select>
         </label>
+        {section === 'voice' && <VoiceFilters value={voice} onChange={setVoice} rows={voiceByKey} />}
         <p className="small muted" aria-label={t('library.progressLabel')}>
           {t('library.progress', progress)}
         </p>
@@ -104,7 +111,9 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
               {items.map((e) => (
                 <li key={e.id}>
                   <button className={`library-item ${entry?.id === e.id ? 'on' : ''}`} aria-current={entry?.id === e.id ? 'true' : undefined} onClick={() => go(section, e.id)}>
-                    {e.preview.type === 'image' ? (
+                    {e.section === 'voice' ? (
+                      <VoiceItem row={voiceByKey?.get(e.id)} fallback={e.name} />
+                    ) : e.preview.type === 'image' ? (
                       <img src={encodeURI(e.preview.src)} alt="" loading="lazy" />
                     ) : e.preview.type === 'card' ? (
                       <CardFace defId={e.preview.defId} width={90} decorative lazy />
@@ -113,8 +122,12 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
                         {iconFor(e)}
                       </span>
                     )}
-                    <span>{e.name}</span>
-                    <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
+                    {e.section !== 'voice' && (
+                      <>
+                        <span>{e.name}</span>
+                        <span className={`badge ${artStatus(e)}`}>{t(`library.status.${artStatus(e)}`)}</span>
+                      </>
+                    )}
                   </button>
                 </li>
               ))}
@@ -124,7 +137,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
       </section>
 
       <section className="panel library-detail" aria-live="polite">
-        {entry ? <Detail entry={entry} go={go} /> : <p className="muted">{t('library.choose')}</p>}
+        {entry ? <Detail entry={entry} go={go} voice={voice} /> : <p className="muted">{t('library.choose')}</p>}
       </section>
     </main>
   );
@@ -137,17 +150,19 @@ function iconFor(e: LibEntry): string {
   if (e.section === 'table') return '◎';
   if (e.section === 'sounds') return '♪';
   if (e.section === 'music') return '♫';
+  if (e.section === 'voice') return '🗨';
   return '◆';
 }
 
-function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: string) => void }) {
+function Detail({ entry: e, go, voice }: { entry: LibEntry; go: (s: LibSection, id: string) => void; voice: VoiceFilter }) {
   return (
     <article>
-      <h2>{e.name}</h2>
+      {/* a voice line's caption is in its speech bubble */}
+      <h2>{e.section === 'voice' ? t('library.voice.title') : e.name}</h2>
       <p className="muted small">
         {sectionTitle(e.section)} · {e.group}
       </p>
-      <PreviewView entry={e} />
+      <PreviewView entry={e} voice={voice} />
       {e.summary && <p>{e.summary}</p>}
       {e.section === 'effects' && effectSounds(e.id).length > 0 && (
         <>
@@ -226,8 +241,9 @@ function Detail({ entry: e, go }: { entry: LibEntry; go: (s: LibSection, id: str
   );
 }
 
-function PreviewView({ entry: e }: { entry: LibEntry }) {
+function PreviewView({ entry: e, voice }: { entry: LibEntry; voice: VoiceFilter }) {
   const p = e.preview;
+  if (p.type === 'voice') return <VoicePreview lineKey={p.key} locale={voice.locale} guide={voice.guide} />;
   if (p.type === 'image') return <img className="library-art" src={encodeURI(p.src)} alt={t('library.artAlt', { name: e.name })} />;
   if (p.type === 'card') return <CardFace defId={p.defId} width={300} className="library-art" />;
   if (p.type === 'token') return <TokenInContext token={p.token} src={p.src} name={e.name} />;
@@ -307,11 +323,7 @@ function SoundButtons({ ids, sprites }: { ids: string[]; sprites?: boolean }) {
   return (
     <div className="library-sounds">
       {ids.map((id, i) => (
-        <SoundPreview
-          key={id}
-          id={sprites ? id : variantsOf(id)[0]}
-          label={<>▶ {sprites && ids.length > 1 ? t('library.soundVariation', { n: i + 1 }) : t(`library.sound.${id}`)}</>}
-        />
+        <SoundPreview key={id} id={sprites ? id : variantsOf(id)[0]} label={<>▶ {sprites && ids.length > 1 ? t('library.soundVariation', { n: i + 1 }) : t(`library.sound.${id}`)}</>} />
       ))}
     </div>
   );
@@ -380,5 +392,51 @@ function Layout({ players }: { players: 3 | 4 }) {
     <div className="library-layout" role="img" aria-label={t('library.layout', { n: players })}>
       <Board view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
     </div>
+  );
+}
+
+interface VoiceFilter {
+  locale: string;
+  guide: string;
+}
+
+/** The Tutorial voice filters: guide and locale, with how many lines that pair has voiced. */
+function VoiceFilters({ value, onChange, rows }: { value: VoiceFilter; onChange: (v: VoiceFilter) => void; rows: Map<string, VoiceRow> | null }) {
+  const names = new Map(languages().map((l) => [l.tag, l.name]));
+  const all = rows ? [...rows.values()] : [];
+  return (
+    <>
+      <label className="small">
+        {t('library.voice.guide')}
+        <select value={value.guide} onChange={(e) => onChange({ ...value, guide: e.target.value })}>
+          {voiceGuides().map((g) => (
+            <option key={g} value={g}>
+              {guideName(g)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="small">
+        {t('library.voice.locale')}
+        <select value={value.locale} onChange={(e) => onChange({ ...value, locale: e.target.value })}>
+          {voiceLocales(languages().map((l) => l.tag)).map((l) => (
+            <option key={l} value={l}>
+              {names.get(l) ?? l}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="small muted">{t('library.voice.voicedCount', { n: all.filter((r) => r.entry).length, total: all.length })}</p>
+    </>
+  );
+}
+
+/** A voice line in the list: its caption in the chosen locale and its duration (or captions only). */
+function VoiceItem({ row, fallback }: { row: VoiceRow | undefined; fallback: string }) {
+  return (
+    <>
+      <span className="library-voice-caption">{row?.caption ?? fallback}</span>
+      {row && <span className={`badge ${row.entry ? 'approved' : 'needs-art'}`}>{voiceStatusText(row)}</span>}
+    </>
   );
 }

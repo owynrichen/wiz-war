@@ -100,7 +100,7 @@ Mouth shapes for lip sync are morph targets `viseme-A`, `viseme-E`, `viseme-O` a
 (one-shots settle back into `idle`; `cue` replays), eases the mouth to the viseme, holds a still pose under reduced
 motion, and is `aria-hidden` (the speech bubble carries the words). Steps name player-wizard clips (`clip` in the
 lesson data); `guideClip` maps them to the nearest guide clip (`victory` → `cheer`, `death` → `surprised`, others →
-`talk`). The Library shows it under Wizards & forms › Tutorial (`/library/wizards/guide`). It isn't preloaded with
+`talk`). The Library shows it under Wizards & forms › Tutorial (`/library/wizards/guide`), and speaking each voiced line under Tutorial voice (`/library/voice/<key>`, see audio-voice.md). It isn't preloaded with
 the board models.
 
 Voiced lines (wiz-war-nzy.4, [audio-voice.md](audio-voice.md)): each spoken line has a `<key>-<hash>.lipsync.json`

@@ -4,10 +4,10 @@
 // shared rAF loop draws them, only while playing, on screen and with the tab visible. With reduced motion the
 // spectrum is a static snapshot and the playhead stays put; the elapsed time is shown as text instead.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
-import { audioReady, getAnalyser, music, musicTime, play, releaseAnalyser, seekMusic } from '../index';
+import { audioReady, getAnalyser, music, musicTime, play, releaseAnalyser, seekMusic, speak, type SpokenLine } from '../index';
 import { formatNumber, t } from '../../i18n';
 import { useReducedMotion } from '../../ui/motion';
-import { clipPeaks, loadClip, type Clip } from './clips';
+import { clipPeaks, loadClip, loadVoiceClip, type Clip } from './clips';
 import { barLevels, holdPeaks, logBins, loudestAt, playheadAt, spectrumAt, toDb, vizMode } from './dsp';
 import { onFrame } from './ticker';
 import './viz.css';
@@ -131,10 +131,14 @@ export interface SoundPreviewProps {
   music?: boolean;
   /** extra controls after the play button (the tension toggle) */
   children?: ReactNode;
+  /** a voiced line's files (with `id` naming it): played with speak() on the voice bus, with play/stop and replay */
+  voice?: Partial<Record<'webm' | 'm4a', string>>;
+  /** called when playback starts (with the playhead in seconds, null once ended) and with null when it stops */
+  onPlayback?: (position: (() => number | null) | null) => void;
 }
 
 /** A play button, the clip's waveform and the live spectrum of what's playing. */
-export function SoundPreview({ id, label, music: isMusic = false, children }: SoundPreviewProps) {
+export function SoundPreview({ id, label, music: isMusic = false, children, voice, onPlayback }: SoundPreviewProps) {
   const reduced = useReducedMotion();
   const mode = vizMode(reduced);
   const root = useRef<HTMLDivElement>(null);
@@ -145,6 +149,8 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const held = useRef<Float32Array | null>(null);
+  const spoken = useRef<SpokenLine | null>(null);
+  const bus = isMusic ? 'music' : voice ? 'voice' : 'master';
 
   useEffect(() => {
     const el = root.current;
@@ -158,14 +164,16 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
   useEffect(() => {
     if (!visible || clip?.id === id) return;
     let live = true;
-    void loadClip(id).then((c) => live && setClip(c));
+    void (voice ? loadVoiceClip(id, voice) : loadClip(id)).then((c) => live && setClip(c));
     return () => {
       live = false;
     };
-  }, [visible, id, clip]);
+  }, [visible, id, clip, voice]);
 
   // music: stop the track when leaving it
   useEffect(() => (isMusic ? () => music.stop() : undefined), [id, isMusic]);
+  // a voiced line: stop it when leaving it
+  useEffect(() => (voice ? () => spoken.current?.stop() : undefined), [id, voice]);
 
   /** Seconds into the clip now, or null when not playing. */
   const position = useCallback(
@@ -173,9 +181,12 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
       if (!playing || !clip) return null;
       const m = isMusic ? musicTime() : null;
       if (m && m.id === id && Number.isFinite(m.t)) return Math.min(m.t, clip.duration);
+      // a voiced line: the speak() handle's clock (silent under automation and when muted: the wall clock instead)
+      const v = voice ? (spoken.current?.time() ?? null) : null;
+      if (v !== null) return v < clip.duration ? v : null;
       return playheadAt(now, playing.startedMs, playing.offset, clip.duration, !!clip.loop);
     },
-    [playing, clip, id, isMusic],
+    [playing, clip, id, isMusic, voice],
   );
 
   const drawStatic = useCallback(() => {
@@ -195,10 +206,18 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
     return () => clearTimeout(timer);
   }, [playing, clip]);
 
+  // tell the owner (the Library's guide) when playback starts and stops
+  const report = useRef(onPlayback);
+  report.current = onPlayback;
+  useEffect(() => {
+    if (!report.current) return;
+    report.current(playing ? () => position(performance.now()) : null);
+  }, [playing, position]);
+
   // the animation: only while playing, on screen, and motion allowed
   useEffect(() => {
     if (!playing || !clip || !visible || !mode.animate) return;
-    const analyser = getAnalyser(isMusic ? 'music' : 'master');
+    const analyser = getAnalyser(bus);
     const db = analyser ? new Float32Array(analyser.frequencyBinCount) : null;
     const bins = analyser ? logBins(BARS, analyser.context.sampleRate, analyser.fftSize) : null;
     held.current = new Float32Array(BARS);
@@ -218,10 +237,10 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
     });
     return () => {
       stop();
-      if (analyser) releaseAnalyser(isMusic ? 'music' : 'master');
+      if (analyser) releaseAnalyser(bus);
       drawStatic();
     };
-  }, [playing, clip, visible, mode.animate, isMusic, position, drawStatic]);
+  }, [playing, clip, visible, mode.animate, bus, position, drawStatic]);
 
   // reduced motion: the elapsed time as text instead of a moving playhead
   useEffect(() => {
@@ -234,7 +253,16 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
 
   const start = (offset = 0) => {
     setPlaying({ startedMs: performance.now(), offset });
-    void audioReady().then(() => {
+    if (voice) {
+      spoken.current?.stop();
+      spoken.current = null;
+    }
+    void audioReady().then(async () => {
+      if (voice) {
+        const h = await speak(voice);
+        spoken.current = h;
+        return;
+      }
       if (!isMusic) return play(id);
       music.play(id, { fade: 0.3 });
       if (offset) seekMusic(offset);
@@ -243,6 +271,10 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
   const toggle = () => {
     if (isMusic && playing) {
       music.stop();
+      setPlaying(null);
+    } else if (voice && playing) {
+      spoken.current?.stop();
+      spoken.current = null;
       setPlaying(null);
     } else start();
   };
@@ -274,10 +306,8 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
   };
 
   const peak = clip ? toDb(clipPeaks(clip, 256).peak) : null;
-  const summary = clip
-    ? t(clip.loop ? 'ui.audioViz.summaryLoop' : 'ui.audioViz.summary', { duration: fmtSecs(clip.duration), peak: formatNumber(peak!) })
-    : t('ui.audioViz.loading');
-  const playLabel = isMusic ? (playing ? `■ ${t('library.musicStop')}` : `▶ ${t('library.musicPlay')}`) : label;
+  const summary = clip ? t(clip.loop ? 'ui.audioViz.summaryLoop' : 'ui.audioViz.summary', { duration: fmtSecs(clip.duration), peak: formatNumber(peak!) }) : t('ui.audioViz.loading');
+  const playLabel = isMusic || voice ? (playing ? `■ ${t('library.musicStop')}` : `▶ ${t('library.musicPlay')}`) : label;
   const canvases = (
     <>
       <canvas ref={wave} className="sound-viz-wave" aria-hidden="true" />
@@ -287,9 +317,14 @@ export function SoundPreview({ id, label, music: isMusic = false, children }: So
   return (
     <div ref={root} className="sound-viz" data-playing={playing ? '' : undefined} data-ready={clip ? '' : undefined}>
       <div className="sound-viz-controls">
-        <button type="button" className="small" aria-pressed={isMusic ? !!playing : undefined} onClick={toggle}>
+        <button type="button" className="small" aria-pressed={isMusic || voice ? !!playing : undefined} onClick={toggle}>
           {playLabel}
         </button>
+        {voice && (
+          <button type="button" className="small" onClick={() => start()}>
+            ↺ {t('library.voice.replay')}
+          </button>
+        )}
         {children}
       </div>
       {isMusic ? (

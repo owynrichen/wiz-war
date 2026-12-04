@@ -232,3 +232,53 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Tutorial voice (wiz-war-nzy.11): guide, speech bubble, waveform and spectrum, credits, stacked, preview first */
+.library-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.library-voice-stage {
+  height: 280px;
+}
+.library-voice-bubble {
+  position: relative;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--ui-gold);
+  border-radius: 0.8rem;
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  line-height: 1.5;
+}
+.library-voice-bubble::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.5rem;
+  inset-inline-start: 2rem;
+  border: 0.5rem solid transparent;
+  border-block-start: 0;
+  border-block-end-color: var(--ui-gold);
+}
+.library-voice-bubble .on {
+  background: var(--ui-gold-light);
+  border-radius: 0.2rem;
+}
+.library-voice-caption {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: start;
+}
+.library-voice-credits {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+.library-voice-credits dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

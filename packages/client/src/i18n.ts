@@ -102,6 +102,11 @@ export function format(msg: string, params: Record<string, unknown> = {}, tag = 
   return formatMessage(msg, params, isPseudo(tag) ? 'en' : tag, formatNumber);
 }
 
+/** Adds English messages loaded with a lazy chunk (the Library's tutorial captions), so t() finds them. */
+export function registerMessages(messages: Messages): void {
+  for (const [k, v] of Object.entries(messages)) if (!k.startsWith('_') && !(k in ENGLISH_UI)) ENGLISH_UI[k] = v;
+}
+
 let missingKey: ((key: string) => void) | null = null;
 /** Called once per interface key missing from every bundle (telemetry logs it). */
 export function setMissingKeyHandler(f: ((key: string) => void) | null) {
