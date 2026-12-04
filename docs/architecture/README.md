@@ -13,7 +13,7 @@ check them.
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-02 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-02 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack | 2026-12-02 |
-| [ci.md](ci.md) | CI jobs, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-03 |
+| [ci.md](ci.md) | CI jobs, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-04 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-02 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-04 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay | 2026-12-04 |

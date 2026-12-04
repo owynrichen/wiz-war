@@ -52,8 +52,11 @@ npm run build         # build the web client (needed before the browser tests)
 npm run coverage      # tests with coverage (90% project target)
 ```
 
-Quality gates before pushing: `npm run -s typecheck`, `npm run -s lint`, `npm test`, `npm run build`
+Quality gates before pushing: `npm run format`, `npm run -s typecheck`, `npm run -s lint`, `npm run -s format:check`, `npm test`, `npm run build`
 (and `node tools/check-models.mjs` when art changed).
+
+The repo-wide Prettier commit is listed in `.git-blame-ignore-revs`; run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips it.
 
 **Browser tests** (Playwright; each starts its own server on a spare port):
 

@@ -48,6 +48,11 @@ bd close <id>         # Complete work
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
 
+## Formatting
+
+Run `npm run format` (Prettier, config in `.prettierrc` / `.prettierignore`) before committing; CI runs
+`npm run format:check` in the typecheck/lint job and fails on unformatted files.
+
 ## Parallel agents
 
 When more than one agent works at once, every agent that edits code works in its own git worktree, never in the

@@ -35,6 +35,9 @@ jobs:
       - name: Lint (errors fail; warnings are reported)
         run: npm run -s lint
 
+      - name: Formatting (Prettier)
+        run: npm run -s format:check
+
       - name: Build game client
         run: npm run build
 

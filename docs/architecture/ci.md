@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request. A newer push cancels the run it
 supersedes (`concurrency`). Checkouts use full history (the version's commit count) with `filter: blob:none` (the
@@ -25,7 +25,7 @@ flowchart LR
 | `e2e` | against one server (`AI_DELAY=100 PERSIST=0` and raised rate limits): `play.mjs` (a full game and its replay), `a11y.mjs` (axe WCAG 2.1 AA, desktop and tablet, 2D and 3D), `view.mjs`, `library.mjs`, `look.mjs`, `card-actions.mjs` (the selected card's actions at five sizes, on its own fixed-start server), `dir-cues.mjs` (direction choices as board cues in 2D and 3D, on its own `dir-scenario.json` server); `telemetry.mjs` starts its own server and fake OTLP collector ([observability.md](observability.md#browser-telemetry)) |
 | `e2e-3d` (camera, game) | software WebGL is the slowest part, so each suite gets a runner. `camera`: `camera.mjs` (follow smoothness, framing at three sizes, pan bounds, per-player views, first person, replay) on a no-win server. `game`: `play.mjs` with `VIEW=3d TURNS=3`, then `perf3d.mjs BUDGET=1` on phone and desktop ([rendering-3d.md](rendering-3d.md#measurements-and-budgets-wiz-war-8ew47)) |
 
-Lint (`npm run -s lint`) runs in the **typecheck, build, budgets** job, after typecheck: errors fail the build, warnings are reported only.
+Lint (`npm run -s lint`) runs in the **typecheck, build, budgets** job, after typecheck: errors fail the build, warnings are reported only. Right after it, `npm run -s format:check` fails the job on any file Prettier would change (`.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`).
 
 ## Local runs: `tools/e2e-all.mjs`
 
