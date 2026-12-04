@@ -32,7 +32,7 @@ import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
 import { showSelfTarget } from './selfTarget';
 import { t } from './i18n';
-import { useSetting } from './settings';
+import { getSetting, useSetting } from './settings';
 import { keyMoment, type KeyMoment } from './keyMoments';
 import { setListener, setTimeScale } from './audio';
 import { listenerSync } from './audio/spatial';
@@ -209,7 +209,9 @@ interface CameraArgs {
 /** Camera state for the 3D board: `bar` is the DOM control strip, `rig` goes inside the Canvas. */
 export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }: CameraArgs): { bar: ReactNode; rig: ReactNode; initial: Pose } {
   const [mode, setModeState] = useState<CameraMode>(() => {
-    const p = localStorage.getItem(CAMERA_KEY);
+    // the Graphics "starting view" setting, or the view used last
+    const start = getSetting('graphics.cameraView');
+    const p = start === 'last' ? localStorage.getItem(CAMERA_KEY) : start;
     return { kind: 'preset', preset: p === 'top' || p === 'follow' || p === 'first' ? p : 'angle' };
   });
   const [announce, setAnnounce] = useState('');
@@ -802,9 +804,10 @@ function CameraRig({
         becomeDrag();
       }
       if (fpLookRef.current && pointers.size === 1 && (e.buttons & 1 || e.pointerType !== 'mouse')) {
-        const k = 0.005;
+        // first-person look sensitivity and invert (Graphics settings)
+        const k = 0.005 * getSetting('graphics.lookSensitivity');
         fp.current.look -= (e.clientX - last.x) * k;
-        fp.current.pitch = clampPitch(fp.current.pitch - (e.clientY - last.y) * k);
+        fp.current.pitch = clampPitch(fp.current.pitch - (e.clientY - last.y) * k * (getSetting('graphics.invertLook') ? -1 : 1));
       }
       last = { x: e.clientX, y: e.clientY };
     };

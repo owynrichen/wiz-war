@@ -1,8 +1,26 @@
 // The settings menu (wiz-war-3e3.14.1, specs/007-ui-redesign): a dialog with a tab per area over the settings store
 // (settings.ts). Only settings the game already has get controls; the rest arrive with their tasks (3e3.14.2-.4).
 import { useId, useState, type ReactNode } from 'react';
-import { languages, lang, setLocale, t } from './i18n';
-import { AUDIO_BUSES, CARD_ARTS, FOCUS_SETTINGS, PAINT_LOOKS, QUALITIES, SETTINGS_TABS, TABLE_WOOD_SETTINGS, useSettings, type SettingKey, type SettingsTab, type SettingValue } from './settings';
+import { formatNumber, languages, lang, setLocale, t } from './i18n';
+import {
+  AUDIO_BUSES,
+  CAMERA_VIEWS,
+  CARD_ARTS,
+  DENSITIES,
+  EFFECTS_DETAIL,
+  FOCUS_SETTINGS,
+  FPS_CAPS,
+  PAINT_LOOKS,
+  PROP_DENSITIES,
+  QUALITIES,
+  RESOLUTIONS,
+  SETTINGS_TABS,
+  TABLE_WOOD_SETTINGS,
+  useSettings,
+  type SettingKey,
+  type SettingsTab,
+  type SettingValue,
+} from './settings';
 import { Button, Dialog, Tabs } from './ui';
 import './settingsMenu.css';
 
@@ -65,6 +83,23 @@ function Volume({ bus }: { bus: (typeof AUDIO_BUSES)[number] }) {
   );
 }
 
+function Range({ k, label, min, max, step, format }: { k: SettingKey; label: string; min: number; max: number; step: number; format: (v: number) => string }) {
+  const s = useSettings();
+  const id = useId();
+  const v = Number(s.get(k));
+  return (
+    <div className="settings-row settings-volume">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="range" min={min} max={max} step={step} value={v} aria-valuetext={format(v)} onChange={(e) => s.set(k, Number(e.target.value) as never)} />
+      <span className="small" aria-hidden="true">
+        {format(v)}
+      </span>
+    </div>
+  );
+}
+
+const times = (v: number) => t('settings.times', { n: formatNumber(v) });
+
 const note = (key: string) => <p className="muted small">{t(key)}</p>;
 
 function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactNode {
@@ -80,7 +115,19 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
           <Select k="graphics.paint" label={t('settings.graphics.paint')} options={PAINT_LOOKS} note={note('settings.graphics.paintNote')} />
           <Select k="graphics.table" label={t('settings.graphics.table')} options={TABLE_WOOD_SETTINGS} note={note('settings.graphics.tableNote')} />
           <Select k="graphics.cardArt" label={t('settings.graphics.cardArt')} options={CARD_ARTS} />
+          <Check k="graphics.board3d" label={t('settings.graphics.board3d')} note={note('settings.graphics.board3dNote')} />
+          <Check k="graphics.shadows" label={t('settings.graphics.shadows')} />
+          <Select k="graphics.effects" label={t('settings.graphics.effects')} options={EFFECTS_DETAIL} />
+          <Select k="graphics.particles" label={t('settings.graphics.particles')} options={DENSITIES} />
+          <Select k="graphics.tableProps" label={t('settings.graphics.tableProps')} options={PROP_DENSITIES} />
+          <Select k="graphics.fpsCap" label={t('settings.graphics.fpsCap')} options={FPS_CAPS} />
+          <Select k="graphics.resolution" label={t('settings.graphics.resolution')} options={RESOLUTIONS} />
+          <h3 className="settings-heading">{t('settings.graphics.camera')}</h3>
+          <Select k="graphics.cameraView" label={t('settings.graphics.cameraView')} options={CAMERA_VIEWS} note={note('settings.graphics.cameraViewNote')} />
           <Check k="graphics.autoReplay" label={t('camera.autoReplay')} />
+          <Check k="graphics.cameraShake" label={t('settings.graphics.cameraShake')} />
+          <Range k="graphics.lookSensitivity" label={t('settings.graphics.lookSensitivity')} min={0.25} max={3} step={0.25} format={times} />
+          <Check k="graphics.invertLook" label={t('settings.graphics.invertLook')} />
         </>
       );
     }

@@ -10,7 +10,8 @@ import { fxQuality } from './Fx3D';
 import { Label } from './Label3D';
 import { Model, ModelInstances, type Instance } from './Model3D';
 import { ARTIFACT_MODEL } from './artifactKit';
-import { artifactPlacement, dressingPlacement, parsePileTuning, PROP_SCALE } from './dressingLayout';
+import { artifactPlacement, dressingPlacement, parsePileTuning, propsBudget, PROP_SCALE } from './dressingLayout';
+import { useSetting } from './settings';
 import { t } from './i18n';
 
 // phones and tablets get the thinner table even before the frame rate sags
@@ -67,11 +68,15 @@ function Placed({ id, label, tint, pos, rot }: { id: string; label: string; tint
 const tuning = parsePileTuning(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('piles') : null);
 
 function ArtifactPiles({ view, players }: { view: GameView; players: { id: string; home: { x: number; y: number } | null }[] }) {
+  const [density] = useSetting('graphics.tableProps');
+  const budget = tuning.budget ?? propsBudget(density);
   const low = fxQuality.low || coarse;
   // laid out once per match: the players' homes don't move
   const key = `${view.config.seed}|${view.board.width}x${view.board.height}|${players.map((p) => `${p.id}@${p.home?.x},${p.home?.y}`).join()}`;
   const groups = useMemo(() => {
-    const placed = artifactPlacement(view.board, players, view.config.seed, low ? { ...tuning, budget: Math.min(24, tuning.budget ?? 24), kinds: 9 } : tuning);
+    if (budget === 0) return [];
+    const tune = { ...tuning, budget };
+    const placed = artifactPlacement(view.board, players, view.config.seed, low ? { ...tune, budget: Math.min(24, budget ?? 24), kinds: 9 } : tune);
     const by = new Map<string, Instance[]>();
     const q = new THREE.Quaternion();
     const up = new THREE.Vector3(0, 1, 0);
@@ -81,7 +86,7 @@ function ArtifactPiles({ view, players }: { view: GameView; players: { id: strin
     }
     return [...by];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, low]);
+  }, [key, low, budget]);
   return (
     <group>
       {groups.map(([node, items]) => (

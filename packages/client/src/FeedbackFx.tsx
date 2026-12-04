@@ -113,7 +113,7 @@ export const BURST_ART: Record<BurstStyle, Paint[]> = {
   smoke: [['fx-smoke-puff', 15, [0.3, 1], false, 0.75]],
 };
 /** Which bursts paint their sheets: none without the art, with reduced motion or on low quality. */
-const paints = (style: BurstStyle) => (rm || fxQuality.low ? [] : BURST_ART[style].filter(([id]) => !!fxUrl(id)));
+const paints = (style: BurstStyle) => (rm || fxQuality.low || !fxQuality.sheets ? [] : BURST_ART[style].filter(([id]) => !!fxUrl(id)));
 function PaintLayer({ at, color, style, scale }: { at: Vec; color: string; style: BurstStyle; scale: number }) {
   const list = paints(style);
   return (

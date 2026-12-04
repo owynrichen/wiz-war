@@ -89,7 +89,7 @@ export function App() {
           className={`chip ${viewMode.mode === m ? 'on' : ''}`}
           aria-pressed={viewMode.mode === m}
           disabled={m === '3d' && !viewMode.canUse3D}
-          title={m === '3d' && !viewMode.canUse3D ? t('app.no3d') : t('app.showBoard', { mode: m.toUpperCase() })}
+          title={m === '3d' && !viewMode.canUse3D ? t(viewMode.webgl ? 'app.no3dSetting' : 'app.no3d') : t('app.showBoard', { mode: m.toUpperCase() })}
           onClick={() => viewMode.setMode(m)}
         >
           {m.toUpperCase()}

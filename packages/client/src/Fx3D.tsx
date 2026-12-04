@@ -18,8 +18,14 @@ export function fxUrl(id: string): string | null {
   return path ? artUrl(path, a) : null;
 }
 
-/** Fewer particles, no camera shake and no extra lights on low-power devices (set by the 3D board). */
-export const fxQuality = { low: false };
+/**
+ * Effects detail, set by the 3D board from the quality tier and the Graphics settings (settings.ts): `low` gives fewer
+ * particles, no camera shake and no extra lights; `sheets` off drops the painted flipbook sheets; `particles` scales
+ * particle counts; `shake` off stops camera shakes and nudges.
+ */
+export const fxQuality = { low: false, sheets: true, particles: 1, shake: true };
+/** A particle count scaled by the particle density (at least `min`). */
+export const particles = (n: number, min = 1) => Math.max(min, Math.round(n * fxQuality.particles));
 /** Slow motion for reviewing effects: add ?fxslow=4 to the URL to play them four times slower. */
 export const FX_SLOW = typeof location !== 'undefined' ? Math.max(1, Number(new URLSearchParams(location.search).get('fxslow')) || 1) : 1;
 
@@ -35,7 +41,7 @@ export function moment(effect: string, what: FxMoment) {
 const shakes: { amp: number; until: number; length: number }[] = [];
 /** Shake the camera (amplitude in squares, for `seconds`); skipped with reduced motion or low power. */
 export function shake(amp: number, seconds: number) {
-  if (reducedMotion || fxQuality.low) return;
+  if (reducedMotion || fxQuality.low || !fxQuality.shake) return;
   const now = performance.now() / 1000;
   shakes.push({ amp, until: now + seconds, length: seconds });
 }

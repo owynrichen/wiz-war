@@ -29,6 +29,14 @@ const finiteOrNull = (v: unknown): number | null | undefined => (v === null ? nu
 const unitOrNull = (v: unknown): number | null | undefined => (v === null ? null : unit(v));
 const tagOrNull = (v: unknown): string | null | undefined => (v === null ? null : typeof v === 'string' && /^[a-z]{2,8}(-[A-Za-z0-9]{1,8})*$/.test(v) ? v : undefined);
 const fromText = (v: string) => (v === '' ? undefined : Number(v));
+const range = (lo: number, hi: number) => (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined);
+
+export const EFFECTS_DETAIL = ['full', 'reduced', 'minimal'] as const;
+export const DENSITIES = ['low', 'normal', 'high'] as const;
+export const PROP_DENSITIES = ['off', 'low', 'normal', 'high'] as const;
+export const FPS_CAPS = ['30', '60', 'unlimited'] as const;
+export const RESOLUTIONS = ['auto', '0.75', '1', '1.5', '2'] as const;
+export const CAMERA_VIEWS = ['last', 'angle', 'top', 'follow', 'first'] as const;
 
 interface Def<T> {
   tab: SettingsTab;
@@ -68,6 +76,24 @@ export const SETTINGS = {
     parse: (v) => ((PAINT_LOOKS as readonly string[]).includes(v) ? v : 'off'),
   }),
   'graphics.autoReplay': def({ tab: 'graphics', default: false, check: bool }),
+  /** off: no shadow maps even on high quality (applies to the next 3D board) */
+  'graphics.shadows': def({ tab: 'graphics', default: true, check: bool }),
+  /** full; reduced: no painted flipbook sheets; minimal: the low-quality effects (no flashes or shake, few particles) */
+  'graphics.effects': def({ tab: 'graphics', default: 'full' as (typeof EFFECTS_DETAIL)[number], check: oneOf(EFFECTS_DETAIL) }),
+  'graphics.particles': def({ tab: 'graphics', default: 'normal' as (typeof DENSITIES)[number], check: oneOf(DENSITIES) }),
+  /** the artifact piles round the table (their budget) */
+  'graphics.tableProps': def({ tab: 'graphics', default: 'normal' as (typeof PROP_DENSITIES)[number], check: oneOf(PROP_DENSITIES) }),
+  'graphics.fpsCap': def({ tab: 'graphics', default: 'unlimited' as (typeof FPS_CAPS)[number], check: oneOf(FPS_CAPS) }),
+  /** the device pixel ratio cap; auto: 1 on low quality, up to 1.5 otherwise */
+  'graphics.resolution': def({ tab: 'graphics', default: 'auto' as (typeof RESOLUTIONS)[number], check: oneOf(RESOLUTIONS) }),
+  /** off: the 2D board only (no WebGL) */
+  'graphics.board3d': def({ tab: 'graphics', default: true, check: bool }),
+  /** the 3D camera view a match starts in; last: the one used last */
+  'graphics.cameraView': def({ tab: 'graphics', default: 'last' as (typeof CAMERA_VIEWS)[number], check: oneOf(CAMERA_VIEWS) }),
+  'graphics.cameraShake': def({ tab: 'graphics', default: true, check: bool }),
+  /** first-person look: radians per pixel multiplier */
+  'graphics.lookSensitivity': def({ tab: 'graphics', default: 1, check: range(0.25, 3) }),
+  'graphics.invertLook': def({ tab: 'graphics', default: false, check: bool }),
   ...audioDefs,
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),
   /** null: English until chosen (or the profile's language) */

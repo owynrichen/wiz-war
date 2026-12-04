@@ -1,6 +1,6 @@
 # Player settings
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 One typed, versioned store for everything a player can change on this device (wiz-war-3e3.14.1,
 [specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md)). Code: `packages/client/src/settings.ts`, the menu in
@@ -22,7 +22,8 @@ flowchart LR
 ## The store
 
 - **Definitions**: `SETTINGS` maps each key (`graphics.quality`, `graphics.focus`, `graphics.focusStart|Width|Curve`,
-  `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `audio.<bus>` and `audio.<bus>Muted` for the buses
+  `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `graphics.shadows|effects|particles|tableProps|fpsCap|resolution|board3d`,
+  `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `audio.<bus>` and `audio.<bus>Muted` for the buses
   master, music, sfx, voice and ambience, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
@@ -59,6 +60,11 @@ accessibility, language, controls, privacy); only settings the game already uses
 | `graphics.paint` | the Look: `Board3D.tsx` and `LibraryPreview3D.tsx` mount `PaintPass.tsx` (Hybrid by default, Off on low quality, `?paint=` overrides; see [rendering-3d.md](rendering-3d.md#painterly-look-wiz-war-8ew48)). Added without a version bump: older saved settings get the default |
 | `graphics.table`, `graphics.cardArt` | `Model3D.tsx` `tableWood()`, `CardFace.tsx` drawn or scanned art |
 | `graphics.autoReplay` | `Camera3D.tsx` instant replays |
+| `graphics.shadows`, `graphics.resolution`, `graphics.fpsCap` | `Board3D.tsx` Canvas: shadow maps (always off on low quality), the `dpr` cap (auto: 1 on low, up to 1.5), and the frame-rate cap (30 or 60 runs the Canvas with `frameloop="never"` and `FrameLimiter` calls `advance`; the frame-rate watch that drops to low quality only runs uncapped) |
+| `graphics.effects`, `graphics.particles`, `graphics.cameraShake` | `Board3D.tsx` sets `Fx3D.fxQuality` each render: minimal = the low-quality effects, reduced = no painted flipbook sheets (`sheets`), `particles` scales counts (`particles()`, `SpellFx` `count()`, aura emit rates), `shake` gates `shake()` (shakes and impact nudges) |
+| `graphics.tableProps` | `TableDressing.tsx` artifact piles: `propsBudget()` in `dressingLayout.ts` (none 0, few 24, normal 90, many 144; `?piles=budget:` wins; low quality still caps at 24) |
+| `graphics.board3d` | `viewMode.ts`: off forces the 2D board and disables the 3D toggle (the saved view comes back when turned on) |
+| `graphics.cameraView`, `graphics.lookSensitivity`, `graphics.invertLook` | `Camera3D.tsx`: the view a match starts in (`last` = the saved `wizwar.camera`), the first-person drag look speed and vertical invert |
 | `audio.*` | `audio/audioSettings.ts` → `mixer.ts` (wired in `main.tsx` with `setSettingsSource`) |
 | `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`) |
 | `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |

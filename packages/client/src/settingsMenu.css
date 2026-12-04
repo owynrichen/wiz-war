@@ -58,3 +58,8 @@
   inline-size: auto;
   accent-color: var(--ui-emerald);
 }
+.settings-heading {
+  margin: 0.5rem 0 0;
+  font-size: var(--ui-text-md);
+  color: var(--ui-ink-heading);
+}

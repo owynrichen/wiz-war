@@ -157,6 +157,11 @@ export const PILE_SPACING = 0.5;
 /** How many artifacts a table may hold. */
 export const PILE_BUDGET = 90;
 
+/** The Graphics "table props" setting as a pile budget (undefined: the default); ?piles=budget: still wins. */
+export function propsBudget(density: 'off' | 'low' | 'normal' | 'high'): number | undefined {
+  return density === 'normal' ? undefined : { off: 0, low: 24, high: Math.round(PILE_BUDGET * 1.6) }[density];
+}
+
 /** Pile tuning: the clear ring, pile spacing and budget (wiz-war-8ew.50: crowd the piles in so the table feels full). */
 export interface PileTuning {
   clear?: number;

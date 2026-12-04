@@ -1468,6 +1468,28 @@ const SETUP_TIMEOUT_MS = 5000;
 
 /** Parse the match's models in priority order; null once the essentials are in (or the wait timed out), else
  * how many of them have arrived. */
+const PARTICLE_SCALE = { low: 0.5, normal: 1, high: 1.5 } as const;
+
+/** Draws frames at most `fps` a second (the Graphics frame-rate cap): the canvas runs with frameloop="never". */
+function FrameLimiter({ fps }: { fps: number }) {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const step = 1000 / fps;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // a little slack, so a 60 Hz display capped at 60 doesn't skip every other frame
+      if (now - last < step - 2) return;
+      last = now;
+      advance(now);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [advance, fps]);
+  return null;
+}
+
 function useSettingUp(view: GameView, me: string | null): { done: number; total: number } | null {
   const [plan] = useState(() => modelPlan(view, me));
   const [ready, setReady] = useState(() => plan.essential.every((id) => loadedModels.has(modelUrl(id)!)));
@@ -1552,8 +1574,20 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   useEffect(() => {
     if (pinned) setLow(pinned === 'low');
   }, [pinned]);
-  fxQuality.low = low;
+  // the Graphics settings for effects, shadows, frame rate and resolution (settings.ts)
+  const [effects] = useSetting('graphics.effects');
+  const [particleSetting] = useSetting('graphics.particles');
+  const [shakeOn] = useSetting('graphics.cameraShake');
+  const [shadowsOn] = useSetting('graphics.shadows');
+  const [fpsCap] = useSetting('graphics.fpsCap');
+  const [resolution] = useSetting('graphics.resolution');
+  fxQuality.low = low || effects === 'minimal';
+  fxQuality.sheets = effects === 'full';
+  fxQuality.particles = PARTICLE_SCALE[particleSetting];
+  fxQuality.shake = shakeOn;
   textureCap.max = low ? 1024 : 4096;
+  const shadows = !low && shadowsOn;
+  const dpr: number | [number, number] = resolution === 'auto' ? (low ? 1 : [1, 1.5]) : Math.min(Number(resolution), typeof devicePixelRatio === 'number' ? Math.max(1, devicePixelRatio) : 1);
   const [focusSetting] = useSetting('graphics.focus');
   const [focus, setFocus] = useState(() => initialFocus(low));
   // a changed Focus setting applies now (vignette-layer only on a canvas made with alpha: see the settings menu)
@@ -1615,9 +1649,10 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
       <FocusToggle mode={focus} onChange={setFocus} />
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
         <Canvas
-          shadows={!low}
+          shadows={shadows}
           camera={{ position: cam.initial.pos, fov: 45 }}
-          dpr={low ? 1 : [1, 1.5]}
+          dpr={dpr}
+          frameloop={fpsCap === 'unlimited' ? 'always' : 'never'}
           gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
           onCreated={({ gl }) =>
             gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -1627,13 +1662,17 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           }
         >
           {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
-          {!pinned && watchFps && <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />}
+          {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
+          {/* a capped frame rate would read as a sagging one */}
+          {!pinned && watchFps && fpsCap === 'unlimited' && (
+            <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />
+          )}
           <FrameStats tier={low ? 'low' : 'high'} />
           <CameraShake />
           <FxFlash />
           <color attach="background" args={['#120d09']} />
           <fog attach="fog" args={['#120d09', 26, 48]} />
-          <Lighting cx={cx} cz={cz} shadows={!low} />
+          <Lighting cx={cx} cz={cz} shadows={shadows} />
           <ShadowCache />
           <LightBudget />
           <ShaderWarmup ready={!props.settingUp} models={warmModels} onSettled={() => setWarmed(true)} />

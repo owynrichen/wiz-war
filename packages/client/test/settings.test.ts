@@ -1,5 +1,6 @@
 // Settings store (wiz-war-3e3.14.1): defaults, the move from the old keys, URL overrides, resets and saving.
 import { describe, expect, it } from 'vitest';
+import { artifactPlacement, PILE_BUDGET, propsBudget } from '../src/dressingLayout';
 import { createSettingsStore, defaults, migrate, overridesFrom, SETTINGS_VERSION, STORAGE_KEY, type Storage } from '../src/settings';
 
 function memory(init: Record<string, string> = {}): Storage & { map: Map<string, string> } {
@@ -116,5 +117,32 @@ describe('settings store', () => {
     expect(s.get('graphics.cardArt')).toBe('scans');
     s.set('graphics.autoReplay', true);
     expect(s.get('graphics.autoReplay')).toBe(true);
+  });
+});
+
+describe('graphics settings (wiz-war-3e3.14.2)', () => {
+  it('defaults keep today’s look, and settings saved before them get the defaults', () => {
+    const d = defaults();
+    expect([d['graphics.shadows'], d['graphics.effects'], d['graphics.particles'], d['graphics.tableProps'], d['graphics.fpsCap'], d['graphics.resolution']]).toEqual([
+      true,
+      'full',
+      'normal',
+      'normal',
+      'unlimited',
+      'auto',
+    ]);
+    expect([d['graphics.board3d'], d['graphics.cameraView'], d['graphics.cameraShake'], d['graphics.lookSensitivity'], d['graphics.invertLook']]).toEqual([true, 'last', true, 1, false]);
+    const v1 = migrate({ v: 1, values: { 'graphics.table': 'inlay' } });
+    expect([v1['graphics.table'], v1['graphics.fpsCap'], v1['graphics.board3d']]).toEqual(['inlay', 'unlimited', true]);
+  });
+
+  it('checks values: unknown choices fall back, sensitivity is clamped', () => {
+    const m = migrate({ v: 1, values: { 'graphics.fpsCap': '144', 'graphics.lookSensitivity': 9, 'graphics.resolution': '1.5', 'graphics.cameraView': 'first' } });
+    expect([m['graphics.fpsCap'], m['graphics.lookSensitivity'], m['graphics.resolution'], m['graphics.cameraView']]).toEqual(['unlimited', 3, '1.5', 'first']);
+  });
+
+  it('table props set the artifact pile budget', () => {
+    expect([propsBudget('off'), propsBudget('low'), propsBudget('normal'), propsBudget('high')]).toEqual([0, 24, undefined, Math.round(PILE_BUDGET * 1.6)]);
+    expect(artifactPlacement({ width: 18, height: 18 } as never, [], 'seed', { budget: 0 })).toHaveLength(0);
   });
 });

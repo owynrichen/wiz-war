@@ -5,7 +5,7 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
-import { fxQuality, fxUrl, useFxGeometries, useSheet } from './Fx3D';
+import { fxQuality, fxUrl, particles, useFxGeometries, useSheet } from './Fx3D';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -369,7 +369,7 @@ function WallFoam({ walls, foam, x0, z0 }: { walls: Wall[]; foam: THREE.Texture;
 /** Rows of painted wave crests rolling across the water and breaking, over and over, overlapping. */
 function RollingWaves({ width, height }: { width: number; height: number }) {
   const sheet = useSheet('fx-wave', 16);
-  const n = Math.min(fxQuality.low ? 8 : 22, Math.max(6, Math.round((width * height) / 5)));
+  const n = particles(Math.min(fxQuality.low ? 8 : 22, Math.max(6, Math.round((width * height) / 5))), 2);
   const waves = useMemo(
     () => Array.from({ length: n }, (_, i) => ({ x: ((i * 7.3) % width) + 0.3, z: ((i * 3.7 + (i % 3) * 1.3) % height) + 0.3, ph: (i * 0.37) % 1, s: 0.9 + (i % 4) * 0.25 })),
     [n, width, height],

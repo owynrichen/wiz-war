@@ -148,7 +148,7 @@ function Miasma({ at, k }: { at: THREE.Vector3; k: number }) {
     if (reducedMotion) return;
     sprites.update(Math.min(d, 0.05) / FX_SLOW);
     const t = clock.elapsedTime / FX_SLOW;
-    if (t - last.current > (fxQuality.low ? 0.6 : 0.3) / k) {
+    if (t - last.current > (fxQuality.low ? 0.6 : 0.3) / k / fxQuality.particles) {
       last.current = t;
       const dir = randomDir().setY(0).normalize();
       sprites.add(smoke, {
@@ -206,7 +206,7 @@ export function SlowDeathAura({ at, k = 1 }: { at: Vec; k?: number }) {
     shadeMat.opacity = 0.35 + 0.15 * Math.sin(t * 1.3);
     shade.current?.scale.setScalar(0.85 + 0.05 * Math.sin(t * 1.3));
     // life drawn out of the wizard: red motes leave from their chest and drift up, shrinking to nothing
-    if (!reducedMotion && t - st.current.last > (fxQuality.low ? 0.18 : 0.07) / k) {
+    if (!reducedMotion && t - st.current.last > (fxQuality.low ? 0.18 : 0.07) / k / fxQuality.particles) {
       st.current.last = t;
       const off = randomDir().multiplyScalar(0.08);
       sprites.add(glow('white'), {

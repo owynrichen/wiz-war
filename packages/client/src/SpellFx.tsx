@@ -7,7 +7,7 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, reducedMotion, shake, Sprites, useFxGeometries, useSheet } from './Fx3D';
+import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, particles, reducedMotion, shake, Sprites, useFxGeometries, useSheet } from './Fx3D';
 import { Delayed } from './FeedbackFx';
 import { RUNE, schoolCell, type SpellEffect } from './spellFxData';
 import { Absorb, Backlash, lifeAbsorbReady, ShareLife, useCardBack } from './LifeAbsorbFx';
@@ -224,7 +224,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 const lerp = THREE.MathUtils.lerp;
 const add = (c: string, k = 1) => ({ color: c, transparent: true, depthWrite: false, toneMapped: false, opacity: k, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-const count = (n: number) => Math.max(2, Math.round(n * (fxQuality.low ? 0.45 : 1)));
+const count = (n: number) => Math.max(2, Math.round(n * (fxQuality.low ? 0.45 : 1) * fxQuality.particles));
 
 function useT(c: Clock, fn: (t: number) => void) {
   useFrame(({ clock }) => fn(tOf(c, clock.elapsedTime)));
@@ -569,7 +569,7 @@ function SheetPuffs({ c, sheet: id, puffs, frames }: { c: Clock; sheet: string; 
   return <primitive object={sprites.group} />;
 }
 /** Painted flipbook layers play only with their art, without reduced motion, and not on low quality. */
-const sheetOn = (id: string) => !reducedMotion && !fxQuality.low && !!fxUrl(id);
+const sheetOn = (id: string) => !reducedMotion && !fxQuality.low && fxQuality.sheets && !!fxUrl(id);
 function Sheet(props: { c: Clock; sheet: string; puffs: Puff[]; frames?: number }) {
   if (!sheetOn(props.sheet)) return null;
   return (
@@ -1265,7 +1265,7 @@ function layers(f: SpellFx, c: Clock): ReactNode {
             c={c}
             sheet="fx-wave"
             frames={16}
-            puffs={Array.from({ length: fxQuality.low ? 10 : 24 }, (_, i) => {
+            puffs={Array.from({ length: particles(fxQuality.low ? 10 : 24) }, (_, i) => {
               const ring = i % 3;
               const a = (i / 8) * Math.PI * 2 + ring * 0.4;
               const sp = 2.8 - ring * 0.5;

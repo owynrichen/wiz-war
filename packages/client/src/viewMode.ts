@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSetting } from './settings';
 
 export type ViewMode = '2d' | '3d';
 const KEY = 'wizwar.view';
@@ -22,16 +23,21 @@ function initial(): ViewMode {
   return localStorage.getItem(KEY) === '3d' ? '3d' : '2d';
 }
 
-/** The player's preferred board view, persisted per browser. Falls back to 2D without WebGL. */
+/** The player's preferred board view, persisted per browser. Falls back to 2D without WebGL, or with the 3D board
+ * turned off in Graphics settings. */
 export function useViewMode() {
-  const [canUse3D] = useState(webglAvailable);
-  const [mode, setModeState] = useState<ViewMode>(() => (canUse3D ? initial() : '2d'));
+  const [webgl] = useState(webglAvailable);
+  const [board3d] = useSetting('graphics.board3d');
+  const canUse3D = webgl && board3d;
+  const [mode, setModeState] = useState<ViewMode>(() => (webgl && board3d ? initial() : '2d'));
   const setMode = useCallback((m: ViewMode) => {
     localStorage.setItem(KEY, m);
     setModeState(m);
   }, []);
   useEffect(() => {
     if (!canUse3D && mode === '3d') setModeState('2d');
+    // turned back on: the saved preference again
+    else if (canUse3D && mode === '2d' && localStorage.getItem(KEY) === '3d') setModeState('3d');
   }, [canUse3D, mode]);
-  return { mode, setMode, canUse3D };
+  return { mode, setMode, canUse3D, webgl };
 }
