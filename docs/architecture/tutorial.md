@@ -13,7 +13,7 @@ game. It runs entirely in the browser and is never sent to or stored by the serv
 | Lesson data | `data/tutorial/basic.json`, `data/tutorial/advanced.json` |
 | Lesson text | `data/locales/en.tutorial.json` (step `title`, `say`), Why? links into `en.rules.json` |
 | Client | `TutorialGame.tsx` (the run, the guide overlay, highlights, end screen; a lazy chunk with `en.tutorial.json`), `tutorialLayout.ts` (where the guide sits), `tutorial.css`; the main menu's Tutorial sheet (`Lobby.tsx`), routes `/tutorial/basic` and `/tutorial/advanced` (`App.tsx`); `music.ts` plays the tutorial loop |
-| Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), model `assets/models/guide.glb` from `tools/blender/guide.py` |
+| Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), `guideVoice.ts` (the voice hook), `GuidePicker.tsx` (choosing your tutor); models `assets/models/guide.glb` (the Star sage, `tools/blender/guide.py`) and `guide-moon.glb` (the Moon aunt) |
 | Tests | `packages/engine/test/tutorial.test.ts` (both tutorials end to end, restart, setup, scripts, paced runs), `packages/engine/test/tutorialOffScript.test.ts` (off-script play and a seeded fuzz, see [Staying in step](#staying-in-step-with-the-player-wiz-war-3e34210)), `packages/client/test/tutorial.test.ts` (text namespace, card names, voice per locale, placement), `packages/client/e2e/tutorial.mjs` (both tutorials through the UI, the fall, timing; with `LANG_TAG` the pseudo soak), `packages/client/e2e/tutorialOffScript.mjs` (every lesson off script, with `?tutorialDebug`), the tutorial journeys in `e2e/a11y.mjs` |
 
 ## Where it runs: the client (wiz-war-3e3.4.2.3)
@@ -63,9 +63,31 @@ for no gain: the lessons are single-player and the engine is the same on both si
   snapshot).
 - **The end**: the game's own end screen is hidden (`Game tutorial`); the last step shows the guide cheering and its
   choices (Advanced tutorial, Play a match, Read the rules) and Back to the menu.
-- **Voice**: `voiceLine(lang(), sayKey, caption)`: a voiced line only when the current locale has one whose caption
-  hash matches the bubble's text; then `speak(files)` on the voice bus (music ducks) and `visemeAt` drives the mouth.
+- **Voice**: `useGuideVoice` (`guideVoice.ts`) → `voiceLine(lang(), sayKey, caption, guide)`: a voiced line only when the
+  current locale has one for the chosen guide whose caption hash matches the bubble's text; then `speak(files)` on the voice bus (music ducks) and `visemeAt` drives the mouth.
   Otherwise no audio (never another language's), the caption and the talk clip for about reading time.
+
+## Choosing your tutor (wiz-war-3e3.4.2.9.3)
+
+Two guides teach the tutorials: the **Star sage** (`guide`, the default) and the **Moon aunt** (`guide-moon`), each a
+model (`guide.glb`, `guide-moon.glb`) and a voice set (`voice-lines.json` `lines.<locale>.guide` and
+`.guide-moon`, the same text keys).
+
+- **The choice** is the setting `gameplay.guide` ([settings.md](settings.md)): saved on this device, in Settings ›
+  Gameplay, and `?guide=guide-moon` for one page.
+- **The picker** (`GuidePicker.tsx`, lazy, on the main menu's Tutorial sheet above the two tutorials): a radio group
+  (`fieldset` with the legend "Your guide") of the two portraits (`GuideWizard model=…`), each with a short
+  description and **Hear hello**, which plays the basic welcome line in that guide's voice with lip sync (Stop
+  stops it; the caption shows under the portrait, with "captions only" where the language isn't voiced).
+- **The run**: `GuideOverlay` passes the chosen id to `GuideWizard model` and to `useGuideVoice`, so the model and
+  the lines are that guide's. A line missing for that guide (or language, or with a stale caption) shows as captions
+  only. `.guide` carries `data-guide` (and `data-voiced`), `.guide-wizard` `data-model`.
+- **Muted sound** (automation, the voice bus off): the mouth still moves to a voiced line's lip sync on the wall
+  clock.
+- **Tests**: `settings.test.ts` (default, migration, saved, `?guide=`); `e2e/tutorial.mjs` `guides()`: the picker
+  shows both, the Moon aunt's hello moves her mouth through her lip sync, the basic tutorial's first lessons with her
+  (her model and lines), then the Star sage chosen in Settings › Gameplay (his model and lines, none of hers).
+  Screenshots: `review/tutorial/guide-choice/` on the share.
 
 ## Scenario
 

@@ -115,7 +115,7 @@ export default function GuideWizard({
   const url = modelUrl(model);
   if (!url) return null;
   return (
-    <div className={`guide-wizard ${className ?? ''}`} aria-hidden="true">
+    <div className={`guide-wizard ${className ?? ''}`} data-model={model} aria-hidden="true">
       <Canvas camera={CAMERA} dpr={DPR} gl={GL} onCreated={aim}>
         <ambientLight intensity={0.9} />
         <hemisphereLight args={['#fff3dd', '#3a2d22', 0.8]} />

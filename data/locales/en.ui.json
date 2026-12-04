@@ -660,5 +660,16 @@
   "settings.audio.tutorialVoice": "The tutorial guide speaks",
   "settings.audio.captions": "Voice captions",
   "settings.option.audio.captions.always": "Always shown",
-  "settings.option.audio.captions.unvoiced": "Only when a line isn’t voiced"
+  "settings.option.audio.captions.unvoiced": "Only when a line isn’t voiced",
+  "settings.gameplay.guide": "Tutorial guide",
+  "settings.gameplay.guideNote": "Who teaches the tutorials, with their own voice. Lines not yet voiced show as captions.",
+  "settings.option.gameplay.guide.guide": "The Star sage",
+  "settings.option.gameplay.guide.guide-moon": "The Moon aunt",
+  "lobby.tutorial.guide.legend": "Your guide",
+  "lobby.tutorial.guide.desc.guide": "A wise old wizard in a starry robe, with his owl.",
+  "lobby.tutorial.guide.desc.guide-moon": "A kindly, twinkle-eyed witch, with her cat.",
+  "lobby.tutorial.guide.hello": "Hear hello",
+  "lobby.tutorial.guide.helloLabel": "Hear {name} say hello",
+  "lobby.tutorial.guide.stop": "Stop",
+  "lobby.tutorial.guide.captionsOnly": "Not voiced in this language yet: captions only."
 }

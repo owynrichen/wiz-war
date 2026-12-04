@@ -305,6 +305,77 @@ async function skipAndMotion() {
   await ctx.close();
 }
 
+/**
+ * Choosing your tutor (wiz-war-3e3.4.2.9.3): the picker on the Tutorial sheet (both portraits, a hello with lip sync
+ * in that guide's voice), then a lesson with each guide: the Moon aunt chosen in the picker, the Star sage chosen
+ * back in Settings > Gameplay. Each loads its own model and voice lines; the choice is remembered on this device.
+ */
+async function guides() {
+  const page = await open('/?view=2d');
+  const requests = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  const fetched = (re) => requests.some((u) => re.test(u));
+  await page.locator('.menu-buttons .ui-btn').nth(1).click();
+  const picker = page.locator('.guide-picker');
+  await picker.waitFor({ timeout: 20000 });
+  if ((await picker.locator('.guide-option').count()) !== 2) throw new Error('the picker does not show both guides');
+  if ((await picker.getAttribute('data-guide')) !== 'guide') throw new Error('the Star sage is not the default guide');
+  await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait canvas').waitFor({ timeout: 20000 });
+  await shot(page, 'guides-01-picker');
+  // hello from the Moon aunt: her voice's lip sync, and the mouth moves
+  await page.locator('.guide-option[data-guide="guide-moon"] .guide-hello').click();
+  const say = page.locator('.guide-option[data-guide="guide-moon"] .guide-option-say');
+  await say.waitFor({ timeout: 5000 });
+  if (!lang && (await say.getAttribute('data-voiced')) === null) throw new Error('the Moon aunt has no hello in English');
+  const shapes = new Set();
+  for (let i = 0; i < 30 && shapes.size < 3; i++) {
+    shapes.add(await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait').getAttribute('data-viseme'));
+    await page.waitForTimeout(150);
+  }
+  if (!lang) {
+    if (shapes.size < 3) throw new Error(`the Moon aunt's mouth did not move: ${[...shapes]}`);
+    if (!fetched(/voice\/en\/guide-moon\/tutorial\.basic\.welcome\.say-.*\.lipsync\.json$/)) throw new Error('her lip sync was not loaded');
+  }
+  await shot(page, 'guides-02-hello');
+  await page.locator('.guide-option[data-guide="guide-moon"] .guide-hello').click();
+  // choose her (the radio) and start: her model and her lines
+  await page.locator('.guide-option[data-guide="guide-moon"] input[type="radio"]').check();
+  await page.locator('[data-tutorial-id="basic"] .ui-btn').click();
+  await page.locator('.guide[data-step="welcome"][data-guide="guide-moon"]').waitFor({ timeout: STEP_MS });
+  await page.waitForTimeout(1500);
+  await page.locator('.guide .guide-wizard[data-model="guide-moon"] canvas').waitFor({ timeout: 20000 });
+  if (!lang && (await page.locator('.guide').getAttribute('data-recorded')) === null) throw new Error('the welcome is not voiced by the Moon aunt');
+  if (!lang && !fetched(/voice\/en\/guide-moon\/tutorial\.basic\.welcome\.say/)) throw new Error('the welcome did not use her lines');
+  await shot(page, 'guides-03-moon-welcome');
+  await next(page);
+  await lesson(page, 'move', Date.now());
+  await walk(page, ['E', 'S', 'E']);
+  await lesson(page, 'endPhase', Date.now());
+  // back to the Star sage in Settings > Gameplay; remembered after a reload
+  await page.locator('.guide-leave').click();
+  await page.locator('.guide-leave-confirm').click();
+  await page.locator('main.lobby').waitFor({ timeout: 15000 });
+  await page.keyboard.press('o');
+  await page.locator('dialog[open] [role="tab"]').nth(2).click();
+  const select = page.locator('dialog[open] select').first();
+  if ((await select.inputValue()) !== 'guide-moon') throw new Error('Settings does not show the Moon aunt chosen');
+  await shot(page, 'guides-04-settings');
+  await select.selectOption('guide');
+  await page.keyboard.press('Escape');
+  requests.length = 0;
+  await page.goto(`${base}/tutorial/basic?view=2d${q}`);
+  await page.locator('.guide[data-step="welcome"][data-guide="guide"]').waitFor({ timeout: STEP_MS });
+  await page.waitForTimeout(1500);
+  await page.locator('.guide .guide-wizard[data-model="guide"] canvas').waitFor({ timeout: 20000 });
+  if (fetched(/guide-moon/)) throw new Error(`the Moon aunt's files were loaded for the Star sage: ${requests.filter((u) => /guide-moon/.test(u))}`);
+  if (!lang && !fetched(/voice\/en\/guide\/tutorial\.basic\.welcome\.say/)) throw new Error("the welcome did not use the Star sage's lines");
+  await next(page);
+  await lesson(page, 'move', Date.now());
+  await walk(page, ['E', 'S', 'E']);
+  await lesson(page, 'endPhase', Date.now());
+  await page.close();
+}
+
 const check = async (what, fn) => {
   try {
     await fn();
@@ -315,6 +386,7 @@ const check = async (what, fn) => {
 if (which !== 'advanced') await check('basic', basic);
 if (which !== 'basic') await check('advanced', advanced);
 if (which === 'both') await check('skip and reduced motion', skipAndMotion);
+if (which === 'both') await check('choosing your guide', guides);
 await browser.close();
 const slow = timings.filter((x) => x.ms > STEP_MS * 0.8);
 if (slow.length) errors.push(`steps near the deadline: ${JSON.stringify(slow)}`);

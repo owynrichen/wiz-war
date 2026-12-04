@@ -21,16 +21,15 @@ import {
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Game } from './Game';
-import { guideClip, pointClip, type GuideClip, type Viseme } from './guide';
-import { registerMessages, cardName, lang, msgText, t } from './i18n';
-import { speak } from './audio';
+import { guideClip, pointClip, type GuideClip } from './guide';
+import { registerMessages, cardName, msgText, t } from './i18n';
 import { useSetting } from './settings';
 import { warn } from './telemetry';
 import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
-import { talkSeconds } from './tutorialVoice';
-import { loadVisemes, visemeAt, voiceLine } from './audio/voiceLines';
+import { useGuideVoice } from './guideVoice';
+import { useSetting } from './settings';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import './tutorial.css';
 
@@ -279,54 +278,6 @@ function Highlights({ boxes }: { boxes: Box[] }) {
 }
 
 /**
- * Speaks a line when the current locale has a voice for it whose caption matches the text shown (audio/voiceLines.ts);
- * returns the mouth shape and whether the guide is talking. Otherwise no audio (never another language's): the
- * captions (the bubble) and the talk clip only.
- */
-function useVoice(key: string | null, shown: string, cue: number): { viseme: Viseme; talking: boolean; voiced: boolean } {
-  const [viseme, setViseme] = useState<Viseme>('rest');
-  const [talking, setTalking] = useState(false);
-  const [voiced, setVoiced] = useState(false);
-  // the Audio setting "tutorial voice": off leaves the captions and the talk clip
-  const [voiceOn] = useSetting('audio.tutorialVoice');
-  useEffect(() => {
-    setVoiced(false);
-    if (!key) return;
-    let alive = true;
-    let stop: (() => void) | null = null;
-    let raf = 0;
-    setTalking(true);
-    // without a voice line: the talk clip for about as long as the bubble takes to read
-    let fallback: ReturnType<typeof setTimeout> | null = setTimeout(() => alive && setTalking(false), talkSeconds(shown) * 1000);
-    const entry = voiceOn ? voiceLine(lang(), key, shown) : null;
-    if (entry)
-      void (async () => {
-        const [keys, line] = await Promise.all([loadVisemes(entry), speak(entry.files)]);
-        if (!line || !alive) return line?.stop();
-        if (fallback) clearTimeout(fallback);
-        fallback = null;
-        stop = () => line.stop();
-        setVoiced(true);
-        const tickMouth = () => {
-          const tm = line.time();
-          setViseme(visemeAt(keys, tm));
-          if (tm === null || tm >= line.duration) setTalking(false);
-          else raf = requestAnimationFrame(tickMouth);
-        };
-        raf = requestAnimationFrame(tickMouth);
-      })();
-    return () => {
-      alive = false;
-      if (fallback) clearTimeout(fallback);
-      cancelAnimationFrame(raf);
-      stop?.();
-      setViseme('rest');
-    };
-  }, [key, shown, cue, voiceOn]);
-  return { viseme, talking, voiced };
-}
-
-/**
  * Where the game's reserved .tutorial-slot is (its corner follows the stage layout and the reading direction). The
  * guide is drawn there but outside the game's layers, so it stays above the respond prompt and the end screen.
  */
@@ -398,7 +349,8 @@ export function GuideOverlay({
   const total = run.tutorial.steps.length;
   const title = run.fallen ? t('tutorial.fallen') : t(step.title);
   const lineCue = run.restarts;
-  const { viseme, talking, voiced } = useVoice(sayKey, said, lineCue);
+  const [guide] = useSetting('gameplay.guide');
+  const { viseme, talking, voiced, recorded } = useGuideVoice(sayKey, said, lineCue, guide);
   // the Audio setting "voice captions": only when not voiced hides the words of a line being spoken
   const [captions] = useSetting('audio.captions');
   const captionHidden = captions === 'unvoiced' && voiced;
@@ -466,11 +418,11 @@ export function GuideOverlay({
 
   if (ending)
     return (
-      <div className="guide-end overlay" data-reduced-motion={reduced ? '' : undefined}>
+      <div className="guide-end overlay" data-guide={guide} data-reduced-motion={reduced ? '' : undefined}>
         <Panel clasp className="panel guide-end-panel" role="dialog" aria-modal="true" aria-labelledby="guide-end-title">
           <div className="guide-end-portrait">
             <Suspense fallback={null}>
-              <GuideWizard clip={reduced ? 'idle' : 'cheer'} viseme={viseme} />
+              <GuideWizard model={guide} clip={reduced ? 'idle' : 'cheer'} viseme={viseme} />
             </Suspense>
           </div>
           <h2 id="guide-end-title">{title}</h2>
@@ -502,12 +454,15 @@ export function GuideOverlay({
         data-folded={folded ? '' : undefined}
         data-reduced-motion={reduced ? '' : undefined}
         data-step={step.id}
+        data-guide={guide}
+        data-voiced={voiced ? '' : undefined}
+        data-recorded={recorded ? '' : undefined}
         data-fallen={run.fallen ? '' : undefined}
         data-missed={run.missed ? '' : undefined}
       >
         <div className="guide-portrait" ref={slotRef}>
           <Suspense fallback={null}>
-            <GuideWizard clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
+            <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
           </Suspense>
         </div>
         <section className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title">

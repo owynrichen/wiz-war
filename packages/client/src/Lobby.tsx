@@ -21,6 +21,7 @@ export interface MenuNav {
 type Section = 'play' | 'join' | 'wizard' | 'replays' | 'tutorial';
 
 const LookPicker = lazy(() => import('./LookPicker'));
+const GuidePicker = lazy(() => import('./GuidePicker'));
 const TUTORIAL_KEY = 'wizwar.tutorial.done';
 const finishedTutorials = (): string[] => {
   try {
@@ -230,6 +231,9 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
           <section className="panel tutorial-menu">
             <h2>{t('lobby.tutorial.menu.title')}</h2>
             <p className="muted small">{t('lobby.tutorial.menu.intro')}</p>
+            <Suspense fallback={null}>
+              <GuidePicker />
+            </Suspense>
             {(['basic', 'advanced'] as const).map((id) => {
               const done = finishedTutorials().includes(id);
               return (

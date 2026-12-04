@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 
 export const STORAGE_KEY = 'wizwar.settings';
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 export type SettingsTab = 'graphics' | 'audio' | 'gameplay' | 'accessibility' | 'language' | 'controls' | 'privacy';
 export const SETTINGS_TABS: SettingsTab[] = ['graphics', 'audio', 'gameplay', 'accessibility', 'language', 'controls', 'privacy'];
@@ -16,6 +16,9 @@ export const TABLE_WOOD_SETTINGS = ['oak', 'walnut', 'inlay'] as const;
 export const CARD_ARTS = ['drawn', 'scans'] as const;
 /** painterly looks (wiz-war-8ew.48): a post-process over the 3D scene; low quality always draws Off */
 export const PAINT_LOOKS = ['off', 'kuwahara', 'paper', 'toon', 'watercolour', 'hybrid'] as const;
+/** the tutorial guides (wiz-war-3e3.4.2.9.3): the Star sage and the Moon aunt; each is a model and a voice set */
+export const GUIDES = ['guide', 'guide-moon'] as const;
+export type GuideId = (typeof GUIDES)[number];
 export const AUDIO_BUSES = ['master', 'music', 'sfx', 'voice', 'ambience'] as const;
 export type AudioBus = (typeof AUDIO_BUSES)[number];
 
@@ -104,6 +107,8 @@ export const SETTINGS = {
   'audio.tutorialVoice': def({ tab: 'audio', default: true, check: bool }),
   /** voice captions: always, or only when a line isn't voiced */
   'audio.captions': def({ tab: 'audio', default: 'always' as (typeof CAPTION_MODES)[number], check: oneOf(CAPTION_MODES) }),
+  /** who teaches the tutorials; ?guide= picks one for this page */
+  'gameplay.guide': def({ tab: 'gameplay', default: 'guide' as GuideId, check: oneOf(GUIDES), param: 'guide' }),
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),
   /** null: English until chosen (or the profile's language) */
   'language.locale': def<string | null>({ tab: 'language', default: null, check: tagOrNull, param: 'lang' }),
@@ -170,8 +175,12 @@ export function migrate(raw: unknown, s?: Storage): Settings {
   let values: Record<string, unknown>;
   const saved = raw as { v?: number; values?: Record<string, unknown> } | null;
   if (!saved || typeof saved !== 'object' || typeof saved.v !== 'number') values = s ? fromLegacy(s) : {};
-  else values = saved.values ?? {};
-  // future versions: if (v < 2) { ...rename or reshape values... }
+  else values = { ...(saved.values ?? {}) };
+  const v = typeof saved?.v === 'number' ? saved.v : 0;
+  // version 2 (wiz-war-3e3.4.2.9.3) adds the tutorial guide: everyone who had settings before keeps the Star sage
+  // who taught them
+  if (v < 2) values['gameplay.guide'] ??= 'guide';
+  // future versions: if (v < 3) { ...rename or reshape values... }
   const out = defaults() as Record<SettingKey, unknown>;
   for (const k of KEYS) {
     const v = SETTINGS[k].check(values[k]);

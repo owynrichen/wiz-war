@@ -44,6 +44,21 @@ describe('settings store', () => {
     expect(JSON.parse(old.map.get(STORAGE_KEY)!).values['graphics.paint']).toBe('paper');
   });
 
+  it('tutorial guide (wiz-war-3e3.4.2.9.3): the Star sage by default and after migrating version 1; saved per device; ?guide= for the page', () => {
+    expect(createSettingsStore(memory()).get('gameplay.guide')).toBe('guide');
+    const old = memory({ [STORAGE_KEY]: JSON.stringify({ v: 1, values: { 'graphics.table': 'walnut' } }) });
+    const s = createSettingsStore(old);
+    expect(s.get('gameplay.guide')).toBe('guide');
+    // written back as version 2 at once
+    expect(JSON.parse(old.map.get(STORAGE_KEY)!)).toMatchObject({ v: 2, values: { 'gameplay.guide': 'guide', 'graphics.table': 'walnut' } });
+    s.set('gameplay.guide', 'guide-moon');
+    expect(createSettingsStore(old).get('gameplay.guide')).toBe('guide-moon');
+    expect(migrate({ v: 2, values: { 'gameplay.guide': 'nobody' } })['gameplay.guide']).toBe('guide');
+    const page = createSettingsStore(old, '?guide=guide');
+    expect(page.get('gameplay.guide')).toBe('guide');
+    expect(page.saved('gameplay.guide')).toBe('guide-moon');
+  });
+
   it('moves the old keys in once and removes them', () => {
     const st = memory({
       'wizwar.table': 'walnut',

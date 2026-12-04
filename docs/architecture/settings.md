@@ -23,7 +23,7 @@ flowchart LR
 
 - **Definitions**: `SETTINGS` maps each key (`graphics.quality`, `graphics.focus`, `graphics.focusStart|Width|Curve`,
   `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `graphics.shadows|effects|particles|tableProps|fpsCap|resolution|board3d`,
-  `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `audio.<bus>` and `audio.<bus>Muted` for the buses
+  `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `gameplay.guide`, `audio.<bus>` and `audio.<bus>Muted` for the buses
   master, music, sfx, voice and ambience, `audio.muteHidden|ambienceOn|tutorialVoice|captions`, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
@@ -31,8 +31,9 @@ flowchart LR
   values that fail their check fall back to the default, so a corrupt or older file never breaks the app. Storage
   that throws (private mode, blocked) leaves settings for this page only.
 - **Migrations** (`migrate`): version 0 (no saved settings) reads the old scattered keys listed in `LEGACY`, maps
-  them in and removes them, plus the Library's old `wizwar.fxVariant.*` picks. The migrated form is written back
-  straight away so the old keys are read once. Future versions add `if (v < n)` steps there and bump
+  them in and removes them, plus the Library's old `wizwar.fxVariant.*` picks. Version 2 (wiz-war-3e3.4.2.9.3) adds
+  `gameplay.guide`: settings saved before it keep the Star sage. The migrated form is written back straight away
+  (as the current version) so the old keys are read once. Future versions add `if (v < n)` steps there and bump
   `SETTINGS_VERSION`.
 - **URL overrides** (`overridesFrom`): a bad value is ignored. `get` returns the override, `saved` the stored
   value, `overridden(k)` lets the menu say "set by the page address", and `set` drops the override. `atLoad` gives
@@ -48,7 +49,8 @@ panel open state (`wizwar.ui.panel.*`, `ui/FloatingPanel.tsx`), and the token an
 `SettingsButton` (main menu and the game's Menu panel) opens the menu with a click or the O key and lazily loads
 `SettingsMenu` on first open (so it costs nothing on the first screen, see [overview.md](overview.md#bundles-and-lazy-chunks)).
 The menu is a `ui/Dialog` with `ui/Tabs`, one tab per `SETTINGS_TABS` entry (graphics, audio, gameplay,
-accessibility, language, controls, privacy); only settings the game already uses have controls. Each tab has
+accessibility, language, controls, privacy); only settings the game already uses have controls. Gameplay has the
+tutorial guide (the Star sage or the Moon aunt). Each tab has
 "Reset tab" and there is "Reset all". All labels are `t('settings.*')` keys.
 
 ## Consumers
@@ -67,9 +69,10 @@ accessibility, language, controls, privacy); only settings the game already uses
 | `graphics.cameraView`, `graphics.lookSensitivity`, `graphics.invertLook` | `Camera3D.tsx`: the view a match starts in (`last` = the saved `wizwar.camera`), the first-person drag look speed and vertical invert |
 | `audio.<bus>`, `audio.<bus>Muted` | `audio/audioSettings.ts` → `mixer.ts` (wired in `main.tsx` with `setSettingsSource`); each bus row in the menu has a test-sound button (`play` on that bus once `audioReady`) |
 | `audio.muteHidden`, `audio.ambienceOn` | `audio/index.ts` via `audioFlag()`: a hidden tab suspends the engine only when on; ambience off never starts (or stops) the beds, on starts the wanted ones again |
-| `audio.tutorialVoice`, `audio.captions` | `TutorialGame.tsx` `useVoice`: off plays no guide line; `unvoiced` hides the bubble's words while a line is actually voiced (the live region still announces it) |
+| `audio.tutorialVoice`, `audio.captions` | `guideVoice.ts` `useGuideVoice` (the tutorial and the guide picker): off plays no guide line; `unvoiced` hides the bubble's words while a line is actually voiced (the live region still announces it) |
+| `gameplay.guide` | `TutorialGame.tsx` (the guide's model and voice set), `GuidePicker.tsx` on the Tutorial sheet (`?guide=` overrides it for the page; see [tutorial.md](tutorial.md#choosing-your-tutor-wiz-war-3e34293)) |
 | `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`) |
 | `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |
 | `privacy.telemetry`, `privacy.telemetrySample` | `telemetry.ts`, `telemetryCore.ts` (see [observability.md](observability.md#opt-out-and-settings)) |
 
-Tests: `packages/client/test/settings.test.ts` (defaults, checks, legacy migration, URL overrides, reset, blocked storage).
+Tests: `packages/client/test/settings.test.ts` (defaults, checks, legacy migration, version 1 to 2, URL overrides, reset, blocked storage).

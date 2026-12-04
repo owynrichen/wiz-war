@@ -11,6 +11,7 @@ import {
   DENSITIES,
   EFFECTS_DETAIL,
   FOCUS_SETTINGS,
+  GUIDES,
   FPS_CAPS,
   PAINT_LOOKS,
   PROP_DENSITIES,
@@ -154,6 +155,8 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
           <Select k="audio.captions" label={t('settings.audio.captions')} options={CAPTION_MODES} />
         </>
       );
+    case 'gameplay':
+      return <Select k="gameplay.guide" label={t('settings.gameplay.guide')} options={GUIDES} note={note('settings.gameplay.guideNote')} />;
     case 'accessibility':
       return <Check k="accessibility.reduceMotion" label={t('settings.accessibility.reduceMotion')} />;
     case 'language':
