@@ -124,7 +124,8 @@ telemetry ones (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER`, `PROMETHEU
   styles, fonts, the bundled UI kit) and art tagged `?v=<rev>` from the art manifest. `index.html`, `version.json` and
   untagged `/assets/` files are `no-cache` with an `ETag`, so a deploy shows at once
   ([asset-pipeline.md](asset-pipeline.md#cache-busting)). There is no service worker.
-- **Docker**: a two-stage `Dockerfile`; `assets/` is copied in an early layer so it stays cached; the version is
+- **Docker**: a two-stage `Dockerfile`; the build stage copies only `assets/ui` and `assets/cards/icons` (bundled by
+  the client build); the runtime stage copies all of `assets/` in an early layer so it stays cached; the version is
   set last.
 - **CI** (`.github/workflows/ci.yml`): typecheck, build and budgets; unit tests in two shards with a coverage
   gate; a Docker build and smoke test; 2D e2e (including telemetry) and two 3D e2e runners. Details in

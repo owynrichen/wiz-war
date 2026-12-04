@@ -14,6 +14,9 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY scripts scripts
 COPY data data
 COPY packages packages
+# the art the client build bundles as content-hashed files (the UI kit from CSS, the card icons)
+COPY assets/ui assets/ui
+COPY assets/cards/icons assets/cards/icons
 ARG APP_VERSION=0.0.0+docker
 ENV APP_VERSION=${APP_VERSION}
 RUN npm run build \
