@@ -4,7 +4,7 @@
 // Usage: node tools/readme-shots.mjs [name ...]   (names: menu, game3d, board2d, tutorial, library-card,
 //        library-model, library-voice, rules, phone)
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, statSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, statSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -35,9 +35,12 @@ for (let i = 0; ; i++) {
 
 const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const sizes = {};
+let shotOverride = null;
 async function save(page, name, quality = 72) {
   const png = `${tmp}/${name}.png`;
-  await page.screenshot({ path: png });
+  if (shotOverride) writeFileSync(png, shotOverride);
+  else await page.screenshot({ path: png });
+  shotOverride = null;
   const webp = `${out}/${name}.webp`;
   // every viewport here is at most 1600 px wide in device pixels, so no resizing
   execFileSync('cwebp', ['-quiet', '-q', String(quality), '-m', '6', png, '-o', webp]);
@@ -58,6 +61,21 @@ async function startMatch(page) {
   await page.getByRole('button', { name: 'End Move & Cast' }).waitFor({ timeout: 60000 });
 }
 
+/** Every image on the page loaded and decoded, and the fonts ready. */
+async function waitImages(page) {
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]));
+  // list tiles draw progressively: wait until two screenshots a second apart match
+  let prev = null;
+  for (let i = 0; i < 20; i++) {
+    const png = await page.screenshot();
+    if (prev && png.equals(prev)) break;
+    prev = png;
+    await page.waitForTimeout(1000);
+  }
+}
+
 const SHOTS = {
   async menu() {
     const page = await open('/');
@@ -66,34 +84,46 @@ const SHOTS = {
     await save(page, 'menu');
   },
   async game3d() {
-    const page = await open('/?view=3d&debug3d', { settings: { 'graphics.cameraView': 'angle' } });
+    // ?fxslow=8 stretches the effect so the shot lands inside it; ?debug3d records effect moments in window.__wizwarFx
+    const page = await open('/?view=3d&debug3d&fxslow=8', { settings: { 'graphics.cameraView': 'angle' } });
     await startMatch(page);
     await page.waitForTimeout(6000);
-    // cast Zot at the opponent (the fixed start puts them in sight) and catch its effect
-    await page
-      .locator('.view3d .hand-row .card.usable')
-      .first()
-      .evaluate((e) => e.click());
-    await page.locator('.card-inspect .card-target').evaluate((e) => e.click());
-    await page.waitForTimeout(1500);
-    const foe = await page.evaluate(() => {
-      const { camera, cam } = window.__wizwar3d;
-      const id = window.__wizwar3dBoard.highlights.find((h) => h.startsWith('wz:'));
-      const w = id && cam.wizard(id.slice(3));
-      if (!w) return null;
-      camera.updateMatrixWorld();
-      const c = document.querySelector('.board3d canvas').getBoundingClientRect();
-      const v = new camera.position.constructor(w[0], 0.35, w[2]).project(camera);
-      return { x: c.left + ((v.x + 1) / 2) * c.width, y: c.top + ((1 - v.y) / 2) * c.height };
-    });
-    if (foe) {
-      await page.mouse.click(foe.x, foe.y);
+    // Follow: close on our wizard, where the bolt leaves and the opponent it hits is in sight
+    await page.keyboard.press('3');
+    await page.waitForTimeout(2500);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      // Zot! from the fixed start: pick it, then its damage option on the opponent from the targeted list
       await page
-        .locator('.menu[role="menu"] button')
+        .locator('.view3d .hand-row .card.usable')
         .first()
-        .click({ timeout: 3000 })
-        .catch(() => {});
-      await page.waitForTimeout(900);
+        .evaluate((e) => e.click());
+      await page.locator('.card-inspect .card-target').evaluate((e) => e.click());
+      await page.locator('.options details summary').evaluate((e) => e.click());
+      const damage = page
+        .locator('.options details .menu-item')
+        .filter({ hasText: /damage/i })
+        .filter({ hasNotText: /yourself|Wizard\b/ });
+      await page.evaluate(() => (window.__wizwarFx = []));
+      await damage.first().evaluate((e) => e.click());
+      const hit = await page
+        .waitForFunction(() => (window.__wizwarFx ?? []).some((m) => m.what === 'start'), null, { timeout: 20000 })
+        .then(
+          () => true,
+          () => false,
+        );
+      if (hit) {
+        // the slowed bolt's impact, and a few frames just after it: the busiest (largest) frame is the shot
+        await page.waitForFunction(() => window.__wizwarFx.some((m) => m.what === 'impact'), null, { timeout: 30000 });
+        let best = null;
+        for (let i = 0; i < 4; i++) {
+          const png = await page.screenshot();
+          if (!best || png.length > best.length) best = png;
+        }
+        shotOverride = best;
+        break;
+      }
+      await page.keyboard.press('Escape');
+      if (attempt === 2) throw new Error('no spell effect reached its impact');
     }
     await save(page, 'game-3d');
   },
@@ -115,20 +145,21 @@ const SHOTS = {
   },
   async libraryCard() {
     const page = await open('/library/cards/elemental-fireball');
-    await page.waitForTimeout(3000);
+    await waitImages(page);
     await save(page, 'library-card');
   },
   async libraryModel() {
     const page = await open('/library/wizards');
     await page.waitForTimeout(1000);
-    await page.locator('.library-list button, .library-list a').filter({ hasText: 'Werewolf' }).first().click();
+    await page.locator('.library-list button, .library-list a').filter({ hasText: 'Golem' }).first().click();
     await page.waitForTimeout(12000);
-    const box = await page.locator('.library-detail canvas, canvas').first().boundingBox();
-    if (box) {
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -200);
-      await page.waitForTimeout(2000);
-    }
+    const canvas = page.locator('.library-detail canvas, canvas').first();
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -200);
+    // the cast clip, caught mid-pose
+    await page.getByRole('button', { name: 'cast', exact: true }).click();
+    await page.waitForTimeout(900);
     await save(page, 'library-model');
   },
   async libraryVoice() {
@@ -145,7 +176,7 @@ const SHOTS = {
   },
   async phone() {
     const page = await open('/library/cards/elemental-fireball', { w: 390, h: 844, scale: 2, mobile: true });
-    await page.waitForTimeout(3000);
+    await waitImages(page);
     await save(page, 'phone-library', 65);
   },
 };

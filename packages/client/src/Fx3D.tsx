@@ -32,8 +32,11 @@ export const FX_SLOW = typeof location !== 'undefined' ? Math.max(1, Number(new 
 type FxMoment = 'start' | 'impact' | 'end';
 /** Named effect moments, for sound (and tests) to listen to. */
 export const fxEvents = new EventTarget();
+const fxDebug = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug3d');
 export function moment(effect: string, what: FxMoment) {
   fxEvents.dispatchEvent(new CustomEvent(what, { detail: { effect } }));
+  // ?debug3d: the effect moments so far, for screenshot and e2e scripts to wait on (tools/readme-shots.mjs)
+  if (fxDebug) ((window as unknown as { __wizwarFx?: { effect: string; what: FxMoment; t: number }[] }).__wizwarFx ??= []).push({ effect, what, t: performance.now() });
 }
 
 // ---------------------------------------------------------------------------------------- camera shake
