@@ -1,6 +1,6 @@
 // Renderer-agnostic interaction logic shared by the 2D and 3D game views (wiz-war-7cc.2).
 // Pure functions only: no React, no DOM, so they can be unit-tested against real engine states.
-import { step, type BoardState, type Dir, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
+import { step, type Action, type BoardState, type Dir, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
 
 /** Board-clickable things. */
 export type BoardTarget =
@@ -154,4 +154,12 @@ export function groupCounters(actions: LegalAction[]): CounterGroup[] {
     v.actions.push(a);
   }
   return [...groups.values()];
+}
+
+/** Why an action needs confirming first (Gameplay settings, wiz-war-3e3.2): ending Move and Cast while moves or plays
+ * are left, or casting a spell. Null: run it straight away. */
+export function confirmReason(a: Action, actions: LegalAction[], opts: { confirmEnd: boolean; confirmCast: boolean }): 'end' | 'cast' | null {
+  if (a.type === 'endMoveCast' && opts.confirmEnd && actions.some((x) => x.kind === 'move' || x.kind === 'cast' || x.kind === 'item' || x.kind === 'use')) return 'end';
+  if (a.type === 'cast' && opts.confirmCast) return 'cast';
+  return null;
 }

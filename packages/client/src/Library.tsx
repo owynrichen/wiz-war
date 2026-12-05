@@ -91,7 +91,9 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
     const tile = () => main?.querySelector('.library-item.on') as HTMLElement | null;
     tile()?.focus({ preventScroll: true });
     // the list's lazy art may not be laid out yet: keep the chosen tile where it was on screen while it settles
-    const until = performance.now() + 1500;
+    // (on a slow or busy phone the art can land seconds later: each shift keeps the watch going a little longer)
+    const start = performance.now();
+    let until = start + 1500;
     let raf = 0;
     const settle = () => {
       const el = tile();
@@ -100,6 +102,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
         if (Math.abs(off) > 1) {
           if (main && main.scrollHeight > main.clientHeight) main.scrollBy(0, off);
           else window.scrollBy(0, off);
+          until = Math.min(start + 8000, Math.max(until, performance.now() + 1000));
         }
       }
       if (performance.now() < until) raf = requestAnimationFrame(settle);

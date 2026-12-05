@@ -1,10 +1,19 @@
 // The settings menu (wiz-war-3e3.14.1, specs/007-ui-redesign): a dialog with a tab per area over the settings store
-// (settings.ts). Only settings the game already has get controls; the rest arrive with their tasks (3e3.14.2-.4).
-import { useId, useState, type ReactNode } from 'react';
+// (settings.ts). Only settings the game really uses get controls (graphics, audio, gameplay, accessibility, controls
+// and privacy: wiz-war-3e3.14.2-.4).
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { audioReady, play } from './audio';
-import { formatNumber, languages, lang, setLocale, t } from './i18n';
+import { bindable, conflicts, KEY_ACTIONS, keymap, keyName, RESERVED_KEYS, rebind, type KeyAction } from './keymap';
+import { clearLocalData, forgetGuest } from './net';
+import { formatList, formatNumber, languages, lang, setLocale, t } from './i18n';
 import {
+  ANIM_SPEEDS,
   AUDIO_BUSES,
+  LEFT_DRAG,
+  SR_VERBOSITY,
+  TAP_TOLERANCES,
+  TEAM_PALETTES,
+  TEXT_SIZES,
   CAMERA_VIEWS,
   CAPTION_MODES,
   CARD_ARTS,
@@ -156,16 +165,156 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
         </>
       );
     case 'gameplay':
-      return <Select k="gameplay.guide" label={t('settings.gameplay.guide')} options={GUIDES} note={note('settings.gameplay.guideNote')} />;
+      return <GameplayRows />;
     case 'accessibility':
-      return <Check k="accessibility.reduceMotion" label={t('settings.accessibility.reduceMotion')} />;
+      return (
+        <>
+          <Check k="accessibility.reduceMotion" label={t('settings.accessibility.reduceMotion')} />
+          <Check k="accessibility.highContrast" label={t('settings.accessibility.highContrast')} />
+          <Select k="accessibility.textSize" label={t('settings.accessibility.textSize')} options={TEXT_SIZES} />
+          <Select k="accessibility.teamColours" label={t('settings.accessibility.teamColours')} options={TEAM_PALETTES} note={note('settings.accessibility.teamColoursNote')} />
+          <Select k="accessibility.srVerbosity" label={t('settings.accessibility.srVerbosity')} options={SR_VERBOSITY} note={note('settings.accessibility.srVerbosityNote')} />
+        </>
+      );
+    case 'controls':
+      return <ControlsRows />;
     case 'language':
       return <LanguagePicker />;
     case 'privacy':
-      return <Check k="privacy.telemetry" label={t('settings.privacy.telemetry')} note={note('settings.privacy.telemetryNote')} />;
+      return (
+        <>
+          <Check k="privacy.telemetry" label={t('settings.privacy.telemetry')} note={note('settings.privacy.telemetryNote')} />
+          <ConfirmAction label={t('settings.privacy.resetGuest')} body={t('settings.privacy.resetGuestConfirm')} onConfirm={() => (forgetGuest(), location.reload())} />
+          <ConfirmAction label={t('settings.privacy.clearData')} body={t('settings.privacy.clearDataConfirm')} onConfirm={() => (clearLocalData(), location.reload())} />
+        </>
+      );
     default:
       return note('settings.later');
   }
+}
+
+/** Settings → Gameplay (wiz-war-3e3.14.4); kept apart from the guide picker's rows. */
+function GameplayRows() {
+  return (
+    <>
+      <Select k="gameplay.guide" label={t('settings.gameplay.guide')} options={GUIDES} note={note('settings.gameplay.guideNote')} />
+      <Check k="gameplay.confirmEnd" label={t('settings.gameplay.confirmEnd')} />
+      <Check k="gameplay.confirmCast" label={t('settings.gameplay.confirmCast')} />
+      <Check k="gameplay.showMoves" label={t('settings.gameplay.showMoves')} />
+      <Check k="gameplay.hints" label={t('settings.gameplay.hints')} />
+      <Select k="gameplay.animSpeed" label={t('settings.gameplay.animSpeed')} options={ANIM_SPEEDS} note={note('settings.gameplay.animSpeedNote')} />
+      <Check k="gameplay.timerWarnings" label={t('settings.gameplay.timerWarnings')} />
+    </>
+  );
+}
+
+/** A button that asks before it does something that can't be undone. */
+function ConfirmAction({ label, body, onConfirm }: { label: string; body: string; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <div className="settings-row">
+      {asking ? (
+        <div className="settings-confirm" role="group" aria-label={label}>
+          <p role="alert">{body}</p>
+          <Button size="sm" className="danger settings-confirm-ok" onClick={onConfirm}>
+            {t('common.confirm')}
+          </Button>
+          <Button size="sm" autoFocus onClick={() => setAsking(false)}>
+            {t('common.cancel')}
+          </Button>
+        </div>
+      ) : (
+        <Button size="sm" onClick={() => setAsking(true)}>
+          {label}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Settings → Controls: key bindings with rebinding and conflicts, then the pointer settings. */
+function ControlsRows() {
+  const s = useSettings();
+  const changes = s.get('controls.keys');
+  const map = keymap(changes);
+  const clash = conflicts(map);
+  const [capture, setCapture] = useState<{ action: KeyAction; slot: number } | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
+  useEffect(() => {
+    if (!capture) return;
+    // capture phase, before the game's and the menu's own keys (O, Escape closing the dialog)
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') return setCapture(null);
+      if (!bindable(e.key)) {
+        if (RESERVED_KEYS.includes(e.key)) setRefused(e.key);
+        return;
+      }
+      s.set('controls.keys', rebind(changes, capture.action, capture.slot, e.key));
+      setRefused(null);
+      setCapture(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [capture, changes, s]);
+  return (
+    <>
+      <h3 className="settings-heading">{t('settings.controls.keys')}</h3>
+      {note('settings.controls.keysNote')}
+      <table className="settings-keys">
+        <tbody>
+          {KEY_ACTIONS.map((a) => (
+            <tr key={a} data-action={a}>
+              <th scope="row">{t(`settings.key.${a}`)}</th>
+              <td>
+                {[0, 1].map((slot) => {
+                  const k = map[a][slot];
+                  const listening = capture?.action === a && capture.slot === slot;
+                  if (!k && slot > map[a].length) return null;
+                  return (
+                    <button
+                      key={slot}
+                      className={`chip settings-keycap ${listening ? 'on' : ''}`}
+                      aria-pressed={listening}
+                      aria-label={t('settings.controls.rebind', { action: t(`settings.key.${a}`), shortcut: k ? keyName(k) : t('settings.controls.none') })}
+                      onClick={() => (setRefused(null), setCapture(listening ? null : { action: a, slot }))}
+                    >
+                      {listening ? t('settings.controls.press') : k ? keyName(k) : '+'}
+                    </button>
+                  );
+                })}
+                {map[a].length > 1 && (
+                  <button className="chip" aria-label={t('settings.controls.clear', { action: t(`settings.key.${a}`) })} onClick={() => s.set('controls.keys', rebind(changes, a, 1, null))}>
+                    ×
+                  </button>
+                )}
+                {clash[a] && (
+                  <p className="settings-conflict small" role="status">
+                    {t('settings.controls.conflict', { actions: formatList(clash[a]!.map((b) => t(`settings.key.${b}`))) })}
+                  </p>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {refused && (
+        <p className="small settings-conflict" role="alert">
+          {t('settings.controls.reserved', { shortcut: keyName(refused) })}
+        </p>
+      )}
+      <div className="settings-row">
+        <Button size="sm" onClick={() => s.set('controls.keys', {})}>
+          {t('settings.controls.resetKeys')}
+        </Button>
+      </div>
+      <h3 className="settings-heading">{t('settings.controls.pointer')}</h3>
+      <Select k="controls.tapTolerance" label={t('settings.controls.tapTolerance')} options={TAP_TOLERANCES} note={note('settings.controls.tapToleranceNote')} />
+      <Range k="controls.dragSpeed" label={t('settings.controls.dragSpeed')} min={0.5} max={2} step={0.25} format={times} />
+      <Select k="controls.leftDrag" label={t('settings.controls.leftDrag')} options={LEFT_DRAG} />
+    </>
+  );
 }
 
 function LanguagePicker() {

@@ -31,14 +31,16 @@ import {
 import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
 import { showSelfTarget } from './selfTarget';
-import { t } from './i18n';
+import { formatNumber, t } from './i18n';
 import { getSetting, useSetting } from './settings';
+import { boundKey, keyAction, keyPair, type KeyAction } from './keymap';
 import { keyMoment, type KeyMoment } from './keyMoments';
 import { setListener, setTimeScale } from './audio';
 import { listenerSync } from './audio/spatial';
 
 export type CameraPreset = 'top' | 'angle' | 'follow' | 'first';
 const PRESETS: CameraPreset[] = ['top', 'angle', 'follow', 'first'];
+const VIEW_KEYS: KeyAction[] = ['viewTop', 'viewAngle', 'viewFollow', 'viewFirst'];
 export type CameraMode = { kind: 'preset'; preset: CameraPreset } | { kind: 'player'; id: string };
 const CAMERA_KEY = 'wizwar.camera';
 const POSE_KEY = 'wizwar.cameraPose';
@@ -105,6 +107,8 @@ export function fadeNearCamera(m: THREE.Material) {
 
 /** Scales the scene clock: every animation and effect driven by it plays slower while this is below 1. */
 export const timeScale = { v: 1 };
+/** Settings → Gameplay animation speed, as a scene clock multiplier. */
+export const ANIM_SPEED = { normal: 1, fast: 1.5, faster: 2 } as const;
 
 const replayBus = new EventTarget();
 /** Effects re-play a moment's events when asked (Board3D's Effects listens). */
@@ -290,10 +294,17 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
 
   const preset = mode.kind === 'preset' ? mode.preset : null;
   const slot = useContext(CameraSlot);
+  const brief = useSetting('accessibility.srVerbosity')[0] === 'brief';
   const controlsBar = (
     <div className="camera-bar" role="group" aria-label={t('camera.label')}>
       {PRESETS.map((p, i) => (
-        <button key={p} className={`chip ${preset === p ? 'on' : ''}`} aria-pressed={preset === p} onClick={() => setPreset(p)} title={t('camera.viewKey', { view: t(`camera.${p}`), n: i + 1 })}>
+        <button
+          key={p}
+          className={`chip ${preset === p ? 'on' : ''}`}
+          aria-pressed={preset === p}
+          onClick={() => setPreset(p)}
+          title={t('camera.viewKey', { view: t(`camera.${p}`), shortcut: boundKey(VIEW_KEYS[i]) })}
+        >
           {t(`camera.${p}`)}
         </button>
       ))}
@@ -305,7 +316,7 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
             className={`chip camera-player ${on ? 'on' : ''}`}
             aria-pressed={on}
             aria-label={playerLabel(p.id)}
-            title={i < 5 ? t('camera.viewKey', { view: playerLabel(p.id), n: i + 5 }) : playerLabel(p.id)}
+            title={i < 5 ? t('camera.viewKey', { view: playerLabel(p.id), shortcut: formatNumber(i + 5) }) : playerLabel(p.id)}
             onClick={() => focusOn(p.id)}
           >
             <span className="swatch" style={{ background: colorHex(p.color) }} />
@@ -313,20 +324,27 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
           </button>
         );
       })}
-      <button className="chip" onClick={resetView} title={t('camera.resetKey')}>
+      <button className="chip" onClick={resetView} title={t('camera.resetKey', { shortcut: boundKey('cameraReset') })}>
         {t('camera.reset')}
       </button>
-      <button className="chip" onClick={startReplay} disabled={!moment || !!replay} title={t('camera.replayKey')}>
+      <button className="chip" onClick={startReplay} disabled={!moment || !!replay} title={t('camera.replayKey', { shortcut: boundKey('replay') })}>
         {t('camera.replay')}
       </button>
       <label className="small camera-auto" title={reducedMotion ? t('camera.autoReduced') : undefined}>
         <input type="checkbox" checked={auto} disabled={reducedMotion} onChange={(e) => setAuto(e.target.checked)} />
         {t('camera.autoReplay')}
       </label>
-      <span className="muted small" title={t('camera.dragHint')}>
-        {t('camera.keys')}
+      <span className="muted small" title={t('camera.dragHint', { rotate: keyPair('rotateLeft', 'rotateRight') })}>
+        {t('camera.keys', {
+          rotate: keyPair('rotateLeft', 'rotateRight'),
+          zoom: keyPair('zoomIn', 'zoomOut'),
+          views: VIEW_KEYS.map((a) => boundKey(a)).join('/'),
+          reset: boundKey('cameraReset'),
+          replay: boundKey('replay'),
+        })}
       </span>
-      <span className="sr-only" aria-live="polite">
+      {/* Settings → Accessibility "screen reader detail: brief" leaves view changes unannounced */}
+      <span className="sr-only" aria-live={brief ? 'off' : 'polite'}>
         {announce}
       </span>
     </div>
@@ -468,9 +486,11 @@ function CameraRig({
     clock.getDelta = () => {
       const before = clock.elapsedTime;
       const d = orig();
-      if (timeScale.v === 1) return d;
-      clock.elapsedTime = before + d * timeScale.v;
-      return d * timeScale.v;
+      // the Gameplay animation speed setting runs the whole scene faster
+      const k = timeScale.v * ANIM_SPEED[getSetting('gameplay.animSpeed')];
+      if (k === 1) return d;
+      clock.elapsedTime = before + d * k;
+      return d * k;
     };
     return () => {
       clock.getDelta = orig;
@@ -612,21 +632,24 @@ function CameraRig({
       const target = controls.target;
       const offset = camera.position.clone().sub(target);
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      // the bindings from Settings → Controls (keymap.ts)
+      const act = keyAction(e.key);
       const m = state.current.mode;
-      if (m.kind === 'preset' && m.preset === 'first' && !state.current.replay && !e.shiftKey && (key === 'q' || key === 'e')) {
+      if (m.kind === 'preset' && m.preset === 'first' && !state.current.replay && !e.shiftKey && (act === 'rotateLeft' || act === 'rotateRight')) {
         e.preventDefault();
-        fp.current.look += ((key === 'q' ? 1 : -1) * Math.PI) / 8;
+        fp.current.look += ((act === 'rotateLeft' ? 1 : -1) * Math.PI) / 8;
         return;
       }
-      // Shift + arrows / WASD pan (plain arrows and WASD move the wizard)
-      const pan: Record<string, [number, number]> = { ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
-      if (e.shiftKey && pan[key]) {
+      // Shift + the move keys pan (the move keys alone move the wizard)
+      const pan: Partial<Record<KeyAction, [number, number]>> = { moveUp: [0, 1], moveDown: [0, -1], moveLeft: [-1, 0], moveRight: [1, 0] };
+      const panBy = act && pan[act];
+      if (e.shiftKey && panBy) {
         e.preventDefault();
         const fwd = new THREE.Vector3(-offset.x, 0, -offset.z);
         if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1);
         fwd.normalize();
         const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
-        const step = fwd.multiplyScalar(pan[key][1]).add(right.multiplyScalar(pan[key][0]));
+        const step = fwd.multiplyScalar(panBy[1]).add(right.multiplyScalar(panBy[0]));
         const want = clampTarget(target.clone().add(step).toArray() as V3, bounds);
         const move = new THREE.Vector3(...want).sub(target);
         userMoved.current = true;
@@ -634,12 +657,13 @@ function CameraRig({
         return;
       }
       if (e.shiftKey) return;
-      if (key === 'q' || key === 'e') offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), ((key === 'q' ? 1 : -1) * Math.PI) / 12);
-      else if (key === 'r' || key === 'f') offset.multiplyScalar(key === 'r' ? 0.85 : 1.18);
-      else if (key >= '1' && key <= '4' && key.length === 1) return onPreset(PRESETS[Number(key) - 1]);
+      const views: Partial<Record<KeyAction, CameraPreset>> = { viewTop: PRESETS[0], viewAngle: PRESETS[1], viewFollow: PRESETS[2], viewFirst: PRESETS[3] };
+      if (act === 'rotateLeft' || act === 'rotateRight') offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), ((act === 'rotateLeft' ? 1 : -1) * Math.PI) / 12);
+      else if (act === 'zoomIn' || act === 'zoomOut') offset.multiplyScalar(act === 'zoomIn' ? 0.85 : 1.18);
+      else if (act && views[act]) return onPreset(views[act]);
       else if (key >= '5' && key <= '9' && key.length === 1) return onPlayer(Number(key) - 5);
-      else if (key === '0') return onReset();
-      else if (key === 'p') return onReplay();
+      else if (act === 'cameraReset') return onReset();
+      else if (act === 'replay') return onReplay();
       else if (key === 'Escape' && state.current.replay) return onDone.current();
       else return;
       if (m.kind === 'preset' && m.preset === 'first' && !state.current.replay) return;
@@ -852,6 +876,8 @@ function CameraRig({
     [],
   );
 
+  const [dragSpeed] = useSetting('controls.dragSpeed');
+  const leftPans = useSetting('controls.leftDrag')[0] === 'pan';
   return (
     <OrbitControls
       makeDefault
@@ -861,8 +887,13 @@ function CameraRig({
       minDistance={4}
       maxDistance={maxDist}
       enableDamping={!reducedMotion}
-      // pan along the table, not up into the air; right-drag, shift-drag and two-finger drag pan
+      // pan along the table, not up into the air; right-drag, shift-drag and two-finger drag pan (or, with Settings →
+      // Controls "left drag: pan", left and one-finger drags pan and the others rotate)
       screenSpacePanning={false}
+      rotateSpeed={dragSpeed}
+      panSpeed={dragSpeed}
+      mouseButtons={leftPans ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : undefined}
+      touches={leftPans ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE } : undefined}
     />
   );
 }

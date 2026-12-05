@@ -2,8 +2,11 @@
 import { CARD_DEFS, type Action, type GameView, type LegalAction, type Pos } from '@wizwar/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { cardName, t } from './i18n';
-import { boardView, cueEnd, cuesFor, dirChoiceOf, nextCue, SCREEN_KEYS, screenToDir, type BoardCue } from './dirCues';
+import { boardView, cueEnd, cuesFor, dirChoiceOf, nextCue, screenToDir, type BoardCue, type ScreenKey } from './dirCues';
+import { getSetting, useSetting } from './settings';
+import { keyAction } from './keymap';
 import {
+  confirmReason,
   pieceSquare,
   candidateActions,
   energyOptions,
@@ -16,6 +19,9 @@ import {
   untargeted,
   type BoardTarget,
 } from './interaction';
+
+/** The move keys (keymap.ts) as the screen directions they point. */
+const MOVE_KEYS: Record<string, ScreenKey> = { moveUp: 'up', moveRight: 'right', moveDown: 'down', moveLeft: 'left' };
 
 export interface InteractionInput {
   view: GameView;
@@ -37,6 +43,9 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   // the direction cue chosen with the arrow keys, and the one under the pointer (wiz-war-3e3.15)
   const [cueFocus, setCueFocus] = useState<string | null>(null);
   const [cueHover, setCueHover] = useState<string | null>(null);
+  // an action waiting on the player's confirmation (Gameplay settings: confirm ending the turn or casting)
+  const [confirming, setConfirming] = useState<{ action: Action; reason: 'end' | 'cast' } | null>(null);
+  const [showMoves] = useSetting('gameplay.showMoves');
 
   // reset transient selections whenever a new state arrives
   useEffect(() => {
@@ -44,6 +53,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     setPicked([]);
     setCueFocus(null);
     setCueHover(null);
+    setConfirming(null);
     if (selected && !actions.some((a) => a.cardId === selected)) setSelected(null);
     setDiscardSel((d) => d.filter((c) => mine?.hand?.includes(c)));
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,7 +76,10 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   const dirChoice = dirChoiceOf(view, me);
   const cues = useMemo<BoardCue[]>(() => cuesFor(view, me, menu ?? (selected ? filtered : [])), [view, me, menu, selected, filtered]);
 
-  const run = (a: Action) => {
+  const run = (a: Action, confirmed = false) => {
+    const reason = confirmed ? null : confirmReason(a, actions, { confirmEnd: getSetting('gameplay.confirmEnd'), confirmCast: getSetting('gameplay.confirmCast') });
+    if (reason) return setConfirming({ action: a, reason });
+    setConfirming(null);
     act(a);
     setMenu(null);
     if (a.type === 'cast' || a.type === 'useItem') setSelected(null);
@@ -125,7 +138,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
       const el = e.target as HTMLElement | null;
       if (el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))) return;
       // Shift + arrows / WASD pan the camera
-      const k = e.shiftKey || e.ctrlKey || e.metaKey || e.altKey ? undefined : SCREEN_KEYS[e.key];
+      const k = e.shiftKey || e.ctrlKey || e.metaKey || e.altKey ? undefined : MOVE_KEYS[keyAction(e.key) ?? ''];
       const d = k && screenToDir(k, boardView.yaw);
       if (d && cues.length) {
         const c = nextCue(cues, d, cueFocus);
@@ -188,7 +201,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     highlights,
     moveSquares,
     /** squares to draw as movement/picked */
-    markedSquares: squareChoice ? new Set(picked) : new Set<string>(moveSquares.keys()),
+    markedSquares: squareChoice ? new Set(picked) : showMoves ? new Set<string>(moveSquares.keys()) : new Set<string>(),
     picked,
     setPicked,
     menu,
@@ -197,6 +210,8 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     setDiscardSel,
     onTarget,
     run,
+    confirming,
+    setConfirming,
   };
 }
 

@@ -15,17 +15,11 @@ import { Fx2D } from './Fx2D';
 import type { ReactNode } from 'react';
 import { objectName, t, t as tr } from './i18n';
 import './play.css';
-
-const COLOR_HEX: Record<string, string> = {
-  red: '#d33b2c',
-  blue: '#2f6fd6',
-  green: '#2fa043',
-  yellow: '#e2b922',
-  purple: '#8a43c9',
-};
+import { getSetting } from './settings';
+import { teamColour } from './teamColours';
 
 export function colorHex(c: string) {
-  return COLOR_HEX[c] ?? '#999';
+  return teamColour(c, getSetting('accessibility.teamColours'));
 }
 
 /** Lighter tints of the player colours for text on dark panels (WCAG AA contrast >= 4.5:1). */

@@ -14,7 +14,8 @@ flowchart LR
   mig --> store["SettingsStore<br/>get, saved, overridden, atLoad, set, reset, subscribe"]
   url["URL ?quality= ?focus= ?table= ?cards= ?lang=<br/>?focusStart= ?focusWidth= ?focusCurve="] -- "this page only, never saved" --> store
   store --> menu["SettingsMenu (lazy), O key"]
-  store --> users["useSetting / getSetting:<br/>Board3D quality, FocusLight, Model3D table wood,<br/>CardFace, Camera3D autoReplay, i18n, ui/motion"]
+  store --> users["useSetting / getSetting:<br/>Board3D quality, effects, shadows, fps cap, FocusLight,<br/>Model3D table wood, CardFace, Camera3D, i18n,<br/>ui/motion, ui/display, Board colorHex"]
+  store --> keys["keymap.ts: game, camera, 2D board, O key"]
   store -- setSettingsSource --> audio["audio/audioSettings.ts: bus volumes and mutes"]
   store --> tel["telemetry.ts optedOut, telemetryCore sample ratio"]
 ```
@@ -24,7 +25,8 @@ flowchart LR
 - **Definitions**: `SETTINGS` maps each key (`graphics.quality`, `graphics.focus`, `graphics.focusStart|Width|Curve`,
   `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `graphics.shadows|effects|particles|tableProps|fpsCap|resolution|board3d`,
   `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `gameplay.guide`, `audio.<bus>` and `audio.<bus>Muted` for the buses
-  master, music, sfx, voice and ambience, `audio.muteHidden|ambienceOn|tutorialVoice|captions`, `accessibility.reduceMotion`, `language.locale`, `privacy.telemetry`,
+  master, music, sfx, voice and ambience, `audio.muteHidden|ambienceOn|tutorialVoice|captions`, `gameplay.confirmEnd|confirmCast|showMoves|hints|animSpeed|timerWarnings`,
+  `accessibility.reduceMotion|highContrast|textSize|teamColours|srVerbosity`, `controls.keys|tapTolerance|dragSpeed|leftDrag`, `language.locale`, `privacy.telemetry`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
 - **Saved form**: `localStorage['wizwar.settings'] = {"v": SETTINGS_VERSION, "values": {...}}`. Unknown keys and
@@ -49,8 +51,9 @@ panel open state (`wizwar.ui.panel.*`, `ui/FloatingPanel.tsx`), and the token an
 `SettingsButton` (main menu and the game's Menu panel) opens the menu with a click or the O key and lazily loads
 `SettingsMenu` on first open (so it costs nothing on the first screen, see [overview.md](overview.md#bundles-and-lazy-chunks)).
 The menu is a `ui/Dialog` with `ui/Tabs`, one tab per `SETTINGS_TABS` entry (graphics, audio, gameplay,
-accessibility, language, controls, privacy); only settings the game already uses have controls. Gameplay has the
-tutorial guide (the Star sage or the Moon aunt). Each tab has
+accessibility, language, controls, privacy); only settings the game really uses have controls. The Controls tab's
+key list captures the next key press (capture phase, so O and Escape don't reach the menu), refuses reserved keys and
+flags keys shared by two actions. Gameplay also has the tutorial guide (the Star sage or the Moon aunt). Each tab has
 "Reset tab" and there is "Reset all". All labels are `t('settings.*')` keys.
 
 ## Consumers
@@ -72,7 +75,20 @@ tutorial guide (the Star sage or the Moon aunt). Each tab has
 | `audio.tutorialVoice`, `audio.captions` | `guideVoice.ts` `useGuideVoice` (the tutorial and the guide picker): off plays no guide line; `unvoiced` hides the bubble's words while a line is actually voiced (the live region still announces it) |
 | `gameplay.guide` | `TutorialGame.tsx` (the guide's model and voice set), `GuidePicker.tsx` on the Tutorial sheet (`?guide=` overrides it for the page; see [tutorial.md](tutorial.md#choosing-your-tutor-wiz-war-3e34293)) |
 | `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`) |
+| `accessibility.highContrast`, `accessibility.textSize` | `ui/display.ts` sets `<html data-contrast="high">` and `<html data-text-size>`; `ui/tokens.css` swaps the colour tokens and sets the root font size, which scales every rem-based token |
+| `accessibility.teamColours` | `Board.tsx` `colorHex()` (Okabe-Ito colours for `colourBlind`): the 2D and 3D pieces, swatches and tints |
+| `accessibility.srVerbosity` | `Game.tsx` log and `Camera3D.tsx` view announcements: `brief` sets their `aria-live` to off |
+| `gameplay.confirmEnd`, `gameplay.confirmCast` | `useGameInteraction.ts` `run()` asks `interaction.ts` `confirmReason()` first (ending Move and Cast with a move, cast, item or use left; any cast) and `Game.tsx` shows the confirm `Dialog` (wiz-war-3e3.2) |
+| `gameplay.showMoves`, `gameplay.hints` | `useGameInteraction.ts` `markedSquares` (clicks still move); `Game.tsx` direction and discard hints |
+| `gameplay.animSpeed` | `Camera3D.tsx` scene clock (`ANIM_SPEED` × the replay `timeScale`): every 3D clip and effect |
+| `gameplay.timerWarnings` | `sfx.ts` `useTimerWarning` |
+| `controls.keys` | `keymap.ts` (actions and defaults in `keyNames.ts`): only changed bindings are saved; `keyAction()`/`keyIs()` are read by `useGameInteraction.ts` (moves, cues), `Camera3D.tsx` (rotate, zoom, views, reset, replay, Shift+move pans), `Board2DView.tsx` (zoom, reset, pan) and `SettingsButton.tsx`; tooltips and the camera key line name the bound keys (`keyName()`, `keys.*` strings). Enter, Escape, Tab, Space and 5–9 are reserved |
+| `controls.tapTolerance`, `controls.dragSpeed`, `controls.leftDrag` | `pointerGesture.ts` `dragThreshold()` (2D and 3D click-versus-drag, card drags); `Camera3D.tsx` OrbitControls `rotateSpeed`/`panSpeed` and swapped `mouseButtons`/`touches` |
 | `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |
 | `privacy.telemetry`, `privacy.telemetrySample` | `telemetry.ts`, `telemetryCore.ts` (see [observability.md](observability.md#opt-out-and-settings)) |
 
-Tests: `packages/client/test/settings.test.ts` (defaults, checks, legacy migration, version 1 to 2, URL overrides, reset, blocked storage).
+Privacy also has two actions (not settings), each behind an inline confirmation: **reset guest** (`net.ts`
+`forgetGuest()` removes `wizwar.token` and `wizwar.name`, then reloads as a new guest) and **clear local data**
+(`clearLocalData()` clears this origin's localStorage and sessionStorage, then reloads).
+
+Tests: `packages/client/test/settings.test.ts` (defaults, checks, legacy migration, version 1 to 2, URL overrides, reset, blocked storage, the graphics and audio settings), `keymap.test.ts` (bindings, rebinding, conflicts, key names, confirmations, team colours, tap tolerance) and `packages/client/e2e/settings.mjs` (every tab, visible effects, a rebound key in game).

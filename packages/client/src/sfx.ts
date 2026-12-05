@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { CARD_DEFS, edgeSquares, SECTOR_SIZE, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { cardSlug, spellCues, type Anchor } from './spellFxData';
 import { ambience, play } from './audio';
+import { getSetting } from './settings';
 import { dressingPlacement } from './dressingLayout';
 import catalogue from '../../../data/audio/sounds.json';
 import { sfx } from './audio/sfx';
@@ -400,6 +401,8 @@ export function useAmbienceBeds(view: GameView, me: string | null, view3d: boole
 /** The ticking warning as the player's own clock runs down: once at 10 seconds, then each of the last 5. */
 export function useTimerWarning(left: number | null) {
   useEffect(() => {
+    // Settings → Gameplay "turn timer warnings"
+    if (!getSetting('gameplay.timerWarnings')) return;
     if (left === 10) void play('timer-warning-1');
     else if (left !== null && left > 0 && left <= 5) void play('timer-warning-2');
   }, [left]);

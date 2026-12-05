@@ -3,6 +3,7 @@
 // focus tuning) override a setting for this page load only and are never saved. The old scattered keys
 // (wizwar.table, wizwar.cards, ...) are read once, moved in, and removed.
 import { useSyncExternalStore } from 'react';
+import { checkKeys, type KeyAction } from './keyNames';
 
 export const STORAGE_KEY = 'wizwar.settings';
 export const SETTINGS_VERSION = 2;
@@ -39,6 +40,12 @@ export const DENSITIES = ['low', 'normal', 'high'] as const;
 export const PROP_DENSITIES = ['off', 'low', 'normal', 'high'] as const;
 export const FPS_CAPS = ['30', '60', 'unlimited'] as const;
 export const RESOLUTIONS = ['auto', '0.75', '1', '1.5', '2'] as const;
+export const ANIM_SPEEDS = ['normal', 'fast', 'faster'] as const;
+export const TEXT_SIZES = ['100', '115', '130', '150'] as const;
+export const TEAM_PALETTES = ['standard', 'colourBlind'] as const;
+export const SR_VERBOSITY = ['full', 'brief'] as const;
+export const TAP_TOLERANCES = ['small', 'normal', 'large'] as const;
+export const LEFT_DRAG = ['rotate', 'pan'] as const;
 export const CAPTION_MODES = ['always', 'unvoiced'] as const;
 export const CAMERA_VIEWS = ['last', 'angle', 'top', 'follow', 'first'] as const;
 
@@ -109,7 +116,33 @@ export const SETTINGS = {
   'audio.captions': def({ tab: 'audio', default: 'always' as (typeof CAPTION_MODES)[number], check: oneOf(CAPTION_MODES) }),
   /** who teaches the tutorials; ?guide= picks one for this page */
   'gameplay.guide': def({ tab: 'gameplay', default: 'guide' as GuideId, check: oneOf(GUIDES), param: 'guide' }),
+  /** ask first before ending Move and Cast with moves or plays left (wiz-war-3e3.2) */
+  'gameplay.confirmEnd': def({ tab: 'gameplay', default: false, check: bool }),
+  /** ask first before casting a spell */
+  'gameplay.confirmCast': def({ tab: 'gameplay', default: false, check: bool }),
+  /** mark the squares your wizard can move to */
+  'gameplay.showMoves': def({ tab: 'gameplay', default: true, check: bool }),
+  /** the short how-to lines in the game's panels */
+  'gameplay.hints': def({ tab: 'gameplay', default: true, check: bool }),
+  /** the 3D scene clock: every clip and effect runs faster */
+  'gameplay.animSpeed': def({ tab: 'gameplay', default: 'normal' as (typeof ANIM_SPEEDS)[number], check: oneOf(ANIM_SPEEDS) }),
+  /** the ticks in the last seconds of a timed choice */
+  'gameplay.timerWarnings': def({ tab: 'gameplay', default: true, check: bool }),
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),
+  'accessibility.highContrast': def({ tab: 'accessibility', default: false, check: bool }),
+  /** percent of the browser's text size (scales every rem-based UI token) */
+  'accessibility.textSize': def({ tab: 'accessibility', default: '100' as (typeof TEXT_SIZES)[number], check: oneOf(TEXT_SIZES) }),
+  'accessibility.teamColours': def({ tab: 'accessibility', default: 'standard' as (typeof TEAM_PALETTES)[number], check: oneOf(TEAM_PALETTES) }),
+  /** brief: the game log and camera changes aren't read out as they happen */
+  'accessibility.srVerbosity': def({ tab: 'accessibility', default: 'full' as (typeof SR_VERBOSITY)[number], check: oneOf(SR_VERBOSITY) }),
+  /** changed key bindings only (keymap.ts) */
+  'controls.keys': def<Partial<Record<KeyAction, string[]>>>({ tab: 'controls', default: {}, check: checkKeys }),
+  /** how far a press may wander and still be a click (not a drag) */
+  'controls.tapTolerance': def({ tab: 'controls', default: 'normal' as (typeof TAP_TOLERANCES)[number], check: oneOf(TAP_TOLERANCES) }),
+  /** 3D orbit and pan speed for drags */
+  'controls.dragSpeed': def({ tab: 'controls', default: 1, check: range(0.5, 2) }),
+  /** what a left (or one-finger) drag does on the 3D board; the other button does the other */
+  'controls.leftDrag': def({ tab: 'controls', default: 'rotate' as (typeof LEFT_DRAG)[number], check: oneOf(LEFT_DRAG) }),
   /** null: English until chosen (or the profile's language) */
   'language.locale': def<string | null>({ tab: 'language', default: null, check: tagOrNull, param: 'lang' }),
   'privacy.telemetry': def({ tab: 'privacy', default: true, check: bool }),

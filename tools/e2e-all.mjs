@@ -23,6 +23,8 @@ const SUITES = {
   view: {},
   library: {},
   look: {},
+  // settings that visibly take effect: text size, high contrast, 3D off, a rebound key in game, reset guest
+  settings: {},
   rules: {},
   // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test
   // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)

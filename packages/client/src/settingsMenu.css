@@ -63,3 +63,37 @@
   font-size: var(--ui-text-md);
   color: var(--ui-ink-heading);
 }
+.settings-keys {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+.settings-keys th {
+  text-align: start;
+  font-weight: normal;
+  padding-block: 0.15rem;
+  padding-inline-end: 0.75rem;
+}
+.settings-keys td {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.settings-keycap {
+  min-inline-size: 3rem;
+}
+.settings-conflict {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ui-danger);
+}
+.settings-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.settings-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}

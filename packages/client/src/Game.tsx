@@ -15,7 +15,8 @@ import { navigate, sectionForPhase } from './rulesData';
 import { CameraSlot, focusPlayer } from './cameraBus';
 import { CardInspect } from './CardInspect';
 import { Board2DView } from './Board2DView';
-import { Button, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
+import { Button, Dialog, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
+import { useSetting } from './settings';
 import './gameStage.css';
 import { useAmbienceBeds, useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
 import { useMatchMusic } from './music';
@@ -128,6 +129,9 @@ export function Game({
   const me = st.seat;
   const actions = st.actions;
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
+  // Settings → Gameplay hints; the team colours re-render the board when changed (Accessibility)
+  const [hints] = useSetting('gameplay.hints');
+  useSetting('accessibility.teamColours');
   useGameSounds(view, me);
   useLastingLoops(view);
   useAmbienceBeds(view, me, use3D);
@@ -233,7 +237,7 @@ export function Game({
           <div className="menu panel square-choice dir-choice" role="dialog" aria-labelledby="dir-choice-title">
             <strong id="dir-choice-title">{engineText({ prompt: dirChoice.prompt, msg: dirChoice.promptMsg })}</strong>
             <Countdown deadline={st.timer?.playerId === me ? st.timer.deadline : null} label={t('game.timeToChoose')} />
-            <p className="small muted">{t('cues.hint')}</p>
+            {hints && <p className="small muted">{t('cues.hint')}</p>}
             {cues.map((c) => (
               <button key={c.key} className={`menu-item ${c.key === cueActive ? 'on' : ''}`} onClick={() => run(c.action)} {...previewCue(c.action)}>
                 {engineText(c.text)}
@@ -351,7 +355,7 @@ export function Game({
                   <div className="discard-hint">
                     {!view.turn.flags.discarded && (
                       <p className="small">
-                        {t('game.discardHint')}{' '}
+                        {hints && t('game.discardHint')}{' '}
                         {discardSel.length > 0 && (
                           <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>{t('game.discardN', { n: discardSel.length })}</button>
                         )}
@@ -492,6 +496,28 @@ export function Game({
               ))}
           </div>
         )}
+        {/* Settings → Gameplay confirmations (wiz-war-3e3.2): ending Move and Cast with moves or plays left, casting */}
+        <Dialog
+          open={!!ix.confirming}
+          onClose={() => ix.setConfirming(null)}
+          title={t(ix.confirming?.reason === 'cast' ? 'confirm.castTitle' : 'confirm.endTitle')}
+          actions={
+            <>
+              <Button size="sm" onClick={() => ix.setConfirming(null)}>
+                {t('common.cancel')}
+              </Button>
+              <Button size="sm" className="primary confirm-ok" autoFocus onClick={() => ix.confirming && run(ix.confirming.action, true)}>
+                {t(ix.confirming?.reason === 'cast' ? 'confirm.cast' : 'confirm.end')}
+              </Button>
+            </>
+          }
+        >
+          <p>
+            {ix.confirming?.reason === 'cast'
+              ? t('confirm.castBody', { card: ix.confirming.action.type === 'cast' ? (view.cards[ix.confirming.action.cardId] ? cardName(view.cards[ix.confirming.action.cardId].defId) : '') : '' })
+              : t('confirm.endBody')}
+          </p>
+        </Dialog>
         {/* where the tutorial guide's overlay sits (TutorialGame.tsx places it over this, above the prompts) */}
         <div className="tutorial-slot" />
       </div>
@@ -668,8 +694,10 @@ function focusFirst(el: HTMLDivElement | null) {
 
 function Log({ view }: { view: GameView }) {
   const entries = view.log.slice(-120).reverse();
+  // Settings → Accessibility "screen reader detail: brief": the log is there to read, not read out as it grows
+  const [verbosity] = useSetting('accessibility.srVerbosity');
   return (
-    <div className="panel log" role="log" aria-live="polite" aria-label={t('game.log')} tabIndex={0}>
+    <div className="panel log" role="log" aria-live={verbosity === 'brief' ? 'off' : 'polite'} aria-label={t('game.log')} tabIndex={0}>
       {entries.map((e) => {
         const p = e.playerId ? view.players.find((x) => x.id === e.playerId) : null;
         return (

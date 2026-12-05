@@ -2,6 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
+import { boundKey, keyIs } from './keymap';
 import { Button } from './ui';
 
 const SettingsMenu = lazy(() => import('./SettingsMenu').then((m) => ({ default: m.SettingsMenu })));
@@ -19,7 +20,7 @@ export function SettingsButton({ gem = false }: { gem?: boolean } = {}) {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)))) return;
-      if (e.key === 'o' || e.key === 'O') {
+      if (keyIs(e.key, 'settings')) {
         e.preventDefault();
         setOpen((o) => !o);
       }
@@ -30,11 +31,11 @@ export function SettingsButton({ gem = false }: { gem?: boolean } = {}) {
   return (
     <>
       {gem ? (
-        <Button className="settings-link" aria-haspopup="dialog" title={t('settings.key')} onClick={() => setOpen(true)}>
+        <Button className="settings-link" aria-haspopup="dialog" title={t('settings.key', { shortcut: boundKey('settings') })} onClick={() => setOpen(true)}>
           {t('settings.open')}
         </Button>
       ) : (
-        <button className={`chip settings-link ${open ? 'on' : ''}`} aria-haspopup="dialog" title={t('settings.key')} onClick={() => setOpen(true)}>
+        <button className={`chip settings-link ${open ? 'on' : ''}`} aria-haspopup="dialog" title={t('settings.key', { shortcut: boundKey('settings') })} onClick={() => setOpen(true)}>
           {t('settings.open')}
         </button>
       )}

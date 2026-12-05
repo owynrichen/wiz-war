@@ -2,6 +2,7 @@
 // Wheel or pinch zooms, a drag pans (the shared click-versus-drag rule, so clicks on squares still land),
 // Shift+arrows pan, +/- or R/F zoom, 0 resets. On your turn the view follows your wizard and keeps the legal targets
 // in sight; reduced motion snaps instead of gliding. The controls render in the game's Camera panel.
+import { boundKey, keyAction } from './keymap';
 import type { GameView } from '@wizwar/engine';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -290,13 +291,16 @@ export function Board2DView({
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey || (el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)))) return;
-      const pan = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      // the bindings from Settings → Controls (keymap.ts)
+      const act = keyAction(e.key);
+      const pan = act && { moveLeft: [-1, 0], moveRight: [1, 0], moveUp: [0, -1], moveDown: [0, 1] }[act as string];
       if (pan && e.shiftKey) {
         e.preventDefault();
         setCam((c) => ({ ...c, cx: c.cx + pan[0] * CELL, cy: c.cy + pan[1] * CELL }), true);
-      } else if (e.key === '+' || e.key === '=' || e.key === 'r' || e.key === 'R') zoom(1 / 1.25);
-      else if (e.key === '-' || e.key === '_' || e.key === 'f' || e.key === 'F') zoom(1.25);
-      else if (e.key === '0') reset();
+      } else if (e.shiftKey && e.key.length !== 1) return;
+      else if (act === 'zoomIn') zoom(1 / 1.25);
+      else if (act === 'zoomOut') zoom(1.25);
+      else if (act === 'cameraReset') reset();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -316,7 +320,7 @@ export function Board2DView({
       <button className="chip" onClick={() => setCam({ ...c, span: Infinity }, true)}>
         {t('camera2d.wholeBoard')}
       </button>
-      <button className="chip" onClick={reset} title={t('camera.resetKey')}>
+      <button className="chip" onClick={reset} title={t('camera.resetKey', { shortcut: boundKey('cameraReset') })}>
         {t('camera.reset')}
       </button>
       <span className="muted small">{t('camera2d.keys')}</span>

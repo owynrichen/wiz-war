@@ -185,6 +185,22 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   behind them, and their art status. Links like `/library/cards/elemental-fireball`
   open an entry directly. Artists and reviewers can filter by *Needs art*,
   *In review* or *Approved*.
+- **Settings** (the **Settings** button or the O key) keep your choices on this device:
+  - *Graphics*: quality, Look, table focus, table wood, card art, the 3D board on or off, shadows, effects detail,
+    particle density, table props, a frame-rate cap (30, 60 or unlimited) and resolution scale; for the camera, the
+    view a match starts in, auto-replay, camera shake, and first-person look sensitivity and invert.
+  - *Audio*: a volume, mute and test button for master, music, sound effects, voice and ambience; ambience on or off,
+    mute when the tab is hidden, the tutorial guide's voice, and voice captions (always, or only for unvoiced lines).
+  - *Gameplay*: ask before ending Move and Cast with moves or plays left, or before casting; show legal moves; hints;
+    animation speed; turn timer warning sounds.
+  - *Accessibility*: reduced motion, high contrast, text size, colour-blind friendly team colours, and brief screen
+    reader detail (the log and camera changes aren't read out).
+  - *Controls*: every key below can be rebound (conflicts are flagged; **Reset keys** restores them), plus tap
+    tolerance, 3D drag speed, and whether a left drag rotates or pans.
+  - *Privacy*: performance reports on or off, reset your guest name and sign-in, and clear this site's data.
+- **Keys** (defaults; change them in Settings → Controls): arrows or WASD move (Shift+them pans), Q/E rotate, R/F
+  or +/- zoom, 1–4 camera views, 5–9 player views, 0 resets the view, P replays, O opens Settings; Enter confirms a
+  path and Escape cancels (these and 5–9 are fixed).
 - **Replays:** when a game ends, choose **Watch replay** or **Download replay**.
   The lobby also lists recent games and can open a downloaded replay file. A
   replay shows every player's hand; use ◀/▶ (or the arrow keys), Play (Space),
@@ -204,8 +220,10 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
     listed in the side panel.
   - Prompts take focus, and Escape cancels a selection.
 - Player names use high-contrast tints, and the game log is announced to
-  screen readers.
-- Animations stop when the system's reduced-motion setting is on.
+  screen readers (Settings → Accessibility can make that brief).
+- Animations stop when the system's reduced-motion setting is on, or with Settings → Accessibility → Reduce motion.
+- Settings → Accessibility also has high contrast, larger text and colour-blind friendly team colours; keys can be
+  rebound in Settings → Controls.
 - Every screen is translatable and lays out right to left; `npm run soak:i18n` checks it.
 - CI runs an axe-core WCAG 2.1 AA audit of every screen, at desktop and tablet
   sizes.

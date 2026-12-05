@@ -72,6 +72,18 @@ export interface NetState {
 const TOKEN_KEY = 'wizwar.token';
 const NAME_KEY = 'wizwar.name';
 
+/** Settings → Privacy: forget this device's guest (its token and name); the next connection is a new guest. */
+export function forgetGuest(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(NAME_KEY);
+}
+
+/** Settings → Privacy: everything this site keeps in this browser (settings, guest, view and panel choices). */
+export function clearLocalData(): void {
+  localStorage.clear();
+  sessionStorage.clear();
+}
+
 export function useNet() {
   const [st, setSt] = useState<NetState>({
     connected: false,

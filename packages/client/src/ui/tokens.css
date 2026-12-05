@@ -302,3 +302,30 @@
   --ui-dur-toast: 0ms;
   --ui-dur-screen: 0ms;
 }
+
+/* text size (Settings → Accessibility, html[data-text-size], ui/display.ts): every rem-based token scales with it */
+:root[data-text-size='115'] {
+  font-size: 115%;
+}
+:root[data-text-size='130'] {
+  font-size: 130%;
+}
+:root[data-text-size='150'] {
+  font-size: 150%;
+}
+
+/* high contrast (Settings → Accessibility, html[data-contrast='high'], ui/display.ts): darker ink on plain, lighter
+   parchment, opaque glass and a darker backdrop */
+:root[data-contrast='high'] {
+  --ui-ink: #000000;
+  --ui-ink-muted: #2b1d08;
+  --ui-ink-heading: #00391c;
+  --ui-parchment: #fbf4e2;
+  --ui-parchment-2: #f3e6c6;
+  --ui-parchment-glass: #fbf4e2;
+  --ui-emerald: #0b4a2a;
+  --ui-emerald-dark: #002612;
+  --ui-scrim: #000000cc;
+  --ui-focus: #0033a0;
+  --ui-heading-shadow: none;
+}

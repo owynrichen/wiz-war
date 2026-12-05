@@ -40,12 +40,13 @@ const SCENE: Record<string, number> = {
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,
+  'teamColours.ts': 11,
   'Tabletop3D.tsx': 13,
   'Walls3D.tsx': 21,
 };
 // TODO(wiz-war-830.7.5.6): legacy screens, still on hard-coded values. Lower these as screens move to the tokens.
 // styles.css was split (first screen vs the lazy chunks); its legacy literals moved with the rules (139 in total)
-const LEGACY: Record<string, number> = { 'styles.css': 0, 'play.css': 96, 'library.css': 5, 'lookPicker.css': 2, 'Board.tsx': 30, 'LookPicker.tsx': 2 };
+const LEGACY: Record<string, number> = { 'styles.css': 0, 'play.css': 96, 'library.css': 5, 'lookPicker.css': 2, 'Board.tsx': 25, 'LookPicker.tsx': 2 };
 
 const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .map((f) => f.replace(/\\/g, '/'))
