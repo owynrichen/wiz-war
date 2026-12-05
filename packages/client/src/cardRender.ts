@@ -531,15 +531,6 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
 
 const cache = new Map<string, Promise<string>>();
 
-/** Waits for an idle slice to draw in: the browser runs idle callbacks only while the slice lasts, so a new hand's
- * faces spread over several frames rather than one. */
-function drawTurn(): Promise<void> {
-  return new Promise<void>((ok) => {
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => ok(), { timeout: 100 });
-    else setTimeout(ok, 0);
-  });
-}
-
 /** A card face as an image URL at `width` px (cached per card, language and size). */
 export function cardFaceUrl(defId: string, width = 335): Promise<string> {
   const key = `${defId}|${locale().locale}|${width}`;
@@ -551,8 +542,6 @@ export function cardFaceUrl(defId: string, width = 335): Promise<string> {
       const def = CARD_DEFS[defId];
       const [img, ...loaded] = await Promise.all([art ? loadImage(art) : null, ...(def ? iconsOf(def) : []).map((id) => loadImage(iconUrl(id)).then((i) => [id, i] as const))]);
       const got = new Map(loaded as (readonly [string, HTMLImageElement | null])[]);
-      // in idle time, so a new hand doesn't draw every face in one frame
-      await drawTurn();
       const c = document.createElement('canvas');
       const scale = width / CARD_W;
       c.width = width;
