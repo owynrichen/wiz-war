@@ -1,0 +1,7 @@
+# One-off operations Jobs, applied by hand with kubectl apply -f <file> (never by Argo CD). This kustomization only
+# exists so tools/k8s-validate.mjs checks them.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - restore-test-job.yaml
+  - restore-job.yaml

@@ -21,7 +21,10 @@ describe('committed k8s secrets', () => {
       expect(text, f).toMatch(/ENC\[/);
     }
     for (const f of files.filter((x) => /secret\.example\.yaml$/.test(x))) {
-      for (const [, v] of readFileSync(f, 'utf8').matchAll(/^ {2}[A-Za-z_]+: (.+)$/gm)) if (!/^(wizwar|observability|wizwar-\w+|grafana-\w+)$/.test(v)) expect(v, f).toMatch(/^REPLACE_WITH_/);
+      for (const block of readFileSync(f, 'utf8')
+        .split(/^stringData:\n/m)
+        .slice(1))
+        for (const [, v] of block.split(/^---/m)[0].matchAll(/^ {2}[A-Za-z_]+: (.+)$/gm)) expect(v, f).toMatch(/^REPLACE_WITH_/);
     }
   });
 });

@@ -1,0 +1,29 @@
+# The backup pods reach only DNS and the NAS's SMB port (the rclone sidecar talks to restic over localhost).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wizwar-backup
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-backup
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 192.168.1.245/32
+      ports:
+        - port: 445
+          protocol: TCP

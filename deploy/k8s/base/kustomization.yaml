@@ -14,3 +14,5 @@ resources:
   - service.yaml
   - networkpolicy.yaml
   - ingress.yaml
+  - backup-cronjob.yaml
+  - backup-networkpolicy.yaml

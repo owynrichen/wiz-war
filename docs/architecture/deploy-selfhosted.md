@@ -27,7 +27,7 @@ and [overview.md](overview.md).
 | Upgrades | CI bumps the image tag in git, Argo CD syncs. Recreate restart takes seconds. | `update.sh` pulls a tarball/repo, `npm ci`, builds, restarts the unit. Builds on the box or ships a release artifact. |
 | Rollback | Revert the tag commit (or Argo CD history rollback); the previous image is immutable in GHCR. | Keep the previous release directory and flip a symlink, or restore a vzdump snapshot. Workable but bespoke. |
 | Observability | Same cluster as the collector/Tempo/Prometheus/Grafana: in-cluster DNS for OTLP, a direct `/metrics` scrape, NetworkPolicy-scoped. | Must reach the cluster's collector across the LAN: expose OTLP and the scrape path via a NodePort/LB, more moving parts and an extra open port on the LAN. |
-| Backups | A CronJob tars `DATA_DIR` to the NAS; restore is a documented Job. Pod is pinned to its node (local-path). | vzdump of the whole LXC to the NAS (Proxmox-native, easy) plus a `DATA_DIR` copy. Slightly simpler. |
+| Backups | A restic CronJob backs `DATA_DIR` up to the NAS; restore is a documented Job. Pod is pinned to its node (local-path). | vzdump of the whole LXC to the NAS (Proxmox-native, easy) plus a `DATA_DIR` copy. Slightly simpler. |
 | Security | Non-root, read-only rootfs, dropped capabilities, seccomp, NetworkPolicy, secrets encrypted in git. Image scanned in CI. | Unprivileged LXC + systemd sandboxing (`ProtectSystem`, `NoNewPrivileges`, `DynamicUser`) gets close, but secrets live in an env file on the box and there is no network policy by default. |
 | Availability | One replica (single-writer JSON store). With local-path the pod cannot move nodes; a node loss means downtime until the node returns or a restore. | One LXC on one host: same single-host limit. Proxmox HA needs shared storage he doesn't use for this. |
 | Fit with what he runs | Strong: Argo CD, Traefik, observability all already in the cluster; images already in GHCR. | Weak: a new pattern (no Docker in his LXCs means a native Node install nobody else uses). |
@@ -282,7 +282,7 @@ cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `
   `secret.example.yaml` with `REPLACE_WITH_...` placeholders only (a test fails on anything else), and a KSOPS
   generator `secret-generator.yaml` that reads the encrypted `secret.enc.yaml`. In `overlays/prod`: Secrets
   `wizwar-secrets` (`ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`), `wizwar-backup`
-  (`RESTIC_PASSWORD`) and `wizwar-nas` (SMB `username`/`password`); in `observability`: `grafana-admin`
+  (`RESTIC_PASSWORD`) and `wizwar-nas` (`RCLONE_CONFIG_NAS_USER`, and `RCLONE_CONFIG_NAS_PASS` from `rclone obscure`); in `observability`: `grafana-admin`
   (`GRAFANA_ADMIN_PASSWORD`) and `prometheus-scrape` (the same `PROMETHEUS_METRICS_TOKEN`). A committed
   `secret.enc.yaml` must contain a `sops:` block and `ENC[` values (`packages/server/test/k8sValidate.test.ts`).
   Decrypted copies (`*.dec.yaml`, `secret.yaml`) are git-ignored.
@@ -356,16 +356,22 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 
 - **CronJob `wizwar-backup`**, nightly at 03:30, `nodeSelector` on the data node, mounts `wizwar-data` read-only
   (RWO on the same node is allowed for multiple pods with local-path). The store writes files atomically
-  (write-temp-then-rename), so a `tar` of `/data` is a consistent per-file copy; a match mid-turn is at worst one
+  (write-temp-then-rename), so a restic snapshot of `/data` is a consistent per-file copy; a match mid-turn is at worst one
   move behind. No quiesce needed.
-- **Tool: restic to the NAS over SMB.** The pod mounts the NAS share with the SMB CSI driver (`csi-driver-smb`, a
-  PV/PVC to `//192.168.1.245/backups/wizwar` with credentials in a SOPS Secret), and runs
-  `restic backup /data` then `restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune`. Restic gives
-  dedup, encryption (repo password in the Secret) and verifiable snapshots; `restic check` weekly. If NFS turns out
-  to be available on the UNAS, swap the PV to the built-in NFS volume and drop the CSI driver.
-- **Restore runbook** (part of the backup bead, tested once before cutover): scale the Deployment to 0; run the
-  restore Job (`restic restore latest --target /`) against the PVC, or against a new PVC on the other node if the
-  data node is lost (then move the node label); scale to 1; check `/api/version` and that an old match restores.
+- **Tool: restic to the NAS over SMB, through rclone (built, wiz-war-s4v.18).** Each backup pod runs a native
+  sidecar `rclone serve restic NAS:backups/wizwar --addr 127.0.0.1:8000` (rclone's SMB backend, user space) and
+  `restic -r rest:http://127.0.0.1:8000/` in the main container: `restic backup /data`, then `restic forget
+  --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune`, and `restic check` on Sundays. Chosen over the planned
+  SMB CSI driver and over a CIFS mount because it needs nothing installed in the cluster (no privileged node
+  DaemonSet) and the pod itself is unprivileged under the `restricted` Pod Security level; the cost is an obscured
+  password in the Secret (`rclone obscure`). Restic gives dedup, encryption (`RESTIC_PASSWORD`) and verifiable
+  snapshots. NetworkPolicy `wizwar-backup`: DNS and TCP 445 to `192.168.1.245` only.
+- **Manifests:** `deploy/k8s/base/backup-cronjob.yaml` (03:30 `America/Los_Angeles`, `concurrencyPolicy: Forbid`),
+  `deploy/k8s/base/backup-networkpolicy.yaml`, and two Jobs applied by hand, never by Argo CD:
+  `deploy/k8s/ops/restore-test-job.yaml` (the restore drill: `restic check --read-data-subset=10%` plus a verified
+  restore into scratch space) and `deploy/k8s/ops/restore-job.yaml` (restore onto the live PVC with `--delete`).
+- **Runbook:** [../runbooks/backup-restore.md](../runbooks/backup-restore.md) (run now, test the backups, restore,
+  and restore onto the other node when the data node is lost). Tested once before cutover (bead `wiz-war-s4v.20`).
 - Grafana and Prometheus data: optional, not backed up initially (dashboards are in git; metrics are disposable).
 
 ### Upgrades and rollback
@@ -407,7 +413,7 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 ### Validation
 
 `npm run k8s:validate` (`tools/k8s-validate.mjs`) renders each target in `deploy/k8s` (`overlays/prod`,
-`observability`, `argocd`, `traefik`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
+`observability`, `argocd`, `argocd/root.yaml`, `traefik`, `ops`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
 CRDs-catalog for Argo CD, Traefik and k3s' `HelmChartConfig`. Encrypted secrets can't be decrypted there, so in a
 temporary copy each target's KSOPS generator (`generators: [secret-generator.yaml]`) is replaced by its plaintext
 placeholder template `secret.example.yaml`. The CI `k8s` job runs it whenever the manifests change ([ci.md](ci.md#jobs)).
@@ -440,7 +446,7 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3]. Done.
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3]. Done.
 7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3]. Done.
-8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4].
+8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4]. Done.
 9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6].
 10. `wiz-war-s4v.20` First deploy and cutover checklist [2, 5, 6, 7, 8, 9].
 
