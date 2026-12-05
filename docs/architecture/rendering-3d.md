@@ -48,7 +48,8 @@ flowchart LR
   MAN["art manifest (engine artFor)"] --> URL["modelUrl(id)"]
   URL -- none --> SI["procedural stand-in"]
   URL -- url --> MB["ModelBoundary + Suspense, stand-in as fallback"]
-  MB --> G["Gltf (lazy chunk): useGLTF with meshopt"]
+  MB --> G["Gltf (lazy chunk): useGLTF, extendGltf"]
+  G -. "meshopt buffers" .-> W["meshopt.worker (2 module workers)"]
   G --> PREP["modelPrep: preparePiece, applyLook, metal environment"]
   G --> ANIM["useAnimations: resolveClip, LOOPING, walk timeScale"]
   G --> DRV["driven nodes: hinge, seal, pointer, flame, portal spin, wall energy"]
@@ -57,6 +58,12 @@ flowchart LR
   URL -- "many static copies" --> GI["GltfInstances: one instanced draw per part"]
 ```
 
+- **Decoding off the main thread** (`gltfDecode.ts`, wiz-war-cio): every `useGLTF` (and the 2D top-down loader)
+  passes `extendGltf`, which gives `GLTFLoader` a meshopt decoder that hands each compressed buffer to a pool of two
+  bundled module workers (`meshopt.worker.ts`, same origin, so the CSP's `script-src 'self'` covers them; three's own
+  worker option uses `blob:` URLs, which it refuses). Without workers it decodes on the main thread. Textures already
+  decode off the thread (`ImageBitmapLoader`); the glTF JSON and building the three.js objects stay on the main
+  thread (a few ms per model; moving them would mean rebuilding the scene from transferred buffers).
 - `Model3D.tsx`: `Model` shows the stand-in until the model loads, and keeps it if loading fails.
   It's keyed by URL, so a transformation starts a fresh animation player. `ModelInstances` handles printed walls and
   columns. `preloadModels(ids)` warms the loader.

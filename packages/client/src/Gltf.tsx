@@ -1,5 +1,6 @@
 // glTF loader and animation player (wiz-war-8ew.2): a separate chunk, loaded only once a real model exists.
 import { useAnimations, useGLTF } from '@react-three/drei';
+import { extendGltf } from './gltfDecode';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
@@ -41,7 +42,7 @@ export default function Gltf({
   standIn?: ReactNode;
 }) {
   // Meshopt decoding is bundled; Draco and KTX2 are not used because their decoders load from a CDN (CSP).
-  const { scene, animations } = useGLTF(url, false, true);
+  const { scene, animations } = useGLTF(url, false, false, extendGltf);
   // [front, back]: "sector-glow" and "sector-glow-a" take the front colour, "sector-glow-b" the back
   const [front, back] = typeof glow === 'string' ? [glow, glow] : (glow ?? []);
   const partsKey = (parts ?? FIRST_PARTS).join('|');
@@ -206,5 +207,5 @@ class Fader {
 
 /** Start loading a model file in the background (same loader settings as above, so it shares the cache). */
 export function preloadModel(url: string): void {
-  useGLTF.preload(url, false, true);
+  useGLTF.preload(url, false, false, extendGltf);
 }

@@ -2,6 +2,7 @@
 // It plays a named guide clip (one-shots settle back into idle) and eases its mouth to a viseme for lip sync.
 // Decorative: the overlay's speech bubble carries the words. Loaded lazily (it pulls in three.js).
 import { useAnimations, useGLTF } from '@react-three/drei';
+import { extendGltf } from './gltfDecode';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 
 function Guide({ url, clip, viseme, mouth, cue, still }: { url: string; clip: GuideClip; viseme: Viseme; mouth?: () => Viseme; cue: number; still: boolean }) {
-  const { scene, animations } = useGLTF(url, false, true);
+  const { scene, animations } = useGLTF(url, false, false, extendGltf);
   const object = useMemo(() => preparePiece(scene), [scene]);
   const gl = useThree((s) => s.gl);
   useLayoutEffect(() => applyMetalEnvironment(object, metalEnvironment(gl)), [object, gl]);

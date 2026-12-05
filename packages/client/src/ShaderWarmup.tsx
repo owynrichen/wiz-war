@@ -5,6 +5,7 @@
 // materials effects are made of, against the board's own lights and fog. compileAsync uses
 // KHR_parallel_shader_compile where the browser has it, so the build itself doesn't stall either.
 import { useGLTF } from '@react-three/drei';
+import { extendGltf } from './gltfDecode';
 import { useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import * as THREE from 'three';
@@ -166,7 +167,7 @@ export function StartupPrep({ ready, painted, onReady }: { ready: boolean; paint
 }
 
 function WarmModel({ url, painted, done }: { url: string; painted: boolean; done: () => void }) {
-  const { scene } = useGLTF(url, false, true);
+  const { scene } = useGLTF(url, false, false, extendGltf);
   const { gl, camera, scene: board } = useThree();
   useEffect(
     () =>

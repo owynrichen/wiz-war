@@ -5,6 +5,7 @@
 // Reduced motion: no wind-up or travel (the hit plays at the target) and no flicker; low power: fewer particles,
 // no lights and no shakes.
 import { useGLTF } from '@react-three/drei';
+import { extendGltf } from './gltfDecode';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -21,7 +22,7 @@ const MIND = '#c77dff';
 
 /** A modelled effect core (unlit look: its emission isn't tone mapped). */
 function useCore(id: string) {
-  const scene = useGLTF(fxUrl(id)!, false, true).scene;
+  const scene = useGLTF(fxUrl(id)!, false, false, extendGltf).scene;
   return useMemo(() => {
     const o = scene.clone();
     o.traverse((n) => {

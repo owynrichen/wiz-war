@@ -3,6 +3,7 @@
 // them. Every effect is one component that runs its own timeline in useFrame and calls `done` when finished.
 // Named moments (start, impact, end) go through `fxEvents`, for sound to hook into later (wiz-war-3e3.3).
 import { useGLTF } from '@react-three/drei';
+import { extendGltf } from './gltfDecode';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -282,7 +283,7 @@ type Vec = [number, number, number];
 export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => void }) {
   const fire = useSheet('fx-fire-burst');
   const smoke = useSheet('fx-smoke-puff');
-  const core = useGLTF(fxUrl('fx-fireball')!, false, true).scene;
+  const core = useGLTF(fxUrl('fx-fireball')!, false, false, extendGltf).scene;
   const ball = useMemo(() => {
     const o = core.clone();
     o.traverse((n) => {
@@ -409,7 +410,7 @@ export function Fireball({ from, to, done }: { from: Vec; to: Vec; done: () => v
 /** The meshes of an effects model (fx-shard, fx-rocks), each with its node transform baked in (the optimised
  * files keep geometry quantised and scale it back on the node). Suspends while loading. */
 export function useFxGeometries(id: string): THREE.BufferGeometry[] {
-  const scene = useGLTF(fxUrl(id)!, false, true).scene;
+  const scene = useGLTF(fxUrl(id)!, false, false, extendGltf).scene;
   return useMemo(() => {
     const out: THREE.BufferGeometry[] = [];
     scene.updateMatrixWorld(true);
@@ -447,6 +448,6 @@ export function preloadFx() {
   }
   for (const id of ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines', 'fx-pain-orb', 'fx-mallet', 'fx-fly']) {
     const m = fxUrl(id);
-    if (m) useGLTF.preload(m, false, true);
+    if (m) useGLTF.preload(m, false, false, extendGltf);
   }
 }

@@ -6,7 +6,8 @@
 // Loaded lazily (it brings three.js), only once the 2D board has a modelled piece to draw that isn't cached.
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import type { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { meshoptDecoder } from './gltfDecode';
 import { resolveClip } from './animation';
 import { applyLook, applyMetalEnvironment, energyLevel, metalEnvironment, preparePiece, type PieceLook } from './modelPrep';
 
@@ -26,7 +27,7 @@ export interface TopDownRequest extends PieceLook {
   size?: number;
 }
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const loader = new GLTFLoader().setMeshoptDecoder(meshoptDecoder as unknown as typeof MeshoptDecoder);
 const scenes = new Map<string, Promise<GLTF>>();
 let renderer: THREE.WebGLRenderer | null = null;
 

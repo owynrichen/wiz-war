@@ -3,6 +3,7 @@
 // "sector-glow-a", "sector-glow-b") become unlit additive light, tinted per instance with each copy's
 // front or back colour.
 import { useGLTF } from '@react-three/drei';
+import { extendGltf } from './gltfDecode';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { capTextures, shareTextures } from './textureBudget';
@@ -22,7 +23,7 @@ interface Part {
 }
 
 export default function GltfInstances({ url, items, node }: { url: string; items: Instance[]; node?: string }) {
-  const { scene } = useGLTF(url, false, true);
+  const { scene } = useGLTF(url, false, false, extendGltf);
   const parts = useMemo(() => {
     capTextures(scene);
     shareTextures(scene);
