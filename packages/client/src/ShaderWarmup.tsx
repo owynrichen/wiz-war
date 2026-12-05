@@ -6,7 +6,7 @@
 // KHR_parallel_shader_compile where the browser has it, so the build itself doesn't stall either.
 import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import * as THREE from 'three';
 import { patch as patchFocus, uniforms as focusUniforms } from './focusShader';
 import { fxUrl } from './Fx3D';
@@ -102,44 +102,45 @@ const PREPARE_MAX_MS = 12000;
 
 /** Start-up (wiz-war-av3): before the board's first visible frame, build its shaders with compileAsync (parallel where
  * KHR_parallel_shader_compile exists) and upload its textures one per idle slice, so the first frames don't link
- * dozens of programs and upload every texture at once (1 to 4.5 s frames). The canvas doesn't draw until onReady. */
+ * dozens of programs and upload every texture at once (1 to 4.5 s frames). Frames run as usual (the camera frames the
+ * board, pieces update), but nothing is drawn until the last, hidden frame; onReady then lifts the veil. */
 export function StartupPrep({ ready, painted, onReady }: { ready: boolean; painted: boolean; onReady: () => void }) {
-  const { gl, camera, scene, advance } = useThree();
-  useEffect(() => holdLightBudget(), []);
+  const { gl, camera, scene } = useThree();
+  const [render] = useState(() => gl.render);
+  useLayoutEffect(() => {
+    holdLightBudget();
+    // what render does besides drawing: world matrices, so clicks and the camera work under the veil
+    gl.render = (sc, cam) => {
+      if (sc.matrixWorldAutoUpdate) sc.updateMatrixWorld();
+      if (cam.parent === null && cam.matrixWorldAutoUpdate) cam.updateMatrixWorld();
+    };
+    return () => void (gl.render = render);
+  }, [gl, render]);
   useEffect(() => {
     if (!ready) return;
     let live = true;
     const finish = () => {
       if (!live) return;
       live = false;
+      gl.render = render;
       settleLightBudget();
       onReady();
     };
     const cap = setTimeout(finish, PREPARE_MAX_MS);
     const prepare = () => {
-      // two frames without drawing let every piece update itself (lights switch on, materials settle), then the
-      // light count is fixed: it is built into every lit shader
-      const render = gl.render;
-      gl.render = () => {};
-      try {
-        advance(performance.now());
-        advance(performance.now() + 16);
-      } finally {
-        gl.render = render;
-      }
+      // every piece has run frames by now (lights on, materials settled): fix the light count, which is built into
+      // every lit shader
       settleLightBudget();
       void compileFor(gl, scene, camera, scene, painted)
         .catch(() => {})
         .finally(() =>
-          uploadTextures(gl, scene, () =>
-            // one frame still under the veil builds what compileAsync can't reach (shadow-map depth materials,
-            // the Look's passes) before the board is shown
-            idle(() => {
-              if (!live) return;
-              advance(performance.now());
-              idle(finish);
-            }),
-          ),
+          uploadTextures(gl, scene, () => {
+            if (!live) return;
+            // the next frame draws, still under the veil, and builds what compileAsync can't reach (shadow-map depth
+            // materials, the Look's passes) before the board is shown
+            gl.render = render;
+            requestAnimationFrame(() => requestAnimationFrame(() => idle(finish)));
+          }),
         );
     };
     // wait for the board's pieces and the table dressing to finish mounting (their models resolve one by one): the

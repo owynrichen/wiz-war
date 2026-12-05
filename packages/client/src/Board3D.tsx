@@ -1635,7 +1635,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   }, [props.settingUp, dressed]);
   paintMounted.current ||= paint !== 'off';
   const ready = !props.settingUp;
-  // the board stays veiled, and the canvas doesn't draw, until its shaders and textures are on the GPU (wiz-war-av3)
+  // the board stays veiled, and the canvas draws nothing, until its shaders and textures are on the GPU (wiz-war-av3)
   const [prepared, setPrepared] = useState(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const warmModels = useMemo(
@@ -1665,7 +1665,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           shadows={shadows}
           camera={{ position: cam.initial.pos, fov: 45 }}
           dpr={dpr}
-          frameloop={prepared && fpsCap === 'unlimited' ? 'always' : 'never'}
+          frameloop={fpsCap === 'unlimited' ? 'always' : 'never'}
           gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
           onCreated={({ gl }) =>
             gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -1679,7 +1679,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           {/* one-way: a sag never flips back */}
           <ProgramPin />
           <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} />
-          {prepared && fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
+          {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
           {/* a capped frame rate would read as a sagging one */}
           {!pinned && watchFps && fpsCap === 'unlimited' && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
           <FrameStats tier={low || sagged ? 'low' : 'high'} />

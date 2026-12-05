@@ -174,11 +174,11 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   dark. `LightBudget` is the canvas's first child and registers its tracked light class there, because `<Canvas>`
   re-registers every three.js class as it mounts (wiz-war-5d9; see the hang report below).
 - **Start-up prep** (`StartupPrep` in `ShaderWarmup.tsx`, wiz-war-av3): the board stays veiled ("Preparing the
-  table…") and the canvas draws nothing until the essentials are on the GPU. Once the table dressing has mounted and
-  the scene's object count holds still, two frames run with drawing stubbed out (so lights switch on and
-  `LightBudget` fixes its count), `compileAsync` builds every shader on the board, the textures upload one per idle
+  table…") and the canvas draws nothing until the essentials are on the GPU: frames run as usual (camera framing,
+  pieces, clicks; `gl.render` only updates world matrices), so the camera has framed the board when it shows. Once the
+  table dressing has mounted and the scene's object count holds still, `LightBudget` fixes its count, `compileAsync` builds every shader on the board, the textures upload one per idle
   slice (`initTexture`), and one hidden frame builds what `compileAsync` can't reach (shadow-map depth materials).
-  It gives up after 12 s and just draws.
+  It gives up after 12 s and just draws. The tutorial lights nothing on the 3D board while it is veiled.
 - **Built for where it draws** (`compileFor`): the Look draws the scene into a render target (linear, no tone
   mapping), a different shader from the canvas's, and the focus falloff patches materials; every warm-up compiles
   for the render target when a Look is on and patches the focus first, so the shaders it builds are the ones drawn.
