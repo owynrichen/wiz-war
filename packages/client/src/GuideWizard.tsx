@@ -31,6 +31,13 @@ function Guide({ url, clip, viseme, mouth, cue, still }: { url: string; clip: Gu
   const object = useMemo(() => preparePiece(scene), [scene]);
   const gl = useThree((s) => s.gl);
   useLayoutEffect(() => applyMetalEnvironment(object, metalEnvironment(gl)), [object, gl]);
+  // marked ready once it has drawn (its shaders built): tests wait for it before a line starts
+  const marked = useMemo(() => ({ done: false }), []);
+  useFrame(() => {
+    if (marked.done) return;
+    marked.done = true;
+    requestAnimationFrame(() => gl.domElement.closest('.guide-wizard')?.setAttribute('data-ready', ''));
+  });
   const { actions, mixer, ref } = useAnimations(animations, object);
   // the mouths (meshes with viseme morph targets)
   const mouths = useMemo(() => {

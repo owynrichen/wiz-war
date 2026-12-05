@@ -332,6 +332,11 @@ async function guides() {
   if ((await picker.locator('.guide-option').count()) !== 2) throw new Error('the picker does not show both guides');
   if ((await picker.getAttribute('data-guide')) !== 'guide') throw new Error('the Star sage is not the default guide');
   await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait canvas').waitFor({ timeout: 20000 });
+  // her model drawn (its first frame builds its shaders, which would hold up the mouth's first samples)
+  await page
+    .locator('.guide-option[data-guide="guide-moon"] .guide-wizard[data-ready]')
+    .waitFor({ timeout: 20000 * SLOW })
+    .catch(() => {});
   await shot(page, 'guides-01-picker');
   // hello from the Moon aunt: her voice's lip sync, and the mouth moves. Everything is recorded from before the click
   // (a short line on a slow runner can end between two samples): the mouth shapes, the line starting, being voiced
