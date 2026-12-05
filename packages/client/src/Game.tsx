@@ -1,6 +1,6 @@
 import { CardFace, drawnCards } from './CardFace';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex } from './Board';
 import { useGameInteraction } from './useGameInteraction';
@@ -42,6 +42,26 @@ function CardZoom({ view, cardId, box }: { view: GameView; cardId: string; box: 
       {drawnCards() ? <CardFace defId={def.id} width={w} /> : <img src={artUrl(artFor('card', def.id)?.image ?? def.images[0], artFor('card', def.id))} alt="" width={w} />}
     </div>
   );
+}
+
+// The hovered or focused hand card (with its box), kept outside the Game component: hovering or focusing a card used
+// to re-render the whole game screen (the board included), 30 to 45 ms on every focus before a click (wiz-war-5d9).
+type Zoom = { cardId: string; box: DOMRect } | null;
+let zoomNow: Zoom = null;
+const zoomSubs = new Set<() => void>();
+function setZoom(f: (z: Zoom) => Zoom) {
+  const next = f(zoomNow);
+  if (next === zoomNow) return;
+  zoomNow = next;
+  zoomSubs.forEach((cb) => cb());
+}
+const zoomOn = (cardId: string) => (box: DOMRect | null) => setZoom((z) => (box ? { cardId, box } : z?.cardId === cardId ? null : z));
+const subscribeZoom = (cb: () => void) => (zoomSubs.add(cb), () => void zoomSubs.delete(cb));
+
+/** The zoomed copy of the hovered card, subscribed on its own so only it renders on hover. */
+function HoverZoom({ view, hidden }: { view: GameView; hidden: boolean }) {
+  const zoom = useSyncExternalStore(subscribeZoom, () => zoomNow);
+  return zoom && !hidden ? <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} /> : null;
 }
 
 function defOf(view: GameView, cardId: string) {
@@ -155,8 +175,8 @@ export function Game({
   useMatchMusic(view, me, st.match?.id ?? '');
   useTimerWarning(useSecondsLeft(st.timer?.playerId === me ? st.timer.deadline : null));
   // the large readable copy of a hovered or focused hand card (or of the selected one)
-  const [zoom, setZoom] = useState<{ cardId: string; box: DOMRect } | null>(null);
-  const zoomOn = (cardId: string) => (box: DOMRect | null) => setZoom((z) => (box ? { cardId, box } : z?.cardId === cardId ? null : z));
+  // a new game screen starts with no zoomed card
+  useEffect(() => () => setZoom(() => null), []);
   // the 3D camera controls render into the Camera panel (Camera3D portals them here)
   const [camSlot, setCamSlot] = useState<HTMLElement | null>(null);
   const [promptOpen, setPromptOpen] = useState(true);
@@ -554,7 +574,7 @@ export function Game({
         <div className="tutorial-slot" />
       </div>
 
-      {zoom && !selected && !peek && <CardZoom view={view} cardId={zoom.cardId} box={zoom.box} />}
+      <HoverZoom view={view} hidden={!!selected || !!peek} />
       {selected && !targeting && (
         <CardInspect defId={view.cards[selected]?.defId ?? ''} onCancel={() => setSelected(null)}>
           {hasAstral && hasDirect && (

@@ -10,7 +10,7 @@ const limitMs = Number(process.env.LIMIT_MS ?? 8 * 60_000);
 const view = process.env.VIEW === '3d' ? '3d' : '2d';
 const maxTurns = Number(process.env.TURNS ?? 0);
 // wiz-war-5d9 hang hunt: GPU=1 runs headed on the real GPU, PLAYERS=n (default 3), LONG=file.json records every
-// long-animation-frame and longtask over 100 ms (with scripts and the game phase), TRACE=file.json a Chrome trace
+// long-animation-frame and longtask over 100 ms (LONG_MS=n for another threshold; with scripts and the game phase), TRACE=file.json a Chrome trace
 const GPU = !!process.env.GPU;
 const browser = await chromium.launch(
   GPU
@@ -24,85 +24,88 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 if (process.env.LONG)
-  await page.addInitScript((glWrap) => {
-    window.__long = [];
-    window.__phase = 'lobby';
-    const obs = (type, map) => {
-      try {
-        new PerformanceObserver((l) => {
-          for (const e of l.getEntries()) if (e.duration > 100) window.__long.push({ type, phase: window.__phase, at: Math.round(e.startTime), ms: Math.round(e.duration), ...map(e) });
-        }).observe({ type, buffered: true });
-      } catch {}
-    };
-    obs('long-animation-frame', (e) => ({
-      render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0),
-      scripts: (e.scripts ?? []).slice(0, 4).map((x) => `${x.invoker}|${x.sourceFunctionName}@${(x.sourceURL || '').split('/').pop()}:${x.sourceCharPosition} ${Math.round(x.duration)}`),
-    }));
-    obs('longtask', (e) => ({ attribution: (e.attribution ?? []).map((a) => a.containerType || a.name).join(',') }));
-    // time spent inside WebGL calls, per method, for every frame over 100 ms (sync program links, texture uploads)
-    window.__gl = { cur: {}, slow: [], renderer: null };
-    // GLWRAP=1: timing every WebGL call costs frame time of its own, so it's opt-in
-    for (const C of glWrap ? [window.WebGL2RenderingContext, window.WebGLRenderingContext] : []) {
-      if (!C) continue;
-      for (const k of Object.getOwnPropertyNames(C.prototype)) {
-        const d = Object.getOwnPropertyDescriptor(C.prototype, k);
-        if (typeof d.value !== 'function' || k === 'constructor') continue;
-        const f = d.value;
-        C.prototype[k] = function (...a) {
-          if (k === 'shaderSource' && /SHADER_TYPE|FRAGMENT|gl_FragColor|fragColor|pc_fragColor/.test(a[1]) && /void main/.test(a[1]))
-            (window.__gl.src ??= []).push(
-              `${this === window.__wizwar3d?.gl?.getContext() ? 'main' : (this.canvas?.width ?? '') + 'px'} ${/#define SHADER_NAME (\S+)/.exec(a[1])?.[1] ?? '?'} pl${/NUM_POINT_LIGHTS (\d+)/.exec(a[1])?.[1] ?? '-'} sh${/NUM_POINT_LIGHT_SHADOWS (\d+)/.exec(a[1])?.[1] ?? '-'} ${Math.round(a[1].length / 1000)}k`,
-            );
-          if (k === 'linkProgram') (window.__gl.links ??= []).push([Math.round(performance.now()), window.__phase, window.__gl.src?.at(-1) ?? '', window.__wizwar3d?.gl?.info.programs?.length ?? 0]);
-          const s = performance.now();
-          try {
-            return f.apply(this, a);
-          } finally {
-            const g = window.__gl.cur;
-            const e = performance.now() - s;
-            if (e > 0.05) g[k] = (g[k] ?? 0) + e;
-          }
-        };
+  await page.addInitScript(
+    ([glWrap, longMs]) => {
+      window.__long = [];
+      window.__phase = 'lobby';
+      const obs = (type, map) => {
+        try {
+          new PerformanceObserver((l) => {
+            for (const e of l.getEntries()) if (e.duration > longMs) window.__long.push({ type, phase: window.__phase, at: Math.round(e.startTime), ms: Math.round(e.duration), ...map(e) });
+          }).observe({ type, buffered: true });
+        } catch {}
+      };
+      obs('long-animation-frame', (e) => ({
+        render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0),
+        scripts: (e.scripts ?? []).slice(0, 4).map((x) => `${x.invoker}|${x.sourceFunctionName}@${(x.sourceURL || '').split('/').pop()}:${x.sourceCharPosition} ${Math.round(x.duration)}`),
+      }));
+      obs('longtask', (e) => ({ attribution: (e.attribution ?? []).map((a) => a.containerType || a.name).join(',') }));
+      // time spent inside WebGL calls, per method, for every frame over 100 ms (sync program links, texture uploads)
+      window.__gl = { cur: {}, slow: [], renderer: null };
+      // GLWRAP=1: timing every WebGL call costs frame time of its own, so it's opt-in
+      for (const C of glWrap ? [window.WebGL2RenderingContext, window.WebGLRenderingContext] : []) {
+        if (!C) continue;
+        for (const k of Object.getOwnPropertyNames(C.prototype)) {
+          const d = Object.getOwnPropertyDescriptor(C.prototype, k);
+          if (typeof d.value !== 'function' || k === 'constructor') continue;
+          const f = d.value;
+          C.prototype[k] = function (...a) {
+            if (k === 'shaderSource' && /SHADER_TYPE|FRAGMENT|gl_FragColor|fragColor|pc_fragColor/.test(a[1]) && /void main/.test(a[1]))
+              (window.__gl.src ??= []).push(
+                `${this === window.__wizwar3d?.gl?.getContext() ? 'main' : (this.canvas?.width ?? '') + 'px'} ${/#define SHADER_NAME (\S+)/.exec(a[1])?.[1] ?? '?'} pl${/NUM_POINT_LIGHTS (\d+)/.exec(a[1])?.[1] ?? '-'} sh${/NUM_POINT_LIGHT_SHADOWS (\d+)/.exec(a[1])?.[1] ?? '-'} ${Math.round(a[1].length / 1000)}k`,
+              );
+            if (k === 'linkProgram') (window.__gl.links ??= []).push([Math.round(performance.now()), window.__phase, window.__gl.src?.at(-1) ?? '', window.__wizwar3d?.gl?.info.programs?.length ?? 0]);
+            const s = performance.now();
+            try {
+              return f.apply(this, a);
+            } finally {
+              const g = window.__gl.cur;
+              const e = performance.now() - s;
+              if (e > 0.05) g[k] = (g[k] ?? 0) + e;
+            }
+          };
+        }
       }
-    }
-    let last = performance.now();
-    const tick = (t) => {
-      const dt = t - last;
-      last = t;
-      const g = window.__gl.cur;
-      if (dt > 100) {
-        const top = Object.entries(g)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 5)
-          .map(([k, v]) => `${k} ${Math.round(v)}`);
-        const glMs = Object.values(g).reduce((a, b) => a + b, 0);
-        window.__gl.slow.push({
-          phase: window.__phase,
-          at: Math.round(t - dt),
-          ms: Math.round(dt),
-          glMs: Math.round(glMs),
-          top,
-          src: (window.__gl.src ?? []).slice(0, 8),
-          lights: (() => {
-            const c = {};
-            window.__wizwar3d?.scene?.traverseVisible(
-              (o) =>
-                o.isLight &&
-                (c[o.type + (o.castShadow ? '*' : '') + (o.parent?.name === 'light-pads' ? '-pad' : '')] =
-                  (c[o.type + (o.castShadow ? '*' : '') + (o.parent?.name === 'light-pads' ? '-pad' : '')] ?? 0) + 1),
-            );
-            return JSON.stringify(c);
-          })(),
-          parallel: !!window.__wizwar3d?.gl?.getContext().getExtension('KHR_parallel_shader_compile'),
-          programs: window.__wizwar3d?.gl?.info.programs?.length ?? 0,
-        });
-      }
-      window.__gl.cur = {};
-      window.__gl.src = [];
+      let last = performance.now();
+      const tick = (t) => {
+        const dt = t - last;
+        last = t;
+        const g = window.__gl.cur;
+        if (dt > 100) {
+          const top = Object.entries(g)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([k, v]) => `${k} ${Math.round(v)}`);
+          const glMs = Object.values(g).reduce((a, b) => a + b, 0);
+          window.__gl.slow.push({
+            phase: window.__phase,
+            at: Math.round(t - dt),
+            ms: Math.round(dt),
+            glMs: Math.round(glMs),
+            top,
+            src: (window.__gl.src ?? []).slice(0, 8),
+            lights: (() => {
+              const c = {};
+              window.__wizwar3d?.scene?.traverseVisible(
+                (o) =>
+                  o.isLight &&
+                  (c[o.type + (o.castShadow ? '*' : '') + (o.parent?.name === 'light-pads' ? '-pad' : '')] =
+                    (c[o.type + (o.castShadow ? '*' : '') + (o.parent?.name === 'light-pads' ? '-pad' : '')] ?? 0) + 1),
+              );
+              return JSON.stringify(c);
+            })(),
+            parallel: !!window.__wizwar3d?.gl?.getContext().getExtension('KHR_parallel_shader_compile'),
+            programs: window.__wizwar3d?.gl?.info.programs?.length ?? 0,
+          });
+        }
+        window.__gl.cur = {};
+        window.__gl.src = [];
+        requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, !!process.env.GLWRAP);
+    },
+    [!!process.env.GLWRAP, Number(process.env.LONG_MS ?? 100)],
+  );
 const phase = (p) => page.evaluate((p) => ((window.__phase = p), performance.mark(`phase:${p}`)), p).catch(() => {});
 await page.goto(`${base}/?view=${view}${process.env.LONG ? '&perf&debug3d' : ''}`);
 await page.getByLabel('Players').selectOption(process.env.PLAYERS ?? '3');

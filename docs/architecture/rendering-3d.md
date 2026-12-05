@@ -392,6 +392,16 @@ first, so it uploads the very objects the board draws. Uploads over 4 ms in five
 130 ms, the render loop); interactive 5.5 to 6.6 s. (`play.mjs` reports its own canvas screenshot, about 1.3 s after
 interactive, as a 200 to 280 ms game frame.)
 
+**Hover and focus off the game screen** (wiz-war-5d9 follow-up): the zoomed copy of a hovered or focused hand card
+was state on the whole `Game` component, so focusing a card before a click re-rendered the game screen and the
+board's React tree (30 to 45 ms). It is now a small external store read only by `HoverZoom`. A hand-card click's frame
+(`LONG_MS=40`): 56 to 82 ms to 51 to 74 ms, with the focus work gone; selecting the card (about 17 ms of React) is left.
+Applying a game state no longer shows up over 100 ms.
+
+**Result:** two full 4-player matches on the real GPU after these changes: no frame over 100 ms after interactive
+(the only one reported is `play.mjs`'s own screenshot about 1.3 s in), interactive 7.4 and 8.8 s on a loaded dev
+machine (5.5 to 6.8 s earlier with less load). The target of wiz-war-5d9 is met; `perf3d` keeps it (wiz-war-7cs).
+
 What the links were: the warm-up built every shader for the canvas while the Look draws into a render target (a
 second build of each), the light count was fixed before the table's candles had lit (a third), new pieces were drawn
 once before the focus patch (a fourth), and effects deleted and relinked their programs every time.
