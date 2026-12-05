@@ -41,6 +41,8 @@ export const PROP_DENSITIES = ['off', 'low', 'normal', 'high'] as const;
 export const FPS_CAPS = ['30', '60', 'unlimited'] as const;
 export const RESOLUTIONS = ['auto', '0.75', '1', '1.5', '2'] as const;
 export const ANIM_SPEEDS = ['normal', 'fast', 'faster'] as const;
+/** Settings → Gameplay animation speed as a clock multiplier: the 3D scene clock (Camera3D) and the 2D UI (ui/motion.ts). */
+export const ANIM_SPEED = { normal: 1, fast: 1.5, faster: 2 } as const;
 export const TEXT_SIZES = ['100', '115', '130', '150'] as const;
 export const TEAM_PALETTES = ['standard', 'colourBlind'] as const;
 export const SR_VERBOSITY = ['full', 'brief'] as const;

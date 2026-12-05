@@ -153,14 +153,25 @@
   --ui-badge-ring: 0 0 0 2px var(--ui-gold-light);
 
   /* ------------------------------------------------------------------- motion */
-  --ui-dur-instant: 80ms;
-  --ui-dur-fast: 140ms; /* button press, hover */
-  --ui-dur-panel: 240ms; /* panel slide */
-  --ui-dur-toast: 300ms;
-  --ui-dur-screen: 360ms;
+  /* Base durations, scaled by --ui-anim-scale (Settings → Gameplay → Animation speed, ui/motion.ts sets it on <html>:
+     1, 1/1.5, 1/2) and zeroed by reduced motion. ui/motion.ts mirrors these numbers for script (WAAPI) animations
+     (MOTION_MS; test/motion.test.ts keeps the two in step). */
+  --ui-anim-scale: 1;
+  --ui-dur-instant: calc(80ms * var(--ui-anim-scale));
+  --ui-dur-fast: calc(140ms * var(--ui-anim-scale)); /* button press, hover */
+  --ui-dur-panel: calc(240ms * var(--ui-anim-scale)); /* panel unfold and fold, tab crossfade */
+  --ui-dur-toast: calc(300ms * var(--ui-anim-scale));
+  --ui-dur-screen: calc(360ms * var(--ui-anim-scale)); /* screen change, dialog */
+  --ui-dur-card: calc(420ms * var(--ui-anim-scale)); /* a card drawn, played or discarded */
+  --ui-dur-feedback: calc(520ms * var(--ui-anim-scale)); /* life pulse, shake, glow */
+  --ui-dur-banner: calc(1400ms * var(--ui-anim-scale)); /* the turn-start banner, in and out */
+  --ui-stagger: calc(50ms * var(--ui-anim-scale)); /* between cards dealt together */
   --ui-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ui-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
   --ui-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  /* springs (playful but readable): a soft overshoot and a squash-and-settle */
+  --ui-ease-spring: linear(0, 0.35 12%, 0.78 26%, 1.04 42%, 1.07 52%, 1.02 68%, 0.995 84%, 1);
+  --ui-ease-bounce: linear(0, 0.5 18%, 1.12 40%, 0.96 62%, 1.02 80%, 1);
   --ui-tooltip-delay: 400ms;
 
   /* ------------------------------------------------- painted kit (KIT.md, 1x) */
@@ -285,22 +296,23 @@
   }
 }
 
+/* animation speed (Settings → Gameplay, html[data-anim-speed], ui/motion.ts): every --ui-dur-* scales with it */
+:root[data-anim-speed='fast'] {
+  --ui-anim-scale: 0.6667;
+}
+:root[data-anim-speed='faster'] {
+  --ui-anim-scale: 0.5;
+}
 /* reduced motion (FR-005): the system setting, or the in-app one (html[data-reduce-motion], ui/motion.ts) */
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --ui-dur-instant: 0ms;
-    --ui-dur-fast: 0ms;
-    --ui-dur-panel: 0ms;
-    --ui-dur-toast: 0ms;
-    --ui-dur-screen: 0ms;
+  :root,
+  :root[data-anim-speed] {
+    --ui-anim-scale: 0;
   }
 }
-:root[data-reduce-motion] {
-  --ui-dur-instant: 0ms;
-  --ui-dur-fast: 0ms;
-  --ui-dur-panel: 0ms;
-  --ui-dur-toast: 0ms;
-  --ui-dur-screen: 0ms;
+:root[data-reduce-motion],
+:root[data-reduce-motion][data-anim-speed] {
+  --ui-anim-scale: 0;
 }
 
 /* text size (Settings → Accessibility, html[data-text-size], ui/display.ts): every rem-based token scales with it */

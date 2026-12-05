@@ -32,7 +32,7 @@ import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
 import { showSelfTarget } from './selfTarget';
 import { formatNumber, t } from './i18n';
-import { getSetting, useSetting } from './settings';
+import { ANIM_SPEED, getSetting, useSetting } from './settings';
 import { boundKey, keyAction, keyPair, type KeyAction } from './keymap';
 import { keyMoment, type KeyMoment } from './keyMoments';
 import { setListener, setTimeScale } from './audio';
@@ -107,8 +107,7 @@ export function fadeNearCamera(m: THREE.Material) {
 
 /** Scales the scene clock: every animation and effect driven by it plays slower while this is below 1. */
 export const timeScale = { v: 1 };
-/** Settings → Gameplay animation speed, as a scene clock multiplier. */
-export const ANIM_SPEED = { normal: 1, fast: 1.5, faster: 2 } as const;
+export { ANIM_SPEED } from './settings';
 
 const replayBus = new EventTarget();
 /** Effects re-play a moment's events when asked (Board3D's Effects listens). */

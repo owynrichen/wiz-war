@@ -76,11 +76,12 @@ describe('design tokens (FR-001)', () => {
 
   it('reduced motion zeroes every duration token', () => {
     const css = readFileSync(join(SRC, TOKENS), 'utf8');
-    const durations = [...new Set([...css.matchAll(/(--ui-dur-[\w-]+):/g)].map((m) => m[1]))];
+    // every duration is a base times --ui-anim-scale, and both reduced-motion blocks set the scale to 0 (motion.test.ts)
+    const durations = [...css.matchAll(/--ui-dur-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
     expect(durations.length).toBeGreaterThan(3);
-    for (const block of [/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/, /:root\[data-reduce-motion\] \{([\s\S]*?)\n\}/]) {
-      const body = css.match(block)![1];
-      for (const d of durations) expect(body, d).toContain(`${d}: 0ms`);
+    for (const d of durations) expect(d).toMatch(/^calc\(\d+ms \* var\(--ui-anim-scale\)\)$/);
+    for (const block of [/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/, /:root\[data-reduce-motion\][^{]*\{([\s\S]*?)\n\}/]) {
+      expect(css.match(block)![1]).toContain('--ui-anim-scale: 0;');
     }
   });
 

@@ -74,13 +74,13 @@ flags keys shared by two actions. Gameplay also has the tutorial guide (the Star
 | `audio.muteHidden`, `audio.ambienceOn` | `audio/index.ts` via `audioFlag()`: a hidden tab suspends the engine only when on; ambience off never starts (or stops) the beds, on starts the wanted ones again |
 | `audio.tutorialVoice`, `audio.captions` | `guideVoice.ts` `useGuideVoice` (the tutorial and the guide picker): off plays no guide line; `unvoiced` hides the bubble's words while a line is actually voiced (the live region still announces it) |
 | `gameplay.guide` | `TutorialGame.tsx` (the guide's model and voice set), `GuidePicker.tsx` on the Tutorial sheet (`?guide=` overrides it for the page; see [tutorial.md](tutorial.md#choosing-your-tutor-wiz-war-3e34293)) |
-| `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`) |
+| `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`): `--ui-anim-scale` 0, script animations skipped |
 | `accessibility.highContrast`, `accessibility.textSize` | `ui/display.ts` sets `<html data-contrast="high">` and `<html data-text-size>`; `ui/tokens.css` swaps the colour tokens and sets the root font size, which scales every rem-based token |
 | `accessibility.teamColours` | `Board.tsx` `colorHex()` (Okabe-Ito colours for `colourBlind`): the 2D and 3D pieces, swatches and tints |
 | `accessibility.srVerbosity` | `Game.tsx` log and `Camera3D.tsx` view announcements: `brief` sets their `aria-live` to off |
 | `gameplay.confirmEnd`, `gameplay.confirmCast` | `useGameInteraction.ts` `run()` asks `interaction.ts` `confirmReason()` first (ending Move and Cast with a move, cast, item or use left; any cast) and `Game.tsx` shows the confirm `Dialog` (wiz-war-3e3.2) |
 | `gameplay.showMoves`, `gameplay.hints` | `useGameInteraction.ts` `markedSquares` (clicks still move); `Game.tsx` direction and discard hints |
-| `gameplay.animSpeed` | `Camera3D.tsx` scene clock (`ANIM_SPEED` × the replay `timeScale`): every 3D clip and effect |
+| `gameplay.animSpeed` | `Camera3D.tsx` scene clock (`ANIM_SPEED` × the replay `timeScale`): every 3D clip and effect; `ui/motion.ts` (`html[data-anim-speed]` → `--ui-anim-scale`): every 2D UI animation |
 | `gameplay.timerWarnings` | `sfx.ts` `useTimerWarning` |
 | `controls.keys` | `keymap.ts` (actions and defaults in `keyNames.ts`): only changed bindings are saved; `keyAction()`/`keyIs()` are read by `useGameInteraction.ts` (moves, cues), `Camera3D.tsx` (rotate, zoom, views, reset, replay, Shift+move pans), `Board2DView.tsx` (zoom, reset, pan) and `SettingsButton.tsx`; tooltips and the camera key line name the bound keys (`keyName()`, `keys.*` strings). Enter, Escape, Tab, Space and 5–9 are reserved |
 | `controls.tapTolerance`, `controls.dragSpeed`, `controls.leftDrag` | `pointerGesture.ts` `dragThreshold()` (2D and 3D click-versus-drag, card drags); `Camera3D.tsx` OrbitControls `rotateSpeed`/`panSpeed` and swapped `mouseButtons`/`touches` |
