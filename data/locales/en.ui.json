@@ -390,6 +390,7 @@
   "camera.show": "View",
   "camera.showPlayer": "View {name} and their play area on the 3D board",
   "board.settingUp": "Setting up the table… {done} of {total} pieces",
+  "board.preparing": "Preparing the table…",
   "board.3dFailed": "The 3D board stopped working ({why}), so the 2D board is shown. Reload to try 3D again.",
   "library.source.scan": "scan",
   "library.source.procedural": "procedural",

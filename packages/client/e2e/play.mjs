@@ -118,19 +118,18 @@ const t0 = await page.evaluate(() => performance.now());
 await phase('startup');
 await page.getByRole('button', { name: 'Start match' }).click();
 await page.locator(view === '3d' ? '.board3d canvas' : 'svg.board').waitFor({ timeout: 30000 });
-if (view === '3d') {
-  // the 3D board must actually render: a drawn board compresses far larger than a blank canvas
-  await page.waitForTimeout(3000);
-  const png = await page.locator('.board3d canvas').screenshot({ timeout: 90000, animations: 'allow' });
-  if (png.length < 100_000) errors.push(`3D board looks blank (${png.length} bytes)`);
-}
-
 if (view === '3d')
   await page
     .locator('.board3d-setup')
     .waitFor({ state: 'detached', timeout: 90000 })
     .catch(() => {});
 const interactiveMs = Math.round((await page.evaluate(() => performance.now())) - t0);
+if (view === '3d') {
+  // the 3D board must actually render (once unveiled): a drawn board compresses far larger than a blank canvas
+  await page.waitForTimeout(1000);
+  const png = await page.locator('.board3d canvas').screenshot({ timeout: 90000, animations: 'allow' });
+  if (png.length < 100_000) errors.push(`3D board looks blank (${png.length} bytes)`);
+}
 await phase('game');
 const start = Date.now();
 let casts = 0;

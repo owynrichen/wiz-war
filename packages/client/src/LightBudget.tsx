@@ -33,6 +33,22 @@ function shownIn(o: THREE.Object3D, scene: THREE.Object3D): 'shown' | 'hidden' |
   return a === scene && shown ? 'shown' : 'hidden';
 }
 
+let step: (() => void) | null = null;
+let held = false;
+
+/** Holds the budget (it does nothing) until settleLightBudget: the start-up prep runs a few frames before every
+ * light is lit, and the count fixed then would be too low. */
+export function holdLightBudget() {
+  held = true;
+}
+
+/** Runs the budget now (the start-up prep, before the first visible frame): the count the shaders are built for is
+ * fixed here. */
+export function settleLightBudget() {
+  held = false;
+  step?.();
+}
+
 export function LightBudget() {
   // <Canvas> registers every three.js class as it mounts, replacing this one (so lights went untracked and every
   // effect light recompiled the board until wiz-war-5d9): register it again before the canvas's lights are made
@@ -46,7 +62,8 @@ export function LightBudget() {
     scene.add(pads);
     return () => void scene.remove(pads);
   }, [scene, pads]);
-  useFrame(() => {
+  const run = () => {
+    if (held) return;
     const now = performance.now();
     for (const l of state.muted) l.visible = true;
     state.muted.clear();
@@ -80,6 +97,11 @@ export function LightBudget() {
       pads.add(l);
     }
     pads.children.forEach((l, i) => (l.visible = i < want));
-  }, -1);
+  };
+  useEffect(() => {
+    step = run;
+    return () => void (step === run && (step = null));
+  });
+  useFrame(run, -1);
   return null;
 }

@@ -301,6 +301,8 @@ async function camera3d() {
   const page = await open(`/tutorial/basic?view=3d&debug3d&quality=low&pace=150`);
   await lesson(page, 'welcome');
   await page.waitForFunction(() => window.__wizwar3d?.cam?.tutorialFocus?.(), null, { timeout: 30000 * SLOW });
+  // the board draws once its shaders and textures are ready (the start-up veil, wiz-war-av3)
+  await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 * SLOW });
   await page.waitForTimeout(2500);
   // drag the board: the player takes the camera
   const box = await page.locator('.board3d canvas').boundingBox({ timeout: 30000 * SLOW });
@@ -325,6 +327,8 @@ async function camera3d() {
   await rm.goto(`${base}/tutorial/basic?view=3d&debug3d&quality=low&pace=150`);
   await rm.locator('.guide[data-step="welcome"]').waitFor({ timeout: STEP_MS });
   await rm.waitForFunction(() => window.__wizwar3d?.cam?.tutorialFocus?.(), null, { timeout: 30000 * SLOW });
+  // the board draws once its shaders and textures are ready (the start-up veil, wiz-war-av3)
+  await rm.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 * SLOW });
   await rm.waitForTimeout(1500);
   await rm.locator('.guide-next').click();
   await rm.locator('.guide[data-step="move"]').waitFor({ timeout: STEP_MS });

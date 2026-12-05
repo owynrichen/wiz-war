@@ -30,6 +30,8 @@ await page.goto(`${base}/?view=3d&debug3d`);
 await page.getByRole('button', { name: 'Create match' }).click();
 await page.getByRole('button', { name: 'Start match' }).click();
 await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
+// the board draws once its shaders and textures are ready (the start-up veil, wiz-war-av3)
+await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 90000 });
 // an AI counter-spell prompt may cover the board: answer it first
 for (let i = 0; i < 40; i++) {
   const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });

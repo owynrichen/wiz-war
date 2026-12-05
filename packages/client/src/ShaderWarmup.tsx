@@ -8,12 +8,37 @@ import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { patch as patchFocus, uniforms as focusUniforms } from './focusShader';
 import { fxUrl } from './Fx3D';
+import { holdLightBudget, settleLightBudget } from './LightBudget';
 import { applyMetalEnvironment, metalEnvironment, preparePiece } from './modelPrep';
 
 const FX_MODELS = ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines', 'fx-pain-orb', 'fx-mallet', 'fx-fly'];
 
 const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200));
+
+let scratch: THREE.WebGLRenderTarget | null = null;
+
+/** compileAsync for where the board is drawn: the Look draws the scene into a render target (linear, no tone
+ * mapping), which takes a different shader from the canvas's, so warming for the canvas built the wrong ones. */
+export function compileFor(gl: THREE.WebGLRenderer, obj: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene, painted: boolean) {
+  // with the focus falloff on, FocusLight patches materials a few frames after they arrive: patch them now, so the
+  // shaders built here are the ones drawn
+  if (focusUniforms.uFocusMode.value > 0)
+    obj.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      for (const x of Array.isArray(m) ? m : m ? [m] : []) patchFocus(x);
+    });
+  if (!painted) return gl.compileAsync(obj, camera, scene);
+  const prev = gl.getRenderTarget();
+  // the programs are chosen (and their builds started) synchronously, so the target only needs to be set for the call
+  gl.setRenderTarget((scratch ??= new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })));
+  try {
+    return gl.compileAsync(obj, camera, scene);
+  } finally {
+    gl.setRenderTarget(prev);
+  }
+}
 
 /** Plain materials in the shapes effects use (sprites, additive and see-through meshes, lit debris). */
 function effectMaterials(): THREE.Object3D {
@@ -21,7 +46,7 @@ function effectMaterials(): THREE.Object3D {
   const tex = new THREE.Texture();
   const box = new THREE.BoxGeometry(0.01, 0.01, 0.01);
   const mats: THREE.Material[] = [];
-  for (const side of [THREE.FrontSide, THREE.DoubleSide])
+  for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide])
     for (const map of [null, tex]) {
       mats.push(new THREE.MeshBasicMaterial({ map, side, transparent: true, depthWrite: false }));
       mats.push(new THREE.MeshBasicMaterial({ map, side, toneMapped: false }));
@@ -52,7 +77,94 @@ function uploadTextures(gl: THREE.WebGLRenderer, root: THREE.Object3D, done: () 
   next();
 }
 
-function WarmModel({ url, done }: { url: string; done: () => void }) {
+/** Keeps every shader program the board has built (wiz-war-eer). three.js deletes a program once no material uses
+ * it, so an effect disposing its materials threw its shaders away and the next one (a fireball after a fireball)
+ * linked them again, one or two 50 to 150 ms links per effect. A few hundred programs is a little GPU memory. */
+export function ProgramPin() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const pinned = new WeakSet<object>();
+    const pin = () => {
+      for (const p of (gl.info.programs ?? []) as unknown as { usedTimes: number }[])
+        if (!pinned.has(p)) {
+          pinned.add(p);
+          p.usedTimes++;
+        }
+    };
+    const id = setInterval(pin, 250);
+    return () => clearInterval(id);
+  }, [gl]);
+  return null;
+}
+
+/** Longest the board stays veiled while its shaders build and textures upload (a slow GPU then just draws). */
+const PREPARE_MAX_MS = 12000;
+
+/** Start-up (wiz-war-av3): before the board's first visible frame, build its shaders with compileAsync (parallel where
+ * KHR_parallel_shader_compile exists) and upload its textures one per idle slice, so the first frames don't link
+ * dozens of programs and upload every texture at once (1 to 4.5 s frames). The canvas doesn't draw until onReady. */
+export function StartupPrep({ ready, painted, onReady }: { ready: boolean; painted: boolean; onReady: () => void }) {
+  const { gl, camera, scene, advance } = useThree();
+  useEffect(() => holdLightBudget(), []);
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    const finish = () => {
+      if (!live) return;
+      live = false;
+      settleLightBudget();
+      onReady();
+    };
+    const cap = setTimeout(finish, PREPARE_MAX_MS);
+    const prepare = () => {
+      // two frames without drawing let every piece update itself (lights switch on, materials settle), then the
+      // light count is fixed: it is built into every lit shader
+      const render = gl.render;
+      gl.render = () => {};
+      try {
+        advance(performance.now());
+        advance(performance.now() + 16);
+      } finally {
+        gl.render = render;
+      }
+      settleLightBudget();
+      void compileFor(gl, scene, camera, scene, painted)
+        .catch(() => {})
+        .finally(() =>
+          uploadTextures(gl, scene, () =>
+            // one frame still under the veil builds what compileAsync can't reach (shadow-map depth materials,
+            // the Look's passes) before the board is shown
+            idle(() => {
+              if (!live) return;
+              advance(performance.now());
+              idle(finish);
+            }),
+          ),
+        );
+    };
+    // wait for the board's pieces and the table dressing to finish mounting (their models resolve one by one): the
+    // scene is ready once its object count holds still for a few checks
+    let last = -1;
+    let still = 0;
+    const settle = () => {
+      if (!live) return;
+      let n = 0;
+      scene.traverse(() => void n++);
+      still = n === last ? still + 1 : 0;
+      last = n;
+      if (still >= 2) prepare();
+      else setTimeout(() => idle(settle), 200);
+    };
+    idle(settle);
+    return () => {
+      live = false;
+      clearTimeout(cap);
+    };
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+function WarmModel({ url, painted, done }: { url: string; painted: boolean; done: () => void }) {
   const { scene } = useGLTF(url, false, true);
   const { gl, camera, scene: board } = useThree();
   useEffect(
@@ -61,8 +173,7 @@ function WarmModel({ url, done }: { url: string; done: () => void }) {
         // prepared as the board prepares it (shadows, team colour, metal reflections), so the shaders match
         const piece = preparePiece(scene);
         applyMetalEnvironment(piece, metalEnvironment(gl));
-        void gl
-          .compileAsync(piece, camera, board)
+        void compileFor(gl, piece, camera, board, painted)
           .catch(() => {})
           .finally(() => uploadTextures(gl, piece, done));
       }),
@@ -73,7 +184,7 @@ function WarmModel({ url, done }: { url: string; done: () => void }) {
 
 /** Mount once the table is set up (ready); models: the match's likely arrivals (forms, items), as URLs. */
 /** onSettled: called once every model has been compiled and uploaded (the board's loading is over). */
-export function ShaderWarmup({ ready, models, onSettled }: { ready: boolean; models: string[]; onSettled?: () => void }) {
+export function ShaderWarmup({ ready, painted, models, onSettled }: { ready: boolean; painted: boolean; models: string[]; onSettled?: () => void }) {
   const { gl, camera, scene } = useThree();
   const [go, setGo] = useState(false);
   // one model at a time (fetch, parse, compile, textures), each in idle time, rather than all of them at once
@@ -83,13 +194,12 @@ export function ShaderWarmup({ ready, models, onSettled }: { ready: boolean; mod
     idle(() => {
       const extra = effectMaterials();
       // everything on the board, in view or not, then the effect materials (not added to the board)
-      void gl
-        .compileAsync(scene, camera)
-        .then(() => gl.compileAsync(extra, camera, scene))
+      void compileFor(gl, scene, camera, scene, painted)
+        .then(() => compileFor(gl, extra, camera, scene, painted))
         .catch(() => {})
         .finally(() => setGo(true));
     });
-  }, [ready, go, gl, camera, scene]);
+  }, [ready, go, gl, camera, scene, painted]);
   const urls = [...new Set([...models, ...FX_MODELS.map((id) => fxUrl(id))])].filter((u): u is string => !!u);
   const settled = go && count > urls.length;
   useEffect(() => {
@@ -99,7 +209,7 @@ export function ShaderWarmup({ ready, models, onSettled }: { ready: boolean; mod
   return (
     <Suspense fallback={null}>
       {urls.slice(0, count).map((u, i) => (
-        <WarmModel key={u} url={u} done={() => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)))} />
+        <WarmModel key={u} url={u} painted={painted} done={() => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)))} />
       ))}
     </Suspense>
   );

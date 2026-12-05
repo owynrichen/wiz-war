@@ -4,7 +4,7 @@
 // rounded-rectangle falloff injected with onBeforeCompile, sharing one set of uniforms, so switching mode is free.
 // ?focus=spotlight|vignette|off picks the mode; low quality starts off unless the URL asks for one.
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
 import { tablePoints } from './cameraFraming';
@@ -78,10 +78,10 @@ export function FocusLight({ view, mode }: { view: Pick<GameView, 'board' | 'pla
     if (scene.background instanceof THREE.Color) uniforms.uFocusBg.value.copy(scene.background);
     (window as unknown as { __wizwarFocus?: FocusMode }).__wizwarFocus = mode;
   }, [mode, rect, scene]);
-  // new props and pieces arrive as models load: catch them every few frames (cheap, and only once each)
-  const [tick] = useState({ n: 0 });
+  // new props and pieces arrive as models load: catch them before the frame that first draws them (every few frames
+  // drew a new piece unpatched first, building two shaders for it: wiz-war-eer)
   useFrame(() => {
-    if (mode === 'off' || tick.n++ % 10) return;
+    if (mode === 'off') return;
     scene.traverse((o) => {
       const m = (o as THREE.Mesh).material;
       if (!m) return;

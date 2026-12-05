@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -170,10 +170,24 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   or more). A still board skips the shadow pass.
 - **Steady light count** (`LightBudget.tsx`): three.js builds the point-light count into every lit shader, so an
   effect's light arriving or leaving recompiled the whole board. Dark stand-in lights keep the count fixed: it is set
-  on the first frame, 4 above the board's own, and never changes. Past it, the lights furthest from the camera go
+  by the start-up prep (below), once every piece has run a frame, 4 above the board's own, and never changes. Past it, the lights furthest from the camera go
   dark. `LightBudget` is the canvas's first child and registers its tracked light class there, because `<Canvas>`
   re-registers every three.js class as it mounts (wiz-war-5d9; see the hang report below).
-- **Shader warm-up** (`ShaderWarmup.tsx`): once the table is set up and the browser is idle, `compileAsync` builds the
+- **Start-up prep** (`StartupPrep` in `ShaderWarmup.tsx`, wiz-war-av3): the board stays veiled ("Preparing the
+  table…") and the canvas draws nothing until the essentials are on the GPU. Once the table dressing has mounted and
+  the scene's object count holds still, two frames run with drawing stubbed out (so lights switch on and
+  `LightBudget` fixes its count), `compileAsync` builds every shader on the board, the textures upload one per idle
+  slice (`initTexture`), and one hidden frame builds what `compileAsync` can't reach (shadow-map depth materials).
+  It gives up after 12 s and just draws.
+- **Built for where it draws** (`compileFor`): the Look draws the scene into a render target (linear, no tone
+  mapping), a different shader from the canvas's, and the focus falloff patches materials; every warm-up compiles
+  for the render target when a Look is on and patches the focus first, so the shaders it builds are the ones drawn.
+  `FocusLight` patches new pieces every frame (it was every 10th, so a new piece was drawn unpatched once and built
+  two shaders).
+- **Programs kept** (`ProgramPin`, wiz-war-eer): three.js deletes a program once no material uses it, so an effect
+  that disposed its materials threw its shaders away and the next one linked them again. Every program the board
+  builds is kept for the canvas's life.
+- **Shader warm-up** (`ShaderWarmup.tsx`): once the start-up prep is done and the browser is idle, `compileAsync` builds the
   shaders of the whole board (in view or not), the likely arrivals (`modelPlan(...).later`, prepared as the board
   prepares them), the effects' models and the plain material shapes effects use, against the board's lights and fog.
 - **Texture cap** (`textureBudget.ts`): low quality shrinks textures over 1024 px (sector boards, table wood, artifact
@@ -324,6 +338,21 @@ After the `LightBudget` and sag fixes, real GPU, frames over 100 ms in the game 
 Point lights now stay at 7 to 9 (4 above the board's own) for the whole match. Left (follow-ups): the replay's rebuild (2), startup links and
 uploads (4), first-use compiles (5), card faces in a worker (6), glTF parsing in a worker, a loading veil, and
 long-frame budgets in `perf3d`.
+
+**Start-up prep and kept programs (wiz-war-av3, wiz-war-eer)**, real GPU, 3 turns (`GPU=1 TURNS=3 LONG=`), dev Mac
+load 4 to 11; before is the warm-cache run (a cold first run took 40 s to interactive):
+
+| | before | after (3 runs) |
+| --- | --- | --- |
+| Interactive after Start (veil gone, first visible frame) | 9.4 s | 5.9 s, 6.8 s, 6.8 s |
+| Worst start-up frame | 1.5 s (render loop: links, uploads) | 0.6 to 1.2 s, all under the veil (React mounting the board, the hidden frame) |
+| Shader links after interactive (`GLWRAP=1`, 2 to 3 turns) | 52 to 93 | 18 |
+| Game-phase frames over 100 ms | 39 | 6, 13, 21 |
+| Worst game-phase frame | 0.4 s | 0.29 to 0.37 s |
+
+What the links were: the warm-up built every shader for the canvas while the Look draws into a render target (a
+second build of each), the light count was fixed before the table's candles had lit (a third), new pieces were drawn
+once before the focus patch (a fourth), and effects deleted and relinked their programs every time.
 
 ## 2D board: top-down renders
 

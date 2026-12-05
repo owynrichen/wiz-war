@@ -7,7 +7,7 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type E
 import * as THREE from 'three';
 import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
-import { ShaderWarmup } from './ShaderWarmup';
+import { ProgramPin, ShaderWarmup, StartupPrep } from './ShaderWarmup';
 import { paintFor } from './paintFlag';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
@@ -1635,6 +1635,8 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   }, [props.settingUp, dressed]);
   paintMounted.current ||= paint !== 'off';
   const ready = !props.settingUp;
+  // the board stays veiled, and the canvas doesn't draw, until its shaders and textures are on the GPU (wiz-war-av3)
+  const [prepared, setPrepared] = useState(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const warmModels = useMemo(
     () =>
@@ -1651,9 +1653,9 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   }, [low]);
   return (
     <div className={focus === 'vignette-layer' ? 'board3d focus-layer' : 'board3d'}>
-      {props.settingUp && (
+      {(props.settingUp || !prepared) && (
         <div className="board3d-setup" role="status">
-          {t('board.settingUp', { done: props.settingUp.done, total: props.settingUp.total })}
+          {props.settingUp ? t('board.settingUp', { done: props.settingUp.done, total: props.settingUp.total }) : t('board.preparing')}
         </div>
       )}
       {cam.bar}
@@ -1663,7 +1665,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           shadows={shadows}
           camera={{ position: cam.initial.pos, fov: 45 }}
           dpr={dpr}
-          frameloop={fpsCap === 'unlimited' ? 'always' : 'never'}
+          frameloop={prepared && fpsCap === 'unlimited' ? 'always' : 'never'}
           gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
           onCreated={({ gl }) =>
             gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -1675,7 +1677,9 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           {/* first, so its light class is registered before any other light in the canvas is made */}
           <LightBudget />
           {/* one-way: a sag never flips back */}
-          {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
+          <ProgramPin />
+          <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} />
+          {prepared && fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
           {/* a capped frame rate would read as a sagging one */}
           {!pinned && watchFps && fpsCap === 'unlimited' && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
           <FrameStats tier={low || sagged ? 'low' : 'high'} />
@@ -1685,7 +1689,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           <fog attach="fog" args={['#120d09', 26, 48]} />
           <Lighting cx={cx} cz={cz} shadows={shadows} />
           <ShadowCache />
-          <ShaderWarmup ready={!props.settingUp} models={warmModels} onSettled={() => setWarmed(true)} />
+          <ShaderWarmup ready={prepared} painted={paint !== 'off'} models={warmModels} onSettled={() => setWarmed(true)} />
           {paintMounted.current && (
             <Suspense fallback={null}>
               <PaintPass mode={paint} />

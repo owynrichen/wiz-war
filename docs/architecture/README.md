@@ -22,7 +22,7 @@ check them.
 | [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-04 |
 | [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-04 |
 | [audio-voice.md](audio-voice.md) | Tutorial voice: TTS model and node research, the `wizwar_tts` node, isolated venvs, `voice-gen.mjs`, lip sync and the Library's Tutorial voice section | 2026-12-04 |
-| [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-04 |
+| [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-05 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-04 |
 | [ai.md](ai.md) | The AI player | 2026-12-05 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-05 |
