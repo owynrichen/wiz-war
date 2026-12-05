@@ -157,7 +157,8 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
 - **Adaptive quality**: the `graphics.quality` setting (auto, low, high; `?quality=` overrides it for the page) pins the quality. Otherwise touch devices and devices with 4 cores or
   fewer start low (no shadows, dpr 1). When the frame rate sags mid-match, `PerformanceMonitor` drops the resolution
   to 1x and the effects to their low set, one way, but keeps shadows, the Look and the focus: changing those
-  recompiles every shader on the board (a 2 to 3 s hang that made the sag worse).
+  recompiles every shader on the board (a 2 to 3 s hang that made the sag worse). A second sag, or the monitor
+  giving up, takes that one recompile and goes fully low, so weak devices still get the cheap tier.
 - **Graphics settings** (Settings → Graphics, [settings.md](settings.md)): `graphics.shadows` and
   `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 runs the Canvas with
   `frameloop="never"` and a `FrameLimiter`; the frame-rate watch only runs uncapped); `graphics.effects` and
@@ -169,7 +170,7 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   or more). A still board skips the shadow pass.
 - **Steady light count** (`LightBudget.tsx`): three.js builds the point-light count into every lit shader, so an
   effect's light arriving or leaving recompiled the whole board. Dark stand-in lights keep the count fixed: it is set
-  on the first frame, 6 above the board's own, and never changes. Past it, the lights furthest from the camera go
+  on the first frame, 4 above the board's own, and never changes. Past it, the lights furthest from the camera go
   dark. `LightBudget` is the canvas's first child and registers its tracked light class there, because `<Canvas>`
   re-registers every three.js class as it mounts (wiz-war-5d9; see the hang report below).
 - **Shader warm-up** (`ShaderWarmup.tsx`): once the table is set up and the browser is idle, `compileAsync` builds the
@@ -320,7 +321,7 @@ After the `LightBudget` and sag fixes, real GPU, frames over 100 ms in the game 
 | Worst | 2.0 s, 1.3 s (up to 36 s in earlier runs) | 1.3 s, 0.53 s |
 | Interactive after Start | 12.5 s, 16.7 s | 21 s, 11.8 s |
 
-Point lights now stay at 9 for the whole match. Left (follow-ups): the replay's rebuild (2), startup links and
+Point lights now stay at 7 to 9 (4 above the board's own) for the whole match. Left (follow-ups): the replay's rebuild (2), startup links and
 uploads (4), first-use compiles (5), card faces in a worker (6), glTF parsing in a worker, a loading veil, and
 long-frame budgets in `perf3d`.
 

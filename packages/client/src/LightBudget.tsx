@@ -9,7 +9,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 
 /** Room above the starting count for effect lights; past it the furthest lights go dark. */
-export const LIGHT_HEADROOM = 6;
+export const LIGHT_HEADROOM = 4;
 
 // every <pointLight> registers itself, so counting them doesn't walk the whole scene each frame
 const live = new Set<THREE.PointLight>();

@@ -1571,9 +1571,16 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   const [quality] = useSetting('graphics.quality');
   const pinned = quality === 'auto' ? null : quality;
   const [low, setLow] = useState(() => (pinned ? pinned === 'low' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4));
-  // a mid-match drop (frame rate sagging) only lowers the resolution and effects: changing shadows, the Look or the
-  // focus would recompile every shader on the board, a 2 to 3 s hang that made the sag worse (wiz-war-5d9)
+  // a mid-match sag first only lowers the resolution and effects: changing shadows, the Look or the focus recompiles
+  // every shader on the board, a 2 to 3 s hang that made the sag worse (wiz-war-5d9). Still sagging after that (or
+  // the monitor giving up), a weak device takes the one recompile and goes fully low.
   const [sagged, setSagged] = useState(false);
+  const sag = (reason: 'decline' | 'fallback') => {
+    if (low) return;
+    if (!sagged) qualityDowngraded(reason);
+    if (sagged || reason === 'fallback') setLow(true);
+    else setSagged(true);
+  };
   useEffect(() => {
     if (pinned) setLow(pinned === 'low');
   }, [pinned]);
@@ -1670,12 +1677,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           {/* one-way: a sag never flips back */}
           {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
           {/* a capped frame rate would read as a sagging one */}
-          {!pinned && watchFps && fpsCap === 'unlimited' && (
-            <PerformanceMonitor
-              onDecline={() => (low || sagged || qualityDowngraded('decline'), setSagged(true))}
-              onFallback={() => (low || sagged || qualityDowngraded('fallback'), setSagged(true))}
-            />
-          )}
+          {!pinned && watchFps && fpsCap === 'unlimited' && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
           <FrameStats tier={low || sagged ? 'low' : 'high'} />
           <CameraShake />
           <FxFlash />
