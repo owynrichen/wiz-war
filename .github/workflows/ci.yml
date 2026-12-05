@@ -125,6 +125,27 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
+  # AI checks too heavy for the unit shards (minutes of CPU): the SC-003 style classification. Slow lane only.
+  ai-slow:
+    name: AI style classification (slow lane)
+    needs: plan
+    if: needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-e2e'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install game workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: AI slow tests
+        run: npm run test:ai-slow
+
   coverage:
     name: coverage gate (engine, AI, server >= 90% lines)
     needs: test

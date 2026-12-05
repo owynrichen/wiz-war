@@ -1,0 +1,93 @@
+// Competitive AI CPU profile (docs/architecture/ai.md, Performance).
+// Usage:
+//   npx tsx tools/ai-perf.ts moves [games=20] [players=2] [budgetMs=250]
+//     per-move time (median, p95, max), simulations per second, how often the budget cut the search, depth reached
+//   npx tsx tools/ai-perf.ts load [matches=4] [seconds=60] [budgetMs=250] [players=2]
+//     N concurrent all-Competitive matches paced like the server (one AI decision per 500 ms per match, on one
+//     event loop): process CPU use and event-loop delay
+// Node runs the AI on one thread, so these are single-core numbers whatever the machine's core count.
+import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { applyActionMut, newGame, type GameState } from '../packages/engine/src/index.js';
+import { chooseAction, lastSearch } from '../packages/ai/src/index.js';
+import { chooseAction as oldChoose } from '../packages/ai/test/baseline.js';
+import { percentile } from '../packages/ai/test/tournament.js';
+
+const mode = process.argv[2] ?? 'moves';
+
+function game(seed: number, players: number): GameState {
+  return newGame({ seed, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `AI${i}` })) });
+}
+
+if (mode === 'moves') {
+  const games = Number(process.argv[3] ?? 20);
+  const players = Number(process.argv[4] ?? 2);
+  const budgetMs = Number(process.argv[5] ?? 250) || undefined;
+  const times: number[] = [];
+  const depths: number[] = [];
+  let sims = 0;
+  let simMs = 0;
+  let cut = 0;
+  let searched = 0;
+  for (let seed = 5000; seed < 5000 + games; seed++) {
+    const s = game(seed, players);
+    const seat = seed % players;
+    for (let step = 0; !s.winner && step < 6000; step++) {
+      const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
+      const i = Number(pid.slice(1));
+      let a;
+      if (i === seat) {
+        lastSearch.sims = -1;
+        const t0 = performance.now();
+        a = chooseAction(s, pid, { style: 'competitive', seed: seed * 31 + i, budgetMs });
+        const ms = performance.now() - t0;
+        times.push(ms);
+        if (lastSearch.sims >= 0) {
+          searched++;
+          sims += lastSearch.sims;
+          simMs += ms;
+          depths.push(lastSearch.depth);
+          if (lastSearch.cut) cut++;
+        }
+      } else a = oldChoose(s, pid, { style: 'competitive', seed: seed * 31 + i });
+      applyActionMut(s, { playerId: pid, action: a! });
+    }
+  }
+  const hist = depths.reduce<Record<number, number>>((h, d) => ((h[d] = (h[d] ?? 0) + 1), h), {});
+  console.log(`${games} games, ${players} players, budget ${budgetMs ?? 'none'} ms, ${times.length} decisions (${searched} searched)`);
+  console.log(`move time: median ${percentile(times, 0.5).toFixed(1)} ms, p95 ${percentile(times, 0.95).toFixed(0)} ms, max ${Math.max(...times).toFixed(0)} ms`);
+  console.log(`simulations: ${(sims / searched).toFixed(0)} per search, ${((sims / simMs) * 1000).toFixed(0)} per second`);
+  console.log(`search cut short (sim or time budget): ${((cut / searched) * 100).toFixed(1)}%; depth reached: ${JSON.stringify(hist)}`);
+} else {
+  const matches = Number(process.argv[3] ?? 4);
+  const seconds = Number(process.argv[4] ?? 60);
+  const budgetMs = Number(process.argv[5] ?? 250) || undefined;
+  const players = Number(process.argv[6] ?? 2);
+  const lag = monitorEventLoopDelay({ resolution: 10 });
+  lag.enable();
+  const cpu0 = process.cpuUsage();
+  const t0 = performance.now();
+  let decisions = 0;
+  let seed = 7000;
+  const run = (s: GameState) => {
+    if (performance.now() - t0 > seconds * 1000) return;
+    if (s.winner) s = game(seed++, players);
+    const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
+    const a = chooseAction(s, pid, { style: 'competitive', seed: s.seq * 7919 + Number(pid.slice(1)), budgetMs });
+    applyActionMut(s, { playerId: pid, action: a! });
+    decisions++;
+    setTimeout(() => run(s), 500);
+  };
+  for (let i = 0; i < matches; i++) setTimeout(() => run(game(seed++, players)), (500 * i) / matches);
+  setTimeout(
+    () => {
+      const wall = (performance.now() - t0) * 1000;
+      const c = process.cpuUsage(cpu0);
+      console.log(`${matches} concurrent ${players}-player Competitive matches, ${seconds} s, budget ${budgetMs ?? 'none'} ms, ${decisions} decisions`);
+      console.log(
+        `CPU ${(((c.user + c.system) / wall) * 100).toFixed(0)}% of one core; event-loop delay p50 ${(lag.percentile(50) / 1e6).toFixed(0)} ms, p99 ${(lag.percentile(99) / 1e6).toFixed(0)} ms, max ${(lag.max / 1e6).toFixed(0)} ms`,
+      );
+      process.exit(0);
+    },
+    seconds * 1000 + 600,
+  );
+}

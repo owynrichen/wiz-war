@@ -136,6 +136,8 @@ export interface AuthResult {
 }
 
 const DAY_MS = 86_400_000;
+/** per-decision search budget for the AI (it blocks the event loop; see docs/architecture/ai.md, Performance) */
+const AI_BUDGET_MS = 250;
 
 const AI_NAMES = ['Mordrax', 'Zephyria', 'Grimbald', 'Ostara', 'Quill', 'Vesper', 'Thorne', 'Ysolde'];
 
@@ -961,7 +963,7 @@ export class MatchManager {
   private decide(m: Match, pid: string, style: AIStyle, seed: number) {
     const start = performance.now();
     const a = withSpan('wizwar.ai.decide', { [ATTR.matchId]: m.id, [ATTR.aiStyle]: style, 'wizwar.player.id': pid }, (span) => {
-      const r = chooseAction(m.state!, pid, { style, seed });
+      const r = chooseAction(m.state!, pid, { style, seed, budgetMs: AI_BUDGET_MS });
       if (r) span.setAttribute(ATTR.actionType, r.type);
       return r;
     });

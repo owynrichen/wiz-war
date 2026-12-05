@@ -6,6 +6,7 @@ import {
   posKey,
   victoryPoints,
   type Action,
+  type BoardState,
   type Dir,
   type GameState,
   type LegalAction,
@@ -23,7 +24,7 @@ export const AI_STYLES: { id: AIStyle; name: string; description: string }[] = [
   { id: 'competitive', name: 'Competitive', description: 'Aggressive and careful: hunts weak wizards, always counters.' },
 ];
 
-interface Weights {
+export interface Weights {
   vp: number;
   life: number;
   enemyLife: number;
@@ -32,12 +33,20 @@ interface Weights {
   random: number;
   exposure: number;
   counterChance: number;
+  /** within-turn lookahead: how many of the best first actions get follow-ups searched (0 = one action ahead) */
+  beam: number;
+  /** plan from a belief state (shuffled unknown cards, guessed traps and dice) instead of the true state */
+  honest: boolean;
+  /** discount casts and item uses by the chance an enemy counters them */
+  counterModel: boolean;
+  /** extra weight on the leading enemy's progress (VP and a carried treasure near its home) */
+  threat: number;
 }
 
-const WEIGHTS: Record<AIStyle, Weights> = {
-  casual: { vp: 150, life: 2, enemyLife: 1, dist: 3, hand: 1, random: 0.45, exposure: 0, counterChance: 0.5 },
-  tactical: { vp: 200, life: 4, enemyLife: 2.5, dist: 5, hand: 2, random: 0, exposure: 1.5, counterChance: 1 },
-  competitive: { vp: 220, life: 5, enemyLife: 4, dist: 6, hand: 2, random: 0, exposure: 3, counterChance: 1 },
+export const WEIGHTS: Record<AIStyle, Weights> = {
+  casual: { vp: 150, life: 2, enemyLife: 1, dist: 3, hand: 1, random: 0.45, exposure: 0, counterChance: 0.5, beam: 0, honest: false, counterModel: false, threat: 0 },
+  tactical: { vp: 200, life: 4, enemyLife: 2.5, dist: 5, hand: 2, random: 0, exposure: 1.5, counterChance: 1, beam: 0, honest: false, counterModel: false, threat: 0 },
+  competitive: { vp: 220, life: 5, enemyLife: 7, dist: 6, hand: 2, random: 0, exposure: 3, counterChance: 1, beam: 3, honest: true, counterModel: true, threat: 40 },
 };
 
 /** Small deterministic PRNG for AI decisions. */
@@ -60,10 +69,37 @@ function distances(s: GameState, p: PlayerState): Map<string, number> {
     hazard.set(k, (hazard.get(k) ?? 0) + c);
   }
   const dirs: Dir[] = ['N', 'E', 'S', 'W'];
-  const queue: [number, Pos][] = [[0, p.pos]];
-  while (queue.length) {
-    queue.sort((a, b) => a[0] - b[0]);
-    const [d, q] = queue.shift()!;
+  // binary min-heap of [cost, pos]
+  const heap: [number, Pos][] = [[0, p.pos]];
+  const push = (n: [number, Pos]) => {
+    heap.push(n);
+    for (let i = heap.length - 1; i > 0;) {
+      const j = (i - 1) >> 1;
+      if (heap[j][0] <= heap[i][0]) break;
+      [heap[i], heap[j]] = [heap[j], heap[i]];
+      i = j;
+    }
+  };
+  const pop = (): [number, Pos] => {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+        if (m === i) break;
+        [heap[i], heap[m]] = [heap[m], heap[i]];
+        i = m;
+      }
+    }
+    return top;
+  };
+  while (heap.length) {
+    const [d, q] = pop();
     if (d > (dist.get(posKey(q)) ?? Infinity) || d > 60) continue;
     for (const dir of dirs) {
       const st = step(s.board, q, dir);
@@ -82,7 +118,7 @@ function distances(s: GameState, p: PlayerState): Map<string, number> {
       const nd = d + cost;
       if (nd < (dist.get(k) ?? Infinity)) {
         dist.set(k, nd);
-        queue.push([nd, st.to]);
+        push([nd, st.to]);
       }
     }
   }
@@ -140,6 +176,19 @@ export function evaluate(s: GameState, meId: PlayerId, w: Weights): number {
   score += me.hand.length * w.hand + me.items.length * 3;
   score += s.effects.filter((e) => e.casterId === meId).length * 3;
   score -= me.stun * 6;
+  if (w.threat) {
+    let lead = 0;
+    for (const e of enemies) {
+      let prog = victoryPoints(s, e);
+      const t = e.treasure && s.treasures.find((x) => x.id === e.treasure);
+      if (t && t.ownerId !== e.id) {
+        const h = s.board.homes[e.id];
+        prog += 0.5 + 0.5 * Math.max(0, 1 - (Math.abs(h.x - e.pos.x) + Math.abs(h.y - e.pos.y)) / 16);
+      }
+      lead = Math.max(lead, prog);
+    }
+    score -= lead * w.threat;
+  }
   if (w.exposure && me.life < 10) {
     const seen = enemies.filter((e) => canSee(s, e.pos, me.pos)).length;
     score -= seen * w.exposure * (10 - me.life);
@@ -147,18 +196,75 @@ export function evaluate(s: GameState, meId: PlayerId, w: Weights): number {
   return score;
 }
 
-/** Apply an action to a scratch copy and auto-resolve other players' simple decisions. */
-function simulate(s: GameState, meId: PlayerId, action: Action): GameState | null {
-  const { log: _log, cards, ...rest } = s;
+/** A scratch copy of the state; the card table is shared (it never changes) and the log is dropped. */
+function scratch(s: GameState): GameState {
+  const { log: _log, cards, board, ...rest } = s;
   const c = structuredClone(rest) as GameState;
   c.log = [];
   c.cards = cards;
+  // the board is most of the state's size; only its edges, sector rotations and homes ever change
+  const edges: BoardState['edges'] = {};
+  for (const k in board.edges) {
+    const e = board.edges[k];
+    edges[k] = e.prev ? { ...e, prev: { ...e.prev } } : { ...e };
+  }
+  c.board = {
+    ...board,
+    edges,
+    sectors: board.sectors.map((x) => ({ ...x })),
+    homes: Object.fromEntries(Object.entries(board.homes).map(([k, v]) => [k, { ...v }])),
+  };
+  return c;
+}
+
+/** What `meId` can know, filled in with one guess (a determinization): the unknown cards (the deck and enemies'
+ * hands) are shuffled and dealt back in the same counts, which of each enemy trap effect's tokens are real is
+ * re-guessed, and the dice get a fresh seed. Planning on this instead of the true state means the AI can't see
+ * hidden hands, the deck order, which traps are blanks, or future rolls. */
+export function beliefState(s: GameState, meId: PlayerId, rs: { r: number }): GameState {
+  const c = scratch(s);
+  const enemies = c.players.filter((p) => p.id !== meId);
+  const pool = [...c.deck, ...enemies.flatMap((p) => p.hand)];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand(rs) * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  let k = 0;
+  for (const p of enemies) p.hand = p.hand.map(() => pool[k++]);
+  c.deck = pool.slice(k);
+  const traps = new Map<string, NonNullable<GameState['objects']>>();
+  for (const o of c.objects) {
+    if (o.kind !== 'trap' || o.ownerId === meId || !o.effectId) continue;
+    traps.set(o.effectId, [...(traps.get(o.effectId) ?? []), o]);
+  }
+  for (const group of traps.values()) {
+    const real = group.filter((o) => o.data?.real).length;
+    const order = group.map((o) => ({ o, r: rand(rs) })).sort((a, b) => a.r - b.r);
+    order.forEach(({ o }, i) => (o.data = { ...o.data, real: i < real }));
+  }
+  c.rng = Math.floor(rand(rs) * 4294967296) >>> 0;
+  return c;
+}
+
+interface SimResult {
+  state: GameState;
+  /** enemies who were asked to respond (and auto-passed) while holding cards: their hand sizes */
+  responders: number[];
+}
+
+/** Apply an action to a scratch copy and auto-resolve other players' simple decisions. */
+export function simulate(s: GameState, meId: PlayerId, action: Action): SimResult | null {
+  const c = scratch(s);
+  const responders: number[] = [];
   try {
     applyActionMut(c, { playerId: meId, action });
     for (let i = 0; i < 20 && c.pending.length && !c.winner; i++) {
       const d = c.pending[0];
-      if (d.kind === 'respond') applyActionMut(c, { playerId: d.playerId, action: { type: 'respond', cardId: null } });
-      else if (d.kind === 'choice') applyActionMut(c, { playerId: d.playerId, action: { type: 'choose', optionIds: d.options.slice(0, d.min ?? d.pick ?? 1).map((o) => o.id) } });
+      if (d.kind === 'respond') {
+        const p = c.players.find((x) => x.id === d.playerId)!;
+        if (d.playerId !== meId && p.hand.length) responders.push(p.hand.length);
+        applyActionMut(c, { playerId: d.playerId, action: { type: 'respond', cardId: null } });
+      } else if (d.kind === 'choice') applyActionMut(c, { playerId: d.playerId, action: { type: 'choose', optionIds: d.options.slice(0, d.min ?? d.pick ?? 1).map((o) => o.id) } });
       else if (d.kind === 'discardToLimit') {
         const p = c.players.find((x) => x.id === d.playerId)!;
         applyActionMut(c, { playerId: d.playerId, action: { type: 'discard', cardIds: p.hand.slice(0, d.count) } });
@@ -167,7 +273,7 @@ function simulate(s: GameState, meId: PlayerId, action: Action): GameState | nul
   } catch {
     return null;
   }
-  return c;
+  return { state: c, responders };
 }
 
 function cardValue(s: GameState, cardId: string): number {
@@ -181,49 +287,79 @@ function cardValue(s: GameState, cardId: string): number {
 }
 
 const MAX_CANDIDATES = 70;
+/** follow-up candidates per searched line, and how many actions deep a line goes */
+const FOLLOW_CANDIDATES = 16;
+const DEPTH = 3;
+/** simulations per decision, across the first ply and the follow-ups: keeps a decision well under the server's time
+ * budget (see docs/architecture/ai.md) without reading a clock, so it stays deterministic */
+const SIM_BUDGET = 120;
 
 export interface AIContext {
   style: AIStyle;
   seed: number;
+  /** optional wall-clock budget for one decision (the server sets it). Past it the search stops adding simulations
+   * and returns its best so far, so a decision under load may differ from a replay of it; tests leave it unset. */
+  budgetMs?: number;
 }
 
+/** targets tried per card (wizards first): spells like Boomstone list every wall in sight, and each costs a
+ * simulation that has to validate the target */
+const PER_CARD = 6;
+const EDGE_TARGETS = 3;
+
+/** Search context for one decision. */
+interface Ctx {
+  me: PlayerId;
+  w: Weights;
+  rs: { r: number };
+  /** chance that one card in an enemy's hand is a counter, from the cards `me` can't see */
+  counterRate: number;
+  sims: number;
+  deadline: number;
+  /** deepest line searched (actions), and whether the budget cut the search short */
+  depth: number;
+  cut: boolean;
+}
+
+/** Work done by the last decision that searched (for profiling: tools/ai-tournament.ts and the server's metrics). */
+export const lastSearch = { sims: 0, depth: 0, cut: false };
+
 /** Pick the next action for an AI-controlled player. Returns null when it is not this player's decision. */
-export function chooseAction(s: GameState, meId: PlayerId, ai: AIContext): Action | null {
-  const acts = listActions(s, meId);
+export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Action | null {
+  const acts = listActions(real, meId);
   if (!acts.length) return null;
   const w = WEIGHTS[ai.style];
-  const rs = { r: (ai.seed ^ (s.seq * 2654435761)) >>> 0 };
-  const me = s.players.find((p) => p.id === meId)!;
-  const pend = s.pending[0];
+  const rs = { r: (ai.seed ^ (real.seq * 2654435761)) >>> 0 };
+  const me = real.players.find((p) => p.id === meId)!;
+  const pend = real.pending[0];
 
   if (pend?.kind === 'discardToLimit') {
-    const sorted = [...me.hand].sort((a, b) => cardValue(s, a) - cardValue(s, b));
+    const sorted = [...me.hand].sort((a, b) => cardValue(real, a) - cardValue(real, b));
     return { type: 'discard', cardIds: sorted.slice(0, pend.count) };
   }
-  if (pend?.kind === 'choice') {
-    const pick = pend.pick ?? 1;
-    if (pick > 1) {
-      const sorted = [...pend.options].sort((a, b) => (s.cards[b.id] ? cardValue(s, b.id) : 0) - (s.cards[a.id] ? cardValue(s, a.id) : 0));
-      return { type: 'choose', optionIds: sorted.slice(0, pick).map((o) => o.id) };
+  if (real.turn.phase === 'discardDraw' && !pend) {
+    const draws = acts.filter((a) => a.kind === 'draw').map((a) => (a.action as any).count as number);
+    const max = Math.max(...draws);
+    // discard junk first if the hand is full
+    if (!real.turn.flags.discarded && max < 2 && me.hand.length > 3 && ai.style !== 'casual') {
+      const junk = [...me.hand].sort((a, b) => cardValue(real, a) - cardValue(real, b))[0];
+      if (cardValue(real, junk) <= 2) return { type: 'discard', cardIds: [junk] };
     }
-    return bestBySim(s, meId, acts, w, rs) ?? acts[0].action;
+    return { type: 'draw', count: max };
+  }
+  if (pend?.kind === 'choice' && (pend.pick ?? 1) > 1) {
+    const sorted = [...pend.options].sort((a, b) => (real.cards[b.id] ? cardValue(real, b.id) : 0) - (real.cards[a.id] ? cardValue(real, a.id) : 0));
+    return { type: 'choose', optionIds: sorted.slice(0, pend.pick ?? 1).map((o) => o.id) };
   }
   if (pend?.kind === 'respond') {
     const counters = acts.filter((a) => a.kind === 'counter');
     if (!counters.length || rand(rs) > w.counterChance) return { type: 'respond', cardId: null };
-    return bestBySim(s, meId, acts, w, rs) ?? { type: 'respond', cardId: null };
   }
 
-  if (s.turn.phase === 'discardDraw') {
-    const draws = acts.filter((a) => a.kind === 'draw').map((a) => (a.action as any).count as number);
-    const max = Math.max(...draws);
-    // discard junk first if the hand is full
-    if (!s.turn.flags.discarded && max < 2 && me.hand.length > 3 && ai.style !== 'casual') {
-      const junk = [...me.hand].sort((a, b) => cardValue(s, a) - cardValue(s, b))[0];
-      if (cardValue(s, junk) <= 2) return { type: 'discard', cardIds: [junk] };
-    }
-    return { type: 'draw', count: max };
-  }
+  const s = w.honest ? beliefState(real, meId, rs) : real;
+  const ctx: Ctx = { me: meId, w, rs, counterRate: w.counterModel ? counterRate(s, meId) : 0, sims: 0, depth: 0, cut: false, deadline: ai.budgetMs ? performance.now() + ai.budgetMs : Infinity };
+  if (pend?.kind === 'choice') return bestBySim(s, ctx, acts, -Infinity, 0) ?? acts[0].action;
+  if (pend?.kind === 'respond') return bestBySim(s, ctx, acts, -Infinity, 0) ?? { type: 'respond', cardId: null };
 
   // Move and Cast
   // anti-stall: explore more as a game drags on
@@ -234,35 +370,120 @@ export function chooseAction(s: GameState, meId: PlayerId, ai: AIContext): Actio
   }
   const best = bestBySim(
     s,
-    meId,
+    ctx,
     acts.filter((a) => a.kind !== 'endPhase'),
-    w,
-    rs,
     evaluate(s, meId, w) + 0.5,
+    w.beam,
   );
   return best ?? { type: 'endMoveCast' };
 }
 
-function bestBySim(s: GameState, meId: PlayerId, acts: LegalAction[], w: Weights, rs: { r: number }, threshold = -Infinity): Action | null {
-  let cands = acts;
-  if (cands.length > MAX_CANDIDATES) {
-    // keep all moves/punches/pickups, sample the rest
-    const core = cands.filter((a) => ['move', 'punch', 'pickup', 'pass'].includes(a.kind));
-    const rest = cands.filter((a) => !core.includes(a));
-    const sample: LegalAction[] = [];
-    while (sample.length < MAX_CANDIDATES - core.length && rest.length) sample.push(...rest.splice(Math.floor(rand(rs) * rest.length), 1));
-    cands = [...core, ...sample];
+function counterRate(s: GameState, meId: PlayerId): number {
+  const unseen = [...s.deck, ...s.players.filter((p) => p.id !== meId).flatMap((p) => p.hand)];
+  if (!unseen.length) return 0;
+  return unseen.filter((c) => CARD_DEFS[s.cards[c].defId].type === 'counter').length / unseen.length;
+}
+
+const out = (ctx: Ctx) => {
+  if (ctx.sims < SIM_BUDGET && performance.now() <= ctx.deadline) return false;
+  ctx.cut = true;
+  return true;
+};
+
+/** Keep every move, punch, pickup and pass, and sample the rest down to `max` (with `perCard`, at most that many
+ * targets per card, wizard targets first). */
+function prune(acts: LegalAction[], max: number, rs: { r: number }, perCard = Infinity): LegalAction[] {
+  if (acts.length <= max && perCard === Infinity) return acts;
+  const core = acts.filter((a) => ['move', 'punch', 'pickup', 'pass'].includes(a.kind));
+  let rest = acts.filter((a) => !core.includes(a));
+  if (perCard !== Infinity) {
+    const seen = new Map<string, number>();
+    const kind = (a: LegalAction) => (a.action as { target?: { kind: string } }).target?.kind;
+    const target = (a: LegalAction) => (kind(a) === 'wizard' ? 0 : kind(a) === 'edge' ? 2 : 1);
+    let edges = 0;
+    rest = rest
+      .map((a) => ({ a, k: target(a) + rand(rs) }))
+      .sort((x, y) => x.k - y.k)
+      .map((x) => x.a)
+      .filter((a) => {
+        // a cast at a wall is costly to simulate (the engine re-checks sight to every wall) and rarely the best move
+        if (kind(a) === 'edge' && ++edges > EDGE_TARGETS) return false;
+        if (!a.cardId) return true;
+        const n = (seen.get(a.cardId) ?? 0) + 1;
+        seen.set(a.cardId, n);
+        return n <= perCard;
+      });
   }
+  if (core.length + rest.length <= max) return [...core, ...rest];
+  const sample: LegalAction[] = [];
+  while (sample.length < max - core.length && rest.length) sample.push(...rest.splice(Math.floor(rand(rs) * rest.length), 1));
+  return [...core, ...sample];
+}
+
+/** Score of one simulated action, discounted by the chance an enemy who was asked to respond would have countered it
+ * (then the card and its energy are spent for nothing). */
+function scoreSim(base: number, r: SimResult, a: Action, ctx: Ctx): number {
+  const sc = evaluate(r.state, ctx.me, ctx.w);
+  if (!ctx.counterRate || !r.responders.length || (a.type !== 'cast' && a.type !== 'useItem') || Math.abs(sc) >= 1e5) return sc;
+  let pass = 1;
+  for (const h of r.responders) pass *= Math.pow(1 - ctx.counterRate, h);
+  const p = Math.min(0.6, 1 - pass);
+  const spent = 1 + (a.energyCardIds?.length ?? 0);
+  const fizzle = base - spent * ctx.w.hand - (a.type === 'cast' ? 2 : 0);
+  return (1 - p) * sc + p * fizzle;
+}
+
+/** Best action by lookahead. Every candidate is simulated one action ahead; with `beam`, the best `beam` lines that
+ * leave it still my Move and Cast are extended greedily up to DEPTH actions, and a line is worth the best state along
+ * it (the turn can end anywhere). The work is a fixed number of simulations, never a clock, so a decision replays
+ * exactly. */
+function bestBySim(s: GameState, ctx: Ctx, acts: LegalAction[], threshold: number, beam: number): Action | null {
+  const base = evaluate(s, ctx.me, ctx.w);
+  const scored: { a: Action; sc: number; st: GameState }[] = [];
+  for (const a of prune(acts, MAX_CANDIDATES, ctx.rs, ctx.w.beam ? PER_CARD : Infinity)) {
+    if (performance.now() > ctx.deadline && scored.length) {
+      ctx.cut = true;
+      break;
+    }
+    const r = simulate(s, ctx.me, a.action);
+    ctx.sims++;
+    if (!r) continue;
+    scored.push({ a: a.action, sc: scoreSim(base, r, a.action, ctx) + rand(ctx.rs) * 0.01, st: r.state });
+  }
+  if (beam) {
+    scored.sort((x, y) => y.sc - x.sc);
+    for (const line of scored.slice(0, beam)) line.sc = Math.max(line.sc, extend(line.st, ctx, line.sc, DEPTH - 1));
+  }
+  ctx.depth = Math.max(ctx.depth, scored.length ? 1 : 0);
+  Object.assign(lastSearch, { sims: ctx.sims, depth: ctx.depth, cut: ctx.cut });
   let best: Action | null = null;
   let bestScore = threshold;
-  for (const a of cands) {
-    const c = simulate(s, meId, a.action);
-    if (!c) continue;
-    const sc = evaluate(c, meId, w) + rand(rs) * 0.01;
+  for (const { a, sc } of scored)
     if (sc > bestScore) {
       bestScore = sc;
-      best = a.action;
+      best = a;
+    }
+  return best;
+}
+
+/** Greedy continuation of a line: the best follow-up's score, recursively. */
+function extend(s: GameState, ctx: Ctx, here: number, depth: number): number {
+  if (depth <= 0 || out(ctx) || s.winner || s.pending.length || s.turn.phase !== 'moveCast' || s.players[s.turn.active].id !== ctx.me) return -Infinity;
+  const acts = listActions(s, ctx.me).filter((a) => a.kind !== 'endPhase' && a.kind !== 'end');
+  let best = -Infinity;
+  let bestState: GameState | null = null;
+  for (const a of prune(acts, FOLLOW_CANDIDATES, ctx.rs, PER_CARD)) {
+    if (out(ctx)) break;
+    const r = simulate(s, ctx.me, a.action);
+    ctx.sims++;
+    if (!r) continue;
+    const sc = scoreSim(here, r, a.action, ctx);
+    if (sc > best) {
+      best = sc;
+      bestState = r.state;
     }
   }
-  return best;
+  if (!bestState) return -Infinity;
+  ctx.depth = Math.max(ctx.depth, DEPTH - depth + 1);
+  return Math.max(best, extend(bestState, ctx, best, depth - 1));
 }

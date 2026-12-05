@@ -13,7 +13,7 @@ check them.
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-04 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-04 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack, gameplay analytics | 2026-12-04 |
-| [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-04 |
+| [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-05 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-04 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-04 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay | 2026-12-04 |
@@ -24,7 +24,7 @@ check them.
 | [audio-voice.md](audio-voice.md) | Tutorial voice: TTS model and node research, the `wizwar_tts` node, isolated venvs, `voice-gen.mjs`, lip sync and the Library's Tutorial voice section | 2026-12-04 |
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-04 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-04 |
-| [ai.md](ai.md) | The AI player | 2026-12-04 |
+| [ai.md](ai.md) | The AI player | 2026-12-05 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-04 |
 
 ## Keeping these docs current
