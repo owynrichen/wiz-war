@@ -3,7 +3,7 @@
 // only where the language isn't voiced). The choice is the `gameplay.guide` setting, also in Settings > Gameplay.
 // Loaded lazily with the sheet (the portraits pull in three.js, the captions the tutorial text).
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
-import { voiceLine } from './audio/voiceLines';
+import { loadVisemes, voiceLine } from './audio/voiceLines';
 import { useGuideVoice } from './guideVoice';
 import { lang, t } from './i18n';
 import { GUIDES, useSetting, type GuideId } from './settings';
@@ -21,6 +21,13 @@ export default function GuidePicker() {
   const name = useId();
   const params = spokenKeys().find((k) => k.key === HELLO)?.params ?? {};
   const caption = captionIn(lang(), HELLO, params);
+  // each guide's hello lip sync fetched with the picker, so a press starts the mouth at once
+  useEffect(() => {
+    for (const g of GUIDES) {
+      const entry = voiceLine(lang(), HELLO, caption, g);
+      if (entry) void loadVisemes(entry);
+    }
+  }, [caption]);
   const voice = useGuideVoice(playing ? HELLO : null, caption, playing?.cue ?? 0, playing?.guide);
   // the hello ends by itself: back to idle
   const started = useRef(false);

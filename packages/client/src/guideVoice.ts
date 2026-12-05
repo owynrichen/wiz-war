@@ -34,9 +34,10 @@ export function useGuideVoice(
     let stop: (() => void) | null = null;
     let raf = 0;
     setTalking(true);
-    // without a voice line: the talk clip for about as long as the bubble takes to read
-    let fallback: ReturnType<typeof setTimeout> | null = setTimeout(() => alive && setTalking(false), talkSeconds(shown) * 1000);
     const entry = voiceOn ? voiceLine(lang(), key, shown, guide) : null;
+    // without a voice line: the talk clip for about as long as the bubble takes to read. With one, the line's own
+    // clock ends it (a slow load must not end the hello before the mouth has moved; both loads settle on failure)
+    let fallback: ReturnType<typeof setTimeout> | null = entry ? null : setTimeout(() => alive && setTalking(false), talkSeconds(shown) * 1000);
     setRecorded(!!entry);
     if (entry)
       void (async () => {
