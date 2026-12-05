@@ -14,14 +14,14 @@ patches:
 - patch: |-
     - op: replace
       path: /data/ALLOWED_ORIGINS
-      value: https://wizwar.example.com
+      value: https://wizwar.owynrichen.com
   target:
     kind: ConfigMap
     name: wizwar-env
 - patch: |-
     - op: replace
       path: /spec/rules/0/host
-      value: wizwar.example.com
+      value: wizwar.owynrichen.com
   target:
     kind: Ingress
     name: wizwar
