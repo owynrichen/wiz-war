@@ -65,6 +65,17 @@ for (const s of SIZES) {
       // the opponent attacks first: the counter prompt opens; its choices must be visible and pressable
       const prompt = page.locator('.overlay .prompt');
       await prompt.waitFor({ timeout: 150000 });
+      // the attack can now come at once (the opponent starts in line of sight): let the screen entrance, the deal
+      // and the prompt's own entrance finish so the choices are still
+      await page.evaluate(async () => {
+        const end = Date.now() + 10000;
+        for (;;) {
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const finite = document.getAnimations().filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime));
+          if (!finite.length || Date.now() > end) break;
+          await Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1000))]);
+        }
+      });
       const bad = await covered(prompt.locator('button'));
       if (bad.length) errors.push(`${s.name} counter prompt: covered ${bad.join(', ')}`);
       if (out) await page.screenshot({ path: `${out}/counter-${s.name}.png` });
@@ -133,7 +144,7 @@ for (const s of SIZES) {
       }
     }
   } catch (e) {
-    errors.push(`${s.name}: ${e.message.split('\n')[0]}`);
+    errors.push(`${s.name}: ${e.message.split('\n').slice(0, 8).join(' | ')}`);
     if (out) await page.screenshot({ path: `${out}/fail-${mode}-${s.name}.png` }).catch(() => {});
   }
   results.push(r);
