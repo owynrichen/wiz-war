@@ -18,7 +18,7 @@ import bpy
 SHARE = globals().get("SHARE", "Y:/wiz-war-art")
 S = 1024.0
 # looks (wiz-war-8ew.30): the original post, "column-b" a broken-top post (top drum cracked off, the capital
-# fallen against the plinth), "column-c" an octagonal carved pillar with heavier moss. The client picks one per
+# chunk propped against the shaft foot), "column-c" an octagonal carved pillar with heavier moss. The client picks one per
 # position and turns it by quarter turns.
 VARIANTS = {"column": 0, "column-b": 1, "column-c": 2}
 
@@ -130,12 +130,15 @@ def build(NAME, look=0):
         tilt_j = 0.02 if look == 1 and i == 2 else 0.005
         tops += [f for f in block(0.185 - 0.006 * i, z0 + gap, z1, 5 + i * 4, spin=rnd.uniform(-0.07, 0.07), jit=tilt_j) if f.normal.z > 0.5]
     if look == 1:
-        # the capital, fallen and leaning against the plinth
-        fs = block(0.2, 0.0, 0.05, 11, spin=0.5, jit=0.006)
+        # a chunk of the capital, fallen and propped steeply against the shaft's foot, so it only
+        # overhangs the plinth a little (~20% of the post width) and reads from above as part of the post
+        fs = block(0.16, 0.0, 0.05, 11, spin=0.0, jit=0.006)
+        b, sp = math.radians(76), 0.15
         for v in {v for f in fs for v in f.verts}:
             x, y, z = v.co
-            a = 0.35
-            v.co = (x + 0.2, y * math.cos(a) - z * math.sin(a) - 0.05, y * math.sin(a) + z * math.cos(a) + 0.04)
+            x, z = x * math.cos(b) + z * math.sin(b), -x * math.sin(b) + z * math.cos(b) + 0.078
+            x, y = x * math.cos(sp) - y * math.sin(sp), x * math.sin(sp) + y * math.cos(sp)
+            v.co = (x + 0.1, y - 0.02, z)
         tops += [f for f in fs if f.normal.z > 0.5]
     else:
         tops += [f for f in block(0.245, 0.44, 0.495, 11, spin=rnd.uniform(-0.04, 0.04), jit=0.004, top_w=0.235) if f.normal.z > 0.5]

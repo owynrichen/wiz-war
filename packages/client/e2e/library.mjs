@@ -62,7 +62,7 @@ await check('art filter', async () => {
   const approved = (await page.locator('.library-item').allInnerTexts()).join('\n');
   const want = ['Printed wall,', 'cracked', 'broken', 'Column', 'Portal', 'Door', 'Created wall', 'Rubble'];
   const pieces = await page.locator('.library-item', { has: page.locator('.library-icon') }).count();
-  if (pieces !== 8 || want.some((w) => !approved.includes(w))) throw new Error(`approved filter should list all eight 3D board pieces; got ${JSON.stringify(approved)}`);
+  if (pieces !== 16 || want.some((w) => !approved.includes(w))) throw new Error(`approved filter should list all sixteen 3D board pieces (eight plus the b/c looks); got ${JSON.stringify(approved)}`);
   await page.getByLabel('Art status').selectOption('all');
 });
 await check('deep link', async () => {

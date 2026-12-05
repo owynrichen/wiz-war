@@ -2199,8 +2199,13 @@
       "image": null,
       "model": "assets/models/wall-b.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "226863d33b"
     },
     {
@@ -2209,8 +2214,13 @@
       "image": null,
       "model": "assets/models/wall-c.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "a153aeea75"
     },
     {
@@ -2219,8 +2229,13 @@
       "image": null,
       "model": "assets/models/wall-cracked-b.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "85eaa1806d"
     },
     {
@@ -2229,8 +2244,13 @@
       "image": null,
       "model": "assets/models/wall-cracked-c.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "d270008911"
     },
     {
@@ -2239,8 +2259,13 @@
       "image": null,
       "model": "assets/models/wall-broken-b.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "08c1d031ac"
     },
     {
@@ -2249,8 +2274,13 @@
       "image": null,
       "model": "assets/models/wall-broken-c.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "7872bb39f4"
     },
     {
@@ -2259,9 +2289,14 @@
       "image": null,
       "model": "assets/models/column-b.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "bab48e9871"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
+      "rev": "76b043b956"
     },
     {
       "id": "column-c",
@@ -2269,8 +2304,13 @@
       "image": null,
       "model": "assets/models/column-c.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-05",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Wall and column looks b/c (wiz-war-8ew.30); column b's fallen capital tucked in"
+      },
       "rev": "1d5c889d9d"
     },
     {

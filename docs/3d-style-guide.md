@@ -134,7 +134,7 @@ on the printed sector boards, lit by a warm lamp.
     stacked-stone post), with a little moss or soot. They should feel like the
     corner posts of the board art, not cylinders. Three looks, picked per
     position like the walls (`tools/blender/column.py`): the stacked post,
-    `column-b` (broken top, capital fallen against the plinth) and `column-c`
+    `column-b` (broken top, a capital chunk propped against its foot) and `column-c`
     (octagonal carved pillar, heavier moss).
   - **Doors:** banded wooden doors with iron hinges, studs and a ring pull, in
     a stone frame. Animations: `open` (swing on the hinge), `close`, and `seal`
