@@ -7,7 +7,8 @@
 //                                          "ambience" section of data/audio/sounds.json
 //
 // Loops: skip the model's fade-in, keep a steady stretch, crossfade (equal power) its last XFADE seconds into its
-// start. Loudness: an ambience bed sits well under music (-18 LUFS) and SFX (-16): LUFS below, per bed.
+// start. Loudness: an ambience bed sits well under music (-18 LUFS) and SFX (-16): LUFS below, per bed. The
+// sector beds were lowered from -34 to -42 LUFS on Owyn's review (2026-12-04: too loud).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -34,29 +35,29 @@ export const AMB = {
     prompt: `close up of a single candle flame burning, soft wax sizzle and tiny gentle crackles and flutters of the flame, quiet room, ${FOLEY}`,
     seconds: 30,
     loop: 20,
-    lufs: -34,
+    lufs: -42,
     about: 'positional, at the table candle',
   },
   'amb-ember': {
     prompt: `warm stone hall with a forge glowing, low rumble of embers and soft crackling coals, distant bellows breathing, ${FOLEY}`,
     seconds: 47,
     loop: 36,
-    lufs: -34,
+    lufs: -42,
     about: 'sector bed: red and yellow sectors',
   },
   'amb-arcane': {
     prompt: `vast echoing stone crypt, slow water drips, faint low wind moaning through corridors, distant chains creaking, ${FOLEY}`,
     seconds: 47,
     loop: 36,
-    lufs: -34,
+    lufs: -42,
     about: 'sector bed: purple sectors',
   },
-  'amb-tide': { prompt: `damp sea cave, gentle waves lapping and washing on rocks inside a cavern, trickling water, ${FOLEY}`, seconds: 47, loop: 36, lufs: -34, about: 'sector bed: blue sectors' },
+  'amb-tide': { prompt: `damp sea cave, gentle waves lapping and washing on rocks inside a cavern, trickling water, ${FOLEY}`, seconds: 47, loop: 36, lufs: -42, about: 'sector bed: blue sectors' },
   'amb-grove': {
     prompt: `quiet overgrown stone ruin in a forest, soft breeze through leaves, rustling foliage, a few insects, distant single bird, ${FOLEY}`,
     seconds: 47,
     loop: 36,
-    lufs: -34,
+    lufs: -42,
     about: 'sector bed: green sectors',
   },
 };

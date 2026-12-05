@@ -4987,7 +4987,7 @@
         "checklist": "review/audio/ambience/index.html (share)",
         "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
       },
-      "rev": "d3041493eb"
+      "rev": "372494a018"
     },
     {
       "id": "amb-candle",
@@ -5003,7 +5003,7 @@
         "checklist": "review/audio/ambience/index.html (share)",
         "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
       },
-      "rev": "aa6b54b2b8"
+      "rev": "178c27a05b"
     },
     {
       "id": "amb-ember",
@@ -5019,7 +5019,7 @@
         "checklist": "review/audio/ambience/index.html (share)",
         "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
       },
-      "rev": "ca08bef1f5"
+      "rev": "5263e209f3"
     },
     {
       "id": "amb-arcane",
@@ -5035,7 +5035,7 @@
         "checklist": "review/audio/ambience/index.html (share)",
         "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
       },
-      "rev": "17fcd0cb80"
+      "rev": "920c08afd5"
     },
     {
       "id": "amb-tide",
@@ -5051,7 +5051,7 @@
         "checklist": "review/audio/ambience/index.html (share)",
         "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
       },
-      "rev": "b71619565c"
+      "rev": "63b96cb48d"
     },
     {
       "id": "amb-grove",
@@ -5067,7 +5067,7 @@
         "checklist": "review/audio/ambience/index.html (share)",
         "notes": "Ambience bed generated with Stable Audio Open 1.0 (Stability AI Community License); seed and prompt in tools/audio/ambience.mjs; wiz-war-nzy.5."
       },
-      "rev": "62e54d9528"
+      "rev": "cd871715b3"
     },
     {
       "id": "voice-en-guide-tutorial.basic.welcome.say",

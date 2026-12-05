@@ -301,7 +301,7 @@
       "source": "Stable Audio Open 1.0",
       "prompt": "close up of a single candle flame burning, soft wax sizzle and tiny gentle crackles and flutters of the flame, quiet room, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
       "seed": 7101,
-      "lufs": -34
+      "lufs": -42
     },
     "amb-ember": {
       "files": {
@@ -313,7 +313,7 @@
       "source": "Stable Audio Open 1.0",
       "prompt": "warm stone hall with a forge glowing, low rumble of embers and soft crackling coals, distant bellows breathing, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
       "seed": 7202,
-      "lufs": -34
+      "lufs": -42
     },
     "amb-arcane": {
       "files": {
@@ -325,7 +325,7 @@
       "source": "Stable Audio Open 1.0",
       "prompt": "vast echoing stone crypt, slow water drips, faint low wind moaning through corridors, distant chains creaking, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
       "seed": 7202,
-      "lufs": -34
+      "lufs": -42
     },
     "amb-tide": {
       "files": {
@@ -337,7 +337,7 @@
       "source": "Stable Audio Open 1.0",
       "prompt": "damp sea cave, gentle waves lapping and washing on rocks inside a cavern, trickling water, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
       "seed": 7303,
-      "lufs": -34
+      "lufs": -42
     },
     "amb-grove": {
       "files": {
@@ -349,7 +349,7 @@
       "source": "Stable Audio Open 1.0",
       "prompt": "quiet overgrown stone ruin in a forest, soft breeze through leaves, rustling foliage, a few insects, distant single bird, real field recording, natural organic acoustic ambience, stereo, high quality, steady, continuous, no music",
       "seed": 7202,
-      "lufs": -34
+      "lufs": -42
     }
   },
   "sectorBeds": {
