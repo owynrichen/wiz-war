@@ -8,7 +8,8 @@ import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import type { GameEvent, GameView } from '@wizwar/engine';
 import { colorHex } from './Board';
-import { CameraSlot, onFocusPlayer } from './cameraBus';
+import { CameraSlot, onFocusPlayer, onTutorialFocus, setProjector, setTablePoints, tablePointsOf } from './cameraBus';
+import { pilePlacement } from './pileLayout';
 import {
   ANGLE_DIR,
   angleDiff,
@@ -240,6 +241,18 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
   const setPreset = (p: CameraPreset) => setMode({ kind: 'preset', preset: p });
   const focusOn = (id: string) => setMode({ kind: 'player', id });
   useEffect(() => onFocusPlayer(focusOn));
+  // where the tutorial's table things are (wiz-war-y5k): piles, play areas, life dials
+  const tableView = useRef(view);
+  tableView.current = view;
+  useEffect(() => {
+    setTablePoints((f) => {
+      const v = tableView.current;
+      if (f.kind === 'pile') return [pilePlacement(v.board, Object.values(v.board.homes))[f.pile]];
+      const s = slots(f.player);
+      return f.kind === 'lifeDial' ? s.slice(0, 1) : s;
+    });
+    return () => setTablePoints(null);
+  }, [slots]);
 
   // key moments from the log; joining or reloading doesn't count the events already there
   const lastSeq = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
@@ -518,6 +531,8 @@ function CameraRig({
       get replaying() {
         return !!state.current.replay;
       },
+      /** the tutorial focus being held (its step key), null when none */
+      tutorialFocus: () => tutorial.current?.key ?? null,
       get gliding() {
         const m = state.current.mode;
         return !!goal.current || (m.kind === 'preset' && m.preset === 'first' && fp.current.entering);
@@ -560,8 +575,60 @@ function CameraRig({
   const takeCamera = useRef(() => {});
   takeCamera.current = () => {
     userMoved.current = true;
+    // the player took the camera: the tutorial's focus lets go and won't move it back
+    tutorial.current = null;
     if (!state.current.replay) goal.current = null;
   };
+
+  // The tutorial's focus (wiz-war-y5k): glide to frame what the guide is talking about (and the wizard), and back to
+  // the view it left when the step ends; the player grabbing the camera or choosing a view ends it with no return.
+  // Not in the views that track a wizard (follow, first person) or during a replay. Reduced motion cuts.
+  const tutorial = useRef<{ key: string; saved: Goal | null } | null>(null);
+  useEffect(
+    () =>
+      onTutorialFocus((f) => {
+        const st = state.current;
+        const m = st.mode;
+        if (!f) {
+          const cur = tutorial.current;
+          tutorial.current = null;
+          if (!cur) return;
+          if (cur.saved) goal.current = { pos: cur.saved.pos.clone(), target: cur.saved.target.clone() };
+          else setGoal(modePose(m, st.view, camera.aspect, null, handInset(gl.domElement)));
+          return;
+        }
+        if (!controls || st.replay || (m.kind === 'preset' && (m.preset === 'follow' || m.preset === 'first'))) return;
+        const pts: V3[] = [];
+        for (const q of f.squares) pts.push([q.x + 0.15, 0, q.y + 0.15], [q.x + 0.85, 0.6, q.y + 0.85]);
+        for (const tp of f.table) pts.push(...tablePointsOf(tp));
+        const me = st.view.players.find((p) => p.id === f.player && p.alive)?.pos;
+        if (me && pts.length) pts.push([me.x + 0.5, 0, me.y + 0.5]);
+        if (!pts.length) return;
+        const prev = tutorial.current;
+        const saved = prev ? prev.saved : userMoved.current ? { pos: camera.position.clone(), target: controls.target.clone() } : null;
+        tutorial.current = { key: f.key, saved };
+        const dir = camera.position.clone().sub(controls.target).normalize();
+        const pose = fitPose(pts, [dir.x, dir.y, dir.z], FOV, camera.aspect, 0.15, ...handInset(gl.domElement));
+        // never closer than a few squares: the picture keeps some of the board round it
+        const off = new THREE.Vector3(...pose.pos).sub(new THREE.Vector3(...pose.target));
+        if (off.length() < 9) off.setLength(9);
+        setGoal({ target: pose.target, pos: new THREE.Vector3(...pose.target).add(off).toArray() as V3 });
+      }),
+    [controls], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  // world points to the screen, for the tutorial's rings in 3D
+  useEffect(() => {
+    const v = new THREE.Vector3();
+    setProjector((pts) => {
+      const r = gl.domElement.getBoundingClientRect();
+      camera.updateMatrixWorld();
+      return pts.map((p) => {
+        v.set(...p).project(camera);
+        return v.z > 1 || v.z < -1 ? null : { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+      });
+    });
+    return () => setProjector(null);
+  }, [camera, gl]);
 
   const setGoal = (p: Pose) => {
     goal.current = toVec(p);
@@ -579,6 +646,7 @@ function CameraRig({
     }
     firstRun.current = false;
     userMoved.current = false;
+    tutorial.current = null;
     if (mode.kind === 'preset' && mode.preset === 'first') {
       Object.assign(fp.current, { look: 0, pitch: FP_PITCH, entering: true });
       goal.current = null;
@@ -592,7 +660,7 @@ function CameraRig({
   const players = framePlayers(view);
   const frameKey = `${view.board.width}x${view.board.height}|${players.map((p) => `${p.id}:${p.cards}:${mode.kind === 'player' && mode.id === p.id ? `${p.pos?.x},${p.pos?.y}` : ''}`).join('|')}`;
   useEffect(() => {
-    if (userMoved.current || following || first || replay) return;
+    if (userMoved.current || following || first || replay || tutorial.current) return;
     setGoal(modePose(mode, view, aspect, null, handInset(gl.domElement)));
   }, [aspect.toFixed(2), frameKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -717,7 +785,7 @@ function CameraRig({
       const inset = handInset(gl.domElement);
       if (Math.abs(inset[0] - lastInset.current[0]) + Math.abs(inset[1] - lastInset.current[1]) > 0.02) {
         lastInset.current = inset;
-        if (!userMoved.current && !following && !first && !replay) setGoal(modePose(mode, view, aspect, null, inset));
+        if (!userMoved.current && !following && !first && !replay && !tutorial.current) setGoal(modePose(mode, view, aspect, null, inset));
       }
     }
     if (now - lastSave.current > 1000 && userMoved.current && !replay) {

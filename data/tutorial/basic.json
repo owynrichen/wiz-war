@@ -42,6 +42,7 @@
       "say": "tutorial.basic.welcome.say",
       "params": { "opponent": "grimbald" },
       "highlight": [{ "kind": "wizard", "player": "you" }, { "kind": "home", "player": "you" }, { "kind": "treasure", "owner": "grimbald", "index": 0 }],
+      "focus": [{ "kind": "wizard", "player": "you" }, { "kind": "home", "player": "you" }, { "kind": "treasure", "owner": "grimbald", "index": 0 }],
       "rules": ["overview"],
       "clip": "idle",
       "complete": { "kind": "next" }
@@ -52,6 +53,7 @@
       "say": "tutorial.basic.move.say",
       "params": { "speed": 3, "opponent": "grimbald" },
       "highlight": [{ "kind": "path", "squares": [{ "x": 3, "y": 2 }, { "x": 3, "y": 3 }, { "x": 4, "y": 3 }] }, { "kind": "edge", "key": "v:4,3" }],
+      "focus": [{ "kind": "door", "key": "v:4,3" }],
       "rules": ["movement", "walls"],
       "clip": "cast-target",
       "complete": { "kind": "event", "type": "door", "player": "you", "data": { "key": "v:4,3", "action": "pass" } },
@@ -63,6 +65,7 @@
       "title": "tutorial.basic.endPhase.title",
       "say": "tutorial.basic.endPhase.say",
       "highlight": [{ "kind": "control", "id": "endMoveCast" }, { "kind": "control", "id": "draw" }],
+      "focus": [{ "kind": "pile", "pile": "deck" }],
       "rules": ["turn"],
       "clip": "read",
       "complete": { "kind": "any", "of": [{ "kind": "event", "type": "draw", "player": "you" }, { "kind": "turn", "player": "grimbald" }] }
@@ -73,6 +76,8 @@
       "say": "tutorial.basic.counter.say",
       "params": { "opponent": "grimbald", "zot": "cantrip-zot", "shield": "conjuring-shield" },
       "highlight": [{ "kind": "card", "card": "conjuring-shield" }, { "kind": "control", "id": "respond" }],
+      "focus": [{ "kind": "wizard", "player": "grimbald" }],
+      "play": { "card": "conjuring-shield", "counter": true },
       "rules": ["spells"],
       "clip": "block",
       "complete": { "kind": "event", "type": "counter", "player": "you", "card": "shield" },
@@ -94,6 +99,8 @@
       "say": "tutorial.basic.attack.say",
       "params": { "opponent": "grimbald", "fireball": "elemental-fireball" },
       "highlight": [{ "kind": "card", "card": "elemental-fireball" }, { "kind": "wizard", "player": "grimbald" }],
+      "focus": [{ "kind": "los", "from": "you", "to": "grimbald" }, { "kind": "wizard", "player": "grimbald" }],
+      "play": { "card": "elemental-fireball", "target": [{ "kind": "wizard", "player": "grimbald" }] },
       "rules": ["attacks"],
       "clip": "cast",
       "complete": {
@@ -115,6 +122,7 @@
       "say": "tutorial.basic.treasure.say",
       "params": { "opponent": "grimbald" },
       "highlight": [{ "kind": "treasure", "owner": "grimbald", "index": 0 }, { "kind": "control", "id": "pickUp" }],
+      "focus": [{ "kind": "treasure", "owner": "grimbald", "index": 0 }],
       "rules": ["treasures"],
       "clip": "pick-up",
       "complete": { "kind": "carrying", "player": "you", "owner": "grimbald" },
@@ -131,6 +139,8 @@
         { "kind": "card", "card": "alchemy-energy-4" },
         { "kind": "edge", "key": "h:4,3" }
       ],
+      "focus": [{ "kind": "wall", "key": "h:4,3" }],
+      "play": { "card": "cantrip-create-wall", "target": [{ "kind": "edge", "key": "h:4,3" }] },
       "rules": ["energy", "walls"],
       "clip": "cast",
       "complete": {
@@ -162,6 +172,8 @@
       "say": "tutorial.basic.items.say",
       "params": { "speed": 4, "speedstone": "alchemy-speedstone" },
       "highlight": [{ "kind": "card", "card": "alchemy-speedstone" }],
+      "focus": [{ "kind": "playArea", "player": "you" }],
+      "play": { "card": "alchemy-speedstone" },
       "rules": ["cards"],
       "clip": "use-item",
       "complete": { "kind": "all", "of": [{ "kind": "hasItem", "player": "you", "card": "speedstone" }, { "kind": "speed", "player": "you", "atLeast": 4 }] },
@@ -183,6 +195,7 @@
       "title": "tutorial.basic.home.title",
       "say": "tutorial.basic.home.say",
       "highlight": [{ "kind": "home", "player": "you" }, { "kind": "control", "id": "drop" }],
+      "focus": [{ "kind": "home", "player": "you" }],
       "rules": ["treasures"],
       "clip": "walk-carrying",
       "complete": { "kind": "winner", "player": "you" }

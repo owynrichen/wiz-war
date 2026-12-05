@@ -78,6 +78,41 @@ export type TutorialHighlight =
   /** a control in the interface, e.g. 'endMoveCast', 'draw', 'respond', 'pickUp', 'energy' */
   | { kind: 'control'; id: string };
 
+/**
+ * What the guide is talking about (wiz-war-y5k): lit up on the board in 2D and 3D, framed by the camera for the
+ * step, named in the step's announcement. Board things carry their coordinates; table things name their owner.
+ */
+export type TutorialFocus =
+  | { kind: 'wizard'; player: PlayerId }
+  | { kind: 'home'; player: PlayerId }
+  | { kind: 'treasure'; owner: PlayerId; index: number }
+  | { kind: 'square'; pos: Pos }
+  /** a door (the edge key) */
+  | { kind: 'door'; key: string }
+  /** a wall, or the edge a wall is about to go on */
+  | { kind: 'wall'; key: string }
+  /** a portal marker's square */
+  | { kind: 'portal'; pos: Pos }
+  /** the line of sight between two wizards (the squares between them) */
+  | { kind: 'los'; from: PlayerId; to: PlayerId }
+  | { kind: 'hand' }
+  | { kind: 'pile'; pile: 'deck' | 'discard' }
+  | { kind: 'playArea'; player: PlayerId }
+  | { kind: 'lifeDial'; player: PlayerId };
+
+/**
+ * The card a lesson asks you to play, so the guide can lead each click (wiz-war-3e3.4.2.11): select it in the hand,
+ * choose the action in its panel (`boost`: a Boost action; `energy`: pick an energy option first), aim and pick the
+ * `target` on the board, confirm; or, with `counter`, pick it in the respond prompt, its target, and confirm.
+ */
+export interface TutorialPlay {
+  card: string;
+  target?: TutorialHighlight[];
+  counter?: boolean;
+  boost?: boolean;
+  energy?: boolean;
+}
+
 export interface TutorialStep {
   id: string;
   /** locale keys (data/locales/en.tutorial.json) */
@@ -89,6 +124,10 @@ export interface TutorialStep {
    */
   params?: Record<string, string | number>;
   highlight: TutorialHighlight[];
+  /** what the guide is talking about: highlighted, framed by the camera and announced (wiz-war-y5k) */
+  focus?: TutorialFocus[];
+  /** the card the lesson plays, led click by click (wiz-war-3e3.4.2.11) */
+  play?: TutorialPlay;
   /** rules reference sections (data/locales/en.rules.json) behind the Why? button */
   rules: string[];
   /** the guide wizard's clip while speaking (data/art/clips.json) */

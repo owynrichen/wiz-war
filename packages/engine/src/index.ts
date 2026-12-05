@@ -46,6 +46,8 @@ export {
   type TutorialMissed,
   type TutorialTraceEntry,
   type TutorialHighlight,
+  type TutorialFocus,
+  type TutorialPlay,
   type TutorialPlayer,
   type TutorialStatus,
   type TutorialStep,

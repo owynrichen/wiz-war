@@ -6,6 +6,7 @@ import {
   CARD_DEFS,
   checkMet,
   stepMissed,
+  edgeSegment,
   edgeSquares,
   listActions,
   RuleError,
@@ -13,7 +14,7 @@ import {
   TutorialRun,
   viewFor,
   type Action,
-  type GameState,
+  type TutorialFocus,
   type TutorialHighlight,
   type TutorialStep,
   type WizardLook,
@@ -29,6 +30,8 @@ import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
 import { useGuideVoice } from './guideVoice';
+import { clearTutorialFocus, projectPoints, setTutorialFocus, tablePointsOf, type TutorialCameraFocus } from './cameraBus';
+import { focusAnnouncement, focusHighlights, focusSquares, highlightSquares, subStep, readUi, type FocusScene, type SubStep } from './tutorialFocus';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import './tutorial.css';
 
@@ -168,40 +171,105 @@ function richText(text: string, cards: string[]): ReactNode[] {
   );
 }
 
-/** The on-screen boxes of a step's highlights (the 2D board's squares, wizards and treasures; cards; controls). */
-function highlightBoxes(hl: TutorialHighlight[], homes: Homes): Box[] {
-  const out: Box[] = [];
+/** A box on screen, with what it lights up (for tests: `data-kind` on its ring). */
+type Ring = Box & { kind: string };
+
+const SQUARE_3D = (p: { x: number; y: number }, tall = 0): [number, number, number][] => [
+  [p.x, 0, p.y],
+  [p.x + 1, 0, p.y],
+  [p.x, 0, p.y + 1],
+  [p.x + 1, 0, p.y + 1],
+  ...(tall ? ([[p.x + 0.5, tall, p.y + 0.5]] as [number, number, number][]) : []),
+];
+
+/** The screen box round some world points, from the 3D camera (null when none is on screen). */
+function projectedBox(pts: [number, number, number][]): Box | null {
+  const ps = (projectPoints(pts) ?? []).filter((p): p is { x: number; y: number } => !!p);
+  if (!ps.length) return null;
+  const xs = ps.map((p) => p.x);
+  const ys = ps.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  // never smaller than a finger: a far square still gets a ring you can see
+  const w = Math.max(28, Math.max(...xs) - x);
+  const h = Math.max(28, Math.max(...ys) - y);
+  return { x: x - (w - (Math.max(...xs) - x)) / 2, y: y - (h - (Math.max(...ys) - y)) / 2, w, h };
+}
+
+/** Controls of the game screen the guide leads, by id (data-tutorial ones are found by that attribute). */
+const CONTROLS: Record<string, string> = {
+  aim: '.card-inspect .card-target',
+  cardAction: '.card-inspect .card-action:not(.card-target)',
+  boostAction: '.card-inspect .card-action:not(.card-target)',
+  energyOption: '.card-inspect .card-inspect-list [role="group"] .chip',
+  putBack: '.card-inspect .card-inspect-cancel, .target-chip .row button.small',
+  confirm: 'dialog[open] .confirm-ok',
+  counterBack: '.game .overlay .prompt .respond-step > .row:last-child > button:first-child',
+  counterTarget: '.game .overlay .prompt .respond-step .options .menu-item',
+  counterConfirm: '.game .overlay .prompt .respond-confirm',
+};
+
+/**
+ * The on-screen boxes of a step's highlights and focus: on the 2D board its squares, wizards and treasures; on the
+ * 3D board the same things projected through the camera; cards; controls; the hand, piles, play areas and dials.
+ */
+function highlightBoxes(hl: TutorialHighlight[], focus: TutorialFocus[], scene: FocusScene): Ring[] {
+  const out: Ring[] = [];
+  let kind = '';
+  const push = (b: Box | null) => b && out.push({ ...b, kind });
   const add = (el: Element | null | undefined) => {
     if (!el) return;
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) out.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+    if (r.width > 0 && r.height > 0) push({ x: r.left, y: r.top, w: r.width, h: r.height });
   };
   const all = (sel: string) => document.querySelectorAll(sel).forEach(add);
-  const sq = (p: { x: number; y: number }) => document.querySelector(`.board-wrap [data-sq="${p.x},${p.y}"]`);
+  const flat = !!document.querySelector('.board-wrap [data-sq]');
+  const sqEl = (p: { x: number; y: number }) => document.querySelector(`.board-wrap [data-sq="${p.x},${p.y}"]`);
+  const sq = (p: { x: number; y: number }, tall = 0) => (flat ? add(sqEl(p)) : push(projectedBox(SQUARE_3D(p, tall))));
+  const at = (pid: string) => scene.players.find((p) => p.id === pid)?.pos ?? null;
   for (const h of hl) {
+    kind = h.kind === 'control' ? `control:${h.id}` : h.kind;
     switch (h.kind) {
-      case 'wizard':
-        add(document.querySelector(`.board-wrap [data-player="${h.player}"]`));
+      case 'wizard': {
+        if (flat) add(document.querySelector(`.board-wrap [data-player="${h.player}"]`));
+        else if (at(h.player)) sq(at(h.player)!, 1.1);
         break;
+      }
       case 'home':
-        if (homes[h.player]) add(sq(homes[h.player]));
+        if (scene.board.homes[h.player]) sq(scene.board.homes[h.player]);
         break;
-      case 'treasure':
-        add(document.querySelector(`.board-wrap [data-treasure="t-${h.owner}-${h.index}"]`));
+      case 'treasure': {
+        const id = `t-${h.owner}-${h.index}`;
+        const pos = scene.treasures.find((x) => x.id === id)?.pos;
+        if (flat) add(document.querySelector(`.board-wrap [data-treasure="${id}"]`));
+        else if (pos) sq(pos, 0.6);
         break;
+      }
       case 'square':
-        add(sq(h.pos));
+        sq(h.pos);
         break;
       case 'path':
-        h.squares.forEach((p) => add(sq(p)));
+        h.squares.forEach((p) => sq(p));
         break;
       case 'edge': {
-        const [a, b] = edgeSquares(h.key).map((p) => sq(p)?.getBoundingClientRect());
+        if (!flat) {
+          const [a, b] = edgeSegment(h.key);
+          push(
+            projectedBox([
+              [a.x, 0, a.y],
+              [b.x, 0, b.y],
+              [a.x, 0.9, a.y],
+              [b.x, 0.9, b.y],
+            ]),
+          );
+          break;
+        }
+        const [a, b] = edgeSquares(h.key).map((p) => sqEl(p)?.getBoundingClientRect());
         if (a && b) {
           const cx = (a.left + a.right + b.left + b.right) / 4;
           const cy = (a.top + a.bottom + b.top + b.bottom) / 4;
           const s = Math.min(a.width, a.height) * 0.6;
-          out.push({ x: cx - s / 2, y: cy - s / 2, w: s, h: s });
+          push({ x: cx - s / 2, y: cy - s / 2, w: s, h: s });
         }
         break;
       }
@@ -211,24 +279,42 @@ function highlightBoxes(hl: TutorialHighlight[], homes: Homes): Box[] {
         break;
       case 'control':
         if (h.id === 'energy') document.querySelectorAll<HTMLElement>('.hand [data-def]').forEach((el) => CARD_DEFS[el.dataset.def!]?.type === 'energy' && add(el));
+        else if (CONTROLS[h.id]) add(document.querySelector(CONTROLS[h.id]));
         else all(`[data-tutorial="${h.id}"]`);
         break;
+    }
+  }
+  // the focus's things off the board: the hand, and in 3D the piles, play areas and life dials on the table
+  for (const f of focus) {
+    kind = `focus:${f.kind}`;
+    if (f.kind === 'hand') add(document.querySelector('.stage .hand'));
+    else if (f.kind === 'pile' || f.kind === 'playArea' || f.kind === 'lifeDial') {
+      if (!flat) push(projectedBox(tablePointsOf(f).flatMap((p) => SQUARE_3D({ x: p[0] - 0.5, y: p[2] - 0.5 }))));
+      else if (f.kind === 'pile') add(document.querySelector('[data-tutorial="draw"]'));
+      else {
+        const i = scene.players.findIndex((p) => p.id === f.player);
+        add(document.querySelectorAll('.panel.players .player')[i]);
+      }
     }
   }
   return out;
 }
 
-/** The boxes, followed as the board pans and the hand changes (checked a few times a second). */
-type Homes = GameState['board']['homes'];
-
 /** The game's own pop-ups the guide must not cover: the respond prompt, a card's actions, choices on the board. */
 const OBSTACLES = '.game .overlay .prompt, .card-inspect-actions, .square-choice, .stage .hud > .menu';
 
-function useBoxes(hl: TutorialHighlight[], homes: Homes, version: number): { boxes: Box[]; obstacles: Box[] } {
-  const [boxes, setBoxes] = useState<Box[]>([]);
+/**
+ * The rings for the step, followed as the board pans and the hand changes (checked a few times a second), and the
+ * click the lesson's card is at (wiz-war-3e3.4.2.11): while it's under way only that click is lit; when it's put
+ * back or cancelled the step's own highlights come back.
+ */
+function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, version: number): { boxes: Ring[]; obstacles: Box[]; sub: SubStep | null } {
+  const [boxes, setBoxes] = useState<Ring[]>([]);
   const [obstacles, setObstacles] = useState<Box[]>([]);
+  const [sub, setSub] = useState<SubStep | null>(null);
   const okey = useRef('');
   const key = useRef('');
+  const skey = useRef('');
   useEffect(() => {
     let alive = true;
     let last = 0;
@@ -237,7 +323,22 @@ function useBoxes(hl: TutorialHighlight[], homes: Homes, version: number): { box
       if (!alive) return;
       if (now - last > 120) {
         last = now;
-        const b = highlightBoxes(hl, homes).map((x) => ({ x: Math.round(x.x), y: Math.round(x.y), w: Math.round(x.w), h: Math.round(x.h) }));
+        const s = active ? subStep(step, readUi()) : null;
+        const sk = JSON.stringify(s);
+        if (sk !== skey.current) {
+          skey.current = sk;
+          setSub(s);
+        }
+        // while a click is under way it's lit instead of the step's own highlights; what the step talks about stays lit
+        const own = !active ? [] : highlightBoxes(s ? s.highlight : step.highlight, [], scene);
+        const about = active ? highlightBoxes(focusHighlights(step.focus, scene), step.focus ?? [], scene) : [];
+        const b = [...own, ...about.map((x) => ({ ...x, kind: x.kind.startsWith('focus:') ? x.kind : `focus:${x.kind}` }))].map((x) => ({
+          kind: x.kind,
+          x: Math.round(x.x),
+          y: Math.round(x.y),
+          w: Math.round(x.w),
+          h: Math.round(x.h),
+        }));
         const k = JSON.stringify(b);
         if (k !== key.current) {
           key.current = k;
@@ -259,17 +360,39 @@ function useBoxes(hl: TutorialHighlight[], homes: Homes, version: number): { box
       alive = false;
       cancelAnimationFrame(raf);
     };
-  }, [hl, homes, version]);
-  return { boxes, obstacles };
+  }, [step, active, scene, version]);
+  return { boxes, obstacles, sub };
 }
 
-/** The soft glow rings round the highlights, over a dimmed backdrop with holes; neither takes clicks. */
-function Highlights({ boxes }: { boxes: Box[] }) {
+/**
+ * The soft glow rings round the highlights, over a dimmed backdrop with holes, and a pointer from the guide to the
+ * first one; none of it takes clicks.
+ */
+function Highlights({ boxes, sub, from }: { boxes: Ring[]; sub: SubStep | null; from: { x: number; y: number } | null }) {
   const maskId = `guide-mask-${useId().replace(/[^a-z0-9]/gi, '')}`;
   if (!boxes.length) return null;
   const pad = 6;
+  const first = boxes[0];
+  const to = { x: first.x + first.w / 2, y: first.y + first.h / 2 };
+  let pointer: string | null = null;
+  if (from) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const d = Math.hypot(dx, dy);
+    // stop short of the ring: the arrow points at it, it doesn't cover it
+    const stop = Math.min(d - 24, d - Math.max(first.w, first.h) / 2 - pad - 10);
+    if (stop > 60) {
+      const ux = dx / d;
+      const uy = dy / d;
+      const ex = from.x + ux * stop;
+      const ey = from.y + uy * stop;
+      const sx = from.x + ux * 40;
+      const sy = from.y + uy * 40;
+      pointer = `M${sx},${sy} L${ex},${ey} M${ex - ux * 14 - uy * 8},${ey - uy * 14 + ux * 8} L${ex},${ey} L${ex - ux * 14 + uy * 8},${ey - uy * 14 - ux * 8}`;
+    }
+  }
   return (
-    <svg className="guide-highlights" aria-hidden="true" width="100%" height="100%">
+    <svg className="guide-highlights" aria-hidden="true" width="100%" height="100%" data-sub={sub?.id ?? ''}>
       <defs>
         <mask id={maskId}>
           <rect width="100%" height="100%" fill="white" />
@@ -280,8 +403,9 @@ function Highlights({ boxes }: { boxes: Box[] }) {
       </defs>
       <rect className="guide-dim" width="100%" height="100%" mask={`url(#${maskId})`} />
       {boxes.map((b, i) => (
-        <rect key={i} className="guide-ring" x={b.x - pad} y={b.y - pad} width={b.w + pad * 2} height={b.h + pad * 2} rx={12} />
+        <rect key={i} className="guide-ring" data-kind={b.kind} x={b.x - pad} y={b.y - pad} width={b.w + pad * 2} height={b.h + pad * 2} rx={12} />
       ))}
+      {pointer && <path className="guide-pointer" d={pointer} />}
     </svg>
   );
 }
@@ -345,10 +469,28 @@ export function GuideOverlay({
   const [confirmLeave, setConfirmLeave] = useState(false);
   const bubbleRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
-  const homes = run.state.board.homes;
   const ending = !!step.end && run.status === 'playing';
-  const hl = useMemo(() => (run.fallen || run.missed ? [] : step.highlight), [step, run.fallen, run.missed]);
-  const { boxes, obstacles } = useBoxes(hl, homes, version);
+  const active = !run.fallen && !run.missed;
+  const scene = useMemo<FocusScene>(
+    () => ({ board: run.state.board, players: run.state.players.map((p) => ({ id: p.id, pos: p.pos, alive: p.alive })), treasures: run.state.treasures }),
+    [run, version], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const { boxes, obstacles, sub } = useBoxes(step, active, scene, version);
+  // the camera frames what the guide is talking about for the step (3D glides, the 2D board zooms and pans)
+  const focusKey = `${run.tutorial.id}:${run.stepIndex}:${run.restarts}`;
+  // while you aim the lesson's card, the camera frames its target instead (it may be under the hand or off screen)
+  const aiming = active && sub?.id === 'target' && sub.highlight.length > 0;
+  useEffect(() => {
+    if (aiming) {
+      const key = `${focusKey}:target`;
+      setTutorialFocus({ key, squares: sub!.highlight.flatMap((h) => highlightSquares(h, scene)), table: [], player: run.human });
+      return () => clearTutorialFocus(key);
+    }
+    if (!active || !step.focus?.length) return;
+    const table = step.focus.filter((f): f is TutorialCameraFocus['table'][number] & TutorialFocus => f.kind === 'pile' || f.kind === 'playArea' || f.kind === 'lifeDial');
+    setTutorialFocus({ key: focusKey, squares: step.focus.flatMap((f) => focusSquares(f, scene) ?? []), table, player: run.human });
+    return () => clearTutorialFocus(focusKey);
+  }, [focusKey, active, aiming]); // eslint-disable-line react-hooks/exhaustive-deps
   const params = stepParams(step, names);
   const sayKey = run.fallen ? step.restart!.say : run.missed ? (run.missedSay ?? stepMissed(step)[0].say) : step.say;
   const said = t(sayKey, params);
@@ -381,27 +523,35 @@ export function GuideOverlay({
   const guideRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Placement>('home');
   const [folded, setFolded] = useState(false);
+  // the clicks the step asks for weigh more than what it talks about: the guide covers a lit square before a click
+  const clicks = useMemo(() => boxes.filter((b) => !b.kind.startsWith('focus:')), [boxes]);
+  // folded for this step's click: opened again when the click (or the step) changes
+  const foldKey = `${stepKey}:${sub?.id ?? ''}`;
+  useEffect(() => setFolded(false), [foldKey]);
   useEffect(() => {
     const r = guideRef.current?.getBoundingClientRect();
     if (!r) return;
-    const args = [{ w: r.width, h: r.height }, anchor.start, anchor.bottom, innerWidth, innerHeight, document.dir === 'rtl', [...boxes, ...obstacles], anchor.top] as const;
+    const avoid = [...clicks, ...clicks, ...clicks, ...boxes.filter((b) => b.kind.startsWith('focus:')), ...obstacles];
+    const args = [{ w: r.width, h: r.height }, anchor.start, anchor.bottom, innerWidth, innerHeight, document.dir === 'rtl', avoid, anchor.top] as const;
     setPlace(guidePlacement(...args));
-    // nowhere clear while you aim a card at the board: the bubble folds to its title and buttons (the words stay in
-    // the live region) until the card is played or put back
-    if (!document.querySelector('.target-chip, .card-inspect-actions')) setFolded(false);
-    else if (!folded && !guideFits(...args)) setFolded(true);
-  }, [boxes, obstacles, anchor, folded]);
+    // nowhere clear of what you must click (a lit square, the card's target): the bubble folds to its title and
+    // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
+    if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...clicks, ...obstacles], args[7])) setFolded(true);
+  }, [boxes, clicks, obstacles, anchor, folded, canNext]);
   // where to point: the first highlight, on the viewer's left or right of the guide
-  const [guideX, setGuideX] = useState(0);
+  const [guideAt, setGuideAt] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const r = slotRef.current?.getBoundingClientRect();
-    if (r) setGuideX(r.left + r.width / 2);
-  }, [boxes]);
+    if (r && r.width) setGuideAt((g) => (g && g.x === r.left + r.width / 2 && g.y === r.top + r.height / 2 ? g : { x: r.left + r.width / 2, y: r.top + r.height / 2 }));
+  }, [boxes, place]);
+  const guideX = guideAt?.x ?? 0;
   const speaking: GuideClip = guideClip(step.clip) === 'idle' ? 'talk' : guideClip(step.clip);
   const clip: GuideClip = run.fallen ? 'surprised' : talking ? speaking : boxes.length ? pointClip(boxes[0].x + boxes[0].w / 2, guideX) : 'idle';
 
   // each new step (or fall) is announced (the live region) and, when it waits on the bubble, focused there
-  const announce = `${t('tutorial.step', { n: index + 1, total })}. ${title}. ${said}`;
+  const looking = active ? focusAnnouncement(step.focus, names, run.human) : '';
+  const announce = `${t('tutorial.step', { n: index + 1, total })}. ${title}. ${said}${looking ? ` ${looking}` : ''}`;
+  const subSay = active && sub?.say ? t(sub.say) : '';
   useEffect(() => {
     if (canNext && !ending) bubbleRef.current?.querySelector<HTMLElement>('.guide-next')?.focus();
   }, [index, run.fallen, run.missed, canNext, ending]);
@@ -454,7 +604,7 @@ export function GuideOverlay({
 
   return (
     <>
-      <Highlights boxes={boxes} />
+      <Highlights boxes={boxes} sub={sub} from={guideAt} />
       <div
         className="guide"
         ref={guideRef}
@@ -483,6 +633,11 @@ export function GuideOverlay({
           <p className="guide-say" hidden={folded || captionHidden} tabIndex={0}>
             {richText(said, cards)}
           </p>
+          {subSay && (
+            <p className="guide-substep" data-sub={sub!.id}>
+              {subSay}
+            </p>
+          )}
           {hint && (
             <p className="guide-hint" data-hint={hint}>
               {t(hint)}
@@ -490,6 +645,9 @@ export function GuideOverlay({
           )}
           <div className="sr-only" role="status" aria-live="polite">
             {announce}
+          </div>
+          <div className="sr-only" role="status" aria-live="polite" data-sub-live="">
+            {subSay}
             {hint ? ` ${t(hint)}` : ''}
           </div>
           <div className="guide-actions">

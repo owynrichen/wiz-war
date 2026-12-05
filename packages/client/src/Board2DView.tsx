@@ -1,12 +1,14 @@
 // The 2D board as a camera (wiz-war-830.7.5.5.1): it fills the stage's width and pans and zooms like the 3D view.
 // Wheel or pinch zooms, a drag pans (the shared click-versus-drag rule, so clicks on squares still land),
 // Shift+arrows pan, +/- or R/F zoom, 0 resets. On your turn the view follows your wizard and keeps the legal targets
-// in sight; reduced motion snaps instead of gliding. The controls render in the game's Camera panel.
+// in sight; reduced motion snaps instead of gliding. The controls render in the game's Camera panel. The tutorial's
+// focus (wiz-war-y5k) zooms and pans to what the guide is talking about, and back after unless the player moved it.
 import { boundKey, keyAction } from './keymap';
 import type { GameView } from '@wizwar/engine';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CELL } from './Board';
+import { onTutorialFocus } from './cameraBus';
 import { t } from './i18n';
 import { isDrag } from './pointerGesture';
 import { useReducedMotion } from './ui';
@@ -151,7 +153,8 @@ export function Board2DView({
       if (!glide || reduced || !from) return draw(to, !from);
       const t0 = performance.now();
       const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / 320);
+        // the first frame's timestamp can be from before t0: never ease backwards past the start
+        const k = Math.min(1, Math.max(0, (now - t0) / 320));
         const e = 1 - (1 - k) ** 3;
         draw({ cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e, span: from.span + (to.span - from.span) * e }, k >= 1);
         anim.current = k < 1 ? requestAnimationFrame(step) : null;
@@ -199,11 +202,44 @@ export function Board2DView({
     [setCam],
   );
 
-  // follow on your turn: your wizard and the legal targets stay in sight
+  // the tutorial's focus: frame its squares and the wizard; back to the view it left when it's cleared, unless the
+  // player has moved the board since
+  const tut = useRef<{ key: string; pts: { x: number; y: number }[]; saved: Cam2D | null; set: Cam2D | null } | null>(null);
+  const frameTutorial = useCallback(() => {
+    const f = tut.current;
+    const c = camRef.current;
+    if (!f || f.set || !c || !f.pts.length || size.w <= 1) return;
+    const next = clampCam(frameAll({ ...c, span: Math.min(c.span, CELL * 6) }, f.pts, box, aspect, coveredEdges(wrap.current)), box, aspect);
+    if (!(next.span > 0)) return;
+    f.set = next;
+    setCam(next, true);
+  }, [box, aspect, setCam, size.w]);
+  useEffect(
+    () =>
+      onTutorialFocus((f) => {
+        const cur = tut.current;
+        if (!f) {
+          tut.current = null;
+          const c = camRef.current;
+          if (cur?.saved && cur.set && c && Math.abs(c.cx - cur.set.cx) + Math.abs(c.cy - cur.set.cy) + Math.abs(c.span - cur.set.span) < 2) setCam(cur.saved, true);
+          return;
+        }
+        const pts = f.squares.map((q) => ({ x: (q.x + 0.5) * CELL, y: (q.y + 0.5) * CELL }));
+        const me = view.players.find((p) => p.id === f.player && p.alive)?.pos;
+        if (me && pts.length) pts.push({ x: (me.x + 0.5) * CELL, y: (me.y + 0.5) * CELL });
+        tut.current = { key: f.key, pts, saved: cur?.saved ?? camRef.current, set: null };
+        frameTutorial();
+      }),
+    [frameTutorial], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  useEffect(() => frameTutorial(), [cam === null, frameTutorial]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // follow on your turn: your wizard and the legal targets stay in sight (and the tutorial's focus)
   const hlKey = [...highlights].sort().join('|');
   useEffect(() => {
     if (!myTurn || !camRef.current) return;
     const pts = targetPoints(view, highlights);
+    if (tut.current) pts.push(...tut.current.pts);
     if (focus) pts.push({ x: (focus.x + 0.5) * CELL, y: (focus.y + 0.5) * CELL });
     const next = frameAll(camRef.current, pts, box, aspect, coveredEdges(wrap.current));
     const c = camRef.current;

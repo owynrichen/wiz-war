@@ -265,3 +265,54 @@ body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
 .tutorial-debug-log [data-scripted] {
   color: var(--ui-gold-light);
 }
+
+/* the pointer from the guide to what it's talking about (wiz-war-y5k) */
+.guide-pointer {
+  fill: none;
+  stroke: var(--ui-gold-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 10 8;
+  filter: drop-shadow(0 0 4px var(--ui-gold));
+  animation: guide-pointer-march calc(var(--ui-dur-screen) * 4) linear infinite;
+}
+@keyframes guide-pointer-march {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-pointer {
+    animation: none;
+  }
+}
+.guide[data-reduced-motion] ~ .guide-highlights .guide-pointer,
+.guide-highlights:has(~ .guide[data-reduced-motion]) .guide-pointer {
+  animation: none;
+}
+/* high contrast: solid rings and pointer, no glow, a darker dim */
+:root[data-contrast='high'] .guide-ring,
+:root[data-contrast='high'] .guide-pointer {
+  stroke: var(--ui-gold-light);
+  stroke-width: 4;
+  stroke-dasharray: none;
+  filter: none;
+}
+:root[data-contrast='high'] .guide-dim {
+  opacity: 0.85;
+}
+@media (forced-colors: active) {
+  .guide-ring,
+  .guide-pointer {
+    stroke: Highlight;
+    filter: none;
+  }
+}
+/* the next click of a lesson's card (wiz-war-3e3.4.2.11) */
+.guide-substep {
+  margin: 0.4em 0 0;
+  padding: 0.3em 0.6em;
+  border-inline-start: 3px solid var(--ui-gold-light);
+  font-weight: 600;
+}

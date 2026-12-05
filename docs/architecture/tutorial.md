@@ -14,7 +14,7 @@ game. It runs entirely in the browser and is never sent to or stored by the serv
 | Lesson text | `data/locales/en.tutorial.json` (step `title`, `say`), Why? links into `en.rules.json` |
 | Client | `TutorialGame.tsx` (the run, the guide overlay, highlights, end screen; a lazy chunk with `en.tutorial.json`), `tutorialLayout.ts` (where the guide sits), `tutorial.css`; the main menu's Tutorial sheet (`Lobby.tsx`), routes `/tutorial/basic` and `/tutorial/advanced` (`App.tsx`); `music.ts` plays the tutorial loop |
 | Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), `guideVoice.ts` (the voice hook), `GuidePicker.tsx` (choosing your tutor); models `assets/models/guide.glb` (the Star sage, `tools/blender/guide.py`) and `guide-moon.glb` (the Moon aunt) |
-| Tests | `packages/engine/test/tutorial.test.ts` (both tutorials end to end, restart, setup, scripts, paced runs), `packages/engine/test/tutorialOffScript.test.ts` (off-script play and a seeded fuzz, see [Staying in step](#staying-in-step-with-the-player-wiz-war-3e34210)), `packages/client/test/tutorial.test.ts` (text namespace, card names, voice per locale, placement), `packages/client/e2e/tutorial.mjs` (both tutorials through the UI, the fall, timing; with `LANG_TAG` the pseudo soak), `packages/client/e2e/tutorialOffScript.mjs` (every lesson off script, with `?tutorialDebug`), the tutorial journeys in `e2e/a11y.mjs` |
+| Tests | `packages/engine/test/tutorial.test.ts` (both tutorials end to end, restart, setup, scripts, paced runs), `packages/engine/test/tutorialOffScript.test.ts` (off-script play and a seeded fuzz, see [Staying in step](#staying-in-step-with-the-player-wiz-war-3e34210)), `packages/client/test/tutorial.test.ts` (text namespace, card names, voice per locale, placement), `packages/client/e2e/tutorial.mjs` (both tutorials through the UI, the fall, timing; with `LANG_TAG` the pseudo soak), `packages/client/e2e/tutorialOffScript.mjs` (every lesson off script, with `?tutorialDebug`), `packages/client/test/tutorialFocus.test.ts` and `packages/client/e2e/tutorialFocus.mjs` (focus and click-by-click guidance), the tutorial journeys in `e2e/a11y.mjs` |
 
 ## Where it runs: the client (wiz-war-3e3.4.2.3)
 
@@ -53,8 +53,8 @@ for no gain: the lessons are single-player and the engine is the same on both si
   treasures `data-treasure`, edges between two squares; hand and prompt cards `data-def`; controls `data-tutorial`:
   `endMoveCast`, `draw`, `pickUp`, `drop`, `respond`, and `energy` for the energy cards in hand) and followed as the
   board moves. A painted gold glow ring goes round each over a dimmed backdrop with holes; the layer is
-  `pointer-events: none`, so nothing under it is blocked. The 3D board shows no rings (the bubble still says what
-  to do).
+  `pointer-events: none`, so nothing under it is blocked. On the 3D board the same things are projected through
+  the camera (see [Focus](#focus-what-the-guide-talks-about-wiz-war-y5k)).
 - **Accessibility**: the guide is `aria-hidden`; each step (and a fall) is announced in a polite live region; Next
   (or Try again) takes focus on steps that wait for it, otherwise focus stays in the game; the end screen focuses
   its first choice. Reduced motion: still guide, no pulsing rings.
@@ -66,6 +66,61 @@ for no gain: the lessons are single-player and the engine is the same on both si
 - **Voice**: `useGuideVoice` (`guideVoice.ts`) → `voiceLine(lang(), sayKey, caption, guide)`: a voiced line only when the
   current locale has one for the chosen guide whose caption hash matches the bubble's text; then `speak(files)` on the voice bus (music ducks) and `visemeAt` drives the mouth.
   Otherwise no audio (never another language's), the caption and the talk clip for about reading time.
+
+## Focus: what the guide talks about (wiz-war-y5k)
+
+A step's `focus` (data/tutorial/*.json, `TutorialFocus` in `tutorial.ts`) lists what its line talks about: `wizard`,
+`home`, `treasure`, `square`, `door` and `wall` (edge keys), `portal` (a marker's square), `los` (the squares between
+two wizards), `hand`, `pile` (`deck`/`discard`), `playArea` and `lifeDial`. Helpers: `packages/client/src/tutorialFocus.ts`.
+
+- **Rings**: each focus gets a ring (`data-kind="focus:<kind>"`) as well as the step's `highlight`, over the same
+  dimmed backdrop, plus a dashed **pointer** from the guide's portrait to the first ring (it marches; still under
+  reduced motion). In 2D rings come from the board's DOM; in 3D from `cameraBus.projectPoints` (the camera rig
+  registers a projector) round each square's corners (and a wizard's height), and from `tablePointsOf` for piles,
+  play areas and life dials. High contrast (`html[data-contrast='high']`) and forced colours draw them solid with no
+  glow. The guide's `point-left`/`point-right` follows the first ring's on-screen position in both views.
+- **Camera**: `cameraBus.setTutorialFocus({ key, squares, table, player })` per step (`clearTutorialFocus(key)` when
+  it ends, deferred a tick so the next step's focus replaces it without a bounce). The 3D rig (`Camera3D.tsx`)
+  glides to a `fitPose` of the points plus the human's wizard, keeping the current angle and never closer than 9
+  units, and back to the view it left when cleared; it skips Follow and First person and replays, pauses its own
+  re-framing while focused, and lets go for good when the player drags, pans, zooms or picks a view (no return).
+  Reduced motion cuts. The 2D board (`Board2DView.tsx`) zooms in to frame the squares and the wizard, includes them
+  in its on-your-turn follow, and goes back to the saved view when cleared unless the player moved it. While you
+  aim the lesson's card, the focus is its target instead (it may be under the hand).
+- **Announcement**: the live region adds "Look: <things>" (`tutorial.focus.*` labels).
+- **Placement**: the guide avoids the rings you must click three times as hard as the focus rings; when nowhere is
+  clear of them on a step that waits for you, the bubble folds to its title, the click line and buttons until the
+  click or the step changes. Steps you read (Next) never fold.
+
+## Leading every click (wiz-war-3e3.4.2.11)
+
+A step's `play` (`{ card, target?, counter?, boost?, energy? }`) names the card a lesson plays. The overlay reads the
+game screen's interaction state from its DOM (`readUi`: the selected hand card, its inspect panel, an energy option,
+aiming, a confirm dialog, the respond prompt, what it offers and the chosen counter) a few times a second, and
+`subStep(step, ui)` gives the next click with its own highlight and line (`tutorial.sub.*`, shown under the line as
+`.guide-substep`, `data-sub` on the rings layer, announced politely):
+
+| Under way | Lit | Line |
+|---|---|---|
+| nothing | the step's own highlights (the card in the hand) | the step's |
+| the card's panel open | Aim (`.card-target`), or its action / boost (`.card-action`), after an energy option if `energy` | `aim`, `action`, `boost`, `energy` |
+| aiming | the `target` on the board (and the camera frames it) | `target` |
+| a confirm dialog (Gameplay setting) | its confirm | `confirm` |
+| another card picked up | its Cancel | `putBack` |
+| a respond prompt offering the card (`counter`) | the card, then its target choice, then Confirm | `counter`, `counterTarget`, `counterConfirm` |
+| another counter chosen | Back | `counterBack` |
+
+Cancelling or backing out returns to "nothing", so the card's ring comes back. The audit (unit test) requires `play`
+on every lesson whose goal is a cast, counter, boost, roll or item: basic counter, attack, energy, items; advanced
+boost, durations, evade, ambush, win. The sub-step lines are captions only (not voiced); the voiced step lines are
+unchanged.
+
+- **Tests**: `packages/client/test/tutorialFocus.test.ts` (every focus valid on its step's board, lines that name a
+  door, portal, treasure, home base, wall or sight have a focus for it, labels, sub-step sequences with cancel and
+  put back, the audit); `e2e/tutorialFocus.mjs` (`VIEW=2d|3d`, suites `tutorialFocus` and `tutorialFocus3d`): every
+  focused lesson lights its things inside the board view with "Look:" announced (3D: the camera holds the focus),
+  every card lesson is done by clicking only the lit rings, a cancel and a wrong card are recovered by the rings, and
+  in 3D a drag lets go of the focus and reduced motion cuts. Screenshots: `review/tutorial/focus/` on the share.
 
 ## Choosing your tutor (wiz-war-3e3.4.2.9.3)
 

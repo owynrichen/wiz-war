@@ -105,7 +105,7 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
 
 - **Presets** (`top`, `angle`, `follow`, `first`, keys 1 to 4, remembered in `localStorage`): `tablePoints` collects
   the board and every play area (cards, life dial), and `fitPose` fits them to the viewport with an inset for the
-  hand. `playerPoints` and `cameraBus.focusPlayer` (used by the side panel, which doesn't load three.js) frame one
+  hand. `cameraBus.setTutorialFocus` (the tutorial's per-step focus: glide to frame it, back after, let go when the player moves the camera; see [tutorial.md](tutorial.md#focus-what-the-guide-talks-about-wiz-war-y5k)) and `cameraBus.projectPoints` (world to screen for the tutorial's rings) are the tutorial hooks. `playerPoints` and `cameraBus.focusPlayer` (used by the side panel, which doesn't load three.js) frame one
   player. Panning is bounded (`panBounds`, `clampTarget`); motion is `smoothDamp` with a capped speed.
 - **First person**: eyes at `EYE_H` over the wizard (yours, or the active one when spectating or out), facing
   `facingYaw` (last step or the nearest opponent), pitch clamped to `PITCH_MIN..PITCH_MAX`; Q and E turn, dragging
