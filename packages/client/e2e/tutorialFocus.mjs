@@ -136,6 +136,7 @@ async function walkRings(page, kind = 'path', { last = false } = {}) {
 /** The step's focus: lit, inside the board view (the camera framed it), and named in the announcement. */
 async function focused(page, id, kinds) {
   // the rings come once the board is drawn (the 3D view loads its models first); then let the camera glide
+  if (view === '3d') await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 * SLOW });
   for (let t = Date.now(); Date.now() - t < 30000 * SLOW; await page.waitForTimeout(300)) {
     const kindsNow = (await rings(page)).rings.map((r) => r.kind);
     if (kinds.every((k) => kindsNow.includes(k))) break;

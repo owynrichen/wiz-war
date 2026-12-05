@@ -330,8 +330,10 @@ function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, versio
           setSub(s);
         }
         // while a click is under way it's lit instead of the step's own highlights; what the step talks about stays lit
-        const own = !active ? [] : highlightBoxes(s ? s.highlight : step.highlight, [], scene);
-        const about = active ? highlightBoxes(focusHighlights(step.focus, scene), step.focus ?? [], scene) : [];
+        // nothing is lit on the 3D board while it is still veiled (wiz-war-av3): the camera hasn't framed it yet
+        const shown = active && !document.querySelector('.board3d-setup');
+        const own = !shown ? [] : highlightBoxes(s ? s.highlight : step.highlight, [], scene);
+        const about = shown ? highlightBoxes(focusHighlights(step.focus, scene), step.focus ?? [], scene) : [];
         const b = [...own, ...about.map((x) => ({ ...x, kind: x.kind.startsWith('focus:') ? x.kind : `focus:${x.kind}` }))].map((x) => ({
           kind: x.kind,
           x: Math.round(x.x),
