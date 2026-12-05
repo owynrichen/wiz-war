@@ -14,8 +14,14 @@ spec:
         app.kubernetes.io/name: wizwar-backup
     spec:
       restartPolicy: Never
-      nodeSelector:
-        wizwar.io/data: 'true'
+      affinity:
+        # the RWO Longhorn volume is attached to the game pod's node; pods on that node can share it
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: wizwar
+              topologyKey: kubernetes.io/hostname
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:

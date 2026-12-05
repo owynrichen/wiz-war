@@ -5,7 +5,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: grafana-data
 spec:
-  storageClassName: local-path
+  storageClassName: longhorn
   accessModes: [ReadWriteOnce]
   resources:
     requests:

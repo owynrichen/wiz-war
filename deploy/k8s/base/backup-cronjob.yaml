@@ -1,6 +1,6 @@
 # Nightly restic backup of the game's DATA_DIR PVC to the UNAS over SMB (docs/runbooks/backup-restore.md).
-# Keeps 14 daily, 8 weekly and 6 monthly snapshots; `restic check` on Sundays. Runs on the data node (local-path,
-# RWO volumes can be shared by pods on the same node) and mounts the volume read-only. The store writes files
+# Keeps 14 daily, 8 weekly and 6 monthly snapshots; `restic check` on Sundays. Runs on the game pod's node (the RWO
+# Longhorn volume is attached there and pods on the same node can share it) and mounts the volume read-only. The store writes files
 # atomically, so no quiesce is needed. Run one now: kubectl -n wizwar create job --from=cronjob/wizwar-backup backup-now
 apiVersion: batch/v1
 kind: CronJob
@@ -22,8 +22,14 @@ spec:
             app.kubernetes.io/name: wizwar-backup
         spec:
           restartPolicy: Never
-          nodeSelector:
-            wizwar.io/data: 'true'
+          affinity:
+            # the RWO Longhorn volume is attached to the game pod's node; pods on that node can share it
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: wizwar
+                  topologyKey: kubernetes.io/hostname
           automountServiceAccountToken: false
           enableServiceLinks: false
           securityContext:

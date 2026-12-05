@@ -19,8 +19,6 @@ spec:
       labels:
         app.kubernetes.io/name: wizwar
     spec:
-      nodeSelector:
-        wizwar.io/data: 'true'
       automountServiceAccountToken: false
       enableServiceLinks: false
       terminationGracePeriodSeconds: 30

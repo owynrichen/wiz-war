@@ -1,5 +1,5 @@
-# local-path pins the volume (and so the pod) to the node that first schedules it: the Deployment's nodeSelector
-# chooses that node on purpose (label it wizwar.io/data=true).
+# Longhorn keeps 2 replicas (one per node, set by the longhorn StorageClass), so the game is not pinned to a node:
+# if its node goes down, the Recreate Deployment's new pod attaches the volume on the other node.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -8,7 +8,7 @@ metadata:
     # never let an Argo CD prune or app deletion remove the game's data
     argocd.argoproj.io/sync-options: Delete=false,Prune=false
 spec:
-  storageClassName: local-path
+  storageClassName: longhorn
   accessModes: [ReadWriteOnce]
   resources:
     requests:

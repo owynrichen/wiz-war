@@ -1,12 +1,12 @@
 # Runbook: backups and restore (k3s)
 
-The game's state (matches, guests, analytics) lives in the `wizwar-data` PVC (`/data`, local-path, pinned to the
-node labelled `wizwar.io/data=true`). The design is in
+The game's state (matches, guests, analytics) lives in the `wizwar-data` PVC (`/data`, Longhorn, RWO, 2 replicas: one on
+each node, so a node loss fails over without a restore). The design is in
 [../architecture/deploy-selfhosted.md](../architecture/deploy-selfhosted.md#backups).
 
 ## How the backup works
 
-- CronJob `wizwar-backup` (`deploy/k8s/base/backup-cronjob.yaml`), nightly at 03:30 Pacific, on the data node,
+- CronJob `wizwar-backup` (`deploy/k8s/base/backup-cronjob.yaml`), nightly at 03:30 Pacific, on the game pod's node (`podAffinity`),
   with the PVC mounted read-only.
 - A native sidecar runs `rclone serve restic NAS:backups/wizwar` on `127.0.0.1:8000`, talking SMB to the UNAS
   (`192.168.1.245`, share `backups`, folder `wizwar`) entirely in user space. The `restic` container backs up
@@ -70,17 +70,20 @@ Use after data loss or corruption. The game is down for the duration.
 7. Check: `kubectl -n wizwar rollout status deploy/wizwar`, `curl https://<hostname>/api/version`, and that an old
    match still opens from the lobby.
 
-### If the data node is lost
+### If a node is lost
 
-The PV is pinned to the dead node, so restore onto a fresh volume on the other node:
+Nothing to restore: Longhorn has a replica on the other node. Once Kubernetes marks the node NotReady and evicts the
+pod (about 5 minutes), the Recreate Deployment's new pod starts on the surviving node and the volume attaches there.
+Check with `kubectl -n wizwar get pods -o wide` and `kubectl -n longhorn-system get volumes.longhorn.io`; the volume
+shows `degraded` until the lost node returns and its replica rebuilds.
 
-1. Pause auto-sync (step 1 above). `kubectl label node <other node> wizwar.io/data=true` and remove the label from
-   the dead node (`kubectl label node <dead node> wizwar.io/data-`).
-2. `kubectl -n wizwar scale deployment wizwar --replicas=0`, then delete the old claim:
-   `kubectl -n wizwar delete pvc wizwar-data` (the PVC is protected from Argo CD prune, so this is the only way).
+### If the volume itself is lost (both replicas, or deleted)
+
+1. Pause auto-sync (step 1 above) and `kubectl -n wizwar scale deployment wizwar --replicas=0`.
+2. Delete the old claim if it still exists: `kubectl -n wizwar delete pvc wizwar-data` (the PVC is protected from
+   Argo CD prune, so this is the only way).
 3. Re-create it empty: `kubectl apply -f <(kustomize build deploy/k8s/base | yq 'select(.kind == "PersistentVolumeClaim")')`,
    or re-enable sync briefly and let Argo CD create it, then pause again and scale to 0.
-4. Run the restore Job (step 5 above); the volume binds on the newly labelled node. Then scale to 1, re-enable
-   auto-sync and check as above.
+4. Run the restore Job (step 5 above). Then scale to 1, re-enable auto-sync and check as above.
 
 RPO is the backup interval (up to a day); a match in progress at the failure goes back to its last nightly state.

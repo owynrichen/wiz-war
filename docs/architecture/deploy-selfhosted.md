@@ -11,7 +11,7 @@ and [overview.md](overview.md).
 
 | Input | Value |
 |---|---|
-| k3s | 2 amd64 nodes, Traefik ingress, `local-path` storage class, Argo CD for GitOps |
+| k3s | v1.31.5, 2 amd64 nodes, Traefik ingress, Longhorn v1.9.2 (the only default storage class, 2 replicas), Argo CD v3.2.12 for GitOps (see [Cluster platform](#cluster-platform-versions-and-node-fixes)) |
 | Proxmox | VE 8.4.14; LXCs do not run Docker |
 | Exposure | Cloudflare Tunnel, no open ports: a separate Proxmox LXC runs `cloudflared` for the whole cluster (Zero Trust/WARP also in use, see [remote-access.md](remote-access.md)) |
 | Images | GHCR, pushed from CI |
@@ -27,9 +27,9 @@ and [overview.md](overview.md).
 | Upgrades | CI bumps the image tag in git, Argo CD syncs. Recreate restart takes seconds. | `update.sh` pulls a tarball/repo, `npm ci`, builds, restarts the unit. Builds on the box or ships a release artifact. |
 | Rollback | Revert the tag commit (or Argo CD history rollback); the previous image is immutable in GHCR. | Keep the previous release directory and flip a symlink, or restore a vzdump snapshot. Workable but bespoke. |
 | Observability | Same cluster as the collector/Tempo/Prometheus/Grafana: in-cluster DNS for OTLP, a direct `/metrics` scrape, NetworkPolicy-scoped. | Must reach the cluster's collector across the LAN: expose OTLP and the scrape path via a NodePort/LB, more moving parts and an extra open port on the LAN. |
-| Backups | A restic CronJob backs `DATA_DIR` up to the NAS; restore is a documented Job. Pod is pinned to its node (local-path). | vzdump of the whole LXC to the NAS (Proxmox-native, easy) plus a `DATA_DIR` copy. Slightly simpler. |
+| Backups | A restic CronJob backs `DATA_DIR` up to the NAS; restore is a documented Job. Longhorn snapshots optional on top. | vzdump of the whole LXC to the NAS (Proxmox-native, easy) plus a `DATA_DIR` copy. Slightly simpler. |
 | Security | Non-root, read-only rootfs, dropped capabilities, seccomp, NetworkPolicy, secrets encrypted in git. Image scanned in CI. | Unprivileged LXC + systemd sandboxing (`ProtectSystem`, `NoNewPrivileges`, `DynamicUser`) gets close, but secrets live in an env file on the box and there is no network policy by default. |
-| Availability | One replica (single-writer JSON store). With local-path the pod cannot move nodes; a node loss means downtime until the node returns or a restore. | One LXC on one host: same single-host limit. Proxmox HA needs shared storage he doesn't use for this. |
+| Availability | One replica (single-writer JSON store). Longhorn keeps a replica on each node, so on a node loss the pod restarts on the other node and re-attaches the volume (seconds to a few minutes of downtime, no data loss). | One LXC on one host: same single-host limit. Proxmox HA needs shared storage he doesn't use for this. |
 | Fit with what he runs | Strong: Argo CD, Traefik, observability all already in the cluster; images already in GHCR. | Weak: a new pattern (no Docker in his LXCs means a native Node install nobody else uses). |
 
 ### Recommendation: k3s with Argo CD
@@ -54,7 +54,7 @@ flowchart LR
     subgraph ns["namespace wizwar"]
       svc["Service wizwar:3000"]
       pod["wizwar Deployment<br/>1 replica, Recreate"]
-      pvc[("PVC wizwar-data<br/>local-path, RWO")]
+      pvc[("PVC wizwar-data<br/>longhorn, RWO, 2 replicas")]
       backup["CronJob<br/>wizwar-backup"]
     end
     subgraph obs["namespace observability"]
@@ -168,14 +168,15 @@ tags.
 ([replay-persistence.md](replay-persistence.md)); Recreate guarantees the old pod is gone before the new one opens
 the volume. A StatefulSet adds nothing for one replica with one PVC.
 
-- **Volume:** PVC `wizwar-data`, `storageClassName: local-path`, RWO, 5 Gi, mounted at `/data` (`DATA_DIR`).
-- **Node pinning, honestly:** local-path provisions a hostPath on whichever node first schedules the pod and adds
-  node affinity to the PV, so the pod is pinned to that node forever. Choose the node on purpose: label it
-  `wizwar.io/data=true` and add a `nodeSelector`, so the data lands on the node with the better disk and the backup
-  CronJob (which must mount the same RWO volume) runs there too. **Failover is not possible**: if that node is down
-  the game is down until it returns, or until an operator restores the latest backup onto a new PVC on the other
-  node (runbook below, RPO = backup interval). Longhorn or NFS-backed storage would remove the pin but SQLite-like
-  single-writer semantics over NFS are risky; not worth it for a hobby game.
+- **Volume:** PVC `wizwar-data`, `storageClassName: longhorn`, RWO, 5 Gi, mounted at `/data` (`DATA_DIR`). The
+  longhorn StorageClass keeps 2 replicas, one on each node, written synchronously.
+- **Failover is automatic:** the game has no node pinning. If its node drains or dies, the Recreate Deployment's
+  new pod is scheduled on the other node and Longhorn attaches the volume there from the local replica. A planned
+  move (drain) takes a few seconds plus the attach (a cordon-and-delete test took 16 s); an unplanned node loss
+  waits for Kubernetes to declare the node NotReady and evict the pod (about 5 minutes by default) before the same
+  re-attach. Still RWO and one writer: Longhorn block storage is attached to one node at a time, so the
+  single-writer store is safe (unlike NFS). The backup CronJob and restore drill use a required `podAffinity` to
+  the game pod, because they mount the same RWO volume and must share its node.
 - **Resources:** requests `cpu: 250m, memory: 384Mi`; limits `cpu: 2, memory: 1Gi` (AI search is CPU-bound and
   bursty; a CPU limit above the request lets it burst without starving the node). Tune from the Prometheus dashboard.
 - **Probes:** `startupProbe` `GET /api/health` (period 2 s, failureThreshold 30), `readinessProbe` and
@@ -188,6 +189,31 @@ the volume. A StatefulSet adds nothing for one replica with one PVC.
   `kube-system`, pods `app.kubernetes.io/name: traefik`) and from Prometheus (namespace `observability`); egress
   from the game only to kube-dns and the collector on 4318. k3s ships a NetworkPolicy controller, so these are
   enforced.
+
+### Cluster platform: versions and node fixes
+
+Recorded 2026-12-05 (bead `wiz-war-s4v.20` prep):
+
+- **Argo CD v3.2.12**, plain non-HA `install.yaml`, upgraded from v2.0.2 one minor at a time with
+  `kubectl apply -n argocd --server-side --force-conflicts -f .../vX.Y.Z/manifests/install.yaml`. 3.2 is the newest
+  minor tested on Kubernetes 1.31; 3.3+ needs a k3s upgrade first. The UI is behind a Traefik IngressRoute with plain
+  HTTP to the server, so `server.insecure: "true"` is set in `argocd-cmd-params-cm`: set it with `kubectl patch`,
+  not `kubectl apply`, or the next server-side apply of `install.yaml` drops it. The KSOPS patches in
+  `deploy/k8s/argocd/setup/` are applied with `kubectl patch` for the same reason; re-check them after an upgrade.
+- **Longhorn v1.9.2**, plain `longhorn.yaml`, upgraded from v1.4.0 one minor at a time (1.4.4, 1.5.5, 1.6.4, 1.7.3,
+  1.8.2, 1.9.2) with automatic engine upgrades on. `default-replica-count` is 2 and the longhorn StorageClass uses
+  `numberOfReplicas: "2"`. The StorageClass is rebuilt by the Longhorn manager from the `longhorn-storageclass`
+  ConfigMap, and **re-applying `longhorn.yaml` resets that ConfigMap to 3 replicas**: after any Longhorn upgrade,
+  edit `numberOfReplicas` back to "2" in that ConfigMap (existing volumes keep their own count). Before 1.10, the
+  `v1beta1` Longhorn resources must be migrated to `v1beta2` (see the 1.10 upgrade notes).
+- **multipathd on both nodes** blacklists Longhorn's iSCSI devices (vendor `IET`, product `VIRTUAL-DISK`) in
+  `/etc/multipath.conf`; without it, multipathd claims the device and the mount fails with "already mounted or mount
+  point busy" when a volume attaches on a new node. Any new node needs the same blacklist.
+- **Only one default StorageClass:** k3s's local-storage addon is disabled (`disable: [local-storage]` in
+  `/etc/rancher/k3s/config.yaml` on the server), so the `local-path` class and its default annotation don't return
+  on restart.
+- **Verified:** a 2-replica test volume written on one node was read on the other, and a cordon plus pod delete
+  moved a Recreate Deployment's pod and its volume to the other node in 16 s.
 
 ### Ingress: Traefik, fed by the cluster-wide cloudflared LXC
 
@@ -204,9 +230,8 @@ No cloudflared runs in k3s and there is no tunnel token to manage: Owyn's separa
   (if he prefers not to set the header, make the Ingress a catch-all with no `host`, at the cost of it matching any
   Host Traefik receives on port 80).
 - **Which IP to give him:** either node's IP works: ServiceLB listens on both, and Traefik routes to the game pod
-  wherever it runs (the pod is pinned to the data node, but that doesn't matter to the entry point). Recommend a
-  **stable address**: a DHCP reservation (or static IP) for the chosen node, ideally the node *without* the data
-  pin so a reboot of the data node doesn't also take the entry point down; better still a kube-vip VIP or a LAN DNS
+  wherever it runs (on either node; it moves on failover). Recommend a
+  **stable address**: a DHCP reservation (or static IP) for one node; better still a kube-vip VIP or a LAN DNS
   name resolving to both nodes. Fallback: if the chosen node is down, edit the LXC route to the other node's IP
   (cloudflared's ingress rules take one origin per rule, so there is no automatic failover without a VIP or DNS).
 - **Client IP:** `TRUST_PROXY=1` (Traefik and cloudflared both append `X-Forwarded-For`). Cloudflare also sets
@@ -338,7 +363,7 @@ operator, Alertmanager, node-exporter and kube-state-metrics are more than a 2-n
 already runs kube-prometheus-stack, reuse it instead: add a `ServiceMonitor` for the game and the dashboard
 ConfigMap with the `grafana_dashboard` label.
 
-| Component | Workload | Storage (local-path) | Retention | Resources (request) |
+| Component | Workload | Storage (longhorn, 2 replicas) | Retention | Resources (request) |
 |---|---|---|---|---|
 | OTel collector | Deployment x1 | none | n/a | 50m / 128Mi |
 | Tempo | StatefulSet x1 | 5 Gi | 72 h (`compactor.block_retention`) | 100m / 256Mi |
@@ -359,8 +384,8 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 
 ### Backups
 
-- **CronJob `wizwar-backup`**, nightly at 03:30, `nodeSelector` on the data node, mounts `wizwar-data` read-only
-  (RWO on the same node is allowed for multiple pods with local-path). The store writes files atomically
+- **CronJob `wizwar-backup`**, nightly at 03:30, `podAffinity` to the game pod's node, mounts `wizwar-data`
+  read-only (an RWO volume can be shared by pods on the node it is attached to). The store writes files atomically
   (write-temp-then-rename), so a restic snapshot of `/data` is a consistent per-file copy; a match mid-turn is at worst one
   move behind. No quiesce needed.
 - **Tool: restic to the NAS over SMB, through rclone (built, wiz-war-s4v.18).** Each backup pod runs a native
@@ -376,7 +401,12 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
   `deploy/k8s/ops/restore-test-job.yaml` (the restore drill: `restic check --read-data-subset=10%` plus a verified
   restore into scratch space) and `deploy/k8s/ops/restore-job.yaml` (restore onto the live PVC with `--delete`).
 - **Runbook:** [../runbooks/backup-restore.md](../runbooks/backup-restore.md) (run now, test the backups, restore,
-  and restore onto the other node when the data node is lost). Tested once before cutover (bead `wiz-war-s4v.20`).
+  and full restore if both Longhorn replicas are lost). Tested once before cutover (bead `wiz-war-s4v.20`).
+- **Restic stays the backup.** Longhorn replicas protect against a node loss, not against deletion, corruption or
+  losing both disks; the nightly restic copy on the NAS covers those.
+- **Optional Longhorn snapshots and backups:** a Longhorn `RecurringJob` (for example hourly snapshots of
+  `wizwar-data`, retain 24) gives fast in-cluster point-in-time rollback; a Longhorn backup target (NFS or S3 on the
+  NAS) adds volume-level off-node backups. Neither replaces restic; enable them only if wanted.
 - Grafana and Prometheus data: optional, not backed up initially (dashboards are in git; metrics are disposable).
 
 ### Upgrades and rollback
@@ -465,8 +495,8 @@ Everything in the repo is ready; nothing has been applied to the cluster. The fi
 `deploy/k8s/overlays/prod/kustomization.yaml`), the age recipient in `.sops.yaml`, and, if different, the NAS
 address/share in the backup manifests ([../runbooks/backup-restore.md](../runbooks/backup-restore.md)).
 
-1. **Data node.** Pick the node with the better disk: `kubectl label node <node> wizwar.io/data=true`. The game,
-   its PVC and the backup Jobs all land there.
+1. **Storage check.** `kubectl get sc` shows `longhorn (default)` only, and
+   `kubectl -n longhorn-system get nodes.longhorn.io` shows both nodes Ready and schedulable. No node labels needed.
 2. **Secrets.** Generate the age key and encrypt both secret files (see
    [Secrets workflow](#secrets-workflow-built-wiz-war-s4v14)): `secret.enc.yaml` in `deploy/k8s/overlays/prod` (game
    tokens, `RESTIC_PASSWORD`, NAS user and obscured password) and `secret.enc.yaml` in `deploy/k8s/observability`
@@ -496,7 +526,6 @@ Things that need his accounts, keys or hardware, never done from the repo:
 - **Argo CD:** register the repo, apply the KSOPS repo-server and `argocd-cm` patches, apply `root.yaml`.
 - **GHCR pull access:** make the package public (if the licensing review allows) or create the `read:packages`
   token and pull Secret.
-- **Node labelling:** `wizwar.io/data=true` on the chosen data node.
 - **NAS:** create the `backups` share (folder `wizwar`) and a backup user on the UNAS; put the user and the
   `rclone obscure`d password in the prod secret, and the restic password in his password manager.
 - **cloudflared LXC:** the public hostname route to a stable k3s node IP (DHCP reservation, VIP or LAN DNS name)
