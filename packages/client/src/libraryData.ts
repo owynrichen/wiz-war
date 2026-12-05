@@ -199,11 +199,12 @@ const OBJECTS: { id: string; cards: string[]; token?: string }[] = [
 ];
 
 const BOARD_PIECES: { id: string; token?: string }[] = [
-  { id: 'wall' },
-  { id: 'wall-cracked' },
-  { id: 'wall-broken' },
+  // each printed wall stage and the column come in three looks, picked per position (wiz-war-8ew.30)
+  ...['wall', 'wall-cracked', 'wall-broken'].flatMap((w) => [{ id: w }, { id: `${w}-b` }, { id: `${w}-c` }]),
   { id: 'created-wall', token: 'created-wall' },
   { id: 'column' },
+  { id: 'column-b' },
+  { id: 'column-c' },
   { id: 'door', token: 'sealed-door' },
   { id: 'portal' },
   { id: 'rubble', token: 'destroyed-wall' },

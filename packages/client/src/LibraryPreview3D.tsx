@@ -22,7 +22,7 @@ import { Columns, CreatedWall, Door, Portal, PrintedWalls, Rubble } from './Wall
 import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
 import { PORTAL_COLORS, portalColor } from './portalColors';
-import { doorSwing, ITEM_GLOW, ITEM_GLOW_AT, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
+import { doorSwing, ITEM_GLOW, ITEM_GLOW_AT, PIECE_LOOKS, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { TREASURE_STYLES, treasureParts } from './treasureKit';
 import { ARTIFACT_MODEL, artifactSize } from './artifactKit';
@@ -53,7 +53,10 @@ const BOARD = {
     { sectorId: 'red-A', origin: { x: -2, y: -5 }, rotation: 0, ownerId: 'p1' },
   ],
 } as never;
-const WALL_CRACKS: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
+const WALL_STAGES: Record<string, number> = { wall: 0, 'wall-cracked': 1, 'wall-broken': 3 };
+/** printed walls in each look (wiz-war-8ew.30): id to [cracks, look] */
+const WALL_CRACKS: Record<string, [number, string]> = Object.fromEntries(Object.entries(WALL_STAGES).flatMap(([id, n]) => PIECE_LOOKS.map((l) => [id + l, [n, l]] as const)));
+const COLUMN_LOOKS: Record<string, string> = Object.fromEntries(PIECE_LOOKS.map((l) => [`column${l}`, l]));
 
 function Piece({
   piece,
@@ -101,9 +104,10 @@ function Piece({
     }
     if (piece === 'trap-booby-trap') return <TrapStandIn mine real />;
     if (piece === 'dust-cloud') return <DustCloud />;
-    if (piece in WALL_CRACKS) return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece], maxCracks: 5 }]} board={BOARD} />;
+    if (piece in WALL_CRACKS)
+      return <PrintedWalls walls={[{ key: 'h:0,0', center: [0, 0, 0], horizontal: true, cracks: WALL_CRACKS[piece][0], maxCracks: 5, look: WALL_CRACKS[piece][1] }]} board={BOARD} />;
     if (piece === 'created-wall') return <CreatedWall horizontal color={tint} cracks={cracks} />;
-    if (piece === 'column') return <Columns points={[[0, 0]]} />;
+    if (piece in COLUMN_LOOKS) return <Columns points={[[0, 0]]} look={COLUMN_LOOKS[piece]} />;
     if (piece === 'door') return <Door horizontal open={clip === 'open-door' || clip === 'hold-door'} away={clip === 'hold-door' ? 'back' : 'front'} sealed={clip === 'cast'} />;
     if (piece === 'portal') return <Portal color={portalColor(portal)} />;
     if (piece === 'rubble') return <Rubble horizontal />;
@@ -155,7 +159,7 @@ function Piece({
     model &&
     (piece in WALL_CRACKS ||
       piece === 'door' ||
-      piece === 'column' ||
+      piece in COLUMN_LOOKS ||
       piece === 'portal' ||
       piece === 'created-wall' ||
       piece === 'rubble' ||
@@ -315,7 +319,7 @@ function topDownSpec(piece: string, s: { tint: string; parts: string[]; portal: 
     return { extent: 1.2, tilt: UPRIGHT_TILT, swing: doorSwing(s.clip === 'open-door' || s.clip === 'hold-door', s.clip === 'hold-door' ? 'back' : 'front'), sealed: s.clip === 'cast' };
   if (piece === 'portal') return { extent: 1.2, tilt: UPRIGHT_TILT, glow: portalColor(s.portal) };
   if (piece === 'rubble') return { extent: 1.2 };
-  if (piece === 'column') return { extent: 0.4 };
+  if (piece in COLUMN_LOOKS) return { extent: 0.4 };
   if (piece === 'trap' || piece === 'trap-booby-trap') return { extent: 1, tint: s.tint };
   if (['table', 'die', 'life-dial'].includes(piece) || piece.startsWith('prop-') || piece.startsWith('artifact-')) return null; // around the board, not on it
   return { extent: 1 };

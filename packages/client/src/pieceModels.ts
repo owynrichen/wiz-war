@@ -122,6 +122,22 @@ export interface WallSpot {
   horizontal: boolean;
   cracks?: number;
   maxCracks?: number | null;
+  /** force a look ('', '-b', '-c'), for the Library; otherwise picked by position */
+  look?: string;
+}
+
+/** The looks of printed walls and columns (wiz-war-8ew.30): model `<id><look>`, e.g. wall-cracked-b, column-c. */
+export const PIECE_LOOKS = ['', '-b', '-c'] as const;
+
+/** The look for a wall or column at board position (x, z), the same every time for that spot. */
+export function lookAt(x: number, z: number): string {
+  const h = (Math.imul(Math.round(x * 2), 73856093) ^ Math.imul(Math.round(z * 2), 19349663)) >>> 0;
+  return PIECE_LOOKS[(h >>> 3) % PIECE_LOOKS.length];
+}
+
+/** The model for a piece in a look: `<id><look>` when that file exists, else the plain model. */
+export function lookModel(id: string, look: string, has: (id: string) => boolean): string {
+  return look && has(id + look) ? id + look : id;
 }
 
 /** A treasure's model, its owner's colour and chest style (smaller and maybe a sack when carried). */

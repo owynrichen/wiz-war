@@ -17,7 +17,11 @@ L, T = 1.12, 0.12
 GAP = 0.008
 S = 1024.0
 UP_H = 0.24  # height of the uplight panels
-VARIANTS = {"wall": 0, "wall-cracked": 1, "wall-broken": 2}
+# damage stages, each in three looks (wiz-war-8ew.30): "" the original, "-b" a different bond with moss at the
+# foot, "-c" long overhanging coping slabs with moss on top and at the foot. The client picks a look per wall position.
+STAGES = {"wall": 0, "wall-cracked": 1, "wall-broken": 2}
+LOOKS = {"": 0, "-b": 1, "-c": 2}
+VARIANTS = {f"{n}{s}": (st, lk) for n, st in STAGES.items() for s, lk in LOOKS.items()}
 
 
 def material(name, setup):
@@ -66,27 +70,27 @@ def glow_setup(m):
     m.surface_render_method = "BLENDED"
 
 
-def layout():
+def layout(look=0):
     """The undamaged wall: rows of blocks as (x0, x1, z0, z1, row)."""
-    rnd = random.Random(3)
+    rnd = random.Random(3 + 11 * look)
     blocks = []
     for r, (z0, z1) in enumerate([(0.0, 0.135), (0.135, 0.265), (0.265, None)]):
-        x = -L / 2 - (0.0 if r % 2 == 0 else 0.12)
+        x = -L / 2 - (0.0 if r % 2 == 0 else 0.12) - (0.05 if look == 1 else 0)
         while x < L / 2 - 0.02:
-            w = rnd.uniform(0.22, 0.34)
+            w = rnd.uniform(0.42, 0.56) if look == 2 and r == 2 else rnd.uniform(0.22, 0.34) if look != 1 else rnd.uniform(0.17, 0.3)
             x0, x1 = max(x, -L / 2), min(x + w, L / 2)
             if x1 - x0 > 0.06:
-                top = z1 if z1 else rnd.choice([0.40, 0.42, 0.405, 0.415])
+                top = z1 if z1 else (0.415 if look == 2 else rnd.choice([0.40, 0.42, 0.405, 0.415]))
                 blocks.append([x0, x1, z0, top, r])
             x += w
     return blocks
 
 
-def build(name, stage):
-    rnd = random.Random(10 + stage)
+def build(name, stage, look=0):
+    rnd = random.Random(10 + stage + 31 * look)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.verify()
-    STONE, GA, GB = 0, 1, 2
+    STONE, GA, GB, MOSS = 0, 1, 2, 3
 
     def tile_uv(f, k):
         tc, tr = k % 4, (k // 4) % 4
@@ -135,8 +139,10 @@ def build(name, stage):
                 strip_uv(f, 516 / S, 636 / S)
         return out
 
-    blocks = layout()
+    blocks = layout(look)
     top_row = [b for b in blocks if b[4] == 2]
+    top_row = top_row + top_row  # damage picks blocks by index; the long coping row of look -c has fewer
+    mid_row = [b for b in blocks if b[4] == 1]
     removed, lowered, tilted = set(), {}, {}
     rubble = 0
     if stage == 1:
@@ -146,7 +152,7 @@ def build(name, stage):
         rubble = 4
     elif stage == 2:
         removed = {id(top_row[1]), id(top_row[2])}
-        mid = [b for b in blocks if b[4] == 1]
+        mid = mid_row
         lowered[id(mid[2])] = 0.06
         lowered[id(top_row[3])] = 0.10
         tilted[id(top_row[0])] = (0.18, 0.02)
@@ -155,7 +161,7 @@ def build(name, stage):
         rubble = 9
 
     # mortar core, stepped down under missing or lowered top blocks
-    for b in top_row:
+    for b in top_row[: len(top_row) // 2]:
         top = b[3] - 0.035
         if id(b) in removed:
             top = 0.24
@@ -171,7 +177,8 @@ def build(name, stage):
         top = z1 - lowered.get(id(blocks[i]), 0)
         tilt, dy = tilted.get(id(blocks[i]), (0, 0))
         jit = 0.006 if stage == 0 else 0.012
-        fs = box(x0 + GAP / 2, x1 - GAP / 2, -T / 2 + rnd.uniform(0, 0.006), T / 2 - rnd.uniform(0, 0.006), z0 + GAP / 2, top - (GAP / 2 if r < 2 else 0), jit=jit, tilt=tilt, shift=(0, dy, 0), k=i * 5)
+        over = 0.014 if look == 2 and r == 2 else 0
+        fs = box(x0 + GAP / 2, x1 - GAP / 2, -T / 2 - over + rnd.uniform(0, 0.006), T / 2 + over - rnd.uniform(0, 0.006), z0 + GAP / 2, top - (GAP / 2 if r < 2 else 0), jit=jit, tilt=tilt, shift=(0, dy, 0), k=i * 5)
         edges += [e for f in fs if f.normal.z > 0.9 for e in f.edges]
 
     # rubble: small chunks on the floor at the foot of the wall, both sides
@@ -181,6 +188,22 @@ def build(name, stage):
         side = -1 if n % 2 == 0 else 1
         y = side * (T / 2 + rnd.uniform(0.02, 0.09))
         box(x - s / 2, x + s / 2, y - s / 2, y + s / 2, 0.0, s * rnd.uniform(0.6, 1.0), jit=s * 0.15, spin=rnd.uniform(0, 3.14), k=n * 3)
+
+    # moss: low tufts at the foot of the wall (looks -b and -c) and on the coping (-c)
+    if look:
+        spots = [(-0.38, -1, 0), (0.05, 1, 0), (0.33, -1, 0)] + ([(-0.2, 0, 1), (0.28, 0, 1)] if look == 2 else [])
+        for x, side, on_top in spots:
+            if on_top and any(id(b) in removed for b in top_row):
+                continue
+            res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+            sx, sy, sz = rnd.uniform(0.05, 0.08), rnd.uniform(0.025, 0.035), rnd.uniform(0.014, 0.02)
+            cy, cz = (side * (T / 2 + 0.01), 0.0) if not on_top else (rnd.uniform(-0.02, 0.02), 0.41)
+            for v in res["verts"]:
+                v.co.x, v.co.y, v.co.z = x + v.co.x * sx, cy + v.co.y * sy, cz + max(v.co.z, -0.3) * sz
+            for f in {f for v in res["verts"] for f in v.link_faces}:
+                f.material_index = MOSS
+                for l in f.loops:
+                    l[uv].uv = (0.5, 0.5)
 
     bmesh.ops.bevel(bm, geom=list(set(edges)), offset=0.012, offset_type="OFFSET", segments=1, profile=0.5, affect="EDGES", clamp_overlap=True)
 
@@ -208,11 +231,11 @@ def build(name, stage):
         for l in f.loops:
             l[uv].uv = (0.5 if l.vert.co.x < 0 else 0.6, l.vert.co.z / UP_H)
 
-    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index == STONE])
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index in (STONE, MOSS)])
     me = bpy.data.meshes.get(name) or bpy.data.meshes.new(name)
     # set the slots first: clearing materials afterwards would reset every face to slot 0
     me.materials.clear()
-    for m in mats:
+    for m in mats if look else mats[:3]:
         me.materials.append(m)
     bm.to_mesh(me)
     bm.free()
@@ -229,11 +252,19 @@ def build(name, stage):
     return len(me.loop_triangles)
 
 
-mats = [material("stone-trim", stone_setup), material("sector-glow-a", glow_setup), material("sector-glow-b", glow_setup)]
+def moss_setup(m):
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.09, 0.2, 0.05, 1)
+    b.inputs["Roughness"].default_value = 0.95
+    m.diffuse_color = (0.09, 0.2, 0.05, 1)
+
+
+mats = [material("stone-trim", stone_setup), material("sector-glow-a", glow_setup), material("sector-glow-b", glow_setup), material("moss", moss_setup)]
 # gltf-transform optimize merges identical materials, which would lose the "-b" name the client tints by;
 # a different roughness (invisible on an emissive glow) keeps them distinct
 mats[2].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.99
 old = bpy.data.materials.get("sector-glow")
 if old and old.users == 0:
     bpy.data.materials.remove(old)
-result = {name: build(name, stage) for name, stage in VARIANTS.items()}
+ONLY = globals().get("ONLY")
+result = {name: build(name, st, lk) for name, (st, lk) in VARIANTS.items() if not ONLY or name in ONLY}

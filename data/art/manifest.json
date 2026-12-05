@@ -2194,6 +2194,86 @@
       "rev": "02a6beba2e"
     },
     {
+      "id": "wall-b",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-b.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "226863d33b"
+    },
+    {
+      "id": "wall-c",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-c.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a153aeea75"
+    },
+    {
+      "id": "wall-cracked-b",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-cracked-b.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "85eaa1806d"
+    },
+    {
+      "id": "wall-cracked-c",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-cracked-c.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d270008911"
+    },
+    {
+      "id": "wall-broken-b",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-broken-b.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "08c1d031ac"
+    },
+    {
+      "id": "wall-broken-c",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/wall-broken-c.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "7872bb39f4"
+    },
+    {
+      "id": "column-b",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/column-b.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "bab48e9871"
+    },
+    {
+      "id": "column-c",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/column-c.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1d5c889d9d"
+    },
+    {
       "id": "created-wall",
       "kind": "model",
       "image": null,

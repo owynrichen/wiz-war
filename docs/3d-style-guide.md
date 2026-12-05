@@ -116,7 +116,11 @@ on the printed sector boards, lit by a warm lamp.
     and a panel whose light fades upward over the lower stones. Damage shows
     before a wall falls: `wall-cracked` (1–2 of its 5 cracks: shifted and
     chipped blocks, a little rubble) and `wall-broken` (3–4: missing top
-    stones, a rubble pile). All three are built by `tools/blender/wall.py`.
+    stones, a rubble pile). All three are built by `tools/blender/wall.py`,
+    each in three looks (`wall`, `wall-b`, `wall-c`, `wall-cracked-b`, ...):
+    the original, a tighter bond with moss at the foot, and long overhanging
+    coping slabs. The client picks a look per wall position (`lookAt` in
+    `pieceModels.ts`), one instanced group per look.
   - **Created walls** (Create Wall, Wall of Stone and similar): plainly magic,
     not masonry. A row of tall, pointed crystals of translucent, glowing energy
     in the colour of the wizard who cast it, with runes floating inside and a
@@ -128,7 +132,10 @@ on the printed sector boards, lit by a warm lamp.
     flickers. Built by `tools/blender/created_wall.py`.
   - **Columns:** carved pillars with a base, a shaft and a capital (or a
     stacked-stone post), with a little moss or soot. They should feel like the
-    corner posts of the board art, not cylinders.
+    corner posts of the board art, not cylinders. Three looks, picked per
+    position like the walls (`tools/blender/column.py`): the stacked post,
+    `column-b` (broken top, capital fallen against the plinth) and `column-c`
+    (octagonal carved pillar, heavier moss).
   - **Doors:** banded wooden doors with iron hinges, studs and a ring pull, in
     a stone frame. Animations: `open` (swing on the hinge), `close`, and `seal`
     (chains wrap across and purple runes ignite). Sealed doors keep glowing.

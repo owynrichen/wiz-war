@@ -104,7 +104,7 @@ for (const e of entries) {
       .filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing artifacts ${missing.join(', ')} (data/art/artifact-kit.json)`);
   }
-  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id] ?? BUDGET.default;
+  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id.startsWith('column-') ? 'column' : e.id] ?? BUDGET.default;
   if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);
   // the client adds ?v=<rev> to the URL; a stale rev would let browsers keep an old copy cached
   const rev = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);

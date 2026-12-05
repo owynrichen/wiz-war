@@ -120,6 +120,8 @@ export const MODELS = [
   'wall',
   'wall-cracked',
   'wall-broken',
+  // the other looks of the printed walls and the column, picked per position (wiz-war-8ew.30, wall.py, column.py)
+  ...['wall', 'wall-cracked', 'wall-broken', 'column'].flatMap((w) => [`${w}-b`, `${w}-c`]),
   'created-wall',
   'rubble',
   'door',

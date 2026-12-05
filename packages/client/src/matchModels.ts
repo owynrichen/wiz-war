@@ -9,9 +9,9 @@ import { objectModelId, slug, wizardModel } from './pieceModels';
 import { span, warn } from './telemetry';
 
 /** Models every board shows. */
-const BOARD = ['table', 'wall', 'column', 'door', 'wizard', 'treasure', 'die', 'life-dial'];
+const BOARD = ['table', 'wall', 'wall-b', 'wall-c', 'column', 'column-b', 'column-c', 'door', 'wizard', 'treasure', 'die', 'life-dial'];
 /** Pieces that often appear mid-game. */
-const LIKELY = ['trap', 'trap-booby-trap', 'created-wall', 'rubble', 'wall-cracked', 'wall-broken', 'dropped-item'];
+const LIKELY = ['trap', 'trap-booby-trap', 'created-wall', 'rubble', 'wall-cracked', 'wall-broken', 'dropped-item', ...['wall-cracked', 'wall-broken'].flatMap((w) => [`${w}-b`, `${w}-c`])];
 
 export interface ModelPlan {
   /** needed to show the board as it stands */
@@ -32,7 +32,7 @@ export function modelPlan(view: GameView | null, me: string | null): ModelPlan {
     for (const p of view.players) essential.push(wizardModel(view, p).id);
     for (const o of view.objects) essential.push(objectModelId(view, o, me));
     for (const e of Object.values(view.board.edges)) {
-      if (e.cracks > 0) essential.push('wall-cracked', 'wall-broken');
+      if (e.cracks > 0) essential.push(...['wall-cracked', 'wall-broken'].flatMap((w) => [w, `${w}-b`, `${w}-c`]));
       if (e.createdBy) essential.push('created-wall');
       if (e.destroyed) essential.push('rubble');
     }

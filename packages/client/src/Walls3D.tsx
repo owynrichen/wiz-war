@@ -175,7 +175,7 @@ export function wallMaterials() {
 
 // sector glow colours and printed-wall models live in pieceModels.ts (shared with the 2D board's renders)
 export { sectorGlowAt, wallModelId, wallSideGlows, type WallSpot } from './pieceModels';
-import { doorSwing, sectorGlowAt, wallModelId, wallSideGlows, type WallSpot } from './pieceModels';
+import { doorSwing, lookAt, lookModel, sectorGlowAt, wallModelId, wallSideGlows, type WallSpot } from './pieceModels';
 
 /** The procedural printed walls (instanced): used when there is no wall model, and while it loads. */
 function StandInWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
@@ -219,14 +219,14 @@ function StandInWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
 }
 
 export function PrintedWalls({ walls, board }: { walls: WallSpot[]; board: Board }) {
-  // with models: walls grouped by damage model, each group instanced (one draw call per model part); each
-  // group shows its procedural walls until its model has loaded
+  // with models: walls grouped by damage model and look (picked per position), each group instanced (one draw
+  // call per model part); each group shows its procedural walls until its model has loaded
   const groups = useMemo(() => {
     const out = new Map<string, { items: Instance[]; spots: WallSpot[] }>();
     const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
     for (const w of walls) {
       const damaged = wallModelId(w.cracks, w.maxCracks);
-      const id = modelUrl(damaged) ? damaged : 'wall';
+      const id = lookModel(modelUrl(damaged) ? damaged : 'wall', w.look ?? lookAt(w.center[0], w.center[2]), (m) => !!modelUrl(m));
       const [front, back] = wallSideGlows(board, w);
       const matrix = new THREE.Matrix4().compose(new THREE.Vector3(w.center[0], 0, w.center[2]), w.horizontal ? new THREE.Quaternion() : turn, new THREE.Vector3(1, 1, 1));
       const g = out.get(id) ?? { items: [], spots: [] };
@@ -284,19 +284,28 @@ function StandInColumns({ points }: { points: [number, number][] }) {
   return <instancedMesh ref={ref} args={[geom, mats.stone, Math.max(1, points.length)]} castShadow receiveShadow />;
 }
 
-export function Columns({ points }: { points: [number, number][] }) {
-  // with the model: one instanced draw per part, each post turned by a fixed quarter turn for variety
-  const items = useMemo<Instance[]>(
-    () =>
-      points.map(([x, y]) => ({
-        matrix: new THREE.Matrix4().makeRotationY(((x * 7 + y * 3) % 4) * (Math.PI / 2)).setPosition(x, 0, y),
-        front: '',
-        back: '',
-      })),
-    [points],
+export function Columns({ points, look }: { points: [number, number][]; look?: string }) {
+  // with the model: posts grouped by look (picked per position), one instanced draw per part of each look,
+  // each post turned by a fixed quarter turn for variety
+  const groups = useMemo(() => {
+    const out = new Map<string, { items: Instance[]; points: [number, number][] }>();
+    for (const [x, y] of points) {
+      const id = lookModel('column', look ?? lookAt(x, y), (m) => !!modelUrl(m));
+      const g = out.get(id) ?? { items: [], points: [] };
+      g.items.push({ matrix: new THREE.Matrix4().makeRotationY(((x * 7 + y * 3) % 4) * (Math.PI / 2)).setPosition(x, 0, y), front: '', back: '' });
+      g.points.push([x, y]);
+      out.set(id, g);
+    }
+    return [...out];
+  }, [points, look]);
+  if (!modelUrl('column')) return <StandInColumns points={points} />;
+  return (
+    <group>
+      {groups.map(([id, g]) => (
+        <ModelInstances key={id} id={id} items={g.items} fallback={<StandInColumns points={g.points} />} />
+      ))}
+    </group>
   );
-  const standIn = <StandInColumns points={points} />;
-  return modelUrl('column') ? <ModelInstances id="column" items={items} fallback={standIn} /> : standIn;
 }
 
 // ---------------------------------------------------------------------------

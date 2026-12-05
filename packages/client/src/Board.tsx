@@ -8,7 +8,7 @@ export { targetId, type BoardTarget } from './interaction';
 import { targetId, type BoardTarget } from './interaction';
 import { modelUrl } from './Model3D';
 import { portalColor } from './portalColors';
-import { casterColor, doorAway, doorSwing, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
+import { casterColor, doorAway, doorSwing, lookAt, lookModel, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
 import { Fx2D } from './Fx2D';
@@ -208,9 +208,10 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         const parts = [];
         let modelShowsCracks = false;
         if (!e.createdBy && e.kind === 'wall') {
-          // printed wall: its damage model, each face glowing in the colour of the sector it faces
-          const id = wallModelId(e.cracks, e.maxCracks);
-          parts.push(edge(modelUrl(id) ? id : 'wall', { glow: wallSideGlows(board, { center: [mx / CELL, 0, my / CELL], horizontal }) }, null));
+          // printed wall: its damage model in this spot's look, each face glowing in the colour of the sector it faces
+          const damaged = wallModelId(e.cracks, e.maxCracks);
+          const id = lookModel(modelUrl(damaged) ? damaged : 'wall', lookAt(mx / CELL, my / CELL), (m) => !!modelUrl(m));
+          parts.push(edge(id, { glow: wallSideGlows(board, { center: [mx / CELL, 0, my / CELL], horizontal }) }, null));
           modelShowsCracks = !!modelUrl('wall-cracked');
         }
         if (e.createdBy && e.kind === 'wall') {
@@ -269,11 +270,11 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         return parts.length ? <g key={e.key}>{parts}</g> : null;
       })}
 
-      {/* columns at wall ends and corners, each turned a quarter turn like on the 3D board */}
+      {/* columns at wall ends and corners, in their spot's look and turned a quarter turn like on the 3D board */}
       {columns.map(([x, y]) => (
         <ModelImage
           key={`col-${x},${y}`}
-          id="column"
+          id={lookModel('column', lookAt(x, y), (m) => !!modelUrl(m))}
           spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2), priority: EDGE_PRIORITY }}
           cx={x * CELL}
           cy={y * CELL}
