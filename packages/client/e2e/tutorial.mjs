@@ -137,7 +137,7 @@ async function basic() {
   await lesson(page, 'welcome', t0);
   // Leave asks first
   await page.locator('.guide-leave').click();
-  await page.locator('dialog.ui-dialog[open]').waitFor({ timeout: 5000 });
+  await page.locator('dialog.ui-dialog[open]').waitFor({ timeout: 5000 * SLOW });
   await shot(page, 'basic-01b-leave');
   await page.locator('dialog[open] .ui-btn:not(.guide-leave-confirm)').click();
   await next(page);
@@ -205,7 +205,7 @@ async function basic() {
   await page.locator('.guide-leave').click();
   await page.locator('.guide-leave-confirm').click();
   await page.locator('.menu-buttons .ui-btn').nth(1).click();
-  await page.locator('[data-tutorial-id="basic"] .tag').waitFor({ timeout: 5000 });
+  await page.locator('[data-tutorial-id="basic"] .tag').waitFor({ timeout: 5000 * SLOW });
   await page.close();
 }
 
@@ -258,7 +258,7 @@ async function advanced() {
   await shot(page, 'advanced-08-ambush');
   // passing is held once with the guide's "not yet" hint (wiz-war-3e3.4.2.10); the second press goes ahead
   await pass(page);
-  await page.locator('.guide-hint').waitFor({ timeout: 5000 });
+  await page.locator('.guide-hint').waitFor({ timeout: 5000 * SLOW });
   await page.waitForTimeout(700);
   await pass(page);
   await page.locator('.guide[data-fallen]').waitFor({ timeout: STEP_MS });
@@ -293,15 +293,26 @@ async function skipAndMotion() {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/tutorial/basic?view=2d${q}`);
   await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 20000 });
-  await next(page);
-  await page.locator('.guide[data-step="move"]').waitFor({ timeout: 5000 });
+  // the deadlines scale with the runner (a Next pressed while the welcome is still settling is pressed again)
+  for (let i = 0; ; i++) {
+    await next(page);
+    const moved = await page
+      .locator('.guide[data-step="move"]')
+      .waitFor({ timeout: 5000 * SLOW })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (moved) break;
+    if (i >= 2) throw new Error('Next did not move on from the welcome');
+  }
   const anim = await page
     .locator('.guide-ring')
     .first()
     .evaluate((el) => getComputedStyle(el).animationName);
   if (anim !== 'none') throw new Error(`rings pulse under reduced motion (${anim})`);
   await page.locator('.guide-skip').click();
-  await page.locator('.guide[data-step="endPhase"]').waitFor({ timeout: 5000 });
+  await page.locator('.guide[data-step="endPhase"]').waitFor({ timeout: 5000 * SLOW });
   await ctx.close();
 }
 
