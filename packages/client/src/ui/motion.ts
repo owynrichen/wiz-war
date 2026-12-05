@@ -16,8 +16,8 @@ export const EASE = {
   out: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
   in: 'cubic-bezier(0.5, 0, 0.75, 0)',
   standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
-  spring: 'linear(0, 0.35 12%, 0.78 26%, 1.04 42%, 1.07 52%, 1.02 68%, 0.995 84%, 1)',
-  bounce: 'linear(0, 0.5 18%, 1.12 40%, 0.96 62%, 1.02 80%, 1)',
+  spring: 'linear(0, 0.78 26%, 1.07 50%, 0.99 80%, 1)',
+  bounce: 'linear(0, 1.12 40%, 0.96 65%, 1)',
 } as const;
 
 export function reduceMotionSetting(): boolean {

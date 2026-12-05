@@ -7,7 +7,7 @@ check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
-| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-03 |
+| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-04 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-02 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-02 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-02 |

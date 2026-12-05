@@ -170,8 +170,8 @@
   --ui-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
   --ui-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   /* springs (playful but readable): a soft overshoot and a squash-and-settle */
-  --ui-ease-spring: linear(0, 0.35 12%, 0.78 26%, 1.04 42%, 1.07 52%, 1.02 68%, 0.995 84%, 1);
-  --ui-ease-bounce: linear(0, 0.5 18%, 1.12 40%, 0.96 62%, 1.02 80%, 1);
+  --ui-ease-spring: linear(0, 0.78 26%, 1.07 50%, 0.99 80%, 1);
+  --ui-ease-bounce: linear(0, 1.12 40%, 0.96 65%, 1);
   --ui-tooltip-delay: 400ms;
 
   /* ------------------------------------------------- painted kit (KIT.md, 1x) */
@@ -310,8 +310,7 @@
     --ui-anim-scale: 0;
   }
 }
-:root[data-reduce-motion],
-:root[data-reduce-motion][data-anim-speed] {
+:root[data-reduce-motion] {
   --ui-anim-scale: 0;
 }
 

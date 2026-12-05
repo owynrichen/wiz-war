@@ -86,7 +86,7 @@ flowchart LR
 - **Rules**: only `transform`, `translate`, `scale` and `opacity` animate; WAAPI animations have no fill, so the end
   state is always the element's own styles; nothing waits on an animation (input is handled at once); `will-change`
   only on flying card ghosts; nothing starts in a hidden tab. The animations themselves are in `ui/motion.css`, which
-  loads just after the first screen's styles (they are enhancement, and the first screen has an 8 KB budget).
+  loads just after the first screen's styles (they are enhancement, and the first screen has an 8.5 KB budget).
 - **Screens**: `App.tsx` wraps each screen in `ui/Screen.tsx`, keyed by screen (menu, waiting, game, tutorial,
   replay, library, rules). Changes the player asks for (Library, Rules, tutorials, replays, Back) run in a view
   transition (`screenTransition`, a page-turn fade-slide on `::view-transition-old/new(root)`, which never takes
@@ -234,7 +234,7 @@ flowchart LR
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).
-- `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
+- `tools/check-bundle.mjs`: first-screen styles ≤ 8.5 KB (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
   (`assets/ui/*@2x.webp`) ≤ 400 KB and the portrait backgrounds ≤ 100 KB
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
 - e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`

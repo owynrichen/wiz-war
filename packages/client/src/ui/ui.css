@@ -176,21 +176,7 @@
   inset-inline-end: calc(var(--ui-cap-x) * var(--ui-cap-k) - var(--ui-btn-end));
   transform: scaleX(calc(-1 * var(--ui-flip, 1)));
 }
-/* the main action's glow layer (its breathing is in motion.css) */
-.ui-btn-glow {
-  position: absolute;
-  inset: calc(-1 * var(--ui-space-2));
-  border-radius: var(--ui-radius-round);
-  box-shadow: 0 0 var(--ui-space-5) var(--ui-selected-glow);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
-}
-.ui-btn:hover:not(:disabled) .ui-btn-glow {
-  opacity: 0.6;
-}
 .ui-btn-label {
-  position: relative; /* above the glow layer (motion.css) */
   display: block;
   transition: transform var(--ui-dur-instant) var(--ui-ease-out);
 }
@@ -819,7 +805,6 @@
     border-color: GrayText;
   }
   .ui-orn,
-  .ui-btn-glow,
   .ui-btn::before,
   .ui-btn::after,
   .ui-edgetab::after,

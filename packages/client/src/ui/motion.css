@@ -52,6 +52,23 @@
   transition-duration: var(--ui-dur-instant);
 }
 /* the main action's gem breathes a soft glow (its own layer, opacity only); hover lifts it */
+/* the main action's glow layer: hidden (the UA's [hidden]) until this file loads */
+.ui-btn-glow {
+  display: block;
+  position: absolute;
+  inset: calc(-1 * var(--ui-space-2));
+  border-radius: var(--ui-radius-round);
+  box-shadow: 0 0 var(--ui-space-5) var(--ui-selected-glow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+}
+.ui-btn:hover:not(:disabled) .ui-btn-glow {
+  opacity: 0.6;
+}
+.ui-btn-label {
+  position: relative; /* above the glow */
+}
 :is(.ui-btn.primary, .ui-btn[data-primary]):not(:disabled) .ui-btn-glow {
   animation: ui-gem-glow calc(var(--ui-dur-banner) * 2) ease-in-out infinite;
 }
@@ -158,4 +175,9 @@
   z-index: 40;
   pointer-events: none;
   will-change: transform, opacity;
+}
+@media (forced-colors: active) {
+  .ui-btn-glow {
+    display: none;
+  }
 }

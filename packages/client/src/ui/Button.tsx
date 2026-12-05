@@ -44,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       }}
       {...rest}
     >
-      <span className="ui-btn-glow" aria-hidden="true" />
+      <span className="ui-btn-glow" aria-hidden="true" hidden />
       <span className="ui-btn-label">{children}</span>
     </button>
   );

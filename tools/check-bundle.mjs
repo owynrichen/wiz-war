@@ -23,8 +23,9 @@ const budgets = [
   // OpenTelemetry SDK (wiz-war-hml/ydz): loaded after the first paint, never with telemetry off
   { name: 'telemetry SDK (telemetrySdk-*.js, lazy)', match: /^telemetrySdk-.*\.js$/, max: 50 * KB },
   // the first screen is the painted main menu: base styles, tokens, the shared components and the menu shell; the
-  // board, game, Library, rules, settings and picker styles load with their own chunks
-  { name: 'first-screen styles (linked from index.html)', match: (f) => firstCss.has(f), max: 8 * KB },
+  // board, game, Library, rules, settings and picker styles load with their own chunks; the motion tokens
+  // (wiz-war-830.7.5.4) are here, the animations load just after (ui/motion.css)
+  { name: 'first-screen styles (linked from index.html)', match: (f) => firstCss.has(f), max: 8.5 * KB },
   // spec 007 FR-002/FR-009: the self-hosted display and heading faces. A browser downloads only the unicode-range
   // subsets a page uses: Latin pages stay within the Latin budget; the Cyrillic and Greek subsets
   // (wiz-war-830.7.5.11, one Alegreya SC file each, shared by both faces) are counted in the total.

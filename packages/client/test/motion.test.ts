@@ -39,7 +39,9 @@ describe('motion tokens', () => {
     for (const name of Object.keys(MOTION_MS) as (keyof typeof MOTION_MS)[]) expect(dur(name, 0)).toBe(0);
     // both the system query and the in-app attribute zero the scale, over any speed
     expect(tokens).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*:root,\s*:root\[data-anim-speed\]\s*\{\s*--ui-anim-scale: 0;/);
-    expect(tokens).toMatch(/:root\[data-reduce-motion\],\s*:root\[data-reduce-motion\]\[data-anim-speed\]\s*\{\s*--ui-anim-scale: 0;/);
+    // (after the speed rules, at the same specificity, so it wins over any speed)
+    expect(tokens).toMatch(/:root\[data-reduce-motion\] \{\s*--ui-anim-scale: 0;/);
+    expect(tokens.indexOf(':root[data-reduce-motion]')).toBeGreaterThan(tokens.indexOf("[data-anim-speed='faster']"));
   });
 
   it('script animations skip missing elements and browsers without WAAPI', () => {
