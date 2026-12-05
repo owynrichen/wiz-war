@@ -63,8 +63,28 @@ const next = (page) => page.locator('.guide-next').click();
 const endMove = (page) => page.locator('[data-tutorial="endMoveCast"]').click();
 const draw = (page) => page.locator('[data-tutorial="draw"]').first().click();
 const hand = (page, def) => page.locator(`.hand [data-def="${def}"]`).first();
+/** Select a hand card and wait for its actions (a click while the screen is still settling, or one that lands on the
+ * hover zoom, is tried again). */
+async function pick(page, def) {
+  for (let i = 0; ; i++) {
+    await hand(page, def).click();
+    if (
+      await page
+        .locator('.card-action')
+        .first()
+        .waitFor({ timeout: 5000 })
+        .then(
+          () => true,
+          () => false,
+        )
+    )
+      return;
+    if (i >= 3) throw new Error(`${def}: its actions never opened`);
+    await page.mouse.move(1, 1);
+  }
+}
 async function cast(page, def, target) {
-  await hand(page, def).click();
+  await pick(page, def);
   if (!target) return page.locator('.card-action').first().click();
   const aim = page.locator('.card-target');
   if (
@@ -192,7 +212,7 @@ async function advanced() {
   const page = await open('/tutorial/advanced?view=2d&pace=150&tutorialDebug');
   await lesson(page, 'welcome', 'advanced-01');
   // act before reading: boost and walk through the portal while the guide welcomes you
-  await hand(page, 'elemental-energy-4').click();
+  await pick(page, 'elemental-energy-4');
   await page.locator('.card-action').first().click();
   await walk(page, ['S', 'S', 'E', 'E', 'S']);
   await page.waitForTimeout(500);
