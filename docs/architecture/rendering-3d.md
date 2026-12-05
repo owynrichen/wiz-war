@@ -324,7 +324,7 @@ plus texture uploads), not compiles; a quality drop to low mid-match still recom
 once. Load is about 1 s to canvas with models cached (3 to 6 MB of models, under 1 MB of board textures).
 
 Budgets (`BUDGET=1`, run in CI after the 3D play test and in `tools/e2e-all.mjs perf3d`): phone and tablet 330 draw
-calls, 130k triangles, 140 texture MB, 14 lights; desktop 360 calls, 130k triangles, 360 MB, 14 lights. Frame times
+calls, 130k triangles, 130 texture MB, 14 lights; desktop 360 calls, 130k triangles, 360 MB, 14 lights. Frame times
 under software GL swing with machine load, so they are reported, not budgeted.
 
 Texture memory is measured on the settled board, before anyone plays: `perf3d.mjs` waits until the scene's texture
@@ -333,6 +333,15 @@ seed (`E2E_SCENARIO={"seed":"perf"}`, set by `tools/e2e-all.mjs perf3d`). It use
 on a random layout, and swung between 114 and 168 MB on the phone: what is on the board changes it (a slime base's
 two 1024 px team textures, effect sprites, items dropped mid-game). On the fixed seed it reads 128.7 MB every run
 (phone), under the unchanged 140 MB budget by about 9 %; the value after play is still reported (`afterPlayMB`).
+
+Shared textures (wiz-war-5d5): pieces of different teams never copied a texture (a team material's clone keeps the
+model's maps; only its colour changes, checked by `test/teamTexture.test.ts`), but separately exported models each
+embed their own copy of a shared image: the stone trim sheet was in the walls, the door, the column, the portal and
+more. `shareTextures` (`textureBudget.ts`, run on each loaded model next to `capTextures`) swaps every texture for the
+first loaded one with the same pixels (a 64 px fingerprint plus size, colour space and sampling), and `capTexture`
+caches its resized canvas by source image. On the fixed seed: phone 128.7 to 118.0 MB, desktop 256.3 to 245.7 MB
+(47 to 45 scene textures), with no visible change (shots on the share at `review/perf/team-tex/`). The phone and
+tablet budget came down from 140 to 130 MB, about 10 % over the measured value.
 
 Not done yet (follow-ups): KTX2/Basis textures (needs `toktx` in the export pipeline and the transcoder shipped with
 the client), wizard LODs, merging the remaining per-piece meshes, sector culling and render-on-demand.

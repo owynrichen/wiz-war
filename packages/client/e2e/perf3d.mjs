@@ -120,8 +120,8 @@ function memInfo() {
 // swing with the machine's load, so they're reported, not budgeted (judge them on the real-GPU run, GPU=1); draw
 // calls, triangles, texture memory and lights are what the scene itself costs, and are budgeted. Measured: docs/architecture/rendering-3d.md.
 const BUDGETS = {
-  phone: { calls: 330, tris: 130000, textureMB: 140, lights: 14 },
-  tablet: { calls: 330, tris: 130000, textureMB: 140, lights: 14 },
+  phone: { calls: 330, tris: 130000, textureMB: 130, lights: 14 },
+  tablet: { calls: 330, tris: 130000, textureMB: 130, lights: 14 },
   desktop: { calls: 360, tris: 130000, textureMB: 360, lights: 14 },
 };
 const over = [];
