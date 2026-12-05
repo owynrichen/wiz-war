@@ -5,7 +5,8 @@
 // card's ring back, and a different card picked up is lit to be put back. Each focused lesson must light the thing
 // it talks about, inside the board view (the camera framed it), and name it in its announcement.
 // SHOTS=<dir> saves a screenshot per lesson and per click.
-// Usage: BASE=http://localhost:3000 VIEW=3d node e2e/tutorialFocus.mjs   (TUTORIAL=basic|advanced|both)
+// Usage: BASE=http://localhost:3000 VIEW=3d node e2e/tutorialFocus.mjs   (TUTORIAL=basic|advanced|both; CI's software
+// GL runs the 3D suite on the basic tutorial and the camera checks, a GPU runs both tutorials)
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
@@ -302,7 +303,7 @@ async function camera3d() {
   await page.waitForFunction(() => window.__wizwar3d?.cam?.tutorialFocus?.(), null, { timeout: 30000 * SLOW });
   await page.waitForTimeout(2500);
   // drag the board: the player takes the camera
-  const box = await page.locator('.board3d canvas').boundingBox();
+  const box = await page.locator('.board3d canvas').boundingBox({ timeout: 30000 * SLOW });
   const [x, y] = [box.x + box.width * 0.75, box.y + box.height * 0.55];
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -347,7 +348,7 @@ const check = async (what, fn) => {
 };
 if (which !== 'advanced' && !process.env.ONLY_CAMERA) await check('basic', basic);
 if (which !== 'basic' && !process.env.ONLY_CAMERA) await check('advanced', advanced);
-if (view === '3d' && which === 'both') await check('camera', camera3d);
+if (view === '3d' && which !== 'advanced') await check('camera', camera3d);
 await browser.close();
 console.log(JSON.stringify(followed));
 if (errors.length) {

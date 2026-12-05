@@ -120,7 +120,7 @@ unchanged.
   put back, the audit); `e2e/tutorialFocus.mjs` (`VIEW=2d|3d`, suites `tutorialFocus` and `tutorialFocus3d`): every
   focused lesson lights its things inside the board view with "Look:" announced (3D: the camera holds the focus),
   every card lesson is done by clicking only the lit rings, a cancel and a wrong card are recovered by the rings, and
-  in 3D a drag lets go of the focus and reduced motion cuts. Screenshots: `review/tutorial/focus/` on the share.
+  in 3D a drag lets go of the focus and reduced motion cuts (CI's software GL runs the basic tutorial in 3D; `TUTORIAL=both` with a GPU runs both). Screenshots: `review/tutorial/focus/` on the share.
 
 ## Choosing your tutor (wiz-war-3e3.4.2.9.3)
 
@@ -137,8 +137,10 @@ model (`guide.glb`, `guide-moon.glb`) and a voice set (`voice-lines.json` `lines
 - **The run**: `GuideOverlay` passes the chosen id to `GuideWizard model` and to `useGuideVoice`, so the model and
   the lines are that guide's. A line missing for that guide (or language, or with a stale caption) shows as captions
   only. `.guide` carries `data-guide` (and `data-voiced`), `.guide-wizard` `data-model`.
-- **Muted sound** (automation, the voice bus off): the mouth still moves to a voiced line's lip sync on the wall
-  clock.
+- **Muted sound** (automation, the voice bus off) or a voice clock that doesn't start (a suspended audio context):
+  the mouth still moves to a voiced line's lip sync on the wall clock, for both guides. The picker's portrait carries
+  `data-line="playing"` once the line's mouth clock runs; the e2e records the portrait's mouth shapes from before
+  the click rather than sampling.
 - **Tests**: `settings.test.ts` (default, migration, saved, `?guide=`); `e2e/tutorial.mjs` `guides()`: the picker
   shows both, the Moon aunt's hello moves her mouth through her lip sync, the basic tutorial's first lessons with her
   (her model and lines), then the Star sage chosen in Settings › Gameplay (his model and lines, none of hers).

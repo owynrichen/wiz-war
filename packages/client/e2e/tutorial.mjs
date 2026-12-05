@@ -322,24 +322,37 @@ async function guides() {
   if ((await picker.getAttribute('data-guide')) !== 'guide') throw new Error('the Star sage is not the default guide');
   await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait canvas').waitFor({ timeout: 20000 });
   await shot(page, 'guides-01-picker');
-  // hello from the Moon aunt: her voice's lip sync, and the mouth moves
+  // hello from the Moon aunt: her voice's lip sync, and the mouth moves. Everything is recorded from before the click
+  // (a short line on a slow runner can end between two samples): the mouth shapes, the line starting, being voiced
+  await page.evaluate(() => {
+    const rec = { shapes: [], started: false, voiced: false, said: false };
+    window.__hello = rec;
+    const opt = document.querySelector('.guide-option[data-guide="guide-moon"]');
+    const look = () => {
+      const portrait = opt.querySelector('.guide-option-portrait');
+      const v = portrait?.getAttribute('data-viseme');
+      if (v && !rec.shapes.includes(v)) rec.shapes.push(v);
+      if (portrait?.getAttribute('data-line') === 'playing') rec.started = true;
+      const say = opt.querySelector('.guide-option-say');
+      if (say) rec.said = true;
+      if (say?.hasAttribute('data-voiced')) rec.voiced = true;
+    };
+    new MutationObserver(look).observe(opt, { subtree: true, childList: true, attributes: true });
+  });
   await page.locator('.guide-option[data-guide="guide-moon"] .guide-hello').click();
-  const say = page.locator('.guide-option[data-guide="guide-moon"] .guide-option-say');
-  await say.waitFor({ timeout: 15000 * SLOW });
-  if (!lang && (await say.getAttribute('data-voiced')) === null) throw new Error('the Moon aunt has no hello in English');
-  const shapes = new Set();
-  // wait for her line to start (its lip sync loaded, the mouth clock running), then watch the mouth
-  if (!lang) await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait[data-line="playing"]').waitFor({ timeout: 20000 });
-  for (let i = 0; i < 60 && shapes.size < 3; i++) {
-    shapes.add(await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait').getAttribute('data-viseme'));
-    await page.waitForTimeout(150);
-  }
+  await page.waitForFunction(() => window.__hello.said, null, { timeout: 15000 * SLOW });
   if (!lang) {
-    if (shapes.size < 3) throw new Error(`the Moon aunt's mouth did not move: ${[...shapes]}`);
+    // her line starts (its lip sync loaded, the mouth clock running), then the mouth moves through it
+    await page.waitForFunction(() => window.__hello.started, null, { timeout: 20000 * SLOW });
+    await page.waitForFunction(() => window.__hello.shapes.length >= 3, null, { timeout: 20000 * SLOW }).catch(() => {});
+    const rec = await page.evaluate(() => window.__hello);
+    if (!rec.voiced) throw new Error('the Moon aunt has no hello in English');
+    if (rec.shapes.length < 3) throw new Error(`the Moon aunt's mouth did not move: ${rec.shapes}`);
     if (!fetched(/voice\/en\/guide-moon\/tutorial\.basic\.welcome\.say-.*\.lipsync\.json$/)) throw new Error('her lip sync was not loaded');
   }
   await shot(page, 'guides-02-hello');
-  await page.locator('.guide-option[data-guide="guide-moon"] .guide-hello').click();
+  // stop it if it's still speaking (Stop), not start it again
+  if (await page.locator('.guide-option[data-guide="guide-moon"][data-speaking]').count()) await page.locator('.guide-option[data-guide="guide-moon"] .guide-hello').click();
   // choose her (the radio) and start: her model and her lines
   await page.locator('.guide-option[data-guide="guide-moon"] input[type="radio"]').check();
   await page.locator('[data-tutorial-id="basic"] .ui-btn').click();

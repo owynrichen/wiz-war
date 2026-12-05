@@ -39,7 +39,8 @@ const SUITES = {
   // the tutorial's highlights and camera focus, and every lesson card's clicks followed by its highlights alone,
   // in 2D and 3D (wiz-war-y5k, wiz-war-3e3.4.2.11)
   tutorialFocus: { script: 'tutorialFocus', env: { VIEW: '2d' } },
-  tutorialFocus3d: { script: 'tutorialFocus', env: { VIEW: '3d' } },
+  // software GL (CI) is slow: the basic tutorial and the camera checks; TUTORIAL=both on a GPU
+  tutorialFocus3d: { script: 'tutorialFocus', env: { VIEW: '3d', TUTORIAL: process.env.TUTORIAL ?? 'basic' } },
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
   // the same in three parts for CI's runners: follow smoothness, pan and per-player views; framing at four sizes;
   // replays and first person
