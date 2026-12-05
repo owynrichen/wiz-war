@@ -350,6 +350,10 @@ load 4 to 11; before is the warm-cache run (a cold first run took 40 s to intera
 | Game-phase frames over 100 ms | 39 | 6, 13, 21 |
 | Worst game-phase frame | 0.4 s | 0.29 to 0.37 s |
 
+The replay mounts its own canvas, so it goes through the same prep: a full match's replay (start, play, a seek to
+the middle, last step) had 9 frames over 100 ms, worst 0.56 s (React applying a 44-step seek), down from 3 to 15 s.
+Card faces now decode their images with `decode()` off the main thread (wiz-war-bsx, the worker is still to come).
+
 What the links were: the warm-up built every shader for the canvas while the Look draws into a render target (a
 second build of each), the light count was fixed before the table's candles had lit (a third), new pieces were drawn
 once before the focus patch (a fourth), and effects deleted and relinked their programs every time.
