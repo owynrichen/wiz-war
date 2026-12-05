@@ -289,6 +289,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # v* tags deploy themselves: commit the new tag to the prod overlay (Argo CD syncs). main builds are promoted by
+  # hand with the promote workflow. docs/architecture/deploy-selfhosted.md#cicd
+  deploy-bump:
+    name: promote tag to prod
+    needs: [build, image]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+      packages: read
+    uses: ./.github/workflows/promote.yml
+    with:
+      tag: ${{ needs.build.outputs.version }}
+
   e2e:
     # each shard runs its tools/e2e-all.mjs suites one at a time on its own runner (software WebGL on 2 CPUs is slow
     # and timing-sensitive), against the bundle the build job made

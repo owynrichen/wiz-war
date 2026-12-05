@@ -1,0 +1,31 @@
+# Auto-sync with prune and self-heal: git is the only way to change what runs (every deploy is a reviewed commit,
+# and promotion is a deliberate tag-bump commit), so drift is reverted and removed manifests are cleaned up. The
+# namespace and PVCs carry Prune=false/Delete=false so data is never pruned. Rollback = revert the commit.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wizwar-prod
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: wizwar
+  source:
+    repoURL: https://github.com/owynrichen/wiz-war.git
+    targetRevision: main
+    path: deploy/k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wizwar
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

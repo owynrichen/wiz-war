@@ -1,0 +1,20 @@
+# Scopes the Wiz-War Applications to this repo and their two namespaces; no cluster-scoped kinds but Namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: wizwar
+spec:
+  description: Wiz-War game server and its observability stack
+  sourceRepos:
+    - https://github.com/owynrichen/wiz-war.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: wizwar
+    - server: https://kubernetes.default.svc
+      namespace: observability
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

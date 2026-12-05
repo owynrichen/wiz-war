@@ -149,10 +149,12 @@ deploy/k8s/
                         configmap (non-secret env), ingress, backup cronjob
   overlays/prod/        kustomization.yaml (images: tag, hostname), secret.example.yaml, secret.enc.yaml (KSOPS)
   observability/        collector, tempo, prometheus, grafana (or a kube-prometheus-stack values file)
-  argocd/               Application manifests: wizwar-prod, wizwar-observability
+  argocd/               AppProject, Applications wizwar-prod and wizwar-observability, root.yaml (app-of-apps),
+                        setup/ (one-time KSOPS patches for Argo CD)
+  traefik/              optional HelmChartConfig (WebSocket timeouts), applied by hand
 ```
 
-**Image updates: CI commits the tag.** After the `image` job pushes, a `deploy-bump` job runs
+**Image updates: CI commits the tag.** After the `image` job pushes, a promotion job runs
 `kustomize edit set image` in `deploy/k8s/overlays/prod` and commits `deploy: wizwar <version>` to `main` (with
 `[skip ci]`-style path filtering so the bump doesn't re-run the full pipeline). Chosen over Argo CD Image Updater:
 no extra controller with GHCR credentials in the cluster, every deployed version is a git commit (audit and
@@ -370,9 +372,24 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 ### CI/CD
 
 1. `image` job (built): on `main` pushes and `v*` tags, after every main-lane job passes; pushes to GHCR (above).
-2. `deploy-bump` job: on `v*` tags automatically; on `main` via manual `workflow_dispatch` (input: version). Commits
-   the kustomization change.
-3. `smoke` after sync: Argo CD can't call back to CI easily, so a PostSync hook Job in the prod overlay runs
+2. **Promotion (built, wiz-war-s4v.16):** `.github/workflows/promote.yml` checks the image tag exists in GHCR, runs
+   `kustomize edit set image ghcr.io/owynrichen/wiz-war:<tag>` in `deploy/k8s/overlays/prod` on a fresh `main`,
+   and commits `deploy: wizwar <tag> [skip ci]` as `github-actions[bot]`, retrying the push over a rebase. It runs
+   automatically on `v*` tags (the `deploy-bump` job in `ci.yml`, after `image`), and by hand for `main` builds
+   (Actions → promote → Run workflow; the optional `tag` input defaults to the selected commit's version tag).
+   **No loop:** the commit is pushed with `GITHUB_TOKEN`, which never triggers workflows, and says `[skip ci]` in case
+   a PAT is ever used. kustomize owns the prod `kustomization.yaml`'s formatting, so it is in `.prettierignore`.
+   If `main` gets branch protection, allow `github-actions[bot]` to push (or switch the job to open a PR).
+3. **Argo CD (built):** `deploy/k8s/argocd/`: AppProject `wizwar` (this repo only; namespaces `wizwar` and
+   `observability`; only `Namespace` cluster-wide), Applications `wizwar-prod` (`deploy/k8s/overlays/prod`) and
+   `wizwar-observability` (`deploy/k8s/observability`), and an optional app-of-apps root `root.yaml` (applied once
+   by hand, syncs `deploy/k8s/argocd`). **Sync: automated with prune and self-heal**, `PruneLast`,
+   `ApplyOutOfSyncOnly`, retry with backoff. Chosen over manual sync because promotion is already a deliberate git
+   commit (manual for `main`, by tag for releases): a second manual click in Argo CD adds nothing, and self-heal
+   reverts hand edits made with `kubectl`. The namespace and the data PVC are annotated
+   `argocd.argoproj.io/sync-options: Delete=false,Prune=false`, so neither a prune nor deleting the Application can
+   remove the game's data.
+4. `smoke` after sync: Argo CD can't call back to CI easily, so a PostSync hook Job in the prod overlay runs
    `curl` against `http://wizwar.wizwar.svc:3000/api/version` and checks it equals the deployed version, and a
    scheduled external check (Cloudflare health check or a CI cron) hits the public `/api/health`. A failed hook marks
    the sync failed in Argo CD; the rollback is manual (revert).
@@ -411,7 +428,7 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 3. `wiz-war-s4v.13` deploy/k8s Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1]. Done.
 4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3]. Done.
 5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3]. Done.
-6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3].
+6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3]. Done.
 7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3].
 8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4].
 9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6].

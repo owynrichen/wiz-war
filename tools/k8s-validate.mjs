@@ -8,14 +8,15 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export const TARGETS = ['overlays/prod', 'observability', 'argocd', 'traefik'];
+// Kustomize directories, or single manifests (.yaml) applied by hand
+export const TARGETS = ['overlays/prod', 'observability', 'argocd', 'argocd/root.yaml', 'traefik'];
 const CRD_CATALOG = 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json';
-const GENERATOR = /\ngenerators:\n {2}- secret-generator\.yaml\n/;
+const GENERATOR = /\ngenerators:\n {0,2}- secret-generator\.yaml\n/;
 
 /** A kustomization with its KSOPS generator replaced by the placeholder Secret template. */
 export function withoutKsops(text) {
   if (!GENERATOR.test(text)) return text;
-  return text.replace(GENERATOR, '\n').replace(/\nresources:\n/, '\nresources:\n  - secret.example.yaml\n');
+  return text.replace(GENERATOR, '\n').replace(/\nresources:\n( *)/, '\nresources:\n$1- secret.example.yaml\n$1');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -26,10 +27,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     cpSync('deploy/k8s', tmp, { recursive: true });
     for (const target of TARGETS) {
-      const file = join(tmp, target, 'kustomization.yaml');
+      const file = target.endsWith('.yaml') ? join(tmp, target) : join(tmp, target, 'kustomization.yaml');
       if (!existsSync(file)) continue;
-      writeFileSync(file, withoutKsops(readFileSync(file, 'utf8')));
-      const rendered = execFileSync(kustomize, ['build', join(tmp, target)], { encoding: 'utf8' });
+      let rendered;
+      if (target.endsWith('.yaml')) rendered = readFileSync(file, 'utf8');
+      else {
+        writeFileSync(file, withoutKsops(readFileSync(file, 'utf8')));
+        rendered = execFileSync(kustomize, ['build', join(tmp, target)], { encoding: 'utf8' });
+      }
       console.log(`== ${target}`);
       try {
         const out = execFileSync(kubeconform, ['-strict', '-summary', '-schema-location', 'default', '-schema-location', CRD_CATALOG, '-'], { input: rendered, encoding: 'utf8' });

@@ -18,3 +18,5 @@ assets-private
 reference-private
 review
 *.py
+# rewritten by `kustomize edit set image` in the promote workflow: kustomize owns its formatting
+deploy/k8s/overlays/prod/kustomization.yaml

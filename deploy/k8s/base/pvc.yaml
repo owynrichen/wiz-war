@@ -4,6 +4,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: wizwar-data
+  annotations:
+    # never let an Argo CD prune or app deletion remove the game's data
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
 spec:
   storageClassName: local-path
   accessModes: [ReadWriteOnce]

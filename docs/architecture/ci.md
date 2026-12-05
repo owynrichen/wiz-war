@@ -16,6 +16,8 @@ flowchart LR
   plan -- "docs-only: skip" --> e2e
   plan -- "docs-only: skip" --> docker
   build & cov & docker & e2e --> image["image: push to GHCR<br/>(main and v* tags only)"]
+  image -- "v* tags" --> bump["deploy-bump: promote.yml<br/>commits the prod tag [skip ci]"]
+  plan -- "deploy/k8s changed" --> k8s["k8s: kustomize build,<br/>kubeconform"]
 ```
 
 ## Lanes
@@ -49,6 +51,7 @@ jobs.
 | `k8s` (when `deploy/k8s/`, `tools/k8s-validate.mjs` or `ci.yml` change) | installs pinned `kustomize` and `kubeconform` and runs `node tools/k8s-validate.mjs` (`npm run k8s:validate` locally): renders every target under `deploy/k8s` (the KSOPS generator swapped for each target's placeholder `secret.example.yaml`) and validates it strictly, with CRD schemas from the datreeio catalog ([deploy-selfhosted.md](deploy-selfhosted.md#validation)) |
 | `image` (pushes to `main` and `v*` tags only) | after `build`, `test`, `coverage`, `docker` and every `e2e` shard pass, and not for docs-only pushes: rebuilds the Dockerfile for linux/amd64 (layers from the `docker` job's GHA cache), with provenance and SBOM attestations and OCI labels, and pushes `ghcr.io/owynrichen/wiz-war:<short sha>`, `:<version>` (`+` → `-`), plus `:main` on `main` or `:latest` on a tag. Uses `GITHUB_TOKEN` with `packages: write` (job-scoped). Never runs on pull requests, nightly or manual runs. Package visibility and cluster pull access: [deploy-selfhosted.md](deploy-selfhosted.md#image) |
 | `e2e` (matrix) | one runner per shard: downloads `client-dist`, then `node tools/e2e-all.mjs <suites>` with `E2E_PARALLEL=1` (software WebGL on 2 CPUs is timing-sensitive, so a shard's suites run one at a time), `APP_VERSION` from the build job (so the server and bundle agree without git history). The runner starts the servers each suite needs (no-win, fixed-start, fixed-seed). On failure it uploads `e2e-logs/` (every server's log and every suite's full output) as `e2e-logs-<shard>` |
+| `deploy-bump` (`v*` tags only) | after `image`: calls `.github/workflows/promote.yml` with the version tag, which commits `deploy: wizwar <tag> [skip ci]` to `deploy/k8s/overlays/prod` (Argo CD deploys it). The same workflow runs by hand for `main` builds. Its push uses `GITHUB_TOKEN`, so it starts no CI run ([deploy-selfhosted.md](deploy-selfhosted.md#cicd)) |
 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
 fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
