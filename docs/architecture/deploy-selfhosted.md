@@ -325,7 +325,9 @@ is not. Tests: `packages/server/test/startupGuards.test.ts`; the CI `docker` job
 
 ### Observability in the cluster
 
-Lightweight manifests in deploy/k8s/observability/ (planned), not kube-prometheus-stack: the existing configs in
+**Built (wiz-war-s4v.17):** `deploy/k8s/observability/` (Argo CD Application `wizwar-observability`, namespace
+`observability`, `restricted` Pod Security, default-deny NetworkPolicies with the flows below). Lightweight
+manifests, not kube-prometheus-stack: the existing configs in
 `deploy/otel-collector.yaml` and `deploy/observability/` port directly to ConfigMaps, and the full stack's
 operator, Alertmanager, node-exporter and kube-state-metrics are more than a 2-node homelab needs for one app. If he
 already runs kube-prometheus-stack, reuse it instead: add a `ServiceMonitor` for the game and the dashboard
@@ -338,8 +340,16 @@ ConfigMap with the `grafana_dashboard` label.
 | Prometheus | StatefulSet x1 | 10 Gi | 30 d / 8 GB (`--storage.tsdb.retention.*`), `--web.enable-otlp-receiver` | 100m / 512Mi |
 | Grafana | Deployment x1 | 1 Gi | n/a | 50m / 128Mi |
 
-Grafana's provisioning and the dashboard in `deploy/observability/grafana/` become ConfigMaps (Kustomize
-`configMapGenerator` from those files, so there is one source). Grafana is reached over WARP via a Traefik
+- **Flows:** the game sends traces, logs and relayed browser telemetry to `otel-collector:4318`; the collector
+  exports traces to Tempo (gRPC 4317) and metrics (browser only, since the game sets `OTEL_METRICS_EXPORTER=none`) to
+  Prometheus' OTLP receiver; Prometheus scrapes `wizwar.wizwar.svc:3000/metrics` with
+  `authorization.credentials_file` from the `prometheus-scrape` Secret (the same `PROMETHEUS_METRICS_TOKEN` as the
+  game's). Images match the compose stack (collector 0.115.1, Tempo 2.6.1, Prometheus v3.1.0, Grafana 11.4.0).
+- **Grafana** is ClusterIP only: `kubectl -n observability port-forward svc/grafana 3000` (user `admin`, password
+  from the `grafana-admin` Secret); anonymous access, sign-up and phone-home are off.
+- Grafana's provisioning and the dashboard are ConfigMaps from `configMapGenerator`. Kustomize can't read files
+  outside the target directory, so `deploy/k8s/observability/grafana/` holds copies of `deploy/observability/grafana/`
+  files and `packages/server/test/k8sValidate.test.ts` fails if they drift: edit both. Grafana is reached over WARP via a Traefik
 IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; never anonymous.
 
 ### Backups
@@ -429,7 +439,7 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3]. Done.
 5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3]. Done.
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3]. Done.
-7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3].
+7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3]. Done.
 8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4].
 9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6].
 10. `wiz-war-s4v.20` First deploy and cutover checklist [2, 5, 6, 7, 8, 9].

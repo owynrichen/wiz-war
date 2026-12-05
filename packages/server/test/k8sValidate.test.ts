@@ -25,3 +25,14 @@ describe('committed k8s secrets', () => {
     }
   });
 });
+
+describe('k8s observability', () => {
+  it('provisions the same Grafana dashboard and datasources as the compose stack', () => {
+    for (const [k8s, compose] of [
+      ['grafana/wizwar-overview.json', 'grafana/dashboards/wizwar-overview.json'],
+      ['grafana/datasources.yaml', 'grafana/provisioning/datasources/datasources.yaml'],
+      ['grafana/dashboards.yaml', 'grafana/provisioning/dashboards/dashboards.yaml'],
+    ])
+      expect(readFileSync(`deploy/k8s/observability/${k8s}`, 'utf8'), k8s).toBe(readFileSync(`deploy/observability/${compose}`, 'utf8'));
+  });
+});

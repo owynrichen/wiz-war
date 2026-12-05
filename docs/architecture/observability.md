@@ -15,6 +15,7 @@ Last reviewed: 2026-12-05
 | Client telemetry relay: `POST /api/telemetry/v1/{traces,metrics,logs}` (OTLP/JSON, scrubbed, forwarded to the collector) | `server/src/telemetryRelay.ts` |
 | Browser telemetry: spans (page load, fetches, models, connect/reconnect, click → board updated), metrics (load time, web vitals, frame time/FPS, WebGL context losses, reconnects, action latency) and warn logs, through the relay | `client/src/telemetry.ts`, `telemetryCore.ts`, `telemetrySdk.ts`, `FrameStats.tsx` |
 | Collector stack (`--profile otel`): OTel Collector → Tempo + Prometheus → Grafana with a starter dashboard | `deploy/docker-compose.yml`, `deploy/otel-collector.yaml`, `deploy/observability/` |
+| The same stack on k3s (Prometheus scrapes `/metrics` with the token; 72 h traces, 30 d metrics) | `deploy/k8s/observability/` ([deploy-selfhosted.md](deploy-selfhosted.md#observability-in-the-cluster)) |
 | Match records (config, seed, every action) and replays | `DATA_DIR/matches/*.json`, `/api/matches/:id/replay` |
 | Performance and soak scripts (manual or CI): 3D camera smoothness, 3D perf, top-down timing, latency, soak | `packages/client/e2e/*.mjs`, `tools/latency.ts`, `tools/soak.ts`, `tools/ci-timings.mjs` |
 
