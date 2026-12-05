@@ -1,0 +1,308 @@
+# Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
+
+Last reviewed: 2026-12-04
+
+The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
+implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
+`deploy/docker-compose.yml` (game server + Caddy, optional `otel` profile) described in [../deploy.md](../deploy.md)
+and [overview.md](overview.md).
+
+## Owyn's environment (inputs)
+
+| Input | Value |
+|---|---|
+| k3s | 2 amd64 nodes, Traefik ingress, `local-path` storage class, Argo CD for GitOps |
+| Proxmox | VE 8.4.14; LXCs do not run Docker |
+| Exposure | Cloudflare Tunnel, no open ports (Zero Trust/WARP and a home `cloudflared` already in use, see [remote-access.md](remote-access.md)) |
+| Images | GHCR, pushed from CI |
+| Observability | OTel collector, Tempo, Prometheus, Grafana in the cluster ([observability.md](observability.md)) |
+| Backups | UNAS NAS at 192.168.1.245, SMB (NFS availability unknown) |
+
+## Comparison
+
+| Criterion | k3s + Argo CD | Proxmox LXC (native Node + systemd + cloudflared) |
+|---|---|---|
+| Effort to first deploy | Medium: Kustomize base/overlay, Argo CD app, cloudflared Deployment, secrets tooling. All declarative and reviewable in git. | Low-medium: install Node 22, clone or unpack a build, a systemd unit, cloudflared. But the image CI already builds is not used; the LXC needs its own build/artifact path. |
+| Ops burden | Low once running: Argo CD reconciles drift, restarts, probes, logs via `kubectl`. | Medium: OS and Node patching by hand inside the LXC, a second artifact pipeline, update script per release. |
+| Upgrades | CI bumps the image tag in git, Argo CD syncs. Recreate restart takes seconds. | `update.sh` pulls a tarball/repo, `npm ci`, builds, restarts the unit. Builds on the box or ships a release artifact. |
+| Rollback | Revert the tag commit (or Argo CD history rollback); the previous image is immutable in GHCR. | Keep the previous release directory and flip a symlink, or restore a vzdump snapshot. Workable but bespoke. |
+| Observability | Same cluster as the collector/Tempo/Prometheus/Grafana: in-cluster DNS for OTLP, a direct `/metrics` scrape, NetworkPolicy-scoped. | Must reach the cluster's collector across the LAN: expose OTLP and the scrape path via a NodePort/LB, more moving parts and an extra open port on the LAN. |
+| Backups | A CronJob tars `DATA_DIR` to the NAS; restore is a documented Job. Pod is pinned to its node (local-path). | vzdump of the whole LXC to the NAS (Proxmox-native, easy) plus a `DATA_DIR` copy. Slightly simpler. |
+| Security | Non-root, read-only rootfs, dropped capabilities, seccomp, NetworkPolicy, secrets encrypted in git. Image scanned in CI. | Unprivileged LXC + systemd sandboxing (`ProtectSystem`, `NoNewPrivileges`, `DynamicUser`) gets close, but secrets live in an env file on the box and there is no network policy by default. |
+| Availability | One replica (single-writer JSON store). With local-path the pod cannot move nodes; a node loss means downtime until the node returns or a restore. | One LXC on one host: same single-host limit. Proxmox HA needs shared storage he doesn't use for this. |
+| Fit with what he runs | Strong: Argo CD, Traefik, observability all already in the cluster; images already in GHCR. | Weak: a new pattern (no Docker in his LXCs means a native Node install nobody else uses). |
+
+### Recommendation: k3s with Argo CD
+
+The observability stack, GitOps tooling and the image registry are all already wired to the cluster, and the CI
+already produces a container image that is smoke-tested as non-root. Running the same image on k3s reuses all of
+that; the LXC path would need a second build artifact, manual patching, and LAN exposure of the collector. The two
+paths have the same availability ceiling (one writer, one host's disk), so the LXC's only real advantage, vzdump
+backups, is matched by a small backup CronJob. The LXC design is kept below for reference only.
+
+## Recommended design (k3s)
+
+### Topology
+
+```mermaid
+flowchart LR
+  subgraph internet["Internet"]
+    browser["Browser"]
+    cf["Cloudflare edge<br/>TLS, WAF, DNS"]
+  end
+  subgraph cluster["k3s cluster (2 amd64 nodes)"]
+    subgraph ns["namespace wizwar"]
+      cfd["cloudflared<br/>Deployment x2"]
+      svc["Service wizwar:3000"]
+      pod["wizwar Deployment<br/>1 replica, Recreate"]
+      pvc[("PVC wizwar-data<br/>local-path, RWO")]
+      backup["CronJob<br/>wizwar-backup"]
+    end
+    subgraph obs["namespace observability"]
+      otel["OTel collector"]
+      tempo["Tempo"]
+      prom["Prometheus"]
+      graf["Grafana"]
+    end
+    argo["Argo CD"]
+  end
+  nas[("UNAS NAS<br/>192.168.1.245 SMB")]
+  ghcr["GHCR images"]
+  git["GitHub repo<br/>deploy/k8s"]
+  browser --> cf
+  cf -->|"outbound tunnel"| cfd
+  cfd --> svc --> pod --> pvc
+  pod -->|"OTLP http 4318"| otel
+  otel --> tempo
+  otel --> prom
+  prom -->|"scrape /metrics + token"| pod
+  graf --> prom
+  graf --> tempo
+  backup -->|"reads PVC"| pvc
+  backup --> nas
+  argo -->|"watches"| git
+  argo -->|"applies"| ns
+  pod -.->|"image pull"| ghcr
+```
+
+### Request path
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant CF as Cloudflare edge
+  participant T as cloudflared pod
+  participant S as Service wizwar
+  participant P as wizwar pod
+  participant V as PVC /data
+  B->>CF: HTTPS GET / and WSS /ws (TLS ends here)
+  CF->>T: over the outbound tunnel (QUIC or HTTP2)
+  T->>S: http://wizwar.wizwar.svc:3000
+  S->>P: port 3000
+  P->>V: read/write matches, guests, analytics
+  P-->>B: HTML, assets, WebSocket frames (same path back)
+```
+
+### Image
+
+- A new CI job `image` (after `docker`, on pushes to `main` and on `v*` tags) logs in to GHCR with `GITHUB_TOKEN`
+  (`packages: write`) and pushes `ghcr.io/owynrichen/wiz-war` with tags `:<sha>` (full short sha), and the
+  `scripts/version.mjs` version (`0.1.0-57.31b346b`: `+` is not legal in a Docker tag, so it becomes `-`). Tag pushes
+  also get `:<semver>`. No `:latest` is used by the deploy.
+- amd64 only (both nodes are amd64). Provenance and SBOM through `docker/build-push-action` (`provenance: mode=max`,
+  `sbom: true`) are cheap and worth turning on; signing (cosign) is optional.
+- Deploy manifests reference the image by tag plus digest once Image Updater writes it.
+
+### GitOps layout
+
+Kustomize, not Helm: there is one app and one environment, Argo CD renders Kustomize natively, and a chart's
+templating would add indirection with nothing to parameterize.
+
+```
+deploy/k8s/
+  base/                 kustomization.yaml, namespace, deployment, service, pvc, networkpolicy,
+                        configmap (non-secret env), cloudflared deployment, backup cronjob
+  overlays/prod/        kustomization.yaml (images: tag, replicas, resources, hostname), secrets (*.sops.yaml)
+  observability/        collector, tempo, prometheus, grafana (or a kube-prometheus-stack values file)
+  argocd/               Application manifests: wizwar-prod, wizwar-observability
+```
+
+**Image updates: CI commits the tag.** After the `image` job pushes, a `deploy-bump` job runs
+`kustomize edit set image` in deploy/k8s/overlays/prod (planned) and commits `deploy: wizwar <version>` to `main` (with
+`[skip ci]`-style path filtering so the bump doesn't re-run the full pipeline). Chosen over Argo CD Image Updater:
+no extra controller with GHCR credentials in the cluster, every deployed version is a git commit (audit and
+rollback = revert), and it works the same way for tags. Promotion policy: `main` bumps are **manual** (a
+`workflow_dispatch` "promote" input or merging a bump PR) until the smoke test has proven itself, then auto on `v*`
+tags.
+
+### Workloads
+
+**Game server: Deployment, `replicas: 1`, `strategy: Recreate`.** The JSON store is single-writer
+([replay-persistence.md](replay-persistence.md)); Recreate guarantees the old pod is gone before the new one opens
+the volume. A StatefulSet adds nothing for one replica with one PVC.
+
+- **Volume:** PVC `wizwar-data`, `storageClassName: local-path`, RWO, 5 Gi, mounted at `/data` (`DATA_DIR`).
+- **Node pinning, honestly:** local-path provisions a hostPath on whichever node first schedules the pod and adds
+  node affinity to the PV, so the pod is pinned to that node forever. Choose the node on purpose: label it
+  `wizwar.io/data=true` and add a `nodeSelector`, so the data lands on the node with the better disk and the backup
+  CronJob (which must mount the same RWO volume) runs there too. **Failover is not possible**: if that node is down
+  the game is down until it returns, or until an operator restores the latest backup onto a new PVC on the other
+  node (runbook below, RPO = backup interval). Longhorn or NFS-backed storage would remove the pin but SQLite-like
+  single-writer semantics over NFS are risky; not worth it for a hobby game.
+- **Resources:** requests `cpu: 250m, memory: 384Mi`; limits `cpu: 2, memory: 1Gi` (AI search is CPU-bound and
+  bursty; a CPU limit above the request lets it burst without starving the node). Tune from the Prometheus dashboard.
+- **Probes:** `startupProbe` `GET /api/health` (period 2 s, failureThreshold 30), `readinessProbe` and
+  `livenessProbe` `GET /api/health` (period 10 s, liveness failureThreshold 3). `/api/version` is for the smoke test.
+- **securityContext:** pod `runAsNonRoot: true`, `runAsUser/Group: 1000` (`node`), `fsGroup: 1000`,
+  `seccompProfile: RuntimeDefault`; container `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`,
+  `capabilities.drop: [ALL]`. Writable mounts: the PVC at `/data` and an `emptyDir` at `/tmp` (tsx and Node write
+  their caches there). `automountServiceAccountToken: false`.
+- **NetworkPolicy:** default-deny in `wizwar`; ingress to the game on 3000 only from cloudflared pods and from
+  Prometheus (namespace `observability`); egress from the game only to kube-dns and the collector on 4318.
+  cloudflared egress: DNS and the internet on 7844 (and 443). k3s ships a NetworkPolicy controller, so these are
+  enforced.
+
+### Ingress: cloudflared in the cluster
+
+- A Deployment of `cloudflare/cloudflared` (pinned version), **2 replicas** with a pod anti-affinity preference so
+  one runs on each node, `tunnel run` with `TUNNEL_TOKEN` from a Secret (a remotely managed tunnel: the public
+  hostname and its service, `http://wizwar.wizwar.svc.cluster.local:3000`, are configured in the Cloudflare
+  dashboard). Metrics on `:2000` with a `/ready` readiness probe.
+- **Directly to the Service, not through Traefik**: one hop fewer, no IngressRoute or certificates to manage, and
+  TLS terminates at Cloudflare. Traefik stays for his other apps.
+- **Caddy is dropped** in k8s. `TRUST_PROXY=1` stays so the server reads the client IP from `X-Forwarded-For`
+  (cloudflared also sets `Cf-Connecting-Ip`; a follow-up could prefer it).
+- **WebSockets:** Cloudflare proxies them on all plans. Cloudflare closes idle connections after ~100 s, so the
+  server's existing ping/heartbeat must stay under that (check it in the implementation bead); clients already
+  reconnect and restore ([sequences.md](sequences.md#reconnect-and-restore)). Tunnel origin settings: keep
+  `noTLSVerify` off (plain HTTP origin), default `connectTimeout`.
+- Cloudflare Access is not used for the public game. It is the right tool for Grafana if he wants it reachable
+  off-LAN (otherwise reach Grafana over WARP, as for the art PC).
+- Set `ALLOWED_ORIGINS=https://<public hostname>`.
+
+### Config and secrets
+
+Non-secret values live in a ConfigMap in the overlay; secrets in a Secret.
+
+| Variable | Where | Prod value / note |
+|---|---|---|
+| `PORT`, `DATA_DIR`, `NODE_ENV` | image defaults | 3000, `/data`, `production` |
+| `TRUST_PROXY` | ConfigMap | `1` |
+| `ALLOWED_ORIGINS` | ConfigMap | `https://<hostname>` |
+| `RETENTION_DAYS`, `PERSIST` | ConfigMap | 30, default (on) |
+| `AI_DELAY` | ConfigMap | 600 |
+| `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP`, `MATCH_CREATES_PER_MINUTE`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP` | ConfigMap | code defaults; listed so they can be tuned ([auth.md](auth.md)) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | ConfigMap | `http://otel-collector.observability.svc:4318` |
+| `OTEL_SERVICE_NAME`, `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG`, `OTEL_METRIC_EXPORT_INTERVAL` | ConfigMap | `wizwar-server`, `parentbased_traceidratio`, `0.25`, default |
+| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_{TRACES,METRICS,LOGS}_ENDPOINT` | unset | only for a hosted backend |
+| `PROMETHEUS_METRICS` | ConfigMap | `1` |
+| `PROMETHEUS_METRICS_TOKEN` | Secret | random 32 bytes; also given to Prometheus' scrape config |
+| `CLIENT_TELEMETRY` | ConfigMap | default (on) |
+| `ANALYTICS`, `ANALYTICS_RETENTION_DAYS` | ConfigMap | default (on), default |
+| `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN` | Secret | random 32 bytes each |
+| `GRAFANA_ADMIN_PASSWORD` | Secret (observability ns) | random |
+| `TUNNEL_TOKEN` | Secret (cloudflared) | from Cloudflare |
+| `E2E_SCENARIO` | **never set** | threat T6; guarded below |
+
+**Secrets tooling: SOPS with age**, decrypted by Argo CD through the KSOPS Kustomize plugin. Chosen over Sealed
+Secrets because the encrypted files are readable diffs in git (keys visible, values encrypted), they can be
+decrypted off-cluster with the same age key (disaster recovery doesn't depend on a controller's private key
+surviving the cluster), and the same key can encrypt the NAS credentials and the tunnel token. The cost is a
+one-time repo-server patch in Argo CD; Sealed Secrets would be simpler to install but ties every secret to the
+cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `deploy/k8s/**/*.sops.yaml` and
+`data`/`stringData` only.
+
+**Production startup guard (implementation task):** when `NODE_ENV=production`, the server refuses to start (logs a
+localized error and exits non-zero) if `E2E_SCENARIO` is set, and if `ANALYTICS_ID_SECRET` is missing (and
+`PROMETHEUS_METRICS_TOKEN` when `PROMETHEUS_METRICS=1`). A crash-looping pod is visible; a silently fixed seed is
+not. Update T6 in [threat-model.md](threat-model.md) to "Mitigated (enforced)" with it.
+
+### Observability in the cluster
+
+Lightweight manifests in deploy/k8s/observability/ (planned), not kube-prometheus-stack: the existing configs in
+`deploy/otel-collector.yaml` and `deploy/observability/` port directly to ConfigMaps, and the full stack's
+operator, Alertmanager, node-exporter and kube-state-metrics are more than a 2-node homelab needs for one app. If he
+already runs kube-prometheus-stack, reuse it instead: add a `ServiceMonitor` for the game and the dashboard
+ConfigMap with the `grafana_dashboard` label.
+
+| Component | Workload | Storage (local-path) | Retention | Resources (request) |
+|---|---|---|---|---|
+| OTel collector | Deployment x1 | none | n/a | 50m / 128Mi |
+| Tempo | StatefulSet x1 | 5 Gi | 72 h (`compactor.block_retention`) | 100m / 256Mi |
+| Prometheus | StatefulSet x1 | 10 Gi | 30 d / 8 GB (`--storage.tsdb.retention.*`), `--web.enable-otlp-receiver` | 100m / 512Mi |
+| Grafana | Deployment x1 | 1 Gi | n/a | 50m / 128Mi |
+
+Grafana's provisioning and the dashboard in `deploy/observability/grafana/` become ConfigMaps (Kustomize
+`configMapGenerator` from those files, so there is one source). Grafana is reached over WARP via a Traefik
+IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; never anonymous.
+
+### Backups
+
+- **CronJob `wizwar-backup`**, nightly at 03:30, `nodeSelector` on the data node, mounts `wizwar-data` read-only
+  (RWO on the same node is allowed for multiple pods with local-path). The store writes files atomically
+  (write-temp-then-rename), so a `tar` of `/data` is a consistent per-file copy; a match mid-turn is at worst one
+  move behind. No quiesce needed.
+- **Tool: restic to the NAS over SMB.** The pod mounts the NAS share with the SMB CSI driver (`csi-driver-smb`, a
+  PV/PVC to `//192.168.1.245/backups/wizwar` with credentials in a SOPS Secret), and runs
+  `restic backup /data` then `restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune`. Restic gives
+  dedup, encryption (repo password in the Secret) and verifiable snapshots; `restic check` weekly. If NFS turns out
+  to be available on the UNAS, swap the PV to the built-in NFS volume and drop the CSI driver.
+- **Restore runbook** (part of the backup bead, tested once before cutover): scale the Deployment to 0; run the
+  restore Job (`restic restore latest --target /`) against the PVC, or against a new PVC on the other node if the
+  data node is lost (then move the node label); scale to 1; check `/api/version` and that an old match restores.
+- Grafana and Prometheus data: optional, not backed up initially (dashboards are in git; metrics are disposable).
+
+### Upgrades and rollback
+
+- **Upgrade:** the bump commit changes the tag; Argo CD (auto-sync, prune, self-heal on) applies it. Recreate stops
+  the old pod (SIGTERM: the server flushes and closes sockets) and starts the new one: a few seconds of downtime.
+  Clients reconnect, and match persistence restores in-flight matches ([replay-persistence.md](replay-persistence.md)).
+- **Rollback:** `git revert` the bump commit (or set the previous tag), Argo CD syncs. Images are immutable per sha.
+- **Schema/version note:** stored matches carry the engine version; a rollback across a stored-format change can
+  leave matches the older server can't load. Any change to the store format must stay backward readable for one
+  release, and the release note must say when a rollback is unsafe; take a backup (`kubectl create job --from
+  cronjob/wizwar-backup`) before such an upgrade.
+
+### CI/CD
+
+1. `image` job: on `main` pushes and `v*` tags, after `docker` passes; pushes to GHCR (above).
+2. `deploy-bump` job: on `v*` tags automatically; on `main` via manual `workflow_dispatch` (input: version). Commits
+   the kustomization change.
+3. `smoke` after sync: Argo CD can't call back to CI easily, so a PostSync hook Job in the prod overlay runs
+   `curl` against `http://wizwar.wizwar.svc:3000/api/version` and checks it equals the deployed version, and a
+   scheduled external check (Cloudflare health check or a CI cron) hits the public `/api/health`. A failed hook marks
+   the sync failed in Argo CD; the rollback is manual (revert).
+
+### The LXC alternative (reference only)
+
+- Unprivileged Debian 12 LXC, 2 vCPU, 2 GB RAM, 10 GB disk, `DATA_DIR=/var/lib/wizwar`.
+- Node 22 from NodeSource; the app from a CI-built release tarball (built output plus production `node_modules`),
+  unpacked to `/opt/wizwar/releases/<version>` with a `current` symlink.
+- `wizwar.service`: `User=wizwar`, `EnvironmentFile=/etc/wizwar/env` (mode 0600), `ExecStart=/usr/bin/node
+  node_modules/.bin/tsx packages/server/src/main.ts`, `Restart=always`, `NoNewPrivileges`, `ProtectSystem=strict`,
+  `ReadWritePaths=/var/lib/wizwar`, `PrivateTmp`.
+- `cloudflared` as a systemd service with the tunnel token, routing the hostname to `http://localhost:3000`.
+- `update.sh <version>`: download, unpack, flip the symlink, `systemctl restart wizwar`, curl `/api/version`;
+  rollback flips the symlink back.
+- Backups: Proxmox vzdump (snapshot mode) to the NAS nightly plus a restic copy of `DATA_DIR`. OTLP to the cluster
+  collector would need a LAN-exposed collector endpoint.
+
+## Implementation beads
+
+Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
+
+1. `wiz-war-s4v.11` GHCR image publish in CI (version and sha tags, SBOM/provenance).
+2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6.
+3. `wiz-war-s4v.13` deploy/k8s (planned) Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1].
+4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3].
+5. `wiz-war-s4v.15` cloudflared Deployment in the cluster [3, 4].
+6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3].
+7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3].
+8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4].
+9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6].
+10. `wiz-war-s4v.20` First deploy and cutover checklist [2, 5, 6, 7, 8, 9].
+
+**Owyn does himself** (part of bead 10, some earlier): create the Cloudflare tunnel and public hostname and copy the
+token; generate the age key (`age-keygen`), keep the private key in his password manager and install it as the
+KSOPS secret in Argo CD; register the repo (and GHCR pull access if the package is private) in Argo CD; create the
+NAS share and a backup user, and provide the SMB credentials; choose and label the data node.
