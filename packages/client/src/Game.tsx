@@ -1,6 +1,6 @@
 import { CardFace, drawnCards } from './CardFace';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
-import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex } from './Board';
 import { useGameInteraction } from './useGameInteraction';
@@ -15,7 +15,7 @@ import { navigate, sectionForPhase } from './rulesData';
 import { CameraSlot, focusPlayer } from './cameraBus';
 import { CardInspect } from './CardInspect';
 import { Board2DView } from './Board2DView';
-import { Button, Dialog, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip } from './ui';
+import { Button, Dialog, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip, TurnBanner, useFlip } from './ui';
 import { useSetting } from './settings';
 import './gameStage.css';
 import { useAmbienceBeds, useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
@@ -50,6 +50,18 @@ function defOf(view: GameView, cardId: string) {
   return def && { ...def, name: cardName(def.id), text: cardRulesText(def.id) };
 }
 
+/** A pile's on-screen box (an element marked data-pile), or a card-sized box just off the hand's end edge. */
+function pileRect(pile: 'deck' | 'discard', hand: HTMLElement | null): DOMRect | null {
+  const el = document.querySelector(`[data-pile="${pile}"]`);
+  if (el) return el.getBoundingClientRect();
+  const card = hand?.querySelector('[data-flip-key]')?.getBoundingClientRect();
+  if (!hand || !card) return null;
+  const h = hand.getBoundingClientRect();
+  const rtl = getComputedStyle(hand).direction === 'rtl';
+  const x = pile === 'deck' ? (rtl ? h.left - card.width : h.right) : rtl ? h.right : h.left - card.width;
+  return new DOMRect(x, h.top + card.height * 0.4, card.width, card.height);
+}
+
 export function CardImg({
   view,
   cardId,
@@ -60,6 +72,7 @@ export function CardImg({
   style,
   onHover,
   inert,
+  flipKey,
 }: {
   view: GameView;
   cardId: string;
@@ -72,6 +85,8 @@ export function CardImg({
   onHover?: (box: DOMRect | null) => void;
   /** a picture inside another control (no button of its own: controls must not nest) */
   inert?: boolean;
+  /** animates across layout changes in a useFlip container (ui/motion.ts) */
+  flipKey?: string;
 }) {
   const def = defOf(view, cardId);
   // face down: the painted card back (drawn cards), else the plain back
@@ -99,6 +114,7 @@ export function CardImg({
       onBlur={onHover && (() => onHover(null))}
       style={style}
       data-def={def.id}
+      data-flip-key={flipKey}
       title={title ?? `${def.name} — ${def.text}`}
     >
       {face}
@@ -183,6 +199,20 @@ export function Game({
   const focusedCue = cues.find((c) => c.key === ix.cueFocus);
   const drag = useCardDrag(ix.selectCard);
   useEffect(() => setTargeting(false), [selected]);
+  // card motion (ui/motion.ts useFlip): drawn cards fan in from the deck, played ones fly to their play area or up
+  // onto the board, discarded ones to the discard pile; the rest glide to their new places in the fan
+  const handRef = useRef<HTMLDivElement>(null);
+  const lastSelected = useRef<string | null>(null);
+  if (selected) lastSelected.current = selected;
+  useFlip(handRef, [mine?.hand?.join(','), mine?.items.join(',')], {
+    enterFrom: () => pileRect('deck', handRef.current),
+    exitTo: (id) => {
+      const inPlay = document.querySelector(`.inplay-cards [data-flip-key="${CSS.escape(id)}"]`);
+      if (inPlay) return { rect: inPlay.getBoundingClientRect() };
+      if (lastSelected.current === id) return { rect: null, lift: true };
+      return { rect: pileRect('discard', handRef.current) };
+    },
+  });
   useEffect(() => {
     if (!peek) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPeek(null);
@@ -198,6 +228,7 @@ export function Game({
 
   return (
     <main className={`game stage ${use3D ? 'view3d' : ''}`} style={{ '--n-wizards': view.players.length } as CSSProperties}>
+      <TurnBanner cue={myTurn && !winner ? String(view.turn.number) : null} text={t('game.turnBanner')} />
       <CameraSlot.Provider value={use3D ? camSlot : null}>
         <section className="board-wrap">
           {use3D ? (
@@ -577,7 +608,7 @@ export function Game({
       )}
       {drag.ghost && <img className="drag-ghost" src={drag.ghost.img} alt="" style={{ left: drag.ghost.x, top: drag.ghost.y }} />}
       <footer className="hand-row">
-        <div className={`hand fan ${use3D ? 'hand3d' : ''}`} style={{ '--n-cards': mine?.hand?.length ?? 0 } as CSSProperties}>
+        <div ref={handRef} className={`hand fan ${use3D ? 'hand3d' : ''}`} style={{ '--n-cards': mine?.hand?.length ?? 0 } as CSSProperties}>
           {mine?.hand?.map((c, i, all) => {
             const usable = actions.some((a) => a.cardId === c && (a.kind === 'cast' || a.kind === 'item' || a.kind === 'boost'));
             const marked = discardSel.includes(c);
@@ -587,6 +618,7 @@ export function Game({
                 key={c}
                 view={view}
                 cardId={c}
+                flipKey={c}
                 className={`${selected === c ? 'selected' : ''} ${usable ? 'usable' : ''} ${marked ? 'marked' : ''}`}
                 // 3D: cards fan out like a held hand and can be dragged onto the board
                 style={{ '--fan': (i - (all.length - 1) / 2) / Math.max(1, all.length - 1) } as React.CSSProperties}
@@ -614,6 +646,7 @@ export function Game({
                 key={c}
                 view={view}
                 cardId={c}
+                flipKey={c}
                 className={`small ${selected === c ? 'selected' : ''} ${actions.some((a) => a.cardId === c && a.kind === 'use') ? 'usable' : ''}`}
                 onClick={() => (actions.some((a) => a.cardId === c && a.kind === 'use') ? setSelected(selected === c ? null : c) : (setSelected(null), setPeek((p) => (p === c ? null : c))))}
               />

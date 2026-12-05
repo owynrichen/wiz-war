@@ -5,6 +5,8 @@ import { applyDisplay } from './display';
 
 applyReduceMotion();
 applyDisplay();
+// the animations: enhancement only, so they load after the first screen's styles
+void import('./motion.css');
 
 export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button';
 export { Dialog, type DialogProps } from './Dialog';
@@ -12,7 +14,9 @@ export { FloatingPanel, FloatingPanelGroup, loadPanelOpen, savePanelOpen, type F
 export { Panel, ornamentFlags, type PanelProps } from './Panel';
 export { PortraitStrip, portraitLabel, type PortraitWizard, type PortraitStripProps } from './PortraitStrip';
 export { Tabs, nextTabIndex, type TabItem, type TabsProps } from './Tabs';
+export { Screen } from './Screen';
 export { Title } from './Title';
 export { Toast, ToastRegion, type ToastProps } from './Toast';
+export { TurnBanner } from './TurnBanner';
 export { Tooltip, type TooltipProps } from './Tooltip';
-export { applyReduceMotion, prefersReducedMotion, setReduceMotion, useReducedMotion } from './motion';
+export { animate, applyReduceMotion, dur, flipFrom, flyGhost, motionScale, prefersReducedMotion, pulse, screenTransition, setReduceMotion, shake, useFlip, useReducedMotion } from './motion';

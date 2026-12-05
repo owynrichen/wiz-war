@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
@@ -6,7 +7,7 @@ import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
-import { Toast, ToastRegion } from './ui';
+import { Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
@@ -20,6 +21,8 @@ const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
 /** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
 const tutorialAt = () => /^\/tutorial\/(basic|advanced)\/?$/.exec(location.pathname)?.[1] ?? null;
+/** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
+const go = (update: () => void) => screenTransition(() => flushSync(update));
 
 export function App() {
   const { st, api } = useNet();
@@ -30,41 +33,46 @@ export function App() {
   // a new run each time a tutorial starts (also when going from Basic straight into Advanced)
   const [tutorialRun, setTutorialRun] = useState(0);
   useEffect(() => {
-    const onPop = () => {
-      setLibrary(inLibrary());
-      setRules(inRules());
-      // the rules open over a tutorial (/rules/... while it runs) and close back to it
-      if (!inRules()) setTutorial(tutorialAt());
-    };
+    const onPop = () =>
+      go(() => {
+        setLibrary(inLibrary());
+        setRules(inRules());
+        // the rules open over a tutorial (/rules/... while it runs) and close back to it
+        if (!inRules()) setTutorial(tutorialAt());
+      });
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-  const openLibrary = (open: boolean) => {
-    history.pushState(null, '', open ? '/library/cards' : '/');
-    setLibrary(open);
-    setRules(false);
-    if (open) setTutorial(null);
-  };
-  const openRules = (open: boolean) => {
-    history.pushState(null, '', open ? '/rules/overview' : tutorial ? `/tutorial/${tutorial}` : '/');
-    setRules(open);
-    setLibrary(false);
-  };
-  const openTutorial = (id: string | null) => {
-    history.pushState(null, '', id ? `/tutorial/${id}` : '/');
-    setTutorial(id);
-    setTutorialRun((n) => n + 1);
-    setRules(false);
-    setLibrary(false);
-  };
+  const openLibrary = (open: boolean) =>
+    go(() => {
+      history.pushState(null, '', open ? '/library/cards' : '/');
+      setLibrary(open);
+      setRules(false);
+      if (open) setTutorial(null);
+    });
+  const openRules = (open: boolean) =>
+    go(() => {
+      history.pushState(null, '', open ? '/rules/overview' : tutorial ? `/tutorial/${tutorial}` : '/');
+      setRules(open);
+      setLibrary(false);
+    });
+  const openTutorial = (id: string | null) =>
+    go(() => {
+      history.pushState(null, '', id ? `/tutorial/${id}` : '/');
+      setTutorial(id);
+      setTutorialRun((n) => n + 1);
+      setRules(false);
+      setLibrary(false);
+    });
   const [replay, setReplay] = useState<ReplaySource | null>(() => {
     const id = new URLSearchParams(location.search).get('replay');
     return id ? { matchId: id } : null;
   });
-  const closeReplay = () => {
-    setReplay(null);
-    if (location.search.includes('replay=')) history.replaceState(null, '', '/');
-  };
+  const closeReplay = () =>
+    go(() => {
+      setReplay(null);
+      if (location.search.includes('replay=')) history.replaceState(null, '', '/');
+    });
   // invite links: /?join=<matchId>
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('join');
@@ -123,6 +131,8 @@ export function App() {
   let body;
   // the game and the menu screens carry these controls themselves (the Menu panel, the main menu's gems)
   let gameScreen = false;
+  // which screen is showing: a change re-keys the wrapper below, which plays the screen entrance (ui.css)
+  let screen = 'menu';
   const menuNav = {
     openLibrary: () => openLibrary(true),
     openRules: () => openRules(true),
@@ -143,9 +153,11 @@ export function App() {
   // the Library and rules carry their own links (Rules ⇄ Library, Back): no top bar
   if (rules && !playing) {
     gameScreen = true;
+    screen = 'rules';
     body = rulesScreen;
   } else if (library) {
     gameScreen = true;
+    screen = 'library';
     body = (
       <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
         <Library onClose={() => openLibrary(false)} nav={menuNav} />
@@ -153,6 +165,7 @@ export function App() {
     );
   } else if (tutorial) {
     gameScreen = true;
+    screen = 'tutorial';
     body = (
       <TutorialGame
         key={`${tutorial}-${tutorialRun}`}
@@ -164,24 +177,27 @@ export function App() {
         onLeave={() => openTutorial(null)}
         onStart={(id) => openTutorial(id)}
         onRules={() => {
-          setTutorial(null);
+          flushSync(() => setTutorial(null));
           openRules(true);
         }}
       />
     );
   } else if (replay) {
     gameScreen = true;
+    screen = 'replay';
     body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} footer={menuNav.footer} />;
   } else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') {
     gameScreen = true;
-    body = <Game st={st} api={api} onReplay={(matchId) => setReplay({ matchId })} view3d={viewMode.mode === '3d'} controls={controls} />;
+    screen = 'game';
+    body = <Game st={st} api={api} onReplay={(matchId) => go(() => setReplay({ matchId }))} view3d={viewMode.mode === '3d'} controls={controls} />;
   } else if (st.match) {
     gameScreen = true;
+    screen = 'waiting';
     body = <WaitingRoom st={st} api={api} nav={menuNav} />;
   } else {
     gameScreen = true;
-    body = <Lobby st={st} api={api} onReplay={setReplay} nav={menuNav} />;
+    body = <Lobby st={st} api={api} onReplay={(r) => go(() => setReplay(r))} nav={menuNav} />;
   }
   return (
     <div className="app">
@@ -198,7 +214,11 @@ export function App() {
           </Toast>
         )}
       </ToastRegion>
-      <Suspense fallback={<div className="center muted">{t('app.loading')}</div>}>{body}</Suspense>
+      <Suspense fallback={<div className="center muted">{t('app.loading')}</div>}>
+        <Screen key={screen} name={screen}>
+          {body}
+        </Screen>
+      </Suspense>
       {rules && playing && <div className="rules-overlay">{rulesScreen}</div>}
     </div>
   );

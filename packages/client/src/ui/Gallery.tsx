@@ -1,10 +1,11 @@
 // The living style page (specs/007-ui-redesign FR-010): every token and shared component, at several sizes, in the
 // current language. Open with ?ui=gallery (add &lang=pseudo or &lang=pseudo-rtl). Not linked from the game.
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { artFor, artUrl } from '@wizwar/engine';
 import { t } from '../i18n';
-import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, Panel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip } from '.';
-import { setReduceMotion, useReducedMotion } from './motion';
+import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, Panel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip, TurnBanner } from '.';
+import { setReduceMotion, shake, useReducedMotion } from './motion';
+import { ANIM_SPEEDS, useSetting } from '../settings';
 import { play } from '../audio';
 import { SoundPreview } from '../audio/viz/SoundPreview';
 import { BUSES } from '../audio/audioSettings';
@@ -43,8 +44,12 @@ export default function Gallery() {
   const [toasts, setToasts] = useState<number[]>([]);
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
+  const [speed, setSpeed] = useSetting('gameplay.animSpeed');
+  const [life, setLife] = useState(15);
+  const [turn, setTurn] = useState<string | null>(null);
+  const shakeMe = useRef<HTMLButtonElement>(null);
   const wizards = [
-    { id: 'a', name: 'Mordrax', life: 15, colour: 'var(--ui-emerald)', active: true },
+    { id: 'a', name: 'Mordrax', life, colour: 'var(--ui-emerald)', active: true },
     { id: 'b', name: 'Zephyria', life: 9, colour: 'var(--ui-danger)' },
     { id: 'c', name: 'Grimbald', life: 3, colour: 'var(--ui-focus)' },
     { id: 'd', name: 'Ostara', life: 0, colour: 'var(--ui-gold-dark)', out: true },
@@ -228,6 +233,35 @@ export default function Gallery() {
             <PortraitStrip key={s} label={t('ui.gallery.panel.wizards')} wizards={wizards} size={s} onSelect={() => {}} />
           ))}
         </div>
+      </Section>
+
+      <Section id="motion">
+        <div className="ui-gallery-row">
+          <label>
+            {t('settings.gameplay.animSpeed')}{' '}
+            <select value={speed} onChange={(e) => setSpeed(e.target.value as (typeof ANIM_SPEEDS)[number])}>
+              {ANIM_SPEEDS.map((s) => (
+                <option key={s} value={s}>
+                  {t(`settings.option.gameplay.animSpeed.${s}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button size="sm" onClick={() => setLife((l) => Math.max(0, l - 4))}>
+            {t('ui.gallery.motion.damage')}
+          </Button>
+          <Button size="sm" onClick={() => setLife((l) => l + 3)}>
+            {t('ui.gallery.motion.heal')}
+          </Button>
+          <Button size="sm" ref={shakeMe} onClick={() => shake(shakeMe.current)}>
+            {t('ui.gallery.motion.shake')}
+          </Button>
+          <Button size="sm" className="primary" onClick={() => setTurn(String(Date.now()))}>
+            {t('ui.gallery.motion.banner')}
+          </Button>
+        </div>
+        <PortraitStrip label={t('ui.gallery.panel.wizards')} wizards={wizards} size="lg" orientation="horizontal" />
+        <TurnBanner cue={turn} text={t('game.turnBanner')} />
       </Section>
 
       <Section id="sounds">

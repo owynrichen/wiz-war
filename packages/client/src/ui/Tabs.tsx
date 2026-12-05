@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Panel } from './Panel';
+import { animate } from './motion';
 
 export interface TabItem {
   id: string;
@@ -81,6 +82,14 @@ export function Tabs({ items, selected, onSelect, label }: TabsProps) {
     setBlend((b) => (b && Math.abs(b.start - start) < 0.5 && Math.abs(b.size - size) < 0.5 ? b : { start, size }));
   }, []);
   useEffect(measure, [measure, selected]);
+  // the content crossfades in when the tab changes (not on first show)
+  const shown = useRef(active?.id);
+  // (on commit, so the fade is under way before anything reads the page)
+  useLayoutEffect(() => {
+    if (shown.current === active?.id) return;
+    shown.current = active?.id;
+    animate(panel.current, [{ opacity: 0.2 }, { opacity: 1 }], { dur: 'panel' });
+  }, [active?.id]);
   useEffect(() => {
     const el = list.current;
     if (!el) return;

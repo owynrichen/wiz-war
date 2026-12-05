@@ -30,17 +30,17 @@ async function watchToasts(context, label) {
 async function audit(page, name) {
   // axe reads computed colours: a dialog still fading in (ui-pop-in) has partial opacity and fails contrast, so let
   // every finite animation and transition end first (looping ones, like the highlight pulse, never do)
-  await page.evaluate(() =>
-    Promise.race([
-      Promise.all(
-        document
-          .getAnimations()
-          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
-          .map((a) => a.finished.catch(() => {})),
-      ),
-      new Promise((r) => setTimeout(r, 5000)),
-    ]),
-  );
+  // (again until none are left: one can start on the next frame, like a tab's content crossfade or a card's FLIP)
+  await page.evaluate(async () => {
+    const end = Date.now() + 5000;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (;;) {
+      await frame();
+      const finite = document.getAnimations().filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime));
+      if (!finite.length || Date.now() > end) break;
+      await Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, Math.max(0, end - Date.now())))]);
+    }
+  });
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   for (const v of r.violations) results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
 }

@@ -1,0 +1,161 @@
+/* The 2D UI's motion (docs/architecture/ui-design-system.md "Motion"), loaded just after the first screen (index.ts):
+   it is enhancement only, so the first screen's styles stay within budget. Every duration is a --ui-dur-* token (scaled by the animation speed
+   setting, zeroed by reduced motion); only transform and opacity move. */
+
+/* screens (App.tsx): a soft fade-slide in, like turning to the next painted page. A view transition carries it where
+   the browser has one (ui/motion.ts screenTransition, Screen.tsx marks the screen data-vt); this entrance is the
+   fallback. */
+.ui-screen {
+  animation: ui-screen-in var(--ui-dur-screen) var(--ui-ease-out);
+}
+.ui-screen[data-vt] {
+  animation: none;
+}
+@keyframes ui-screen-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--ui-space-6) * var(--ui-flip, 1)) 0;
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  animation: ui-page-out var(--ui-dur-screen) var(--ui-ease-in) both;
+}
+::view-transition-new(root) {
+  animation: ui-page-in var(--ui-dur-screen) var(--ui-ease-out) both;
+}
+@keyframes ui-page-out {
+  to {
+    opacity: 0;
+    translate: calc(-1 * var(--ui-space-7) * var(--ui-flip, 1)) 0;
+  }
+}
+@keyframes ui-page-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--ui-space-7) * var(--ui-flip, 1)) 0;
+  }
+}
+
+/* the subtle press squash on the painted buttons */
+.ui-btn,
+.ui-iconbtn {
+  transition-property: filter, box-shadow, scale;
+  transition-duration: var(--ui-dur-fast);
+  transition-timing-function: var(--ui-ease-spring);
+}
+.ui-btn:active:not(:disabled):not([aria-disabled='true']),
+.ui-iconbtn:active:not(:disabled) {
+  scale: 1.03 0.95;
+  transition-duration: var(--ui-dur-instant);
+}
+/* the main action's gem breathes a soft glow (its own layer, opacity only); hover lifts it */
+:is(.ui-btn.primary, .ui-btn[data-primary]):not(:disabled) .ui-btn-glow {
+  animation: ui-gem-glow calc(var(--ui-dur-banner) * 2) ease-in-out infinite;
+}
+@keyframes ui-gem-glow {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* toasts: a timer bar for the ones that dismiss by themselves; errors shake once */
+.ui-toast {
+  position: relative;
+}
+.ui-toast[data-tone='error'] {
+  animation:
+    ui-toast-in var(--ui-dur-toast) var(--ui-ease-out),
+    ui-shake var(--ui-dur-feedback) var(--ui-ease-standard) var(--ui-dur-toast);
+}
+.ui-toast-timer {
+  position: absolute;
+  inset-inline: var(--ui-space-5);
+  inset-block-end: var(--ui-space-2);
+  block-size: 3px;
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-gold);
+  transform-origin: left center;
+  animation: ui-toast-timer var(--ui-toast-time) linear forwards;
+}
+[dir='rtl'] .ui-toast-timer {
+  transform-origin: right center;
+}
+:root[data-reduce-motion] .ui-toast-timer {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast-timer {
+    animation: none;
+  }
+}
+@keyframes ui-toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes ui-shake {
+  20%,
+  60% {
+    translate: var(--ui-space-2) 0;
+  }
+  40%,
+  80% {
+    translate: calc(-1 * var(--ui-space-2)) 0;
+  }
+}
+
+/* life changes on the portraits: the badge counts, pulses (ui/motion.ts pulse) and tints for the change */
+.ui-portrait-life[data-delta='damage'] {
+  box-shadow: 0 0 0 2px var(--ui-on-danger);
+}
+.ui-portrait-life[data-delta='heal'] {
+  background-color: var(--ui-gold);
+  color: var(--ui-ink);
+}
+
+/* the turn-start banner: in, hold, out; never takes input */
+.ui-turn-banner {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: 30%;
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: ui-banner var(--ui-dur-banner) var(--ui-ease-standard);
+}
+.ui-turn-banner > span {
+  padding: var(--ui-space-3) var(--ui-space-8);
+  border-block: 2px solid var(--ui-gold);
+  background: var(--ui-parchment-glass);
+  color: var(--ui-ink-heading);
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-text-xl, 1.6rem);
+  box-shadow: var(--ui-shadow-pop);
+}
+@keyframes ui-banner {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  18%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+/* the ghost of a card flying to where it was played or discarded (ui/motion.ts flyGhost) */
+.ui-ghost {
+  z-index: 40;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

@@ -38,7 +38,9 @@ describe('Panel', () => {
 
 describe('Button and IconButton', () => {
   it('has every state', () => {
-    expect(html(h(Button, null, 'Play'))).toBe('<button type="button" class="ui-btn" data-size="md"><span class="ui-btn-label">Play</span></button>');
+    expect(html(h(Button, null, 'Play'))).toBe(
+      '<button type="button" class="ui-btn" data-size="md"><span class="ui-btn-glow" aria-hidden="true"></span><span class="ui-btn-label">Play</span></button>',
+    );
     expect(html(h(Button, { disabled: true }, 'x'))).toContain('disabled=""');
     const busy = html(h(Button, { busy: true }, 'x'));
     expect(busy).toContain('aria-busy="true"');

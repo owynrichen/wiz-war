@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { IconButton } from './Button';
 import { Panel } from './Panel';
 import { t } from '../i18n';
@@ -27,6 +27,7 @@ export function Toast({ tone = 'info', children, onDismiss, timeout }: ToastProp
       </span>
       <span className="ui-toast-msg">{children}</span>
       {onDismiss && <IconButton label={t('ui.toast.dismiss')} icon="✕" onClick={onDismiss} />}
+      {timeout && onDismiss && tone !== 'error' && <span className="ui-toast-timer" style={{ '--ui-toast-time': `${timeout}ms` } as CSSProperties} aria-hidden="true" />}
     </Panel>
   );
 }

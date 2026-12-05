@@ -58,11 +58,55 @@ through the audio facade. Tested in `packages/client/test/ui.test.ts` (roles, la
   logical (`start`/`end`; `joinSide` maps it to a physical side for the clip-path notch, mirrored in RTL). Escape
   closes it. In a `FloatingPanelGroup` at most one is open; the open state is remembered in
   `localStorage['wizwar.ui.panel.<id>']`.
-- **Motion**: shared duration and easing tokens. Reduced motion (the system `prefers-reduced-motion` or the
-  `accessibility.reduceMotion` setting, see [settings.md](settings.md)) sets `<html data-reduce-motion>`, which
-  zeroes every `--ui-dur-*` token.
+- **Motion**: see [Motion](#motion) below.
 - **Style page**: `?ui=gallery` loads `ui/Gallery.tsx` lazily (FR-010): every token, component and state, plus the
   sound rows and audio test.
+
+## Motion
+
+The 2D UI's motion layer (`wiz-war-830.7.5.4`, spec 007 FR-005); the 3D board keeps its own clock (`Camera3D.tsx`).
+Painted and playful but readable: soft fade-slides, a small spring on settle, no flashes.
+
+```mermaid
+flowchart LR
+  speed["gameplay.animSpeed"] --> motion["ui/motion.ts<br/>applyReduceMotion"]
+  reduce["accessibility.reduceMotion<br/>prefers-reduced-motion"] --> motion
+  motion -->|"html data-anim-speed<br/>data-reduce-motion"| scale["tokens.css<br/>--ui-anim-scale"]
+  scale --> durs["--ui-dur-* tokens"]
+  durs --> css["ui.css, motion.css,<br/>gameStage.css animations"]
+  motion -->|"dur(), MOTION_MS"| waapi["WAAPI: useFlip, flyGhost,<br/>pulse, shake, tab crossfade"]
+```
+
+- **Tokens** (`tokens.css`): durations `--ui-dur-instant|fast|panel|toast|screen|card|feedback|banner` and
+  `--ui-stagger`, each `calc(<base>ms * var(--ui-anim-scale))`; easings `--ui-ease-out|in|standard` and the springs
+  `--ui-ease-spring|bounce` (CSS `linear()`). `--ui-anim-scale` is 1, 1/1.5 or 1/2 for the Animation speed setting
+  (`html[data-anim-speed]`, now for the 2D UI as well as the 3D board) and 0 under reduced motion, so everything is
+  instant then (the 2D board's effects may still crossfade). Script animations read the same numbers through
+  `MOTION_MS` and `dur()` in `ui/motion.ts`; `test/motion.test.ts` keeps the two in step.
+- **Rules**: only `transform`, `translate`, `scale` and `opacity` animate; WAAPI animations have no fill, so the end
+  state is always the element's own styles; nothing waits on an animation (input is handled at once); `will-change`
+  only on flying card ghosts; nothing starts in a hidden tab. The animations themselves are in `ui/motion.css`, which
+  loads just after the first screen's styles (they are enhancement, and the first screen has an 8 KB budget).
+- **Screens**: `App.tsx` wraps each screen in `ui/Screen.tsx`, keyed by screen (menu, waiting, game, tutorial,
+  replay, library, rules). Changes the player asks for (Library, Rules, tutorials, replays, Back) run in a view
+  transition (`screenTransition`, a page-turn fade-slide on `::view-transition-old/new(root)`, which never takes
+  pointer events); other changes, and browsers without view transitions, get the screen's CSS entrance.
+- **Panels**: FloatingPanel unfolds and folds on `--ui-dur-panel`; Dialog scales and fades in on the spring with its
+  backdrop fading; Toast slides in from the end edge, errors shake once, and a self-dismissing toast shows a timer
+  bar; Tabs crossfade their content when the tab changes.
+- **Cards** (`useFlip` in `Game.tsx`, hand-rolled FLIP on WAAPI with the individual `translate`/`scale` properties so
+  it composes with the fan's `transform`): drawn cards fan in from the deck (an element marked `data-pile="deck"`, or
+  just past the hand's end edge), staggered; the rest glide to their new places; a played card leaves as a ghost
+  (`flyGhost`, inert and aria-hidden) that lifts up onto the board or flies to the in-play row, a discarded one to the
+  discard pile (`data-pile="discard"`, or past the start edge). Hover lifts and settles on the spring; the selected
+  card's inspect lift uses `--ui-dur-card`.
+- **Feedback**: a subtle press squash on buttons; the main action's gem breathes a glow (`.ui-btn-glow`, opacity only);
+  `shake()` for an invalid action; the PortraitStrip life badge counts to its new value and pulses, ringed for damage
+  and gold for healing; the turn-start banner (`ui/TurnBanner.tsx`, aria-hidden, no pointer events); the turn clock
+  beats under ten seconds.
+- **Tests**: `test/motion.test.ts` (token scaling, reduced motion); `e2e/motion.mjs` (suite `motion`, shard `2d-cues`:
+  screens and the deal end with nothing stuck, the speed setting scales the tokens, reduced motion plays no UI
+  animation); the a11y audit waits until no finite animation is running before each axe run.
 
 ## The game stage
 
