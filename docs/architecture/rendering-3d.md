@@ -389,7 +389,9 @@ when an image is missing from the cache.
 `packages/client/e2e/perf3d.mjs` plays a 4-player AI match in 3D at phone (390x844 @3x, low), tablet (820x1180 @2x,
 low) and desktop (1440x900, high) sizes and reports frame times (median, p95, max, frames over 50 ms), draw calls,
 triangles, lights, shader programs and frames that built new ones, renderer memory plus a texture-MB estimate, and
-load time and bytes. `GPU=1` runs it headed on the real GPU; `PROGRAMS=1` names the new shaders, `LOAF=1` lists long
+load time and bytes. With `BUDGET=1` (CI's main lane, phone and desktop, fixed seed) it also fails on long animation frames after
+the board has settled: for 15 s of AI play with the CPU unthrottled, at most 6 over 100 ms and 2 over 250 ms per
+profile (wiz-war-7cs; software GL locally 0 to 1 and 0). `GPU=1` runs it headed on the real GPU; `PROGRAMS=1` names the new shaders, `LOAF=1` lists long
 frames with their scripts, `TEXLIST=1` lists every texture. `e2e/perf-shots.mjs` takes the visual-parity shots
 (Top and Angled, desktop and phone, fixed start; before/after on the share at `review/perf/`).
 

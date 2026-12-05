@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
 const SECONDS = Number(process.env.SECONDS ?? 10);
+const LONG_SECONDS = Number(process.env.LONG_SECONDS ?? 15);
 const THROTTLE = Number(process.env.THROTTLE ?? (process.env.GPU ? 1 : 4));
 const PROFILES = {
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
@@ -70,7 +71,20 @@ async function sample(page, secs, act) {
   // hitches: frames over 50 ms (shader compiles when a new material or effect first draws show up here)
   // frames that built new shader programs
   const compiles = info.filter((r, i) => i > 0 && r[3] > info[i - 1][3]).length;
-  return { ...stats(dt), compiles, max: +Math.max(0, ...dt).toFixed(1), hitches: dt.filter((d) => d > 50).length, calls: med(0), maxCalls: max(0), tris: med(1), lights: max(2), programs: max(3) };
+  const long = (ms) => loaf.filter((l) => l.d > ms).length;
+  return {
+    ...stats(dt),
+    compiles,
+    max: +Math.max(0, ...dt).toFixed(1),
+    hitches: dt.filter((d) => d > 50).length,
+    long100: long(100),
+    long250: long(250),
+    calls: med(0),
+    maxCalls: max(0),
+    tris: med(1),
+    lights: max(2),
+    programs: max(3),
+  };
 }
 
 // bytes fetched by kind (model, texture, script) and the total
@@ -118,16 +132,26 @@ function memInfo() {
 // Budgets per profile (wiz-war-8ew.47), checked with BUDGET=1 (CI runs phone and desktop). Phone and tablet start in low
 // quality (1024 px texture cap, no shadows), desktop in high. Frame times under software WebGL with the CPU throttled
 // swing with the machine's load, so they're reported, not budgeted (judge them on the real-GPU run, GPU=1); draw
-// calls, triangles, texture memory and lights are what the scene itself costs, and are budgeted. Measured: docs/architecture/rendering-3d.md.
+// calls, triangles, texture memory and lights are what the scene itself costs, and are budgeted. Long animation
+// frames (main-thread work over 100 and 250 ms, wiz-war-7cs) are counted unthrottled for LONG_SECONDS after the board
+// has settled, with the AIs playing a fixed-seed match (E2E_SCENARIO seed "perf"), and budgeted with headroom for
+// CI's software GL (locally 0 to 1 over 100 ms, none over 250). Measured: docs/architecture/rendering-3d.md.
 const BUDGETS = {
-  phone: { calls: 330, tris: 130000, textureMB: 130, lights: 14 },
-  tablet: { calls: 330, tris: 130000, textureMB: 130, lights: 14 },
-  desktop: { calls: 360, tris: 130000, textureMB: 360, lights: 14 },
+  phone: { calls: 330, tris: 130000, textureMB: 130, lights: 14, over100: 6, over250: 2 },
+  tablet: { calls: 330, tris: 130000, textureMB: 130, lights: 14, over100: 6, over250: 2 },
+  desktop: { calls: 360, tris: 130000, textureMB: 360, lights: 14, over100: 6, over250: 2 },
 };
 const over = [];
 function check(name, r) {
   const b = BUDGETS[name];
-  const got = { calls: Math.max(r.idle.calls, r.active.calls), tris: Math.max(r.idle.tris, r.active.tris), textureMB: r.mem.textureMB, lights: Math.max(r.idle.lights, r.active.lights) };
+  const got = {
+    calls: Math.max(r.idle.calls, r.active.calls),
+    tris: Math.max(r.idle.tris, r.active.tris),
+    textureMB: r.mem.textureMB,
+    lights: Math.max(r.idle.lights, r.active.lights),
+    over100: r.long.over100,
+    over250: r.long.over250,
+  };
   for (const k of Object.keys(b)) if (got[k] > b[k]) over.push(`${name}: ${k} ${got[k]} over the budget of ${b[k]}`);
 }
 
@@ -171,11 +195,6 @@ for (const name of pick) {
   // after the AIs had played it swung 114-168 MB with whatever spells, effects and items happened to be on the board
   const settled = await settledMem(page);
   const load = { canvasMs, readyMs, ...(await page.evaluate(loadInfo)) };
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
-  // idle: your turn, nothing happening but ambient animation (bobbing treasures, glow pulses, torches)
-  const progs = () => page.evaluate(() => window.__wizwar3d.gl.info.programs.map((p) => p.name + ':' + p.cacheKey.length));
-  const before = new Set(await progs());
-  const idle = await sample(page, SECONDS);
   // effects: end turns and let the AIs move, fight and cast
   const play = async () => {
     const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
@@ -210,6 +229,14 @@ for (const name of pick) {
     }
     await page.waitForTimeout(300);
   };
+  // long frames after interactive (wiz-war-7cs): the AIs playing, CPU not throttled, every animation frame over
+  // 100 and 250 ms (the main-thread hangs players feel: shader builds, uploads, big React commits)
+  const longs = await sample(page, LONG_SECONDS, play);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
+  // idle: your turn, nothing happening but ambient animation (bobbing treasures, glow pulses, torches)
+  const progs = () => page.evaluate(() => window.__wizwar3d.gl.info.programs.map((p) => p.name + ':' + p.cacheKey.length));
+  const before = new Set(await progs());
+  const idle = await sample(page, SECONDS);
   const active = await sample(page, SECONDS * 2, play);
   const mem = { ...settled, afterPlayMB: (await page.evaluate(memInfo)).textureMB };
   if (process.env.PROGRAMS) {
@@ -238,7 +265,7 @@ for (const name of pick) {
       );
     }
   }
-  results[name] = { load, mem, idle, active };
+  results[name] = { load, mem, long: { seconds: LONG_SECONDS, over100: longs.long100, over250: longs.long250, max: longs.max }, idle, active };
   console.log(name, JSON.stringify(results[name]));
   if (process.env.BUDGET) check(name, results[name]);
   await ctx.close();
