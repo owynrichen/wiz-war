@@ -31,6 +31,21 @@ async function audit(page, name) {
   // axe reads computed colours: a dialog still fading in (ui-pop-in) has partial opacity and fails contrast, so let
   // every finite animation and transition end first (looping ones, like the highlight pulse, never do)
   // (again until none are left: one can start on the next frame, like a tab's content crossfade or a card's FLIP)
+  await settle(page);
+  let r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  // contrast is read from computed colours at one instant: on a starved runner a fade (a lazily loaded motion.css
+  // animation, a crossfade started after the settle) can still be under way. Settle again and re-check just contrast;
+  // a real contrast fault fails both times.
+  if (r.violations.some((v) => v.id === 'color-contrast')) {
+    await page.waitForTimeout(1000);
+    await settle(page);
+    const again = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    r = { violations: [...r.violations.filter((v) => v.id !== 'color-contrast'), ...again.violations] };
+  }
+  for (const v of r.violations) results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
+}
+
+async function settle(page) {
   await page.evaluate(async () => {
     const end = Date.now() + 5000;
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -41,8 +56,6 @@ async function audit(page, name) {
       await Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, Math.max(0, end - Date.now())))]);
     }
   });
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  for (const v of r.violations) results.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(' ') });
 }
 
 /** The Library: a card with its art and status, a 3D wizard preview, and a board layout. */
