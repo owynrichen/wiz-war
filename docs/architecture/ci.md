@@ -88,6 +88,11 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 | counterPrompt: `net::ERR_UNSAFE_PORT` | `tools/e2e-all.mjs` picked a random port that Chromium refuses (4045) | ports 3659, 4045 and 4190 are skipped |
 | Playwright browser install hanging | apt and the full browser download on every cache miss (the key changed with any lockfile change) | headless shell only, keyed on the Playwright version, apt only when needed |
 | unit shard `Timeout calling "onTaskUpdate"` | a worker starved by long synchronous tests | already fixed by wiz-war-3cd (yields); kept |
+| tutorial "choosing your guide": the hello's caption gone, or "mouth did not move" (wiz-war-9pz, wiz-war-52h) | the read-time fallback ended a voiced hello while its lip sync was still loading on a starved runner (two portraits on software GL), and the test sampled the mouth over round trips | a voiced line ends on its own clock; the picker prefetches the lip sync; the e2e records the hello from before the click |
+| a11y `color-contrast` on a Settings tab at phone-rtl | read while the tab's content crossfade was still under way | `audit()` settles again and re-checks contrast once; a real fault fails both times |
+| tutorialOffScript / motion: `.card-action` or `.card-inspect` never shows | a hand-card click landing as the hand re-renders drops the selection | click again until the actions or inspect view open |
+| tutorial "skip and reduced motion", tutorialPseudoRtl first announcement: 5 s waits | fixed 5 s deadlines on a slow runner | scaled by `E2E_SLOW` |
+| counterPrompt: the prompt never opens at any size | the stronger Competitive AI (fe9d800) walks to a treasure instead of moving into line of sight to Zot | `counter-scenario.json` starts the opponent in line of sight (0,2) |
 
 ## Local runs: `tools/e2e-all.mjs`
 

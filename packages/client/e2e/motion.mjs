@@ -111,8 +111,19 @@ async function run(name, { reduced = false, speed = 'normal' } = {}) {
     // input is not held up by the deal: the first card can be selected at once
     const usable = page.locator('.hand .card.usable').first();
     if (await usable.count()) {
-      await usable.click({ timeout: 2000 * SLOW, force: true });
-      await page.locator('.card-inspect').waitFor({ timeout: 3000 * SLOW });
+      // a click that lands as the hand re-renders (a late deal step, a turn change) is tried again
+      for (let i = 0; ; i++) {
+        await usable.click({ timeout: 2000 * SLOW, force: true });
+        const open = await page
+          .locator('.card-inspect')
+          .waitFor({ timeout: 3000 * SLOW })
+          .then(
+            () => true,
+            () => false,
+          );
+        if (open) break;
+        if (i >= 2) throw new Error('a usable card did not open its inspect view');
+      }
       await page.keyboard.press('Escape');
     }
     if (out) await page.screenshot({ path: `${out}/motion-${name}-deal.png` });

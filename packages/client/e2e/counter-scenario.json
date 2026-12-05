@@ -4,7 +4,7 @@
     "first": "s1",
     "players": {
       "s0": { "hand": ["conjuring-shield", "thaumaturgy-full-shield", "conjuring-shield", "cantrip-zot", "mutation-adrenaline"], "turnsTaken": 2, "minLife": 1 },
-      "s1": { "pos": { "x": 2, "y": 4 }, "hand": ["cantrip-zot", "cantrip-zot", "cantrip-zot", "cantrip-zot", "cantrip-zot"], "turnsTaken": 2, "minLife": 1 }
+      "s1": { "pos": { "x": 0, "y": 2 }, "hand": ["cantrip-zot", "cantrip-zot", "cantrip-zot", "cantrip-zot", "cantrip-zot"], "turnsTaken": 2, "minLife": 1 }
     }
   }
 }
