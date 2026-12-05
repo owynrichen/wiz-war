@@ -13,16 +13,16 @@ and [overview.md](overview.md).
 |---|---|
 | k3s | 2 amd64 nodes, Traefik ingress, `local-path` storage class, Argo CD for GitOps |
 | Proxmox | VE 8.4.14; LXCs do not run Docker |
-| Exposure | Cloudflare Tunnel, no open ports (Zero Trust/WARP and a home `cloudflared` already in use, see [remote-access.md](remote-access.md)) |
+| Exposure | Cloudflare Tunnel, no open ports: a separate Proxmox LXC runs `cloudflared` for the whole cluster (Zero Trust/WARP also in use, see [remote-access.md](remote-access.md)) |
 | Images | GHCR, pushed from CI |
 | Observability | OTel collector, Tempo, Prometheus, Grafana in the cluster ([observability.md](observability.md)) |
 | Backups | UNAS NAS at 192.168.1.245, SMB (NFS availability unknown) |
 
 ## Comparison
 
-| Criterion | k3s + Argo CD | Proxmox LXC (native Node + systemd + cloudflared) |
+| Criterion | k3s + Argo CD | Proxmox LXC (native Node + systemd) |
 |---|---|---|
-| Effort to first deploy | Medium: Kustomize base/overlay, Argo CD app, cloudflared Deployment, secrets tooling. All declarative and reviewable in git. | Low-medium: install Node 22, clone or unpack a build, a systemd unit, cloudflared. But the image CI already builds is not used; the LXC needs its own build/artifact path. |
+| Effort to first deploy | Medium: Kustomize base/overlay, Argo CD app, a Traefik Ingress, secrets tooling. All declarative and reviewable in git. | Low-medium: install Node 22, clone or unpack a build, a systemd unit, a route in the existing cloudflared LXC. But the image CI already builds is not used; the LXC needs its own build/artifact path. |
 | Ops burden | Low once running: Argo CD reconciles drift, restarts, probes, logs via `kubectl`. | Medium: OS and Node patching by hand inside the LXC, a second artifact pipeline, update script per release. |
 | Upgrades | CI bumps the image tag in git, Argo CD syncs. Recreate restart takes seconds. | `update.sh` pulls a tarball/repo, `npm ci`, builds, restarts the unit. Builds on the box or ships a release artifact. |
 | Rollback | Revert the tag commit (or Argo CD history rollback); the previous image is immutable in GHCR. | Keep the previous release directory and flip a symlink, or restore a vzdump snapshot. Workable but bespoke. |
@@ -52,7 +52,6 @@ flowchart LR
   end
   subgraph cluster["k3s cluster (2 amd64 nodes)"]
     subgraph ns["namespace wizwar"]
-      cfd["cloudflared<br/>Deployment x2"]
       svc["Service wizwar:3000"]
       pod["wizwar Deployment<br/>1 replica, Recreate"]
       pvc[("PVC wizwar-data<br/>local-path, RWO")]
@@ -64,14 +63,20 @@ flowchart LR
       prom["Prometheus"]
       graf["Grafana"]
     end
+    subgraph ks["namespace kube-system"]
+      traefik["Traefik<br/>ServiceLB :80/:443 on both nodes"]
+    end
     argo["Argo CD"]
   end
+  cfd["cloudflared LXC<br/>Proxmox, cluster-wide"]
   nas[("UNAS NAS<br/>192.168.1.245 SMB")]
   ghcr["GHCR images"]
   git["GitHub repo<br/>deploy/k8s"]
   browser --> cf
   cf -->|"outbound tunnel"| cfd
-  cfd --> svc --> pod --> pvc
+  cfd -->|"http node IP:80, Host header"| traefik
+  traefik -->|"Ingress wizwar"| svc
+  svc --> pod --> pvc
   pod -->|"OTLP http 4318"| otel
   otel --> tempo
   otel --> prom
@@ -91,13 +96,15 @@ flowchart LR
 sequenceDiagram
   participant B as Browser
   participant CF as Cloudflare edge
-  participant T as cloudflared pod
+  participant T as cloudflared LXC
+  participant R as Traefik (node IP:80)
   participant S as Service wizwar
   participant P as wizwar pod
   participant V as PVC /data
   B->>CF: HTTPS GET / and WSS /ws (TLS ends here)
   CF->>T: over the outbound tunnel (QUIC or HTTP2)
-  T->>S: http://wizwar.wizwar.svc:3000
+  T->>R: plain HTTP on the LAN, Host set to the public hostname
+  R->>S: Ingress match, WebSocket upgrade passed through
   S->>P: port 3000
   P->>V: read/write matches, guests, analytics
   P-->>B: HTML, assets, WebSocket frames (same path back)
@@ -121,7 +128,7 @@ templating would add indirection with nothing to parameterize.
 ```
 deploy/k8s/
   base/                 kustomization.yaml, namespace, deployment, service, pvc, networkpolicy,
-                        configmap (non-secret env), cloudflared deployment, backup cronjob
+                        configmap (non-secret env), ingress, backup cronjob
   overlays/prod/        kustomization.yaml (images: tag, replicas, resources, hostname), secrets (*.sops.yaml)
   observability/        collector, tempo, prometheus, grafana (or a kube-prometheus-stack values file)
   argocd/               Application manifests: wizwar-prod, wizwar-observability
@@ -157,25 +164,42 @@ the volume. A StatefulSet adds nothing for one replica with one PVC.
   `seccompProfile: RuntimeDefault`; container `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`,
   `capabilities.drop: [ALL]`. Writable mounts: the PVC at `/data` and an `emptyDir` at `/tmp` (tsx and Node write
   their caches there). `automountServiceAccountToken: false`.
-- **NetworkPolicy:** default-deny in `wizwar`; ingress to the game on 3000 only from cloudflared pods and from
-  Prometheus (namespace `observability`); egress from the game only to kube-dns and the collector on 4318.
-  cloudflared egress: DNS and the internet on 7844 (and 443). k3s ships a NetworkPolicy controller, so these are
+- **NetworkPolicy:** default-deny in `wizwar`; ingress to the game on 3000 only from Traefik (namespace
+  `kube-system`, pods `app.kubernetes.io/name: traefik`) and from Prometheus (namespace `observability`); egress
+  from the game only to kube-dns and the collector on 4318. k3s ships a NetworkPolicy controller, so these are
   enforced.
 
-### Ingress: cloudflared in the cluster
+### Ingress: Traefik, fed by the cluster-wide cloudflared LXC
 
-- A Deployment of `cloudflare/cloudflared` (pinned version), **2 replicas** with a pod anti-affinity preference so
-  one runs on each node, `tunnel run` with `TUNNEL_TOKEN` from a Secret (a remotely managed tunnel: the public
-  hostname and its service, `http://wizwar.wizwar.svc.cluster.local:3000`, are configured in the Cloudflare
-  dashboard). Metrics on `:2000` with a `/ready` readiness probe.
-- **Directly to the Service, not through Traefik**: one hop fewer, no IngressRoute or certificates to manage, and
-  TLS terminates at Cloudflare. Traefik stays for his other apps.
-- **Caddy is dropped** in k8s. `TRUST_PROXY=1` stays so the server reads the client IP from `X-Forwarded-For`
-  (cloudflared also sets `Cf-Connecting-Ip`; a follow-up could prefer it).
-- **WebSockets:** Cloudflare proxies them on all plans. Cloudflare closes idle connections after ~100 s, so the
-  server's existing ping/heartbeat must stay under that (check it in the implementation bead); clients already
-  reconnect and restore ([sequences.md](sequences.md#reconnect-and-restore)). Tunnel origin settings: keep
-  `noTLSVerify` off (plain HTTP origin), default `connectTimeout`.
+No cloudflared runs in k3s and there is no tunnel token to manage: Owyn's separate Proxmox LXC already runs
+`cloudflared` for the whole cluster.
+
+- **Traefik Ingress** `wizwar` in the `wizwar` namespace: host `<public hostname>`, path `/`, backend Service
+  `wizwar:3000`, `ingressClassName: traefik`, web entrypoint (port 80) only; no certificate (TLS ends at
+  Cloudflare). Traefik proxies the WebSocket upgrade on `/ws` natively and streams responses (no buffering
+  middleware on this route).
+- **How the LXC reaches it:** k3s ServiceLB (klipper-lb) publishes Traefik's LoadBalancer Service on ports 80 and
+  443 of **both** nodes' IPs. Owyn's cloudflared routes the public hostname to `http://<k3s node IP>:80` (plain HTTP
+  inside the LAN) with `originRequest.httpHostHeader: <public hostname>`, so the host-matched Ingress picks it up
+  (if he prefers not to set the header, make the Ingress a catch-all with no `host`, at the cost of it matching any
+  Host Traefik receives on port 80).
+- **Which IP to give him:** either node's IP works: ServiceLB listens on both, and Traefik routes to the game pod
+  wherever it runs (the pod is pinned to the data node, but that doesn't matter to the entry point). Recommend a
+  **stable address**: a DHCP reservation (or static IP) for the chosen node, ideally the node *without* the data
+  pin so a reboot of the data node doesn't also take the entry point down; better still a kube-vip VIP or a LAN DNS
+  name resolving to both nodes. Fallback: if the chosen node is down, edit the LXC route to the other node's IP
+  (cloudflared's ingress rules take one origin per rule, so there is no automatic failover without a VIP or DNS).
+- **Client IP:** `TRUST_PROXY=1` (Traefik and cloudflared both append `X-Forwarded-For`). Cloudflare also sets
+  `Cf-Connecting-Ip`, which is the real client regardless of hop count; a small server change in `wiz-war-s4v.13`
+  makes the server prefer it when `TRUST_PROXY` is set, falling back to `X-Forwarded-For`. Per-IP limits
+  (`CONNECTIONS_PER_IP`, `AI_MATCHES_PER_IP`) depend on this.
+- **Caddy is dropped** in k8s.
+- **WebSockets and timeouts:** Cloudflare closes idle connections after ~100 s; the server pings every 30 s
+  (`heartbeatMs` in `packages/server/src/server.ts`), and it must stay under ~100 s. Traefik's entrypoint
+  `respondingTimeouts.readTimeout`/`idleTimeout` (k3s defaults: 60 s read, 180 s idle) must stay above the heartbeat;
+  set them explicitly in a `HelmChartConfig` for Traefik if his are lower. On the cloudflared side keep the
+  defaults (`connectTimeout` 30 s, `keepAliveTimeout` 90 s) and `noTLSVerify` off (plain HTTP origin). Clients
+  already reconnect and restore ([sequences.md](sequences.md#reconnect-and-restore)).
 - Cloudflare Access is not used for the public game. It is the right tool for Grafana if he wants it reachable
   off-LAN (otherwise reach Grafana over WARP, as for the art PC).
 - Set `ALLOWED_ORIGINS=https://<public hostname>`.
@@ -201,13 +225,12 @@ Non-secret values live in a ConfigMap in the overlay; secrets in a Secret.
 | `ANALYTICS`, `ANALYTICS_RETENTION_DAYS` | ConfigMap | default (on), default |
 | `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN` | Secret | random 32 bytes each |
 | `GRAFANA_ADMIN_PASSWORD` | Secret (observability ns) | random |
-| `TUNNEL_TOKEN` | Secret (cloudflared) | from Cloudflare |
 | `E2E_SCENARIO` | **never set** | threat T6; guarded below |
 
 **Secrets tooling: SOPS with age**, decrypted by Argo CD through the KSOPS Kustomize plugin. Chosen over Sealed
 Secrets because the encrypted files are readable diffs in git (keys visible, values encrypted), they can be
 decrypted off-cluster with the same age key (disaster recovery doesn't depend on a controller's private key
-surviving the cluster), and the same key can encrypt the NAS credentials and the tunnel token. The cost is a
+surviving the cluster), and the same key can encrypt the NAS and restic credentials. The cost is a
 one-time repo-server patch in Argo CD; Sealed Secrets would be simpler to install but ties every secret to the
 cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `deploy/k8s/**/*.sops.yaml` and
 `data`/`stringData` only.
@@ -281,7 +304,8 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 - `wizwar.service`: `User=wizwar`, `EnvironmentFile=/etc/wizwar/env` (mode 0600), `ExecStart=/usr/bin/node
   node_modules/.bin/tsx packages/server/src/main.ts`, `Restart=always`, `NoNewPrivileges`, `ProtectSystem=strict`,
   `ReadWritePaths=/var/lib/wizwar`, `PrivateTmp`.
-- `cloudflared` as a systemd service with the tunnel token, routing the hostname to `http://localhost:3000`.
+- No cloudflared in this LXC: Owyn's existing cluster-wide cloudflared LXC adds a route for the hostname to
+  `http://<wizwar LXC IP>:3000`.
 - `update.sh <version>`: download, unpack, flip the symlink, `systemctl restart wizwar`, curl `/api/version`;
   rollback flips the symlink back.
 - Backups: Proxmox vzdump (snapshot mode) to the NAS nightly plus a restic copy of `DATA_DIR`. OTLP to the cluster
@@ -295,14 +319,15 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6.
 3. `wiz-war-s4v.13` deploy/k8s (planned) Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1].
 4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3].
-5. `wiz-war-s4v.15` cloudflared Deployment in the cluster [3, 4].
+5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3].
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3].
 7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3].
 8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4].
 9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6].
 10. `wiz-war-s4v.20` First deploy and cutover checklist [2, 5, 6, 7, 8, 9].
 
-**Owyn does himself** (part of bead 10, some earlier): create the Cloudflare tunnel and public hostname and copy the
-token; generate the age key (`age-keygen`), keep the private key in his password manager and install it as the
+**Owyn does himself** (part of bead 10, some earlier): in his cloudflared LXC, add the public hostname route to
+`http://<k3s node IP>:80` with `httpHostHeader` set to the hostname (nothing to create in the cluster for the
+tunnel), and reserve a stable IP (or VIP/DNS name) for that node; generate the age key (`age-keygen`), keep the private key in his password manager and install it as the
 KSOPS secret in Argo CD; register the repo (and GHCR pull access if the package is private) in Argo CD; create the
 NAS share and a backup user, and provide the SMB credentials; choose and label the data node.
