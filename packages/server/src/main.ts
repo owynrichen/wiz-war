@@ -5,6 +5,16 @@ import { getVersion } from '../../../scripts/version.mjs';
 import { initTelemetry, log } from './telemetry.js';
 import { PrometheusReader } from './metrics.js';
 import { AnalyticsStore } from './analytics.js';
+import { checkStartup } from './startupGuards.js';
+
+// NODE_ENV=production (or WIZWAR_ENV=production): refuse to start on unsafe settings, warn on risky ones.
+const startup = checkStartup();
+for (const w of startup.warnings) console.warn(`WARN production config: ${w}`);
+if (startup.errors.length) {
+  for (const e of startup.errors) console.error(`ERROR production config: ${e}`);
+  console.error('Refusing to start in production mode (NODE_ENV/WIZWAR_ENV=production). Fix the settings above.');
+  process.exit(1);
+}
 
 // PROMETHEUS_METRICS=1 serves GET /metrics (Prometheus text format) beside any OTLP metrics export.
 const prometheus = process.env.PROMETHEUS_METRICS === '1' ? new PrometheusReader() : undefined;

@@ -23,6 +23,11 @@ services:
       OTEL_TRACES_SAMPLER: ${OTEL_TRACES_SAMPLER:-}
       OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-}
       # PROMETHEUS_METRICS=1 serves /metrics to direct scrapes (not via Caddy); CLIENT_TELEMETRY=0 drops browser telemetry
+      # The image runs with NODE_ENV=production: it refuses to start without ANALYTICS_ID_SECRET (unless ANALYTICS=0)
+      # and, with PROMETHEUS_METRICS=1, without PROMETHEUS_METRICS_TOKEN (docs/architecture/deploy-selfhosted.md)
+      ANALYTICS: ${ANALYTICS:-}
+      ANALYTICS_ID_SECRET: ${ANALYTICS_ID_SECRET:-}
+      ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:-}
       PROMETHEUS_METRICS: ${PROMETHEUS_METRICS:-}
       PROMETHEUS_METRICS_TOKEN: ${PROMETHEUS_METRICS_TOKEN:-}
       CLIENT_TELEMETRY: ${CLIENT_TELEMETRY:-}

@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 ## System context
 
@@ -110,8 +110,11 @@ Server settings come from environment variables: `PORT`, `DATA_DIR`, `PERSIST=0`
 `AI_DELAY`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
 `MATCH_CREATES_PER_MINUTE`, `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP` ([auth.md](auth.md)), `APP_VERSION`, and the
 telemetry ones (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER`, `PROMETHEUS_METRICS`, `CLIENT_TELEMETRY`, see
-[observability.md](observability.md#pointing-it-at-a-collector)). `E2E_SCENARIO` is for tests only
-([ci.md](ci.md#no-win-servers-and-e2e_scenario)). The collector stack is an optional compose profile
+[observability.md](observability.md#pointing-it-at-a-collector)), `ANALYTICS`, `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`
+and `PROMETHEUS_METRICS_TOKEN`. `E2E_SCENARIO` is for tests only
+([ci.md](ci.md#no-win-servers-and-e2e_scenario)). With `NODE_ENV=production` (the image default) or
+`WIZWAR_ENV=production` the server refuses to start on `E2E_SCENARIO` or missing secrets and warns on risky settings
+([deploy-selfhosted.md](deploy-selfhosted.md#production-startup-guards)). The collector stack is an optional compose profile
 (`--profile otel`). See [../deploy.md](../deploy.md).
 
 ## Build and release

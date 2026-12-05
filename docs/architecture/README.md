@@ -7,11 +7,11 @@ check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
-| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-04 |
+| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-05 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-04 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-04 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-04 |
-| [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-04 |
+| [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-05 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack, gameplay analytics | 2026-12-04 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-05 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-04 |
@@ -25,7 +25,7 @@ check them.
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-04 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-04 |
 | [ai.md](ai.md) | The AI player | 2026-12-05 |
-| [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-04 |
+| [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-05 |
 
 ## Keeping these docs current
 

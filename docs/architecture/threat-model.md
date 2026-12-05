@@ -1,6 +1,6 @@
 # Threat model (STRIDE)
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 Scope: the game server and client in production (Caddy → Node), the store, and the art supply chain. Mitigations
 cite the code and tests that cover them; open risks link beads issues. See also [../security.md](../security.md)
@@ -69,7 +69,7 @@ flowchart LR
 | D4 | Disk growth | B3 | Retention purge of finished matches and stale guests on load | Partly: purge only on restart |
 | E1 | Non-host changes seats or starts | B1 | Host checks in `configure` and `start`; "guards seat configuration" test | Mitigated |
 | E2 | Code execution through card params or names | B1 | No eval; params are data passed to card implementations; names cleaned | Mitigated |
-| T6 | `E2E_SCENARIO` left set in production would fix every match's seed and start | B5 | Read only from the server's environment, set only by CI and `tools/e2e-all.mjs` ([ci.md](ci.md#no-win-servers-and-e2e_scenario)); not in the Dockerfile or compose file | Mitigated (operational) |
+| T6 | `E2E_SCENARIO` left set in production would fix every match's seed and start | B5 | Read only from the server's environment, set only by CI and `tools/e2e-all.mjs` ([ci.md](ci.md#no-win-servers-and-e2e_scenario)); not in the Dockerfile or compose file; with `NODE_ENV=production` (the image default) or `WIZWAR_ENV=production` the server refuses to start when it is set (`startupGuards.ts`, [deploy-selfhosted.md](deploy-selfhosted.md#production-startup-guards); the CI `docker` job checks it) | Mitigated (enforced, wiz-war-s4v.12) |
 | I9 | Client-only state (settings, tutorials, instant replays) | — | Kept in the browser (settings in `localStorage`), never sent to the server; tutorials run a local engine and cannot affect online matches ([settings.md](settings.md), [tutorial.md](tutorial.md)) | Accepted |
 | E3 | Supply chain: malicious dependency or asset | B5 | `npm ci` from lockfile; assets are static files (glb, images) served with fixed content types; CI builds and smoke-tests the image | Accepted, standard practice; consider `npm audit` in CI |
 

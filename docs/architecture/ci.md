@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-05
 
-`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, nightly (`schedule`) and by hand
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
 build runs once and every e2e shard serves its bundle.
 
@@ -15,6 +15,7 @@ flowchart LR
   build -- version --> docker["docker: image (GHA cache),<br/>smoke test, compose config"]
   plan -- "docs-only: skip" --> e2e
   plan -- "docs-only: skip" --> docker
+  build & cov & docker & e2e --> image["image: push to GHCR<br/>(main and v* tags only)"]
 ```
 
 ## Lanes
@@ -44,7 +45,8 @@ jobs.
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports. The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `ai-slow` (slow lane only) | `npm run test:ai-slow`: `packages/ai/test/ai-styles.test.ts` with `AI_SLOW=1` (skipped in the unit shards) |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
-| `docker` | builds the image with the build job's `APP_VERSION`, runs it, checks `/api/health`, that `/api/version` reports that version for server and client, an asset and the SPA are served, `/data` is writable by `node`; validates `deploy/docker-compose.yml` |
+| `docker` | builds the image with the build job's `APP_VERSION`, checks the production startup guard refuses `E2E_SCENARIO` (exit 1), runs it with a test `ANALYTICS_ID_SECRET`, checks `/api/health`, that `/api/version` reports that version for server and client, an asset and the SPA are served, `/data` is writable by `node`; validates `deploy/docker-compose.yml` |
+| `image` (pushes to `main` and `v*` tags only) | after `build`, `test`, `coverage`, `docker` and every `e2e` shard pass, and not for docs-only pushes: rebuilds the Dockerfile for linux/amd64 (layers from the `docker` job's GHA cache), with provenance and SBOM attestations and OCI labels, and pushes `ghcr.io/owynrichen/wiz-war:<short sha>`, `:<version>` (`+` → `-`), plus `:main` on `main` or `:latest` on a tag. Uses `GITHUB_TOKEN` with `packages: write` (job-scoped). Never runs on pull requests, nightly or manual runs. Package visibility and cluster pull access: [deploy-selfhosted.md](deploy-selfhosted.md#image) |
 | `e2e` (matrix) | one runner per shard: downloads `client-dist`, then `node tools/e2e-all.mjs <suites>` with `E2E_PARALLEL=1` (software WebGL on 2 CPUs is timing-sensitive, so a shard's suites run one at a time), `APP_VERSION` from the build job (so the server and bundle agree without git history). The runner starts the servers each suite needs (no-win, fixed-start, fixed-seed). On failure it uploads `e2e-logs/` (every server's log and every suite's full output) as `e2e-logs-<shard>` |
 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers

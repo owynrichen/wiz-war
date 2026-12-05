@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -112,12 +112,26 @@ sequenceDiagram
 
 ### Image
 
-- A new CI job `image` (after `docker`, on pushes to `main` and on `v*` tags) logs in to GHCR with `GITHUB_TOKEN`
-  (`packages: write`) and pushes `ghcr.io/owynrichen/wiz-war` with tags `:<sha>` (full short sha), and the
-  `scripts/version.mjs` version (`0.1.0-57.31b346b`: `+` is not legal in a Docker tag, so it becomes `-`). Tag pushes
-  also get `:<semver>`. No `:latest` is used by the deploy.
-- amd64 only (both nodes are amd64). Provenance and SBOM through `docker/build-push-action` (`provenance: mode=max`,
-  `sbom: true`) are cheap and worth turning on; signing (cosign) is optional.
+- **Built (wiz-war-s4v.11):** the CI job `image` ([ci.md](ci.md#jobs)) runs on pushes to `main` and on `v*` tags,
+  only after `build`, `test`, `coverage`, `docker` and every `e2e` shard pass (never on pull requests, nightly or
+  manual runs, nor docs-only pushes). It logs in to GHCR with the built-in `GITHUB_TOKEN` (`packages: write`, no PAT)
+  and pushes `ghcr.io/owynrichen/wiz-war` with tags `:<sha>` (7-character short sha), the `scripts/version.mjs`
+  version (`:0.1.0-57.31b346b`: `+` is not legal in a Docker tag, so it becomes `-`), `:main` (moving) on `main`, and
+  `:latest` on `v*` tags. The deploy pins a version tag, never `:main` or `:latest`.
+- linux/amd64 only (both nodes are amd64). Provenance and SBOM attestations (`provenance: true`, `sbom: true`), layers
+  from the GHA cache the `docker` job fills, and OCI labels: `source`, `revision`, `version`, `licenses=NOASSERTION`
+  and a vendor note that the card and board art is not licensed for redistribution
+  ([../release/licensing-review.md](../release/licensing-review.md)). Signing (cosign) is optional.
+- **The package is private** (GHCR's default for a new package). Either:
+  - make it public: GitHub → profile → Packages → `wiz-war` → Package settings → Change visibility → Public (only if
+    the licensing review allows shipping the bundled art publicly); or
+  - keep it private and give the cluster pull access: create a classic PAT with only `read:packages` (or a
+    fine-grained token with package read), then
+    `kubectl -n wizwar create secret docker-registry ghcr-pull --docker-server=ghcr.io --docker-username=owynrichen --docker-password=<token>`
+    (in git as a SOPS-encrypted Secret of type `kubernetes.io/dockerconfigjson`), and set
+    `imagePullSecrets: [{ name: ghcr-pull }]` on the Deployment (or the namespace's default ServiceAccount). Argo CD
+    needs no registry access while CI commits the tags.
+- List published versions: `gh api /user/packages/container/wiz-war/versions --jq '.[].metadata.container.tags'`.
 - Deploy manifests reference the image by tag plus digest once Image Updater writes it.
 
 ### GitOps layout
@@ -225,7 +239,8 @@ Non-secret values live in a ConfigMap in the overlay; secrets in a Secret.
 | `ANALYTICS`, `ANALYTICS_RETENTION_DAYS` | ConfigMap | default (on), default |
 | `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN` | Secret | random 32 bytes each |
 | `GRAFANA_ADMIN_PASSWORD` | Secret (observability ns) | random |
-| `E2E_SCENARIO` | **never set** | threat T6; guarded below |
+| `E2E_SCENARIO` | **never set** | threat T6; refused by the startup guard |
+| `WIZWAR_ENV` | unset | `production` turns on the startup guards without `NODE_ENV` (e.g. a native Node install) |
 
 **Secrets tooling: SOPS with age**, decrypted by Argo CD through the KSOPS Kustomize plugin. Chosen over Sealed
 Secrets because the encrypted files are readable diffs in git (keys visible, values encrypted), they can be
@@ -235,10 +250,26 @@ one-time repo-server patch in Argo CD; Sealed Secrets would be simpler to instal
 cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `deploy/k8s/**/*.sops.yaml` and
 `data`/`stringData` only.
 
-**Production startup guard (implementation task):** when `NODE_ENV=production`, the server refuses to start (logs a
-localized error and exits non-zero) if `E2E_SCENARIO` is set, and if `ANALYTICS_ID_SECRET` is missing (and
-`PROMETHEUS_METRICS_TOKEN` when `PROMETHEUS_METRICS=1`). A crash-looping pod is visible; a silently fixed seed is
-not. Update T6 in [threat-model.md](threat-model.md) to "Mitigated (enforced)" with it.
+### Production startup guards
+
+Built in wiz-war-s4v.12 (`packages/server/src/startupGuards.ts`, run first in `main.ts`). When `NODE_ENV=production`
+(the image's default) or `WIZWAR_ENV=production`, the server logs `ERROR production config: ...` lines (English, for
+operators) and exits with code 1 if:
+
+- `E2E_SCENARIO` is set (threat T6);
+- analytics is on (`PERSIST` and `ANALYTICS` not `0`) and `ANALYTICS_ID_SECRET` is missing (no silent fallback to a
+  generated `DATA_DIR/analytics-id.secret`);
+- `PROMETHEUS_METRICS=1` and `PROMETHEUS_METRICS_TOKEN` is missing;
+- `ANALYTICS_TOKEN` (which is what enables `GET /api/analytics`) or `PROMETHEUS_METRICS_TOKEN` is set but shorter than
+  16 characters;
+- an abuse-limit override (`NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`, `MATCH_CREATES_PER_MINUTE`,
+  `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP`) is not a positive number.
+
+It logs `WARN production config: ...` and starts anyway for: a limit override above the code default (test-server
+limits), `AI_DELAY` under 100 ms, the browser telemetry relay on with no `OTEL_EXPORTER_OTLP_*ENDPOINT` (batches are
+accepted and dropped), `TRUST_PROXY` not `1`, and `PERSIST=0`. A crash-looping pod is visible; a silently fixed seed
+is not. Tests: `packages/server/test/startupGuards.test.ts`; the CI `docker` job checks the image refuses
+`E2E_SCENARIO`. Outside production (dev, tests, `tools/e2e-all.mjs`) nothing is checked.
 
 ### Observability in the cluster
 
@@ -288,7 +319,7 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 
 ### CI/CD
 
-1. `image` job: on `main` pushes and `v*` tags, after `docker` passes; pushes to GHCR (above).
+1. `image` job (built): on `main` pushes and `v*` tags, after every main-lane job passes; pushes to GHCR (above).
 2. `deploy-bump` job: on `v*` tags automatically; on `main` via manual `workflow_dispatch` (input: version). Commits
    the kustomization change.
 3. `smoke` after sync: Argo CD can't call back to CI easily, so a PostSync hook Job in the prod overlay runs
@@ -315,8 +346,8 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 
 Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 
-1. `wiz-war-s4v.11` GHCR image publish in CI (version and sha tags, SBOM/provenance).
-2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6.
+1. `wiz-war-s4v.11` GHCR image publish in CI (version and sha tags, SBOM/provenance). Done.
+2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6. Done.
 3. `wiz-war-s4v.13` deploy/k8s (planned) Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1].
 4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3].
 5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3].

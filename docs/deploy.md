@@ -70,6 +70,12 @@ Set these variables in the shell, or in a `deploy/.env` file that
 | `RETENTION_DAYS` | `30` | Delete finished matches and idle guests after this many days |
 | `AI_DELAY` | `600` | Milliseconds before each AI move |
 | `ALLOWED_ORIGINS` | *(none)* | Extra origins allowed to open WebSockets (the site's own origin is always allowed) |
+| `ANALYTICS_ID_SECRET` | *(required unless `ANALYTICS=0`)* | Secret for pseudonymous analytics ids, e.g. `openssl rand -hex 32` |
+| `ANALYTICS_TOKEN` | *(none)* | Bearer token for `GET /api/analytics` (16+ characters); unset disables it |
+
+The image runs with `NODE_ENV=production`, so the server refuses to start (exit code 1, `ERROR production config:`
+in the log) when a required secret is missing or `E2E_SCENARIO` is set, and logs `WARN production config:` for risky
+settings. See [architecture/deploy-selfhosted.md](architecture/deploy-selfhosted.md#production-startup-guards).
 
 `TRUST_PROXY=1` is set automatically, so per-IP abuse limits use the real
 client address from Caddy. See `docs/security.md` for all limits.
