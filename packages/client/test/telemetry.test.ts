@@ -1,5 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { analyticsEnabled, attach, count, histogram, optedOut, resetTelemetry, span, traceSend, uxEvent, warn, watchSettings, wsEvent } from '../src/telemetry';
+import {
+  analyticsDeviceId,
+  analyticsEnabled,
+  ANALYTICS_ID_KEY,
+  attach,
+  deviceContext,
+  count,
+  histogram,
+  optedOut,
+  resetTelemetry,
+  span,
+  traceSend,
+  uxEvent,
+  warn,
+  watchSettings,
+  wsEvent,
+} from '../src/telemetry';
 import { settings } from '../src/settings';
 import {
   cappedEvents,
@@ -402,5 +418,36 @@ describe('UX analytics events (wiz-war-zkq): consent gating', () => {
     for (let i = 0; i < 100; i++) ev2('wizwar.ux.screen', { 'wizwar.screen': 'menu g-1a2b3c4d' }, 0);
     expect(same).toHaveLength(MAX_UX_REPEATS);
     expect(same[0]['wizwar.screen']).toBe('menu <guest>');
+  });
+});
+
+describe('analytics device context and id (wiz-war-qvk)', () => {
+  it('classes devices coarsely and names the browser family without a version', () => {
+    const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15';
+    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1';
+    const ipad = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15';
+    const edge = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 Edg/120.0';
+    expect(deviceContext({ userAgent: mac, maxTouchPoints: 0 }, 1080)).toMatchObject({ 'wizwar.device.class': 'desktop', 'wizwar.browser': 'safari' });
+    expect(deviceContext({ userAgent: iphone, maxTouchPoints: 5 }, 390)).toMatchObject({ 'wizwar.device.class': 'phone', 'wizwar.browser': 'safari' });
+    expect(deviceContext({ userAgent: ipad, maxTouchPoints: 5 }, 820)).toMatchObject({ 'wizwar.device.class': 'tablet' });
+    const e = deviceContext({ userAgent: edge, maxTouchPoints: 0 }, 1080);
+    expect(e['wizwar.browser']).toBe('edge');
+    expect(JSON.stringify(e)).not.toMatch(/120|Windows|1080/);
+  });
+
+  it('keeps a random device id in localStorage until it is removed', () => {
+    const m = new Map<string, string>();
+    const g = globalThis as { localStorage?: unknown };
+    const had = g.localStorage;
+    g.localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+    try {
+      const a = analyticsDeviceId();
+      expect(a).toMatch(/^[a-f0-9]{32}$/);
+      expect(analyticsDeviceId()).toBe(a);
+      m.delete(ANALYTICS_ID_KEY);
+      expect(analyticsDeviceId()).not.toBe(a);
+    } finally {
+      g.localStorage = had;
+    }
   });
 });

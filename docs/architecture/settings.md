@@ -86,7 +86,7 @@ flags keys shared by two actions. Gameplay also has the tutorial guide (the Star
 | `controls.tapTolerance`, `controls.dragSpeed`, `controls.leftDrag` | `pointerGesture.ts` `dragThreshold()` (2D and 3D click-versus-drag, card drags); `Camera3D.tsx` OrbitControls `rotateSpeed`/`panSpeed` and swapped `mouseButtons`/`touches` |
 | `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |
 | `privacy.telemetry`, `privacy.telemetrySample` | `telemetry.ts`, `telemetryCore.ts` (see [observability.md](observability.md#opt-out-and-settings)) |
-| `privacy.analytics` | `telemetry.ts` `analyticsEnabled()`/`uxEvent()`: anonymous UX events, read on every event; also off with telemetry off, GPC or DNT (see [observability.md](observability.md#consent)). Added without a version bump. Every settings change is itself reported as a `wizwar.ux.setting` event (key, and the value when it is a flag, number or short word) while analytics is on |
+| `privacy.analytics` | `telemetry.ts` `analyticsEnabled()`/`uxEvent()`: pseudonymous UX events (default on; device id `wizwar.analytics.id`, removed by Reset guest and Clear local data, approximate location down to city, device class), read on every event; also off with telemetry off, GPC or DNT (see [observability.md](observability.md#consent)). Added without a version bump. Every settings change is itself reported as a `wizwar.ux.setting` event (key, and the value when it is a flag, number or short word) while analytics is on |
 
 Privacy also has two actions (not settings), each behind an inline confirmation: **reset guest** (`net.ts`
 `forgetGuest()` removes `wizwar.token` and `wizwar.name`, then reloads as a new guest) and **clear local data**

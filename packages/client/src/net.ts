@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
-import { traceSend, wsEvent } from './telemetry';
+import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
 
 /** The profile's language wins on a new device; a choice made here (or ?lang=) is saved to the profile. */
 function syncLanguage(saved: string | null | undefined, save: (lang: string) => void) {
@@ -76,6 +76,7 @@ const NAME_KEY = 'wizwar.name';
 export function forgetGuest(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(NAME_KEY);
+  localStorage.removeItem(ANALYTICS_ID_KEY);
 }
 
 /** Settings → Privacy: everything this site keeps in this browser (settings, guest, view and panel choices). */
@@ -132,6 +133,7 @@ export function useNet() {
       const msg = JSON.parse(ev.data);
       wsEvent('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
       if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
+      if (msg.t === 'welcome') setAnalyticsGuest(msg.guestId);
       if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify({ t: 'lang', lang })));
       setSt((s) => {
         switch (msg.t) {

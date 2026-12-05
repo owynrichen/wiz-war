@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,7 +7,19 @@ import { chooseAction } from '@wizwar/ai';
 import { matchConfig, MatchManager } from '../src/match.js';
 import { startServer } from '../src/server.js';
 import type { StoredMatch } from '../src/store.js';
-import { AnalyticsStore, emptyAggregates, formatReport, mergeAggregates, summarizeMatch, uxEventsFromOtlp, type UxEvent } from '../src/analytics.js';
+import {
+  AnalyticsStore,
+  analyticsSecret,
+  computeActivity,
+  emptyAggregates,
+  geoFromHeaders,
+  pseudonymId,
+  formatReport,
+  mergeAggregates,
+  summarizeMatch,
+  uxEventsFromOtlp,
+  type UxEvent,
+} from '../src/analytics.js';
 
 // wiz-war-zkq: gameplay analytics (docs/architecture/observability.md#gameplay-analytics)
 
@@ -217,5 +229,124 @@ describe('analytics on the server', () => {
     } finally {
       await srv.close();
     }
+  });
+});
+
+describe('pseudonymous analytics (wiz-war-qvk)', () => {
+  it('keeps one player id across restarts with the same secret, and a different one with another', () => {
+    const dir = tmp();
+    const a = analyticsSecret(dir, {});
+    expect(statSync(join(dir, 'analytics-id.secret')).mode & 0o777).toBe(0o600);
+    expect(analyticsSecret(dir, {})).toBe(a);
+    expect(new AnalyticsStore(dir, 30, Date.now, null).secret).toBe(a);
+    expect(pseudonymId(a, 'g-1234abcd')).toBe(pseudonymId(analyticsSecret(dir, {}), 'g-1234abcd'));
+    expect(pseudonymId(a, 'g-1234abcd')).not.toContain('1234abcd');
+    expect(pseudonymId('other', 'g-1234abcd')).not.toBe(pseudonymId(a, 'g-1234abcd'));
+    expect(analyticsSecret(dir, { ANALYTICS_ID_SECRET: 'env' })).toBe('env');
+    expect(analyticsSecret(tmp(), {})).not.toBe(a);
+  });
+
+  it('takes country, region and city from the headers, never postal code, coordinates or metro code', () => {
+    const h = {
+      'cf-ipcountry': 'nz',
+      'cf-ipcontinent': 'OC',
+      'cf-region-code': 'WGN',
+      'cf-region': 'Wellington',
+      'cf-ipcity': 'Wellington',
+      'cf-postal-code': '6011',
+      'cf-iplatitude': '-41.29',
+      'cf-iplongitude': '174.78',
+      'cf-metro-code': '0',
+      'x-forwarded-for': '203.0.113.9',
+    };
+    expect(geoFromHeaders(h)).toEqual({ country: 'NZ', continent: 'OC', region: 'WGN', city: 'Wellington' });
+    expect(geoFromHeaders({ 'cf-ipcountry': 'XX', 'cf-ipcity': 'Somewhere' })).toEqual({});
+    expect(geoFromHeaders({ 'cf-ipcountry': 'US', 'cf-ipcity': '90210' })).toEqual({ country: 'US' });
+    expect(geoFromHeaders({})).toEqual({});
+  });
+
+  it('pseudonymises the guest id and stores the location from the relay request, with no address', async () => {
+    const dir = tmp();
+    const analytics = new AnalyticsStore(dir, 30, Date.now, null, 'secret-1');
+    const srv = await startServer(0, { env: {}, analytics });
+    try {
+      const body = otlpLogs([
+        {
+          eventName: 'wizwar.ux.screen',
+          attrs: { 'wizwar.screen': 'menu', 'wizwar.guest.id': 'g-1234abcd', 'wizwar.analytics.id': 'ab'.repeat(16), 'wizwar.device.class': 'phone', 'wizwar.browser': 'safari', 'wizwar.view': '3d' },
+        },
+      ]);
+      const res = await fetch(`http://localhost:${srv.port}/api/telemetry/v1/logs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'DE', 'CF-IPCity': 'Berlin', 'CF-Postal-Code': '10115', 'CF-IPLatitude': '52.52', 'X-Forwarded-For': '198.51.100.7' },
+        body: JSON.stringify(body),
+      });
+      expect(res.status).toBe(200);
+      const raw = readdirSync(analytics.dir)
+        .map((f) => readFileSync(join(analytics.dir, f), 'utf8'))
+        .join('');
+      const ev = JSON.parse(raw.trim()) as UxEvent;
+      expect(ev).toMatchObject({ player: pseudonymId('secret-1', 'g-1234abcd'), device: 'ab'.repeat(16), country: 'DE', city: 'Berlin', ctx: { deviceClass: 'phone', browser: 'safari', view: '3d' } });
+      for (const bad of ['g-1234abcd', '10115', '52.52', '198.51.100.7', '127.0.0.1', '::1']) expect(raw).not.toContain(bad);
+      // opted out: nothing stored
+      await fetch(`http://localhost:${srv.port}/api/telemetry/v1/logs`, { method: 'POST', headers: { 'Content-Type': 'application/json', DNT: '1' }, body: JSON.stringify(body) });
+      expect(analytics.report().activity.daily[new Date().toISOString().slice(0, 10)]).toEqual({ players: 1, devices: 1 });
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('puts human seats in match summaries as pseudonymous ids with their location', () => {
+    const dir = tmp();
+    const store = new AnalyticsStore(dir, 30, Date.now, null, 's');
+    const { recorded } = playMatch('pseudo', true);
+    const seat = recorded[0].seats.find((x) => x.kind === 'human') as { guestId: string };
+    store.noteGuest(seat.guestId, { country: 'FR', region: 'IDF', city: 'Paris' });
+    store.recordMatch(recorded[0]);
+    const raw = readdirSync(store.dir)
+      .map((f) => readFileSync(join(store.dir, f), 'utf8'))
+      .join('');
+    expect(raw).not.toContain(seat.guestId);
+    expect(JSON.parse(raw).players).toEqual([{ id: pseudonymId('s', seat.guestId), country: 'FR', region: 'IDF', city: 'Paris' }]);
+    const r = store.report();
+    expect(r.activity.cities).toEqual({ 'FR/IDF/Paris': 1 });
+    expect(formatReport(r)).toContain('FR/IDF/Paris: 1');
+  });
+
+  it('reports active players per day and month, returns, countries and devices, and keeps them after folding', () => {
+    const dir = tmp();
+    let now = Date.UTC(2026, 2, 1, 12);
+    const store = new AnalyticsStore(dir, 10, () => now, null, 's');
+    const ev = (player: string, device: string, country?: string): UxEvent => ({
+      t: now,
+      name: 'wizwar.ux.screen',
+      attrs: { 'wizwar.screen': 'menu' },
+      player,
+      device,
+      country,
+      ctx: { deviceClass: 'desktop', browser: 'firefox' },
+    });
+    store.ingest([ev('pa', 'a'.repeat(32), 'NZ'), ev('pb', 'b'.repeat(32), 'AU'), ev('pa', 'a'.repeat(32), 'NZ')]);
+    now += DAY;
+    store.ingest([ev('pa', 'a'.repeat(32), 'NZ')]);
+    now += 6 * DAY;
+    store.ingest([ev('pb', 'c'.repeat(32))]);
+    const r = store.report();
+    expect(r.activity.daily['2026-03-01']).toEqual({ players: 2, devices: 2 });
+    expect(r.activity.monthly['2026-03']).toEqual({ players: 2, devices: 3 });
+    expect(r.activity.cohorts['2026-03-01']).toEqual({ size: 2, d1: 1, d7: 1 });
+    expect(r.activity.countries).toEqual({ NZ: 2, AU: 1, unknown: 1 });
+    expect(r.activity.deviceClasses).toEqual({ desktop: 4 });
+    const text = formatReport(r);
+    for (const s of ['2026-03: players 2, devices 3', 'day 1 1 (50.0%)', 'NZ: 2', 'firefox: 4']) expect(text).toContain(s);
+    now += 4 * DAY;
+    expect(store.purge()).toBe(1);
+    const folded = readFileSync(join(store.dir, 'aggregates.json'), 'utf8');
+    expect(folded).not.toMatch(/"pa"|"pb"|aaaa/);
+    const after = store.report();
+    expect(after.activity.cohorts['2026-03-01']).toEqual({ size: 2, d1: 1, d7: 1 });
+    expect(after.activity.monthly['2026-03']).toEqual({ players: 2, devices: 3 });
+    expect(after.activity.countries).toEqual({ NZ: 2, AU: 1, unknown: 1 });
+    expect(computeActivity([], new Map())).toMatchObject({ daily: {} });
   });
 });

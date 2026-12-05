@@ -317,13 +317,16 @@ None of these ports are published to the internet; Caddy only proxies the game s
 
 ## Gameplay analytics
 
-wiz-war-zkq. Aggregates only: no guest ids, names, tokens or addresses are stored, and nothing is shown to players.
+wiz-war-zkq, made pseudonymous in wiz-war-qvk. On by default. The raw day files are **pseudonymous**: a stable
+HMAC player id, a random device id, an approximate location (at most country, region and city) and a coarse device
+class, but never guest ids, names, tokens, IP addresses, postal codes, coordinates or metro codes. What survives
+retention is **anonymous** (counts only, no ids). Nothing is shown to players.
 
 ```mermaid
 flowchart LR
   mm[MatchManager<br/>match ended] -- StoredMatch --> sum[summarizeMatch<br/>replay through the engine]
   sum --> mfile[(analytics/matches-DAY.jsonl)]
-  browser[Browser uxEvent<br/>opt-in, not GPC/DNT] -- OTLP/JSON logs --> relay[telemetry relay<br/>scrub, opt-out headers]
+  browser[Browser uxEvent<br/>on by default, not GPC/DNT] -- OTLP/JSON logs --> relay[telemetry relay<br/>scrub, opt-out headers]
   relay -- allowlisted wizwar.ux.* --> efile[(analytics/events-DAY.jsonl)]
   relay -- collector set --> col[OTel Collector]
   mfile & efile -- older than ANALYTICS_RETENTION_DAYS: fold, delete --> agg[(analytics/aggregates.json)]
@@ -348,6 +351,40 @@ replays it through the engine (`summarizeMatch` in `server/src/analytics.ts`) an
 | `treasureCaptures` | treasures newly lying in a home base other than their owner's after an action |
 | `counters[defId]`, `boosts` | `counter` and `boost` log events |
 
+### Pseudonymous IDs
+
+| ID | What | Where |
+|---|---|---|
+| Player id (`p` + 24 hex) | `HMAC-SHA256(secret, guestId)`: the same guest maps to the same id across sessions and restarts; it can't be reversed to the guest id or joined to the token without the secret | `players[].id` in match summaries; `player` on UX events from a signed-in client (the client sends `wizwar.guest.id`, the server keeps only the HMAC) |
+| Device id (32 hex) | random, in `localStorage` `wizwar.analytics.id`; removed by Settings → Privacy → Reset guest and Clear local data | `device` on UX events, also before sign-in |
+
+The secret is `ANALYTICS_ID_SECRET`, else one generated once into `DATA_DIR/analytics-id.secret` (mode 0600,
+`analyticsSecret`). **Rotating** it (set a new `ANALYTICS_ID_SECRET`, or stop the server, delete the file and start
+it) breaks linkage on purpose: every player gets a new id, so daily and monthly counts and returns straddling the
+rotation count them twice. Rotate if the secret may have leaked. The security log and other server logs keep their
+per-run salted `wizwar.guest.hash` (`events.ts`); only analytics uses the stable id. The relay drops
+`wizwar.guest.*` and `wizwar.analytics.*` before forwarding to a collector, so neither id leaves the server.
+
+### Approximate location
+
+At most country, region and city, from Cloudflare's headers (`geoFromHeaders`): `CF-IPCountry` always, and
+`CF-IPContinent`, `CF-Region-Code` (or `CF-Region`) and `CF-IPCity` when **Add visitor location headers** is turned
+on under Rules → Transform Rules → Managed Transforms in the Cloudflare dashboard. `CF-Postal-Code`,
+`CF-IPLatitude`, `CF-IPLongitude`, `CF-Metro-Code` and the address are never read; place names must be letters,
+spaces, dots, apostrophes and hyphens (no digits). `XX` and `T1` (Tor) are unknown. Without Cloudflare there is no
+lookup and the location is unknown (an offline GeoLite2-City database would need a MaxMind licence key and
+attribution, so it isn't used). The headers are trusted as sent: outside Cloudflare a client could claim any place,
+which only skews the counts. UX events take the location of the relay request; match summaries take each human
+seat's last WebSocket connection (`AnalyticsStore.noteGuest`, in memory only).
+
+### Device context
+
+Every UX event carries `wizwar.device.class` (`phone`, `tablet`, `desktop`, from touch support, the user agent's
+mobile markers and the short screen side under 600 px), `wizwar.browser` (`chrome`, `safari`, `firefox`, `edge`,
+`opera`, `other`; no version), `wizwar.locale` (the page language), `wizwar.quality` (`graphics.quality`) and
+`wizwar.view` (`2d`, `3d`) (`deviceContext` in `client/src/telemetry.ts`), stored as `ctx` and not counted in `ux`.
+No user agent, resolution or anything finer.
+
 ### UX events
 
 Client UX events are OpenTelemetry log records with an event name (INFO, body = the name), sent through the
@@ -364,16 +401,17 @@ and 30 of one event with the same attributes (`cappedEvents` in `telemetryCore.t
 | `wizwar.ux.view` | `wizwar.view.mode` (`2d`, `3d`) | board view toggled (`viewMode.ts`) |
 | `wizwar.ux.setting` | `wizwar.setting.key`, `wizwar.setting.value` (only flags, numbers and short words) | any setting changed (`watchSettings`, `main.tsx`) |
 
-Events are stored as `{t, name, attrs}` lines in `DATA_DIR/analytics/events-<day>.jsonl` and counted per name and
+Events are stored as `{t, name, attrs, player?, device?, country?, continent?, region?, city?, ctx?}` lines in `DATA_DIR/analytics/events-<day>.jsonl` and counted per name and
 attribute set (`ux[name]["k=v|..."]`); the tutorial funnel is `ux["wizwar.ux.tutorial"]`.
 
 ### Consent
 
-`uxEvent` sends only when telemetry is on and **Settings → Privacy → Share anonymous gameplay statistics**
-(`privacy.analytics`, default on) is on, and never with Global Privacy Control or Do Not Track (`analyticsEnabled`).
+`uxEvent` sends only when telemetry is on and **Settings → Privacy → Share gameplay statistics**
+(`privacy.analytics`, default on; its note says what is collected: gameplay events, a device and player id,
+approximate location down to city, device type, browser, language and graphics setting, and that it can be turned off) is on, and never with Global Privacy Control or Do Not Track (`analyticsEnabled`).
 It is checked on every event, so turning it off stops events at once. The relay drops whole batches with `Sec-GPC`,
-`DNT` or `X-Wizwar-Telemetry: off`. Match aggregates use records the server already keeps for replays and restores
-and hold no per-player data; `ANALYTICS=0` turns the whole feature off (as does `PERSIST=0`).
+`DNT` or `X-Wizwar-Telemetry: off`. Match summaries use records the server already keeps for replays and restores, plus each
+human seat's pseudonymous id and location; `ANALYTICS=0` turns the whole feature off (as does `PERSIST=0`).
 
 ### Retention
 
@@ -381,16 +419,26 @@ and hold no per-player data; `ANALYTICS=0` turns the whole feature off (as does 
 |---|---|
 | `ANALYTICS=0` | No analytics store: no summaries, no UX events kept |
 | `ANALYTICS_RETENTION_DAYS` (default 30) | Day files older than this are folded into `aggregates.json` and deleted (at start and every 6 hours, `AnalyticsStore.purge`); the aggregates are kept |
+| `ANALYTICS_ID_SECRET` | The HMAC secret for player ids; else `DATA_DIR/analytics-id.secret` (see [Pseudonymous IDs](#pseudonymous-ids)) |
+
+Before a day is folded, the ids are turned into anonymous counts (`computeActivity`, stored as `activity` in
+`aggregates.json`): distinct players and devices that day and that month (from every raw day still kept, so a lower
+bound once part of a month has been folded), the day's returning cohort (players active that day, and how many were
+active again the next day and 7 days later), and player-days per country, `country/region` and
+`country/region/city`, and device-days per device class, browser and view. No id survives retention.
 | `ANALYTICS_TOKEN` | Serves `GET /api/analytics` (the report as JSON) to `Authorization: Bearer <token>`; 404 for everyone without it |
 
 `npm run analytics:report` (`tools/analytics-report.ts`; `-- --json`, `-- --data <dir>`, else `DATA_DIR` or
-`<repo>/var`) prints the aggregates: outcomes, length, win rate per seat type and AI style, per school and per card,
+`<repo>/var`) prints the aggregates: active players and devices per day and month, returning cohorts (day 1, day 7), players
+per country, region and city, device class, browser and view splits, outcomes, length, win rate per seat type and AI style, per school and per card,
 causes of death, treasure captures, counters and boosts, the tutorial funnel and the other UX counts. It reads the
 files directly and is for operators only; there is no player-facing UI.
 
 Tests: `packages/server/test/analytics.test.ts` (aggregates against a plain replay of a played match, concede,
 merging, the event allowlist, retention folding without double counting, backfill, the relay storing events and
-dropping them on opt-out, the token-guarded endpoint) and the consent tests in `packages/client/test/telemetry.test.ts`.
+dropping them on opt-out, the token-guarded endpoint; stable ids across restarts with one secret and different ones with another, the
+location from the headers with no address, postal code or coordinates stored, the activity report) and the consent
+and device context tests in `packages/client/test/telemetry.test.ts`.
 
 ## Proposal
 

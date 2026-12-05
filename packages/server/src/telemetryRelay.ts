@@ -20,6 +20,7 @@ const DROP = [
   /^geo\./,
   /^url\.query$/,
   /^wizwar\.guest\./,
+  /^wizwar\.analytics\./,
   /token/i,
   /^browser\.(language|languages)$/,
 ];

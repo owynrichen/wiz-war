@@ -1,8 +1,11 @@
 // Gameplay analytics (wiz-war-zkq, docs/architecture/observability.md#gameplay-analytics): aggregates computed from
 // stored match records (replayed through the deterministic engine) and from client UX events that arrive as OTel log
 // records through the telemetry relay. Raw data (per-match summaries, UX events) is kept in day files for
-// ANALYTICS_RETENTION_DAYS, then folded into aggregates.json and deleted. No guest ids, names or addresses are kept.
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+// ANALYTICS_RETENTION_DAYS, then folded into anonymous aggregates.json and deleted. Raw data is pseudonymous (wiz-war-qvk):
+// a stable HMAC player id, a random per-device id, the country (never the address or city) and a coarse device class.
+import { createHmac, randomBytes } from 'node:crypto';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import type { IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
 import { applyActionMut, CARD_DEFS, newGame, type GameState } from '@wizwar/engine';
 import { matchConfig } from './match.js';
@@ -79,12 +82,78 @@ const msgKey = (ev: { msg?: unknown }) => {
   return typeof k === 'string' ? k.replace(/^log\./, '') : null;
 };
 
+/** A human seat in a match summary: the pseudonymous player id and the country (when known). */
+export interface SummaryPlayer {
+  id: string;
+  country?: string;
+  region?: string;
+  city?: string;
+}
+
 export interface MatchSummary {
   id: string;
   /** ms since epoch the match finished (its last save) */
   at: number;
   agg: Aggregates;
+  /** human seats (pseudonymous; raw data only, never folded) */
+  players?: SummaryPlayer[];
 }
+
+/** Where a request came from, at most to the city: ISO country, continent, region and city. Never the address,
+ * postal code, coordinates or metro code. */
+export interface Geo {
+  country?: string;
+  continent?: string;
+  region?: string;
+  city?: string;
+}
+
+/** The approximate location Cloudflare adds: CF-IPCountry always; CF-IPContinent, CF-Region-Code / CF-Region and
+ * CF-IPCity with "Add visitor location headers" on (Managed Transforms). CF-Postal-Code, CF-IPLatitude,
+ * CF-IPLongitude, CF-Metro-Code and the address are never read. Unknown (XX) and Tor (T1) give no country. */
+export function geoFromHeaders(h: IncomingHttpHeaders): Geo {
+  const one = (k: string) => {
+    const v = h[k];
+    const s = (Array.isArray(v) ? v[0] : v)?.trim();
+    return s || undefined;
+  };
+  // place names: letters, marks, spaces, dots, apostrophes and hyphens only (no digits, so no postal codes)
+  const place = (s?: string) => (s && /^[\p{L}\p{M} .'-]{1,64}$/u.test(s) ? s : undefined);
+  const geo: Geo = {};
+  const c = one('cf-ipcountry')?.toUpperCase();
+  if (!c || !/^[A-Z]{2}$/.test(c) || c === 'XX' || c === 'T1') return geo;
+  geo.country = c;
+  const k = one('cf-ipcontinent')?.toUpperCase();
+  if (k && /^[A-Z]{2}$/.test(k)) geo.continent = k;
+  const rc = one('cf-region-code')?.toUpperCase();
+  const region = rc && /^[A-Z0-9]{1,3}$/.test(rc) ? rc : place(one('cf-region'));
+  if (region) geo.region = region;
+  const city = place(one('cf-ipcity'));
+  if (city) geo.city = city;
+  return geo;
+}
+
+/** The analytics id secret: ANALYTICS_ID_SECRET, else one generated once into `<dataDir>/analytics-id.secret` (0600).
+ * Rotating it (a new value, or deleting the file) breaks linkage with earlier ids on purpose. */
+export function analyticsSecret(dataDir: string | null, env: NodeJS.ProcessEnv = process.env): string {
+  if (env.ANALYTICS_ID_SECRET) return env.ANALYTICS_ID_SECRET;
+  if (!dataDir) return randomBytes(32).toString('hex');
+  mkdirSync(dataDir, { recursive: true });
+  const f = join(dataDir, 'analytics-id.secret');
+  if (!existsSync(f)) {
+    try {
+      writeFileSync(f, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+    }
+  }
+  chmodSync(f, 0o600);
+  return readFileSync(f, 'utf8').trim();
+}
+
+/** The stable pseudonymous player id for a guest: an HMAC with the secret, so it can't be reversed to the guest id
+ * (or joined to its token) without the secret. */
+export const pseudonymId = (secret: string, guestId: string) => 'p' + createHmac('sha256', secret).update(guestId).digest('hex').slice(0, 24);
 
 /** Replay a finished match and count what happened in it. Throws if the record doesn't replay. */
 export function summarizeMatch(rec: StoredMatch): MatchSummary {
@@ -172,11 +241,39 @@ export const UX_EVENTS: Record<string, string[]> = {
   'wizwar.ux.setting': ['wizwar.setting.key', 'wizwar.setting.value'],
 };
 
+/** Coarse context the client sends with every UX event (not part of the event's own attributes). */
+export const UX_CONTEXT: Record<string, keyof UxContext> = {
+  'wizwar.device.class': 'deviceClass',
+  'wizwar.browser': 'browser',
+  'wizwar.locale': 'locale',
+  'wizwar.quality': 'quality',
+  'wizwar.view': 'view',
+};
+export interface UxContext {
+  deviceClass?: string;
+  browser?: string;
+  locale?: string;
+  quality?: string;
+  view?: string;
+}
+
 export interface UxEvent {
   t: number;
   name: string;
   attrs: Record<string, string | number | boolean>;
+  /** pseudonymous player id (HMAC of the signed-in guest id); the guest id itself is never kept */
+  player?: string;
+  /** the random per-device id (localStorage wizwar.analytics.id) */
+  device?: string;
+  country?: string;
+  continent?: string;
+  region?: string;
+  city?: string;
+  ctx?: UxContext;
 }
+
+const DEVICE_ID = /^[a-f0-9]{16,32}$/;
+const GUEST_ID = /^[\w-]{1,64}$/;
 
 const SAFE = /^[\w.:-]{0,64}$/;
 function otlpValue(v: unknown): string | number | boolean | undefined {
@@ -188,8 +285,9 @@ function otlpValue(v: unknown): string | number | boolean | undefined {
   return undefined;
 }
 
-/** The allowlisted UX events in an (already scrubbed) OTLP/JSON logs body, with allowlisted attributes only. */
-export function uxEventsFromOtlp(body: unknown, now = Date.now()): UxEvent[] {
+/** The allowlisted UX events in an (already scrubbed) OTLP/JSON logs body, with allowlisted attributes only. With a
+ * `secret`, a `wizwar.guest.id` attribute becomes the pseudonymous player id; without one it is dropped. */
+export function uxEventsFromOtlp(body: unknown, now = Date.now(), opts: { secret?: string; geo?: Geo } = {}): UxEvent[] {
   const out: UxEvent[] = [];
   const rls = (body as { resourceLogs?: unknown[] })?.resourceLogs;
   if (!Array.isArray(rls)) return out;
@@ -201,11 +299,18 @@ export function uxEventsFromOtlp(body: unknown, now = Date.now()): UxEvent[] {
         const keep = typeof name === 'string' ? UX_EVENTS[name] : undefined;
         if (!keep || out.length >= 500) continue;
         const ev: UxEvent = { t: Math.min(now, Number(BigInt(String(r.timeUnixNano ?? 0)) / 1_000_000n) || now), name: name as string, attrs: {} };
+        const ctx: UxContext = {};
         for (const a of attrs) {
-          if (!keep.includes(a.key)) continue;
           const v = otlpValue(a.value);
-          if (v !== undefined) ev.attrs[a.key] = v;
+          if (v === undefined) continue;
+          if (keep.includes(a.key)) ev.attrs[a.key] = v;
+          else if (UX_CONTEXT[a.key] && typeof v === 'string' && v.length <= 16) ctx[UX_CONTEXT[a.key]] = v;
+          else if (a.key === 'wizwar.analytics.id' && typeof v === 'string' && DEVICE_ID.test(v)) ev.device = v;
+          else if (a.key === 'wizwar.guest.id' && opts.secret && typeof v === 'string' && GUEST_ID.test(v)) ev.player = pseudonymId(opts.secret, v);
         }
+        if (Object.keys(ctx).length) ev.ctx = ctx;
+        const g = opts.geo ?? {};
+        for (const k of ['country', 'continent', 'region', 'city'] as const) if (g[k]) ev[k] = g[k];
         out.push(ev);
       }
   return out;
@@ -223,11 +328,91 @@ export function addUx(agg: Aggregates, ev: UxEvent) {
 const DAY = 86_400_000;
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 
+/** Anonymous activity counts computed from the pseudonymous ids before the raw data expires (no ids in here). */
+export interface Activity {
+  /** day -> distinct players (HMAC ids) and devices active that day */
+  daily: Record<string, { players: number; devices: number }>;
+  /** month -> distinct players and devices (a lower bound once part of the month has been folded) */
+  monthly: Record<string, { players: number; devices: number }>;
+  /** day -> players active that day, and how many of them came back the next day and 7 days later */
+  cohorts: Record<string, { size: number; d1: number; d7: number }>;
+  /** country -> player-days (distinct players per day, summed); `unknown` without a country */
+  countries: Record<string, number>;
+  /** `country/region` and `country/region/city` -> player-days */
+  regions: Record<string, number>;
+  cities: Record<string, number>;
+  /** device class / browser family / 2D-3D view -> device-days */
+  deviceClasses: Record<string, number>;
+  browsers: Record<string, number>;
+  views: Record<string, number>;
+}
+
+export const emptyActivity = (): Activity => ({ daily: {}, monthly: {}, cohorts: {}, countries: {}, regions: {}, cities: {}, deviceClasses: {}, browsers: {}, views: {} });
+
+/** Who was active on a day, from its raw files: player id -> country, device id -> context. */
+interface DayIds {
+  players: Map<string, Geo>;
+  devices: Map<string, UxContext>;
+}
+
+/** Activity for the given days (raw ids in, anonymous counts out). `all` holds every raw day still kept, for months
+ * and returns. */
+export function computeActivity(days: string[], all: Map<string, DayIds>): Activity {
+  const a = emptyActivity();
+  const months = new Set<string>();
+  for (const d of days) {
+    const ids = all.get(d);
+    if (!ids) continue;
+    months.add(d.slice(0, 7));
+    a.daily[d] = { players: ids.players.size, devices: ids.devices.size };
+    for (const g of ids.players.values()) {
+      bump(a.countries, g.country ?? 'unknown');
+      if (g.country && g.region) bump(a.regions, `${g.country}/${g.region}`);
+      if (g.country && g.city) bump(a.cities, `${g.country}/${g.region ?? '-'}/${g.city}`);
+    }
+    for (const ctx of ids.devices.values()) {
+      bump(a.deviceClasses, ctx.deviceClass ?? 'unknown');
+      bump(a.browsers, ctx.browser ?? 'unknown');
+      bump(a.views, ctx.view ?? 'unknown');
+    }
+    const later = (n: number) => all.get(day(Date.parse(d) + n * DAY))?.players;
+    const back = (n: number) => {
+      const s = later(n);
+      return s ? [...ids.players.keys()].filter((p) => s.has(p)).length : 0;
+    };
+    if (ids.players.size) a.cohorts[d] = { size: ids.players.size, d1: back(1), d7: back(7) };
+  }
+  for (const mo of months) {
+    const players = new Set<string>();
+    const devices = new Set<string>();
+    for (const [d, ids] of all)
+      if (d.startsWith(mo)) {
+        for (const p of ids.players.keys()) players.add(p);
+        for (const v of ids.devices.keys()) devices.add(v);
+      }
+    a.monthly[mo] = { players: players.size, devices: devices.size };
+  }
+  return a;
+}
+
+/** Folded activity plus newer activity: days and cohorts are taken as they are, months keep the larger count. */
+function mergeActivity(a: Activity, b: Activity): Activity {
+  Object.assign(a.daily, b.daily);
+  Object.assign(a.cohorts, b.cohorts);
+  for (const [m, v] of Object.entries(b.monthly)) {
+    const o = a.monthly[m];
+    a.monthly[m] = o ? { players: Math.max(o.players, v.players), devices: Math.max(o.devices, v.devices) } : v;
+  }
+  for (const k of ['countries', 'regions', 'cities', 'deviceClasses', 'browsers', 'views'] as const) mergeAggregates(a[k], b[k]);
+  return a;
+}
+
 interface Folded {
   version: 1;
   /** day files up to and including this day have been folded in */
   through: string | null;
   agg: Aggregates;
+  activity?: Activity;
 }
 
 /**
@@ -236,14 +421,40 @@ interface Folded {
  */
 export class AnalyticsStore {
   readonly dir: string;
+  /** the secret behind the pseudonymous player ids (see analyticsSecret) */
+  readonly secret: string;
+  /** where each connected guest's last connection came from (in memory only, country level) */
+  private readonly geo = new Map<string, Geo>();
   constructor(
     dataDir: string,
     readonly retentionDays = 30,
     private readonly now: () => number = Date.now,
     private readonly matchesDir: string | null = join(dataDir, 'matches'),
+    secret?: string,
   ) {
     this.dir = join(dataDir, 'analytics');
     mkdirSync(this.dir, { recursive: true });
+    this.secret = secret ?? analyticsSecret(dataDir);
+  }
+
+  /** Remember a guest's coarse location for the summary of its next finished match. */
+  noteGuest(guestId: string, geo: Geo) {
+    this.geo.delete(guestId);
+    this.geo.set(guestId, geo);
+    if (this.geo.size > 10_000) this.geo.delete(this.geo.keys().next().value!);
+  }
+
+  /** The pseudonymous player entries for a match's human seats. */
+  players(rec: StoredMatch): SummaryPlayer[] {
+    const out: SummaryPlayer[] = [];
+    for (const s of rec.seats)
+      if (s.kind === 'human') {
+        const g = this.geo.get(s.guestId) ?? {};
+        const p: SummaryPlayer = { id: pseudonymId(this.secret, s.guestId) };
+        for (const k of ['country', 'region', 'city'] as const) if (g[k]) p[k] = g[k];
+        out.push(p);
+      }
+    return out;
   }
 
   private cutoff() {
@@ -262,7 +473,7 @@ export class AnalyticsStore {
   /** Summarize a finished match into today's file. Returns false when it doesn't replay. */
   recordMatch(rec: StoredMatch): boolean {
     try {
-      this.append('matches', [summarizeMatch(rec)]);
+      this.append('matches', [{ ...summarizeMatch(rec), players: this.players(rec) }]);
       return true;
     } catch {
       return false;
@@ -294,12 +505,12 @@ export class AnalyticsStore {
     if (existsSync(f)) {
       try {
         const v = JSON.parse(readFileSync(f, 'utf8')) as Folded;
-        if (v?.version === 1 && v.agg) return v;
+        if (v?.version === 1 && v.agg) return { ...v, activity: v.activity ?? emptyActivity() };
       } catch {
         // rebuilt below
       }
     }
-    return { version: 1, through: null, agg: emptyAggregates() };
+    return { version: 1, through: null, agg: emptyAggregates(), activity: emptyActivity() };
   }
 
   private add(agg: Aggregates, kind: 'matches' | 'events', file: string, seen?: Set<string>) {
@@ -312,6 +523,28 @@ export class AnalyticsStore {
     else for (const e of this.readLines<UxEvent>(file)) addUx(agg, e);
   }
 
+  /** Who was active on each raw day still kept. */
+  private ids(files = this.files()): Map<string, DayIds> {
+    const all = new Map<string, DayIds>();
+    const of = (d: string) => {
+      let x = all.get(d);
+      if (!x) all.set(d, (x = { players: new Map(), devices: new Map() }));
+      return x;
+    };
+    for (const f of files) {
+      const ids = of(f.day);
+      if (f.kind === 'matches') {
+        for (const s of this.readLines<MatchSummary>(f.file))
+          for (const p of s.players ?? []) if (!ids.players.get(p.id)?.country) ids.players.set(p.id, { country: p.country, region: p.region, city: p.city });
+      } else
+        for (const e of this.readLines<UxEvent>(f.file)) {
+          if (e.player && !ids.players.get(e.player)?.country) ids.players.set(e.player, { country: e.country, region: e.region, city: e.city });
+          if (e.device) ids.devices.set(e.device, { ...ids.devices.get(e.device), ...e.ctx });
+        }
+    }
+    return all;
+  }
+
   /** Fold day files older than the retention period into aggregates.json and delete them. Returns how many. */
   purge(): number {
     const cutoff = this.cutoff();
@@ -319,6 +552,8 @@ export class AnalyticsStore {
     if (!old.length) return 0;
     const state = this.folded();
     for (const f of old) this.add(state.agg, f.kind, f.file);
+    // unique and returning players need the ids: counted now, from every raw day still here, before they go
+    state.activity = mergeActivity(state.activity ?? emptyActivity(), computeActivity([...new Set(old.map((f) => f.day))], this.ids()));
     state.through = old.map((f) => f.day).reduce((a, b) => (a > b ? a : b), state.through ?? '');
     const file = join(this.dir, 'aggregates.json');
     writeFileSync(`${file}.tmp`, JSON.stringify(state));
@@ -328,12 +563,14 @@ export class AnalyticsStore {
   }
 
   /** Everything: folded aggregates, the raw day files, and finished stored matches not summarized yet. */
-  report(): { generatedAt: string; retentionDays: number; foldedThrough: string | null; agg: Aggregates; unreadable: number } {
+  report(): { generatedAt: string; retentionDays: number; foldedThrough: string | null; agg: Aggregates; activity: Activity; unreadable: number } {
     const state = this.folded();
     const agg = state.agg;
     const cutoff = this.cutoff();
     const seen = new Set<string>();
-    for (const f of this.files().filter((x) => x.day >= cutoff)) this.add(agg, f.kind, f.file, seen);
+    const recent = this.files().filter((x) => x.day >= cutoff);
+    for (const f of recent) this.add(agg, f.kind, f.file, seen);
+    const activity = mergeActivity(state.activity ?? emptyActivity(), computeActivity([...new Set(recent.map((f) => f.day))], this.ids(recent)));
     let unreadable = 0;
     if (this.matchesDir && existsSync(this.matchesDir))
       for (const f of readdirSync(this.matchesDir)) {
@@ -347,7 +584,7 @@ export class AnalyticsStore {
           unreadable++;
         }
       }
-    return { generatedAt: new Date(this.now()).toISOString(), retentionDays: this.retentionDays, foldedThrough: state.through, agg, unreadable };
+    return { generatedAt: new Date(this.now()).toISOString(), retentionDays: this.retentionDays, foldedThrough: state.through, agg, activity, unreadable };
   }
 }
 
@@ -364,6 +601,25 @@ export function formatReport(r: ReturnType<AnalyticsStore['report']>): string {
       .slice(0, n);
   lines.push(`Wiz-War analytics, ${r.generatedAt} (raw data kept ${r.retentionDays} days; folded through ${r.foldedThrough ?? 'never'})`);
   lines.push(`Finished matches: ${a.matches}${r.unreadable ? ` (${r.unreadable} stored match(es) could not be replayed)` : ''}`);
+  const act = r.activity;
+  h('Active players and devices per day (distinct pseudonymous ids)');
+  for (const [d, v] of Object.entries(act.daily).sort().slice(-31)) lines.push(`${d}: players ${v.players}, devices ${v.devices}`);
+  h('Active players and devices per month');
+  for (const [m, v] of Object.entries(act.monthly).sort()) lines.push(`${m}: players ${v.players}, devices ${v.devices}`);
+  h('Returning players (active on the day; back the next day, back 7 days later)');
+  for (const [d, v] of Object.entries(act.cohorts).sort().slice(-31)) lines.push(`${d}: ${v.size}; day 1 ${v.d1} (${pct(v.d1, v.size)}); day 7 ${v.d7} (${pct(v.d7, v.size)})`);
+  h('Players per country (player-days)');
+  for (const [k, v] of top(act.countries, (v) => v, 50)) lines.push(`${k}: ${v}`);
+  h('Players per region and city (player-days)');
+  for (const [k, v] of top(act.regions, (v) => v, 50)) lines.push(`${k}: ${v}`);
+  for (const [k, v] of top(act.cities, (v) => v, 50)) lines.push(`${k}: ${v}`);
+  h('Devices (device-days): class, browser, view');
+  for (const o of [act.deviceClasses, act.browsers, act.views])
+    lines.push(
+      top(o, (v) => v)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(', ') || '-',
+    );
   h('Outcomes');
   for (const [k, v] of top(a.outcomes, (v) => v)) lines.push(`${k}: ${v}`);
   h('Game length');

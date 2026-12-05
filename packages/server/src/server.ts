@@ -6,7 +6,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
-import { uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
+import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
 import { timingSafeEqual } from 'node:crypto';
 import { english, m, RuleError, type Msg } from '@wizwar/engine';
 
@@ -308,7 +308,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       }
       if (analytics)
         try {
-          analytics.ingest(uxEventsFromOtlp(clean));
+          // from the raw body (allowlisted there): the relay's scrub drops the guest and device ids the analytics
+          // pseudonymise; only the country (never the address or city) comes from the request
+          analytics.ingest(uxEventsFromOtlp(body, Date.now(), { secret: analytics.secret, geo: geoFromHeaders(req.headers) }));
         } catch (e) {
           log('WARN', 'Could not store client analytics events', { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });
         }
@@ -539,6 +541,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
               return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
             }
             const { guest: g, status } = manager.authenticate(token, cleanName(msg.name));
+            opts.analytics?.noteGuest(g.id, geoFromHeaders(req.headers));
             // never log the token itself
             if (status === 'unknown' || status === 'expired') securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `token_${status}`, [ATTR.guestId]: g.id }, 'INFO');
             else if (status === 'rotated') securityEvent('token_rotated', { [ATTR.guestId]: g.id }, 'INFO');

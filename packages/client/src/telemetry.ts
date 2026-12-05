@@ -106,12 +106,53 @@ export function analyticsEnabled(nav?: Nav, store: () => boolean = () => getSett
   }
 }
 
+/** The random per-device analytics id (wiz-war-qvk), made on first use; Reset guest and Clear local data remove it. */
+export const ANALYTICS_ID_KEY = 'wizwar.analytics.id';
+export function analyticsDeviceId(): string {
+  let id = localStorage.getItem(ANALYTICS_ID_KEY);
+  if (!id || !/^[a-f0-9]{32}$/.test(id)) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(ANALYTICS_ID_KEY, id);
+  }
+  return id;
+}
+
+let analyticsGuest: string | null = null;
+/** The signed-in guest, sent with UX events so the server can derive the pseudonymous player id (it keeps only an
+ * HMAC of it, see observability.md#pseudonymous-ids). */
+export const setAnalyticsGuest = (id: string | null) => void (analyticsGuest = id);
+
+/** Coarse device context for UX events: class (phone, tablet, desktop), browser family (no version), locale,
+ * quality setting and board view. Never the user agent, screen size or anything finer. */
+export function deviceContext(nav: { userAgent?: string; maxTouchPoints?: number } = navigator, short = Math.min(screen.width, screen.height)): Attrs {
+  const ua = nav.userAgent ?? '';
+  const touch = (nav.maxTouchPoints ?? 0) > 0 || /Mobi|Android|iPad|iPhone/.test(ua);
+  const cls = !touch ? 'desktop' : short < 600 || /iPhone|Mobi/.test(ua) ? 'phone' : 'tablet';
+  const browser = /Edg\//.test(ua) ? 'edge' : /OPR\/|Opera/.test(ua) ? 'opera' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\/|CriOS/.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'other';
+  const attrs: Attrs = { 'wizwar.device.class': cls, 'wizwar.browser': browser };
+  try {
+    attrs['wizwar.locale'] = (document.documentElement.lang || 'en').slice(0, 16);
+    attrs['wizwar.quality'] = String(getSetting('graphics.quality'));
+    attrs['wizwar.view'] = getSetting('graphics.board3d') && localStorage.getItem('wizwar.view') === '3d' ? '3d' : '2d';
+  } catch {
+    // no settings store: class and browser only
+  }
+  return attrs;
+}
+
 /** A UX analytics event (wiz-war-zkq; names and attributes in observability.md#ux-events): an OTel log record with
- * an event name, sent through the relay. Nothing happens when analytics is off. Never put names or ids in attrs. */
+ * an event name, sent through the relay with the device id, signed-in guest and coarse device context (wiz-war-qvk).
+ * Nothing happens when analytics is off. Never put names in attrs. */
 export function uxEvent(name: string, attrs: Attrs = {}) {
   if (!analyticsEnabled()) return;
   const t = now();
-  later((i) => i.event?.(name, attrs, t));
+  let all: Attrs = attrs;
+  try {
+    all = { ...attrs, ...deviceContext(), 'wizwar.analytics.id': analyticsDeviceId(), ...(analyticsGuest ? { 'wizwar.guest.id': analyticsGuest } : {}) };
+  } catch {
+    // no storage or screen (tests, locked-down browsers): the event alone
+  }
+  later((i) => i.event?.(name, all, t));
 }
 
 /** Report each settings change as a `wizwar.ux.setting` event: the key, and the value when it is a flag, number or
