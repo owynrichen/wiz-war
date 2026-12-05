@@ -14,11 +14,18 @@ import { talkSeconds } from './tutorialVoice';
  * (the tutor chosen in Settings, wiz-war-3e3.4.2.9.3). Otherwise no audio (never another language's): the
  * captions (the bubble) and the talk clip only.
  */
-export function useGuideVoice(key: string | null, shown: string, cue: number, guide: string = DEFAULT_GUIDE): { viseme: Viseme; talking: boolean; voiced: boolean; recorded: boolean } {
+export function useGuideVoice(
+  key: string | null,
+  shown: string,
+  cue: number,
+  guide: string = DEFAULT_GUIDE,
+): { viseme: Viseme; talking: boolean; voiced: boolean; recorded: boolean; started: boolean } {
   const [viseme, setViseme] = useState<Viseme>('rest');
   const [talking, setTalking] = useState(false);
   const [voiced, setVoiced] = useState(false);
   const [recorded, setRecorded] = useState(false);
+  /** the line's mouth clock is running (its lip sync loaded): for tests to wait on */
+  const [started, setStarted] = useState(false);
   const [voiceOn] = useSetting('audio.tutorialVoice');
   useEffect(() => {
     setVoiced(false);
@@ -37,7 +44,22 @@ export function useGuideVoice(key: string | null, shown: string, cue: number, gu
         if (!alive) return spoken?.stop();
         // sound off (muted, automation): the mouth still moves to the line, on the wall clock
         const t0 = performance.now();
-        const line = spoken ?? { time: () => (performance.now() - t0) / 1000, duration: entry.duration, stop: () => {} };
+        const wall = () => (performance.now() - t0) / 1000;
+        // a playing handle whose clock doesn't start (an audio context the browser holds suspended, automation)
+        // hands the mouth to the wall clock too, so the lips always follow the line
+        let stalled = false;
+        const heard = spoken && {
+          time: () => {
+            const tm = spoken.time();
+            if (!stalled && wall() > 0.4 && (tm === null || tm < 0.05)) stalled = true;
+            // not started yet (null) is the start of the line, not its end
+            return stalled ? wall() : (tm ?? 0);
+          },
+          duration: entry.duration,
+          stop: () => spoken.stop(),
+        };
+        const line = heard ?? { time: wall, duration: entry.duration, stop: () => {} };
+        setStarted(true);
         if (fallback) clearTimeout(fallback);
         fallback = null;
         stop = () => line.stop();
@@ -57,7 +79,8 @@ export function useGuideVoice(key: string | null, shown: string, cue: number, gu
       stop?.();
       setViseme('rest');
       setTalking(false);
+      setStarted(false);
     };
   }, [key, shown, cue, guide, voiceOn]);
-  return { viseme, talking, voiced, recorded };
+  return { viseme, talking, voiced, recorded, started };
 }

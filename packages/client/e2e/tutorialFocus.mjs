@@ -308,14 +308,14 @@ async function camera3d() {
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(x - i * 12, y + i * 3);
   await page.mouse.up();
-  // the orbit's own damping settles first
-  await page.waitForTimeout(2000);
+  // the orbit's own damping settles first (slow on software GL)
+  await page.waitForTimeout(4000 * SLOW);
   if (await page.evaluate(() => window.__wizwar3d.cam.tutorialFocus())) throw new Error('the focus kept the camera after the player dragged it');
   const a = await pose(page);
   await page.waitForTimeout(1500);
   const b = await pose(page);
   // (the orbit's damping may still creep a few centimetres; a glide back would move metres)
-  if (a.some((v, i) => Math.abs(v - b[i]) > 0.3)) throw new Error(`the camera moved after the player took it: ${a} -> ${b}`);
+  if (a.some((v, i) => Math.abs(v - b[i]) > 0.15)) throw new Error(`the camera moved after the player took it: ${a} -> ${b}`);
   await page.close();
 
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' });

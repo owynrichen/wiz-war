@@ -316,3 +316,13 @@ body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
   border-inline-start: 3px solid var(--ui-gold-light);
   font-weight: 600;
 }
+/* the guide over a lit square you must click: faded, and clicks pass through to the board */
+.guide[data-over] {
+  opacity: 0.4;
+}
+.guide[data-over] .guide-bubble {
+  pointer-events: none;
+}
+.guide[data-over] .guide-actions .ui-btn {
+  pointer-events: auto;
+}

@@ -42,7 +42,7 @@ export default function GuidePicker() {
           return (
             <div key={g} className="guide-option" data-guide={g} data-selected={guide === g ? '' : undefined} data-speaking={speaking ? '' : undefined}>
               <label className="guide-option-label">
-                <div className="guide-option-portrait" data-viseme={speaking ? voice.viseme : 'rest'}>
+                <div className="guide-option-portrait" data-viseme={speaking ? voice.viseme : 'rest'} data-line={speaking && voice.started ? 'playing' : undefined}>
                   <Suspense fallback={null}>
                     <GuideWizard model={g} clip={speaking && voice.talking ? 'talk' : 'idle'} viseme={speaking ? voice.viseme : 'rest'} cue={speaking ? playing.cue : 0} />
                   </Suspense>

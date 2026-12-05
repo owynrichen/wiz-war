@@ -523,6 +523,7 @@ export function GuideOverlay({
   const guideRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Placement>('home');
   const [folded, setFolded] = useState(false);
+  const [over, setOver] = useState(false);
   // the clicks the step asks for weigh more than what it talks about: the guide covers a lit square before a click
   const clicks = useMemo(() => boxes.filter((b) => !b.kind.startsWith('focus:')), [boxes]);
   // folded for this step's click: opened again when the click (or the step) changes
@@ -536,6 +537,10 @@ export function GuideOverlay({
     setPlace(guidePlacement(...args));
     // nowhere clear of what you must click (a lit square, the card's target): the bubble folds to its title and
     // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
+    // still over a lit click after folding (a long line, a small screen): fade and let the click through
+    const g = guideRef.current?.getBoundingClientRect();
+    const hit = !!g && !canNext && clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top);
+    setOver((o) => (o === hit ? o : hit));
     if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...clicks, ...obstacles], args[7])) setFolded(true);
   }, [boxes, clicks, obstacles, anchor, folded, canNext]);
   // where to point: the first highlight, on the viewer's left or right of the guide
@@ -611,6 +616,7 @@ export function GuideOverlay({
         style={anchor.style}
         data-place={place}
         data-folded={folded ? '' : undefined}
+        data-over={over ? '' : undefined}
         data-reduced-motion={reduced ? '' : undefined}
         data-step={step.id}
         data-guide={guide}
@@ -645,9 +651,7 @@ export function GuideOverlay({
           )}
           <div className="sr-only" role="status" aria-live="polite">
             {announce}
-          </div>
-          <div className="sr-only" role="status" aria-live="polite" data-sub-live="">
-            {subSay}
+            {subSay ? ` ${subSay}` : ''}
             {hint ? ` ${t(hint)}` : ''}
           </div>
           <div className="guide-actions">

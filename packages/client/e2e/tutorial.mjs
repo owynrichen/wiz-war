@@ -325,10 +325,12 @@ async function guides() {
   // hello from the Moon aunt: her voice's lip sync, and the mouth moves
   await page.locator('.guide-option[data-guide="guide-moon"] .guide-hello').click();
   const say = page.locator('.guide-option[data-guide="guide-moon"] .guide-option-say');
-  await say.waitFor({ timeout: 5000 });
+  await say.waitFor({ timeout: 15000 * SLOW });
   if (!lang && (await say.getAttribute('data-voiced')) === null) throw new Error('the Moon aunt has no hello in English');
   const shapes = new Set();
-  for (let i = 0; i < 30 && shapes.size < 3; i++) {
+  // wait for her line to start (its lip sync loaded, the mouth clock running), then watch the mouth
+  if (!lang) await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait[data-line="playing"]').waitFor({ timeout: 20000 });
+  for (let i = 0; i < 60 && shapes.size < 3; i++) {
     shapes.add(await page.locator('.guide-option[data-guide="guide-moon"] .guide-option-portrait').getAttribute('data-viseme'));
     await page.waitForTimeout(150);
   }
@@ -383,10 +385,10 @@ const check = async (what, fn) => {
     errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')}`);
   }
 };
-if (which !== 'advanced') await check('basic', basic);
-if (which !== 'basic') await check('advanced', advanced);
+if (which !== 'advanced' && which !== 'guides') await check('basic', basic);
+if (which !== 'basic' && which !== 'guides') await check('advanced', advanced);
 if (which === 'both') await check('skip and reduced motion', skipAndMotion);
-if (which === 'both') await check('choosing your guide', guides);
+if (which === 'both' || which === 'guides') await check('choosing your guide', guides);
 await browser.close();
 const slow = timings.filter((x) => x.ms > STEP_MS * 0.8);
 if (slow.length) errors.push(`steps near the deadline: ${JSON.stringify(slow)}`);

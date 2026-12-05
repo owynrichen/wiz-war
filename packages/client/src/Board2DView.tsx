@@ -265,7 +265,7 @@ export function Board2DView({
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   // drag to pan, two fingers to pinch; a drag drops the click that follows it
   const press = useRef<{ pointers: Map<number, { x: number; y: number }>; dragged: boolean; start: { x: number; y: number; type: string } | null; pinch: number | null }>({
