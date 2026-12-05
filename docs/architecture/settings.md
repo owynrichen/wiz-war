@@ -26,7 +26,7 @@ flowchart LR
   `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `graphics.shadows|effects|particles|tableProps|fpsCap|resolution|board3d`,
   `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `gameplay.guide`, `audio.<bus>` and `audio.<bus>Muted` for the buses
   master, music, sfx, voice and ambience, `audio.muteHidden|ambienceOn|tutorialVoice|captions`, `gameplay.confirmEnd|confirmCast|showMoves|hints|animSpeed|timerWarnings`,
-  `accessibility.reduceMotion|highContrast|textSize|teamColours|srVerbosity`, `controls.keys|tapTolerance|dragSpeed|leftDrag`, `language.locale`, `privacy.telemetry`,
+  `accessibility.reduceMotion|highContrast|textSize|teamColours|srVerbosity`, `controls.keys|tapTolerance|dragSpeed|leftDrag`, `language.locale`, `privacy.telemetry`, `privacy.analytics`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
 - **Saved form**: `localStorage['wizwar.settings'] = {"v": SETTINGS_VERSION, "values": {...}}`. Unknown keys and
@@ -86,6 +86,7 @@ flags keys shared by two actions. Gameplay also has the tutorial guide (the Star
 | `controls.tapTolerance`, `controls.dragSpeed`, `controls.leftDrag` | `pointerGesture.ts` `dragThreshold()` (2D and 3D click-versus-drag, card drags); `Camera3D.tsx` OrbitControls `rotateSpeed`/`panSpeed` and swapped `mouseButtons`/`touches` |
 | `language.locale` | `i18n.ts` (also saved to the guest profile with the `lang` message) |
 | `privacy.telemetry`, `privacy.telemetrySample` | `telemetry.ts`, `telemetryCore.ts` (see [observability.md](observability.md#opt-out-and-settings)) |
+| `privacy.analytics` | `telemetry.ts` `analyticsEnabled()`/`uxEvent()`: anonymous UX events, read on every event; also off with telemetry off, GPC or DNT (see [observability.md](observability.md#consent)). Added without a version bump. Every settings change is itself reported as a `wizwar.ux.setting` event (key, and the value when it is a flag, number or short word) while analytics is on |
 
 Privacy also has two actions (not settings), each behind an inline confirmation: **reset guest** (`net.ts`
 `forgetGuest()` removes `wizwar.token` and `wizwar.name`, then reloads as a new guest) and **clear local data**

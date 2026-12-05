@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -71,6 +71,9 @@ classDiagram
   match files (logs a WARN and keeps them for inspection). It clears a guest's `matchId` when that match is gone, and
   drops guests not seen within the retention period unless they're in a live match.
 - `MemoryStore` keeps everything in memory, for tests.
+- Gameplay analytics keep their own files in `<dir>/analytics/` (per-day match summaries and UX events, then
+  `aggregates.json`) with their own retention, `ANALYTICS_RETENTION_DAYS`; when a match ends it is summarized there
+  by replaying its actions ([observability.md](observability.md#gameplay-analytics)).
 
 ## Saving
 

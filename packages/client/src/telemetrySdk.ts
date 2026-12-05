@@ -13,6 +13,7 @@ import { BatchSpanProcessor, ParentBasedSampler, StackContextManager, TraceIdRat
 import { onCLS, onINP, onLCP } from 'web-vitals';
 import { postJson } from './errorReporting';
 import {
+  cappedEvents,
   cappedLog,
   ConnectionTelemetry,
   Interactions,
@@ -179,6 +180,9 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
           context: sp ? trace.setSpan(ROOT_CONTEXT, (sp as ImplSpan & { otel: OtelSpan }).otel) : ROOT_CONTEXT,
         }),
       cfg,
+    ),
+    event: cappedEvents((name: string, attrs: Attrs, time: number) =>
+      logger.emit({ severityNumber: SeverityNumber.INFO, severityText: 'INFO', body: name, eventName: name, attributes: attrs, timestamp: epoch(time), context: ROOT_CONTEXT }),
     ),
     flush: async () => {
       await Promise.all([tracerProvider.forceFlush(), meterProvider.forceFlush(), loggerProvider.forceFlush()]).catch(() => {});

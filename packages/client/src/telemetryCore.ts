@@ -64,6 +64,8 @@ export interface TelemetryImpl {
   span(name: string, attrs: Attrs, start: number, kind: 'client' | 'internal'): ImplSpan;
   record(kind: 'histogram' | 'counter', name: string, value: number, attrs: Attrs): void;
   log: LogFn;
+  /** a UX analytics event (an INFO log record with an event name), capped separately from warn logs */
+  event?(name: string, attrs: Attrs, time: number): void;
   /** put the trace context of a new interaction span into an outgoing message */
   send<M extends { t: string }>(msg: M): M;
   /** the WebSocket's life: connect, open (returns the auth message's trace context), close, message */
@@ -171,6 +173,26 @@ export function cappedLog(emit: LogFn, cfg: TelemetryConfig): LogFn {
     for (const [k, v] of Object.entries(attrs)) clean[k] = typeof v === 'string' ? scrub(v).slice(0, 300) : v;
     if (n === MAX_REPEATS) clean['wizwar.log.suppressed'] = true;
     emit(severity, event, text, clean, span, time);
+  };
+}
+
+export const MAX_UX_EVENTS = 300;
+export const MAX_UX_REPEATS = 30;
+
+/** UX analytics events: at most MAX_UX_EVENTS a page and MAX_UX_REPEATS of one event with the same attributes;
+ * string attributes scrubbed and kept short. */
+export function cappedEvents(emit: (name: string, attrs: Attrs, time: number) => void) {
+  const counts = new Map<string, number>();
+  let sent = 0;
+  return (name: string, attrs: Attrs, time: number) => {
+    const clean: Attrs = {};
+    for (const [k, v] of Object.entries(attrs)) clean[k] = typeof v === 'string' ? scrub(v).slice(0, 64) : v;
+    const key = `${name}:${JSON.stringify(clean)}`;
+    const n = (counts.get(key) ?? 0) + 1;
+    counts.set(key, n);
+    if (n > MAX_UX_REPEATS || sent >= MAX_UX_EVENTS) return;
+    sent++;
+    emit(name, clean, time);
   };
 }
 

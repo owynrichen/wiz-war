@@ -6,6 +6,8 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
+import { uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
+import { timingSafeEqual } from 'node:crypto';
 import { english, m, RuleError, type Msg } from '@wizwar/engine';
 
 /** An error reply: English `message` plus `msg` for the player's language. */
@@ -112,7 +114,7 @@ const isUserError = (e: unknown) => e instanceof RuleError || e instanceof Valid
 
 /** Low-cardinality http.route for a path. */
 function routeOf(path: string) {
-  if (['/api/health', '/api/version', '/api/matches', '/api/client-errors', '/metrics'].includes(path)) return path;
+  if (['/api/health', '/api/version', '/api/matches', '/api/client-errors', '/api/analytics', '/metrics'].includes(path)) return path;
   if (/^\/api\/matches\/[^/]+\/replay$/.test(path)) return '/api/matches/:id/replay';
   if (path.startsWith('/api/telemetry/')) return '/api/telemetry/v1/:signal';
   if (path.startsWith('/assets/')) return '/assets/*';
@@ -135,6 +137,10 @@ export interface ServerOptions {
   prometheus?: PrometheusReader;
   /** env for the client telemetry relay target (default process.env) */
   env?: Record<string, string | undefined>;
+  /** gameplay analytics store (wiz-war-zkq): finished matches and client UX events; off when absent */
+  analytics?: AnalyticsStore;
+  /** bearer token for GET /api/analytics (default ANALYTICS_TOKEN); the endpoint is 404 without one */
+  analyticsToken?: string;
   /** forwarder for relayed client telemetry (tests); default fetch */
   forward?: (url: string, body: string, headers: Record<string, string>) => Promise<unknown>;
 }
@@ -207,6 +213,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     send,
     aiDelay: Number(process.env.AI_DELAY ?? 600),
     store: opts.store,
+    analytics: opts.analytics,
     version,
     clientVersion,
     aiMatchesPerGuest: limits.aiMatchesPerGuest,
@@ -280,7 +287,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       return json(res, 415, { error: 'OTLP/JSON only' });
     }
     const target = relayTarget(signal, env);
-    if (optedOut(req.headers) || !target) {
+    // client UX events (log records) are also kept for gameplay analytics, with or without a collector
+    const analytics = signal === 'logs' ? opts.analytics : undefined;
+    if (optedOut(req.headers) || (!target && !analytics)) {
       // accepted and dropped: the client needn't retry
       req.resume();
       metrics().clientTelemetry.add(1, { 'wizwar.telemetry.signal': signal, 'wizwar.telemetry.outcome': target ? 'opted_out' : 'dropped' });
@@ -297,6 +306,13 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_telemetry_malformed' });
         return json(res, 400, { error: 'Bad OTLP/JSON' });
       }
+      if (analytics)
+        try {
+          analytics.ingest(uxEventsFromOtlp(clean));
+        } catch (e) {
+          log('WARN', 'Could not store client analytics events', { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });
+        }
+      if (!target) return json(res, 200, {});
       metrics().clientTelemetry.add(1, { 'wizwar.telemetry.signal': signal, 'wizwar.telemetry.outcome': 'forwarded' });
       // the browser's spans must not be sent with the server's trace context: forward outside any span
       context.with(trace.deleteSpan(context.active()), () =>
@@ -348,6 +364,13 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         () => json(res, 500, { error: 'metrics unavailable' }),
       );
       return;
+    }
+    if (path === '/api/analytics') {
+      const token = opts.analyticsToken ?? process.env.ANALYTICS_TOKEN;
+      const given = Buffer.from(String(req.headers.authorization ?? ''));
+      const want = Buffer.from(`Bearer ${token}`);
+      if (!token || !opts.analytics || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 404, { error: 'not found' });
+      return json(res, 200, opts.analytics.report());
     }
     const sig = path.match(/^\/api\/telemetry\/v1\/(traces|metrics|logs)$/);
     if (sig && SIGNALS.includes(sig[1] as Signal)) return clientTelemetry(req, res, sig[1] as Signal);

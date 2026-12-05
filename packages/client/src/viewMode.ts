@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSetting } from './settings';
+import { uxEvent } from './telemetry';
 
 export type ViewMode = '2d' | '3d';
 const KEY = 'wizwar.view';
@@ -33,6 +34,7 @@ export function useViewMode() {
   const setMode = useCallback((m: ViewMode) => {
     localStorage.setItem(KEY, m);
     setModeState(m);
+    uxEvent('wizwar.ux.view', { 'wizwar.view.mode': m });
   }, []);
   useEffect(() => {
     if (!canUse3D && mode === '3d') setModeState('2d');

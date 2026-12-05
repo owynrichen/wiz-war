@@ -148,6 +148,8 @@ export const SETTINGS = {
   /** null: English until chosen (or the profile's language) */
   'language.locale': def<string | null>({ tab: 'language', default: null, check: tagOrNull, param: 'lang' }),
   'privacy.telemetry': def({ tab: 'privacy', default: true, check: bool }),
+  /** anonymous gameplay and UX events (wiz-war-zkq); also off with telemetry off, GPC or DNT */
+  'privacy.analytics': def({ tab: 'privacy', default: true, check: bool }),
   /** trace sampling ratio for this browser; null uses the build's */
   'privacy.telemetrySample': def<number | null>({ tab: 'privacy', default: null, check: unitOrNull }),
 };

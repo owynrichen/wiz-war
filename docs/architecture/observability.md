@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 ## What exists today
 
@@ -18,7 +18,7 @@ Last reviewed: 2026-12-02
 | Match records (config, seed, every action) and replays | `DATA_DIR/matches/*.json`, `/api/matches/:id/replay` |
 | Performance and soak scripts (manual or CI): 3D camera smoothness, 3D perf, top-down timing, latency, soak | `packages/client/e2e/*.mjs`, `tools/latency.ts`, `tools/soak.ts`, `tools/ci-timings.mjs` |
 
-Gameplay analytics (wiz-war-zkq) are not started.
+| Gameplay analytics: match aggregates from stored records, client UX events, retention, `npm run analytics:report`, `GET /api/analytics` | `server/src/analytics.ts`, `client/src/telemetry.ts` (`uxEvent`) — see [Gameplay analytics](#gameplay-analytics) |
 
 ## Logs (OpenTelemetry)
 
@@ -315,11 +315,82 @@ never fetched and nothing is sent).
 
 None of these ports are published to the internet; Caddy only proxies the game server.
 
-### Analytics later
+## Gameplay analytics
 
-- **Analytics** (`wiz-war-zkq`): stays an offline job over stored match records. If live gameplay events are wanted,
-  emit them as OTel events (`eventName: wizwar.game.*`, aggregates-friendly attributes, no guest ids) through the same
-  logger, and route them to a separate pipeline in the collector.
+wiz-war-zkq. Aggregates only: no guest ids, names, tokens or addresses are stored, and nothing is shown to players.
+
+```mermaid
+flowchart LR
+  mm[MatchManager<br/>match ended] -- StoredMatch --> sum[summarizeMatch<br/>replay through the engine]
+  sum --> mfile[(analytics/matches-DAY.jsonl)]
+  browser[Browser uxEvent<br/>opt-in, not GPC/DNT] -- OTLP/JSON logs --> relay[telemetry relay<br/>scrub, opt-out headers]
+  relay -- allowlisted wizwar.ux.* --> efile[(analytics/events-DAY.jsonl)]
+  relay -- collector set --> col[OTel Collector]
+  mfile & efile -- older than ANALYTICS_RETENTION_DAYS: fold, delete --> agg[(analytics/aggregates.json)]
+  agg & mfile & efile & matches[(matches/*.json finished, inside the window)] --> report[npm run analytics:report<br/>GET /api/analytics + token]
+```
+
+### Match aggregates
+
+When a match ends, `MatchManager` hands its record (config, seed, actions) to `AnalyticsStore.recordMatch`, which
+replays it through the engine (`summarizeMatch` in `server/src/analytics.ts`) and appends one summary line to
+`DATA_DIR/analytics/matches-<day>.jsonl`. Finished matches already in `DATA_DIR/matches/` that were never summarized
+(older servers) are summarized by the report itself, once, when they fall inside the retention window. Counted:
+
+| Aggregate | How |
+|---|---|
+| `outcomes` | `victory`, `concede` (the last action was a concede, including forfeits) or `none` |
+| `turns`, `minutes` | final turn number; start (or creation) to end, with totals and histograms |
+| `cards[defId]` | `plays` (cast or item use actions), `players` (player-matches it was played in), `wins` (of those) |
+| `schools[school]` | the same per school: a player counts once per school they played a card of |
+| `seats[human \| ai:<style>]` | seats and wins: win rate per AI style and for humans |
+| `deaths[cause]` | `concede`, a death message (`deadlyTreasures`), `cast:<defId>`, `item:<defId>`, `punch`, else the last damage message in that action (`wallOfFire`, `tacks`, ...) |
+| `treasureCaptures` | treasures newly lying in a home base other than their owner's after an action |
+| `counters[defId]`, `boosts` | `counter` and `boost` log events |
+
+### UX events
+
+Client UX events are OpenTelemetry log records with an event name (INFO, body = the name), sent through the
+[relay](#client-telemetry-relay) with `uxEvent(name, attrs)` from `client/src/telemetry.ts`. Capped at 300 a page
+and 30 of one event with the same attributes (`cappedEvents` in `telemetryCore.ts`); strings are scrubbed and cut to
+64 characters. The relay keeps only these events and attributes (`UX_EVENTS`; string values must match
+`^[\w.:-]{0,64}$`), with or without a collector, and forwards the batch as usual when one is set:
+
+| Event | Attributes | When |
+|---|---|---|
+| `wizwar.ux.screen` | `wizwar.screen` (`menu`, `game`, `waiting`, `library`, `rules`, `tutorial`, `replay`) | a screen is shown (`App.tsx`); the Rules over a match count as `rules` |
+| `wizwar.ux.tutorial` | `wizwar.tutorial.id`, `wizwar.tutorial.step` (step id), `wizwar.tutorial.outcome` (`reached`, `completed`, `skipped`, `left`) | `TutorialGame.tsx`: each step reached, the run finished, a step skipped, the tutorial left before the end |
+| `wizwar.ux.camera` | `wizwar.camera.mode` (preset or `player`) | 3D camera view changed (`Camera3D.tsx`) |
+| `wizwar.ux.view` | `wizwar.view.mode` (`2d`, `3d`) | board view toggled (`viewMode.ts`) |
+| `wizwar.ux.setting` | `wizwar.setting.key`, `wizwar.setting.value` (only flags, numbers and short words) | any setting changed (`watchSettings`, `main.tsx`) |
+
+Events are stored as `{t, name, attrs}` lines in `DATA_DIR/analytics/events-<day>.jsonl` and counted per name and
+attribute set (`ux[name]["k=v|..."]`); the tutorial funnel is `ux["wizwar.ux.tutorial"]`.
+
+### Consent
+
+`uxEvent` sends only when telemetry is on and **Settings → Privacy → Share anonymous gameplay statistics**
+(`privacy.analytics`, default on) is on, and never with Global Privacy Control or Do Not Track (`analyticsEnabled`).
+It is checked on every event, so turning it off stops events at once. The relay drops whole batches with `Sec-GPC`,
+`DNT` or `X-Wizwar-Telemetry: off`. Match aggregates use records the server already keeps for replays and restores
+and hold no per-player data; `ANALYTICS=0` turns the whole feature off (as does `PERSIST=0`).
+
+### Retention
+
+| Variable | Effect |
+|---|---|
+| `ANALYTICS=0` | No analytics store: no summaries, no UX events kept |
+| `ANALYTICS_RETENTION_DAYS` (default 30) | Day files older than this are folded into `aggregates.json` and deleted (at start and every 6 hours, `AnalyticsStore.purge`); the aggregates are kept |
+| `ANALYTICS_TOKEN` | Serves `GET /api/analytics` (the report as JSON) to `Authorization: Bearer <token>`; 404 for everyone without it |
+
+`npm run analytics:report` (`tools/analytics-report.ts`; `-- --json`, `-- --data <dir>`, else `DATA_DIR` or
+`<repo>/var`) prints the aggregates: outcomes, length, win rate per seat type and AI style, per school and per card,
+causes of death, treasure captures, counters and boosts, the tutorial funnel and the other UX counts. It reads the
+files directly and is for operators only; there is no player-facing UI.
+
+Tests: `packages/server/test/analytics.test.ts` (aggregates against a plain replay of a played match, concede,
+merging, the event allowlist, retention folding without double counting, backfill, the relay storing events and
+dropping them on opt-out, the token-guarded endpoint) and the consent tests in `packages/client/test/telemetry.test.ts`.
 
 ## Proposal
 
@@ -330,7 +401,7 @@ flowchart LR
   server -- OTLP traces --> collector --> tempo[Tempo] --> graf
   client[Browser] -- POST /api/client-errors<br/>rate limited --> server
   client -- OTLP/JSON via /api/telemetry relay --> server
-  store[(match records)] -- offline job --> stats[gameplay stats<br/>aggregates only]
+  store[(match records)] -- summarized at match end --> stats[gameplay stats<br/>aggregates only]
 ```
 
 1. **Structured logs** (`wiz-war-5uj`, done — see [Logs](#logs-opentelemetry); match and connection lifecycle events done in wiz-war-4wk, see [Match and connection events](#match-and-connection-events)): one JSON line per event with `level`, `event`, `matchId`, `guestId`
@@ -342,8 +413,8 @@ flowchart LR
 3. **Client error reporting** (`wiz-war-lmu`, done; WebGL context loss and frame-rate samples are now browser
    telemetry metrics, see [Browser telemetry](#browser-telemetry)): `window.onerror` / unhandled rejections, with
    version and path; no names or tokens.
-4. **Gameplay analytics** (`wiz-war-zkq`): computed offline from finished match records (already stored), so no
-   new tracking: card usage, win rate per school and AI style, game length, concessions. Aggregates only, kept
-   within `RETENTION_DAYS`; any client-side telemetry is opt-in with a clear setting.
+4. **Gameplay analytics** (`wiz-war-zkq`, done — see [Gameplay analytics](#gameplay-analytics)): match aggregates
+   from finished match records, client UX events with consent, raw data folded and deleted after
+   `ANALYTICS_RETENTION_DAYS`.
 5. **Dashboards and alerts** on the VM: health check failing, error rate, event-loop lag, AI decision time p95,
    disk usage of `/data`.

@@ -36,6 +36,7 @@ import { ANIM_SPEED, getSetting, useSetting } from './settings';
 import { boundKey, keyAction, keyPair, type KeyAction } from './keymap';
 import { keyMoment, type KeyMoment } from './keyMoments';
 import { setListener, setTimeScale } from './audio';
+import { uxEvent } from './telemetry';
 import { listenerSync } from './audio/spatial';
 
 export type CameraPreset = 'top' | 'angle' | 'follow' | 'first';
@@ -229,6 +230,7 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
   };
   const setMode = (m: CameraMode) => {
     if (m.kind === 'preset') localStorage.setItem(CAMERA_KEY, m.preset);
+    uxEvent('wizwar.ux.camera', { 'wizwar.camera.mode': m.kind === 'preset' ? m.preset : 'player' });
     sessionStorage.removeItem(POSE_KEY);
     setModeState(m);
     setReplay(null);

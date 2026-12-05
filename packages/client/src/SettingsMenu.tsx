@@ -184,6 +184,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
       return (
         <>
           <Check k="privacy.telemetry" label={t('settings.privacy.telemetry')} note={note('settings.privacy.telemetryNote')} />
+          <Check k="privacy.analytics" label={t('settings.privacy.analytics')} note={note('settings.privacy.analyticsNote')} />
           <ConfirmAction label={t('settings.privacy.resetGuest')} body={t('settings.privacy.resetGuestConfirm')} onConfirm={() => (forgetGuest(), location.reload())} />
           <ConfirmAction label={t('settings.privacy.clearData')} body={t('settings.privacy.clearDataConfirm')} onConfirm={() => (clearLocalData(), location.reload())} />
         </>

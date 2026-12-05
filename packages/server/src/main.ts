@@ -4,6 +4,7 @@ import { FileStore } from './store.js';
 import { getVersion } from '../../../scripts/version.mjs';
 import { initTelemetry, log } from './telemetry.js';
 import { PrometheusReader } from './metrics.js';
+import { AnalyticsStore } from './analytics.js';
 
 // PROMETHEUS_METRICS=1 serves GET /metrics (Prometheus text format) beside any OTLP metrics export.
 const prometheus = process.env.PROMETHEUS_METRICS === '1' ? new PrometheusReader() : undefined;
@@ -11,6 +12,13 @@ const telemetry = initTelemetry({ version: getVersion(), metricReaders: promethe
 
 const dataDir = process.env.DATA_DIR ?? join(REPO_ROOT, 'var');
 const store = process.env.PERSIST === '0' ? undefined : new FileStore(dataDir, Number(process.env.RETENTION_DAYS ?? 30));
+// Gameplay analytics (wiz-war-zkq): ANALYTICS=0 turns it off; raw data is folded into aggregates and deleted after
+// ANALYTICS_RETENTION_DAYS (default 30), checked at start and every 6 hours.
+const analytics = store && process.env.ANALYTICS !== '0' ? new AnalyticsStore(dataDir, Number(process.env.ANALYTICS_RETENTION_DAYS ?? 30)) : undefined;
+if (analytics) {
+  analytics.purge();
+  setInterval(() => analytics.purge(), 6 * 3_600_000).unref();
+}
 // Test servers open many browser sessions from one address at once (CI, npm run e2e:all); production keeps
 // the defaults. NEW_GUESTS_PER_MINUTE, CONNECTIONS_PER_IP, MATCH_CREATES_PER_MINUTE, AI_MATCHES_PER_GUEST and
 // AI_MATCHES_PER_IP override the abuse limits.
@@ -21,7 +29,7 @@ const limits = {
   ...(process.env.AI_MATCHES_PER_GUEST ? { aiMatchesPerGuest: Number(process.env.AI_MATCHES_PER_GUEST) } : {}),
   ...(process.env.AI_MATCHES_PER_IP ? { aiMatchesPerIp: Number(process.env.AI_MATCHES_PER_IP) } : {}),
 };
-const { port, manager, version } = await startServer(undefined, { store, limits, prometheus });
+const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics });
 const restored = [...manager.matches.values()].filter((m) => m.status === 'playing').length;
 log('INFO', `Wiz-War server ${version} listening on http://localhost:${port}${store ? ` (data: ${dataDir}, ${restored} match(es) restored)` : ' (no persistence)'}`, {
   'server.port': port,

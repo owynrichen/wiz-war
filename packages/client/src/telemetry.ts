@@ -3,7 +3,7 @@
 // OpenTelemetry SDK (telemetrySdk.ts, with telemetryCore.ts) is imported after the first paint and only when
 // telemetry is on; until then calls are queued (bounded) and replayed with their original times. Nothing is loaded
 // or sent when the player opted out (Global Privacy Control, Do Not Track, or TELEMETRY_KEY = 'off').
-import { getSetting } from './settings';
+import { getSetting, SETTINGS, settings, type SettingKey } from './settings';
 import type { Attrs, ImplSpan, TelemetryImpl, WsData, WsEvent } from './telemetryCore';
 
 export type { Attrs };
@@ -94,6 +94,43 @@ function log(severity: 'WARN' | 'DEBUG', event: string, body: string, attrs: Att
 export const warn = (event: string, body: string, attrs?: Attrs) => log('WARN', event, body, attrs);
 /** Debug level: the console only, unless ?debug turns on export. */
 export const debug = (event: string, body: string, attrs?: Attrs) => log('DEBUG', event, body, attrs);
+
+/** Whether gameplay/UX analytics may be sent: telemetry on (not GPC, DNT or opted out) and Privacy → analytics on.
+ * Read on every event, so turning it off stops events at once. */
+export function analyticsEnabled(nav?: Nav, store: () => boolean = () => getSetting('privacy.analytics') && getSetting('privacy.telemetry')): boolean {
+  if (!telemetryEnabled() || optedOut(nav, () => null)) return false;
+  try {
+    return store();
+  } catch {
+    return false;
+  }
+}
+
+/** A UX analytics event (wiz-war-zkq; names and attributes in observability.md#ux-events): an OTel log record with
+ * an event name, sent through the relay. Nothing happens when analytics is off. Never put names or ids in attrs. */
+export function uxEvent(name: string, attrs: Attrs = {}) {
+  if (!analyticsEnabled()) return;
+  const t = now();
+  later((i) => i.event?.(name, attrs, t));
+}
+
+/** Report each settings change as a `wizwar.ux.setting` event: the key, and the value when it is a flag, number or
+ * short word (never free text or objects). */
+export function watchSettings() {
+  const keys = Object.keys(SETTINGS) as SettingKey[];
+  const snap = () => Object.fromEntries(keys.map((k) => [k, JSON.stringify(getSetting(k))]));
+  let last = snap();
+  return settings().subscribe(() => {
+    const next = snap();
+    for (const k of keys) {
+      if (next[k] === last[k]) continue;
+      const v = getSetting(k);
+      const value = typeof v === 'boolean' || typeof v === 'number' || (typeof v === 'string' && /^[\w.-]{1,24}$/.test(v)) ? v : null;
+      uxEvent('wizwar.ux.setting', { 'wizwar.setting.key': k, ...(value !== null ? { 'wizwar.setting.value': value } : {}) });
+    }
+    last = next;
+  });
+}
 
 /** Outgoing WebSocket message: starts its interaction span and adds traceparent/tracestate (once loaded). */
 export const traceSend = <M extends { t: string }>(msg: M): M => (impl ? impl.send(msg) : msg);

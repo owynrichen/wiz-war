@@ -24,7 +24,7 @@ import { Game } from './Game';
 import { guideClip, pointClip, type GuideClip } from './guide';
 import { registerMessages, cardName, msgText, t } from './i18n';
 import { useSetting } from './settings';
-import { warn } from './telemetry';
+import { uxEvent, warn } from './telemetry';
 import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
@@ -133,6 +133,16 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
       turn: { player: run.state.players[run.state.turn.active]?.id, phase: run.state.turn.phase },
     };
   }, [run, version]);
+  // tutorial funnel (wiz-war-zkq): each step reached, the run completed, or left part way
+  const stepId = run.step?.id ?? String(run.stepIndex);
+  const funnel = (outcome: string, step = stepId) => uxEvent('wizwar.ux.tutorial', { 'wizwar.tutorial.id': id, 'wizwar.tutorial.step': step, 'wizwar.tutorial.outcome': outcome });
+  const lastStep = useRef(stepId);
+  lastStep.current = stepId;
+  useEffect(() => funnel('reached'), [stepId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (run.status === 'done') funnel('completed');
+  }, [run.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => void (run.status !== 'done' && funnel('left', lastStep.current)), [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownHint = hint && hint.step === run.stepIndex && !run.missed && !run.fallen ? hint.key : null;
   return { run, version, act, bump, names, error, hint: shownHint, clearError: () => setError(null) };
 }
@@ -605,6 +615,7 @@ export default function TutorialGame({
         tr.bump();
       }}
       onSkip={() => {
+        uxEvent('wizwar.ux.tutorial', { 'wizwar.tutorial.id': id, 'wizwar.tutorial.step': run.step?.id ?? String(run.stepIndex), 'wizwar.tutorial.outcome': 'skipped' });
         run.skip();
         tr.bump();
       }}

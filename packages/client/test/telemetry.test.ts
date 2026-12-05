@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { attach, count, histogram, optedOut, resetTelemetry, span, traceSend, warn, wsEvent } from '../src/telemetry';
+import { analyticsEnabled, attach, count, histogram, optedOut, resetTelemetry, span, traceSend, uxEvent, warn, watchSettings, wsEvent } from '../src/telemetry';
+import { settings } from '../src/settings';
 import {
+  cappedEvents,
   cappedLog,
+  MAX_UX_EVENTS,
+  MAX_UX_REPEATS,
   scrub,
   ConnectionTelemetry,
   DEFAULT_SAMPLE_RATIO,
@@ -329,5 +333,74 @@ describe('the SDK exports OTLP/JSON to the relay', () => {
       expect(name).toMatch(/^wizwar\.client\./);
       expect(d.unit && d.description).toBeTruthy();
     }
+  });
+});
+
+describe('UX analytics events (wiz-war-zkq): consent gating', () => {
+  const g = globalThis as { window?: unknown };
+  const withEvents = () => {
+    const f = fakeImpl();
+    const events: [string, Attrs][] = [];
+    attach({ ...f.impl, event: (name, attrs) => void events.push([name, attrs]) });
+    return events;
+  };
+  beforeEach(() => {
+    g.window = {};
+    resetTelemetry();
+    settings().set('privacy.analytics', true);
+    settings().set('privacy.telemetry', true);
+  });
+  afterEach(() => {
+    delete g.window;
+    resetTelemetry();
+    settings().set('privacy.analytics', true);
+    settings().set('privacy.telemetry', true);
+  });
+
+  it('sends events (queued before the SDK loads) when analytics is on', () => {
+    uxEvent('wizwar.ux.screen', { 'wizwar.screen': 'library' });
+    const events = withEvents();
+    uxEvent('wizwar.ux.camera', { 'wizwar.camera.mode': 'top' });
+    expect(events.map((e) => e[0])).toEqual(['wizwar.ux.screen', 'wizwar.ux.camera']);
+  });
+
+  it('sends nothing when analytics or telemetry is off, or with GPC or DNT', () => {
+    const events = withEvents();
+    settings().set('privacy.analytics', false);
+    uxEvent('wizwar.ux.screen', { 'wizwar.screen': 'menu' });
+    settings().set('privacy.analytics', true);
+    settings().set('privacy.telemetry', false);
+    uxEvent('wizwar.ux.screen', { 'wizwar.screen': 'menu' });
+    expect(events).toHaveLength(0);
+    expect(analyticsEnabled({ globalPrivacyControl: true }, () => true)).toBe(false);
+    expect(analyticsEnabled({ doNotTrack: '1' }, () => true)).toBe(false);
+    expect(analyticsEnabled({}, () => true)).toBe(true);
+    delete g.window;
+    resetTelemetry();
+    uxEvent('wizwar.ux.screen', { 'wizwar.screen': 'menu' });
+    expect(events).toHaveLength(0);
+  });
+
+  it('reports settings changes by key, with simple values only', () => {
+    const events = withEvents();
+    const stop = watchSettings();
+    settings().set('graphics.quality', 'low');
+    settings().set('controls.keys', { cameraReset: ['x'] });
+    stop();
+    settings().reset();
+    expect(events).toContainEqual(['wizwar.ux.setting', { 'wizwar.setting.key': 'graphics.quality', 'wizwar.setting.value': 'low' }]);
+    expect(events).toContainEqual(['wizwar.ux.setting', { 'wizwar.setting.key': 'controls.keys' }]);
+  });
+
+  it('caps events per page and scrubs strings', () => {
+    const out: Attrs[] = [];
+    const ev = cappedEvents((_n, a) => void out.push(a));
+    for (let i = 0; i < MAX_UX_EVENTS + 50; i++) ev('wizwar.ux.screen', { 'wizwar.screen': `s${i % 400}` }, 0);
+    expect(out).toHaveLength(MAX_UX_EVENTS);
+    const same: Attrs[] = [];
+    const ev2 = cappedEvents((_n, a) => void same.push(a));
+    for (let i = 0; i < 100; i++) ev2('wizwar.ux.screen', { 'wizwar.screen': 'menu g-1a2b3c4d' }, 0);
+    expect(same).toHaveLength(MAX_UX_REPEATS);
+    expect(same[0]['wizwar.screen']).toBe('menu <guest>');
   });
 });

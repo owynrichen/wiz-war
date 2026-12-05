@@ -4,7 +4,7 @@ import { App } from './App';
 import './styles.css';
 import { installErrorReporting, ReportingBoundary } from './errorReporting';
 import { setMissingKeyHandler } from './i18n';
-import { installTelemetry, warn } from './telemetry';
+import { installTelemetry, warn, watchSettings } from './telemetry';
 import { getSetting, settings, type SettingKey } from './settings';
 import { installAudio } from './audio';
 import { setSettingsSource } from './audio/audioSettings';
@@ -18,6 +18,7 @@ installAudio();
 
 // load the settings first: moves the old scattered keys in (and clears the old effect-version picks) once
 settings();
+watchSettings();
 // the audio buses read their volumes and mutes from the settings store (audio.<bus>, audio.<bus>Muted)
 setSettingsSource({ get: (k) => getSetting(k as SettingKey), subscribe: (fn) => settings().subscribe(fn) });
 

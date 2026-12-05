@@ -9,6 +9,7 @@ import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
+import { uxEvent } from './telemetry';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
 const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
@@ -199,6 +200,8 @@ export function App() {
     gameScreen = true;
     body = <Lobby st={st} api={api} onReplay={(r) => go(() => setReplay(r))} nav={menuNav} />;
   }
+  const shown = rules && playing ? 'rules' : screen;
+  useEffect(() => uxEvent('wizwar.ux.screen', { 'wizwar.screen': shown }), [shown]);
   return (
     <div className="app">
       {!gameScreen && <header className="topbar">{controls}</header>}

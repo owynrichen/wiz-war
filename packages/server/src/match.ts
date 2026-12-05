@@ -1,6 +1,6 @@
 import { context, createContextKey, ROOT_CONTEXT, trace, type Context } from '@opentelemetry/api';
 import { ATTR_DB_COLLECTION_NAME, ATTR_DB_OPERATION_NAME, ATTR_DB_SYSTEM_NAME } from '@opentelemetry/semantic-conventions';
-import { ATTR, withSpan } from './telemetry.js';
+import { ATTR, log, withSpan } from './telemetry.js';
 import { metrics, since } from './metrics.js';
 import { event, EVT, guestHash } from './events.js';
 import {
@@ -162,6 +162,8 @@ export interface ManagerOptions {
   cancel?: (h: unknown) => void;
   /** persistence; matches are restored from it on construction */
   store?: MatchStore;
+  /** gameplay analytics: told about every finished match (wiz-war-zkq) */
+  analytics?: { recordMatch(rec: StoredMatch): unknown };
   /** clock (injectable for tests) */
   now?: () => number;
   /** server version reported to clients */
@@ -181,6 +183,31 @@ export interface ManagerOptions {
   aiMatchesPerIp?: number;
 }
 
+/** A seat's wizard look (spec 002): the player's choice, or for AI a stable look for this match and seat. */
+function seatLook(matchId: string, s: Seat, i: number): WizardLook | undefined {
+  if (s.kind === 'human') return s.look;
+  if (s.kind === 'ai') return defaultLook(`${matchId}:${i}`);
+  return undefined;
+}
+
+/** Engine config for a match (same in start, restore, replay and analytics). */
+export function matchConfig(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
+  // E2E_SCENARIO (tests only, never set in production): a fixed seed and starting position for every match
+  const e2e = process.env.E2E_SCENARIO ? (JSON.parse(process.env.E2E_SCENARIO) as { seed?: string | number; scenario?: Scenario; victoryPoints?: number }) : null;
+  return {
+    ...(e2e?.scenario ? { scenario: e2e.scenario } : {}),
+    seed: e2e?.seed ?? seed,
+    side: settings.side,
+    schools: settings.schools ?? undefined,
+    victoryPoints: e2e?.victoryPoints ?? settings.victoryPoints,
+    options: settings.optionalRules ?? {},
+    players: seats.map((s, i) => {
+      const look = seatLook(matchId, s, i);
+      return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
+    }),
+  };
+}
+
 export class MatchManager {
   matches = new Map<string, Match>();
   guests = new Map<string, Guest>();
@@ -192,28 +219,8 @@ export class MatchManager {
   }
 
   /** Engine config for a match (same in start, restore and replay). */
-  /** A seat's wizard look (spec 002): the player's choice, or for AI a stable look for this match and seat. */
-  private seatLook(matchId: string, s: Seat, i: number): WizardLook | undefined {
-    if (s.kind === 'human') return s.look;
-    if (s.kind === 'ai') return defaultLook(`${matchId}:${i}`);
-    return undefined;
-  }
-
   private configFor(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
-    // E2E_SCENARIO (tests only, never set in production): a fixed seed and starting position for every match
-    const e2e = process.env.E2E_SCENARIO ? (JSON.parse(process.env.E2E_SCENARIO) as { seed?: string | number; scenario?: Scenario; victoryPoints?: number }) : null;
-    return {
-      ...(e2e?.scenario ? { scenario: e2e.scenario } : {}),
-      seed: e2e?.seed ?? seed,
-      side: settings.side,
-      schools: settings.schools ?? undefined,
-      victoryPoints: e2e?.victoryPoints ?? settings.victoryPoints,
-      options: settings.optionalRules ?? {},
-      players: seats.map((s, i) => {
-        const look = this.seatLook(matchId, s, i);
-        return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
-      }),
-    };
+    return matchConfig(matchId, settings, seats, seed);
   }
 
   /** Replay record for a finished match. Unfinished matches are refused: the seed would reveal hidden cards. */
@@ -601,7 +608,7 @@ export class MatchManager {
       status: m.status,
       settings: m.settings,
       seats: m.seats.map((s, i) => {
-        const look = this.seatLook(m.id, s, i);
+        const look = seatLook(m.id, s, i);
         const shown: Seat = s.kind === 'human' && !seated ? ({ kind: 'human', name: s.name, connected: s.connected, aiTakeover: s.aiTakeover } as Seat) : s;
         return { ...shown, playerId: `s${i}`, ...(look ? { look } : {}) };
       }),
@@ -845,6 +852,24 @@ export class MatchManager {
       ...(m.startedAt !== undefined ? { 'wizwar.match.duration': Math.round((this.now() - m.startedAt) / 1000) } : {}),
     });
     metrics().matchesEnded.add(1, { 'wizwar.match.outcome': outcome, [ATTR.reason]: how });
+    if (this.opts.analytics && m.seed !== null)
+      try {
+        const at = this.now();
+        this.opts.analytics.recordMatch({
+          version: 1,
+          id: m.id,
+          hostId: '',
+          status: 'finished',
+          settings: m.settings,
+          seats: m.seats,
+          createdAt: m.startedAt ?? m.createdAt,
+          updatedAt: at,
+          seed: m.seed,
+          actions: m.actions,
+        });
+      } catch (e) {
+        log('WARN', 'Could not record match analytics', { [ATTR.matchId]: m.id, 'error.type': (e as Error)?.name ?? 'Error' });
+      }
   }
 
   /** Whose input the game is waiting for. */
