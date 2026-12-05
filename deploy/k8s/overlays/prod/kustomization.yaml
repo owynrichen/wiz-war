@@ -1,0 +1,16 @@
+# Production: the image tag (bumped by CI's deploy-bump job), the public hostname and the secrets.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/owynrichen/wiz-war
+    newTag: 0.1.0-458.7032e3f
+patches:
+  - target:
+      kind: ConfigMap
+      name: wizwar-env
+    patch: |-
+      - op: replace
+        path: /data/ALLOWED_ORIGINS
+        value: https://wizwar.example.com

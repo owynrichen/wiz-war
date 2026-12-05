@@ -26,4 +26,9 @@ describe('CI plan (tools/ci-plan.mjs)', () => {
   it('lists every suite of a shard', () => {
     for (const s of plan({ event: 'schedule' }).e2e) expect(s.suites.length).toBeGreaterThan(0);
   });
+  it('validates the k8s manifests only when they (or the check) change', () => {
+    expect(plan({ event: 'push', files: ['deploy/k8s/base/deployment.yaml'] }).k8s).toBe(true);
+    expect(plan({ event: 'push', files: ['packages/engine/src/x.ts'] }).k8s).toBe(false);
+    expect(plan({ event: 'push', files: null }).k8s).toBe(true);
+  });
 });

@@ -136,6 +136,10 @@ sequenceDiagram
 
 ### GitOps layout
 
+**Built (wiz-war-s4v.13):** `deploy/k8s/base` (namespace with the `restricted` Pod Security level, ConfigMap
+`wizwar-env`, PVC `wizwar-data`, Deployment, Service, NetworkPolicies) and `deploy/k8s/overlays/prod` (image tag via
+the `images:` stanza, the hostname in `ALLOWED_ORIGINS`).
+
 Kustomize, not Helm: there is one app and one environment, Argo CD renders Kustomize natively, and a chart's
 templating would add indirection with nothing to parameterize.
 
@@ -149,7 +153,7 @@ deploy/k8s/
 ```
 
 **Image updates: CI commits the tag.** After the `image` job pushes, a `deploy-bump` job runs
-`kustomize edit set image` in deploy/k8s/overlays/prod (planned) and commits `deploy: wizwar <version>` to `main` (with
+`kustomize edit set image` in `deploy/k8s/overlays/prod` and commits `deploy: wizwar <version>` to `main` (with
 `[skip ci]`-style path filtering so the bump doesn't re-run the full pipeline). Chosen over Argo CD Image Updater:
 no extra controller with GHCR credentials in the cluster, every deployed version is a git commit (audit and
 rollback = revert), and it works the same way for tags. Promotion policy: `main` bumps are **manual** (a
@@ -204,8 +208,8 @@ No cloudflared runs in k3s and there is no tunnel token to manage: Owyn's separa
   name resolving to both nodes. Fallback: if the chosen node is down, edit the LXC route to the other node's IP
   (cloudflared's ingress rules take one origin per rule, so there is no automatic failover without a VIP or DNS).
 - **Client IP:** `TRUST_PROXY=1` (Traefik and cloudflared both append `X-Forwarded-For`). Cloudflare also sets
-  `Cf-Connecting-Ip`, which is the real client regardless of hop count; a small server change in `wiz-war-s4v.13`
-  makes the server prefer it when `TRUST_PROXY` is set, falling back to `X-Forwarded-For`. Per-IP limits
+  `Cf-Connecting-Ip`, which is the real client regardless of hop count; the server (`clientIp` in
+  `packages/server/src/server.ts`, wiz-war-s4v.13) prefers it when `TRUST_PROXY` is set, falling back to `X-Forwarded-For`. Per-IP limits
   (`CONNECTIONS_PER_IP`, `AI_MATCHES_PER_IP`) depend on this.
 - **Caddy is dropped** in k8s.
 - **WebSockets and timeouts:** Cloudflare closes idle connections after ~100 s; the server pings every 30 s
@@ -232,6 +236,7 @@ Non-secret values live in a ConfigMap in the overlay; secrets in a Secret.
 | `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP`, `MATCH_CREATES_PER_MINUTE`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP` | ConfigMap | code defaults; listed so they can be tuned ([auth.md](auth.md)) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | ConfigMap | `http://otel-collector.observability.svc:4318` |
 | `OTEL_SERVICE_NAME`, `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG`, `OTEL_METRIC_EXPORT_INTERVAL` | ConfigMap | `wizwar-server`, `parentbased_traceidratio`, `0.25`, default |
+| `OTEL_METRICS_EXPORTER` | ConfigMap | `none`: Prometheus scrapes `/metrics`, so the server's metrics don't also go over OTLP (no double counting); traces, logs and relayed browser telemetry still do |
 | `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_{TRACES,METRICS,LOGS}_ENDPOINT` | unset | only for a hosted backend |
 | `PROMETHEUS_METRICS` | ConfigMap | `1` |
 | `PROMETHEUS_METRICS_TOKEN` | Secret | random 32 bytes; also given to Prometheus' scrape config |
@@ -327,6 +332,16 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
    scheduled external check (Cloudflare health check or a CI cron) hits the public `/api/health`. A failed hook marks
    the sync failed in Argo CD; the rollback is manual (revert).
 
+### Validation
+
+`npm run k8s:validate` (`tools/k8s-validate.mjs`) renders each target in `deploy/k8s` (`overlays/prod`,
+`observability`, `argocd`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
+CRDs-catalog for Argo CD, Traefik and k3s' `HelmChartConfig`. Encrypted secrets can't be decrypted there, so in a
+temporary copy each target's KSOPS generator (`generators: [secret-generator.yaml]`) is replaced by its plaintext
+placeholder template `secret.example.yaml`. The CI `k8s` job runs it whenever the manifests change ([ci.md](ci.md#jobs)).
+Install the tools locally from their releases (kustomize v5.7.1, kubeconform v0.7.0) or put them on `PATH` via
+`KUSTOMIZE`/`KUBECONFORM`.
+
 ### The LXC alternative (reference only)
 
 - Unprivileged Debian 12 LXC, 2 vCPU, 2 GB RAM, 10 GB disk, `DATA_DIR=/var/lib/wizwar`.
@@ -348,7 +363,7 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 
 1. `wiz-war-s4v.11` GHCR image publish in CI (version and sha tags, SBOM/provenance). Done.
 2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6. Done.
-3. `wiz-war-s4v.13` deploy/k8s (planned) Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1].
+3. `wiz-war-s4v.13` deploy/k8s Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1]. Done.
 4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3].
 5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3].
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3].

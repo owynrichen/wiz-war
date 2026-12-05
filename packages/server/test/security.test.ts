@@ -2,7 +2,7 @@ import { applyActionMut, listActions, newGame } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { cleanName, originAllowed, TokenBucket, validateAction, validateTarget, WindowCounter } from '../src/security.js';
-import { startServer } from '../src/server.js';
+import { clientIp, DEFAULT_LIMITS, startServer } from '../src/server.js';
 
 describe('validateAction', () => {
   it('accepts every action the engine lists during real games', () => {
@@ -205,5 +205,24 @@ describe('server hardening', () => {
     }
     expect(() => m.configure(a.id, match.id, { settings: 'x' as any })).toThrow(/Invalid/);
     expect(() => m.create(b.id, {})).toThrow(/full/);
+  });
+});
+
+describe('clientIp', () => {
+  const h = { 'cf-connecting-ip': '198.51.100.7', 'x-forwarded-for': '203.0.113.9, 10.0.0.2' };
+  it('prefers Cf-Connecting-Ip, then the first X-Forwarded-For entry, behind a trusted proxy', () => {
+    expect(clientIp(h, '10.42.0.5', true)).toBe('198.51.100.7');
+    expect(clientIp({ 'x-forwarded-for': '203.0.113.9, 10.0.0.2' }, '10.42.0.5', true)).toBe('203.0.113.9');
+    expect(clientIp({}, '10.42.0.5', true)).toBe('10.42.0.5');
+  });
+  it('ignores forwarding headers without TRUST_PROXY', () => {
+    expect(clientIp(h, '10.42.0.5', false)).toBe('10.42.0.5');
+    expect(clientIp({}, undefined, false)).toBe('unknown');
+  });
+});
+
+describe('WebSocket heartbeat', () => {
+  it('pings well inside Cloudflare’s ~100 s idle timeout', () => {
+    expect(DEFAULT_LIMITS.heartbeatMs).toBeLessThan(100_000);
   });
 });

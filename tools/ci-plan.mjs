@@ -29,6 +29,10 @@ export const SHARDS = {
 const DOCS_ONLY = [/^docs\//, /^specs\//, /^\.beads\//, /^\.specify\//, /^review\//, /\.md$/];
 export const docsOnly = (files) => files.length > 0 && files.every((f) => DOCS_ONLY.some((re) => re.test(f)));
 
+/** Changes that need the Kubernetes manifests re-rendered and validated (the `k8s` job). */
+const K8S = [/^deploy\/k8s\//, /^tools\/k8s-validate\.mjs$/, /^\.github\/workflows\/ci\.yml$/];
+export const k8sChanged = (files) => !files || files.some((f) => K8S.some((re) => re.test(f)));
+
 export const FULL_LABEL = 'full-e2e';
 
 export function plan({ event, labels = [], files = null }) {
@@ -38,7 +42,7 @@ export function plan({ event, labels = [], files = null }) {
   // unknown changes (a new branch, a force push) count as code
   const code = !(files && docsOnly(files)) || lanes.has('slow');
   const shards = code ? Object.entries(SHARDS).filter(([, s]) => lanes.has(s.lane)) : [];
-  return { code, lanes: [...lanes], e2e: shards.map(([name, s]) => ({ name, suites: s.suites.join(' ') })) };
+  return { code, k8s: k8sChanged(files), lanes: [...lanes], e2e: shards.map(([name, s]) => ({ name, suites: s.suites.join(' ') })) };
 }
 
 function changedFiles(base, head) {
@@ -54,5 +58,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { EVENT, LABELS = '', BASE_SHA, HEAD_SHA = 'HEAD', GITHUB_OUTPUT } = process.env;
   const p = plan({ event: EVENT, labels: LABELS.split(',').filter(Boolean), files: changedFiles(BASE_SHA, HEAD_SHA) });
   console.log(JSON.stringify(p, null, 2));
-  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `code=${p.code}\ne2e=${JSON.stringify(p.e2e)}\n`);
+  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `code=${p.code}\nk8s=${p.k8s}\ne2e=${JSON.stringify(p.e2e)}\n`);
 }

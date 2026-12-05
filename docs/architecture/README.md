@@ -12,7 +12,7 @@ check them.
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-04 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-04 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-05 |
-| [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack, gameplay analytics | 2026-12-04 |
+| [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack, gameplay analytics | 2026-12-05 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-05 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-04 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-04 |

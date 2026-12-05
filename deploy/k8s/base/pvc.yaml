@@ -1,0 +1,12 @@
+# local-path pins the volume (and so the pod) to the node that first schedules it: the Deployment's nodeSelector
+# chooses that node on purpose (label it wizwar.io/data=true).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wizwar-data
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,18 @@
+# Non-secret server environment (docs/architecture/deploy-selfhosted.md#config-and-secrets). Secrets come from the
+# wizwar-secrets Secret (SOPS-encrypted in the prod overlay). PORT, DATA_DIR and NODE_ENV are image defaults.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wizwar-env
+data:
+  TRUST_PROXY: '1'
+  ALLOWED_ORIGINS: https://wizwar.example.com
+  RETENTION_DAYS: '30'
+  AI_DELAY: '600'
+  PROMETHEUS_METRICS: '1'
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc:4318
+  # Prometheus scrapes /metrics; OTLP carries traces, logs and the relayed browser telemetry only
+  OTEL_METRICS_EXPORTER: none
+  OTEL_SERVICE_NAME: wizwar-server
+  OTEL_TRACES_SAMPLER: parentbased_traceidratio
+  OTEL_TRACES_SAMPLER_ARG: '0.25'

@@ -192,7 +192,8 @@ export function initTelemetry(opts: TelemetryOptions = {}) {
       : [];
   tracerProvider = new TracerProvider({ resource, sampler: samplerFromEnv(env), spanProcessors });
 
-  const metricsOtlp = (endpoint || !!env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT) && !opts.write;
+  // OTEL_METRICS_EXPORTER=none keeps metrics off OTLP when Prometheus scrapes /metrics instead (no double counting)
+  const metricsOtlp = (endpoint || !!env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT) && env.OTEL_METRICS_EXPORTER !== 'none' && !opts.write;
   const readers: MetricReader[] = [...(opts.metricReaders ?? [])];
   if (metricsOtlp)
     readers.push(

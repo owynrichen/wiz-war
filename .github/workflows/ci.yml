@@ -28,6 +28,7 @@ jobs:
     outputs:
       code: ${{ steps.plan.outputs.code }}
       e2e: ${{ steps.plan.outputs.e2e }}
+      k8s: ${{ steps.plan.outputs.k8s }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,6 +94,24 @@ jobs:
           name: client-dist
           path: packages/client/dist
           retention-days: 3
+
+  # Renders every deploy/k8s Kustomize target and validates it with kubeconform (strict, CRD catalog), only when the
+  # manifests (or this check) change. docs/architecture/deploy-selfhosted.md#validation
+  k8s:
+    name: k8s manifests (kustomize, kubeconform)
+    needs: plan
+    if: needs.plan.outputs.k8s == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kustomize and kubeconform
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.7.1/kustomize_v5.7.1_linux_amd64.tar.gz | tar xz -C "$HOME/bin"
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz -C "$HOME/bin" kubeconform
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Render and validate
+        run: node tools/k8s-validate.mjs
 
   # The 2-CPU runners give vitest one worker, so the unit tests are split across runners and the
   # coverage gate is checked on the merged result.

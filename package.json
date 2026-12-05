@@ -37,6 +37,7 @@
     "soak:i18n": "node tools/e2e-all.mjs pseudo tutorialPseudo tutorialPseudoRtl",
     "art:pick": "node tools/art-picker.mjs",
     "lint": "eslint .",
+    "k8s:validate": "node tools/k8s-validate.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

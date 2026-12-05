@@ -1,0 +1,15 @@
+# Wiz-War game server on k3s (docs/architecture/deploy-selfhosted.md). The prod overlay pins the image tag,
+# the hostname and the secrets; render with `kustomize build deploy/k8s/overlays/prod`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: wizwar
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: wizwar
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml

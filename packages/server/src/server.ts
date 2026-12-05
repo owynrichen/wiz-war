@@ -192,6 +192,22 @@ export const DEFAULT_LIMITS: Limits = {
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
 const MAX_CLIENT_TELEMETRY_BYTES = 64 * 1024;
 
+/**
+ * The client address for rate limits. Behind a trusted proxy (TRUST_PROXY=1) Cloudflare's `Cf-Connecting-Ip` is the
+ * real client whatever the hop count (cloudflared, Traefik), so it wins over the first `X-Forwarded-For` entry.
+ */
+export function clientIp(headers: IncomingMessage['headers'], remote: string | undefined, trustProxy: boolean): string {
+  if (trustProxy) {
+    const cf = String(headers['cf-connecting-ip'] ?? '').trim();
+    if (cf) return cf;
+    const fwd = String(headers['x-forwarded-for'] ?? '')
+      .split(',')[0]
+      .trim();
+    if (fwd) return fwd;
+  }
+  return remote || 'unknown';
+}
+
 export function startServer(port = Number(process.env.PORT ?? 3000), opts: ServerOptions = {}) {
   const sockets = new Map<string, Set<WebSocket>>();
   const send = (guestId: string, msg: ServerMessage) => {
@@ -227,14 +243,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       .map((x) => x.trim())
       .filter(Boolean);
   const trustProxy = opts.trustProxy ?? process.env.TRUST_PROXY === '1';
-  const ipOf = (req: IncomingMessage) => {
-    const fwd = trustProxy
-      ? String(req.headers['x-forwarded-for'] ?? '')
-          .split(',')[0]
-          .trim()
-      : '';
-    return fwd || req.socket.remoteAddress || 'unknown';
-  };
+  const ipOf = (req: IncomingMessage) => clientIp(req.headers, req.socket.remoteAddress, trustProxy);
   const connectionsByIp = new Map<string, number>();
   const newGuests = new WindowCounter(limits.newGuestsPerMinute, 60_000);
   const createsByIp = new WindowCounter(limits.matchCreatesPerMinute, 60_000);

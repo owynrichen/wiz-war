@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 ## What exists today
 
@@ -55,6 +55,7 @@ WebSocket message, HTTP request or timer is handled (see [Traces](#traces)). Att
 | `OTEL_EXPORTER_OTLP_ENDPOINT` (or `OTEL_EXPORTER_OTLP_{LOGS,TRACES,METRICS}_ENDPOINT`) | Export over OTLP/HTTP (e.g. `http://otel-collector:4318`): logs instead of stdout, plus traces and metrics (not exported without it). The OTLP exporters are only loaded when set |
 | `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | `always_on`, `always_off`, `traceidratio`, `parentbased_always_on` (default), `parentbased_always_off`, `parentbased_traceidratio`; the ratio (0..1, default 1) |
 | `OTEL_METRIC_EXPORT_INTERVAL` | Metric export interval, ms (default 60000) |
+| `OTEL_METRICS_EXPORTER` | `none` keeps the server's metrics off OTLP even with a collector set (use when Prometheus scrapes `/metrics`) |
 | `PROMETHEUS_METRICS=1`, `PROMETHEUS_METRICS_TOKEN` | Serve `GET /metrics` in the Prometheus text format (see [Metrics](#metrics)) |
 | `CLIENT_TELEMETRY=0` | Drop browser telemetry at the relay instead of forwarding it |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Auth headers for a hosted backend, e.g. `api-key=...` |
