@@ -367,6 +367,21 @@ The replay mounts its own canvas, so it goes through the same prep: a full match
 the middle, last step) had 9 frames over 100 ms, worst 0.56 s (React applying a 44-step seek), down from 3 to 15 s.
 Card faces now decode their images with `decode()` off the main thread (wiz-war-bsx, the worker is still to come).
 
+**After the worker decode, veil and kept programs** (wiz-war-cio, wiz-war-7cs; full 4-player matches, real GPU,
+`GPU=1 LONG=`): interactive 5.7 s (11.9 s on a cold cache); game-phase frames over 100 ms 11 and 16 per match, most
+100 to 190 ms, two of 650 ms in one run. What they are:
+
+| Kind | Share | Size | Status |
+| --- | --- | --- | --- |
+| Render loop while a new model, form or item first draws: its texture uploads (`texSubImage2D` 40 to 100 ms) and now and then one shader link | about half | 100 to 650 ms | open: the warm-up uploads a model's textures, but the board's prepared copy clones them, so they upload again |
+| A click on a hand card (`onclick`/`onfocusin`: React selects the card and opens its panel) plus that frame | about a third | 105 to 190 ms | open: React work on the HUD |
+| Applying a game state (`MessagePort`, React) | a few | 100 to 150 ms | open |
+| Card faces | none since `decode()` | | done (wiz-war-bsx) |
+
+The 250 ms frame about 1.3 s after the veil lifts in `play.mjs` runs is the test's own canvas screenshot. Shader
+links after interactive are down to about 20 a match, almost all built in parallel without a long frame. The replay
+start (behind its own veil) and a mid-replay seek (React, 0.3 to 0.5 s) are the replay's long frames.
+
 What the links were: the warm-up built every shader for the canvas while the Look draws into a render target (a
 second build of each), the light count was fixed before the table's candles had lit (a third), new pieces were drawn
 once before the focus patch (a fourth), and effects deleted and relinked their programs every time.

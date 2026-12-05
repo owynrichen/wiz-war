@@ -100,6 +100,18 @@ export function ProgramPin() {
   return null;
 }
 
+// models still loading through three's default manager (useGLTF uses it): the start-up prep waits for them
+let loading = 0;
+{
+  const m = THREE.DefaultLoadingManager;
+  const start = m.itemStart.bind(m);
+  const end = m.itemEnd.bind(m);
+  const error = m.itemError.bind(m);
+  m.itemStart = (u) => (loading++, start(u));
+  m.itemEnd = (u) => ((loading = Math.max(0, loading - 1)), end(u));
+  m.itemError = (u) => ((loading = Math.max(0, loading - 1)), error(u));
+}
+
 /** Longest the board stays veiled while its shaders build and textures upload (a slow GPU then just draws). */
 const PREPARE_MAX_MS = 12000;
 
@@ -162,7 +174,8 @@ export function StartupPrep({ ready, painted, onReady, onProgress }: { ready: bo
       scene.traverse(() => void n++);
       still = n === last ? still + 1 : 0;
       last = n;
-      if (still >= 2) prepare();
+      // and nothing still loading (the table dressing's artifact piles came in just after the veil lifted)
+      if (still >= 2 && loading === 0) prepare();
       else setTimeout(() => idle(settle), 200);
     };
     idle(settle);
