@@ -1,0 +1,63 @@
+# Argo CD PostSync hook: after a sync leaves the app healthy, checks /api/health and that /api/version reports the
+# version baked into the deployed image. It runs the game image itself (the `images:` stanza rewrites it too), so
+# APP_VERSION is exactly the version that should be live. A failure marks the sync failed in Argo CD; rollback is a
+# git revert (docs/runbooks/rollback.md).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: wizwar-smoke
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wizwar-smoke
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: smoke
+          image: ghcr.io/owynrichen/wiz-war
+          # inline rather than a script in the image, so the hook works with any image version; same checks as
+          # scripts/smoke-deploy.mjs
+          command: ['node', '-e']
+          args:
+            - |
+              const base = 'http://wizwar:3000', want = process.env.APP_VERSION;
+              const get = async (p) => { const r = await fetch(base + p); if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); };
+              (async () => {
+                let last;
+                for (let i = 0; i < 30; i++) {
+                  try {
+                    const h = await get('/api/health');
+                    const v = await get('/api/version');
+                    if (h.ok && v.version === want && v.client === want) return console.log(`smoke ok: ${want}`);
+                    last = `want ${want}, got server ${v.version} client ${v.client}`;
+                  } catch (e) { last = e.message; }
+                  await new Promise((r) => setTimeout(r, 5000));
+                }
+                console.error(`smoke failed: ${last}`);
+                process.exit(1);
+              })();
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]

@@ -289,10 +289,15 @@ cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `
 - **Generate the key (once).** `age-keygen -o ~/.config/sops/age/keys.txt`; the `# public key: age1...` line goes
   into `.sops.yaml`. Store the private key in the password manager: it decrypts every secret and the restic password
   inside them, so losing it means re-creating all secrets (and losing access to the backups).
-- **Encrypt.** Copy `secret.example.yaml` outside the repo, fill in values (`openssl rand -hex 32` per token), then
-  `sops -e --filename-override deploy/k8s/overlays/prod/secret.enc.yaml /path/filled.yaml >
-  deploy/k8s/overlays/prod/secret.enc.yaml` (same for `observability`). Edit later with `sops
-  deploy/k8s/overlays/prod/secret.enc.yaml`; rotate the key with `sops updatekeys`.
+- **Encrypt.** Copy `secret.example.yaml` outside the repo, fill in values (`openssl rand -hex 32` per token,
+  `rclone obscure '<password>'` for the NAS password), then (same for `observability`):
+
+  ```sh
+  cd deploy/k8s/overlays/prod
+  sops -e --filename-override secret.enc.yaml /path/to/filled.yaml > secret.enc.yaml
+  sops secret.enc.yaml           # edit later
+  sops updatekeys secret.enc.yaml # after changing recipients in .sops.yaml
+  ```
 - **Install in Argo CD (once).** `kubectl -n argocd create secret generic sops-age
   --from-file=keys.txt=$HOME/.config/sops/age/keys.txt`, then apply the two patches in `deploy/k8s/argocd/setup/`:
   `repo-server-ksops.patch.yaml` (an init container copies `ksops` and `kustomize` from `viaductoss/ksops`, mounts
@@ -379,7 +384,8 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 - **Upgrade:** the bump commit changes the tag; Argo CD (auto-sync, prune, self-heal on) applies it. Recreate stops
   the old pod (SIGTERM: the server flushes and closes sockets) and starts the new one: a few seconds of downtime.
   Clients reconnect, and match persistence restores in-flight matches ([replay-persistence.md](replay-persistence.md)).
-- **Rollback:** `git revert` the bump commit (or set the previous tag), Argo CD syncs. Images are immutable per sha.
+- **Rollback:** `git revert` the bump commit (or promote the previous tag), Argo CD syncs. Images are immutable per
+  sha. Runbook: [../runbooks/rollback.md](../runbooks/rollback.md).
 - **Schema/version note:** stored matches carry the engine version; a rollback across a stored-format change can
   leave matches the older server can't load. Any change to the store format must stay backward readable for one
   release, and the release note must say when a rollback is unsafe; take a backup (`kubectl create job --from
@@ -405,10 +411,12 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
    reverts hand edits made with `kubectl`. The namespace and the data PVC are annotated
    `argocd.argoproj.io/sync-options: Delete=false,Prune=false`, so neither a prune nor deleting the Application can
    remove the game's data.
-4. `smoke` after sync: Argo CD can't call back to CI easily, so a PostSync hook Job in the prod overlay runs
-   `curl` against `http://wizwar.wizwar.svc:3000/api/version` and checks it equals the deployed version, and a
-   scheduled external check (Cloudflare health check or a CI cron) hits the public `/api/health`. A failed hook marks
-   the sync failed in Argo CD; the rollback is manual (revert).
+4. **Smoke test (built, wiz-war-s4v.19):** the PostSync hook Job `wizwar-smoke`
+   (`deploy/k8s/overlays/prod/smoke-hook.yaml`) runs the deployed game image and checks `/api/health` and that
+   `/api/version` (server and client) equals its baked-in `APP_VERSION`; a failure marks the sync failed in Argo CD.
+   `scripts/smoke-deploy.mjs <https://hostname> [tag]` does the same through the public path against the tag
+   pinned in the prod overlay. Rollback is a `git revert` of the bump commit:
+   [../runbooks/rollback.md](../runbooks/rollback.md).
 
 ### Validation
 
@@ -447,11 +455,51 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3]. Done.
 7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3]. Done.
 8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4]. Done.
-9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6].
+9. `wiz-war-s4v.19` Deploy smoke test (PostSync hook, external health check) and rollback doc [6]. Done.
 10. `wiz-war-s4v.20` First deploy and cutover checklist [2, 5, 6, 7, 8, 9].
 
-**Owyn does himself** (part of bead 10, some earlier): in his cloudflared LXC, add the public hostname route to
-`http://<k3s node IP>:80` with `httpHostHeader` set to the hostname (nothing to create in the cluster for the
-tunnel), and reserve a stable IP (or VIP/DNS name) for that node; generate the age key (`age-keygen`), keep the private key in his password manager and install it as the
-KSOPS secret in Argo CD; register the repo (and GHCR pull access if the package is private) in Argo CD; create the
-NAS share and a backup user, and provide the SMB credentials; choose and label the data node.
+## How to deploy
+
+Everything in the repo is ready; nothing has been applied to the cluster. The first deploy is bead
+`wiz-war-s4v.20`. Placeholders to replace first: the hostname `wizwar.example.com` (the two patches in
+`deploy/k8s/overlays/prod/kustomization.yaml`), the age recipient in `.sops.yaml`, and, if different, the NAS
+address/share in the backup manifests ([../runbooks/backup-restore.md](../runbooks/backup-restore.md)).
+
+1. **Data node.** Pick the node with the better disk: `kubectl label node <node> wizwar.io/data=true`. The game,
+   its PVC and the backup Jobs all land there.
+2. **Secrets.** Generate the age key and encrypt both secret files (see
+   [Secrets workflow](#secrets-workflow-built-wiz-war-s4v14)): `secret.enc.yaml` in `deploy/k8s/overlays/prod` (game
+   tokens, `RESTIC_PASSWORD`, NAS user and obscured password) and `secret.enc.yaml` in `deploy/k8s/observability`
+   (Grafana admin password, the same metrics token). Commit only the `.enc.yaml` files.
+3. **Argo CD.** Install KSOPS (the `sops-age` Secret and the two patches in `deploy/k8s/argocd/setup/`); register
+   the repo (`argocd repo add https://github.com/owynrichen/wiz-war.git`, with a read-only token or deploy key if
+   the repo is private); then `kubectl -n argocd apply -f deploy/k8s/argocd/root.yaml` (or apply
+   `deploy/k8s/argocd` directly with `kubectl apply -k`).
+4. **Image pull.** Make the GHCR package public, or add the `ghcr-pull` Secret (see [Image](#image)) and
+   `imagePullSecrets` to the Deployment.
+5. **Promote.** Actions → promote → Run workflow on `main` (or push a `v*` tag). Argo CD syncs `wizwar-prod` and
+   `wizwar-observability`; the `wizwar-smoke` hook checks the version.
+6. **Traefik.** Check Traefik's `web` entrypoint timeouts; if `readTimeout` or `idleTimeout` is at or under ~100 s,
+   `kubectl apply -k deploy/k8s/traefik` (merge with an existing `HelmChartConfig`).
+7. **Route.** In the cloudflared LXC, route the hostname to `http://<stable node IP>:80` with `httpHostHeader`
+   (see [Ingress](#ingress-traefik-fed-by-the-cluster-wide-cloudflared-lxc)), and test with
+   `node scripts/smoke-deploy.mjs https://<hostname>`.
+8. **Backups.** Run one now and the restore drill ([../runbooks/backup-restore.md](../runbooks/backup-restore.md)).
+9. **Grafana.** `kubectl -n observability port-forward svc/grafana 3000` and open the Wiz-War dashboard.
+
+### What Owyn does himself (cutover, `wiz-war-s4v.20`)
+
+Things that need his accounts, keys or hardware, never done from the repo:
+
+- **age key:** `age-keygen`, the private key in his password manager and in Argo CD (`sops-age` Secret), the public
+  key in `.sops.yaml`; then encrypt both `secret.enc.yaml` files.
+- **Argo CD:** register the repo, apply the KSOPS repo-server and `argocd-cm` patches, apply `root.yaml`.
+- **GHCR pull access:** make the package public (if the licensing review allows) or create the `read:packages`
+  token and pull Secret.
+- **Node labelling:** `wizwar.io/data=true` on the chosen data node.
+- **NAS:** create the `backups` share (folder `wizwar`) and a backup user on the UNAS; put the user and the
+  `rclone obscure`d password in the prod secret, and the restic password in his password manager.
+- **cloudflared LXC:** the public hostname route to a stable k3s node IP (DHCP reservation, VIP or LAN DNS name)
+  on port 80 with `httpHostHeader`, plus the Cloudflare DNS record for the hostname.
+- **Hostname:** replace `wizwar.example.com` in the prod overlay (`ALLOWED_ORIGINS` and the Ingress host).
+- **Branch protection:** if `main` is protected, allow `github-actions[bot]` to push the promote commit.

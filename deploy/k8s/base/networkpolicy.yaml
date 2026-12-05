@@ -34,6 +34,14 @@ spec:
       ports:
         - port: 3000
           protocol: TCP
+    # the PostSync smoke-test hook (overlays/prod/smoke-hook.yaml)
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: wizwar-smoke
+      ports:
+        - port: 3000
+          protocol: TCP
   egress:
     - to:
         - namespaceSelector:
@@ -56,4 +64,35 @@ spec:
               app.kubernetes.io/name: otel-collector
       ports:
         - port: 4318
+          protocol: TCP
+---
+# The PostSync smoke test reaches only DNS and the game.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wizwar-smoke
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-smoke
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: wizwar
+      ports:
+        - port: 3000
           protocol: TCP

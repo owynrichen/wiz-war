@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { withoutKsops } from '../../../tools/k8s-validate.mjs';
+import { asTag, pinnedTag, smoke } from '../../../scripts/smoke-deploy.mjs';
 
 describe('k8s validation (tools/k8s-validate.mjs)', () => {
   it('swaps the KSOPS generator for the placeholder Secret template', () => {
@@ -37,5 +38,22 @@ describe('k8s observability', () => {
       ['grafana/dashboards.yaml', 'grafana/provisioning/dashboards/dashboards.yaml'],
     ])
       expect(readFileSync(`deploy/k8s/observability/${k8s}`, 'utf8'), k8s).toBe(readFileSync(`deploy/observability/${compose}`, 'utf8'));
+  });
+});
+
+describe('deploy smoke test (scripts/smoke-deploy.mjs)', () => {
+  const res = (body: unknown, status = 200) => ({ ok: status < 300, status, json: async () => body }) as Response;
+  it('reads the pinned prod tag', () => {
+    expect(pinnedTag()).toMatch(/^[\w.-]+$/);
+  });
+  it('passes when server and client report the deployed tag', async () => {
+    const fetchImpl = async (u: URL | string) => (String(u).endsWith('/api/health') ? res({ ok: true }) : res({ version: '0.1.0+5.abc', client: '0.1.0+5.abc' }));
+    expect(await smoke('http://x', asTag('0.1.0+5.abc'), { tries: 1, fetchImpl })).toEqual({ ok: true, version: '0.1.0+5.abc' });
+  });
+  it('fails on a version mismatch or an error', async () => {
+    const old = async () => res({ version: '0.1.0+4.def', client: '0.1.0+4.def' });
+    expect((await smoke('http://x', '0.1.0-5.abc', { tries: 1, fetchImpl: old })).ok).toBe(false);
+    const down = async () => res({}, 502);
+    expect(await smoke('http://x', '0.1.0-5.abc', { tries: 1, fetchImpl: down })).toEqual({ ok: false, error: 'HTTP 502/502' });
   });
 });

@@ -1,5 +1,13 @@
 # Deploying Wiz-War on a VM
 
+> **Self-hosted on k3s (recommended for Owyn's homelab):** the manifests in `deploy/k8s/` run the CI-built
+> GHCR image under Argo CD, behind Traefik and the cluster-wide cloudflared LXC, with SOPS secrets, an in-cluster
+> observability stack, nightly restic backups to the NAS and a post-sync smoke test. See the walkthrough in
+> [architecture/deploy-selfhosted.md](architecture/deploy-selfhosted.md#how-to-deploy) and the runbooks
+> [backup and restore](runbooks/backup-restore.md) and [smoke test and rollback](runbooks/rollback.md).
+> Validate manifest changes with `npm run k8s:validate`. The rest of this page is the single-VM Docker Compose
+> deploy.
+
 The production stack is two containers, defined in `deploy/docker-compose.yml`:
 
 - **`game`:** the Node server, which serves the web client, card art, the API,
