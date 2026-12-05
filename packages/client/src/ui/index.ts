@@ -19,4 +19,4 @@ export { Title } from './Title';
 export { Toast, ToastRegion, type ToastProps } from './Toast';
 export { TurnBanner } from './TurnBanner';
 export { Tooltip, type TooltipProps } from './Tooltip';
-export { animate, applyReduceMotion, dur, flipFrom, flyGhost, motionScale, prefersReducedMotion, pulse, screenTransition, setReduceMotion, shake, useFlip, useReducedMotion } from './motion';
+export { animate, applyReduceMotion, dur, motionScale, prefersReducedMotion, pulse, screenTransition, setReduceMotion, shake, useReducedMotion } from './motion';

@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { animate, dur, flipDelta, motionScale, MOTION_MS, EASE } from '../src/ui/motion';
+import { animate, dur, motionScale, MOTION_MS, EASE } from '../src/ui/motion';
+import { flipDelta } from '../src/ui/flip';
 
 const tokens = readFileSync(join(__dirname, '../src/ui/tokens.css'), 'utf8');
 

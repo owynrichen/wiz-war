@@ -181,3 +181,82 @@
     display: none;
   }
 }
+
+/* panels: floating panels unfold and fold, the dialog scale-fades in over a fading backdrop, toasts slide in */
+.ui-floating[data-join='left'][data-open] .ui-floating-body {
+  animation: ui-reveal-left var(--ui-dur-panel) var(--ui-ease-out);
+}
+.ui-floating[data-join='right'][data-open] .ui-floating-body {
+  animation: ui-reveal-right var(--ui-dur-panel) var(--ui-ease-out);
+}
+.ui-floating[data-join='left']:not([data-open]) .ui-floating-body {
+  animation: ui-conceal-left var(--ui-dur-panel) var(--ui-ease-in) forwards;
+}
+.ui-floating[data-join='right']:not([data-open]) .ui-floating-body {
+  animation: ui-conceal-right var(--ui-dur-panel) var(--ui-ease-in) forwards;
+}
+@keyframes ui-reveal-left {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) 100% calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+}
+@keyframes ui-reveal-right {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) 100%);
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+}
+@keyframes ui-conceal-left {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) 100% calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+}
+@keyframes ui-conceal-right {
+  from {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) 100%);
+  }
+}
+
+.ui-dialog[open] {
+  animation: ui-pop-in var(--ui-dur-screen) var(--ui-ease-spring);
+}
+.ui-dialog[open]::backdrop {
+  animation: ui-backdrop-in var(--ui-dur-screen) var(--ui-ease-out);
+}
+@keyframes ui-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+.ui-toast {
+  animation: ui-toast-in var(--ui-dur-toast) var(--ui-ease-out);
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--ui-space-7) * var(--ui-flip, 1)));
+  }
+}

@@ -1,3 +1,4 @@
+import { dur } from './motion';
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { play } from '../audio';
 import { Panel } from './Panel';
@@ -95,6 +96,10 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
     if (wasOpen.current && !open) setClosing(true);
     if (open) setClosing(false);
     wasOpen.current = open;
+    if (open) return;
+    // the fold's animationend clears it; this covers no animation (motion.css not loaded yet)
+    const h = setTimeout(() => setClosing(false), dur('panel') + 100);
+    return () => clearTimeout(h);
   }, [open]);
   const set = (next: boolean) => {
     if (next !== open) void play(next ? 'ui-open' : 'ui-close');

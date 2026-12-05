@@ -527,50 +527,6 @@
   visibility: hidden;
   transition: visibility 0ms linear var(--ui-dur-panel);
 }
-.ui-floating[data-join='left'][data-open] .ui-floating-body {
-  animation: ui-reveal-left var(--ui-dur-panel) var(--ui-ease-out);
-}
-.ui-floating[data-join='right'][data-open] .ui-floating-body {
-  animation: ui-reveal-right var(--ui-dur-panel) var(--ui-ease-out);
-}
-.ui-floating[data-join='left']:not([data-open]) .ui-floating-body {
-  animation: ui-conceal-left var(--ui-dur-panel) var(--ui-ease-in) forwards;
-}
-.ui-floating[data-join='right']:not([data-open]) .ui-floating-body {
-  animation: ui-conceal-right var(--ui-dur-panel) var(--ui-ease-in) forwards;
-}
-@keyframes ui-reveal-left {
-  from {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) 100% calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
-  }
-  to {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
-  }
-}
-@keyframes ui-reveal-right {
-  from {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) 100%);
-  }
-  to {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
-  }
-}
-@keyframes ui-conceal-left {
-  from {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
-  }
-  to {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) 100% calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
-  }
-}
-@keyframes ui-conceal-right {
-  from {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)));
-  }
-  to {
-    clip-path: inset(calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) calc(-1 * var(--ui-join-reach)) 100%);
-  }
-}
 
 /* -------------------------------------------------------------------------------------------- dialog */
 .ui-dialog {
@@ -584,17 +540,6 @@
 .ui-dialog::backdrop {
   background: var(--ui-scrim);
 }
-.ui-dialog[open] {
-  animation: ui-pop-in var(--ui-dur-screen) var(--ui-ease-spring);
-}
-.ui-dialog[open]::backdrop {
-  animation: ui-backdrop-in var(--ui-dur-screen) var(--ui-ease-out);
-}
-@keyframes ui-backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
 .ui-dialog-actions {
   display: flex;
   flex-wrap: wrap;
@@ -602,15 +547,6 @@
   gap: var(--ui-space-6);
   margin-block-start: var(--ui-space-5);
   padding-inline: var(--ui-space-6);
-}
-@keyframes ui-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  60% {
-    opacity: 1;
-  }
 }
 
 /* --------------------------------------------------------------------------------------------- toast */
@@ -633,19 +569,12 @@
   gap: var(--ui-space-4);
   max-inline-size: min(380px, calc(100vw - var(--ui-space-8)));
   pointer-events: auto;
-  animation: ui-toast-in var(--ui-dur-toast) var(--ui-ease-out);
 }
 .ui-toast[data-tone='error'] .ui-toast-icon {
   color: var(--ui-danger);
 }
 .ui-toast-msg {
   flex: 1;
-}
-@keyframes ui-toast-in {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--ui-space-7) * var(--ui-flip, 1)));
-  }
 }
 
 /* ------------------------------------------------------------------------------------------- tooltip */
