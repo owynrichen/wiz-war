@@ -22,7 +22,7 @@ flowchart TB
   B3 --> SU["useSettingUp: modelPlan, preload essentials, 5 s cover"]
   WB --> SC["Board3DScene"]
   SC --> CV["Canvas: shadows unless low, dpr 1 or 1 to 1.5"]
-  CV --> PM["PerformanceMonitor: decline sets low, one way"]
+  CV --> PM["PerformanceMonitor: a sag lowers dpr and effects, one way"]
   CV --> FXG["CameraShake, FxFlash, Lighting, ShadowCache"]
   CV --> BRD["Sector tiles, Table, Dice, TablePiles, TableDressing, Homes"]
   CV --> NF["NearFade: Columns, PrintedWalls, EdgePiece"]
@@ -155,8 +155,9 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
 ## Performance and fallbacks
 
 - **Adaptive quality**: the `graphics.quality` setting (auto, low, high; `?quality=` overrides it for the page) pins the quality. Otherwise touch devices and devices with 4 cores or
-  fewer start low (no shadows, dpr 1). `PerformanceMonitor` switches to low when the frame rate drops and never
-  switches back, because toggling shadows recompiles shaders.
+  fewer start low (no shadows, dpr 1). When the frame rate sags mid-match, `PerformanceMonitor` drops the resolution
+  to 1x and the effects to their low set, one way, but keeps shadows, the Look and the focus: changing those
+  recompiles every shader on the board (a 2 to 3 s hang that made the sag worse).
 - **Graphics settings** (Settings → Graphics, [settings.md](settings.md)): `graphics.shadows` and
   `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 runs the Canvas with
   `frameloop="never"` and a `FrameLimiter`; the frame-rate watch only runs uncapped); `graphics.effects` and
@@ -167,8 +168,10 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   at two precisions, and the shadow map is redrawn only when they change (coarse every 3 or more frames, fine every 6
   or more). A still board skips the shadow pass.
 - **Steady light count** (`LightBudget.tsx`): three.js builds the point-light count into every lit shader, so an
-  effect's light arriving or leaving recompiled the whole board. Dark stand-in lights keep the count fixed (it only
-  ratchets up, to the busiest moment so far, starting 4 above the board's own).
+  effect's light arriving or leaving recompiled the whole board. Dark stand-in lights keep the count fixed: it is set
+  on the first frame, 6 above the board's own, and never changes. Past it, the lights furthest from the camera go
+  dark. `LightBudget` is the canvas's first child and registers its tracked light class there, because `<Canvas>`
+  re-registers every three.js class as it mounts (wiz-war-5d9; see the hang report below).
 - **Shader warm-up** (`ShaderWarmup.tsx`): once the table is set up and the browser is idle, `compileAsync` builds the
   shaders of the whole board (in view or not), the likely arrivals (`modelPlan(...).later`, prepared as the board
   prepares them), the effects' models and the plain material shapes effects use, against the board's lights and fog.
@@ -284,6 +287,42 @@ it caused), `ShaderWarmup` takes one model at a time and uploads each one's text
 table dressing mount once the board is interactive. Still long: the first frames that build the board's programs (1.2
 to 1.7 s), glTF parsing on the main thread, and the card-face renders (`cardRender`, 100 to 750 ms, also used by the
 HUD). Those are follow-ups, as is a painted loading veil over the first frames.
+
+### Hang report (wiz-war-5d9)
+
+`e2e/play.mjs` plays whole 4-player AI matches in 3D (default Hybrid look, AI delay 100 ms) with `LONG=file.json`
+(every long-animation-frame and longtask over 100 ms, tagged lobby, startup, game or replay), `GLWRAP=1` (time in each
+WebGL call and the shaders linked in every frame over 100 ms; it slows frames, so counts come from runs without it),
+`TRACE=file.json` (a Chrome trace) and `GPU=1` (headed, real GPU). The dev Mac was shared with other agents (load
+average 30 to 45), so absolute times are high; the ranking held across 8 real-GPU runs.
+
+Ranked main-thread hangs, before:
+
+| # | When | Worst | Cause |
+| --- | --- | --- | --- |
+| 1 | in game, on an effect | 2 to 36 s | Every lit shader relinked (170+ programs): the point-light count changed. `LightBudget` never saw a light, because `<Canvas>` re-registers three's classes on mount and replaced its tracked `PointLight`, so its 4 stand-ins never hid and every effect, glowing item or candle changed the count. A shader's link time grows steeply with its light count (a fixed 16 lights made each relink 30 s). |
+| 2 | replay start and steps | 3 to 15 s | The replay mounts a new canvas: every program and texture is built again on its first frames, then light changes as in 1. |
+| 3 | in game, after a sag | 2 to 3 s | `PerformanceMonitor` dropped to low quality: shadows off relinks every shader. |
+| 4 | startup | 1.5 to 4.5 s frames | The first frames link the board's programs (sync `getProgramInfoLog`) and upload textures (`texSubImage2D`, up to 1.9 s in a frame). |
+| 5 | in game | 0.2 to 0.4 s | First use of an effect's or a newly arrived model's material: one or two programs each. |
+| 6 | in game | 0.1 to 0.25 s | Card-face renders (`cardRender` image onload) for new hand cards; 100 to 250 ms frames in the render loop on a loaded machine. |
+
+Not seen over 100 ms: audio decode, JSON and i18n catalogues, telemetry batching, React HUD renders (the
+`MessagePort` task that applies a game state takes 5 to 30 ms), the 2D board. The tutorial runs no AI in the client.
+
+After the `LightBudget` and sag fixes, real GPU, frames over 100 ms in the game phase (2 runs each):
+
+| | before | after |
+| --- | --- | --- |
+| Over 1 s | 7, 3 | 1, 0 |
+| Over 500 ms | 9, 9 | 1, 1 |
+| Over 300 ms | 18, 26 | 8, 14 |
+| Worst | 2.0 s, 1.3 s (up to 36 s in earlier runs) | 1.3 s, 0.53 s |
+| Interactive after Start | 12.5 s, 16.7 s | 21 s, 11.8 s |
+
+Point lights now stay at 9 for the whole match. Left (follow-ups): the replay's rebuild (2), startup links and
+uploads (4), first-use compiles (5), card faces in a worker (6), glTF parsing in a worker, a loading veil, and
+long-frame budgets in `perf3d`.
 
 ## 2D board: top-down renders
 

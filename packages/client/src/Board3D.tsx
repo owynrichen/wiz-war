@@ -1571,6 +1571,9 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   const [quality] = useSetting('graphics.quality');
   const pinned = quality === 'auto' ? null : quality;
   const [low, setLow] = useState(() => (pinned ? pinned === 'low' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4));
+  // a mid-match drop (frame rate sagging) only lowers the resolution and effects: changing shadows, the Look or the
+  // focus would recompile every shader on the board, a 2 to 3 s hang that made the sag worse (wiz-war-5d9)
+  const [sagged, setSagged] = useState(false);
   useEffect(() => {
     if (pinned) setLow(pinned === 'low');
   }, [pinned]);
@@ -1581,13 +1584,14 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   const [shadowsOn] = useSetting('graphics.shadows');
   const [fpsCap] = useSetting('graphics.fpsCap');
   const [resolution] = useSetting('graphics.resolution');
-  fxQuality.low = low || effects === 'minimal';
+  fxQuality.low = low || sagged || effects === 'minimal';
   fxQuality.sheets = effects === 'full';
   fxQuality.particles = PARTICLE_SCALE[particleSetting];
   fxQuality.shake = shakeOn;
   textureCap.max = low ? 1024 : 4096;
   const shadows = !low && shadowsOn;
-  const dpr: number | [number, number] = resolution === 'auto' ? (low ? 1 : [1, 1.5]) : Math.min(Number(resolution), typeof devicePixelRatio === 'number' ? Math.max(1, devicePixelRatio) : 1);
+  const dpr: number | [number, number] =
+    resolution === 'auto' ? (low || sagged ? 1 : [1, 1.5]) : Math.min(Number(resolution), typeof devicePixelRatio === 'number' ? Math.max(1, devicePixelRatio) : 1);
   const [focusSetting] = useSetting('graphics.focus');
   const [focus, setFocus] = useState(() => initialFocus(low));
   // a changed Focus setting applies now (vignette-layer only on a canvas made with alpha: see the settings menu)
@@ -1661,20 +1665,24 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
             })
           }
         >
-          {/* one-way: toggling shadows recompiles shaders and causes a visible hitch, so never flip back */}
+          {/* first, so its light class is registered before any other light in the canvas is made */}
+          <LightBudget />
+          {/* one-way: a sag never flips back */}
           {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
           {/* a capped frame rate would read as a sagging one */}
           {!pinned && watchFps && fpsCap === 'unlimited' && (
-            <PerformanceMonitor onDecline={() => (low || qualityDowngraded('decline'), setLow(true))} onFallback={() => (low || qualityDowngraded('fallback'), setLow(true))} />
+            <PerformanceMonitor
+              onDecline={() => (low || sagged || qualityDowngraded('decline'), setSagged(true))}
+              onFallback={() => (low || sagged || qualityDowngraded('fallback'), setSagged(true))}
+            />
           )}
-          <FrameStats tier={low ? 'low' : 'high'} />
+          <FrameStats tier={low || sagged ? 'low' : 'high'} />
           <CameraShake />
           <FxFlash />
           <color attach="background" args={['#120d09']} />
           <fog attach="fog" args={['#120d09', 26, 48]} />
           <Lighting cx={cx} cz={cz} shadows={shadows} />
           <ShadowCache />
-          <LightBudget />
           <ShaderWarmup ready={!props.settingUp} models={warmModels} onSettled={() => setWarmed(true)} />
           {paintMounted.current && (
             <Suspense fallback={null}>
