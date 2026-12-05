@@ -177,7 +177,8 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
 - **Card faces** are PNG-encoded with `toBlob` (off the main thread) into object URLs, not `toDataURL`.
 - **Instancing** for printed walls and columns: one `ModelInstances` group per model, each wall stage and the
   column in three looks picked deterministically per position (`lookAt`, `lookModel` in `pieceModels.ts`; the 2D
-  board's top-down renders use the same pick), so a board costs a few extra draw calls, not one per piece. `NearFade` dissolves walls, doors and columns near the
+  board's top-down renders use the same pick), so a board costs a few extra draw calls, not one per piece. Models painted from the shared trim sheet (material
+  `stone-trim`) share the first loaded copy of its texture (`capTextures` in `textureBudget.ts`). `NearFade` dissolves walls, doors and columns near the
   first-person camera, rechecking once a second.
 - **Failures**: `WebGLBoundary` swaps in the 2D board when WebGL throws. A lost GPU context hides the canvas, which
   stays mounted, and shows the 2D board.

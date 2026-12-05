@@ -37,8 +37,24 @@ export function capTexture(t: THREE.Texture | null | undefined): void {
   t.needsUpdate = true;
 }
 
-/** Caps every texture on an object's materials. */
+// Materials painted from the one shared trim sheet (walls in every look, columns, doors...): each .glb carries its
+// own copy of the image, so the first one loaded stands in for all (one GPU texture, not one per model).
+const SHARED_MAPS = new Set(['stone-trim']);
+const sharedMaps = new Map<string, THREE.Texture>();
+
+/** Caps every texture on an object's materials, and shares trim-sheet maps between models. */
 export function capTextures(object: THREE.Object3D): void {
+  object.traverse((o) => {
+    for (const m of [(o as THREE.Mesh).material].flat() as THREE.MeshStandardMaterial[]) {
+      if (!m?.map || !SHARED_MAPS.has(m.name)) continue;
+      const first = sharedMaps.get(m.name);
+      if (!first) sharedMaps.set(m.name, m.map);
+      else if (m.map !== first) {
+        m.map = first;
+        m.needsUpdate = true;
+      }
+    }
+  });
   if (textureCap.max >= 4096) return;
   object.traverse((o) => {
     for (const m of [(o as THREE.Mesh).material].flat()) {
