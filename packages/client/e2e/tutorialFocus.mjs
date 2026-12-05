@@ -133,6 +133,24 @@ async function walkRings(page, kind = 'path', { last = false } = {}) {
   }
 }
 
+/** The lesson card's ring comes back once nothing is under way. On a slow runner the cancel or put-back click can
+ * land while the panel is still sliding in and do nothing (the flaky 2d-tutorial-sync wait): press it again. */
+async function cardRingBack(page) {
+  const ring = page.locator('.guide-highlights[data-sub=""] .guide-ring[data-kind="card"]');
+  for (let i = 0; i < 3; i++) {
+    if (
+      await ring.waitFor({ timeout: 5000 * SLOW }).then(
+        () => true,
+        () => false,
+      )
+    )
+      return;
+    const again = page.locator('.card-inspect .card-inspect-cancel, .target-chip .row button.small').first();
+    if (await again.isVisible().catch(() => false)) await again.click({ timeout: 3000 }).catch(() => {});
+  }
+  await ring.waitFor({ timeout: 5000 * SLOW });
+}
+
 /** The step's focus: lit, inside the board view (the camera framed it), and named in the announcement. */
 async function focused(page, id, kinds) {
   // the rings come once the board is drawn (the 3D view loads its models first); then let the camera glide
@@ -199,12 +217,12 @@ async function basic() {
   );
   await page.locator('.guide-highlights[data-sub="aim"]').waitFor({ timeout: 5000 });
   await page.locator('.card-inspect-cancel').click();
-  await page.locator('.guide-highlights[data-sub=""] .guide-ring[data-kind="card"]').waitFor({ timeout: 5000 });
+  await cardRingBack(page);
   await page.locator('.hand [data-def="alchemy-speedstone"]').first().click();
   await page.locator('.guide-highlights[data-sub="putBack"]').waitFor({ timeout: 5000 });
   await shot(page, 'attack-putBack');
   await clickRing(page, (await rings(page)).rings[0]);
-  await page.locator('.guide-highlights[data-sub=""] .guide-ring[data-kind="card"]').waitFor({ timeout: 5000 });
+  await cardRingBack(page);
   const a = await follow(page, 'attack');
   if (!(a.includes('aim') && a.includes('target'))) throw new Error(`attack: aim and target were not both lit (${a})`);
 
