@@ -147,7 +147,7 @@ templating would add indirection with nothing to parameterize.
 deploy/k8s/
   base/                 kustomization.yaml, namespace, deployment, service, pvc, networkpolicy,
                         configmap (non-secret env), ingress, backup cronjob
-  overlays/prod/        kustomization.yaml (images: tag, replicas, resources, hostname), secrets (*.sops.yaml)
+  overlays/prod/        kustomization.yaml (images: tag, hostname), secret.example.yaml, secret.enc.yaml (KSOPS)
   observability/        collector, tempo, prometheus, grafana (or a kube-prometheus-stack values file)
   argocd/               Application manifests: wizwar-prod, wizwar-observability
 ```
@@ -252,8 +252,35 @@ Secrets because the encrypted files are readable diffs in git (keys visible, val
 decrypted off-cluster with the same age key (disaster recovery doesn't depend on a controller's private key
 surviving the cluster), and the same key can encrypt the NAS and restic credentials. The cost is a
 one-time repo-server patch in Argo CD; Sealed Secrets would be simpler to install but ties every secret to the
-cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `deploy/k8s/**/*.sops.yaml` and
+cluster's controller key. A `.sops.yaml` at the repo root scopes encryption to `deploy/k8s/**/secret.enc.yaml` and
 `data`/`stringData` only.
+
+#### Secrets workflow (built, wiz-war-s4v.14)
+
+- **Files.** `.sops.yaml` (repo root) encrypts `data`/`stringData` of `deploy/k8s/**/secret.{example,enc}.yaml` for
+  one age recipient (a placeholder until Owyn puts his public key in). Each target has a plaintext
+  `secret.example.yaml` with `REPLACE_WITH_...` placeholders only (a test fails on anything else), and a KSOPS
+  generator `secret-generator.yaml` that reads the encrypted `secret.enc.yaml`. In `overlays/prod`: Secrets
+  `wizwar-secrets` (`ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`), `wizwar-backup`
+  (`RESTIC_PASSWORD`) and `wizwar-nas` (SMB `username`/`password`); in `observability`: `grafana-admin`
+  (`GRAFANA_ADMIN_PASSWORD`) and `prometheus-scrape` (the same `PROMETHEUS_METRICS_TOKEN`). A committed
+  `secret.enc.yaml` must contain a `sops:` block and `ENC[` values (`packages/server/test/k8sValidate.test.ts`).
+  Decrypted copies (`*.dec.yaml`, `secret.yaml`) are git-ignored.
+- **Generate the key (once).** `age-keygen -o ~/.config/sops/age/keys.txt`; the `# public key: age1...` line goes
+  into `.sops.yaml`. Store the private key in the password manager: it decrypts every secret and the restic password
+  inside them, so losing it means re-creating all secrets (and losing access to the backups).
+- **Encrypt.** Copy `secret.example.yaml` outside the repo, fill in values (`openssl rand -hex 32` per token), then
+  `sops -e --filename-override deploy/k8s/overlays/prod/secret.enc.yaml /path/filled.yaml >
+  deploy/k8s/overlays/prod/secret.enc.yaml` (same for `observability`). Edit later with `sops
+  deploy/k8s/overlays/prod/secret.enc.yaml`; rotate the key with `sops updatekeys`.
+- **Install in Argo CD (once).** `kubectl -n argocd create secret generic sops-age
+  --from-file=keys.txt=$HOME/.config/sops/age/keys.txt`, then apply the two patches in `deploy/k8s/argocd/setup/`:
+  `repo-server-ksops.patch.yaml` (an init container copies `ksops` and `kustomize` from `viaductoss/ksops`, mounts
+  the key, sets `SOPS_AGE_KEY_FILE`) and `argocd-cm-kustomize.patch.yaml` (`kustomize.buildOptions:
+  --enable-alpha-plugins --enable-exec`). With a Helm-installed Argo CD, set the same in `repoServer.*` and
+  `configs.cm` values.
+- **Local render with secrets:** `kustomize build --enable-alpha-plugins --enable-exec deploy/k8s/overlays/prod`
+  with `ksops` on `PATH` and the key in `~/.config/sops/age/keys.txt`.
 
 ### Production startup guards
 
@@ -364,7 +391,7 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 1. `wiz-war-s4v.11` GHCR image publish in CI (version and sha tags, SBOM/provenance). Done.
 2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6. Done.
 3. `wiz-war-s4v.13` deploy/k8s Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1]. Done.
-4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3].
+4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3]. Done.
 5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3].
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3].
 7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3].

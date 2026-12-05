@@ -1,0 +1,3 @@
+# Lets Argo CD's kustomize run the KSOPS exec plugin (see repo-server-ksops.patch.yaml).
+data:
+  kustomize.buildOptions: --enable-alpha-plugins --enable-exec

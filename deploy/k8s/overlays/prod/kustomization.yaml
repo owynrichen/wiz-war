@@ -1,8 +1,11 @@
-# Production: the image tag (bumped by CI's deploy-bump job), the public hostname and the secrets.
+# Production: the image tag (bumped by CI's deploy-bump job), the public hostname and the secrets (KSOPS decrypts
+# secret.enc.yaml, made from secret.example.yaml with sops).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base
+generators:
+  - secret-generator.yaml
 images:
   - name: ghcr.io/owynrichen/wiz-war
     newTag: 0.1.0-458.7032e3f

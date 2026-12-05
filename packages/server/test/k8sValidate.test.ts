@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { withoutKsops } from '../../../tools/k8s-validate.mjs';
 
 describe('k8s validation (tools/k8s-validate.mjs)', () => {
@@ -6,5 +8,19 @@ describe('k8s validation (tools/k8s-validate.mjs)', () => {
     const k = 'kind: Kustomization\nresources:\n  - ../../base\ngenerators:\n  - secret-generator.yaml\nimages: []\n';
     expect(withoutKsops(k)).toBe('kind: Kustomization\nresources:\n  - secret.example.yaml\n  - ../../base\nimages: []\n');
     expect(withoutKsops('resources:\n  - a.yaml\n')).toBe('resources:\n  - a.yaml\n');
+  });
+});
+
+describe('committed k8s secrets', () => {
+  const files = execFileSync('git', ['ls-files', 'deploy/k8s'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  it('are SOPS-encrypted (secret.enc.yaml) or placeholder templates (secret.example.yaml)', () => {
+    for (const f of files.filter((x) => /secret\.enc\.yaml$/.test(x))) {
+      const text = readFileSync(f, 'utf8');
+      expect(text, f).toMatch(/\nsops:\n/);
+      expect(text, f).toMatch(/ENC\[/);
+    }
+    for (const f of files.filter((x) => /secret\.example\.yaml$/.test(x))) {
+      for (const [, v] of readFileSync(f, 'utf8').matchAll(/^ {2}[A-Za-z_]+: (.+)$/gm)) if (!/^(wizwar|observability|wizwar-\w+|grafana-\w+)$/.test(v)) expect(v, f).toMatch(/^REPLACE_WITH_/);
+    }
   });
 });

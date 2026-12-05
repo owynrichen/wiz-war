@@ -1,0 +1,8 @@
+# SOPS encryption rules (docs/architecture/deploy-selfhosted.md#config-and-secrets). Only Kubernetes Secret values
+# (data/stringData) in deploy/k8s/**/secret.enc.yaml are encrypted; keys stay readable in diffs.
+# Replace the placeholder with Owyn's age public key (age-keygen -y key.txt), then encrypt with
+#   sops -e deploy/k8s/overlays/prod/secret.example.yaml > deploy/k8s/overlays/prod/secret.enc.yaml
+creation_rules:
+  - path_regex: deploy/k8s/.*secret\.(example|enc)\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1replacewithowynspublickeyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
