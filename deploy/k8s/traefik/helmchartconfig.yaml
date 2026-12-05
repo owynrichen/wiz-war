@@ -1,0 +1,19 @@
+# Optional, cluster-wide: raise the web entrypoint's timeouts for long-lived WebSockets. Only needed if Owyn's
+# Traefik has a readTimeout/idleTimeout at or under ~100 s (k3s' bundled Traefik v3 defaults: readTimeout 60 s,
+# idleTimeout 180 s; the game pings every 30 s). k3s merges this into its packaged Traefik chart. Apply by hand
+# (kubectl apply -k deploy/k8s/traefik); it is deliberately not part of the wizwar Argo CD Applications, because it
+# changes Traefik for every app on the cluster. Merge with any HelmChartConfig he already has for traefik.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    ports:
+      web:
+        transport:
+          respondingTimeouts:
+            readTimeout: 0s
+            writeTimeout: 0s
+            idleTimeout: 600s

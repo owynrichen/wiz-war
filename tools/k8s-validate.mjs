@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export const TARGETS = ['overlays/prod', 'observability', 'argocd'];
+export const TARGETS = ['overlays/prod', 'observability', 'argocd', 'traefik'];
 const CRD_CATALOG = 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json';
 const GENERATOR = /\ngenerators:\n {2}- secret-generator\.yaml\n/;
 

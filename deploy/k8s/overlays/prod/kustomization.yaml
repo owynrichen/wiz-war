@@ -17,3 +17,10 @@ patches:
       - op: replace
         path: /data/ALLOWED_ORIGINS
         value: https://wizwar.example.com
+  - target:
+      kind: Ingress
+      name: wizwar
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: wizwar.example.com

@@ -211,6 +211,24 @@ No cloudflared runs in k3s and there is no tunnel token to manage: Owyn's separa
   `Cf-Connecting-Ip`, which is the real client regardless of hop count; the server (`clientIp` in
   `packages/server/src/server.ts`, wiz-war-s4v.13) prefers it when `TRUST_PROXY` is set, falling back to `X-Forwarded-For`. Per-IP limits
   (`CONNECTIONS_PER_IP`, `AI_MATCHES_PER_IP`) depend on this.
+- **Built (wiz-war-s4v.15):** `deploy/k8s/base/ingress.yaml` (host patched in `overlays/prod`, placeholder
+  `wizwar.example.com`; annotation `traefik.ingress.kubernetes.io/router.entrypoints: web`) and the optional
+  cluster-wide `deploy/k8s/traefik/helmchartconfig.yaml` (`readTimeout`/`writeTimeout` 0 s, `idleTimeout` 600 s
+  on the `web` entrypoint), applied by hand with `kubectl apply -k deploy/k8s/traefik` only if his Traefik's
+  timeouts are at or under ~100 s, and merged with any `HelmChartConfig` he already has. The LAN is the only
+  path to port 80, so no read timeout there is acceptable.
+- **The LXC route** (in the cloudflared LXC's `config.yml`, or the tunnel's Public Hostname in the Zero Trust
+  dashboard for a remotely managed tunnel), above the catch-all `http_status:404` rule:
+
+  ```yaml
+  ingress:
+    - hostname: wizwar.example.com
+      service: http://192.168.1.50:80 # a k3s node's stable IP (DHCP reservation), either node works
+      originRequest:
+        httpHostHeader: wizwar.example.com
+  ```
+
+  Check from the LXC first: `curl -H 'Host: wizwar.example.com' http://192.168.1.50/api/health`.
 - **Caddy is dropped** in k8s.
 - **WebSockets and timeouts:** Cloudflare closes idle connections after ~100 s; the server pings every 30 s
   (`heartbeatMs` in `packages/server/src/server.ts`), and it must stay under ~100 s. Traefik's entrypoint
@@ -362,7 +380,7 @@ IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; nev
 ### Validation
 
 `npm run k8s:validate` (`tools/k8s-validate.mjs`) renders each target in `deploy/k8s` (`overlays/prod`,
-`observability`, `argocd`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
+`observability`, `argocd`, `traefik`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
 CRDs-catalog for Argo CD, Traefik and k3s' `HelmChartConfig`. Encrypted secrets can't be decrypted there, so in a
 temporary copy each target's KSOPS generator (`generators: [secret-generator.yaml]`) is replaced by its plaintext
 placeholder template `secret.example.yaml`. The CI `k8s` job runs it whenever the manifests change ([ci.md](ci.md#jobs)).
@@ -392,7 +410,7 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 2. `wiz-war-s4v.12` Production startup guards: `E2E_SCENARIO`, required secrets; update threat T6. Done.
 3. `wiz-war-s4v.13` deploy/k8s Kustomize base and prod overlay (Deployment, Service, PVC, NetworkPolicy, ConfigMap) [1]. Done.
 4. `wiz-war-s4v.14` Secrets with SOPS + age + KSOPS in Argo CD [3]. Done.
-5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3].
+5. `wiz-war-s4v.15` Traefik Ingress for the public hostname, for the cluster-wide cloudflared LXC [3]. Done.
 6. `wiz-war-s4v.16` Argo CD Applications and the CI tag-bump promotion [1, 3].
 7. `wiz-war-s4v.17` Observability stack manifests in the cluster [3].
 8. `wiz-war-s4v.18` Backup CronJob (restic to the NAS over SMB) and restore runbook [3, 4].

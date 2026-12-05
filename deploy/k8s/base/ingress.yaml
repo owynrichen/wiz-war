@@ -1,0 +1,22 @@
+# The public hostname through k3s' Traefik on the web entrypoint (port 80) only: TLS ends at Cloudflare, and
+# Owyn's cloudflared LXC forwards plain HTTP to a node IP:80 with httpHostHeader set to this host. Traefik passes
+# the WebSocket upgrade on /ws through natively; no buffering middleware on this route.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wizwar
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: wizwar.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wizwar
+                port:
+                  name: http
