@@ -10,6 +10,7 @@
 //     then; "hinge" swings (doors); "seal" shows when sealed
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { shareTexture } from './textureBudget';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { ARTIFACT_PARTS } from './artifactKit';
 import { TREASURE_PARTS } from './treasureKit';
@@ -85,7 +86,7 @@ export function preparePiece(scene: THREE.Object3D): THREE.Object3D {
       // glowing, seen from both sides, tinted with the glow colour. Portal energy is added as light (and its
       // spiral turns about the map's centre); runes are solid colour, since added light washes out to white
       // on pale stone
-      const map = mat.map?.clone() ?? null;
+      const map = mat.map ? shareTexture(mat.map) : null;
       map?.center.set(0.5, 0.5);
       const light = mat.name === 'portal-energy';
       const m = new THREE.MeshBasicMaterial({

@@ -9,7 +9,7 @@ import { extendGltf } from './gltfDecode';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useFxGeometries, useSheet, type Sheet } from './Fx3D';
+import { flash, FX_SLOW, fxQuality, fxUrl, glow, keepSheet, shareTexture, moment, rand, randomDir, reducedMotion, shake, Sprites, useFxGeometries, useSheet, type Sheet } from './Fx3D';
 import type { ProjectileEffect } from './fxArt';
 import { projectileSounds, type ProjectileFamily } from './sfx';
 
@@ -74,7 +74,7 @@ export class BoltStrip {
     color: string,
     private height: number,
   ) {
-    this.map = sheet.texture.clone();
+    this.map = shareTexture(sheet.texture);
     this.map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     const mat = new THREE.MeshBasicMaterial({ map: this.map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
@@ -114,7 +114,7 @@ export class Rings {
   private parts: { mesh: THREE.Mesh; map: THREE.Texture; age: number; life: number; size: [number, number]; opacity: number }[] = [];
   constructor(private sheet: Sheet) {}
   add(o: { at: THREE.Vector3; normal: THREE.Vector3; size: [number, number]; life: number; color: string; opacity?: number }) {
-    const map = this.sheet.texture.clone();
+    const map = shareTexture(this.sheet.texture);
     map.repeat.set(1 / this.sheet.cols, 1 / this.sheet.rows);
     setFrame(map, this.sheet, 0);
     const mat = new THREE.MeshBasicMaterial({
@@ -215,10 +215,9 @@ export class Ribbon {
     private segs: number,
     additive = false,
   ) {
-    this.map = texture.clone();
+    this.map = shareTexture(texture);
     this.map.wrapS = THREE.RepeatWrapping;
     this.map.repeat.set(1, 1 / STREAM_ROWS);
-    this.map.needsUpdate = true;
     const geo = new THREE.BufferGeometry();
     this.pos = new Float32Array((segs + 1) * 2 * 3);
     this.uv = new Float32Array((segs + 1) * 2 * 2);
@@ -305,7 +304,8 @@ function LiquidStream({ from, to, done, kind }: { from: Vec; to: Vec; done: () =
   const splash = useSheet('fx-splash', 16);
   const smoke = useSheet('fx-smoke-puff');
   const jet = useLoader(THREE.TextureLoader, fxUrl('fx-water-stream')!);
-  useMemo(() => (jet.colorSpace = THREE.SRGBColorSpace), [jet]);
+  const gl = useThree((st) => st.gl);
+  useMemo(() => keepSheet(gl, jet), [gl, jet]);
   const flask = useCore('fx-flask');
   const camera = useThree((st) => st.camera);
   const sprites = useSprites();

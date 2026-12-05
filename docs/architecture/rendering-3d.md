@@ -382,6 +382,16 @@ The 250 ms frame about 1.3 s after the veil lifts in `play.mjs` runs is the test
 links after interactive are down to about 20 a match, almost all built in parallel without a long frame. The replay
 start (behind its own veil) and a mid-replay seek (React, 0.3 to 0.5 s) are the replay's long frames.
 
+**Shared texture uploads** (wiz-war-5d9 follow-up): three's `Texture.clone()` marks the shared image as changed, so
+every effect sprite, rune circle and ribbon (each a clone of its sheet, for its own frame offset) and every portal or
+rune material uploaded the whole 1024 px sheet again: about 300 uploads of 14 to 26 ms in five turns, several in a
+frame. `shareTexture` (`textureBudget.ts`) clones without that; effect sheets are put on the GPU once and kept
+(`keepSheet`, warmed with the models in `ShaderWarmup`), and the warm-up applies the board's texture cap and sharing
+first, so it uploads the very objects the board draws. Uploads over 4 ms in five turns: 298 to 35 (the rest are
+9 ms table card faces). Full matches, real GPU: frames over 100 ms after interactive 11 and 16 to 2 and 1 (110 to
+130 ms, the render loop); interactive 5.5 to 6.6 s. (`play.mjs` reports its own canvas screenshot, about 1.3 s after
+interactive, as a 200 to 280 ms game frame.)
+
 What the links were: the warm-up built every shader for the canvas while the Look draws into a render target (a
 second build of each), the light count was fixed before the table's candles had lit (a third), new pieces were drawn
 once before the focus patch (a fourth), and effects deleted and relinked their programs every time.

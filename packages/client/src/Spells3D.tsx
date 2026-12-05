@@ -5,7 +5,7 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GameView } from '@wizwar/engine';
-import { fxQuality, fxUrl, particles, useFxGeometries, useSheet } from './Fx3D';
+import { fxQuality, fxUrl, particles, shareTexture, useFxGeometries, useSheet } from './Fx3D';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -158,7 +158,7 @@ function PaintedFog({ banks, width }: { banks: Bank[]; width: number }) {
   const mats = useMemo(
     () =>
       banks.map(() => {
-        const map = sheet.texture.clone();
+        const map = shareTexture(sheet.texture);
         map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
         return new THREE.SpriteMaterial({ map, color: '#dfe6ee', transparent: true, opacity: 0.5, depthWrite: false });
       }),
@@ -252,10 +252,9 @@ function FloodWater({ width, height, x0, z0, pieces, walls, foam }: { width: num
   const foams = useMemo(
     () =>
       [0.55, 0.35].map((o, i) => {
-        const map = foam.clone();
+        const map = shareTexture(foam);
         map.wrapS = map.wrapT = THREE.RepeatWrapping;
         map.repeat.set(width / (1.6 + i), height / (1.6 + i));
-        map.needsUpdate = true;
         return new THREE.MeshBasicMaterial({ map, color: '#e8f6ff', transparent: true, opacity: o, depthWrite: false });
       }),
     [foam, width, height],
@@ -377,7 +376,7 @@ function RollingWaves({ width, height }: { width: number; height: number }) {
   const mats = useMemo(
     () =>
       waves.map(() => {
-        const map = sheet.texture.clone();
+        const map = shareTexture(sheet.texture);
         map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
         return new THREE.SpriteMaterial({ map, color: '#8fcaf5', transparent: true, depthWrite: false, rotation: 0 });
       }),

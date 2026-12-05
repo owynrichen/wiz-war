@@ -7,7 +7,7 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, particles, reducedMotion, shake, Sprites, useFxGeometries, useSheet } from './Fx3D';
+import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, particles, reducedMotion, shake, shareTexture, Sprites, useFxGeometries, useSheet } from './Fx3D';
 import { Delayed } from './FeedbackFx';
 import { RUNE, schoolCell, type SpellEffect } from './spellFxData';
 import { Absorb, Backlash, lifeAbsorbReady, ShareLife, useCardBack } from './LifeAbsorbFx';
@@ -241,7 +241,7 @@ function PaintedRunes(p: RuneProps) {
   const sheet = useSheet('fx-runes', 16);
   const cell = p.cell ?? schoolCell(p.color);
   const map = useMemo(() => {
-    const m = sheet.texture.clone();
+    const m = shareTexture(sheet.texture);
     m.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     m.offset.set((cell % sheet.cols) / sheet.cols, 1 - (Math.floor(cell / sheet.cols) + 1) / sheet.rows);
     return m;
@@ -302,7 +302,7 @@ function FloorFlip({
   const sheet = useSheet(id, 16);
   const ref = useRef<THREE.Mesh>(null);
   const map = useMemo(() => {
-    const m = sheet.texture.clone();
+    const m = shareTexture(sheet.texture);
     m.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     return m;
   }, [sheet]);

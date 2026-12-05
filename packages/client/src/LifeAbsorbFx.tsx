@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { artFor, artUrl } from '@wizwar/engine';
 import { iconUrl } from './cardRender';
-import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, Sprites, useSheet } from './Fx3D';
+import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, shareTexture, Sprites, useSheet } from './Fx3D';
 import { Rings, Ribbon, STREAM_ROWS } from './FxProjectiles';
 
 type Vec = [number, number, number];
@@ -392,7 +392,7 @@ export function Backlash({ at, to, color, secs }: { at: Vec; to: Vec; color: str
   const ribbons = useMemo(() => [new Ribbon(jet, color, 40, true), new Ribbon(jet, color, 40, true), new Ribbon(jet, pale, 40, true)], [jet, color, pale]);
   useEffect(() => () => ribbons.forEach((r) => r.dispose()), [ribbons]);
   const mirrorMap = useMemo(() => {
-    const m = runes.texture.clone();
+    const m = shareTexture(runes.texture);
     m.repeat.set(1 / runes.cols, 1 / runes.rows);
     const cell = 8; // the ward circle
     m.offset.set((cell % runes.cols) / runes.cols, 1 - (Math.floor(cell / runes.cols) + 1) / runes.rows);

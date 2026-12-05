@@ -9,6 +9,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { artFor, artUrl } from '@wizwar/engine';
 import { projectileSounds } from './sfx';
+import { shareTexture } from './textureBudget';
+
+export { shareTexture };
 
 export const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -120,11 +123,22 @@ export interface Sheet {
   frames: number;
 }
 
+/** Puts an effect sheet on the GPU and keeps it there. Effects draw clones of a sheet (each with its own frame
+ * offset) and dispose them when done; three.js frees the GPU copy once its last user is disposed, so every fireball
+ * uploaded its sheets again (14 to 26 ms each, several in a frame: wiz-war-5d9). The sheet itself, never disposed,
+ * holds the copy for its clones. */
+export function keepSheet(gl: THREE.WebGLRenderer, texture: THREE.Texture) {
+  if (kept.has(texture)) return;
+  kept.add(texture);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  gl.initTexture(texture);
+}
+const kept = new WeakSet<THREE.Texture>();
+
 export function useSheet(id: string, frames = 15, cols = 4, rows = 4): Sheet {
   const texture = useLoader(THREE.TextureLoader, fxUrl(id)!);
-  useMemo(() => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-  }, [texture]);
+  const gl = useThree((s) => s.gl);
+  useMemo(() => keepSheet(gl, texture), [gl, texture]);
   return { texture, cols, rows, frames };
 }
 
@@ -170,7 +184,7 @@ export class Sprites {
       color?: string;
     },
   ) {
-    const map = sheet.texture.clone(); // shares the image; only its offset differs
+    const map = shareTexture(sheet.texture); // shares the image; only its offset differs
     map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     const mat = new THREE.SpriteMaterial({
       map,
@@ -422,27 +436,29 @@ export function useFxGeometries(id: string): THREE.BufferGeometry[] {
 }
 
 /** Starts loading the fire effects' assets, so the first fireball doesn't wait for them. */
+export const FX_SHEETS = [
+  'fx-fire-burst',
+  'fx-smoke-puff',
+  'fx-splash',
+  'fx-water-stream',
+  'fx-lightning',
+  'fx-shockwave',
+  'fx-runes',
+  'fx-hex',
+  'fx-shatter',
+  'fx-vortex',
+  'fx-fog',
+  'fx-wave',
+  'fx-gravity',
+  'fx-glue',
+  'fx-wind',
+  'fx-door',
+  'fx-slash',
+  'fx-foam',
+];
+
 export function preloadFx() {
-  for (const id of [
-    'fx-fire-burst',
-    'fx-smoke-puff',
-    'fx-splash',
-    'fx-water-stream',
-    'fx-lightning',
-    'fx-shockwave',
-    'fx-runes',
-    'fx-hex',
-    'fx-shatter',
-    'fx-vortex',
-    'fx-fog',
-    'fx-wave',
-    'fx-gravity',
-    'fx-glue',
-    'fx-wind',
-    'fx-door',
-    'fx-slash',
-    'fx-foam',
-  ]) {
+  for (const id of FX_SHEETS) {
     const u = fxUrl(id);
     if (u) useLoader.preload(THREE.TextureLoader, u);
   }

@@ -113,3 +113,12 @@ export function shareTextures(object: THREE.Object3D): void {
     }
   });
 }
+
+/** A copy of a texture that draws from the same GPU upload (its own offset, repeat and wrap). three's clone() marks
+ * the shared image as changed, so every clone uploaded the whole sheet again (14 to 26 ms each, several a frame). */
+export function shareTexture(t: THREE.Texture): THREE.Texture {
+  const v = t.source.version;
+  const c = t.clone();
+  t.source.version = v;
+  return c;
+}

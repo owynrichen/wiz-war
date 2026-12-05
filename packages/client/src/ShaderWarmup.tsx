@@ -6,12 +6,13 @@
 // KHR_parallel_shader_compile where the browser has it, so the build itself doesn't stall either.
 import { useGLTF } from '@react-three/drei';
 import { extendGltf } from './gltfDecode';
-import { useThree } from '@react-three/fiber';
+import { useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import * as THREE from 'three';
 import { patch as patchFocus, uniforms as focusUniforms } from './focusShader';
-import { fxUrl } from './Fx3D';
+import { FX_SHEETS, fxUrl, keepSheet } from './Fx3D';
 import { holdLightBudget, settleLightBudget } from './LightBudget';
+import { capTextures, shareTextures } from './textureBudget';
 import { applyMetalEnvironment, metalEnvironment, preparePiece } from './modelPrep';
 
 const FX_MODELS = ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-rocks', 'fx-coin', 'fx-feather', 'fx-link', 'fx-ghost', 'fx-vines', 'fx-pain-orb', 'fx-mallet', 'fx-fly'];
@@ -187,6 +188,14 @@ export function StartupPrep({ ready, painted, onReady, onProgress }: { ready: bo
   return null;
 }
 
+/** An effect sheet put on the GPU (and kept there) in idle time, so the first effect that uses it doesn't upload it. */
+function WarmSheet({ url, done }: { url: string; done: () => void }) {
+  const texture = useLoader(THREE.TextureLoader, url);
+  const gl = useThree((s) => s.gl);
+  useEffect(() => void idle(() => (keepSheet(gl, texture), done())), [gl, texture]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 function WarmModel({ url, painted, done }: { url: string; painted: boolean; done: () => void }) {
   const { scene } = useGLTF(url, false, false, extendGltf);
   const { gl, camera, scene: board } = useThree();
@@ -194,6 +203,11 @@ function WarmModel({ url, painted, done }: { url: string; painted: boolean; done
     () =>
       void idle(() => {
         // prepared as the board prepares it (shadows, team colour, metal reflections), so the shaders match
+        // and with the board's texture cap and sharing applied first (Gltf does the same), so the textures uploaded
+        // here are the very objects the board draws: before, the board swapped in capped or shared copies and
+        // uploaded them again on first draw (40 to 100 ms frames)
+        capTextures(scene);
+        shareTextures(scene);
         const piece = preparePiece(scene);
         applyMetalEnvironment(piece, metalEnvironment(gl));
         void compileFor(gl, piece, camera, board, painted)
@@ -223,7 +237,9 @@ export function ShaderWarmup({ ready, painted, models, onSettled }: { ready: boo
         .finally(() => setGo(true));
     });
   }, [ready, go, gl, camera, scene, painted]);
-  const urls = [...new Set([...models, ...FX_MODELS.map((id) => fxUrl(id))])].filter((u): u is string => !!u);
+  // the effect sheets first (small, and every effect uses some), then the models
+  const sheets = FX_SHEETS.map((id) => fxUrl(id)).filter((u): u is string => !!u);
+  const urls = [...sheets, ...new Set([...models, ...FX_MODELS.map((id) => fxUrl(id))])].filter((u): u is string => !!u);
   const settled = go && count > urls.length;
   useEffect(() => {
     if (settled) onSettled?.();
@@ -231,9 +247,10 @@ export function ShaderWarmup({ ready, painted, models, onSettled }: { ready: boo
   if (!go || settled) return null;
   return (
     <Suspense fallback={null}>
-      {urls.slice(0, count).map((u, i) => (
-        <WarmModel key={u} url={u} painted={painted} done={() => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)))} />
-      ))}
+      {urls.slice(0, count).map((u, i) => {
+        const done = () => i === count - 1 && idle(() => setCount((n) => Math.max(n, i + 2)));
+        return i < sheets.length ? <WarmSheet key={u} url={u} done={done} /> : <WarmModel key={u} url={u} painted={painted} done={done} />;
+      })}
     </Suspense>
   );
 }
