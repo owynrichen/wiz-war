@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
 import { ProgramPin, ShaderWarmup, StartupPrep } from './ShaderWarmup';
+import { Panel } from './ui';
 import { paintFor } from './paintFlag';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
@@ -1463,6 +1464,29 @@ export default function Board3D(props: Props) {
   );
 }
 
+const TIPS = 5;
+
+/** The painted veil over the board while it sets up (wiz-war-5d9): the pieces arriving, then the table being prepared
+ * (shaders and textures), with a tip. Progress: the pieces are the first 60%, the preparing the rest. */
+function SetupVeil({ settingUp, prep }: { settingUp: { done: number; total: number } | null; prep: number }) {
+  const [tip] = useState(() => 1 + Math.floor(Math.random() * TIPS));
+  const value = settingUp ? 0.6 * (settingUp.total ? settingUp.done / settingUp.total : 0) : 0.6 + 0.4 * prep;
+  const label = settingUp ? t('board.settingUp', { done: settingUp.done, total: settingUp.total }) : t('board.preparing');
+  return (
+    <div className="board3d-setup">
+      <Panel clasp className="board3d-veil">
+        <p className="board3d-veil-title" role="status">
+          {label}
+        </p>
+        <progress className="board3d-veil-bar" max={100} value={Math.round(value * 100)} aria-label={t('board.loading')} />
+        <p className="board3d-veil-tip">
+          <strong>{t('board.tipLabel')}</strong> {t(`board.tip.${tip}`)}
+        </p>
+      </Panel>
+    </div>
+  );
+}
+
 /** Longest the board stays covered while its models load; slow connections see stand-ins after this. */
 const SETUP_TIMEOUT_MS = 5000;
 
@@ -1637,6 +1661,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   const ready = !props.settingUp;
   // the board stays veiled, and the canvas draws nothing, until its shaders and textures are on the GPU (wiz-war-av3)
   const [prepared, setPrepared] = useState(false);
+  const [prep, setPrep] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const warmModels = useMemo(
     () =>
@@ -1653,11 +1678,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   }, [low]);
   return (
     <div className={focus === 'vignette-layer' ? 'board3d focus-layer' : 'board3d'}>
-      {(props.settingUp || !prepared) && (
-        <div className="board3d-setup" role="status">
-          {props.settingUp ? t('board.settingUp', { done: props.settingUp.done, total: props.settingUp.total }) : t('board.preparing')}
-        </div>
-      )}
+      {(props.settingUp || !prepared) && <SetupVeil settingUp={props.settingUp ?? null} prep={prep} />}
       {cam.bar}
       <FocusToggle mode={focus} onChange={setFocus} />
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>
@@ -1678,7 +1699,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           <LightBudget />
           {/* one-way: a sag never flips back */}
           <ProgramPin />
-          <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} />
+          <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} onProgress={setPrep} />
           {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
           {/* a capped frame rate would read as a sagging one */}
           {!pinned && watchFps && fpsCap === 'unlimited' && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}

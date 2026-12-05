@@ -62,14 +62,16 @@ function effectMaterials(): THREE.Object3D {
 }
 
 /** Uploads a piece's textures to the GPU one per idle slice, so they don't all land in the frame that first draws it. */
-function uploadTextures(gl: THREE.WebGLRenderer, root: THREE.Object3D, done: () => void) {
+function uploadTextures(gl: THREE.WebGLRenderer, root: THREE.Object3D, done: () => void, progress?: (f: number) => void) {
   const texs = new Set<THREE.Texture>();
   root.traverse((o) => {
     const m = (o as THREE.Mesh).material;
     for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) texs.add(v);
   });
   const list = [...texs];
+  const n = list.length;
   const next = () => {
+    progress?.(n ? 1 - list.length / n : 1);
     const t = list.shift();
     if (!t) return done();
     gl.initTexture(t);
@@ -105,7 +107,7 @@ const PREPARE_MAX_MS = 12000;
  * KHR_parallel_shader_compile exists) and upload its textures one per idle slice, so the first frames don't link
  * dozens of programs and upload every texture at once (1 to 4.5 s frames). Frames run as usual (the camera frames the
  * board, pieces update), but nothing is drawn until the last, hidden frame; onReady then lifts the veil. */
-export function StartupPrep({ ready, painted, onReady }: { ready: boolean; painted: boolean; onReady: () => void }) {
+export function StartupPrep({ ready, painted, onReady, onProgress }: { ready: boolean; painted: boolean; onReady: () => void; onProgress?: (f: number) => void }) {
   const { gl, camera, scene } = useThree();
   const [render] = useState(() => gl.render);
   useLayoutEffect(() => {
@@ -132,16 +134,22 @@ export function StartupPrep({ ready, painted, onReady }: { ready: boolean; paint
       // every piece has run frames by now (lights on, materials settled): fix the light count, which is built into
       // every lit shader
       settleLightBudget();
+      onProgress?.(0.1);
       void compileFor(gl, scene, camera, scene, painted)
         .catch(() => {})
         .finally(() =>
-          uploadTextures(gl, scene, () => {
-            if (!live) return;
-            // the next frame draws, still under the veil, and builds what compileAsync can't reach (shadow-map depth
-            // materials, the Look's passes) before the board is shown
-            gl.render = render;
-            requestAnimationFrame(() => requestAnimationFrame(() => idle(finish)));
-          }),
+          uploadTextures(
+            gl,
+            scene,
+            () => {
+              if (!live) return;
+              // the next frame draws, still under the veil, and builds what compileAsync can't reach (shadow-map depth
+              // materials, the Look's passes) before the board is shown
+              gl.render = render;
+              requestAnimationFrame(() => requestAnimationFrame(() => idle(finish)));
+            },
+            (f) => onProgress?.(0.4 + 0.6 * f),
+          ),
         );
     };
     // wait for the board's pieces and the table dressing to finish mounting (their models resolve one by one): the

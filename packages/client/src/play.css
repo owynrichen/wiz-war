@@ -1329,3 +1329,30 @@ span.card {
   stroke: var(--ui-focus-halo);
   stroke-dasharray: none;
 }
+.board3d-setup {
+  background:
+    var(--ui-img-bg-game) center / cover,
+    var(--ui-parchment);
+  padding: var(--ui-space-4, 16px);
+}
+.board3d-veil {
+  max-inline-size: min(32rem, 92%);
+  text-align: center;
+  color: var(--ui-ink);
+}
+.board3d-veil-title {
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-text-lg);
+  color: var(--ui-ink-heading);
+  margin: 0 0 0.6em;
+}
+.board3d-veil-bar {
+  inline-size: 100%;
+  block-size: 0.7em;
+  accent-color: var(--ui-gold);
+}
+.board3d-veil-tip {
+  font-size: var(--ui-text-sm);
+  color: var(--ui-ink-muted);
+  margin: 0.8em 0 0;
+}

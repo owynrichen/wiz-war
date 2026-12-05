@@ -186,6 +186,12 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   table dressing has mounted and the scene's object count holds still, `LightBudget` fixes its count, `compileAsync` builds every shader on the board, the textures upload one per idle
   slice (`initTexture`), and one hidden frame builds what `compileAsync` can't reach (shadow-map depth materials).
   It gives up after 12 s and just draws. The tutorial lights nothing on the 3D board while it is veiled.
+- **The veil** (`SetupVeil` in `Board3D.tsx`): the game background with a UI-kit `Panel`, the stage ("Setting up the
+  table… n of m pieces", then "Preparing the table…") as a live status, a native progress bar (pieces 60%, then
+  compile and texture uploads), and one of five localized tips (`board.tip.*`). Nothing in it animates, so reduced
+  motion needs nothing. It's kept because the wait from Start to a playable board is still 5 to 7 s on a real GPU.
+  It has no guide: there is no 2D guide portrait, and drawing the 3D guide would compete with the board's own
+  preparation for the GPU.
 - **Built for where it draws** (`compileFor`): the Look draws the scene into a render target (linear, no tone
   mapping), a different shader from the canvas's, and the focus falloff patches materials; every warm-up compiles
   for the render target when a Look is on and patches the focus first, so the shaders it builds are the ones drawn.
