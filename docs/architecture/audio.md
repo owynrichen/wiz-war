@@ -144,7 +144,8 @@ Sounds section, and the effect panels play their sound.
   `amb-grove`, mapped from the sector colours by `SECTOR_BED`).
 - **Processing:** `node tools/audio/ambience.mjs review|build`. Each loop drops the model's first 4 s, keeps a
   steady 20 to 36 s stretch and crossfades (equal power) its last 3 s into its start; a 40 Hz high-pass, a linear
-  gain to the bed's loudness (-32 to -34 LUFS, well under music and SFX) and a limiter. `review` writes
+  gain to the bed's loudness and a limiter: the room tone at -32 LUFS, the candle and the four sector beds at -42 LUFS
+  (8 dB quieter after review), well under music and SFX. `review` writes
   `review/audio/ambience/index.html` on the share (every candidate, looping); `build` encodes the picks
   (`AMB_PICKS`) as Opus `.webm` (64 kbps) and AAC `.m4a` (96 kbps) in `assets/audio/amb-<id>.*` and writes the
   `ambience` and `sectorBeds` sections of `data/audio/sounds.json`.

@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -10,7 +10,7 @@ Setting the machines up and the art flows step by step: [../art-pipeline.md](../
 [../3d-style-guide.md](../3d-style-guide.md). Agents follow the `.opencode/skills/wizwar-*` skills.
 
 Every tool takes the art PC and share addresses from `tools/artpc.mjs` (`COMFY_URL`, `BLENDER_HOST`/`BLENDER_PORT`,
-`SHARE_URL`, `SHARE_MOUNT`), overridable by env vars or an untracked `artpc.local.json` next to it; `npm run art:check-pc`
+`SHARE_URL`, `SHARE_MOUNT`), overridable by `WIZWAR_*` env vars or an untracked `artpc.local.json` next to it; `npm run art:check-pc`
 checks all of them before a job. How the Mac reaches them from anywhere: [remote-access.md](remote-access.md).
 
 ```mermaid
@@ -116,3 +116,11 @@ Details in [audio.md](audio.md); in short:
 
 The client's own bundle budgets (`tools/check-bundle.mjs`) and the 3D runtime budgets (`e2e/perf3d.mjs`) are in
 [overview.md](overview.md#bundles-and-lazy-chunks) and [rendering-3d.md](rendering-3d.md#measurements-and-budgets-wiz-war-8ew47).
+
+## README screenshots
+
+`tools/readme-shots.mjs` regenerates the README's screenshots in `docs/images/` (menu, 3D and 2D game, tutorial,
+Library card, model and voice pages, rules, phone): it starts its own server with the fixed `camera-scenario.json`
+start, drives Playwright at default settings, and encodes each shot as WebP with `cwebp` (at most 1600 px wide, about
+150 KB each, under 1 MB in total). Only our own art appears: drawn cards, original illustrations and models, never
+`?cards=scans`.

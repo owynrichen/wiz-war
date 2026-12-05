@@ -157,6 +157,12 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
 - **Adaptive quality**: the `graphics.quality` setting (auto, low, high; `?quality=` overrides it for the page) pins the quality. Otherwise touch devices and devices with 4 cores or
   fewer start low (no shadows, dpr 1). `PerformanceMonitor` switches to low when the frame rate drops and never
   switches back, because toggling shadows recompiles shaders.
+- **Graphics settings** (Settings → Graphics, [settings.md](settings.md)): `graphics.shadows` and
+  `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 runs the Canvas with
+  `frameloop="never"` and a `FrameLimiter`; the frame-rate watch only runs uncapped); `graphics.effects` and
+  `graphics.particles` thin the spell effects; `graphics.tableProps` (`TableDressing.tsx`) thins the table dressing;
+  `graphics.cameraShake` turns `CameraShake` off; `graphics.board3d` off disables the 3D option (`viewMode.ts`);
+  `graphics.cameraView` picks the view a match starts in.
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Each frame hashes the world matrices of the visible shadow casters
   at two precisions, and the shadow map is redrawn only when they change (coarse every 3 or more frames, fine every 6
   or more). A still board skips the shadow pass.

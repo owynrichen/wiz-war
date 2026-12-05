@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -80,18 +80,22 @@ flowchart TB
   server[server.ts<br/>HTTP routes, static files,<br/>WebSocket, auth message,<br/>rate limits, heartbeat]
   tel[telemetry.ts, metrics.ts<br/>OTel logs, traces, metrics,<br/>securityEvent, withSpan]
   relay[telemetryRelay.ts, clientErrors.ts<br/>browser OTLP relay, error reports]
+  events[events.ts<br/>match and connection events,<br/>salted guest hashes]
+  analytics[analytics.ts<br/>match aggregates, UX events,<br/>pseudonymous ids, retention]
   security[security.ts<br/>validateAction, cleanName,<br/>TokenBucket, WindowCounter,<br/>headers, origin check]
   match[match.ts: MatchManager<br/>guests, lobby, seats,<br/>start, apply, timers,<br/>AI scheduling, broadcast, replay]
   store[store.ts<br/>FileStore, MemoryStore]
   main --> server --> match --> store
   server --> security
-  server --> relay
+  server --> relay --> analytics
+  server --> analytics
+  match --> events --> tel
   server & match --> tel
   match --> engine[(engine)] & ai[(ai)]
 ```
 
 - **HTTP**: `/api/health`, `/api/version`, `/api/matches` (lobby list, no guest ids), `/api/matches/:id/replay` (finished only),
-  `POST /api/client-errors`, `POST /api/telemetry/v1/{traces,metrics,logs}` (relay), optional `/metrics`,
+  `/api/analytics` (token-guarded aggregates, [observability.md](observability.md#gameplay-analytics)), `POST /api/client-errors`, `POST /api/telemetry/v1/{traces,metrics,logs}` (relay), optional `/metrics`,
   `/assets/*` (cached a day), the client bundle and SPA fallback to `index.html`. All responses carry
   `SECURITY_HEADERS`.
 - **WebSocket** (`/ws`): client messages `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`,
@@ -105,6 +109,9 @@ flowchart TB
   deterministic engine, that is enough to rebuild it. On each accepted action it persists, calls `kick` (schedule
   the next AI move or the human's response/turn clock), and `broadcast`s a `match` summary and per-seat `state`
   (`viewFor` + `listActions`) to seated players and spectators.
+- **Events and analytics**: `events.ts` logs the match and connection lifecycle with salted guest hashes;
+  `analytics.ts` folds finished matches and opted-in client UX events (arriving through the relay) into aggregates,
+  with pseudonymous player and device ids and at most city-level location ([observability.md](observability.md)).
 - **Timers**: per match, `ai:<id>` (AI delay), `timer:<id>` (turn or response clock), `dc:<id>:<seat>` (reconnect
   window). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
 
@@ -115,20 +122,22 @@ flowchart TB
   main["main.tsx<br/>settings, audio unlock, telemetry,<br/>error reporting, ?ui=gallery"] --> App["App.tsx<br/>routes: lobby, match, replay,<br/>/rules, Library"]
   App --> net["net.ts: useNet<br/>WebSocket, reconnect backoff,<br/>token in localStorage, traceSend"]
   App --> Lobby
-  App -. lazy .-> WaitingRoom & Game & Replay["Replay.tsx"] & Library & Rules
+  App -. lazy .-> WaitingRoom & Game & Replay["Replay.tsx"] & Library & Rules & Tutorial["TutorialGame.tsx<br/>TutorialRun, guide overlay,<br/>GuideWizard, tutorialVoice"]
+  Tutorial --> Game
   Game --> Board["Board.tsx<br/>2D SVG"]
   Game -. lazy .-> Board3D["Board3D.tsx<br/>R3F scene, Pieces3D, Walls3D,<br/>Spells3D, Fx3D, Tabletop3D"]
   Board3D --> Cam["Camera3D, cameraFraming,<br/>pointerGesture, keyMoments"]
   Board3D --> Perf["LightBudget, ShaderWarmup,<br/>textureBudget, FocusLight"]
   Game --> interaction["useGameInteraction, interaction.ts<br/>select from LegalAction[]"]
-  Game --> stage["ui/ kit: FloatingPanel, PortraitStrip,<br/>gameStage.css"]
+  Game --> stage["ui/ kit: FloatingPanel, PortraitStrip,<br/>gameStage.css, motion.ts, flip.ts"]
+  Game & Board3D --> keys["keymap.ts, keyNames.ts<br/>rebindable keys"]
   Game --> sound["sfx.ts, music.ts"] --> audio["audio/ facade<br/>lazy engine, mixer, spatial"]
   Board --> topDown["topDownCache.ts + topDown.ts<br/>top-down renders of models,<br/>memory + IndexedDB"]
   Board3D & topDown --> models["Model3D, Gltf, modelCache,<br/>matchModels: preload plan"]
   Game --> cardRender["CardFace, cardRender.ts"]
   settingsS[("settings.ts store")]
   i18n[("i18n.ts: t, msgText, format*")]
-  telS[("telemetry.ts facade")]
+  telS[("telemetry.ts facade,<br/>uxEvent, consent")]
 ```
 
 - **Net**: one WebSocket; on open it sends `auth` with the stored token and name; on close it reconnects with
@@ -140,12 +149,19 @@ flowchart TB
   one offscreen WebGL renderer and cached (`topDownCache.ts`, in memory and IndexedDB).
 - **3D board**: a lazy chunk. Cameras, focus, table dressing and the performance machinery are in
   [rendering-3d.md](rendering-3d.md). `matchModels.ts` plans and preloads the models a match needs.
-- **Settings**: one typed, versioned store with URL overrides and a lazy menu ([settings.md](settings.md)).
+- **Settings**: one typed, versioned store with URL overrides and a lazy menu with Graphics, Audio, Gameplay,
+  Accessibility, Controls and Privacy tabs ([settings.md](settings.md)). Keys come from one keymap (`keymap.ts`),
+  rebindable in Controls.
+- **Tutorial**: `TutorialGame.tsx` plays a lesson's game locally with the engine's `TutorialRun`, the guide overlay
+  and the chosen guide's model and voice ([tutorial.md](tutorial.md)).
+- **Motion**: duration and spring tokens scaled by Animation speed and zeroed by reduced motion (`ui/motion.ts`),
+  the lazy `ui/motion.css`, card FLIP in `ui/flip.ts`, screen view transitions ([ui-design-system.md](ui-design-system.md)).
 - **Audio**: a facade that loads the Web Audio engine on the first gesture; `sfx.ts` maps game events to sounds and
   `music.ts` picks tracks and the tension level ([audio.md](audio.md)).
 - **UI kit**: tokens, painted 9-slice components and the responsive game stage ([ui-design-system.md](ui-design-system.md)).
 - **Telemetry**: a small facade queues spans, metrics and logs until the lazy OTel SDK loads (never when opted
-  out) ([observability.md](observability.md#browser-telemetry)).
+  out) ([observability.md](observability.md#browser-telemetry)); `uxEvent` sends opted-in UX events (Privacy
+  setting, GPC/DNT honoured) through the same relay.
 - **Replay**: fetches `/api/matches/:id/replay` or loads a file, then rebuilds states locally with `replayMatch`.
 - **i18n**: `t(key)` for UI strings, `msgText(Msg)` for engine messages; language in the settings store
   (`language.locale`) and saved to the guest profile.
@@ -161,6 +177,7 @@ flowchart TB
 | `MatchSummary`, `ServerMessage` | `server/src/match.ts` (mirrored in `client/src/net.ts`) | server → client |
 | `ReplayRecord` | `engine/src/replay.ts` | server → client, file download |
 | `StoredMatch`, `StoredGuest` | `server/src/store.ts` | server ↔ disk |
+| Analytics day files, `aggregates.json` | `server/src/analytics.ts` (`DATA_DIR/analytics/`) | server ↔ disk |
 | `ClientMessage` envelope with optional `traceparent`, `tracestate` | `server/src/server.ts` | client → server |
 | OTLP/JSON batches | `client/src/telemetrySdk.ts` → `server/src/telemetryRelay.ts` | client → server → collector |
 | Settings `{v, values}` | `client/src/settings.ts` | browser localStorage only |

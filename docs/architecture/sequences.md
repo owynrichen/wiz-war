@@ -1,6 +1,6 @@
 # Use cases and sequences
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 ## Use cases
 
@@ -15,8 +15,10 @@ Last reviewed: 2026-12-02
 | Timeouts and AI takeover | `kick`, `timeout`, `disconnectTimeout` |
 | Language and wizard look on the profile | `lang`, `look` messages, stored on the guest |
 | Library and rules browsing | client only (`Library.tsx`, `Rules.tsx`), no server calls besides assets |
-| Change settings (graphics, audio, accessibility, language, privacy) | client only, `SettingsMenu` over `settings.ts` ([settings.md](settings.md)) |
-| Learn with a tutorial | client only, `TutorialRun` ([tutorial.md](tutorial.md)) |
+| Change settings (graphics, audio, gameplay, accessibility, controls and keys, language, privacy) | client only, `SettingsMenu` over `settings.ts` ([settings.md](settings.md)) |
+| Learn with a tutorial, choose a guide | client only, `TutorialGame.tsx` over `TutorialRun` ([tutorial.md](tutorial.md)) |
+| Send gameplay analytics (opt-in) | `uxEvent` → telemetry relay → `analytics.ts`; finished matches folded server-side ([observability.md](observability.md#gameplay-analytics)) |
+| Reset guest or clear this site's data | client only (Settings → Privacy): forgets the token and the analytics device id |
 | Look around in 3D (presets, per-player, first person), watch instant replays | client only, `Camera3D.tsx` ([rendering-3d.md](rendering-3d.md#camera)) |
 | Hear sound and adaptive music | client only, `sfx.ts`, `music.ts` ([audio.md](audio.md)) |
 

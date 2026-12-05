@@ -74,7 +74,7 @@ flowchart LR
   motion -->|"html data-anim-speed<br/>data-reduce-motion"| scale["tokens.css<br/>--ui-anim-scale"]
   scale --> durs["--ui-dur-* tokens"]
   durs --> css["ui.css, motion.css,<br/>gameStage.css animations"]
-  motion -->|"dur(), MOTION_MS"| waapi["WAAPI: useFlip, flyGhost,<br/>pulse, shake, tab crossfade"]
+  motion -->|"dur(), MOTION_MS"| waapi["WAAPI: ui/flip.ts useFlip, flyGhost;<br/>motion.ts pulse, shake, tab crossfade"]
 ```
 
 - **Tokens** (`tokens.css`): durations `--ui-dur-instant|fast|panel|toast|screen|card|feedback|banner` and
@@ -94,7 +94,7 @@ flowchart LR
 - **Panels**: FloatingPanel unfolds and folds on `--ui-dur-panel`; Dialog scales and fades in on the spring with its
   backdrop fading; Toast slides in from the end edge, errors shake once, and a self-dismissing toast shows a timer
   bar; Tabs crossfade their content when the tab changes.
-- **Cards** (`useFlip` in `Game.tsx`, hand-rolled FLIP on WAAPI with the individual `translate`/`scale` properties so
+- **Cards** (`useFlip`, `flipFrom` and `flyGhost` in `ui/flip.ts`, used by `Game.tsx` and so in the game chunk only; hand-rolled FLIP on WAAPI with the individual `translate`/`scale` properties so
   it composes with the fan's `transform`): drawn cards fan in from the deck (an element marked `data-pile="deck"`, or
   just past the hand's end edge), staggered; the rest glide to their new places; a played card leaves as a ghost
   (`flyGhost`, inert and aria-hidden) that lifts up onto the board or flies to the in-play row, a discarded one to the

@@ -1,6 +1,6 @@
 # Technical architecture
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 The architecture docs (beads `wiz-war-etf`). Each doc is written from the code; file paths are given so you can
 check them.
@@ -8,23 +8,23 @@ check them.
 | Doc | What it covers | Last reviewed |
 |---|---|---|
 | [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-04 |
-| [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-02 |
-| [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-02 |
-| [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-02 |
+| [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-04 |
+| [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-04 |
+| [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-04 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-04 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack, gameplay analytics | 2026-12-04 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-04 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-04 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-04 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay | 2026-12-04 |
-| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, and their checks | 2026-12-03 |
-| [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-03 |
+| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-04 |
+| [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-04 |
 | [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-04 |
-| [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-02 |
+| [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-04 |
 | [audio-voice.md](audio-voice.md) | Tutorial voice: TTS model and node research, the `wizwar_tts` node, isolated venvs, `voice-gen.mjs`, lip sync and the Library's Tutorial voice section | 2026-12-04 |
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-04 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-04 |
-| [ai.md](ai.md) | The AI player | 2026-12-02 |
+| [ai.md](ai.md) | The AI player | 2026-12-04 |
 
 ## Keeping these docs current
 

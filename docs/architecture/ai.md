@@ -1,6 +1,6 @@
 # AI (`@wizwar/ai`)
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
 (`packages/server/src/match.ts`). The tutorial's wizards are not this AI: they follow scripts (see

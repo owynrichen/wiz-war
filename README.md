@@ -1,7 +1,44 @@
 # Wiz-War Online
 
-A web-based, multiplayer version of the board game **Wiz-War (8th edition)** for
-2–4 players, with Casual, Tactical, and Competitive computer opponents.
+![Wiz-War: the main menu with the painted, vine-wrapped title](docs/images/menu.webp)
+
+Duel up to three other wizards in a shifting stone maze: sling spells, steal treasure and get home before you're
+zapped. A web-based, multiplayer version of the board game **Wiz-War (8th edition)** for 2–4 players, on a painted
+2D board or a 3D tabletop, against friends or Casual, Tactical and Competitive computer opponents.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![The 3D table from the Angled view: a stone maze on a wooden table, wizards in their home sectors and a hand of drawn cards, mid-cast of Zot!](docs/images/game-3d.webp) | ![The 2D board: a painted maze with glowing sector cracks, a selected Zot! card asking for a target](docs/images/board-2d.webp) |
+| **3D table** (Angled view, choosing a target) | **2D board** |
+| ![The basic tutorial: the Star sage guide explains moving and doors while the reachable squares and the door are highlighted](docs/images/tutorial.webp) | ![The illustrated rules: the Movement section with a board diagram of reachable squares and the Speedstone and Golem Form cards](docs/images/rules.webp) |
+| **Tutorial** with a voiced guide and highlights | **Illustrated rules** |
+| ![The Library showing the Fireball card drawn from its data with its painted illustration](docs/images/library-card.webp) | ![The Library showing the Werewolf Form 3D model with its animation states and look options](docs/images/library-model.webp) |
+| **Library**: a card | **Library**: a 3D model and its animations |
+| ![The Library's Tutorial voice page: every guide line by lesson, with its length](docs/images/library-voice.webp) | ![The Library on a phone: the Fireball card at full width](docs/images/phone-library.webp) |
+| **Library**: the tutorial voice lines | **Phone** layout |
+
+Regenerate them with `npm run build && node tools/readme-shots.mjs` (Playwright and `cwebp`; our own art only).
+
+## Features
+
+- **2D and 3D boards:** a painted top-down board, or a 3D tabletop with modelled wizards, transformed forms,
+  treasures and board objects, animation, spell effects, thrown dice and life dials. Camera views: Top, Angled,
+  Follow, First person and per-player views, plus slow-motion replays of key moments.
+- **Computer opponents** in three styles: Casual (loose, often random), Tactical (weighs every option, values
+  survival and treasure) and Competitive (hunts weak wizards, always counters).
+- **Tutorials** (basic and advanced) taught by a voiced, lip-synced 3D guide you choose (the Star sage or the Moon
+  aunt), with highlighted squares and cards, Why? explanations and Skip.
+- **Library** of every card, wizard and form, token, board, table piece, spell effect, sound, music track and tutorial
+  voice line, with 3D previews and art status; it works on phones too.
+- **Rules reference** with board diagrams and the real cards, searchable and opened in context from a match.
+- **Painted UI:** parchment panels, gem buttons, a vine-wrapped title, painterly 3D looks (Hybrid by default) and
+  motion that respects reduced-motion.
+- **Audio:** music, sound effects, ambience and voice, each with its own volume, plus captions.
+- **Settings and accessibility:** graphics, audio, gameplay, accessibility (reduced motion, high contrast, text size,
+  colour-blind team colours), rebindable keys, and privacy controls; keyboard play and a WCAG 2.1 AA audit in CI.
+- **Localization:** every string is translatable and every screen lays out right to left.
 
 This first version includes:
 
@@ -61,7 +98,7 @@ The repo-wide Prettier commit is listed in `.git-blame-ignore-revs`; run
 **Browser tests** (Playwright; each starts its own server on a spare port):
 
 ```bash
-npm run e2e:all              # every suite in parallel: play, play3d, a11y, view, camera, library, rules, cards, pseudo
+npm run e2e:all              # every suite, a few at a time (play, play3d, a11y, view, camera, clicks, library, settings, motion, rules, tutorial, pseudo, cards, perf3d...; list in tools/e2e-all.mjs)
 node tools/e2e-all.mjs cards rules   # just some suites
 npm run soak:i18n            # pseudo-locale soak: every screen in pseudo and pseudo-rtl (no English left, nothing clipped, RTL mirrored)
 npm run e2e                  # smoke test against a running server (BASE=http://localhost:3000): a full game vs AI and its replay
@@ -69,6 +106,7 @@ npm run a11y                 # axe-core WCAG 2.1 AA audit, desktop and tablet, 2
 BASE=... node packages/client/e2e/perf3d.mjs   # 3D frame time and draw calls on phone/tablet/desktop profiles
 npx tsx tools/soak.ts 200    # AI-vs-AI soak test with timing stats
 npm run ci:timings           # per-job and per-step timings of the latest CI run for this branch
+node tools/readme-shots.mjs  # regenerate the README screenshots in docs/images/ (needs a build and cwebp)
 gh pr edit <n> --add-label full-e2e   # run the slow CI suites (counterPrompt, i18n soak) on a PR; or: gh workflow run ci --ref <branch>
 ```
 
@@ -80,6 +118,8 @@ npm run art:paths     # the shared folder's paths on both machines
 npm run art:sync      # copy finished exports from the share into the repo (models, fx, boards...)
 npm run art:manifest  # regenerate data/art/manifest.json (keeps sources and approvals)
 npm run art:check     # what still blocks a public release (scans, stand-ins, unapproved art)
+npm run art:check-pc  # is the art PC reachable and its ComfyUI queue idle (tools/artpc.mjs)
+npm run art:fetch-reference  # copy the publisher scans and rules PDFs from the share into git-ignored folders
 npm run art:comfy     # ComfyUI driver (check / run a workflow)
 npm run art:pick      # local picker page for card illustrations (http://localhost:5197)
 node tools/paint-cards.mjs | tools/paint-icons.mjs | tools/import-illustrations.mjs | tools/import-icons.mjs
@@ -164,6 +204,10 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   in play lie on the table beside each player's home. The board sits on a wooden table under
   a warm lamp, with a life dial per player and thrown dice for die rolls. Without WebGL support, the 3D option
   is disabled. Links can force a view with `?view=2d` or `?view=3d`.
+- **Tutorial:** **Tutorial** in the main menu teaches the game in short lessons (basic, then advanced) against a
+  scripted opponent. Pick your guide (the Star sage or the Moon aunt); they speak each line (captions in Settings →
+  Audio), highlight what to click, and explain **Why?**; **Skip** goes on without doing a lesson. Links like
+  `/tutorial/basic` start one directly.
 - **Optional rules:** the host can turn on the rulebook's optional rules in the
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
   Creations, Treasure Hunters, Giant Book of Spells (all schools), and
@@ -209,7 +253,8 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 
 ## Accessibility & devices
 
-- The game is designed for desktop and tablet browsers (phone layouts are part of the UI redesign, specs/007).
+- The game is designed for desktop and tablet browsers; the menus, Library and rules also fit phones (the game's
+  phone layout is part of the UI redesign, specs/007).
   - Under 1000 px wide (tablet portrait), the layout becomes a single column:
     the board at full width, and your hand pinned to the bottom.
   - On touch screens, tap a card to select it; its text appears in the side

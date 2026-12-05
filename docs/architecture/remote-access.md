@@ -1,6 +1,6 @@
 # Remote access to the art PC and NAS
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
 
 The art pipeline ([asset-pipeline.md](asset-pipeline.md)) runs on two machines at home: the art PC (Blender with
 the MCP add-on, ComfyUI on the GPU) and the NAS share. The Mac drives both, at home or travelling, through

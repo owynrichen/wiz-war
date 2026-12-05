@@ -2,7 +2,8 @@
 // stored match records (replayed through the deterministic engine) and from client UX events that arrive as OTel log
 // records through the telemetry relay. Raw data (per-match summaries, UX events) is kept in day files for
 // ANALYTICS_RETENTION_DAYS, then folded into anonymous aggregates.json and deleted. Raw data is pseudonymous (wiz-war-qvk):
-// a stable HMAC player id, a random per-device id, the country (never the address or city) and a coarse device class.
+// a stable HMAC player id, a random per-device id, an approximate location (at most country, region and city; never the
+// address, postal code or coordinates) and a coarse device class.
 import { createHmac, randomBytes } from 'node:crypto';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import type { IncomingHttpHeaders } from 'node:http';

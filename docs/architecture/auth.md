@@ -1,6 +1,6 @@
 # Authentication and authorization
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-04
 
 See also [../security.md](../security.md).
 
@@ -34,6 +34,11 @@ flowchart LR
 
 - Authentication is per connection: every other message before `auth` is rejected (`server.authenticate-first`).
 - A guest can have several sockets (tabs); all get the same messages.
+- Settings → Privacy → **Reset guest** (`forgetGuest` in `net.ts`) forgets the stored token, name and analytics
+  device id, so the next connection is a new guest; **Clear this site's data** empties local and session storage. The
+  old guest is left to expire on the server.
+- Analytics never sees the guest id or token: it keys players by an HMAC of the guest id with a server secret
+  ([observability.md](observability.md#pseudonymous-ids)).
 - Tokens are sent over the WebSocket only (TLS in production via Caddy) and never logged.
 - Failed sign-ins (unknown or expired token, messages before `auth`) are logged as security events (see
   [observability.md](observability.md#security-events)).
