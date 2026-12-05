@@ -281,7 +281,14 @@ for (const [w, h] of [
     await phone.getByRole('button', { name: 'Back to Cards' }).click();
     await phone.locator('.library-item.on').waitFor({ timeout: 5000 });
     await phone.waitForTimeout(800);
-    const topAfter = await tileTop();
+    // the list's lazy art can still be settling on a slow runner: wait until the tile holds still (as before the tap)
+    let topAfter = await tileTop();
+    for (let i = 0; i < 20 && Math.abs(topAfter - topBefore) > 4; i++) {
+      await phone.waitForTimeout(400);
+      const now = await tileTop();
+      if (now === topAfter) break;
+      topAfter = now;
+    }
     if (Math.abs(topAfter - topBefore) > 4) throw new Error(`entry at ${topAfter}px after Back, was ${topBefore}px`);
     if (!(await phone.locator('.library-item.on').innerText()).includes(name)) throw new Error('selection not kept');
   });
