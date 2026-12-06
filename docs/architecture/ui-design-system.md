@@ -86,7 +86,7 @@ flowchart LR
 - **Rules**: only `transform`, `translate`, `scale` and `opacity` animate; WAAPI animations have no fill, so the end
   state is always the element's own styles; nothing waits on an animation (input is handled at once); `will-change`
   only on flying card ghosts; nothing starts in a hidden tab. The animations themselves are in `ui/motion.css`, which
-  loads just after the first screen's styles (they are enhancement, and the first screen has an 8 KB budget).
+  loads just after the first screen's styles (they are enhancement, and the first screen has a 10 KB budget).
 - **Screens**: `App.tsx` wraps each screen in `ui/Screen.tsx`, keyed by screen (menu, waiting, game, tutorial,
   replay, library, rules). Changes the player asks for (Library, Rules, tutorials, replays, Back) run in a view
   transition (`screenTransition`, a page-turn fade-slide on `::view-transition-old/new(root)`, which never takes
@@ -274,9 +274,23 @@ flowchart LR
 ## Checks
 
 - `uiTokens.test.ts` (no literals), `ui.test.ts` (components), `rawStrings.test.ts` (no English in JSX).
-- `tools/check-bundle.mjs`: first-screen styles ≤ 8 KB (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
+- `tools/check-bundle.mjs`: first-screen styles ≤ 10 KB (raised from 8 KB on 2026-12-06 with Owyn's agreement: the menu had reached 8.0 KB, leaving no room for the minimal-UI work, wiz-war-n7h) (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
   (`assets/ui/*@2x.webp`) ≤ 400 KB and the portrait backgrounds ≤ 100 KB
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
 - e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
   for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,
   nothing clipped, RTL mirrored), and the screenshot scripts (`shot.mjs`, `e2e/snapshots`).
+
+## Minimal-UI prototypes (wiz-war-n7h)
+
+`?ui=minimal-a|minimal-b|minimal-c` (`uiOption.ts`) sets `data-ui` on the root element for the tab, and lazily loads
+`uiMinimal.css`, which is not part of the first screen. The options are:
+
+- **A, corner tray:** the panels' tabs sit behind one ☰ corner button, and the hand peeks up from the bottom.
+- **B, slim rail:** the tabs are small chips on the end edge.
+- **C, top bar:** the tabs are chips in a slim top bar.
+
+In all three, the turn panel starts folded, and on phones the menu fits the screen with the chosen section's primary
+action pinned. These are mock-ups for choosing a direction, not the shipped UI. `e2e/minimal-shots.mjs` takes their
+screenshots and measures the board and hand's share of the screen.
+

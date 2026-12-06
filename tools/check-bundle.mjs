@@ -28,7 +28,7 @@ const budgets = [
   // the first screen is the painted main menu: base styles, tokens, the shared components and the menu shell; the
   // board, game, Library, rules, settings and picker styles load with their own chunks; the animations too
   // (ui/motion.css, loaded just after the first screen)
-  { name: 'first-screen styles (linked from index.html)', match: (f) => firstCss.has(f), max: 8 * KB },
+  { name: 'first-screen styles (linked from index.html)', match: (f) => firstCss.has(f), max: 10 * KB },
   // spec 007 FR-002/FR-009: the self-hosted display and heading faces. A browser downloads only the unicode-range
   // subsets a page uses: Latin pages stay within the Latin budget; the Cyrillic and Greek subsets
   // (wiz-war-830.7.5.11, one Alegreya SC file each, shared by both faces) are counted in the total.

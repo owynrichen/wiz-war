@@ -1,0 +1,356 @@
+/* The minimal-UI prototypes (wiz-war-n7h), loaded only with ?ui=minimal-a|b|c (uiOption.ts). Three ways to tuck the
+   chrome away so the board and the hand fill the screen, and to fit the main menu's chosen section on a phone.
+   Tokens and logical properties only, so they mirror for right-to-left; motion only without reduced motion. */
+
+/* ================================================================ main menu, all options (phones and tablets) */
+@media (max-width: 800px) {
+  :root[data-ui^='minimal'] .lobby.menu-screen {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    gap: var(--ui-space-2);
+    padding-block: max(var(--ui-space-2), env(safe-area-inset-top, 0px)) max(var(--ui-space-2), env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-panel {
+    flex: 0 0 auto;
+    gap: var(--ui-space-2);
+    padding-block: var(--ui-space-3);
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-greeting,
+  :root[data-ui^='minimal'] .menu-screen .menu-credit {
+    display: none;
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-panel .ui-title-text {
+    font-size: var(--ui-text-xl);
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-panel .ui-title-img {
+    block-size: 56px;
+    inline-size: auto;
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-footer {
+    font-size: var(--ui-text-xs);
+  }
+  /* the chosen section fills the rest and scrolls inside; its primary action stays pinned at the sheet's foot */
+  :root[data-ui^='minimal'] .menu-screen .menu-stage {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-sheet {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    max-block-size: 100%;
+    overflow: auto;
+  }
+  :root[data-ui^='minimal'] .menu-screen .menu-sheet :is(button[type='submit'], .ui-btn.primary) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+  }
+}
+
+/* A: one scrolling row of small gems (segmented tabs) under a small title */
+@media (max-width: 800px) {
+  :root[data-ui='minimal-a'] .menu-screen .menu-buttons {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  :root[data-ui='minimal-a'] .menu-screen .menu-buttons .ui-btn {
+    --ui-btn-h: 36px;
+    flex: 0 0 auto;
+    inline-size: auto;
+    margin-inline: calc(var(--ui-cap-w) * 0.3);
+    font-size: var(--ui-text-xs);
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  :root[data-ui='minimal-a'] .menu-screen .menu-footer {
+    display: none;
+  }
+}
+
+/* B: a compact grid of small gems, three across */
+@media (max-width: 800px) {
+  :root[data-ui='minimal-b'] .menu-screen .menu-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ui-space-1) var(--ui-space-2);
+    padding-inline: var(--ui-space-2);
+  }
+  :root[data-ui='minimal-b'] .menu-screen .menu-buttons .ui-btn {
+    --ui-btn-h: 34px;
+    inline-size: auto;
+    margin-inline: calc(var(--ui-cap-w) * 0.3);
+    font-size: var(--ui-text-xs);
+  }
+}
+
+/* C: the gems become a tab bar at the bottom; the section takes the top of the screen */
+@media (max-width: 800px) {
+  :root[data-ui='minimal-c'] .menu-screen .menu-panel {
+    order: 2;
+    padding-block: var(--ui-space-1);
+  }
+  :root[data-ui='minimal-c'] .menu-screen .menu-panel .ui-title,
+  :root[data-ui='minimal-c'] .menu-screen .menu-footer {
+    display: none;
+  }
+  :root[data-ui='minimal-c'] .menu-screen .menu-buttons {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: var(--ui-space-1);
+    padding: 0 var(--ui-space-2);
+    overflow-x: auto;
+  }
+  :root[data-ui='minimal-c'] .menu-screen .menu-buttons .ui-btn {
+    --ui-btn-h: 32px;
+    flex: 0 0 auto;
+    inline-size: auto;
+    white-space: nowrap;
+    margin-inline: calc(var(--ui-cap-w) * 0.3);
+    font-size: var(--ui-text-xs);
+  }
+}
+
+/* ================================================================ the game, all options */
+:root[data-ui^='minimal'] .game.stage {
+  --stage-side: var(--ui-space-1);
+}
+/* the panels' tabs: small parchment chips with level text instead of tall painted tabs */
+:root[data-ui^='minimal'] .stage .hud .ui-edgetab {
+  min-inline-size: 0;
+  min-block-size: 32px;
+  margin: 0;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  font-size: var(--ui-text-xs);
+  filter: none;
+}
+:root[data-ui^='minimal'] .stage .hud .ui-edgetab::before {
+  border: 1px solid var(--ui-gold-dark);
+  border-image: none;
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-parchment-glass);
+  transform: none;
+}
+:root[data-ui^='minimal'] .stage .hud .ui-edgetab::after {
+  display: none;
+}
+:root[data-ui^='minimal'] .stage .hud .ui-edgetab-label {
+  writing-mode: horizontal-tb;
+  transform: none;
+}
+:root[data-ui^='minimal'] .stage .hud .ui-floating[data-open] .ui-edgetab::before {
+  border-image: none;
+  background: var(--ui-parchment);
+}
+:root[data-ui^='minimal'] .stage .hud .ui-floating-body > .ui-panel {
+  clip-path: none;
+}
+/* the turn panel: compact, its details folded behind its own button */
+:root[data-ui^='minimal'] .stage .game-prompt {
+  font-size: var(--ui-text-sm);
+  --ui-frame-width: 10px;
+}
+:root[data-ui^='minimal'] .stage .game-prompt .side {
+  gap: var(--ui-space-1);
+}
+@media (pointer: coarse) {
+  :root[data-ui^='minimal'] .stage .game-prompt button:not(.card) {
+    min-block-size: 36px;
+    min-inline-size: 36px;
+  }
+}
+/* transient info fades back after a few seconds; pointing at it or focusing in it brings it back */
+@keyframes minimal-recede {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ui='minimal-a'] .stage .game-prompt,
+  :root[data-ui='minimal-c'] .stage .game-portraits {
+    animation: minimal-recede var(--ui-dur-panel) ease-out calc(var(--ui-dur-panel) * 20) forwards;
+  }
+  :root[data-ui='minimal-a'] .stage .game-prompt:is(:hover, :focus-within),
+  :root[data-ui='minimal-c'] .stage .game-portraits:is(:hover, :focus-within) {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- A: corner tray */
+/* one round button in the top end corner; the panels' chips drop out of it in a column */
+:root[data-ui='minimal-a'] .game.stage {
+  --tray-step: 40px;
+  --stage-chronicle-top: calc(var(--safe-top) + var(--ui-space-2) + 48px);
+  --stage-wizards-top: calc(var(--stage-chronicle-top) + var(--tray-step));
+  --stage-camera-top: calc(var(--stage-chronicle-top) + 2 * var(--tray-step));
+  --stage-menu-top: calc(var(--stage-chronicle-top) + 3 * var(--tray-step));
+  --stage-board-bottom: calc(var(--card-h) * 0.5 + var(--safe-bottom));
+}
+:root[data-ui='minimal-a'] .stage .game-tray-toggle {
+  position: absolute;
+  inset-block-start: calc(var(--safe-top) + var(--ui-space-2));
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-2));
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-parchment-glass);
+  color: var(--ui-ink-heading);
+  font-size: var(--ui-text-lg);
+  pointer-events: auto;
+  box-shadow: var(--ui-shadow-pop);
+}
+:root[data-ui='minimal-a'] .stage .game-tray-toggle[aria-expanded='true'] {
+  background: var(--ui-parchment);
+}
+:root[data-ui='minimal-a'] .stage .game-tray-toggle:focus-visible {
+  outline: 3px solid var(--ui-focus);
+}
+:root[data-ui='minimal-a'] .stage .hud .ui-floating[data-edge='end'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-2));
+}
+:root[data-ui='minimal-a'] .stage .hud[data-tray='closed'] .ui-floating:not([data-open]) {
+  visibility: hidden;
+}
+/* the portraits live in the Wizards panel; the turn panel is a small chip at the top start */
+:root[data-ui='minimal-a'] .stage .game-portraits {
+  display: none;
+}
+:root[data-ui='minimal-a'] .stage .game-prompt {
+  inset-inline-start: calc(var(--safe-start) + var(--ui-space-2));
+  translate: none;
+  inline-size: auto;
+  max-inline-size: min(560px, calc(100% - 72px));
+}
+:root[data-ui='minimal-a'] .stage .board-wrap {
+  inset-block-start: calc(var(--safe-top) + var(--ui-space-1));
+}
+/* the hand peeks up from the bottom edge; a card rises when pointed at, focused or picked */
+:root[data-ui='minimal-a'] .stage .hand-row {
+  inset-block-end: calc(var(--safe-bottom) - var(--card-h) * 0.3);
+}
+:root[data-ui='minimal-a'] .stage .hand.fan .card:is(:hover, :focus-visible, .selected) {
+  transform: translateY(calc(var(--card-h) * -0.4));
+}
+@media (max-width: 600px) {
+  :root[data-ui='minimal-a'] .game.stage {
+    --stage-board-bottom: calc(var(--card-h) * 0.4 + var(--action-bar-h, var(--ui-btn-h)) + var(--safe-bottom));
+  }
+  :root[data-ui='minimal-a'] .stage .hand-row {
+    inset-block-end: calc(var(--safe-bottom) + var(--action-bar-h, var(--ui-btn-h)) - var(--card-h) * 0.3);
+  }
+  :root[data-ui='minimal-a'] .stage .board-wrap {
+    inset-block-start: max(calc(var(--safe-top) + var(--ui-space-1)), calc(var(--prompt-bottom, 0px) + var(--ui-space-1)));
+  }
+}
+
+/* ---------------------------------------------------------------- B: slim rail */
+/* the chips stay in a slim column on the end edge; small portraits on the start edge; a one-line turn strip */
+:root[data-ui='minimal-b'] .game.stage {
+  --rail-step: 40px;
+  --stage-chronicle-top: calc(var(--safe-top) + 30%);
+  --stage-wizards-top: calc(var(--stage-chronicle-top) + var(--rail-step));
+  --stage-camera-top: calc(var(--stage-chronicle-top) + 2 * var(--rail-step));
+  --stage-menu-top: calc(var(--stage-chronicle-top) + 3 * var(--rail-step));
+  --stage-portraits-top: calc(var(--safe-top) + 30%);
+}
+:root[data-ui='minimal-b'] .stage .game-prompt {
+  inline-size: min(560px, calc(100% - 2 * var(--ui-space-2)));
+}
+:root[data-ui='minimal-b'] .stage .game-portraits {
+  inset-inline-start: calc(var(--safe-start) + var(--ui-space-1));
+}
+:root[data-ui='minimal-b'] .stage .game-portraits .ui-portraits {
+  --ui-portrait-size: 30px;
+  gap: var(--ui-space-1);
+}
+@media (max-height: 500px) {
+  :root[data-ui='minimal-b'] .game.stage {
+    --stage-chronicle-top: calc(var(--safe-top) + var(--ui-space-2));
+  }
+}
+
+/* ---------------------------------------------------------------- C: top bar */
+/* one slim bar along the top: the portraits, the turn line and the chips; the hand peeks below the board */
+:root[data-ui='minimal-c'] .game.stage {
+  --bar-h: 44px;
+  --chip-w: 84px;
+  --stage-chronicle-top: calc(var(--safe-top) + 6px);
+  --stage-wizards-top: var(--stage-chronicle-top);
+  --stage-camera-top: var(--stage-chronicle-top);
+  --stage-menu-top: var(--stage-chronicle-top);
+  --stage-board-bottom: calc(var(--card-h) * 0.5 + var(--safe-bottom));
+}
+:root[data-ui='minimal-c'] .stage .hud::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: calc(var(--safe-top) + var(--bar-h));
+  background: var(--ui-parchment-glass);
+  border-block-end: 1px solid var(--ui-gold);
+}
+:root[data-ui='minimal-c'] .stage .hud .ui-floating {
+  flex-direction: column;
+  align-items: flex-end;
+}
+:root[data-ui='minimal-c'] .stage .hud .ui-edgetab {
+  inline-size: calc(var(--chip-w) - var(--ui-space-1));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui='minimal-c'] .stage .hud .ui-floating[data-panel='menu'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1));
+}
+:root[data-ui='minimal-c'] .stage .hud .ui-floating[data-panel='chronicle'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + var(--chip-w));
+}
+:root[data-ui='minimal-c'] .stage .hud .ui-floating[data-panel='camera'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + 2 * var(--chip-w));
+}
+:root[data-ui='minimal-c'] .stage .hud .ui-floating[data-panel='wizards'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + 3 * var(--chip-w));
+}
+:root[data-ui='minimal-c'] .stage .game-portraits {
+  inset-block-start: calc(var(--prompt-bottom, calc(var(--safe-top) + var(--bar-h))) + var(--ui-space-2));
+  inset-inline-start: calc(var(--safe-start) + var(--ui-space-1));
+}
+:root[data-ui='minimal-c'] .stage .game-portraits .ui-portraits {
+  --ui-portrait-size: 30px;
+  gap: var(--ui-space-1);
+}
+/* the turn line: under the bar on its own, the details folded */
+:root[data-ui='minimal-c'] .stage .game-prompt {
+  inset-block-start: calc(var(--safe-top) + var(--bar-h) + var(--ui-space-1));
+  inline-size: min(520px, calc(100% - 2 * var(--ui-space-2)));
+}
+:root[data-ui='minimal-c'] .stage .board-wrap {
+  inset-block-start: calc(var(--safe-top) + var(--bar-h) + var(--ui-space-1));
+}
+:root[data-ui='minimal-c'] .stage .hand-row {
+  inset-block-end: calc(var(--safe-bottom) - var(--card-h) * 0.3);
+}
+:root[data-ui='minimal-c'] .stage .hand.fan .card:is(:hover, :focus-visible, .selected) {
+  transform: translateY(calc(var(--card-h) * -0.4));
+}
+@media (max-width: 600px) {
+  :root[data-ui='minimal-c'] .game.stage {
+    --chip-w: 72px;
+    --stage-board-bottom: calc(var(--card-h) * 0.4 + var(--action-bar-h, var(--ui-btn-h)) + var(--safe-bottom));
+  }
+  :root[data-ui='minimal-c'] .stage .hand-row {
+    inset-block-end: calc(var(--safe-bottom) + var(--action-bar-h, var(--ui-btn-h)) - var(--card-h) * 0.3);
+  }
+}

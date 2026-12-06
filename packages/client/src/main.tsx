@@ -9,6 +9,7 @@ import { installTelemetry, warn, watchSettings } from './telemetry';
 import { getSetting, settings, type SettingKey } from './settings';
 import { installAudio } from './audio';
 import { setSettingsSource } from './audio/audioSettings';
+import { installMinimalUi } from './uiOption';
 
 captureConsole();
 installErrorReporting();
@@ -23,6 +24,8 @@ settings();
 watchSettings();
 // the audio buses read their volumes and mutes from the settings store (audio.<bus>, audio.<bus>Muted)
 setSettingsSource({ get: (k) => getSetting(k as SettingKey), subscribe: (fn) => settings().subscribe(fn) });
+
+installMinimalUi();
 
 // the style page (specs/007-ui-redesign FR-010): ?ui=gallery, loaded only when asked for
 const Gallery = new URLSearchParams(location.search).get('ui') === 'gallery' ? lazy(() => import('./ui/Gallery')) : null;

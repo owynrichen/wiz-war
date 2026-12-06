@@ -9,6 +9,7 @@ import { cardDrag, useCardDrag } from './cardDrag';
 import { Countdown, useSecondsLeft } from './Countdown';
 import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spells';
 import { cardName, cardRulesText, engineText, formatList, msgText, t } from './i18n';
+import { minimalUi } from './uiOption';
 import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
 
@@ -193,7 +194,10 @@ export function Game({
   useEffect(() => () => setZoom(() => null), []);
   // the 3D camera controls render into the Camera panel (Camera3D portals them here)
   const [camSlot, setCamSlot] = useState<HTMLElement | null>(null);
-  const [promptOpen, setPromptOpen] = useState(true);
+  const [promptOpen, setPromptOpen] = useState(!minimalUi);
+  // ?ui=minimal-a (wiz-war-n7h prototype): the panels' tabs tucked behind one corner button
+  const [trayOpen, setTrayOpen] = useState(false);
+  const panelEdge = (edge: 'start' | 'end') => (minimalUi ? 'end' : edge);
   // the selected card's action chosen and waiting for a target on the board; a card looked at but not playable now
   const [targeting, setTargeting] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
@@ -322,7 +326,7 @@ export function Game({
         </section>
       </CameraSlot.Provider>
 
-      <div className="hud">
+      <div className="hud" data-tray={minimalUi === 'minimal-a' ? (trayOpen ? 'open' : 'closed') : undefined}>
         {/* the board's own choices (several actions on one square, squares to pick): over the board, under nothing */}
         {squareChoice && (
           <div className="menu panel square-choice" role="dialog" aria-labelledby="square-choice-title">
@@ -510,6 +514,11 @@ export function Game({
           </div>
         </Panel>
 
+        {minimalUi === 'minimal-a' && (
+          <button type="button" className="game-tray-toggle" aria-expanded={trayOpen} aria-label={t('game.panel.more')} title={t('game.panel.more')} onClick={() => setTrayOpen((o) => !o)}>
+            <span aria-hidden="true">☰</span>
+          </button>
+        )}
         <FloatingPanelGroup storageKey="game">
           <div className="game-portraits">
             <PortraitStrip
@@ -519,7 +528,7 @@ export function Game({
               onSelect={use3D ? focusPlayer : undefined}
             />
           </div>
-          <FloatingPanel id="wizards" title={t('game.panel.wizards')} edge="start" top="var(--stage-wizards-top)" width="380px">
+          <FloatingPanel id="wizards" title={t('game.panel.wizards')} edge={panelEdge('start')} top="var(--stage-wizards-top)" width="380px">
             <div className="panel players">
               {view.players.map((p) => {
                 const seat = seatInfo(p.id);
@@ -572,7 +581,7 @@ export function Game({
               <div className="small muted">{t('game.deckLine', { deck: view.deckSize, discard: view.discard.length, schools: formatList(view.schools.map((sc) => t(`school.${sc}`))) })}</div>
             </div>
           </FloatingPanel>
-          <FloatingPanel id="camera" title={t('camera.label')} edge="start" top="var(--stage-camera-top)" width="420px">
+          <FloatingPanel id="camera" title={t('camera.label')} edge={panelEdge('start')} top="var(--stage-camera-top)" width="420px">
             <div className="camera-slot" ref={setCamSlot} />
           </FloatingPanel>
           <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
