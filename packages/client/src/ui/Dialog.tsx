@@ -36,6 +36,16 @@ export function Dialog({ open, onClose, title, children, actions }: DialogProps)
       back.current = null;
     }
   }, [open]);
+  // the visible height (Safari's toolbars, an on-screen keyboard) caps the dialog in ui.css
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const d = ref.current;
+    if (!open || !vv || !d) return;
+    const fit = () => d.style.setProperty('--ui-vvh', `${vv.height}px`);
+    fit();
+    vv.addEventListener('resize', fit);
+    return () => vv.removeEventListener('resize', fit);
+  }, [open]);
   return (
     <dialog
       ref={ref}
@@ -54,7 +64,7 @@ export function Dialog({ open, onClose, title, children, actions }: DialogProps)
           <h2 id={titleId} className="ui-heading">
             {title}
           </h2>
-          {children}
+          <div className="ui-dialog-body">{children}</div>
           {actions && <div className="ui-dialog-actions">{actions}</div>}
         </Panel>
       )}

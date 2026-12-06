@@ -12,6 +12,7 @@
 .report-form input:not([type='checkbox']),
 .report-form select {
   inline-size: 100%;
+  box-sizing: border-box;
 }
 .report-shot img {
   display: block;
@@ -71,4 +72,9 @@
   .reports-admin {
     grid-template-columns: 1fr;
   }
+}
+.report-form .report-consent {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-space-3);
 }

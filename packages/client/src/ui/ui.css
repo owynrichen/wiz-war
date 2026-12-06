@@ -535,7 +535,28 @@
   background: transparent;
   overflow: visible;
   max-inline-size: min(560px, calc(100vw - var(--ui-space-8)));
+  /* never past the visible screen (Safari's toolbars, a raised keyboard: --ui-vvh from Dialog.tsx): title and
+     buttons stay put, the body scrolls (wiz-war-8t5) */
+  max-block-size: calc(var(--ui-vvh, 100dvh) - 2 * var(--ui-space-3));
   color: var(--ui-ink);
+}
+.ui-dialog > .ui-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-block-size: calc(var(--ui-vvh, 100dvh) - 2 * var(--ui-space-3));
+}
+.ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  flex: 0 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ui-dialog > .ui-panel > .ui-heading,
+.ui-dialog-actions {
+  flex: none;
 }
 .ui-dialog::backdrop {
   background: var(--ui-scrim);

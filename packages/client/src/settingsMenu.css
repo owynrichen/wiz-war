@@ -8,13 +8,26 @@
   inline-size: 36rem;
   max-inline-size: 100%;
   min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+/* the tab row stays, the tab's settings scroll inside the dialog's height (wiz-war-8t5) */
+.settings-menu > .ui-tabs {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.settings-menu .ui-tabbar {
+  flex: none;
 }
 .settings-menu .ui-tabpanel {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  max-block-size: 60vh;
-  overflow: auto;
+  min-block-size: 0;
+  /* buttons' painted end caps reach past a full-width row: no sideways scroll for them */
+  overflow: hidden auto;
 }
 .settings-row {
   display: flex;

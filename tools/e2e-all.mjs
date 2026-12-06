@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -45,6 +45,9 @@ const SUITES = {
   tutorialPhone: { script: 'tutorial', env: { VIEWPORT: '390x844' } },
   // a short phone (wiz-war-6rm): the board clear of the turn panel, the guide clear of the hand
   tutorialPhoneShort: { script: 'tutorial', env: { VIEWPORT: '360x640' } },
+  // every dialog fits the visible screen at phone sizes, its title and buttons showing and tappable (wiz-war-8t5);
+  // Safari's engine locally: BROWSER=webkit TOUCH=1 node packages/client/e2e/dialogs.mjs
+  dialogs: {},
   playPhone: { script: 'play', env: { VIEWPORT: '393x852', TURNS: '3' } },
   // a phone with the browser's toolbars showing: a shorter visible height
   playPhoneShort: { script: 'play', env: { VIEWPORT: '360x640', TURNS: '3' } },

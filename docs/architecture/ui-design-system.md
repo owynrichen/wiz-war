@@ -173,7 +173,14 @@ element at its centre (`document.elementFromPoint`); the `2d-phone` CI shard run
 `TOUCH=1` (touch emulation), `BROWSER=webkit` (Safari's engine) and `SAFE=top,bottom` (notch and home-indicator
 insets; the page does not use `viewport-fit=cover`, so Safari keeps the stage out of them and `env()` reads 0). The
 tutorial guide re-measures where it actually is after it moves or folds, and fades to let a click through when it
-still covers the lit target (`wiz-war-cw8`). A hand
+still covers the lit target (`wiz-war-cw8`). Every `Dialog` fits the visible screen (`wiz-war-8t5`): the
+`<dialog>` and its panel are capped at the visual viewport's height (`--ui-vvh`, set from `visualViewport` while open,
+so Safari's toolbars and an on-screen keyboard count; `100dvh` before that), the panel is a flex column whose title
+and `.ui-dialog-actions` never shrink, and the children sit in `.ui-dialog-body`, which scrolls. Settings keeps its
+tab row and scrolls the tab's panel instead. `dialogs.mjs` (in `2d-phone`) opens Settings (each tab), the "try 2D"
+suggestion, Report a problem and Leave tutorial at 440×956, 440×830, 390×844, 360×640 and 844×390 and checks each
+is inside the viewport, nothing inside scrolls sideways, and every action button is the top element at its centre;
+locally `BROWSER=webkit TOUCH=1` runs it in Safari's engine. A hand
 card's zoom (`HoverZoom`) is hidden and cleared while a modal prompt or confirmation is open (`wiz-war-a5q`;
 `counterPrompt` focuses a hand card under the prompt and checks no zoom is drawn).
 
