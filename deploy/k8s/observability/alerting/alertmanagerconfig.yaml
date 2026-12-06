@@ -1,0 +1,28 @@
+# Push delivery of service=wizwar alerts to ntfy.sh (docs/architecture/deploy-selfhosted.md#alerting). The cluster's
+# Alertmanager (kube-prometheus-stack, operator v0.56) selects every AlertmanagerConfig in every namespace and
+# merges this route ahead of its own null default. The operator scopes the route to namespace="observability",
+# so every rule in prometheusrules.yaml sets that label. The webhook URL (with the secret topic and ntfy's
+# template parameters for title, message, priority by severity and resolved notices) lives in the SOPS-encrypted
+# ntfy-webhook Secret.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: wizwar-ntfy
+spec:
+  route:
+    receiver: ntfy
+    matchers:
+      - name: service
+        value: wizwar
+    groupBy: [alertname]
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+  receivers:
+    - name: ntfy
+      webhookConfigs:
+        - sendResolved: true
+          maxAlerts: 10
+          urlSecret:
+            name: ntfy-webhook
+            key: url

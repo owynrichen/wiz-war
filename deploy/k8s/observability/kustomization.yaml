@@ -17,6 +17,8 @@ resources:
   - grafana.yaml
   - alerting/servicemonitors.yaml
   - alerting/prometheusrules.yaml
+  - alerting/alertmanagerconfig.yaml
+  - ingress.yaml
 generators:
   - secret-generator.yaml
 configMapGenerator:

@@ -1,0 +1,27 @@
+# Grafana on the LAN at https://wizwar-grafana.pdx.internal.owynrichen.com (WARP / home network only; the DNS record
+# points at Traefik's LoadBalancer IPs like the other *.pdx.internal hosts). cert-manager's ingress-shim issues the
+# certificate from the letsencrypt-prod ClusterIssuer (DNS-01 via Cloudflare). The grafana NetworkPolicy already
+# admits Traefik on 3000.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: wizwar-grafana.pdx.internal.owynrichen.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana
+                port:
+                  number: 3000
+  tls:
+    - hosts:
+        - wizwar-grafana.pdx.internal.owynrichen.com
+      secretName: wizwar-grafana-tls

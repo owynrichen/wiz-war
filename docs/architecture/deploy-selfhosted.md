@@ -388,12 +388,16 @@ ConfigMap with the `grafana_dashboard` label.
   Prometheus' OTLP receiver; Prometheus scrapes `wizwar.wizwar.svc:3000/metrics` with
   `authorization.credentials_file` from the `prometheus-scrape` Secret (the same `PROMETHEUS_METRICS_TOKEN` as the
   game's). Images match the compose stack (collector 0.115.1, Tempo 2.6.1, Prometheus v3.1.0, Grafana 11.4.0).
-- **Grafana** is ClusterIP only: `kubectl -n observability port-forward svc/grafana 3000` (user `admin`, password
-  from the `grafana-admin` Secret); anonymous access, sign-up and phone-home are off.
+- **Grafana** is at `https://wizwar-grafana.pdx.internal.owynrichen.com` on the LAN/WARP (`deploy/k8s/observability/ingress.yaml`:
+  Traefik Ingress, certificate `wizwar-grafana-tls` from the `letsencrypt-prod` ClusterIssuer via the cert-manager
+  ingress-shim annotation, like the other `*.pdx.internal` hosts; DNS points at Traefik's LoadBalancer IPs
+  192.168.1.218 and 192.168.1.73). `GF_SERVER_ROOT_URL` is set to that URL and the game's `GRAFANA_URL` (prod
+  overlay) links the problem-report viewer to it. `kubectl -n observability port-forward svc/grafana 3000` still
+  works. User `admin`, password from the `grafana-admin` Secret; anonymous access, sign-up and phone-home are off.
 - Grafana's provisioning and the dashboard are ConfigMaps from `configMapGenerator`. Kustomize can't read files
   outside the target directory, so `deploy/k8s/observability/grafana/` holds copies of `deploy/observability/grafana/`
-  files and `packages/server/test/k8sValidate.test.ts` fails if they drift: edit both. Grafana is reached over WARP via a Traefik
-IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; never anonymous.
+  files and `packages/server/test/k8sValidate.test.ts` fails if they drift: edit both. Off-network access would go
+through Cloudflare Access if wanted; never anonymous.
 - **Dashboards:** *Wiz-War overview* (server health, AI pool, WebSocket closes) and *Wiz-War real-gameplay
   performance* (`wizwar-client-perf.json`: browser frame times, long-frame share, FPS, page load, LCP/INP, model
   load, click-to-board latency, connect time, WebGL loss and quality drops, frame time by client version, matches
@@ -428,9 +432,23 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   that was true at the time (for example `up == 1`, `longhorn_volume_robustness == 1`,
   `argocd_app_info{sync_status="Synced"}`); all 16 fired and appeared in the Alertmanager (`test="true"`), then
   the rule was removed. To re-test, do the same through git; never edit the live rules by hand.
-- **Delivery is Owyn's:** the existing Alertmanager routes everything to a `null` receiver, so alerts reach it (and
-  show in its UI) but notify nobody until he adds a receiver. Left alone on purpose; see
-  [What Owyn does himself](#what-owyn-does-himself-cutover-wiz-war-s4v20).
+- **Delivery: ntfy push (wiz-war-s4v.21.6).** `alerting/alertmanagerconfig.yaml` is an `AlertmanagerConfig`
+  (`monitoring.coreos.com/v1alpha1`) `wizwar-ntfy`: operator v0.56.2 supports it, and the `Alertmanager` resource has
+  empty `alertmanagerConfigSelector` and `alertmanagerConfigNamespaceSelector`, so it is picked up from
+  `observability` and merged ahead of the Helm `null` route (Helm values and existing receivers untouched). It
+  routes `service="wizwar"` (grouped by `alertname`, repeat 4 h, `sendResolved`) to a webhook whose URL comes from
+  the SOPS-encrypted `ntfy-webhook` Secret (`ntfy-secret.enc.yaml`, template `ntfy-secret.example.yaml`).
+  - The operator adds a `namespace="observability"` matcher to every AlertmanagerConfig route, so each rule sets
+    the label `namespace: observability` (summaries still name the real namespace from the series labels). This was
+    the least invasive option: the alternative was editing the Helm values.
+  - The URL is `https://ntfy.sh/wizwar-alerts-<24 hex>` (the unguessable topic is the only access control, so treat it
+    as a secret; it is in Owyn's secrets file) with ntfy's `template=yes` query parameters: `title`
+    (`🚨/⚠️ FIRING` or `✅ RESOLVED: <alertname>`), `message` (severity, summary and runbook link per alert),
+    `priority` (critical 5, warning 4, resolved 2) and `tags=wizwar`. ntfy's built-in `template=alertmanager` was
+    tried but omits the runbook link and priority. No bridge pod is needed.
+  - **Subscribe:** in the ntfy iPhone app, tap +, keep the `ntfy.sh` server, enter the topic, and allow notifications.
+  - **Tested 2026-12-05** with a temporary always-firing rule pushed through git; it arrived on the topic and
+    resolved after the rule was removed.
 
 ```mermaid
 flowchart LR
@@ -441,7 +459,7 @@ flowchart LR
   lh[Longhorn managers] --> kps
   ksm[kube-state-metrics, kubelet] --> kps
   kps -->|PrometheusRule wizwar| am[existing Alertmanager]
-  am --> recv[receiver: Owyn adds]
+  am -->|AlertmanagerConfig wizwar-ntfy| recv[ntfy.sh topic: phone push]
   col[OTel collector: browser metrics] --> ours
   ours --> graf[Grafana dashboards]
 ```
@@ -622,6 +640,6 @@ Things that need his accounts, keys or hardware, never done from the repo:
   on port 80 with `httpHostHeader`, plus the Cloudflare DNS record for the hostname.
 - **Hostname:** replace `wizwar.example.com` in the prod overlay (`ALLOWED_ORIGINS` and the Ingress host).
 - **Branch protection:** if `main` is protected, allow `github-actions[bot]` to push the promote commit.
-- **Alert delivery:** add a receiver (email, ntfy, Discord/Slack webhook) and a route matching `service="wizwar"`
-  to the existing Alertmanager's config (Helm values of `prometheus-stack`, or an `AlertmanagerConfig`, which that
-  Alertmanager selects from any namespace). Until then alerts only show in its UI.
+- **Alert delivery:** done via ntfy ([Alerting](#alerting)); subscribe to the topic in the ntfy app.
+- **Grafana DNS:** an A record `wizwar-grafana.pdx.internal.owynrichen.com` to 192.168.1.218 and 192.168.1.73 (or a
+  CNAME to `k3s-ingress.pdx.internal.owynrichen.com`, like the other hosts).

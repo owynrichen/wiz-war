@@ -17,6 +17,9 @@ patches:
     - op: replace
       path: /data/ALLOWED_ORIGINS
       value: https://wizwar.owynrichen.com
+    - op: add
+      path: /data/GRAFANA_URL
+      value: https://wizwar-grafana.pdx.internal.owynrichen.com
   target:
     kind: ConfigMap
     name: wizwar-env
