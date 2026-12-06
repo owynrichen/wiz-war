@@ -454,8 +454,9 @@ function importLines(a) {
   const { lines } = loadLines();
   const src = join(OUT, c.id, LOCALE);
   const dest = join(ASSETS, LOCALE, GUIDE);
-  rmSync(dest, { recursive: true, force: true });
+  // clear only this set's files: the other set (tutorial or menu tour) shares the folder
   mkdirSync(dest, { recursive: true });
+  for (const f of readdirSync(dest)) if ((SET === 'menu-tour') === f.startsWith('tutorial.menuTour.')) rmSync(join(dest, f), { force: true });
   const ref = refsCfg().find((r) => r.id === c.ref);
   const lookup = existsSync(LOOKUP) ? JSON.parse(readFileSync(LOOKUP, 'utf8')) : { version: 1, guides: {}, lines: {} };
   lookup._doc =

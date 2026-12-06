@@ -322,6 +322,6 @@ captions until it is re-voiced.
 tutorials'. New lines are not imported straight away: `stage` copies them to `review/audio/menu-tour/<guide>/` on the
 share (with an index page) and lists them in `data/audio/voice-pending.json`, which `npm run art:manifest` turns into
 in-review manifest entries. The game shows captions only until they are approved and `import --set menu-tour [--guide
-moon]` merges them into `voice-lines.json` (each set's import keeps the other set's lines) and drops them from the
-pending list. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
+moon]` merges them into `voice-lines.json` (each set's import keeps the other set's lines and files) and drops them from
+the pending list. The menu tour's 20 lines (both tutors) were approved on 2026-12-06. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
 running one `--keys` line per call avoids it.

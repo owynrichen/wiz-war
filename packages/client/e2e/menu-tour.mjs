@@ -57,11 +57,18 @@ try {
   {
     const page = await fresh(phoneVp ? { width: phoneVp[0], height: phoneVp[1] } : undefined, phoneVp ? { isMobile: true, hasTouch: true } : {});
     const label = phoneVp ? 'phone' : 'desktop';
+    const voiceFetched = page.waitForRequest((r) => /\/voice\/[^/]+\/guide[^/]*\/tutorial\.menuTour\./.test(r.url()), { timeout: 20000 }).catch(() => null);
     await page.goto(`${base}/?menuTour&deviceTier=high`);
     await tour(page)
       .waitFor({ timeout: 20000 })
       .catch(() => fail(`${label}: no tour on a first visit`));
     if (await tour(page).count()) {
+      // approved menu-tour lines are voiced (wiz-war-hmf.1)
+      await page
+        .locator('.menu-tour[data-recorded]')
+        .waitFor({ timeout: 10000 })
+        .catch(() => fail(`${label}: the tour's line has no recorded voice`));
+      if (!(await voiceFetched)) fail(`${label}: the tour's voice line was not loaded`);
       if ((await page.evaluate(() => localStorage.getItem('wizwar.menuTour'))) !== 'seen') fail('the tour was not remembered');
       if (!(await page.locator('.menu-tour-next:focus').count())) fail('Next is not focused');
       await page
