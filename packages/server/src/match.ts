@@ -89,6 +89,11 @@ export interface Match {
   loadUntil?: number;
   /** true while the clock is held for a loading client */
   loading?: boolean;
+  /** multiplayer: what each absent or loading player last saw (state copy and action count), for their catch-up
+   * replay (wiz-war-19o); not persisted */
+  behind?: Map<string, { state: GameState; at: number }>;
+  /** players watching their catch-up replay: their own clock waits (bounded by CATCH_UP_LIMIT_MS) */
+  catchingUp?: Set<string>;
 }
 
 export interface TimerInfo {
@@ -103,6 +108,11 @@ export interface TimerInfo {
 
 /** Longest the clocks wait for a seated player's table to finish loading. */
 export const LOAD_TIMEOUT_MS = 60_000;
+
+/** Longest a player's own clock waits while they watch the catch-up replay of what they missed. */
+export const CATCH_UP_LIMIT_MS = 30_000;
+/** Most moves a catch-up replays one by one (earlier ones are folded into its first view). */
+export const CATCH_UP_MAX_VIEWS = 40;
 
 /** Consecutive timeouts before a player is treated as away (disconnect policy applies). */
 export const MAX_TIMEOUTS = 3;
@@ -123,6 +133,7 @@ export type ServerMessage =
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean }
+  | { t: 'catchup'; matchId: string; from: number; views: GameView[]; missed: number }
   | { t: 'error'; message: string; msg?: Msg };
 
 export interface Guest {
@@ -183,6 +194,8 @@ export interface ManagerOptions {
   now?: () => number;
   /** longest the clocks wait for loading clients, ms (default LOAD_TIMEOUT_MS) */
   loadTimeoutMs?: number;
+  /** longest a player's clock waits for their catch-up replay, ms (default CATCH_UP_LIMIT_MS) */
+  catchUpLimitMs?: number;
   /** server version reported to clients */
   version?: string;
   /** version of the client bundle the server currently serves */
@@ -592,6 +605,7 @@ export class MatchManager {
       g.matchId = null;
       if (m.hostId === g.id) this.reassignHost(m);
     } else if (m.status === 'playing') {
+      this.markBehind(m, g.id);
       event(EVT.playerDisconnected, this.seatAttrs(m, idx, g.id), 'INFO');
       this.schedule(`dc:${m.id}:${idx}`, () => this.disconnectTimeout(m, idx), m.settings.reconnectSeconds * 1000);
     }
@@ -841,6 +855,7 @@ export class MatchManager {
     m.seed = seed;
     m.actions = [];
     m.startedAt = this.now();
+    for (const x of m.seats) if (x.kind === 'human') this.markBehind(m, x.guestId);
     this.holdForLoad(m);
     const ai = m.seats.filter((x) => x.kind === 'ai').length;
     event(EVT.matchStarted, { [ATTR.matchId]: m.id, 'wizwar.match.players': m.seats.length, 'wizwar.match.ai_seats': ai, 'wizwar.match.human_seats': m.seats.length - ai });
@@ -969,16 +984,64 @@ export class MatchManager {
     return m.seats.some((s) => s.kind === 'human' && s.connected && !s.aiTakeover && !m.ready?.has(s.guestId));
   }
 
+  /** Humans (not taken over by the AI) in the match: one means single player, where nothing moves while they load. */
+  private soloHuman(m: Match): boolean {
+    return m.seats.filter((s) => s.kind === 'human' && !s.aiTakeover).length === 1;
+  }
+
+  /** Multiplayer: remember what this player has seen, so a late table or a reconnect can replay what they missed. */
+  private markBehind(m: Match, guestId: string) {
+    if (!m.state || m.seats.filter((s) => s.kind === 'human').length < 2) return;
+    m.behind ??= new Map();
+    if (!m.behind.has(guestId)) m.behind.set(guestId, { state: structuredClone(m.state), at: m.actions.length });
+  }
+
+  /** The views of each move a player missed (the last CATCH_UP_MAX_VIEWS of them), from what they last saw. */
+  private catchUpViews(m: Match, from: { state: GameState; at: number }, seat: string): GameView[] {
+    const s = structuredClone(from.state);
+    const missed = m.actions.slice(from.at);
+    const views: GameView[] = [];
+    missed.forEach((a, i) => {
+      applyActionMut(s, a);
+      if (missed.length - i <= CATCH_UP_MAX_VIEWS) views.push(viewFor(s, seat));
+    });
+    return views;
+  }
+
   /** A client reports its table is ready (the setup veil is gone). */
   tableReady(guestId: string, matchId: string) {
     const m = this.matches.get(matchId);
-    if (!m || m.status !== 'playing' || !m.seats.some((s) => s.kind === 'human' && s.guestId === guestId)) return;
+    const idx = m ? m.seats.findIndex((s) => s.kind === 'human' && s.guestId === guestId) : -1;
+    if (!m || m.status !== 'playing' || idx < 0) return;
     (m.ready ??= new Set()).add(guestId);
-    if (m.loading && !this.waitingForLoad(m)) {
-      this.clearTimer(`load:${m.id}`);
-      this.kick(m);
-      this.broadcast(m);
+    const behind = m.behind?.get(guestId);
+    m.behind?.delete(guestId);
+    if (behind && m.state && m.actions.length > behind.at) {
+      // replay what they missed; their own clock waits until they have watched it (or skipped it)
+      try {
+        const views = this.catchUpViews(m, behind, `s${idx}`);
+        const last = behind.state.log;
+        this.opts.send(guestId, { t: 'catchup', matchId: m.id, from: last.length ? last[last.length - 1].seq : -1, views, missed: m.actions.length - behind.at });
+        (m.catchingUp ??= new Set()).add(guestId);
+        this.schedule(`catchup:${m.id}:${guestId}`, () => this.caughtUp(guestId, m.id), this.opts.catchUpLimitMs ?? CATCH_UP_LIMIT_MS);
+      } catch (e) {
+        log('WARN', 'catch-up replay failed', { [ATTR.matchId]: m.id, 'exception.message': (e as Error).message });
+      }
     }
+    if (!behind && !(m.loading && !this.waitingForLoad(m))) return;
+    if (!this.waitingForLoad(m)) this.clearTimer(`load:${m.id}`);
+    this.kick(m);
+    this.broadcast(m);
+  }
+
+  /** A player finished (or skipped) their catch-up replay, or its time limit passed: their clock runs again. */
+  caughtUp(guestId: string, matchId: string) {
+    const m = this.matches.get(matchId);
+    if (!m?.catchingUp?.delete(guestId)) return;
+    this.clearTimer(`catchup:${m.id}:${guestId}`);
+    if (m.status !== 'playing') return;
+    this.kick(m);
+    this.broadcast(m);
   }
 
   /** Schedule AI moves and human timeouts for whoever the game is waiting on. */
@@ -989,13 +1052,17 @@ export class MatchManager {
     m.timer = null;
     if (!pid || !m.state) return;
     const style = this.aiControls(m, pid);
-    if (style) {
+    m.loading = this.waitingForLoad(m);
+    // single player: the computer players wait for the table too (multiplayer: only the clocks do)
+    if (style && !(m.loading && this.soloHuman(m))) {
       this.schedule(`ai:${m.id}`, () => this.aiStep(m, pid, style), this.opts.aiDelay ?? 500, true);
       return;
     }
     const s = m.state;
-    m.loading = this.waitingForLoad(m);
-    if (m.loading) {
+    const seat = m.seats[Number(pid.slice(1))];
+    const watching = seat?.kind === 'human' && !!m.catchingUp?.has(seat.guestId);
+    if (style) return;
+    if (m.loading || watching) {
       // hold the turn clock with the time it has left; responses get a fresh clock anyway
       const c = m.turnClock;
       if (c && c.heldMs === undefined) c.heldMs = Math.max(0, c.deadline - this.now());
@@ -1122,6 +1189,12 @@ export class MatchManager {
       if (!here(t.guestId)) continue;
       this.opts.send(t.guestId, { t: 'match', match: this.summary(m, t.guestId), seat: t.seat });
       if (m.state) {
+        // a player still loading keeps seeing what they last saw: their catch-up replays the rest from there
+        const behind = m.behind?.get(t.guestId);
+        if (behind && !m.ready?.has(t.guestId)) {
+          this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(behind.state, t.seat), actions: [], seat: t.seat, timer: null, loading: true });
+          continue;
+        }
         const actions = t.seat ? listActions(m.state, t.seat) : [];
         const timer = m.timer ? { playerId: m.timer.playerId, kind: m.timer.kind, remainingMs: Math.max(0, m.timer.deadline - this.now()) } : null;
         this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat, timer, ...(m.loading ? { loading: true } : {}) });

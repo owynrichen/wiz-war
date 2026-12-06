@@ -86,7 +86,9 @@ describe('MatchManager', () => {
     expect(va.players[1].hand).toBeNull();
     expect(va.players[1].handSize).toBe(5);
     expect((va as any).deck).toBeUndefined();
-    // only the active player gets actions
+    // only the active player gets actions (once their table is up)
+    h.mgr.tableReady(a.id, m.id);
+    h.mgr.tableReady(b.id, m.id);
     const active = m.state!.players[m.state!.turn.active].id;
     const activeGuest = active === 's0' ? a.id : b.id;
     const otherGuest = active === 's0' ? b.id : a.id;

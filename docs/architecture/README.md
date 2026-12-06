@@ -8,8 +8,8 @@ check them.
 | Doc | What it covers | Last reviewed |
 |---|---|---|
 | [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-06 |
-| [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-05 |
-| [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-05 |
+| [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-06 |
+| [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-06 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-04 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-05 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-06 |

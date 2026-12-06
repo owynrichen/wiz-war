@@ -29,6 +29,8 @@ await new Promise<void>((done) => {
     }
     if (m.t === 'error' && waiting) waiting = false;
     if (m.t !== 'state') return;
+    // the computer players wait for this table to be ready (wiz-war-19o)
+    if (m.loading) ws.send(JSON.stringify({ t: 'ready', matchId }));
     if (waiting) {
       times.push(performance.now() - sentAt);
       waiting = false;

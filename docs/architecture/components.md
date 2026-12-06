@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -135,7 +135,15 @@ flowchart TB
   window), `load:<id>` (load timeout). Human clocks are held (`loading: true` on `state`, the turn clock keeping its
   time left) until every connected human's client sends `{t:'ready', matchId}` once its setup veil is gone, or
   `LOAD_TIMEOUT_MS` (60 s) passes; start and each reconnect begin a new wait, and AI seats never hold it
-  (wiz-war-779). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
+  (wiz-war-779). With one human (single player) the AI seats don't move either until then (wiz-war-19o).
+  Multiplayer catch-up (wiz-war-19o): at start and on each disconnect the manager keeps a copy of the state each
+  human last saw (`behind`, not persisted); until their `ready` they are sent that view (no actions), then a
+  `{t:'catchup', from, views, missed}` with their view after each move they missed (the last `CATCH_UP_MAX_VIEWS`,
+  40). The client (`catchUp.ts`, `Game.tsx`) plays those views through the normal view-diff animations, quickly and
+  skippably (reduced motion: at once), shows a summary and marks the unseen chronicle entries, then sends
+  `{t:'caughtUp'}`; that player's own clock is held meanwhile, at most `CATCH_UP_LIMIT_MS` (30 s,
+  `catchup:<id>:<guest>`). Tutorials (in the browser) hold their scripted wizards until the table is ready (60 s
+  at most). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
 
 ## Client (`@wizwar/client`)
 

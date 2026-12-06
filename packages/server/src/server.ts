@@ -112,7 +112,7 @@ export interface ClientMessage {
   [k: string]: any;
 }
 
-const MESSAGE_TYPES = new Set(['auth', 'create', 'join', 'leave', 'configure', 'start', 'action', 'rename', 'look', 'lang', 'ready']);
+const MESSAGE_TYPES = new Set(['auth', 'create', 'join', 'leave', 'configure', 'start', 'action', 'rename', 'look', 'lang', 'ready', 'caughtUp']);
 
 /** Rule and validation errors are the player's doing: not span errors. */
 const isUserError = (e: unknown) => e instanceof RuleError || e instanceof ValidationError;
@@ -713,6 +713,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
               return;
             case 'ready':
               manager.tableReady(guestId!, String(msg.matchId));
+              return;
+            case 'caughtUp':
+              manager.caughtUp(guestId!, String(msg.matchId));
               return;
             default:
               reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));

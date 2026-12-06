@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
+import type { CatchUp } from './catchUp';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
 import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
 import { noteAnswered, noteAwaiting } from './diagnostics';
@@ -68,6 +69,10 @@ export interface NetState {
   timer: { playerId: string; kind: 'turn' | 'response'; deadline: number } | null;
   /** the server holds the clocks until every player's table has loaded (wiz-war-779) */
   loading?: boolean;
+  /** the moves this player missed while loading or away, being replayed on the board (wiz-war-19o) */
+  catchUp?: CatchUp | null;
+  /** after a catch-up: how many moves were missed, and the chronicle entries after `from` are highlighted as unseen */
+  missed?: { from: number; count: number } | null;
   /** increments whenever a new state arrives */
   version: number;
 }
@@ -182,6 +187,8 @@ export function useNet() {
               loading: !!msg.loading,
               version: s.version + 1,
             };
+          case 'catchup':
+            return { ...s, catchUp: { from: msg.from, views: msg.views, missed: msg.missed }, missed: { from: msg.from, count: msg.missed } };
           case 'error':
             return { ...s, error: msg.msg ? msgText(msg.msg) : msg.message };
           default:
@@ -230,8 +237,15 @@ export function useNet() {
     start: (matchId: string) => send({ t: 'start', matchId }),
     /** this client's table is ready: the server may start the clocks */
     ready: (matchId: string) => send({ t: 'ready', matchId }),
+    /** the catch-up replay ended or was skipped: the server runs this player's clock again */
+    caughtUp: (matchId: string) => {
+      setSt((s) => ({ ...s, catchUp: null }));
+      send({ t: 'caughtUp', matchId });
+    },
+    /** stop highlighting the moves missed */
+    clearMissed: () => setSt((s) => ({ ...s, missed: null })),
     act: (action: Action) => {
-      setSt((s) => ({ ...s, error: null }));
+      setSt((s) => ({ ...s, error: null, missed: null }));
       if (st.match) send({ t: 'action', matchId: st.match.id, action });
     },
     clearError: () => setSt((s) => ({ ...s, error: null })),

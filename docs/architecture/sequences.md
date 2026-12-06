@@ -1,6 +1,6 @@
 # Use cases and sequences
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 ## Use cases
 
@@ -124,7 +124,9 @@ sequenceDiagram
   participant AI as @wizwar/ai
   participant E as Engine
   M->>M: kick: actor = pending[0].playerId or active player
-  alt actor is AI (or human with aiTakeover)
+  alt actor is AI and the only human's table is still loading (single player, wiz-war-19o)
+    M->>M: no AI step yet, state.loading = true (ready or load:<id> kicks again)
+  else actor is AI (or human with aiTakeover)
     M->>M: schedule ai:<id> after AI_DELAY
     M->>AI: chooseAction(state, pid, {style, seed})
     AI->>E: listActions, simulate, evaluate
@@ -133,6 +135,8 @@ sequenceDiagram
   else a connected human's table is still loading (no ready message yet, under 60 s since start or reconnect)
     M->>M: hold the clock (turn clock keeps its time left), state.loading = true
     Note over M: client sends ready when its veil lifts, or load:<id> fires: kick again
+  else actor is a human watching their catch-up replay (multiplayer)
+    M->>M: hold their clock until caughtUp, or catchup:<id>:<guest> fires (30 s)
   else actor is human
     M->>M: schedule timer:<id> (response clock, or one turn clock per turn)
     Note over M: on expiry: timeouts[pid]++, respond null / AI choice / endMoveCast / draw
@@ -157,8 +161,13 @@ sequenceDiagram
   M->>M: disconnect: seat.connected = false, dc timer (reconnectSeconds)
   C->>M: auth with saved token (backoff reconnect)
   M->>M: greet → reconnect: connected = true, aiTakeover = false, clear dc timer, hold clocks
-  M-->>C: match + state (loading)
+  M-->>C: match + state (loading, in multiplayer the view they last saw before the disconnect)
   C->>M: ready {matchId} (table up): clocks resume
+  opt multiplayer and moves were missed (wiz-war-19o)
+    M-->>C: catchup {from, views, missed} (a view per missed move, last 40)
+    C->>C: play the views on the board (fast, Skip, reduced motion at once), mark unseen chronicle entries
+    C->>M: caughtUp {matchId}: their own clock runs again
+  end
   Note over M: if the dc timer fires first: AI takes over, or concede (forfeit)
 ```
 

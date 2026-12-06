@@ -52,6 +52,9 @@ const HINT_REPEAT_MS = 600;
 /** A guide button pressed this soon after a press on the step before is the end of a double click (ms). */
 const NEXT_REPEAT_MS = 350;
 
+/** Longest the scripted wizards wait for the table to be ready (as the server's LOAD_TIMEOUT_MS). */
+const TABLE_WAIT_MS = 60_000;
+
 /** A scripted action that fails is skipped past after this many retries, so no step waits forever. */
 const MAX_TICK_FAILURES = 3;
 
@@ -87,8 +90,15 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
   const failures = useRef(0);
   /** the guide's "not yet" hint for an action outside the lesson (shown in the bubble until the next change) */
   const [hint, setHint] = useState<{ key: string; at: number; step: number } | null>(null);
+  // the scripted wizards wait until the table is up (the setup veil has lifted), or TABLE_WAIT_MS at most (wiz-war-19o)
+  const [tableReady, setTableReady] = useState(false);
+  const ready = useCallback(() => setTableReady(true), []);
   useEffect(() => {
-    if (!run.scriptedTurn) return;
+    const h = setTimeout(ready, TABLE_WAIT_MS);
+    return () => clearTimeout(h);
+  }, [ready]);
+  useEffect(() => {
+    if (!run.scriptedTurn || !tableReady) return;
     const h = setTimeout(() => {
       try {
         run.tick();
@@ -103,7 +113,7 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
       bump();
     }, scriptedDelay());
     return () => clearTimeout(h);
-  }, [run, version, bump]);
+  }, [run, version, bump, tableReady]);
   const act = useCallback(
     (a: Action) => {
       // a guarded action is held once with a hint; pressing it again (not a double click) goes ahead
@@ -149,7 +159,7 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
   }, [run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => void (run.status !== 'done' && funnel('left', lastStep.current)), [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownHint = hint && hint.step === run.stepIndex && !run.missed && !run.fallen ? hint.key : null;
-  return { run, version, act, bump, names, error, hint: shownHint, clearError: () => setError(null) };
+  return { run, version, act, bump, names, error, hint: shownHint, clearError: () => setError(null), ready };
 }
 
 /** The step's text params: player ids become their names, card ids the card's name in the language in use. */
@@ -775,7 +785,7 @@ export default function TutorialGame({
     }),
     [run, version, human, name, look],
   );
-  const api = useMemo(() => ({ act: tr.act, leave: () => onLeave() }) as unknown as Api, [tr.act, onLeave]);
+  const api = useMemo(() => ({ act: tr.act, leave: () => onLeave(), ready: tr.ready }) as unknown as Api, [tr.act, onLeave, tr.ready]);
   const guide = (
     <GuideOverlay
       run={run}

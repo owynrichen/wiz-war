@@ -195,6 +195,22 @@
 .stage .log-turn {
   color: var(--ui-ink-heading);
 }
+.stage .log-unseen {
+  border-inline-start: 3px solid var(--ui-gold);
+  padding-inline-start: 4px;
+}
+.stage .catch-up {
+  position: absolute;
+  inset-block-start: calc(var(--safe-top) + var(--stage-pad) + 56px);
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--stage-pad));
+  z-index: 7;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .stage .log-death,
 .stage .log-win {
   color: var(--ui-danger);

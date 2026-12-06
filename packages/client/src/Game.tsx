@@ -21,6 +21,7 @@ import { useSetting } from './settings';
 import './gameStage.css';
 import { useAmbienceBeds, useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
 import { useMatchMusic } from './music';
+import { useCatchUp } from './catchUp';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
@@ -162,9 +163,13 @@ export function Game({
   tutorial?: boolean;
 }) {
   const use3D = view3d;
-  const view = st.view!;
+  // a late or returning player first watches the moves they missed (wiz-war-19o)
+  const catchUpMatch = st.match?.id;
+  const onCaughtUp = useCallback(() => catchUpMatch && api.caughtUp?.(catchUpMatch), [api, catchUpMatch]);
+  const cu = useCatchUp(st.catchUp, onCaughtUp);
+  const view = cu.view ?? st.view!;
   const me = st.seat;
-  const actions = st.actions;
+  const actions = cu.active ? [] : st.actions;
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
   // Settings → Gameplay hints; the team colours re-render the board when changed (Accessibility)
   const [hints] = useSetting('gameplay.hints');
@@ -178,7 +183,8 @@ export function Game({
   const onTableUp = useCallback(() => setTableUp(true), []);
   const matchId = st.match?.id;
   useEffect(() => {
-    if ((tableUp || !use3D) && st.connected && matchId) api.ready?.(matchId);
+    // (a tutorial runs in the browser: its scripted wizards wait for this too, wiz-war-19o)
+    if ((tableUp || !use3D) && st.connected && (matchId || tutorial)) api.ready?.(matchId ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableUp, use3D, st.connected, matchId]);
   useTimerWarning(useSecondsLeft(st.timer?.playerId === me ? st.timer.deadline : null));
@@ -282,6 +288,26 @@ export function Game({
   return (
     <main className={`game stage ${use3D ? 'view3d' : ''}`} style={{ '--n-wizards': view.players.length } as CSSProperties}>
       <TurnBanner cue={myTurn && !winner ? String(view.turn.number) : null} text={t('game.turnBanner')} />
+      {cu.active ? (
+        <div className="catch-up panel">
+          <span className="sr-only" role="status">
+            {t('game.catchUp.start', { n: cu.total })}
+          </span>
+          <span aria-hidden="true">{t('game.catchUp.progress', { n: cu.step, total: cu.total })}</span>
+          <Button size="sm" onClick={onCaughtUp}>
+            {t('game.catchUp.skip')}
+          </Button>
+        </div>
+      ) : (
+        st.missed && (
+          <div className="catch-up panel" role="status">
+            <span>{t('game.catchUp.summary', { n: st.missed.count })}</span>
+            <Button size="sm" onClick={() => api.clearMissed?.()}>
+              {t('game.catchUp.dismiss')}
+            </Button>
+          </div>
+        )
+      )}
       <CameraSlot.Provider value={use3D ? camSlot : null}>
         <section className="board-wrap">
           {use3D ? (
@@ -550,7 +576,7 @@ export function Game({
             <div className="camera-slot" ref={setCamSlot} />
           </FloatingPanel>
           <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
-            <Log view={view} />
+            <Log view={view} unseenFrom={st.missed?.from} />
           </FloatingPanel>
           {controls && (
             <FloatingPanel id="menu" title={t('game.panel.menu')} edge="end" top="var(--stage-menu-top)" width="360px">
@@ -780,7 +806,7 @@ function focusFirst(el: HTMLDivElement | null) {
   if (el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('.respond-confirm') ?? el.querySelector<HTMLElement>('button, [tabindex]'))?.focus();
 }
 
-function Log({ view }: { view: GameView }) {
+function Log({ view, unseenFrom }: { view: GameView; unseenFrom?: number }) {
   const entries = view.log.slice(-120).reverse();
   // Settings → Accessibility "screen reader detail: brief": the log is there to read, not read out as it grows
   const [verbosity] = useSetting('accessibility.srVerbosity');
@@ -789,7 +815,8 @@ function Log({ view }: { view: GameView }) {
       {entries.map((e) => {
         const p = e.playerId ? view.players.find((x) => x.id === e.playerId) : null;
         return (
-          <div key={e.seq} className={`log-${e.type}`}>
+          <div key={e.seq} className={`log-${e.type}${unseenFrom !== undefined && e.seq > unseenFrom ? ' log-unseen' : ''}`}>
+            {unseenFrom !== undefined && e.seq > unseenFrom && <span className="sr-only">{t('game.catchUp.unseen')}</span>}
             {p && <span className="dot" style={{ background: colorHex(p.color) }} />}
             {engineText(e)}
           </div>

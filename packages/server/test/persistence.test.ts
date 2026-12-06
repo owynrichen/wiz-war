@@ -50,6 +50,7 @@ describe('match persistence', () => {
     const g = a.m.resolveGuest(undefined, 'Alice');
     const match = a.m.create(g.id, { maxPlayers: 3, aiFill: 'tactical', reconnectSeconds: 60 });
     a.m.start(g.id, match.id, 'persist-seed');
+    a.m.tableReady(g.id, match.id);
     // let the AIs play until it's the human's decision a few times; the human just ends turns
     for (let i = 0; i < 400 && match.status === 'playing'; i++) {
       a.advance(20);

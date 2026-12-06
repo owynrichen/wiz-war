@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { listActions } from '@wizwar/engine';
 import { MatchManager, MAX_TIMEOUTS, type Match, type ServerMessage } from '../src/match.js';
 
 function harness() {
@@ -197,6 +198,110 @@ describe('turn timer', () => {
       h.advance(30_000);
       h.m.tableReady(h.b.id, h.match.id);
       expect(h.last(h.a.id, 'state').timer).toMatchObject({ kind: 'turn', remainingMs: 40_000 });
+    });
+  });
+  describe('single player waits for the table (wiz-war-19o)', () => {
+    /** One human and a computer player, with a seed where the computer moves first. */
+    function aiFirst() {
+      for (let i = 0; i < 50; i++) {
+        const h = harness();
+        const g = h.m.resolveGuest(undefined, 'Hu');
+        const match = h.m.create(g.id, { maxPlayers: 2, aiFill: 'casual', turnSeconds: 60 });
+        h.m.start(g.id, match.id, `solo-${i}`);
+        if (h.m.actor(match) !== 's0') return { ...h, g, match };
+      }
+      throw new Error('no seed where the computer moves first');
+    }
+
+    it('computer players take no turn until the human table is ready', () => {
+      const h = aiFirst();
+      h.advance(30_000);
+      expect(h.match.actions).toHaveLength(0);
+      expect(h.last(h.g.id, 'state').loading).toBe(true);
+      h.m.tableReady(h.g.id, h.match.id);
+      h.advance(1_000);
+      expect(h.match.actions.length).toBeGreaterThan(0);
+    });
+
+    it('starts anyway after the load timeout', () => {
+      const h = aiFirst();
+      h.advance(59_000);
+      expect(h.match.actions).toHaveLength(0);
+      h.advance(2_000);
+      expect(h.match.actions.length).toBeGreaterThan(0);
+    });
+
+    it('pauses the computer players while a reconnecting human reloads', () => {
+      const h = aiFirst();
+      h.m.tableReady(h.g.id, h.match.id);
+      h.m.disconnect(h.g.id);
+      h.m.greet(h.m.resolveGuest(h.g.token, undefined));
+      const n = h.match.actions.length;
+      h.advance(30_000);
+      expect(h.match.actions).toHaveLength(n);
+      h.m.tableReady(h.g.id, h.match.id);
+      h.advance(1_000);
+      expect(h.match.actions.length).toBeGreaterThan(n);
+    });
+  });
+
+  describe('multiplayer catch-up (wiz-war-19o)', () => {
+    function lateJoiner() {
+      const h = harness();
+      const a = h.m.resolveGuest(undefined, 'A');
+      const b = h.m.resolveGuest(undefined, 'B');
+      const match = h.m.create(a.id, { maxPlayers: 2, aiFill: null, turnSeconds: 60, responseSeconds: 10 });
+      h.m.join(b.id, match.id);
+      h.m.start(a.id, match.id, 'timer-seed');
+      h.m.tableReady(a.id, match.id);
+      // A plays while B's table is still loading, until it is B's turn
+      const guest = (pid: string) => (pid === 's0' ? a.id : b.id);
+      for (let i = 0; i < 50 && h.m.actor(match) === 's0'; i++) {
+        const acts = listActions(match.state!, 's0');
+        const pick = acts.find((x) => x.action.type === 'endMoveCast') ?? acts.find((x) => x.action.type === 'draw') ?? acts[0];
+        h.m.action(guest('s0'), match.id, pick.action);
+      }
+      return { ...h, a, b, match };
+    }
+
+    it('keeps a loading player on what they last saw, then sends the moves they missed', () => {
+      const h = lateJoiner();
+      const missed = h.match.actions.length;
+      expect(missed).toBeGreaterThan(0);
+      expect(h.last(h.b.id, 'state').view.log.length).toBeLessThan(h.match.state!.log.length);
+      h.m.tableReady(h.b.id, h.match.id);
+      const c = h.last(h.b.id, 'catchup');
+      expect(c).toMatchObject({ missed });
+      expect(c.views).toHaveLength(missed);
+      expect(c.views.at(-1).log.length).toBe(h.match.state!.log.length);
+      expect(h.last(h.b.id, 'state').view.log.length).toBe(h.match.state!.log.length);
+    });
+
+    it("holds the late player's own clock until the catch-up ends, or its time limit", () => {
+      const h = lateJoiner();
+      expect(h.m.actor(h.match)).toBe('s1');
+      h.m.tableReady(h.b.id, h.match.id);
+      expect(h.match.timer).toBeNull();
+      h.m.caughtUp(h.b.id, h.match.id);
+      expect(h.match.timer).toMatchObject({ playerId: 's1' });
+      const h2 = lateJoiner();
+      h2.m.tableReady(h2.b.id, h2.match.id);
+      h2.advance(29_000);
+      expect(h2.match.timer).toBeNull();
+      h2.advance(1_000);
+      expect(h2.match.timer).toMatchObject({ playerId: 's1' });
+    });
+
+    it('replays what a reconnecting player missed', () => {
+      const h = lateJoiner();
+      h.m.tableReady(h.b.id, h.match.id);
+      h.m.caughtUp(h.b.id, h.match.id);
+      h.m.disconnect(h.a.id);
+      const acts = listActions(h.match.state!, 's1');
+      h.m.action(h.b.id, h.match.id, (acts.find((x) => x.action.type === 'endMoveCast') ?? acts[0]).action);
+      h.m.greet(h.m.resolveGuest(h.a.token, undefined));
+      h.m.tableReady(h.a.id, h.match.id);
+      expect(h.last(h.a.id, 'catchup')).toMatchObject({ missed: 1 });
     });
   });
 });
