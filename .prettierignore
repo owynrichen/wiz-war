@@ -20,3 +20,6 @@ review
 *.py
 # rewritten by `kustomize edit set image` in the promote workflow: kustomize owns its formatting
 deploy/k8s/overlays/prod/kustomization.yaml
+
+# SOPS-encrypted secrets: reformatting breaks their MAC
+deploy/k8s/**/secret.enc.yaml
