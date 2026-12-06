@@ -32,8 +32,11 @@ interface TourStep {
 }
 export const TOUR_STEPS = (script as { steps: TourStep[] }).steps;
 
-/** The menu control a step points at: its data-tour name, the Settings gem by class. */
-const targetOf = (name: string) => document.querySelector<HTMLElement>(name === 'settings' ? '.menu-buttons .settings-link' : `[data-tour="${name}"]`);
+/**
+ * The menu control a step points at, by its data-tour name only (never by layout or class: the menu may become tabs
+ * or an icon row, wiz-war-n7h); the first one shown.
+ */
+const targetOf = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)].find((el) => el.getClientRects().length) ?? null;
 
 /** A still portrait instead of the 3D tutor: no WebGL, a struggling device, or ?deviceTier=low. */
 function lowTier(): boolean {

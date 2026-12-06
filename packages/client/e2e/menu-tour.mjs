@@ -76,7 +76,7 @@ try {
     await page.waitForTimeout(2500);
     if (await tour(page).count()) fail(`${label}: shown again on a second visit`);
     // Replay from Settings > Gameplay
-    await page.locator('.menu-buttons .settings-link').click();
+    await page.locator('[data-tour="settings"]').click();
     await page.getByRole('tab', { name: 'Gameplay' }).click();
     await page.locator('.replay-tour').click();
     await tour(page)

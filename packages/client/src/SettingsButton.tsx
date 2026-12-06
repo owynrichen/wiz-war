@@ -31,7 +31,7 @@ export function SettingsButton({ gem = false }: { gem?: boolean } = {}) {
   return (
     <>
       {gem ? (
-        <Button className="settings-link" aria-haspopup="dialog" title={t('settings.key', { shortcut: boundKey('settings') })} onClick={() => setOpen(true)}>
+        <Button className="settings-link" data-tour="settings" aria-haspopup="dialog" title={t('settings.key', { shortcut: boundKey('settings') })} onClick={() => setOpen(true)}>
           {t('settings.open')}
         </Button>
       ) : (

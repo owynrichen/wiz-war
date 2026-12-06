@@ -12,6 +12,8 @@ Privacy), About & Credits.
   automation unless the URL has `?menuTour` (keeps the other e2e suites unchanged).
 - Waits until the menu has settled: connected, document loaded, fonts ready, no dialog open and nothing busy. It
   lives on the main menu only, so it never stacks with the "Try the 2D board?" dialog (shown on entering play).
+- Highlights find menu controls by `data-tour` names only (never layout or classes), so the portrait menu rework
+  (wiz-war-n7h: tabs or an icon row) keeps the tour working as long as each control keeps its name.
 - Reuses the tutorial pieces: `GuideWizard` (3D tutor, clips, lip sync), the `.guide` bubble and `Highlights`
   (moved to `GuideHighlights.tsx`), `useGuideVoice`. Low-tier devices (`viewHint.ts` check, `?deviceTier=low`) get a
   still portrait (`assets/ui/tutor-<guide>.webp`) instead of three.js.
