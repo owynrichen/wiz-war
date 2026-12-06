@@ -52,3 +52,15 @@ concurrent AI matches feel responsive; beyond that, raise `AI_WORKERS` (the pod 
 Fix #1 (Cloudflare) first: it is a setting, and it affects every visit. Then #2 and #3, so the next report can rank
 devices and phases; `tools/perf-report.ts` (wiz-war-3ot) makes this report weekly. Production load test: only with
 Owyn's go-ahead (plan in the hand-off).
+
+## Follow-up: click-to-board latency (wiz-war-35n)
+
+`packages/client/e2e/action-latency.mjs` (suite `actionLatency`) plays actions at 4x CPU throttle with a simulated
+round trip and splits each one into input → sent, sent → reply, reply → painted. Locally (390x844, 80 ms RTT) a move
+is p50 ~130-240 ms end to end in 2D and 3D: the round trip plus two to four frames; the input handler is 10-40 ms and
+the message handler ~1 ms. Runs on a shared machine vary by ±50%, so before/after medians were within noise. What
+the trace did show: 2D top-down model renders (`topDown.ts`) ran as 50-200 ms main-thread tasks back to back, in
+the window where an action's reply and repaint land, and every state broadcast's unchanged match summary
+re-rendered the game first. Renders now wait for idle time and 0.8 s of quiet after input, and an unchanged summary
+is skipped. The live metric gained its two halves, `wizwar.client.action.reply` and `wizwar.client.action.render`,
+so the next telemetry pass shows whether phones spend the time on the tunnel or in the browser.

@@ -73,6 +73,12 @@ export const INSTRUMENTS: Record<string, { unit: string; description: string; bu
   'wizwar.client.frame.duration': { unit: 's', description: '3D board frame time, by quality tier', buckets: [s / 120, s / 60, s / 45, s / 30, s / 20, s / 15, s / 10, 0.25, 0.5] },
   'wizwar.client.fps': { unit: '{frame}/s', description: '3D board frames per second (one value a second), by quality tier', buckets: [5, 10, 15, 20, 30, 45, 55, 60, 90, 120] },
   'wizwar.client.action.duration': { unit: 's', description: 'Click to board updated (action sent, state received, frame painted)', buckets: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 2, 5, 10] },
+  'wizwar.client.action.reply': { unit: 's', description: 'Action sent to its reply received (network round trip and server)', buckets: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 2, 5, 10] },
+  'wizwar.client.action.render': {
+    unit: 's',
+    description: 'State received to the next painted frame (message handling, React and the board)',
+    buckets: [0.016, 0.033, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 5],
+  },
   'wizwar.client.connect.duration': { unit: 's', description: 'WebSocket opened to welcome received', buckets: [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10] },
   'wizwar.client.models.duration': { unit: 's', description: "A match's essential models fetched", buckets: [0.25, 0.5, 1, 2, 3, 5, 8, 13] },
   'wizwar.client.webgl.context_lost': { unit: '{event}', description: 'WebGL contexts lost (the board falls back to 2D)' },

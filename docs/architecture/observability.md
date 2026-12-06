@@ -286,6 +286,7 @@ click to the AI's reply.
 | `wizwar.client.reconnects` | counter | `{attempt}` | `wizwar.outcome` (`success`, `failure`) |
 | `wizwar.client.connect.duration` | histogram | s | `wizwar.reconnect` |
 | `wizwar.client.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.outcome` (click → board updated) |
+| `wizwar.client.action.reply`, `wizwar.client.action.render` | histogram | s | as above: its two halves, sent → reply (network and server) and reply → next painted frame (this browser; `ok` only). `e2e/action-latency.mjs` measures the same split under CPU throttle and a simulated round trip (wiz-war-35n) |
 | `wizwar.client.models.duration` | histogram | s | (essential models fetched) |
 
 ### Client logs

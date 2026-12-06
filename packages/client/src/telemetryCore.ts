@@ -213,6 +213,7 @@ interface Pending {
   actionType?: string;
   replies: string[];
   sentAt: number;
+  replyAt?: number;
 }
 
 export interface InteractionDeps {
@@ -262,7 +263,8 @@ export class Interactions {
     const at = this.pending.findIndex((p) => p.replies.includes(t));
     if (at < 0) return;
     const [p] = this.pending.splice(at, 1);
-    p.span.event('reply', { 'wizwar.message.type': t }, this.now());
+    p.replyAt = this.now();
+    p.span.event('reply', { 'wizwar.message.type': t }, p.replyAt);
     if (t === 'error') {
       p.span.fail('server_error', errorText && scrub(errorText));
       this.finish(p, 'error');
@@ -279,7 +281,14 @@ export class Interactions {
     if (outcome === 'ok') p.span.event('board.updated', undefined, t);
     p.span.set({ 'wizwar.outcome': outcome });
     p.span.end(t);
-    if (p.t === 'action') this.deps.histogram('wizwar.client.action.duration', (t - p.sentAt) / 1000, { 'wizwar.action.type': p.actionType ?? 'unknown', 'wizwar.outcome': outcome });
+    if (p.t !== 'action') return;
+    const attrs = { 'wizwar.action.type': p.actionType ?? 'unknown', 'wizwar.outcome': outcome };
+    this.deps.histogram('wizwar.client.action.duration', (t - p.sentAt) / 1000, attrs);
+    // the two halves (wiz-war-35n): sent -> reply (network and server), reply -> board painted (this browser)
+    if (p.replyAt !== undefined) {
+      this.deps.histogram('wizwar.client.action.reply', (p.replyAt - p.sentAt) / 1000, attrs);
+      if (outcome === 'ok') this.deps.histogram('wizwar.client.action.render', (t - p.replyAt) / 1000, attrs);
+    }
   }
 
   private expire() {

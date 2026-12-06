@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, a11y, view, camera, clicks, library, tutorial, tutorialPhone, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, a11y, view, camera, clicks, library, tutorial, tutorialPhone, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -77,6 +77,8 @@ const SUITES = {
   perf3d: { env: { BUDGET: '1', PROFILES: 'phone,desktop', SECONDS: '5', SETTLE: '8000' }, server: { E2E_SCENARIO: JSON.stringify({ seed: 'perf' }) } },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
   cards: {},
+  // click-to-board latency split under 4x CPU throttle and an 80 ms round trip, against a render budget (wiz-war-35n)
+  actionLatency: { script: 'action-latency', env: { BUDGET: '1', RENDER_BUDGET_MS: '300', ACTIONS: '16' } },
   // client spans through the relay join the server's traces (starts its own server and fake OTLP collector)
   telemetry: {},
   // a problem report filed from a match, then reproduced from the admin viewer (starts its own server, wiz-war-3e3.16)

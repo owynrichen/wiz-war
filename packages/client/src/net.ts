@@ -112,6 +112,7 @@ export function useNet() {
   const stRef = useRef<NetState | null>(null);
   stRef.current = st; // the latest state, for handlers outside render (leave)
   const retry = useRef(0);
+  const lastMatch = useRef<string | null>(null);
 
   const connect = useCallback(() => {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -137,6 +138,10 @@ export function useNet() {
       if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
       if (msg.t === 'welcome') setAnalyticsGuest(msg.guestId);
       if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify({ t: 'lang', lang })));
+      // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
+      // delay the state right behind it (wiz-war-35n)
+      const sameMatch = msg.t === 'match' && ev.data === lastMatch.current;
+      if (msg.t === 'match') lastMatch.current = ev.data;
       setSt((s) => {
         switch (msg.t) {
           case 'welcome':
@@ -160,6 +165,7 @@ export function useNet() {
                 : {}),
             };
           case 'match':
+            if (sameMatch && s.match) return s;
             return { ...s, match: msg.match, seat: msg.seat };
           case 'state':
             return {

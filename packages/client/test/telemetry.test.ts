@@ -196,7 +196,13 @@ describe('interaction spans: click → send → reply → board updated', () => 
     expect(s.events.map((e) => e.name)).toEqual(['sent', 'reply', 'board.updated']);
     expect(s.endTime).toBe(1250);
     expect(s.attrs['wizwar.outcome']).toBe('ok');
-    expect(f.records).toEqual([['histogram', 'wizwar.client.action.duration', 0.25, { 'wizwar.action.type': 'move', 'wizwar.outcome': 'ok' }]]);
+    const a = { 'wizwar.action.type': 'move', 'wizwar.outcome': 'ok' };
+    // the total, then its two halves: the round trip and this browser's render
+    expect(f.records).toEqual([
+      ['histogram', 'wizwar.client.action.duration', 0.25, a],
+      ['histogram', 'wizwar.client.action.reply', 0.2, a],
+      ['histogram', 'wizwar.client.action.render', 0.05, a],
+    ]);
   });
 
   it('an error reply fails the span; messages without a reply end at once; auth is left alone', () => {

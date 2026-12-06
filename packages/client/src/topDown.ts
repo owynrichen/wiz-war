@@ -117,6 +117,23 @@ interface Job {
 const jobs: Job[] = [];
 let running = false;
 
+/** Resolve in the browser's next idle period (at most a second away), and not within QUIET_MS of the player's last
+ * click, tap or key: an action's reply and its board update come in that window. */
+export const QUIET_MS = 800;
+let lastInput = -Infinity;
+if (typeof addEventListener === 'function') for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => (lastInput = performance.now()), { capture: true, passive: true });
+export async function idle(): Promise<void> {
+  for (;;) {
+    await new Promise<void>((ok) => {
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => ok(), { timeout: 1000 });
+      else setTimeout(ok, 0);
+    });
+    const wait = lastInput + QUIET_MS - performance.now();
+    if (wait <= 0) return;
+    await new Promise((ok) => setTimeout(ok, wait));
+  }
+}
+
 async function pump() {
   if (running) return;
   running = true;
@@ -125,6 +142,9 @@ async function pump() {
     let best = 0;
     for (let i = 1; i < jobs.length; i++) if (jobs[i].priority < jobs[best].priority) best = i;
     const job = jobs.splice(best, 1)[0];
+    // each render blocks the main thread for 50-200 ms on a phone: run it when the page is idle, so a click, a
+    // server state or a frame waiting on the board never queues behind one (wiz-war-35n)
+    await idle();
     await render(job.req).then(job.ok, job.fail);
   }
   running = false;
