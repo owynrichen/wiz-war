@@ -39,7 +39,7 @@ async function whenFree(fn) {
   throw last;
 }
 
-await page.goto(base);
+await page.goto(`${base}/?view=2d`);
 await page.getByRole('button', { name: 'Create match' }).click();
 await page.getByRole('button', { name: 'Start match' }).click();
 await page.locator('svg.board').waitFor();
@@ -82,7 +82,7 @@ if (await handCard.count()) {
   if (hiddenBy) fail(`zoomed hand card is hidden (top element: ${hiddenBy})`);
 }
 
-await page.reload();
+await page.goto(base);
 await page
   .locator('.board3d canvas')
   .waitFor({ timeout: 30000 })

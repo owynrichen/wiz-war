@@ -16,7 +16,7 @@ const check = async (what, fn) => {
   }
 };
 
-await page.goto(base);
+await page.goto(`${base}/?view=2d`);
 await page.getByRole('button', { name: 'Library' }).click();
 await check('cards list', () => page.locator('.library-item').first().waitFor({ timeout: 15000 }));
 await check('search', async () => {

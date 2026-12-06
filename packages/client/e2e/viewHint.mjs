@@ -1,0 +1,101 @@
+// The one-time "try 2D" suggestion (wiz-war-egf): a weak device (forced with ?deviceTier=low) is asked once, before
+// its first match or tutorial, and the answer is applied and kept; a capable one (?deviceTier=high) never is and gets
+// the 3D board by default.
+// Usage: BASE=http://localhost:3000 node e2e/viewHint.mjs
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const errors = [];
+const fail = (m) => errors.push(m);
+const TITLE = 'Try the 2D board?';
+
+async function fresh() {
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  return page;
+}
+const hint = (page) => page.locator('dialog.ui-dialog[open]').filter({ hasText: TITLE });
+async function startMatch(page, q) {
+  await page.goto(`${base}/${q}`);
+  await page.getByRole('button', { name: 'Create match' }).click();
+  await page.getByRole('button', { name: 'Start match' }).click();
+}
+const stored = (page) => page.evaluate(() => [localStorage.getItem('wizwar.view'), localStorage.getItem('wizwar.viewHint')]);
+
+try {
+  // weak device, match first: asked before play, the board under it 2D; Switch to 2D is kept
+  {
+    const page = await fresh();
+    await startMatch(page, '?deviceTier=low');
+    await hint(page)
+      .waitFor({ timeout: 15000 })
+      .catch(() => fail('low tier: no 2D suggestion before the first match'));
+    if (await page.locator('.board3d canvas').count()) fail('low tier: the 3D board loaded under the suggestion');
+    if (!(await hint(page).getByText('Board view').count())) fail('the suggestion does not say how to switch in game');
+    if (
+      !(await hint(page)
+        .getByText(/Settings › Graphics/)
+        .count())
+    )
+      fail('the suggestion does not say how to switch in Settings');
+    await hint(page).getByRole('button', { name: 'Switch to 2D' }).click();
+    await page.locator('svg.board').waitFor({ timeout: 15000 });
+    if (await hint(page).count()) fail('the suggestion stayed open after answering');
+    const [view, shown] = await stored(page);
+    if (view !== '2d' || shown !== 'shown') fail(`Switch to 2D saved view=${view} hint=${shown}`);
+    // the tutorial afterwards: not asked again
+    await page.goto(`${base}/tutorial/basic?deviceTier=low`);
+    await page.locator('svg.board').waitFor({ timeout: 20000 });
+    await page.waitForTimeout(1500);
+    if (await hint(page).count()) fail('low tier: asked a second time (tutorial)');
+    await page.reload();
+    await page.locator('svg.board').waitFor({ timeout: 20000 });
+    await page.waitForTimeout(1000);
+    if (await hint(page).count()) fail('low tier: asked again after a reload');
+  }
+
+  // weak device, tutorial first: asked before the tutorial; Esc keeps 3D
+  {
+    const page = await fresh();
+    await page.goto(`${base}/tutorial/basic?deviceTier=low`);
+    await hint(page)
+      .waitFor({ timeout: 20000 })
+      .catch(() => fail('low tier: no 2D suggestion before the first tutorial'));
+    await page.keyboard.press('Escape');
+    await page
+      .locator('.board3d canvas')
+      .waitFor({ timeout: 30000 })
+      .catch(() => fail('Esc did not keep the 3D board'));
+    const [view] = await stored(page);
+    if (view !== '3d') fail(`Esc saved view=${view}`);
+    await startMatch(page, '?deviceTier=low');
+    await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
+    if (await hint(page).count()) fail('low tier: asked again before the match');
+  }
+
+  // an explicit earlier choice wins
+  {
+    const page = await fresh();
+    await startMatch(page, '?deviceTier=low&view=3d');
+    await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
+    if (await hint(page).count()) fail('asked despite ?view=3d');
+  }
+
+  // capable device: never asked, 3D by default
+  {
+    const page = await fresh();
+    await startMatch(page, '?deviceTier=high');
+    await page
+      .locator('.board3d canvas')
+      .waitFor({ timeout: 30000 })
+      .catch(() => fail('high tier: the board is not 3D by default'));
+    if (await hint(page).count()) fail('high tier: asked to switch to 2D');
+  }
+} catch (e) {
+  fail(String(e?.message ?? e));
+}
+
+console.log(JSON.stringify({ errors }));
+await browser.close();
+if (errors.length) process.exit(1);

@@ -30,7 +30,7 @@ async function measure() {
   return { wizardsMs: wizardsAt, allMs: allAt, images: last };
 }
 
-await page.goto(base);
+await page.goto(`${base}/?view=2d`);
 await page.getByRole('button', { name: 'Create match' }).click();
 await page.getByRole('button', { name: 'Start match' }).click();
 const fresh = await measure();

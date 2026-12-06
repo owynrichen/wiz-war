@@ -20,7 +20,7 @@ async function player(name) {
       } catch {}
     }),
   );
-  await page.goto(base);
+  await page.goto(`${base}/?view=2d`);
   // the main menu's sections: My wizard (name, appearance), Play (create), Join a game
   await page.getByRole('button', { name: 'My wizard' }).click();
   await page.getByLabel('Name', { exact: true }).fill(name);

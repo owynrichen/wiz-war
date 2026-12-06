@@ -1,0 +1,29 @@
+/* The one-time 2D suggestion (ViewHintDialog.tsx), loaded with it */
+.view-hint {
+  max-inline-size: min(32rem, 88vw);
+}
+.view-hint ul {
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: var(--ui-space-3);
+}
+.view-hint-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-inline-end: 0.5rem;
+  vertical-align: middle;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view-hint-toggle .chip.on {
+    animation: view-hint-pulse var(--ui-dur-banner) ease-in-out 2;
+  }
+}
+:root[data-reduce-motion] .view-hint-toggle .chip.on {
+  animation: none;
+}
+@keyframes view-hint-pulse {
+  50% {
+    box-shadow: 0 0 0 3px var(--ui-gold);
+  }
+}

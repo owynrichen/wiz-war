@@ -9,8 +9,18 @@ side is in [../art-pipeline.md](../art-pipeline.md).
 
 ## Choosing the view
 
-- `viewMode.ts`: `useViewMode()` remembers `2d` or `3d` in `localStorage` (`wizwar.view`), and `?view=2d|3d`
-  overrides it. Without WebGL (`webglAvailable()`) the view is always 2D.
+- `viewMode.ts`: `useViewMode()` remembers `2d` or `3d` in `localStorage` (`wizwar.view`) once the player
+  chooses, and `?view=2d|3d` sets it. With no choice saved the view is **3D** (wiz-war-egf). Without WebGL
+  (`webglAvailable()`) or with Settings → Graphics → 3D board off, the view is always 2D.
+- `viewHint.ts` + `ViewHintDialog.tsx` (lazy, with its own `viewHint.css` and the strings in `en.settings.json`):
+  when a match or tutorial first opens and no view was ever chosen, `lowPerfReasons()` checks the device (a
+  software or weak GPU from the unmasked WebGL renderer, `deviceMemory` ≤ 2 GB (4 on phones), ≤ 2 cores (4 on
+  phones), Save-Data / `prefers-reduced-data`). On a weak device a one-time dialog offers 2D and shows where to switch
+  later (the in-game Menu panel's Board view, Settings → Graphics); the board under it stays 2D until the answer.
+  `wizwar.viewHint=shown` makes it once per device; any explicit choice (including `?view=`) skips it. Tests force
+  the check with `?deviceTier=low|high`. It only opens on entering play, never on the main menu, so it cannot stack
+  with a main-menu tour (wiz-war-hmf). Shown and answered are counted (`wizwar.client.view_hint`,
+  `wizwar.ux.viewHint`, see [observability.md](observability.md)).
 - `Game.tsx` loads `Board3D` lazily (`lazy(() => import('./Board3D'))`), so three.js and react-three-fiber only
   download for 3D players. The replay viewer uses the same component.
 

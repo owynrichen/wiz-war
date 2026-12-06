@@ -240,6 +240,7 @@ export const UX_EVENTS: Record<string, string[]> = {
   'wizwar.ux.tutorial': ['wizwar.tutorial.id', 'wizwar.tutorial.step', 'wizwar.tutorial.outcome'],
   'wizwar.ux.camera': ['wizwar.camera.mode'],
   'wizwar.ux.view': ['wizwar.view.mode'],
+  'wizwar.ux.viewHint': ['wizwar.viewHint.action'],
   'wizwar.ux.setting': ['wizwar.setting.key', 'wizwar.setting.value'],
 };
 

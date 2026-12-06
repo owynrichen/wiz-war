@@ -140,7 +140,7 @@ export function deviceContext(nav: { userAgent?: string; maxTouchPoints?: number
   try {
     attrs['wizwar.locale'] = (document.documentElement.lang || 'en').slice(0, 16);
     attrs['wizwar.quality'] = String(getSetting('graphics.quality'));
-    attrs['wizwar.view'] = getSetting('graphics.board3d') && localStorage.getItem('wizwar.view') === '3d' ? '3d' : '2d';
+    attrs['wizwar.view'] = getSetting('graphics.board3d') && localStorage.getItem('wizwar.view') !== '2d' ? '3d' : '2d';
   } catch {
     // no settings store: class and browser only
   }

@@ -3,13 +3,14 @@ import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
+import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
-import { count, uxEvent } from './telemetry';
+import { count, deviceContext, uxEvent } from './telemetry';
 import { onHang, openReport, watchHangs, where, type HangKind } from './diagnostics';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
@@ -20,6 +21,7 @@ const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
 const Credits = lazy(() => import('./Credits'));
 const TutorialGame = lazy(() => import('./TutorialGame'));
+const ViewHintDialog = lazy(() => import('./ViewHintDialog'));
 const ReportsAdmin = lazy(() => import('./report/ReportsAdmin'));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
@@ -106,6 +108,34 @@ export function App() {
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
   const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby'));
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
+  // a device likely to struggle with 3D is offered 2D once, before its first match or tutorial (wiz-war-egf); the
+  // board under it stays 2D until the player answers
+  const [viewHint, setViewHint] = useState<'pending' | 'open' | 'done'>('pending');
+  const hintOpen = viewHint === 'open';
+  useEffect(() => {
+    if (viewHint !== 'pending' || !inGame || replay || library) return;
+    const cls = String(deviceContext()['wizwar.device.class']);
+    const open = shouldSuggest2D({
+      view: localStorage.getItem(VIEW_KEY),
+      hint: localStorage.getItem(HINT_KEY),
+      canUse3D: viewMode.canUse3D,
+      tier: new URLSearchParams(location.search).get('deviceTier'),
+      low: () => lowPerfReasons(deviceSignals(cls === 'phone')).length > 0,
+    });
+    setViewHint(open ? 'open' : 'done');
+    if (open) {
+      markHintShown();
+      count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': 'shown', 'wizwar.device.class': cls });
+      uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'shown' });
+    }
+  }, [viewHint, inGame, replay, library, viewMode.canUse3D]);
+  const chooseView = (view: '2d' | '3d') => {
+    viewMode.setMode(view);
+    setViewHint('done');
+    count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': view, 'wizwar.device.class': String(deviceContext()['wizwar.device.class']) });
+    uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': view });
+  };
+  const view3d = viewMode.mode === '3d' && !(inGame && viewHint !== 'done');
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
   const viewToggle = (
     <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
@@ -217,7 +247,7 @@ export function App() {
         id={tutorial}
         name={st.name || t('lobby.wizard.defaultName')}
         look={st.look ?? undefined}
-        view3d={viewMode.mode === '3d'}
+        view3d={view3d}
         controls={controls}
         onLeave={() => openTutorial(null)}
         onStart={(id) => openTutorial(id)}
@@ -230,12 +260,12 @@ export function App() {
   } else if (replay) {
     gameScreen = true;
     screen = 'replay';
-    body = <ReplayViewer source={replay} onClose={closeReplay} view3d={viewMode.mode === '3d'} footer={menuNav.footer} />;
+    body = <ReplayViewer source={replay} onClose={closeReplay} view3d={view3d} footer={menuNav.footer} />;
   } else if (!st.guestId) body = <div className="center muted">{st.connected ? t('app.entering') : t('app.connecting')}</div>;
   else if (st.match && st.view && st.match.status !== 'lobby') {
     gameScreen = true;
     screen = 'game';
-    body = <Game st={st} api={api} onReplay={(matchId) => go(() => setReplay({ matchId }))} view3d={viewMode.mode === '3d'} controls={controls} />;
+    body = <Game st={st} api={api} onReplay={(matchId) => go(() => setReplay({ matchId }))} view3d={view3d} controls={controls} />;
   } else if (st.match) {
     gameScreen = true;
     screen = 'waiting';
@@ -295,6 +325,11 @@ export function App() {
           {body}
         </Screen>
       </Suspense>
+      {hintOpen && (
+        <Suspense fallback={null}>
+          <ViewHintDialog onChoose={chooseView} />
+        </Suspense>
+      )}
       {rules && playing && <div className="rules-overlay">{rulesScreen}</div>}
       {credits && playing && !rules && <div className="credits-overlay">{creditsScreen}</div>}
     </div>

@@ -1,5 +1,5 @@
 {
-  "_doc": "Settings menu text, loaded with the settings chunk (SettingsMenu.tsx) to keep it off the first screen. settings.open, settings.key and the keys other screens use stay in en.ui.json.",
+  "_doc": "Settings menu text, loaded with the settings chunk (SettingsMenu.tsx) to keep it off the first screen (also the one-time 2D suggestion, ViewHintDialog.tsx). settings.open, settings.key and the keys other screens use stay in en.ui.json.",
   "settings.title": "Settings",
   "settings.resetTab": "Reset this tab",
   "settings.resetAll": "Reset all",
@@ -157,5 +157,13 @@
   "settings.privacy.resetGuest": "Reset my guest name and sign-in",
   "settings.privacy.resetGuestConfirm": "This device forgets your guest and starts as a new one. Your old guest's matches stay with it. Continue?",
   "settings.privacy.clearData": "Clear this site's data on this device",
-  "settings.privacy.clearDataConfirm": "This removes your settings, your guest sign-in and your saved view choices from this browser, then reloads. Continue?"
+  "settings.privacy.clearDataConfirm": "This removes your settings, your guest sign-in and your saved view choices from this browser, then reloads. Continue?",
+  "viewHint.title": "Try the 2D board?",
+  "viewHint.body": "The game shows the board in 3D. This device may run the game more smoothly in 2D, which has the same rules and pieces.",
+  "viewHint.later": "You can switch at any time:",
+  "viewHint.inGame": "In a game: open the Menu panel and pick 2D or 3D under Board view.",
+  "viewHint.settings": "In Settings › {tab}: turn {setting} off to always use 2D.",
+  "viewHint.toggleLabel": "The board view switch, as it looks in the game",
+  "viewHint.use2d": "Switch to 2D",
+  "viewHint.keep3d": "Keep 3D"
 }

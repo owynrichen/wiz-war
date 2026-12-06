@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 /** Each shard runs its tools/e2e-all.mjs suites one after another on its own runner. */
 export const SHARDS = {
   // the fast lane: every pull request
-  '2d-game': { lane: 'pr', suites: ['play', 'view', 'look', 'settings'] },
+  '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'look', 'settings'] },
   '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio'] },
   '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'telemetry', 'report'] },
   '2d-phone': { lane: 'pr', suites: ['tutorialPhone', 'tutorialPhoneShort', 'playPhone', 'playPhoneShort'] },

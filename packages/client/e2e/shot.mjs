@@ -6,7 +6,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-await page.goto(base);
+await page.goto(`${base}/?view=2d`);
 await page.getByText('Create a match').waitFor();
 await page.screenshot({ path: `${out}/1-lobby.png` });
 await page.getByRole('button', { name: 'Create match' }).click();
