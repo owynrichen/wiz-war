@@ -114,6 +114,38 @@ for (const s of ['movement', 'walls', 'attacks', 'spells', 'energy', 'treasures'
     await fig.screenshot(shot(`rules-${s}`));
   });
 }
+// Overview, Turn structure and the 3D table (wiz-war-3e3.4.4): the board snippet, the step diagram, the table
+// pictures with their markers, and the keys as bound
+await check('overview illustrated', async () => {
+  await fig.goto(`${base}/rules/overview`);
+  await fig.locator('.rules-board svg.board').waitFor({ timeout: 15000 });
+  if ((await fig.locator('.rules-goal li').count()) !== 3) throw new Error('goal list');
+  if ((await fig.locator('.rules-overview img.rules-icon').count()) < 12) throw new Error('school and card type icons missing');
+  await fig.screenshot(shot('rules-overview'));
+});
+await check('turn diagram', async () => {
+  await fig.goto(`${base}/rules/turn`);
+  await fig.locator('.rules-steps li').first().waitFor({ timeout: 15000 });
+  const steps = await fig.locator('.rules-steps li strong').allInnerTexts();
+  if (steps.join('|') !== 'Time passes|Move & Cast|Discard & Draw|Next wizard') throw new Error(`steps ${steps}`);
+  await fig.locator('.rules-counter-band').waitFor({ timeout: 5000 });
+  await fig.screenshot(shot('rules-turn'));
+});
+await check('3D table illustrated', async () => {
+  await fig.goto(`${base}/rules/board3d`);
+  await fig.locator('.rules-table img.rules-shot').first().waitFor({ timeout: 15000 });
+  for (const img of await fig.locator('.rules-table img.rules-shot').all()) await img.scrollIntoViewIfNeeded();
+  await fig.waitForTimeout(500);
+  const shots = await fig.locator('.rules-table img.rules-shot').evaluateAll((imgs) => imgs.map((i) => (i.complete && i.naturalWidth ? '' : i.src)));
+  if (shots.length !== 5 || shots.some(Boolean)) throw new Error(`table pictures ${JSON.stringify(shots)}`);
+  if ((await fig.locator('.rules-shot-wrap .rules-callout').count()) !== 5) throw new Error('table markers');
+  const keys = await fig.locator('.rules-preset kbd').allInnerTexts();
+  if (keys.join() !== '1,2,3,4') throw new Error(`preset keys ${keys}`);
+  const rotate = await fig.locator('.rules-controls div', { hasText: 'Rotate' }).locator('kbd').allInnerTexts();
+  if (rotate.join() !== 'Q,E') throw new Error(`rotate keys ${rotate}`);
+  await fig.locator('.rules-table').scrollIntoViewIfNeeded();
+  await fig.screenshot(shot('rules-board3d'));
+});
 await fig.close();
 
 // phones (wiz-war-830.7.5.6.6): the section picker is a dropdown above the text, not a list pushing it down
@@ -135,14 +167,14 @@ for (const [w, h] of [
     if (new URL(phone.url()).pathname !== '/rules/walls') throw new Error(`url ${phone.url()}`);
     if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/rules-phone-${w}x${h}.png` });
     // the illustrations stack, nothing wider than the screen
-    for (const sec of ['cards', 'walls']) {
+    for (const sec of ['cards', 'walls', 'overview', 'turn', 'board3d']) {
       await phone.goto(`${base}/rules/${sec}`);
-      await phone.locator('.rules-figures, .rules-example').first().waitFor({ timeout: 15000 });
+      await phone.locator('.rules-figures, .rules-example, .rules-turn').first().waitFor({ timeout: 15000 });
       await phone.waitForTimeout(800);
       const wide = await phone.evaluate(() => document.querySelector('main.library').scrollWidth - innerWidth);
       if (wide > 1) throw new Error(`${sec}: ${wide}px wider than the screen`);
       if (process.env.SHOT_DIR) {
-        await phone.locator('.rules-figures, .rules-example').first().scrollIntoViewIfNeeded();
+        await phone.locator('.rules-figures, .rules-example, .rules-turn').first().scrollIntoViewIfNeeded();
         await phone.waitForTimeout(500);
         await phone.screenshot({ path: `${process.env.SHOT_DIR}/rules-phone-${w}x${h}-${sec}.png` });
       }

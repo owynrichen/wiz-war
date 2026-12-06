@@ -6,6 +6,10 @@ import { CALLOUTS, EXAMPLE_CARD, parseRulesPath, paragraphs, RULES_FIGURES, RULE
 import { CARD_DEFS } from '@wizwar/engine';
 import { existsSync } from 'node:fs';
 import enRules from '../../../data/locales/en.rules.json';
+import enRulesFigures from '../../../data/locales/en.rules-figures.json';
+import tablePoints from '../../../assets/rules/table.json';
+import { CAMERA_CONTROLS, CAMERA_PRESETS, figureIcons, GOAL_STEPS, TABLE_MARKERS, TURN_STEPS } from '../src/rulesFiguresData';
+import { KEY_ACTIONS } from '../src/keyNames';
 
 describe('rules reference', () => {
   it('every section has a title and all its paragraphs, and no stray paragraph keys', () => {
@@ -72,5 +76,49 @@ describe('rules reference', () => {
       Object.values(RULES_FIGURES).flatMap((f) => [...f!.cards.map((c) => `rules.fig.card.${c}`), ...f!.boards.flatMap((b) => [`rules.fig.board.${b}`, `rules.fig.board.${b}.alt`])]),
     );
     for (const k of Object.keys(enRules)) if (/^rules\.fig\.(card|board)\./.test(k)) expect(used.has(k), k).toBe(true);
+  });
+
+  it('Overview, Turn structure and the 3D table (wiz-war-3e3.4.4): every figure, key and caption exists', () => {
+    setLocale('en');
+    for (const id of figureIcons()) expect(existsSync(new URL(`../../../assets/cards/icons/${id}.webp`, import.meta.url)), id).toBe(true);
+    const keys = [
+      'rules.fig.board.home',
+      'rules.fig.board.home.alt',
+      ...GOAL_STEPS.map((g) => `rules.fig.goal.${g.id}`),
+      ...TURN_STEPS.flatMap((id) => [`rules.fig.turn.${id}`, `rules.fig.turn.${id}.note`]),
+      'rules.fig.turn.counter',
+      'rules.fig.table.alt',
+      ...TABLE_MARKERS.map((m) => `rules.fig.table.${m}`),
+      ...CAMERA_PRESETS.flatMap((p) => [`camera.${p.id}`, `rules.fig.camera.${p.id}`, `rules.fig.camera.${p.id}.alt`]),
+      ...CAMERA_CONTROLS.flatMap((c) => [`rules.fig.controls.${c.id}`, `rules.fig.controls.${c.id}.how`]),
+    ];
+    for (const k of keys) expect(hasKey(k), k).toBe(true);
+    // no key in the figures' file is left unused
+    const used = new Set([
+      ...keys,
+      'rules.fig.goal.title',
+      'rules.fig.goal.plus',
+      'rules.fig.schools',
+      'rules.fig.cantrip',
+      'rules.fig.cardTypes',
+      'rules.fig.turn.title',
+      'rules.fig.table.title',
+      'rules.fig.controls.title',
+      'rules.fig.controls.rebind',
+    ]);
+    for (const k of Object.keys(enRulesFigures)) if (!k.startsWith('_')) expect(used.has(k), k).toBe(true);
+    // the pictures (tools/rules-shots.mjs) and every numbered marker on the table picture, inside it
+    for (const name of ['table', ...CAMERA_PRESETS.map((p) => `camera-${p.id}`)]) expect(existsSync(new URL(`../../../assets/rules/${name}.webp`, import.meta.url)), name).toBe(true);
+    for (const m of TABLE_MARKERS) {
+      const p = (tablePoints as Record<string, { x: number; y: number }>)[m];
+      expect(p, m).toBeTruthy();
+      for (const v of [p.x, p.y]) expect(v >= 0 && v <= 1, `${m} on the picture`).toBe(true);
+    }
+    // every key reference is a bindable action (keymap.ts), each preset's the matching view key
+    for (const c of CAMERA_CONTROLS) for (const a of c.keys) expect(KEY_ACTIONS).toContain(a);
+    expect(CAMERA_PRESETS.map((p) => p.key)).toEqual(['viewTop', 'viewAngle', 'viewFollow', 'viewFirst']);
+    // their text is searchable
+    expect(searchRules('discard pile').map((s) => s.id)).toContain('board3d');
+    expect(searchRules('Thaumaturgy').map((s) => s.id)).toContain('overview');
   });
 });

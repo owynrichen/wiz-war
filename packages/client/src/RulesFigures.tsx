@@ -7,11 +7,21 @@ import { Board } from './Board';
 import { CardFace } from './CardFace';
 import { CARD_H, CARD_W, iconUrl } from './cardRender';
 import { Dialog } from './ui/Dialog';
-import { cardName, formatNumber, t } from './i18n';
-import { CALLOUTS, EXAMPLE_CARD, navigate, RULES_FIGURES, type BoardSnippet, type RulesSection } from './rulesData';
+import { cardName, formatNumber, label, t } from './i18n';
+import { boundKey, keymap } from './keymap';
+import { CALLOUTS, CARD_TYPES, EXAMPLE_CARD, glossaryIcon, navigate, RULES_FIGURES, type BoardSnippet, type RulesSection } from './rulesData';
+import { CAMERA_CONTROLS, CAMERA_PRESETS, GOAL_STEPS, SCHOOLS, schoolIcon, schoolLabel, TABLE_MARKERS, TURN_STEPS } from './rulesFiguresData';
+import TABLE_POINTS from '../../../assets/rules/table.json';
+
+// the 3D table pictures (tools/rules-shots.mjs)
+const SHOTS = import.meta.glob<string>('../../../assets/rules/*.webp', { query: '?url', import: 'default', eager: true });
+export const shotUrl = (name: string) => SHOTS[`../../../assets/rules/${name}.webp`];
 
 export default function RulesFigures({ section }: { section: RulesSection }) {
   if (section === 'cards') return <ExampleCard />;
+  if (section === 'overview') return <OverviewFigures />;
+  if (section === 'turn') return <TurnDiagram />;
+  if (section === 'board3d') return <TableFigures />;
   const figs = RULES_FIGURES[section];
   if (!figs) return null;
   return (
@@ -105,6 +115,12 @@ function boardScene(id: BoardSnippet) {
   const none = new Set<string>();
   if (id === 'movement') return { view: viewFor(s, null), highlights: none, moves: reach(s, me.id) };
   if (id === 'los') return { view: viewFor(s, null), highlights: new Set(losSquares(s.board, me.pos).map((p) => `sq:${key(p)}`)), moves: none };
+  if (id === 'home') {
+    // our sector: the home base, its two treasures and our wizard
+    const n = 7;
+    const at = (v: number, max: number) => Math.max(0, Math.min(max - n, v - 3));
+    return { view: viewFor(s, null), highlights: none, moves: none, crop: { x: at(me.pos.x, s.board.width), y: at(me.pos.y, s.board.height), w: n, h: n } };
+  }
   if (id === 'portals') return { view: viewFor(s, null), highlights: none, moves: none, crop: { x: 3, y: 3, w: 6, h: 6 } };
   // walls: the active wizard's door and, nearby, an inner wall one crack from breaking
   const door = Object.values(s.board.edges).find((e) => e.kind === 'door' && e.homeOf === me.id);
@@ -160,6 +176,138 @@ function ExampleCard() {
             </li>
           ))}
         </ol>
+      </div>
+    </section>
+  );
+}
+
+/** Overview: how to win (beside our sector, with its home and treasures), the schools and the card types. */
+function OverviewFigures() {
+  return (
+    <section className="rules-figures rules-overview" aria-label={t('rules.fig.examples')}>
+      <BoardFigure id="home" />
+      <div className="rules-figure rules-wide">
+        <h3>{t('rules.fig.goal.title')}</h3>
+        <ol className="rules-goal">
+          {GOAL_STEPS.map((g) => (
+            <li key={g.id}>
+              <span className="rules-points" aria-hidden="true">
+                {g.id === 'win' ? formatNumber(g.points) : t('rules.fig.goal.plus', { n: g.points })}
+              </span>
+              <span>{t(`rules.fig.goal.${g.id}`, { n: g.points })}</span>
+            </li>
+          ))}
+        </ol>
+        <h3>{t('rules.fig.schools')}</h3>
+        <ul className="rules-traits">
+          {SCHOOLS.map((sc) => (
+            <li key={sc}>
+              <img className="rules-icon" src={iconUrl(schoolIcon(sc))} alt="" width={32} height={32} loading="lazy" />
+              {schoolLabel(sc)}
+            </li>
+          ))}
+        </ul>
+        <h3>{t('rules.fig.cardTypes')}</h3>
+        <ul className="rules-traits">
+          {CARD_TYPES.map((k) => (
+            <li key={k}>
+              <img className="rules-icon" src={iconUrl(glossaryIcon('type', k))} alt="" width={32} height={32} loading="lazy" />
+              {label('type', k)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Turn structure: the steps as a painted timeline, with the counter-spell window running under all of them. */
+function TurnDiagram() {
+  return (
+    <figure className="rules-figure rules-turn">
+      <ol className="rules-steps" aria-label={t('rules.fig.turn.title')}>
+        {TURN_STEPS.map((id, i) => (
+          <li key={id} className={`rules-step rules-step-${id}`}>
+            <span className="rules-callout-n" aria-hidden="true">
+              {id === 'next' ? '↻' : formatNumber(i + 1)}
+            </span>
+            <strong>{t(`rules.fig.turn.${id}`)}</strong>
+            <span className="small">{t(`rules.fig.turn.${id}.note`)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="rules-counter-band small">
+        <img src={iconUrl(glossaryIcon('type', 'counter'))} alt="" width={24} height={24} loading="lazy" />
+        {t('rules.fig.turn.counter')}
+      </p>
+    </figure>
+  );
+}
+
+/** A key reference, as bound now (players can rebind them in Settings). */
+function Keys({ actions }: { actions: Parameters<typeof boundKey>[0][] }) {
+  const map = keymap();
+  return (
+    <>
+      {actions.map((a, i) => (
+        <span key={a}>
+          {i > 0 && ' '}
+          <kbd>{boundKey(a, map)}</kbd>
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The 3D table: the four camera views, the parts of the table, and the camera controls with their keys. */
+function TableFigures() {
+  const points = TABLE_POINTS as Record<string, { x: number; y: number }>;
+  return (
+    <section className="rules-figures rules-table" aria-label={t('rules.fig.examples')}>
+      <figure className="rules-figure rules-wide">
+        <div className="rules-shot-wrap" dir="ltr" role="img" aria-label={t('rules.fig.table.alt')}>
+          <img className="rules-shot" src={shotUrl('table')} alt="" width={960} height={538} loading="lazy" />
+          {TABLE_MARKERS.map((m, i) => (
+            <span key={m} className="rules-callout" aria-hidden="true" style={{ insetInlineStart: `${points[m].x * 100}%`, insetBlockStart: `${points[m].y * 100}%` }}>
+              {formatNumber(i + 1)}
+            </span>
+          ))}
+        </div>
+        <figcaption>
+          <ol className="rules-callouts" aria-label={t('rules.fig.table.title')}>
+            {TABLE_MARKERS.map((m, i) => (
+              <li key={m}>
+                <span className="rules-callout-n" aria-hidden="true">
+                  {formatNumber(i + 1)}
+                </span>
+                <span>{t(`rules.fig.table.${m}`)}</span>
+              </li>
+            ))}
+          </ol>
+        </figcaption>
+      </figure>
+      {CAMERA_PRESETS.map((p) => (
+        <figure key={p.id} className="rules-figure rules-preset">
+          <img className="rules-shot" src={shotUrl(`camera-${p.id}`)} alt={t(`rules.fig.camera.${p.id}.alt`)} width={480} height={269} loading="lazy" />
+          <figcaption className="small">
+            <strong>{t(`camera.${p.id}`)}</strong> <Keys actions={[p.key]} />: {t(`rules.fig.camera.${p.id}`)}
+          </figcaption>
+        </figure>
+      ))}
+      <div className="rules-figure rules-wide">
+        <h3>{t('rules.fig.controls.title')}</h3>
+        <dl className="rules-glossary rules-controls">
+          {CAMERA_CONTROLS.map((c) => (
+            <div key={c.id}>
+              <dt>{t(`rules.fig.controls.${c.id}`)}</dt>
+              <dd>
+                {t(`rules.fig.controls.${c.id}.how`)} {c.keys.length > 0 && <Keys actions={c.keys} />}
+                {c.fixed && <kbd>{c.fixed}</kbd>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="small muted">{t('rules.fig.controls.rebind')}</p>
       </div>
     </section>
   );

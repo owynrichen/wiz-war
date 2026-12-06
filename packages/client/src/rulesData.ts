@@ -55,7 +55,7 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
 ];
 
 /** Board snippets drawn from a real game: 2D tokens in context (RulesFigures.tsx). */
-export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals';
+export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals' | 'home';
 
 /**
  * The illustrations beside a section's text (wiz-war-3e3.4.3): example cards (drawn, zoomable, linking to the
@@ -96,6 +96,9 @@ export const CARD_TRAITS = Object.keys(en.traits);
 export const glossaryIcon = (kind: 'type' | 'range' | 'duration', key: string) => `${kind}-${key}`;
 export const traitIcon = (trait: string) => `trait-${trait.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
+/** More searchable text for a section, from figures that load with the rules screen (rulesFiguresData.ts). */
+export const FIGURE_TEXT: Partial<Record<RulesSection, () => string[]>> = {};
+
 /** Every painted icon the rules show. */
 export function rulesIcons(): string[] {
   return [
@@ -117,6 +120,7 @@ export function sectionText(s: RulesSectionDef): string {
   const parts = [sectionTitle(s.id), ...paragraphs(s)];
   const figs = RULES_FIGURES[s.id];
   if (figs) parts.push(...figs.cards.map((c) => t(`rules.fig.card.${c}`)), ...figs.boards.map((b) => t(`rules.fig.board.${b}`)));
+  parts.push(...(FIGURE_TEXT[s.id]?.() ?? []));
   if (s.id === 'cards') {
     for (const k of CARD_TYPES) parts.push(label('type', k), t(`rules.cards.type.${k}`));
     for (const k of CARD_RANGES) parts.push(label('range', k), t(`rules.cards.range.${k}`));

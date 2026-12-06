@@ -542,6 +542,14 @@ function CameraRig({
       bounds,
       /** centres of every card and dial in every play area, by player */
       playAreas: () => Object.fromEntries(state.current.view.players.map((p) => [p.id, slots(p.id)])),
+      /** where the deck and discard pile sit on the table */
+      boardSize: () => ({ width: state.current.view.board.width, height: state.current.view.board.height }),
+      piles: () => pilePlacement(state.current.view.board, Object.values(state.current.view.board.homes)),
+      /** a table point on the canvas, as fractions of its size (tools/rules-shots.mjs places its markers with it) */
+      project: (p: [number, number, number]) => {
+        const v = new THREE.Vector3(...p).project(camera);
+        return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
+      },
       timeScale: () => timeScale.v,
       /** the pose the current view wants */
       pose: () => modePose(state.current.mode, state.current.view, camera.aspect, null, handInset(gl.domElement), state.current.fpId),

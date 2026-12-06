@@ -411,3 +411,112 @@
   display: flex;
   align-items: center;
 }
+
+/* Overview, Turn structure and the 3D table (wiz-war-3e3.4.4) */
+.rules-wide {
+  grid-column: 1 / -1;
+}
+.rules-goal {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rules-goal li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rules-points {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.2em;
+  block-size: 2.2em;
+  padding-inline: 4px;
+  border-radius: 50%;
+  background: var(--ui-gold-light);
+  border: 2px solid var(--ui-gold-dark);
+  color: var(--ui-ink);
+  font-weight: 700;
+  flex: none;
+}
+.rules-turn {
+  grid-column: 1 / -1;
+  margin-block: 12px;
+}
+.rules-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .rules-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rules-step:nth-child(2n)::after {
+    display: none;
+  }
+}
+.rules-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-parchment-2);
+}
+/* the arrow to the next step, in the reading direction */
+.rules-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: -10px;
+  border-block: 6px solid transparent;
+  border-inline-start: 8px solid var(--ui-gold-dark);
+  transform: translateY(-50%);
+}
+.rules-step-next {
+  border-style: dashed;
+}
+.rules-counter-band {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+}
+.rules-shot-wrap {
+  position: relative;
+  margin: 0;
+}
+.rules-shot {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--ui-radius-md);
+}
+.rules-table .rules-callouts {
+  margin-block-start: 8px;
+}
+.rules-controls kbd,
+.rules-preset kbd {
+  display: inline-block;
+  min-inline-size: 1.6em;
+  padding: 0 4px;
+  border: 1px solid var(--ui-gold-dark);
+  border-block-end-width: 2px;
+  border-radius: 4px;
+  background: var(--ui-parchment-2);
+  font-family: inherit;
+  text-align: center;
+}

@@ -144,8 +144,16 @@ A deep link opens the detail directly, and its Back goes to that section's list.
 dropdown and a search toggle, so the text starts near the top. `e2e/library.mjs` and `e2e/rules.mjs` check both at
 390×844 and 844×390. Desktop is unchanged. The page is top-aligned (the rules' desktop centring pushed a tall
 section's top, picker included, out of the scroll range), on landscape phones the title row and the picker share a
-line, and once the picker scrolls away a floating "Sections" gem (`SectionsJump.tsx`, inside the safe areas) scrolls
+line, and once the picker scrolls away a floating "Section" gem (`SectionsJump.tsx`, inside the safe areas) scrolls
 back to it and focuses it (`wiz-war-3e3.4.5`; both e2e scripts check it at 390×844, 844×390, 768×1024 and 1024×768).
+
+The rules' figures (`RulesFigures.tsx`, lazy): Overview has a board snippet of the player's sector, the ways to score
+and the schools and card types as painted icons; Turn structure a step diagram with the counter-spell band under it;
+The 3D table and camera the four camera presets and the table with numbered markers, captioned with the keys bound now
+(`keymap.ts`). Those pictures are generated from the game by `tools/rules-shots.mjs` (WebP in `assets/rules/`, marker
+positions in `assets/rules/table.json` via the `?debug3d` camera's `project`), so rerun it when the table changes.
+Their data and text (`rulesFiguresData.ts`, `en.rules-figures.json`) load with the rules chunk, not the first screen
+(`wiz-war-3e3.4.4`).
 
 Tablets (`wiz-war-830.7.5.17`): portrait up to 1100 px wide is in `usePhone`'s query too, so the Library is
 master-detail there (beside the list the preview was too narrow; under it, out of sight). Landscape up to 1240 px wide

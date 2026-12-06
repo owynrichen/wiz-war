@@ -24,6 +24,8 @@ import SectionsJump from './SectionsJump';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
+// the Overview, Turn and 3D table figures' text and search terms, with this chunk (wiz-war-3e3.4.4)
+import './rulesFiguresData';
 
 // the illustrations load after the text (wiz-war-3e3.4.3)
 const RulesFigures = lazy(() => import('./RulesFigures'));
@@ -158,7 +160,7 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
           </p>
         )}
       </article>
-      {phone && <SectionsJump target={navRef} />}
+      {phone && <SectionsJump target={navRef} label={t('rules.section')} />}
     </main>
   );
 }

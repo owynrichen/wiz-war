@@ -203,7 +203,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
         </nav>
       )}
 
-      {phone && showList && <SectionsJump target={navRef} />}
+      {phone && showList && <SectionsJump target={navRef} label={t('library.sectionPicker')} />}
       {showList && (
         <section className="panel library-list" aria-label={t('library.listLabel', { section: sectionTitle(section), n: list.length })}>
           {!list.length && <p className="muted">{t('library.nothing')}</p>}

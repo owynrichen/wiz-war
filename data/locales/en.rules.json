@@ -14,56 +14,46 @@
   "rules.link": "Rules",
   "rules.phaseHelp": "Rules for this phase",
   "rules.libraryLink": "Rules: {section}",
-
   "rules.overview.title": "Overview",
   "rules.overview.p1": "Wiz-War is a game for 2 to 4 wizards dueling in a maze. Each wizard starts in a home base in their own sector of the board, with two treasures placed nearby.",
   "rules.overview.p2": "Every wizard begins with 15 life (life can never rise above 20) and a hand of 5 spell cards drawn from a shared deck built from the chosen schools of magic.",
   "rules.overview.p3": "You score a point for each enemy treasure lying in your home base and for each enemy wizard you kill with an attack. The first wizard to reach the match's victory points (2 by default) wins, as does the last wizard standing.",
-
   "rules.turn.title": "Turn structure",
   "rules.turn.p1": "Turns pass around the table. Each turn has three steps: Time passes, Move & Cast, then Discard & Draw.",
   "rules.turn.p2": "Time passes: your temporary spells lose a duration token and end when they run out, your lasting effects (such as a Lifestone's healing) happen, and if you carry a stun token you lose one and are stunned this turn.",
   "rules.turn.p3": "Move & Cast: move up to your speed, cast spells, use items, punch, open doors and pick things up, in any order. When you are done, end the phase.",
   "rules.turn.p4": "Discard & Draw: you may discard any number of cards once, then draw up to 2 cards, never going over your hand limit of 7. Maintained spells and carried items count towards that limit.",
   "rules.turn.p5": "No wizard may attack on their very first turn.",
-
   "rules.movement.title": "Movement",
   "rules.movement.p1": "Your speed is 3 squares a turn, moving one square at a time to a neighbouring square (not diagonally). Some items and forms change your speed.",
   "rules.movement.p2": "Boosting: once per turn during Move & Cast, you may discard a card with an energy value to gain that many extra squares of movement.",
   "rules.movement.p3": "Other wizards do not block you, but stone blocks do. Leaving the board's edge wraps around to the far side where the maze allows it.",
   "rules.movement.p4": "A stunned wizard may either move or attack on that turn, not both.",
-
   "rules.walls.title": "Walls, doors and portals",
   "rules.walls.p1": "Walls block movement and line of sight. Wall-breaking spells add cracks to a wall; enough cracks destroy it. The outer walls of the maze cannot be broken.",
   "rules.walls.p2": "Each home base has doors. Your own doors open for you; you pass through them as if they were open. Enemy doors stay shut to you unless a spell unlocks them, and sealed doors open for nobody.",
   "rules.walls.p3": "You can hold a door open while you stand next to it; it closes when you step away, die, or at the start of your next turn.",
   "rules.walls.p4": "In 3-player games, portals join the edges of the missing quarter of the board: stepping into a portal brings you out of its partner.",
-
   "rules.attacks.title": "Attacks and damage",
   "rules.attacks.p1": "You may make one attack each turn: an attack spell, an attacking item, or a punch. Punching hits a wizard in your square or an adjacent one for 1 damage.",
   "rules.attacks.p2": "Damage lowers life; a wizard reduced to 0 life dies, drops what they carry, and every spell they maintain ends. Killing an enemy with an attack earns a victory point.",
   "rules.attacks.p3": "A stun token makes a wizard lose part of a later turn: while stunned they may move or attack, not both.",
   "rules.attacks.p4": "Line of sight is a straight row or column with no wall, closed door or blocking object between you and the target.",
-
   "rules.spells.title": "Spells and counter-spells",
   "rules.spells.p1": "On your turn you cast a spell by playing it from your hand at a legal target within its range. Each spell says what it does when it resolves.",
   "rules.spells.p2": "Before a spell resolves, every other wizard in turn order gets a chance to respond with a counter-spell. A counter can itself be countered; the last one played resolves first.",
   "rules.spells.p3": "Counter-spells are the only cards you can play outside your own turn. The game only asks you when you actually hold a counter that applies.",
-
   "rules.energy.title": "Energy and boosting",
   "rules.energy.p1": "Many spells grow stronger with energy. When you cast one, you may discard one or more cards with an energy value alongside it; their values add up. With no energy cards a spell has 1 energy.",
   "rules.energy.p2": "Energy cards do nothing on their own, but most cards with a number can also be spent as energy. The same energy can boost your movement instead (see Movement).",
-
   "rules.durations.title": "Durations and maintained spells",
   "rules.durations.p1": "Instant spells take effect and are discarded. Permanent spells stay in play, maintained by their caster, until they are dispelled, the caster ends them, or the caster dies.",
   "rules.durations.p2": "Temporary spells stay in play with a number of duration tokens and lose one at the start of their caster's turn, ending when none are left.",
   "rules.durations.p3": "Each spell you maintain takes up a space in your hand, so maintaining many spells leaves room for fewer cards.",
-
   "rules.treasures.title": "Treasures and victory",
   "rules.treasures.p1": "Each wizard has two treasures. Pick up an enemy treasure from its square and carry it home; you can carry only one treasure at a time.",
   "rules.treasures.p2": "A treasure dropped in your home base scores you a point while it stays there. If it is taken away, the point is lost.",
   "rules.treasures.p3": "The game ends at once when a wizard reaches the match's victory points, or when only one wizard is left alive.",
-
   "rules.optional.title": "Optional rules",
   "rules.optional.p1": "A match can switch on optional rules when it is created:",
   "rules.optional.p2": "Uncluttered Minds: maintained spells do not count against your hand limit.",
@@ -71,7 +61,6 @@
   "rules.optional.p4": "Heavy Items: picking up anything ends your Move & Cast phase.",
   "rules.optional.p5": "Permanent Creations: created objects stay once made and are no longer maintained; their caster cannot end them.",
   "rules.optional.p6": "Treasure Hunters: kills score nothing; you win by bringing two enemy treasures home or by being the last wizard alive.",
-
   "rules.cards.title": "Reading a card",
   "rules.cards.p1": "Every card shows its type, its range, its duration, its traits and, if it has one, its energy value.",
   "rules.cards.types": "Types",
@@ -105,7 +94,6 @@
   "rules.cards.callout.type": "Type seal: this one is an attack, so it uses your attack for the turn.",
   "rules.cards.callout.energy": "Energy value, on the gold badge: discard the card to add this much energy.",
   "rules.cards.callout.duration": "Duration: this spell is instant, so it is discarded once it resolves.",
-
   "rules.fig.examples": "Examples",
   "rules.fig.zoom": "Zoom in on {name}",
   "rules.fig.close": "Close",
@@ -133,7 +121,6 @@
   "rules.fig.board.walls.alt": "A few squares of the board with a door and a cracked wall",
   "rules.fig.board.portals": "In a 3-player game, matching portals join the edges of the missing quarter.",
   "rules.fig.board.portals.alt": "The corner of a 3-player board where two portals face the missing quarter",
-
   "rules.board3d.title": "The 3D table and camera",
   "rules.board3d.p1": "In the 3D view the camera has four views: Top and Angled show the whole table (the board, every player's cards in play and life dial, and the deck and discard pile), Follow tracks the active wizard, and First person looks out through your wizard's eyes (or the active wizard's when you are watching), facing the way they last moved or else the nearest opponent, and walking with them square to square. Keys 1 to 4 choose them. Each player also has a view, from the camera bar, the View button beside their name, or keys 5 to 9 in seat order, showing their wizard and their cards in play together.",
   "rules.board3d.p2": "Drag to orbit and scroll or pinch to zoom. Right-drag, Shift-drag or a two-finger drag pans along the table, as do Shift with the arrow keys or W, A, S, D (without Shift those move your wizard). Q and E rotate, R and F zoom. The camera can't wander off the table; Reset view (key 0) returns to the chosen view. In First person, drag with the mouse or a finger to look around and Q and E to turn; your own wizard is hidden and nearby walls fade so they don't block the view, and clicking squares and pieces works as usual. Reset view (key 0) faces forward again. A replay still cuts to its cinematic angle, then returns to your eyes.",
