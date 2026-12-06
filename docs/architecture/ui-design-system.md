@@ -169,7 +169,9 @@ one row, their labels wrapping, in a strip under the hand as tall as the bar: `G
 element at its centre (`document.elementFromPoint`); the `2d-phone` CI shard runs `tutorialPhone` (390×844),
 `playPhone` (393×852) and `playPhoneShort` (360×640, the browser's toolbars showing). Locally `tutorial.mjs` also takes
 `TOUCH=1` (touch emulation), `BROWSER=webkit` (Safari's engine) and `SAFE=top,bottom` (notch and home-indicator
-insets; the page does not use `viewport-fit=cover`, so Safari keeps the stage out of them and `env()` reads 0). A hand
+insets; the page does not use `viewport-fit=cover`, so Safari keeps the stage out of them and `env()` reads 0). The
+tutorial guide re-measures where it actually is after it moves or folds, and fades to let a click through when it
+still covers the lit target (`wiz-war-cw8`). A hand
 card's zoom (`HoverZoom`) is hidden and cleared while a modal prompt or confirmation is open (`wiz-war-a5q`;
 `counterPrompt` focuses a hand card under the prompt and checks no zoom is drawn).
 

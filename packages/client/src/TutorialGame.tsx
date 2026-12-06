@@ -542,11 +542,14 @@ export function GuideOverlay({
     // nowhere clear of what you must click (a lit square, the card's target): the bubble folds to its title and
     // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
     // still over a lit click after folding (a long line, a small screen): fade and let the click through
+    if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...clicks, ...obstacles], args[7])) setFolded(true);
+  }, [boxes, clicks, obstacles, anchor, folded, canNext]);
+  // measured where the guide is now (after a move or a fold; phones place it by CSS): over a lit click, it lets it through
+  useEffect(() => {
     const g = guideRef.current?.getBoundingClientRect();
     const hit = !!g && !canNext && clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top);
     setOver((o) => (o === hit ? o : hit));
-    if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...clicks, ...obstacles], args[7])) setFolded(true);
-  }, [boxes, clicks, obstacles, anchor, folded, canNext]);
+  }, [clicks, anchor, folded, canNext, place]);
   // where to point: the first highlight, on the viewer's left or right of the guide
   const [guideAt, setGuideAt] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
