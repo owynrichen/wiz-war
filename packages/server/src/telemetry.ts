@@ -10,11 +10,13 @@ import {
   SpanKind,
   SpanStatusCode,
   trace,
+  TraceFlags,
   type AnyValue,
   type Attributes,
   type Context,
   type Link,
   type Span,
+  type SpanContext,
   type TextMapGetter,
 } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
@@ -70,10 +72,19 @@ export interface JsonLogRecord {
   trace_flags?: number;
 }
 
+/** A valid span context whose trace is exported: only these trace ids may go into logs and reports (wiz-war-e8u). */
+export const isSampled = (sc: SpanContext | undefined): sc is SpanContext => !!sc && trace.isSpanContextValid(sc) && (sc.traceFlags & TraceFlags.SAMPLED) === TraceFlags.SAMPLED;
+
+/** The active span's context when its trace is sampled (exported to Tempo), else undefined. */
+export const sampledSpanContext = (ctx: Context = context.active()): SpanContext | undefined => {
+  const sc = trace.getSpanContext(ctx);
+  return isSampled(sc) ? sc : undefined;
+};
+
 const iso = ([s, ns]: [number, number]) => new Date(s * 1000 + Math.floor(ns / 1e6)).toISOString();
 
 export function toJson(r: ReadableLogRecord): JsonLogRecord {
-  const span = r.spanContext && trace.isSpanContextValid(r.spanContext) ? r.spanContext : undefined;
+  const span = r.spanContext && isSampled(r.spanContext) ? r.spanContext : undefined;
   return {
     timestamp: iso(r.hrTime),
     observedTimestamp: iso(r.hrTimeObserved),
@@ -249,13 +260,13 @@ const recent: RecentLog[] = [];
 export const recentLogs = (): readonly RecentLog[] => recent;
 
 export function log(severity: Severity, body: string, attributes: Attributes = {}, eventName?: string) {
-  const sc = trace.getSpan(context.active())?.spanContext();
+  const sc = sampledSpanContext();
   recent.push({
     time: Date.now(),
     severity,
     body,
     ...(eventName ? { event: eventName } : {}),
-    ...(sc && sc.traceId !== '00000000000000000000000000000000' ? { traceId: sc.traceId } : {}),
+    ...(sc ? { traceId: sc.traceId } : {}),
     attributes,
   });
   if (recent.length > RECENT_MAX) recent.splice(0, recent.length - RECENT_MAX);
@@ -265,7 +276,8 @@ export function log(severity: Severity, body: string, attributes: Attributes = {
     body,
     attributes,
     ...(eventName ? { eventName } : {}),
-    context: context.active(),
+    // an unsampled trace never reaches Tempo, so its id would be a dead link in Loki
+    context: sc ? context.active() : ROOT_CONTEXT,
   });
 }
 

@@ -17,5 +17,7 @@ data:
   # Prometheus scrapes /metrics; OTLP carries traces, logs and the relayed browser telemetry only
   OTEL_METRICS_EXPORTER: none
   OTEL_SERVICE_NAME: wizwar-server
+  # traffic is low, so keep every server trace (health and scrape requests aren't traced); logs only carry the trace
+  # ids of sampled traces either way (wiz-war-e8u). Lower the ratio here if span volume ever matters.
   OTEL_TRACES_SAMPLER: parentbased_traceidratio
-  OTEL_TRACES_SAMPLER_ARG: '0.25'
+  OTEL_TRACES_SAMPLER_ARG: '1'

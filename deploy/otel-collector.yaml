@@ -9,6 +9,15 @@ receivers:
 
 processors:
   batch: {}
+  # Logs carry the trace id of every request, but only sampled traces reach Tempo: drop the ids of unsampled ones
+  # (W3C flags bit 0 clear) so every Trace link in Grafana opens a real trace (wiz-war-e8u). Needs collector-contrib.
+  transform/unsampled_trace_ids:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - set(trace_id.string, "00000000000000000000000000000000") where flags == 0
+          - set(span_id.string, "0000000000000000") where flags == 0
   memory_limiter:
     check_interval: 1s
     limit_mib: 256
@@ -31,7 +40,7 @@ service:
   pipelines:
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, batch]
+      processors: [memory_limiter, transform/unsampled_trace_ids, batch]
       exporters: [otlphttp/loki]
     traces:
       receivers: [otlp]

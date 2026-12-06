@@ -22,6 +22,8 @@ describe('report diagnostics', () => {
   it('keeps recent trace and span ids from traceparents, and errors', () => {
     noteTrace('ws.action', `00-${'a'.repeat(32)}-${'b'.repeat(16)}-01`);
     noteTrace('ws.action', 'garbage');
+    noteTrace('ws.unsampled', `00-${'d'.repeat(32)}-${'e'.repeat(16)}-00`);
+    expect(traces.some((t) => t.kind === 'ws.unsampled')).toBe(false);
     expect(traces.at(-1)).toMatchObject({ kind: 'ws.action', traceId: 'a'.repeat(32), spanId: 'b'.repeat(16) });
     for (let i = 0; i < 30; i++) noteError(`e${i}`);
     expect(errors).toHaveLength(20);

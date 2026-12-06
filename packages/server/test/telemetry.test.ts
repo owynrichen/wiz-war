@@ -62,6 +62,14 @@ describe('traces (wiz-war-hml)', () => {
     });
   });
 
+  it('leaves the trace id off logs whose trace is not sampled, so no log links to a trace Tempo never got (wiz-war-e8u)', () => {
+    const { lines } = setup({ OTEL_TRACES_SAMPLER: 'always_off' });
+    withSpan('t', {}, () => log('WARN', 'unsampled'));
+    expect(lines[0].body).toBe('unsampled');
+    expect(lines[0].trace_id).toBeUndefined();
+    expect(lines[0].span_id).toBeUndefined();
+  });
+
   it('a WebSocket message with a traceparent joins the client trace; messages and store writes get spans', async () => {
     const { spans, lines } = setup();
     const srv = await startServer(0, { store: new MemoryStore() });

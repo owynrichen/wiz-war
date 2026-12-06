@@ -43,8 +43,10 @@ Each record follows the [log data model](https://opentelemetry.io/docs/specs/ote
  "resource":{"service.name":"wizwar-server","service.version":"1.2.3"},"scope":{"name":"wizwar-server"}}
 ```
 
-`trace_id`, `span_id` and `trace_flags` are added when a span is active, i.e. for every record written while a
-WebSocket message, HTTP request or timer is handled (see [Traces](#traces)). Attributes use semantic conventions where one exists (`client.address`, `url.path`, `error.type`,
+`trace_id`, `span_id` and `trace_flags` are added when a **sampled** span is active, i.e. for every record written
+while a WebSocket message, HTTP request or timer is handled in a trace that is exported (see [Traces](#traces)). A
+record inside an unsampled trace gets no trace ids, since Tempo never receives that trace and the id would be a dead
+link (wiz-war-e8u). Attributes use semantic conventions where one exists (`client.address`, `url.path`, `error.type`,
 `exception.type`, `exception.message`, `exception.stacktrace`, `service.*`, `server.port`, `file.path`) and the
 `wizwar.` namespace otherwise (`wizwar.guest.id`, `wizwar.match.id`, `wizwar.message.type`, `wizwar.limit`,
 `wizwar.reason`). Tokens are never logged.
@@ -65,7 +67,7 @@ WebSocket message, HTTP request or timer is handled (see [Traces](#traces)). Att
 
 `deploy/docker-compose.yml` has an optional stack: set `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`
 and run with `--profile otel` (see [Collector stack](#collector-stack)); logs go to the collector's log (replace the
-`debug` exporter with your backend's). Locally: `docker run -p 4318:4318 otel/opentelemetry-collector` and
+`debug` exporter with your backend's). Locally: `docker run -p 4318:4318 otel/opentelemetry-collector-contrib` and
 `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 npm start`. Records are flushed on SIGTERM/SIGINT.
 
 ### Security events
@@ -135,7 +137,7 @@ them through the lazily loaded `exporter-trace-otlp-http`. Use `withSpan(name, a
 | Span | Kind | Where | Main attributes |
 |---|---|---|---|
 | `ws <type>` (one per message type: `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`, `rename`, `look`, `lang`, `ready`, else `unknown`) | SERVER | `server.ts` | `network.protocol.name=websocket`, `wizwar.message.type`, `client.address`, `wizwar.guest.id`, `wizwar.match.id`, `error.type` |
-| `<METHOD> <http.route>` | SERVER | `server.ts` | `http.request.method`, `http.route`, `url.path`, `http.response.status_code`; not for `/api/health` (kubelet probes) and `/metrics` (scrapes), which were over half of Tempo (wiz-war-h9e): `http.server.request.duration` still counts them. The stock collector image has no `filter`/`tail_sampling` processor; switch to collector-contrib's `tail_sampling` (keep errors and slow traces) once real traffic outgrows Tempo |
+| `<METHOD> <http.route>` | SERVER | `server.ts` | `http.request.method`, `http.route`, `url.path`, `http.response.status_code`; not for `/api/health` (kubelet probes) and `/metrics` (scrapes), which were over half of Tempo (wiz-war-h9e): `http.server.request.duration` still counts them. Prod keeps every server trace (`OTEL_TRACES_SAMPLER_ARG=1`, wiz-war-e8u); if traffic outgrows Tempo, lower the ratio or add collector-contrib's `tail_sampling` (keep errors, problem reports and slow traces) |
 | `wizwar.match.action` | INTERNAL | `MatchManager.apply` (apply, persist, broadcast views) | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` (`human`, `ai`, `timeout`, `system`), `wizwar.player.id` |
 | `wizwar.engine.apply` | INTERNAL | around `applyActionMut` | `wizwar.action.type`, `wizwar.state.seq` |
 | `wizwar.ai.decide` | INTERNAL | around `chooseAction` | `wizwar.ai.style`, `wizwar.action.type` |
@@ -162,6 +164,16 @@ WebSocket messages carry no headers, so the client puts W3C Trace Context in the
 Both fields are optional; malformed or overlong values are ignored (the span becomes a root). HTTP requests use the
 standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPLER`: with the default
 `parentbased_always_on` a client's sampled flag is honoured.
+
+**Trace ids in logs and reports only name exported traces (wiz-war-e8u).** A trace id is only useful as a link if
+Tempo has the trace, so: the server's `log()` emits records with no span context when the active span is not sampled
+(and keeps no `traceId` for problem reports), `wizwar.report.server_trace_id` is set only for sampled traces, the
+browser emits its logs with a span context only when that span is sampled, and `noteTrace` (the trace ids a problem
+report lists) skips traceparents whose sampled flag is clear. As a backstop for older builds, the collector's
+`transform/unsampled_trace_ids` processor (collector-contrib) blanks `trace_id`/`span_id` on any log record whose
+flags lack the sampled bit, and Loki doesn't store an empty trace id, so the Loki *Open trace* link only appears on
+lines whose trace exists. Before this, prod sampled 25% of server traces while every log carried its trace id, so
+about three quarters of the links 404ed in Tempo.
 
 ## Metrics
 
@@ -355,7 +367,7 @@ so queries filter with `| trace_id="..."` without high-cardinality labels.
   `wizwar.guest.hash` and `wizwar.match.id`, client addresses in security events, never tokens or names); nothing new
   is collected. Logs expire after 14 days, sooner than the 30-day analytics raw data.
 - **Grafana:** the Loki data source (uid `loki`) has a derived field that turns `trace_id` into an *Open trace* link
-  to Tempo, and Tempo's `tracesToLogsV2` opens a span's log records in Loki. The **Wiz-War logs** dashboard holds
+  to Tempo (only sampled traces carry a `trace_id`, see [Traces](#traces)), and Tempo's `tracesToLogsV2` opens a span's log records in Loki. The **Wiz-War logs** dashboard holds
   the saved searches: log volume by service and severity, security events, server errors (including browser error
   reports), match events, and browser warnings. The problem-report viewer links a report's trace to its logs when
   `GRAFANA_LOGS_UID=loki` is set (prod overlay).

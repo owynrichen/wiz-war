@@ -202,7 +202,8 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
           eventName: event,
           attributes: attrs,
           timestamp: epoch(time),
-          context: sp ? trace.setSpan(ROOT_CONTEXT, (sp as ImplSpan & { otel: OtelSpan }).otel) : ROOT_CONTEXT,
+          // only a sampled span's trace reaches Tempo; an unsampled id would be a dead link in Loki
+          context: sp && (sp as ImplSpan & { otel: OtelSpan }).otel.spanContext().traceFlags & 1 ? trace.setSpan(ROOT_CONTEXT, (sp as ImplSpan & { otel: OtelSpan }).otel) : ROOT_CONTEXT,
         }),
       cfg,
     ),
@@ -230,7 +231,7 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
           // problem reports list the trace ids of recent requests (wiz-war-3e3.16)
           applyCustomAttributesOnSpan: (span) => {
             const c = span.spanContext();
-            noteTrace('fetch', `00-${c.traceId}-${c.spanId}-01`);
+            noteTrace('fetch', `00-${c.traceId}-${c.spanId}-0${c.traceFlags & 1}`);
           },
         }),
       ],

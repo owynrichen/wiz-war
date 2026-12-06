@@ -32,7 +32,7 @@ import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
 import { AiPool, defaultAiWorkers } from './aiPool.js';
 import { closeCategory, event, EVT, guestHash } from './events.js';
 import { anonymiseReplay, MAX_REPORT_BYTES, sanitizeReport, serverLogsFor, type ReportStore } from './reports.js';
-import { recentLogs } from './telemetry.js';
+import { recentLogs, sampledSpanContext } from './telemetry.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -428,7 +428,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         ...(replay ? { replay: anonymiseReplay(replay), step: replay.actions.length } : {}),
         serverLogs,
       });
-      const sc = trace.getSpan(context.active())?.spanContext();
+      const sc = sampledSpanContext();
       event(EVT.problemReport, {
         'wizwar.report.id': saved.id,
         'wizwar.report.category': saved.category,

@@ -100,10 +100,10 @@ export function watchHangs(): () => void {
     document.removeEventListener('visibilitychange', vis);
   };
 }
-/** A W3C traceparent we sent: kept as a trace reference for reports. */
+/** A W3C traceparent we sent: kept as a trace reference for reports, only when sampled (else Tempo never has it). */
 export function noteTrace(kind: string, tp?: string) {
-  const m = tp && /^00-([0-9a-f]{32})-([0-9a-f]{16})-/.exec(tp);
-  if (m) cap(traces, { t: Date.now(), kind, traceId: m[1], spanId: m[2] }, 50);
+  const m = tp && /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(tp);
+  if (m && parseInt(m[3], 16) & 1) cap(traces, { t: Date.now(), kind, traceId: m[1], spanId: m[2] }, 50);
 }
 
 /** Copy console debug/log/info/warn/error into the ring (the console still gets everything). */
