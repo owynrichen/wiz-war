@@ -1,6 +1,6 @@
 // In-app rules reference (specs/006-rules-reference): the rules as this app implements them, in sections, with
 // search, cross-links between sections and to the Library. Deep links: /rules/<section>.
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { findEntry } from './libraryData';
 import { label, t, traitName } from './i18n';
 import { iconUrl } from './cardRender';
@@ -20,6 +20,7 @@ import {
   type RulesSection,
 } from './rulesData';
 import { usePhone } from './usePhone';
+import SectionsJump from './SectionsJump';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
@@ -32,6 +33,7 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
   const [query, setQuery] = useState('');
   const phone = usePhone();
   const [searchOpen, setSearchOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const onPop = () => setSection(parseRulesPath(location.pathname));
     window.addEventListener('popstate', onPop);
@@ -46,7 +48,7 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
 
   return (
     <main className={`library rules ref-screen ${phone ? 'phone' : ''}`}>
-      <nav className="panel library-nav" aria-label={t('rules.sections')}>
+      <nav ref={navRef} className="panel library-nav" aria-label={t('rules.sections')}>
         <div className="row spread">
           <h2>{t('rules.title')}</h2>
           <div className="row">
@@ -156,6 +158,7 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
           </p>
         )}
       </article>
+      {phone && <SectionsJump target={navRef} />}
     </main>
   );
 }

@@ -356,6 +356,37 @@ for (const [w, h] of [
     await tab.close();
   });
 }
+// the section picker stays reachable on phones and tablets (wiz-war-3e3.4.5): at the bottom of the longest list the
+// floating "Sections" button brings the picker back, and switching sections works
+for (const [w, h] of [
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1024, 768],
+]) {
+  await check(`${w}x${h} picker reachable`, async () => {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 800 || h < 500 });
+    await pg.goto(`${base}/library/cards`);
+    await pg.locator('.library-item').first().waitFor({ timeout: 15000 });
+    await pg.locator('.library-item').last().scrollIntoViewIfNeeded();
+    await pg.waitForTimeout(400);
+    const picker = pg.getByRole('combobox', { name: /^Section/ });
+    if (await picker.count()) {
+      if (!(await pg.locator('.sections-jump').isVisible())) throw new Error('no Sections button after scrolling down');
+      await pg.locator('.sections-jump').click();
+      await pg.waitForTimeout(400);
+      const box = await picker.boundingBox();
+      if (!box || box.y < 0 || box.y + box.height > h) throw new Error(`picker off screen: ${JSON.stringify(box)}`);
+      await picker.selectOption('wizards');
+    } else {
+      const btn = pg.locator('.library-nav .menu-item', { hasText: 'Wizards' });
+      if (!(await btn.isVisible())) throw new Error('section list not visible');
+      await btn.click();
+    }
+    await pg.locator('.library-item', { hasText: 'Wizard' }).first().waitFor({ timeout: 5000 });
+    await pg.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

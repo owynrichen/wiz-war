@@ -17,6 +17,7 @@ import { voiceGuides, voiceLocales, voiceRows, type VoiceRow } from './voiceLibr
 import { GUIDE_CLIPS, VISEMES, type GuideClip, type Viseme } from './guide';
 import { navigate, sectionTitle as rulesTitle, type RulesSection } from './rulesData';
 import { usePhone } from './usePhone';
+import SectionsJump from './SectionsJump';
 import './library.css';
 import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
@@ -49,6 +50,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
   }, []);
   const phone = usePhone();
   const mainRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   // phones (wiz-war-830.7.5.6.6): the list and the detail are separate screens; Back from the detail returns to the
   // list where it was, with the entry still marked
   const listScroll = useRef<{ main: number; win: number; top: number | null } | null>(null);
@@ -138,7 +140,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
         </div>
       )}
       {showList && (
-        <nav className="panel library-nav" aria-label={t('library.sections')}>
+        <nav ref={navRef} className="panel library-nav" aria-label={t('library.sections')}>
           <div className="row spread">
             <h2>{t('library.title')}</h2>
             <div className="row">
@@ -201,6 +203,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
         </nav>
       )}
 
+      {phone && showList && <SectionsJump target={navRef} />}
       {showList && (
         <section className="panel library-list" aria-label={t('library.listLabel', { section: sectionTitle(section), n: list.length })}>
           {!list.length && <p className="muted">{t('library.nothing')}</p>}

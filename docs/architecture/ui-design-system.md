@@ -142,7 +142,10 @@ choosing an entry opens the detail screen alone, preview first, with a sticky "B
 list at the same place with the entry still marked (the tile is held where it was on screen while lazy art settles).
 A deep link opens the detail directly, and its Back goes to that section's list. The rules swap the section list for a
 dropdown and a search toggle, so the text starts near the top. `e2e/library.mjs` and `e2e/rules.mjs` check both at
-390×844 and 844×390. Desktop is unchanged.
+390×844 and 844×390. Desktop is unchanged. The page is top-aligned (the rules' desktop centring pushed a tall
+section's top, picker included, out of the scroll range), on landscape phones the title row and the picker share a
+line, and once the picker scrolls away a floating "Sections" gem (`SectionsJump.tsx`, inside the safe areas) scrolls
+back to it and focuses it (`wiz-war-3e3.4.5`; both e2e scripts check it at 390×844, 844×390, 768×1024 and 1024×768).
 
 Tablets (`wiz-war-830.7.5.17`): portrait up to 1100 px wide is in `usePhone`'s query too, so the Library is
 master-detail there (beside the list the preview was too narrow; under it, out of sight). Landscape up to 1240 px wide

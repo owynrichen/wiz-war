@@ -173,6 +173,41 @@ for (const [w, h] of [
     await tab.close();
   });
 }
+// the section picker stays reachable on phones and tablets (wiz-war-3e3.4.5): read to the bottom of the longest section,
+// then the floating "Sections" button (or the picker itself) brings it back and switching sections works
+for (const [w, h] of [
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1024, 768],
+]) {
+  await check(`${w}x${h} picker reachable`, async () => {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 800 || h < 500 });
+    await pg.goto(`${base}/rules/cards`);
+    await pg.locator('.rules-body h2', { hasText: 'Reading a card' }).waitFor({ timeout: 15000 });
+    await pg.locator('.rules-callout-card img').waitFor({ timeout: 15000 });
+    await pg.locator('.rules-energy').scrollIntoViewIfNeeded();
+    await pg.locator('.rules-body a').last().scrollIntoViewIfNeeded();
+    await pg.waitForTimeout(400);
+    const picker = pg.getByRole('combobox', { name: /^Section/ });
+    if (await picker.count()) {
+      if (!(await pg.locator('.sections-jump').isVisible())) throw new Error('no Sections button after scrolling down');
+      if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/rules-jump-${w}x${h}.png` });
+      await pg.locator('.sections-jump').click();
+      await pg.waitForTimeout(400);
+      const box = await picker.boundingBox();
+      if (!box || box.y < 0 || box.y + box.height > h) throw new Error(`picker off screen: ${JSON.stringify(box)}`);
+      if (!(await picker.evaluate((el) => el === document.activeElement))) throw new Error('picker not focused');
+      await picker.selectOption('optional');
+    } else {
+      const link = pg.locator('.library-nav a', { hasText: 'Optional rules' });
+      if (!(await link.isVisible())) throw new Error('section list not visible');
+      await link.click();
+    }
+    await pg.locator('.rules-body h2', { hasText: 'Optional rules' }).waitFor({ timeout: 5000 });
+    await pg.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

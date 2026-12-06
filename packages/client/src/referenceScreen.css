@@ -145,6 +145,9 @@
 .library.ref-screen.phone {
   display: flex;
   flex-direction: column;
+  /* top-aligned: the rules' centring (justify-content: center) on a column pushed a tall section's top, with the
+     picker, above the scroll range where it could not be reached (wiz-war-3e3.4.5) */
+  justify-content: flex-start;
   block-size: auto;
   overflow: auto;
   gap: var(--ui-space-3);
@@ -204,4 +207,30 @@
 .ref-screen.phone .rules-glossary div {
   grid-template-columns: 1fr;
   gap: 0;
+}
+/* the floating "Sections" button once the picker has scrolled away (wiz-war-3e3.4.5), inside the safe areas */
+.ref-screen .sections-jump {
+  position: fixed;
+  inset-block-end: max(var(--ui-space-4), env(safe-area-inset-bottom, 0px));
+  inset-inline-end: max(var(--ui-space-4), env(safe-area-inset-right, 0px), env(safe-area-inset-left, 0px));
+  z-index: 5;
+}
+/* landscape phones: the title row and the picker share one line, so the text starts in the first screen */
+@media (max-height: 500px) {
+  .ref-screen.phone .library-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: var(--ui-space-4);
+  }
+  .ref-screen.phone .library-nav > .library-phone-controls {
+    flex: 1 1 16em;
+  }
+  .ref-screen.phone .library-nav > :not(.row) {
+    flex: 1 0 100%;
+  }
+}
+/* room under the last line for the floating Sections button */
+.library.ref-screen.phone:not(.phone-detail) {
+  padding-block-end: calc(max(var(--ui-space-4), env(safe-area-inset-bottom, 0px)) + 3.5rem);
 }
