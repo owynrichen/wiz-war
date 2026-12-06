@@ -5,7 +5,7 @@ import { t } from '../i18n';
 import { play } from '../audio';
 
 export interface ToastProps {
-  tone?: 'info' | 'error';
+  tone?: 'info' | 'warn' | 'error';
   children: ReactNode;
   onDismiss?: () => void;
   /** dismiss by itself after this many milliseconds (errors stay until dismissed) */
@@ -23,7 +23,7 @@ export function Toast({ tone = 'info', children, onDismiss, timeout }: ToastProp
   return (
     <Panel className="ui-toast" data-tone={tone} corners={false} role={tone === 'error' ? 'alert' : undefined}>
       <span className="ui-toast-icon" aria-hidden="true">
-        {tone === 'error' ? '✕' : '✓'}
+        {tone === 'error' ? '✕' : tone === 'warn' ? '!' : '✓'}
       </span>
       <span className="ui-toast-msg">{children}</span>
       {onDismiss && <IconButton label={t('ui.toast.dismiss')} icon="✕" onClick={onDismiss} />}

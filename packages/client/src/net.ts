@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
 import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
+import { noteAnswered, noteAwaiting } from './diagnostics';
 
 /** The profile's language wins on a new device; a choice made here (or ?lang=) is saved to the profile. */
 function syncLanguage(saved: string | null | undefined, save: (lang: string) => void) {
@@ -71,6 +72,8 @@ export interface NetState {
   version: number;
 }
 
+/** Messages the server always answers (state, match or error): no answer in 15 s offers a problem report. */
+const AWAITS_REPLY = new Set(['action', 'create', 'join', 'start', 'configure']);
 const TOKEN_KEY = 'wizwar.token';
 const NAME_KEY = 'wizwar.name';
 
@@ -128,12 +131,14 @@ export function useNet() {
     };
     ws.onclose = () => {
       wsEvent('close');
+      noteAnswered();
       setSt((s) => ({ ...s, connected: false }));
       const delay = Math.min(10000, 500 * 2 ** retry.current++);
       setTimeout(connect, delay);
     };
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);
+      if (msg.t === 'state' || msg.t === 'match' || msg.t === 'error') noteAnswered();
       wsEvent('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
       if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
       if (msg.t === 'welcome') setAnalyticsGuest(msg.guestId);
@@ -196,6 +201,7 @@ export function useNet() {
   const send = useCallback((msg: Record<string, unknown>) => {
     const ws = wsRef.current;
     // only messages that really go out get an interaction span (and trace context)
+    if (ws?.readyState === WebSocket.OPEN && AWAITS_REPLY.has(String(msg.t))) noteAwaiting();
     ws?.send(JSON.stringify(ws.readyState === WebSocket.OPEN ? traceSend(msg as { t: string }) : msg));
   }, []);
 

@@ -124,11 +124,14 @@ describe('traces (wiz-war-hml)', () => {
     const { spans } = setup();
     const srv = await startServer(0);
     try {
-      await fetch(`http://localhost:${srv.port}/api/health`, { headers: { traceparent: `00-${TRACE}-${PARENT}-01` } });
+      await fetch(`http://localhost:${srv.port}/api/health`);
+      await fetch(`http://localhost:${srv.port}/api/version`, { headers: { traceparent: `00-${TRACE}-${PARENT}-01` } });
       await fetch(`http://localhost:${srv.port}/api/matches/abc/replay`);
       await until(() => spans.getFinishedSpans().length >= 2);
-      const h = spans.getFinishedSpans().find((s) => s.name === 'GET /api/health')!;
+      const h = spans.getFinishedSpans().find((s) => s.name === 'GET /api/version')!;
       expect(h.spanContext().traceId).toBe(TRACE);
+      // probes are not traced (wiz-war-h9e)
+      expect(spans.getFinishedSpans().some((s) => s.name === 'GET /api/health')).toBe(false);
       expect(h.attributes['http.response.status_code']).toBe(200);
       expect(spans.getFinishedSpans().some((s) => s.name === 'GET /api/matches/:id/replay' && s.attributes['http.response.status_code'] === 404)).toBe(true);
     } finally {

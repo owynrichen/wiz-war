@@ -44,7 +44,62 @@ const text = (a: unknown[]) =>
     .slice(0, 500);
 
 export const noteError = (body: string) => cap(errors, { t: Date.now(), level: 'ERROR', body: body.slice(0, 4000) }, 20);
-export const noteFrame = (ms: number) => cap(frames, { t: Date.now(), ms: Math.round(ms) }, 100);
+export function noteFrame(ms: number, now = Date.now()) {
+  cap(frames, { t: now, ms: Math.round(ms) }, 100);
+  if (ms >= STALL_FRAME_MS && frames.filter((f) => f.ms >= STALL_FRAME_MS && now - f.t <= 10_000).length >= STALL_FRAMES) noteHang('frozen', now);
+}
+
+// Hang detection (wiz-war-4fo): a message that expects a reply got none within REPLY_MS, or the page froze (the
+// main thread blocked for FREEZE_MS while visible, or STALL_FRAMES frames of STALL_FRAME_MS+ within 10 s). The app
+// then offers "Report a problem", at most HANG_MAX times a page and once every HANG_EVERY_MS.
+export type HangKind = 'no_reply' | 'frozen';
+export const REPLY_MS = 15_000;
+export const FREEZE_MS = 5_000;
+const STALL_FRAME_MS = 250;
+const STALL_FRAMES = 8;
+export const HANG_EVERY_MS = 10 * 60_000;
+export const HANG_MAX = 2;
+const hang = { awaiting: 0, last: -Infinity, n: 0, fns: new Set<(k: HangKind) => void>() };
+export const onHang = (f: (k: HangKind) => void) => (hang.fns.add(f), () => void hang.fns.delete(f));
+/** Report a hang to the listeners, unless one was offered recently; true when it was. */
+export function noteHang(kind: HangKind, now = Date.now()): boolean {
+  // browser automation (the e2e suites on loaded machines, software WebGL) stalls by design: no offers there
+  if (hang.n >= HANG_MAX || (typeof navigator !== 'undefined' && navigator.webdriver) || now - hang.last < HANG_EVERY_MS || !hang.fns.size) return false;
+  hang.n++;
+  hang.last = now;
+  hang.fns.forEach((f) => f(kind));
+  return true;
+}
+/** A message that expects a reply went out (the oldest unanswered one counts). */
+export const noteAwaiting = (now = Date.now()) => void (hang.awaiting ||= now);
+/** A reply arrived, or the connection closed (reconnecting is shown on its own). */
+export const noteAnswered = () => void (hang.awaiting = 0);
+export function checkReply(now = Date.now()) {
+  if (hang.awaiting && now - hang.awaiting >= REPLY_MS) {
+    hang.awaiting = 0;
+    noteHang('no_reply', now);
+  }
+}
+/** Tests: forget the hang state. */
+export const resetHang = () => Object.assign(hang, { awaiting: 0, last: -Infinity, n: 0 }) && hang.fns.clear();
+
+/** A 1 s watchdog: checks for missing replies and notices a blocked main thread (not a hidden, throttled tab). */
+export function watchHangs(): () => void {
+  let prev = Date.now();
+  let shown = 0;
+  const vis = () => void (shown = Date.now());
+  document.addEventListener('visibilitychange', vis);
+  const h = setInterval(() => {
+    const now = Date.now();
+    if (document.visibilityState === 'visible' && shown < prev && now - prev - 1000 >= FREEZE_MS) noteHang('frozen', now);
+    prev = now;
+    checkReply(now);
+  }, 1000);
+  return () => {
+    clearInterval(h);
+    document.removeEventListener('visibilitychange', vis);
+  };
+}
 /** A W3C traceparent we sent: kept as a trace reference for reports. */
 export function noteTrace(kind: string, tp?: string) {
   const m = tp && /^00-([0-9a-f]{32})-([0-9a-f]{16})-/.exec(tp);

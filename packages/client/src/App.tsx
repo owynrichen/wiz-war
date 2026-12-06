@@ -9,8 +9,8 @@ import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
-import { uxEvent } from './telemetry';
-import { openReport, where } from './diagnostics';
+import { count, uxEvent } from './telemetry';
+import { onHang, openReport, watchHangs, where, type HangKind } from './diagnostics';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
 const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
@@ -223,6 +223,18 @@ export function App() {
   }
   const shown = rules && playing ? 'rules' : screen;
   useEffect(() => uxEvent('wizwar.ux.screen', { 'wizwar.screen': shown }), [shown]);
+  const [hang, setHang] = useState<HangKind | null>(null);
+  useEffect(() => {
+    const stop = watchHangs();
+    const off = onHang((kind) => {
+      count('wizwar.client.hangs', 1, { 'wizwar.hang.kind': kind });
+      setHang(kind);
+    });
+    return () => {
+      stop();
+      off();
+    };
+  }, []);
   where.screen = shown;
   where.matchId = st.match?.id;
   where.view3d = viewMode.mode === '3d';
@@ -236,6 +248,19 @@ export function App() {
         </div>
       )}
       <ToastRegion>
+        {hang && (
+          <Toast tone="warn" onDismiss={() => setHang(null)} timeout={20_000}>
+            {t(hang === 'no_reply' ? 'report.hang.noReply' : 'report.hang.frozen')}{' '}
+            <button
+              onClick={() => {
+                setHang(null);
+                openReport(true);
+              }}
+            >
+              {t('report.open')}
+            </button>
+          </Toast>
+        )}
         {st.error && (
           <Toast tone="error" onDismiss={api.clearError}>
             {st.error} <button onClick={() => openReport(true)}>{t('report.open')}</button>

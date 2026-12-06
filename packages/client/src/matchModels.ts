@@ -6,7 +6,7 @@
 import { ART_MANIFEST, CARD_DEFS, type GameView } from '@wizwar/engine';
 import { modelUrl } from './Model3D';
 import { objectModelId, slug, wizardModel } from './pieceModels';
-import { span, warn } from './telemetry';
+import { endTimed, span, warn } from './telemetry';
 
 /** Models every board shows. */
 const BOARD = ['table', 'wall', 'wall-b', 'wall-c', 'column', 'column-b', 'column-c', 'door', 'wizard', 'treasure', 'die', 'life-dial'];
@@ -119,7 +119,7 @@ export function prefetchMatchModels(view: GameView | null, me: string | null): v
   tick();
   const sp = span('wizwar.models.essential', { 'wizwar.models.count': plan.essential.length });
   void warmAll(plan.essential, 4, tick).then(() => {
-    sp.end();
+    endTimed(sp, 'wizwar.client.models.duration');
     const rest = saveData() ? plan.later.slice(0, LIKELY.length) : plan.later;
     // a busy 3D board is never idle, so don't wait long
     if (window.requestIdleCallback) window.requestIdleCallback(() => void warmAll(rest, 2), { timeout: 1500 });

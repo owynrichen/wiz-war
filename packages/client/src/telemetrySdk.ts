@@ -5,19 +5,24 @@ import { ExportResultCode, W3CTraceContextPropagator, type ExportResult } from '
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { DocumentLoadInstrumentation } from '@opentelemetry/instrumentation-document-load';
 import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
-import { noteTrace } from './diagnostics';
+import { noteTrace, where } from './diagnostics';
+import { deviceContext } from './telemetry';
 import { JsonLogsSerializer, JsonMetricsSerializer, JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor, LoggerProvider, type ReadableLogRecord } from '@opentelemetry/sdk-logs';
 import { MeterProvider, PeriodicExportingMetricReader, type ResourceMetrics } from '@opentelemetry/sdk-metrics';
 import { BatchSpanProcessor, ParentBasedSampler, StackContextManager, TraceIdRatioBasedSampler, TracerProvider, type ReadableSpan } from '@opentelemetry/sdk-trace';
-import { onCLS, onINP, onLCP } from 'web-vitals';
+import { onCLS, onLCP } from 'web-vitals';
+import { onINP } from 'web-vitals/attribution';
 import { postJson } from './errorReporting';
 import {
   cappedEvents,
   cappedLog,
   ConnectionTelemetry,
+  INP_LOG_MS,
+  inpAttributes,
   Interactions,
+  metricContext,
   telemetryConfig,
   type Attrs,
   type ImplSpan,
@@ -83,6 +88,7 @@ export const INSTRUMENTS: Record<string, { unit: string; description: string; bu
   'wizwar.client.models.duration': { unit: 's', description: "A match's essential models fetched", buckets: [0.25, 0.5, 1, 2, 3, 5, 8, 13] },
   'wizwar.client.webgl.context_lost': { unit: '{event}', description: 'WebGL contexts lost (the board falls back to 2D)' },
   'wizwar.client.reconnects': { unit: '{attempt}', description: 'WebSocket reconnect attempts, by outcome' },
+  'wizwar.client.hangs': { unit: '{event}', description: 'Hangs detected (no reply in 15 s, or a frozen page), by wizwar.hang.kind' },
   'wizwar.client.quality.downgrades': { unit: '{event}', description: '3D quality tier dropped to low' },
 };
 
@@ -164,7 +170,19 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
 
   const startSpan = (name: string, attrs: Attrs, start: number, kind: 'client' | 'internal') =>
     wrap(tracer.startSpan(name, { attributes: attrs, startTime: start, kind: kind === 'client' ? SpanKind.CLIENT : SpanKind.INTERNAL }, ROOT_CONTEXT));
+  let device: { cls: string; browser: string } | undefined;
+  const deviceOnce = () => {
+    if (device) return device;
+    try {
+      const d = deviceContext();
+      device = { cls: String(d['wizwar.device.class']), browser: String(d['wizwar.browser']) };
+    } catch {
+      device = { cls: 'unknown', browser: 'other' };
+    }
+    return device;
+  };
   const record = (kind: 'histogram' | 'counter', name: string, value: number, attrs: Attrs) => {
+    attrs = { ...metricContext(name, deviceOnce(), where.screen), ...attrs };
     const i = instrument(kind, name);
     if (kind === 'histogram') (i as Histogram).record(value, attrs);
     else (i as Counter).add(value, attrs);
@@ -220,7 +238,18 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
     const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     if (nav?.loadEventEnd) impl.record('histogram', 'wizwar.client.load.duration', nav.loadEventEnd / 1000, {});
     onLCP((m) => impl.record('histogram', 'wizwar.client.lcp', m.value / 1000, { 'wizwar.vital.rating': m.rating }));
-    onINP((m) => impl.record('histogram', 'wizwar.client.inp', m.value / 1000, { 'wizwar.vital.rating': m.rating }));
+    // the page was hidden at some point: a long INP then is usually a backgrounded tab, not real jank
+    let hidden = document.visibilityState === 'hidden';
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && (hidden = true));
+    onINP((m) => {
+      impl.record('histogram', 'wizwar.client.inp', m.value / 1000, { 'wizwar.vital.rating': m.rating });
+      if (m.value < INP_LOG_MS) return;
+      // a span over the interaction, so the log has a trace id and lines up with the fetch and message spans
+      const at = m.attribution.interactionTime ?? performance.now() - m.value;
+      const sp = startSpan('wizwar.inp', { 'wizwar.vital.rating': m.rating }, at, 'internal');
+      impl.log('WARN', 'wizwar.client.inp.slow', 'Slow interaction to next paint', inpAttributes(m.value, m.attribution, hidden), sp, at + m.value);
+      sp.end(at + m.value);
+    });
     onCLS((m) => impl.record('histogram', 'wizwar.client.cls', m.value, { 'wizwar.vital.rating': m.rating }));
     // after the web-vitals listeners (registered first, so their final values are in): send what's batched with
     // sendBeacon (postJson switches once the page is hidden)

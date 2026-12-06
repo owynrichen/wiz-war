@@ -1,0 +1,28 @@
+# Real-user performance
+
+Findings from the live telemetry ([observability.md](../architecture/observability.md)), one file per pass:
+
+- [live-telemetry-2026-12-06.md](live-telemetry-2026-12-06.md): the first day of production.
+
+## Weekly report
+
+`npm run perf:report [-- --days 7] [--json]` (`tools/perf-report.ts`, wiz-war-3ot) prints the ranking for the
+window: frame time and long-frame share by quality tier, device class and phase; frame time by browser; LCP, INP and
+load by client version; essential-model load by device; click-to-board by action and its reply/render halves by
+device; AI decision p95 by style; server action and message p99; client errors, reconnects, WebGL losses, quality
+downgrades and problem reports; the slowest client fetches and server traces (Tempo keeps 72 h, so at most 3 days);
+and warn/error log counts from Loki. Only aggregates and trace ids are printed.
+
+It reads the observability stack through port-forwards by default:
+
+```sh
+kubectl -n observability port-forward svc/prometheus 9090 &
+kubectl -n observability port-forward svc/tempo 3200 &
+kubectl -n observability port-forward svc/loki 3100 &
+npm run perf:report
+```
+
+`PROMETHEUS_URL`, `TEMPO_URL` and `LOKI_URL` override the addresses. Or set `GRAFANA_URL` and `GRAFANA_TOKEN` (a
+viewer service-account token) to go through Grafana's data-source proxy instead (`GRAFANA_PROMETHEUS_UID`,
+`GRAFANA_TEMPO_UID`, `GRAFANA_LOGS_UID` if the uids differ from `prometheus`, `tempo`, `loki`). A source that can't
+be reached is named in the report rather than failing it.

@@ -25,7 +25,7 @@ import {
   ATTR_NETWORK_PROTOCOL_NAME,
   ATTR_URL_PATH,
 } from '@opentelemetry/semantic-conventions';
-import { context, trace } from '@opentelemetry/api';
+import { context, INVALID_SPAN_CONTEXT, trace } from '@opentelemetry/api';
 import { ATTR, extractContext, failSpan, log, securityEvent, SpanKind, tracer } from './telemetry.js';
 import { clientErrorAttributes } from './clientErrors.js';
 import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
@@ -116,6 +116,9 @@ const MESSAGE_TYPES = new Set(['auth', 'create', 'join', 'leave', 'configure', '
 
 /** Rule and validation errors are the player's doing: not span errors. */
 const isUserError = (e: unknown) => e instanceof RuleError || e instanceof ValidationError;
+
+/** Routes that are not traced: kubelet health probes and Prometheus scrapes. */
+export const UNTRACED = new Set(['/api/health', '/metrics']);
 
 /** Low-cardinality http.route for a path. */
 function routeOf(path: string) {
@@ -531,11 +534,14 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     const method = req.method ?? 'GET';
     const route = routeOf(path);
     const start = performance.now();
-    const span = tracer().startSpan(
-      `${method} ${route}`,
-      { kind: SpanKind.SERVER, attributes: { [ATTR_HTTP_REQUEST_METHOD]: method, [ATTR_HTTP_ROUTE]: route, [ATTR_URL_PATH]: route === '/*' || route === '/assets/*' ? path : route } },
-      extractContext(req.headers as Record<string, unknown>),
-    );
+    // probes and scrapes (most of all requests) get no trace; the request-duration metric still counts them (wiz-war-h9e)
+    const span = UNTRACED.has(route)
+      ? trace.wrapSpanContext(INVALID_SPAN_CONTEXT)
+      : tracer().startSpan(
+          `${method} ${route}`,
+          { kind: SpanKind.SERVER, attributes: { [ATTR_HTTP_REQUEST_METHOD]: method, [ATTR_HTTP_ROUTE]: route, [ATTR_URL_PATH]: route === '/*' || route === '/assets/*' ? path : route } },
+          extractContext(req.headers as Record<string, unknown>),
+        );
     res.on('close', () => {
       const status = res.statusCode;
       span.setAttribute(ATTR_HTTP_RESPONSE_STATUS_CODE, status);

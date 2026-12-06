@@ -573,6 +573,9 @@
 .ui-toast[data-tone='error'] .ui-toast-icon {
   color: var(--ui-danger);
 }
+.ui-toast[data-tone='warn'] .ui-toast-icon {
+  color: var(--ui-gold);
+}
 .ui-toast-msg {
   flex: 1;
 }

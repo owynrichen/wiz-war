@@ -81,6 +81,12 @@ export class Span {
 
 export const span = (name: string, attrs?: Attrs, kind?: 'client' | 'internal') => new Span(name, attrs, kind);
 
+/** End `sp` and record its duration (seconds) as the histogram `metric`. */
+export function endTimed(sp: Span, metric: string, attrs: Attrs = {}) {
+  sp.end();
+  if (telemetryEnabled()) histogram(metric, (now() - sp.start) / 1000, attrs);
+}
+
 /** Record a histogram value (seconds for durations). */
 export const histogram = (name: string, value: number, attrs: Attrs = {}) => later((i) => i.record('histogram', name, value, attrs));
 export const count = (name: string, value = 1, attrs: Attrs = {}) => later((i) => i.record('counter', name, value, attrs));

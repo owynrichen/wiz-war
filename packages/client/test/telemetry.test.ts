@@ -6,6 +6,7 @@ import {
   attach,
   deviceContext,
   count,
+  endTimed,
   histogram,
   optedOut,
   resetTelemetry,
@@ -31,6 +32,9 @@ import {
   MAX_REPEATS,
   REPLY_TIMEOUT_MS,
   telemetryConfig,
+  inpAttributes,
+  metricContext,
+  phaseOf,
   type Attrs,
   type ImplSpan,
   type TelemetryImpl,
@@ -455,5 +459,80 @@ describe('analytics device context and id (wiz-war-qvk)', () => {
     } finally {
       g.localStorage = had;
     }
+  });
+});
+
+describe('metric context (wiz-war-nyu)', () => {
+  it('adds device class, browser and phase to the perf metrics only, from fixed values', () => {
+    const d = { cls: 'phone', browser: 'safari' };
+    expect(metricContext('wizwar.client.frame.duration', d, 'game')).toEqual({ 'wizwar.device.class': 'phone', 'wizwar.browser': 'safari', 'wizwar.phase': 'game' });
+    expect(metricContext('wizwar.client.reconnects', d, 'game')).toEqual({});
+    expect([undefined, 'menu', 'library', 'tutorial', 'waiting', 'replay'].map(phaseOf)).toEqual(['startup', 'menu', 'menu', 'game', 'game', 'replay']);
+  });
+
+  it('the SDK sends the context with a metric', async () => {
+    const posts: string[] = [];
+    const sdk = createTelemetry({ sampleRatio: 1, debugExport: false }, { instrument: false, post: async (_p, b) => (posts.push(new TextDecoder().decode(b)), true) });
+    sdk.record('histogram', 'wizwar.client.lcp', 1, {});
+    await sdk.flush();
+    const m = posts.join();
+    expect(m).toContain('wizwar.device.class');
+    expect(m).toContain('wizwar.phase');
+  });
+});
+
+describe('model load metric (wiz-war-5xd)', () => {
+  const g = globalThis as { window?: unknown };
+  beforeEach(() => {
+    g.window = {};
+    resetTelemetry();
+  });
+  afterEach(() => {
+    delete g.window;
+    resetTelemetry();
+  });
+  it('endTimed ends the span and records its duration', () => {
+    const { impl, records, spans } = fakeImpl();
+    attach(impl);
+    const sp = span('wizwar.models.essential');
+    endTimed(sp, 'wizwar.client.models.duration');
+    expect(spans[0].endTime).toBeDefined();
+    const r = records.find((x) => x[1] === 'wizwar.client.models.duration');
+    expect(r?.[0]).toBe('histogram');
+    expect(r![2]).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('INP attribution (wiz-war-4be)', () => {
+  it('names the target, event, delay parts and the longest scripts, without queries', () => {
+    const a = inpAttributes(
+      28_700,
+      {
+        interactionTarget: 'div.board>button.cell',
+        interactionType: 'pointer',
+        processedEventEntries: [{ name: 'pointerup' }],
+        inputDelay: 27_000,
+        processingDuration: 1200.4,
+        presentationDelay: 499.6,
+        loadState: 'complete',
+        longAnimationFrameEntries: [
+          {
+            duration: 9000,
+            scripts: [
+              { duration: 50, invoker: 'a', sourceURL: 'https://cdn.example/x.js?k=1' },
+              { duration: 8000, invoker: 'FrameRequestCallback', sourceFunctionName: 'render', sourceURL: '/static/Board3D-abc.js?v=2' },
+            ],
+          },
+        ],
+        totalScriptDuration: 8050,
+      },
+      true,
+    );
+    expect(a['wizwar.inp.value_ms']).toBe(28_700);
+    expect(a['wizwar.inp.event']).toBe('pointerup');
+    expect(a['wizwar.inp.page_hidden']).toBe(true);
+    expect(a['wizwar.inp.processing_ms']).toBe(1200);
+    expect(a['wizwar.inp.script.0']).toBe('8000ms FrameRequestCallback render @ /static/Board3D-abc.js');
+    expect(a['wizwar.inp.script.1']).toBe('50ms a @ cdn.example/x.js');
   });
 });

@@ -135,7 +135,7 @@ them through the lazily loaded `exporter-trace-otlp-http`. Use `withSpan(name, a
 | Span | Kind | Where | Main attributes |
 |---|---|---|---|
 | `ws <type>` (one per message type: `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`, `rename`, `look`, `lang`, `ready`, else `unknown`) | SERVER | `server.ts` | `network.protocol.name=websocket`, `wizwar.message.type`, `client.address`, `wizwar.guest.id`, `wizwar.match.id`, `error.type` |
-| `<METHOD> <http.route>` | SERVER | `server.ts` | `http.request.method`, `http.route`, `url.path`, `http.response.status_code` |
+| `<METHOD> <http.route>` | SERVER | `server.ts` | `http.request.method`, `http.route`, `url.path`, `http.response.status_code`; not for `/api/health` (kubelet probes) and `/metrics` (scrapes), which were over half of Tempo (wiz-war-h9e): `http.server.request.duration` still counts them. The stock collector image has no `filter`/`tail_sampling` processor; switch to collector-contrib's `tail_sampling` (keep errors and slow traces) once real traffic outgrows Tempo |
 | `wizwar.match.action` | INTERNAL | `MatchManager.apply` (apply, persist, broadcast views) | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` (`human`, `ai`, `timeout`, `system`), `wizwar.player.id` |
 | `wizwar.engine.apply` | INTERNAL | around `applyActionMut` | `wizwar.action.type`, `wizwar.state.seq` |
 | `wizwar.ai.decide` | INTERNAL | around `chooseAction` | `wizwar.ai.style`, `wizwar.action.type` |
@@ -287,7 +287,16 @@ click to the AI's reply.
 | `wizwar.client.connect.duration` | histogram | s | `wizwar.reconnect` |
 | `wizwar.client.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.outcome` (click → board updated) |
 | `wizwar.client.action.reply`, `wizwar.client.action.render` | histogram | s | as above: its two halves, sent → reply (network and server) and reply → next painted frame (this browser; `ok` only). `e2e/action-latency.mjs` measures the same split under CPU throttle and a simulated round trip (wiz-war-35n) |
-| `wizwar.client.models.duration` | histogram | s | (essential models fetched) |
+| `wizwar.client.models.duration` | histogram | s | (essential models fetched: the `wizwar.models.essential` span's length, `endTimed` in `matchModels.ts`) |
+| `wizwar.client.hangs` | counter | `{event}` | `wizwar.hang.kind` (`no_reply`, `frozen`): see [problem-reports.md](problem-reports.md#where-players-find-it) |
+
+The frame, FPS, web-vitals, load, model and action histograms also carry three context attributes (wiz-war-nyu,
+`metricContext` in `telemetryCore.ts`): `wizwar.device.class` (`phone`, `tablet`, `desktop`), `wizwar.browser`
+(`chrome`, `safari`, `firefox`, `edge`, `opera`, `other`; no version) and `wizwar.phase` (`startup` before the first
+screen, `menu`, `game` (game, waiting room, tutorial), `replay`). All are fixed enumerations, so a histogram has at
+most 3 × 6 × 4 times its other attributes' series. The **real-gameplay performance** dashboard breaks frame time,
+long frames, LCP/INP and click-to-board down by them, and `npm run perf:report` ranks them weekly
+([docs/perf/README.md](../perf/README.md)).
 
 ### Client logs
 
@@ -307,6 +316,7 @@ guest ids, e-mails and query strings, the relay's limits and scrubbing, and the 
 | `wizwar.client.i18n.missing_key` | an interface key missing from every bundle (once per key) |
 | `wizwar.client.message.unknown` | a server message type the client doesn't know |
 | `wizwar.client.quality.downgrade` | the 3D board dropped to low quality on its own |
+| `wizwar.client.inp.slow` | the page's INP is 200 ms or more (wiz-war-4be), from the `web-vitals/attribution` build, inside a `wizwar.inp` span over the interaction (so it has a trace id): `wizwar.inp.target` (CSS selector), `.event` (e.g. `pointerup`), `.interaction`, `.input_delay_ms`, `.processing_ms`, `.presentation_ms`, `.load_state`, `.page_hidden` (the page was hidden at some point: a long value is then usually a backgrounded tab), the long-animation-frame totals (`.loaf_count`, `.script_ms`, `.style_layout_ms`, `.paint_ms`) and the three longest scripts as `.script.0..2` (`<ms> <invoker> <function> @ <path>`, no query) |
 
 Sound load failures use `warn('wizwar.client.asset.failed', …)` with `wizwar.asset.kind = audio` (docs/architecture/audio.md).
 

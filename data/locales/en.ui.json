@@ -617,6 +617,8 @@
   "keys.PageDown": "Page Down",
   "keys.Insert": "Insert",
   "report.open": "Report a problem",
+  "report.hang.noReply": "The server hasn't answered for a while.",
+  "report.hang.frozen": "The game seems to have frozen for a moment.",
   "rules.link": "Rules",
   "rules.opening": "Opening the rules…"
 }

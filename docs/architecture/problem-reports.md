@@ -1,6 +1,6 @@
 # Player problem reports
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 Players can report a problem from inside the game with everything needed to review it and to reproduce it
 (wiz-war-3e3.16, [spec](../../specs/009-problem-reports/spec.md)). A report goes to the game server, which adds its
@@ -31,6 +31,11 @@ sequenceDiagram
 - **Settings → Privacy → Report a problem** (the main menu reaches it through Settings).
 - On every **error toast** and on the **crash screen** (`ReportingBoundary`), which open the form with a note that
   something went wrong.
+- After a **hang** (wiz-war-4fo): an action, create, join, start or configure message with no `state`, `match` or
+  `error` within 15 s, or a frozen page (the 1 s watchdog in `watchHangs` fired 5 s or more late while the page was
+  visible, or 8 frames of 250 ms+ within 10 s). A small warning toast says what happened and offers the form; it
+  goes by itself after 20 s and is offered at most twice a page and once every 10 minutes (`noteHang` in
+  `diagnostics.ts`; never under browser automation, `navigator.webdriver`). Each offer counts `wizwar.client.hangs` by `wizwar.hang.kind`.
 
 `diagnostics.ts` is the only part on the first screen (a few hundred bytes). The form (`report/ReportDialog.tsx`,
 `report/capture.ts`, its text in `data/locales/en.report.json`) and the viewer (`report/ReportsAdmin.tsx`) are lazy

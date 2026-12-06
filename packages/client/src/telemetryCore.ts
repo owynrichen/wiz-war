@@ -14,6 +14,35 @@ export function scrub(s: string): string {
 }
 
 export type Attrs = Record<string, string | number | boolean>;
+
+/** Browser metrics that also carry the device class, browser family and phase (wiz-war-nyu). */
+export const CONTEXT_METRICS = new Set([
+  'wizwar.client.frame.duration',
+  'wizwar.client.fps',
+  'wizwar.client.lcp',
+  'wizwar.client.inp',
+  'wizwar.client.cls',
+  'wizwar.client.load.duration',
+  'wizwar.client.models.duration',
+  'wizwar.client.action.duration',
+  'wizwar.client.action.reply',
+  'wizwar.client.action.render',
+]);
+
+export type Phase = 'startup' | 'menu' | 'game' | 'replay';
+/** The coarse phase a measurement was taken in, from the screen the app shows (none yet: startup). */
+export function phaseOf(screen: string | undefined): Phase {
+  if (!screen) return 'startup';
+  if (screen === 'game' || screen === 'waiting' || screen === 'tutorial') return 'game';
+  if (screen === 'replay') return 'replay';
+  return 'menu';
+}
+
+/** The context attributes for a metric: only fixed, enumerated values, so the series count stays small. */
+export function metricContext(name: string, device: { cls: string; browser: string }, screen: string | undefined): Attrs {
+  if (!CONTEXT_METRICS.has(name)) return {};
+  return { 'wizwar.device.class': device.cls, 'wizwar.browser': device.browser, 'wizwar.phase': phaseOf(screen) };
+}
 export type Severity = 'DEBUG' | 'INFO' | 'WARN';
 
 /** The old localStorage key for the trace sampling ratio (now the store's privacy.telemetrySample): ratio 0..1 for this browser (overrides the build's VITE_TELEMETRY_SAMPLE_RATIO). */
@@ -306,3 +335,68 @@ export function afterPaint(f: () => void) {
   if (typeof requestAnimationFrame === 'undefined' || document.visibilityState === 'hidden') setTimeout(f, 0);
   else requestAnimationFrame(() => requestAnimationFrame(f));
 }
+
+/** What web-vitals' attribution build says about an INP interaction (the subset we read). */
+export interface InpAttributionLike {
+  interactionTarget?: string;
+  interactionType?: string;
+  processedEventEntries?: { name: string }[];
+  inputDelay?: number;
+  processingDuration?: number;
+  presentationDelay?: number;
+  loadState?: string;
+  longAnimationFrameEntries?: {
+    duration: number;
+    blockingDuration?: number;
+    scripts?: { sourceURL?: string; sourceFunctionName?: string; invoker?: string; duration: number; forcedStyleAndLayoutDuration?: number }[];
+  }[];
+  totalScriptDuration?: number;
+  totalStyleAndLayoutDuration?: number;
+  totalPaintDuration?: number;
+}
+
+const ms = (v: number | undefined) => Math.round(v ?? 0);
+/** A script URL without origin or query: our own chunk names, or the host of a third-party script. */
+function scriptSource(url: string | undefined): string {
+  if (!url) return '';
+  try {
+    const u = new URL(url, 'http://x');
+    return (u.origin === (typeof location === 'undefined' ? 'http://x' : location.origin) || u.host === 'x' ? u.pathname : u.host + u.pathname).slice(0, 120);
+  } catch {
+    return url.slice(0, 120);
+  }
+}
+
+/**
+ * Log attributes for a slow interaction (wiz-war-4be): the target's selector, the event and interaction type, the
+ * three parts of the delay, the page's load state and the longest scripts in the long animation frames it overlapped.
+ * Selectors are CSS paths from our own markup (no text content); URLs lose their query.
+ */
+export function inpAttributes(value: number, a: InpAttributionLike, hidden: boolean): Attrs {
+  const scripts = (a.longAnimationFrameEntries ?? [])
+    .flatMap((f) => f.scripts ?? [])
+    .sort((x, y) => y.duration - x.duration)
+    .slice(0, 3);
+  const out: Attrs = {
+    'wizwar.inp.value_ms': ms(value),
+    'wizwar.inp.target': scrub(a.interactionTarget ?? '').slice(0, 160),
+    'wizwar.inp.interaction': a.interactionType ?? '',
+    'wizwar.inp.event': a.processedEventEntries?.[0]?.name ?? '',
+    'wizwar.inp.input_delay_ms': ms(a.inputDelay),
+    'wizwar.inp.processing_ms': ms(a.processingDuration),
+    'wizwar.inp.presentation_ms': ms(a.presentationDelay),
+    'wizwar.inp.load_state': a.loadState ?? '',
+    'wizwar.inp.page_hidden': hidden,
+    'wizwar.inp.loaf_count': a.longAnimationFrameEntries?.length ?? 0,
+    'wizwar.inp.script_ms': ms(a.totalScriptDuration),
+    'wizwar.inp.style_layout_ms': ms(a.totalStyleAndLayoutDuration),
+    'wizwar.inp.paint_ms': ms(a.totalPaintDuration),
+  };
+  scripts.forEach((s, i) => {
+    out[`wizwar.inp.script.${i}`] = `${ms(s.duration)}ms ${s.invoker ?? ''} ${s.sourceFunctionName ?? ''} @ ${scriptSource(s.sourceURL)}`.replace(/\s+/g, ' ').trim().slice(0, 240);
+  });
+  return out;
+}
+
+/** Interactions slower than this get an attribution log (Google's "needs improvement" starts at 200 ms). */
+export const INP_LOG_MS = 200;
