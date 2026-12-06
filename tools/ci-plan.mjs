@@ -9,9 +9,9 @@ import { pathToFileURL } from 'node:url';
 export const SHARDS = {
   // the fast lane: every pull request
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'look', 'settings'] },
-  '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio'] },
+  '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio', 'menuTour'] },
   '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'telemetry', 'report'] },
-  '2d-phone': { lane: 'pr', suites: ['tutorialPhone', 'tutorialPhoneShort', 'playPhone', 'playPhoneShort'] },
+  '2d-phone': { lane: 'pr', suites: ['tutorialPhone', 'tutorialPhoneShort', 'playPhone', 'playPhoneShort', 'menuTourPhone'] },
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp'] },
   // the main lane: every push to main

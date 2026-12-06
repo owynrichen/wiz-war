@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import type { MatchSettings } from './net';
 import type { ReplaySource } from './Replay';
 import { defaultLook } from './wizardLook';
 import { formatList, lang, languages, setLocale, t } from './i18n';
 import { MenuShell } from './MenuShell';
+import { shouldShowTour, TOUR_EVENT, tourState } from './menuTourState';
 import { SettingsButton } from './SettingsButton';
 import { Button } from './ui';
 
@@ -65,7 +66,7 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
 
   const resume = playing.find((m) => m.seats.some((x) => x.guestId === st.guestId));
   const gem = (id: Section, label: string) => (
-    <Button key={id} pressed={section === id} aria-controls="menu-sheet" onClick={() => setSection(id)}>
+    <Button key={id} data-tour={id} pressed={section === id} aria-controls="menu-sheet" onClick={() => setSection(id)}>
       {label}
     </Button>
   );
@@ -77,17 +78,17 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
       {gem('wizard', t('lobby.menu.wizard'))}
       {gem('replays', t('lobby.replays.title'))}
       {nav && (
-        <Button className="library-link" onClick={nav.openLibrary}>
+        <Button className="library-link" data-tour="library" onClick={nav.openLibrary}>
           {t('app.library')}
         </Button>
       )}
       {nav && (
-        <Button className="rules-link" onClick={nav.openRules}>
+        <Button className="rules-link" data-tour="rules" onClick={nav.openRules}>
           {t('rules.link')}
         </Button>
       )}
       {nav?.openCredits && (
-        <Button className="credits-link" onClick={nav.openCredits}>
+        <Button className="credits-link" data-tour="credits" onClick={nav.openCredits}>
           {t('app.credits')}
         </Button>
       )}
@@ -98,204 +99,249 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
     </>
   );
 
+  const tour = useMenuTour(st.connected);
   return (
-    <MenuShell
-      label={t('lobby.menu.label')}
-      greeting={st.connected ? t('lobby.menu.greeting', { name: st.name }) : t('app.reconnecting')}
-      buttons={buttons}
-      footer={
-        <>
-          {nav?.footer}
-          <p className="menu-credit small" style={{ margin: 0, flexBasis: '100%', textAlign: 'center' }}>
-            {t('app.creditLine', { designer: 'Tom Jolly' })}
-          </p>
-        </>
-      }
-      sheetLabel={t(`lobby.menu.${section}`)}
-    >
-      <div id="menu-sheet">
-        {section === 'wizard' && (
-          <section className="panel">
-            <h2>{t('lobby.wizard.title')}</h2>
-            <form
-              className="row wrap wizard-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                api.rename(name.trim() || t('lobby.wizard.defaultName'));
-              }}
-            >
-              <label className="grow">
-                {t('lobby.wizard.name')}
-                <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
-              </label>
-              <button type="submit">{t('lobby.wizard.save')}</button>
-              <button type="button" aria-expanded={picking} disabled={!look} onClick={() => setPicking((p) => !p)}>
-                {t('lobby.wizard.appearance')}
-              </button>
-            </form>
-            <label className="row">
-              {t('lang.label')}
-              <select
-                value={lang()}
-                onChange={(e) => {
-                  // every screen (and cached card images) reads the language when it draws: reload into it
-                  setLocale(e.target.value);
-                  api.setLang(e.target.value);
-                  // give the message a moment to leave before the page goes
-                  setTimeout(() => location.reload(), 150);
+    <>
+      {tour}
+      <MenuShell
+        label={t('lobby.menu.label')}
+        greeting={st.connected ? t('lobby.menu.greeting', { name: st.name }) : t('app.reconnecting')}
+        buttons={buttons}
+        footer={
+          <>
+            {nav?.footer}
+            <p className="menu-credit small" style={{ margin: 0, flexBasis: '100%', textAlign: 'center' }}>
+              {t('app.creditLine', { designer: 'Tom Jolly' })}
+            </p>
+          </>
+        }
+        sheetLabel={t(`lobby.menu.${section}`)}
+      >
+        <div id="menu-sheet">
+          {section === 'wizard' && (
+            <section className="panel">
+              <h2>{t('lobby.wizard.title')}</h2>
+              <form
+                className="row wrap wizard-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  api.rename(name.trim() || t('lobby.wizard.defaultName'));
                 }}
               >
-                {languages().map((l) => (
-                  <option key={l.tag} value={l.tag}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {picking && look && (
-              <Suspense fallback={<p className="muted small">{t('lobby.wizard.loadingPicker')}</p>}>
-                <LookPicker look={look} onChange={api.setLook} onClose={() => setPicking(false)} />
-              </Suspense>
-            )}
-          </section>
-        )}
-
-        {section === 'play' && (
-          <section className="panel">
-            <h2>{t('lobby.create.title')}</h2>
-            <form
-              className="grid2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                api.create(settings);
-              }}
-            >
-              <label>
-                {t('lobby.create.matchName')}
-                <input value={settings.name ?? ''} maxLength={40} onChange={(e) => setSettings({ ...settings, name: e.target.value })} />
-              </label>
-              <label>
-                {t('lobby.create.players')}
-                <select value={settings.maxPlayers} onChange={(e) => setSettings({ ...settings, maxPlayers: Number(e.target.value) })}>
-                  {[2, 3, 4].map((n) => (
-                    <option key={n}>{n}</option>
+                <label className="grow">
+                  {t('lobby.wizard.name')}
+                  <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
+                </label>
+                <button type="submit">{t('lobby.wizard.save')}</button>
+                <button type="button" aria-expanded={picking} disabled={!look} onClick={() => setPicking((p) => !p)}>
+                  {t('lobby.wizard.appearance')}
+                </button>
+              </form>
+              <label className="row">
+                {t('lang.label')}
+                <select
+                  value={lang()}
+                  onChange={(e) => {
+                    // every screen (and cached card images) reads the language when it draws: reload into it
+                    setLocale(e.target.value);
+                    api.setLang(e.target.value);
+                    // give the message a moment to leave before the page goes
+                    setTimeout(() => location.reload(), 150);
+                  }}
+                >
+                  {languages().map((l) => (
+                    <option key={l.tag} value={l.tag}>
+                      {l.name}
+                    </option>
                   ))}
                 </select>
               </label>
-              <label>
-                {t('lobby.create.side')}
-                <select value={settings.side} onChange={(e) => setSettings({ ...settings, side: e.target.value as 'A' | 'B' })}>
-                  <option value="A">{t('lobby.create.sideA')}</option>
-                  <option value="B">{t('lobby.create.sideB')}</option>
-                </select>
-              </label>
-              <label>
-                {t('lobby.create.fill')}
-                <select value={settings.aiFill ?? 'none'} onChange={(e) => setSettings({ ...settings, aiFill: e.target.value === 'none' ? null : (e.target.value as any) })}>
-                  <option value="casual">{t('lobby.create.fillCasual')}</option>
-                  <option value="tactical">{t('lobby.create.fillTactical')}</option>
-                  <option value="competitive">{t('lobby.create.fillCompetitive')}</option>
-                  <option value="none">{t('lobby.create.fillNone')}</option>
-                </select>
-              </label>
-              <div className="span2 row end">
-                <Button type="submit" className="primary">
-                  {t('lobby.create.submit')}
-                </Button>
-              </div>
-            </form>
-          </section>
-        )}
+              {picking && look && (
+                <Suspense fallback={<p className="muted small">{t('lobby.wizard.loadingPicker')}</p>}>
+                  <LookPicker look={look} onChange={api.setLook} onClose={() => setPicking(false)} />
+                </Suspense>
+              )}
+            </section>
+          )}
 
-        {section === 'join' && (
-          <section className="panel span-all">
-            <h2>{t('lobby.open.title')}</h2>
-            {open.length === 0 && <p className="muted">{t('lobby.open.none')}</p>}
-            <ul className="matchlist">
-              {open.map((m) => (
-                <li key={m.id}>
-                  <div>
-                    <strong data-i18n-skip>{m.name}</strong>
-                    <div className="muted small">{t('lobby.open.seated', { seated: m.seats.filter((s) => s.kind !== 'open').length, seats: m.seats.length, side: m.settings.side })}</div>
-                  </div>
-                  <button onClick={() => api.join(m.id)}>{t('lobby.open.join')}</button>
-                </li>
-              ))}
-            </ul>
-            {playing.length > 0 && (
-              <>
-                <h3>{t('lobby.playing.title')}</h3>
-                <ul className="matchlist">
-                  {playing.map((m) => (
-                    <li key={m.id}>
-                      <div>
-                        <strong data-i18n-skip>{m.name}</strong>
-                        <div className="muted small">{formatList(m.seats.map((s) => s.name ?? ''))}</div>
-                      </div>
-                      <button onClick={() => api.join(m.id)}>{m.seats.some((s) => s.guestId === st.guestId) ? t('lobby.playing.rejoin') : t('lobby.playing.watch')}</button>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-        )}
-
-        {section === 'tutorial' && nav?.openTutorial && (
-          <section className="panel tutorial-menu">
-            <h2>{t('lobby.tutorial.menu.title')}</h2>
-            <p className="muted small">{t('lobby.tutorial.menu.intro')}</p>
-            <Suspense fallback={null}>
-              <GuidePicker />
-            </Suspense>
-            {(['basic', 'advanced'] as const).map((id) => {
-              const done = finishedTutorials().includes(id);
-              return (
-                <div key={id} className="tutorial-choice row wrap" data-tutorial-id={id}>
-                  <div className="grow">
-                    <h3>
-                      {t(`lobby.tutorial.menu.${id}Title`)} {done && <span className="tag">{t('lobby.tutorial.menu.done')}</span>}
-                    </h3>
-                    <p className="small">{t(`lobby.tutorial.menu.${id}`)}</p>
-                    {id === 'advanced' && !finishedTutorials().includes('basic') && <p className="small muted">{t('lobby.tutorial.menu.suggested')}</p>}
-                  </div>
-                  <Button className={id === 'basic' ? 'primary' : ''} aria-label={t('lobby.tutorial.menu.start', { title: t(`lobby.tutorial.menu.${id}Title`) })} onClick={() => nav.openTutorial!(id)}>
-                    {t(`lobby.tutorial.menu.${id}Title`)}
+          {section === 'play' && (
+            <section className="panel">
+              <h2>{t('lobby.create.title')}</h2>
+              <form
+                className="grid2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  api.create(settings);
+                }}
+              >
+                <label>
+                  {t('lobby.create.matchName')}
+                  <input value={settings.name ?? ''} maxLength={40} onChange={(e) => setSettings({ ...settings, name: e.target.value })} />
+                </label>
+                <label>
+                  {t('lobby.create.players')}
+                  <select value={settings.maxPlayers} onChange={(e) => setSettings({ ...settings, maxPlayers: Number(e.target.value) })}>
+                    {[2, 3, 4].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t('lobby.create.side')}
+                  <select value={settings.side} onChange={(e) => setSettings({ ...settings, side: e.target.value as 'A' | 'B' })}>
+                    <option value="A">{t('lobby.create.sideA')}</option>
+                    <option value="B">{t('lobby.create.sideB')}</option>
+                  </select>
+                </label>
+                <label>
+                  {t('lobby.create.fill')}
+                  <select value={settings.aiFill ?? 'none'} onChange={(e) => setSettings({ ...settings, aiFill: e.target.value === 'none' ? null : (e.target.value as any) })}>
+                    <option value="casual">{t('lobby.create.fillCasual')}</option>
+                    <option value="tactical">{t('lobby.create.fillTactical')}</option>
+                    <option value="competitive">{t('lobby.create.fillCompetitive')}</option>
+                    <option value="none">{t('lobby.create.fillNone')}</option>
+                  </select>
+                </label>
+                <div className="span2 row end">
+                  <Button type="submit" className="primary">
+                    {t('lobby.create.submit')}
                   </Button>
                 </div>
-              );
-            })}
-          </section>
-        )}
-        {section === 'replays' && (
-          <section className="panel span-all">
-            <h2>{t('lobby.replays.title')}</h2>
-            {finished.length > 0 ? (
+              </form>
+            </section>
+          )}
+
+          {section === 'join' && (
+            <section className="panel span-all">
+              <h2>{t('lobby.open.title')}</h2>
+              {open.length === 0 && <p className="muted">{t('lobby.open.none')}</p>}
               <ul className="matchlist">
-                {finished.map((m) => (
+                {open.map((m) => (
                   <li key={m.id}>
                     <div>
                       <strong data-i18n-skip>{m.name}</strong>
-                      <div className="muted small">
-                        {formatList(m.seats.map((s) => s.name ?? ''))}
-                        {m.winner && ` · ${t('lobby.replays.won', { name: m.seats.find((s) => s.playerId === m.winner)?.name })}`}
-                      </div>
+                      <div className="muted small">{t('lobby.open.seated', { seated: m.seats.filter((s) => s.kind !== 'open').length, seats: m.seats.length, side: m.settings.side })}</div>
                     </div>
-                    <button onClick={() => onReplay?.({ matchId: m.id })}>{t('lobby.replays.watch')}</button>
+                    <button onClick={() => api.join(m.id)}>{t('lobby.open.join')}</button>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="muted small">{t('lobby.replays.none')}</p>
-            )}
-            <label className="file">
-              {t('lobby.replays.open')}
-              <input type="file" accept="application/json,.json" onChange={(e) => openFile(e.target.files?.[0])} />
-            </label>
-            {fileError && <p className="small error-text">{fileError}</p>}
-          </section>
-        )}
-      </div>
-    </MenuShell>
+              {playing.length > 0 && (
+                <>
+                  <h3>{t('lobby.playing.title')}</h3>
+                  <ul className="matchlist">
+                    {playing.map((m) => (
+                      <li key={m.id}>
+                        <div>
+                          <strong data-i18n-skip>{m.name}</strong>
+                          <div className="muted small">{formatList(m.seats.map((s) => s.name ?? ''))}</div>
+                        </div>
+                        <button onClick={() => api.join(m.id)}>{m.seats.some((s) => s.guestId === st.guestId) ? t('lobby.playing.rejoin') : t('lobby.playing.watch')}</button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
+
+          {section === 'tutorial' && nav?.openTutorial && (
+            <section className="panel tutorial-menu">
+              <h2>{t('lobby.tutorial.menu.title')}</h2>
+              <p className="muted small">{t('lobby.tutorial.menu.intro')}</p>
+              <Suspense fallback={null}>
+                <GuidePicker />
+              </Suspense>
+              {(['basic', 'advanced'] as const).map((id) => {
+                const done = finishedTutorials().includes(id);
+                return (
+                  <div key={id} className="tutorial-choice row wrap" data-tutorial-id={id}>
+                    <div className="grow">
+                      <h3>
+                        {t(`lobby.tutorial.menu.${id}Title`)} {done && <span className="tag">{t('lobby.tutorial.menu.done')}</span>}
+                      </h3>
+                      <p className="small">{t(`lobby.tutorial.menu.${id}`)}</p>
+                      {id === 'advanced' && !finishedTutorials().includes('basic') && <p className="small muted">{t('lobby.tutorial.menu.suggested')}</p>}
+                    </div>
+                    <Button
+                      className={id === 'basic' ? 'primary' : ''}
+                      aria-label={t('lobby.tutorial.menu.start', { title: t(`lobby.tutorial.menu.${id}Title`) })}
+                      onClick={() => nav.openTutorial!(id)}
+                    >
+                      {t(`lobby.tutorial.menu.${id}Title`)}
+                    </Button>
+                  </div>
+                );
+              })}
+            </section>
+          )}
+          {section === 'replays' && (
+            <section className="panel span-all">
+              <h2>{t('lobby.replays.title')}</h2>
+              {finished.length > 0 ? (
+                <ul className="matchlist">
+                  {finished.map((m) => (
+                    <li key={m.id}>
+                      <div>
+                        <strong data-i18n-skip>{m.name}</strong>
+                        <div className="muted small">
+                          {formatList(m.seats.map((s) => s.name ?? ''))}
+                          {m.winner && ` · ${t('lobby.replays.won', { name: m.seats.find((s) => s.playerId === m.winner)?.name })}`}
+                        </div>
+                      </div>
+                      <button onClick={() => onReplay?.({ matchId: m.id })}>{t('lobby.replays.watch')}</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted small">{t('lobby.replays.none')}</p>
+              )}
+              <label className="file">
+                {t('lobby.replays.open')}
+                <input type="file" accept="application/json,.json" onChange={(e) => openFile(e.target.files?.[0])} />
+              </label>
+              {fileError && <p className="small error-text">{fileError}</p>}
+            </section>
+          )}
+        </div>
+      </MenuShell>
+    </>
+  );
+}
+
+const MenuTour = lazy(() => import('./MenuTour'));
+
+/** Anything still loading or open over the menu: the tutor waits for it (wiz-war-hmf). */
+const busy = () => document.readyState !== 'complete' || !!document.querySelector('dialog[open], [aria-busy="true"], .center.muted');
+
+/**
+ * The main menu tour (menuTourState.ts): on a first visit, and again from Settings > Gameplay "Replay menu tour", once the
+ * menu has settled (connected, nothing loading, no dialog open). Lazy: nothing but this check is on the first screen.
+ */
+function useMenuTour(connected: boolean): ReactNode {
+  const [open, setOpen] = useState(false);
+  const [wanted, setWanted] = useState(() => shouldShowTour(tourState()));
+  useEffect(() => {
+    const on = () => setWanted(true);
+    window.addEventListener(TOUR_EVENT, on);
+    return () => window.removeEventListener(TOUR_EVENT, on);
+  }, []);
+  useEffect(() => {
+    if (!wanted || open || !connected) return;
+    let alive = true;
+    const id = setInterval(() => {
+      if (!alive || busy()) return;
+      void document.fonts?.ready.then(() => alive && !busy() && (setOpen(true), setWanted(false)));
+    }, 500);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [wanted, open, connected]);
+  if (!open) return null;
+  return (
+    <Suspense fallback={null}>
+      <MenuTour onClose={() => setOpen(false)} />
+    </Suspense>
   );
 }

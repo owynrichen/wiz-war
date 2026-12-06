@@ -2,6 +2,7 @@
 // (settings.ts). Only settings the game really uses get controls (graphics, audio, gameplay, accessibility, controls
 // and privacy: wiz-war-3e3.14.2-.4).
 import { openReport } from './diagnostics';
+import { replayTour } from './menuTourState';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { audioReady, play } from './audio';
 import { bindable, conflicts, KEY_ACTIONS, keymap, keyName, RESERVED_KEYS, rebind, type KeyAction } from './keymap';
@@ -127,7 +128,7 @@ const times = (v: number) => t('settings.times', { n: formatNumber(v) });
 
 const note = (key: string) => <p className="muted small">{t(key)}</p>;
 
-function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactNode {
+function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>, onClose: () => void): ReactNode {
   switch (tab) {
     case 'graphics': {
       // fading to the page (vignette-layer, also the default) needs a see-through canvas, made only at load
@@ -170,7 +171,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
         </>
       );
     case 'gameplay':
-      return <GameplayRows />;
+      return <GameplayRows onClose={onClose} />;
     case 'accessibility':
       return (
         <>
@@ -203,7 +204,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
 }
 
 /** Settings → Gameplay (wiz-war-3e3.14.4); kept apart from the guide picker's rows. */
-function GameplayRows() {
+function GameplayRows({ onClose }: { onClose: () => void }) {
   return (
     <>
       <Select k="gameplay.guide" label={t('settings.gameplay.guide')} options={GUIDES} note={note('settings.gameplay.guideNote')} />
@@ -213,6 +214,22 @@ function GameplayRows() {
       <Check k="gameplay.hints" label={t('settings.gameplay.hints')} />
       <Select k="gameplay.animSpeed" label={t('settings.gameplay.animSpeed')} options={ANIM_SPEEDS} note={note('settings.gameplay.animSpeedNote')} />
       <Check k="gameplay.timerWarnings" label={t('settings.gameplay.timerWarnings')} />
+      <div className="settings-row">
+        <Button
+          size="sm"
+          className="replay-tour"
+          aria-describedby="replay-tour-note"
+          onClick={() => {
+            onClose();
+            replayTour();
+          }}
+        >
+          {t('settings.gameplay.replayTour')}
+        </Button>
+        <p id="replay-tour-note" className="muted small">
+          {t('settings.gameplay.replayTourNote')}
+        </p>
+      </div>
     </>
   );
 }
@@ -389,7 +406,7 @@ export function SettingsMenu({ open, onClose }: { open: boolean; onClose: () => 
           label={t('settings.title')}
           selected={tab}
           onSelect={(id) => setTab(id as SettingsTab)}
-          items={SETTINGS_TABS.map((id) => ({ id, label: t(`settings.tab.${id}`), content: tabContent(id, s) }))}
+          items={SETTINGS_TABS.map((id) => ({ id, label: t(`settings.tab.${id}`), content: tabContent(id, s, onClose) }))}
         />
       </div>
     </Dialog>

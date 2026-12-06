@@ -214,6 +214,8 @@ for (const key of Object.keys(illustrations)) add({ id: illustrationSlug(key), k
 // layer (wiz-war-830.7.5.9): until ui:title has an image the client shows the name in the display face.
 export const UI = ['frame', 'frame-glass', 'frame-top', 'btn', 'tab', 'tab-glass', 'portrait-ring', 'corner', 'clasp', 'gem-pull', 'btn-cap', 'bg-menu', 'bg-game', 'scene'];
 for (const u of UI) add({ id: u, kind: 'ui', image: `assets/ui/${u}.webp`, source: 'original', status: 'in-review', approval: null });
+// the tutors' still portraits for low-tier devices (the menu tour, wiz-war-hmf): renders of the approved guide models
+for (const g of ['guide', 'guide-moon']) add({ id: `tutor-${g}`, kind: 'ui', image: `assets/ui/tutor-${g}.webp`, source: 'original', status: 'in-review', approval: null });
 // The painted title (specs/007-ui-redesign/title): one 2x WebP, 960 px wide, shown at up to 480 CSS px.
 if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
   const t = keep.get('ui:title');
@@ -266,6 +268,16 @@ if (existsSync(voiceFile)) {
           status: 'in-review',
           approval: null,
         });
+}
+
+// voice lines waiting for approval (data/audio/voice-pending.json, voice-gen stage): in review, not yet in the game
+const pendingFile = join(REPO_ROOT, 'data/audio/voice-pending.json');
+if (existsSync(pendingFile)) {
+  const pending = JSON.parse(readFileSync(pendingFile, 'utf8')) as { lines: Record<string, Record<string, Record<string, { audio: string; licence: string }>>> };
+  for (const [locale, guides] of Object.entries(pending.lines))
+    for (const [guide, lines] of Object.entries(guides))
+      for (const [key, l] of Object.entries(lines))
+        add({ id: `voice-${locale}-${guide}-${key}`, kind: 'audio', image: null, audio: l.audio, source: 'original', licence: l.licence, status: 'in-review', approval: null });
 }
 
 // content hashes: the client adds ?v=<rev> to art URLs, so an updated file is never served stale from a cache

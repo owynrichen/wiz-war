@@ -302,6 +302,7 @@ click to the AI's reply.
 | `wizwar.client.models.duration` | histogram | s | (essential models fetched: the `wizwar.models.essential` span's length, `endTimed` in `matchModels.ts`) |
 | `wizwar.client.hangs` | counter | `{event}` | `wizwar.hang.kind` (`no_reply`, `frozen`): see [problem-reports.md](problem-reports.md#where-players-find-it) |
 | `wizwar.client.view_hint` | counter | `{event}` | `wizwar.view_hint.action` (`shown`, `2d`, `3d`), `wizwar.device.class`: the one-time 2D suggestion (`viewHint.ts`, wiz-war-egf) |
+| `wizwar.client.menu_tour` | counter | `{event}` | `wizwar.menu_tour.action` (`shown`, `skip`, `done`): the first-visit main menu tour (`menuTourState.ts`, `MenuTour.tsx`, wiz-war-hmf) |
 
 The frame, FPS, web-vitals, load, model and action histograms also carry three context attributes (wiz-war-nyu,
 `metricContext` in `telemetryCore.ts`): `wizwar.device.class` (`phone`, `tablet`, `desktop`), `wizwar.browser`
@@ -476,6 +477,7 @@ and 30 of one event with the same attributes (`cappedEvents` in `telemetryCore.t
 | `wizwar.ux.camera` | `wizwar.camera.mode` (preset or `player`) | 3D camera view changed (`Camera3D.tsx`) |
 | `wizwar.ux.view` | `wizwar.view.mode` (`2d`, `3d`) | board view toggled (`viewMode.ts`) |
 | `wizwar.ux.viewHint` | `wizwar.viewHint.action` (`shown`, `2d`, `3d`) | the one-time "try 2D" dialog shown on a weak device, and the answer (`App.tsx`, `viewHint.ts`) |
+| `wizwar.ux.menuTour` | `wizwar.menuTour.action` (`shown`, `skip`, `done`), `wizwar.menuTour.step` | the first-visit main menu tour, and where it was skipped (`MenuTour.tsx`) |
 | `wizwar.ux.setting` | `wizwar.setting.key`, `wizwar.setting.value` (only flags, numbers and short words) | any setting changed (`watchSettings`, `main.tsx`) |
 
 Events are stored as `{t, name, attrs, player?, device?, country?, continent?, region?, city?, ctx?}` lines in `DATA_DIR/analytics/events-<day>.jsonl` and counted per name and

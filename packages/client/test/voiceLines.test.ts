@@ -35,7 +35,12 @@ describe('voice line lookup (wiz-war-nzy.4)', () => {
     const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => json(`data/cards/schools/${f}`).map((c: { id: string; name: string }) => [c.id, c.name])));
     const lines = tool.tutorialLines(tutorials, strings, cards) as { key: string; text: string; hash: string }[];
     const en = (table as unknown as VoiceLineTable).lines.en.guide;
-    expect(Object.keys(en).sort()).toEqual(lines.map((l) => l.key).sort());
+    // the main menu tour's lines are imported separately (voice-gen --set menu-tour) once approved
+    expect(
+      Object.keys(en)
+        .filter((k) => !k.startsWith('tutorial.menuTour.'))
+        .sort(),
+    ).toEqual(lines.map((l) => l.key).sort());
     for (const l of lines) {
       const v = voiceLine('en', l.key, l.text);
       expect(v, l.key).not.toBeNull();

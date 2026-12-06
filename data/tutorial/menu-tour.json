@@ -1,0 +1,74 @@
+{
+  "_doc": "The main menu tour (wiz-war-hmf, MenuTour.tsx): the chosen tutor points at each part of the main menu. `target` is the menu button's data-tour name; `clip` the guide clip while talking (point turns to the target). Text keys are in data/locales/en.tutorial.json; tools/voice-gen.mjs --set menu-tour voices the lines.",
+  "id": "menu-tour",
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "tutorial.menuTour.welcome.title",
+      "say": "tutorial.menuTour.welcome.say",
+      "clip": "wave"
+    },
+    {
+      "id": "play",
+      "title": "tutorial.menuTour.play.title",
+      "say": "tutorial.menuTour.play.say",
+      "clip": "point",
+      "target": "play"
+    },
+    {
+      "id": "join",
+      "title": "tutorial.menuTour.join.title",
+      "say": "tutorial.menuTour.join.say",
+      "clip": "point",
+      "target": "join"
+    },
+    {
+      "id": "tutorial",
+      "title": "tutorial.menuTour.tutorial.title",
+      "say": "tutorial.menuTour.tutorial.say",
+      "clip": "point",
+      "target": "tutorial"
+    },
+    {
+      "id": "library",
+      "title": "tutorial.menuTour.library.title",
+      "say": "tutorial.menuTour.library.say",
+      "clip": "point",
+      "target": "library"
+    },
+    {
+      "id": "rules",
+      "title": "tutorial.menuTour.rules.title",
+      "say": "tutorial.menuTour.rules.say",
+      "clip": "point",
+      "target": "rules"
+    },
+    {
+      "id": "settings",
+      "title": "tutorial.menuTour.settings.title",
+      "say": "tutorial.menuTour.settings.say",
+      "clip": "point",
+      "target": "settings"
+    },
+    {
+      "id": "report",
+      "title": "tutorial.menuTour.report.title",
+      "say": "tutorial.menuTour.report.say",
+      "clip": "point",
+      "target": "settings"
+    },
+    {
+      "id": "credits",
+      "title": "tutorial.menuTour.credits.title",
+      "say": "tutorial.menuTour.credits.say",
+      "clip": "point",
+      "target": "credits"
+    },
+    {
+      "id": "end",
+      "title": "tutorial.menuTour.end.title",
+      "say": "tutorial.menuTour.end.say",
+      "clip": "cheer"
+    }
+  ]
+}

@@ -165,5 +165,7 @@
   "viewHint.settings": "In Settings › {tab}: turn {setting} off to always use 2D.",
   "viewHint.toggleLabel": "The board view switch, as it looks in the game",
   "viewHint.use2d": "Switch to 2D",
-  "viewHint.keep3d": "Keep 3D"
+  "viewHint.keep3d": "Keep 3D",
+  "settings.gameplay.replayTour": "Replay menu tour",
+  "settings.gameplay.replayTourNote": "Your tutor shows you round the main menu again."
 }

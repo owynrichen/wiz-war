@@ -12,7 +12,12 @@
 //   node tools/voice-gen.mjs process [--voice ...]       redo post-processing and lip sync from raw; no GPU
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
 // --guide moon uses the second tutor's candidates (voice2-candidates.json) and review/audio/voice2/.
+// --set menu-tour works on the main menu tour's lines (data/tutorial/menu-tour.json, wiz-war-hmf) instead:
+//   run, then `stage` (review copies in review/audio/menu-tour/<guide>/ and the pending list
+//   data/audio/voice-pending.json, so the manifest lists them in review while the game stays silent), and after
+//   approval `import`, which merges them into the lookup and drops them from the pending list.
 //   node tools/voice-gen.mjs import [--voice ...]        chosen voice -> assets/audio/voice/<locale>/guide/, lookup
+//   node tools/voice-gen.mjs stage [--voice ...]          review copies + data/audio/voice-pending.json (--set menu-tour)
 //   node tools/voice-gen.mjs final-review                review/audio/voice/final/index.html: every line + caption
 // Every command takes --locale <code> (default en); English uses ChatterboxTTS, other languages ChatterboxMTLTTS.
 //
@@ -52,6 +57,10 @@ let GUIDE = 'guide';
 const ASSETS = join(root, 'assets/audio/voice');
 const LOOKUP = join(root, 'data/audio/voice-lines.json');
 const WF_MTL = join(root, 'tools/comfy/workflows/chatterbox-mtl-tts.api.json');
+const PENDING = join(root, 'data/audio/voice-pending.json');
+/** --set: 'tutorial' (the basic and advanced tutorials) or 'menu-tour' */
+let SET = 'tutorial';
+const SETS = { tutorial: ['basic', 'advanced'], 'menu-tour': ['menu-tour'] };
 
 function args(argv) {
   const out = { _: [] };
@@ -177,7 +186,7 @@ function localeProblem(locale) {
 
 function loadLines() {
   const strings = JSON.parse(readFileSync(join(root, `data/locales/${LOCALE}.tutorial.json`), 'utf8'));
-  const tutorials = ['basic', 'advanced'].map((id) => ({
+  const tutorials = SETS[SET].map((id) => ({
     id,
     json: JSON.parse(readFileSync(join(root, `data/tutorial/${id}.json`), 'utf8')),
   }));
@@ -477,9 +486,71 @@ function importLines(a) {
     writeFileSync(join(root, lipsync), `${JSON.stringify({ duration: ls.duration, source: ls.source, visemes: ls.visemes })}\n`);
     out[l.key] = { hash: l.hash, captionHash: captionHash(l.text), duration: ls.duration, files, lipsync };
   }
-  lookup.lines[LOCALE] = { ...(lookup.lines[LOCALE] ?? {}), [GUIDE]: out };
+  // the other set's lines for this guide stay (the tutorial and the menu tour are imported separately)
+  const mine = new Set(lines.map((l) => l.key));
+  const inSet = (key) => (SET === 'menu-tour') === key.startsWith('tutorial.menuTour.');
+  const kept = Object.fromEntries(Object.entries(lookup.lines[LOCALE]?.[GUIDE] ?? {}).filter(([k]) => !mine.has(k) && !inSet(k)));
+  lookup.lines[LOCALE] = { ...(lookup.lines[LOCALE] ?? {}), [GUIDE]: { ...kept, ...out } };
   writeFileSync(LOOKUP, `${JSON.stringify(lookup, null, 1)}\n`);
+  // imported: no longer pending
+  if (existsSync(PENDING)) {
+    const pending = JSON.parse(readFileSync(PENDING, 'utf8'));
+    for (const k of Object.keys(out)) delete pending.lines?.[LOCALE]?.[GUIDE]?.[k];
+    writeFileSync(PENDING, `${JSON.stringify(pending, null, 1)}\n`);
+  }
   console.log(`✓ ${Object.keys(out).length}/${lines.length} lines for ${LOCALE}/${GUIDE} in ${relative(root, dest)}; lookup ${relative(root, LOOKUP)}`);
+}
+
+/**
+ * Review copies of a set's lines (review/audio/menu-tour/<guide>/ on the share, with an index page) and their entries in
+ * data/audio/voice-pending.json: listed in the art manifest as in review, not played by the game until imported.
+ */
+function stage(a) {
+  const c = voiceId(a);
+  const { lines } = loadLines();
+  const dir = join(SHARE, 'review/audio', SET, GUIDE);
+  mkdirSync(dir, { recursive: true });
+  const ref = refsCfg().find((r) => r.id === c.ref);
+  const pending = existsSync(PENDING)
+    ? JSON.parse(readFileSync(PENDING, 'utf8'))
+    : {
+        _doc: 'Voice lines generated and waiting for approval (tools/voice-gen.mjs stage): the art manifest lists them in review; the game shows their captions only until `voice-gen import` moves them into voice-lines.json.',
+        lines: {},
+      };
+  const mine = (pending.lines[LOCALE] ??= {})[GUIDE] ?? {};
+  const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const rows = [];
+  for (const l of lines) {
+    const base = join(OUT, c.id, LOCALE, l.id);
+    if (!existsSync(`${base}.webm`)) {
+      console.warn(`! ${l.id} not voiced yet`);
+      continue;
+    }
+    for (const ext of ['webm', 'm4a']) writeFileSync(join(dir, `${l.id}.${ext}`), readFileSync(`${base}.${ext}`));
+    const ls = JSON.parse(readFileSync(`${base}.lipsync.json`, 'utf8'));
+    mine[l.key] = {
+      hash: l.hash,
+      captionHash: captionHash(l.text),
+      duration: ls.duration,
+      audio: `assets/audio/voice/${LOCALE}/${GUIDE}/${l.id}.webm`,
+      review: `review/audio/${SET}/${GUIDE}/${l.id}.webm`,
+      licence: `Voice generated with Chatterbox (Resemble AI, MIT) cloning ${ref.reader}'s LibriVox reading of ${ref.work}, chapter ${ref.chapter}, ${ref.start}-${ref.end} s (${ref.licence}; https://archive.org/details/${ref.item})`,
+    };
+    rows.push(
+      `<tr><td><code>${esc(l.key)}</code><br><small>${ls.duration.toFixed(1)} s</small></td><td>${esc(l.text)}</td><td><audio controls preload="none"><source src="${l.id}.webm" type="audio/webm"><source src="${l.id}.m4a" type="audio/mp4"></audio></td></tr>`,
+    );
+  }
+  pending.lines[LOCALE][GUIDE] = mine;
+  writeFileSync(PENDING, `${JSON.stringify(pending, null, 1)}\n`);
+  writeFileSync(
+    join(dir, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>${esc(SET)} voice (${esc(GUIDE)}, ${LOCALE})</title>
+<style>body{font:15px system-ui;max-width:76rem;margin:2rem auto;padding:0 1rem}td,th{padding:.35rem .5rem;text-align:start;vertical-align:top;border-top:1px solid #ddd}small{color:#666}audio{height:2rem}</style>
+<h1>${GUIDE === 'guide' ? 'Star sage' : 'Moon aunt'}: ${esc(SET)} lines (${LOCALE}, ${rows.length})</h1>
+<p>Voice <b>${esc(c.id)}</b>, ${esc(JSON.stringify(c.settings))}. Pending approval: the game shows captions only until <code>node tools/voice-gen.mjs import --set ${esc(SET)}${GUIDE === 'guide' ? '' : ' --guide moon'}</code>.</p>
+<table><tr><th>Key</th><th>Caption</th><th>Audio</th></tr>${rows.join('\n')}</table>`,
+  );
+  console.log(`✓ ${rows.length}/${lines.length} lines staged in ${dir}; pending list ${relative(root, PENDING)}`);
 }
 
 /** Final review page: every voiced line with its caption (and the spoken text when it differs). */
@@ -513,12 +584,16 @@ const a = args(process.argv.slice(2));
 const cmd = a._[0];
 if (typeof a.locale === 'string') LOCALE = a.locale;
 // --guide moon: the second tutor's candidates and review page (wiz-war-3e3.4.2.9.2)
+if (typeof a.set === 'string') {
+  if (!SETS[a.set]) throw new Error(`unknown --set ${a.set} (${Object.keys(SETS).join(', ')})`);
+  SET = a.set;
+}
 if (a.guide === 'moon') {
   CANDIDATES = join(root, 'tools/audio/voice2-candidates.json');
   REVIEW = join(SHARE, 'review/audio/voice2');
   GUIDE = 'guide-moon';
 }
-if (['design', 'run', 'process', 'import', 'final-review', 'lines'].includes(cmd)) {
+if (['design', 'run', 'process', 'import', 'final-review', 'lines', 'stage'].includes(cmd)) {
   const why = localeProblem(LOCALE);
   if (why) {
     console.log(`– skipping locale ${LOCALE}: ${why}; the tutorial shows captions only`);
@@ -534,6 +609,7 @@ try {
   else if (cmd === 'review') review();
   else if (cmd === 'import') importLines(a);
   else if (cmd === 'final-review') finalReview(a);
+  else if (cmd === 'stage') stage(a);
   else {
     console.log(
       readFileSync(fileURLToPath(import.meta.url), 'utf8')

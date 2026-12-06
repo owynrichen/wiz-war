@@ -241,6 +241,7 @@ export const UX_EVENTS: Record<string, string[]> = {
   'wizwar.ux.camera': ['wizwar.camera.mode'],
   'wizwar.ux.view': ['wizwar.view.mode'],
   'wizwar.ux.viewHint': ['wizwar.viewHint.action'],
+  'wizwar.ux.menuTour': ['wizwar.menuTour.action', 'wizwar.menuTour.step'],
   'wizwar.ux.setting': ['wizwar.setting.key', 'wizwar.setting.value'],
 };
 

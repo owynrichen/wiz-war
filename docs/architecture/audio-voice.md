@@ -1,6 +1,6 @@
 # Tutorial voice: TTS research and the `wizwar_tts` node
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-06
 
 Bead wiz-war-nzy.4. Goal: voice every guide line in `data/locales/en.tutorial.json` (the basic and advanced
 tutorials, 26 lines) with a warm, wise, slightly mischievous old wizard, on the art PC (RTX 2070, 8 GB; ComfyUI
@@ -315,3 +315,13 @@ Once `data/locales/<code>.tutorial.json` is translated:
 
 A line whose translation changes later is stale (its caption hash no longer matches), so it falls silent with
 captions until it is re-voiced.
+
+## Line sets and approval (wiz-war-hmf)
+
+`voice-gen.mjs --set menu-tour` works on the main menu tour's lines (`data/tutorial/menu-tour.json`) instead of the
+tutorials'. New lines are not imported straight away: `stage` copies them to `review/audio/menu-tour/<guide>/` on the
+share (with an index page) and lists them in `data/audio/voice-pending.json`, which `npm run art:manifest` turns into
+in-review manifest entries. The game shows captions only until they are approved and `import --set menu-tour [--guide
+moon]` merges them into `voice-lines.json` (each set's import keeps the other set's lines) and drops them from the
+pending list. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
+running one `--keys` line per call avoids it.

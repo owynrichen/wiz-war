@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -23,6 +23,9 @@ const SUITES = {
   view: {},
   // the one-time "try 2D" suggestion on a weak device, before the first match or tutorial (wiz-war-egf)
   viewHint: {},
+  // the first-visit main menu tour: steps, Skip, Esc, Replay, second visit, axe, RTL, low tier (wiz-war-hmf)
+  menuTour: { script: 'menu-tour' },
+  menuTourPhone: { script: 'menu-tour', env: { VIEWPORT: '390x844' } },
   library: {},
   look: {},
   // settings that visibly take effect: text size, high contrast, 3D off, a rebound key in game, reset guest

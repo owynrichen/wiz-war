@@ -1,6 +1,6 @@
 # Tutorial engine
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-06
 
 Guided lessons ([specs/006-rules-reference](../../specs/006-rules-reference/), US3). A tutorial is an ordinary match:
 the same engine and rules, started from a fixed scenario, with scripted opponents and a list of steps that watch the
@@ -145,6 +145,29 @@ model (`guide.glb`, `guide-moon.glb`) and a voice set (`voice-lines.json` `lines
   shows both, the Moon aunt's hello moves her mouth through her lip sync, the basic tutorial's first lessons with her
   (her model and lines), then the Star sage chosen in Settings › Gameplay (his model and lines, none of hers).
   Screenshots: `review/tutorial/guide-choice/` on the share.
+
+## The main menu tour (wiz-war-hmf)
+
+[specs/011-menu-tour](../../specs/011-menu-tour/spec.md). On a first visit the chosen tutor shows the player round the
+main menu, one button at a time (`data/tutorial/menu-tour.json`: `target` is a menu button's `data-tour` name).
+`menuTourState.ts` (first screen) decides: once per device (`wizwar.menuTour`), not over `?join`/`?replay`, and not
+for browser automation unless the URL has `?menuTour`; Settings > Gameplay "Replay menu tour" clears it and fires
+`wizwar-menu-tour`. The Lobby waits until nothing is loading or open, then lazy-loads `MenuTour.tsx`, which reuses the
+`.guide` bubble, `Highlights` (`GuideHighlights.tsx`), `GuideWizard` and `useGuideVoice`; low-tier devices
+(`viewHint.ts`) get the still `assets/ui/tutor-<guide>.webp` instead. It lives on the menu only, so it never meets the
+"Try the 2D board?" dialog, which opens on entering play.
+
+```mermaid
+flowchart LR
+  L[Lobby mounts] --> Q{shouldShowTour}
+  Q -- no --> X[nothing loaded]
+  Q -- yes --> W[wait: connected, loaded, fonts, no dialog]
+  W --> M[lazy MenuTour]
+  M --> S[mark seen]
+  S --> N[steps: ring, bubble, voice or captions]
+  N --> E[Skip / Esc / Done]
+  R[Settings: Replay menu tour] --> W
+```
 
 ## Scenario
 

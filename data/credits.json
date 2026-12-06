@@ -6,7 +6,7 @@
     "model": 63,
     "fx": 31,
     "illustration": 91,
-    "ui": 15
+    "ui": 17
   },
   "assets": [
     {
@@ -113,7 +113,17 @@
         "voice-en-guide-tutorial.basic.move.say",
         "voice-en-guide-tutorial.basic.next.say",
         "voice-en-guide-tutorial.basic.treasure.say",
-        "voice-en-guide-tutorial.basic.welcome.say"
+        "voice-en-guide-tutorial.basic.welcome.say",
+        "voice-en-guide-tutorial.menuTour.credits.say",
+        "voice-en-guide-tutorial.menuTour.end.say",
+        "voice-en-guide-tutorial.menuTour.join.say",
+        "voice-en-guide-tutorial.menuTour.library.say",
+        "voice-en-guide-tutorial.menuTour.play.say",
+        "voice-en-guide-tutorial.menuTour.report.say",
+        "voice-en-guide-tutorial.menuTour.rules.say",
+        "voice-en-guide-tutorial.menuTour.settings.say",
+        "voice-en-guide-tutorial.menuTour.tutorial.say",
+        "voice-en-guide-tutorial.menuTour.welcome.say"
       ]
     },
     {
@@ -153,7 +163,17 @@
         "voice-en-guide-moon-tutorial.basic.move.say",
         "voice-en-guide-moon-tutorial.basic.next.say",
         "voice-en-guide-moon-tutorial.basic.treasure.say",
-        "voice-en-guide-moon-tutorial.basic.welcome.say"
+        "voice-en-guide-moon-tutorial.basic.welcome.say",
+        "voice-en-guide-moon-tutorial.menuTour.credits.say",
+        "voice-en-guide-moon-tutorial.menuTour.end.say",
+        "voice-en-guide-moon-tutorial.menuTour.join.say",
+        "voice-en-guide-moon-tutorial.menuTour.library.say",
+        "voice-en-guide-moon-tutorial.menuTour.play.say",
+        "voice-en-guide-moon-tutorial.menuTour.report.say",
+        "voice-en-guide-moon-tutorial.menuTour.rules.say",
+        "voice-en-guide-moon-tutorial.menuTour.settings.say",
+        "voice-en-guide-moon-tutorial.menuTour.tutorial.say",
+        "voice-en-guide-moon-tutorial.menuTour.welcome.say"
       ]
     }
   ],

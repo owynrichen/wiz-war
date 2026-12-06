@@ -1,0 +1,48 @@
+/* The main menu tour (MenuTour.tsx): the tutorial's guide and bubble (tutorial.css), set on the menu's painted scene,
+   clear of the menu panel at the start side. Logical properties, so it mirrors right to left. */
+
+.menu-tour.guide {
+  inset-inline-start: auto;
+  inset-inline-end: var(--ui-space-4);
+  inset-block-end: var(--ui-space-4);
+  z-index: 60;
+  max-inline-size: min(560px, calc(100vw - 2 * var(--ui-space-3)));
+}
+.menu-tour .guide-say {
+  max-block-size: 40dvh;
+}
+.menu-tour-still {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* phones and portrait tablets: full width along the bottom, or the top when the lit button is low */
+@media (max-width: 800px), (max-height: 500px), (orientation: portrait) and (max-width: 1100px) {
+  .menu-tour.guide {
+    inset-inline: var(--ui-space-2);
+    inset-block-end: var(--ui-space-2);
+    max-inline-size: none;
+  }
+  .menu-tour .guide-portrait {
+    inline-size: 72px;
+    block-size: 92px;
+  }
+  .menu-tour .guide-say {
+    max-block-size: 22dvh;
+  }
+  .menu-tour.guide[data-place='top'] {
+    inset-block-start: var(--ui-space-2);
+    inset-block-end: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-highlights .guide-ring {
+    animation: none;
+  }
+}
+.menu-tour[data-reduced-motion] ~ .guide-highlights .guide-ring,
+.guide-highlights:has(~ .menu-tour[data-reduced-motion]) .guide-ring {
+  animation: none;
+}

@@ -19,7 +19,7 @@ import {
   type TutorialStep,
   type WizardLook,
 } from '@wizwar/engine';
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Game } from './Game';
 import { guideClip, pointClip, type GuideClip } from './guide';
@@ -30,6 +30,7 @@ import { navigate } from './rulesData';
 import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
 import { useGuideVoice } from './guideVoice';
+import { Highlights, type Ring as HighlightRing } from './GuideHighlights';
 import { clearTutorialFocus, projectPoints, setTutorialFocus, tablePointsOf, type TutorialCameraFocus } from './cameraBus';
 import { focusAnnouncement, focusHighlights, focusSquares, highlightSquares, subStep, readUi, type FocusScene, type SubStep } from './tutorialFocus';
 import enTutorial from '../../../data/locales/en.tutorial.json';
@@ -184,7 +185,7 @@ function richText(text: string, cards: string[]): ReactNode[] {
 }
 
 /** A box on screen, with what it lights up (for tests: `data-kind` on its ring). */
-type Ring = Box & { kind: string };
+type Ring = HighlightRing;
 
 const SQUARE_3D = (p: { x: number; y: number }, tall = 0): [number, number, number][] => [
   [p.x, 0, p.y],
@@ -382,48 +383,6 @@ function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, versio
  * The soft glow rings round the highlights, over a dimmed backdrop with holes, and a pointer from the guide to the
  * first one; none of it takes clicks.
  */
-function Highlights({ boxes, sub, from }: { boxes: Ring[]; sub: SubStep | null; from: { x: number; y: number } | null }) {
-  const maskId = `guide-mask-${useId().replace(/[^a-z0-9]/gi, '')}`;
-  if (!boxes.length) return null;
-  const pad = 6;
-  const first = boxes[0];
-  const to = { x: first.x + first.w / 2, y: first.y + first.h / 2 };
-  let pointer: string | null = null;
-  if (from) {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const d = Math.hypot(dx, dy);
-    // stop short of the ring: the arrow points at it, it doesn't cover it
-    const stop = Math.min(d - 24, d - Math.max(first.w, first.h) / 2 - pad - 10);
-    if (stop > 60) {
-      const ux = dx / d;
-      const uy = dy / d;
-      const ex = from.x + ux * stop;
-      const ey = from.y + uy * stop;
-      const sx = from.x + ux * 40;
-      const sy = from.y + uy * 40;
-      pointer = `M${sx},${sy} L${ex},${ey} M${ex - ux * 14 - uy * 8},${ey - uy * 14 + ux * 8} L${ex},${ey} L${ex - ux * 14 + uy * 8},${ey - uy * 14 - ux * 8}`;
-    }
-  }
-  return (
-    <svg className="guide-highlights" aria-hidden="true" width="100%" height="100%" data-sub={sub?.id ?? ''}>
-      <defs>
-        <mask id={maskId}>
-          <rect width="100%" height="100%" fill="white" />
-          {boxes.map((b, i) => (
-            <rect key={i} x={b.x - pad} y={b.y - pad} width={b.w + pad * 2} height={b.h + pad * 2} rx={12} fill="black" />
-          ))}
-        </mask>
-      </defs>
-      <rect className="guide-dim" width="100%" height="100%" mask={`url(#${maskId})`} />
-      {boxes.map((b, i) => (
-        <rect key={i} className="guide-ring" data-kind={b.kind} x={b.x - pad} y={b.y - pad} width={b.w + pad * 2} height={b.h + pad * 2} rx={12} />
-      ))}
-      {pointer && <path className="guide-pointer" d={pointer} />}
-    </svg>
-  );
-}
-
 /**
  * Where the game's reserved .tutorial-slot is (its corner follows the stage layout and the reading direction). The
  * guide is drawn there but outside the game's layers, so it stays above the respond prompt and the end screen.
