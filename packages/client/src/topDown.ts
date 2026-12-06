@@ -30,6 +30,8 @@ export interface TopDownRequest extends PieceLook {
 const loader = new GLTFLoader().setMeshoptDecoder(meshoptDecoder as unknown as typeof MeshoptDecoder);
 const scenes = new Map<string, Promise<GLTF>>();
 let renderer: THREE.WebGLRenderer | null = null;
+/** the materials made for the last render, freed after the next one */
+const made: THREE.Material[] = [];
 
 function load(url: string): Promise<GLTF> {
   let p = scenes.get(url);
@@ -40,6 +42,8 @@ function load(url: string): Promise<GLTF> {
   return p;
 }
 
+/** Every render uses the bottom-left `size` square of one drawing buffer, which only ever grows: resizing it
+ * reallocates it (seconds each under software GL), and the board asks for several sizes. */
 function getRenderer(size: number): THREE.WebGLRenderer {
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
@@ -47,7 +51,9 @@ function getRenderer(size: number): THREE.WebGLRenderer {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
   }
-  renderer.setSize(size, size, false);
+  const side = Math.max(size, renderer.domElement.width);
+  if (renderer.domElement.width !== side || renderer.domElement.height !== side) renderer.setSize(side, side, false);
+  renderer.setViewport(0, 0, size, size);
   return renderer;
 }
 
@@ -98,11 +104,19 @@ async function render(req: TopDownRequest): Promise<Blob> {
   camera.lookAt(aim);
   const r = getRenderer(size);
   r.render(scene, camera);
-  const blob = await new Promise<Blob | null>((ok) => r.domElement.toBlob(ok, 'image/png'));
-  // free the materials preparePiece made for this copy (marked with userData.base); the rest are shared
+  // the viewport is the buffer's bottom-left corner
+  const out = document.createElement('canvas');
+  out.width = out.height = size;
+  out.getContext('2d')!.drawImage(r.domElement, 0, r.domElement.height - size, size, size, 0, 0, size, size);
+  const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/png'));
+  // free the materials preparePiece made for the copy before this one (marked with userData.base; the rest are
+  // shared). Not this copy's yet: a material's shader program is deleted with its last user, and the next piece
+  // mostly needs the same programs (compiling them again takes seconds under software GL)
+  for (const m of made) m.dispose();
+  made.length = 0;
   object.traverse((n) => {
     const mats = (n as THREE.Mesh).material;
-    for (const m of Array.isArray(mats) ? mats : mats ? [mats] : []) if (m.userData.base) m.dispose();
+    for (const m of Array.isArray(mats) ? mats : mats ? [mats] : []) if (m.userData.base) made.push(m);
   });
   if (!blob) throw new Error('top-down render failed');
   return blob;

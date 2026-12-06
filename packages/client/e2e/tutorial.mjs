@@ -24,8 +24,10 @@ const STEP_MS = Number(process.env.STEP_MS ?? 45000 * SLOW);
 if (shots) mkdirSync(shots, { recursive: true });
 
 // BROWSER=webkit: Safari's engine (iPhone); SAFE=top,bottom: notch and home-indicator insets in px, which Playwright
-// can't emulate, applied to the stage's --safe-* (as env(safe-area-inset-*) gives them under viewport-fit=cover)
-const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
+// can't emulate, applied to the stage's --safe-* (as env(safe-area-inset-*) gives them under viewport-fit=cover).
+// Chromium: a Mac has a GPU to hand (Metal); elsewhere (CI) software GL. E2E_GL=--use-angle=swiftshader runs a Mac like CI
+const gl = process.env.E2E_GL ?? (process.platform === 'darwin' ? '--use-angle=metal' : '--use-gl=swiftshader');
+const browser = await (process.env.BROWSER === 'webkit' ? webkit.launch() : chromium.launch({ args: [gl, '--enable-webgl', '--ignore-gpu-blocklist'] }));
 const [safeTop, safeBottom] = (process.env.SAFE ?? '0,0').split(',').map(Number);
 const errors = [];
 const timings = [];
@@ -130,7 +132,7 @@ async function cast(page, def, target, { energy } = {}) {
   const aim = page.locator('.card-target');
   if (target) {
     if (
-      await aim.waitFor({ timeout: 3000 }).then(
+      await aim.waitFor({ timeout: 3000 * SLOW }).then(
         () => true,
         () => false,
       )

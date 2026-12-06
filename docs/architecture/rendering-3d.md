@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -448,6 +448,12 @@ flowchart LR
 The 2D view draws each modelled piece as an image of its model seen from straight above. Doors and portals are seen
 at `UPRIGHT_TILT`. The images are rendered in the browser, so the 2D and 3D views always match. three.js loads only
 when an image is missing from the cache.
+
+A fresh browser can queue a couple of hundred renders, which under software GL take a minute or more. The queue
+keeps the page responsive (wiz-war-6jd): besides waiting for idle time between renders (above), it renders
+every size into the bottom-left corner of one drawing buffer that only grows (resizing it reallocates it, seconds each
+under software GL), and frees each piece's materials only after the next piece has rendered, so shared shader
+programs are not deleted and compiled again.
 
 ## Measurements and budgets (wiz-war-8ew.47)
 
