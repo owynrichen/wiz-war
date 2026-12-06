@@ -197,7 +197,7 @@ describe('POST /api/reports', () => {
       const saved = reports.get(id)!;
       expect(saved.step).toBe(m.actions.length);
       expect(saved.replay!.seats.map((s) => s.name)).toEqual(['Wizard 1', 'Wizard 2']);
-      expect(JSON.stringify(saved)).not.toMatch(/Alice|Bob|g-[0-9a-f]{8}/);
+      expect(JSON.stringify(saved).replaceAll(saved.id, '<id>')).not.toMatch(/Alice|Bob|g-[0-9a-f]{8}/); // a base36 id can end in g-
       // reproduce: the stored replay rebuilds exactly the server's state at the moment of the report
       const rebuilt = replayMatch(saved.replay!, saved.step!).state;
       expect(rebuilt).toEqual(replayMatch(anonymiseReplay(mgr.reportReplayFor(m.id, a.id)!), m.actions.length).state);
