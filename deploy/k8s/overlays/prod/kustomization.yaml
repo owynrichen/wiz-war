@@ -25,3 +25,12 @@ patches:
   target:
     kind: Ingress
     name: wizwar
+# The nightly NAS backup stays suspended until the NAS share and its rclone credentials are set in secret.enc.yaml
+# (wizwar-nas still holds placeholders); remove this patch then (deploy-selfhosted.md, cutover checklist).
+- patch: |-
+    - op: add
+      path: /spec/suspend
+      value: true
+  target:
+    kind: CronJob
+    name: wizwar-backup
