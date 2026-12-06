@@ -139,11 +139,3 @@ spec:
           annotations:
             summary: Longhorn volume {{ $labels.volume }} ({{ $labels.pvc_namespace }}/{{ $labels.pvc }}) is faulted.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#longhornvolumedegraded
-    - name: wizwar.test
-      rules:
-        - alert: WizwarNtfyTest
-          expr: vector(1)
-          labels: { severity: warning, service: wizwar, namespace: observability, test: 'true' }
-          annotations:
-            summary: Temporary test alert for ntfy delivery (wiz-war-s4v.21.6); removed after the check.
-            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md
