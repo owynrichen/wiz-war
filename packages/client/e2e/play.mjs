@@ -274,6 +274,16 @@ while (Date.now() - start < limitMs) {
   }
   const draw = page.locator('.discard-draw button.primary');
   if (await visible(draw)) {
+    // the Draw choices are the top element at their centres, never under the hand (on phones: wiz-war-89z)
+    await page.waitForTimeout(400);
+    const under = await page.evaluate(() =>
+      [...document.querySelectorAll('.discard-draw button')].flatMap((b) => {
+        const r = b.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !top || b.contains(top) || top.closest('.overlay, dialog') ? [] : [`${b.textContent} under ${top.className}`];
+      }),
+    );
+    if (under.length) errors.push(`Draw choices at ${vw}x${vh}: ${under.join('; ')}`);
     await draw
       .first()
       .click({ timeout: 5000 })

@@ -237,6 +237,12 @@ export function Game({
   // card motion (ui/motion.ts useFlip): drawn cards fan in from the deck, played ones fly to their play area or up
   // onto the board, discarded ones to the discard pile; the rest glide to their new places in the fan
   const handRef = useRef<HTMLDivElement>(null);
+  // the action bar's height, kept free under the hand on phones (it wraps to more rows in long languages, wiz-war-89z)
+  const barObs = useRef<ResizeObserver>(undefined);
+  const actionBar = useCallback((el: HTMLDivElement | null) => {
+    barObs.current?.disconnect();
+    if (el) (barObs.current = new ResizeObserver(() => el.parentElement?.style.setProperty('--action-bar-h', el.offsetHeight + 'px'))).observe(el);
+  }, []);
   const lastSelected = useRef<string | null>(null);
   if (selected) lastSelected.current = selected;
   useFlip(handRef, [mine?.hand?.join(','), mine?.items.join(',')], {
@@ -541,28 +547,6 @@ export function Game({
           )}
         </FloatingPanelGroup>
 
-        {myTurn && view.turn.phase === 'moveCast' && (
-          <div className="action-bar" role="group" aria-label={t('game.actions')}>
-            {actions
-              .filter((a) => a.kind === 'endPhase')
-              .map((a, i) => (
-                <Button key={i} className="primary end-turn" data-tutorial="endMoveCast" onClick={() => run(a.action)}>
-                  {t('game.endMoveCast')}
-                </Button>
-              ))}
-          </div>
-        )}
-        {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
-          <div className="action-bar discard-draw" role="group" aria-label={t('game.actions')}>
-            {actions
-              .filter((a) => a.kind === 'draw')
-              .map((a, i) => (
-                <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} data-tutorial="draw" onClick={() => run(a.action)}>
-                  {engineText(a)}
-                </Button>
-              ))}
-          </div>
-        )}
         {/* Settings → Gameplay confirmations (wiz-war-3e3.2): ending Move and Cast with moves or plays left, casting */}
         <Dialog
           open={!!ix.confirming}
@@ -710,6 +694,29 @@ export function Game({
           </div>
         )}
       </footer>
+      {/* after the hand, outside the HUD's stacking context: the hand never covers them (wiz-war-89z) */}
+      {myTurn && view.turn.phase === 'moveCast' && (
+        <div ref={actionBar} className="action-bar" role="group" aria-label={t('game.actions')}>
+          {actions
+            .filter((a) => a.kind === 'endPhase')
+            .map((a, i) => (
+              <Button key={i} className="primary end-turn" data-tutorial="endMoveCast" onClick={() => run(a.action)}>
+                {t('game.endMoveCast')}
+              </Button>
+            ))}
+        </div>
+      )}
+      {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
+        <div ref={actionBar} className="action-bar discard-draw" role="group" aria-label={t('game.actions')}>
+          {actions
+            .filter((a) => a.kind === 'draw')
+            .map((a, i) => (
+              <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} data-tutorial="draw" onClick={() => run(a.action)}>
+                {engineText(a)}
+              </Button>
+            ))}
+        </div>
+      )}
 
       {myDecision && !squareChoice && !dirChoice && <Prompt view={view} actions={actions} api={api} deadline={st.timer?.playerId === me ? st.timer.deadline : null} version={st.version} />}
 

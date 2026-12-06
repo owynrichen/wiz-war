@@ -11,6 +11,7 @@ export const SHARDS = {
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'look', 'settings'] },
   '2d-a11y': { lane: 'pr', suites: ['a11y', 'library'] },
   '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'telemetry', 'report'] },
+  '2d-phone': { lane: 'pr', suites: ['tutorialPhone', 'playPhone', 'playPhoneShort'] },
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock'] },
   // the main lane: every push to main

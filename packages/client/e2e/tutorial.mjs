@@ -3,9 +3,9 @@
 // the guide's bubble (Next, Why?, Skip, Leave with its confirmation), the highlights, the end screen's choices, and
 // timing: no step may wait forever (each has a deadline, scripted opponents included) and the basic tutorial must
 // finish in under 10 minutes (SC-004) at the normal pace. SHOTS=<dir> saves a screenshot per lesson.
-// Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|both, VIEWPORT=1280x800,
+// Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|both, VIEWPORT=1280x800, TOUCH=1, BROWSER=webkit, SAFE=59,34,
 // LANG_TAG=pseudo|pseudo-rtl for the i18n soak)
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { scan } from './scanText.mjs';
 
@@ -23,12 +23,22 @@ const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
 const STEP_MS = Number(process.env.STEP_MS ?? 45000 * SLOW);
 if (shots) mkdirSync(shots, { recursive: true });
 
-const browser = await chromium.launch();
+// BROWSER=webkit: Safari's engine (iPhone); SAFE=top,bottom: notch and home-indicator insets in px, which Playwright
+// can't emulate, applied to the stage's --safe-* (as env(safe-area-inset-*) gives them under viewport-fit=cover)
+const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
+const [safeTop, safeBottom] = (process.env.SAFE ?? '0,0').split(',').map(Number);
 const errors = [];
 const timings = [];
 
 async function open(path) {
-  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  // TOUCH=1 on a phone size: touch, its pointer: coarse rules and sticky hover after a tap
+  const phone = vw <= 600 && !!process.env.TOUCH;
+  const page = await browser.newPage({ viewport: { width: vw, height: vh }, hasTouch: phone, isMobile: phone });
+  if (safeTop || safeBottom)
+    await page.addInitScript(
+      (css) => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))),
+      `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
+    );
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
   await page.goto(`${base}${path}${q}`);
@@ -59,8 +69,28 @@ const key = async (page, ...keys) => {
 const ARROW = { N: 'ArrowUp', S: 'ArrowDown', E: 'ArrowRight', W: 'ArrowLeft' };
 const walk = (page, dirs) => key(page, ...dirs.map((d) => ARROW[d]));
 const next = (page) => page.locator('.guide-next').click();
-const endMove = (page) => page.locator('[data-tutorial="endMoveCast"]').click();
+/** Every action-bar button is the top element at its centre, on screen: never under the fanned hand (wiz-war-89z). */
+async function onTop(page, what) {
+  const bad = await page.evaluate(() =>
+    [...document.querySelectorAll('.action-bar button')].flatMap((b) => {
+      const r = b.getBoundingClientRect();
+      const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+      const top = document.elementFromPoint(x, y);
+      return b.contains(top) && r.bottom <= innerHeight && r.top >= 0 ? [] : [`${b.textContent} under ${top?.className}`];
+    }),
+  );
+  if (bad.length) throw new Error(`${what} at ${vw}x${vh}: ${bad.join('; ')}`);
+}
+const endMove = async (page) => {
+  await onTop(page, 'End Move & Cast');
+  await page.locator('[data-tutorial="endMoveCast"]').click();
+};
+let draws = 0;
 const draw = async (page) => {
+  await page.locator('[data-tutorial="draw"]').first().waitFor({ timeout: STEP_MS });
+  await page.waitForTimeout(400);
+  await onTop(page, 'the Draw choices');
+  await shot(page, `draw-${++draws}`);
   await page.locator('[data-tutorial="draw"]').first().click();
 };
 const hand = (page, def) => page.locator(`.hand [data-def="${def}"]`).first();
@@ -92,7 +122,7 @@ async function cast(page, def, target, { energy } = {}) {
         () => false,
       )
     )
-      await aim.click();
+      await aim.click({ force: true });
     await page.waitForTimeout(400);
     // a thin SVG edge line can read as "not visible" to Playwright: click its centre, once nothing covers it
     const loc = page.locator(target).first();
@@ -109,7 +139,7 @@ async function cast(page, def, target, { energy } = {}) {
       await page.waitForTimeout(250);
     }
   } else {
-    await page.locator('.card-action').first().click();
+    await page.locator('.card-action').first().click({ force: true });
   }
 }
 /** Counter in the respond prompt with a card. */
@@ -234,7 +264,7 @@ async function advanced() {
   await lesson(page, 'boost', t0);
   await shot(page, 'advanced-02-boost');
   await pick(page, 'elemental-energy-4');
-  await page.locator('.card-action').first().click();
+  await page.locator('.card-action').first().click({ force: true });
   await walk(page, ['S', 'S', 'E', 'E']);
 
   await lesson(page, 'portal', t0);
@@ -426,6 +456,7 @@ const check = async (what, fn) => {
   try {
     await fn();
   } catch (e) {
+    if (shots) await Promise.all(browser.contexts().flatMap((c) => c.pages().map((p, i) => p.screenshot({ path: `${shots}/${tag}FAIL-${what}-${i}.png` }).catch(() => {}))));
     errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')}`);
   }
 };

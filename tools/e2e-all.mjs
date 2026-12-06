@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, a11y, view, camera, clicks, library, tutorial, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, a11y, view, camera, clicks, library, tutorial, tutorialPhone, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -32,7 +32,11 @@ const SUITES = {
   // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)
   tutorial: {},
   // the same on a phone: the action buttons never under the fanned hand (wiz-war-9mk)
+  // (and wiz-war-89z: each action button is the top element at its centre, also with the browser's toolbars, in a game)
   tutorialPhone: { script: 'tutorial', env: { VIEWPORT: '390x844' } },
+  playPhone: { script: 'play', env: { VIEWPORT: '393x852', TURNS: '3' } },
+  // a phone with the browser's toolbars showing: a shorter visible height
+  playPhoneShort: { script: 'play', env: { VIEWPORT: '360x640', TURNS: '3' } },
   tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
   tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
   // every lesson of both tutorials played off script (acting before reading, other orders, early ends and passes,

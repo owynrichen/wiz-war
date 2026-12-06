@@ -161,9 +161,15 @@ puts the sections above a narrow list in one column and gives the preview the re
 own so it stays in view. Both e2e scripts check that a selected entry's preview (or a rules section's text) is in the
 first viewport at 768×1024, 820×1180, 1024×768 and 1180×820.
 
-The game's action bar (End Move & Cast, the Draw choices) sits above the fanned hand (z-index 8 over the hand's 7); on
-phone portrait its buttons run in one row in the strip kept free under the hand (`wiz-war-9mk`). The `tutorialPhone`
-suite of `tools/e2e-all.mjs` plays both tutorials at 390×844, tapping hand cards where they show in the fan. A hand
+The game's action bar (End Move & Cast, the Draw choices) comes after the hand in the DOM, outside the HUD's
+stacking context (z-index 6), so its z-index 8 really is over the hand's 7 (`wiz-war-89z`: inside the HUD it was not,
+and Safari's wider text wrapped the Draw choices into rows under the fan). On phone portrait its small buttons share
+one row, their labels wrapping, in a strip under the hand as tall as the bar: `Game.tsx` measures it into
+`--action-bar-h`, which lifts the hand and the board. `tutorial.mjs` and `play.mjs` check that each button is the top
+element at its centre (`document.elementFromPoint`); the `2d-phone` CI shard runs `tutorialPhone` (390×844),
+`playPhone` (393×852) and `playPhoneShort` (360×640, the browser's toolbars showing). Locally `tutorial.mjs` also takes
+`TOUCH=1` (touch emulation), `BROWSER=webkit` (Safari's engine) and `SAFE=top,bottom` (notch and home-indicator
+insets; the page does not use `viewport-fit=cover`, so Safari keeps the stage out of them and `env()` reads 0). A hand
 card's zoom (`HoverZoom`) is hidden and cleared while a modal prompt or confirmation is open (`wiz-war-a5q`;
 `counterPrompt` focuses a hand card under the prompt and checks no zoom is drawn).
 

@@ -387,7 +387,7 @@
   .game.stage {
     --stage-side: var(--ui-space-3);
     --card-w: clamp(64px, 30vw, 120px);
-    --stage-board-bottom: calc(var(--card-h) * 0.62 + var(--ui-btn-h) + var(--safe-bottom));
+    --stage-board-bottom: calc(var(--card-h) * 0.62 + var(--action-bar-h, var(--ui-btn-h)) + var(--safe-bottom));
     /* under the prompt, so the camera tab clears the hand */
     --stage-portraits-top: calc(var(--safe-top) + 128px);
     --stage-wizards-top: calc(var(--stage-portraits-top) + var(--n-wizards, 4) * var(--stage-portrait-step) + var(--ui-space-7));
@@ -400,7 +400,7 @@
   }
   .stage .hand-row {
     inset-inline: var(--ui-space-2);
-    inset-block-end: calc(var(--safe-bottom) + var(--ui-btn-h) + var(--ui-space-2));
+    inset-block-end: calc(var(--safe-bottom) + var(--action-bar-h, var(--ui-btn-h)) + var(--ui-space-2));
   }
   /* the board sits on the hand, the prompt above it */
   .stage .board-wrap {
@@ -417,14 +417,21 @@
     inset-inline: 0;
     max-inline-size: none;
     inset-block-end: calc(var(--safe-bottom) + var(--ui-space-1));
-    /* one row in the strip kept free under the hand, and above the hand if it ever wraps (wiz-war-9mk) */
+    /* under the hand, in a strip as tall as its rows (--action-bar-h, wiz-war-89z); after the hand in the DOM and
+       outside the HUD, so the fan never covers it (wiz-war-9mk) */
     flex-direction: row;
-    flex-wrap: wrap-reverse;
+    flex-wrap: nowrap;
     justify-content: center;
     align-items: center;
     gap: var(--ui-space-2);
     padding-inline: var(--ui-space-2);
     z-index: 8;
+  }
+  /* one row: small buttons that share the width, their labels wrapping (Safari's wider text wrapped them to 3 rows) */
+  .stage .action-bar .ui-btn {
+    --ui-btn-h: 44px;
+    flex: 0 1 auto;
+    min-inline-size: 0;
   }
 }
 /* phone landscape: short; smaller cards that overlap the board more */
