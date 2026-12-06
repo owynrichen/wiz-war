@@ -1,22 +1,25 @@
 // The "Report a problem" form (wiz-war-3e3.16): what happened, a category, optional contact, a preview of exactly
-// what will be sent (with the screenshot, which can be removed) and consent. Its own chunk and its own React root,
+// what will be sent (with the screenshot of the page, which can be removed, and up to two pictures the player attaches)
+// and consent. Its own chunk and its own React root,
 // so any screen (and the crash screen) can open it without carrying it.
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { t } from '../i18n';
 import { Dialog } from '../ui';
-import { CATEGORIES, collect, screenshot, send, type Category } from './capture';
+import { CATEGORIES, HIDE_ATTR, collect, screenshot, send, type Category } from './capture';
+import { MAX_ATTACHMENTS, prepareAttachment } from './images';
 import './report.css';
 
 let root: Root | null = null;
 let host: HTMLElement | null = null;
 
 export function openReportDialog(crash = false) {
-  // capture before the dialog covers the board
+  // started before the dialog opens: the canvases are copied now, and the form's own root is left out of the picture
   const shot = screenshot();
   const ctx = collect();
   if (!host) {
     host = document.createElement('div');
+    host.setAttribute(HIDE_ATTR, '');
     document.body.appendChild(host);
     root = createRoot(host);
   }
@@ -24,19 +27,39 @@ export function openReportDialog(crash = false) {
   root!.render(<ReportDialog key={Date.now()} crash={crash} shot={shot} ctx={ctx} onClose={close} />);
 }
 
-function ReportDialog({ crash, shot, ctx, onClose }: { crash: boolean; shot?: string; ctx: ReturnType<typeof collect>; onClose: () => void }) {
+function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean; shot: Promise<string | undefined>; ctx: ReturnType<typeof collect>; onClose: () => void }) {
+  const [shot, setShot] = useState<string | undefined | null>(null);
+  useEffect(() => {
+    let live = true;
+    void shooting.then((s) => live && (setShot(s), setWithShot(!!s)));
+    return () => {
+      live = false;
+    };
+  }, [shooting]);
+  const [attached, setAttached] = useState<string[]>([]);
+  const [attachFailed, setAttachFailed] = useState(false);
+  const attach = async (files: FileList | null) => {
+    setAttachFailed(false);
+    const picked = [...(files ?? [])].slice(0, MAX_ATTACHMENTS - attached.length);
+    const ready = await Promise.all(picked.map(prepareAttachment));
+    if (ready.some((r) => !r)) setAttachFailed(true);
+    setAttached((a) => [...a, ...ready.filter((r): r is string => !!r)].slice(0, MAX_ATTACHMENTS));
+  };
   const [category, setCategory] = useState<Category>(crash ? 'other' : 'gameplay');
   const [description, setDescription] = useState('');
   const [contact, setContact] = useState('');
-  const [withShot, setWithShot] = useState(!!shot);
+  const [withShot, setWithShot] = useState(false);
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'failed' | 'limited'>('edit');
   const [id, setId] = useState<string | null>(null);
-  const ids = { what: useId(), cat: useId(), contact: useId() };
+  const ids = { what: useId(), cat: useId(), contact: useId(), attach: useId(), attachNote: useId() };
   const preview = useMemo(() => JSON.stringify({ category, description, ...(contact ? { contact } : {}), ...ctx }, null, 2), [category, description, contact, ctx]);
   const submit = async () => {
     setState('sending');
-    const r = await send({ category, description, ...(contact.trim() ? { contact: contact.trim() } : {}), ...(withShot && shot ? { screenshot: shot } : {}) }, ctx);
+    const r = await send(
+      { category, description, ...(contact.trim() ? { contact: contact.trim() } : {}), ...(withShot && shot ? { screenshot: shot } : {}), ...(attached.length ? { attachments: attached } : {}) },
+      ctx,
+    );
     setId(r.id ?? null);
     setState(r.ok ? 'sent' : r.status === 429 ? 'limited' : 'failed');
   };
@@ -85,14 +108,50 @@ function ReportDialog({ crash, shot, ctx, onClose }: { crash: boolean; shot?: st
             <label htmlFor={ids.contact}>{t('report.contact')}</label>
             <input id={ids.contact} className="report-contact" maxLength={200} value={contact} onChange={(e) => setContact(e.target.value)} />
             <p className="small muted">{t('report.contactNote')}</p>
+            {shot === null && (
+              <p className="small muted" role="status">
+                {t('report.capturing')}
+              </p>
+            )}
             {shot && (
               <div className="report-shot">
                 {withShot && <img src={shot} alt={t('report.screenshotAlt')} />}
                 <label>
                   <input type="checkbox" checked={withShot} onChange={(e) => setWithShot(e.target.checked)} /> {t('report.includeScreenshot')}
                 </label>
+                <p className="small muted">{t('report.screenshotNote')}</p>
               </div>
             )}
+            <div className="report-attach">
+              <label htmlFor={ids.attach}>{t('report.attach')}</label>
+              <input
+                id={ids.attach}
+                className="report-attach-input"
+                type="file"
+                accept="image/*"
+                multiple
+                aria-describedby={ids.attachNote}
+                disabled={attached.length >= MAX_ATTACHMENTS}
+                onChange={(e) => {
+                  void attach(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+              <p id={ids.attachNote} className="small muted">
+                {t('report.attachNote', { n: MAX_ATTACHMENTS })}
+              </p>
+              {attachFailed && (
+                <p role="alert" className="error-text">
+                  {t('report.attachFailed')}
+                </p>
+              )}
+              {attached.map((a, i) => (
+                <div key={a.slice(-32)} className="report-shot report-attached">
+                  <img src={a} alt={t('report.attachmentAlt', { n: i + 1 })} />
+                  <button onClick={() => setAttached((x) => x.filter((_, j) => j !== i))}>{t('report.removeAttachment', { n: i + 1 })}</button>
+                </div>
+              ))}
+            </div>
             <details className="report-preview">
               <summary>{t('report.preview')}</summary>
               <p className="small muted">{t('report.previewNote')}</p>

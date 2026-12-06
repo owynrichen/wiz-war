@@ -4,6 +4,9 @@
   flex-direction: column;
   gap: var(--space-2, 0.5rem);
   max-inline-size: min(40rem, 90vw);
+  /* the form scrolls inside the dialog on short screens (with the screenshot and attachments it is tall) */
+  max-block-size: 65dvh;
+  overflow-y: auto;
 }
 .report-form textarea,
 .report-form input:not([type='checkbox']),
@@ -16,6 +19,14 @@
   max-block-size: 30vh;
   object-fit: contain;
   border: 1px solid currentColor;
+}
+.report-attached {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+}
+.report-attached img {
+  max-block-size: 6rem;
 }
 .report-preview pre,
 .reports-admin pre {

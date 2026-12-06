@@ -134,6 +134,7 @@ function routeOf(path: string) {
   if (path.startsWith('/api/telemetry/')) return '/api/telemetry/v1/:signal';
   if (path === '/api/reports') return path;
   if (/^\/api\/reports\/[^/]+\/screenshot$/.test(path)) return '/api/reports/:id/screenshot';
+  if (/^\/api\/reports\/[^/]+\/attachment\/\d+$/.test(path)) return '/api/reports/:id/attachment/:n';
   if (path.startsWith('/api/reports/')) return '/api/reports/:id';
   if (path.startsWith('/assets/')) return '/assets/*';
   return '/*';
@@ -440,6 +441,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         'wizwar.report.id': saved.id,
         'wizwar.report.category': saved.category,
         'wizwar.report.screenshot': saved.hasScreenshot,
+        'wizwar.report.attachments': saved.attachments?.length ?? 0,
         ...(saved.matchId ? { [ATTR.matchId]: saved.matchId } : {}),
         ...(sc ? { 'wizwar.report.server_trace_id': sc.traceId } : {}),
       });
@@ -463,6 +465,12 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       const img = store.screenshot(shot[1]);
       if (!img) return json(res, 404, { error: 'not found' });
       return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(img);
+    }
+    const att = path.match(/^\/api\/reports\/([\w-]{1,40})\/attachment\/(\d)$/);
+    if (att) {
+      const a = store.attachment(att[1], Number(att[2]));
+      if (!a) return json(res, 404, { error: 'not found' });
+      return res.writeHead(200, { 'Content-Type': a.type, 'X-Content-Type-Options': 'nosniff' }).end(a.data);
     }
     const one = path.match(/^\/api\/reports\/([\w-]{1,40})$/);
     const r = one ? store.get(one[1]) : null;

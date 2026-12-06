@@ -1,7 +1,7 @@
 // Problem reports from the command line (wiz-war-3e3.16, docs/architecture/problem-reports.md).
 //   npm run reports                  list the newest reports
 //   npm run reports -- show <id>     print one report (logs, errors, traces, server logs)
-//   npm run reports -- bead <id>     download it (and the screenshot) to var/reports/<id>/ and file a bead for it
+//   npm run reports -- bead <id>     download it (and its images) to var/reports/<id>/ and file a bead for it
 // Reads REPORTS_URL (default https://wizwar.owynrichen.com) with REPORTS_TOKEN, or a local store with --dir <DATA_DIR>.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,10 +23,11 @@ async function get(path, binary = false) {
           .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
           .sort((a, b) => b.receivedAt - a.receivedAt),
       };
-    const [, rid, shot] = path.match(/^\/api\/reports\/([\w-]+)(\/screenshot)?$/);
-    const f = join(dir, `${rid}.${shot ? 'jpg' : 'json'}`);
+    const [, rid, shot, att] = path.match(/^\/api\/reports\/([\w-]+)(\/screenshot)?(?:\/attachment\/(\d))?$/);
+    const ext = att !== undefined ? `a${att}.${JSON.parse(readFileSync(join(dir, `${rid}.json`), 'utf8')).attachments?.[att]?.type === 'image/webp' ? 'webp' : 'jpg'}` : shot ? 'jpg' : 'json';
+    const f = join(dir, `${rid}.${ext}`);
     if (!existsSync(f)) return null;
-    return shot ? readFileSync(f) : JSON.parse(readFileSync(f, 'utf8'));
+    return shot || att !== undefined ? readFileSync(f) : JSON.parse(readFileSync(f, 'utf8'));
   }
   if (!token) throw new Error('Set REPORTS_TOKEN (or use --dir <DATA_DIR>).');
   const r = await fetch(base + path, { headers: { Authorization: `Bearer ${token}` } });
@@ -71,7 +72,15 @@ if (cmd === 'list') {
     if (r.replay) writeFileSync(join(out, 'replay.json'), JSON.stringify(r.replay));
     const shot = r.hasScreenshot ? await get(`/api/reports/${id}/screenshot`, true) : null;
     if (shot) writeFileSync(join(out, 'screenshot.jpg'), shot);
-    const files = ['report.json', r.replay && 'replay.json', shot && 'screenshot.jpg'].filter(Boolean).map((f) => join(out, f));
+    const pics = [];
+    for (const [n, a] of (r.attachments ?? []).entries()) {
+      const img = await get(`/api/reports/${id}/attachment/${n}`, true);
+      if (!img) continue;
+      const name = `attachment-${n + 1}.${a.type === 'image/webp' ? 'webp' : 'jpg'}`;
+      writeFileSync(join(out, name), img);
+      pics.push(name);
+    }
+    const files = ['report.json', r.replay && 'replay.json', shot && 'screenshot.jpg', ...pics].filter(Boolean).map((f) => join(out, f));
     const description = `${summary(r)}\n\nReproduce: open /?reports, pick ${r.id}, press Reproduce (or load replay.json in the replay viewer).\nFiles:\n${files.map((f) => `  ${f}`).join('\n')}`;
     const title = `Problem report (${r.category}): ${r.description.split('\n')[0].slice(0, 80)}`;
     execFileSync('bd', ['create', title, '-t', 'bug', '-l', 'problem-report', '-d', description], { stdio: 'inherit' });

@@ -87,25 +87,91 @@ export function settingsSnapshot(): Flat {
 }
 
 /** A JPEG of the board canvases (2D and 3D) composited at their places on the page, at most 1280 px wide. */
-export function screenshot(): string | undefined {
+const MAX_W = 1280;
+/** Marks what a screenshot leaves out (the report form's own root). */
+export const HIDE_ATTR = 'data-report-hide';
+
+/** Player names (and what the player is typing) in `text` replaced by blocks of the same length. */
+export function redactText(text: string, names: string[]): string {
+  let out = text;
+  for (const n of names) if (n.trim().length > 1) out = out.split(n).join('\u2588'.repeat(n.length));
+  return out;
+}
+
+/** The visible canvases, copied now: WebGL clears its buffer after each frame, so they are read right after a render. */
+function snapCanvases() {
+  (window as { __wizwarRender3d?: () => void }).__wizwarRender3d?.();
+  const snaps: { c: HTMLCanvasElement; url: string }[] = [];
+  for (const c of document.querySelectorAll('canvas'))
+    if (c.width > 0 && c.height > 0 && c.getBoundingClientRect().width > 0 && !c.closest(`[${HIDE_ATTR}]`))
+      try {
+        snaps.push({ c, url: c.toDataURL() });
+      } catch {
+        // a tainted canvas is left blank
+      }
+  return snaps;
+}
+
+/** Only the canvases (2D and 3D board) at their places: what is sent when the page can't be captured. */
+async function canvasShot(snaps: { c: HTMLCanvasElement; url: string }[]): Promise<string | undefined> {
+  if (!snaps.length) return undefined;
+  const scale = Math.min(1, MAX_W / window.innerWidth);
+  const out = document.createElement('canvas');
+  out.width = Math.round(window.innerWidth * scale);
+  out.height = Math.round(window.innerHeight * scale);
+  const g = out.getContext('2d')!;
+  g.fillStyle = getComputedStyle(document.body).backgroundColor || 'black';
+  g.fillRect(0, 0, out.width, out.height);
+  for (const { c, url } of snaps) {
+    const r = c.getBoundingClientRect();
+    const img = new Image();
+    img.src = url;
+    await img.decode().catch(() => {});
+    g.drawImage(img, r.left * scale, r.top * scale, r.width * scale, r.height * scale);
+  }
+  return out.toDataURL('image/jpeg', 0.7);
+}
+
+/** The whole visible page (DOM, board canvases, tutor bubbles, panels), with player names blocked out and the
+ * report form left out; JPEG at most MAX_W wide. Falls back to the canvases alone if the page can't be drawn. */
+export async function screenshot(): Promise<string | undefined> {
+  const snaps = snapCanvases();
   try {
-    (window as { __wizwarRender3d?: () => void }).__wizwarRender3d?.();
-    const canvases = [...document.querySelectorAll('canvas')].filter((c) => c.width > 0 && c.height > 0 && c.getBoundingClientRect().width > 0);
-    if (!canvases.length) return undefined;
-    const scale = Math.min(1, 1280 / window.innerWidth);
-    const out = document.createElement('canvas');
-    out.width = Math.round(window.innerWidth * scale);
-    out.height = Math.round(window.innerHeight * scale);
-    const g = out.getContext('2d')!;
-    g.fillStyle = getComputedStyle(document.body).backgroundColor || 'black';
-    g.fillRect(0, 0, out.width, out.height);
-    for (const c of canvases) {
-      const r = c.getBoundingClientRect();
-      g.drawImage(c, r.left * scale, r.top * scale, r.width * scale, r.height * scale);
+    // lazy: the capture library loads only when a report is filed
+    const { domToJpeg } = await import('modern-screenshot');
+    const names = (where.names?.() ?? []).filter((n) => n && n.trim().length > 1).sort((a, b) => b.length - a.length);
+    // the canvases are cloned from their snapshots, not re-read after the WebGL buffer was cleared
+    for (const { c, url } of snaps) Object.defineProperty(c, 'toDataURL', { value: () => url, configurable: true });
+    try {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const shot = domToJpeg(document.body, {
+        width: w,
+        height: h,
+        scale: Math.min(1, MAX_W / w),
+        quality: 0.7,
+        backgroundColor: getComputedStyle(document.body).backgroundColor || null,
+        timeout: 5000,
+        filter: (n) => !(n instanceof Element && n.hasAttribute(HIDE_ATTR)),
+        onCloneEachNode: (n) => {
+          // called for elements once their children are cloned (not for text nodes): redact the element's own text
+          if (n instanceof Element) for (const c of n.childNodes) if (c.nodeType === Node.TEXT_NODE) c.textContent = redactText(c.textContent ?? '', names);
+          if (n instanceof HTMLElement) {
+            // typed text (a name field, a chat line) is not shown at all
+            if (n instanceof HTMLInputElement && n.type !== 'checkbox' && n.type !== 'radio' && n.type !== 'range')
+              n.setAttribute('value', '\u2588'.repeat(Math.min(12, (n.getAttribute('value') ?? '').length)));
+            if (n instanceof HTMLTextAreaElement) n.textContent = '';
+            for (const a of ['title', 'aria-label', 'alt']) if (n.hasAttribute(a)) n.setAttribute(a, redactText(n.getAttribute(a)!, names));
+          }
+        },
+      });
+      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error('capture timed out')), 8000))]);
+    } finally {
+      for (const { c } of snaps) delete (c as { toDataURL?: unknown }).toDataURL;
     }
-    return out.toDataURL('image/jpeg', 0.7);
-  } catch {
-    return undefined;
+  } catch (e) {
+    console.warn('report: page capture failed, sending the board only', e);
+    return canvasShot(snaps).catch(() => undefined);
   }
 }
 
@@ -114,6 +180,8 @@ export interface ReportInput {
   description: string;
   contact?: string;
   screenshot?: string;
+  /** images the player attached (prepareAttachment) */
+  attachments?: string[];
 }
 
 /** Everything sent apart from what the player types. */

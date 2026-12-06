@@ -14,8 +14,15 @@
   "report.cat.other": "Something else",
   "report.contact": "Contact (optional)",
   "report.contactNote": "Only if you want a reply. Leave it empty to stay anonymous.",
-  "report.screenshotAlt": "Screenshot of the board",
+  "report.screenshotAlt": "Screenshot of the game",
   "report.includeScreenshot": "Include the screenshot",
+  "report.capturing": "Taking a screenshot…",
+  "report.screenshotNote": "Player names are blocked out of the screenshot.",
+  "report.attach": "Attach a screenshot",
+  "report.attachNote": "Up to {n, plural, one {# picture} other {# pictures}}. They are made smaller and their location and camera details are removed before sending.",
+  "report.attachmentAlt": "Attached picture {n}",
+  "report.removeAttachment": "Remove picture {n}",
+  "report.attachFailed": "That picture could not be used. Try a screenshot or a photo.",
   "report.preview": "What will be sent",
   "report.previewNote": "Your words, the game's version and settings, your screen size, recent log lines and errors, and this match's moves so we can replay it. No names, tokens or addresses.",
   "report.consent": "I agree to send this report",
@@ -47,5 +54,6 @@
   "reports.errors": "Errors ({n})",
   "reports.logs": "Client logs ({n})",
   "reports.frames": "Long frames ({n})",
-  "reports.debug": "Debug: seed, config and moves"
+  "reports.debug": "Debug: seed, config and moves",
+  "reports.attachments": "Attached pictures"
 }

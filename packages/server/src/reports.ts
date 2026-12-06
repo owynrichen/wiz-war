@@ -14,8 +14,13 @@ export const REPORT_CATEGORIES = ['gameplay', 'rules', 'graphics', 'performance'
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
 
 /** Largest request body (the screenshot is most of it). */
-export const MAX_REPORT_BYTES = 1024 * 1024;
+export const MAX_REPORT_BYTES = 4 * 1024 * 1024;
 const MAX_SCREENSHOT_CHARS = 900 * 1024;
+/** Images the player attached (wiz-war-l49): at most this many, each at most this many bytes once decoded. */
+export const MAX_ATTACHMENTS = 2;
+export const MAX_ATTACHMENT_BYTES = 1024 * 1024;
+export type ImageType = 'image/jpeg' | 'image/webp';
+const EXT: Record<ImageType, string> = { 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const DAY = 86_400_000;
 
 export interface ReportLogLine {
@@ -50,9 +55,16 @@ export interface ProblemReport {
   /** server log records about this match from around the report */
   serverLogs: (Omit<RecentLog, 'attributes'> & { attributes: Attributes })[];
   hasScreenshot: boolean;
+  /** images the player attached, stored as <id>.a<n>.<ext> */
+  attachments?: { type: ImageType; bytes: number }[];
 }
 
-export type ReportSummary = Pick<ProblemReport, 'id' | 'receivedAt' | 'category' | 'matchId' | 'hasScreenshot' | 'step'> & { description: string; version?: string; screen?: string };
+export type ReportSummary = Pick<ProblemReport, 'id' | 'receivedAt' | 'category' | 'matchId' | 'hasScreenshot' | 'step'> & {
+  description: string;
+  version?: string;
+  screen?: string;
+  attachments?: number;
+};
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? scrub(v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')).slice(0, max) : undefined);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
@@ -77,8 +89,46 @@ function lines(v: unknown, max: number, bodyMax: number): ReportLogLine[] {
     .map((x) => ({ t: num(x.t) ?? 0, level: clean(x.level, 8) ?? 'INFO', ...(clean(x.event, 80) ? { event: clean(x.event, 80) } : {}), body: clean(x.body, bodyMax) ?? '' }));
 }
 
+/** What the bytes are, by their magic numbers (not by what the client says), or null when not an allowed image. */
+export function imageType(b: Buffer): ImageType | null {
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  return null;
+}
+
+/** A JPEG without its metadata segments (APP1-APP15: EXIF, GPS, XMP, ...; and comments); APP0 (JFIF) is kept. */
+export function stripJpegMetadata(b: Buffer): Buffer {
+  if (imageType(b) !== 'image/jpeg') return b;
+  const parts: Buffer[] = [b.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= b.length && b[i] === 0xff) {
+    const marker = b[i + 1];
+    if (marker === 0xda) break; // start of scan: the rest is image data
+    const len = b.readUInt16BE(i + 2);
+    if (!((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe)) parts.push(b.subarray(i, i + 2 + len));
+    i += 2 + len;
+  }
+  parts.push(b.subarray(i));
+  return Buffer.concat(parts);
+}
+
+/** A data: URL holding an allowed image within `max` bytes, decoded, checked by magic bytes and stripped; else null. */
+export function decodeImage(v: unknown, max: number): { type: ImageType; data: Buffer } | null {
+  if (typeof v !== 'string' || v.length > Math.ceil(max / 3) * 4 + 40) return null;
+  const m = /^data:image\/(?:jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+  if (!m) return null;
+  const data = Buffer.from(m[1], 'base64');
+  const type = imageType(data);
+  if (!type || data.length > max) return null;
+  return { type, data: type === 'image/jpeg' ? stripJpegMetadata(data) : data };
+}
+
 /** The client's part of a report, validated, scrubbed and capped; null when it isn't one. */
-export function sanitizeReport(body: unknown): (Omit<ProblemReport, 'id' | 'receivedAt' | 'replay' | 'step' | 'serverLogs' | 'reporter' | 'hasScreenshot'> & { screenshot?: Buffer }) | null {
+export function sanitizeReport(
+  body: unknown,
+):
+  | (Omit<ProblemReport, 'id' | 'receivedAt' | 'replay' | 'step' | 'serverLogs' | 'reporter' | 'hasScreenshot' | 'attachments'> & { screenshot?: Buffer; images?: { type: ImageType; data: Buffer }[] })
+  | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const b = body as Record<string, unknown>;
   const category = REPORT_CATEGORIES.find((c) => c === b.category);
@@ -92,7 +142,12 @@ export function sanitizeReport(body: unknown): (Omit<ProblemReport, 'id' | 'rece
           .trim()
           .slice(0, 200)
       : '';
-  const shot = typeof b.screenshot === 'string' && b.screenshot.length <= MAX_SCREENSHOT_CHARS ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(b.screenshot)?.[1] : undefined;
+  const shotImg = typeof b.screenshot === 'string' && b.screenshot.length <= MAX_SCREENSHOT_CHARS ? decodeImage(b.screenshot, MAX_SCREENSHOT_CHARS) : null;
+  const shot = shotImg?.type === 'image/jpeg' ? shotImg.data : undefined;
+  // attachments are what the player chose to send: anything that isn't an allowed image rejects the report
+  if (b.attachments !== undefined && (!Array.isArray(b.attachments) || b.attachments.length > MAX_ATTACHMENTS)) return null;
+  const images = ((b.attachments as unknown[] | undefined) ?? []).map((a) => decodeImage(a, MAX_ATTACHMENT_BYTES));
+  if (images.some((a) => !a)) return null;
   const matchId = typeof b.matchId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(b.matchId) ? b.matchId : undefined;
   const traceId = typeof b.traceId === 'string' && /^[0-9a-f]{32}$/.test(b.traceId) ? b.traceId : undefined;
   const tut = b.tutorial as Record<string, unknown> | undefined;
@@ -122,7 +177,8 @@ export function sanitizeReport(body: unknown): (Omit<ProblemReport, 'id' | 'rece
     ...(traceId ? { traceId } : {}),
     ...(matchId ? { matchId } : {}),
     ...(tutorial ? { tutorial } : {}),
-    ...(shot ? { screenshot: Buffer.from(shot, 'base64') } : {}),
+    ...(shot ? { screenshot: shot } : {}),
+    ...(images.length ? { images: images as { type: ImageType; data: Buffer }[] } : {}),
   };
 }
 
@@ -168,7 +224,7 @@ export interface ReportStoreOptions {
   now?: () => number;
 }
 
-/** Reports on disk: <dir>/<id>.json and <id>.jpg. */
+/** Reports on disk: <dir>/<id>.json, <id>.jpg (screenshot) and <id>.a<n>.<jpg|webp> (attachments). */
 export class ReportStore {
   readonly dir: string;
   private salt: Buffer;
@@ -193,12 +249,19 @@ export class ReportStore {
     return createHash('sha256').update(this.salt).update(guestId).digest('hex').slice(0, 16);
   }
 
-  save(r: Omit<ProblemReport, 'id' | 'receivedAt' | 'hasScreenshot'> & { screenshot?: Buffer }): ProblemReport {
+  save(r: Omit<ProblemReport, 'id' | 'receivedAt' | 'hasScreenshot' | 'attachments'> & { screenshot?: Buffer; images?: { type: ImageType; data: Buffer }[] }): ProblemReport {
     const receivedAt = this.now();
     const id = `r-${receivedAt.toString(36)}-${randomBytes(4).toString('hex')}`;
-    const { screenshot, ...rest } = r;
-    const rec: ProblemReport = { id, receivedAt, ...rest, hasScreenshot: !!screenshot };
+    const { screenshot, images = [], ...rest } = r;
+    const rec: ProblemReport = {
+      id,
+      receivedAt,
+      ...rest,
+      hasScreenshot: !!screenshot,
+      ...(images.length ? { attachments: images.map((a) => ({ type: a.type, bytes: a.data.length })) } : {}),
+    };
     if (screenshot) writeFileSync(join(this.dir, `${id}.jpg`), screenshot);
+    images.forEach((a, n) => writeFileSync(join(this.dir, `${id}.a${n}.${EXT[a.type]}`), a.data));
     writeFileSync(join(this.dir, `${id}.json`), JSON.stringify(rec));
     this.purge();
     return rec;
@@ -228,6 +291,20 @@ export class ReportStore {
     return existsSync(f) ? readFileSync(f) : null;
   }
 
+  attachment(id: string, n: number): { type: ImageType; data: Buffer } | null {
+    const a = this.get(id)?.attachments?.[n];
+    if (!a || !EXT[a.type]) return null;
+    const f = join(this.dir, `${id}.a${n}.${EXT[a.type]}`);
+    return existsSync(f) ? { type: a.type, data: readFileSync(f) } : null;
+  }
+
+  /** Every file of a report. */
+  private files(id: string) {
+    return readdirSync(this.dir)
+      .filter((f) => f.startsWith(`${id}.`))
+      .map((f) => join(this.dir, f));
+  }
+
   /** Newest first. */
   list(): ReportSummary[] {
     return this.ids()
@@ -242,20 +319,18 @@ export class ReportStore {
         ...(r.matchId ? { matchId: r.matchId } : {}),
         ...(r.step !== undefined ? { step: r.step } : {}),
         hasScreenshot: r.hasScreenshot,
+        ...(r.attachments?.length ? { attachments: r.attachments.length } : {}),
         ...(typeof r.client.version === 'string' ? { version: r.client.version } : {}),
         ...(typeof r.client.screen === 'string' ? { screen: r.client.screen } : {}),
       }));
   }
 
   private remove(id: string) {
-    for (const ext of ['json', 'jpg']) rmSync(join(this.dir, `${id}.${ext}`), { force: true });
+    for (const f of this.files(id)) rmSync(f, { force: true });
   }
 
   private size(id: string) {
-    return ['json', 'jpg'].reduce((n, ext) => {
-      const f = join(this.dir, `${id}.${ext}`);
-      return n + (existsSync(f) ? statSync(f).size : 0);
-    }, 0);
+    return this.files(id).reduce((n, f) => n + statSync(f).size, 0);
   }
 
   /** Delete reports past the retention, then the oldest until within the count and size caps; returns how many went. */

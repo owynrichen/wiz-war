@@ -23,7 +23,7 @@ export const traces: TraceRef[] = [];
 export const sessionId = Math.random().toString(16).slice(2, 14);
 export const conn = { n: 0 };
 /** Where the player is: set by App, the game and the tutorial. */
-export const where: { screen?: string; matchId?: string; tutorial?: { id: string; step: string }; view3d?: boolean } = {};
+export const where: { screen?: string; matchId?: string; tutorial?: { id: string; step: string }; view3d?: boolean; names?: () => string[] } = {};
 
 const text = (a: unknown[]) =>
   a

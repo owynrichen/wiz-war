@@ -21,6 +21,7 @@ interface Summary {
   screen?: string;
   version?: string;
   hasScreenshot: boolean;
+  attachments?: { type: string; bytes: number }[];
 }
 interface LogLine {
   t?: number;
@@ -74,6 +75,7 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Report | null>(null);
   const [shot, setShot] = useState<string | null>(null);
+  const [pics, setPics] = useState<string[]>([]);
   const [traceFilter, setTraceFilter] = useState<string | null>(null);
   const get = (path: string) => fetch(path, { headers: { Authorization: `Bearer ${token}` } });
 
@@ -102,6 +104,8 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
     setOpen(rep);
     if (shot) URL.revokeObjectURL(shot);
     setShot(rep.hasScreenshot ? URL.createObjectURL(await (await get(`/api/reports/${id}/screenshot`)).blob()) : null);
+    pics.forEach((p) => URL.revokeObjectURL(p));
+    setPics(await Promise.all((rep.attachments ?? []).map(async (_, n) => URL.createObjectURL(await (await get(`/api/reports/${id}/attachment/${n}`)).blob()))));
   };
 
   if (!token)
@@ -210,7 +214,14 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
               {`npm run reports -- bead ${open.id}`}
             </code>
           </p>
-          {shot && <img src={shot} alt={t('report.screenshotAlt')} />}
+          {shot && <img className="report-screenshot" src={shot} alt={t('report.screenshotAlt')} />}
+          {pics.length > 0 && (
+            <section className="report-attachments" aria-label={t('reports.attachments')}>
+              {pics.map((p, i) => (
+                <img key={p} src={p} alt={t('report.attachmentAlt', { n: i + 1 })} />
+              ))}
+            </section>
+          )}
           <details open>
             <summary>{t('reports.client')}</summary>
             {kv(open.client)}

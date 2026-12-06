@@ -1,10 +1,12 @@
 // Problem reports end to end (wiz-war-3e3.16): a player files a report from a match (the form, the preview with the
 // display details and log lines, the screenshot, consent), the server stores it with the match's replay, and the
 // admin viewer (/?reports with REPORTS_TOKEN) opens it and reproduces it: the replay opens at the reported move.
+// wiz-war-l49: the screenshot holds the whole page (a DOM panel is in it, the report form is not, names are blocked
+// out), and a picture the player attaches arrives without its EXIF and shows in the viewer.
 // Starts its own server with a temporary DATA_DIR (the built client must exist: npm run build).
 // Usage: node packages/client/e2e/report.mjs
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -45,6 +47,10 @@ try {
   await page.goto(`${base}/?view=2d`);
   await page.getByLabel('Players').selectOption('2');
   await page.getByLabel('Fill empty seats with').selectOption('tactical');
+  await page.evaluate(() => localStorage.setItem('wizwar.name', 'Zyxquor'));
+  await page.reload();
+  await page.getByLabel('Players').selectOption('2');
+  await page.getByLabel('Fill empty seats with').selectOption('tactical');
   await page.getByRole('button', { name: 'Create match' }).click();
   await page.getByRole('button', { name: 'Start match' }).click();
   await page.locator('svg.board').waitFor({ timeout: 30000 });
@@ -62,6 +68,100 @@ try {
   const dialog = page.getByRole('dialog', { name: 'Report a problem' });
   await dialog.waitFor();
   await dialog.getByLabel('What happened?').fill('The wall did not block my move (e2e)');
+  // the page screenshot: wait for it, then look at what it holds
+  const shotImg = dialog.getByRole('img', { name: 'Screenshot of the game' });
+  await shotImg.waitFor({ timeout: 20000 });
+  const probe = await page.evaluate(() => {
+    const img = document.querySelector('.report-shot img');
+    const r = (el) => el && (({ x, y, width, height }) => ({ x, y, w: width, h: height }))(el.getBoundingClientRect());
+    return {
+      w: img.naturalWidth,
+      h: img.naturalHeight,
+      vw: innerWidth,
+      vh: innerHeight,
+      src: img.src.slice(0, 30),
+      panel: r(document.querySelector('.panel.turn')),
+      dlg: r(document.querySelector('dialog[open]')),
+    };
+  });
+  if (!probe.src.startsWith('data:image/jpeg')) errors.push(`screenshot is ${probe.src}`);
+  if (Math.abs(probe.w / probe.h - probe.vw / probe.vh) > 0.02) errors.push(`screenshot ${probe.w}x${probe.h} is not the ${probe.vw}x${probe.vh} page`);
+  if (!probe.panel || !probe.dlg) errors.push('no turn panel or dialog on the page');
+  // Playwright's own screenshot of the page without the form, and one with it, compared region by region
+  const hidden = (v) => page.evaluate((v) => document.querySelector('[data-report-hide]').style.setProperty('display', v), v);
+  await hidden('none');
+  await page.waitForTimeout(300);
+  const truth = (await page.screenshot({ type: 'png' })).toString('base64');
+  await hidden('block');
+  await page.waitForTimeout(300);
+  const withForm = (await page.screenshot({ type: 'png' })).toString('base64');
+  const diff = await page.evaluate(
+    async ({ truth, withForm, panel, dlg }) => {
+      const load = (src) => new Promise((r) => Object.assign(new Image(), { onload: (e) => r(e.target), src }));
+      const K = 32,
+        W = Math.round(innerWidth / K),
+        H = Math.round(innerHeight / K);
+      const px = (img) => {
+        const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0, W, H);
+        return g.getImageData(0, 0, W, H).data;
+      };
+      const shot = px(document.querySelector('.report-shot img'));
+      const page = px(await load(`data:image/png;base64,${truth}`));
+      const form = px(await load(`data:image/png;base64,${withForm}`));
+      const mean = (a, b, r) => {
+        let d = 0,
+          n = 0;
+        for (let y = Math.floor(r.y / K); y < Math.min(H, (r.y + r.h) / K); y++)
+          for (let x = Math.floor(r.x / K); x < Math.min(W, (r.x + r.w) / K); x++) {
+            const i = (y * W + x) * 4;
+            d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+            n++;
+          }
+        return d / Math.max(1, n) / 3;
+      };
+      const all = { x: 0, y: 0, w: innerWidth, h: innerHeight };
+      return { all: mean(shot, page, all), panel: mean(shot, page, panel), dlgPage: mean(shot, page, dlg), dlgForm: mean(shot, form, dlg) };
+    },
+    { truth, withForm, panel: probe.panel, dlg: probe.dlg },
+  );
+  if (process.env.REPORT_E2E_DUMP) {
+    writeFileSync(join(process.env.REPORT_E2E_DUMP, 'truth.png'), Buffer.from(truth, 'base64'));
+    const src = await shotImg.getAttribute('src');
+    writeFileSync(join(process.env.REPORT_E2E_DUMP, 'shot.jpg'), Buffer.from(src.split(',')[1], 'base64'));
+  }
+  const f = (n) => n.toFixed(1);
+  console.log(`screenshot ${probe.w}x${probe.h}: differs from the page by ${f(diff.all)}, turn panel ${f(diff.panel)}, form area ${f(diff.dlgPage)} (vs with the form ${f(diff.dlgForm)})`);
+  // the whole page, the turn panel (DOM) included, is in the capture
+  if (diff.all > 30) errors.push(`the screenshot does not look like the page (${f(diff.all)})`);
+  if (diff.panel > 30) errors.push(`the turn panel is not in the screenshot (${f(diff.panel)})`);
+  // the form is not: where it is, the capture looks like the page under it, not like the form
+  if (!(diff.dlgPage < diff.dlgForm)) errors.push(`the report form is in the screenshot (${f(diff.dlgPage)} vs ${f(diff.dlgForm)})`);
+
+  // attach a picture carrying EXIF/GPS: it is shown, made smaller, and sent without the metadata
+  const exif = await page.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 3000, height: 2000 });
+    const g = c.getContext('2d');
+    g.fillStyle = '#c33';
+    g.fillRect(0, 0, 3000, 2000);
+    const b = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
+    const app1 = [...'Exif\0\0GPSLatitude 51.5074 SECRET'].map((ch) => ch.charCodeAt(0));
+    const seg = [0xff, 0xe1, (app1.length + 2) >> 8, (app1.length + 2) & 255, ...app1];
+    return [...b.slice(0, 2), ...seg, ...b.slice(2)];
+  });
+  const photo = join(dataDir, 'photo.jpg');
+  writeFileSync(photo, Buffer.from(exif));
+  await dialog.getByLabel('Attach a screenshot').setInputFiles(photo);
+  await dialog.getByRole('img', { name: 'Attached picture 1' }).waitFor({ timeout: 10000 });
+  const att = await dialog.getByRole('img', { name: 'Attached picture 1' }).evaluate((i) => ({ w: i.naturalWidth, h: i.naturalHeight, src: i.src }));
+  if (Math.max(att.w, att.h) > 1600) errors.push(`attachment not downscaled: ${att.w}x${att.h}`);
+  if (Buffer.from(att.src.split(',')[1], 'base64').includes('SECRET')) errors.push('attachment kept its EXIF');
+  // remove and re-add, to exercise remove
+  await dialog.getByRole('button', { name: 'Remove picture 1' }).dispatchEvent('click');
+  if (await dialog.getByRole('img', { name: 'Attached picture 1' }).count()) errors.push('remove did not remove the picture');
+  await dialog.getByLabel('Attach a screenshot').setInputFiles(photo);
+  await dialog.getByRole('img', { name: 'Attached picture 1' }).waitFor({ timeout: 10000 });
   await dialog.getByLabel('Kind of problem').selectOption('rules');
   const send = dialog.getByRole('button', { name: 'Send report' });
   if (await send.isEnabled()) errors.push('Send is enabled before consent');
@@ -82,6 +182,10 @@ try {
   if (rep.category !== 'rules') errors.push(`category ${rep.category}`);
   if (!(rep.step > 0)) errors.push(`step ${rep.step}: no moves before the report`);
   if (!rep.client['display.dpr']) errors.push('no display details stored');
+  if (!rep.hasScreenshot) errors.push('no screenshot stored');
+  if (rep.attachments?.length !== 1) errors.push(`attachments ${JSON.stringify(rep.attachments)}`);
+  const stored = Buffer.from(await (await fetch(`${base}/api/reports/${id}/attachment/0`, auth)).arrayBuffer());
+  if (stored[0] !== 0xff || stored[1] !== 0xd8 || stored.includes('SECRET') || stored.includes('Exif')) errors.push('the stored attachment is not a clean JPEG');
   if (JSON.stringify(rep).includes('"token"')) errors.push('a token reached the store');
   const metrics = await fetch(`${base}/api/reports`).then((r) => r.status);
   if (metrics !== 404) errors.push(`the admin list answers ${metrics} without a token`);
@@ -94,6 +198,8 @@ try {
   await admin.getByRole('button', { name: 'Sign in' }).click();
   await admin.locator('.report-item').first().click();
   await admin.locator('.report-detail').getByText('The wall did not block my move (e2e)').waitFor();
+  await admin.getByRole('img', { name: 'Screenshot of the game' }).waitFor();
+  await admin.getByRole('img', { name: 'Attached picture 1' }).waitFor();
   await admin.locator('.report-reproduce').click();
   await admin.locator('.replay-controls').waitFor({ timeout: 30000 });
   const slider = admin.getByLabel('Replay position');

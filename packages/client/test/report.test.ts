@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { captureConsole, logs, noteError, errors, noteTrace, traces } from '../src/diagnostics';
-import { displayInfo, scrubLine } from '../src/report/capture';
+import { displayInfo, redactText, scrubLine } from '../src/report/capture';
+import { fitWithin, MAX_ATTACHMENTS, MAX_SIDE, stripJpegMetadata } from '../src/report/images';
 import { exploreLinks } from '../src/report/ReportsAdmin';
 
 // wiz-war-3e3.16: what a problem report captures on the client
@@ -66,5 +67,50 @@ describe('report diagnostics', () => {
     expect(l.trace).toMatch(/^https:\/\/grafana\.test\/explore\?/);
     expect(decodeURIComponent(l.trace!)).toContain('"query":"' + 'a'.repeat(32));
     expect(decodeURIComponent(l.logs!)).toContain('"uid":"loki"');
+  });
+});
+
+// wiz-war-l49: attached pictures and the page screenshot
+describe('report images', () => {
+  const seg = (marker: number, body: string) => [0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 255, ...[...body].map((c) => c.charCodeAt(0))];
+  const jpeg = new Uint8Array([
+    0xff,
+    0xd8,
+    ...seg(0xe0, 'JFIF\0'),
+    ...seg(0xe1, 'Exif\0\0GPSLatitude 51.5'),
+    ...seg(0xe2, 'ICC_PROFILE'),
+    ...seg(0xfe, 'by Alice'),
+    ...seg(0xdb, 'qt'),
+    ...seg(0xda, 'sos'),
+    1,
+    2,
+    3,
+    0xff,
+    0xd9,
+  ]);
+  const text = (b: Uint8Array) => String.fromCharCode(...b);
+
+  it('strips EXIF, GPS, ICC and comments from a JPEG and keeps the image', () => {
+    const out = stripJpegMetadata(jpeg);
+    expect(text(out)).not.toMatch(/Exif|GPS|ICC|Alice/);
+    expect(text(out)).toMatch(/JFIF/);
+    expect([...out.slice(0, 2)]).toEqual([0xff, 0xd8]);
+    expect([...out.slice(-5)]).toEqual([1, 2, 3, 0xff, 0xd9]);
+    expect(stripJpegMetadata(out)).toEqual(out);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    expect(stripJpegMetadata(png)).toBe(png);
+  });
+
+  it('downscales to at most 1600 px on the long side, never up', () => {
+    expect(fitWithin(4032, 3024)).toEqual({ w: 1600, h: 1200 });
+    expect(fitWithin(1170, 2532)).toEqual({ w: 739, h: 1600 });
+    expect(fitWithin(800, 600)).toEqual({ w: 800, h: 600 });
+    expect(MAX_SIDE).toBeLessThanOrEqual(1600);
+    expect(MAX_ATTACHMENTS).toBeLessThanOrEqual(2);
+  });
+
+  it('blocks out player names in the screenshot text', () => {
+    expect(redactText("Alice's turn: Bob loses 3 life", ['Alice', 'Bob'])).toBe("█████'s turn: ███ loses 3 life");
+    expect(redactText('a b', ['a', ' '])).toBe('a b');
   });
 });

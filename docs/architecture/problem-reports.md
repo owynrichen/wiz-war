@@ -18,7 +18,7 @@ sequenceDiagram
     P->>S: POST /api/reports (same origin, guest token as bearer)
     S->>S: validate, scrub, cap, rate limit
     S->>S: add match replay (reporter seated) and server log lines
-    S->>D: r-id.json and r-id.jpg
+    S->>D: r-id.json, r-id.jpg and r-id.a0.jpg (attachments)
     S-->>P: 201 with the report id
     S->>S: event wizwar.problem_report.received and metric
     A->>S: GET /api/reports with REPORTS_TOKEN
@@ -56,7 +56,8 @@ Everything below is shown in the form's **What will be sent** preview before the
 | Long frames | ring (100) | 3D frames over 50 ms (`FrameStats.tsx`) |
 | Trace references | ring (50) | trace and span ids of recent WebSocket messages (`traceSend`, `wsEvent`) and fetches (the SDK's fetch instrumentation), with the page's session id and connection count |
 | Match / tutorial | `where` | match id; tutorial id and step |
-| Screenshot | `screenshot()` | the board canvases (2D and 3D, re-rendered first) composited at their places, JPEG ≤ 1280 px wide; the player can remove it. DOM text is not captured (it holds names); the replay reproduces the board |
+| Screenshot | `screenshot()` | the whole visible page (wiz-war-l49): `modern-screenshot` (a lazy chunk, loaded only when the form opens) draws the DOM and the canvases, which are copied right after a forced 3D render (WebGL clears its buffer) and fed to the clone in place of a re-read. Player names (`where.names`: the player, the match's seats, the lobby) become █ blocks in text, `title`, `aria-label` and `alt`; text fields are blocked out; the form's own root (`data-report-hide`) is left out. If the page can't be drawn in 8 s it falls back to the canvases alone. JPEG ≤ 1280 px wide; the player can remove it. Names drawn inside the 3D scene and the one-letter portrait initials are not redacted |
+| Attached pictures | `images.ts` `prepareAttachment` | up to 2 pictures the player picks (Attach a screenshot, `image/*`, iOS Photos included): decoded with the EXIF orientation applied, downscaled to ≤ 1600 px on the long side, re-encoded as JPEG (≤ 1 MB, lower quality if needed), metadata segments stripped (`stripJpegMetadata`: EXIF, GPS, XMP, ICC, comments); previewed with Remove |
 
 The server adds:
 
@@ -71,7 +72,9 @@ Nothing else about the request (address, user agent, token) is stored.
 ## Endpoint and limits
 
 `POST /api/reports` (`server.ts` `fileReport`, `reports.ts` `sanitizeReport`): same origin (`originAllowed`), body ≤
-1 MiB (413), screenshot ≤ 900 KB of base64 JPEG (dropped otherwise), 5 per hour per address and per guest
+4 MiB (413), screenshot ≤ 900 KB of base64 JPEG (dropped otherwise), attachments: at most 2, each a JPEG or WebP
+by its magic bytes (`imageType`; the declared type is not trusted) of ≤ 1 MiB, JPEG metadata stripped again on the
+server (`decodeImage`); anything else in `attachments` rejects the report with 400, 5 per hour per address and per guest
 (`REPORTS_PER_HOUR`), 60 per hour in total (429, a `rate_limited` security event with `wizwar.limit:
 problem_reports`). Malformed reports get 400. The guest token in `Authorization` is optional; without it there is
 no reporter hash and no match replay. 201 returns `{ id }`.
@@ -82,7 +85,7 @@ on the monitoring side (requested on wiz-war-s4v.21).
 
 ## Storage and retention
 
-`ReportStore` (`reports.ts`) writes `DATA_DIR/reports/<id>.json` and `<id>.jpg` (`id` = `r-<base36 ms>-<8 hex>`), on
+`ReportStore` (`reports.ts`) writes `DATA_DIR/reports/<id>.json`, `<id>.jpg` and `<id>.a<n>.<jpg|webp>` (`id` = `r-<base36 ms>-<8 hex>`), on
 the data PVC in production. After every save and daily it deletes reports older than `REPORTS_RETENTION_DAYS`
 (default 90), then the oldest until there are at most `REPORTS_MAX` (500) and they take at most `REPORTS_MAX_MB`
 (200). `REPORTS=0` or `PERSIST=0` turns reports off (`POST` answers 404). Backups include the directory with the
@@ -91,10 +94,10 @@ rest of `DATA_DIR`.
 ## Review
 
 - **Viewer** `/?reports`: sign in with `REPORTS_TOKEN` (kept in `sessionStorage` for the tab). `GET /api/reports`
-  (list, plus Grafana settings), `GET /api/reports/<id>`, `GET /api/reports/<id>/screenshot`, all `Cache-Control:
+  (list, plus Grafana settings), `GET /api/reports/<id>`, `GET /api/reports/<id>/screenshot`, `GET /api/reports/<id>/attachment/<n>` (served with the stored type and `nosniff`), all `Cache-Control:
   no-store`, 404 without the token (constant-time compare; `startupGuards.ts` refuses a token under 16 characters
   in production). It shows the description, contact, client and display table, settings, trace ids, server logs,
-  errors, client logs, long frames and the screenshot.
+  errors, client logs, long frames, the screenshot and every attached picture.
 - **Trace links**: clicking a trace id filters the server logs to that trace. With `GRAFANA_URL` set (for example
   `http://localhost:3300` through the port-forward in [observability.md](observability.md#collector-stack)), each
   trace id also links to Grafana Explore on the Tempo data source (`GRAFANA_TEMPO_UID`, default `tempo`, as
@@ -106,7 +109,7 @@ rest of `DATA_DIR`.
   `e2e/report.mjs`).
 - **CLI** `npm run reports` (`tools/reports.mjs`): `list`, `show <id>`, `bead <id>`. It reads `REPORTS_URL` (default
   production) with `REPORTS_TOKEN`, or a local store with `--dir <DATA_DIR>`. `bead` saves `report.json`,
-  `replay.json` and `screenshot.jpg` under `var/reports/<id>/` (git-ignored) and runs `bd create` with the summary
+  `replay.json`, `screenshot.jpg` and `attachment-<n>.<jpg|webp>` under `var/reports/<id>/` (git-ignored) and runs `bd create` with the summary
   and those paths.
 
 ## Secrets and deploy
@@ -118,6 +121,10 @@ rest of `DATA_DIR`.
 ## Tests
 
 `packages/server/test/reports.test.ts` (scrubbing, caps, server-log selection, retention and size caps, reporter
-hash, rate limits, origin and size refusal, admin auth, replay reproduces the exact state),
-`packages/client/test/report.test.ts` (log ring, trace ids, scrubbing, display details, Grafana links) and the
-`report` e2e suite (`packages/client/e2e/report.mjs`: file from a match, then Reproduce in the viewer).
+hash, rate limits, origin and size refusal, admin auth, replay reproduces the exact state; images by magic bytes,
+EXIF/GPS stripping, size and count caps, non-images rejected, attachments served and purged),
+`packages/client/test/report.test.ts` (log ring, trace ids, scrubbing, display details, Grafana links, EXIF stripping,
+the 1600 px cap, name redaction) and the `report` e2e suite (`packages/client/e2e/report.mjs`: file from a match; the
+screenshot is compared region by region with Playwright's own screenshot, so the turn panel (DOM) is in it and the
+form is not; attach a picture carrying EXIF, remove and re-add it, check it is downscaled and clean on the server;
+then the viewer shows both images and Reproduce opens the replay).

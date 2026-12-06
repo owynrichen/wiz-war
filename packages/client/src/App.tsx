@@ -291,6 +291,8 @@ export function App() {
   where.screen = shown;
   where.matchId = st.match?.id;
   where.view3d = viewMode.mode === '3d';
+  // what a report's screenshot hides (wiz-war-l49)
+  where.names = () => [st.name, ...(st.view?.players.map((p) => p.name) ?? []), ...[st.match, ...st.lobby].flatMap((m) => [m?.name ?? '', ...(m?.seats.map((x) => x.name ?? '') ?? [])])];
   if (!tutorial) where.tutorial = undefined;
   return (
     <div className="app">

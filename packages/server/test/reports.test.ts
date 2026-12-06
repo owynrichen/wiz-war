@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { chooseAction } from '@wizwar/ai';
 import { replayMatch } from '@wizwar/engine';
 import { startServer } from '../src/server.js';
-import { anonymiseReplay, ReportStore, sanitizeReport, serverLogsFor } from '../src/reports.js';
+import { anonymiseReplay, decodeImage, imageType, MAX_ATTACHMENT_BYTES, ReportStore, sanitizeReport, serverLogsFor, stripJpegMetadata } from '../src/reports.js';
 import type { RecentLog } from '../src/telemetry.js';
 
 // wiz-war-3e3.16: player problem reports (docs/architecture/problem-reports.md)
@@ -21,7 +21,49 @@ afterEach(() => {
 });
 
 const DAY = 86_400_000;
+// a minimal JPEG: SOI, APP0 (JFIF), APP1 (EXIF with a GPS-looking payload), COM, SOS and data, EOI
+const seg = (marker: number, body: string) => Buffer.concat([Buffer.from([0xff, marker]), Buffer.from([(body.length + 2) >> 8, (body.length + 2) & 255]), Buffer.from(body, 'latin1')]);
+const JPEG = Buffer.concat([
+  Buffer.from([0xff, 0xd8]),
+  seg(0xe0, 'JFIF\0'),
+  seg(0xe1, 'Exif\0\0GPSLatitude 51.5'),
+  seg(0xfe, 'by Alice'),
+  seg(0xda, 'scan'),
+  Buffer.from('pixels'),
+  Buffer.from([0xff, 0xd9]),
+]);
+const WEBP = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBPVP8 data')]);
+const dataUrl = (type: string, b: Buffer) => `data:${type};base64,${b.toString('base64')}`;
+
 const report = (extra: Record<string, unknown> = {}) => ({ category: 'gameplay', description: 'the door would not open', ...extra });
+
+describe('report images (wiz-war-l49)', () => {
+  it('knows images by magic bytes, not by the declared type', () => {
+    expect(imageType(JPEG)).toBe('image/jpeg');
+    expect(imageType(WEBP)).toBe('image/webp');
+    expect(imageType(Buffer.from('<svg onload=alert(1)>'))).toBeNull();
+    expect(decodeImage(dataUrl('image/jpeg', Buffer.from('GIF89a not a jpeg')), MAX_ATTACHMENT_BYTES)).toBeNull();
+    expect(decodeImage(dataUrl('image/png', JPEG), MAX_ATTACHMENT_BYTES)).toBeNull();
+    expect(decodeImage(dataUrl('image/webp', WEBP), MAX_ATTACHMENT_BYTES)?.type).toBe('image/webp');
+  });
+
+  it('strips EXIF, GPS and comments from JPEGs and caps their size', () => {
+    const clean = stripJpegMetadata(JPEG);
+    expect(clean.toString('latin1')).not.toMatch(/Exif|GPS|Alice/);
+    expect(clean.toString('latin1')).toContain('JFIF');
+    expect(clean.toString('latin1')).toContain('pixels');
+    expect(decodeImage(dataUrl('image/jpeg', JPEG), MAX_ATTACHMENT_BYTES)!.data.equals(clean)).toBe(true);
+    const big = Buffer.concat([JPEG, Buffer.alloc(MAX_ATTACHMENT_BYTES)]);
+    expect(decodeImage(dataUrl('image/jpeg', big), MAX_ATTACHMENT_BYTES)).toBeNull();
+  });
+
+  it('rejects a report with a non-image or too many attachments', () => {
+    expect(sanitizeReport(report({ attachments: [dataUrl('image/jpeg', Buffer.from('MZ executable'))] }))).toBeNull();
+    expect(sanitizeReport(report({ attachments: [JPEG, JPEG, JPEG].map((b) => dataUrl('image/jpeg', b)) }))).toBeNull();
+    expect(sanitizeReport(report({ attachments: 'x' }))).toBeNull();
+    expect(sanitizeReport(report({ attachments: [dataUrl('image/jpeg', JPEG), dataUrl('image/webp', WEBP)] }))!.images!.map((i) => i.type)).toEqual(['image/jpeg', 'image/webp']);
+  });
+});
 
 describe('sanitizeReport', () => {
   it('scrubs ids, e-mail addresses, query strings and drops secret-looking keys', () => {
@@ -73,6 +115,19 @@ describe('sanitizeReport', () => {
 });
 
 describe('ReportStore', () => {
+  it('stores attachments beside the report and deletes them with it', () => {
+    let now = 100 * DAY;
+    const dir = tmp();
+    const s = new ReportStore(dir, { retentionDays: 1, now: () => now });
+    const r = s.save({ ...sanitizeReport(report({ attachments: [dataUrl('image/jpeg', JPEG)] }))!, serverLogs: [] });
+    expect(r.attachments).toEqual([{ type: 'image/jpeg', bytes: stripJpegMetadata(JPEG).length }]);
+    expect(s.attachment(r.id, 0)?.data.toString('latin1')).not.toContain('Exif');
+    expect(s.attachment(r.id, 1)).toBeNull();
+    now += 2 * DAY;
+    s.purge();
+    expect(readdirSync(join(dir, 'reports')).filter((f) => f.startsWith(r.id))).toEqual([]);
+  });
+
   it('deletes reports past the retention, then the oldest beyond the count and size caps', () => {
     let now = 100 * DAY;
     const s = new ReportStore(tmp(), { retentionDays: 30, maxReports: 3, maxBytes: 1e9, now: () => now });
@@ -136,7 +191,7 @@ describe('POST /api/reports', () => {
       const post = (body: unknown, token = a.token) =>
         fetch(`${url}/api/reports`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
 
-      const res = await post(report({ matchId: m.id, screenshot: 'data:image/jpeg;base64,' + Buffer.from('jpeg!').toString('base64') }));
+      const res = await post(report({ matchId: m.id, screenshot: dataUrl('image/jpeg', JPEG), attachments: [dataUrl('image/webp', WEBP)] }));
       expect(res.status).toBe(201);
       const { id } = await res.json();
       const saved = reports.get(id)!;
@@ -168,7 +223,13 @@ describe('POST /api/reports', () => {
       expect((await (await fetch(`${url}/api/reports/${id}`, auth)).json()).id).toBe(id);
       const shot = await fetch(`${url}/api/reports/${id}/screenshot`, auth);
       expect(shot.headers.get('content-type')).toBe('image/jpeg');
-      expect(Buffer.from(await shot.arrayBuffer()).toString()).toBe('jpeg!');
+      expect(Buffer.from(await shot.arrayBuffer()).equals(stripJpegMetadata(JPEG))).toBe(true);
+      expect(list.reports.find((r: { id: string }) => r.id === id).attachments).toBe(1);
+      const att = await fetch(`${url}/api/reports/${id}/attachment/0`, auth);
+      expect(att.headers.get('content-type')).toBe('image/webp');
+      expect(Buffer.from(await att.arrayBuffer()).equals(WEBP)).toBe(true);
+      expect((await fetch(`${url}/api/reports/${id}/attachment/1`, auth)).status).toBe(404);
+      expect((await fetch(`${url}/api/reports/${id}/attachment/0`)).status).toBe(404);
     } finally {
       await srv.close();
     }
@@ -178,11 +239,13 @@ describe('POST /api/reports', () => {
     const srv = await startServer(0, { reports: new ReportStore(tmp()), aiWorkers: 0 });
     const url = `http://localhost:${srv.port}/api/reports`;
     try {
-      const big = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report({ logs: 'x'.repeat(1_100_000) })) }).catch(() => null);
+      const big = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report({ logs: 'x'.repeat(4_300_000) })) }).catch(() => null);
       expect(big === null || big.status === 413).toBe(true);
       const cross = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.test' }, body: JSON.stringify(report()) });
       expect(cross.status).toBe(403);
       expect((await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status).toBe(400);
+      const notImage = JSON.stringify(report({ attachments: [dataUrl('image/jpeg', Buffer.from('<html>not an image</html>'))] }));
+      expect((await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: notImage })).status).toBe(400);
     } finally {
       await srv.close();
     }
