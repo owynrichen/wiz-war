@@ -380,7 +380,7 @@ export function sectorBedAt(board: GameView['board'], p: Pos): string | null {
  */
 export function useAmbienceBeds(view: GameView, me: string | null, view3d: boolean) {
   useEffect(() => {
-    ambience.play('amb-study', { volume: 0.9 });
+    ambience.play('amb-study', { volume: 0.6 });
     return () => ambience.stop('amb-study');
   }, []);
   const { width, height } = view.board;

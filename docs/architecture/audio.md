@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-06
 
 `packages/client/src/audio/`:
 
@@ -9,12 +9,21 @@ Last reviewed: 2026-12-04
   `engine.ts`. Exposes `play(id, { at, volume, rate, bus })`, `music.play(track, { fade, loop })` / `music.stop()`,
   `setListener(listener)` (camera, for positional sound), `setTimeScale(s)` (replay slow motion), `muteAll(on)` and
   the `useSound()` hook. Calls before unlock are dropped, except the wanted music track. Automation
-  (`navigator.webdriver`) and `?audio=off` start muted.
+  (`navigator.webdriver`) and `?audio=off` start muted; `?audio=on` plays under automation too and exposes
+  `window.__wizwarAudio` (`musicTime`, `seekMusic`) for the `audio` e2e suite.
 - `engine.ts` (lazy chunk) — sound loading (fetched and decoded once, cached; Opus `.webm` preferred, AAC `.m4a`
   fallback, chosen with `canPlayType`), SFX sprite sheets (one file plus an offsets JSON), positional board sounds
   (`StereoPannerNode` + gain), voice lines (bus `voice`) that duck music and ambience, streamed music
   (`HTMLAudioElement` → `MediaElementSource`, looping, crossfaded), suspend/resume on page visibility (unless the Audio setting `audio.muteHidden` is off). A failed load
   logs `warn('wizwar.client.asset.failed')` once with `wizwar.asset.kind = audio` and stays silent.
+- **Music watchdog (wiz-war-7pa):** while music or a bed is wanted, `engine.check()` runs every 2 s and asks
+  `musicAction()` what each streamed track needs: a suspended or iOS-`interrupted` context is resumed, a paused track
+  (or a looping one that ended) is played again, and a media error or a playhead stuck for 8 s rebuilds the track
+  (`warn('wizwar.client.audio.restart')`). A looping track that fires `ended` (a loop the browser didn't honour) goes
+  round again; an ended stinger stays done; a page hidden with "mute when hidden" is left quiet. The context's
+  `statechange` also resumes it straight away.
+- **Default levels (wiz-war-gvg):** master 0.8, music 0.8, sfx 1, voice 1, ambience 0.6 (the room tone bed at 0.6 on
+  top). Settings version 3 moves a saved music or ambience volume still at the old default (1) to the new one.
 - `mixer.ts` — buses master, music, sfx, voice, ambience; gain = volume × not muted; music and ambience pass through a
   duck stage (`DUCK_LEVEL`).
 - `spatial.ts` — pan and gain from a board position relative to the camera (`listenerFromMatrix(camera.matrixWorld.elements)`).

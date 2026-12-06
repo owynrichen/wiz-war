@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import { checkKeys, type KeyAction } from './keyNames';
 
 export const STORAGE_KEY = 'wizwar.settings';
-export const SETTINGS_VERSION = 2;
+export const SETTINGS_VERSION = 3;
 
 export type SettingsTab = 'graphics' | 'audio' | 'gameplay' | 'accessibility' | 'language' | 'controls' | 'privacy';
 export const SETTINGS_TABS: SettingsTab[] = ['graphics', 'audio', 'gameplay', 'accessibility', 'language', 'controls', 'privacy'];
@@ -61,10 +61,14 @@ interface Def<T> {
   parse?: (v: string) => unknown;
 }
 const def = <T>(d: Def<T>) => d;
+/** The ambience bus default (wiz-war-gvg: was 1, the beds sat too far forward). */
+export const AMBIENCE_DEFAULT = 0.6;
+/** The music bus default (wiz-war-gvg: was 1, a little lower). */
+export const MUSIC_DEFAULT = 0.8;
 
 const audioDefs = Object.fromEntries(
   AUDIO_BUSES.flatMap((b) => [
-    [`audio.${b}`, def<number>({ tab: 'audio', default: b === 'master' ? 0.8 : 1, check: unit })],
+    [`audio.${b}`, def<number>({ tab: 'audio', default: b === 'master' ? 0.8 : b === 'ambience' ? AMBIENCE_DEFAULT : b === 'music' ? MUSIC_DEFAULT : 1, check: unit })],
     [`audio.${b}Muted`, def<boolean>({ tab: 'audio', default: false, check: bool })],
   ]),
 ) as { [K in `audio.${AudioBus}`]: Def<number> } & { [K in `audio.${AudioBus}Muted`]: Def<boolean> };
@@ -217,6 +221,10 @@ export function migrate(raw: unknown, s?: Storage): Settings {
   // version 2 (wiz-war-3e3.4.2.9.3) adds the tutorial guide: everyone who had settings before keeps the Star sage
   // who taught them
   if (v < 2) values['gameplay.guide'] ??= 'guide';
+  // version 3 (wiz-war-gvg) lowers the ambience and music defaults: a volume still at the old default moves to the new one,
+  // one the player chose is kept
+  if (v < 3 && values['audio.ambience'] === 1) values['audio.ambience'] = AMBIENCE_DEFAULT;
+  if (v < 3 && values['audio.music'] === 1) values['audio.music'] = MUSIC_DEFAULT;
   // future versions: if (v < 3) { ...rename or reshape values... }
   const out = defaults() as Record<SettingKey, unknown>;
   for (const k of KEYS) {

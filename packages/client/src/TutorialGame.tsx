@@ -159,7 +159,7 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
   }, [run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => void (run.status !== 'done' && funnel('left', lastStep.current)), [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownHint = hint && hint.step === run.stepIndex && !run.missed && !run.fallen ? hint.key : null;
-  return { run, version, act, bump, names, error, hint: shownHint, clearError: () => setError(null), ready };
+  return { run, version, act, bump, names, error, hint: shownHint, clearError: () => setError(null), ready, tableReady };
 }
 
 /** The step's text params: player ids become their names, card ids the card's name in the language in use. */
@@ -817,7 +817,8 @@ export default function TutorialGame({
   return (
     <>
       <Game st={st} api={api} view3d={view3d} controls={controls} tutorial />
-      {guide}
+      {/* the tutor (bubble, voice, intro) starts once the table is up, not under the setup veil (wiz-war-ea7) */}
+      {tr.tableReady && guide}
       {tutorialDebug && <TutorialDebug run={run} version={version} />}
       <ToastRegion>
         {tr.error && (

@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, tutorial, tutorialPhone, tutorialPhoneShort, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d, actionLatency)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -30,6 +30,8 @@ const SUITES = {
   rules: {},
   // About & Credits from the main menu and the settings menu, the credit line, Back (wiz-war-d05)
   credits: {},
+  // music keeps going: the menu track fast-forwarded to its end goes round again (wiz-war-7pa)
+  audio: {},
   // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test
   // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)
   tutorial: {},

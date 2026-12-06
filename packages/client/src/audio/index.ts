@@ -21,9 +21,14 @@ const wantBeds = new Map<string, BedOptions>();
 
 const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
 
-/** Automation (tests, e2e) and ?audio=off start muted. */
+/** Automation (tests, e2e) and ?audio=off start muted; ?audio=on plays even under automation (the audio e2e). */
 function defaultMuted() {
   if (typeof window === 'undefined') return true;
+  const q = new URLSearchParams(location.search).get('audio');
+  if (q === 'on') {
+    (window as unknown as { __wizwarAudio: unknown }).__wizwarAudio = { musicTime: () => musicTime(), seekMusic: (t: number) => seekMusic(t), wanted: () => music.current() };
+    return false;
+  }
   return navigator.webdriver === true || new URLSearchParams(location.search).get('audio') === 'off';
 }
 

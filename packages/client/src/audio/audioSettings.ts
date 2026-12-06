@@ -10,7 +10,7 @@ export interface AudioSettings {
 }
 
 export const AUDIO_DEFAULTS: AudioSettings = {
-  volume: { master: 0.8, music: 0.6, sfx: 0.8, voice: 1, ambience: 0.5 },
+  volume: { master: 0.8, music: 0.8, sfx: 0.8, voice: 1, ambience: 0.6 },
   muted: { master: false, music: false, sfx: false, voice: false, ambience: false },
 };
 

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO_DEFAULTS, readAudioSettings, setSettingsSource } from '../src/audio/audioSettings';
 import { busGain, DUCK_LEVEL, Mixer, type MixContext } from '../src/audio/mixer';
 import { listenerFromMatrix, listenerSync, MAX_PAN, MIN_GAIN, spatialize, type Listener } from '../src/audio/spatial';
-import { AudioEngine, pickFile } from '../src/audio/engine';
+import { AudioEngine, musicAction, pickFile, STUCK_SECONDS, type TrackHealth } from '../src/audio/engine';
 import catalogue from '../../../data/audio/sounds.json';
 
 /** A fake AudioParam that settles instantly, so tests read the target. */
@@ -211,6 +211,121 @@ describe('engine', () => {
     expect(sources).toHaveLength(0);
     // each sheet's offsets fetched once, never retried
     expect(bad).toHaveBeenCalledTimes(Object.keys(catalogue.sheets).length);
+  });
+});
+
+describe('music watchdog (wiz-war-7pa)', () => {
+  const ok: TrackHealth = { paused: false, ended: false, loop: true, error: false, readyState: 4, stuckFor: 0 };
+  it('decides what a track that should be playing needs', () => {
+    expect(musicAction(ok, 'running', false)).toBe('ok');
+    // iOS Safari after a call, or a suspend nobody undid
+    expect(musicAction(ok, 'interrupted', false)).toBe('resume');
+    expect(musicAction(ok, 'suspended', false)).toBe('resume');
+    expect(musicAction({ ...ok, paused: true }, 'running', false)).toBe('play');
+    expect(musicAction({ ...ok, paused: true, ended: true }, 'running', false)).toBe('play');
+    // a stinger that ended is done
+    expect(musicAction({ ...ok, paused: true, ended: true, loop: false }, 'running', false)).toBe('ok');
+    expect(musicAction({ ...ok, error: true }, 'running', false)).toBe('reload');
+    expect(musicAction({ ...ok, stuckFor: STUCK_SECONDS }, 'running', false)).toBe('reload');
+    expect(musicAction({ ...ok, stuckFor: STUCK_SECONDS - 1 }, 'running', false)).toBe('ok');
+    // a hidden page asked for quiet
+    expect(musicAction({ ...ok, paused: true }, 'suspended', true)).toBe('ok');
+  });
+
+  class FakeAudio {
+    static all: FakeAudio[] = [];
+    paused = true;
+    ended = false;
+    loop = false;
+    error: unknown = null;
+    readyState = 4;
+    currentTime = 0;
+    duration = 60;
+    crossOrigin = '';
+    preload = '';
+    onerror: (() => void) | null = null;
+    plays = 0;
+    listeners: Record<string, (() => void)[]> = {};
+    constructor(public src: string) {
+      FakeAudio.all.push(this);
+    }
+    play() {
+      this.plays++;
+      this.paused = false;
+      this.ended = false;
+      return Promise.resolve();
+    }
+    pause() {
+      this.paused = true;
+    }
+    removeAttribute() {}
+    addEventListener(k: string, f: () => void) {
+      (this.listeners[k] ??= []).push(f);
+    }
+    fire(k: string) {
+      for (const f of this.listeners[k] ?? []) f();
+    }
+  }
+  function musicEngine() {
+    FakeAudio.all = [];
+    vi.stubGlobal('Audio', FakeAudio);
+    const { ctx } = fakeCtx();
+    const c = Object.assign(ctx, { state: 'running', createMediaElementSource: () => new Node() });
+    const e = new AudioEngine(c as unknown as AudioContext);
+    (e as unknown as { canPlay: () => string }).canPlay = () => 'maybe';
+    return { e, c };
+  }
+  const track = Object.keys(catalogue.music).find((k) => !(catalogue.music as Record<string, { layer?: string }>)[k].layer)!;
+
+  it('goes round again when a looping track ends instead of looping', () => {
+    const { e } = musicEngine();
+    e.playMusic(track, { loop: true });
+    const el = FakeAudio.all[0];
+    el.currentTime = 59;
+    el.paused = true;
+    el.ended = true;
+    el.fire('ended');
+    expect(el.currentTime).toBe(0);
+    expect(el.paused).toBe(false);
+  });
+
+  it('starts music that should be playing but was paused, resumes an interrupted context, and reloads a stall', () => {
+    const { e, c } = musicEngine();
+    e.playMusic(track);
+    const el = FakeAudio.all[0];
+    el.pause();
+    e.check(0);
+    expect(el.paused).toBe(false);
+    c.state = 'interrupted';
+    e.check(1000);
+    expect(c.resume).toHaveBeenCalled();
+    c.state = 'running';
+    el.currentTime = 5;
+    e.check(2000);
+    e.check(2000 + STUCK_SECONDS * 1000);
+    expect(FakeAudio.all.length).toBeGreaterThan(1);
+    expect(e.musicTime()?.id).toBe(track);
+  });
+
+  it('leaves a hidden page quiet, and plays again when it is shown', () => {
+    const { e } = musicEngine();
+    e.playMusic(track);
+    const el = FakeAudio.all[0];
+    e.visibility(true);
+    e.check(0);
+    expect(el.paused).toBe(true);
+    e.visibility(false);
+    expect(el.paused).toBe(false);
+  });
+
+  it('does not replay a stinger that ended', () => {
+    const { e } = musicEngine();
+    e.playMusic(track, { loop: false });
+    const el = FakeAudio.all[0];
+    const n = el.plays;
+    el.paused = el.ended = true;
+    e.check(0);
+    expect(el.plays).toBe(n);
   });
 });
 

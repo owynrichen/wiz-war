@@ -44,13 +44,23 @@ describe('settings store', () => {
     expect(JSON.parse(old.map.get(STORAGE_KEY)!).values['graphics.paint']).toBe('paper');
   });
 
+  it('ambience default (wiz-war-gvg): lowered, an old default moves with it, a chosen volume is kept', () => {
+    expect(defaults()['audio.ambience']).toBe(0.6);
+    expect(migrate({ v: 2, values: { 'audio.ambience': 1 } })['audio.ambience']).toBe(0.6);
+    expect(migrate({ v: 2, values: { 'audio.ambience': 0.3 } })['audio.ambience']).toBe(0.3);
+    expect(migrate({ v: 3, values: { 'audio.ambience': 1 } })['audio.ambience']).toBe(1);
+    expect(defaults()['audio.music']).toBe(0.8);
+    expect(migrate({ v: 2, values: { 'audio.music': 1 } })['audio.music']).toBe(0.8);
+    expect(migrate({ v: 2, values: { 'audio.music': 0.5 } })['audio.music']).toBe(0.5);
+  });
+
   it('tutorial guide (wiz-war-3e3.4.2.9.3): the Star sage by default and after migrating version 1; saved per device; ?guide= for the page', () => {
     expect(createSettingsStore(memory()).get('gameplay.guide')).toBe('guide');
     const old = memory({ [STORAGE_KEY]: JSON.stringify({ v: 1, values: { 'graphics.table': 'walnut' } }) });
     const s = createSettingsStore(old);
     expect(s.get('gameplay.guide')).toBe('guide');
-    // written back as version 2 at once
-    expect(JSON.parse(old.map.get(STORAGE_KEY)!)).toMatchObject({ v: 2, values: { 'gameplay.guide': 'guide', 'graphics.table': 'walnut' } });
+    // written back as the current version at once
+    expect(JSON.parse(old.map.get(STORAGE_KEY)!)).toMatchObject({ v: SETTINGS_VERSION, values: { 'gameplay.guide': 'guide', 'graphics.table': 'walnut' } });
     s.set('gameplay.guide', 'guide-moon');
     expect(createSettingsStore(old).get('gameplay.guide')).toBe('guide-moon');
     expect(migrate({ v: 2, values: { 'gameplay.guide': 'nobody' } })['gameplay.guide']).toBe('guide');

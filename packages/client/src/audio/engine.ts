@@ -99,6 +99,38 @@ export function layerGains(x: number): [number, number] {
   return [1 - 0.45 * k, 0.9 * k];
 }
 
+/** What the watchdog sees of a streamed track (wiz-war-7pa). */
+export interface TrackHealth {
+  paused: boolean;
+  ended: boolean;
+  /** a looping track (a stinger that ended is done, not stopped) */
+  loop: boolean;
+  /** the element has a media error */
+  error: boolean;
+  /** HTMLMediaElement.readyState */
+  readyState: number;
+  /** seconds the playhead hasn't moved while it should be playing */
+  stuckFor: number;
+}
+/** How long a playing track may sit without its playhead moving before it's reloaded. */
+export const STUCK_SECONDS = 8;
+/** How often the watchdog looks (ms). */
+export const WATCHDOG_MS = 2000;
+
+/** What a track that should be playing needs: nothing, the context resumed, play() again, or a fresh element.
+ * `ctx` is the AudioContext state ('interrupted' is iOS Safari after a call or a Siri prompt). */
+export function musicAction(h: TrackHealth, ctx: string, hidden: boolean): 'ok' | 'resume' | 'play' | 'reload' {
+  // the page asked for quiet (hidden tab with "mute when hidden"): leave it be
+  if (hidden) return 'ok';
+  if (ctx !== 'running' && ctx !== 'closed') return 'resume';
+  if (h.error) return 'reload';
+  if (h.ended) return h.loop ? 'play' : 'ok';
+  if (h.paused) return 'play';
+  // still loading (HAVE_FUTURE_DATA not reached) counts as stuck too: a stalled stream never recovers on its own
+  if (h.stuckFor >= STUCK_SECONDS) return 'reload';
+  return 'ok';
+}
+
 /** Seconds of drift between a layer and its base before it is nudged back. */
 const DRIFT = 0.06;
 
@@ -129,6 +161,11 @@ export class AudioEngine {
   private intensity = 0;
   private canPlay: (mime: string) => string;
   private taps = new Map<Bus, { node: AnalyserNode; users: number }>();
+  /** suspended for a hidden page: the watchdog leaves things paused */
+  private hidden = false;
+  private watch: ReturnType<typeof setInterval> | null = null;
+  private progress = new WeakMap<HTMLAudioElement, { t: number; at: number }>();
+  private reloads = 0;
 
   constructor(
     readonly ctx: AudioContext,
@@ -138,6 +175,70 @@ export class AudioEngine {
     onAudioSettings(() => this.mixer.setSettings(readAudioSettings()));
     const probe = typeof document !== 'undefined' ? document.createElement('audio') : null;
     this.canPlay = (m) => probe?.canPlayType(m) ?? '';
+    // iOS Safari interrupts the context (a call, Siri, the lock screen) and doesn't resume it by itself
+    ctx.onstatechange = () => {
+      if (!this.hidden && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {});
+    };
+  }
+
+  /** The watchdog (wiz-war-7pa): music and beds that should be playing but aren't are started again. */
+  private ensureWatchdog() {
+    if (this.watch || typeof setInterval === 'undefined') return;
+    this.watch = setInterval(() => this.check(), WATCHDOG_MS);
+  }
+
+  private health(el: HTMLAudioElement, now: number): TrackHealth {
+    const p = this.progress.get(el);
+    let stuckFor = 0;
+    if (!p || p.t !== el.currentTime || el.paused) this.progress.set(el, { t: el.currentTime, at: now });
+    else stuckFor = (now - p.at) / 1000;
+    return { paused: el.paused, ended: el.ended, loop: el.loop, error: !!el.error, readyState: el.readyState, stuckFor };
+  }
+
+  /** One watchdog pass (public for tests). `now` is ms. */
+  check(now = Date.now()) {
+    const m = this.music;
+    const els: [HTMLAudioElement, () => void][] = [];
+    if (m) {
+      els.push([m.el, () => this.reloadMusic()]);
+      if (m.layer) els.push([m.layer.el, () => this.reloadMusic()]);
+    }
+    for (const [id, b] of this.beds) els.push([b.el, () => this.reloadBed(id)]);
+    if (!els.length) {
+      if (this.watch) clearInterval(this.watch);
+      this.watch = null;
+      return;
+    }
+    let reload: (() => void) | null = null;
+    for (const [el, re] of els) {
+      const a = musicAction(this.health(el, now), this.ctx.state, this.hidden);
+      if (a === 'resume') void this.ctx.resume().catch(() => {});
+      else if (a === 'play') {
+        if (el.ended) el.currentTime = 0;
+        void el.play().catch(() => {});
+      } else if (a === 'reload') reload ??= re;
+    }
+    if (reload && this.reloads < 20) {
+      this.reloads++;
+      warn('wizwar.client.audio.restart', 'music restarted by the watchdog', {});
+      reload();
+    }
+  }
+
+  private reloadMusic() {
+    const m = this.music;
+    if (!m) return;
+    const at = m.el.currentTime || 0;
+    this.stopMusic(0.2);
+    this.playMusic(m.id, { fade: 0.5, loop: m.el.loop });
+    if (Number.isFinite(at) && at > 0) this.seekMusic(at);
+  }
+
+  private reloadBed(id: string) {
+    const b = this.beds.get(id);
+    if (!b) return;
+    this.stopBed(id, 0.2);
+    this.playBed(id, { at: b.at, volume: b.volume, fade: 0.5 });
   }
 
   private fail(id: string, file: string, err: unknown) {
@@ -293,6 +394,7 @@ export class AudioEngine {
     this.beds.set(id, b);
     this.placeBed(b, fade);
     el.play().catch((e) => this.fail(id, file, e));
+    this.ensureWatchdog();
   }
 
   /** Fades a bed out and releases it. */
@@ -409,7 +511,17 @@ export class AudioEngine {
       base.el.addEventListener('timeupdate', sync);
       base.el.addEventListener('playing', sync);
     }
+    // a loop the browser didn't honour (a stream without range support ends instead): go round again
+    for (const v of [base, layer]) {
+      if (!v || !loop) continue;
+      v.el.addEventListener('ended', () => {
+        if (this.music !== m) return;
+        v.el.currentTime = 0;
+        void v.el.play().catch(() => {});
+      });
+    }
     this.music = m;
+    this.ensureWatchdog();
   }
 
   private voice(id: string, file: string, loop: boolean, level: number, fade: number): Voice {
@@ -494,13 +606,14 @@ export class AudioEngine {
 
   /** Page hidden: suspend everything; visible again: resume. */
   visibility(hidden: boolean) {
+    this.hidden = hidden;
     if (hidden) {
       this.music?.el.pause();
       this.music?.layer?.el.pause();
       for (const b of this.beds.values()) b.el.pause();
       void this.ctx.suspend();
     } else {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
       void this.music?.el.play().catch(() => {});
       void this.music?.layer?.el.play().catch(() => {});
       for (const b of this.beds.values()) void b.el.play().catch(() => {});

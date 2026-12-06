@@ -372,6 +372,27 @@ const check = async (what, fn) => {
 if (which !== 'advanced' && !process.env.ONLY_CAMERA) await check('basic', basic);
 if (which !== 'basic' && !process.env.ONLY_CAMERA) await check('advanced', advanced);
 if (view === '3d' && which !== 'advanced') await check('camera', camera3d);
+
+/** wiz-war-ea7: with the models loading slowly, the tutor (bubble, voice) waits for the setup veil to lift. */
+async function slowTable() {
+  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/\.glb(\?|$)/, async (r) => {
+    await new Promise((res) => setTimeout(res, 2500));
+    await r.continue();
+  });
+  await page.goto(`${base}/tutorial/basic?view=3d&debug3d&quality=low&pace=150`);
+  await page.locator('.board3d-veil').waitFor({ timeout: 60000 * SLOW });
+  let early = false;
+  while (await page.locator('.board3d-veil').count()) {
+    if (await page.locator('.guide').count()) early = true;
+    await page.waitForTimeout(150);
+  }
+  if (early) throw new Error('the guide showed while the table was still being prepared');
+  await page.locator('.guide').waitFor({ timeout: STEP_MS });
+  await page.close();
+}
+if (view === '3d') await check('slow table', slowTable);
 await browser.close();
 console.log(JSON.stringify(followed));
 if (errors.length) {
