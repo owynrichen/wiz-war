@@ -77,6 +77,7 @@ Set these variables in the shell, or in a `deploy/.env` file that
 | `DOMAIN` | *(required)* | Public hostname for HTTPS |
 | `RETENTION_DAYS` | `30` | Delete finished matches and idle guests after this many days |
 | `AI_DELAY` | `600` | Milliseconds before each AI move |
+| `AI_WORKERS` | one per spare core, at most 4 | Worker threads that run AI decisions off the event loop; `0` runs them inline |
 | `ALLOWED_ORIGINS` | *(none)* | Extra origins allowed to open WebSockets (the site's own origin is always allowed) |
 | `ANALYTICS_ID_SECRET` | *(required unless `ANALYTICS=0`)* | Secret for pseudonymous analytics ids, e.g. `openssl rand -hex 32` |
 | `ANALYTICS_TOKEN` | *(none)* | Bearer token for `GET /api/analytics` (16+ characters); unset disables it |

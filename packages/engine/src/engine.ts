@@ -1,5 +1,5 @@
 import { both, card, m, type Msg, type Text } from './msg.js';
-import { samePos, isAdjacentSquare } from './board.js';
+import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import {
@@ -37,7 +37,7 @@ import {
   checkDeadlyTreasures,
 } from './rules.js';
 import { activePlayer, cardDef, cardName, log, newId, player } from './state.js';
-import { castRestricted, ctxFor, frameIsLos, frameLabel, frameTargets, targetLabel, targetPos, variantKey } from './targeting.js';
+import { castRestricted, ctxFor, frameIsLos, frameLabel, frameTargets, stableStringify, targetLabel, targetPos, variantKey } from './targeting.js';
 import type { Action, ActionEnvelope, Dir, Edge, Frame, GameState, Modifier, PlayerId, PlayerState, Pos, Target } from './types.js';
 
 /** A move the rules don't allow: `message` in English, `msg` for showing in the player's language. */
@@ -104,13 +104,19 @@ export interface CastOptionsInput {
   cardId: string;
   energyCardIds?: string[];
   modifiers?: Modifier[];
+  /** only list variants aimed at this target (validating a chosen action) */
+  only?: Target;
+}
+
+/** Only wall/door/object targets are narrowed: those lists are the costly ones (line of sight to every edge), and no card derives other variants from them. */
+function onlyKey(t: Target | undefined) {
+  return t && (t.kind === 'edge' || t.kind === 'object') ? { target: t, key: stableStringify(t) } : undefined;
 }
 
 /** Empty squares within 3 (orthogonal distance, ignoring walls) that Astral Projection can cast from. */
 export function astralSquares(s: GameState, p: PlayerState): Pos[] {
   const out: Pos[] = [];
-  for (const k of Object.keys(s.board.squares)) {
-    const [x, y] = k.split(',').map(Number);
+  for (const { x, y } of boardSquares(s.board)) {
     const d = Math.abs(x - p.pos.x) + Math.abs(y - p.pos.y);
     if (d >= 1 && d <= 3 && squareEmpty(s, { x, y })) out.push({ x, y });
   }
@@ -162,6 +168,7 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
   }
   const energy = spellEnergy(s, p, input.energyCardIds ?? []);
   const ctx = ctxFor(s, pid, input.cardId, energy, info.origin, info.around, (input.energyCardIds ?? []).length > 0);
+  ctx.only = onlyKey(input.only);
   // a stunned wizard who attacked may not leave his square, even by spells
   if (s.turn.stunned && s.turn.attacked && SELF_MOVE.has(implKey(def.id))) return [];
   const variants = impl.variants(ctx);
@@ -174,7 +181,7 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
 }
 
 /** Variants for using a carried item. */
-export function itemUseVariants(s: GameState, pid: PlayerId, itemId: string, energyCardIds: string[] = []): Variant[] {
+export function itemUseVariants(s: GameState, pid: PlayerId, itemId: string, energyCardIds: string[] = [], only?: Target): Variant[] {
   const p = player(s, pid);
   const fromEffect = s.effects.some((e) => e.cardId === itemId && e.casterId === pid);
   if (!p.items.includes(itemId) && !fromEffect) return [];
@@ -188,6 +195,7 @@ export function itemUseVariants(s: GameState, pid: PlayerId, itemId: string, ene
   }
   const energy = spellEnergy(s, p, energyCardIds);
   const ctx = ctxFor(s, pid, itemId, energy, undefined, false, energyCardIds.length > 0);
+  ctx.only = onlyKey(only);
   return impl.itemUses(ctx).filter((v) => {
     const f = { kind: 'use', cardId: itemId, defId: s.cards[itemId].defId, target: v.target, params: v.params ?? {} } as Frame;
     const isAttack = impl.useIsAttack ? impl.useIsAttack(f) : false;
@@ -866,7 +874,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       }
       const mods = a.modifiers ?? [];
       const info = modifierInfo(s, p, mods);
-      const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers });
+      const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers, only: a.target });
       const v = matchVariant(variants, a.target, a.params);
       const impl = implFor(def.id)!;
       const energyIds = a.energyCardIds ?? [];
@@ -909,7 +917,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     }
     case 'useItem': {
       requireActiveMoveCast(s, p.id);
-      const variants = itemUseVariants(s, p.id, a.cardId, a.energyCardIds ?? []);
+      const variants = itemUseVariants(s, p.id, a.cardId, a.energyCardIds ?? [], a.target);
       const v = matchVariant(variants, a.target, a.params);
       const def = cardDef(s, a.cardId);
       const impl = implFor(def.id)!;

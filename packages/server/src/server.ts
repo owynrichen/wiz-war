@@ -29,6 +29,7 @@ import { context, trace } from '@opentelemetry/api';
 import { ATTR, extractContext, failSpan, log, securityEvent, SpanKind, tracer } from './telemetry.js';
 import { clientErrorAttributes } from './clientErrors.js';
 import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
+import { AiPool, defaultAiWorkers } from './aiPool.js';
 import { closeCategory, event, EVT, guestHash } from './events.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
@@ -129,6 +130,8 @@ export interface ServerOptions {
   /** trust X-Forwarded-For for client IPs (behind a reverse proxy) */
   trustProxy?: boolean;
   limits?: Partial<Limits>;
+  /** AI worker threads (default AI_WORKERS, else one per spare core up to 4; 0 = AI decides inline on the event loop) */
+  aiWorkers?: number;
   /** override the reported version (default: derived from git, or APP_VERSION) */
   version?: string;
   /** directory of the built client (default: packages/client/dist) */
@@ -225,8 +228,11 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     }
   };
   const limits: Limits = { ...DEFAULT_LIMITS, ...opts.limits };
+  const aiWorkers = opts.aiWorkers ?? defaultAiWorkers();
+  const aiPool = aiWorkers > 0 ? new AiPool({ size: aiWorkers }) : undefined;
   const manager = new MatchManager({
     send,
+    aiPool,
     aiDelay: Number(process.env.AI_DELAY ?? 600),
     store: opts.store,
     analytics: opts.analytics,
@@ -672,6 +678,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             unobserve();
             wss.close();
             manager.shutdown();
+            void aiPool?.close();
             http.close(() => done());
             http.closeAllConnections();
           }),

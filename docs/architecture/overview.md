@@ -51,11 +51,12 @@ flowchart TB
     relay["telemetry relay<br/>/api/telemetry/v1/*"]
     mgr[MatchManager]
     engine["@wizwar/engine"]
+    pool["AI worker pool<br/>worker_threads, AI_WORKERS"]
     ai["@wizwar/ai"]
     store[FileStore]
     otel["OTel SDK<br/>logs, traces, metrics"]
     ws --> mgr --> engine
-    mgr --> ai --> engine
+    mgr --> pool --> ai --> engine
     mgr --> store
   end
   files[("DATA_DIR<br/>matches/*.json, guests.json")]
@@ -72,7 +73,8 @@ flowchart TB
   types, data and message formatting, and `replayMatch` for replays).
 - **AI** (`packages/ai`): picks actions by simulating legal actions with the engine and scoring the result.
 - **Server** (`packages/server`): one Node process, HTTP and WebSocket on the same port (`PORT`, default 3000).
-  It is the only authority on game state.
+  It is the only authority on game state. AI decisions run in a pool of worker threads (`aiPool.ts`, `AI_WORKERS`,
+  default one per spare core up to 4) so a search never blocks the event loop ([ai.md](ai.md#performance)).
 - **Client** (`packages/client`): Vite-built React app served from `packages/client/dist`, split into lazy chunks
   (see [Bundles and lazy chunks](#bundles-and-lazy-chunks)). Player settings live in the browser
   ([settings.md](settings.md)); sound in [audio.md](audio.md); the painted UI in
@@ -107,7 +109,7 @@ flowchart LR
 ```
 
 Server settings come from environment variables: `PORT`, `DATA_DIR`, `PERSIST=0` (no store), `RETENTION_DAYS`,
-`AI_DELAY`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
+`AI_DELAY`, `AI_WORKERS`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
 `MATCH_CREATES_PER_MINUTE`, `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP` ([auth.md](auth.md)), `APP_VERSION`, and the
 telemetry ones (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER`, `PROMETHEUS_METRICS`, `CLIENT_TELEMETRY`, see
 [observability.md](observability.md#pointing-it-at-a-collector)), `ANALYTICS`, `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`

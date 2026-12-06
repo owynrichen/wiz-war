@@ -157,6 +157,7 @@ Environment variables:
 |----------|---------|---------|
 | `PORT` | `3000` | HTTP/WebSocket port |
 | `AI_DELAY` | `600` | Milliseconds before each AI move |
+| `AI_WORKERS` | one per spare core, at most 4 | Worker threads that run AI decisions off the event loop; `0` runs them inline |
 | `DATA_DIR` | `./var` | Where matches and guests are stored. Running matches survive a restart. |
 | `PERSIST` | `1` | Set to `0` to run without persistence |
 | `RETENTION_DAYS` | `30` | Finished matches and inactive guests older than this are deleted on startup |

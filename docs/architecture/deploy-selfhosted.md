@@ -290,6 +290,7 @@ Non-secret values live in a ConfigMap in the overlay; secrets in a Secret.
 | `ALLOWED_ORIGINS` | ConfigMap | `https://<hostname>` |
 | `RETENTION_DAYS`, `PERSIST` | ConfigMap | 30, default (on) |
 | `AI_DELAY` | ConfigMap | 600 |
+| `AI_WORKERS` | not set | one per spare core, at most 4 (`os.availableParallelism()`, which ignores CPU quotas: set it on small pods) |
 | `AI_MATCHES_PER_GUEST`, `AI_MATCHES_PER_IP`, `MATCH_CREATES_PER_MINUTE`, `NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP` | ConfigMap | code defaults; listed so they can be tuned ([auth.md](auth.md)) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | ConfigMap | `http://otel-collector.observability.svc:4318` |
 | `OTEL_SERVICE_NAME`, `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG`, `OTEL_METRIC_EXPORT_INTERVAL` | ConfigMap | `wizwar-server`, `parentbased_traceidratio`, `0.25`, default |

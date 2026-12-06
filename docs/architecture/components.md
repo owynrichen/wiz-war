@@ -54,6 +54,13 @@ flowchart TB
 - **Cards**: each card's behaviour is a `CardImpl` (`registry.ts`) registered by the `cards/*.ts` modules on
   import, keyed by the slug of the card name. Card text and stats come from `data/` and are checked by
   `cardSchema.ts`.
+- **Line of sight and target validation (performance, wiz-war-x0f.5)**: `board.ts` keeps an occupancy grid and the
+  square list per `squares` record (squares never change after `buildBoard`), interns edge keys, and tests a line's
+  geometry before looking up the edge, without allocating. Edges do change, so nothing about them is cached. Applying a
+  `cast` or `useItem` aimed at a wall, door or object lists only that target's variants (`CastCtx.only`: the shared
+  `objectTargets`/`borderTargets` skip every other edge and object) instead of checking sight to every edge.
+  `packages/engine/test/losEquivalence.test.ts` checks both against the old code (`test/boardBaseline.ts`) over
+  seeded random games.
 - **Messages**: log entries, labels and errors are `Msg` objects (`{key, params}`) with English in
   `data/locales/engine/`. See [../localization.md](../localization.md).
 - **Scenarios and tutorials**: `applyScenario` places a fixed start on a normal setup (tutorials and the e2e
@@ -65,7 +72,7 @@ flowchart TB
 
 One module, `packages/ai/src/index.ts`.
 
-- `chooseAction(state, playerId, {style, seed})` returns an `Action` or `null`.
+- `chooseAction(state, playerId, {style, seed, budgetMs})` returns an `Action` or `null`; the server calls it in a worker thread (see AI worker pool below).
 - Styles `casual`, `tactical`, `competitive` differ by weights (`WEIGHTS`): counter chance, randomness, scoring.
 - Pending decisions are handled first (discard lowest-value cards, choose, respond). Otherwise it simulates up to
   70 candidate actions (`bestBySim`: all moves, punches and pickups, plus a sample of the rest) with the engine and
@@ -85,13 +92,16 @@ flowchart TB
   security[security.ts<br/>validateAction, cleanName,<br/>TokenBucket, WindowCounter,<br/>headers, origin check]
   match[match.ts: MatchManager<br/>guests, lobby, seats,<br/>start, apply, timers,<br/>AI scheduling, broadcast, replay]
   store[store.ts<br/>FileStore, MemoryStore]
+  pool[aiPool.ts, aiWorker.ts<br/>AI worker_threads pool,<br/>inline fallback]
   main --> server --> match --> store
   server --> security
   server --> relay --> analytics
   server --> analytics
   match --> events --> tel
   server & match --> tel
-  match --> engine[(engine)] & ai[(ai)]
+  server --> pool
+  match --> pool --> ai[(ai)]
+  match --> engine[(engine)] & ai
 ```
 
 - **HTTP**: `/api/health`, `/api/version`, `/api/matches` (lobby list, no guest ids), `/api/matches/:id/replay` (finished only),
@@ -114,6 +124,13 @@ flowchart TB
 - **Events and analytics**: `events.ts` logs the match and connection lifecycle with salted guest hashes;
   `analytics.ts` folds finished matches and opted-in client UX events (arriving through the relay) into aggregates,
   with pseudonymous player and device ids and at most city-level location ([observability.md](observability.md)).
+- **AI worker pool** (`aiPool.ts`, wiz-war-x0f.5): `startServer` makes `AI_WORKERS` worker threads (default one per
+  spare core, at most 4; `0` keeps the AI inline). `aiStep` posts the state (structured clone), player, style and
+  seed; the worker runs `chooseAction` with its 250 ms budget, so the result is the inline result for the same input.
+  The answer is applied only if the match is still at the same `seq` with the same actor; queued jobs of a match
+  that moved on are dropped, and a finished or abandoned match's jobs are cancelled. A worker that fails to start,
+  crashes or runs past 10 s is replaced and that decision made inline; if workers can't start at all every decision
+  is inline. Human time-out decisions (`timeout`) stay inline. See [ai.md](ai.md#performance).
 - **Timers**: per match, `ai:<id>` (AI delay), `timer:<id>` (turn or response clock), `dc:<id>:<seat>` (reconnect
   window). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
 

@@ -1,4 +1,4 @@
-import { edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
+import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
 import { form, effectsOn, hasItem, canSee, canSeeEdge, globalEffect, squareBlocksLos } from './rules.js';
 import { cardDef } from './state.js';
@@ -26,9 +26,7 @@ export function sees(ctx: CastCtx, to: Pos): boolean {
   if (canSee(s, origin, to, seeOpts(ctx))) return true;
   if (!ctx.aroundCorner) return false;
   // around one corner: via an intermediate square visible in a straight line
-  for (const k of Object.keys(s.board.squares)) {
-    const [x, y] = k.split(',').map(Number);
-    const c = { x, y };
+  for (const c of boardSquares(s.board)) {
     if (samePos(c, origin) || samePos(c, to)) continue;
     if (c.x !== origin.x && c.y !== origin.y) continue;
     if (c.x !== to.x && c.y !== to.y) continue;
@@ -74,10 +72,7 @@ function visible(ctx: CastCtx): Set<string> {
   if (v) VISIBLE.set(ctx, v);
   if (!v) {
     v = new Set();
-    for (const k of Object.keys(ctx.s.board.squares)) {
-      const [x, y] = k.split(',').map(Number);
-      if (sees(ctx, { x, y })) v.add(k);
-    }
+    for (const q of boardSquares(ctx.s.board)) if (sees(ctx, q)) v.add(`${q.x},${q.y}`);
     VISIBLE.set(ctx, v);
     scopedCache?.set(key, v);
   }
@@ -117,6 +112,15 @@ export function wizardTargets(ctx: CastCtx, range: Range, opts: { self?: boolean
     .map((p) => ({ kind: 'wizard', playerId: p.id }) as Target);
 }
 
+/** False for walls, doors and objects that can't be the target being validated (ctx.only), so their range checks are skipped. */
+function wanted(ctx: CastCtx, t: Target): boolean {
+  const o = ctx.only;
+  if (!o) return true;
+  if (o.target.kind !== t.kind) return false;
+  if (t.kind === 'edge' && (o.target as { key: string }).key !== t.key) return false;
+  return stableStringify(t) === o.key;
+}
+
 const DAMAGEABLE_OBJECTS = new Set(['stone-block', 'rosebush', 'thornbush']);
 
 /** Walls, doors and damageable objects as targets. */
@@ -125,21 +129,19 @@ export function objectTargets(ctx: CastCtx, range: Range): Target[] {
   const out: Target[] = [];
   for (const e of Object.values(s.board.edges)) {
     if (e.kind === 'open' || e.maxCracks === null) continue;
+    if (!wanted(ctx, { kind: 'edge', key: e.key })) continue;
     if (edgeInRange(ctx, e.key, range)) out.push({ kind: 'edge', key: e.key });
   }
   for (const o of s.objects) {
     if (!DAMAGEABLE_OBJECTS.has(o.kind)) continue;
+    if (!wanted(ctx, { kind: 'object', objectId: o.id })) continue;
     if (inRange(ctx, o.pos, range)) out.push({ kind: 'object', objectId: o.id });
   }
   return out;
 }
 
 export function squareTargets(ctx: CastCtx, range: Range, filter: (p: Pos) => boolean): Target[] {
-  return Object.keys(ctx.s.board.squares)
-    .map((k) => {
-      const [x, y] = k.split(',').map(Number);
-      return { x, y };
-    })
+  return allSquares(ctx.s.board)
     .filter((p) => filter(p) && inRange(ctx, p, range))
     .map((pos) => ({ kind: 'square', pos }) as Target);
 }
@@ -149,6 +151,7 @@ export function borderTargets(ctx: CastCtx, range: Range, filter: (key: string) 
   const { s } = ctx;
   const out: Target[] = [];
   for (const e of Object.values(s.board.edges)) {
+    if (!wanted(ctx, { kind: 'edge', key: e.key })) continue;
     const [a, b] = edgeSquares(e.key);
     if (!onBoard(s.board, a) || !onBoard(s.board, b)) continue;
     if (!filter(e.key)) continue;

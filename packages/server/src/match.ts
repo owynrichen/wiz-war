@@ -1,6 +1,6 @@
 import { context, createContextKey, ROOT_CONTEXT, trace, type Context } from '@opentelemetry/api';
 import { ATTR_DB_COLLECTION_NAME, ATTR_DB_OPERATION_NAME, ATTR_DB_SYSTEM_NAME } from '@opentelemetry/semantic-conventions';
-import { ATTR, log, withSpan } from './telemetry.js';
+import { ATTR, log, tracer, withSpan } from './telemetry.js';
 import { metrics, since } from './metrics.js';
 import { event, EVT, guestHash } from './events.js';
 import {
@@ -27,6 +27,7 @@ import {
   type Msg,
 } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
+import type { AiPool } from './aiPool.js';
 import { randomUUID } from 'node:crypto';
 import type { MatchStore, StoredMatch } from './store.js';
 import { ValidationError } from './security.js';
@@ -184,6 +185,8 @@ export interface ManagerOptions {
   /** matches with AI seats in play at once, per host guest and per creating address (wiz-war-39c) */
   aiMatchesPerGuest?: number;
   aiMatchesPerIp?: number;
+  /** AI decisions for AI seats run in this worker pool, off the event loop (wiz-war-x0f.5); without it they run inline */
+  aiPool?: AiPool;
 }
 
 /** A seat's wizard look (spec 002): the player's choice, or for AI a stable look for this match and seat. */
@@ -382,6 +385,7 @@ export class MatchManager {
   /** Cancel all timers (server shutdown). */
   shutdown() {
     for (const k of [...this.timers.keys()]) this.clearTimer(k);
+    for (const id of this.matches.keys()) this.opts.aiPool?.cancel(id);
   }
 
   // --- guests -----------------------------------------------------------------
@@ -587,6 +591,7 @@ export class MatchManager {
     if (h) m.hostId = h.guestId;
     else {
       this.matches.delete(m.id);
+      this.opts.aiPool?.cancel(m.id);
       event(EVT.matchAbandoned, { [ATTR.matchId]: m.id, [ATTR.matchStatus]: m.status, 'wizwar.match.age': Math.round((Date.now() - m.createdAt) / 1000) }, 'WARN');
     }
   }
@@ -832,6 +837,7 @@ export class MatchManager {
     m.actions.push({ playerId: pid, action });
     if (s.winner) {
       m.status = 'finished';
+      this.opts.aiPool?.cancel(m.id);
       this.ended(m, action, source);
       this.broadcastLobby();
     }
@@ -974,7 +980,34 @@ export class MatchManager {
 
   private aiStep(m: Match, pid: string, style: AIStyle) {
     if (m.status !== 'playing' || !m.state || this.actor(m) !== pid) return;
-    const a = this.decide(m, pid, style, m.state.seq * 7919 + Number(pid.slice(1)));
+    const seed = m.state.seq * 7919 + Number(pid.slice(1));
+    const pool = this.opts.aiPool;
+    if (!pool) return this.aiApply(m, pid, this.decide(m, pid, style, seed));
+    // off the event loop: the result only counts if the match is still where it was when the AI started thinking
+    const s = m.state;
+    const seq = s.seq;
+    const live = () => m.status === 'playing' && m.state === s && s.seq === seq && this.actor(m) === pid;
+    const span = tracer().startSpan('wizwar.ai.decide', { attributes: { [ATTR.matchId]: m.id, [ATTR.aiStyle]: style, 'wizwar.player.id': pid } });
+    const start = performance.now();
+    void pool.decide({ matchId: m.id, state: s, playerId: pid, style, seed, budgetMs: AI_BUDGET_MS, live }).then(
+      (r) => {
+        span.setAttribute('wizwar.ai.where', r.where);
+        if (r.action) span.setAttribute(ATTR.actionType, r.action.type);
+        if (r.cancelled) span.setAttribute('wizwar.ai.cancelled', true);
+        span.end();
+        metrics().aiDecision.record(since(start), { [ATTR.aiStyle]: style });
+        if (r.cancelled || !live()) return;
+        this.aiApply(m, pid, r.action);
+      },
+      (e) => {
+        span.end();
+        log('ERROR', 'AI decision failed', { [ATTR.matchId]: m.id, 'exception.message': String((e as Error)?.message ?? e) });
+      },
+    );
+  }
+
+  private aiApply(m: Match, pid: string, a: Action | null) {
+    if (!m.state) return;
     try {
       if (a) this.apply(m, pid, a, 'ai');
     } catch (e) {

@@ -21,6 +21,8 @@ export interface CastCtx {
   aroundCorner: boolean;
   /** an energy card was spent on this cast/use */
   boosted: boolean;
+  /** validating one chosen target: the shared target helpers skip every other candidate (results for it are unchanged) */
+  only?: { target: Target; key: string };
 }
 
 export interface CardImpl {
@@ -67,9 +69,14 @@ export function slug(name: string): string {
     .replace(/^-|-$/g, '');
 }
 
+const SLUGS = new Map<string, string>();
+
 export function implKey(defId: string): string {
   const def = CARD_DEFS[defId];
-  return def ? slug(def.name) : defId;
+  if (!def) return defId;
+  let k = SLUGS.get(def.name);
+  if (k === undefined) SLUGS.set(def.name, (k = slug(def.name)));
+  return k;
 }
 
 export function register(key: string, impl: CardImpl) {

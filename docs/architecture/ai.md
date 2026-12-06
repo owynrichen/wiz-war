@@ -3,7 +3,7 @@
 Last reviewed: 2026-12-05
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
-(`packages/server/src/match.ts`). The tutorial's wizards are not this AI: they follow scripts (see
+(`packages/server/src/match.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
 `packages/engine/src/tutorial.ts`).
 
 ## Interface
@@ -180,30 +180,59 @@ strength, and Casual stays easy to beat.
 ## Performance
 
 `npm run ai:perf -- moves [games] [players] [budgetMs]` and `npm run ai:perf -- load [matches] [seconds] [budgetMs]
-[players]` (`tools/ai-perf.ts`). The AI runs on the server's one event-loop thread, so its cost is single-core whatever
-the host's core count; these numbers are from an Apple Silicon laptop core (a 2-vCPU cloud host's core is roughly 1.5
-to 2x slower), on 2026-12-05, with the server's 250 ms budget:
+[players] [workers]` (`tools/ai-perf.ts`). One search runs on one thread, so the `moves` numbers are single-core
+whatever the host's core count. They are from an Apple Silicon laptop (a 2-vCPU cloud host's core is roughly 1.5 to
+2x slower) on 2026-12-05, with the server's 250 ms budget, measured before and after wiz-war-x0f.5 back to back on
+the same machine. The machine was shared with other jobs, so the absolute numbers are noisier than the before/after
+ratios (the earlier figures on this page, from a quieter run, were 2 players 20/156/338 ms, 4 players 80/310/632 ms).
 
-| Competitive, against old Competitive | Median move | p95 | Max | Simulations per search, per second | Cut short by the budget | Depth 3 reached |
+| Competitive, against old Competitive | Median move | p95 | Max | Simulations per second | Cut short by the budget | Depth 3 reached |
 |---|---|---|---|---|---|---|
-| 2 players, 20 games | 20 ms | 156 ms | 338 ms | 39, 805/s | 2% | 82% of searches |
-| 3 players, 12 games | 36 ms | 254 ms | 475 ms | 39, 515/s | 6% | 79% |
-| 4 players, 10 games | 80 ms | 310 ms | 632 ms | 31, 213/s | 30% | 80% |
+| 2 players, 20 games, before | 35 ms | 255 ms | 473 ms | 438/s | 7.2% | 84% of searches |
+| 2 players, after | 15 ms | 74 ms | 273 ms | 1282/s | 0.2% | 83% |
+| 3 players, 12 games, before | 46 ms | 266 ms | 467 ms | 425/s | 7.1% | 80% |
+| 3 players, after | 23 ms | 98 ms | 727 ms | 992/s | 0.9% | 82% |
+| 4 players, 10 games, before | 27 ms | 156 ms | 466 ms | 704/s | 2.7% | 84% |
+| 4 players, after | 19 ms | 98 ms | 410 ms | 1119/s | 2.5% | 84% |
 
-A search overshoots its budget by at most one simulation plus one `listActions`, but those can cost 100 to 600 ms
-when a card can target any wall in sight: validating a cast at a wall makes the engine re-list every target with line
-of sight. Without the budget the worst 3-player decision took 29 s.
+Without the budget the searches are identical before and after (same decisions), so that isolates the engine work: 4
+players, 4 games went from median 35 / p95 431 / max 1069 ms and 340 simulations per second to 18 / 128 / 373 ms and
+854 per second (2.5x); 2 players, 6 games from 976 to 1256 per second.
 
-Concurrent all-Competitive matches paced like the server (one decision per 500 ms per match, one event loop):
+What changed in the engine (wiz-war-x0f.5): line of sight tests each edge's geometry before looking the edge up,
+without building key strings or point objects; on-board checks use a per-board occupancy grid; the square list, edge
+keys and parsed edge keys are cached (squares never change; edges do, so their state is always read live); and
+applying a cast or item use aimed at a wall, door or object only checks that target (`CastCtx.only`), where before
+validating a cast at a wall re-checked line of sight to every edge on the board, the 100 to 600 ms simulations that
+the budget couldn't interrupt. `packages/engine/test/losEquivalence.test.ts` checks the new line of sight against a
+frozen copy of the old code, and the narrowed validation against the full list, over seeded random games. A search
+still overshoots its budget by at most one simulation plus one `listActions`; the worst seen is now about 0.4 to
+0.7 s on a busy machine. The old Competitive opponent in these runs still clones whole states, which is now the
+largest item in the profile; Competitive's own `scratch` copy shares the board's static parts.
 
-| Matches | CPU | Event-loop delay p50 / p99 / max |
-|---|---|---|
-| 4 two-player | 42% of a core | 10 / 237 / 496 ms |
-| 8 two-player | 62% | 11 / 501 / 934 ms |
-| 8 four-player | 68% | 13 / 1160 / 1637 ms |
+**Off the event loop**: the server runs AI decisions in a worker-thread pool (`packages/server/src/aiPool.ts`,
+`AI_WORKERS`, default one per spare core up to 4, `0` for inline). The state goes over by structured clone, the
+worker runs `chooseAction` with the budget, and the same input gives the same action as inline (`aiPool.test.ts`).
+A result is applied only if the match is still at the same step; jobs of a match that ended are cancelled; a worker
+that can't start, crashes or hangs past 10 s is replaced and that decision made inline, and if no worker can start
+every decision is inline. Human time-out decisions stay inline.
 
-**Native core (wiz-war-x0f.4)**: not triggered yet. The budget is hit in 2 to 30% of searches but depth 3 is still
-reached in about 80%, so quality holds; CPU from concurrent matches does limit capacity (about 8 matches per core before
-the event-loop delay hurts other players), and engine line-of-sight and target validation dominate profiles, but the
-trigger's prerequisites, JS optimisation of those hot paths and moving AI decisions off the event loop into worker
-threads, come first (wiz-war-x0f.5). Re-measure after that.
+Concurrent all-Competitive matches paced like the server (one decision per 500 ms per match), 60 s each, before (the
+AI inline on the event loop) and after (4 AI workers). CPU is the whole process, all threads:
+
+| Matches | Before: CPU, event-loop delay p50 / p99 / max | After, inline AI | After, 4 workers | Decision wait p95 (workers) |
+|---|---|---|---|---|
+| 4 two-player | 32%, 11 / 103 / 360 ms | 22%, 11 / 71 / 410 ms | 26%, 11 / 17 / 66 ms | 104 ms |
+| 8 two-player | 52%, 11 / 320 / 558 ms | 41%, 11 / 152 / 641 ms | 51%, 10 / 17 / 92 ms | 130 ms |
+| 8 four-player | 73%, 11 / 336 / 576 ms | 54%, 11 / 309 / 1495 ms | 75%, 11 / 18 / 73 ms | 163 ms |
+
+With workers the main thread is about 4% busy (event-loop utilisation) whatever the AI load, and the event-loop delay
+p99 stays under 20 ms (a 10 ms timer resolution is the floor); the earlier quieter-machine run had 237 / 501 / 1160 ms
+p99 for these three rows inline. Capacity is now bounded by cores, not the event loop: 8 four-player matches use
+about three quarters of one core, so the default 4 workers hold roughly 40 such matches before decisions queue.
+
+**Native core (wiz-war-x0f.4)**: not triggered. Its prerequisites are done: the engine hot paths are optimised (2.5x
+more simulations per second in 4-player games) and AI decisions are off the event loop. The budget now cuts 0 to 3%
+of searches and depth 3 is reached in over 80%, so quality holds, and the event loop stays responsive under load.
+Revisit only if the AI worker pool saturates (decision waits well past the budget at realistic load) or a deeper
+search is wanted.

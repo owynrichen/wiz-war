@@ -26,24 +26,51 @@ const CW: Record<Dir, Dir> = { N: 'E', E: 'S', S: 'W', W: 'N' };
 export const posKey = (p: Pos) => `${p.x},${p.y}`;
 export const samePos = (a: Pos, b: Pos) => a.x === b.x && a.y === b.y;
 
+const H_KEYS = new Map<number, string>();
+const V_KEYS = new Map<number, string>();
+/** Interned `h:x,y` edge key (no string building on the line-of-sight hot path). */
+function hKey(x: number, y: number): string {
+  const n = (x + 1024) * 4096 + (y + 1024);
+  let k = H_KEYS.get(n);
+  if (k === undefined) H_KEYS.set(n, (k = `h:${x},${y}`));
+  return k;
+}
+function vKey(x: number, y: number): string {
+  const n = (x + 1024) * 4096 + (y + 1024);
+  let k = V_KEYS.get(n);
+  if (k === undefined) V_KEYS.set(n, (k = `v:${x},${y}`));
+  return k;
+}
+
 /** Key of the edge on side `dir` of square `p`. */
 export function edgeKeyOf(p: Pos, dir: Dir): string {
   switch (dir) {
     case 'N':
-      return `h:${p.x},${p.y}`;
+      return hKey(p.x, p.y);
     case 'S':
-      return `h:${p.x},${p.y + 1}`;
+      return hKey(p.x, p.y + 1);
     case 'W':
-      return `v:${p.x},${p.y}`;
+      return vKey(p.x, p.y);
     case 'E':
-      return `v:${p.x + 1},${p.y}`;
+      return vKey(p.x + 1, p.y);
   }
+}
+
+const PARSED = new Map<string, [string, number, number]>();
+function parseEdge(key: string): [string, number, number] {
+  let r = PARSED.get(key);
+  if (!r) {
+    const [t, rest] = key.split(':');
+    const [x, y] = rest.split(',').map(Number);
+    r = [t, x, y];
+    if (PARSED.size < 100_000) PARSED.set(key, r);
+  }
+  return r;
 }
 
 /** The two squares (possibly off-board) on either side of an edge. */
 export function edgeSquares(key: string): [Pos, Pos] {
-  const [t, rest] = key.split(':');
-  const [x, y] = rest.split(',').map(Number);
+  const [t, x, y] = parseEdge(key);
   return t === 'h'
     ? [
         { x, y: y - 1 },
@@ -57,8 +84,7 @@ export function edgeSquares(key: string): [Pos, Pos] {
 
 /** Segment endpoints of an edge in board coordinates (vertex grid). */
 export function edgeSegment(key: string): [Pos, Pos] {
-  const [t, rest] = key.split(':');
-  const [x, y] = rest.split(',').map(Number);
+  const [t, x, y] = parseEdge(key);
   return t === 'h'
     ? [
         { x, y },
@@ -180,8 +206,66 @@ export function lShapePortals(): Portal[] {
   ];
 }
 
+interface Grid {
+  w: number;
+  h: number;
+  cells: Uint8Array;
+}
+const GRIDS = new WeakMap<object, Grid>();
+
+/** Squares never change after the board is built, so each squares record gets one occupancy grid. */
+function gridOf(board: BoardState): Grid {
+  let g = GRIDS.get(board.squares);
+  if (g) return g;
+  let w = 0;
+  let h = 0;
+  const pts: number[] = [];
+  for (const k of Object.keys(board.squares)) {
+    const i = k.indexOf(',');
+    const x = Number(k.slice(0, i));
+    const y = Number(k.slice(i + 1));
+    pts.push(x, y);
+    w = Math.max(w, x + 1);
+    h = Math.max(h, y + 1);
+  }
+  const cells = new Uint8Array(w * h);
+  for (let i = 0; i < pts.length; i += 2) {
+    const x = pts[i];
+    const y = pts[i + 1];
+    if (Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0) cells[y * w + x] = 1;
+    else return slowGrid(board);
+  }
+  g = { w, h, cells };
+  GRIDS.set(board.squares, g);
+  return g;
+}
+const SLOW: Grid = { w: -1, h: -1, cells: new Uint8Array(0) };
+function slowGrid(board: BoardState): Grid {
+  GRIDS.set(board.squares, SLOW);
+  return SLOW;
+}
+
+const SQUARE_LISTS = new WeakMap<object, readonly Pos[]>();
+
+/** Every square on the board, in the squares record's key order (cached; do not mutate the result). */
+export function boardSquares(board: BoardState): readonly Pos[] {
+  let l = SQUARE_LISTS.get(board.squares);
+  if (!l) {
+    l = Object.keys(board.squares).map((k) => {
+      const [x, y] = k.split(',').map(Number);
+      return Object.freeze({ x, y });
+    });
+    SQUARE_LISTS.set(board.squares, l);
+  }
+  return l;
+}
+
 export function onBoard(board: BoardState, p: Pos): boolean {
-  return !!board.squares[posKey(p)];
+  const g = gridOf(board);
+  if (g === SLOW) return !!board.squares[posKey(p)];
+  const { x, y } = p;
+  if (!(x >= 0 && y >= 0 && x < g.w && y < g.h)) return false;
+  return g.cells[y * g.w + x] === 1;
 }
 
 export function getEdge(board: BoardState, key: string): Edge | undefined {
@@ -237,28 +321,33 @@ export function neighbors(board: BoardState, p: Pos): { dir: Dir; step: Step }[]
 }
 
 export function isColumn(board: BoardState, vx: number, vy: number): boolean {
-  const keys = [`h:${vx - 1},${vy}`, `h:${vx},${vy}`, `v:${vx},${vy - 1}`, `v:${vx},${vy}`];
-  return keys.some((k) => {
-    const e = board.edges[k];
-    return e && e.kind !== 'open';
-  });
+  const E = board.edges;
+  let e = E[hKey(vx - 1, vy)];
+  if (e && e.kind !== 'open') return true;
+  e = E[hKey(vx, vy)];
+  if (e && e.kind !== 'open') return true;
+  e = E[vKey(vx, vy - 1)];
+  if (e && e.kind !== 'open') return true;
+  e = E[vKey(vx, vy)];
+  return !!e && e.kind !== 'open';
 }
 
-function segIntersectsInterior(p1: Pos, p2: Pos, a: Pos, b: Pos): boolean {
-  // proper intersection of segment p1p2 with segment ab excluding ab endpoints
-  const d = (p2.x - p1.x) * (b.y - a.y) - (p2.y - p1.y) * (b.x - a.x);
+/** Proper intersection of segment (p1x,p1y)-(p2x,p2y) with segment (ax,ay)-(bx,by), excluding the latter's endpoints. */
+function segIntersectsInterior(p1x: number, p1y: number, p2x: number, p2y: number, ax: number, ay: number, bx: number, by: number): boolean {
+  const d = (p2x - p1x) * (by - ay) - (p2y - p1y) * (bx - ax);
   if (Math.abs(d) < 1e-12) return false; // parallel (line along a wall cannot happen between centres)
-  const t = ((a.x - p1.x) * (b.y - a.y) - (a.y - p1.y) * (b.x - a.x)) / d;
-  const u = ((a.x - p1.x) * (p2.y - p1.y) - (a.y - p1.y) * (p2.x - p1.x)) / d;
+  const t = ((ax - p1x) * (by - ay) - (ay - p1y) * (bx - ax)) / d;
+  const u = ((ax - p1x) * (p2y - p1y) - (ay - p1y) * (p2x - p1x)) / d;
   const eps = 1e-9;
   return t > eps && t < 1 - eps && u > eps && u < 1 - eps;
 }
 
-function pointOnSegment(p: Pos, a: Pos, b: Pos): boolean {
-  const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+/** Point (px,py) strictly inside segment (ax,ay)-(bx,by). */
+function pointOnSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): boolean {
+  const cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
   if (Math.abs(cross) > 1e-9) return false;
-  const dot = (p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y);
-  const len = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+  const dot = (px - ax) * (bx - ax) + (py - ay) * (by - ay);
+  const len = (bx - ax) ** 2 + (by - ay) ** 2;
   return dot > 1e-9 && dot < len - 1e-9;
 }
 
@@ -276,14 +365,13 @@ export function edgeBlocksLos(e: Edge): boolean {
   return e.kind !== 'open';
 }
 
-function defaultEdgeBlocks(e: Edge) {
-  return edgeBlocksLos(e);
-}
-
 function straightLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions): boolean {
-  const p1 = { x: a.x + 0.5, y: a.y + 0.5 };
-  const p2 = { x: b.x + 0.5, y: b.y + 0.5 };
-  const blocks = opts.edgeBlocks ?? defaultEdgeBlocks;
+  const p1x = a.x + 0.5;
+  const p1y = a.y + 0.5;
+  const p2x = b.x + 0.5;
+  const p2y = b.y + 0.5;
+  const blocks = opts.edgeBlocks ?? edgeBlocksLos;
+  const E = board.edges;
   const minX = Math.min(a.x, b.x);
   const maxX = Math.max(a.x, b.x) + 1;
   const minY = Math.min(a.y, b.y);
@@ -291,32 +379,38 @@ function straightLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions): boole
   // only edges inside the bounding box of the line can intersect it
   for (let x = minX; x <= maxX; x++)
     for (let y = minY; y <= maxY; y++) {
-      if (x < maxX) {
-        const e = board.edges[`h:${x},${y}`];
-        if (e && blocks(e) && segIntersectsInterior(p1, p2, { x, y }, { x: x + 1, y })) return false;
+      if (x < maxX && segIntersectsInterior(p1x, p1y, p2x, p2y, x, y, x + 1, y)) {
+        const e = E[hKey(x, y)];
+        if (e && blocks(e)) return false;
       }
-      if (y < maxY) {
-        const e = board.edges[`v:${x},${y}`];
-        if (e && blocks(e) && segIntersectsInterior(p1, p2, { x, y }, { x, y: y + 1 })) return false;
+      if (y < maxY && segIntersectsInterior(p1x, p1y, p2x, p2y, x, y, x, y + 1)) {
+        const e = E[vKey(x, y)];
+        if (e && blocks(e)) return false;
       }
     }
   for (let vx = minX; vx <= maxX; vx++)
     for (let vy = minY; vy <= maxY; vy++) {
-      if (pointOnSegment({ x: vx, y: vy }, p1, p2) && isColumn(board, vx, vy)) return false;
+      if (pointOnSegment(vx, vy, p1x, p1y, p2x, p2y) && isColumn(board, vx, vy)) return false;
     }
-  if (opts.squareBlocks) {
-    // any square strictly between a and b the line passes through
-    const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) * 8;
-    for (let i = 1; i < steps; i++) {
-      const t = i / steps;
-      const x = Math.floor(p1.x + (p2.x - p1.x) * t);
-      const y = Math.floor(p1.y + (p2.y - p1.y) * t);
-      const q = { x, y };
-      if (samePos(q, a) || samePos(q, b)) continue;
-      if (opts.squareBlocks(q)) return false;
-    }
-  }
+  if (opts.squareBlocks) return !lineSquaresBlocked(p1x, p1y, p2x, p2y, Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) * 8, opts.squareBlocks, a, b, null);
   return true;
+}
+
+/** Any square the sampled line passes through (other than the skipped ones) blocks it. Repeated samples of one square are checked once. */
+function lineSquaresBlocked(p1x: number, p1y: number, p2x: number, p2y: number, steps: number, squareBlocks: (p: Pos) => boolean, s1: Pos, s2: Pos, s3: Pos | null): boolean {
+  let lx = NaN;
+  let ly = NaN;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const x = Math.floor(p1x + (p2x - p1x) * t);
+    const y = Math.floor(p1y + (p2y - p1y) * t);
+    if (x === lx && y === ly) continue;
+    lx = x;
+    ly = y;
+    if ((x === s1.x && y === s1.y) || (x === s2.x && y === s2.y) || (s3 && x === s3.x && y === s3.y)) continue;
+    if (squareBlocks({ x, y })) return true;
+  }
+  return false;
 }
 
 /**
@@ -332,31 +426,31 @@ export function edgeLos(board: BoardState, a: Pos, key: string, opts: LosOptions
   if (horizontal ? s1.y === a.y || s2.y === a.y : s1.x === a.x || s2.x === a.x) {
     if (Math.abs(horizontal ? s1.x - a.x : s1.y - a.y) > 3) return false;
   }
-  const [e1, e2] = edgeSegment(key);
-  const p1 = { x: a.x + 0.5, y: a.y + 0.5 };
-  const p2 = { x: (e1.x + e2.x) / 2, y: (e1.y + e2.y) / 2 };
-  const blocks = opts.edgeBlocks ?? defaultEdgeBlocks;
-  const minX = Math.floor(Math.min(p1.x, p2.x));
-  const maxX = Math.ceil(Math.max(p1.x, p2.x));
-  const minY = Math.floor(Math.min(p1.y, p2.y));
-  const maxY = Math.ceil(Math.max(p1.y, p2.y));
+  const [t, ex, ey] = parseEdge(key);
+  const p1x = a.x + 0.5;
+  const p1y = a.y + 0.5;
+  // centre of the edge's segment
+  const p2x = t === 'h' ? (ex + ex + 1) / 2 : (ex + ex) / 2;
+  const p2y = t === 'h' ? (ey + ey) / 2 : (ey + ey + 1) / 2;
+  const blocks = opts.edgeBlocks ?? edgeBlocksLos;
+  const E = board.edges;
+  const minX = Math.floor(Math.min(p1x, p2x));
+  const maxX = Math.ceil(Math.max(p1x, p2x));
+  const minY = Math.floor(Math.min(p1y, p2y));
+  const maxY = Math.ceil(Math.max(p1y, p2y));
   for (let x = minX; x <= maxX; x++)
     for (let y = minY; y <= maxY; y++) {
-      const h = board.edges[`h:${x},${y}`];
-      if (h && h.key !== key && blocks(h) && segIntersectsInterior(p1, p2, { x, y }, { x: x + 1, y })) return false;
-      const v = board.edges[`v:${x},${y}`];
-      if (v && v.key !== key && blocks(v) && segIntersectsInterior(p1, p2, { x, y }, { x, y: y + 1 })) return false;
-      if (pointOnSegment({ x, y }, p1, p2) && isColumn(board, x, y)) return false;
+      if (segIntersectsInterior(p1x, p1y, p2x, p2y, x, y, x + 1, y)) {
+        const h = E[hKey(x, y)];
+        if (h && h.key !== key && blocks(h)) return false;
+      }
+      if (segIntersectsInterior(p1x, p1y, p2x, p2y, x, y, x, y + 1)) {
+        const v = E[vKey(x, y)];
+        if (v && v.key !== key && blocks(v)) return false;
+      }
+      if (pointOnSegment(x, y, p1x, p1y, p2x, p2y) && isColumn(board, x, y)) return false;
     }
-  if (opts.squareBlocks) {
-    const steps = Math.ceil(Math.max(Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y)) * 8);
-    for (let i = 1; i < steps; i++) {
-      const t = i / steps;
-      const q = { x: Math.floor(p1.x + (p2.x - p1.x) * t), y: Math.floor(p1.y + (p2.y - p1.y) * t) };
-      if (samePos(q, a) || samePos(q, s1) || samePos(q, s2)) continue;
-      if (opts.squareBlocks(q)) return false;
-    }
-  }
+  if (opts.squareBlocks) return !lineSquaresBlocked(p1x, p1y, p2x, p2y, Math.ceil(Math.max(Math.abs(p2x - p1x), Math.abs(p2y - p1y)) * 8), opts.squareBlocks, a, s1, s2);
   return true;
 }
 
@@ -366,7 +460,7 @@ export function hasLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions = {})
   if (straightLos(board, a, b, opts)) return true;
   // through wrap-around/portals: along a row/column, crossing the wrap
   {
-    const blocks = opts.edgeBlocks ?? defaultEdgeBlocks;
+    const blocks = opts.edgeBlocks ?? edgeBlocksLos;
     for (const dir of ['N', 'E', 'S', 'W'] as Dir[]) {
       let p = a;
       let d: Dir = dir;
@@ -374,7 +468,15 @@ export function hasLos(board: BoardState, a: Pos, b: Pos, opts: LosOptions = {})
       for (let guard = 0; guard < 40; guard++) {
         const s = step(board, p, d);
         if (!s) break;
-        if (s.edges.some((k) => board.edges[k] && blocks(board.edges[k]))) break;
+        let blocked = false;
+        for (const k of s.edges) {
+          const e = board.edges[k];
+          if (e && blocks(e)) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) break;
         if (s.wrapped) {
           if (wrappedOnce) break;
           wrappedOnce = true;
@@ -420,8 +522,5 @@ export function manhattan(a: Pos, b: Pos): number {
 }
 
 export function allSquares(board: BoardState): Pos[] {
-  return Object.keys(board.squares).map((k) => {
-    const [x, y] = k.split(',').map(Number);
-    return { x, y };
-  });
+  return boardSquares(board).map(({ x, y }) => ({ x, y }));
 }
