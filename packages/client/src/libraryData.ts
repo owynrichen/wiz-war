@@ -10,6 +10,7 @@ import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
 import { SOUNDS, variantsOf } from './sfx';
 import { MUSIC_TRACKS } from './music';
 import { cardName, cardRulesText, lang, t } from './i18n';
+import './libraryText';
 import { voiceRows } from './voiceLibrary';
 
 export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice';

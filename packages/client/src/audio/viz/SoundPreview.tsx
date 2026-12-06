@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { audioReady, getAnalyser, music, musicTime, play, releaseAnalyser, seekMusic, speak, type SpokenLine } from '../index';
 import { formatNumber, t } from '../../i18n';
+import '../../libraryText';
 import { useReducedMotion } from '../../ui/motion';
 import { clipPeaks, loadClip, loadVoiceClip, type Clip } from './clips';
 import { barLevels, holdPeaks, logBins, loudestAt, playheadAt, spectrumAt, toDb, vizMode } from './dsp';

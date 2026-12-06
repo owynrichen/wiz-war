@@ -8,8 +8,8 @@ way from the start (constitution III).
 | Text | In code | English source |
 |---|---|---|
 | Interface (screens, buttons, tooltips, screen-reader labels) | `t('area.key', { name })` (`packages/client/src/i18n.ts`) | `data/locales/en.ui.json` |
-| Library entries | `t('library.…')` | `data/locales/en.library.json` |
-| Rules reference | `t('rules.…')` | `data/locales/en.rules.json`; the Overview, Turn and 3D table figures' text in `data/locales/en.rules-figures.json` (registered by `rulesFiguresData.ts`, with the rules chunk) |
+| Library entries | `t('library.…')` | `data/locales/en.library.json` (registered by `libraryText.ts`, with the Library chunks, not the first screen) |
+| Rules reference | `t('rules.…')` | `data/locales/en.rules.json` (registered by `rulesText.ts` with `rulesData`; `rules.link` and `rules.opening`, shown on the first screen, are in `en.ui.json`); the Overview, Turn and 3D table figures' text in `data/locales/en.rules-figures.json` (registered by `rulesFiguresData.ts`, with the rules chunk) |
 | Card names, rules text, traits, labels | `cardName(id)`, `cardRulesText(id)`, … | `data/locales/en.json` (generated: `npm run locale:extract`) |
 | Engine log lines, action labels, prompts, options, rule errors | `log(s, type, m('log.…', params))`, `fail(m('error.…'))`, `label: m('action.…')` | `data/locales/engine/en.*.json` |
 | Server errors | `new RuleError(msg('server.…'))` | `data/locales/engine/en.server.json` |

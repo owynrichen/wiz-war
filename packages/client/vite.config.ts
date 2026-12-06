@@ -53,6 +53,18 @@ export default defineConfig({
     react(),
     devAssets(),
     {
+      // the art manifest ships with the first screen (engine-core): the client never reads an approval's review
+      // checklist or notes, so they are left out of the bundle (the server and tools read the full file)
+      name: 'wizwar-slim-art-manifest',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!id.replace(/\\/g, '/').endsWith('/data/art/manifest.json')) return null;
+        const manifest = JSON.parse(code) as { entries: { approval?: { checklist?: string; notes?: string } | null }[] };
+        for (const e of manifest.entries) if (e.approval) e.approval = { ...e.approval, checklist: undefined, notes: undefined };
+        return { code: JSON.stringify(manifest), map: null };
+      },
+    },
+    {
       // dist/version.json: lets the server report which client build it is serving
       name: 'wizwar-version-file',
       generateBundle() {

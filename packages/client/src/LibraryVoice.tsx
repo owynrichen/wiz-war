@@ -7,6 +7,7 @@ import { onFrame } from './audio/viz/ticker';
 import { loadVisemes, visemeAt, type VisemeKey } from './audio/voiceLines';
 import type { Viseme } from './guide';
 import { formatNumber, hasKey, t } from './i18n';
+import './libraryText';
 import { useReducedMotion } from './ui/motion';
 import { webglAvailable } from './viewMode';
 import { VOICE_TABLE, voiceRows, wordAt, type VoiceRow } from './voiceLibrary';

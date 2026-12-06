@@ -6,15 +6,13 @@ import type { Locale } from '@wizwar/engine';
 import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine/src/msg.js';
 import en from '../../../data/locales/en.json';
 import enUi from '../../../data/locales/en.ui.json';
-import enLibrary from '../../../data/locales/en.library.json';
-import enRules from '../../../data/locales/en.rules.json';
 import { getSetting, setSetting } from './settings';
 
 const ENGLISH = en as Locale;
 /** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
 export type Messages = Record<string, string>;
 // interface text plus the engine's messages (log lines, action labels, rule errors: data/locales/engine/*.json)
-const ENGLISH_UI: Messages = { ...Object.fromEntries(Object.entries({ ...enUi, ...enLibrary, ...enRules }).filter(([k]) => !k.startsWith('_'))), ...ENGINE_MESSAGES };
+const ENGLISH_UI: Messages = { ...Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_'))), ...ENGINE_MESSAGES };
 const UI_BUNDLES: Record<string, Messages> = { en: ENGLISH_UI };
 
 /** Pseudo-translation of a string: accented letters, about 35% longer, bracketed so clipping shows; placeholders

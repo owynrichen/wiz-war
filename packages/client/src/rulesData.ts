@@ -2,6 +2,7 @@
 // other sections and Library entries; search over the text in the active language.
 import type { LibSection } from './libraryData';
 import { label, t, traitName } from './i18n';
+import './rulesText';
 import en from '../../../data/locales/en.json';
 
 export type RulesSection = 'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d';

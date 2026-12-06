@@ -616,5 +616,7 @@
   "keys.PageUp": "Page Up",
   "keys.PageDown": "Page Down",
   "keys.Insert": "Insert",
-  "report.open": "Report a problem"
+  "report.open": "Report a problem",
+  "rules.link": "Rules",
+  "rules.opening": "Opening the rules…"
 }

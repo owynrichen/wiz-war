@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 ## System context
 
@@ -152,6 +152,7 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 | `Gltf`, `GltfInstances` | a real model exists (else stand-ins) | `Model3D.tsx` |
 | `topDown` | a top-down render is missing from the cache | `topDownCache.ts` |
 | audio `engine` | the first pointer, key or touch gesture | `audio/index.ts` |
+| `libraryText` (`data/locales/en.library.json`), `rulesData` (with `en.rules.json`) | with the Library, rules, game or tutorial (registered with `registerMessages`) | `libraryData.ts`, `LibraryVoice.tsx`, `SoundPreview.tsx`, `rulesData.ts` |
 | `SoundPreview` visualisers | with the Library or gallery (shared chunk) | `audio/viz/` |
 | `telemetrySdk` | after `load`, when idle, only if not opted out | `telemetry.ts` |
 | `ReportDialog` (with `capture`, `data/locales/en.report.json`), `ReportsAdmin` | Report a problem is pressed; `/?reports` | `diagnostics.ts`, `App.tsx` ([problem-reports.md](problem-reports.md)) |
@@ -159,4 +160,8 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
 first screen JS 150 KB, first-screen CSS 8 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
-visualisers 20 KB, telemetry SDK 50 KB, UI fonts 60 KB.
+visualisers 20 KB, telemetry SDK 50 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
+header), so every machine and Node version measures the same bytes; it runs about 3% above `node:zlib`. The first
+screen measured 148.3 KB (node:zlib) before wiz-war-e5f and 137.2 KB (fflate; 133.0 KB node:zlib) after: the Library
+and rules text left the entry chunk, and the client build drops the art manifest's unused approval checklists and
+notes (`wizwar-slim-art-manifest` in `vite.config.ts`). Keep it at or under 140 KB so features have headroom.

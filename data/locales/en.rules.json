@@ -10,8 +10,6 @@
   "rules.matches": "{n, plural, one {# section matches} other {# sections match}}",
   "rules.seeAlso": "See also:",
   "rules.inLibrary": "In the Library:",
-  "rules.opening": "Opening the rules…",
-  "rules.link": "Rules",
   "rules.phaseHelp": "Rules for this phase",
   "rules.libraryLink": "Rules: {section}",
   "rules.overview.title": "Overview",

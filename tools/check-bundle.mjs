@@ -2,10 +2,13 @@
 // Usage: node tools/check-bundle.mjs   (after `npm run build`)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+// a pure-JS gzip at a fixed level, so every machine and Node version gets the same sizes (node:zlib's output depends
+// on the zlib build Node ships with)
+import { gzipSync as fflateGzip } from 'fflate';
 
 const dir = new URL('../packages/client/dist/static/', import.meta.url).pathname;
 const KB = 1024;
+const gzipSize = (buf) => fflateGzip(buf, { level: 9, mem: 8, mtime: 0 }).length;
 // what the first screen downloads: the entry script, every chunk it preloads, and its stylesheets (index.html)
 const html = readFileSync(new URL('../packages/client/dist/index.html', import.meta.url), 'utf8');
 const linked = (re) => [...html.matchAll(re)].map((x) => x[1].replace(/^\/static\//, ''));
@@ -41,7 +44,7 @@ for (const b of budgets) {
     failed = true;
     continue;
   }
-  const size = hits.reduce((n, f) => n + gzipSync(readFileSync(join(dir, f))).length, 0);
+  const size = hits.reduce((n, f) => n + gzipSize(readFileSync(join(dir, f))), 0);
   const ok = size <= b.max;
   if (!ok) failed = true;
   console.log(`${ok ? '✓' : '✗'} ${b.name}: ${(size / KB).toFixed(1)} KB gzipped (budget ${b.max / KB} KB)`);

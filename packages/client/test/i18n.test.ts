@@ -68,9 +68,11 @@ describe('interface messages', () => {
   });
 
   it('reports missing, extra and changed keys against English', () => {
-    // the settings menu's and the report chunks' text, as when those chunks have loaded
+    // the settings menu's, report, Library and rules chunks' text, as when those chunks have loaded
     registerMessages(enSettings);
     registerMessages(enReport);
+    registerMessages(enLibrary);
+    registerMessages(enRules);
     const english = Object.fromEntries(Object.entries({ ...enUi, ...enSettings, ...enReport, ...enLibrary, ...enRules, ...ENGINE_MESSAGES }).filter(([k]) => !k.startsWith('_'))) as Record<
       string,
       string
