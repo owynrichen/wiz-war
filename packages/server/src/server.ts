@@ -32,6 +32,7 @@ import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
 import { AiPool, defaultAiWorkers } from './aiPool.js';
 import { closeCategory, event, EVT, guestHash } from './events.js';
 import { anonymiseReplay, MAX_REPORT_BYTES, sanitizeReport, serverLogsFor, type ReportStore } from './reports.js';
+import { issueDraft, type IssueQueue } from './githubIssues.js';
 import { recentLogs, sampledSpanContext } from './telemetry.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
@@ -133,6 +134,7 @@ function routeOf(path: string) {
   if (/^\/api\/matches\/[^/]+\/replay$/.test(path)) return '/api/matches/:id/replay';
   if (path.startsWith('/api/telemetry/')) return '/api/telemetry/v1/:signal';
   if (path === '/api/reports') return path;
+  if (path.startsWith('/api/report-files/')) return '/api/report-files/:key';
   if (/^\/api\/reports\/[^/]+\/screenshot$/.test(path)) return '/api/reports/:id/screenshot';
   if (/^\/api\/reports\/[^/]+\/attachment\/\d+$/.test(path)) return '/api/reports/:id/attachment/:n';
   if (path.startsWith('/api/reports/')) return '/api/reports/:id';
@@ -164,6 +166,10 @@ export interface ServerOptions {
   analyticsToken?: string;
   /** problem reports (wiz-war-3e3.16); POST /api/reports answers 404 without a store */
   reports?: ReportStore;
+  /** files a GitHub issue for each report (wiz-war-a6k); off without it */
+  issues?: IssueQueue;
+  /** this site's public origin, for links in issues (default: the first ALLOWED_ORIGINS entry) */
+  publicUrl?: string;
   /** bearer token for the admin report endpoints (default REPORTS_TOKEN); they are 404 without one */
   reportsToken?: string;
   /** forwarder for relayed client telemetry (tests); default fetch */
@@ -436,6 +442,23 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         ...(replay ? { replay: anonymiseReplay(replay), step: replay.actions.length } : {}),
         serverLogs,
       });
+      // the public GitHub issue (wiz-war-a6k): built now, while the names to remove are known; posted by the queue
+      if (opts.issues) {
+        const origin = (opts.publicUrl ?? env.PUBLIC_URL ?? allowlist[0] ?? '').replace(/\/$/, '');
+        const key = store.publicKey(saved.id);
+        const pub = `${origin}/api/report-files/${key}`;
+        const full = saved.publish === 'full';
+        const names = [guestId ? manager.guests.get(guestId)?.name : undefined, replay?.name, ...(replay?.seats.map((x) => x.name) ?? [])].filter((x): x is string => !!x);
+        const draft = issueDraft(saved, saved.publish ?? 'summary', names, {
+          ref: key.slice(0, 12),
+          viewer: `${origin}/?reports=${key.slice(0, 12)}`,
+          ...(full && saved.hasScreenshot ? { screenshot: `${pub}/screenshot` } : {}),
+          ...(full && saved.attachments?.length ? { attachments: saved.attachments.map((_, n) => `${pub}/attachment/${n}`) } : {}),
+          ...(full && saved.replay ? { replay: `${pub}/replay` } : {}),
+        });
+        store.setIssue(saved.id, { state: 'pending', draft, attempts: 0 });
+        opts.issues.add(saved.id);
+      }
       const sc = sampledSpanContext();
       event(EVT.problemReport, {
         'wizwar.report.id': saved.id,
@@ -448,6 +471,26 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       metrics().problemReports.add(1, { 'wizwar.report.category': saved.category });
       json(res, 201, { id: saved.id });
     });
+  };
+
+  /** GET /api/report-files/:key/(screenshot|attachment/:n|replay): what a player chose to publish on the GitHub
+   * issue (wiz-war-a6k), behind an unguessable per-report key (HMAC with the store's salt), while the report is kept. */
+  const publicReportFile = (req: IncomingMessage, res: ServerResponse, key: string, what: string) => {
+    const store = opts.reports;
+    const id = store && req.method === 'GET' ? store.byPublicKey(key) : null;
+    const r = id ? store!.get(id) : null;
+    if (!store || !id || !r || r.publish !== 'full') return json(res, 404, { error: 'not found' });
+    const headers = { 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" };
+    if (what === 'screenshot') {
+      const img = store.screenshot(id);
+      return img ? res.writeHead(200, { ...headers, 'Content-Type': 'image/jpeg' }).end(img) : json(res, 404, { error: 'not found' });
+    }
+    if (what === 'replay')
+      return r.replay
+        ? res.writeHead(200, { ...headers, 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="wizwar-replay-${id}.json"` }).end(JSON.stringify(r.replay))
+        : json(res, 404, { error: 'not found' });
+    const a = store.attachment(id, Number(what.split('/')[1]));
+    return a ? res.writeHead(200, { ...headers, 'Content-Type': a.type }).end(a.data) : json(res, 404, { error: 'not found' });
   };
 
   /** GET /api/reports[/:id[/screenshot]]: the admin viewer and `npm run reports` (REPORTS_TOKEN). */
@@ -512,6 +555,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       if (!opts.reports) return json(res, 404, { error: 'not found' });
       return fileReport(req, res);
     }
+    const pub = path.match(/^\/api\/report-files\/([0-9a-f]{32})\/(screenshot|replay|attachment\/\d)$/);
+    if (pub) return publicReportFile(req, res, pub[1], pub[2]);
+    if (path.startsWith('/api/report-files/')) return json(res, 404, { error: 'not found' });
     if (path === '/api/reports' || path.startsWith('/api/reports/')) return reportsAdmin(req, res, path);
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {

@@ -6,6 +6,7 @@
 // Starts its own server with a temporary DATA_DIR (the built client must exist: npm run build).
 // Usage: node packages/client/e2e/report.mjs
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,16 +16,40 @@ const root = new URL('../../..', import.meta.url).pathname;
 const port = 4100 + Math.floor(Math.random() * 400);
 const dataDir = mkdtempSync(join(tmpdir(), 'wizwar-e2e-reports-'));
 const TOKEN = 'e2e-reports-token-0123456789';
+// a fake GitHub issues API (wiz-war-a6k): records what the server files
+const filed = [];
+const fakeGithub = createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => (body += c));
+  req.on('end', () => {
+    filed.push({ url: req.url, auth: req.headers.authorization, body: JSON.parse(body || '{}') });
+    res.writeHead(201, { 'Content-Type': 'application/json' }).end(JSON.stringify({ number: filed.length, html_url: `https://github.com/o/r/issues/${filed.length}` }));
+  });
+});
+await new Promise((r) => fakeGithub.listen(0, '127.0.0.1', r));
 const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], {
   cwd: root,
   stdio: 'ignore',
-  env: { ...process.env, PORT: String(port), DATA_DIR: dataDir, AI_DELAY: '100', REPORTS_TOKEN: TOKEN, ANALYTICS: '0' },
+  env: {
+    ...process.env,
+    PORT: String(port),
+    DATA_DIR: dataDir,
+    AI_DELAY: '100',
+    REPORTS_TOKEN: TOKEN,
+    ANALYTICS: '0',
+    GITHUB_ISSUES: '1',
+    GITHUB_ISSUES_TOKEN: 'e2e-fake',
+    GITHUB_ISSUES_REPO: 'o/r',
+    GITHUB_ISSUES_API: `http://127.0.0.1:${fakeGithub.address().port}`,
+    PUBLIC_URL: 'https://wizwar.example',
+  },
 });
 const base = `http://localhost:${port}`;
 const errors = [];
 let browser;
 const done = async (code) => {
   server.kill();
+  fakeGithub.close();
   await browser?.close();
   rmSync(dataDir, { recursive: true, force: true });
   process.exit(code);
@@ -162,7 +187,7 @@ try {
   if (await dialog.getByRole('img', { name: 'Attached picture 1' }).count()) errors.push('remove did not remove the picture');
   await dialog.getByLabel('Attach a screenshot').setInputFiles(photo);
   await dialog.getByRole('img', { name: 'Attached picture 1' }).waitFor({ timeout: 10000 });
-  await dialog.getByLabel('Kind of problem').selectOption('rules');
+  await dialog.getByLabel('Kind of problem', { exact: true }).selectOption('rules');
   const send = dialog.getByRole('button', { name: 'Send report' });
   if (await send.isEnabled()) errors.push('Send is enabled before consent');
   await dialog.getByText('What will be sent').click();
@@ -170,6 +195,12 @@ try {
   for (const want of ['"display.dpr"', '"display.viewport.width"', '"display.orientation"', '"display.reducedMotion"', '"logs"', '"traces"', '"session"', '"matchId"'])
     if (!preview.includes(want)) errors.push(`preview lacks ${want}`);
   if (/wizwar\.token|"token"/.test(preview)) errors.push('preview shows a token');
+  // the public issue: summary by default; the player opts in to full details
+  const summaryOpt = dialog.getByRole('radio', { name: /Summary and a private link/ });
+  const fullOpt = dialog.getByRole('radio', { name: /Publish full details/ });
+  if (!(await summaryOpt.isChecked())) errors.push('the public issue does not default to the summary');
+  await fullOpt.check();
+  if (!(await dialog.locator('.report-preview pre').innerText()).includes('"publish": "full"')) errors.push('preview does not show the publish choice');
   await dialog.getByLabel('I agree to send this report').check();
   await send.click();
   const sent = await dialog.locator('.report-sent').innerText({ timeout: 15000 });
@@ -183,6 +214,19 @@ try {
   if (!(rep.step > 0)) errors.push(`step ${rep.step}: no moves before the report`);
   if (!rep.client['display.dpr']) errors.push('no display details stored');
   if (!rep.hasScreenshot) errors.push('no screenshot stored');
+  if (rep.publish !== 'full') errors.push(`publish ${rep.publish}`);
+  for (let i = 0; i < 40 && !filed.length; i++) await new Promise((r) => setTimeout(r, 250));
+  const issue = filed[0];
+  if (!issue) errors.push('no GitHub issue filed');
+  else {
+    if (issue.url !== '/repos/o/r/issues' || issue.auth !== 'Bearer e2e-fake') errors.push(`issue posted to ${issue.url}`);
+    if (!issue.body.labels?.includes('category:rules')) errors.push(`labels ${issue.body.labels}`);
+    const text = JSON.stringify(issue.body);
+    if (text.includes('Zyxquor') || text.includes(id)) errors.push('the issue holds a name or the report id');
+    const img = /!\[screenshot\]\(https:\/\/wizwar\.example(\/api\/report-files\/[^)]+)\)/.exec(issue.body.body)?.[1];
+    if (!img) errors.push('the full-details issue has no screenshot link');
+    else if ((await fetch(base + img)).headers.get('content-type') !== 'image/jpeg') errors.push('the published screenshot is not served');
+  }
   if (rep.attachments?.length !== 1) errors.push(`attachments ${JSON.stringify(rep.attachments)}`);
   const stored = Buffer.from(await (await fetch(`${base}/api/reports/${id}/attachment/0`, auth)).arrayBuffer());
   if (stored[0] !== 0xff || stored[1] !== 0xd8 || stored.includes('SECRET') || stored.includes('Exif')) errors.push('the stored attachment is not a clean JPEG');
@@ -200,6 +244,7 @@ try {
   await admin.locator('.report-detail').getByText('The wall did not block my move (e2e)').waitFor();
   await admin.getByRole('img', { name: 'Screenshot of the game' }).waitFor();
   await admin.getByRole('img', { name: 'Attached picture 1' }).waitFor();
+  if (filed.length) await admin.locator('.report-issue a').waitFor();
   await admin.locator('.report-reproduce').click();
   await admin.locator('.replay-controls').waitFor({ timeout: 30000 });
   const slider = admin.getByLabel('Replay position');

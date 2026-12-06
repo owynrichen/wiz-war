@@ -182,6 +182,8 @@ export interface ReportInput {
   screenshot?: string;
   /** images the player attached (prepareAttachment) */
   attachments?: string[];
+  /** how much goes on the public GitHub issue (wiz-war-a6k) */
+  publish?: 'summary' | 'full';
 }
 
 /** Everything sent apart from what the player types. */

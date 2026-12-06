@@ -50,14 +50,22 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
   const [contact, setContact] = useState('');
   const [withShot, setWithShot] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [publish, setPublish] = useState<'summary' | 'full'>('summary');
   const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'failed' | 'limited'>('edit');
   const [id, setId] = useState<string | null>(null);
   const ids = { what: useId(), cat: useId(), contact: useId(), attach: useId(), attachNote: useId() };
-  const preview = useMemo(() => JSON.stringify({ category, description, ...(contact ? { contact } : {}), ...ctx }, null, 2), [category, description, contact, ctx]);
+  const preview = useMemo(() => JSON.stringify({ category, description, ...(contact ? { contact } : {}), publish, ...ctx }, null, 2), [category, description, contact, publish, ctx]);
   const submit = async () => {
     setState('sending');
     const r = await send(
-      { category, description, ...(contact.trim() ? { contact: contact.trim() } : {}), ...(withShot && shot ? { screenshot: shot } : {}), ...(attached.length ? { attachments: attached } : {}) },
+      {
+        category,
+        description,
+        ...(contact.trim() ? { contact: contact.trim() } : {}),
+        ...(withShot && shot ? { screenshot: shot } : {}),
+        ...(attached.length ? { attachments: attached } : {}),
+        publish,
+      },
       ctx,
     );
     setId(r.id ?? null);
@@ -152,6 +160,15 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
                 </div>
               ))}
             </div>
+            <fieldset className="report-publish">
+              <legend>{t('report.publish')}</legend>
+              <p className="small muted">{t('report.publishNote')}</p>
+              {(['summary', 'full'] as const).map((p) => (
+                <label key={p}>
+                  <input type="radio" name="report-publish" value={p} checked={publish === p} onChange={() => setPublish(p)} /> {t(p === 'full' ? 'report.publishFull' : 'report.publishSummary')}
+                </label>
+              ))}
+            </fieldset>
             <details className="report-preview">
               <summary>{t('report.preview')}</summary>
               <p className="small muted">{t('report.previewNote')}</p>

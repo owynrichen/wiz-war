@@ -5,6 +5,7 @@ import { getVersion } from '../../../scripts/version.mjs';
 import { initTelemetry, log } from './telemetry.js';
 import { PrometheusReader } from './metrics.js';
 import { AnalyticsStore } from './analytics.js';
+import { IssueQueue } from './githubIssues.js';
 import { ReportStore } from './reports.js';
 import { checkStartup } from './startupGuards.js';
 
@@ -44,6 +45,21 @@ if (reports) {
   reports.purge();
   setInterval(() => reports.purge(), 24 * 3_600_000).unref();
 }
+// GitHub issues for problem reports (wiz-war-a6k): on with GITHUB_ISSUES=1 and GITHUB_ISSUES_TOKEN (a fine-grained
+// token with Issues read/write on GITHUB_ISSUES_REPO only); GITHUB_ISSUES_PER_HOUR (20) caps new issues.
+const issuesToken = process.env.GITHUB_ISSUES_TOKEN ?? '';
+const issues =
+  reports && process.env.GITHUB_ISSUES === '1' && issuesToken && !issuesToken.startsWith('REPLACE')
+    ? new IssueQueue({
+        token: issuesToken,
+        repo: process.env.GITHUB_ISSUES_REPO || 'owynrichen/wiz-war',
+        ...(process.env.GITHUB_ISSUES_API ? { api: process.env.GITHUB_ISSUES_API } : {}),
+        perHour: Number(process.env.GITHUB_ISSUES_PER_HOUR ?? 20),
+        load: (id) => reports.get(id)?.issue,
+        save: (id, st) => reports.setIssue(id, st),
+        pending: () => reports.pendingIssues(),
+      })
+    : undefined;
 // Test servers open many browser sessions from one address at once (CI, npm run e2e:all); production keeps
 // the defaults. NEW_GUESTS_PER_MINUTE, CONNECTIONS_PER_IP, MATCH_CREATES_PER_MINUTE, AI_MATCHES_PER_GUEST and
 // AI_MATCHES_PER_IP override the abuse limits.
@@ -55,7 +71,7 @@ const limits = {
   ...(process.env.REPORTS_PER_HOUR ? { reportsPerHour: Number(process.env.REPORTS_PER_HOUR) } : {}),
   ...(process.env.AI_MATCHES_PER_IP ? { aiMatchesPerIp: Number(process.env.AI_MATCHES_PER_IP) } : {}),
 };
-const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics, reports });
+const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics, reports, issues });
 const restored = [...manager.matches.values()].filter((m) => m.status === 'playing').length;
 log('INFO', `Wiz-War server ${version} listening on http://localhost:${port}${store ? ` (data: ${dataDir}, ${restored} match(es) restored)` : ' (no persistence)'}`, {
   'server.port': port,

@@ -13,6 +13,7 @@ sequenceDiagram
     participant S as Game server
     participant D as DATA_DIR/reports
     participant A as Admin viewer
+    participant G as GitHub issues
     P->>P: Report a problem (menu, Settings, error toast, crash screen)
     P->>P: capture context, screenshot, preview and consent
     P->>S: POST /api/reports (same origin, guest token as bearer)
@@ -21,6 +22,7 @@ sequenceDiagram
     S->>D: r-id.json, r-id.jpg and r-id.a0.jpg (attachments)
     S-->>P: 201 with the report id
     S->>S: event wizwar.problem_report.received and metric
+    S-->>G: queue posts the anonymised GitHub issue (retry, rate limit, dedupe)
     A->>S: GET /api/reports with REPORTS_TOKEN
     A->>A: Reproduce opens the replay at the reported move
 ```
@@ -83,6 +85,39 @@ Each report logs `wizwar.problem_report.received` (id, category, screenshot, mat
 the `wizwar.problem_reports` counter by category (Prometheus `wizwar_problem_reports_total`). The new-report alert is
 on the monitoring side (requested on wiz-war-s4v.21).
 
+## GitHub issues
+
+Every report also opens an issue on the public repo `owynrichen/wiz-war` (wiz-war-a6k, `githubIssues.ts`). The form
+asks how much goes there (**On the public issue**): **Summary and a private link** (the default) or **Publish full
+details** (explicit opt-in, `publish: 'full'` on the report). The contact is never published.
+
+- **Built at save time** (`issueDraft`), when the names to remove are known: the reporter's guest name, the match name
+  and the seated players' names. `anonymizeText` removes them and e-mails, phone numbers, links and bare domains, IPs,
+  UUIDs, guest ids and token-like strings, defuses `@` mentions and strips bidi/zero-width controls; the text goes in a
+  fenced block (no HTML, links or fence breaks). The issue carries a reference (the first 12 hex of the report's public
+  key), never the report id, which holds the exact time; times are to the minute or relative to the report.
+- **Summary**: the anonymised description, category, version, screen, 2D/3D, device class, browser family, GPU
+  family, locale, viewport and orientation, tutorial step, match moves, and the private viewer link
+  `<origin>/?reports=<ref>` (the viewer opens the report with that reference after sign-in). The origin is
+  `PUBLIC_URL`, else the first `ALLOWED_ORIGINS` entry.
+- **Full details** adds the anonymised client logs (last 60), errors, long frames, trace ids, settings, the screenshot
+  and attached pictures as images, and the replay as a download. These are not committed anywhere: the server serves
+  them from `GET /api/report-files/<key>/(screenshot|attachment/<n>|replay)`, where the key is an HMAC of the id with
+  the store's salt (128 bits), only for reports published in full, with `nosniff` and `default-src 'none'`; GitHub's
+  image proxy caches them. They disappear when the report is purged (90 days), so the issue's images do too.
+- **Queue** (`IssueQueue`): the draft is stored on the report as `issue` (`pending`, then `filed` with the URL,
+  `duplicate`, or `failed` with the error), so restarts resume pending ones. One request at a time; 5xx and network
+  errors retry with jittered backoff from 30 s doubling to 1 h, at most 8 attempts; 429 and rate-limited 403 wait for
+  `Retry-After` or `x-ratelimit-reset`; other 4xx fail at once. At most `GITHUB_ISSUES_PER_HOUR` (20) new issues per
+  rolling hour, the rest wait. A report whose anonymised description matches one filed in the last 7 days (in this
+  process) becomes a comment on that issue. Labels: `problem-report`, `category:<category>`, `platform:<device class>`
+  (created on the repo with `gh label create`; a new category or device class needs its label added). Saving the report never waits for or depends on GitHub.
+- The viewer and `npm run reports` show the issue link or state.
+- **Switch and token**: on only with `GITHUB_ISSUES=1` (the configmap has `'0'`) and a real `GITHUB_ISSUES_TOKEN`
+  (`wizwar-secrets`; placeholder until set). `GITHUB_ISSUES_REPO` (default `owynrichen/wiz-war`) and
+  `GITHUB_ISSUES_API` (the e2e suite's fake) override the target. The token is a fine-grained personal access token
+  limited to this repository with **Issues: Read and write** (Metadata: read is added automatically) and nothing else.
+
 ## Storage and retention
 
 `ReportStore` (`reports.ts`) writes `DATA_DIR/reports/<id>.json`, `<id>.jpg` and `<id>.a<n>.<jpg|webp>` (`id` = `r-<base36 ms>-<8 hex>`), on
@@ -120,6 +155,9 @@ rest of `DATA_DIR`.
 
 ## Tests
 
+`packages/server/test/githubIssues.test.ts` (golden issue bodies for summary and full details in
+`test/__golden__/`, the anonymiser, dedupe, the queue's backoff, Retry-After, give-up, hourly cap and duplicate
+comments against a fake GitHub API, and the endpoint: names and ids absent, published images only behind the key),
 `packages/server/test/reports.test.ts` (scrubbing, caps, server-log selection, retention and size caps, reporter
 hash, rate limits, origin and size refusal, admin auth, replay reproduces the exact state; images by magic bytes,
 EXIF/GPS stripping, size and count caps, non-images rejected, attachments served and purged),
@@ -127,4 +165,5 @@ EXIF/GPS stripping, size and count caps, non-images rejected, attachments served
 the 1600 px cap, name redaction) and the `report` e2e suite (`packages/client/e2e/report.mjs`: file from a match; the
 screenshot is compared region by region with Playwright's own screenshot, so the turn panel (DOM) is in it and the
 form is not; attach a picture carrying EXIF, remove and re-add it, check it is downscaled and clean on the server;
-then the viewer shows both images and Reproduce opens the replay).
+opt in to full details, and check the issue the server files on a fake GitHub API: labels, no names or report id, the
+screenshot link served; then the viewer shows both images and the issue link, and Reproduce opens the replay).

@@ -11,7 +11,7 @@ check them.
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-06 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-06 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-04 |
-| [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-05 |
+| [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-06 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-06 |
 | [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-06 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, no-win servers and `E2E_SCENARIO` | 2026-12-06 |

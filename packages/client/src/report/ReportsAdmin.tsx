@@ -22,6 +22,7 @@ interface Summary {
   version?: string;
   hasScreenshot: boolean;
   attachments?: { type: string; bytes: number }[];
+  issue?: { state: 'pending' | 'filed' | 'duplicate' | 'failed'; url?: string; error?: string };
 }
 interface LogLine {
   t?: number;
@@ -86,6 +87,10 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
         if (!r.ok) throw new Error(t('reports.denied'));
         const body = await r.json();
         setList(body.reports);
+        // ?reports=<ref or id> (the link on a GitHub issue) opens that report
+        const want = new URLSearchParams(location.search).get('reports');
+        const hit = want && (body.reports as { id: string; ref?: string }[]).find((x) => x.id === want || x.ref === want);
+        if (hit) void show(hit.id);
         setLinks(body.links);
         setError(null);
       })
@@ -214,6 +219,18 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
               {`npm run reports -- bead ${open.id}`}
             </code>
           </p>
+          {open.issue && (
+            <p className="small report-issue">
+              {t('reports.issue')}{' '}
+              {open.issue.url ? (
+                <a href={open.issue.url} target="_blank" rel="noreferrer" dir="ltr">
+                  {open.issue.url}
+                </a>
+              ) : (
+                t(open.issue.state === 'failed' ? 'reports.issueState.failed' : 'reports.issueState.pending', { error: open.issue.error ?? '' })
+              )}
+            </p>
+          )}
           {shot && <img className="report-screenshot" src={shot} alt={t('report.screenshotAlt')} />}
           {pics.length > 0 && (
             <section className="report-attachments" aria-label={t('reports.attachments')}>

@@ -8,6 +8,8 @@ data:
   TRUST_PROXY: '1'
   ALLOWED_ORIGINS: https://wizwar.example.com
   RETENTION_DAYS: '30'
+  # problem reports -> GitHub issues (wiz-war-a6k): '1' once GITHUB_ISSUES_TOKEN in wizwar-secrets is real
+  GITHUB_ISSUES: '0'
   AI_DELAY: '600'
   # AI decisions run in worker threads (wiz-war-x0f.5); the pool defaults to the node's visible cores, not the pod's
   # 2-CPU limit, so pin it: 1 worker + the main event loop fits the limit (raise with the limit)

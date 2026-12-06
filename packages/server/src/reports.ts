@@ -2,12 +2,13 @@
 // client sends, add the server's side (the match's replay, its recent server logs), and keep them on disk under
 // DATA_DIR/reports with a retention limit and a total size cap. Reports are pseudonymous: no guest ids, tokens,
 // addresses or player names; the reporter appears only as a hash salted per store.
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Attributes } from '@opentelemetry/api';
 import type { ReplayRecord } from '@wizwar/engine';
 import { scrub } from './clientErrors.js';
+import type { IssueState, PublishLevel } from './githubIssues.js';
 import type { RecentLog } from './telemetry.js';
 
 export const REPORT_CATEGORIES = ['gameplay', 'rules', 'graphics', 'performance', 'audio', 'connection', 'text', 'other'] as const;
@@ -57,6 +58,10 @@ export interface ProblemReport {
   hasScreenshot: boolean;
   /** images the player attached, stored as <id>.a<n>.<ext> */
   attachments?: { type: ImageType; bytes: number }[];
+  /** what the player allowed on the public GitHub issue (wiz-war-a6k); summary when absent */
+  publish?: PublishLevel;
+  /** the GitHub issue filed for it */
+  issue?: IssueState;
 }
 
 export type ReportSummary = Pick<ProblemReport, 'id' | 'receivedAt' | 'category' | 'matchId' | 'hasScreenshot' | 'step'> & {
@@ -168,6 +173,7 @@ export function sanitizeReport(
     category,
     description,
     traces,
+    publish: b.publish === 'full' ? 'full' : 'summary',
     ...(contact ? { contact } : {}),
     client: flat(b.client),
     settings: flat(b.settings, 120),
@@ -298,6 +304,26 @@ export class ReportStore {
     return existsSync(f) ? { type: a.type, data: readFileSync(f) } : null;
   }
 
+  /** The unguessable key in a report's public image and replay URLs (only served when the player published it). */
+  publicKey(id: string) {
+    return createHmac('sha256', this.salt).update(`public:${id}`).digest('hex').slice(0, 32);
+  }
+
+  /** The report a public key belongs to (public URLs carry no id: ids hold the exact time of the report). */
+  byPublicKey(key: string): string | null {
+    return this.ids().find((id) => this.publicKey(id) === key) ?? null;
+  }
+
+  setIssue(id: string, issue: IssueState) {
+    const r = this.get(id);
+    if (r) writeFileSync(join(this.dir, `${id}.json`), JSON.stringify({ ...r, issue }));
+  }
+
+  /** Reports whose GitHub issue still waits to be filed, oldest first. */
+  pendingIssues(): string[] {
+    return this.ids().filter((id) => this.get(id)?.issue?.state === 'pending');
+  }
+
   /** Every file of a report. */
   private files(id: string) {
     return readdirSync(this.dir)
@@ -320,6 +346,8 @@ export class ReportStore {
         ...(r.step !== undefined ? { step: r.step } : {}),
         hasScreenshot: r.hasScreenshot,
         ...(r.attachments?.length ? { attachments: r.attachments.length } : {}),
+        ref: this.publicKey(r.id).slice(0, 12),
+        ...(r.issue ? { issue: { state: r.issue.state, ...(r.issue.url ? { url: r.issue.url } : {}) } } : {}),
         ...(typeof r.client.version === 'string' ? { version: r.client.version } : {}),
         ...(typeof r.client.screen === 'string' ? { screen: r.client.screen } : {}),
       }));

@@ -23,6 +23,10 @@
   "report.attachmentAlt": "Attached picture {n}",
   "report.removeAttachment": "Remove picture {n}",
   "report.attachFailed": "That picture could not be used. Try a screenshot or a photo.",
+  "report.publish": "On the public issue",
+  "report.publishNote": "Every report also opens a public, anonymous issue on the game's GitHub page so others can follow the fix. Your contact is never shown there.",
+  "report.publishSummary": "Summary and a private link (recommended): what happened, the kind of problem, the game version and your kind of device.",
+  "report.publishFull": "Publish full details: also the screenshots, recent log lines, errors, settings and this match's moves, with names and contact details removed.",
   "report.preview": "What will be sent",
   "report.previewNote": "Your words, the game's version and settings, your screen size, recent log lines and errors, and this match's moves so we can replay it. No names, tokens or addresses.",
   "report.consent": "I agree to send this report",
@@ -55,5 +59,8 @@
   "reports.logs": "Client logs ({n})",
   "reports.frames": "Long frames ({n})",
   "reports.debug": "Debug: seed, config and moves",
-  "reports.attachments": "Attached pictures"
+  "reports.attachments": "Attached pictures",
+  "reports.issue": "GitHub issue:",
+  "reports.issueState.pending": "waiting to be filed",
+  "reports.issueState.failed": "could not be filed ({error})"
 }

@@ -47,6 +47,7 @@ function summary(r) {
     r.matchId ? `  match ${r.matchId} at move ${r.step} (replay attached: ${!!r.replay})` : '',
     r.tutorial ? `  tutorial ${r.tutorial.id}, step ${r.tutorial.step}` : '',
     r.contact ? `  contact: ${r.contact}` : '',
+    r.issue ? `  GitHub issue: ${r.issue.url ?? `${r.issue.state}${r.issue.error ? ` (${r.issue.error})` : ''}`}` : '',
   ]
     .filter(Boolean)
     .join('\n');
