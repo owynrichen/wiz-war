@@ -5,9 +5,11 @@
 // card's ring back, and a different card picked up is lit to be put back. Each focused lesson must light the thing
 // it talks about, inside the board view (the camera framed it), and name it in its announcement.
 // SHOTS=<dir> saves a screenshot per lesson and per click.
+// MEM=1 logs the 3D renderer's GPU memory (renderer.info, canvases, drawing buffer) at every lesson (wiz-war-c16);
+// BROWSER=webkit DPR=3 VIEWPORT=440x796 is the iPhone it was lost on.
 // Usage: BASE=http://localhost:3000 VIEW=3d node e2e/tutorialFocus.mjs   (TUTORIAL=basic|advanced|both; CI's software
 // GL runs the 3D suite on the basic tutorial and the camera checks, a GPU runs both tutorials)
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
@@ -21,13 +23,18 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 // a Mac has a GPU to hand (Metal); elsewhere (CI) software GL
 const gl = process.env.E2E_GL ?? (process.platform === 'darwin' ? '--use-angle=metal' : '--use-gl=swiftshader');
-const browser = await chromium.launch({ args: [gl, '--enable-webgl', '--ignore-gpu-blocklist'] });
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch({ args: [gl, '--enable-webgl', '--ignore-gpu-blocklist'] });
+const DPR = Number(process.env.DPR ?? 1);
+const phone = DPR > 1 ? { deviceScaleFactor: DPR, isMobile: process.env.BROWSER !== 'firefox', hasTouch: true } : {};
+const MEM = !!process.env.MEM;
+const mem = [];
 const errors = [];
 const followed = [];
 
 async function open(path) {
-  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  const page = await browser.newPage({ viewport: { width: vw, height: vh }, ...phone });
   page.on('pageerror', (e) => errors.push(e.message));
+  if (MEM) page.on('console', (m) => /THREE\.Clock|context lost/.test(m.text()) && mem.push({ console: m.text().slice(0, 60) }));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|WebGL|GPU stall/.test(m.text()) && errors.push(m.text()));
   await page.goto(`${base}${path}`);
   return page;
@@ -35,7 +42,26 @@ async function open(path) {
 const shot = async (page, name) => {
   if (shots) await page.screenshot({ path: `${shots}/${view}-${name}.png` });
 };
-const lesson = (page, id) => page.locator(`.guide[data-step="${id}"]`).waitFor({ timeout: STEP_MS });
+const lesson = async (page, id) => {
+  await page.locator(`.guide[data-step="${id}"]`).waitFor({ timeout: STEP_MS });
+  if (MEM && view === '3d')
+    mem.push({
+      id,
+      ...(await page.evaluate(() => {
+        const gl = window.__wizwar3d?.gl;
+        if (!gl) return { canvases: document.querySelectorAll('canvas').length };
+        const i = gl.info;
+        return {
+          canvases: document.querySelectorAll('canvas').length,
+          textures: i.memory.textures,
+          geometries: i.memory.geometries,
+          programs: i.programs?.length ?? 0,
+          buffer: `${gl.domElement.width}x${gl.domElement.height}`,
+          dpr: gl.getPixelRatio(),
+        };
+      })),
+    });
+};
 const stepNow = (page) =>
   page
     .locator('.guide')
@@ -393,7 +419,31 @@ async function slowTable() {
   await page.close();
 }
 if (view === '3d') await check('slow table', slowTable);
+
+/** wiz-war-c16: a lost GPU context shows the 2D board, and the 3D board comes back when the context is restored. */
+async function contextRestore() {
+  const page = await open(`/tutorial/basic?view=3d&debug3d&quality=low&pace=150`);
+  await lesson(page, 'welcome');
+  await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 * SLOW });
+  await page.evaluate(() => {
+    const gl = window.__wizwar3d.gl;
+    window.__lose = gl.getContext().getExtension('WEBGL_lose_context');
+    window.__lose.loseContext();
+  });
+  await page.locator('.board3d-fallback').waitFor({ timeout: 10000 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.__lose.restoreContext());
+  await page.locator('.board3d-fallback').waitFor({ state: 'detached', timeout: 10000 });
+  await page.waitForFunction(() => !window.__wizwar3d.gl.getContext().isContextLost(), null, { timeout: 10000 });
+  // the board draws again: its frames render without a GL error
+  await page.waitForTimeout(1500);
+  if (!(await page.locator('.board3d canvas').isVisible())) throw new Error('the 3D board did not come back after the context was restored');
+  await shot(page, 'context-restored');
+  await page.close();
+}
+if (view === '3d') await check('context restore', contextRestore);
 await browser.close();
+if (MEM) console.log(JSON.stringify(mem, null, 1));
 console.log(JSON.stringify(followed));
 if (errors.length) {
   console.error(errors.join('\n'));

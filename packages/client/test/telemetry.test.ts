@@ -18,6 +18,7 @@ import {
   wsEvent,
 } from '../src/telemetry';
 import { settings } from '../src/settings';
+import { webglContextLost, webglContextRestored } from '../src/FrameStats';
 import {
   cappedEvents,
   cappedLog,
@@ -151,6 +152,19 @@ describe('the facade (before and after the SDK loads)', () => {
     // the log was written while the span was open, so it carries the span
     expect(f.logs[0].event).toBe('wizwar.client.test');
     expect(f.logs[0].span).toBe(real);
+  });
+
+  it('a lost WebGL context is counted and logged with the device class and what the GPU held (wiz-war-c16)', () => {
+    const f = fakeImpl();
+    attach(f.impl);
+    webglContextLost({ tier: 'low', dpr: 1, buffer: '424x480', textures: 97, geometries: 163, uptime: 240 });
+    webglContextRestored();
+    const lost = f.records.find((r) => r[1] === 'wizwar.client.webgl.context_lost');
+    expect(lost?.[3]).toHaveProperty('wizwar.device.class');
+    const log = f.logs.find((l) => l.event === 'wizwar.client.webgl.fallback');
+    expect(log?.attrs).toMatchObject({ 'wizwar.reason': 'context_lost', 'wizwar.quality.tier': 'low', 'wizwar.gpu.textures': 97, 'wizwar.uptime_s': 240 });
+    expect(log?.attrs).toHaveProperty('wizwar.device.class');
+    expect(f.records.some((r) => r[1] === 'wizwar.client.webgl.context_restored')).toBe(true);
   });
 
   it('after loading: spans are live and messages carry their trace context', () => {

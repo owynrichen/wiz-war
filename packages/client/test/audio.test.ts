@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO_DEFAULTS, readAudioSettings, setSettingsSource } from '../src/audio/audioSettings';
 import { busGain, DUCK_LEVEL, Mixer, type MixContext } from '../src/audio/mixer';
 import { listenerFromMatrix, listenerSync, MAX_PAN, MIN_GAIN, spatialize, type Listener } from '../src/audio/spatial';
-import { AudioEngine, musicAction, pickFile, STUCK_SECONDS, type TrackHealth } from '../src/audio/engine';
+import { AudioEngine, musicAction, pickFile, reloadDelay, RELOAD_MAX_MS, STUCK_SECONDS, type TrackHealth } from '../src/audio/engine';
 import catalogue from '../../../data/audio/sounds.json';
 
 /** A fake AudioParam that settles instantly, so tests read the target. */
@@ -245,12 +245,14 @@ describe('music watchdog (wiz-war-7pa)', () => {
     preload = '';
     onerror: (() => void) | null = null;
     plays = 0;
+    static refuse = false;
     listeners: Record<string, (() => void)[]> = {};
     constructor(public src: string) {
       FakeAudio.all.push(this);
     }
     play() {
       this.plays++;
+      if (FakeAudio.refuse) return Promise.reject(Object.assign(new Error('not allowed'), { name: 'NotAllowedError' }));
       this.paused = false;
       this.ended = false;
       return Promise.resolve();
@@ -268,6 +270,7 @@ describe('music watchdog (wiz-war-7pa)', () => {
   }
   function musicEngine() {
     FakeAudio.all = [];
+    FakeAudio.refuse = false;
     vi.stubGlobal('Audio', FakeAudio);
     const { ctx } = fakeCtx();
     const c = Object.assign(ctx, { state: 'running', createMediaElementSource: () => new Node() });
@@ -316,6 +319,47 @@ describe('music watchdog (wiz-war-7pa)', () => {
     expect(el.paused).toBe(true);
     e.visibility(false);
     expect(el.paused).toBe(false);
+  });
+
+  it('waits for a gesture when the autoplay policy refuses play(), without thrashing (wiz-war-dom)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { e } = musicEngine();
+    FakeAudio.refuse = true;
+    e.playMusic(track);
+    const el = FakeAudio.all[0];
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(e.waitingForGesture).toBe(true);
+    for (let t = 0; t <= 120_000; t += 2000) e.check(t);
+    expect(el.plays).toBe(1);
+    expect(FakeAudio.all.length).toBe(1);
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes('audio.blocked')).length).toBe(1);
+    expect(warn.mock.calls.some((c) => String(c[0]).includes('asset.failed'))).toBe(false);
+    FakeAudio.refuse = false;
+    e.gesture();
+    expect(el.plays).toBe(2);
+    expect(el.paused).toBe(false);
+    expect(e.waitingForGesture).toBe(false);
+    e.gesture();
+    expect(el.plays).toBe(2);
+    warn.mockRestore();
+  });
+
+  it('backs off between watchdog restarts', () => {
+    expect(reloadDelay(1)).toBeLessThan(reloadDelay(2));
+    expect(reloadDelay(20)).toBe(RELOAD_MAX_MS);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { e } = musicEngine();
+    e.playMusic(track);
+    // a stream whose playhead never moves: without back-off this restarted every few seconds
+    for (let t = 0; t <= 120_000; t += 2000) {
+      for (const a of FakeAudio.all) a.currentTime = 1;
+      e.check(t);
+    }
+    const restarts = warn.mock.calls.filter((c) => String(c[0]).includes('audio.restart')).length;
+    expect(restarts).toBeGreaterThan(0);
+    expect(restarts).toBeLessThanOrEqual(5);
+    warn.mockRestore();
   });
 
   it('does not replay a stinger that ended', () => {

@@ -246,7 +246,12 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   `stone-trim`) share the first loaded copy of its texture (`capTextures` in `textureBudget.ts`). `NearFade` dissolves walls, doors and columns near the
   first-person camera, rechecking once a second.
 - **Failures**: `WebGLBoundary` swaps in the 2D board when WebGL throws. A lost GPU context hides the canvas, which
-  stays mounted, and shows the 2D board.
+  stays mounted, and shows the 2D board; `webglcontextrestored` (the loss is `preventDefault`ed so the browser may
+  restore it) shows the 3D board again, three re-uploading textures and targets as they're drawn (wiz-war-c16). The
+  loss is logged with the device class, quality tier, pixel ratio, drawing buffer, live textures and geometries.
+- **Phones (wiz-war-c16):** a small touch screen never renders above 2x pixels (`PHONE_MAX_DPR`) and caps textures at
+  1024 px even on high quality (high in the tutorial at 440×796: about 188 → 92 MB of textures). The top-down
+  renderer's own context is disposed after 5 s with nothing queued.
 - `?debug3d` exposes the last click target and the clickable squares for e2e tests (`packages/client/e2e/camera.mjs`).
 
 ## Painterly Look (wiz-war-8ew.48)

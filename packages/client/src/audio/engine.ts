@@ -116,12 +116,23 @@ export interface TrackHealth {
 export const STUCK_SECONDS = 8;
 /** How often the watchdog looks (ms). */
 export const WATCHDOG_MS = 2000;
+/** The first watchdog restart waits this long after the last one, doubling each time up to RELOAD_MAX_MS. */
+export const RELOAD_BASE_MS = 4000;
+export const RELOAD_MAX_MS = 60000;
+/** Playing this long without a restart resets the back-off. */
+export const HEALTHY_RESET_MS = 60000;
+
+/** The browser refused play() for want of a user gesture (iOS Safari's autoplay policy, wiz-war-dom). */
+export const isPolicyBlock = (e: unknown) => (e as { name?: string } | null)?.name === 'NotAllowedError';
+
+/** Milliseconds to wait before the next watchdog restart after `n` restarts. */
+export const reloadDelay = (n: number) => Math.min(RELOAD_MAX_MS, RELOAD_BASE_MS * 2 ** n);
 
 /** What a track that should be playing needs: nothing, the context resumed, play() again, or a fresh element.
  * `ctx` is the AudioContext state ('interrupted' is iOS Safari after a call or a Siri prompt). */
-export function musicAction(h: TrackHealth, ctx: string, hidden: boolean): 'ok' | 'resume' | 'play' | 'reload' {
-  // the page asked for quiet (hidden tab with "mute when hidden"): leave it be
-  if (hidden) return 'ok';
+export function musicAction(h: TrackHealth, ctx: string, hidden: boolean, blocked = false): 'ok' | 'resume' | 'play' | 'reload' {
+  // the page asked for quiet (hidden tab with "mute when hidden"), or the browser paused us until a gesture: leave it be
+  if (hidden || blocked) return 'ok';
   if (ctx !== 'running' && ctx !== 'closed') return 'resume';
   if (h.error) return 'reload';
   if (h.ended) return h.loop ? 'play' : 'ok';
@@ -166,6 +177,11 @@ export class AudioEngine {
   private watch: ReturnType<typeof setInterval> | null = null;
   private progress = new WeakMap<HTMLAudioElement, { t: number; at: number }>();
   private reloads = 0;
+  private nextReload = 0;
+  private lastReload = 0;
+  /** play() was refused by the autoplay policy: wait for the next user gesture (wiz-war-dom) */
+  private blocked = false;
+  private unhookGesture: (() => void) | null = null;
 
   constructor(
     readonly ctx: AudioContext,
@@ -179,6 +195,46 @@ export class AudioEngine {
     ctx.onstatechange = () => {
       if (!this.hidden && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {});
     };
+  }
+
+  /** Starts an element; a policy refusal parks the engine until the next gesture instead of counting as a failure. */
+  private start(el: HTMLAudioElement, id?: string, file?: string) {
+    el.play().catch((e) => {
+      if (isPolicyBlock(e)) this.block();
+      else if (id && file) this.fail(id, file, e);
+    });
+  }
+
+  /** Whether audio is waiting for a user gesture (the autoplay policy refused it). */
+  get waitingForGesture() {
+    return this.blocked;
+  }
+
+  private block() {
+    if (this.blocked) return;
+    this.blocked = true;
+    warn('wizwar.client.audio.blocked', 'audio is waiting for a tap (autoplay policy)', {});
+    if (typeof window === 'undefined' || this.unhookGesture) return;
+    const kinds = ['pointerdown', 'touchend', 'keydown'] as const;
+    const on = () => this.gesture();
+    for (const k of kinds) window.addEventListener(k, on, { capture: true, passive: true });
+    this.unhookGesture = () => {
+      for (const k of kinds) window.removeEventListener(k, on, { capture: true });
+      this.unhookGesture = null;
+    };
+  }
+
+  /** The next user gesture after a policy refusal: resume once (public for tests). */
+  gesture() {
+    this.unhookGesture?.();
+    if (!this.blocked) return;
+    this.blocked = false;
+    if (this.hidden) return;
+    void this.ctx.resume().catch(() => {});
+    const m = this.music;
+    for (const el of [m?.el, m?.layer?.el, ...[...this.beds.values()].map((b) => b.el)]) {
+      if (el && el.paused && !(el.ended && !el.loop)) this.start(el);
+    }
   }
 
   /** The watchdog (wiz-war-7pa): music and beds that should be playing but aren't are started again. */
@@ -211,18 +267,23 @@ export class AudioEngine {
     }
     let reload: (() => void) | null = null;
     for (const [el, re] of els) {
-      const a = musicAction(this.health(el, now), this.ctx.state, this.hidden);
+      const a = musicAction(this.health(el, now), this.ctx.state, this.hidden, this.blocked);
       if (a === 'resume') void this.ctx.resume().catch(() => {});
       else if (a === 'play') {
         if (el.ended) el.currentTime = 0;
-        void el.play().catch(() => {});
+        this.start(el);
       } else if (a === 'reload') reload ??= re;
     }
-    if (reload && this.reloads < 20) {
-      this.reloads++;
-      warn('wizwar.client.audio.restart', 'music restarted by the watchdog', {});
-      reload();
+    if (!reload) {
+      if (this.reloads && now - this.lastReload >= HEALTHY_RESET_MS) this.reloads = 0;
+      return;
     }
+    if (now < this.nextReload) return;
+    this.reloads++;
+    this.lastReload = now;
+    this.nextReload = now + reloadDelay(this.reloads);
+    warn('wizwar.client.audio.restart', 'music restarted by the watchdog', { 'wizwar.audio.restarts': this.reloads });
+    reload();
   }
 
   private reloadMusic() {
@@ -393,7 +454,7 @@ export class AudioEngine {
     const b: Bed = { el, gain, pan, at: o.at, volume: o.volume ?? 1 };
     this.beds.set(id, b);
     this.placeBed(b, fade);
-    el.play().catch((e) => this.fail(id, file, e));
+    this.start(el, id, file);
     this.ensureWatchdog();
   }
 
@@ -517,7 +578,7 @@ export class AudioEngine {
       v.el.addEventListener('ended', () => {
         if (this.music !== m) return;
         v.el.currentTime = 0;
-        void v.el.play().catch(() => {});
+        this.start(v.el);
       });
     }
     this.music = m;
@@ -536,7 +597,7 @@ export class AudioEngine {
     this.ctx.createMediaElementSource(el).connect(gain);
     gain.connect(this.mixer.input('music'));
     gain.gain.setTargetAtTime(level, this.ctx.currentTime, fade / 3);
-    el.play().catch((e) => this.fail(id, file, e));
+    this.start(el, id, file);
     return { el, gain };
   }
 
@@ -614,9 +675,10 @@ export class AudioEngine {
       void this.ctx.suspend();
     } else {
       void this.ctx.resume().catch(() => {});
-      void this.music?.el.play().catch(() => {});
-      void this.music?.layer?.el.play().catch(() => {});
-      for (const b of this.beds.values()) void b.el.play().catch(() => {});
+      if (this.blocked) return;
+      if (this.music) this.start(this.music.el);
+      if (this.music?.layer) this.start(this.music.layer.el);
+      for (const b of this.beds.values()) this.start(b.el);
     }
   }
 }

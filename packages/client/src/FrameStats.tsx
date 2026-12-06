@@ -3,7 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { noteFrame } from './diagnostics';
-import { count, histogram, telemetryEnabled, telemetryReady, warn } from './telemetry';
+import { count, deviceContext, type Attrs, histogram, telemetryEnabled, telemetryReady, warn } from './telemetry';
 
 export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
   const on = useRef(telemetryEnabled());
@@ -41,10 +41,45 @@ export function qualityDowngraded(reason: 'decline' | 'fallback') {
   warn('wizwar.client.quality.downgrade', '3D quality dropped to low', { 'wizwar.reason': reason });
 }
 
-/** The GPU context was lost (the board shows the 2D fallback); absorbs wiz-war-gz1. */
-export function webglContextLost() {
-  count('wizwar.client.webgl.context_lost');
-  warn('wizwar.client.webgl.fallback', 'WebGL context lost; showing the 2D board', { 'wizwar.reason': 'context_lost' });
+/** What a lost context is reported with: the device class and browser, the quality tier, the render pixel ratio and
+ * the drawing buffer, and the GPU objects alive at the time (wiz-war-c16). */
+export interface LostContext {
+  tier: 'low' | 'high';
+  dpr: number;
+  buffer: string;
+  textures: number;
+  geometries: number;
+  /** seconds since the canvas was made */
+  uptime: number;
+}
+
+/** The GPU context was lost (the board shows the 2D fallback until it's restored); absorbs wiz-war-gz1. */
+export function webglContextLost(c?: LostContext) {
+  let dev: Attrs = {};
+  try {
+    dev = deviceContext();
+  } catch {
+    // no navigator or screen (tests)
+  }
+  const cls = { 'wizwar.device.class': String(dev['wizwar.device.class'] ?? 'unknown') };
+  count('wizwar.client.webgl.context_lost', 1, cls);
+  const extra: Attrs = c
+    ? {
+        'wizwar.quality.tier': c.tier,
+        'wizwar.render.dpr': c.dpr,
+        'wizwar.render.buffer': c.buffer,
+        'wizwar.gpu.textures': c.textures,
+        'wizwar.gpu.geometries': c.geometries,
+        'wizwar.uptime_s': c.uptime,
+      }
+    : {};
+  warn('wizwar.client.webgl.fallback', 'WebGL context lost; showing the 2D board', { 'wizwar.reason': 'context_lost', ...dev, ...cls, ...extra });
+}
+
+/** The browser gave the GPU context back: the 3D board is shown again. */
+export function webglContextRestored() {
+  count('wizwar.client.webgl.context_restored');
+  warn('wizwar.client.webgl.restored', 'WebGL context restored; back to the 3D board', {});
 }
 
 /** WebGL couldn't start (the board shows the 2D fallback). */

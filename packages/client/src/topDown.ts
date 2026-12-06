@@ -148,8 +148,26 @@ export async function idle(): Promise<void> {
   }
 }
 
+// On a phone the renderer's own WebGL context (with a copy of every model's textures) is freed once the queue has been
+// empty a while: iOS drops the board's context when GPU memory runs short (wiz-war-c16). Elsewhere it's kept, as
+// making it again recompiles every shader (seconds under software GL).
+const RELEASE_MS = 5000;
+const releaseIdle = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
+let release: ReturnType<typeof setTimeout> | null = null;
+function releaseRenderer() {
+  release = null;
+  if (running || !renderer) return;
+  for (const m of made) m.dispose();
+  made.length = 0;
+  renderer.dispose();
+  renderer.forceContextLoss();
+  renderer = null;
+}
+
 async function pump() {
   if (running) return;
+  if (release) clearTimeout(release);
+  release = null;
   running = true;
   while (jobs.length) {
     // lowest priority number first; among equals, the oldest request
@@ -162,6 +180,7 @@ async function pump() {
     await render(job.req).then(job.ok, job.fail);
   }
   running = false;
+  if (releaseIdle) release = setTimeout(releaseRenderer, RELEASE_MS);
 }
 
 /** Render the piece seen from above as a PNG; renders run one at a time, lowest `priority` first. */

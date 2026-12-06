@@ -293,7 +293,8 @@ click to the AI's reply.
 | `wizwar.client.lcp`, `wizwar.client.inp`, `wizwar.client.cls` | histogram | s, s, 1 | `wizwar.vital.rating` (`good`, `needs-improvement`, `poor`) |
 | `wizwar.client.frame.duration` | histogram | s | `wizwar.quality.tier` (`high`, `low`) |
 | `wizwar.client.fps` | histogram (one value a second) | `{frame}/s` | `wizwar.quality.tier` |
-| `wizwar.client.webgl.context_lost` | counter | `{event}` | (absorbs wiz-war-gz1) |
+| `wizwar.client.webgl.context_lost` | counter | `{event}` | `wizwar.device.class` (absorbs wiz-war-gz1) |
+| `wizwar.client.webgl.context_restored` | counter | `{event}` | (the board returns to 3D) |
 | `wizwar.client.quality.downgrades` | counter | `{event}` | `wizwar.reason` (`decline`, `fallback`) |
 | `wizwar.client.reconnects` | counter | `{attempt}` | `wizwar.outcome` (`success`, `failure`) |
 | `wizwar.client.connect.duration` | histogram | s | `wizwar.reconnect` |
@@ -324,7 +325,9 @@ guest ids, e-mails and query strings, the relay's limits and scrubbing, and the 
 |---|---|
 | `wizwar.client.asset.failed` | a model file fails to download (the stand-in stays) |
 | `wizwar.client.model.fallback` | a 3D model fails to load or a top-down render fails (stand-in or 2D shape shown) |
-| `wizwar.client.webgl.fallback` | WebGL fails to start or the context is lost (`wizwar.reason`); the 2D board is shown |
+| `wizwar.client.webgl.fallback` | WebGL fails to start or the context is lost (`wizwar.reason`, device class, tier, pixel ratio, buffer, live textures and geometries); the 2D board is shown |
+| `wizwar.client.webgl.restored` | the lost context came back; the 3D board is shown again |
+| `wizwar.client.audio.blocked` | the autoplay policy refused audio; it resumes on the next tap or key (once per block) |
 | `wizwar.client.version_mismatch` | the welcome reports a server or served-client version other than this build's |
 | `wizwar.client.reconnect.failed` | 3 failed connection attempts in a row, then every 5 more |
 | `wizwar.client.i18n.missing_key` | an interface key missing from every bundle (once per key) |

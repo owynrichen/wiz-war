@@ -18,7 +18,7 @@ import { gesture } from './pointerGesture';
 import { Cues3D, YawTracker } from './Cues3D';
 import type { CueLayer } from './dirCues';
 import { Model, modelUrl, preloadModels } from './Model3D';
-import { FrameStats, qualityDowngraded, webglContextLost, webglFailed } from './FrameStats';
+import { FrameStats, qualityDowngraded, webglContextLost, webglContextRestored, webglFailed, type LostContext } from './FrameStats';
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
@@ -68,6 +68,11 @@ const PaintPass = lazy(() => import('./PaintPass'));
 /** The frame-rate watch (auto quality drop) starts this long after the warm-up finishes, or SETTLE_MAX_MS after setup. */
 const SETTLE_MS = 4000;
 const SETTLE_MAX_MS = 40000;
+// Phones (a small touch screen) share their GPU memory with everything else and iOS drops the context when it runs
+// short (wiz-war-c16): never more than 2x pixels, and
+// textures at most 1024 px even on high quality (the 2048 px paintings are more than a phone's canvas shows).
+const PHONE_MAX_DPR = 2;
+const phoneClass = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Shared hover label + pointer cursor for clickable things. */
@@ -1489,7 +1494,7 @@ export default function Board3D(props: Props) {
       {lost && fallback('graphics context lost')}
       <div style={lost ? { display: 'none' } : { display: 'contents' }}>
         <WebGLBoundary onError={(why) => (webglFailed(why), setFailure(why))}>
-          <Board3DScene {...props} settingUp={settingUp} onContextLost={() => (webglContextLost(), setLost(true))} />
+          <Board3DScene {...props} settingUp={settingUp} onContextLost={(c) => (webglContextLost(c), setLost(true))} onContextRestored={() => (webglContextRestored(), setLost(false))} />
         </WebGLBoundary>
       </div>
     </>
@@ -1573,7 +1578,7 @@ function useSettingUp(view: GameView, me: string | null): { done: number; total:
   return ready ? null : count;
 }
 
-function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { done: number; total: number } | null }) {
+function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; onContextRestored: () => void; settingUp?: { done: number; total: number } | null }) {
   const { view, highlights, me } = props;
   // ?debug3d: remember the last thing clicked, so a click test can say what a stuck click hit
   // a sector turning (Rotate Sector): its pieces swing to where the state already has them, and clicks wait for it
@@ -1658,10 +1663,16 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   fxQuality.sheets = effects === 'full';
   fxQuality.particles = PARTICLE_SCALE[particleSetting];
   fxQuality.shake = shakeOn;
-  textureCap.max = low ? 1024 : 4096;
+  textureCap.max = low || phoneClass ? 1024 : 4096;
+  const tierNow = useRef<'low' | 'high'>('high');
+  tierNow.current = low || sagged ? 'low' : 'high';
   const shadows = !low && shadowsOn;
   const dpr: number | [number, number] =
-    resolution === 'auto' ? (low || sagged ? 1 : [1, 1.5]) : Math.min(Number(resolution), typeof devicePixelRatio === 'number' ? Math.max(1, devicePixelRatio) : 1);
+    resolution === 'auto'
+      ? low || sagged
+        ? 1
+        : [1, 1.5]
+      : Math.min(Number(resolution), phoneClass ? PHONE_MAX_DPR : Infinity, typeof devicePixelRatio === 'number' ? Math.max(1, devicePixelRatio) : 1);
   const [focusSetting] = useSetting('graphics.focus');
   const [focus, setFocus] = useState(() => initialFocus(low));
   // a changed Focus setting applies now (vignette-layer only on a canvas made with alpha: see the settings menu)
@@ -1732,12 +1743,27 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           dpr={dpr}
           frameloop={fpsCap === 'unlimited' ? 'always' : 'never'}
           gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
-          onCreated={({ gl }) =>
+          onCreated={({ gl, invalidate }) => {
+            const made = performance.now();
             gl.domElement.addEventListener('webglcontextlost', (e) => {
+              // preventDefault lets the browser restore the context (iOS does when memory frees up or the page returns)
               e.preventDefault();
-              props.onContextLost();
-            })
-          }
+              const m = gl.info.memory;
+              props.onContextLost({
+                tier: tierNow.current,
+                dpr: gl.getPixelRatio(),
+                buffer: `${gl.domElement.width}x${gl.domElement.height}`,
+                textures: m.textures,
+                geometries: m.geometries,
+                uptime: Math.round((performance.now() - made) / 1000),
+              });
+            });
+            // three re-creates its GL state on restore and re-uploads textures and targets as they're next drawn
+            gl.domElement.addEventListener('webglcontextrestored', () => {
+              invalidate();
+              props.onContextRestored();
+            });
+          }}
         >
           {/* first, so its light class is registered before any other light in the canvas is made */}
           <LightBudget />

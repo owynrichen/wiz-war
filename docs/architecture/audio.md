@@ -21,7 +21,12 @@ Last reviewed: 2026-12-06
   (or a looping one that ended) is played again, and a media error or a playhead stuck for 8 s rebuilds the track
   (`warn('wizwar.client.audio.restart')`). A looping track that fires `ended` (a loop the browser didn't honour) goes
   round again; an ended stinger stays done; a page hidden with "mute when hidden" is left quiet. The context's
-  `statechange` also resumes it straight away.
+  `statechange` also resumes it straight away. Rebuilds back off (4 s after the first, doubling to at most 60 s;
+  a minute without one resets it), and the restart log carries `wizwar.audio.restarts`.
+- **Autoplay policy (wiz-war-dom):** a `play()` refused with `NotAllowedError` (iOS Safari without a fresh user
+  gesture) isn't a failed asset and isn't retried: the engine logs `wizwar.client.audio.blocked` once, the watchdog
+  leaves every track alone (`musicAction(..., blocked)` is `ok`), and the next `pointerdown`, `touchend` or `keydown`
+  resumes the context and plays the paused music and beds once.
 - **Default levels (wiz-war-gvg):** master 0.8, music 0.8, sfx 1, voice 1, ambience 0.6 (the room tone bed at 0.6 on
   top). Settings version 3 moves a saved music or ambience volume still at the old default (1) to the new one.
 - `mixer.ts` — buses master, music, sfx, voice, ambience; gain = volume × not muted; music and ambience pass through a
