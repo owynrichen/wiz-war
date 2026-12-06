@@ -18,10 +18,13 @@ const WaitingRoom = lazy(() => import('./WaitingRoom').then((m) => ({ default: m
 const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.ReplayViewer })));
 const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
+const Credits = lazy(() => import('./Credits'));
 const TutorialGame = lazy(() => import('./TutorialGame'));
 const ReportsAdmin = lazy(() => import('./report/ReportsAdmin'));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
+/** /credits: About & Credits (wiz-war-d05); the settings menu opens it with a pushState and a popstate */
+const inCredits = () => location.pathname.startsWith('/credits');
 /** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
 const tutorialAt = () => /^\/tutorial\/(basic|advanced)\/?$/.exec(location.pathname)?.[1] ?? null;
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
@@ -32,6 +35,7 @@ export function App() {
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);
+  const [credits, setCredits] = useState(inCredits);
   const [tutorial, setTutorial] = useState(tutorialAt);
   // a new run each time a tutorial starts (also when going from Basic straight into Advanced)
   const [tutorialRun, setTutorialRun] = useState(0);
@@ -40,8 +44,9 @@ export function App() {
       go(() => {
         setLibrary(inLibrary());
         setRules(inRules());
+        setCredits(inCredits());
         // the rules open over a tutorial (/rules/... while it runs) and close back to it
-        if (!inRules()) setTutorial(tutorialAt());
+        if (!inRules() && !inCredits()) setTutorial(tutorialAt());
       });
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -57,6 +62,14 @@ export function App() {
     go(() => {
       history.pushState(null, '', open ? '/rules/overview' : tutorial ? `/tutorial/${tutorial}` : '/');
       setRules(open);
+      setLibrary(false);
+      setCredits(false);
+    });
+  const openCredits = (open: boolean) =>
+    go(() => {
+      history.pushState(null, '', open ? '/credits' : tutorial ? `/tutorial/${tutorial}` : '/');
+      setCredits(open);
+      setRules(false);
       setLibrary(false);
     });
   const openTutorial = (id: string | null) =>
@@ -144,6 +157,7 @@ export function App() {
   const menuNav = {
     openLibrary: () => openLibrary(true),
     openRules: () => openRules(true),
+    openCredits: () => openCredits(true),
     openTutorial: (id: string) => openTutorial(id),
     footer: (
       <>
@@ -156,6 +170,11 @@ export function App() {
   const rulesScreen = (
     <Suspense fallback={<div className="center muted">{t('rules.opening')}</div>}>
       <Rules onClose={() => openRules(false)} nav={playing ? undefined : menuNav} />
+    </Suspense>
+  );
+  const creditsScreen = (
+    <Suspense fallback={<div className="center muted">{t('app.openingCredits')}</div>}>
+      <Credits onClose={() => openCredits(false)} />
     </Suspense>
   );
   // the Library and rules carry their own links (Rules ⇄ Library, Back): no top bar
@@ -173,6 +192,10 @@ export function App() {
         }
       />
     );
+  } else if (credits && !playing) {
+    gameScreen = true;
+    screen = 'credits';
+    body = creditsScreen;
   } else if (rules && !playing) {
     gameScreen = true;
     screen = 'rules';
@@ -221,7 +244,7 @@ export function App() {
     gameScreen = true;
     body = <Lobby st={st} api={api} onReplay={(r) => go(() => setReplay(r))} nav={menuNav} />;
   }
-  const shown = rules && playing ? 'rules' : screen;
+  const shown = rules && playing ? 'rules' : credits && playing ? 'credits' : screen;
   useEffect(() => uxEvent('wizwar.ux.screen', { 'wizwar.screen': shown }), [shown]);
   const [hang, setHang] = useState<HangKind | null>(null);
   useEffect(() => {
@@ -273,6 +296,7 @@ export function App() {
         </Screen>
       </Suspense>
       {rules && playing && <div className="rules-overlay">{rulesScreen}</div>}
+      {credits && playing && !rules && <div className="credits-overlay">{creditsScreen}</div>}
     </div>
   );
 }

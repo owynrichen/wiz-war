@@ -12,6 +12,8 @@ import { Button } from './ui';
 export interface MenuNav {
   openLibrary: () => void;
   openRules: () => void;
+  /** About & Credits (wiz-war-d05) */
+  openCredits?: () => void;
   /** start a tutorial (basic or advanced) */
   openTutorial?: (id: string) => void;
   /** board view toggle, version and the like */
@@ -84,6 +86,11 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
           {t('rules.link')}
         </Button>
       )}
+      {nav?.openCredits && (
+        <Button className="credits-link" onClick={nav.openCredits}>
+          {t('app.credits')}
+        </Button>
+      )}
       <SettingsButton gem />
       <Button disabled={!resume} onClick={() => resume && api.join(resume.id)}>
         {resume ? t('lobby.menu.resume') : t('lobby.menu.resumeNone')}
@@ -96,7 +103,14 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
       label={t('lobby.menu.label')}
       greeting={st.connected ? t('lobby.menu.greeting', { name: st.name }) : t('app.reconnecting')}
       buttons={buttons}
-      footer={nav?.footer}
+      footer={
+        <>
+          {nav?.footer}
+          <p className="menu-credit small" style={{ margin: 0, flexBasis: '100%', textAlign: 'center' }}>
+            {t('app.creditLine', { designer: 'Tom Jolly' })}
+          </p>
+        </>
+      }
       sheetLabel={t(`lobby.menu.${section}`)}
     >
       <div id="menu-sheet">

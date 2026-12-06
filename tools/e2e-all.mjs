@@ -28,6 +28,8 @@ const SUITES = {
   // the 2D UI's motion: transitions end clean, the speed setting scales them, reduced motion plays none
   motion: {},
   rules: {},
+  // About & Credits from the main menu and the settings menu, the credit line, Back (wiz-war-d05)
+  credits: {},
   // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test
   // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)
   tutorial: {},

@@ -37,6 +37,7 @@ import enLibrary from '../../../data/locales/en.library.json';
 import enSettings from '../../../data/locales/en.settings.json';
 import enReport from '../../../data/locales/en.report.json';
 import enRules from '../../../data/locales/en.rules.json';
+import enCredits from '../../../data/locales/en.credits.json';
 import { ENGINE_MESSAGES } from '@wizwar/engine';
 
 describe('interface messages', () => {
@@ -73,10 +74,10 @@ describe('interface messages', () => {
     registerMessages(enReport);
     registerMessages(enLibrary);
     registerMessages(enRules);
-    const english = Object.fromEntries(Object.entries({ ...enUi, ...enSettings, ...enReport, ...enLibrary, ...enRules, ...ENGINE_MESSAGES }).filter(([k]) => !k.startsWith('_'))) as Record<
-      string,
-      string
-    >;
+    registerMessages(enCredits);
+    const english = Object.fromEntries(
+      Object.entries({ ...enUi, ...enSettings, ...enReport, ...enLibrary, ...enRules, ...enCredits, ...ENGINE_MESSAGES }).filter(([k]) => !k.startsWith('_')),
+    ) as Record<string, string>;
     expect(keyProblems({ ...english })).toEqual([]);
     const { 'lang.name': _gone, ...rest } = english;
     expect(keyProblems({ ...rest, 'lang.label': 'Sprache {x}', extra: 'x' })).toEqual(['placeholders differ in lang.label', 'missing lang.name', 'extra extra']);

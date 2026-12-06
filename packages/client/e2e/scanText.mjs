@@ -12,7 +12,7 @@ export const scan = (page, where) =>
             w.length >= 3 &&
             /^[A-Za-z]+$/.test(w) &&
             !names.has(w) &&
-            !/^(and|or|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|AM|PM|Wiz|War|WebGL|Mordrax|Zephyria|Grimbald|Ostara|Quill|Vesper|Thorne|Ysolde|Wizard)$/.test(w),
+            !/^(and|or|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|AM|PM|Wiz|War|WebGL|Mordrax|Zephyria|Grimbald|Ostara|Quill|Vesper|Thorne|Ysolde|Wizard|Tom|Jolly)$/.test(w),
         );
     const found = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -1,0 +1,264 @@
+{
+  "made": {
+    "card": 120,
+    "board": 10,
+    "token": 23,
+    "model": 63,
+    "fx": 31,
+    "illustration": 91,
+    "ui": 15
+  },
+  "assets": [
+    {
+      "credit": "CC-BY-NC 4.0: generated with MusicGen (facebook/musicgen-stereo-medium, Meta)",
+      "ids": [
+        "music-defeat",
+        "music-game-1",
+        "music-game-1-tension",
+        "music-game-2",
+        "music-game-2-tension",
+        "music-game-3",
+        "music-game-3-tension",
+        "music-lobby",
+        "music-menu",
+        "music-tutorial",
+        "music-victory"
+      ]
+    },
+    {
+      "credit": "CC0 1.0: Kenney casino-audio (https://kenney.nl/assets/casino-audio)",
+      "ids": [
+        "sfx-cards"
+      ]
+    },
+    {
+      "credit": "CC0 1.0: Kenney impact-sounds (https://kenney.nl/assets/impact-sounds)",
+      "ids": [
+        "sfx-board",
+        "sfx-objects"
+      ]
+    },
+    {
+      "credit": "CC0 1.0: Kenney interface-sounds (https://kenney.nl/assets/interface-sounds)",
+      "ids": [
+        "sfx-ui"
+      ]
+    },
+    {
+      "credit": "CC0 1.0: Kenney sci-fi-sounds (https://kenney.nl/assets/sci-fi-sounds)",
+      "ids": [
+        "sfx-magic"
+      ]
+    },
+    {
+      "credit": "CC0 1.0: procedural (tools/audio/sfx-batch1.mjs)",
+      "ids": [
+        "sfx-stingers"
+      ]
+    },
+    {
+      "credit": "generated placeholder (CC0)",
+      "ids": [
+        "placeholder-sfx"
+      ]
+    },
+    {
+      "credit": "Stable Audio Open 1.0 (Stability AI Community License)",
+      "ids": [
+        "amb-arcane",
+        "amb-candle",
+        "amb-ember",
+        "amb-grove",
+        "amb-study",
+        "amb-tide",
+        "sfx-ambience",
+        "sfx-effects",
+        "sfx-spells"
+      ]
+    },
+    {
+      "credit": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902) (Public domain, LibriVox)",
+      "ids": [
+        "voice-en-guide-tutorial.advanced.ambush.fallen",
+        "voice-en-guide-tutorial.advanced.ambush.missed",
+        "voice-en-guide-tutorial.advanced.ambush.say",
+        "voice-en-guide-tutorial.advanced.boost.missed",
+        "voice-en-guide-tutorial.advanced.boost.say",
+        "voice-en-guide-tutorial.advanced.durations.missed",
+        "voice-en-guide-tutorial.advanced.durations.say",
+        "voice-en-guide-tutorial.advanced.evade.missed",
+        "voice-en-guide-tutorial.advanced.evade.noAttack",
+        "voice-en-guide-tutorial.advanced.evade.say",
+        "voice-en-guide-tutorial.advanced.infighting.missed",
+        "voice-en-guide-tutorial.advanced.infighting.say",
+        "voice-en-guide-tutorial.advanced.next.say",
+        "voice-en-guide-tutorial.advanced.opponents.missed",
+        "voice-en-guide-tutorial.advanced.opponents.say",
+        "voice-en-guide-tutorial.advanced.portal.missed",
+        "voice-en-guide-tutorial.advanced.portal.say",
+        "voice-en-guide-tutorial.advanced.welcome.say",
+        "voice-en-guide-tutorial.advanced.win.say",
+        "voice-en-guide-tutorial.basic.attack.missed",
+        "voice-en-guide-tutorial.basic.attack.say",
+        "voice-en-guide-tutorial.basic.counter.missed",
+        "voice-en-guide-tutorial.basic.counter.noZot",
+        "voice-en-guide-tutorial.basic.counter.say",
+        "voice-en-guide-tutorial.basic.endPhase.say",
+        "voice-en-guide-tutorial.basic.energy.missed",
+        "voice-en-guide-tutorial.basic.energy.say",
+        "voice-en-guide-tutorial.basic.home.say",
+        "voice-en-guide-tutorial.basic.items.missed",
+        "voice-en-guide-tutorial.basic.items.say",
+        "voice-en-guide-tutorial.basic.move.missed",
+        "voice-en-guide-tutorial.basic.move.say",
+        "voice-en-guide-tutorial.basic.next.say",
+        "voice-en-guide-tutorial.basic.treasure.say",
+        "voice-en-guide-tutorial.basic.welcome.say"
+      ]
+    },
+    {
+      "credit": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912) (Public domain, LibriVox)",
+      "ids": [
+        "voice-en-guide-moon-tutorial.advanced.ambush.fallen",
+        "voice-en-guide-moon-tutorial.advanced.ambush.missed",
+        "voice-en-guide-moon-tutorial.advanced.ambush.say",
+        "voice-en-guide-moon-tutorial.advanced.boost.missed",
+        "voice-en-guide-moon-tutorial.advanced.boost.say",
+        "voice-en-guide-moon-tutorial.advanced.durations.missed",
+        "voice-en-guide-moon-tutorial.advanced.durations.say",
+        "voice-en-guide-moon-tutorial.advanced.evade.missed",
+        "voice-en-guide-moon-tutorial.advanced.evade.noAttack",
+        "voice-en-guide-moon-tutorial.advanced.evade.say",
+        "voice-en-guide-moon-tutorial.advanced.infighting.missed",
+        "voice-en-guide-moon-tutorial.advanced.infighting.say",
+        "voice-en-guide-moon-tutorial.advanced.next.say",
+        "voice-en-guide-moon-tutorial.advanced.opponents.missed",
+        "voice-en-guide-moon-tutorial.advanced.opponents.say",
+        "voice-en-guide-moon-tutorial.advanced.portal.missed",
+        "voice-en-guide-moon-tutorial.advanced.portal.say",
+        "voice-en-guide-moon-tutorial.advanced.welcome.say",
+        "voice-en-guide-moon-tutorial.advanced.win.say",
+        "voice-en-guide-moon-tutorial.basic.attack.missed",
+        "voice-en-guide-moon-tutorial.basic.attack.say",
+        "voice-en-guide-moon-tutorial.basic.counter.missed",
+        "voice-en-guide-moon-tutorial.basic.counter.noZot",
+        "voice-en-guide-moon-tutorial.basic.counter.say",
+        "voice-en-guide-moon-tutorial.basic.endPhase.say",
+        "voice-en-guide-moon-tutorial.basic.energy.missed",
+        "voice-en-guide-moon-tutorial.basic.energy.say",
+        "voice-en-guide-moon-tutorial.basic.home.say",
+        "voice-en-guide-moon-tutorial.basic.items.missed",
+        "voice-en-guide-moon-tutorial.basic.items.say",
+        "voice-en-guide-moon-tutorial.basic.move.missed",
+        "voice-en-guide-moon-tutorial.basic.move.say",
+        "voice-en-guide-moon-tutorial.basic.next.say",
+        "voice-en-guide-moon-tutorial.basic.treasure.say",
+        "voice-en-guide-moon-tutorial.basic.welcome.say"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "credit": "Copyright (c) 2012 Natanael Gama (info@ndiscovered.com), with Reserved Font Name 'Cinzel'",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "credit": "Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)",
+      "licence": "SIL Open Font License 1.1"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@opentelemetry/api",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/context-async-hooks",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/core",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/exporter-logs-otlp-http",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/exporter-metrics-otlp-http",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/exporter-trace-otlp-http",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/instrumentation",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/instrumentation-document-load",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/instrumentation-fetch",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/otlp-transformer",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/resources",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/sdk-logs",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/sdk-metrics",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/sdk-trace",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@opentelemetry/semantic-conventions",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "@react-three/drei",
+      "licence": "MIT"
+    },
+    {
+      "name": "@react-three/fiber",
+      "licence": "MIT"
+    },
+    {
+      "name": "react",
+      "licence": "MIT"
+    },
+    {
+      "name": "react-dom",
+      "licence": "MIT"
+    },
+    {
+      "name": "three",
+      "licence": "MIT"
+    },
+    {
+      "name": "tsx",
+      "licence": "MIT"
+    },
+    {
+      "name": "web-vitals",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "ws",
+      "licence": "MIT"
+    }
+  ]
+}

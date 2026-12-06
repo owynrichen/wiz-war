@@ -326,3 +326,18 @@ completion) are in [AGENTS.md](AGENTS.md); the project principles are in
 
 Task tracking uses [beads](https://github.com/gastownhall/beads) (`bd ready`,
 `bd list`). `specs/001-wizwar-multiplayer/tasks.md` mirrors the bead IDs.
+
+## Credits
+
+- **Original game:** Wiz-War was designed by **Tom Jolly**. This app follows the Fantasy Flight Games edition
+  (2012) and its expansions Malefic Curses (2013) and Bestial Forces (2014); earlier editions of Wiz-War came before
+  it.
+- **Fan project:** this is a free, non-commercial fan project. Wiz-War is a trademark of its owner. This project is
+  not affiliated with, endorsed by or sponsored by the designer or any publisher of Wiz-War.
+- **This project's assets:** the art, models, boards and cards were made for this project. Sound effects, music and
+  the tutorial voices are credited per asset, with their licences (Kenney CC0 packs, Stable Audio Open, MusicGen
+  CC-BY-NC 4.0, Chatterbox voices cloned from public-domain LibriVox readings) in
+  [data/credits.json](data/credits.json), built from [data/art/manifest.json](data/art/manifest.json) by
+  `node tools/credits.mjs`. Fonts: Cinzel and Cinzel Decorative (Natanael Gama) and Alegreya SC (The Alegreya
+  Project Authors), SIL Open Font License 1.1. Runtime packages and their licences are listed there too.
+- In the app: **About & Credits** on the main menu and in Settings (`/credits`).

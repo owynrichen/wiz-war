@@ -155,6 +155,7 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 | `libraryText` (`data/locales/en.library.json`), `rulesData` (with `en.rules.json`) | with the Library, rules, game or tutorial (registered with `registerMessages`) | `libraryData.ts`, `LibraryVoice.tsx`, `SoundPreview.tsx`, `rulesData.ts` |
 | `SoundPreview` visualisers | with the Library or gallery (shared chunk) | `audio/viz/` |
 | `telemetrySdk` | after `load`, when idle, only if not opted out | `telemetry.ts` |
+| `Credits` (with `data/credits.json`, `data/locales/en.credits.json`, `credits.css`) | About & Credits opens (`/credits`, main menu or settings menu) | `App.tsx`, `Credits.tsx` |
 | `ReportDialog` (with `capture`, `data/locales/en.report.json`), `ReportsAdmin` | Report a problem is pressed; `/?reports` | `diagnostics.ts`, `App.tsx` ([problem-reports.md](problem-reports.md)) |
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really

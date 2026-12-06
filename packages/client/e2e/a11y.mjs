@@ -68,6 +68,8 @@ async function libraryJourney(viewport, label) {
     ['/library/wizards/wizard', '.library-stage canvas'],
     ['/library/boards/layout-4', '.library-layout svg.board'],
     ['/library/voice/tutorial.basic.welcome.say', '.library-voice-bubble'],
+    // About & Credits (wiz-war-d05)
+    ['/credits', '.credits-screen h2'],
   ]) {
     await page.goto(base + path);
     // heavier pages since drawn cards and the 2D+3D effect previews; under seven parallel journeys allow 40 s

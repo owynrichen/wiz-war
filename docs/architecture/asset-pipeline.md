@@ -49,6 +49,11 @@ in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. 
 (`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
 (`clips.json`, including the tutorial guide's own clips and visemes under `guide`), board floors and card icons and illustrations.
 
+`tools/credits.mjs` builds `data/credits.json` for the About & Credits screen (`packages/client/src/Credits.tsx`,
+wiz-war-d05) from every manifest entry with a `licence` (grouped by credit), the font licences in
+`packages/client/src/ui/fonts/` and the runtime packages' licences. Re-run it after adding licensed assets or
+dependencies: `packages/client/test/credits.test.ts` fails when the file is out of date or an asset is missing.
+
 ## Publisher reference material (not in git)
 
 The published card scans, sector board scans and official rules/FAQ PDFs (with their text extracts) are

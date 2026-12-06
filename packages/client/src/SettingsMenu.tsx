@@ -366,6 +366,18 @@ export function SettingsMenu({ open, onClose }: { open: boolean; onClose: () => 
           <Button size="sm" onClick={() => s.reset()}>
             {t('settings.resetAll')}
           </Button>
+          <Button
+            size="sm"
+            className="credits-link"
+            onClick={() => {
+              onClose();
+              // App.tsx follows the URL to About & Credits (wiz-war-d05)
+              history.pushState(null, '', '/credits');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }}
+          >
+            {t('app.credits')}
+          </Button>
           <Button size="sm" onClick={onClose}>
             {t('common.close')}
           </Button>

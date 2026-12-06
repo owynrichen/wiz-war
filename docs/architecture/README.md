@@ -1,6 +1,6 @@
 # Technical architecture
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 The architecture docs (beads `wiz-war-etf`). Each doc is written from the code; file paths are given so you can
 check them.
