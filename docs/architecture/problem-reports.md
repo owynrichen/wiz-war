@@ -43,6 +43,10 @@ sequenceDiagram
 `report/capture.ts`, its text in `data/locales/en.report.json`) and the viewer (`report/ReportsAdmin.tsx`) are lazy
 chunks. The form renders into its own React root so any screen, even the crash screen, can open it.
 
+The description is read from the text field itself when the player presses Send, and a finished IME composition
+(`compositionend`) or blur updates it, so text iOS still holds in an uncommitted predictive-text or autocorrect
+composition is not cut off (wiz-war-f7v).
+
 ## What a report contains
 
 Everything below is shown in the form's **What will be sent** preview before the player ticks consent.
@@ -166,4 +170,4 @@ the 1600 px cap, name redaction) and the `report` e2e suite (`packages/client/e2
 screenshot is compared region by region with Playwright's own screenshot, so the turn panel (DOM) is in it and the
 form is not; attach a picture carrying EXIF, remove and re-add it, check it is downscaled and clean on the server;
 opt in to full details, and check the issue the server files on a fake GitHub API: labels, no names or report id, the
-screenshot link served; then the viewer shows both images and the issue link, and Reproduce opens the replay).
+screenshot link served; then the viewer shows both images and the issue link, and Reproduce opens the replay; then in WebKit at 440×796 the whole text is sent while its last words are still an uncommitted composition).

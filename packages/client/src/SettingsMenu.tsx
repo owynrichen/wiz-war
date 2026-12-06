@@ -177,6 +177,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>, onClose
         <>
           <Check k="accessibility.reduceMotion" label={t('settings.accessibility.reduceMotion')} />
           <Check k="accessibility.highContrast" label={t('settings.accessibility.highContrast')} />
+          <Check k="accessibility.keepBubble" label={t('settings.accessibility.keepBubble')} />
           <Select k="accessibility.textSize" label={t('settings.accessibility.textSize')} options={TEXT_SIZES} />
           <Select k="accessibility.teamColours" label={t('settings.accessibility.teamColours')} options={TEAM_PALETTES} note={note('settings.accessibility.teamColoursNote')} />
           <Select k="accessibility.srVerbosity" label={t('settings.accessibility.srVerbosity')} options={SR_VERBOSITY} note={note('settings.accessibility.srVerbosityNote')} />

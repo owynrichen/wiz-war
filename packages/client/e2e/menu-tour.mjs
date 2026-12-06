@@ -5,12 +5,13 @@
 // Usage: BASE=http://localhost:3000 [VIEWPORT=390x844] [SHOTS=dir] node e2e/menu-tour.mjs
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+// BROWSER=webkit: Safari's engine (iPhone)
+const browser = await (process.env.BROWSER === 'webkit' ? webkit.launch() : chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }));
 const errors = [];
 const fail = (m) => errors.push(m);
 const STEPS = 10;
@@ -110,6 +111,49 @@ try {
     await page.locator('.menu-buttons').waitFor();
     await page.waitForTimeout(2500);
     if (await tour(page).count()) fail('shown again after Esc');
+  }
+
+  // wiz-war-49z: the words fold away once said (here: the reading time, no voice in automation); Next and Back stay
+  // in view and off the lit button, the speech button opens them again, and "keep the tutor's words open" keeps them
+  {
+    const vp = phoneVp ? { width: phoneVp[0], height: phoneVp[1] } : { width: 1280, height: 800 };
+    const page = await fresh(vp, phoneVp ? { isMobile: process.env.BROWSER !== 'webkit', hasTouch: true } : {});
+    await page.goto(`${base}/?menuTour&deviceTier=low`);
+    await tour(page).waitFor({ timeout: 20000 });
+    await page.locator('.menu-tour-next').click();
+    const toggle = page.locator('.menu-tour .guide-bubble-toggle');
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') fail('collapse: the bubble starts folded');
+    await page
+      .locator('.menu-tour[data-collapsed]')
+      .waitFor({ timeout: 25000 })
+      .catch(() => fail('collapse: the bubble did not fold after its line'));
+    if (await page.locator('.menu-tour .guide-say').isVisible()) fail('collapse: the words still show');
+    if ((await toggle.getAttribute('aria-expanded')) !== 'false') fail('collapse: the speech button is not aria-expanded=false');
+    if (!(await page.locator('.menu-tour [role="status"]').textContent())?.length) fail('collapse: the live region lost the words');
+    const vpS = page.viewportSize();
+    for (const sel of ['.menu-tour-next', '.menu-tour-back', '.menu-tour .guide-bubble-toggle']) {
+      const b = await page.locator(sel).boundingBox();
+      if (!b || b.y < 0 || b.y + b.height > vpS.height + 1 || b.x < 0 || b.x + b.width > vpS.width + 1) fail(`collapse: ${sel} is not on screen`);
+    }
+    const ring = await page.locator('.guide-ring').first().boundingBox();
+    for (const sel of ['.menu-tour .guide-bubble', '.menu-tour .guide-bubble-toggle']) {
+      const g = await page.locator(sel).boundingBox();
+      if (ring && g && ring.x + 6 < g.x + g.width && ring.x + ring.width - 6 > g.x && ring.y + 6 < g.y + g.height && ring.y + ring.height - 6 > g.y) fail(`collapse: ${sel} covers the lit button`);
+    }
+    await shot(page, 'collapsed');
+    await toggle.click();
+    if (!(await page.locator('.menu-tour .guide-say').isVisible())) fail('collapse: the speech button did not open the words');
+    await page.waitForTimeout(500);
+    if (!(await page.locator('.menu-tour .guide-say').isVisible())) fail('collapse: reopened words folded again at once');
+    await page.locator('.menu-tour-back').click();
+    if (await page.locator('.menu-tour[data-collapsed]').count()) fail('collapse: a new line starts folded');
+    // the Accessibility setting keeps them open
+    const kept = await fresh(vp, phoneVp ? { isMobile: process.env.BROWSER !== 'webkit', hasTouch: true } : {});
+    await kept.addInitScript(() => localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
+    await kept.goto(`${base}/?menuTour&deviceTier=low`);
+    await tour(kept).waitFor({ timeout: 20000 });
+    await kept.waitForTimeout(9000);
+    if (await kept.locator('.menu-tour[data-collapsed]').count()) fail('keepBubble: the bubble folded anyway');
   }
 
   // a deep link (an invite) is not interrupted, and automation without ?menuTour never sees it

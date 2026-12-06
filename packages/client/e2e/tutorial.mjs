@@ -190,6 +190,24 @@ async function basic() {
   if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Next is not focused');
   await highlighted(page, 'welcome');
   await shot(page, 'basic-01-welcome');
+  // wiz-war-49z: once said (no voice here: its reading time) the words fold away; Next, the highlights and the
+  // speech button stay, on screen and off the lit targets, and the button opens the words again
+  {
+    await page.locator('.guide[data-collapsed]').waitFor({ timeout: 25000 * SLOW });
+    if (await page.locator('.guide .guide-say').isVisible()) throw new Error('collapse: the words still show');
+    const toggle = page.locator('.guide .guide-bubble-toggle');
+    if ((await toggle.getAttribute('aria-expanded')) !== 'false') throw new Error('collapse: the speech button is not aria-expanded=false');
+    if (!(await page.locator('.guide-highlights .guide-ring').count())) throw new Error('collapse: the highlights went away');
+    const vps = page.viewportSize();
+    for (const sel of ['.guide-next', '.guide .guide-bubble-toggle']) {
+      const b = await page.locator(sel).boundingBox();
+      if (!b || b.y < 0 || b.y + b.height > vps.height + 1 || b.x < 0 || b.x + b.width > vps.width + 1) throw new Error(`collapse: ${sel} is not on screen`);
+    }
+    await shot(page, 'basic-01b-collapsed');
+    await toggle.click();
+    if (!(await page.locator('.guide .guide-say').isVisible())) throw new Error('collapse: the speech button did not open the words');
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') throw new Error('collapse: reopened, but aria-expanded is not true');
+  }
   // Why? opens the rules over the tutorial, and closing them comes back to the same lesson
   await page.locator('.guide-why').click();
   await page.locator('.rules-body h2').first().waitFor({ timeout: 15000 });

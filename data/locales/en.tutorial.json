@@ -1,6 +1,8 @@
 {
   "_comment": "Tutorial text (specs/006-rules-reference US3, tutorial-plan.md): the guide wizard's speech bubbles and buttons. Steps are in data/tutorial/*.json; {opponent} is a wizard's name, numbers are placeholders.",
   "tutorial.next": "Next",
+  "tutorial.bubbleShow": "Show what the tutor said",
+  "tutorial.bubbleHide": "Hide what the tutor said",
   "tutorial.why": "Why?",
   "tutorial.skip": "Skip",
   "tutorial.leave": "Leave",

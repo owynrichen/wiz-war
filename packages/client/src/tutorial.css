@@ -23,6 +23,45 @@
   inline-size: 132px;
   block-size: 168px;
 }
+/* the speech button by the tutor: folds and reopens the bubble's words (wiz-war-49z) */
+.guide-portrait {
+  position: relative;
+}
+.guide-bubble-toggle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: -6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--ui-gold-dark);
+  background: var(--ui-parchment);
+  border: 2px solid var(--ui-gold-dark);
+  border-radius: 50%;
+  box-shadow: var(--ui-shadow-float);
+}
+/* a finger-sized hit area around the small button */
+.guide-bubble-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.guide-bubble-toggle[aria-expanded='false'] {
+  color: var(--ui-parchment);
+  background: var(--ui-gold-dark);
+}
+.guide-bubble-toggle[aria-expanded='false'] circle {
+  fill: var(--ui-gold-dark);
+}
+.guide-bubble-toggle:focus-visible {
+  outline: 3px solid var(--ui-gold);
+  outline-offset: 2px;
+}
 .guide-portrait .guide-wizard {
   inline-size: 100%;
   block-size: 100%;

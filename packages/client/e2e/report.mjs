@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const root = new URL('../../..', import.meta.url).pathname;
 const port = 4100 + Math.floor(Math.random() * 400);
@@ -252,6 +252,56 @@ try {
   if (at !== rep.step) errors.push(`the replay opened at move ${at}, the report was filed at move ${rep.step}`);
   if (await admin.getByText(/could not be replayed/).count()) errors.push('the reported match did not replay');
   console.log(`report ${id}: filed at move ${rep.step}, reproduced at move ${at}`);
+
+  // wiz-war-f7v: on an iPhone the last words can sit in an uncommitted composition (predictive text) that no input
+  // event has reported when Send is pressed; the whole text is still sent
+  const wk = await webkit.launch();
+  try {
+    const ios = await wk.newPage({ viewport: { width: 440, height: 796 }, hasTouch: true, isMobile: false });
+    ios.on('pageerror', (e) => errors.push(`webkit page error: ${e.message}`));
+    // from the menu: Settings > Privacy > Report a problem
+    const openForm = async () => {
+      await ios.goto(`${base}/`);
+      await ios.locator('.menu-buttons .settings-link').click();
+      await ios.getByRole('tab', { name: 'Privacy' }).click();
+      await ios.locator('.report-link').click();
+    };
+    let sentBody = null;
+    await ios.route('**/api/reports', async (route) => {
+      sentBody = JSON.parse(route.request().postData() ?? '{}');
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'r-e2e' }) });
+    });
+    await openForm();
+    const dlg = ios.getByRole('dialog', { name: 'Report a problem' });
+    await dlg.waitFor();
+    const what = dlg.getByLabel('What happened?');
+    await what.fill('Tap to tuck everything away\n Th');
+    await dlg.getByLabel('I agree to send this report').check();
+    const full = 'Tap to tuck everything away\n The board and the hand fill the space';
+    await what.evaluate((el, full) => {
+      el.focus();
+      el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
+      // the composing text lands in the field without an input event React sees
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, full);
+      el.dispatchEvent(new CompositionEvent('compositionupdate', { bubbles: true, data: 'space' }));
+    }, full);
+    await dlg.getByRole('button', { name: 'Send report' }).click();
+    for (let i = 0; i < 40 && !sentBody; i++) await ios.waitForTimeout(100);
+    if (sentBody?.description !== full) errors.push(`webkit: the report sent ${JSON.stringify(sentBody?.description)}, not the whole text`);
+    // a composition that ends updates the text too
+    await openForm();
+    await dlg.waitFor();
+    await what.fill('Hel');
+    await what.evaluate((el) => {
+      el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, 'Hello');
+      el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'Hello' }));
+    });
+    await dlg.getByLabel('I agree to send this report').check();
+    if ((await what.inputValue()) !== 'Hello') errors.push(`webkit: after compositionend the field reads ${await what.inputValue()}`);
+  } finally {
+    await wk.close();
+  }
 } catch (e) {
   errors.push(String(e?.stack ?? e));
 }

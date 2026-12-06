@@ -6,6 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { assetUrl } from '@wizwar/engine/src/art.js';
 import script from '../../../data/tutorial/menu-tour.json';
 import enTutorial from '../../../data/locales/en.tutorial.json';
+import { BubbleToggle, useBubbleCollapse } from './bubbleCollapse';
 import { Highlights, type Ring } from './GuideHighlights';
 import { guideClip, pointClip, type GuideClip } from './guide';
 import { useGuideVoice } from './guideVoice';
@@ -58,6 +59,7 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
   const title = t(step.title);
   const { viseme, talking, voiced, recorded } = useGuideVoice(step.say, said, index, guide);
   const [captions] = useSetting('audio.captions');
+  const { collapsed, toggle } = useBubbleCollapse(`${index}`, said, talking, voiced);
   const bubbleRef = useRef<HTMLElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Ring[]>([]);
@@ -101,7 +103,7 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
       removeEventListener('resize', measure);
       removeEventListener('scroll', measure, true);
     };
-  }, [step, phone, reduced]);
+  }, [step, phone, reduced, collapsed]);
 
   // each step's line is read out and the Next button focused (keyboard and screen readers follow along)
   useEffect(() => {
@@ -125,6 +127,7 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
         className="guide menu-tour"
         data-place={top ? 'top' : 'home'}
         data-step={step.id}
+        data-collapsed={collapsed ? '' : undefined}
         data-guide={guide}
         data-still={still ? '' : undefined}
         data-voiced={voiced ? '' : undefined}
@@ -139,13 +142,16 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
               <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index} still={reduced} />
             </Suspense>
           )}
+          {!captionHidden && <BubbleToggle collapsed={collapsed} controls="menu-tour-say" onToggle={toggle} />}
         </div>
         <section className="guide-bubble" ref={bubbleRef} role="dialog" aria-modal="false" aria-labelledby="menu-tour-title" aria-describedby="menu-tour-say">
-          <p className="guide-progress small muted">{t('tutorial.menuTour.step', { n: index + 1, total })}</p>
+          <p className="guide-progress small muted" hidden={collapsed}>
+            {t('tutorial.menuTour.step', { n: index + 1, total })}
+          </p>
           <h2 id="menu-tour-title" className="guide-title">
             {title}
           </h2>
-          <p id="menu-tour-say" className="guide-say" hidden={captionHidden} tabIndex={0}>
+          <p id="menu-tour-say" className="guide-say" hidden={collapsed || captionHidden} tabIndex={0}>
             {said}
           </p>
           <div className="sr-only" role="status" aria-live="polite">

@@ -107,6 +107,7 @@
   "settings.gameplay.animSpeedNote": "Speeds up the animations: the 3D board's, its effects, and the screens, panels and cards.",
   "settings.gameplay.timerWarnings": "Turn timer warning sounds",
   "settings.accessibility.highContrast": "High contrast",
+  "settings.accessibility.keepBubble": "Keep the tutor's words open",
   "settings.accessibility.textSize": "Text size",
   "settings.option.accessibility.textSize.100": "Standard",
   "settings.option.accessibility.textSize.115": "Large",

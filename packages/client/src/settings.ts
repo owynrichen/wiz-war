@@ -136,6 +136,8 @@ export const SETTINGS = {
   'gameplay.timerWarnings': def({ tab: 'gameplay', default: true, check: bool }),
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),
   'accessibility.highContrast': def({ tab: 'accessibility', default: false, check: bool }),
+  /** the tutor's talk bubble stays open after its line (wiz-war-49z) */
+  'accessibility.keepBubble': def({ tab: 'accessibility', default: false, check: bool }),
   /** percent of the browser's text size (scales every rem-based UI token) */
   'accessibility.textSize': def({ tab: 'accessibility', default: '100' as (typeof TEXT_SIZES)[number], check: oneOf(TEXT_SIZES) }),
   'accessibility.teamColours': def({ tab: 'accessibility', default: 'standard' as (typeof TEAM_PALETTES)[number], check: oneOf(TEAM_PALETTES) }),

@@ -59,6 +59,12 @@ for no gain: the lessons are single-player and the engine is the same on both si
   (or Try again) takes focus on steps that wait for it, otherwise focus stays in the game; the end screen focuses
   its first choice. Reduced motion: still guide, no pulsing rings.
 - **Phone** (≤ 600 px): a small portrait with the bubble across the width above the hand.
+- **Folding once said** (wiz-war-49z, `bubbleCollapse.tsx`, also in the menu tour): when the voice ends (+1.2 s),
+  or after a reading-time estimate (`readingMs`, ~3 words/s, 4-20 s) when the line isn't heard (muted, captions
+  only, no recording), the bubble hides its progress line and words and keeps its title, hint and buttons (Next,
+  Back, Why?, Skip, Leave); the highlights stay and placement re-measures. A speech button on the tutor's portrait
+  (`aria-expanded`, `aria-controls` the words) opens them again until the next line. The live region keeps the
+  words. Accessibility setting `accessibility.keepBubble` ("Keep the tutor's words open") turns folding off.
 - **The fall** (advanced lesson 8): "You've fallen" with the restart line and Try again (`run.next()` restores the
   snapshot).
 - **The end**: the game's own end screen is hidden (`Game tutorial`); the last step shows the guide cheering and its

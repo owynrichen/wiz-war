@@ -19,7 +19,7 @@ import {
   type TutorialStep,
   type WizardLook,
 } from '@wizwar/engine';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Game } from './Game';
 import { guideClip, pointClip, type GuideClip } from './guide';
@@ -35,6 +35,7 @@ import { clearTutorialFocus, projectPoints, setTutorialFocus, tablePointsOf, typ
 import { focusAnnouncement, focusHighlights, focusSquares, highlightSquares, subStep, readUi, type FocusScene, type SubStep } from './tutorialFocus';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import './tutorial.css';
+import { BubbleToggle, useBubbleCollapse } from './bubbleCollapse';
 import { where } from './diagnostics';
 
 const GuideWizard = lazy(() => import('./GuideWizard'));
@@ -483,6 +484,9 @@ export function GuideOverlay({
   const [captions] = useSetting('audio.captions');
   const captionHidden = captions === 'unvoiced' && voiced;
   const canNext = run.fallen || run.missed || step.complete.kind === 'next';
+  // the words fold away once said; the speech button by the tutor opens them again (wiz-war-49z)
+  const { collapsed, toggle } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced);
+  const sayId = useId();
   // the bubble's buttons move when the step changes: the second click of a double click must not press what slid
   // under the pointer (a press soon after a press on the step before is ignored)
   const stepKey = `${index}:${run.missed}:${run.fallen}`;
@@ -516,13 +520,13 @@ export function GuideOverlay({
     // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
     // still over a lit click after folding (a long line, a small screen): fade and let the click through
     if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...clicks, ...obstacles], args[7])) setFolded(true);
-  }, [boxes, clicks, obstacles, anchor, folded, canNext]);
+  }, [boxes, clicks, obstacles, anchor, folded, canNext, collapsed]);
   // measured where the guide is now (after a move or a fold; phones place it by CSS): over a lit click, it lets it through
   useEffect(() => {
     const g = guideRef.current?.getBoundingClientRect();
     const hit = !!g && !canNext && clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top);
     setOver((o) => (o === hit ? o : hit));
-  }, [clicks, anchor, folded, canNext, place]);
+  }, [clicks, anchor, folded, canNext, place, collapsed]);
   // where to point: the first highlight, on the viewer's left or right of the guide
   const [guideAt, setGuideAt] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -596,6 +600,7 @@ export function GuideOverlay({
         style={anchor.style}
         data-place={place}
         data-folded={folded ? '' : undefined}
+        data-collapsed={collapsed ? '' : undefined}
         data-over={over ? '' : undefined}
         data-reduced-motion={reduced ? '' : undefined}
         data-step={step.id}
@@ -609,14 +614,17 @@ export function GuideOverlay({
           <Suspense fallback={null}>
             <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
           </Suspense>
+          {!folded && !captionHidden && <BubbleToggle collapsed={collapsed} controls={sayId} onToggle={toggle} />}
         </div>
         <section className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title">
-          <p className="guide-progress small muted">{t('tutorial.step', { n: index + 1, total })}</p>
+          <p className="guide-progress small muted" hidden={collapsed}>
+            {t('tutorial.step', { n: index + 1, total })}
+          </p>
           <h2 id="guide-title" className="guide-title">
             {title}
           </h2>
           {/* focusable: a long line scrolls inside the bubble on a phone */}
-          <p className="guide-say" hidden={folded || captionHidden} tabIndex={0}>
+          <p className="guide-say" id={sayId} hidden={folded || collapsed || captionHidden} tabIndex={0}>
             {richText(said, cards)}
           </p>
           {subSay && (

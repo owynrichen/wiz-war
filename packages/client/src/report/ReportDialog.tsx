@@ -2,7 +2,7 @@
 // what will be sent (with the screenshot of the page, which can be removed, and up to two pictures the player attaches)
 // and consent. Its own chunk and its own React root,
 // so any screen (and the crash screen) can open it without carrying it.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { t } from '../i18n';
 import { Dialog } from '../ui';
@@ -47,6 +47,9 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
   };
   const [category, setCategory] = useState<Category>(crash ? 'other' : 'gameplay');
   const [description, setDescription] = useState('');
+  // iOS may hold the last words in an uncommitted composition (predictive text, autocorrect) that onChange hasn't
+  // reported: the text sent is read from the field itself, and a finished composition updates the state (wiz-war-f7v)
+  const whatRef = useRef<HTMLTextAreaElement>(null);
   const [contact, setContact] = useState('');
   const [withShot, setWithShot] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -56,11 +59,13 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
   const ids = { what: useId(), cat: useId(), contact: useId(), attach: useId(), attachNote: useId() };
   const preview = useMemo(() => JSON.stringify({ category, description, ...(contact ? { contact } : {}), publish, ...ctx }, null, 2), [category, description, contact, publish, ctx]);
   const submit = async () => {
+    const text = whatRef.current?.value ?? description;
+    if (text !== description) setDescription(text);
     setState('sending');
     const r = await send(
       {
         category,
-        description,
+        description: text,
         ...(contact.trim() ? { contact: contact.trim() } : {}),
         ...(withShot && shot ? { screenshot: shot } : {}),
         ...(attached.length ? { attachments: attached } : {}),
@@ -104,7 +109,17 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
               </p>
             )}
             <label htmlFor={ids.what}>{t('report.what')}</label>
-            <textarea id={ids.what} className="report-what" rows={4} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <textarea
+              id={ids.what}
+              className="report-what"
+              rows={4}
+              maxLength={2000}
+              ref={whatRef}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              onCompositionEnd={(e) => setDescription(e.currentTarget.value)}
+              onBlur={(e) => setDescription(e.currentTarget.value)}
+            />
             <label htmlFor={ids.cat}>{t('report.category')}</label>
             <select id={ids.cat} className="report-category" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
               {CATEGORIES.map((c) => (
