@@ -318,6 +318,44 @@ for (const [w, h] of [
   });
   await phone.close();
 }
+// tablets (wiz-war-830.7.5.17): an entry well down the list, once selected, shows its preview without scrolling;
+// portrait uses the phone list-then-detail flow, landscape keeps the list beside a preview that stays in view
+for (const [w, h] of [
+  [768, 1024],
+  [820, 1180],
+  [1024, 768],
+  [1180, 820],
+]) {
+  const tag = `${w}x${h}`;
+  await check(`${tag} tablet preview in view`, async () => {
+    const tab = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
+    tab.on('pageerror', (e) => errors.push(`${tag}: ${e.message}`));
+    await tab.goto(`${base}/library/cards`);
+    await tab.locator('.library-item').first().waitFor({ timeout: 15000 });
+    const item = tab.locator('.library-item').nth(30);
+    await item.scrollIntoViewIfNeeded();
+    const name = (await item.locator('span').first().innerText()).trim();
+    await item.click();
+    await tab.locator('.library-detail h2', { hasText: name }).waitFor({ timeout: 15000 });
+    const art = tab.locator('.library-detail .library-art').first();
+    await art.waitFor({ timeout: 15000 });
+    let ok = false;
+    for (let i = 0; i < 20 && !ok; i++) {
+      ok = await art.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.top < innerHeight - 40 && r.height > 0 && r.left >= 0 && r.right <= innerWidth + 1;
+      });
+      if (!ok) await tab.waitForTimeout(150);
+    }
+    if (!ok) throw new Error('preview not in the first viewport');
+    if (h < w && !(await tab.locator('.library-list').count())) throw new Error('landscape: list not beside the preview');
+    if (process.env.SHOT_DIR) {
+      await tab.waitForTimeout(1500);
+      await tab.screenshot({ path: `${process.env.SHOT_DIR}/library-tablet-${tag}.png` });
+    }
+    await tab.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

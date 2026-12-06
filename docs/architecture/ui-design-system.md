@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -143,6 +143,12 @@ list at the same place with the entry still marked (the tile is held where it wa
 A deep link opens the detail directly, and its Back goes to that section's list. The rules swap the section list for a
 dropdown and a search toggle, so the text starts near the top. `e2e/library.mjs` and `e2e/rules.mjs` check both at
 390×844 and 844×390. Desktop is unchanged.
+
+Tablets (`wiz-war-830.7.5.17`): portrait up to 1100 px wide is in `usePhone`'s query too, so the Library is
+master-detail there (beside the list the preview was too narrow; under it, out of sight). Landscape up to 1240 px wide
+puts the sections above a narrow list in one column and gives the preview the rest, the full height, scrolling on its
+own so it stays in view. Both e2e scripts check that a selected entry's preview (or a rules section's text) is in the
+first viewport at 768×1024, 820×1180, 1024×768 and 1180×820.
 
 The rules are illustrated (`wiz-war-3e3.4.3`), data-driven from `rulesData.ts`: `RULES_FIGURES` maps a section to
 example cards (drawn by `CardFace`, lazy, a button that zooms into a `Dialog` with a link to the card's Library

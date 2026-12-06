@@ -150,6 +150,29 @@ for (const [w, h] of [
     await phone.close();
   });
 }
+// tablets (wiz-war-830.7.5.17): a chosen section's text starts in the first viewport, nothing wider than the screen
+for (const [w, h] of [
+  [768, 1024],
+  [820, 1180],
+  [1024, 768],
+  [1180, 820],
+]) {
+  await check(`${w}x${h} tablet`, async () => {
+    const tab = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
+    await tab.goto(`${base}/rules/walls`);
+    await tab.locator('.rules-body h2', { hasText: 'Walls, doors and portals' }).waitFor({ timeout: 15000 });
+    const top = await tab
+      .locator('.rules-body p')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top);
+    if (top > h * 0.6) throw new Error(`rules text starts at ${top}px`);
+    await tab.waitForTimeout(800);
+    const wide = await tab.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (wide > 1) throw new Error(`${wide}px wider than the screen`);
+    if (process.env.SHOT_DIR) await tab.screenshot({ path: `${process.env.SHOT_DIR}/rules-tablet-${w}x${h}.png` });
+    await tab.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);
