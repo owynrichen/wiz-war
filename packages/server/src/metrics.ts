@@ -39,6 +39,12 @@ export interface Instruments {
   matchesEnded: Counter;
   connectionCloses: Counter;
   problemReports: Counter;
+  seats: Counter;
+  schoolSeats: Counter;
+  cardPlays: Counter;
+  matchTurns: Histogram;
+  matchDuration: Histogram;
+  tutorialSteps: Counter;
 }
 
 let eventLoop: ReturnType<typeof monitorEventLoopDelay> | null = null;
@@ -101,6 +107,28 @@ function create(provider: MeterProvider): Instruments {
     matchesEnded: meter.createCounter('wizwar.matches.ended', { description: 'Matches finished, by wizwar.match.outcome', unit: '{match}' }),
     // Prometheus: wizwar_problem_reports_total (the new-report alert, wiz-war-s4v.21)
     problemReports: meter.createCounter('wizwar.problem_reports', { description: 'Problem reports filed by players, by wizwar.report.category', unit: '{report}' }),
+    // gameplay analytics (wiz-war-s4v.21.7): low-cardinality counts from each finished match's summary and the
+    // tutorial funnel, so Grafana can chart them; the full detail stays in /api/analytics
+    seats: meter.createCounter('wizwar.analytics.seats', { description: 'Seats in finished matches, by wizwar.seat.style (human or AI style) and wizwar.seat.won', unit: '{seat}' }),
+    schoolSeats: meter.createCounter('wizwar.analytics.school_seats', {
+      description: 'Seats in finished matches that played a card of a school, by wizwar.card.school and wizwar.seat.won',
+      unit: '{seat}',
+    }),
+    cardPlays: meter.createCounter('wizwar.analytics.card_plays', { description: 'Cards cast or used in finished matches, by wizwar.card.def', unit: '{play}' }),
+    matchTurns: meter.createHistogram('wizwar.analytics.match.turns', {
+      description: 'Turns in a finished match',
+      unit: '{turn}',
+      advice: { explicitBucketBoundaries: [10, 20, 30, 40, 60, 80, 120] },
+    }),
+    matchDuration: meter.createHistogram('wizwar.analytics.match.duration', {
+      description: 'Wall-clock length of a finished match',
+      unit: 's',
+      advice: { explicitBucketBoundaries: [300, 600, 900, 1200, 1800, 2700, 3600, 5400] },
+    }),
+    tutorialSteps: meter.createCounter('wizwar.analytics.tutorial', {
+      description: 'Tutorial funnel events, by wizwar.tutorial.id, wizwar.tutorial.step and wizwar.tutorial.outcome',
+      unit: '{event}',
+    }),
     connectionCloses: meter.createCounter('wizwar.connection.closes', { description: 'WebSocket connections closed, by wizwar.close.reason', unit: '{connection}' }),
     httpDuration: meter.createHistogram('http.server.request.duration', {
       description: 'Duration of HTTP server requests',

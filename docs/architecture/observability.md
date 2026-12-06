@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 ## What exists today
 
@@ -187,6 +187,11 @@ standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPL
 | `wizwar.rate_limit.hits` | counter | `{request}` | `wizwar.limit` (every `rate_limited` security event) |
 | `wizwar.client.errors` | counter | `{report}` | `wizwar.client.error.kind` |
 | `wizwar.problem_reports` | counter | `{report}` | `wizwar.report.category`; Prometheus `wizwar_problem_reports_total` ([problem-reports.md](problem-reports.md)) |
+| `wizwar.analytics.seats` | counter | `{seat}` | `wizwar.seat.style` (`human` or the AI style), `wizwar.seat.won` ([Analytics metrics](#analytics-metrics)) |
+| `wizwar.analytics.school_seats` | counter | `{seat}` | `wizwar.card.school`, `wizwar.seat.won` |
+| `wizwar.analytics.card_plays` | counter | `{play}` | `wizwar.card.def` (known card definitions only) |
+| `wizwar.analytics.match.turns`, `wizwar.analytics.match.duration` | histograms | `{turn}`, s | |
+| `wizwar.analytics.tutorial` | counter | `{event}` | `wizwar.tutorial.id`, `wizwar.tutorial.step` (`NN-<step id>`), `wizwar.tutorial.outcome` |
 | `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
 | `http.server.request.duration` | histogram | s | `http.request.method`, `http.route`, `http.response.status_code` |
 | `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
@@ -316,12 +321,33 @@ never fetched and nothing is sent).
 
 | Service | Config | Role |
 |---|---|---|
-| `otel-collector` | `deploy/otel-collector.yaml` | OTLP/HTTP in; traces → Tempo (OTLP gRPC), metrics → Prometheus (`/api/v1/otlp`), logs → `debug` |
+| `otel-collector` | `deploy/otel-collector.yaml` | OTLP/HTTP in; traces → Tempo (OTLP gRPC), metrics → Prometheus (`/api/v1/otlp`), logs → Loki (`/otlp`) |
 | `tempo` | `deploy/observability/tempo.yaml` | Trace store, 7-day retention, local disk |
+| `loki` | `deploy/observability/loki.yaml` | Log store (Loki 3, OTLP ingest), 14-day retention, local disk ([Log store](#log-store)) |
 | `prometheus` | `deploy/observability/prometheus.yaml` | Metrics store with `--web.enable-otlp-receiver`, `METRICS_RETENTION` (default 30d); an optional direct scrape job is commented out |
-| `grafana` | `deploy/observability/grafana/` | Provisioned Prometheus and Tempo data sources and the **Wiz-War overview** (`dashboards/wizwar-overview.json`) and **Wiz-War real-gameplay performance** (`dashboards/wizwar-client-perf.json`, browser frame times, load times and web vitals) dashboards; listens on `127.0.0.1:3300` only, reach it with `ssh -L 3300:localhost:3300`; **always set `GRAFANA_ADMIN_PASSWORD` before starting the profile**: if it is empty Grafana keeps its default admin login |
+| `grafana` | `deploy/observability/grafana/` | Provisioned Prometheus, Tempo and Loki data sources and the **Wiz-War overview** (`dashboards/wizwar-overview.json`) and **Wiz-War real-gameplay performance** (`dashboards/wizwar-client-perf.json`, browser frame times, load times and web vitals), **Wiz-War gameplay analytics** (`wizwar-gameplay.json`), **Wiz-War SLOs** (`wizwar-slo.json`) and **Wiz-War logs** (`wizwar-logs.json`) dashboards; listens on `127.0.0.1:3300` only, reach it with `ssh -L 3300:localhost:3300`; **always set `GRAFANA_ADMIN_PASSWORD` before starting the profile**: if it is empty Grafana keeps its default admin login |
 
 None of these ports are published to the internet; Caddy only proxies the game server.
+
+### Log store
+
+wiz-war-s4v.21.3. The collector sends every log record (the server's own and the relayed browser ones) to **Loki 3**
+over its native OTLP endpoint (`otlphttp/loki` → `http://loki:3100/otlp`). Why a Loki of our own rather than the
+cluster's existing Loki 2.9 (`loki-stack` in `default`): 2.9 has no OTLP ingest, so it would need the contrib
+collector's deprecated `loki` exporter, and sharing it would put the game's logs under someone else's retention and
+access. Loki 3 single binary on a 5 Gi Longhorn volume (2 replicas), filesystem chunks and TSDB index, 14-day
+retention (compactor), ingestion capped at 4 MB/s. Resource attributes become labels (`service_name` is
+`wizwar-server` or `wizwar-client`); log attributes, `severity_text`, `trace_id` and `span_id` are structured metadata,
+so queries filter with `| trace_id="..."` without high-cardinality labels.
+
+- **What is in it:** the same records as the server's stdout and the relay already scrubs (pseudonymous ids such as
+  `wizwar.guest.hash` and `wizwar.match.id`, client addresses in security events, never tokens or names); nothing new
+  is collected. Logs expire after 14 days, sooner than the 30-day analytics raw data.
+- **Grafana:** the Loki data source (uid `loki`) has a derived field that turns `trace_id` into an *Open trace* link
+  to Tempo, and Tempo's `tracesToLogsV2` opens a span's log records in Loki. The **Wiz-War logs** dashboard holds
+  the saved searches: log volume by service and severity, security events, server errors (including browser error
+  reports), match events, and browser warnings. The problem-report viewer links a report's trace to its logs when
+  `GRAFANA_LOGS_UID=loki` is set (prod overlay).
 
 In production (k3s) the same stack runs in the `observability` namespace, and alerts are evaluated by the cluster's
 existing kube-prometheus-stack Prometheus and sent to its Alertmanager: see
@@ -364,6 +390,18 @@ replays it through the engine (`summarizeMatch` in `server/src/analytics.ts`) an
 | `deaths[cause]` | `concede`, a death message (`deadlyTreasures`), `cast:<defId>`, `item:<defId>`, `punch`, else the last damage message in that action (`wallOfFire`, `tacks`, ...) |
 | `treasureCaptures` | treasures newly lying in a home base other than their owner's after an action |
 | `counters[defId]`, `boosts` | `counter` and `boost` log events |
+
+### Analytics metrics
+
+wiz-war-s4v.21.7. So Grafana can chart the headline numbers without reading `/api/analytics`, `recordMatch` and
+`ingest` also add each summary and tutorial event to the `wizwar.analytics.*` instruments ([Metrics](#metrics)):
+seats and wins per human/AI style, seats and wins per school played, card plays, game length in turns and time,
+and the tutorial funnel. Every attribute comes from a fixed set (styles, schools, card definitions, the tutorial
+ids, step ids and outcomes in `data/tutorial/`); tutorial events with any other value are not counted (they come
+from the browser), and no player, device or match id is ever a label. The **Wiz-War gameplay analytics** Grafana
+dashboard (`wizwar-gameplay.json`) shows them over the selected range (`increase(...[$__range])`). Counts restart
+with the pod (`increase` handles that) and start from the deploy that added them; history before that, deaths,
+counters and activity stay in the report.
 
 ### Pseudonymous IDs
 

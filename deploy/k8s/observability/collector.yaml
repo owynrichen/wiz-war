@@ -1,4 +1,4 @@
-# OTel collector config (deploy/otel-collector.yaml, with in-cluster names). The game sends traces, logs and the
+# OTel collector config (deploy/otel-collector.yaml, with in-cluster names). The game sends traces, logs (to Loki) and the
 # relayed browser telemetry over OTLP/HTTP; its own metrics are scraped by Prometheus instead
 # (OTEL_METRICS_EXPORTER=none), so the metrics pipeline carries browser metrics only.
 receivers:
@@ -14,10 +14,12 @@ processors:
     limit_mib: 200
 
 exporters:
-  debug:
-    verbosity: basic
   otlp/tempo:
     endpoint: tempo:4317
+    tls:
+      insecure: true
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
     tls:
       insecure: true
   otlphttp/prometheus:
@@ -35,7 +37,7 @@ service:
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [debug]
+      exporters: [otlphttp/loki]
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch]

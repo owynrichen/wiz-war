@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -380,11 +380,13 @@ ConfigMap with the `grafana_dashboard` label.
 |---|---|---|---|---|
 | OTel collector | Deployment x1 | none | n/a | 50m / 128Mi |
 | Tempo | StatefulSet x1 | 5 Gi | 72 h (`compactor.block_retention`) | 100m / 256Mi |
+| Loki 3.3 | StatefulSet x1 | 5 Gi | 14 d (`limits_config.retention_period`, compactor) | 50m / 192Mi |
 | Prometheus | StatefulSet x1 | 10 Gi | 30 d / 8 GB (`--storage.tsdb.retention.*`), `--web.enable-otlp-receiver` | 100m / 512Mi |
 | Grafana | Deployment x1 | 1 Gi | n/a | 50m / 128Mi |
 
 - **Flows:** the game sends traces, logs and relayed browser telemetry to `otel-collector:4318`; the collector
-  exports traces to Tempo (gRPC 4317) and metrics (browser only, since the game sets `OTEL_METRICS_EXPORTER=none`) to
+  exports traces to Tempo (gRPC 4317), logs to Loki (`/otlp` on 3100,
+  [observability.md](observability.md#log-store)) and metrics (browser only, since the game sets `OTEL_METRICS_EXPORTER=none`) to
   Prometheus' OTLP receiver; Prometheus scrapes `wizwar.wizwar.svc:3000/metrics` with
   `authorization.credentials_file` from the `prometheus-scrape` Secret (the same `PROMETHEUS_METRICS_TOKEN` as the
   game's). Images match the compose stack (collector 0.115.1, Tempo 2.6.1, Prometheus v3.1.0, Grafana 11.4.0).
@@ -401,7 +403,11 @@ through Cloudflare Access if wanted; never anonymous.
 - **Dashboards:** *Wiz-War overview* (server health, AI pool, WebSocket closes) and *Wiz-War real-gameplay
   performance* (`wizwar-client-perf.json`: browser frame times, long-frame share, FPS, page load, LCP/INP, model
   load, click-to-board latency, connect time, WebGL loss and quality drops, frame time by client version, matches
-  per hour) from the browser telemetry the game relays to the collector.
+  per hour) from the browser telemetry the game relays to the collector; *Wiz-War gameplay analytics*
+  (`wizwar-gameplay.json`, wiz-war-s4v.21.7: win rate by seat style and by school, tutorial funnels, top cards, game
+  length, from the `wizwar.analytics.*` counters, [observability.md](observability.md#analytics-metrics)); *Wiz-War
+  SLOs* (`wizwar-slo.json`: SLI, budget left and burn rate per SLO, and the synthetic probe); *Wiz-War logs*
+  (`wizwar-logs.json`: saved Loki searches).
 
 ### Alerting
 
@@ -427,7 +433,16 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   (from the new `wizwar.ai.pool.*` gauges), `WizwarDisconnectSpike`, `WizwarPvcFilling`, `WizwarPodRestarts`,
   `CertificateExpiringSoon` (`certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400`),
   `CertificateNotReady` (`certmanager_certificate_ready_status{condition="False"} == 1` for 1 h),
-  `ArgoAppOutOfSync`, `ArgoAppDegraded`, `LonghornVolumeDegraded`/`Faulted`.
+  `ArgoAppOutOfSync`, `ArgoAppDegraded`, `LonghornVolumeDegraded`/`Faulted`; and (wiz-war-s4v.21.7)
+  `WizwarClientErrorSpike` (more than 10 browser error reports in 15 minutes), `WizwarProblemReport` (severity
+  `info`, ntfy priority 3: a player filed a report, with the `?reports` link), the SLO burn-rate alerts
+  `WizwarSlo{Availability,ActionLatency,AiLatency}{Fast,Slow}Burn` over recording rules `wizwar:slo_*`, and
+  (wiz-war-s4v.21.5) `WizwarSyntheticFailing`.
+- **SLOs** (wiz-war-s4v.21.7, defined in [../runbooks/alerts.md](../runbooks/alerts.md#slos)): availability 99.5%
+  of HTTP requests not 5xx, 99% of game actions under 250 ms, 99% of AI decisions under 2.5 s, over 30 days.
+  Multi-window burn-rate alerts (1 h and 5 m at 14.4x: critical; 6 h and 30 m at 6x: warning) with a minimum event
+  count, so a quiet hour can't page on one bad request. The cluster Prometheus' 3-day retention covers the 6 h window;
+  the 30-day budget is computed from our Prometheus on the SLOs dashboard.
 - **Tested 2026-12-05:** a temporary `PrometheusRule` `wizwar-test` held every alert's expression with a threshold
   that was true at the time (for example `up == 1`, `longhorn_volume_robustness == 1`,
   `argocd_app_info{sync_status="Synced"}`); all 16 fired and appeared in the Alertmanager (`test="true"`), then
@@ -450,6 +465,8 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   - **Tested 2026-12-05** with a temporary always-firing rule pushed through git; it arrived on the topic and
     resolved after the rule was removed.
 
+- **Tested 2026-12-06 (wiz-war-s4v.21.7/.5):** see [Alerting and logs test](#alerting-and-logs-test-2026-12-06).
+
 ```mermaid
 flowchart LR
   game[wizwar pod /metrics] -->|bearer token| ours[observability Prometheus 30 d]
@@ -462,7 +479,45 @@ flowchart LR
   am -->|AlertmanagerConfig wizwar-ntfy| recv[ntfy.sh topic: phone push]
   col[OTel collector: browser metrics] --> ours
   ours --> graf[Grafana dashboards]
+  syn[CronJob wizwar-synthetic] -->|https, wss via Cloudflare| site[public site]
+  syn -->|OTLP timings| col
+  ksm -->|job completion times| kps
 ```
+
+### Synthetic monitoring
+
+wiz-war-s4v.21.5. The `wizwar-synthetic` CronJob (`deploy/k8s/observability/synthetic.yaml`, script
+`synthetic-probe.mjs` from a ConfigMap, plain `node:22` image, no dependencies) runs every 5 minutes from inside the
+cluster out through the public internet, so it also covers what the in-cluster alerts can't see: DNS, Cloudflare,
+the cloudflared tunnel and Traefik. Each run makes four requests: `GET /api/health`, `GET /api/version`, `GET /`
+(the client page) and a WebSocket upgrade on `/ws` that it closes cleanly with code 1000 (so it shows as a `normal`
+close, never in `WizwarDisconnectSpike`). It never signs in, so it creates no guest, match or analytics data. Its
+timings and pass/fail go to the collector as OTLP gauges (`wizwar_synthetic_duration_seconds`,
+`wizwar_synthetic_success`, by `wizwar_synthetic_check`) for the SLOs dashboard, and a failing check fails the Job.
+`WizwarSyntheticFailing` fires when no run has passed for 20 minutes (kube-state-metrics
+`kube_job_status_completion_time`; it also catches a CronJob that stops running). Its NetworkPolicy allows DNS, the
+collector, and port 443 to public addresses only. Test: `packages/server/test/synthetic.test.ts`.
+
+A full synthetic player (sign in, play against AI) was left out of the schedule on purpose: every run would add a
+guest and a match to production data and the analytics. `tools/load-test.ts` (below) does that on demand.
+
+### Load testing
+
+`npm run load-test -- [--url <base>] [--players N] [--seats 4] [--think 1500] [--minutes 3]`
+(`tools/load-test.ts`): N simulated players each sign in as a new guest, start a match with AI in the other seats,
+play one action every `--think` ms (moves first, like `tools/latency.ts`) and leave (conceding) at the end. It reports
+the action round trip (action sent → state back), the wait for the other seats (AI turns, including the AI's
+600 ms pacing delay), actions, errors and finished matches. Without `--url` it starts a server in-process with
+`AI_WORKERS=1` (like production) and the abuse limits lifted.
+
+Safety limits, enforced by the script: a non-local URL needs `--production`; at most 6 players there (the
+per-address AI match cap would refuse more anyway, since every player shares one address); ramp one player every
+10 s; at most 10 minutes; it stops early when more than 5% of actions fail or the p95 round trip passes 3 s. Runs
+against production need Owyn's go-ahead first, off-peak, with the plan below; the players appear in the lobby while
+they run and in the analytics afterwards (named `LoadTest n`).
+
+**Local capacity (2026-12-06, MacBook, one AI worker):** see the results table in
+[Load test results](#load-test-results-2026-12-06).
 
 ### Backups
 
@@ -624,6 +679,19 @@ Checked read-only against the live cluster for `wiz-war-s4v.20` (image `0.1.0-49
 - [x] **`AI_WORKERS`:** `1` in the ConfigMap (nodes have 4 cores; raise it if `WizwarAiPoolSaturated` fires).
 - [ ] **Backups:** the `wizwar-backup` CronJob is deployed **suspended**; NAS backups and the restore drill are
   deferred by Owyn (`wiz-war-s4v.22`).
+
+### Alerting and logs test (2026-12-06)
+
+wiz-war-s4v.21.7/.3/.5. A temporary `PrometheusRule` `wizwar-test` (always-true copies of the new alerts, severity
+`info`, `test="true"`) was pushed through git; `WizwarClientErrorSpike`, `WizwarProblemReport`, the six
+`WizwarSlo*Burn` alerts and `WizwarSyntheticFailing` all reached the Alertmanager with `service="wizwar"`, then the
+rule was removed. Loki received the collector's logs (`service_name` `wizwar-server`), and the synthetic CronJob
+passed.
+
+### Load test results (2026-12-06)
+
+Local only (production needs Owyn's go-ahead): see
+[../perf/live-telemetry-2026-12-06.md](../perf/live-telemetry-2026-12-06.md#capacity-local-load-test).
 
 ### What Owyn does himself (cutover, `wiz-war-s4v.20`)
 

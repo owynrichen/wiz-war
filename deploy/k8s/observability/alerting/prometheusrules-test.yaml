@@ -1,0 +1,48 @@
+# TEMPORARY (wiz-war-s4v.21.7/.5): proves each new alert's route reaches the Alertmanager and ntfy; always-true
+# variants of the new rules, severity info. Remove in the next push.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: wizwar-test
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+    - name: wizwar.test
+      rules:
+        - alert: WizwarClientErrorSpike
+          expr: sum(wizwar_client_errors_total{namespace="wizwar"}) >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true' }
+          annotations: { summary: TEST of the client error spike route (ignore). }
+        - alert: WizwarProblemReport
+          expr: vector(1)
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true' }
+          annotations: { summary: 'TEST of the problem report route (ignore): https://wizwar.owynrichen.com/?reports' }
+        - alert: WizwarSloAvailabilityFastBurn
+          expr: wizwar:slo_availability:error_ratio_rate1h >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true', slo: availability }
+          annotations: { summary: TEST of the SLO burn route (ignore). }
+        - alert: WizwarSloAvailabilitySlowBurn
+          expr: wizwar:slo_availability:error_ratio_rate6h >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true', slo: availability }
+          annotations: { summary: TEST of the SLO burn route (ignore). }
+        - alert: WizwarSloActionLatencyFastBurn
+          expr: wizwar:slo_action_latency:slow_ratio_rate1h >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true', slo: action-latency }
+          annotations: { summary: TEST of the SLO burn route (ignore). }
+        - alert: WizwarSloActionLatencySlowBurn
+          expr: wizwar:slo_action_latency:slow_ratio_rate6h >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true', slo: action-latency }
+          annotations: { summary: TEST of the SLO burn route (ignore). }
+        - alert: WizwarSloAiLatencyFastBurn
+          expr: wizwar:slo_ai_latency:slow_ratio_rate1h >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true', slo: ai-latency }
+          annotations: { summary: TEST of the SLO burn route (ignore). }
+        - alert: WizwarSloAiLatencySlowBurn
+          expr: wizwar:slo_ai_latency:slow_ratio_rate6h >= 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true', slo: ai-latency }
+          annotations: { summary: TEST of the SLO burn route (ignore). }
+        - alert: WizwarSyntheticFailing
+          expr: max(kube_job_status_completion_time{namespace="observability", job_name=~"wizwar-synthetic-.*"}) > 0
+          labels: { severity: info, service: wizwar, namespace: observability, test: 'true' }
+          annotations: { summary: TEST of the synthetic probe route (ignore); fires only once a probe run has passed. }

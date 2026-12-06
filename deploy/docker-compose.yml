@@ -53,7 +53,7 @@ services:
       - caddy-config:/config
 
   # Optional: docker compose --profile otel up -d (see deploy/otel-collector.yaml and deploy/observability/).
-  # Collector -> Tempo (traces) and Prometheus (metrics), Grafana on 127.0.0.1:3300 (reach it with an SSH tunnel).
+  # Collector -> Tempo (traces), Loki (logs) and Prometheus (metrics), Grafana on 127.0.0.1:3300 (reach it with an SSH tunnel).
   otel-collector:
     image: otel/opentelemetry-collector:0.115.1
     profiles: ['otel']
@@ -66,6 +66,18 @@ services:
     depends_on:
       - tempo
       - prometheus
+      - loki
+
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: ['otel']
+    restart: unless-stopped
+    command: ['-config.file=/etc/loki/loki.yaml']
+    volumes:
+      - ./observability/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    expose:
+      - '3100'
 
   tempo:
     image: grafana/tempo:2.6.1
@@ -100,6 +112,7 @@ services:
     depends_on:
       - prometheus
       - tempo
+      - loki
     environment:
       GF_SERVER_HTTP_PORT: '3300'
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
@@ -114,6 +127,7 @@ services:
 
 volumes:
   tempo-data:
+  loki-data:
   prometheus-data:
   grafana-data:
   wizwar-data:

@@ -35,8 +35,12 @@ describe('k8s observability', () => {
     for (const [k8s, compose] of [
       ['grafana/wizwar-overview.json', 'grafana/dashboards/wizwar-overview.json'],
       ['grafana/wizwar-client-perf.json', 'grafana/dashboards/wizwar-client-perf.json'],
+      ['grafana/wizwar-gameplay.json', 'grafana/dashboards/wizwar-gameplay.json'],
+      ['grafana/wizwar-slo.json', 'grafana/dashboards/wizwar-slo.json'],
+      ['grafana/wizwar-logs.json', 'grafana/dashboards/wizwar-logs.json'],
       ['grafana/datasources.yaml', 'grafana/provisioning/datasources/datasources.yaml'],
       ['grafana/dashboards.yaml', 'grafana/provisioning/dashboards/dashboards.yaml'],
+      ['loki-config.yaml', 'loki.yaml'],
     ])
       expect(readFileSync(`deploy/k8s/observability/${k8s}`, 'utf8'), k8s).toBe(readFileSync(`deploy/observability/${compose}`, 'utf8'));
   });

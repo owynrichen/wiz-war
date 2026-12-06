@@ -35,7 +35,7 @@ spec:
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarservererrors
         - alert: WizwarHttp5xxRate
           expr: |
-            sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[10m]))
+            (sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[10m])) or vector(0))
               / sum(rate(http_server_request_duration_seconds_count{namespace="wizwar"}[10m])) > 0.05
           for: 10m
           labels: { severity: warning, service: wizwar, namespace: observability }
@@ -139,3 +139,140 @@ spec:
           annotations:
             summary: Longhorn volume {{ $labels.volume }} ({{ $labels.pvc_namespace }}/{{ $labels.pvc }}) is faulted.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#longhornvolumedegraded
+    - name: wizwar.synthetic
+      rules:
+        - alert: WizwarSyntheticFailing
+          expr: |
+            time() - max(kube_job_status_completion_time{namespace="observability", job_name=~"wizwar-synthetic-.*"}) > 1200
+              or absent(kube_job_status_completion_time{namespace="observability", job_name=~"wizwar-synthetic-.*"})
+          for: 10m
+          labels: { severity: critical, service: wizwar, namespace: observability }
+          annotations:
+            summary: The public-site synthetic probe has not passed for over 20 minutes (Cloudflare, tunnel, Traefik or the game).
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsyntheticfailing
+    - name: wizwar.players
+      rules:
+        - alert: WizwarClientErrorSpike
+          expr: sum(increase(wizwar_client_errors_total{namespace="wizwar"}[15m])) > 10
+          labels: { severity: warning, service: wizwar, namespace: observability }
+          annotations:
+            summary: '{{ $value | humanize }} browser error reports in 15 minutes.'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarclienterrorspike
+        - alert: WizwarProblemReport
+          expr: sum by (wizwar_report_category) (increase(wizwar_problem_reports_total{namespace="wizwar"}[15m])) > 0
+          labels: { severity: info, service: wizwar, namespace: observability }
+          annotations:
+            summary: 'New Wiz-War problem report ({{ $labels.wizwar_report_category }}): https://wizwar.owynrichen.com/?reports'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarproblemreport
+    # SLOs (docs/runbooks/alerts.md#slos), 30-day objectives. Recording rules give each SLI's bad-event ratio over the
+    # multi-window burn-rate windows (the cluster Prometheus keeps 3 d, enough for the 6 h window). An event floor on
+    # each alert keeps a single failed request in a quiet hour from paging.
+    - name: wizwar.slo.recording
+      rules:
+        - record: wizwar:slo_availability:error_ratio_rate5m
+          expr: |
+            (sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[5m])) or vector(0))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="wizwar"}[5m])), 1e-9)
+        - record: wizwar:slo_availability:error_ratio_rate30m
+          expr: |
+            (sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[30m])) or vector(0))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="wizwar"}[30m])), 1e-9)
+        - record: wizwar:slo_availability:error_ratio_rate1h
+          expr: |
+            (sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[1h])) or vector(0))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="wizwar"}[1h])), 1e-9)
+        - record: wizwar:slo_availability:error_ratio_rate6h
+          expr: |
+            (sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[6h])) or vector(0))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="wizwar"}[6h])), 1e-9)
+        - record: wizwar:slo_action_latency:slow_ratio_rate5m
+          expr: |
+            (sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[5m])) - sum(rate(wizwar_action_duration_seconds_bucket{namespace="wizwar", le="0.25"}[5m])))
+              / clamp_min(sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[5m])), 1e-9)
+        - record: wizwar:slo_action_latency:slow_ratio_rate30m
+          expr: |
+            (sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[30m])) - sum(rate(wizwar_action_duration_seconds_bucket{namespace="wizwar", le="0.25"}[30m])))
+              / clamp_min(sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[30m])), 1e-9)
+        - record: wizwar:slo_action_latency:slow_ratio_rate1h
+          expr: |
+            (sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[1h])) - sum(rate(wizwar_action_duration_seconds_bucket{namespace="wizwar", le="0.25"}[1h])))
+              / clamp_min(sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[1h])), 1e-9)
+        - record: wizwar:slo_action_latency:slow_ratio_rate6h
+          expr: |
+            (sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[6h])) - sum(rate(wizwar_action_duration_seconds_bucket{namespace="wizwar", le="0.25"}[6h])))
+              / clamp_min(sum(rate(wizwar_action_duration_seconds_count{namespace="wizwar"}[6h])), 1e-9)
+        - record: wizwar:slo_ai_latency:slow_ratio_rate5m
+          expr: |
+            (sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[5m])) - sum(rate(wizwar_ai_decision_duration_seconds_bucket{namespace="wizwar", le="2.5"}[5m])))
+              / clamp_min(sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[5m])), 1e-9)
+        - record: wizwar:slo_ai_latency:slow_ratio_rate30m
+          expr: |
+            (sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[30m])) - sum(rate(wizwar_ai_decision_duration_seconds_bucket{namespace="wizwar", le="2.5"}[30m])))
+              / clamp_min(sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[30m])), 1e-9)
+        - record: wizwar:slo_ai_latency:slow_ratio_rate1h
+          expr: |
+            (sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[1h])) - sum(rate(wizwar_ai_decision_duration_seconds_bucket{namespace="wizwar", le="2.5"}[1h])))
+              / clamp_min(sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[1h])), 1e-9)
+        - record: wizwar:slo_ai_latency:slow_ratio_rate6h
+          expr: |
+            (sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[6h])) - sum(rate(wizwar_ai_decision_duration_seconds_bucket{namespace="wizwar", le="2.5"}[6h])))
+              / clamp_min(sum(rate(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[6h])), 1e-9)
+    - name: wizwar.slo.alerts
+      rules:
+        # availability 99.5%: budget 0.005. Fast burn 14.4x (2% of the 30-day budget in 1 h), slow burn 6x (5% in 6 h).
+        - alert: WizwarSloAvailabilityFastBurn
+          expr: |
+            wizwar:slo_availability:error_ratio_rate1h > 14.4 * 0.005 and wizwar:slo_availability:error_ratio_rate5m > 14.4 * 0.005
+              and sum(increase(http_server_request_duration_seconds_count{namespace="wizwar"}[1h])) > 50
+          for: 2m
+          labels: { severity: critical, service: wizwar, namespace: observability, slo: availability }
+          annotations:
+            summary: Availability SLO (99.5% non-5xx) burning fast, {{ $value | humanizePercentage }} errors over 1 h.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsloburn
+        - alert: WizwarSloAvailabilitySlowBurn
+          expr: |
+            wizwar:slo_availability:error_ratio_rate6h > 6 * 0.005 and wizwar:slo_availability:error_ratio_rate30m > 6 * 0.005
+              and sum(increase(http_server_request_duration_seconds_count{namespace="wizwar"}[6h])) > 100
+          for: 15m
+          labels: { severity: warning, service: wizwar, namespace: observability, slo: availability }
+          annotations:
+            summary: Availability SLO (99.5% non-5xx) burning, {{ $value | humanizePercentage }} errors over 6 h.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsloburn
+        # action latency 99% under 250 ms: budget 0.01
+        - alert: WizwarSloActionLatencyFastBurn
+          expr: |
+            wizwar:slo_action_latency:slow_ratio_rate1h > 14.4 * 0.01 and wizwar:slo_action_latency:slow_ratio_rate5m > 14.4 * 0.01
+              and sum(increase(wizwar_action_duration_seconds_count{namespace="wizwar"}[1h])) > 50
+          for: 2m
+          labels: { severity: critical, service: wizwar, namespace: observability, slo: action-latency }
+          annotations:
+            summary: Action latency SLO (99% under 250 ms) burning fast, {{ $value | humanizePercentage }} slow over 1 h.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsloburn
+        - alert: WizwarSloActionLatencySlowBurn
+          expr: |
+            wizwar:slo_action_latency:slow_ratio_rate6h > 6 * 0.01 and wizwar:slo_action_latency:slow_ratio_rate30m > 6 * 0.01
+              and sum(increase(wizwar_action_duration_seconds_count{namespace="wizwar"}[6h])) > 100
+          for: 15m
+          labels: { severity: warning, service: wizwar, namespace: observability, slo: action-latency }
+          annotations:
+            summary: Action latency SLO (99% under 250 ms) burning, {{ $value | humanizePercentage }} slow over 6 h.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsloburn
+        # AI decisions 99% under 2.5 s: budget 0.01
+        - alert: WizwarSloAiLatencyFastBurn
+          expr: |
+            wizwar:slo_ai_latency:slow_ratio_rate1h > 14.4 * 0.01 and wizwar:slo_ai_latency:slow_ratio_rate5m > 14.4 * 0.01
+              and sum(increase(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[1h])) > 50
+          for: 2m
+          labels: { severity: critical, service: wizwar, namespace: observability, slo: ai-latency }
+          annotations:
+            summary: AI decision SLO (99% under 2.5 s) burning fast, {{ $value | humanizePercentage }} slow over 1 h.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsloburn
+        - alert: WizwarSloAiLatencySlowBurn
+          expr: |
+            wizwar:slo_ai_latency:slow_ratio_rate6h > 6 * 0.01 and wizwar:slo_ai_latency:slow_ratio_rate30m > 6 * 0.01
+              and sum(increase(wizwar_ai_decision_duration_seconds_count{namespace="wizwar"}[6h])) > 100
+          for: 15m
+          labels: { severity: warning, service: wizwar, namespace: observability, slo: ai-latency }
+          annotations:
+            summary: AI decision SLO (99% under 2.5 s) burning, {{ $value | humanizePercentage }} slow over 6 h.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarsloburn

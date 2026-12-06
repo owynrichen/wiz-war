@@ -8,8 +8,9 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import type { IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
-import { applyActionMut, CARD_DEFS, newGame, type GameState } from '@wizwar/engine';
+import { applyActionMut, CARD_DEFS, newGame, TUTORIALS, type GameState } from '@wizwar/engine';
 import { matchConfig } from './match.js';
+import { metrics } from './metrics.js';
 import type { StoredMatch } from './store.js';
 
 /** Counts that add up across matches and events: every leaf is a number. */
@@ -326,6 +327,43 @@ export function addUx(agg: Aggregates, ev: UxEvent) {
   bump((agg.ux[ev.name] ??= {}), key);
 }
 
+const TUTORIAL_OUTCOMES = new Set(['reached', 'completed', 'skipped', 'left']);
+
+/** Count a finished match on the analytics metrics (wiz-war-s4v.21.7). Every attribute is from a fixed set (seat
+ * styles, schools, card definitions), never a player or match id. */
+export function countMatch(s: MatchSummary) {
+  const m = metrics();
+  for (const [style, v] of Object.entries(s.agg.seats)) {
+    const st = style.startsWith('ai:') ? style.slice(3) : style;
+    if (v.wins) m.seats.add(v.wins, { 'wizwar.seat.style': st, 'wizwar.seat.won': true });
+    if (v.seats - v.wins) m.seats.add(v.seats - v.wins, { 'wizwar.seat.style': st, 'wizwar.seat.won': false });
+  }
+  for (const [school, v] of Object.entries(s.agg.schools)) {
+    if (v.wins) m.schoolSeats.add(v.wins, { 'wizwar.card.school': school, 'wizwar.seat.won': true });
+    if (v.players - v.wins) m.schoolSeats.add(v.players - v.wins, { 'wizwar.card.school': school, 'wizwar.seat.won': false });
+  }
+  for (const [def, v] of Object.entries(s.agg.cards)) if (CARD_DEFS[def]) m.cardPlays.add(v.plays, { 'wizwar.card.def': def });
+  m.matchTurns.record(s.agg.turns.total);
+  m.matchDuration.record(s.agg.minutes.total * 60);
+}
+
+/** Count tutorial funnel events on the analytics metrics; ids, steps and outcomes outside the known set are dropped
+ * (they come from the browser). */
+export function countUx(events: UxEvent[]) {
+  for (const e of events) {
+    if (e.name !== 'wizwar.ux.tutorial') continue;
+    const id = String(e.attrs['wizwar.tutorial.id']);
+    const step = String(e.attrs['wizwar.tutorial.step']);
+    const outcome = String(e.attrs['wizwar.tutorial.outcome']);
+    const t = Object.hasOwn(TUTORIALS, id) ? TUTORIALS[id] : undefined;
+    if (!t || !TUTORIAL_OUTCOMES.has(outcome)) continue;
+    const i = t.steps.findIndex((x) => x.id === step);
+    if (i < 0) continue;
+    // the step index sorts the funnel in Grafana
+    metrics().tutorialSteps.add(1, { 'wizwar.tutorial.id': id, 'wizwar.tutorial.step': `${String(i + 1).padStart(2, '0')}-${step}`, 'wizwar.tutorial.outcome': outcome });
+  }
+}
+
 const DAY = 86_400_000;
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 
@@ -469,12 +507,15 @@ export class AnalyticsStore {
   /** Keep client UX events (allowlisted, see uxEventsFromOtlp). */
   ingest(events: UxEvent[]) {
     this.append('events', events);
+    countUx(events);
   }
 
   /** Summarize a finished match into today's file. Returns false when it doesn't replay. */
   recordMatch(rec: StoredMatch): boolean {
     try {
-      this.append('matches', [{ ...summarizeMatch(rec), players: this.players(rec) }]);
+      const s = summarizeMatch(rec);
+      this.append('matches', [{ ...s, players: this.players(rec) }]);
+      countMatch(s);
       return true;
     } catch {
       return false;

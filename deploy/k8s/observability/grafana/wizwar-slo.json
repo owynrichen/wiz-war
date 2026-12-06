@@ -1,0 +1,400 @@
+{
+  "uid": "wizwar-slo",
+  "title": "Wiz-War SLOs",
+  "tags": ["wizwar"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Availability: 99.5% of HTTP requests not 5xx: SLI (30 d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[30d])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[30d])))",
+          "legendFormat": "SLI"
+        }
+      ],
+      "decimals": 3
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Error budget left (30 d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[30d])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[30d]))) / 0.005",
+          "legendFormat": "budget"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Burn rate (1 h and 6 h; alerts at 14.4x and 6x)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[1h])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[1h]))) / 0.005",
+          "legendFormat": "1 h"
+        },
+        {
+          "refId": "B",
+          "expr": "((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[6h])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[6h]))) / 0.005",
+          "legendFormat": "6 h"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Action latency: 99% of actions under 250 ms: SLI (30 d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(increase(wizwar_action_duration_seconds_count[30d])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[30d]))) / sum(increase(wizwar_action_duration_seconds_count[30d])))",
+          "legendFormat": "SLI"
+        }
+      ],
+      "decimals": 3
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Error budget left (30 d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(increase(wizwar_action_duration_seconds_count[30d])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[30d]))) / sum(increase(wizwar_action_duration_seconds_count[30d]))) / 0.01",
+          "legendFormat": "budget"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Burn rate (1 h and 6 h; alerts at 14.4x and 6x)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(increase(wizwar_action_duration_seconds_count[1h])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[1h]))) / sum(increase(wizwar_action_duration_seconds_count[1h]))) / 0.01",
+          "legendFormat": "1 h"
+        },
+        {
+          "refId": "B",
+          "expr": "((sum(increase(wizwar_action_duration_seconds_count[6h])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[6h]))) / sum(increase(wizwar_action_duration_seconds_count[6h]))) / 0.01",
+          "legendFormat": "6 h"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "AI decisions: 99% under 2.5 s: SLI (30 d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(increase(wizwar_ai_decision_duration_seconds_count[30d])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[30d]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[30d])))",
+          "legendFormat": "SLI"
+        }
+      ],
+      "decimals": 3
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Error budget left (30 d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 16,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(increase(wizwar_ai_decision_duration_seconds_count[30d])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[30d]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[30d]))) / 0.01",
+          "legendFormat": "budget"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Burn rate (1 h and 6 h; alerts at 14.4x and 6x)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(increase(wizwar_ai_decision_duration_seconds_count[1h])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[1h]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[1h]))) / 0.01",
+          "legendFormat": "1 h"
+        },
+        {
+          "refId": "B",
+          "expr": "((sum(increase(wizwar_ai_decision_duration_seconds_count[6h])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[6h]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[6h]))) / 0.01",
+          "legendFormat": "6 h"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Synthetic probe: time per check (public site)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 16,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (wizwar_synthetic_check) (wizwar_synthetic_duration_seconds)",
+          "legendFormat": "{{wizwar_synthetic_check}}"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Synthetic probe success (selected range)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 24,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(avg_over_time(wizwar_synthetic_success[$__range]))",
+          "legendFormat": "success"
+        }
+      ]
+    }
+  ],
+  "description": "SLOs (docs/runbooks/alerts.md#slos). Budgets computed here over 30 d; the burn-rate alerts run in the cluster Prometheus."
+}

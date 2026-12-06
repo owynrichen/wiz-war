@@ -60,7 +60,7 @@ export function exploreLinks(l: Links, traceId: string): { trace?: string; logs?
     `${base}/explore?schemaVersion=1&orgId=1&panes=${encodeURIComponent(JSON.stringify({ a: { datasource: uid, queries: [{ refId: 'A', datasource: { uid }, ...query }], range: { from: 'now-30d', to: 'now' } } }))}`;
   return {
     trace: pane(l.tempoUid, { queryType: 'traceql', query: traceId }),
-    ...(l.logsUid ? { logs: pane(l.logsUid, { expr: `{service_name=~"wizwar.*"} |= "${traceId}"` }) } : {}),
+    ...(l.logsUid ? { logs: pane(l.logsUid, { expr: `{service_name=~"wizwar.*"} | trace_id="${traceId}"` }) } : {}),
   };
 }
 

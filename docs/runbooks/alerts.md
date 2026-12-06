@@ -94,3 +94,52 @@ find the unhealthy resource.
 A Longhorn volume has fewer healthy replicas than configured (degraded, 15 minutes) or none (faulted, critical).
 Check `kubectl -n longhorn-system get volumes.longhorn.io,nodes.longhorn.io` and the Longhorn UI; usually a node is
 down or out of disk. Faulted: the PVC's data is at risk; see [backup-restore.md](backup-restore.md).
+
+## WizwarClientErrorSpike
+
+More than 10 browser error reports in 15 minutes (`wizwar_client_errors_total`, by `wizwar_client_error_kind`).
+Usually a client release broke something on one browser. The `wizwar.client.error` log records hold the scrubbed
+message and stack: search them in Grafana Explore (Loki, `{service_name="wizwar-server"} |= "wizwar.client.error"`)
+and compare the client version on the real-gameplay dashboard. Roll back the image if it started with a deploy.
+
+## WizwarProblemReport
+
+Informational: a player filed a problem report in the last 15 minutes (`wizwar_problem_reports_total`, by
+`wizwar_report_category`). Read it at `https://wizwar.owynrichen.com/?reports` (token: `REPORTS_TOKEN` in
+`wizwar-secrets`); the report's log record (`wizwar.problem_report.received`, `wizwar.report.id`) links to its trace
+and logs. File a bead if it is a bug. Resolves by itself after 15 minutes.
+
+## SLOs
+
+Objectives over a rolling 30 days, sized for one replica on a homelab and measured on the server (the **Wiz-War
+SLOs** dashboard shows each SLI, the error budget left and the burn rate):
+
+| SLO | SLI | Objective | Error budget |
+|---|---|---|---|
+| Availability | HTTP requests not answered 5xx (`http_server_request_duration_seconds_count`) | 99.5% | 0.5% (about 3.6 h of full outage a month) |
+| Action latency | game actions applied, persisted and sent in under 250 ms (`wizwar_action_duration_seconds`) | 99% | 1% |
+| AI decisions | AI decisions in under 2.5 s (`wizwar_ai_decision_duration_seconds`) | 99% | 1% |
+
+The synthetic probe ([WizwarSyntheticFailing](#wizwarsyntheticfailing)) covers the public path (Cloudflare, tunnel, Traefik) that the
+server-side availability SLI can't see. Alerts use multi-window burn rates (the Google SRE workbook's): **fast** when
+the 1 h and 5 m bad ratios both exceed 14.4x the budget rate (2% of the month's budget in an hour, critical),
+**slow** when the 6 h and 30 m ratios exceed 6x (5% in 6 hours, warning). Each also needs a floor of events (50 in
+1 h, 100 in 6 h) so one bad request in a quiet hour doesn't page. The ratios are recording rules
+(`wizwar:slo_*:*_ratio_rate{5m,30m,1h,6h}`) in the cluster Prometheus (3 d retention covers the longest window).
+
+## WizwarSloBurn
+
+`WizwarSlo{Availability,ActionLatency,AiLatency}{Fast,Slow}Burn`: an SLO is using its error budget too fast (see
+[SLOs](#slos)). Open the SLOs dashboard to see which and since when. Availability: same checks as
+[WizwarHttp5xxRate](#wizwarhttp5xxrate). Action latency: event-loop lag, disk (Longhorn) latency on persist, or a
+large broadcast; the slowest `wizwar.match.action` traces in Tempo show which part. AI decisions: the pool is
+saturated ([WizwarAiPoolSaturated](#wizwaraipoolsaturated)) or the host CPU is starved.
+
+## WizwarSyntheticFailing
+
+The `wizwar-synthetic` CronJob (every 5 minutes, from inside the cluster out through the public internet) has not
+passed for 20 minutes. It checks `https://wizwar.owynrichen.com/api/health`, `/api/version`, `/` and a WebSocket
+open/close on `/ws`, so it also catches what the in-cluster alerts can't see: Cloudflare, the cloudflared tunnel,
+Traefik and DNS. `kubectl -n observability logs job/<latest wizwar-synthetic job>` prints which check failed (JSON).
+If only the probe fails and `WizwarDown` is quiet, look at the tunnel LXC and Cloudflare; if the probe can't run at
+all (no job pods), check the CronJob and its NetworkPolicy. The *Wiz-War SLOs* dashboard charts each check's time.

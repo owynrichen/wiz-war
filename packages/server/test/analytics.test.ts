@@ -7,6 +7,8 @@ import { chooseAction } from '@wizwar/ai';
 import { matchConfig, MatchManager } from '../src/match.js';
 import { startServer } from '../src/server.js';
 import type { StoredMatch } from '../src/store.js';
+import { initTelemetry } from '../src/telemetry.js';
+import { AggregationTemporality, InMemoryMetricExporter, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import {
   AnalyticsStore,
   analyticsSecret,
@@ -348,5 +350,38 @@ describe('pseudonymous analytics (wiz-war-qvk)', () => {
     expect(after.activity.monthly['2026-03']).toEqual({ players: 2, devices: 3 });
     expect(after.activity.countries).toEqual({ NZ: 2, AU: 1, unknown: 1 });
     expect(computeActivity([], new Map())).toMatchObject({ daily: {} });
+  });
+});
+
+describe('analytics metrics (wiz-war-s4v.21.7)', () => {
+  it('counts seats, schools, cards, length and the tutorial funnel with bounded attributes only', async () => {
+    const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
+    const reader = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 60_000 });
+    initTelemetry({ write: () => {}, metricReaders: [reader] });
+    const store = new AnalyticsStore(tmp(), 7, Date.now, null);
+    const { recorded } = playMatch('metrics');
+    expect(store.recordMatch(recorded[0])).toBe(true);
+    const ev = (step: string, outcome = 'reached', id = 'basic'): UxEvent => ({
+      t: Date.now(),
+      name: 'wizwar.ux.tutorial',
+      attrs: { 'wizwar.tutorial.id': id, 'wizwar.tutorial.step': step, 'wizwar.tutorial.outcome': outcome },
+    });
+    store.ingest([ev('welcome'), ev('move'), ev('move', 'left'), ev('made-up'), ev('welcome', 'bogus'), ev('welcome', 'reached', 'nope')]);
+    const { resourceMetrics } = await reader.collect();
+    const all = resourceMetrics.scopeMetrics.flatMap((s) => s.metrics);
+    const pts = (n: string) => (all.find((x) => x.descriptor.name === n)?.dataPoints ?? []) as { attributes: Record<string, unknown>; value: number }[];
+    const seats = pts('wizwar.analytics.seats');
+    expect(seats.reduce((n, p) => n + p.value, 0)).toBe(2);
+    expect(seats.filter((p) => p.attributes['wizwar.seat.won']).reduce((n, p) => n + p.value, 0)).toBe(1);
+    expect(new Set(seats.map((p) => p.attributes['wizwar.seat.style']))).toEqual(new Set(['human', 'tactical']));
+    expect(pts('wizwar.analytics.card_plays').length).toBeGreaterThan(0);
+    expect(pts('wizwar.analytics.match.turns')).toHaveLength(1);
+    expect(pts('wizwar.analytics.match.duration')).toHaveLength(1);
+    const tut = pts('wizwar.analytics.tutorial');
+    expect(tut.map((p) => `${p.attributes['wizwar.tutorial.step']}:${p.attributes['wizwar.tutorial.outcome']}=${p.value}`).sort()).toEqual([
+      '01-welcome:reached=1',
+      '02-move:left=1',
+      '02-move:reached=1',
+    ]);
   });
 });

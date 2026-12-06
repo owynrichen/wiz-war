@@ -1,5 +1,5 @@
 # Observability for Wiz-War on k3s (docs/architecture/deploy-selfhosted.md#observability-in-the-cluster): an OTel
-# collector (OTLP in), Tempo (traces, 72 h), Prometheus (30 d; scrapes the game's /metrics with the token and takes
+# collector (OTLP in), Tempo (traces, 72 h), Loki (logs, 14 d), Prometheus (30 d; scrapes the game's /metrics with the token and takes
 # the collector's OTLP metrics) and Grafana (ClusterIP only). The grafana/ files are copies of
 # deploy/observability/grafana (kustomize can't read outside this directory); a test keeps them identical.
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -13,10 +13,13 @@ resources:
   - networkpolicy.yaml
   - otel-collector.yaml
   - tempo.yaml
+  - loki.yaml
   - prometheus.yaml
   - grafana.yaml
+  - synthetic.yaml
   - alerting/servicemonitors.yaml
   - alerting/prometheusrules.yaml
+  - alerting/prometheusrules-test.yaml
   - alerting/alertmanagerconfig.yaml
   - ingress.yaml
 generators:
@@ -28,6 +31,12 @@ configMapGenerator:
   - name: tempo-config
     files:
       - tempo.yaml=tempo-config.yaml
+  - name: synthetic-probe
+    files:
+      - synthetic-probe.mjs
+  - name: loki-config
+    files:
+      - loki.yaml=loki-config.yaml
   - name: prometheus-config
     files:
       - prometheus.yml=prometheus-config.yaml
@@ -41,3 +50,6 @@ configMapGenerator:
     files:
       - grafana/wizwar-overview.json
       - grafana/wizwar-client-perf.json
+      - grafana/wizwar-gameplay.json
+      - grafana/wizwar-slo.json
+      - grafana/wizwar-logs.json

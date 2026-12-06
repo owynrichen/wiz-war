@@ -20,6 +20,9 @@ patches:
     - op: add
       path: /data/GRAFANA_URL
       value: https://wizwar-grafana.pdx.internal.owynrichen.com
+    - op: add
+      path: /data/GRAFANA_LOGS_UID
+      value: loki
   target:
     kind: ConfigMap
     name: wizwar-env

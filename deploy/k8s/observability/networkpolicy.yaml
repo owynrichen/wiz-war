@@ -1,5 +1,6 @@
-# Default-deny in observability. Game -> collector (4318) -> Tempo (4317) and Prometheus (9090); Prometheus -> the
-# game's /metrics; Grafana -> Prometheus and Tempo. Grafana takes traffic only from Traefik (an optional LAN route)
+# Default-deny in observability. Game -> collector (4318) -> Tempo (4317), Loki (3100) and Prometheus (9090);
+# Prometheus -> the game's /metrics; Grafana -> Prometheus, Tempo and Loki; the synthetic probe -> the public
+# internet on 443 (the site through Cloudflare) and the collector. Grafana takes traffic only from Traefik (an optional LAN route)
 # and kubectl port-forward (which enters the pod's own network namespace).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -26,6 +27,9 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: wizwar
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: wizwar-synthetic
       ports:
         - port: 4318
           protocol: TCP
@@ -48,6 +52,13 @@ spec:
               app.kubernetes.io/name: tempo
       ports:
         - port: 4317
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: loki
+      ports:
+        - port: 3100
           protocol: TCP
     - to:
         - podSelector:
@@ -185,4 +196,82 @@ spec:
               app.kubernetes.io/name: tempo
       ports:
         - port: 3200
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: loki
+      ports:
+        - port: 3100
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: loki
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: otel-collector
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: grafana
+      ports:
+        - port: 3100
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wizwar-synthetic
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-synthetic
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - port: 443
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: otel-collector
+      ports:
+        - port: 4318
           protocol: TCP
