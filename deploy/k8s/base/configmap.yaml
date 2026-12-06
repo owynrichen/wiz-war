@@ -9,6 +9,9 @@ data:
   ALLOWED_ORIGINS: https://wizwar.example.com
   RETENTION_DAYS: '30'
   AI_DELAY: '600'
+  # AI decisions run in worker threads (wiz-war-x0f.5); the pool defaults to the node's visible cores, not the pod's
+  # 2-CPU limit, so pin it: 1 worker + the main event loop fits the limit (raise with the limit)
+  AI_WORKERS: '1'
   PROMETHEUS_METRICS: '1'
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc:4318
   # Prometheus scrapes /metrics; OTLP carries traces, logs and the relayed browser telemetry only
