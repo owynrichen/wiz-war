@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 `.github/workflows/ci.yml` runs on pull requests, pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -24,7 +24,7 @@ flowchart LR
 
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
-| PR (fast) | every pull request | `2d-game` (play, view, look, settings), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, playPhone, playPhoneShort: the action buttons never under the hand), `2d-cues` (cardActions, dirCues, motion), `3d-game` (play3d, rotateSector, turnClock) |
+| PR (fast) | every pull request | `2d-game` (play, view, look, settings), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, playPhone, playPhoneShort: the action buttons never under the hand), `2d-cues` (cardActions, dirCues, motion), `3d-game` (play3d, rotateSector, turnClock) |
 | main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`), `2d-tutorial-sync` (tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D), `3d-tutorial-focus` (tutorialFocus3d: the same in 3D, the camera letting go on a drag and cutting under reduced motion) |
 | slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) |
 

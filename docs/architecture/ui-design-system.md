@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -165,9 +165,11 @@ The game's action bar (End Move & Cast, the Draw choices) comes after the hand i
 stacking context (z-index 6), so its z-index 8 really is over the hand's 7 (`wiz-war-89z`: inside the HUD it was not,
 and Safari's wider text wrapped the Draw choices into rows under the fan). On phone portrait its small buttons share
 one row, their labels wrapping, in a strip under the hand as tall as the bar: `Game.tsx` measures it into
-`--action-bar-h`, which lifts the hand and the board. `tutorial.mjs` and `play.mjs` check that each button is the top
+`--action-bar-h`, which lifts the hand and the board, and the turn prompt's bottom edge into `--prompt-bottom`, under
+which the board starts so the prompt never covers wizards on short phones (`wiz-war-6rm`); the phone guide sits above
+the measured hand (`--guide-bottom`), whose rect differs in WebKit. `tutorial.mjs` and `play.mjs` check that each button is the top
 element at its centre (`document.elementFromPoint`); the `2d-phone` CI shard runs `tutorialPhone` (390×844),
-`playPhone` (393×852) and `playPhoneShort` (360×640, the browser's toolbars showing). Locally `tutorial.mjs` also takes
+`tutorialPhoneShort` (360×640), `playPhone` (393×852) and `playPhoneShort` (360×640, the browser's toolbars showing). Locally `tutorial.mjs` also takes
 `TOUCH=1` (touch emulation), `BROWSER=webkit` (Safari's engine) and `SAFE=top,bottom` (notch and home-indicator
 insets; the page does not use `viewport-fit=cover`, so Safari keeps the stage out of them and `env()` reads 0). The
 tutorial guide re-measures where it actually is after it moves or folds, and fades to let a click through when it

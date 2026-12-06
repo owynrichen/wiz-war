@@ -46,7 +46,8 @@ export function reportError(kind: 'error' | 'unhandledrejection' | 'react', err:
 }
 
 export function installErrorReporting() {
-  window.addEventListener('error', (ev) => reportError('error', ev.error ?? ev.message));
+  // WebKit raises the benign "ResizeObserver loop" notice as an error event: not a crash (wiz-war-6rm)
+  window.addEventListener('error', (ev) => !/^ResizeObserver loop/.test(String(ev.message)) && reportError('error', ev.error ?? ev.message));
   window.addEventListener('unhandledrejection', (ev) => reportError('unhandledrejection', ev.reason));
 }
 

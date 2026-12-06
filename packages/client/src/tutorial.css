@@ -207,7 +207,8 @@ body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
 @media (max-width: 600px) {
   .guide {
     inset-inline: var(--ui-space-2);
-    inset-block-end: calc(var(--card-h, 150px) * 0.62 + var(--ui-btn-h, 44px) + var(--ui-space-3));
+    /* above the hand as measured (useSlot): its rect differs by browser and toolbar (wiz-war-6rm) */
+    inset-block-end: max(var(--guide-bottom, 0px), calc(var(--card-h, 150px) * 0.62 + var(--ui-btn-h, 44px) + var(--ui-space-3)));
     max-inline-size: none;
   }
   .guide-portrait {

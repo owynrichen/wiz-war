@@ -402,9 +402,10 @@
     inset-inline: var(--ui-space-2);
     inset-block-end: calc(var(--safe-bottom) + var(--action-bar-h, var(--ui-btn-h)) + var(--ui-space-2));
   }
-  /* the board sits on the hand, the prompt above it */
+  /* the board sits on the hand, the prompt above it: never under the prompt (wiz-war-6rm) */
   .stage .board-wrap {
     align-items: flex-end;
+    inset-block-start: max(calc(var(--safe-top) + var(--stage-pad)), calc(var(--prompt-bottom, 0px) + var(--ui-space-1)));
   }
   .stage .inplay-cards {
     display: none;

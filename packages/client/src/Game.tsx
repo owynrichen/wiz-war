@@ -241,7 +241,19 @@ export function Game({
   const barObs = useRef<ResizeObserver>(undefined);
   const actionBar = useCallback((el: HTMLDivElement | null) => {
     barObs.current?.disconnect();
-    if (el) (barObs.current = new ResizeObserver(() => el.parentElement?.style.setProperty('--action-bar-h', el.offsetHeight + 'px'))).observe(el);
+    if (!el) return;
+    // and the turn prompt's bottom edge, which the board sits under on short phones (wiz-war-6rm)
+    const stage = el.parentElement;
+    const prompt = stage?.querySelector<HTMLElement>('.game-prompt');
+    // set next frame: setting it in the callback re-lays out the board and loops the observer
+    barObs.current = new ResizeObserver(() =>
+      requestAnimationFrame(() => {
+        stage?.style.setProperty('--action-bar-h', el.offsetHeight + 'px');
+        if (stage && prompt) stage.style.setProperty('--prompt-bottom', Math.round(prompt.getBoundingClientRect().bottom - stage.getBoundingClientRect().top) + 'px');
+      }),
+    );
+    barObs.current.observe(el);
+    if (prompt) barObs.current.observe(prompt);
   }, []);
   const lastSelected = useRef<string | null>(null);
   if (selected) lastSelected.current = selected;

@@ -39,8 +39,9 @@ async function open(path) {
       (css) => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))),
       `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
     );
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  // WebKit reports the benign "ResizeObserver loop" notice as a page error (wiz-war-6rm)
+  page.on('pageerror', (e) => !/^ResizeObserver loop/.test(e.message) && errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|^ResizeObserver loop/.test(m.text()) && errors.push(m.text()));
   await page.goto(`${base}${path}${q}`);
   return page;
 }
@@ -109,6 +110,18 @@ async function pick(page, def) {
   });
   // force: the hover lift (a spring) restarts as the pointer arrives, so the card never reads as stable
   await card.click(at ? { position: at, force: true } : {});
+  // WebKit (touch): a tap while the hand still deals in can miss the card; tap again until something answers it
+  // (selected, an action panel, or the card gone from the hand) (wiz-war-6rm)
+  const answered = () =>
+    page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      return !el || el.classList.contains('selected') || !!document.querySelector('.card-inspect, [role="dialog"]');
+    }, `.hand [data-def="${def}"]`);
+  for (let i = 0; i < 2; i++) {
+    await page.waitForTimeout(700);
+    if (await answered()) break;
+    await card.click(at ? { position: at, force: true } : {});
+  }
 }
 /** Select a card in hand and aim it at a board target (a wizard, a square or an edge). */
 async function cast(page, def, target, { energy } = {}) {
