@@ -424,6 +424,10 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   `CertificateExpiringSoon` (`certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400`),
   `CertificateNotReady` (`certmanager_certificate_ready_status{condition="False"} == 1` for 1 h),
   `ArgoAppOutOfSync`, `ArgoAppDegraded`, `LonghornVolumeDegraded`/`Faulted`.
+- **Tested 2026-12-05:** a temporary `PrometheusRule` `wizwar-test` held every alert's expression with a threshold
+  that was true at the time (for example `up == 1`, `longhorn_volume_robustness == 1`,
+  `argocd_app_info{sync_status="Synced"}`); all 16 fired and appeared in the Alertmanager (`test="true"`), then
+  the rule was removed. To re-test, do the same through git; never edit the live rules by hand.
 - **Delivery is Owyn's:** the existing Alertmanager routes everything to a `null` receiver, so alerts reach it (and
   show in its UI) but notify nobody until he adds a receiver. Left alone on purpose; see
   [What Owyn does himself](#what-owyn-does-himself-cutover-wiz-war-s4v20).
