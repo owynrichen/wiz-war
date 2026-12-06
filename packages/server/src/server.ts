@@ -481,7 +481,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const unobserve = observeServer(() => {
     const matchesByStatus: Record<string, number> = {};
     for (const x of manager.matches.values()) matchesByStatus[x.status] = (matchesByStatus[x.status] ?? 0) + 1;
-    return { openSockets: wss.clients.size, guestsOnline: sockets.size, matchesByStatus };
+    return { openSockets: wss.clients.size, guestsOnline: sockets.size, matchesByStatus, aiPool: aiPool?.load };
   });
   const alive = new WeakMap<WebSocket, boolean>();
   const heartbeat = setInterval(() => {

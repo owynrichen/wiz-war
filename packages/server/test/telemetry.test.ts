@@ -178,6 +178,8 @@ describe('metrics (wiz-war-ydz)', () => {
       expect((md.dataPoints as any[]).map((d) => d.attributes['wizwar.message.type'])).toEqual(expect.arrayContaining(['auth', 'create']));
       expect(find(list, 'http.server.request.duration')).toBeDefined();
       expect(find(list, 'nodejs.eventloop.delay.p99')).toBeDefined();
+      expect(find(list, 'wizwar.ai.pool.workers')).toBeDefined();
+      expect((find(list, 'wizwar.ai.pool.queued')!.dataPoints[0] as any).value).toBe(0);
       a.ws.close();
       b.ws.close();
     } finally {

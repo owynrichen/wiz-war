@@ -51,6 +51,7 @@ export const ATTR = {
   actionSource: 'wizwar.action.source',
   aiStyle: 'wizwar.ai.style',
   matchStatus: 'wizwar.match.status',
+  aiPoolState: 'wizwar.ai.pool.state',
 } as const;
 
 /** One log record as written to the console: the OTel log data model with JSON field names. */

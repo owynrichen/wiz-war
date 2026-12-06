@@ -10,6 +10,8 @@ export interface ServerGauges {
   openSockets: number;
   guestsOnline: number;
   matchesByStatus: Record<string, number>;
+  /** AI worker pool: threads, threads running a decision, decisions waiting for a thread */
+  aiPool?: { size: number; busy: number; queued: number };
 }
 
 const observers = new Set<() => ServerGauges>();
@@ -39,6 +41,8 @@ export interface Instruments {
 }
 
 let eventLoop: ReturnType<typeof monitorEventLoopDelay> | null = null;
+const LOOP_WINDOW_MS = 15_000;
+let loopWindow = { p50: 0, p99: 0, max: 0 };
 
 function create(provider: MeterProvider): Instruments {
   const meter = provider.getMeter('wizwar-server');
@@ -50,15 +54,35 @@ function create(provider: MeterProvider): Instruments {
     for (const f of observers) for (const [k, v] of Object.entries(f().matchesByStatus)) by[k] = (by[k] ?? 0) + v;
     for (const [status, n] of Object.entries(by)) r.observe(n, { [ATTR.matchStatus]: status });
   });
+  meter.createObservableUpDownCounter('wizwar.ai.pool.workers', { description: 'AI worker threads, by wizwar.ai.pool.state (idle or busy)', unit: '{thread}' }).addCallback((r) => {
+    let busy = 0;
+    let size = 0;
+    for (const f of observers) {
+      const p = f().aiPool;
+      if (!p) continue;
+      busy += p.busy;
+      size += p.size;
+    }
+    r.observe(busy, { [ATTR.aiPoolState]: 'busy' });
+    r.observe(size - busy, { [ATTR.aiPoolState]: 'idle' });
+  });
+  meter
+    .createObservableUpDownCounter('wizwar.ai.pool.queued', { description: 'AI decisions waiting for a worker thread', unit: '{decision}' })
+    .addCallback((r) => r.observe(sum((g) => g.aiPool?.queued ?? 0)));
   if (!eventLoop) {
     eventLoop = monitorEventLoopDelay({ resolution: 20 });
     eventLoop.enable();
+    // the histogram is cumulative, so report fixed windows: every scraper sees the last window, never lifetime values
+    const el = eventLoop;
+    setInterval(() => {
+      if (el.count) loopWindow = { p50: el.percentile(50) / 1e9, p99: el.percentile(99) / 1e9, max: el.max / 1e9 };
+      el.reset();
+    }, LOOP_WINDOW_MS).unref();
   }
-  const el = eventLoop;
   const gauge = (name: string, description: string, read: () => number, unit = 's') => meter.createObservableGauge(name, { description, unit }).addCallback((r) => r.observe(read()));
-  gauge('nodejs.eventloop.delay.p50', 'Event loop delay, 50th percentile', () => el.percentile(50) / 1e9);
-  gauge('nodejs.eventloop.delay.p99', 'Event loop delay, 99th percentile', () => el.percentile(99) / 1e9);
-  gauge('nodejs.eventloop.delay.max', 'Event loop delay, maximum', () => el.max / 1e9);
+  gauge('nodejs.eventloop.delay.p50', 'Event loop delay, 50th percentile over the last 15 s window', () => loopWindow.p50);
+  gauge('nodejs.eventloop.delay.p99', 'Event loop delay, 99th percentile over the last 15 s window', () => loopWindow.p99);
+  gauge('nodejs.eventloop.delay.max', 'Event loop delay, maximum over the last 15 s window', () => loopWindow.max);
   gauge('process.memory.usage', 'Resident set size', () => process.memoryUsage().rss, 'By');
   gauge('v8js.memory.heap.used', 'V8 heap in use', () => process.memoryUsage().heapUsed, 'By');
   const hist = (name: string, description: string) => meter.createHistogram(name, { description, unit: 's', advice: { explicitBucketBoundaries: DURATION_BUCKETS } });

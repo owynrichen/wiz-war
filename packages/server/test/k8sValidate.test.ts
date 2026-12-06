@@ -34,6 +34,7 @@ describe('k8s observability', () => {
   it('provisions the same Grafana dashboard and datasources as the compose stack', () => {
     for (const [k8s, compose] of [
       ['grafana/wizwar-overview.json', 'grafana/dashboards/wizwar-overview.json'],
+      ['grafana/wizwar-client-perf.json', 'grafana/dashboards/wizwar-client-perf.json'],
       ['grafana/datasources.yaml', 'grafana/provisioning/datasources/datasources.yaml'],
       ['grafana/dashboards.yaml', 'grafana/provisioning/dashboards/dashboards.yaml'],
     ])

@@ -170,6 +170,8 @@ standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPL
 | `wizwar.websocket.open` | observable up-down counter | `{connection}` | |
 | `wizwar.guests.online` | observable up-down counter | `{guest}` | |
 | `wizwar.matches` | observable up-down counter | `{match}` | `wizwar.match.status` (`lobby`, `playing`, `finished`) |
+| `wizwar.ai.pool.workers` | observable up-down counter | `{thread}` | `wizwar.ai.pool.state` (`idle`, `busy`) |
+| `wizwar.ai.pool.queued` | observable up-down counter | `{decision}` | |
 | `wizwar.actions` | counter | `{action}` | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` |
 | `wizwar.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.action.source` (apply + persist + `viewFor`/`listActions` per recipient) |
 | `wizwar.message.duration` | histogram | s | `wizwar.message.type` |
@@ -183,7 +185,7 @@ standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPL
 | `wizwar.client.errors` | counter | `{report}` | `wizwar.client.error.kind` |
 | `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
 | `http.server.request.duration` | histogram | s | `http.request.method`, `http.route`, `http.response.status_code` |
-| `nodejs.eventloop.delay.{p50,p99,max}`, `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
+| `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
 
 `wizwar.actions` carries the match id, which has unbounded cardinality in Prometheus; drop it in the collector if
 the series count matters.
@@ -313,9 +315,15 @@ never fetched and nothing is sent).
 | `otel-collector` | `deploy/otel-collector.yaml` | OTLP/HTTP in; traces → Tempo (OTLP gRPC), metrics → Prometheus (`/api/v1/otlp`), logs → `debug` |
 | `tempo` | `deploy/observability/tempo.yaml` | Trace store, 7-day retention, local disk |
 | `prometheus` | `deploy/observability/prometheus.yaml` | Metrics store with `--web.enable-otlp-receiver`, `METRICS_RETENTION` (default 30d); an optional direct scrape job is commented out |
-| `grafana` | `deploy/observability/grafana/` | Provisioned Prometheus and Tempo data sources and the **Wiz-War overview** dashboard (`dashboards/wizwar-overview.json`); listens on `127.0.0.1:3300` only, reach it with `ssh -L 3300:localhost:3300`; **always set `GRAFANA_ADMIN_PASSWORD` before starting the profile**: if it is empty Grafana keeps its default admin login |
+| `grafana` | `deploy/observability/grafana/` | Provisioned Prometheus and Tempo data sources and the **Wiz-War overview** (`dashboards/wizwar-overview.json`) and **Wiz-War real-gameplay performance** (`dashboards/wizwar-client-perf.json`, browser frame times, load times and web vitals) dashboards; listens on `127.0.0.1:3300` only, reach it with `ssh -L 3300:localhost:3300`; **always set `GRAFANA_ADMIN_PASSWORD` before starting the profile**: if it is empty Grafana keeps its default admin login |
 
 None of these ports are published to the internet; Caddy only proxies the game server.
+
+In production (k3s) the same stack runs in the `observability` namespace, and alerts are evaluated by the cluster's
+existing kube-prometheus-stack Prometheus and sent to its Alertmanager: see
+[deploy-selfhosted.md#alerting](deploy-selfhosted.md#alerting) and the runbook
+[../runbooks/alerts.md](../runbooks/alerts.md). The `wizwar.ai.pool.*` gauges and the windowed event-loop gauges
+exist for those alerts.
 
 ## Gameplay analytics
 

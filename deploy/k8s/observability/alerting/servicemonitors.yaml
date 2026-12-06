@@ -1,0 +1,74 @@
+# Scrape targets for the cluster's existing Prometheus (kube-prometheus-stack in `default`, Prometheus Operator). It
+# selects ServiceMonitors in any namespace that carry `release: prometheus-stack`; these live in `observability` and
+# point at other namespaces with namespaceSelector, so nothing outside our namespaces is changed. That Prometheus
+# evaluates the alert rules (prometheusrules.yaml) and sends them to its Alertmanager
+# (docs/architecture/deploy-selfhosted.md#alerting).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: wizwar
+  labels:
+    release: prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [wizwar]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      # same token as our own Prometheus (the prometheus-scrape Secret in this namespace)
+      bearerTokenSecret:
+        name: prometheus-scrape
+        key: PROMETHEUS_METRICS_TOKEN
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cert-manager
+  labels:
+    release: prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [cert-manager]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+      app.kubernetes.io/component: controller
+  endpoints:
+    - port: tcp-prometheus-servicemonitor
+      interval: 60s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: argocd-application-controller
+  labels:
+    release: prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [argocd]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-metrics
+  endpoints:
+    - port: metrics
+      interval: 60s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: longhorn
+  labels:
+    release: prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [longhorn-system]
+  selector:
+    matchLabels:
+      app: longhorn-manager
+  endpoints:
+    - port: manager
+      interval: 60s

@@ -101,6 +101,11 @@ export class AiPool {
     if (!this.size) this.broken = true;
   }
 
+  /** Workers running a decision, and decisions waiting for one (the saturation gauges). */
+  get load() {
+    return { size: this.size, busy: this.slots.filter((s) => s.job).length, queued: this.queue.length };
+  }
+
   /** Workers that are up and accepting jobs. */
   get readyWorkers() {
     return this.slots.filter((s) => s.ready).length;

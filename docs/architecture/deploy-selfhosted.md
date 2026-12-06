@@ -394,6 +394,53 @@ ConfigMap with the `grafana_dashboard` label.
   outside the target directory, so `deploy/k8s/observability/grafana/` holds copies of `deploy/observability/grafana/`
   files and `packages/server/test/k8sValidate.test.ts` fails if they drift: edit both. Grafana is reached over WARP via a Traefik
 IngressRoute on the LAN, or through Cloudflare Access if wanted off-network; never anonymous.
+- **Dashboards:** *Wiz-War overview* (server health, AI pool, WebSocket closes) and *Wiz-War real-gameplay
+  performance* (`wizwar-client-perf.json`: browser frame times, long-frame share, FPS, page load, LCP/INP, model
+  load, click-to-board latency, connect time, WebGL loss and quality drops, frame time by client version, matches
+  per hour) from the browser telemetry the game relays to the collector.
+
+### Alerting
+
+**Built (wiz-war-s4v.21.2).** Owyn already runs **kube-prometheus-stack** (Helm release `prometheus-stack`, chart
+35.3.1, namespace `default`: Prometheus Operator, Prometheus v2.35 with 3 d retention, kube-state-metrics,
+node-exporter, Alertmanager v0.24 at `alert-manager.pdx.internal.owynrichen.com`). Its Prometheus loads
+`PrometheusRule`s and `ServiceMonitor`s labelled `release: prometheus-stack` from **any** namespace and sends to that
+Alertmanager. So our alerting is folded into it, and our own Prometheus has no alerting:
+
+- **Why the cluster Prometheus evaluates the rules:** it already has the Kubernetes signals the alerts need
+  (kube-state-metrics for readiness and restarts, kubelet volume stats for PVCs) and the Alertmanager wiring, so
+  adding rules there needs no Alertmanager config change and no second copy of those exporters. Pointing our
+  Prometheus at that Alertmanager instead would still need kube-state-metrics and kubelet scraping in our stack.
+  Our Prometheus stays the 30-day store for dashboards and the only home of the browser (OTLP) metrics.
+- **What we add, all in the `observability` namespace** (`deploy/k8s/observability/alerting/`, synced by
+  `wizwar-observability`): ServiceMonitors for the game (bearer token from the `prometheus-scrape` Secret),
+  cert-manager, the Argo CD application controller and the Longhorn managers (none of those were scraped before),
+  and one `PrometheusRule` `wizwar`. The game's NetworkPolicy admits the cluster Prometheus pod on 3000.
+  Nothing in `default`, `cert-manager`, `argocd` or `longhorn-system` is modified.
+- **Alerts** (all labelled `service: wizwar`, each with a `runbook_url` into
+  [../runbooks/alerts.md](../runbooks/alerts.md)): `WizwarDown`, `WizwarNotReady`, `WizwarServerErrors`,
+  `WizwarHttp5xxRate`, `WizwarEventLoopLag`/`Stall`, `WizwarAiDecisionSlow`, `WizwarAiPoolSaturated`
+  (from the new `wizwar.ai.pool.*` gauges), `WizwarDisconnectSpike`, `WizwarPvcFilling`, `WizwarPodRestarts`,
+  `CertificateExpiringSoon` (`certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400`),
+  `CertificateNotReady` (`certmanager_certificate_ready_status{condition="False"} == 1` for 1 h),
+  `ArgoAppOutOfSync`, `ArgoAppDegraded`, `LonghornVolumeDegraded`/`Faulted`.
+- **Delivery is Owyn's:** the existing Alertmanager routes everything to a `null` receiver, so alerts reach it (and
+  show in its UI) but notify nobody until he adds a receiver. Left alone on purpose; see
+  [What Owyn does himself](#what-owyn-does-himself-cutover-wiz-war-s4v20).
+
+```mermaid
+flowchart LR
+  game[wizwar pod /metrics] -->|bearer token| ours[observability Prometheus 30 d]
+  game -->|bearer token| kps[kube-prometheus-stack Prometheus]
+  cm[cert-manager] --> kps
+  argo[Argo CD controller] --> kps
+  lh[Longhorn managers] --> kps
+  ksm[kube-state-metrics, kubelet] --> kps
+  kps -->|PrometheusRule wizwar| am[existing Alertmanager]
+  am --> recv[receiver: Owyn adds]
+  col[OTel collector: browser metrics] --> ours
+  ours --> graf[Grafana dashboards]
+```
 
 ### Backups
 
@@ -503,8 +550,9 @@ Filed under `wiz-war-s4v` (see `bd show wiz-war-s4v`); dependencies in brackets.
 
 ## How to deploy
 
-Everything in the repo is ready; nothing has been applied to the cluster. The first deploy is bead
-`wiz-war-s4v.20`. Placeholders to replace first: the hostname `wizwar.example.com` (the two patches in
+Production has been live at `https://wizwar.owynrichen.com` since 2026-12-05 (see
+[Cutover results](#cutover-results-2026-12-05)); the steps below are the record of the first deploy and the
+recipe for a rebuild. Placeholders to replace first: the hostname `wizwar.example.com` (the two patches in
 `deploy/k8s/overlays/prod/kustomization.yaml`), the age recipient in `.sops.yaml`, and, if different, the NAS
 address/share in the backup manifests ([../runbooks/backup-restore.md](../runbooks/backup-restore.md)).
 
@@ -530,6 +578,31 @@ address/share in the backup manifests ([../runbooks/backup-restore.md](../runboo
 8. **Backups.** Run one now and the restore drill ([../runbooks/backup-restore.md](../runbooks/backup-restore.md)).
 9. **Grafana.** `kubectl -n observability port-forward svc/grafana 3000` and open the Wiz-War dashboard.
 
+### Cutover results (2026-12-05)
+
+Checked read-only against the live cluster for `wiz-war-s4v.20` (image `0.1.0-496.4783122`):
+
+- [x] **Argo CD:** `wizwar-apps`, `wizwar-prod`, `wizwar-observability` Synced and Healthy.
+- [x] **Ingress and TLS:** `https://wizwar.owynrichen.com` answers through Cloudflare (edge certificate, Google
+  Trust Services, `server: cloudflare`); the Ingress host is `wizwar.owynrichen.com`; a `wss://.../ws` connection
+  opens.
+- [x] **Traefik timeouts:** no `HelmChartConfig` needed; Traefik 2.11 runs with its defaults (no read timeout,
+  180 s idle), above the ~100 s threshold, and the game's WebSocket heartbeat keeps connections busy.
+- [x] **Storage:** `longhorn` is the only default StorageClass; `wizwar-data` (5 Gi) and the observability PVCs are
+  Bound on Longhorn, attached, healthy, 2 replicas.
+- [x] **Smoke hook:** the `wizwar-smoke` PostSync Job completed; `node scripts/smoke-deploy.mjs
+  https://wizwar.owynrichen.com` passes.
+- [x] **Health and version:** `/api/health` and `/api/version` report `0.1.0+496.4783122` (client too).
+- [x] **`/metrics`:** 404 without the bearer token (in-cluster and public), 200 with it; our Prometheus' `wizwar-server`
+  target is up.
+- [x] **Analytics token:** `/api/analytics` is 404 without the token and 200 with it.
+- [x] **OTel collector:** receiving the game's logs and traces and the relayed browser metrics
+  (`wizwar_client_*` series in Prometheus).
+- [x] **Grafana:** admin login with the `grafana-admin` Secret works; the dashboards are provisioned.
+- [x] **`AI_WORKERS`:** `1` in the ConfigMap (nodes have 4 cores; raise it if `WizwarAiPoolSaturated` fires).
+- [ ] **Backups:** the `wizwar-backup` CronJob is deployed **suspended**; NAS backups and the restore drill are
+  deferred by Owyn (`wiz-war-s4v.22`).
+
 ### What Owyn does himself (cutover, `wiz-war-s4v.20`)
 
 Things that need his accounts, keys or hardware, never done from the repo:
@@ -545,3 +618,6 @@ Things that need his accounts, keys or hardware, never done from the repo:
   on port 80 with `httpHostHeader`, plus the Cloudflare DNS record for the hostname.
 - **Hostname:** replace `wizwar.example.com` in the prod overlay (`ALLOWED_ORIGINS` and the Ingress host).
 - **Branch protection:** if `main` is protected, allow `github-actions[bot]` to push the promote commit.
+- **Alert delivery:** add a receiver (email, ntfy, Discord/Slack webhook) and a route matching `service="wizwar"`
+  to the existing Alertmanager's config (Helm values of `prometheus-stack`, or an `AlertmanagerConfig`, which that
+  Alertmanager selects from any namespace). Until then alerts only show in its UI.

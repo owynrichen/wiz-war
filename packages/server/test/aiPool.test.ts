@@ -32,8 +32,11 @@ describe('AI worker pool (wiz-war-x0f.5)', () => {
     const states = [1, 2, 3, 4].map((n) => game(n, 4));
     let ticks = 0;
     const iv = setInterval(() => ticks++, 5);
-    const rs = await Promise.all(states.map((s, i) => pool.decide({ matchId: `m${i}`, state: s, playerId: actor(s), style: 'competitive', seed: i, budgetMs: 250 })));
+    const pending = Promise.all(states.map((s, i) => pool.decide({ matchId: `m${i}`, state: s, playerId: actor(s), style: 'competitive', seed: i, budgetMs: 250 })));
+    expect(pool.load).toEqual({ size: 2, busy: 2, queued: 2 });
+    const rs = await pending;
     clearInterval(iv);
+    expect(pool.load).toEqual({ size: 2, busy: 0, queued: 0 });
     expect(rs.every((r) => r.where === 'worker' && r.action)).toBe(true);
     expect(ticks).toBeGreaterThan(0);
   }, 60_000);

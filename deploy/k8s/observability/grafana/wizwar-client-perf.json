@@ -1,0 +1,402 @@
+{
+  "uid": "wizwar-client-perf",
+  "title": "Wiz-War real-gameplay performance",
+  "tags": ["wizwar"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Frame time p50 / p95 by quality tier",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, wizwar_quality_tier) (rate(wizwar_client_frame_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50 {{wizwar_quality_tier}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, wizwar_quality_tier) (rate(wizwar_client_frame_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95 {{wizwar_quality_tier}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Long frames (> 50 ms) share",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - sum by (wizwar_quality_tier) (rate(wizwar_client_frame_duration_seconds_bucket{le=\"0.05\"}[$__rate_interval])) / sum by (wizwar_quality_tier) (rate(wizwar_client_frame_duration_seconds_count[$__rate_interval]))",
+          "legendFormat": "{{wizwar_quality_tier}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "FPS p50 / p5",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, wizwar_quality_tier) (rate(wizwar_client_fps_per_second_bucket[$__rate_interval])))",
+          "legendFormat": "p50 {{wizwar_quality_tier}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.05, sum by (le, wizwar_quality_tier) (rate(wizwar_client_fps_per_second_bucket[$__rate_interval])))",
+          "legendFormat": "p5 {{wizwar_quality_tier}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Page load p50 / p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(wizwar_client_load_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_client_load_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "LCP / INP p75",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(wizwar_client_lcp_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "LCP p75"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(wizwar_client_inp_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "INP p75"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Essential models load p50 / p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(wizwar_client_models_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_client_models_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Click to board updated p95 by action",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, wizwar_action_type) (rate(wizwar_client_action_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{wizwar_action_type}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Connect time p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, wizwar_reconnect) (rate(wizwar_client_connect_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "reconnect={{wizwar_reconnect}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Client problems",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(wizwar_client_webgl_context_lost_total[$__rate_interval]))",
+          "legendFormat": "WebGL context lost"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (wizwar_reason) (rate(wizwar_client_quality_downgrades_total[$__rate_interval]))",
+          "legendFormat": "quality drop {{wizwar_reason}}"
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (wizwar_outcome) (rate(wizwar_client_reconnects_total[$__rate_interval]))",
+          "legendFormat": "reconnect {{wizwar_outcome}}"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(wizwar_client_errors_total[$__rate_interval]))",
+          "legendFormat": "error reports"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Frame time p95 by client version",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, service_version) (rate(wizwar_client_frame_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{service_version}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Matches started / ended per hour",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (wizwar_match_has_ai) (increase(wizwar_matches_started_total[1h]))",
+          "legendFormat": "started has_ai={{wizwar_match_has_ai}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (wizwar_match_outcome) (increase(wizwar_matches_ended_total[1h]))",
+          "legendFormat": "ended {{wizwar_match_outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Server action latency p95 vs client p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_action_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "server apply+send"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_client_action_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "client click\u2192board"
+        }
+      ]
+    }
+  ],
+  "description": "Browser telemetry relayed through the game's OTLP relay and the OTel collector into Prometheus (docs/architecture/observability.md#browser-telemetry)."
+}

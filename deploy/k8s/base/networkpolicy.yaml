@@ -1,5 +1,6 @@
-# Default-deny in the namespace; the game takes traffic only from Traefik and Prometheus, and talks only to DNS
-# and the OTel collector. k3s enforces NetworkPolicy with its built-in controller.
+# Default-deny in the namespace; the game takes traffic only from Traefik and the two Prometheuses (ours and the
+# cluster's kube-prometheus-stack), and talks only to DNS and the OTel collector. k3s enforces NetworkPolicy with
+# its built-in controller.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -31,6 +32,14 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: prometheus
+        # the cluster's kube-prometheus-stack Prometheus (alert rules, observability/alerting/)
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+              operator.prometheus.io/name: prometheus-stack-kube-prom-prometheus
       ports:
         - port: 3000
           protocol: TCP
