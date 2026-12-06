@@ -1,5 +1,5 @@
 // Wizard appearance (spec 002): choose a look in the lobby, start a match with a second player, and check
-// that both players' clients receive both looks in the game state and that the 3D view renders without errors.
+// that both players' clients (and chest styles, wiz-war-8ew.5.2) receive both looks in the game state and that the 3D view renders without errors.
 // Usage: BASE=http://localhost:3000 node e2e/look.mjs
 import { chromium } from 'playwright';
 
@@ -38,14 +38,14 @@ async function choose(page, look) {
 try {
   const ann = await player('Ann');
   const bo = await player('Bo');
-  await choose(ann.page, { Body: 'female', Hat: 'mushroom', Robe: 'cloak', 'Held item': 'lantern' });
-  await choose(bo.page, { Body: 'male', Hat: 'floppy', Robe: 'belted', 'Held item': 'book' });
+  await choose(ann.page, { Body: 'female', Hat: 'mushroom', Robe: 'cloak', 'Held item': 'lantern', 'Treasure chest': 'hoard' });
+  await choose(bo.page, { Body: 'male', Hat: 'floppy', Robe: 'belted', 'Held item': 'book', 'Treasure chest': 'gilded' });
   // the choice survives a reload
   await ann.page.reload();
   await ann.page.getByRole('button', { name: 'My wizard' }).click();
   await ann.page.getByRole('button', { name: 'Appearance' }).click();
   const kept = await ann.page.locator('.look-picker [aria-live]').innerText();
-  if (!kept.includes('female, mushroom hat, cloak robe, lantern')) errors.push(`look not kept after reload: ${kept}`);
+  if (!kept.includes('female, mushroom hat, cloak robe, lantern; hoard treasure chest')) errors.push(`look not kept after reload: ${kept}`);
   await ann.page.getByRole('button', { name: 'Done' }).click();
 
   await ann.page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -72,6 +72,7 @@ try {
     ['Body', 'male'],
     ['Robe', 'belted'],
     ['Held item', 'book'],
+    ['Treasure chest', 'gilded'],
   ])
     await bo.page.getByRole('group', { name: slot, exact: true }).getByRole('button', { name: v, exact: true }).click();
   await ann.page
@@ -92,6 +93,10 @@ try {
     const byName = Object.fromEntries((view?.players ?? []).map((x) => [x.name, x.look]));
     if (byName.Ann?.hat !== 'mushroom' || byName.Ann?.prop !== 'lantern') errors.push(`${who} sees Ann as ${JSON.stringify(byName.Ann)}`);
     if (byName.Bo?.hat !== 'floppy' || byName.Bo?.prop !== 'book') errors.push(`${who} sees Bo as ${JSON.stringify(byName.Bo)}`);
+    // wiz-war-8ew.5.2: the chest styles are fixed into the match
+    if (byName.Ann?.chest !== 'hoard' || byName.Bo?.chest !== 'gilded') errors.push(`${who} sees chests ${byName.Ann?.chest}, ${byName.Bo?.chest}`);
+    // and each player's treasure is drawn in their style on the 2D board
+    for (const c of ['chest-hoard', 'chest-gilded']) if (!(await p.page.locator(`svg.board [data-treasure][data-chest="${c}"]`).count())) errors.push(`${who}: no ${c} treasure on the 2D board`);
     if ((view?.players ?? []).some((x) => !x.look)) errors.push(`${who}: a seat has no look`);
   }
 

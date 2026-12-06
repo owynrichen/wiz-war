@@ -9,6 +9,8 @@ import { Model } from './Model3D';
 import { Lighting } from './Tabletop3D';
 import { describeLook, LOOK_SLOTS, LOOK_VARIANTS, lookParts, randomLook, slotLabel, optionLabel, withSlot } from './wizardLook';
 import { t } from './i18n';
+import { TREASURE_STYLES, treasureParts } from './treasureKit';
+import { Chest } from './Pieces3D';
 import './lookPicker.css';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,6 +57,11 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
               <meshStandardMaterial color="#2a2b30" roughness={0.95} />
             </mesh>
             <Model id="wizard" tint={colorHex(color)} clip="idle" parts={lookParts(draft)} fallback={null} />
+            {draft.chest && (
+              <group position={[0.42, 0, 0.12]} rotation={[0, -0.5, 0]} scale={0.8}>
+                <Model id="treasure" tint={colorHex(color)} glow={colorHex(color)} parts={treasureParts(draft.chest)} fallback={<Chest color={colorHex(color)} />} />
+              </group>
+            )}
             <OrbitControls target={[0, 0.35, 0]} autoRotate={!reducedMotion} autoRotateSpeed={1.5} minDistance={0.8} maxDistance={3} />
           </Canvas>
         </div>
@@ -76,6 +83,16 @@ export default function LookPicker({ look, onChange, color: seatColor, onClose }
           </div>
         </fieldset>
       ))}
+      <fieldset className="look-slot">
+        <legend>{t('look.slot.chest')}</legend>
+        <div className="row" role="group" aria-label={t('look.slot.chest')}>
+          {TREASURE_STYLES.map((c) => (
+            <button key={c} type="button" className={`chip ${draft.chest === c ? 'on' : ''}`} aria-pressed={draft.chest === c} onClick={() => pick({ ...draft, chest: c })}>
+              {t(`chest.${c}`)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       {!seatColor && (
         <div className="row" role="group" aria-label={t('look.previewColour')}>
           <span className="muted small">{t('look.previewColourHint')}</span>

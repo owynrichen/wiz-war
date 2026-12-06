@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -99,7 +99,9 @@ flowchart TB
   `/assets/*` (cached a day), the client bundle and SPA fallback to `index.html`. All responses carry
   `SECURITY_HEADERS`.
 - **WebSocket** (`/ws`): client messages `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`,
-  `rename`, `look`, `lang`. Server messages (`ServerMessage` in `match.ts`): `welcome`, `lobby`, `match`, `state`,
+  `rename`, `look`, `lang`. A `look` (`engine/src/look.ts`, spec 002) is one option per wizard-kit slot plus an
+  optional treasure `chest` style from `data/art/treasure-kit.json` (spec 008); the server rejects anything else,
+  fills a missing chest with the identity's default, and copies the look into the match config at start. Server messages (`ServerMessage` in `match.ts`): `welcome`, `lobby`, `match`, `state`,
   `error`. Every client message may carry `traceparent`/`tracestate`; the server's `ws <type>` span continues the
   client's trace ([observability.md](observability.md#trace-context-in-the-websocket-envelope)).
 - **Security**: tokens expire after 30 idle days and rotate daily with a 10-minute grace; match creation and AI

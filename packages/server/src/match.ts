@@ -6,6 +6,7 @@ import { event, EVT, guestHash } from './events.js';
 import {
   m as msg,
   applyActionMut,
+  defaultChest,
   defaultLook,
   isValidLook,
   listActions,
@@ -496,14 +497,14 @@ export class MatchManager {
 
   /** A guest's look: their choice, or the stable default for their identity. */
   lookOf(g: Guest): WizardLook {
-    return g.look ?? defaultLook(g.id);
+    return g.look ? { ...g.look, chest: g.look.chest ?? defaultChest(g.id) } : defaultLook(g.id);
   }
 
   /** Save a guest's chosen look (spec 002). Anything but exactly one known option per slot is rejected. */
   setLook(guestId: string, look: unknown) {
     const g = this.mustGuest(guestId);
     if (!isValidLook(look)) throw new ValidationError(msg('server.unknown-appearance-option'));
-    g.look = { body: look.body, hat: look.hat, robe: look.robe, prop: look.prop };
+    g.look = { body: look.body, hat: look.hat, robe: look.robe, prop: look.prop, ...(look.chest ? { chest: look.chest } : {}) };
     this.persistGuests();
     this.welcome(g);
     // in a waiting room the seat follows (and everyone there sees it); a running match keeps its looks

@@ -199,6 +199,8 @@
   "look.slot.hat": "Hat",
   "look.slot.robe": "Robe",
   "look.slot.prop": "Held item",
+  "look.slot.chest": "Treasure chest",
+  "look.describeWithChest": "{body}, {hat} hat, {robe} robe, {prop}; {chest} treasure chest",
   "look.describe": "{body}, {hat} hat, {robe} robe, {prop}",
   "colour.red": "red",
   "colour.blue": "blue",

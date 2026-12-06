@@ -27,7 +27,7 @@ export interface StoredGuest {
   /** when the token was issued (rotation, wiz-war-aiv) */
   tokenIssuedAt?: number;
   /** chosen wizard appearance (spec 002) */
-  look?: { body: string; hat: string; robe: string; prop: string };
+  look?: { body: string; hat: string; robe: string; prop: string; chest?: string };
   /** chosen interface language (specs/005) */
   lang?: string;
 }

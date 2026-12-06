@@ -1,11 +1,11 @@
 # Player settings
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 One typed, versioned store for everything a player can change on this device (wiz-war-3e3.14.1,
 [specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md)). Code: `packages/client/src/settings.ts`, the menu in
 `SettingsMenu.tsx` and `SettingsButton.tsx`. Settings are never sent to the server; the guest profile keeps only the
-name, look and language (see [auth.md](auth.md)).
+name, look (wizard parts and treasure chest style) and language (see [auth.md](auth.md)).
 
 ```mermaid
 flowchart LR

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { defaultLook, isValidLook, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type WizardLook } from '../src/look.js';
+import { defaultChest, defaultLook, isValidLook, TREASURE_STYLES, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type WizardLook } from '../src/look.js';
 import { newGame, viewFor } from '../src/index.js';
 import { nextRandom } from '../src/rng.js';
 
-const valid: WizardLook = { body: 'female', hat: 'mushroom', robe: 'cloak', prop: 'lantern' };
+const valid: WizardLook = { body: 'female', hat: 'mushroom', robe: 'cloak', prop: 'lantern', chest: 'banded' };
 
 describe('wizard looks (spec 002)', () => {
   it('reads the slots and options from the wizard kit', () => {
@@ -36,6 +36,16 @@ describe('wizard looks (spec 002)', () => {
     expect(sanitizeLook({ ...valid, hat: 'crown' }, 'g')).toEqual({ ...valid, hat: d.hat });
     expect(sanitizeLook(undefined, 'g')).toEqual(d);
     expect(sanitizeLook({ body: 'female', junk: 1 }, 'g')).toEqual({ ...d, body: 'female' });
+  });
+
+  it('validates the optional treasure chest style against the treasure kit (wiz-war-8ew.5.2)', () => {
+    const { chest: _c, ...noChest } = valid;
+    expect(isValidLook(noChest)).toBe(true);
+    for (const c of TREASURE_STYLES) expect(isValidLook({ ...valid, chest: c })).toBe(true);
+    expect(isValidLook({ ...valid, chest: 'barrel' })).toBe(false);
+    expect(isValidLook({ ...valid, chest: 1 })).toBe(false);
+    expect(sanitizeLook({ ...valid, chest: 'barrel' }, 'g').chest).toBe(defaultChest('g'));
+    expect(defaultLook('seed:1').chest).toBe(defaultChest('seed:1'));
   });
 
   it('randomises to valid looks', () => {

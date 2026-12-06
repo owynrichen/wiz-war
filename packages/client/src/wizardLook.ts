@@ -34,5 +34,6 @@ export const optionLabel = (s: LookSlot, v: string) => t(`look.${s}.${v}`);
 
 /** A short description of a look, e.g. "female, mushroom hat, cloak robe, lantern". */
 export function describeLook(l: WizardLook): string {
-  return t('look.describe', { body: optionLabel('body', l.body), hat: optionLabel('hat', l.hat), robe: optionLabel('robe', l.robe), prop: optionLabel('prop', l.prop) });
+  const parts = { body: optionLabel('body', l.body), hat: optionLabel('hat', l.hat), robe: optionLabel('robe', l.robe), prop: optionLabel('prop', l.prop) };
+  return l.chest ? t('look.describeWithChest', { ...parts, chest: t(`chest.${l.chest}`) }) : t('look.describe', parts);
 }

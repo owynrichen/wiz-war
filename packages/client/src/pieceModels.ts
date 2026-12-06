@@ -142,9 +142,10 @@ export function lookModel(id: string, look: string, has: (id: string) => boolean
 
 /** A treasure's model, its owner's colour and chest style (smaller and maybe a sack when carried). */
 export function treasureModel(view: GameView, ownerId: string, carried = false): { id: string; tint: string; glow: string; parts: string[] } {
-  const tint = colorHex(view.players.find((p) => p.id === ownerId)?.color ?? '');
+  const owner = view.players.find((p) => p.id === ownerId);
+  const tint = colorHex(owner?.color ?? '');
   // glow: the runic coffer's runes shine in the owner's colour too
-  return { id: 'treasure', tint, glow: tint, parts: treasureParts(treasureStyle(ownerId), carried) };
+  return { id: 'treasure', tint, glow: tint, parts: treasureParts(treasureStyle(ownerId, owner?.look), carried) };
 }
 
 export interface TreasureSpot {

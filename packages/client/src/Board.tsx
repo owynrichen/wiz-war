@@ -391,7 +391,13 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
           const cy = (t.pos!.y + spot.dz) * CELL;
           const hl = highlights.has(`tr:${t.id}`);
           return (
-            <g key={t.id} data-treasure={t.id} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))} className={hl ? 'hl' : ''}>
+            <g
+              key={t.id}
+              data-treasure={t.id}
+              data-chest={treasureModel(view, t.ownerId).parts[0]}
+              onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))}
+              className={hl ? 'hl' : ''}
+            >
               <title>{tr('board.treasureOf', { colour: tr(`colour.${colorOf(t.ownerId)}`) })}</title>
               <TreasureHalo id={t.id} cx={cx} cy={cy} r={0.42 * CELL} color={colorHex(colorOf(t.ownerId))} />
               <ModelImage

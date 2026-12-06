@@ -16,7 +16,7 @@ export { viewFor, type GameView, type PlayerView } from './view.js';
 export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './rules.js';
 export { IMPLS, implKey, slug } from './registry.js';
 export { hashSeed } from './rng.js';
-export { defaultLook, isValidLook, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type LookSlot, type WizardLook } from './look.js';
+export { defaultChest, defaultLook, isValidLook, TREASURE_STYLES, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type LookSlot, type WizardLook } from './look.js';
 export { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS, validateCard } from './cardSchema.js';
 export { englishLocale, toLocaleText, type Locale } from './locale.js';
 export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';

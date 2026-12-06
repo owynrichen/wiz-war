@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { defaultLook, type WizardLook } from '@wizwar/engine';
+import { defaultChest, defaultLook, TREASURE_STYLES, type WizardLook } from '@wizwar/engine';
 import { MatchManager, type ServerMessage } from '../src/match.js';
 import { MemoryStore } from '../src/store.js';
 
-const LOOK: WizardLook = { body: 'female', hat: 'mushroom', robe: 'cloak', prop: 'lantern' };
+const LOOK: WizardLook = { body: 'female', hat: 'mushroom', robe: 'cloak', prop: 'lantern', chest: 'runic' };
 
 function mgr(store = new MemoryStore()) {
   const inbox = new Map<string, ServerMessage[]>();
@@ -43,7 +43,7 @@ describe('wizard looks on the server (spec 002, US1)', () => {
 });
 
 describe('wizard looks in matches (spec 002, US2)', () => {
-  const OTHER: WizardLook = { body: 'male', hat: 'floppy', robe: 'belted', prop: 'book' };
+  const OTHER: WizardLook = { body: 'male', hat: 'floppy', robe: 'belted', prop: 'book', chest: 'hoard' };
   function started() {
     const env = mgr();
     const a = env.m.resolveGuest(undefined, 'Ann');
@@ -92,6 +92,43 @@ describe('wizard looks in matches (spec 002, US2)', () => {
   });
 });
 
+describe('treasure chest styles (wiz-war-8ew.5.2)', () => {
+  const BASE = { body: 'female', hat: 'mushroom', robe: 'cloak', prop: 'lantern' };
+
+  it('saves a chosen chest style on the profile and rejects unknown ones', () => {
+    const { m, last, store } = mgr();
+    const g = m.resolveGuest(undefined, 'Ann');
+    m.setLook(g.id, { ...BASE, chest: 'strongbox' });
+    expect(last(g.id, 'welcome').look.chest).toBe('strongbox');
+    expect(() => m.setLook(g.id, { ...BASE, chest: 'barrel' })).toThrow(/appearance/i);
+    expect(mgr(store).m.resolveGuest(g.token, 'Ann').look?.chest).toBe('strongbox');
+  });
+
+  it('fills in the default style for profiles saved before styles existed', () => {
+    const { m, last } = mgr();
+    const g = m.resolveGuest(undefined, 'Ann');
+    m.setLook(g.id, BASE);
+    expect(last(g.id, 'welcome').look.chest).toBe(defaultChest(g.id));
+  });
+
+  it('fixes each style into the match config, with a stable style per AI seat', () => {
+    const run = () => {
+      const { m, last } = mgr();
+      const a = m.resolveGuest(undefined, 'Ann');
+      m.setLook(a.id, { ...BASE, chest: 'gilded' });
+      const match = m.create(a.id, { maxPlayers: 3, aiFill: 'tactical' });
+      m.start(a.id, match.id, 'seed-1');
+      m.setLook(a.id, { ...BASE, chest: 'hoard' });
+      return { cfg: m.matches.get(match.id)!.state!.config, view: last(a.id, 'state').view, matchId: match.id };
+    };
+    const one = run();
+    expect(one.cfg.players[0].look?.chest).toBe('gilded');
+    expect(one.view.players[0].look.chest).toBe('gilded');
+    expect(one.cfg.players[1].look?.chest).toBe(defaultChest(`${one.matchId}:1`));
+    for (const p of one.cfg.players) expect(TREASURE_STYLES).toContain(p.look?.chest);
+  });
+});
+
 describe('changing looks in the waiting room (spec 002, US4)', () => {
   it('updates the seat and tells everyone in the room', () => {
     const env = mgr();
@@ -99,7 +136,7 @@ describe('changing looks in the waiting room (spec 002, US4)', () => {
     const b = env.m.resolveGuest(undefined, 'Bo');
     const match = env.m.create(a.id, { maxPlayers: 2, aiFill: null });
     env.m.join(b.id, match.id);
-    const NEW: WizardLook = { body: 'male', hat: 'pointed', robe: 'long', prop: 'flame' };
+    const NEW: WizardLook = { body: 'male', hat: 'pointed', robe: 'long', prop: 'flame', chest: 'gilded' };
     env.m.setLook(b.id, NEW);
     expect((env.last(a.id, 'match').match.seats as any[])[1].look).toEqual(NEW);
     expect((env.last(b.id, 'match').match.seats as any[])[1].look).toEqual(NEW);
