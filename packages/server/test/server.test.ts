@@ -9,6 +9,9 @@ describe('cache headers', () => {
     expect(cacheControl('index.html', false, false)).toBe('no-cache');
     expect(cacheControl('ui/frame.webp', true, true)).toContain('immutable');
     expect(cacheControl('static/x.webp', false, true)).toBe('no-cache');
+    expect(cacheControl('models/artifacts.glb', false, true)).toBe('no-cache');
+    expect(cacheControl('audio/voice/en/guide/a.say-4d4c7b6765.webm', false, true)).toContain('immutable');
+    expect(cacheControl('audio/voice/en/guide/a.say-4d4c7b6765.lipsync.json', false, true)).toContain('immutable');
   });
 });
 

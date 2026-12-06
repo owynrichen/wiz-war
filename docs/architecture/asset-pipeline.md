@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-06
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -69,8 +69,13 @@ Every served asset URL changes when its file does, so updated art is never serve
 - Art referenced from CSS (the UI kit, the card back) and the card icons (`import.meta.glob` in `cardRender.ts`) are
   bundled by Vite as content-hashed files under `/static/`.
 - The server sends `Cache-Control: public, max-age=31536000, immutable` for `/static/` and for `/assets/` URLs with
-  `?v=`, and `no-cache` with an `ETag` (304 when unchanged) for everything else, including `index.html`. There is no
-  service worker. See [overview.md](overview.md#build-and-release).
+  `?v=`, and for art whose file name carries its content hash (`name-<10 hex>.ext`, the voice lines), and `no-cache`
+  with an `ETag` (304 when unchanged) for everything else, including `index.html` and untagged art URLs such as a bare
+  `/assets/models/artifacts.glb` (the client never requests those: `assetUrl` adds `?v=`). A changed model gets a
+  new rev, so a new URL; `tools/check-models.mjs` fails when a rev doesn't match its file. Cloudflare caches the
+  immutable responses at the edge (`cf-cache-status: HIT` on repeat); `.glb` files are meshopt-compressed and
+  served without `Content-Encoding` (gzip saves about 10%). There is no service worker. See
+  [overview.md](overview.md#build-and-release).
 
 ## Flows
 

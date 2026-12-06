@@ -68,10 +68,12 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 /**
  * Caching (wiz-war-830.7.5.13): content-addressed URLs are cached forever: the build's hashed /static/ files and art
  * tagged `?v=<rev>` from the art manifest. Everything else (index.html, version.json, untagged art) is revalidated
- * on each use against its ETag, so an update shows at once and an unchanged file costs a 304.
+ * on each use against its ETag, so an update shows at once and an unchanged file costs a 304. Art whose file name
+ * carries its own content hash (`name-<10 hex>.ext`, e.g. voice lines) is cached forever too (wiz-war-on7).
  */
 export function cacheControl(rel: string, versioned: boolean, isAsset: boolean): string {
-  return versioned || (!isAsset && rel.startsWith('static/')) ? IMMUTABLE : 'no-cache';
+  const hashedName = isAsset && /-[0-9a-f]{10}(\.[a-z0-9]+)+$/.test(rel);
+  return versioned || hashedName || (!isAsset && rel.startsWith('static/')) ? IMMUTABLE : 'no-cache';
 }
 
 function serveFile(req: IncomingMessage, res: ServerResponse, root: string, rel: string, versioned = false): boolean {
