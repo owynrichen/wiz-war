@@ -13,6 +13,10 @@ describe('cache headers', () => {
     expect(cacheControl('audio/voice/en/guide/a.say-4d4c7b6765.webm', false, true)).toContain('immutable');
     expect(cacheControl('audio/voice/en/guide/a.say-4d4c7b6765.lipsync.json', false, true)).toContain('immutable');
   });
+  it('lets crawlers and Cloudflare cache the link-preview art and icons for a day (wiz-war-op7)', () => {
+    for (const f of ['og-image.jpg', 'favicon.ico', 'robots.txt', 'site.webmanifest', 'icons/icon-512.png', 'icons/favicon.svg']) expect(cacheControl(f, false, false)).toBe('public, max-age=86400');
+    expect(cacheControl('icons/../index.html', false, false)).toBe('no-cache');
+  });
 });
 
 /** Manager with a manual clock. */

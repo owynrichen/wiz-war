@@ -221,6 +221,9 @@ if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
   const t = keep.get('ui:title');
   fresh.push(t?.image ? t : { id: 'title', kind: 'ui', image: 'assets/ui/title.webp', source: 'original', status: 'in-review', approval: null });
 } else add({ id: 'title', kind: 'ui', image: null, source: 'procedural', status: 'placeholder', approval: null });
+// Link-preview image and site icons (wiz-war-op7): served from the client build, made by tools/make-share-art.mjs
+if (existsSync(join(REPO_ROOT, 'packages/client/public/og-image.jpg')))
+  add({ id: 'share-image', kind: 'ui', image: 'packages/client/public/og-image.jpg', source: 'original', status: 'in-review', approval: null });
 
 // audio (wiz-war-nzy.1): one entry per sprite sheet and music track in data/audio/sounds.json; the file is the
 // preferred (Opus) one when present. Placeholders are generated tones (tools/make-audio-placeholder.mjs).

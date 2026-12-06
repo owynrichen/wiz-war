@@ -82,6 +82,17 @@ Every served asset URL changes when its file does, so updated art is never serve
   served without `Content-Encoding` (gzip saves about 10%). There is no service worker. See
   [overview.md](overview.md#build-and-release).
 
+## Link previews and icons
+
+`packages/client/index.html` carries the Open Graph / Twitter card tags, theme colours, icons and the web app
+manifest (wiz-war-op7). They are English only, since crawlers read them before any script runs, and `og:locale`
+names the language. The share image (`og-image.jpg`, 1200x630, under 300 KB) and the icons live in
+`packages/client/public/`, made by `node tools/make-share-art.mjs` (ImageMagick) from the approved painted title
+over the menu background. The manifest tracks the image as `ui:share-image` until Owyn approves it. Vite copies them
+to the build root. The server sends them with `public, max-age=86400` so crawlers and Cloudflare can cache them,
+and `robots.txt` allows everything. Messaging apps cache a preview per URL, so test a new image with a fresh
+query string such as `?v=2`. `packages/client/test/sharePreview.test.ts` checks the tags, sizes and files.
+
 ## Flows
 
 | Asset | Made with | Into the repo | Check |

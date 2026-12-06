@@ -56,6 +56,8 @@ const TYPES: Record<string, string> = {
   '.wav': 'audio/wav',
   '.json': 'application/json',
   '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
 };
 
@@ -64,6 +66,8 @@ function withHeaders(res: ServerResponse) {
 }
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
+const SHARE_FILE = /^(og-image\.jpg|favicon\.ico|robots\.txt|site\.webmanifest|icons\/[a-z0-9-]+\.(png|svg))$/;
+const SHARE_CACHE = 'public, max-age=86400';
 
 /**
  * Caching (wiz-war-830.7.5.13): content-addressed URLs are cached forever: the build's hashed /static/ files and art
@@ -73,7 +77,10 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
  */
 export function cacheControl(rel: string, versioned: boolean, isAsset: boolean): string {
   const hashedName = isAsset && /-[0-9a-f]{10}(\.[a-z0-9]+)+$/.test(rel);
-  return versioned || hashedName || (!isAsset && rel.startsWith('static/')) ? IMMUTABLE : 'no-cache';
+  if (versioned || hashedName || (!isAsset && rel.startsWith('static/'))) return IMMUTABLE;
+  // link-preview art and icons (wiz-war-op7): fixed URLs that crawlers and Cloudflare may cache for a day
+  if (!isAsset && SHARE_FILE.test(rel)) return SHARE_CACHE;
+  return 'no-cache';
 }
 
 function serveFile(req: IncomingMessage, res: ServerResponse, root: string, rel: string, versioned = false): boolean {

@@ -4781,6 +4781,15 @@
       "rev": "f55028e5fe"
     },
     {
+      "id": "share-image",
+      "kind": "ui",
+      "image": "packages/client/public/og-image.jpg",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a3b1171cdc"
+    },
+    {
       "id": "placeholder-sfx",
       "kind": "audio",
       "image": null,
