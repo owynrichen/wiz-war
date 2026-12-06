@@ -152,7 +152,9 @@ first viewport at 768×1024, 820×1180, 1024×768 and 1180×820.
 
 The game's action bar (End Move & Cast, the Draw choices) sits above the fanned hand (z-index 8 over the hand's 7); on
 phone portrait its buttons run in one row in the strip kept free under the hand (`wiz-war-9mk`). The `tutorialPhone`
-suite of `tools/e2e-all.mjs` plays both tutorials at 390×844, tapping hand cards where they show in the fan.
+suite of `tools/e2e-all.mjs` plays both tutorials at 390×844, tapping hand cards where they show in the fan. A hand
+card's zoom (`HoverZoom`) is hidden and cleared while a modal prompt or confirmation is open (`wiz-war-a5q`;
+`counterPrompt` focuses a hand card under the prompt and checks no zoom is drawn).
 
 The rules are illustrated (`wiz-war-3e3.4.3`), data-driven from `rulesData.ts`: `RULES_FIGURES` maps a section to
 example cards (drawn by `CardFace`, lazy, a button that zooms into a `Dialog` with a link to the card's Library

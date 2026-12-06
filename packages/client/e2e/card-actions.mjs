@@ -76,6 +76,11 @@ for (const s of SIZES) {
           await Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1000))]);
         }
       });
+      // a hand card hovered or focused under the prompt (the screenshots showed one at 844x390): its zoom must not be
+      // drawn over the prompt (wiz-war-a5q)
+      await page.locator('.hand .card').last().dispatchEvent('focusin', { bubbles: true });
+      await page.waitForTimeout(200);
+      if (await page.locator('.card-zoom').count()) errors.push(`${s.name}: a hand card's zoom is drawn over the counter prompt`);
       const bad = await covered(prompt.locator('button'));
       if (bad.length) errors.push(`${s.name} counter prompt: covered ${bad.join(', ')}`);
       if (out) await page.screenshot({ path: `${out}/counter-${s.name}.png` });

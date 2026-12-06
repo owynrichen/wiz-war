@@ -209,6 +209,12 @@ export function Game({
     filtered,
     nonTargeted,
   } = ix;
+  // a modal prompt (respond, discard, confirm) owns the screen: no hand card's zoom over it, and none left behind after
+  // (wiz-war-a5q)
+  const modalOpen = (!!myDecision && !squareChoice && !dirChoice) || !!ix.confirming;
+  useEffect(() => {
+    if (modalOpen) setZoom(() => null);
+  }, [modalOpen]);
   const { hasAstral, hasDirect, useAstral, setMode: setAstralMode } = ix.astral;
   // direction choices drawn on the board (wiz-war-3e3.15)
   const cueActive = ix.cueHover ?? ix.cueFocus;
@@ -574,7 +580,7 @@ export function Game({
         <div className="tutorial-slot" />
       </div>
 
-      <HoverZoom view={view} hidden={!!selected || !!peek} />
+      <HoverZoom view={view} hidden={!!selected || !!peek || modalOpen} />
       {selected && !targeting && (
         <CardInspect defId={view.cards[selected]?.defId ?? ''} onCancel={() => setSelected(null)}>
           {hasAstral && hasDirect && (
