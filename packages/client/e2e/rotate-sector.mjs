@@ -90,6 +90,20 @@ for (const view of views)
           new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__spinLong.push([e.startTime, e.duration]))).observe({ type: 'long-animation-frame' });
         });
       }
+      if (view === '2d')
+        // the 2D board marks a spin on its svg (data-spinning="turn|fade sector quarters"): log its start and end
+        await page.evaluate(() => {
+          const log = (window.__wizwarSpins = []);
+          const svg = document.querySelector('svg.board');
+          new MutationObserver(() => {
+            const v = svg.getAttribute('data-spinning');
+            const open = log.length && log.at(-1).end === undefined;
+            if (v && !open) {
+              const [kind, sector, quarters] = v.split(' ');
+              log.push({ sector: +sector, quarters: +quarters, fade: kind === 'fade', start: performance.now(), frames: 0 });
+            } else if (!v && open) log.at(-1).end = performance.now();
+          }).observe(svg, { attributes: true, attributeFilter: ['data-spinning'] });
+        });
       await cast(page);
       if (view === '3d') {
         r.programsBefore = await page.evaluate(() => window.__wizwar3d.gl.info.programs?.length ?? 0);
@@ -102,7 +116,7 @@ for (const view of views)
         const turning = await page.locator(motion === 'reduce' ? 'svg.board .sector-fade' : 'svg.board .sector-spin').count();
         r.turningElements = turning;
         if (!turning) errors.push(`${label}: nothing on the sector animates`);
-        const state = await page.locator('svg.board').getAttribute('data-spinning');
+        const state = (await page.locator('svg.board').getAttribute('data-spinning'))?.split(' ')[0];
         if (state !== (motion === 'reduce' ? 'fade' : 'turn')) errors.push(`${label}: the board says it is ${state}`);
       }
       if (out && motion === 'full') {

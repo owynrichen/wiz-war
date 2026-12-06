@@ -1359,36 +1359,12 @@ span.card {
 
 /* Rotate Sector (wiz-war-txh.10, sectorSpin.ts): the turning sector's tile and pieces swing from the old layout to
    the new about its centre (the style sets the origin, the start angle and the duration), rising a little (a
-   slight scale) as they turn; reduced motion fades them in instead. Two names so a spin right after another restarts */
+   slight scale) as they turn; reduced motion fades them in instead */
 .sector-spin {
   transform-box: view-box;
-  animation-fill-mode: both;
-  animation-timing-function: linear;
+  animation: sector-spin linear both;
 }
-.sector-spin-a {
-  animation-name: sector-spin-a;
-}
-.sector-spin-b {
-  animation-name: sector-spin-b;
-}
-@keyframes sector-spin-a {
-  0% {
-    transform: rotate(var(--spin-from)) scale(1);
-    animation-timing-function: ease-in-out;
-  }
-  18% {
-    transform: rotate(var(--spin-from)) scale(1.03);
-    animation-timing-function: ease-in-out;
-  }
-  82% {
-    transform: rotate(0deg) scale(1.03);
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    transform: rotate(0deg) scale(1);
-  }
-}
-@keyframes sector-spin-b {
+@keyframes sector-spin {
   0% {
     transform: rotate(var(--spin-from)) scale(1);
     animation-timing-function: ease-in-out;

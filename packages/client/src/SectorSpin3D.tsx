@@ -6,13 +6,38 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { SECTOR_SIZE } from '@wizwar/engine';
-import { advanceSpin, currentSpin, spinCentre, spinPose, startSpin, spinFor, type Spin } from './sectorSpin';
+import { advanceSpin, currentSpin, inSector, spinCentre, startSpin, spinFor, type Spin } from './sectorSpin';
 import { onReplayFx } from './Camera3D';
 import { WALL_H } from './Walls3D';
 
+const debug = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug3d');
+interface SpinRecord {
+  seq: number;
+  sector: number;
+  quarters: number;
+  fade: boolean;
+  start: number;
+  frames: number;
+  end?: number;
+}
+
 /** Advances the spin each frame; mount once, before the pieces, in the board's canvas. Replays turn it again. */
 export function SpinDriver() {
-  useFrame((_, dt) => advanceSpin(Math.min(dt, 0.1)));
+  const last = useRef<Spin | null>(null);
+  useFrame((_, dt) => {
+    const s = currentSpin();
+    if (debug) {
+      // ?debug3d: each spin's start, frames and end, for the browser tests (e2e/rotate-sector.mjs)
+      const log = ((window as unknown as { __wizwarSpins?: SpinRecord[] }).__wizwarSpins ??= []);
+      if (s !== last.current) {
+        if (last.current && log.length) log[log.length - 1].end = performance.now();
+        if (s) log.push({ seq: s.seq, sector: s.sector, quarters: s.quarters, fade: s.fade, start: performance.now(), frames: 0 });
+      }
+      if (s) log[log.length - 1].frames++;
+    }
+    last.current = s;
+    advanceSpin(Math.min(dt, 0.1));
+  });
   useEffect(
     () =>
       onReplayFx((view, events) => {
@@ -82,3 +107,23 @@ export function SpinVeil() {
     </mesh>
   );
 }
+
+// the 3D-only parts, kept out of the 2D app's first chunk
+
+/** How high the sector lifts while it turns (board units). */
+export const SPIN_LIFT = 0.16;
+
+const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+/**
+ * The sector's pose at progress t: the yaw still to go (radians, about +Y in board space; at t = 0 it shows the old
+ * layout, at 1 the new) and how high it is lifted. It lifts, turns, then settles.
+ */
+export function spinPose(t: number, quarters: number): { yaw: number; lift: number } {
+  const turn = ease((t - 0.18) / 0.64);
+  const lift = SPIN_LIFT * (t < 0.18 ? ease(t / 0.18) : t > 0.82 ? 1 - ease((t - 0.82) / 0.18) : 1);
+  return { yaw: ((quarters * Math.PI) / 2) * (1 - turn), lift };
+}
+
+/** A position in board units (x, z) that turns with the sector. */
+export const pointInSector = (s: Spin, x: number, z: number) => inSector(s, { x: Math.floor(x), y: Math.floor(z) });

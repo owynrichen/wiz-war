@@ -44,8 +44,8 @@ import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
 import { useSetting } from './settings';
-import { SpinDriver, SpinVeil, Spun } from './SectorSpin3D';
-import { columnInSector, currentSpin, edgeInSector, inSector, noteSpins, pointInSector, spinning, useSpin, type Spin } from './sectorSpin';
+import { pointInSector, SpinDriver, SpinVeil, Spun } from './SectorSpin3D';
+import { columnInSector, currentSpin, edgeInSector, inSector, noteSpins, spinning, useSpin, type Spin } from './sectorSpin';
 import { fadeNearCamera, firstPerson, onReplayFx, useCamera } from './Camera3D';
 
 interface Props {

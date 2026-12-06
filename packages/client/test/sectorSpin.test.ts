@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { newGame, viewFor, type GameEvent } from '@wizwar/engine';
 import { rotateSector } from '../../engine/src/cards/neutral';
-import { advanceSpin, currentSpin, endSpin, noteSpins, spinCentre, spinFor, spinPose, spinning } from '../src/sectorSpin';
+import { advanceSpin, currentSpin, endSpin, noteSpins, spinCentre, spinFor, spinning } from '../src/sectorSpin';
+import { spinPose } from '../src/SectorSpin3D';
 
 const game = () =>
   newGame({

@@ -51,7 +51,7 @@
   "library.entry.effect.gravity": "Gravity",
   "library.summary.effect.gravity": "A dark lens settles over the board and presses down; everything falls, and the board shakes.",
   "library.entry.effect.rotate-sector": "Rotate Sector",
-  "library.summary.effect.rotate-sector": "The sector lifts, grinds round a quarter or a half turn with everything on it and settles, its outline glowing while dust rattles along its edges.",
+  "library.summary.effect.rotate-sector": "The sector lifts and grinds round with all on it, its outline aglow and dust rattling.",
   "library.entry.effect.stone-spikes": "Stone Spikes",
   "library.summary.effect.stone-spikes": "Stone spikes jut up out of the floor around the caster.",
   "library.entry.effect.disease": "Disease",

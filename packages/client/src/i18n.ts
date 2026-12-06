@@ -32,15 +32,14 @@ function pseudoWrap(out: string, template: string): string {
 }
 
 export function pseudo(s: string): string {
-  const ACCENT: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', n: 'ñ', A: 'Å', E: 'É', I: 'Î', O: 'Ø', U: 'Ü', C: 'Ç', N: 'Ñ', y: 'ý', s: 'š' };
-  const parts = s.split(/(\{[^}]+\})/);
-  const body = parts.map((p) => (p.startsWith('{') ? p : p.replace(/[a-zA-Z]/g, (ch) => ACCENT[ch] ?? ch))).join('');
-  const words = s
-    .replace(/\{[^}]+\}/g, '')
-    .split(/\s+/)
-    .filter(Boolean).length;
-  const pad = Array.from({ length: Math.ceil(words * 0.35) }, (_, i) => ['lörém', 'ípsüm', 'dölör', 'šít'][i % 4]).join(' ');
-  return `⟦${body}${pad ? ' ' + pad : ''}⟧`;
+  // card text has no nested placeholders, so pseudoWrap counts its words the same
+  return pseudoWrap(
+    s
+      .split(/(\{[^}]+\})/)
+      .map((p) => (p.startsWith('{') ? p : accent(p)))
+      .join(''),
+    s,
+  );
 }
 
 /** The pseudo-locale, made from English. */

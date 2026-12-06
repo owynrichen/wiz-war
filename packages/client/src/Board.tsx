@@ -119,12 +119,12 @@ const EDGE_PRIORITY = 2;
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
 
 /** A turning sector's pieces (wiz-war-txh.10): CSS turns them from the old layout to the new about its centre, or
- * fades them in under reduced motion; two alternating animation names restart it for a spin straight after another. */
+ * fades them in under reduced motion. */
 function spinStyle(sp: Spin | null, inside: boolean): { className?: string; style?: CSSProperties } {
   if (!sp || !inside) return {};
   const [cx, cy] = spinCentre(sp);
   return {
-    className: sp.fade ? 'sector-fade' : `sector-spin sector-spin-${sp.seq % 2 ? 'a' : 'b'}`,
+    className: sp.fade ? 'sector-fade' : 'sector-spin',
     style: { transformOrigin: `${cx * CELL}px ${cy * CELL}px`, animationDuration: `${spinMs(sp)}ms`, ['--spin-from' as string]: `${-90 * sp.quarters}deg` },
   };
 }
@@ -187,7 +187,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
       style={viewBox ? undefined : { aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
       role="img"
       aria-label={t('board.label')}
-      data-spinning={sp ? (sp.fade ? 'fade' : 'turn') : undefined}
+      data-spinning={sp ? `${sp.fade ? 'fade' : 'turn'} ${sp.sector} ${sp.quarters}` : undefined}
     >
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
