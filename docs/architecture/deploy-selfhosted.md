@@ -214,6 +214,18 @@ Recorded 2026-12-05 (bead `wiz-war-s4v.20` prep):
   on restart.
 - **Verified:** a 2-replica test volume written on one node was read on the other, and a cordon plus pod delete
   moved a Recreate Deployment's pod and its volume to the other node in 16 s.
+- **cert-manager v1.19.6**, plain static `cert-manager.yaml` (not Helm), upgraded from v1.11.0 one minor at a time
+  with `kubectl apply --server-side --force-conflicts -f .../vX.Y.Z/cert-manager.yaml`. 1.19 is the newest minor
+  supporting Kubernetes 1.31; 1.20+ needs a k3s upgrade first. ClusterIssuer `letsencrypt-prod` uses ACME DNS-01 via
+  Cloudflare (`cnameStrategy: Follow`) with the account-owned API token in `cert-manager/cloudflare-api-token`
+  (key `token`, Zone:DNS:Edit + Zone:Zone:Read on owynrichen.com). Account tokens fail `/user/tokens/verify` (code
+  1000) by design; verify with `/accounts/<id>/tokens/verify`. The controller has
+  `--dns01-recursive-nameservers-only --dns01-recursive-nameservers=1.1.1.1:53,8.8.8.8:53` added with
+  `kubectl patch`, so re-add them after every upgrade (the apply resets the args). All `*.pdx.internal` certificates,
+  including `argocd/argocd-tls` (now a Certificate, previously a hand-made secret), renew automatically; they had
+  all expired in mid-2025 because the old Cloudflare token was revoked. After a long outage, Certificates sit in
+  failed-issuance backoff: `cmctl renew` forces a retry. Alert on
+  `certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400` (bead `wiz-war-s4v.21.2`).
 
 ### Ingress: Traefik, fed by the cluster-wide cloudflared LXC
 
