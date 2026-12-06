@@ -52,12 +52,18 @@ function effectMaterials(): THREE.Object3D {
     for (const map of [null, tex]) {
       mats.push(new THREE.MeshBasicMaterial({ map, side, transparent: true, depthWrite: false }));
       mats.push(new THREE.MeshBasicMaterial({ map, side, toneMapped: false }));
+      // additive glows (SpellFx's add()): see-through and not tone mapped
+      mats.push(new THREE.MeshBasicMaterial({ map, side, transparent: true, depthWrite: false, toneMapped: false }));
       mats.push(new THREE.MeshStandardMaterial({ map, side, transparent: true }));
       mats.push(new THREE.MeshStandardMaterial({ map, side }));
     }
   for (const m of mats) g.add(new THREE.Mesh(box, m));
+  // instanced additive motes (SpellFx Motes)
+  for (const side of [THREE.FrontSide, THREE.DoubleSide]) g.add(new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ side, transparent: true, depthWrite: false, toneMapped: false }), 1));
   g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })));
   g.add(new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })));
+  g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })));
+  g.add(new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false })));
   g.add(new THREE.Points(box, new THREE.PointsMaterial({ map: tex, transparent: true, depthWrite: false })));
   return g;
 }

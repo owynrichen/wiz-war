@@ -105,6 +105,30 @@ sequenceDiagram
 - `Spells3D.tsx` draws lasting spells from state (Fog, Flood, Dust Cloud, Wall of Fire) and one-shot `Erupt` bursts.
 - Camera instant replay (`Camera3D.tsx`) re-sends a key moment's events through `onReplayFx`.
 
+### Rotate Sector: the sector turns (wiz-war-txh.10)
+
+The engine logs a `rotate` event with `{ sector, rot }` when Rotate Sector resolves, and the state is already the
+new layout. `sectorSpin.ts` (no three.js) turns that event into one shared spin: the boards draw the new layout
+turned back to the old one and ease it round (lift, quarter or half turn about the sector's centre, settle) over
+`SPIN_SECS`. Three clockwise quarters play as one back.
+
+- **3D** (`SectorSpin3D.tsx`): `SpinDriver` advances the spin on the scene clock, so replay slow motion and the
+  animation speed setting apply, and an instant replay that includes the turn plays it again. The sector's tile,
+  doors, created walls, homes, objects, treasures and wizards each sit in a `Spun` group posed about the centre. The
+  sector's inner printed walls and columns move into their own instanced mesh inside a `Spun` group while it turns.
+  Only transforms change: no lights, no new materials, so nothing recompiles. Wizards snap to their new square,
+  without walking or footsteps, and keep their facing relative to the sector. The camera doesn't move.
+- **2D** (`Board.tsx`): the same pieces get a CSS turn (`.sector-spin` in `play.css`, timed from the same numbers)
+  about the sector's centre.
+- **Reduced motion**: a quick crossfade (`FADE_SECS`). In 3D a dark veil over the sector clears, using the square
+  highlights' material. In 2D the pieces fade in.
+- **Input**: board clicks on either board are ignored while a spin plays, so nothing acts on a square that is still
+  moving.
+- **Effects**: the sector's own effect (rune outline, dust, the `rotate` stone-grind sound) plays on the `rotate`
+  event, in step with the turn. The cast shows only its circle.
+- **Library**: the Library's preview turns a small tile.
+- **Test**: `e2e/rotate-sector.mjs` (`rotateSector` suite) covers this.
+
 ## Camera
 
 `Camera3D.tsx` (`useCamera`) returns the camera bar (in the game's Camera floating panel) and the rig. The maths is

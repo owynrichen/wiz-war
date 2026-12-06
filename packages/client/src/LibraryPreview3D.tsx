@@ -1,8 +1,11 @@
 // 3D turntable for the Library (wiz-war-3e3.10): shows one piece (its model, or the stand-in) with an
 // animation player, or replays a spell effect. Loaded only when a 3D entry is opened.
 import { OrbitControls } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import type * as THREE from 'three';
+import { poseGroup } from './SectorSpin3D';
+import { SPIN_SECS, type Spin } from './sectorSpin';
 import { CLIPS, OPTIONAL, type Clip } from './animation';
 import { Figure, FxView, ObjectStandIn, StunStars, type Fx } from './Board3D';
 import { Board, colorHex } from './Board';
@@ -286,6 +289,33 @@ function Effect2D({ effect, shot }: { effect: string; shot: number }) {
   );
 }
 
+/** Rotate Sector's sample (wiz-war-txh.10): a small board tile with a wall, a door post and a figure, turning a
+ * quarter like a sector does in play (still under reduced motion). */
+function SpinSample() {
+  const ref = useRef<THREE.Group>(null);
+  const spin = useRef<Spin>({ seq: 1, sector: 0, origin: { x: 0, y: 0 }, quarters: 1, fade: reducedMotion, t: 0 });
+  useFrame((_, dt) => {
+    const s = spin.current;
+    s.t = Math.min(1, s.t + Math.min(dt, 0.1) / SPIN_SECS);
+    if (ref.current) poseGroup(ref.current, s.t < 1 ? s : null, [0, 0]);
+  });
+  return (
+    <group ref={ref}>
+      <mesh position={[0, -0.03, 0]} receiveShadow>
+        <boxGeometry args={[1.8, 0.06, 1.8]} />
+        <meshStandardMaterial color="#5b4b3a" roughness={0.95} />
+      </mesh>
+      <mesh position={[0.35, 0.15, -0.45]} castShadow>
+        <boxGeometry args={[0.9, 0.3, 0.08]} />
+        <meshStandardMaterial color="#8d939a" roughness={0.9} />
+      </mesh>
+      <group position={[-0.45, 0, 0.35]} scale={0.7}>
+        <Figure form={null} color="#5b8fd9" isMe={false} />
+      </group>
+    </group>
+  );
+}
+
 /** Lasting effects shown as they look in play. */
 function Lasting({ effect }: { effect: string }) {
   if (effect === 'wall-of-fire') return <FlameSheet length={1.1} horizontal />;
@@ -404,6 +434,7 @@ export default function LibraryPreview3D({ preview, name }: { preview: Preview; 
               </mesh>
               {isPiece && <Piece piece={preview.piece} model={preview.model} clip={clip} started={started} color={color} parts={lookParts(look)} portal={portal} cracks={cracks} chest={chest} />}
               {effect && <Lasting effect={effect} />}
+              {effect === 'rotate-sector' && <SpinSample key={shot} />}
               <group scale={(effect && STAGE_SCALE[effect]) || 1}>
                 {fxs.map((f) => (
                   <FxView key={f.id} fx={f} done={() => setFxs((cur) => cur.filter((x) => x.id !== f.id))} />

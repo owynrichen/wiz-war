@@ -42,6 +42,8 @@ export function sampleEvent(effect: string, seq: number): GameEvent | null {
   if (!spell) return null;
   if (spell === 'boost') return { ...base, type: 'boost' };
   if (spell === 'cast') return { ...base, type: 'cast', data: { defId: defFor('strength'), target: { kind: 'self' } } };
+  // the sector turning (as the 'rotate' event the engine logs when it resolves)
+  if (spell === 'rotate-sector') return { ...base, type: 'rotate', data: { sector: 0, rot: 1 } };
   if (spell === 'mark') return { ...base, type: 'cast', data: { defId: defFor('adrenaline'), target: foe } };
   const defId = defFor(SPELL_EFFECTS.find((e) => e.id === spell)!.cards[0]);
   if (!defId) return null;
@@ -59,8 +61,6 @@ export function sampleEvent(effect: string, seq: number): GameEvent | null {
       ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y + 1 } }
       : ['share-life', 'ka-bong', 'powerthrust', 'brain-burn', 'yoink', 'thought-steal', 'swap', 'heave-ho', 'drop-object', 'stone-dead'].includes(spell)
         ? foe
-        : spell === 'rotate-sector'
-          ? { kind: 'sector', index: 0 }
-          : { kind: 'none' };
+        : { kind: 'none' };
   return { ...base, type: 'cast', data: { defId, target } };
 }

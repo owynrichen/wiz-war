@@ -329,10 +329,12 @@ export function useGameSounds(view: GameView, me: string | null) {
     if (fresh.length) lastSeq.current = fresh[fresh.length - 1].seq;
     for (const e of fresh) for (const c of [...soundsFor(view, e, me), ...effectCues(view, e)]) void sfx(c.id, { at: c.at, delay: c.delay, volume: c.volume });
     const teleported = new Set(fresh.filter((e) => e.type === 'move' && e.data?.teleport).map((e) => e.playerId));
+    // a turned sector carries its wizards round (they don't walk)
+    const turned = fresh.some((e) => e.type === 'rotate');
     for (const p of view.players) {
       const was = where.current.get(p.id);
       where.current.set(p.id, { ...p.pos });
-      if (!was || teleported.has(p.id)) continue;
+      if (!was || teleported.has(p.id) || turned) continue;
       const n = stepsBetween(was, p.pos);
       for (let i = 0; i < n; i++) void sfx('footstep', { at: sq(p.pos, 0), delay: i * STEP, volume: 0.9 });
     }

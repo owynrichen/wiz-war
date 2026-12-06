@@ -32,7 +32,8 @@ The biggest gap is generic handling for item use, throws, traps, stun and heal (
 - Psychic Storm: a vortex.
 - Globe of Pain: a thorned sphere.
 - Gravity: a crushing lens.
-- Rotate Sector: an outline that spins, with a shake.
+- Rotate Sector: the sector itself lifts, turns and settles on both boards (a crossfade under reduced motion), with
+  a glowing outline, dust, a shake and a stone grind (txh.10).
 - Stone Spikes: spikes thrust up.
 - Disease: a spore aura.
 - Slow Death: dark motes.

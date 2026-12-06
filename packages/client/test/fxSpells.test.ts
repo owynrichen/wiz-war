@@ -113,7 +113,10 @@ describe('area, cloud, aura and wall effects (wiz-war-txh.3, .4, .5)', () => {
   it('outlines the sector being rotated and chains linked wizards', () => {
     const v = view();
     const sec = v.board.sectors[1].origin;
-    expect(fxFor(v, ev('cast', 'cantrip-rotate-sector', { kind: 'sector', index: 1 }), next)[1]).toMatchObject({ effect: 'rotate-sector', at: [sec.x + 2.5, 0.05, sec.y + 2.5], size: 2.5 });
+    // the cast only shows its circle; the outline plays when the sector turns (wiz-war-txh.10)
+    expect(spells(fxFor(v, ev('cast', 'cantrip-rotate-sector', { kind: 'sector', index: 1 }), next))).toEqual(['cast']);
+    const turned: GameEvent = { seq: 2, turn: 1, type: 'rotate', playerId: 'p0', text: '', data: { sector: 1, rot: 2 } };
+    expect(fxFor(v, turned, next)[0]).toMatchObject({ effect: 'rotate-sector', at: [sec.x + 2.5, 0.05, sec.y + 2.5], size: 2.5 });
     const link = fxFor(v, ev('counter', 'mentalism-pain-link', { kind: 'wizard', playerId: 'p0' }, { against: 'p1' }), next)[1];
     expect(link).toMatchObject({ effect: 'pain-link' });
     expect((link as { to?: unknown }).to).toBeDefined();

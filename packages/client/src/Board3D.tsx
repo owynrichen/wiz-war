@@ -44,6 +44,8 @@ import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
 import { useSetting } from './settings';
+import { SpinDriver, SpinVeil, Spun } from './SectorSpin3D';
+import { columnInSector, currentSpin, edgeInSector, inSector, noteSpins, pointInSector, spinning, useSpin, type Spin } from './sectorSpin';
 import { fadeNearCamera, firstPerson, onReplayFx, useCamera } from './Camera3D';
 
 interface Props {
@@ -265,13 +267,23 @@ function EdgePiece({ e, view, highlighted, onTarget, passing }: { e: Edge; view:
   );
 }
 
-function Columns({ view }: { view: GameView }) {
+function Columns({ view, spin }: { view: GameView; spin: Spin | null }) {
   const cols = useMemo(() => {
     const out: [number, number][] = [];
     for (let x = 0; x <= view.board.width; x++) for (let y = 0; y <= view.board.height; y++) if (isColumn(view.board, x, y)) out.push([x, y]);
     return out;
   }, [view.board]);
-  return <ColumnPillars points={cols} />;
+  // while a sector turns, its inner columns are instanced on their own, in a group that turns with it
+  const split = useMemo(() => (spin && !spin.fade ? [cols.filter(([x, y]) => !columnInSector(spin, x, y)), cols.filter(([x, y]) => columnInSector(spin, x, y))] : null), [cols, spin]);
+  if (!split) return <ColumnPillars points={cols} />;
+  return (
+    <>
+      <ColumnPillars points={split[0]} />
+      <Spun inside={() => true}>
+        <ColumnPillars points={split[1]} />
+      </Spun>
+    </>
+  );
 }
 
 function Homes({ view }: { view: GameView }) {
@@ -280,10 +292,12 @@ function Homes({ view }: { view: GameView }) {
       {Object.entries(view.board.homes).map(([pid, h]) => {
         const p = view.players.find((x) => x.id === pid);
         return (
-          <mesh key={pid} position={[h.x + 0.5, 0.015, h.y + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.36, 0.46, 48]} />
-            <meshBasicMaterial color={colorHex(p?.color ?? '')} transparent opacity={0.85} />
-          </mesh>
+          <Spun key={pid} inside={(s) => inSector(s, h)}>
+            <mesh position={[h.x + 0.5, 0.015, h.y + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.36, 0.46, 48]} />
+              <meshBasicMaterial color={colorHex(p?.color ?? '')} transparent opacity={0.85} />
+            </mesh>
+          </Spun>
         );
       })}
     </group>
@@ -495,6 +509,7 @@ function useGlide(to: [number, number, number], id?: string, onMoving?: (moving:
   const yaw = useRef(0);
   const turnLock = useRef(noTurn);
   turnLock.current = noTurn;
+  const spun = useRef(-1);
   // each new goal is a step on the path, unless it is a long jump, which snaps
   useEffect(() => {
     const last = path.current.at(-1) ?? cur.current;
@@ -507,6 +522,14 @@ function useGlide(to: [number, number, number], id?: string, onMoving?: (moving:
     const g = ref.current;
     if (!g) return;
     cur.current ??= goal.clone();
+    // carried round by a turning sector (its group draws the turn): snap there, still facing the same way on it
+    const s = currentSpin();
+    if (s && s.seq !== spun.current && pointInSector(s, goal.x, goal.z)) {
+      spun.current = s.seq;
+      path.current = [];
+      cur.current.copy(goal);
+      yaw.current -= (s.quarters * Math.PI) / 2;
+    }
     const c = cur.current;
     const next = path.current[0];
     let moving = false;
@@ -588,35 +611,37 @@ function Wizard({
     ref.current.traverse((o) => (hide ? o.layers.set(31) : o.layers.set(0)));
   });
   return (
-    <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
-      <group ref={face}>
-        <Model
-          {...wizardModel(view, p)}
-          clip={clip}
-          fallback={
-            <StandInAnimator clip={clip} started={started}>
-              <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
-            </StandInAnimator>
-          }
-        />
-        {carriedModel && (
-          // the treasure rides on the wizard's back
-          <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]} scale={0.5}>
-            <Model {...carriedModel} fallback={<Chest color={carriedModel.tint} />} />
-          </group>
+    <Spun inside={(s) => inSector(s, p.pos)}>
+      <group ref={ref} {...handlers} {...pick({ kind: 'wizard', playerId: pid }, onTarget)}>
+        <group ref={face}>
+          <Model
+            {...wizardModel(view, p)}
+            clip={clip}
+            fallback={
+              <StandInAnimator clip={clip} started={started}>
+                <Figure form={form} color={colorHex(p.color)} isMe={pid === me} />
+              </StandInAnimator>
+            }
+          />
+          {carriedModel && (
+            // the treasure rides on the wizard's back
+            <group position={[0, 0.32, -0.24]} rotation={[0.3, 0, 0]} scale={0.5}>
+              <Model {...carriedModel} fallback={<Chest color={carriedModel.tint} />} />
+            </group>
+          )}
+        </group>
+        {carriedModel && <TreasureGlow color={carriedModel.tint} radius={0.3} />}
+        {active && (
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+            <ringGeometry args={[0.3, 0.34, 40]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
+          </mesh>
         )}
+        {highlighted && <Pulse radius={0.4} />}
+        {p.stun > 0 && <StunStars />}
+        {tip}
       </group>
-      {carriedModel && <TreasureGlow color={carriedModel.tint} radius={0.3} />}
-      {active && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <ringGeometry args={[0.3, 0.34, 40]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
-        </mesh>
-      )}
-      {highlighted && <Pulse radius={0.4} />}
-      {p.stun > 0 && <StunStars />}
-      {tip}
-    </group>
+    </Spun>
   );
 }
 
@@ -758,17 +783,18 @@ function Treasures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlig
   return (
     <group>
       {ground.map((t) => (
-        <TreasureGem
-          key={t.id}
-          view={view}
-          id={t.id}
-          pos={t.pos!}
-          owner={t.ownerId}
-          spot={spots.get(t.id)!}
-          highlighted={highlights.has(`tr:${t.id}`)}
-          onTarget={onTarget}
-          phase={initial.current.has(t.id) ? 'still' : 'drop'}
-        />
+        <Spun key={t.id} inside={(s) => inSector(s, t.pos!)}>
+          <TreasureGem
+            view={view}
+            id={t.id}
+            pos={t.pos!}
+            owner={t.ownerId}
+            spot={spots.get(t.id)!}
+            highlighted={highlights.has(`tr:${t.id}`)}
+            onTarget={onTarget}
+            phase={initial.current.has(t.id) ? 'still' : 'drop'}
+          />
+        </Spun>
       ))}
       {leaving.map((t) => (
         <TreasureGem
@@ -904,7 +930,11 @@ function ObjectPieces({ view, highlights, onTarget, me }: Pick<Props, 'view' | '
   return (
     <group>
       {view.objects.map((o) => {
-        return <ObjectPiece key={o.id} view={view} o={o} highlighted={highlights.has(`ob:${o.id}`)} onTarget={onTarget} me={me} phase={initial.current.has(o.id) ? 'still' : 'appear'} />;
+        return (
+          <Spun key={o.id} inside={(s) => inSector(s, o.pos)}>
+            <ObjectPiece view={view} o={o} highlighted={highlights.has(`ob:${o.id}`)} onTarget={onTarget} me={me} phase={initial.current.has(o.id) ? 'still' : 'appear'} />
+          </Spun>
+        );
       })}
       {leaving.map((o) => {
         // a trap token someone stepped on springs (or shows it was blank) rather than just vanishing
@@ -1544,12 +1574,15 @@ function useSettingUp(view: GameView, me: string | null): { done: number; total:
 function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { done: number; total: number } | null }) {
   const { view, highlights, me } = props;
   // ?debug3d: remember the last thing clicked, so a click test can say what a stuck click hit
-  const onTarget = debug3d
-    ? (t: BoardTarget, ground?: Pos) => {
-        (window as unknown as { __wizwar3dLastTarget: unknown }).__wizwar3dLastTarget = { t, ground };
-        props.onTarget(t, ground);
-      }
-    : props.onTarget;
+  // a sector turning (Rotate Sector): its pieces swing to where the state already has them, and clicks wait for it
+  const seen = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
+  noteSpins(view, seen);
+  const spin = useSpin();
+  const onTarget = (t: BoardTarget, ground?: Pos) => {
+    if (spinning()) return;
+    if (debug3d) (window as unknown as { __wizwar3dLastTarget: unknown }).__wizwar3dLastTarget = { t, ground };
+    props.onTarget(t, ground);
+  };
   const cx = view.board.width / 2;
   const cz = view.board.height / 2;
   const passes = useDoorPasses(view);
@@ -1560,7 +1593,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
     .map((e) => `${e.key}#${e.cracks}#${e.maxCracks ?? ''}`)
     .sort()
     .join('|');
-  const printedWalls = useMemo<WallSpot[]>(
+  const allWalls = useMemo<WallSpot[]>(
     () =>
       (wallKeys ? wallKeys.split('|') : []).map((s) => {
         const [key, cracks, max] = s.split('#');
@@ -1568,6 +1601,10 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
       }),
     [wallKeys],
   );
+  // while a sector turns, its inner walls are instanced on their own, in a group that turns with it
+  const turning = spin && !spin.fade ? spin : null;
+  const printedWalls = useMemo(() => (turning ? allWalls.filter((w) => !edgeInSector(turning, w.key)) : allWalls), [allWalls, turning]);
+  const spunWalls = useMemo(() => (turning ? allWalls.filter((w) => edgeInSector(turning, w.key)) : []), [allWalls, turning]);
   const cam = useCamera({
     view,
     me,
@@ -1697,6 +1734,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
         >
           {/* first, so its light class is registered before any other light in the canvas is made */}
           <LightBudget />
+          <SpinDriver />
           {/* one-way: a sag never flips back */}
           <ProgramPin />
           <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} onProgress={setPrep} />
@@ -1718,7 +1756,9 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           )}
           <Suspense fallback={null}>
             {view.board.sectors.map((s, i) => (
-              <Sector key={i} sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
+              <Spun key={i} inside={(sp) => sp.sector === i}>
+                <Sector sectorId={s.sectorId} origin={s.origin} rotation={s.rotation} />
+              </Spun>
             ))}
           </Suspense>
           <Table width={view.board.width} height={view.board.height} />
@@ -1728,10 +1768,17 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           <FocusLight view={view} mode={focus} />
           <Homes view={view} />
           <NearFade>
-            <Columns view={view} />
+            <Columns view={view} spin={spin} />
             <PrintedWalls walls={printedWalls} board={view.board} />
+            {spunWalls.length > 0 && (
+              <Spun inside={() => true}>
+                <PrintedWalls walls={spunWalls} board={view.board} />
+              </Spun>
+            )}
             {edges.map((e) => (
-              <EdgePiece key={e.key} e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
+              <Spun key={e.key} inside={(s) => edgeInSector(s, e.key)}>
+                <EdgePiece e={e} view={view} highlighted={highlights.has(`ed:${e.key}`)} onTarget={onTarget} passing={passes[e.key]} />
+              </Spun>
             ))}
           </NearFade>
           <Portals view={view} />
@@ -1743,6 +1790,7 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
           <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
           <PlayArea view={view} />
           <Effects view={view} />
+          <SpinVeil />
           <Ambience view={view} />
           <Auras view={view} wizardAt={(pid) => wizardAt(view, pid)} />
           {cam.rig}

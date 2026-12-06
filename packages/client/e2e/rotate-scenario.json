@@ -1,0 +1,10 @@
+{
+  "seed": "rot",
+  "scenario": {
+    "first": "s0",
+    "players": {
+      "s0": { "pos": { "x": 1, "y": 1 }, "hand": ["cantrip-rotate-sector", "cantrip-rotate-sector"], "turnsTaken": 2 },
+      "s1": { "pos": { "x": 7, "y": 3 }, "hand": [], "turnsTaken": 2 }
+    }
+  }
+}

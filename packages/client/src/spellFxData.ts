@@ -339,6 +339,9 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
       return [{ effect: item, color, at: item === 'wizardblade' && target ? { target } : me }];
     }
   }
+  // the sector's own effect (rune outline, dust and the stone grind) plays when it turns, in step with the board
+  // turning it (sectorSpin.ts), which can be after a counter window rather than at the cast
+  if (ev.type === 'rotate') return typeof ev.data?.sector === 'number' ? [{ effect: 'rotate-sector', color: COLOR['rotate-sector']!, at: { sector: ev.data.sector } }] : [];
   if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId || !ev.playerId) return null;
   const defId = ev.data.defId as string;
   const def = CARD_DEFS[defId];
@@ -409,7 +412,7 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
       out.push(cue(own, caster));
       break;
     case 'rotate-sector':
-      out.push(cue(own, target?.kind === 'sector' ? { sector: (target as { index: number }).index } : there));
+      // its effect plays on the 'rotate' event, when the sector turns
       break;
     default:
       out.push(cue(own, there));

@@ -1,6 +1,6 @@
 import { cueEnd, type CueLayer } from './dirCues';
 import { artFor, artUrl, CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
 export const CELL = 64;
 
@@ -12,6 +12,7 @@ import { casterColor, doorAway, doorSwing, lookAt, lookModel, objectModelId, tre
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
 import { Fx2D } from './Fx2D';
+import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
 import type { ReactNode } from 'react';
 import { objectName, t, t as tr } from './i18n';
 import './play.css';
@@ -117,8 +118,35 @@ const EDGE_PRIORITY = 2;
 
 const EDGE_EXTENT = 1.2; // edge pieces are a little longer than a square, to cover the column ends
 
-export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewBox, cues }: Props) {
+/** A turning sector's pieces (wiz-war-txh.10): CSS turns them from the old layout to the new about its centre, or
+ * fades them in under reduced motion; two alternating animation names restart it for a spin straight after another. */
+function spinStyle(sp: Spin | null, inside: boolean): { className?: string; style?: CSSProperties } {
+  if (!sp || !inside) return {};
+  const [cx, cy] = spinCentre(sp);
+  return {
+    className: sp.fade ? 'sector-fade' : `sector-spin sector-spin-${sp.seq % 2 ? 'a' : 'b'}`,
+    style: { transformOrigin: `${cx * CELL}px ${cy * CELL}px`, animationDuration: `${spinMs(sp)}ms`, ['--spin-from' as string]: `${-90 * sp.quarters}deg` },
+  };
+}
+
+export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, me, crop, viewBox, cues }: Props) {
   const { board } = view;
+  // a sector turning (Rotate Sector): its pieces animate to where the state already has them, and clicks wait
+  const seen = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
+  noteSpins(view, seen);
+  const sp = useSpin();
+  useEffect(() => {
+    if (!sp) return;
+    const id = setTimeout(() => endSpin(sp.seq), spinMs(sp));
+    return () => clearTimeout(id);
+  }, [sp]);
+  const onTarget: Props['onTarget'] = (...a) => {
+    if (!spinning()) onTargetProp(...a);
+  };
+  const turn = (inside: boolean, extra = '') => {
+    const st = spinStyle(sp, inside);
+    return { className: [extra, st.className].filter(Boolean).join(' ') || undefined, style: st.style };
+  };
   const passes = useDoorPasses(view);
   const W = board.width * CELL;
   const H = board.height * CELL;
@@ -159,6 +187,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
       style={viewBox ? undefined : { aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
       role="img"
       aria-label={t('board.label')}
+      data-spinning={sp ? (sp.fade ? 'fade' : 'turn') : undefined}
     >
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
@@ -167,12 +196,28 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         const x = sec.origin.x * CELL;
         const y = sec.origin.y * CELL;
         const size = 5 * CELL;
-        return <image key={i} href={href} x={x} y={y} width={size} height={size} preserveAspectRatio="none" transform={`rotate(${sec.rotation * 90} ${x + size / 2} ${y + size / 2})`} />;
+        return (
+          <g key={i} {...turn(!!sp && sp.sector === i)}>
+            <image href={href} x={x} y={y} width={size} height={size} preserveAspectRatio="none" transform={`rotate(${sec.rotation * 90} ${x + size / 2} ${y + size / 2})`} />
+          </g>
+        );
       })}
 
       {/* home bases */}
       {Object.entries(board.homes).map(([pid, h]) => (
-        <rect key={pid} x={h.x * CELL + 3} y={h.y * CELL + 3} width={CELL - 6} height={CELL - 6} rx={8} fill="none" stroke={colorHex(colorOf(pid))} strokeWidth={3} opacity={0.9} />
+        <rect
+          key={pid}
+          {...turn(!!sp && inSector(sp, h))}
+          x={h.x * CELL + 3}
+          y={h.y * CELL + 3}
+          width={CELL - 6}
+          height={CELL - 6}
+          rx={8}
+          fill="none"
+          stroke={colorHex(colorOf(pid))}
+          strokeWidth={3}
+          opacity={0.9}
+        />
       ))}
 
       {/* walls, doors and other edges, drawn with their models where there are some */}
@@ -267,20 +312,25 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
               </text>
             ),
           );
-        return parts.length ? <g key={e.key}>{parts}</g> : null;
+        return parts.length ? (
+          <g key={e.key} {...turn(!!sp && edgeInSector(sp, e.key))}>
+            {parts}
+          </g>
+        ) : null;
       })}
 
       {/* columns at wall ends and corners, in their spot's look and turned a quarter turn like on the 3D board */}
       {columns.map(([x, y]) => (
-        <ModelImage
-          key={`col-${x},${y}`}
-          id={lookModel('column', lookAt(x, y), (m) => !!modelUrl(m))}
-          spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2), priority: EDGE_PRIORITY }}
-          cx={x * CELL}
-          cy={y * CELL}
-          w={0.4 * CELL}
-          fallback={null}
-        />
+        <g key={`col-${x},${y}`} {...turn(!!sp && columnInSector(sp, x, y))}>
+          <ModelImage
+            id={lookModel('column', lookAt(x, y), (m) => !!modelUrl(m))}
+            spec={{ extent: 0.4, turn: ((x * 7 + y * 3) % 4) * (Math.PI / 2), priority: EDGE_PRIORITY }}
+            cx={x * CELL}
+            cy={y * CELL}
+            w={0.4 * CELL}
+            fallback={null}
+          />
+        </g>
       ))}
 
       {/* portals (3-player layout): matching colours are connected */}
@@ -342,7 +392,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
         const hl = highlights.has(`ob:${o.id}`);
         const label = objectName(o.kind, o.kind === 'item' && o.cardId ? view.cards[o.cardId]?.defId : undefined);
         return (
-          <g key={o.id} className={`obj ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'object', objectId: o.id }))}>
+          <g key={o.id} {...turn(!!sp && inSector(sp, o.pos), `obj ${hl ? 'hl' : ''}`)} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'object', objectId: o.id }))}>
             <title>{label}</title>
             <ModelImage
               id={o.kind === 'trap' ? 'trap' : objectModelId(view, o, me)}
@@ -396,7 +446,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
               data-treasure={t.id}
               data-chest={treasureModel(view, t.ownerId).parts[0]}
               onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'treasure', treasureId: t.id }))}
-              className={hl ? 'hl' : ''}
+              {...turn(!!sp && inSector(sp, t.pos!), hl ? 'hl' : '')}
             >
               <title>{tr('board.treasureOf', { colour: tr(`colour.${colorOf(t.ownerId)}`) })}</title>
               <TreasureHalo id={t.id} cx={cx} cy={cy} r={0.42 * CELL} color={colorHex(colorOf(t.ownerId))} />
@@ -426,7 +476,7 @@ export function Board({ view, highlights, moveSquares, onTarget, me, crop, viewB
           const wm = wizardModel(view, p);
           const active = view.players[view.turn.active]?.id === pid;
           return (
-            <g key={pid} data-player={pid} className={`wiz ${hl ? 'hl' : ''}`} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
+            <g key={pid} data-player={pid} {...turn(!!sp && inSector(sp, p.pos), `wiz ${hl ? 'hl' : ''}`)} onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'wizard', playerId: pid }))}>
               <title>{t('board.wizardLife', { name: p.name, life: p.life })}</title>
               {active && <circle cx={cx} cy={cy} r={22} className="active-ring" />}
               <ModelImage

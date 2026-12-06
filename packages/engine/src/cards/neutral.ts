@@ -721,7 +721,7 @@ register('rotate-sector', {
   resolve: (s, f) => {
     if (f.target.kind !== 'sector') return;
     rotateSector(s, f.target.index, f.params.rot);
-    log(s, 'rotate', m('neutral.rotated'), f.casterId);
+    log(s, 'rotate', m('neutral.rotated'), f.casterId, { sector: f.target.index, rot: f.params.rot });
   },
 });
 
