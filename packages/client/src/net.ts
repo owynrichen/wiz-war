@@ -65,6 +65,8 @@ export interface NetState {
   error: string | null;
   /** clock for the decision being awaited; deadline in local time */
   timer: { playerId: string; kind: 'turn' | 'response'; deadline: number } | null;
+  /** the server holds the clocks until every player's table has loaded (wiz-war-779) */
+  loading?: boolean;
   /** increments whenever a new state arrives */
   version: number;
 }
@@ -166,6 +168,7 @@ export function useNet() {
               actions: msg.actions,
               seat: msg.seat,
               timer: msg.timer ? { playerId: msg.timer.playerId, kind: msg.timer.kind, deadline: Date.now() + msg.timer.remainingMs } : null,
+              loading: !!msg.loading,
               version: s.version + 1,
             };
           case 'error':
@@ -213,6 +216,8 @@ export function useNet() {
     },
     configure: (matchId: string, patch: unknown) => send({ t: 'configure', matchId, patch }),
     start: (matchId: string) => send({ t: 'start', matchId }),
+    /** this client's table is ready: the server may start the clocks */
+    ready: (matchId: string) => send({ t: 'ready', matchId }),
     act: (action: Action) => {
       setSt((s) => ({ ...s, error: null }));
       if (st.match) send({ t: 'action', matchId: st.match.id, action });

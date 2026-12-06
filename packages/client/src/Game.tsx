@@ -1,6 +1,6 @@
 import { CardFace, drawnCards } from './CardFace';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex } from './Board';
 import { useGameInteraction } from './useGameInteraction';
@@ -173,6 +173,14 @@ export function Game({
   useLastingLoops(view);
   useAmbienceBeds(view, me, use3D);
   useMatchMusic(view, me, st.match?.id ?? '');
+  // tell the server once this table is up (and again after a reconnect) so the clocks only start then
+  const [tableUp, setTableUp] = useState(!use3D);
+  const onTableUp = useCallback(() => setTableUp(true), []);
+  const matchId = st.match?.id;
+  useEffect(() => {
+    if ((tableUp || !use3D) && st.connected && matchId) api.ready?.(matchId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableUp, use3D, st.connected, matchId]);
   useTimerWarning(useSecondsLeft(st.timer?.playerId === me ? st.timer.deadline : null));
   // the large readable copy of a hovered or focused hand card (or of the selected one)
   // a new game screen starts with no zoomed card
@@ -260,7 +268,7 @@ export function Game({
         <section className="board-wrap">
           {use3D ? (
             <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
-              <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} cues={cueLayer} />
+              <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} cues={cueLayer} onReady={onTableUp} />
             </Suspense>
           ) : (
             <Board2DView view={view} me={me} myTurn={myTurn} highlights={highlights} controlsSlot={camSlot}>
@@ -348,6 +356,7 @@ export function Game({
                   >
                     ?
                   </a>{' '}
+                  {st.loading && <span className="muted">{t('game.waitingForLoad')}</span>}
                   {st.timer?.kind === 'turn' && <Countdown deadline={st.timer.deadline} label={st.timer.playerId === me ? t('game.yourTurnEnds') : t('game.turnTimeLeft')} />}
                 </span>
                 <span className="row">

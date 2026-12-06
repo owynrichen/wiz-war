@@ -136,6 +136,7 @@
   "game.stunnedHint": " · Stunned: move or attack, not both",
   "game.moveHint": "Click a highlighted square or use arrow keys to move. Select a card to cast it.",
   "game.waitingFor": "Waiting for {name}…",
+  "game.waitingForLoad": "Waiting for players to finish loading…",
   "game.timeToRespond": "Time to respond",
   "game.durationHelp": "One duration token is removed at the start of your turn; spells with none left end.",
   "game.endsNextTurn": "⌛ Ends at the start of your next turn: {list}",

@@ -41,6 +41,7 @@ function humanTurn(settings: Record<string, unknown> = {}) {
   const g = h.m.resolveGuest(undefined, 'Hu');
   const match = h.m.create(g.id, { maxPlayers: 2, aiFill: 'casual', turnSeconds: 60, responseSeconds: 10, ...settings });
   h.m.start(g.id, match.id, 'timer-seed');
+  h.m.tableReady(g.id, match.id);
   waitForHuman(h, match);
   return { ...h, g, match };
 }
@@ -140,5 +141,62 @@ describe('turn timer', () => {
     expect(h.m.create(g.id, { turnSeconds: 5 }).settings.turnSeconds).toBe(30);
     expect(h.m.create(g.id, { turnSeconds: 99999 }).settings.turnSeconds).toBe(900);
     expect(h.m.create(g.id, { turnSeconds: -1 }).settings.turnSeconds).toBe(0);
+  });
+
+  describe('waits for loading tables (wiz-war-779)', () => {
+    /** Two humans; s0 moves first. Nobody has reported a ready table yet. */
+    function twoHumans() {
+      const h = harness();
+      const a = h.m.resolveGuest(undefined, 'A');
+      const b = h.m.resolveGuest(undefined, 'B');
+      const match = h.m.create(a.id, { maxPlayers: 2, aiFill: null, turnSeconds: 60, responseSeconds: 10 });
+      h.m.join(b.id, match.id);
+      h.m.start(a.id, match.id, 'timer-seed');
+      return { ...h, a, b, match };
+    }
+
+    it('does not start the clock until every seated human is ready', () => {
+      const h = twoHumans();
+      const turn = h.match.state!.turn.number;
+      expect(h.last(h.a.id, 'state')).toMatchObject({ timer: null, loading: true });
+      h.advance(30_000);
+      expect(h.match.state!.turn.number).toBe(turn);
+      h.m.tableReady(h.a.id, h.match.id);
+      expect(h.match.timer).toBeNull();
+      h.m.tableReady(h.b.id, h.match.id);
+      const st = h.last(h.a.id, 'state');
+      expect(st.loading).toBeUndefined();
+      expect(st.timer).toMatchObject({ kind: 'turn', remainingMs: 60_000 });
+    });
+
+    it('starts the clock after the load timeout if a table never reports ready', () => {
+      const h = twoHumans();
+      h.m.tableReady(h.a.id, h.match.id);
+      h.advance(59_000);
+      expect(h.match.timer).toBeNull();
+      h.advance(1_000);
+      expect(h.last(h.a.id, 'state').timer).toMatchObject({ kind: 'turn', remainingMs: 60_000 });
+    });
+
+    it('counts computer players as ready straight away', () => {
+      const h = harness();
+      const g = h.m.resolveGuest(undefined, 'Hu');
+      const match = h.m.create(g.id, { maxPlayers: 2, aiFill: 'casual', turnSeconds: 60 });
+      h.m.start(g.id, match.id, 'timer-seed');
+      h.m.tableReady(g.id, match.id);
+      expect(h.m.waitingForLoad(match)).toBe(false);
+    });
+
+    it('holds the turn clock while a reconnecting player reloads, keeping the time left', () => {
+      const h = twoHumans();
+      h.m.tableReady(h.a.id, h.match.id);
+      h.m.tableReady(h.b.id, h.match.id);
+      h.advance(20_000);
+      h.m.greet(h.m.resolveGuest(h.b.token, undefined));
+      expect(h.match.timer).toBeNull();
+      h.advance(30_000);
+      h.m.tableReady(h.b.id, h.match.id);
+      expect(h.last(h.a.id, 'state').timer).toMatchObject({ kind: 'turn', remainingMs: 40_000 });
+    });
   });
 });

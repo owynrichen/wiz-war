@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, a11y, view, camera, clicks, library, tutorial, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, turnClock, a11y, view, camera, clicks, library, tutorial, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -57,6 +57,8 @@ const SUITES = {
   dirCues: { script: 'dir-cues', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dir-scenario.json', import.meta.url), 'utf8') } },
   // Rotate Sector turns the sector on the board in 2D and 3D, and crossfades under reduced motion (wiz-war-txh.10)
   rotateSector: { script: 'rotate-sector', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/rotate-scenario.json', import.meta.url), 'utf8') } },
+  // the turn clock waits while the table is prepared: models throttled, the clock full when the veil drops (wiz-war-779)
+  turnClock: { script: 'turn-clock', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // a counter-spell prompt at every size: the opponent attacks first and you hold counters
   counterPrompt: { script: 'card-actions', env: { MODE: 'counter' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/counter-scenario.json', import.meta.url), 'utf8') } },
   // the whole game in the test languages (pseudo, pseudo-rtl): no English left, nothing clipped, RTL mirrored

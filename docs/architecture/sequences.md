@@ -1,6 +1,6 @@
 # Use cases and sequences
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 ## Use cases
 
@@ -130,6 +130,9 @@ sequenceDiagram
     AI->>E: listActions, simulate, evaluate
     AI-->>M: action
     M->>M: apply (falls back to a legal action if it throws)
+  else a connected human's table is still loading (no ready message yet, under 60 s since start or reconnect)
+    M->>M: hold the clock (turn clock keeps its time left), state.loading = true
+    Note over M: client sends ready when its veil lifts, or load:<id> fires: kick again
   else actor is human
     M->>M: schedule timer:<id> (response clock, or one turn clock per turn)
     Note over M: on expiry: timeouts[pid]++, respond null / AI choice / endMoveCast / draw
@@ -153,8 +156,9 @@ sequenceDiagram
   Note over C,M: socket closed
   M->>M: disconnect: seat.connected = false, dc timer (reconnectSeconds)
   C->>M: auth with saved token (backoff reconnect)
-  M->>M: greet → reconnect: connected = true, aiTakeover = false, clear dc timer
-  M-->>C: match + state
+  M->>M: greet → reconnect: connected = true, aiTakeover = false, clear dc timer, hold clocks
+  M-->>C: match + state (loading)
+  C->>M: ready {matchId} (table up): clocks resume
   Note over M: if the dc timer fires first: AI takes over, or concede (forfeit)
 ```
 

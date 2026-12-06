@@ -109,7 +109,7 @@ flowchart TB
   `/assets/*` (cached a day), the client bundle and SPA fallback to `index.html`. All responses carry
   `SECURITY_HEADERS`.
 - **WebSocket** (`/ws`): client messages `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`,
-  `rename`, `look`, `lang`. A `look` (`engine/src/look.ts`, spec 002) is one option per wizard-kit slot plus an
+  `rename`, `look`, `lang`, `ready` (table loaded). A `look` (`engine/src/look.ts`, spec 002) is one option per wizard-kit slot plus an
   optional treasure `chest` style from `data/art/treasure-kit.json` (spec 008); the server rejects anything else,
   fills a missing chest with the identity's default, and copies the look into the match config at start. Server messages (`ServerMessage` in `match.ts`): `welcome`, `lobby`, `match`, `state`,
   `error`. Every client message may carry `traceparent`/`tracestate`; the server's `ws <type>` span continues the
@@ -132,7 +132,10 @@ flowchart TB
   crashes or runs past 10 s is replaced and that decision made inline; if workers can't start at all every decision
   is inline. Human time-out decisions (`timeout`) stay inline. See [ai.md](ai.md#performance).
 - **Timers**: per match, `ai:<id>` (AI delay), `timer:<id>` (turn or response clock), `dc:<id>:<seat>` (reconnect
-  window). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
+  window), `load:<id>` (load timeout). Human clocks are held (`loading: true` on `state`, the turn clock keeping its
+  time left) until every connected human's client sends `{t:'ready', matchId}` once its setup veil is gone, or
+  `LOAD_TIMEOUT_MS` (60 s) passes; start and each reconnect begin a new wait, and AI seats never hold it
+  (wiz-war-779). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
 
 ## Client (`@wizwar/client`)
 

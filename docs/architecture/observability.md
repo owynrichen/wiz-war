@@ -134,7 +134,7 @@ them through the lazily loaded `exporter-trace-otlp-http`. Use `withSpan(name, a
 
 | Span | Kind | Where | Main attributes |
 |---|---|---|---|
-| `ws <type>` (one per message type: `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`, `rename`, `look`, `lang`, else `unknown`) | SERVER | `server.ts` | `network.protocol.name=websocket`, `wizwar.message.type`, `client.address`, `wizwar.guest.id`, `wizwar.match.id`, `error.type` |
+| `ws <type>` (one per message type: `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`, `rename`, `look`, `lang`, `ready`, else `unknown`) | SERVER | `server.ts` | `network.protocol.name=websocket`, `wizwar.message.type`, `client.address`, `wizwar.guest.id`, `wizwar.match.id`, `error.type` |
 | `<METHOD> <http.route>` | SERVER | `server.ts` | `http.request.method`, `http.route`, `url.path`, `http.response.status_code` |
 | `wizwar.match.action` | INTERNAL | `MatchManager.apply` (apply, persist, broadcast views) | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` (`human`, `ai`, `timeout`, `system`), `wizwar.player.id` |
 | `wizwar.engine.apply` | INTERNAL | around `applyActionMut` | `wizwar.action.type`, `wizwar.state.seq` |

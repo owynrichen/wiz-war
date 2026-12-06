@@ -83,6 +83,12 @@ export interface Match {
   hostIp?: string;
   /** when play began (match length in wizwar.match.ended); not persisted */
   startedAt?: number;
+  /** guests whose client reports its table is ready (wiz-war-779); not persisted */
+  ready?: Set<string>;
+  /** the clocks wait for loading clients until this time; not persisted */
+  loadUntil?: number;
+  /** true while the clock is held for a loading client */
+  loading?: boolean;
 }
 
 export interface TimerInfo {
@@ -91,7 +97,12 @@ export interface TimerInfo {
   deadline: number;
   /** turn number the clock belongs to (turn clocks don't reset within a turn) */
   turn: number;
+  /** time left while the clock is held for a loading client */
+  heldMs?: number;
 }
+
+/** Longest the clocks wait for a seated player's table to finish loading. */
+export const LOAD_TIMEOUT_MS = 60_000;
 
 /** Consecutive timeouts before a player is treated as away (disconnect policy applies). */
 export const MAX_TIMEOUTS = 3;
@@ -111,7 +122,7 @@ export type ServerMessage =
   | { t: 'welcome'; guestId: string; token: string; name: string; look: WizardLook; lookChosen: boolean; lang?: string | null; serverVersion?: string; clientVersion?: string | null }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
-  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null }
+  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean }
   | { t: 'error'; message: string; msg?: Msg };
 
 export interface Guest {
@@ -170,6 +181,8 @@ export interface ManagerOptions {
   analytics?: { recordMatch(rec: StoredMatch): unknown };
   /** clock (injectable for tests) */
   now?: () => number;
+  /** longest the clocks wait for loading clients, ms (default LOAD_TIMEOUT_MS) */
+  loadTimeoutMs?: number;
   /** server version reported to clients */
   version?: string;
   /** version of the client bundle the server currently serves */
@@ -608,6 +621,12 @@ export class MatchManager {
       seat.connected = true;
       seat.aiTakeover = false;
       this.clearTimer(`dc:${m.id}:${idx}`);
+      if (m.status === 'playing') {
+        // the clock waits again until this client's table is back up
+        m.ready?.delete(g.id);
+        this.holdForLoad(m);
+        this.kick(m);
+      }
     }
     this.broadcast(m);
   }
@@ -822,6 +841,7 @@ export class MatchManager {
     m.seed = seed;
     m.actions = [];
     m.startedAt = this.now();
+    this.holdForLoad(m);
     const ai = m.seats.filter((x) => x.kind === 'ai').length;
     event(EVT.matchStarted, { [ATTR.matchId]: m.id, 'wizwar.match.players': m.seats.length, 'wizwar.match.ai_seats': ai, 'wizwar.match.human_seats': m.seats.length - ai });
     metrics().matchesStarted.add(1, { 'wizwar.match.has_ai': ai > 0 });
@@ -926,6 +946,41 @@ export class MatchManager {
     return (this.opts.now ?? Date.now)();
   }
 
+  /** Hold the clocks until every connected human's table is ready, or the load timeout passes (wiz-war-779). */
+  private holdForLoad(m: Match) {
+    m.ready ??= new Set();
+    m.loadUntil = this.now() + (this.opts.loadTimeoutMs ?? LOAD_TIMEOUT_MS);
+    this.schedule(
+      `load:${m.id}`,
+      () => {
+        // stop waiting: whoever is still loading plays on the clock
+        m.loadUntil = 0;
+        if (m.status !== 'playing' || !m.loading) return;
+        this.kick(m);
+        this.broadcast(m);
+      },
+      this.opts.loadTimeoutMs ?? LOAD_TIMEOUT_MS,
+    );
+  }
+
+  /** Whether a seated, connected human's client is still loading the table (computer players are always ready). */
+  waitingForLoad(m: Match): boolean {
+    if (!m.loadUntil || this.now() >= m.loadUntil) return false;
+    return m.seats.some((s) => s.kind === 'human' && s.connected && !s.aiTakeover && !m.ready?.has(s.guestId));
+  }
+
+  /** A client reports its table is ready (the setup veil is gone). */
+  tableReady(guestId: string, matchId: string) {
+    const m = this.matches.get(matchId);
+    if (!m || m.status !== 'playing' || !m.seats.some((s) => s.kind === 'human' && s.guestId === guestId)) return;
+    (m.ready ??= new Set()).add(guestId);
+    if (m.loading && !this.waitingForLoad(m)) {
+      this.clearTimer(`load:${m.id}`);
+      this.kick(m);
+      this.broadcast(m);
+    }
+  }
+
   /** Schedule AI moves and human timeouts for whoever the game is waiting on. */
   kick(m: Match) {
     const pid = this.actor(m);
@@ -939,6 +994,13 @@ export class MatchManager {
       return;
     }
     const s = m.state;
+    m.loading = this.waitingForLoad(m);
+    if (m.loading) {
+      // hold the turn clock with the time it has left; responses get a fresh clock anyway
+      const c = m.turnClock;
+      if (c && c.heldMs === undefined) c.heldMs = Math.max(0, c.deadline - this.now());
+      return;
+    }
     let timer: TimerInfo | null = null;
     if (s.pending.length) {
       // every new decision (counter spell, discard, choice) gets a fresh response clock
@@ -946,6 +1008,10 @@ export class MatchManager {
     } else if (m.settings.turnSeconds > 0) {
       // one clock for the whole turn: it keeps running across actions and other players' prompts
       const c = m.turnClock;
+      if (c?.heldMs !== undefined) {
+        c.deadline = this.now() + c.heldMs;
+        delete c.heldMs;
+      }
       timer = c && c.playerId === pid && c.turn === s.turn.number ? c : { playerId: pid, kind: 'turn', deadline: this.now() + m.settings.turnSeconds * 1000, turn: s.turn.number };
       m.turnClock = timer;
     }
@@ -1058,7 +1124,7 @@ export class MatchManager {
       if (m.state) {
         const actions = t.seat ? listActions(m.state, t.seat) : [];
         const timer = m.timer ? { playerId: m.timer.playerId, kind: m.timer.kind, remainingMs: Math.max(0, m.timer.deadline - this.now()) } : null;
-        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat, timer });
+        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat, timer, ...(m.loading ? { loading: true } : {}) });
       }
     }
   }

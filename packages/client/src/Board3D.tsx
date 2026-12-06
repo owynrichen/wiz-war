@@ -57,6 +57,8 @@ interface Props {
   me: string | null;
   /** direction choices to draw as paths (wiz-war-3e3.15) */
   cues?: CueLayer;
+  /** the setup veil has lifted (the server starts the clocks, wiz-war-779) */
+  onReady?: () => void;
 }
 
 const HL = '#f3c96b';
@@ -1713,9 +1715,14 @@ function Board3DScene(props: Props & { onContextLost: () => void; settingUp?: { 
   useEffect(() => {
     if (low) setFocus((f) => (f === 'vignette-layer' ? 'vignette' : f));
   }, [low]);
+  const veiled = !!props.settingUp || !prepared;
+  const { onReady } = props;
+  useEffect(() => {
+    if (!veiled) onReady?.();
+  }, [veiled, onReady]);
   return (
     <div className={focus === 'vignette-layer' ? 'board3d focus-layer' : 'board3d'}>
-      {(props.settingUp || !prepared) && <SetupVeil settingUp={props.settingUp ?? null} prep={prep} />}
+      {veiled && <SetupVeil settingUp={props.settingUp ?? null} prep={prep} />}
       {cam.bar}
       <FocusToggle mode={focus} onChange={setFocus} />
       <div className="board3d-canvas" role="img" aria-label={t('board.label3d')}>

@@ -119,6 +119,8 @@ describe('MatchManager', () => {
     const m = h.mgr.create(a.id, { maxPlayers: 2, aiFill: null, responseSeconds: 5 });
     h.mgr.join(b.id, m.id);
     h.mgr.start(a.id, m.id, 'z');
+    h.mgr.tableReady(a.id, m.id);
+    h.mgr.tableReady(b.id, m.id);
     const s = m.state!;
     s.pending.push({ kind: 'respond', playerId: 's1', frameId: 'nope' });
     h.mgr.kick(m);
