@@ -685,8 +685,8 @@ Checked read-only against the live cluster for `wiz-war-s4v.20` (image `0.1.0-49
 wiz-war-s4v.21.7/.3/.5. A temporary `PrometheusRule` `wizwar-test` (always-true copies of the new alerts, severity
 `info`, `test="true"`) was pushed through git; `WizwarClientErrorSpike`, `WizwarProblemReport`, the six
 `WizwarSlo*Burn` alerts and `WizwarSyntheticFailing` all reached the Alertmanager with `service="wizwar"`, then the
-rule was removed. Loki received the collector's logs (`service_name` `wizwar-server`), and the synthetic CronJob
-passed.
+rule was removed. Loki received the collector's logs (`service_name` `wizwar-server`, `severity_text` and
+`trace_id` as structured metadata), and the first synthetic CronJob run passed in 7 s.
 
 ### Load test results (2026-12-06)
 

@@ -19,7 +19,6 @@ resources:
   - synthetic.yaml
   - alerting/servicemonitors.yaml
   - alerting/prometheusrules.yaml
-  - alerting/prometheusrules-test.yaml
   - alerting/alertmanagerconfig.yaml
   - ingress.yaml
 generators:
