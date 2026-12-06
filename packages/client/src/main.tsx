@@ -3,12 +3,14 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 import { installErrorReporting, ReportingBoundary } from './errorReporting';
+import { captureConsole } from './diagnostics';
 import { setMissingKeyHandler } from './i18n';
 import { installTelemetry, warn, watchSettings } from './telemetry';
 import { getSetting, settings, type SettingKey } from './settings';
 import { installAudio } from './audio';
 import { setSettingsSource } from './audio/audioSettings';
 
+captureConsole();
 installErrorReporting();
 setMissingKeyHandler((key) => warn('wizwar.client.i18n.missing_key', 'Missing interface text', { 'wizwar.i18n.key': key }));
 // the OpenTelemetry SDK loads after the first paint, and not at all when the player opted out

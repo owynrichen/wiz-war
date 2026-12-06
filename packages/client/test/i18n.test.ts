@@ -31,9 +31,11 @@ describe('card text by language', () => {
 });
 
 // specs/005-localization FR-001: interface messages with ICU-style placeholders, plurals and select
-import { format, keyProblems, t } from '../src/i18n';
+import { format, keyProblems, registerMessages, t } from '../src/i18n';
 import enUi from '../../../data/locales/en.ui.json';
 import enLibrary from '../../../data/locales/en.library.json';
+import enSettings from '../../../data/locales/en.settings.json';
+import enReport from '../../../data/locales/en.report.json';
 import enRules from '../../../data/locales/en.rules.json';
 import { ENGINE_MESSAGES } from '@wizwar/engine';
 
@@ -66,7 +68,13 @@ describe('interface messages', () => {
   });
 
   it('reports missing, extra and changed keys against English', () => {
-    const english = Object.fromEntries(Object.entries({ ...enUi, ...enLibrary, ...enRules, ...ENGINE_MESSAGES }).filter(([k]) => !k.startsWith('_'))) as Record<string, string>;
+    // the settings menu's and the report chunks' text, as when those chunks have loaded
+    registerMessages(enSettings);
+    registerMessages(enReport);
+    const english = Object.fromEntries(Object.entries({ ...enUi, ...enSettings, ...enReport, ...enLibrary, ...enRules, ...ENGINE_MESSAGES }).filter(([k]) => !k.startsWith('_'))) as Record<
+      string,
+      string
+    >;
     expect(keyProblems({ ...english })).toEqual([]);
     const { 'lang.name': _gone, ...rest } = english;
     expect(keyProblems({ ...rest, 'lang.label': 'Sprache {x}', extra: 'x' })).toEqual(['placeholders differ in lang.label', 'missing lang.name', 'extra extra']);

@@ -1,0 +1,282 @@
+// Player problem reports (wiz-war-3e3.16, docs/architecture/problem-reports.md): validate, scrub and cap what the
+// client sends, add the server's side (the match's replay, its recent server logs), and keep them on disk under
+// DATA_DIR/reports with a retention limit and a total size cap. Reports are pseudonymous: no guest ids, tokens,
+// addresses or player names; the reporter appears only as a hash salted per store.
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Attributes } from '@opentelemetry/api';
+import type { ReplayRecord } from '@wizwar/engine';
+import { scrub } from './clientErrors.js';
+import type { RecentLog } from './telemetry.js';
+
+export const REPORT_CATEGORIES = ['gameplay', 'rules', 'graphics', 'performance', 'audio', 'connection', 'text', 'other'] as const;
+export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
+
+/** Largest request body (the screenshot is most of it). */
+export const MAX_REPORT_BYTES = 1024 * 1024;
+const MAX_SCREENSHOT_CHARS = 900 * 1024;
+const DAY = 86_400_000;
+
+export interface ReportLogLine {
+  t: number;
+  level: string;
+  event?: string;
+  body: string;
+}
+
+/** What a stored report holds (the screenshot is a separate .jpg beside it). */
+export interface ProblemReport {
+  id: string;
+  receivedAt: number;
+  category: ReportCategory;
+  description: string;
+  /** only when the player chose to give it */
+  contact?: string;
+  reporter?: string;
+  client: Record<string, string | number | boolean>;
+  settings: Record<string, string | number | boolean>;
+  logs: ReportLogLine[];
+  errors: ReportLogLine[];
+  frames: { t: number; ms: number }[];
+  /** recent client trace/span ids (WebSocket messages and requests), newest last */
+  traces: { t: number; kind: string; traceId: string; spanId: string }[];
+  traceId?: string;
+  matchId?: string;
+  tutorial?: { id: string; step: string };
+  /** the match's replay up to the moment of the report (step = actions.length) */
+  replay?: ReplayRecord;
+  step?: number;
+  /** server log records about this match from around the report */
+  serverLogs: (Omit<RecentLog, 'attributes'> & { attributes: Attributes })[];
+  hasScreenshot: boolean;
+}
+
+export type ReportSummary = Pick<ProblemReport, 'id' | 'receivedAt' | 'category' | 'matchId' | 'hasScreenshot' | 'step'> & { description: string; version?: string; screen?: string };
+
+const clean = (v: unknown, max: number) => (typeof v === 'string' ? scrub(v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')).slice(0, max) : undefined);
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+/** A flat record of short scalar values (client info, settings): at most `max` keys, strings scrubbed. */
+function flat(v: unknown, max = 80): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  for (const [k, x] of Object.entries(v).slice(0, max)) {
+    if (!/^[\w.-]{1,64}$/.test(k) || /token|secret|password|name|email/i.test(k)) continue;
+    if (typeof x === 'boolean' || num(x) !== undefined) out[k] = x as number | boolean;
+    else if (typeof x === 'string') out[k] = clean(x, 200)!;
+  }
+  return out;
+}
+
+function lines(v: unknown, max: number, bodyMax: number): ReportLogLine[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .slice(-max)
+    .filter((x) => x && typeof x === 'object')
+    .map((x) => ({ t: num(x.t) ?? 0, level: clean(x.level, 8) ?? 'INFO', ...(clean(x.event, 80) ? { event: clean(x.event, 80) } : {}), body: clean(x.body, bodyMax) ?? '' }));
+}
+
+/** The client's part of a report, validated, scrubbed and capped; null when it isn't one. */
+export function sanitizeReport(body: unknown): (Omit<ProblemReport, 'id' | 'receivedAt' | 'replay' | 'step' | 'serverLogs' | 'reporter' | 'hasScreenshot'> & { screenshot?: Buffer }) | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const b = body as Record<string, unknown>;
+  const category = REPORT_CATEGORIES.find((c) => c === b.category);
+  const description = clean(b.description, 2000)?.trim();
+  if (!category || !description) return null;
+  // the player typed it in to be contacted: kept as given (not scrubbed), only trimmed and capped
+  const contact =
+    typeof b.contact === 'string'
+      ? b.contact
+          .replace(/[\u0000-\u001f\u007f]/g, '')
+          .trim()
+          .slice(0, 200)
+      : '';
+  const shot = typeof b.screenshot === 'string' && b.screenshot.length <= MAX_SCREENSHOT_CHARS ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(b.screenshot)?.[1] : undefined;
+  const matchId = typeof b.matchId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(b.matchId) ? b.matchId : undefined;
+  const traceId = typeof b.traceId === 'string' && /^[0-9a-f]{32}$/.test(b.traceId) ? b.traceId : undefined;
+  const tut = b.tutorial as Record<string, unknown> | undefined;
+  const tutorial = tut && typeof tut === 'object' && clean(tut.id, 32) ? { id: clean(tut.id, 32)!, step: clean(tut.step, 64) ?? '' } : undefined;
+  const frames = Array.isArray(b.frames)
+    ? b.frames
+        .slice(-100)
+        .map((f) => ({ t: num(f?.t) ?? 0, ms: num(f?.ms) ?? 0 }))
+        .filter((f) => f.ms > 0)
+    : [];
+  const traces = Array.isArray(b.traces)
+    ? b.traces
+        .slice(-50)
+        .filter((x) => x && /^[0-9a-f]{32}$/.test(x.traceId) && /^[0-9a-f]{16}$/.test(x.spanId))
+        .map((x) => ({ t: num(x.t) ?? 0, kind: clean(x.kind, 40) ?? '', traceId: x.traceId as string, spanId: x.spanId as string }))
+    : [];
+  return {
+    category,
+    description,
+    traces,
+    ...(contact ? { contact } : {}),
+    client: flat(b.client),
+    settings: flat(b.settings, 120),
+    logs: lines(b.logs, 100, 500),
+    errors: lines(b.errors, 20, 4000),
+    frames,
+    ...(traceId ? { traceId } : {}),
+    ...(matchId ? { matchId } : {}),
+    ...(tutorial ? { tutorial } : {}),
+    ...(shot ? { screenshot: Buffer.from(shot, 'base64') } : {}),
+  };
+}
+
+/** Seat names are what players typed: a report's replay calls them Wizard 1, 2, ... instead. */
+export function anonymiseReplay(r: ReplayRecord): ReplayRecord {
+  const label = (i: number) => `Wizard ${i + 1}`;
+  return {
+    ...r,
+    name: 'reported match',
+    seats: r.seats.map((s, i) => ({ ...s, name: label(i) })),
+    config: { ...r.config, players: r.config.players.map((p, i) => ({ ...p, name: label(i) })) },
+  };
+}
+
+const DROP_ATTR = /address|name|token|user_agent|email/i;
+/** What ties a server log record to a report: its match, the reporter's guest hash, or one of its trace ids. */
+export interface LogKeys {
+  matchId?: string;
+  guestHash?: string;
+  traceIds?: string[];
+}
+
+/** Server log records about the reporter (match, guest, traces) from the half hour before a report, without
+ * addresses, names or guest ids. */
+export function serverLogsFor(all: readonly RecentLog[], keys: LogKeys, now: number, max = 300) {
+  const traces = new Set(keys.traceIds ?? []);
+  const hit = (r: RecentLog) =>
+    (!!keys.matchId && r.attributes['wizwar.match.id'] === keys.matchId) || (!!keys.guestHash && r.attributes['wizwar.guest.hash'] === keys.guestHash) || (!!r.traceId && traces.has(r.traceId));
+  return all
+    .filter((r) => r.time >= now - 30 * 60_000 && r.time <= now + 60_000 && hit(r))
+    .slice(-max)
+    .map((r) => ({
+      ...r,
+      body: scrub(r.body),
+      attributes: Object.fromEntries(Object.entries(r.attributes).filter(([k]) => !DROP_ATTR.test(k) && k !== 'wizwar.guest.id')) as Attributes,
+    }));
+}
+
+export interface ReportStoreOptions {
+  retentionDays?: number;
+  maxReports?: number;
+  maxBytes?: number;
+  now?: () => number;
+}
+
+/** Reports on disk: <dir>/<id>.json and <id>.jpg. */
+export class ReportStore {
+  readonly dir: string;
+  private salt: Buffer;
+  private retentionDays: number;
+  private maxReports: number;
+  private maxBytes: number;
+  private now: () => number;
+  constructor(dataDir: string, o: ReportStoreOptions = {}) {
+    this.dir = join(dataDir, 'reports');
+    mkdirSync(this.dir, { recursive: true });
+    this.retentionDays = o.retentionDays ?? 90;
+    this.maxReports = o.maxReports ?? 500;
+    this.maxBytes = o.maxBytes ?? 200 * 1024 * 1024;
+    this.now = o.now ?? Date.now;
+    const saltFile = join(this.dir, '.salt');
+    if (!existsSync(saltFile)) writeFileSync(saltFile, randomBytes(16).toString('hex'), { mode: 0o600 });
+    this.salt = Buffer.from(readFileSync(saltFile, 'utf8').trim(), 'hex');
+  }
+
+  /** A stable pseudonym for a guest within this store (several reports from one player group together). */
+  reporter(guestId: string) {
+    return createHash('sha256').update(this.salt).update(guestId).digest('hex').slice(0, 16);
+  }
+
+  save(r: Omit<ProblemReport, 'id' | 'receivedAt' | 'hasScreenshot'> & { screenshot?: Buffer }): ProblemReport {
+    const receivedAt = this.now();
+    const id = `r-${receivedAt.toString(36)}-${randomBytes(4).toString('hex')}`;
+    const { screenshot, ...rest } = r;
+    const rec: ProblemReport = { id, receivedAt, ...rest, hasScreenshot: !!screenshot };
+    if (screenshot) writeFileSync(join(this.dir, `${id}.jpg`), screenshot);
+    writeFileSync(join(this.dir, `${id}.json`), JSON.stringify(rec));
+    this.purge();
+    return rec;
+  }
+
+  private ids() {
+    return readdirSync(this.dir)
+      .filter((f) => /^r-[a-z0-9]+-[0-9a-f]{8}\.json$/.test(f))
+      .map((f) => f.slice(0, -5))
+      .sort((a, b) => parseInt(a.split('-')[1], 36) - parseInt(b.split('-')[1], 36));
+  }
+
+  private valid = (id: string) => /^r-[a-z0-9]+-[0-9a-f]{8}$/.test(id);
+
+  get(id: string): ProblemReport | null {
+    if (!this.valid(id)) return null;
+    try {
+      return JSON.parse(readFileSync(join(this.dir, `${id}.json`), 'utf8'));
+    } catch {
+      return null;
+    }
+  }
+
+  screenshot(id: string): Buffer | null {
+    if (!this.valid(id)) return null;
+    const f = join(this.dir, `${id}.jpg`);
+    return existsSync(f) ? readFileSync(f) : null;
+  }
+
+  /** Newest first. */
+  list(): ReportSummary[] {
+    return this.ids()
+      .reverse()
+      .map((id) => this.get(id))
+      .filter((r): r is ProblemReport => !!r)
+      .map((r) => ({
+        id: r.id,
+        receivedAt: r.receivedAt,
+        category: r.category,
+        description: r.description.slice(0, 160),
+        ...(r.matchId ? { matchId: r.matchId } : {}),
+        ...(r.step !== undefined ? { step: r.step } : {}),
+        hasScreenshot: r.hasScreenshot,
+        ...(typeof r.client.version === 'string' ? { version: r.client.version } : {}),
+        ...(typeof r.client.screen === 'string' ? { screen: r.client.screen } : {}),
+      }));
+  }
+
+  private remove(id: string) {
+    for (const ext of ['json', 'jpg']) rmSync(join(this.dir, `${id}.${ext}`), { force: true });
+  }
+
+  private size(id: string) {
+    return ['json', 'jpg'].reduce((n, ext) => {
+      const f = join(this.dir, `${id}.${ext}`);
+      return n + (existsSync(f) ? statSync(f).size : 0);
+    }, 0);
+  }
+
+  /** Delete reports past the retention, then the oldest until within the count and size caps; returns how many went. */
+  purge(): number {
+    const cutoff = this.now() - this.retentionDays * DAY;
+    let ids = this.ids();
+    let removed = 0;
+    for (const id of ids)
+      if (parseInt(id.split('-')[1], 36) < cutoff) {
+        this.remove(id);
+        removed++;
+      }
+    ids = this.ids();
+    const sizes = new Map(ids.map((id) => [id, this.size(id)]));
+    let total = [...sizes.values()].reduce((a, b) => a + b, 0);
+    while (ids.length && (ids.length > this.maxReports || total > this.maxBytes)) {
+      const id = ids.shift()!;
+      total -= sizes.get(id) ?? 0;
+      this.remove(id);
+      removed++;
+    }
+    return removed;
+  }
+}

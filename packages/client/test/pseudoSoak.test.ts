@@ -4,9 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import { applyActionMut, listActions, newGame, type GameState, type Msg } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '../../ai/src/index.js';
-import { engineText, setLocale, t } from '../src/i18n';
+import { engineText, registerMessages, setLocale, t } from '../src/i18n';
 import { libraryEntries } from '../src/libraryData';
 import enUi from '../../../data/locales/en.ui.json';
+import enSettings from '../../../data/locales/en.settings.json';
+import enReport from '../../../data/locales/en.report.json';
 
 const NAMES = ['Ann', 'Bob', 'Cy', 'Di'];
 const STYLES: AIStyle[] = ['casual', 'tactical', 'competitive'];
@@ -59,7 +61,10 @@ describe.each(['pseudo', 'pseudo-rtl'])('pseudo-locale soak: %s', (tag) => {
     setLocale(tag);
     const problems: string[] = [];
     // placeholders filled with a name, so every plural and select branch's own words are checked
-    for (const key of Object.keys(enUi).filter((k) => !k.startsWith('_'))) {
+    // the settings menu's and the report chunks' text (registered when those chunks load)
+    registerMessages(enSettings);
+    registerMessages(enReport);
+    for (const key of Object.keys({ ...enUi, ...enSettings, ...enReport }).filter((k) => !k.startsWith('_'))) {
       const out = t(key, { name: 'Ann', n: 2, count: 2, card: 'Ann', target: 'Ann' });
       if (englishLeft(out.replace(/\{\w+\}/g, '')).length) problems.push(`${key}: ${out}`);
     }

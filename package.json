@@ -34,6 +34,7 @@
     "art:comfy": "node tools/comfy.mjs",
     "locale:extract": "tsx tools/locale-extract.ts",
     "analytics:report": "tsx tools/analytics-report.ts",
+    "reports": "node tools/reports.mjs",
     "soak:i18n": "node tools/e2e-all.mjs pseudo tutorialPseudo tutorialPseudoRtl",
     "art:pick": "node tools/art-picker.mjs",
     "lint": "eslint .",

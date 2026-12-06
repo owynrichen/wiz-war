@@ -10,6 +10,7 @@ import { SettingsButton } from './SettingsButton';
 import { Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 import { uxEvent } from './telemetry';
+import { openReport, where } from './diagnostics';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
 const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
@@ -18,6 +19,7 @@ const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.Rep
 const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
 const TutorialGame = lazy(() => import('./TutorialGame'));
+const ReportsAdmin = lazy(() => import('./report/ReportsAdmin'));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
 /** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
@@ -69,6 +71,8 @@ export function App() {
     const id = new URLSearchParams(location.search).get('replay');
     return id ? { matchId: id } : null;
   });
+  // the admin problem-report viewer (wiz-war-3e3.16): /?reports
+  const [admin, setAdmin] = useState(() => new URLSearchParams(location.search).has('reports'));
   const closeReplay = () =>
     go(() => {
       setReplay(null);
@@ -125,6 +129,9 @@ export function App() {
         {t('rules.link')}
       </button>
       <SettingsButton />
+      <button className="chip report-link" aria-haspopup="dialog" onClick={() => openReport()}>
+        {t('report.open')}
+      </button>
       {viewToggle}
       {version}
     </>
@@ -152,7 +159,21 @@ export function App() {
     </Suspense>
   );
   // the Library and rules carry their own links (Rules ⇄ Library, Back): no top bar
-  if (rules && !playing) {
+  if (admin && !replay) {
+    gameScreen = true;
+    screen = 'reports';
+    body = (
+      <ReportsAdmin
+        onReproduce={(record, step) => go(() => setReplay({ record, step }))}
+        onClose={() =>
+          go(() => {
+            setAdmin(false);
+            history.replaceState(null, '', '/');
+          })
+        }
+      />
+    );
+  } else if (rules && !playing) {
     gameScreen = true;
     screen = 'rules';
     body = rulesScreen;
@@ -202,6 +223,10 @@ export function App() {
   }
   const shown = rules && playing ? 'rules' : screen;
   useEffect(() => uxEvent('wizwar.ux.screen', { 'wizwar.screen': shown }), [shown]);
+  where.screen = shown;
+  where.matchId = st.match?.id;
+  where.view3d = viewMode.mode === '3d';
+  if (!tutorial) where.tutorial = undefined;
   return (
     <div className="app">
       {!gameScreen && <header className="topbar">{controls}</header>}
@@ -213,7 +238,7 @@ export function App() {
       <ToastRegion>
         {st.error && (
           <Toast tone="error" onDismiss={api.clearError}>
-            {st.error}
+            {st.error} <button onClick={() => openReport(true)}>{t('report.open')}</button>
           </Toast>
         )}
       </ToastRegion>

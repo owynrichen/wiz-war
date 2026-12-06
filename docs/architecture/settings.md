@@ -50,6 +50,9 @@ panel open state (`wizwar.ui.panel.*`, `ui/FloatingPanel.tsx`), and the token an
 
 `SettingsButton` (main menu and the game's Menu panel) opens the menu with a click or the O key and lazily loads
 `SettingsMenu` on first open (so it costs nothing on the first screen, see [overview.md](overview.md#bundles-and-lazy-chunks)).
+The menu's text is `data/locales/en.settings.json`, registered when the chunk loads; only `settings.open`,
+`settings.key` and the option names other screens use stay in `en.ui.json`. The Privacy tab also has **Report a
+problem** ([problem-reports.md](problem-reports.md)).
 The menu is a `ui/Dialog` with `ui/Tabs`, one tab per `SETTINGS_TABS` entry (graphics, audio, gameplay,
 accessibility, language, controls, privacy); only settings the game really uses have controls. The Controls tab's
 key list captures the next key press (capture phase, so O and Escape don't reach the menu), refuses reserved keys and

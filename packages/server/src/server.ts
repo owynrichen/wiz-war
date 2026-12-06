@@ -31,6 +31,8 @@ import { clientErrorAttributes } from './clientErrors.js';
 import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
 import { AiPool, defaultAiWorkers } from './aiPool.js';
 import { closeCategory, event, EVT, guestHash } from './events.js';
+import { anonymiseReplay, MAX_REPORT_BYTES, sanitizeReport, serverLogsFor, type ReportStore } from './reports.js';
+import { recentLogs } from './telemetry.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -118,6 +120,9 @@ function routeOf(path: string) {
   if (['/api/health', '/api/version', '/api/matches', '/api/client-errors', '/api/analytics', '/metrics'].includes(path)) return path;
   if (/^\/api\/matches\/[^/]+\/replay$/.test(path)) return '/api/matches/:id/replay';
   if (path.startsWith('/api/telemetry/')) return '/api/telemetry/v1/:signal';
+  if (path === '/api/reports') return path;
+  if (/^\/api\/reports\/[^/]+\/screenshot$/.test(path)) return '/api/reports/:id/screenshot';
+  if (path.startsWith('/api/reports/')) return '/api/reports/:id';
   if (path.startsWith('/assets/')) return '/assets/*';
   return '/*';
 }
@@ -144,6 +149,10 @@ export interface ServerOptions {
   analytics?: AnalyticsStore;
   /** bearer token for GET /api/analytics (default ANALYTICS_TOKEN); the endpoint is 404 without one */
   analyticsToken?: string;
+  /** problem reports (wiz-war-3e3.16); POST /api/reports answers 404 without a store */
+  reports?: ReportStore;
+  /** bearer token for the admin report endpoints (default REPORTS_TOKEN); they are 404 without one */
+  reportsToken?: string;
   /** forwarder for relayed client telemetry (tests); default fetch */
   forward?: (url: string, body: string, headers: Record<string, string>) => Promise<unknown>;
 }
@@ -173,6 +182,9 @@ export interface Limits {
   /** client telemetry batches (relay) per address per minute, and in total per minute */
   clientTelemetryPerMinute: number;
   clientTelemetryTotalPerMinute: number;
+  /** problem reports per address and per guest per hour, and in total per hour */
+  reportsPerHour: number;
+  reportsTotalPerHour: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -190,6 +202,8 @@ export const DEFAULT_LIMITS: Limits = {
   clientErrorsTotalPerMinute: 300,
   clientTelemetryPerMinute: 30,
   clientTelemetryTotalPerMinute: 1200,
+  reportsPerHour: 5,
+  reportsTotalPerHour: 60,
 };
 
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
@@ -257,6 +271,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const clientErrorsByIp = new WindowCounter(limits.clientErrorsPerMinute, 60_000);
   const clientErrorsTotal = new WindowCounter(limits.clientErrorsTotalPerMinute, 60_000);
 
+  const reportsByIp = new WindowCounter(limits.reportsPerHour, 3_600_000);
+  const reportsByGuest = new WindowCounter(limits.reportsPerHour, 3_600_000);
+  const reportsTotal = new WindowCounter(limits.reportsTotalPerHour, 3_600_000);
   const clientTelemetryByIp = new WindowCounter(limits.clientTelemetryPerMinute, 60_000);
   const clientTelemetryTotal = new WindowCounter(limits.clientTelemetryTotalPerMinute, 60_000);
   const env = opts.env ?? process.env;
@@ -365,6 +382,81 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     });
   };
 
+  const bearerOk = (req: IncomingMessage, token: string | undefined) => {
+    const given = Buffer.from(String(req.headers.authorization ?? ''));
+    const want = Buffer.from(`Bearer ${token}`);
+    return !!token && given.length === want.length && timingSafeEqual(given, want);
+  };
+
+  /** POST /api/reports: a player's problem report (wiz-war-3e3.16, docs/architecture/problem-reports.md). */
+  const fileReport = (req: IncomingMessage, res: ServerResponse) => {
+    const store = opts.reports!;
+    const ip = ipOf(req);
+    if (!originAllowed(req.headers.origin || undefined, req.headers.host, allowlist)) {
+      securityEvent('origin_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR_URL_PATH]: '/api/reports' });
+      return json(res, 403, { error: 'Origin not allowed' });
+    }
+    const token = /^Bearer (.+)$/.exec(String(req.headers.authorization ?? ''))?.[1];
+    const guestId = token ? manager.guestIdForToken(token) : undefined;
+    if (!reportsByIp.hit(ip) || (guestId && !reportsByGuest.hit(guestId)) || !reportsTotal.hit('*')) {
+      securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'problem_reports' });
+      req.resume();
+      return json(res, 429, { error: 'Too many reports' });
+    }
+    readJson(req, res, ip, MAX_REPORT_BYTES, 'problem_report_too_large', (body) => {
+      const r = sanitizeReport(body);
+      if (!r) {
+        securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'problem_report_malformed' });
+        return json(res, 400, { error: 'Bad report' });
+      }
+      const replay = guestId && r.matchId ? manager.reportReplayFor(r.matchId, guestId) : null;
+      const serverLogs = serverLogsFor(
+        recentLogs(),
+        { matchId: replay ? r.matchId : undefined, guestHash: guestId ? guestHash(guestId) : undefined, traceIds: r.traces.map((x) => x.traceId) },
+        Date.now(),
+      );
+      const saved = store.save({
+        ...r,
+        ...(guestId ? { reporter: store.reporter(guestId) } : {}),
+        // a match the reporter isn't seated in is not theirs to attach
+        ...(r.matchId && !replay ? { matchId: undefined } : {}),
+        ...(replay ? { replay: anonymiseReplay(replay), step: replay.actions.length } : {}),
+        serverLogs,
+      });
+      const sc = trace.getSpan(context.active())?.spanContext();
+      event(EVT.problemReport, {
+        'wizwar.report.id': saved.id,
+        'wizwar.report.category': saved.category,
+        'wizwar.report.screenshot': saved.hasScreenshot,
+        ...(saved.matchId ? { [ATTR.matchId]: saved.matchId } : {}),
+        ...(sc ? { 'wizwar.report.server_trace_id': sc.traceId } : {}),
+      });
+      metrics().problemReports.add(1, { 'wizwar.report.category': saved.category });
+      json(res, 201, { id: saved.id });
+    });
+  };
+
+  /** GET /api/reports[/:id[/screenshot]]: the admin viewer and `npm run reports` (REPORTS_TOKEN). */
+  const reportsAdmin = (req: IncomingMessage, res: ServerResponse, path: string) => {
+    const store = opts.reports;
+    if (!store || req.method !== 'GET' || !bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN)) return json(res, 404, { error: 'not found' });
+    res.setHeader('Cache-Control', 'no-store');
+    if (path === '/api/reports')
+      return json(res, 200, {
+        reports: store.list(),
+        links: { grafana: env.GRAFANA_URL || null, tempoUid: env.GRAFANA_TEMPO_UID || 'tempo', logsUid: env.GRAFANA_LOGS_UID || null },
+      });
+    const shot = path.match(/^\/api\/reports\/([\w-]{1,40})\/screenshot$/);
+    if (shot) {
+      const img = store.screenshot(shot[1]);
+      if (!img) return json(res, 404, { error: 'not found' });
+      return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(img);
+    }
+    const one = path.match(/^\/api\/reports\/([\w-]{1,40})$/);
+    const r = one ? store.get(one[1]) : null;
+    return r ? json(res, 200, r) : json(res, 404, { error: 'not found' });
+  };
+
   const prometheus = opts.prometheus;
   const metricsAllowed = (req: IncomingMessage) => {
     const token = process.env.PROMETHEUS_METRICS_TOKEN;
@@ -396,6 +488,11 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/version') return json(res, 200, { version, client: clientVersion() });
     if (path === '/api/matches') return json(res, 200, manager.list());
     if (path === '/api/client-errors') return clientErrors(req, res);
+    if (path === '/api/reports' && req.method === 'POST') {
+      if (!opts.reports) return json(res, 404, { error: 'not found' });
+      return fileReport(req, res);
+    }
+    if (path === '/api/reports' || path.startsWith('/api/reports/')) return reportsAdmin(req, res, path);
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {
       if (!manager.matches.has(replay[1])) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });

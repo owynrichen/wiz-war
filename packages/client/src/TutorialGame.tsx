@@ -34,6 +34,7 @@ import { clearTutorialFocus, projectPoints, setTutorialFocus, tablePointsOf, typ
 import { focusAnnouncement, focusHighlights, focusSquares, highlightSquares, subStep, readUi, type FocusScene, type SubStep } from './tutorialFocus';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import './tutorial.css';
+import { where } from './diagnostics';
 
 const GuideWizard = lazy(() => import('./GuideWizard'));
 // the tutorial's text comes with its chunk
@@ -138,6 +139,7 @@ export function useTutorialRun(id: string, name: string, look: WizardLook | unde
   }, [run, version]);
   // tutorial funnel (wiz-war-zkq): each step reached, the run completed, or left part way
   const stepId = run.step?.id ?? String(run.stepIndex);
+  where.tutorial = { id: run.tutorial.id, step: stepId };
   const funnel = (outcome: string, step = stepId) => uxEvent('wizwar.ux.tutorial', { 'wizwar.tutorial.id': id, 'wizwar.tutorial.step': step, 'wizwar.tutorial.outcome': outcome });
   const lastStep = useRef(stepId);
   lastStep.current = stepId;

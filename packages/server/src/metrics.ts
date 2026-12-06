@@ -38,6 +38,7 @@ export interface Instruments {
   matchesStarted: Counter;
   matchesEnded: Counter;
   connectionCloses: Counter;
+  problemReports: Counter;
 }
 
 let eventLoop: ReturnType<typeof monitorEventLoopDelay> | null = null;
@@ -98,6 +99,8 @@ function create(provider: MeterProvider): Instruments {
     clientTelemetry: meter.createCounter('wizwar.client.telemetry', { description: 'Client OTLP batches through the relay, by signal and outcome', unit: '{batch}' }),
     matchesStarted: meter.createCounter('wizwar.matches.started', { description: 'Matches started, by whether any seat is AI', unit: '{match}' }),
     matchesEnded: meter.createCounter('wizwar.matches.ended', { description: 'Matches finished, by wizwar.match.outcome', unit: '{match}' }),
+    // Prometheus: wizwar_problem_reports_total (the new-report alert, wiz-war-s4v.21)
+    problemReports: meter.createCounter('wizwar.problem_reports', { description: 'Problem reports filed by players, by wizwar.report.category', unit: '{report}' }),
     connectionCloses: meter.createCounter('wizwar.connection.closes', { description: 'WebSocket connections closed, by wizwar.close.reason', unit: '{connection}' }),
     httpDuration: meter.createHistogram('http.server.request.duration', {
       description: 'Duration of HTTP server requests',

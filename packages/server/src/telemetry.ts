@@ -234,7 +234,31 @@ export function tracer() {
 }
 
 /** Emit a log record. `attributes` use semantic-convention names (or `wizwar.*`); never tokens. */
+/** One recent log record, kept in memory for problem reports (wiz-war-3e3.16). */
+export interface RecentLog {
+  time: number;
+  severity: Severity;
+  body: string;
+  event?: string;
+  traceId?: string;
+  attributes: Attributes;
+}
+const RECENT_MAX = 2000;
+const recent: RecentLog[] = [];
+/** The last RECENT_MAX log records (oldest first); problem reports pick the ones about the reporter's match. */
+export const recentLogs = (): readonly RecentLog[] => recent;
+
 export function log(severity: Severity, body: string, attributes: Attributes = {}, eventName?: string) {
+  const sc = trace.getSpan(context.active())?.spanContext();
+  recent.push({
+    time: Date.now(),
+    severity,
+    body,
+    ...(eventName ? { event: eventName } : {}),
+    ...(sc && sc.traceId !== '00000000000000000000000000000000' ? { traceId: sc.traceId } : {}),
+    attributes,
+  });
+  if (recent.length > RECENT_MAX) recent.splice(0, recent.length - RECENT_MAX);
   logger().emit({
     severityNumber: SEVERITY[severity],
     severityText: severity,

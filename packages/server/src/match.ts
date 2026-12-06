@@ -229,6 +229,27 @@ export class MatchManager {
     return matchConfig(matchId, settings, seats, seed);
   }
 
+  /**
+   * A problem report's copy of a match the reporter is seated in (wiz-war-3e3.16), finished or not: seed, config and
+   * actions so far. It goes only to the report store (admins), never back to a client.
+   */
+  reportReplayFor(matchId: string, guestId: string): ReplayRecord | null {
+    const m = this.matches.get(matchId);
+    if (!m || m.seed === null || !m.seats.some((s) => s.kind === 'human' && s.guestId === guestId)) return null;
+    return {
+      format: 'wizwar-replay',
+      version: 1,
+      id: m.id,
+      name: m.settings.name,
+      serverVersion: this.opts.version ?? 'unknown',
+      createdAt: m.createdAt,
+      config: this.configFor(m.id, m.settings, m.seats, m.seed),
+      seats: m.seats.map((s, i) => ({ playerId: `s${i}`, name: s.kind === 'open' ? '?' : s.name, kind: s.kind === 'ai' ? 'ai' : 'human', ...(s.kind === 'ai' ? { style: s.style } : {}) })),
+      actions: [...m.actions],
+      winner: m.state?.winner ?? null,
+    };
+  }
+
   /** Replay record for a finished match. Unfinished matches are refused: the seed would reveal hidden cards. */
   replayFor(matchId: string): ReplayRecord {
     const m = this.mustMatch(matchId);
@@ -401,6 +422,11 @@ export class MatchManager {
     }
     if (now - (g.lastSeen ?? now) > (this.opts.tokenTtlMs ?? 30 * DAY_MS)) return { expired: true };
     return { guest: g };
+  }
+
+  /** The guest id a token signs in, if it is current. */
+  guestIdForToken(token: string): string | undefined {
+    return this.guestFor(token).guest?.id;
   }
 
   hasToken(token: string): boolean {

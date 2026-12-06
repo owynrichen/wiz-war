@@ -24,7 +24,7 @@ flowchart LR
 
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
-| PR (fast) | every pull request | `2d-game` (play, view, look, settings), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry), `2d-cues` (cardActions, dirCues, motion), `3d-game` (play3d, rotateSector) |
+| PR (fast) | every pull request | `2d-game` (play, view, look, settings), `2d-a11y` (a11y, library), `2d-tutorial` (tutorial, telemetry, report), `2d-cues` (cardActions, dirCues, motion), `3d-game` (play3d, rotateSector) |
 | main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`), `2d-tutorial-sync` (tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D), `3d-tutorial-focus` (tutorialFocus3d: the same in 3D, the camera letting go on a drag and cutting under reduced motion) |
 | slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) |
 
@@ -106,7 +106,7 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 runs, a few at a time (`E2E_PARALLEL`, default 3; `E2E_LOGS=dir` keeps the logs, `E2E_VERBOSE=1` prints every
 suite's output). Suites: `play`, `play3d`, `a11y`, `view`, `library`, `look`, `settings`, `rules`, `tutorial`,
 `tutorialOffScript`, `tutorialFocus`, `tutorialFocus3d`, `tutorialPseudo`, `tutorialPseudoRtl`, `camera`, `clicks`, `cardActions`, `dirCues`, `motion`, `counterPrompt`, `pseudo` (with
-the tutorial pseudo suites, `npm run soak:i18n`), `paintAlive`, `perf3d`, `cards`, `telemetry`. Suites that need
+the tutorial pseudo suites, `npm run soak:i18n`), `paintAlive`, `perf3d`, `cards`, `telemetry`, `report`. Suites that need
 special servers get their own. To reproduce a CI shard, pass its suites with `E2E_PARALLEL=1`. Suites only run
 locally: `clicks.mjs` (plain click, jitter, touch tap, click after a pan and after a first-person look all reach the
 3D board), `rules.mjs`, `cards.mjs` (cards fit with real fonts, snapshots), `paintAlive`.

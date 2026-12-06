@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { t } from './i18n';
 import { CLIENT_VERSION } from './version';
+import { noteError, openReport } from './diagnostics';
 
 // Client error reports (wiz-war-lmu): uncaught errors, unhandled rejections and render errors go to
 // POST /api/client-errors. No names, tokens or query strings; the server scrubs again and rate limits.
@@ -28,6 +29,7 @@ export function postJson(path: string, body: string | Uint8Array): Promise<boole
 export function reportError(kind: 'error' | 'unhandledrejection' | 'react', err: unknown, componentStack?: string) {
   const e = err instanceof Error ? err : null;
   const message = (e?.message ?? String(err ?? 'unknown')).slice(0, 500);
+  noteError(`${kind}: ${e?.stack ?? message}`);
   const key = `${kind}:${message}`;
   if (sent.has(key) || sent.size >= MAX_REPORTS) return;
   sent.add(key);
@@ -62,7 +64,7 @@ export class ReportingBoundary extends Component<{ children: ReactNode }, { fail
     return (
       <div className="center" role="alert">
         <p>{t('app.crashed')}</p>
-        <button onClick={() => location.reload()}>{t('app.reload')}</button>
+        <button onClick={() => location.reload()}>{t('app.reload')}</button> <button onClick={() => openReport(true)}>{t('report.open')}</button>
       </div>
     );
   }

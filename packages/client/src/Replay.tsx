@@ -8,7 +8,7 @@ import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
 import { cardName, engineText, formatDate, formatList, t } from './i18n';
 
-export type ReplaySource = { matchId: string } | { record: ReplayRecord };
+export type ReplaySource = { matchId: string } | { record: ReplayRecord; step?: number };
 
 const SNAPSHOT_EVERY = 20;
 
@@ -44,7 +44,8 @@ class ReplayPlayer {
 export function ReplayViewer({ source, onClose, view3d = false, footer }: { source: ReplaySource; onClose: () => void; view3d?: boolean; footer?: ReactNode }) {
   const [rec, setRec] = useState<ReplayRecord | null>('record' in source ? source.record : null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [step, setStep] = useState(0);
+  // a problem report's Reproduce opens at the reported moment (wiz-war-3e3.16)
+  const [step, setStep] = useState('record' in source ? (source.step ?? 0) : 0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(2);
 

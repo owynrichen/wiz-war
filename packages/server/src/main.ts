@@ -5,6 +5,7 @@ import { getVersion } from '../../../scripts/version.mjs';
 import { initTelemetry, log } from './telemetry.js';
 import { PrometheusReader } from './metrics.js';
 import { AnalyticsStore } from './analytics.js';
+import { ReportStore } from './reports.js';
 import { checkStartup } from './startupGuards.js';
 
 // NODE_ENV=production (or WIZWAR_ENV=production): refuse to start on unsafe settings, warn on risky ones.
@@ -29,6 +30,20 @@ if (analytics) {
   analytics.purge();
   setInterval(() => analytics.purge(), 6 * 3_600_000).unref();
 }
+// Problem reports (wiz-war-3e3.16): DATA_DIR/reports, REPORTS=0 turns them off; kept REPORTS_RETENTION_DAYS (90),
+// at most REPORTS_MAX (500) and REPORTS_MAX_MB (200), oldest deleted first; checked on each report and daily.
+const reports =
+  store && process.env.REPORTS !== '0'
+    ? new ReportStore(dataDir, {
+        retentionDays: Number(process.env.REPORTS_RETENTION_DAYS ?? 90),
+        maxReports: Number(process.env.REPORTS_MAX ?? 500),
+        maxBytes: Number(process.env.REPORTS_MAX_MB ?? 200) * 1024 * 1024,
+      })
+    : undefined;
+if (reports) {
+  reports.purge();
+  setInterval(() => reports.purge(), 24 * 3_600_000).unref();
+}
 // Test servers open many browser sessions from one address at once (CI, npm run e2e:all); production keeps
 // the defaults. NEW_GUESTS_PER_MINUTE, CONNECTIONS_PER_IP, MATCH_CREATES_PER_MINUTE, AI_MATCHES_PER_GUEST and
 // AI_MATCHES_PER_IP override the abuse limits.
@@ -37,9 +52,10 @@ const limits = {
   ...(process.env.CONNECTIONS_PER_IP ? { connectionsPerIp: Number(process.env.CONNECTIONS_PER_IP) } : {}),
   ...(process.env.MATCH_CREATES_PER_MINUTE ? { matchCreatesPerMinute: Number(process.env.MATCH_CREATES_PER_MINUTE) } : {}),
   ...(process.env.AI_MATCHES_PER_GUEST ? { aiMatchesPerGuest: Number(process.env.AI_MATCHES_PER_GUEST) } : {}),
+  ...(process.env.REPORTS_PER_HOUR ? { reportsPerHour: Number(process.env.REPORTS_PER_HOUR) } : {}),
   ...(process.env.AI_MATCHES_PER_IP ? { aiMatchesPerIp: Number(process.env.AI_MATCHES_PER_IP) } : {}),
 };
-const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics });
+const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics, reports });
 const restored = [...manager.matches.values()].filter((m) => m.status === 'playing').length;
 log('INFO', `Wiz-War server ${version} listening on http://localhost:${port}${store ? ` (data: ${dataDir}, ${restored} match(es) restored)` : ' (no persistence)'}`, {
   'server.port': port,

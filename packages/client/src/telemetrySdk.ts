@@ -5,6 +5,7 @@ import { ExportResultCode, W3CTraceContextPropagator, type ExportResult } from '
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { DocumentLoadInstrumentation } from '@opentelemetry/instrumentation-document-load';
 import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
+import { noteTrace } from './diagnostics';
 import { JsonLogsSerializer, JsonMetricsSerializer, JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor, LoggerProvider, type ReadableLogRecord } from '@opentelemetry/sdk-logs';
@@ -199,7 +200,15 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
       instrumentations: [
         new DocumentLoadInstrumentation({ ignoreNetworkEvents: true }),
         // never trace our own reports (they would trace themselves forever)
-        new FetchInstrumentation({ ignoreUrls: [/\/api\/telemetry\//, /\/api\/client-errors/], clearTimingResources: true }),
+        new FetchInstrumentation({
+          ignoreUrls: [/\/api\/telemetry\//, /\/api\/client-errors/, /\/api\/reports/],
+          clearTimingResources: true,
+          // problem reports list the trace ids of recent requests (wiz-war-3e3.16)
+          applyCustomAttributesOnSpan: (span) => {
+            const c = span.spanContext();
+            noteTrace('fetch', `00-${c.traceId}-${c.spanId}-01`);
+          },
+        }),
       ],
     });
     const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;

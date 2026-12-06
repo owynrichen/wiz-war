@@ -31,6 +31,7 @@ export const EVT = {
   restoreFailed: 'wizwar.match.restore_failed',
   replayDownloaded: 'wizwar.match.replay_downloaded',
   matchError: 'wizwar.match.error',
+  problemReport: 'wizwar.problem_report.received',
 } as const;
 
 export function event(name: string, attributes: Attributes = {}, severity: Severity = 'INFO') {

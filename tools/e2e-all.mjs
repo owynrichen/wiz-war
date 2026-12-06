@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, a11y, view, camera, clicks, library, tutorial, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, perf3d)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, rotateSector, a11y, view, camera, clicks, library, tutorial, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, telemetry, report, perf3d)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -73,6 +73,8 @@ const SUITES = {
   cards: {},
   // client spans through the relay join the server's traces (starts its own server and fake OTLP collector)
   telemetry: {},
+  // a problem report filed from a match, then reproduced from the admin viewer (starts its own server, wiz-war-3e3.16)
+  report: {},
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 const unknown = pick.filter((n) => !SUITES[n]);

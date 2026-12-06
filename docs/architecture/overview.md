@@ -154,6 +154,7 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 | audio `engine` | the first pointer, key or touch gesture | `audio/index.ts` |
 | `SoundPreview` visualisers | with the Library or gallery (shared chunk) | `audio/viz/` |
 | `telemetrySdk` | after `load`, when idle, only if not opted out | `telemetry.ts` |
+| `ReportDialog` (with `capture`, `data/locales/en.report.json`), `ReportsAdmin` | Report a problem is pressed; `/?reports` | `diagnostics.ts`, `App.tsx` ([problem-reports.md](problem-reports.md)) |
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:

@@ -5,6 +5,7 @@
 // or sent when the player opted out (Global Privacy Control, Do Not Track, or TELEMETRY_KEY = 'off').
 import { getSetting, SETTINGS, settings, type SettingKey } from './settings';
 import type { Attrs, ImplSpan, TelemetryImpl, WsData, WsEvent } from './telemetryCore';
+import { conn, noteTrace } from './diagnostics';
 
 export type { Attrs };
 /** The old localStorage key ('off' opted out), now the settings store's privacy.telemetry; see observability.md. */
@@ -174,11 +175,20 @@ export function watchSettings() {
 }
 
 /** Outgoing WebSocket message: starts its interaction span and adds traceparent/tracestate (once loaded). */
-export const traceSend = <M extends { t: string }>(msg: M): M => (impl ? impl.send(msg) : msg);
+export function traceSend<M extends { t: string }>(msg: M): M {
+  const m = impl ? impl.send(msg) : msg;
+  noteTrace(`ws.${msg.t}`, (m as { traceparent?: string }).traceparent);
+  return m;
+}
 /** The WebSocket's life (connect, open, close, message); 'open' returns the trace context for the auth message. */
 export function wsEvent(kind: WsEvent, data: WsData = {}) {
   const t = now();
-  if (impl) return impl.ws(kind, data, t);
+  if (kind === 'connect') conn.n++;
+  if (impl) {
+    const tc = impl.ws(kind, data, t);
+    noteTrace(`ws.${kind}`, tc?.traceparent);
+    return tc;
+  }
   later((i) => i.ws(kind, data, t));
   return null;
 }

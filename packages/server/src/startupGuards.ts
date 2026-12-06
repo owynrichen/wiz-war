@@ -15,6 +15,7 @@ const LIMIT_ENV: [string, keyof Limits][] = [
   ['MATCH_CREATES_PER_MINUTE', 'matchCreatesPerMinute'],
   ['AI_MATCHES_PER_GUEST', 'aiMatchesPerGuest'],
   ['AI_MATCHES_PER_IP', 'aiMatchesPerIp'],
+  ['REPORTS_PER_HOUR', 'reportsPerHour'],
 ];
 
 export const isProduction = (env: NodeJS.ProcessEnv) => env.NODE_ENV === 'production' || env.WIZWAR_ENV === 'production';
@@ -32,6 +33,8 @@ export function checkStartup(env: NodeJS.ProcessEnv = process.env): StartupCheck
     errors.push('PROMETHEUS_METRICS=1 but PROMETHEUS_METRICS_TOKEN is missing. Set a random token (also in the scrape config) or unset PROMETHEUS_METRICS.');
   if (env.ANALYTICS_TOKEN && env.ANALYTICS_TOKEN.length < 16)
     errors.push('ANALYTICS_TOKEN (enables GET /api/analytics) is shorter than 16 characters. Use a random token or unset it to disable the endpoint.');
+  if (env.REPORTS_TOKEN && env.REPORTS_TOKEN.length < 16)
+    errors.push('REPORTS_TOKEN (enables the admin problem-report viewer) is shorter than 16 characters. Use a random token or unset it to disable the viewer.');
   if (env.PROMETHEUS_METRICS_TOKEN && env.PROMETHEUS_METRICS_TOKEN.length < 16) errors.push('PROMETHEUS_METRICS_TOKEN is shorter than 16 characters. Use a random token.');
 
   for (const [name, key] of LIMIT_ENV) {

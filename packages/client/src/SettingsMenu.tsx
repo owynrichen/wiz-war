@@ -1,11 +1,13 @@
 // The settings menu (wiz-war-3e3.14.1, specs/007-ui-redesign): a dialog with a tab per area over the settings store
 // (settings.ts). Only settings the game really uses get controls (graphics, audio, gameplay, accessibility, controls
 // and privacy: wiz-war-3e3.14.2-.4).
+import { openReport } from './diagnostics';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { audioReady, play } from './audio';
 import { bindable, conflicts, KEY_ACTIONS, keymap, keyName, RESERVED_KEYS, rebind, type KeyAction } from './keymap';
 import { clearLocalData, forgetGuest } from './net';
-import { formatList, formatNumber, languages, lang, setLocale, t } from './i18n';
+import { formatList, formatNumber, languages, lang, registerMessages, setLocale, t } from './i18n';
+import enSettings from '../../../data/locales/en.settings.json';
 import {
   ANIM_SPEEDS,
   AUDIO_BUSES,
@@ -35,6 +37,9 @@ import {
 } from './settings';
 import { Button, Dialog, Tabs } from './ui';
 import './settingsMenu.css';
+
+// the menu's text comes with its chunk (off the first screen)
+registerMessages(enSettings);
 
 function Select<K extends SettingKey>({ k, label, options, note }: { k: K; label: string; options: readonly string[]; note?: ReactNode }) {
   const s = useSettings();
@@ -185,6 +190,9 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>): ReactN
         <>
           <Check k="privacy.telemetry" label={t('settings.privacy.telemetry')} note={note('settings.privacy.telemetryNote')} />
           <Check k="privacy.analytics" label={t('settings.privacy.analytics')} note={note('settings.privacy.analyticsNote')} />
+          <button className="report-link" onClick={() => openReport()}>
+            {t('report.open')}
+          </button>
           <ConfirmAction label={t('settings.privacy.resetGuest')} body={t('settings.privacy.resetGuestConfirm')} onConfirm={() => (forgetGuest(), location.reload())} />
           <ConfirmAction label={t('settings.privacy.clearData')} body={t('settings.privacy.clearDataConfirm')} onConfirm={() => (clearLocalData(), location.reload())} />
         </>

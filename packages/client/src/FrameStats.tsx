@@ -1,13 +1,25 @@
 // Frame-time and FPS samples from the 3D board (wiz-war-ydz), tagged with the quality tier. Nothing is measured
 // with telemetry off; a hidden tab (no frames) or a long stall (tab switch) isn't counted.
-import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useRef } from 'react';
+import { noteFrame } from './diagnostics';
 import { count, histogram, telemetryEnabled, telemetryReady, warn } from './telemetry';
 
 export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
   const on = useRef(telemetryEnabled());
   const second = useRef({ start: 0, frames: 0 });
+  // problem reports (wiz-war-3e3.16): long frames, and a fresh render to read the canvas from for the screenshot
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    const w = window as { __wizwarRender3d?: () => void };
+    const f = () => gl.render(scene, camera);
+    w.__wizwarRender3d = f;
+    return () => {
+      if (w.__wizwarRender3d === f) delete w.__wizwarRender3d;
+    };
+  }, [gl, scene, camera]);
   useFrame((_, delta) => {
+    if (delta > 0.05 && delta <= 1) noteFrame(delta * 1000);
     if (!on.current || !telemetryReady() || delta <= 0 || delta > 1) return;
     histogram('wizwar.client.frame.duration', delta, { 'wizwar.quality.tier': tier });
     const s = second.current;

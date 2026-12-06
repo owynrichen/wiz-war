@@ -122,6 +122,9 @@ and query strings, and logs `wizwar.client.error` (ERROR) with `exception.type`,
 `exception.stacktrace`, `url.path`, `wizwar.client.error.kind`, `wizwar.client.version` and
 `wizwar.client.component_stack`. No names, tokens, IPs or user agents are recorded for client errors.
 
+Player problem reports (the in-game **Report a problem** form, `wizwar.problem_report.received` events) are a
+separate, consented path with their own store: see [problem-reports.md](problem-reports.md).
+
 ## Traces
 
 `telemetry.ts` sets up a `TracerProvider` (`@opentelemetry/sdk-trace`, same resource as the logs) with an
@@ -183,6 +186,7 @@ standard `traceparent`/`tracestate` headers. Sampling follows `OTEL_TRACES_SAMPL
 | `wizwar.connection.closes` | counter | `{connection}` | `wizwar.close.reason` |
 | `wizwar.rate_limit.hits` | counter | `{request}` | `wizwar.limit` (every `rate_limited` security event) |
 | `wizwar.client.errors` | counter | `{report}` | `wizwar.client.error.kind` |
+| `wizwar.problem_reports` | counter | `{report}` | `wizwar.report.category`; Prometheus `wizwar_problem_reports_total` ([problem-reports.md](problem-reports.md)) |
 | `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
 | `http.server.request.duration` | histogram | s | `http.request.method`, `http.route`, `http.response.status_code` |
 | `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
