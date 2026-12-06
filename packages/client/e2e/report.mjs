@@ -255,7 +255,9 @@ try {
 
   // wiz-war-f7v: on an iPhone the last words can sit in an uncommitted composition (predictive text) that no input
   // event has reported when Send is pressed; the whole text is still sent
-  const wk = await webkit.launch();
+  // WebKit where it is installed (locally); CI installs only Chromium's shell, where the same simulated composition runs
+  const wk = await webkit.launch().catch(() => chromium.launch());
+  console.log(`composition check in ${wk.browserType().name()}`);
   try {
     const ios = await wk.newPage({ viewport: { width: 440, height: 796 }, hasTouch: true, isMobile: false });
     ios.on('pageerror', (e) => errors.push(`webkit page error: ${e.message}`));
@@ -287,7 +289,7 @@ try {
     }, full);
     await dlg.getByRole('button', { name: 'Send report' }).click();
     for (let i = 0; i < 40 && !sentBody; i++) await ios.waitForTimeout(100);
-    if (sentBody?.description !== full) errors.push(`webkit: the report sent ${JSON.stringify(sentBody?.description)}, not the whole text`);
+    if (sentBody?.description !== full) errors.push(`composition: the report sent ${JSON.stringify(sentBody?.description)}, not the whole text`);
     // a composition that ends updates the text too
     await openForm();
     await dlg.waitFor();
@@ -298,7 +300,7 @@ try {
       el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'Hello' }));
     });
     await dlg.getByLabel('I agree to send this report').check();
-    if ((await what.inputValue()) !== 'Hello') errors.push(`webkit: after compositionend the field reads ${await what.inputValue()}`);
+    if ((await what.inputValue()) !== 'Hello') errors.push(`composition: after compositionend the field reads ${await what.inputValue()}`);
   } finally {
     await wk.close();
   }
