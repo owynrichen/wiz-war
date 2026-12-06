@@ -64,9 +64,25 @@ const draw = async (page) => {
   await page.locator('[data-tutorial="draw"]').first().click();
 };
 const hand = (page, def) => page.locator(`.hand [data-def="${def}"]`).first();
+/** Tap a card in hand where it shows: on a phone the fan overlaps each card's middle with the next one. */
+async function pick(page, def) {
+  const card = hand(page, def);
+  await card.waitFor();
+  const at = await card.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    for (let f = 0.5; f > 0.1; f -= 0.05)
+      for (let g = 0.1; g < 0.95; g += 0.1) {
+        const [x, y] = [r.left + r.width * g, r.top + r.height * f];
+        if (el.contains(document.elementFromPoint(x, y))) return { x: x - r.left, y: y - r.top };
+      }
+    return null;
+  });
+  // force: the hover lift (a spring) restarts as the pointer arrives, so the card never reads as stable
+  await card.click(at ? { position: at, force: true } : {});
+}
 /** Select a card in hand and aim it at a board target (a wizard, a square or an edge). */
 async function cast(page, def, target, { energy } = {}) {
-  await hand(page, def).click();
+  await pick(page, def);
   if (energy) await page.locator('.card-inspect .chip, [role="dialog"] .chip').filter({ hasText: energy }).first().click();
   const aim = page.locator('.card-target');
   if (target) {
@@ -92,7 +108,6 @@ async function cast(page, def, target, { energy } = {}) {
       if (i > 40) throw new Error(`${target} stays covered by ${await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y])}`);
       await page.waitForTimeout(250);
     }
-    if (process.env.DEBUG_SHOT) await page.screenshot({ path: '/tmp/castdbg.png' });
   } else {
     await page.locator('.card-action').first().click();
   }
@@ -218,7 +233,7 @@ async function advanced() {
 
   await lesson(page, 'boost', t0);
   await shot(page, 'advanced-02-boost');
-  await hand(page, 'elemental-energy-4').click();
+  await pick(page, 'elemental-energy-4');
   await page.locator('.card-action').first().click();
   await walk(page, ['S', 'S', 'E', 'E']);
 

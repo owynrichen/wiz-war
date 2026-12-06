@@ -226,6 +226,8 @@
   align-items: flex-end;
   gap: var(--ui-space-3);
   pointer-events: auto;
+  /* above the fanned hand (z-index 7), never under it */
+  z-index: 8;
 }
 
 .stage .action-bar .ui-btn {
@@ -415,7 +417,14 @@
     inset-inline: 0;
     max-inline-size: none;
     inset-block-end: calc(var(--safe-bottom) + var(--ui-space-1));
+    /* one row in the strip kept free under the hand, and above the hand if it ever wraps (wiz-war-9mk) */
+    flex-direction: row;
+    flex-wrap: wrap-reverse;
+    justify-content: center;
     align-items: center;
+    gap: var(--ui-space-2);
+    padding-inline: var(--ui-space-2);
+    z-index: 8;
   }
 }
 /* phone landscape: short; smaller cards that overlap the board more */

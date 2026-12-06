@@ -31,6 +31,8 @@ const SUITES = {
   // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test
   // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)
   tutorial: {},
+  // the same on a phone: the action buttons never under the fanned hand (wiz-war-9mk)
+  tutorialPhone: { script: 'tutorial', env: { VIEWPORT: '390x844' } },
   tutorialPseudo: { script: 'tutorial', env: { LANG_TAG: 'pseudo' } },
   tutorialPseudoRtl: { script: 'tutorial', env: { LANG_TAG: 'pseudo-rtl' } },
   // every lesson of both tutorials played off script (acting before reading, other orders, early ends and passes,
