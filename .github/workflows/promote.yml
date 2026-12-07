@@ -41,6 +41,9 @@ jobs:
         with:
           fetch-depth: 0 # the version's commit count
           filter: blob:none
+          # the deploy key is the only non-admin bypass of the main ruleset (PR + ci-ok), so the tag-bump commit can
+          # land directly; GITHUB_TOKEN can't bypass rulesets on a personal-account repo (change-safety.md G8)
+          ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
 
       - name: Resolve tag
         id: tag
