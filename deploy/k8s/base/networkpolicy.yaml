@@ -1,6 +1,6 @@
 # Default-deny in the namespace; the game takes traffic only from Traefik and the two Prometheuses (ours and the
 # cluster's kube-prometheus-stack), and talks only to DNS and the OTel collector. k3s enforces NetworkPolicy with
-# its built-in controller.
+# its built-in controller. It may also reach public HTTPS (GitHub issues for problem reports).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -73,6 +73,20 @@ spec:
               app.kubernetes.io/name: otel-collector
       ports:
         - port: 4318
+          protocol: TCP
+    # HTTPS to the public internet only, for the GitHub issues API (problem reports, wiz-war-a6k); NetworkPolicy
+    # can't match hostnames, so private, link-local and cluster ranges stay blocked
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - port: 443
           protocol: TCP
 ---
 # The PostSync smoke test reaches only DNS and the game.

@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -187,7 +187,8 @@ the volume. A StatefulSet adds nothing for one replica with one PVC.
   their caches there). `automountServiceAccountToken: false`.
 - **NetworkPolicy:** default-deny in `wizwar`; ingress to the game on 3000 only from Traefik (namespace
   `kube-system`, pods `app.kubernetes.io/name: traefik`) and from Prometheus (namespace `observability`); egress
-  from the game only to kube-dns and the collector on 4318. k3s ships a NetworkPolicy controller, so these are
+  from the game only to kube-dns, the collector on 4318, and public HTTPS (443 to any non-private address, for
+  the GitHub issues API used by problem reports; NetworkPolicy can't match hostnames). k3s ships a NetworkPolicy controller, so these are
   enforced.
 
 ### Cluster platform: versions and node fixes
