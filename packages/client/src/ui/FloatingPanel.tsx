@@ -134,6 +134,16 @@ export function FloatingPanel({ id, title, edge = 'start', defaultOpen = false, 
     if (open && focusBody.current) body.current?.focus();
     focusBody.current = false;
   }, [open]);
+  // the visible height (Safari's toolbars, an on-screen keyboard) caps an open panel, as for dialogs
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const w = wrap.current;
+    if (!open || !vv || !w) return;
+    const fit = () => w.style.setProperty('--ui-vvh', `${vv.height}px`);
+    fit();
+    vv.addEventListener('resize', fit);
+    return () => vv.removeEventListener('resize', fit);
+  }, [open]);
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !open) return;
     e.stopPropagation();

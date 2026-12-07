@@ -722,17 +722,20 @@
   flex-direction: column;
   align-items: flex-end;
 }
+.stage .hud .ui-floating[data-panel] {
+  inset-inline-end: var(--chip-end);
+}
 .stage .hud .ui-floating[data-panel='menu'] {
-  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1));
+  --chip-end: calc(var(--safe-end) + var(--ui-space-1));
 }
 .stage .hud .ui-floating[data-panel='chronicle'] {
-  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 3) * var(--chip-w));
+  --chip-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 3) * var(--chip-w));
 }
 .stage .hud .ui-floating[data-panel='camera'] {
-  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 2) * var(--chip-w));
+  --chip-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 2) * var(--chip-w));
 }
 .stage .hud .ui-floating[data-panel='wizards'] {
-  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 1) * var(--chip-w));
+  --chip-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 1) * var(--chip-w));
 }
 .stage .hud .ui-edgetab {
   inline-size: calc(var(--chip-w) - var(--ui-space-1));
@@ -767,11 +770,20 @@
   text-overflow: ellipsis;
 }
 .stage .hud .ui-floating-body {
+  /* a panel opens under its chip but never past the visible screen (wiz-war-7hi, like dialogs in 8t5): at most the
+     screen's width less the margins, slid toward the end edge when its chip sits too far from it to fit, and no
+     taller than the visible height (--ui-vvh from FloatingPanel.tsx: Safari's toolbars), its content scrolling */
+  --fit-w: min(var(--ui-floating-w, 340px), calc(100vw - var(--safe-start) - var(--safe-end) - 2 * var(--ui-space-2)));
+  max-inline-size: var(--fit-w);
   margin-block-start: var(--ui-space-2);
+  margin-inline-end: calc(-1 * max(0px, var(--fit-w) + var(--chip-end) - 100vw + var(--safe-start) + var(--ui-space-2)));
 }
 .stage .hud .ui-floating-body > .ui-panel {
   clip-path: none;
-  max-block-size: calc(100dvh - var(--stage-top) - var(--hand-peek) - var(--ui-space-6));
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  max-block-size: calc(var(--ui-vvh, 100dvh) - var(--stage-top) - var(--hand-peek) - var(--ui-space-6));
+  overflow: hidden auto;
 }
 /* the turn line: flat in the bar, one line, its details unfolding under it */
 .stage .game-prompt {
