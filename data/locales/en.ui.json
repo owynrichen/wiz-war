@@ -224,6 +224,7 @@
   "look.previewColour": "Preview colour",
   "look.previewColourHint": "Preview colour (yours is given out when the match starts):",
   "app.loading": "Loading…",
+  "app.stagingBanner": "STAGING: test site, data may be wiped",
   "app.openingLibrary": "Opening the library…",
   "app.entering": "Entering the labyrinth…",
   "app.connecting": "Connecting to server…",

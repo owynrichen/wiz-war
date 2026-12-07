@@ -190,7 +190,9 @@ jobs:
         run: |
           state=''
           if [ -n "$SHA" ]; then
-            state="$(gh api "repos/$REPO/commits/$SHA/status" --jq '[.statuses[] | select(.context == "staging/e2e")][0].state // ""')"
+            # staging/e2e (GitHub Actions, through the public host); the in-cluster hook's staging/e2e-cluster only
+            # counts when the Actions check never ran
+            state="$(gh api "repos/$REPO/commits/$SHA/status" --jq '(.statuses | map(select(.context == "staging/e2e")) | .[0].state) // (.statuses | map(select(.context == "staging/e2e-cluster")) | .[0].state) // ""')"
           fi
           echo "staging/e2e on ${SHA:-(unknown commit)}: ${state:-none}"
           if [ "$state" = success ]; then echo "- staging gate: passed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi

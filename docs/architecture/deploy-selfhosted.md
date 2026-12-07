@@ -617,8 +617,10 @@ flowchart LR
   main["push to main<br/>(PR merged)"] --> image["ci: image job<br/>GHCR :version"]
   image --> bump["ci: staging-bump<br/>force-push staging-deploy<br/>(main + tag commit)"]
   bump --> argo["Argo CD app<br/>wizwar-staging"]
-  argo --> gate["PostSync gate Job<br/>smoke + 1-turn AI match"]
-  gate -->|"staging/e2e status"| commit["image's commit<br/>on GitHub"]
+  bump --> actions["ci: staging-e2e<br/>waits for the rollout, then smoke +<br/>1-turn AI match on the public host"]
+  argo --> gate["PostSync gate Job (fallback)<br/>smoke + 1-turn AI match in-cluster"]
+  actions -->|"staging/e2e"| commit["image's commit<br/>on GitHub"]
+  gate -->|"staging/e2e-cluster"| commit
   commit --> promote["promote.yml<br/>refuses unless success<br/>(skip_staging_gate overrides)"]
   promote --> prod["overlays/prod tag bump<br/>Argo CD wizwar-prod"]
 ```
@@ -634,19 +636,30 @@ flowchart LR
   and main gets no bump commits (no deploy key needed: the ruleset only covers `main`, and `GITHUB_TOKEN` pushes
   start no workflows). The tag on main's copy of the overlay is a placeholder (`main`). No sync retries, so a failed
   gate stays failed.
-- **Gate:** the PostSync hook Job `wizwar-staging-gate` (`gate-hook.yaml`) first runs the smoke test in the deployed
-  game image (health, and `/api/version` equal to its `APP_VERSION`), then `staging-gate.mjs` in the Playwright image
-  (pinned to the repo's Playwright version; a test checks) downloads that commit's `packages/client/e2e/play.mjs` and
-  plays a 2D match against the AI for one turn against `http://wizwar:3000`. It posts the result as the
-  **`staging/e2e` commit status** on the image's commit with `GITHUB_STATUS_TOKEN` (a fine-grained token: this repo,
-  *Commit statuses: read and write* only) from the `wizwar-staging-gate` Secret. GitHub's runners can't reach staging
-  (LAN only until the tunnel route exists), which is why the gate runs in-cluster. `promote.yml`'s *Staging gate* step
-  refuses an image whose commit lacks a green `staging/e2e`, unless run with `skip_staging_gate` (the job summary and
-  a warning record the override).
-- **Hostnames:** `https://wizwar-staging.pdx.internal.owynrichen.com` (Ingress `wizwar-lan`, TLS from the
-  `letsencrypt-prod` ClusterIssuer like Grafana's; WARP / LAN only) and `wizwar-staging.owynrichen.com` (Ingress
-  `wizwar`, Traefik `web` like prod's) for when the Cloudflare tunnel routes it. `ALLOWED_ORIGINS` lists both plus the
-  in-cluster `http://wizwar:3000` the gate uses.
+- **Gate:** CI's `staging-e2e` job (after `staging-bump`) marks `staging/e2e` pending on the commit, waits up to
+  15 min for `https://wizwar-staging.owynrichen.com/api/version` to report the image, then runs
+  `scripts/smoke-deploy.mjs`, checks the robots and staging marking, and plays a 2D match against the AI for one turn
+  (`packages/client/e2e/play.mjs`, `TURNS=1`) through Cloudflare and the tunnel; it records **`staging/e2e`**
+  (success or failure) with `GITHUB_TOKEN` (`statuses: write`). `promote.yml`'s *Staging gate* step refuses an image
+  whose commit's `staging/e2e` isn't success, unless run with `skip_staging_gate` (the job summary and a warning record
+  the override). **Fallback:** the PostSync hook Job `wizwar-staging-gate` (`gate-hook.yaml`) runs the same smoke test
+  in the deployed game image and the same 1-turn match in the Playwright image (pinned to the repo's version; a test
+  checks) against `http://wizwar:3000`, and posts **`staging/e2e-cluster`** when its `GITHUB_STATUS_TOKEN` (a
+  fine-grained token: this repo, *Commit statuses: read and write* only; a placeholder today, so it posts nothing) is
+  set. Promote reads `staging/e2e-cluster` only when `staging/e2e` is missing.
+- **Hostnames:** `https://wizwar-staging.owynrichen.com`, public through the Cloudflare tunnel like prod (cloudflared
+  forwards plain HTTP to Traefik's `web` entrypoint with this Host; Ingress `wizwar`, mirroring prod's), and
+  `https://wizwar-staging.pdx.internal.owynrichen.com` on the LAN / WARP (Ingress `wizwar-lan`, TLS from the
+  `letsencrypt-prod` ClusterIssuer like Grafana's; a CNAME to `k3s-ingress.pdx.internal.owynrichen.com`).
+  `ALLOWED_ORIGINS` lists both plus the in-cluster `http://wizwar:3000`; `PUBLIC_URL` is the public host.
+- **Marked as staging (it's public):** `SITE_ENV=staging` makes the server send `X-Robots-Tag: noindex, nofollow` on
+  every response, answer `/robots.txt` with `Disallow: /`, and serve `index.html` (`envIndexHtml`, `no-cache`) with the
+  title `STAGING · Wiz-War`, `(staging)` in the share titles, the canonical, `og:url` and share-image links on
+  `PUBLIC_URL` instead of prod's host, a robots `noindex` meta, and `<meta name="wizwar-env" content="staging">`, from
+  which the client shows a small fixed **STAGING** banner (`EnvBanner.tsx`, `app.stagingBanner`). The abuse limits
+  are the base's, the same as prod's. Cloudflare Access in front of it is optional: it would keep strangers and bots
+  out, but CI's `staging-e2e` would then need an Access service token (`CF-Access-Client-Id` / `-Secret` headers on
+  every request and the WebSocket); without it, staging is as exposed as prod with synthetic data only.
 - **Secrets:** its own, never prod's: `secret.enc.yaml` (SOPS, from `secret.example.yaml`) holds `wizwar-secrets`
   (new `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `REPORTS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`) and
   `wizwar-staging-gate`; copies are in the macOS Keychain as `wizwar-STAGING-<NAME>`. The observability
@@ -659,11 +672,9 @@ flowchart LR
 - **Alerts:** every production rule excludes staging (namespace `wizwar`, or `!= wizwar-staging` on the cluster
   rules). Staging has three `severity: info`, `service: wizwar-staging` rules that never notify
   ([../runbooks/alerts.md](../runbooks/alerts.md#staging-alerts)).
-- **Public DNS and tunnel (Owyn, when wanted):** a Cloudflare DNS record `wizwar-staging.owynrichen.com` from a new
-  public hostname on the existing tunnel, routed like prod's: service `http://<node IP>:80` with HTTP Host header
-  `wizwar-staging.owynrichen.com`, plus the same cache rule (`no-store`) as prod. The LAN name
-  `wizwar-staging.pdx.internal.owynrichen.com` is a CNAME to `k3s-ingress.pdx.internal.owynrichen.com`. Once public,
-  the gate could move to a GitHub Actions job.
+- **DNS and tunnel (done by Owyn, 2026-12-07):** `wizwar-staging.owynrichen.com` is a public hostname on the existing
+  tunnel (service `http://<node IP>:80`, HTTP Host header `wizwar-staging.owynrichen.com`, as for prod), and the LAN
+  name is a CNAME to `k3s-ingress.pdx.internal.owynrichen.com`.
 
 ### Validation
 

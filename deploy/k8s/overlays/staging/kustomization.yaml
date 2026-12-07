@@ -23,7 +23,14 @@ patches:
   - patch: |-
       - op: replace
         path: /data/ALLOWED_ORIGINS
-        value: https://wizwar-staging.pdx.internal.owynrichen.com,https://wizwar-staging.owynrichen.com,http://wizwar:3000
+        value: https://wizwar-staging.owynrichen.com,https://wizwar-staging.pdx.internal.owynrichen.com,http://wizwar:3000
+      # noindex, robots.txt Disallow, STAGING title and banner, share links on the staging host (envIndexHtml)
+      - op: add
+        path: /data/SITE_ENV
+        value: staging
+      - op: add
+        path: /data/PUBLIC_URL
+        value: https://wizwar-staging.owynrichen.com
       - op: replace
         path: /data/GITHUB_ISSUES
         value: '0'

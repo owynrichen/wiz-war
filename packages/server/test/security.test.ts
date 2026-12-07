@@ -2,7 +2,10 @@ import { applyActionMut, listActions, newGame } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { cleanName, originAllowed, TokenBucket, validateAction, validateTarget, WindowCounter } from '../src/security.js';
-import { clientIp, DEFAULT_LIMITS, startServer } from '../src/server.js';
+import { clientIp, DEFAULT_LIMITS, envIndexHtml, startServer } from '../src/server.js';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 describe('validateAction', () => {
   it('accepts every action the engine lists during real games', () => {
@@ -120,6 +123,32 @@ describe('server hardening', () => {
       expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     } finally {
       await srv.close();
+    }
+  });
+
+  it('marks a staging site: noindex, robots.txt, its own share links, the env meta (wiz-war-czh.2)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'wizwar-client-'));
+    writeFileSync(join(dir, 'index.html'), '<head><title>Wiz-War</title><meta property="og:title" content="Wiz-War" /><meta property="og:url" content="https://wizwar.owynrichen.com/" /></head>');
+    const srv = await startServer(0, { clientDir: dir, env: { SITE_ENV: 'staging', PUBLIC_URL: 'https://wizwar-staging.owynrichen.com' } });
+    const prod = await startServer(0, { clientDir: dir, env: {} });
+    try {
+      const html = await (await fetch(`http://localhost:${srv.port}/some/route`)).text();
+      expect(html).toContain('<title>STAGING · Wiz-War</title>');
+      expect(html).toContain('content="Wiz-War (staging)"');
+      expect(html).toContain('https://wizwar-staging.owynrichen.com/');
+      expect(html).not.toContain('https://wizwar.owynrichen.com');
+      expect(html).toContain('<meta name="wizwar-env" content="staging" />');
+      const robots = await fetch(`http://localhost:${srv.port}/robots.txt`);
+      expect(await robots.text()).toContain('Disallow: /');
+      expect(robots.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+      expect((await fetch(`http://localhost:${srv.port}/api/health`)).headers.get('x-robots-tag')).toBe('noindex, nofollow');
+      const p = await fetch(`http://localhost:${prod.port}/`);
+      expect(p.headers.get('x-robots-tag')).toBeNull();
+      expect(await p.text()).not.toContain('wizwar-env');
+      expect(envIndexHtml('<title>x</title></head>', 'staging', '')).toContain('STAGING · x');
+    } finally {
+      await srv.close();
+      await prod.close();
     }
   });
 

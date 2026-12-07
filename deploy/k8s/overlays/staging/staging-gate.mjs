@@ -1,12 +1,13 @@
 // Staging gate (docs/architecture/deploy-selfhosted.md#staging): the PostSync hook's second step, after the smoke
 // init container wrote the deployed version to /shared/version. Plays a 2D match against the AI for one turn with
 // the image commit's own packages/client/e2e/play.mjs, then records the result as the `staging/e2e` commit status
-// on that commit, which promote.yml requires before it deploys the image to prod. Runs in the Playwright image.
+// on that commit (promote.yml reads it when `staging/e2e` from GitHub Actions is missing) before it deploys the image to prod. Runs in the Playwright image.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const REPO = 'owynrichen/wiz-war';
-const CONTEXT = 'staging/e2e';
+// the in-cluster fallback: the GitHub Actions job (ci.yml staging-e2e) posts `staging/e2e` through the public host
+const CONTEXT = 'staging/e2e-cluster';
 const base = process.env.BASE ?? 'http://wizwar:3000';
 const token = process.env.GITHUB_STATUS_TOKEN ?? '';
 const work = process.env.WORK ?? '/tmp/gate';
@@ -27,9 +28,18 @@ console.log(`staging gate: ${version} (${sha})`);
 let ok = false;
 let summary;
 try {
-  const play = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/packages/client/e2e/play.mjs`);
-  if (!play.ok) throw new Error(`play.mjs: HTTP ${play.status}`);
-  writeFileSync(`${work}/play.mjs`, await play.text());
+  // play.mjs and the e2e helpers it imports (relative `./x.mjs` only), at the image's commit
+  const todo = ['play.mjs'];
+  for (const seen = new Set(); todo.length;) {
+    const name = todo.pop();
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/packages/client/e2e/${name}`);
+    if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+    const text = await r.text();
+    writeFileSync(`${work}/${name}`, text);
+    for (const [, dep] of text.matchAll(/from '\.\/([\w-]+\.(?:mjs|json))'/g)) todo.push(dep);
+  }
   // the Playwright image carries the browsers, not the package: install the matching version next to the script
   execFileSync('npm', ['install', '--no-save', '--no-audit', '--no-fund', `playwright@${process.env.PW_VERSION}`], { cwd: work, stdio: 'inherit' });
   execFileSync('node', ['play.mjs'], { cwd: work, stdio: 'inherit', env: { ...process.env, BASE: base, VIEW: '2d', TURNS: '1', LIMIT_MS: '240000' }, timeout: 300_000 });

@@ -103,6 +103,22 @@ function serveFile(req: IncomingMessage, res: ServerResponse, root: string, rel:
   return true;
 }
 
+const PROD_ORIGIN = 'https://wizwar.owynrichen.com';
+
+/**
+ * index.html for a non-prod site (SITE_ENV, e.g. staging; wiz-war-czh.2): the title says so, the share links and
+ * canonical URL point at this site's own origin instead of prod's, robots are told not to index it, and
+ * `<meta name="wizwar-env">` tells the client to show its banner.
+ */
+export function envIndexHtml(html: string, siteEnv: string, origin: string): string {
+  const label = siteEnv.toUpperCase();
+  return html
+    .replace(/<title>([^<]*)<\/title>/, (_, x) => `<title>${label} · ${x}</title>`)
+    .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")([^"]*)"/g, (_, a, x) => `${a}${x} (${siteEnv})"`)
+    .replaceAll(PROD_ORIGIN, origin || PROD_ORIGIN)
+    .replace('</head>', `  <meta name="robots" content="noindex, nofollow" />\n    <meta name="wizwar-env" content="${siteEnv.replace(/[^a-z0-9-]/gi, '')}" />\n  </head>`);
+}
+
 function json(res: ServerResponse, code: number, body: unknown) {
   res.writeHead(code, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -302,6 +318,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const clientTelemetryByIp = new WindowCounter(limits.clientTelemetryPerMinute, 60_000);
   const clientTelemetryTotal = new WindowCounter(limits.clientTelemetryTotalPerMinute, 60_000);
   const env = opts.env ?? process.env;
+  // a non-prod deployment (staging): noindex everywhere, its own robots.txt and index.html (envIndexHtml)
+  const siteEnv = (env.SITE_ENV ?? '').trim().toLowerCase();
   const forward = opts.forward ?? ((url: string, body: string, headers: Record<string, string>) => fetch(url, { method: 'POST', body, headers, signal: AbortSignal.timeout(5000) }));
 
   /** Read a JSON body of at most `max` bytes; answers 413 itself when it is larger. */
@@ -606,13 +624,21 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       res.writeHead(404).end('not found');
       return;
     }
-    if (path !== '/' && serveFile(req, res, clientDir, path.slice(1))) return;
+    if (siteEnv && path === '/robots.txt') return void res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-cache' }).end('User-agent: *\nDisallow: /\n');
+    const isIndex = path === '/' || path === '/index.html';
+    if (!isIndex && serveFile(req, res, clientDir, path.slice(1))) return;
+    if (siteEnv && existsSync(join(clientDir, 'index.html'))) {
+      const origin = (opts.publicUrl ?? env.PUBLIC_URL ?? allowlist[0] ?? '').replace(/\/$/, '');
+      const html = envIndexHtml(readFileSync(join(clientDir, 'index.html'), 'utf8'), siteEnv, origin);
+      return void res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }).end(html);
+    }
     if (serveFile(req, res, clientDir, 'index.html')) return;
     res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Wiz-War server running. Build the client with `npm run build`, or run `npm run dev` for development.');
   };
 
   const http = createServer((req: IncomingMessage, res: ServerResponse) => {
     withHeaders(res);
+    if (siteEnv) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     const url = new URL(req.url ?? '/', 'http://localhost');
     let path: string;
     try {
