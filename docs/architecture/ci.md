@@ -178,7 +178,7 @@ each at phone (390x844), tablet (820x1180) and desktop (1440x900).
 - **Deterministic**: a fixed-seed server (`camera-scenario.json`), reduced motion, `deviceTier=low` (still portraits,
   no particles) except for 3D, CSS animations off, the menu at every size before any match (the join list shows the
   matches in progress), and waits for fonts, images, network idle, the 2D board's top-down renders
-  (`window.wizwarTopDownBusy()`, from `topDown.ts`) and the tutor's bubble to stop moving. Masked: the turn clock,
+  (`window.wizwarTopDownBusy()`, from `topDown.ts`; in the match and the rules' example boards) and the tutor's bubble to stop moving. Masked: the turn clock,
   the version, guest names, the 3D tutor, the 3D board's canvas (its UI is still compared) and the Chronicle's list;
   the report dialog's board screenshot is hidden.
 - **Threshold**: images are compared at half size in the browser itself (no image tools); a pixel differs when a
