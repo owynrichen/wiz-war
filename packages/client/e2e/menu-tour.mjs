@@ -17,8 +17,10 @@ const fail = (m) => errors.push(m);
 const STEPS = 10;
 const tour = (page) => page.locator('.menu-tour');
 
-async function fresh(viewport = { width: 1280, height: 800 }, opts = {}) {
+// the tutor's dialog folds once said (wiz-war-7et): pages that walk the tour keep it open, except the folding check
+async function fresh(viewport = { width: 1280, height: 800 }, opts = {}, fold = false) {
   const page = await (await browser.newContext({ viewport, ...opts })).newPage();
+  if (!fold) await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   page.on('pageerror', (e) => errors.push(e.message));
   return page;
 }
@@ -117,7 +119,7 @@ try {
   // in view and off the lit button, the speech button opens them again, and "keep the tutor's words open" keeps them
   {
     const vp = phoneVp ? { width: phoneVp[0], height: phoneVp[1] } : { width: 1280, height: 800 };
-    const page = await fresh(vp, phoneVp ? { isMobile: process.env.BROWSER !== 'webkit', hasTouch: true } : {});
+    const page = await fresh(vp, phoneVp ? { isMobile: process.env.BROWSER !== 'webkit', hasTouch: true } : {}, true);
     await page.goto(`${base}/?menuTour&deviceTier=low`);
     await tour(page).waitFor({ timeout: 20000 });
     await page.locator('.menu-tour-next').click();
@@ -131,12 +133,17 @@ try {
     if ((await toggle.getAttribute('aria-expanded')) !== 'false') fail('collapse: the speech button is not aria-expanded=false');
     if (!(await page.locator('.menu-tour [role="status"]').textContent())?.length) fail('collapse: the live region lost the words');
     const vpS = page.viewportSize();
-    for (const sel of ['.menu-tour-next', '.menu-tour-back', '.menu-tour .guide-bubble-toggle']) {
-      const b = await page.locator(sel).boundingBox();
-      if (!b || b.y < 0 || b.y + b.height > vpS.height + 1 || b.x < 0 || b.x + b.width > vpS.width + 1) fail(`collapse: ${sel} is not on screen`);
+    // wiz-war-7et: the whole dialog hides; only the speech button (with its new-line dot) stays
+    for (const sel of ['.menu-tour .guide-bubble', '.menu-tour .guide-title', '.menu-tour-next', '.menu-tour-back', '.menu-tour-skip'])
+      if (await page.locator(sel).isVisible()) fail(`collapse: ${sel} still shows`);
+    if ((await toggle.getAttribute('aria-controls')) !== 'menu-tour-dialog') fail('collapse: aria-controls is not the dialog');
+    if ((await toggle.getAttribute('data-fresh')) === null) fail('collapse: no new-line dot');
+    {
+      const b = await toggle.boundingBox();
+      if (!b || b.y < 0 || b.y + b.height > vpS.height + 1 || b.x < 0 || b.x + b.width > vpS.width + 1) fail('collapse: the speech button is not on screen');
     }
     const ring = await page.locator('.guide-ring').first().boundingBox();
-    for (const sel of ['.menu-tour .guide-bubble', '.menu-tour .guide-bubble-toggle']) {
+    for (const sel of ['.menu-tour .guide-bubble-toggle']) {
       const g = await page.locator(sel).boundingBox();
       if (ring && g && ring.x + 6 < g.x + g.width && ring.x + ring.width - 6 > g.x && ring.y + 6 < g.y + g.height && ring.y + ring.height - 6 > g.y) fail(`collapse: ${sel} covers the lit button`);
     }
@@ -145,11 +152,16 @@ try {
     if (!(await page.locator('.menu-tour .guide-say').isVisible())) fail('collapse: the speech button did not open the words');
     await page.waitForTimeout(500);
     if (!(await page.locator('.menu-tour .guide-say').isVisible())) fail('collapse: reopened words folded again at once');
+    if (!(await page.locator('.menu-tour-next').isVisible())) fail('collapse: reopening did not bring the buttons back');
+    if ((await toggle.getAttribute('data-fresh')) !== null) fail('collapse: the new-line dot stayed after reopening');
+    await page.locator('body').press('t');
+    if (await page.locator('.menu-tour .guide-bubble').isVisible()) fail('collapse: T did not fold the dialog');
+    await page.locator('body').press('t');
+    if (!(await page.locator('.menu-tour .guide-bubble').isVisible())) fail('collapse: T did not reopen the dialog');
     await page.locator('.menu-tour-back').click();
     if (await page.locator('.menu-tour[data-collapsed]').count()) fail('collapse: a new line starts folded');
     // the Accessibility setting keeps them open
     const kept = await fresh(vp, phoneVp ? { isMobile: process.env.BROWSER !== 'webkit', hasTouch: true } : {});
-    await kept.addInitScript(() => localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
     await kept.goto(`${base}/?menuTour&deviceTier=low`);
     await tour(kept).waitFor({ timeout: 20000 });
     await kept.waitForTimeout(9000);

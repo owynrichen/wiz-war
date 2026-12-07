@@ -1,7 +1,8 @@
 // The tutor's talk bubble folds away once its line has been said (wiz-war-49z): when the voice ends, or after a
 // reading-time estimate when the line isn't heard (muted, captions only, no recording). A small speech button by the
 // tutor opens it again; the Accessibility setting "keep the tutor's words open" turns this off. The words stay in the
-// live region either way, and Next/Back stay in the folded bubble.
+// live region either way. Folding hides the whole dialog (title and buttons too, wiz-war-7et); only the speech button
+// stays, with a dot while the newest line hasn't been reopened, and T toggles it from the keyboard.
 import { useEffect, useRef, useState } from 'react';
 import { t } from './i18n';
 import { useSetting } from './settings';
@@ -15,14 +16,16 @@ export function readingMs(text: string): number {
 /** Pause after the voice ends before folding, so the last words can still be glanced at. */
 const AFTER_VOICE_MS = 1200;
 
-export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean): { collapsed: boolean; toggle: () => void } {
+export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean): { collapsed: boolean; fresh: boolean; toggle: () => void } {
   const [keep] = useSetting('accessibility.keepBubble');
   const [done, setDone] = useState(false);
   const [open, setOpen] = useState(false);
+  const [fresh, setFresh] = useState(true);
   const talked = useRef(false);
   useEffect(() => {
     setDone(false);
     setOpen(false);
+    setFresh(true);
     talked.current = false;
   }, [lineKey]);
   // heard: when the voice stops
@@ -43,17 +46,41 @@ export function useBubbleCollapse(lineKey: string, text: string, talking: boolea
     return () => clearTimeout(id);
   }, [voiced, text, lineKey]);
   const collapsed = !keep && done && !open;
-  return { collapsed, toggle: () => (collapsed ? setOpen(true) : (setOpen(false), setDone(true))) };
+  const toggle = () => {
+    setFresh(false);
+    if (collapsed) setOpen(true);
+    else {
+      setOpen(false);
+      setDone(true);
+    }
+  };
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 't' && e.key !== 'T') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      toggleRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  return { collapsed, fresh: collapsed && fresh, toggle };
 }
 
 /** The small speech button by the tutor: opens the folded bubble again (and folds it). */
-export function BubbleToggle({ collapsed, controls, onToggle }: { collapsed: boolean; controls: string; onToggle: () => void }) {
+export function BubbleToggle({ collapsed, fresh, controls, onToggle }: { collapsed: boolean; fresh?: boolean; controls: string; onToggle: () => void }) {
   return (
     <button
       type="button"
       className="guide-bubble-toggle"
       aria-expanded={!collapsed}
       aria-controls={controls}
+      aria-keyshortcuts="T"
+      data-fresh={fresh ? '' : undefined}
       aria-label={t(collapsed ? 'tutorial.bubbleShow' : 'tutorial.bubbleHide')}
       title={t(collapsed ? 'tutorial.bubbleShow' : 'tutorial.bubbleHide')}
       onClick={onToggle}

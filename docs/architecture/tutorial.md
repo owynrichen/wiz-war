@@ -1,6 +1,6 @@
 # Tutorial engine
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 Guided lessons ([specs/006-rules-reference](../../specs/006-rules-reference/), US3). A tutorial is an ordinary match:
 the same engine and rules, started from a fixed scenario, with scripted opponents and a list of steps that watch the
@@ -61,10 +61,11 @@ for no gain: the lessons are single-player and the engine is the same on both si
 - **Phone** (≤ 600 px): a small portrait with the bubble across the width above the hand.
 - **Folding once said** (wiz-war-49z, `bubbleCollapse.tsx`, also in the menu tour): when the voice ends (+1.2 s),
   or after a reading-time estimate (`readingMs`, ~3 words/s, 4-20 s) when the line isn't heard (muted, captions
-  only, no recording), the bubble hides its progress line and words and keeps its title, hint and buttons (Next,
-  Back, Why?, Skip, Leave); the highlights stay and placement re-measures. A speech button on the tutor's portrait
-  (`aria-expanded`, `aria-controls` the words) opens them again until the next line. The live region keeps the
-  words. Accessibility setting `accessibility.keepBubble` ("Keep the tutor's words open") turns folding off.
+  only, no recording), the whole dialog hides (wiz-war-7et: progress, title, words, hint and the Next, Back, Why?, Skip and Leave
+  buttons); only the speech button on the tutor's portrait stays, and the highlights and doing-the-action still
+  advance the step. The button (`aria-expanded`, `aria-controls` the dialog, `aria-keyshortcuts="T"`; the T key
+  toggles it outside text fields) opens it again; a gold dot (`data-fresh`) marks a line not yet reopened. Each new
+  line opens the dialog, then folds again once said. The live region sits outside the dialog and keeps the words. Accessibility setting `accessibility.keepBubble` ("Keep the tutor's words open") turns folding off.
 - **The fall** (advanced lesson 8): "You've fallen" with the restart line and Try again (`run.next()` restores the
   snapshot).
 - **The end**: the game's own end screen is hidden (`Game tutorial`); the last step shows the guide cheering and its

@@ -16,6 +16,8 @@ const problems = [];
 
 for (const lang of langs) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  // the tutor's dialog folds once said (wiz-war-7et); the scan reads it open
+  await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const look = async (where) => {

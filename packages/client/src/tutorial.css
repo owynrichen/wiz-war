@@ -23,7 +23,7 @@
   inline-size: 132px;
   block-size: 168px;
 }
-/* the speech button by the tutor: folds and reopens the bubble's words (wiz-war-49z) */
+/* the speech button by the tutor: folds and reopens the whole dialog (wiz-war-49z, wiz-war-7et) */
 .guide-portrait {
   position: relative;
 }
@@ -57,6 +57,21 @@
 }
 .guide-bubble-toggle[aria-expanded='false'] circle {
   fill: var(--ui-gold-dark);
+}
+.guide-bubble[hidden] {
+  display: none;
+}
+/* a new line arrived and hasn't been reopened yet */
+.guide-bubble-toggle[data-fresh]::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  inline-size: 10px;
+  block-size: 10px;
+  background: var(--ui-gold);
+  border: 2px solid var(--ui-parchment);
+  border-radius: 50%;
 }
 .guide-bubble-toggle:focus-visible {
   outline: 3px solid var(--ui-gold);

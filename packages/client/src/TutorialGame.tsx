@@ -485,7 +485,7 @@ export function GuideOverlay({
   const captionHidden = captions === 'unvoiced' && voiced;
   const canNext = run.fallen || run.missed || step.complete.kind === 'next';
   // the words fold away once said; the speech button by the tutor opens them again (wiz-war-49z)
-  const { collapsed, toggle } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced);
+  const { collapsed, fresh, toggle } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced);
   const sayId = useId();
   // the bubble's buttons move when the step changes: the second click of a double click must not press what slid
   // under the pointer (a press soon after a press on the step before is ignored)
@@ -614,17 +614,15 @@ export function GuideOverlay({
           <Suspense fallback={null}>
             <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
           </Suspense>
-          {!folded && !captionHidden && <BubbleToggle collapsed={collapsed} controls={sayId} onToggle={toggle} />}
+          {!folded && <BubbleToggle collapsed={collapsed} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}
         </div>
-        <section className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title">
-          <p className="guide-progress small muted" hidden={collapsed}>
-            {t('tutorial.step', { n: index + 1, total })}
-          </p>
+        <section id="guide-dialog" className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title" hidden={collapsed}>
+          <p className="guide-progress small muted">{t('tutorial.step', { n: index + 1, total })}</p>
           <h2 id="guide-title" className="guide-title">
             {title}
           </h2>
           {/* focusable: a long line scrolls inside the bubble on a phone */}
-          <p className="guide-say" id={sayId} hidden={folded || collapsed || captionHidden} tabIndex={0}>
+          <p className="guide-say" id={sayId} hidden={folded || captionHidden} tabIndex={0}>
             {richText(said, cards)}
           </p>
           {subSay && (
@@ -637,11 +635,6 @@ export function GuideOverlay({
               {t(hint)}
             </p>
           )}
-          <div className="sr-only" role="status" aria-live="polite">
-            {announce}
-            {subSay ? ` ${subSay}` : ''}
-            {hint ? ` ${t(hint)}` : ''}
-          </div>
           <div className="guide-actions">
             {canNext && (
               <Button size="sm" className="primary guide-next" onClick={settled(onNext)}>
@@ -663,6 +656,11 @@ export function GuideOverlay({
             </Button>
           </div>
         </section>
+        <div className="sr-only" role="status" aria-live="polite">
+          {announce}
+          {subSay ? ` ${subSay}` : ''}
+          {hint ? ` ${t(hint)}` : ''}
+        </div>
         {leaveDialog}
       </div>
     </>

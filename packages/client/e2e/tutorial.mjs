@@ -72,6 +72,24 @@ const key = async (page, ...keys) => {
 const ARROW = { N: 'ArrowUp', S: 'ArrowDown', E: 'ArrowRight', W: 'ArrowLeft' };
 const walk = (page, dirs) => key(page, ...dirs.map((d) => ARROW[d]));
 const next = (page) => page.locator('.guide-next').click();
+/** Leave and confirm; the dialog may have folded once said (wiz-war-7et), so open it first. */
+async function leave(page) {
+  for (let i = 0; i < 3; i++) {
+    if (await page.locator('.guide[data-collapsed]').count()) await page.locator('.guide .guide-bubble-toggle').click();
+    await page.locator('.guide-leave').click();
+    if (
+      await page
+        .locator('.guide-leave-confirm')
+        .waitFor({ timeout: 3000 })
+        .then(
+          () => true,
+          () => false,
+        )
+    )
+      break;
+  }
+  await page.locator('.guide-leave-confirm').click();
+}
 /** Every action-bar button is the top element at its centre, on screen: never under the fanned hand (wiz-war-89z). */
 async function onTop(page, what) {
   const bad = await page.evaluate(() =>
@@ -199,14 +217,18 @@ async function basic() {
     if ((await toggle.getAttribute('aria-expanded')) !== 'false') throw new Error('collapse: the speech button is not aria-expanded=false');
     if (!(await page.locator('.guide-highlights .guide-ring').count())) throw new Error('collapse: the highlights went away');
     const vps = page.viewportSize();
-    for (const sel of ['.guide-next', '.guide .guide-bubble-toggle']) {
-      const b = await page.locator(sel).boundingBox();
-      if (!b || b.y < 0 || b.y + b.height > vps.height + 1 || b.x < 0 || b.x + b.width > vps.width + 1) throw new Error(`collapse: ${sel} is not on screen`);
+    // wiz-war-7et: the whole dialog hides; only the speech button stays
+    for (const sel of ['.guide .guide-bubble', '.guide-title', '.guide-next', '.guide-skip', '.guide-leave']) if (await page.locator(sel).isVisible()) throw new Error(`collapse: ${sel} still shows`);
+    if ((await toggle.getAttribute('aria-controls')) !== 'guide-dialog') throw new Error('collapse: aria-controls is not the dialog');
+    {
+      const b = await toggle.boundingBox();
+      if (!b || b.y < 0 || b.y + b.height > vps.height + 1 || b.x < 0 || b.x + b.width > vps.width + 1) throw new Error('collapse: the speech button is not on screen');
     }
     await shot(page, 'basic-01b-collapsed');
     await toggle.click();
     if (!(await page.locator('.guide .guide-say').isVisible())) throw new Error('collapse: the speech button did not open the words');
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') throw new Error('collapse: reopened, but aria-expanded is not true');
+    if (!(await page.locator('.guide-next').isVisible())) throw new Error('collapse: reopening did not bring Next back');
   }
   // Why? opens the rules over the tutorial, and closing them comes back to the same lesson
   await page.locator('.guide-why').click();
@@ -280,8 +302,7 @@ async function basic() {
   await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 15000 });
   if (new URL(page.url()).pathname !== '/tutorial/advanced') throw new Error(`url ${page.url()}`);
   // and the menu now marks Basic finished
-  await page.locator('.guide-leave').click();
-  await page.locator('.guide-leave-confirm').click();
+  await leave(page);
   await page.locator('.menu-buttons .ui-btn').nth(1).click();
   await page.locator('[data-tutorial-id="basic"] .tag').waitFor({ timeout: 5000 * SLOW });
   await page.close();
@@ -461,8 +482,7 @@ async function guides() {
   await walk(page, ['E', 'S', 'E']);
   await lesson(page, 'endPhase', Date.now());
   // back to the Star sage in Settings > Gameplay; remembered after a reload
-  await page.locator('.guide-leave').click();
-  await page.locator('.guide-leave-confirm').click();
+  await leave(page);
   await page.locator('main.lobby').waitFor({ timeout: 15000 });
   await page.keyboard.press('o');
   await page.locator('dialog[open] [role="tab"]').nth(2).click();

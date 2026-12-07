@@ -389,6 +389,8 @@ async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
 /** The tutorial guide's overlay: the bubble with its highlights, the Leave confirmation, the end screen. */
 async function tutorialJourney(viewport, label, lang = 'en') {
   const context = await browser.newContext({ viewport });
+  // the tutor's dialog folds once said (wiz-war-7et); this journey audits it open
+  await context.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   const collect = await watchToasts(context, label);
   const page = await context.newPage();
   page.setDefaultTimeout(T(30000));

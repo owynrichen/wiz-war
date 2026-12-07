@@ -59,7 +59,7 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
   const title = t(step.title);
   const { viseme, talking, voiced, recorded } = useGuideVoice(step.say, said, index, guide);
   const [captions] = useSetting('audio.captions');
-  const { collapsed, toggle } = useBubbleCollapse(`${index}`, said, talking, voiced);
+  const { collapsed, fresh, toggle } = useBubbleCollapse(`${index}`, said, talking, voiced);
   const bubbleRef = useRef<HTMLElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Ring[]>([]);
@@ -142,21 +142,16 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
               <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index} still={reduced} />
             </Suspense>
           )}
-          {!captionHidden && <BubbleToggle collapsed={collapsed} controls="menu-tour-say" onToggle={toggle} />}
+          <BubbleToggle collapsed={collapsed} fresh={fresh} controls="menu-tour-dialog" onToggle={toggle} />
         </div>
-        <section className="guide-bubble" ref={bubbleRef} role="dialog" aria-modal="false" aria-labelledby="menu-tour-title" aria-describedby="menu-tour-say">
-          <p className="guide-progress small muted" hidden={collapsed}>
-            {t('tutorial.menuTour.step', { n: index + 1, total })}
-          </p>
+        <section id="menu-tour-dialog" className="guide-bubble" ref={bubbleRef} hidden={collapsed} role="dialog" aria-modal="false" aria-labelledby="menu-tour-title" aria-describedby="menu-tour-say">
+          <p className="guide-progress small muted">{t('tutorial.menuTour.step', { n: index + 1, total })}</p>
           <h2 id="menu-tour-title" className="guide-title">
             {title}
           </h2>
-          <p id="menu-tour-say" className="guide-say" hidden={collapsed || captionHidden} tabIndex={0}>
+          <p id="menu-tour-say" className="guide-say" hidden={captionHidden} tabIndex={0}>
             {said}
           </p>
-          <div className="sr-only" role="status" aria-live="polite">
-            {`${t('tutorial.menuTour.step', { n: index + 1, total })}. ${title}. ${said}`}
-          </div>
           <div className="guide-actions">
             <Button size="sm" className="primary menu-tour-next" onClick={() => (last ? close('done') : setIndex(index + 1))}>
               {t(last ? 'tutorial.menuTour.done' : 'tutorial.next')}
@@ -173,6 +168,9 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
             )}
           </div>
         </section>
+        <div className="sr-only" role="status" aria-live="polite">
+          {`${t('tutorial.menuTour.step', { n: index + 1, total })}. ${title}. ${said}`}
+        </div>
       </div>
     </>
   );
