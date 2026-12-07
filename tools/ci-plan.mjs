@@ -15,13 +15,15 @@ export const SHARDS = {
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
   visual: { lane: 'pr', suites: ['visual'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp'] },
-  // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md)
+  // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md), in
+  // two shards of about 10 minutes each
   'webkit-phone': {
     lane: 'pr',
     browser: 'webkit',
     env: { E2E_PHONE: '440x796', TOUCH: '1' },
-    suites: ['tutorialPhone', 'playPhone', 'playPhoneShort', 'menuTourPhone', 'dialogs', 'layout', 'report', 'audio', 'frameTiming'],
+    suites: ['tutorialPhone', 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'],
   },
+  'webkit-phone-ui': { lane: 'pr', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['menuTourPhone', 'dialogs', 'layout'] },
   // the main lane: every push to main
   '3d-camera-follow': { lane: 'main', suites: ['cameraFollow'] },
   '3d-camera-framing': { lane: 'main', suites: ['cameraFraming'] },

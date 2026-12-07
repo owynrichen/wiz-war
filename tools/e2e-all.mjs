@@ -207,7 +207,13 @@ await Promise.all(
 );
 for (const sv of servers) sv.kill();
 // quarantined suites (tools/quarantine.json, unexpired) run and are reported, but their failure doesn't fail the run
-const quarantine = new Map(active(load().e2e).map((e) => [e.suite, e]));
+// an entry with a `browser` only applies to runs in that engine (BROWSER, default chromium)
+const engine = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
+const quarantine = new Map(
+  active(load().e2e)
+    .filter((e) => !e.browser || e.browser === engine)
+    .map((e) => [e.suite, e]),
+);
 const mark = (r) => (!r.code ? '✓' : quarantine.has(r.name) ? '⚠' : '✗');
 for (const r of results) console.log(`${mark(r)} ${r.name} (${r.secs}s)${r.code || process.env.E2E_VERBOSE ? `\n${r.out}` : ''}`);
 const rows = results.map((r) => {

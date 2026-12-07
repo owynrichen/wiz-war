@@ -25,7 +25,7 @@ flowchart LR
 
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
-| PR (fast) | every pull request | `2d-game` (play, view, viewHint, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `visual` (the visual regression check, see [Visual regression](#visual-regression)), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp), `webkit-phone` (WebKit as an iPhone: tutorialPhone, playPhone, playPhoneShort, menuTourPhone, dialogs, layout, report, audio, frameTiming; see [WebKit and iOS](#webkit-and-ios)) |
+| PR (fast) | every pull request | `2d-game` (play, view, viewHint, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `visual` (the visual regression check, see [Visual regression](#visual-regression)), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp), `webkit-phone` and `webkit-phone-ui` (WebKit as an iPhone: tutorialPhone, playPhone, playPhoneShort, report, audio, frameTiming; menuTourPhone, dialogs, layout; see [WebKit and iOS](#webkit-and-ios)) |
 | main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`), `2d-tutorial-sync` (tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D), `3d-tutorial-focus` (tutorialFocus3d: the same in 3D, the camera letting go on a drag and cutting under reduced motion) |
 | slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) and the `webkit-macos` job (nightly and manual runs only) |
 
@@ -68,7 +68,7 @@ gh pr merge --auto --squash --delete-branch   # lands when ci-ok is green
 
 ## Quarantine
 
-`tools/quarantine.json` lists known-flaky e2e suites (`e2e[].suite`, `tools/e2e-all.mjs` names) and vitest files
+`tools/quarantine.json` lists known-flaky e2e suites (`e2e[].suite`, `tools/e2e-all.mjs` names; with `browser: "webkit"` only in that engine) and vitest files
 (`vitest[].file`). Each entry has a `bead`, an `expires` date and a `reason`.
 
 - **e2e**: `tools/e2e-all.mjs` still runs a quarantined suite and prints it as `⚠`; its failure doesn't fail the
@@ -115,7 +115,7 @@ on separate runners give the parallelism instead.
   `~/.cache/ms-playwright` under the installed Playwright version (not the whole lockfile, which changed the key on
   any dependency bump). On a hit the step only checks the cached browser starts; the download and `--with-deps` apt
   install run only on a miss or when the runner image lacks a library, three tries of 5 minutes each. The
-  `webkit-phone` shard caches WebKit plus the Chromium shell under its own key (`playwright-webkit-...`).
+  `webkit-phone*` shards cache WebKit plus the Chromium shell under their own key (`playwright-webkit-...`).
 - **Build**: built once per run and shared as an artifact; the Vite build takes under 10 s, so no build cache.
 - **Docker**: layers in the GHA cache (`type=gha,mode=max`).
 - **Checkouts**: only `plan` and `build` fetch history (`fetch-depth: 0`, `filter: blob:none`: commits and trees for
@@ -138,13 +138,15 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 G1 in [change-safety.md](change-safety.md): iPhone-only bugs (`wiz-war-klv` animation speed, `wiz-war-dom` audio)
 shipped after green Chromium-only CI.
 
-- **`webkit-phone` shard (every PR and push)**: Playwright WebKit on the ubuntu runners, `BROWSER=webkit`. The
+- **`webkit-phone` and `webkit-phone-ui` shards (every PR and push, about 10 minutes each)**: Playwright WebKit on the ubuntu runners, `BROWSER=webkit`. The
   scripts open their browser through `packages/client/e2e/browser.mjs`: in WebKit a phone-sized context (under 900 px,
   unless the suite asks for `hasTouch: false`) is an iPhone: DPR 3, touch, `isMobile` (Linux only: Playwright's macOS
   WebKit can't emulate it) and Safari's user agent. `E2E_PHONE=440x796` (an iPhone 17 Pro Max with Safari's toolbars)
   sets every suite's `VIEWPORT` except the short-phone ones (under 700 px tall); `TOUCH=1` taps. `SAFE` insets and
   display sleep only matter on a Mac and are off. `report`'s filing flow stays in Chromium until WebKit's page capture
   is fixed (`wiz-war-05j`); its iPhone part (composition, the description's size) runs in WebKit.
+  Quarantined in WebKit only (they still run and report): `tutorialPhone` (taps in the advanced tutorial miss about one
+  run in three, `wiz-war-3cm`) and `audio` (the music stays at 0 after looping on Linux, `wiz-war-wb9`).
 - **`frameTiming`** (`e2e/frame-timing.mjs`, wiz-war-klv): drives the page's `requestAnimationFrame` at 30, 60 and
   120 Hz and checks the 3D scene clock (`window.__wizwarPace.scene`, which every clip, walk and effect reads) keeps
   wall time within 15 %, and runs 2× at the `faster` speed. It found that the klv fix left the clock stopped:

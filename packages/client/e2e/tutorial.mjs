@@ -41,6 +41,7 @@ async function open(path) {
       (css) => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))),
       `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
     );
+  page.on('crash', () => errors.push(`the page crashed (${path})`));
   // WebKit reports the benign "ResizeObserver loop" notice as a page error (wiz-war-6rm)
   page.on('pageerror', (e) => !/^ResizeObserver loop/.test(e.message) && errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|^ResizeObserver loop/.test(m.text()) && errors.push(m.text()));
@@ -518,8 +519,14 @@ const check = async (what, fn) => {
   try {
     await fn();
   } catch (e) {
-    if (shots) await Promise.all(browser.contexts().flatMap((c) => c.pages().map((p, i) => p.screenshot({ path: `${shots}/${tag}FAIL-${what}-${i}.png` }).catch(() => {}))));
-    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')}`);
+    // the screens and the viewport (a zoomed or scrolled page misplaces clicks) as the step failed; CI keeps E2E_LOGS
+    const dir = shots || process.env.E2E_LOGS;
+    const pages = browser.contexts().flatMap((c) => c.pages());
+    if (dir) await Promise.all(pages.map((p, i) => p.screenshot({ path: `${dir}/${tag}FAIL-${what}-${vw}x${vh}-${i}.png` }).catch(() => {})));
+    const views = await Promise.all(
+      pages.map((p) => p.evaluate(() => ({ scale: visualViewport?.scale, w: innerWidth, h: innerHeight, scrollW: document.documentElement.scrollWidth, x: scrollX, y: scrollY })).catch(() => null)),
+    );
+    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)}`);
   }
 };
 if (which !== 'advanced' && which !== 'guides') await check('basic', basic);
