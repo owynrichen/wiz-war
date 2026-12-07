@@ -50,6 +50,13 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
   // iOS may hold the last words in an uncommitted composition (predictive text, autocorrect) that onChange hasn't
   // reported: the text sent is read from the field itself, and a finished composition updates the state (wiz-war-f7v)
   const whatRef = useRef<HTMLTextAreaElement>(null);
+  // grow the description with its text where field-sizing isn't supported (older Safari); CSS caps the height
+  useEffect(() => {
+    const el = whatRef.current;
+    if (!el || CSS.supports?.('field-sizing', 'content')) return;
+    el.style.blockSize = 'auto';
+    el.style.blockSize = `${el.scrollHeight + 2}px`;
+  }, [description]);
   const [contact, setContact] = useState('');
   const [withShot, setWithShot] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -112,7 +119,7 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
             <textarea
               id={ids.what}
               className="report-what"
-              rows={4}
+              rows={6}
               maxLength={2000}
               ref={whatRef}
               value={description}

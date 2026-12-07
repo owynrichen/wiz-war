@@ -4,9 +4,24 @@
   flex-direction: column;
   gap: var(--space-2, 0.5rem);
   max-inline-size: min(40rem, 90vw);
-  /* the form scrolls inside the dialog on short screens (with the screenshot and attachments it is tall) */
-  max-block-size: 65dvh;
-  overflow-y: auto;
+}
+/* the description is the point of the form (wiz-war-ybj): 16px so iOS doesn't zoom, at least 6 lines, grows with its
+   text (field-sizing, or ReportDialog's fallback) up to most of the visible height (--ui-vvh from the Dialog, so it
+   shrinks with the keyboard up). The dialog body scrolls the rest of the form. */
+.report-form textarea.report-what {
+  font-size: max(16px, 1rem);
+  line-height: 1.4;
+  color: var(--ui-ink);
+  field-sizing: content;
+  min-block-size: calc(6lh + 0.6em);
+  max-block-size: calc(var(--ui-vvh, 100dvh) * 0.55);
+  resize: vertical;
+  flex: none;
+}
+@media (max-width: 40rem) {
+  .report-form textarea.report-what {
+    min-block-size: max(calc(6lh + 0.6em), min(calc(var(--ui-vvh, 100dvh) * 0.35), 22rem));
+  }
 }
 .report-form textarea,
 .report-form input:not([type='checkbox']),

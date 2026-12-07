@@ -277,6 +277,26 @@ try {
     const dlg = ios.getByRole('dialog', { name: 'Report a problem' });
     await dlg.waitFor();
     const what = dlg.getByLabel('What happened?');
+    // wiz-war-ybj (#47): on a phone the description is big and readable (>= 30% of the dialog body, 6+ lines, 16px
+    // so iOS doesn't zoom), grows with its text, and stays in view with the keyboard up (a shorter visualViewport)
+    const size = () =>
+      what.evaluate((el) => {
+        const body = el.closest('.ui-dialog-body').getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { h: r.height, top: r.top, bottom: r.bottom, body: body.height, font: parseFloat(cs.fontSize), line: parseFloat(cs.lineHeight), vh: innerHeight };
+      });
+    let s0 = await size();
+    if (s0.h < 0.3 * s0.body || s0.h < 6 * s0.line || s0.font < 16) errors.push(`phone: the description is too small ${JSON.stringify(s0)}`);
+    await what.fill(Array.from({ length: 14 }, (_, i) => `line ${i}`).join('\n'));
+    const s1 = await size();
+    if (s1.h <= s0.h) errors.push(`phone: the description doesn't grow with its text ${JSON.stringify([s0, s1])}`);
+    await ios.setViewportSize({ width: 440, height: 450 });
+    await what.focus();
+    await ios.waitForTimeout(200);
+    s0 = await size();
+    if (s0.top < 0 || s0.top > s0.vh - 3 * s0.line || s0.h < 4 * s0.line) errors.push(`phone keyboard: the description is out of view ${JSON.stringify(s0)}`);
+    await ios.setViewportSize({ width: 440, height: 796 });
     await what.fill('Tap to tuck everything away\n Th');
     await dlg.getByLabel('I agree to send this report').check();
     const full = 'Tap to tuck everything away\n The board and the hand fill the space';
