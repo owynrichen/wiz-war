@@ -198,10 +198,10 @@ jobs:
           if [ "$state" = success ]; then echo "- staging gate: passed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if [ "$SKIP" = true ]; then
             echo "- staging gate: **overridden** (staging/e2e: ${state:-none})" >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::staging gate overridden: staging/e2e is ${state:-missing} on ${SHA:-the image's commit}"
+            echo "::warning::staging gate overridden: staging/e2e is ${state:-missing} on ${SHA:-unknown commit}"
             exit 0
           fi
-          echo "::error::staging/e2e is ${state:-missing} on ${SHA:-the image's commit}: let staging run this image (or fix it), or rerun with skip_staging_gate"
+          echo "::error::staging/e2e is ${state:-missing} on ${SHA:-unknown commit}: let staging run this image (or fix it), or rerun with skip_staging_gate"
           exit 1
 
       - uses: docker/login-action@v3
