@@ -1,0 +1,190 @@
+# Change safety: how a change is proven safe to ship
+
+Last reviewed: 2026-12-07
+
+How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
+production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
+"Change safety: close verification gaps"). The pieces are described in detail elsewhere: CI in [ci.md](ci.md),
+deploy and promote in [deploy-selfhosted.md](deploy-selfhosted.md), signals in [observability.md](observability.md)
+and [../runbooks/alerts.md](../runbooks/alerts.md), stored data in [replay-persistence.md](replay-persistence.md) and
+[settings.md](settings.md). This page is the end-to-end view and the gap list.
+
+## The pipeline
+
+```mermaid
+flowchart TD
+  dev["Agent or Owyn<br/>in a git worktree"] --> local["Local gates<br/>typecheck, lint, format, npm test,<br/>build, check-bundle, e2e-all suites"]
+  local --> push["git push origin HEAD:main<br/>no PR, no review, no branch protection"]
+  push --> ci["CI main lane<br/>plan, build and budgets, unit shards,<br/>coverage, docker smoke, e2e shards"]
+  ci -->|"newer push"| cancel["run cancelled<br/>commit never verified alone"]
+  ci -->|"all green"| image["image job<br/>GHCR tags sha, version, main"]
+  ci -->|"red"| rerun["fix forward or<br/>re-run failed jobs"]
+  rerun --> ci
+  nightly["nightly or full-e2e<br/>slow shards, ai-slow, i18n soak"] -.->|"not a gate for image"| image
+  image --> promote["promote.yml by hand<br/>newest published main image,<br/>GHCR check, tag bump commit"]
+  tag["v-tag"] --> promote
+  promote --> argo["Argo CD auto-sync<br/>Recreate, a few seconds down"]
+  argo --> hook["PostSync smoke hook<br/>health and version in cluster"]
+  hook --> owyn["Owyn by hand<br/>smoke-deploy.mjs, plays on iPhone"]
+  owyn --> prod["Production signals<br/>alerts, SLO burn, synthetic probe,<br/>client errors, problem reports"]
+  prod -->|"bad"| rollback["rollback: revert the bump commit<br/>or promote the previous tag"]
+  rollback --> argo
+```
+
+Concurrency matters here: of the last 91 `ci` push runs on `main` (to 2026-12-07), 37 succeeded, 17 failed and 37
+were cancelled by a newer push, and 13 needed a re-run attempt. Most commits are only ever verified together with the
+commits that follow them.
+
+## What each gate proves, and what it doesn't
+
+### Local gates (by convention, not enforced)
+
+| Gate | Proves | Doesn't prove |
+|---|---|---|
+| `npm run typecheck` | the four packages type-check against each other (engine, AI, server, client) | anything about runtime behaviour, JSON data files, or the wire protocol between two different versions |
+| `npm run -s lint`, `npm run format:check` | no lint errors, Prettier-clean | warnings are reported, not failed |
+| `npm test` (vitest) | engine rules and card tests, fuzz (`packages/engine/test/fuzz.test.ts`), AI, server (persistence, replay, security, telemetry, `docs.test.ts`, `ciPlan.test.ts`, `k8sValidate.test.ts`), client pure modules, `rawStrings.test.ts`, the i18n message soak; coverage ≥ 90 % lines on engine, AI, server | the client's coverage (no gate), the browser, real timing, old stored data (tests build their own fixtures), restore across versions |
+| `npm run test:ai-slow` | the AI styles still classify (SC-003) | only run in the slow lane: a regression lands first and shows up nightly |
+| `npm run build`, `tools/check-bundle.mjs` | the client builds and each chunk is under its gzipped budget | the 2D first screen is at 141.5 of 150 KB, telemetry SDK 44.1 of 50, Library 17.5 of 20: a feature can be forced into trimming at the worst time |
+| `tools/check-models.mjs`, `tools/check-audio.mjs`, `npm run art:check` | model, audio budgets and the art manifest are consistent | that the files a manifest lists were not deleted by an import that also rewrote the manifest |
+| `tools/e2e-all.mjs`, `npm run soak:i18n` | the Playwright suites (Chromium, headless, software WebGL) | WebKit, real GPUs, 120 Hz displays, touch on a real phone, network latency |
+| `npm run k8s:validate` | every Kustomize target renders and passes kubeconform | the policy actually allows the traffic the app needs, Cloudflare and Traefik behaviour |
+
+Nothing checks that an agent ran the local gates before pushing; CI is the only enforced gate, and it runs after the
+push has already landed on `main`.
+
+### CI (`.github/workflows/ci.yml`)
+
+| Job / lane | Proves | Doesn't prove |
+|---|---|---|
+| `plan` (`tools/ci-plan.mjs`) | picks the lane; docs-only pushes skip e2e and docker | a misclassified path (a `.md` file read at runtime, such as a rules text) skips e2e |
+| `build`, `test`, `coverage` | as the local gates, on a clean checkout | client coverage, migration of old data |
+| `docker` | the image builds, refuses `E2E_SCENARIO` in production, serves `/api/health`, `/api/version` for server and client, an asset, the SPA, `/data` writable | that every runtime directory is in the image (only one asset path is probed: `assets/rules` was missed, `19d9dcd`), or how the image behaves under the k8s security context and NetworkPolicy |
+| `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-cues`, `3d-game`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock | WebKit/iOS (Chromium's phone emulation is not Safari), real frame rates |
+| `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
+| slow lane (nightly, `full-e2e`): `counter-prompt`, `i18n-soak`, `ai-slow` | counter prompts at five sizes, pseudo and RTL soak, AI styles | **not a gate for the image**: a nightly failure doesn't block a promote |
+| `k8s` (only when `deploy/k8s` changes) | manifests valid | runtime effect of a policy change |
+| `image` (main push, all jobs green) | only images from a green main push are published, with SBOM and provenance attestations | the SBOM is never read: **no image vulnerability scan runs** (the deploy page said "Image scanned in CI"; corrected) |
+| Local only | `clicks`, `rules`, `cards`, `paintAlive`, WebKit runs of `report`, `tutorial` at iPhone sizes, real-GPU `perf3d`, `tools/load-test.ts` | they run when someone remembers |
+
+### Promote (`.github/workflows/promote.yml`, Argo CD)
+
+| Step | Proves | Doesn't prove |
+|---|---|---|
+| Resolve tag | the newest image a successful main push run published (or the explicit tag, or main HEAD with `wait`) | that it is the commit Owyn meant: a newer HEAD whose run was cancelled, red or a `workflow_dispatch` (which never publishes, `wiz-war-mx7`) is silently skipped for an older image |
+| GHCR existence check | the tag exists | that the nightly slow lane passed for that commit |
+| Tag bump commit | the deploy is a git commit (audit, revert) | anything about the running system |
+| Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore: a restore failure is a WARN event (`restoreFailed`), no alert |
+| PostSync `wizwar-smoke` hook | in-cluster health and version match the image | the public path (Cloudflare, cloudflared, Traefik), the WebSocket, egress (GitHub issues), a game being playable |
+| `scripts/smoke-deploy.mjs` (by hand) | health and version through the public hostname | gameplay, caching headers, WebKit |
+
+### Production signals
+
+| Signal | Catches | Misses |
+|---|---|---|
+| PrometheusRules (`deploy/k8s/observability/alerting/prometheusrules.yaml`): down, not ready, 5xx, server errors, event-loop lag and stall, AI slow or saturated, disconnect spike, PVC filling, restarts, certs, Argo out of sync or degraded, Longhorn, client error spike, problem report | server-side breakage within minutes, pushed to Owyn's phone via ntfy | client-only regressions that throw no error (the iPhone animation speed, `wiz-war-klv`), restore failures, backups not running |
+| SLOs and multi-window burn rates (availability 99.5 %, action latency, AI latency) | sustained degradation | low traffic means the minimum event counts often aren't met right after a deploy, when risk is highest; nothing ties a burn to the promote that caused it |
+| Synthetic probe (every 5 minutes, `synthetic-probe.mjs`) | DNS, Cloudflare, tunnel, Traefik, health, version, WebSocket upgrade | gameplay, a match starting, asset caching (the Cloudflare `no-store`, `wiz-war-on7`, was found by reading headers, not by the probe) |
+| Client error telemetry, freeze detection, problem reports into GitHub issues | thrown errors, long frames, freezes, anything a player bothers to report | silent wrong behaviour; arrives after players have it |
+
+### Data safety
+
+| Data | Protection | Gap |
+|---|---|---|
+| Player settings (`packages/client/src/settings.ts`, versioned, v0 keys migrated) | `settings.test.ts` migrates old keys; unknown values fall back to defaults | no test loads a settings blob saved by each released version |
+| Guests and matches (`packages/server/src/store.ts`, `StoredMatch.version: 1`, atomic writes) | `persistence.test.ts` (restart restores identical state, skips unrestorable records, corrupt guests file) | matches are rebuilt by replaying actions through the **current** engine: any rule change can make an in-flight match restore differently or fail, and it is then skipped silently. The record has no engine or app version (the deploy notes said it did; corrected) |
+| Replays (`replay.test.ts`) | a finished match rebuilds its final state, divergence is reported | no golden replays from older versions, so replay compatibility across releases is unknown |
+| Backups (restic CronJob to the NAS) | designed and tested once before cutover | **suspended** in the prod overlay until the NAS share exists (`wiz-war-s4v.22`); there is no backup today, and no backup-stale alert |
+| Longhorn (2 replicas) | node loss | deletion, corruption, a bad migration |
+
+## Process
+
+- Agents work in parallel git worktrees and push straight to `main` (`git push origin HEAD:main`); `main` has no
+  branch protection, required checks or reviews. The local gates are a convention; CI judges a commit after it is on
+  `main`, and a red `main` blocks every other agent's image until someone fixes it.
+- Work is tracked in beads; closing a bead requires no evidence (a CI run, a screenshot).
+- Owyn approves art and audio by hand (the art manifest's review states, `npm run art:check`); the voice and model
+  imports are copied in by scripts from the art share.
+- Secret scanning and push protection are on (GitHub, public repo); Dependabot security updates are off and there is
+  no dependency update policy.
+
+## Promote checklist (today)
+
+Before running promote:
+
+1. The `ci` push run for the commit you want is green and its `publish image (GHCR)` job succeeded (not a
+   `workflow_dispatch` run: those never publish). If it was cancelled by a newer push, promote the newer one.
+2. The latest nightly (slow lane) is green, or you know why not.
+3. If the change touches the store format, engine rules for in-flight matches, or settings: take a backup first
+   (once backups are enabled) and decide whether a rollback is safe.
+4. Run promote (Actions → promote; empty tag, or `wait: true` for HEAD) and read the job summary: it names the tag,
+   commit and CI run it chose. Check it is the commit you meant.
+
+After Argo CD syncs:
+
+5. `argocd app get wizwar-prod` shows Synced, Healthy, and the `wizwar-smoke` hook succeeded.
+6. `node scripts/smoke-deploy.mjs https://wizwar.owynrichen.com` passes through the public path.
+7. Owyn by hand: open the game on his iPhone (the main real device) and on desktop; start a match against the AI;
+   play a turn in 3D; check animation speed, audio after a tap, the tutorial's first lesson; check the Grafana
+   *Wiz-War SLOs* dashboard and that no ntfy alert fired in the next 30 minutes.
+8. Check the server log line `N match(es) restored` matches the number of matches in progress before the deploy.
+
+## Rollback (today)
+
+From [../runbooks/rollback.md](../runbooks/rollback.md):
+
+1. `git log --oneline -- deploy/k8s/overlays/prod/kustomization.yaml`, find the `deploy: wizwar <tag> [skip ci]`
+   commit.
+2. `git revert <sha> && git push` (or run promote with the previous tag).
+3. Argo CD syncs within about 3 minutes (`argocd app sync wizwar-prod` to go now). Recreate restarts the pod on the old
+   image; clients reconnect and matches are restored from `/data`.
+4. Check the smoke hook and `smoke-deploy.mjs https://<host> <old tag>`.
+5. Emergency without git or CI: disable auto-sync, `argocd app rollback wizwar-prod <id>`, revert in git afterwards.
+
+Limits: never drilled; the decision is manual (nothing rolls back on an SLO burn); matches started or advanced on the
+new version are replayed by the old engine and may be skipped; with backups suspended there is nothing to restore if
+the new version damaged `/data`.
+
+## Adversarial review: how a bad change gets through
+
+Likelihood and impact are rated High, Medium or Low for this project as it runs today (one maintainer, many agents,
+a small player base, Owyn mostly on an iPhone).
+
+| # | Gap | How it slips through (history) | Likelihood | Impact | Bead |
+|---|---|---|---|---|---|
+| G1 | No WebKit/iOS in CI | all e2e runs in Chromium; the iPhone animation-speed bug (`wiz-war-klv`, GitHub #50) and the iPhone audio/watchdog bug (`wiz-war-dom`) shipped after green CI; `report` e2e assumed WebKit locally (`wiz-war-4ma`) | High | High | `wiz-war-czh.1` |
+| G2 | No staging or canary; prod is the first real k8s run | the NetworkPolicy blocked GitHub egress for problem reports (`42301c8`), found only in prod; the Cloudflare `no-store` override (`wiz-war-on7`) was invisible to every test | High | Medium | `wiz-war-czh.2` |
+| G3 | Post-deploy checks are shallow (health and version only) | the smoke hook passes on a server that can't start a match, play a turn, reach GitHub, or serve cacheable assets | High | Medium | `wiz-war-czh.3` |
+| G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4` |
+| G5 | Backups suspended, no backup alert | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
+| G6 | Stored matches replay through the current engine; no version in the record; restore failures don't alert | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |
+| G7 | No golden replays or saved-data fixtures from released versions | determinism across versions is untested; settings and guests files from old versions are never loaded in tests | Medium | Medium | `wiz-war-czh.6`, `wiz-war-czh.7` |
+| G8 | Direct pushes to `main`, no required checks | local gates are optional; a red `main` blocks every agent's image; parallel agents' commits are verified together, so a failure is blamed on the wrong commit | High | Medium | `wiz-war-czh.8` |
+| G9 | Concurrent pushes cancel CI | 37 of 91 main push runs cancelled; the dispatch re-runs published nothing (`wiz-war-mx7`); promote can pick an older image than you think | High | Low | `wiz-war-mx7` (existing), `wiz-war-czh.9` |
+| G10 | Flaky tests normalise re-runs | 13 of 91 main push runs needed a re-run; the flake table in [ci.md](ci.md#flakes-fixed-wiz-war-5lk) keeps growing; a real failure looks like a flake | High | Medium | `wiz-war-czh.10` |
+| G11 | Slow lane isn't a gate | `counter-prompt`, i18n soak and `ai-slow` only run nightly; promote doesn't look at the nightly result | Medium | Medium | `wiz-war-czh.11` |
+| G12 | Image completeness is probed by one asset path | the Dockerfile missed `assets/rules` (`19d9dcd`); CI's docker smoke only fetched one card illustration | Medium | Medium | `wiz-war-czh.12` |
+| G13 | Asset imports can delete files with their manifest | the TTS import deleted 140 voice files; manifest-based checks agree with a manifest rewritten by the same import | Medium | Medium | `wiz-war-czh.13` |
+| G14 | No image vulnerability scan, no dependency update policy | SBOMs are attached but unread; Dependabot security updates are off; the docs claimed scanning | Medium | Medium | `wiz-war-czh.14`, `wiz-war-czh.15` |
+| G15 | WebSocket protocol has no contract or version check | a client cached before a deploy talks to a new server (the reload banner only prompts); message shape changes are only caught if both sides are typechecked together | Medium | Medium | `wiz-war-czh.16` |
+| G16 | Bundle budgets near their limits | 2D first screen 141.5/150 KB, telemetry 44.1/50, Library 17.5/20 KB: the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17` |
+| G17 | No visual regression | the redesign changes every screen; screenshots are review-only | Medium | Medium | `wiz-war-830.7.5.7` (in progress) |
+| G18 | No load or soak before promote | `tools/load-test.ts` ran once (2026-12-06); AI worker or memory regressions show only under real load | Low | Medium | `wiz-war-czh.18` |
+| G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule | Medium | Medium | `wiz-war-czh.19` |
+| G20 | Docs drift | deploy-selfhosted.md said "Image scanned in CI" and that stored matches carry the engine version: both false (corrected in this review); `docs.test.ts` checks links and paths, not claims | Medium | Low | `wiz-war-czh.20` |
+| G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; no rotation schedule | Low | High | `wiz-war-czh.21` |
+| G22 | No promote readiness summary | Owyn reconstructs readiness by hand from several runs (main, nightly, migrations, open P0/P1 bugs) | High | Low | `wiz-war-czh.22` |
+| G23 | Server state across restarts | catch-up for missed moves had to be added after the fact (`wiz-war-19o`); each deploy restarts the only replica, so any restore bug hits every live match | Medium | Medium | `wiz-war-czh.6` |
+
+### Evaluated and not filed
+
+- **Coverage gate on the client:** the client's risk is in rendering and timing, which unit coverage measures badly;
+  WebKit e2e (G1) and visual regression (G17) cover it better.
+- **A full staging cluster:** one namespace on the same cluster (G2) gives most of the value for this size of project.
+
+## Related
+
+- [ci.md](ci.md): lanes, shards, flakes.
+- [deploy-selfhosted.md](deploy-selfhosted.md#cicd): promote, Argo CD, smoke hook, backups.
+- [../runbooks/rollback.md](../runbooks/rollback.md), [../runbooks/backup-restore.md](../runbooks/backup-restore.md),
+  [../runbooks/alerts.md](../runbooks/alerts.md).

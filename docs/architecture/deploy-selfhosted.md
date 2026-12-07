@@ -28,7 +28,7 @@ and [overview.md](overview.md).
 | Rollback | Revert the tag commit (or Argo CD history rollback); the previous image is immutable in GHCR. | Keep the previous release directory and flip a symlink, or restore a vzdump snapshot. Workable but bespoke. |
 | Observability | Same cluster as the collector/Tempo/Prometheus/Grafana: in-cluster DNS for OTLP, a direct `/metrics` scrape, NetworkPolicy-scoped. | Must reach the cluster's collector across the LAN: expose OTLP and the scrape path via a NodePort/LB, more moving parts and an extra open port on the LAN. |
 | Backups | A restic CronJob backs `DATA_DIR` up to the NAS; restore is a documented Job. Longhorn snapshots optional on top. | vzdump of the whole LXC to the NAS (Proxmox-native, easy) plus a `DATA_DIR` copy. Slightly simpler. |
-| Security | Non-root, read-only rootfs, dropped capabilities, seccomp, NetworkPolicy, secrets encrypted in git. Image scanned in CI. | Unprivileged LXC + systemd sandboxing (`ProtectSystem`, `NoNewPrivileges`, `DynamicUser`) gets close, but secrets live in an env file on the box and there is no network policy by default. |
+| Security | Non-root, read-only rootfs, dropped capabilities, seccomp, NetworkPolicy, secrets encrypted in git. SBOM attached in CI; no vulnerability scan yet (`wiz-war-czh.14`). | Unprivileged LXC + systemd sandboxing (`ProtectSystem`, `NoNewPrivileges`, `DynamicUser`) gets close, but secrets live in an env file on the box and there is no network policy by default. |
 | Availability | One replica (single-writer JSON store). Longhorn keeps a replica on each node, so on a node loss the pod restarts on the other node and re-attaches the volume (seconds to a few minutes of downtime, no data loss). | One LXC on one host: same single-host limit. Proxmox HA needs shared storage he doesn't use for this. |
 | Fit with what he runs | Strong: Argo CD, Traefik, observability all already in the cluster; images already in GHCR. | Weak: a new pattern (no Docker in his LXCs means a native Node install nobody else uses). |
 
@@ -554,7 +554,8 @@ they run and in the analytics afterwards (named `LoadTest n`).
   Clients reconnect, and match persistence restores in-flight matches ([replay-persistence.md](replay-persistence.md)).
 - **Rollback:** `git revert` the bump commit (or promote the previous tag), Argo CD syncs. Images are immutable per
   sha. Runbook: [../runbooks/rollback.md](../runbooks/rollback.md).
-- **Schema/version note:** stored matches carry the engine version; a rollback across a stored-format change can
+- **Schema/version note:** stored matches carry only a store-format version (`version: 1`), not the app or engine
+  version, and are rebuilt by replaying their actions through the running engine (`wiz-war-czh.6`); a rollback across a stored-format change can
   leave matches the older server can't load. Any change to the store format must stay backward readable for one
   release, and the release note must say when a rollback is unsafe; take a backup (`kubectl create job --from
   cronjob/wizwar-backup`) before such an upgrade.
@@ -589,6 +590,8 @@ they run and in the analytics afterwards (named `LoadTest n`).
    `scripts/smoke-deploy.mjs <https://hostname> [tag]` does the same through the public path against the tag
    pinned in the prod overlay. Rollback is a `git revert` of the bump commit:
    [../runbooks/rollback.md](../runbooks/rollback.md).
+5. **Change safety:** what each of these steps proves and doesn't, the promote checklist (including Owyn's manual
+   checks) and the gap list: [change-safety.md](change-safety.md).
 
 ### Validation
 

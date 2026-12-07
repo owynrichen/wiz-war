@@ -1,10 +1,11 @@
 # CI and test suites
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 `.github/workflows/ci.yml` runs on pull requests, pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
-build runs once and every e2e shard serves its bundle.
+build runs once and every e2e shard serves its bundle. What CI does and doesn't prove, end to end with promote and
+production signals, and the open gaps: [change-safety.md](change-safety.md).
 
 ```mermaid
 flowchart LR
