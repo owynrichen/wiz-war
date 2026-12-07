@@ -11,5 +11,9 @@
   "custom": {
     "actions": 150,
     "digest": "afa9cf49a6ed198c7af68b765a48337dde5f11fe13ec1a82d17b7f577749a006"
+  },
+  "customMatch": {
+    "actions": 80,
+    "digest": "83c1dcf4f24c049759c376946043404985b72c5037c06ed6cd58d8c605b2e442"
   }
 }

@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-07
 
-**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox) and 2 (building blocks) are built; later phases are design.** Spec and plan:
+**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox), 2 (building blocks) and 3 (share and host) are built; phases 4 and 5 are design.** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
 
 ## Built so far
@@ -23,7 +23,13 @@ Last reviewed: 2026-12-07
 | Power score and band (from the reference cards), warnings in the editor | `packages/engine/src/custom/power.ts` |
 | 14 base cards re-expressed as blocks; parity test: identical legal actions and state after every action over seeded random games | `packages/engine/src/custom/reference.ts`, `packages/engine/test/custom/parity.test.ts` |
 | Block editor (lazy `BlockEditor` chunk): target, steps with move/remove buttons, formulas, conditions, else; New card | `packages/client/src/workshop/BlockEditor.tsx`, `blankBehavior.ts` |
-| Tests | `packages/engine/test/custom/{schema,blocks,parity}.test.ts`, `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
+| Per-match card ids: a pack embedded in a match gets ids made from the match id (`scopePack`), installed by `newGame`, released an hour after the match ends or when it is abandoned (`releaseCustomCards`, `MatchManager.forget`/`releaseIdle`), installed again on demand (`ensureCards`); the AI worker installs them from the state's config | `packages/engine/src/custom/scope.ts`, `packages/server/src/match.ts`, `aiWorker.ts` |
+| Text filter (links, handles, addresses, blocked words), shared by editor and server | `packages/engine/src/custom/textFilter.ts` |
+| Pack store: immutable `WW-XXXX-XXXX` codes, dedupe by content, author pseudonym (HMAC), soft deletes with a log (author or moderator restores), hide, promote, retention 180 days after last use unless a stored match uses it or it is promoted | `packages/server/src/packs.ts` (`DATA_DIR/packs`, `PACKS=0` off, `PACKS_RETENTION_DAYS`) |
+| API: `POST /api/packs`, `GET /api/packs/:code`, `DELETE /api/packs/:code`, `POST /api/packs/:code/restore`, `POST /api/packs/:code/report`, `GET /api/matches/:id/cards`, moderators `GET /api/admin/packs` and `POST /api/admin/packs/:code/{hide,unhide,delete,restore,promote,unpromote}` (reports token) | `packages/server/src/packRoutes.ts` ([auth.md](auth.md#input-validation-and-abuse-limits) limits) |
+| Host option `settings.customCards = { code, mode, replaces? }`; the server embeds its scoped copy (`Match.custom`, `StoredMatch.customCards`, `MatchConfig.customCards`); a pack removed before the start refuses the start; lobby summary `custom` (name, count, author, warnings, mode) | `packages/server/src/match.ts` |
+| Client: Share and Import dialogs (code, link `/?cards=CODE`, file), the waiting room's Custom cards field, the lobby badge and pre-join preview with Report, matches and replays install the pack before drawing | `packages/client/src/packs/`, `data/locales/en.packs.json` |
+| Tests | `packages/engine/test/custom/{schema,blocks,parity}.test.ts`, `packages/server/test/packs.test.ts`, `restoreCompat.test.ts` (custom-pack match fixture), e2e `packages/client/e2e/packs.mjs` (CI `2d-a11y`, `2d-phone`), `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
 
 Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,
 and hosts use a pack in a match. Card behaviour is data (a target spec and steps from a closed set of building

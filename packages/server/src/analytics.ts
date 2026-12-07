@@ -98,7 +98,8 @@ export interface MatchSummary {
   at: number;
   agg: Aggregates;
   /** human seats (pseudonymous; raw data only, never folded) */
-  players?: SummaryPlayer[];
+  players?: SummaryPlayer[]; /** played with a custom card pack: its hash (decision 8: kept in the stats, tagged so it can be filtered out) */
+  customPack?: string;
 }
 
 /** Where a request came from, at most to the city: ISO country, continent, region and city. Never the address,
@@ -160,7 +161,7 @@ export const pseudonymId = (secret: string, guestId: string) => 'p' + createHmac
 /** Replay a finished match and count what happened in it. Throws if the record doesn't replay. */
 export function summarizeMatch(rec: StoredMatch): MatchSummary {
   const agg = emptyAggregates();
-  const state = newGame(matchConfig(rec.id, rec.settings, rec.seats, rec.seed));
+  const state = newGame(matchConfig(rec.id, rec.settings, rec.seats, rec.seed, rec.customCards));
   const played = new Map<string, Set<string>>();
   let caps = captured(state);
   for (const a of rec.actions) {
@@ -516,7 +517,7 @@ export class AnalyticsStore {
   recordMatch(rec: StoredMatch): boolean {
     try {
       const s = summarizeMatch(rec);
-      this.append('matches', [{ ...s, players: this.players(rec) }]);
+      this.append('matches', [{ ...s, players: this.players(rec), ...(rec.customCards ? { customPack: rec.customCards.hash ?? 'custom' } : {}) }]);
       countMatch(s);
       return true;
     } catch {

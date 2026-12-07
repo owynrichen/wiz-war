@@ -26,7 +26,14 @@ import {
   type WizardLook,
   type Msg,
   RULES_VERSION,
+  CARD_DEFS,
+  installCustomCards,
+  powerWarning,
+  releaseCustomCards,
+  scopePack,
+  type CustomCardsConfig,
 } from '@wizwar/engine';
+import { CODE_RE, type PackStore } from './packs.js';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import type { AiPool } from './aiPool.js';
 import { randomUUID } from 'node:crypto';
@@ -60,6 +67,8 @@ export interface MatchSettings {
   aiFill: AIStyle | null;
   /** optional rules from the rulebook */
   optionalRules: OptionalRules;
+  /** a published card pack (specs/012-card-creator): its share code and how it enters the deck (the host's choice) */
+  customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
 }
 
 export interface Match {
@@ -71,6 +80,10 @@ export interface Match {
   state: GameState | null;
   createdAt: number;
   spectators: Set<string>;
+  /** the pack's cards with ids scoped to this match, embedded in its config (so replays need nothing else) */
+  custom?: CustomCardsConfig | null;
+  /** when the match finished (its custom cards are released an hour later); not persisted */
+  finishedAt?: number;
   /** seed and accepted actions: with the deterministic engine these rebuild `state` */
   seed: string | number | null;
   actions: { playerId: string; action: Action }[];
@@ -118,6 +131,9 @@ export const CATCH_UP_MAX_VIEWS = 40;
 /** Consecutive timeouts before a player is treated as away (disconnect policy applies). */
 export const MAX_TIMEOUTS = 3;
 
+/** A finished match's custom cards stay in the engine's card table this long (ms). */
+export const CUSTOM_IDLE_MS = 3_600_000;
+
 export interface MatchSummary {
   id: string;
   name: string;
@@ -127,6 +143,9 @@ export interface MatchSummary {
   settings: MatchSettings;
   seats: (Seat & { playerId: string })[];
   winner: string | null;
+  /** the match plays with a custom card pack: what joining players see before they join (the cards themselves:
+   * GET /api/matches/:id/cards) */
+  custom?: { code: string; name: string; count: number; author: string; warnings: number; mode: 'replaceSchool' | 'addToDeck'; replaces?: string; hash?: string };
 }
 
 export type ServerMessage =
@@ -214,6 +233,8 @@ export interface ManagerOptions {
   aiMatchesPerIp?: number;
   /** AI decisions for AI seats run in this worker pool, off the event loop (wiz-war-x0f.5); without it they run inline */
   aiPool?: AiPool;
+  /** published card packs (specs/012-card-creator); without it the custom-cards option is refused */
+  packs?: PackStore;
 }
 
 /** A seat's wizard look (spec 002): the player's choice, or for AI a stable look for this match and seat. */
@@ -224,7 +245,7 @@ function seatLook(matchId: string, s: Seat, i: number): WizardLook | undefined {
 }
 
 /** Engine config for a match (same in start, restore, replay and analytics). */
-export function matchConfig(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
+export function matchConfig(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number, custom?: CustomCardsConfig | null): MatchConfig {
   // E2E_SCENARIO (tests only, never set in production): a fixed seed and starting position for every match
   const e2e = process.env.E2E_SCENARIO ? (JSON.parse(process.env.E2E_SCENARIO) as { seed?: string | number; scenario?: Scenario; victoryPoints?: number }) : null;
   return {
@@ -238,6 +259,7 @@ export function matchConfig(matchId: string, settings: MatchSettings, seats: Sea
       const look = seatLook(matchId, s, i);
       return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
     }),
+    ...(custom ? { customCards: custom } : {}),
   };
 }
 
@@ -254,8 +276,51 @@ export class MatchManager {
   }
 
   /** Engine config for a match (same in start, restore and replay). */
-  private configFor(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number): MatchConfig {
-    return matchConfig(matchId, settings, seats, seed);
+  private configFor(matchId: string, settings: MatchSettings, seats: Seat[], seed: string | number, custom?: CustomCardsConfig | null): MatchConfig {
+    return matchConfig(matchId, settings, seats, seed, custom);
+  }
+
+  /** The custom pack's cards for a match (the pre-join preview and the clients' card table), or null. */
+  customCardsOf(matchId: string): CustomCardsConfig | null {
+    return this.matches.get(matchId)?.custom ?? null;
+  }
+
+  /** A match leaves memory: its custom cards leave the engine's card table. */
+  private forget(m: Match) {
+    this.matches.delete(m.id);
+    if (m.custom) releaseCustomCards(m.custom.pack.cards.map((c) => c.id));
+  }
+
+  /** The match's custom cards in the engine's table (again, if released while the match sat finished). */
+  private ensureCards(m: Match) {
+    const cards = m.custom?.pack.cards;
+    if (cards?.length && !CARD_DEFS[cards[0].id]) installCustomCards(cards);
+  }
+
+  /** Release the custom cards of matches finished over an hour ago (they come back if anyone looks again). */
+  private releaseIdle() {
+    const t = this.now();
+    for (const m of this.matches.values())
+      if (m.custom && m.status === 'finished' && t - (m.finishedAt ?? t) > CUSTOM_IDLE_MS && CARD_DEFS[m.custom.pack.cards[0]?.id]) releaseCustomCards(m.custom.pack.cards.map((c) => c.id));
+  }
+
+  /** Resolve the host's pack choice (code, mode) into the match's scoped pack, or clear it. */
+  private setCustom(m: Match, choice: MatchSettings['customCards']) {
+    if (!choice) {
+      m.custom = null;
+      return;
+    }
+    const packs = this.opts.packs;
+    const prev = m.custom;
+    if (prev && m.settings.customCards?.code === choice.code) {
+      m.custom = { ...prev, mode: choice.mode, ...(choice.replaces ? { replaces: choice.replaces } : { replaces: undefined }) };
+      return;
+    }
+    const p = packs?.get(choice.code);
+    if (!p) throw new RuleError(msg('server.no-such-card-pack'));
+    const { code: _code, author, createdAt: _c, warnings: _w, ...pack } = p;
+    const rec = packs!.record(choice.code)!;
+    m.custom = { pack: scopePack({ ...pack, author, code: choice.code }, m.id), hash: rec.hash, mode: choice.mode, ...(choice.replaces ? { replaces: choice.replaces } : {}) };
   }
 
   /**
@@ -273,7 +338,7 @@ export class MatchManager {
       serverVersion: this.opts.version ?? 'unknown',
       rulesVersion: RULES_VERSION,
       createdAt: m.createdAt,
-      config: this.configFor(m.id, m.settings, m.seats, m.seed),
+      config: this.configFor(m.id, m.settings, m.seats, m.seed, m.custom),
       seats: m.seats.map((s, i) => ({ playerId: `s${i}`, name: s.kind === 'open' ? '?' : s.name, kind: s.kind === 'ai' ? 'ai' : 'human', ...(s.kind === 'ai' ? { style: s.style } : {}) })),
       actions: [...m.actions],
       winner: m.state?.winner ?? null,
@@ -292,7 +357,7 @@ export class MatchManager {
       serverVersion: this.opts.version ?? 'unknown',
       rulesVersion: RULES_VERSION,
       createdAt: m.createdAt,
-      config: this.configFor(m.id, m.settings, m.seats, m.seed),
+      config: this.configFor(m.id, m.settings, m.seats, m.seed, m.custom),
       seats: m.seats.map((s, i) => ({
         playerId: `s${i}`,
         name: s.kind === 'open' ? '?' : s.name,
@@ -321,6 +386,7 @@ export class MatchManager {
       updatedAt: Date.now(),
       seed: m.seed,
       actions: m.actions,
+      ...(m.custom ? { customCards: m.custom } : {}),
     };
     const store = this.opts.store;
     withSpan('wizwar.store saveMatch', { ...storeAttrs('saveMatch', 'matches'), [ATTR.matchId]: m.id }, () => store.saveMatch(rec));
@@ -363,12 +429,13 @@ export class MatchManager {
     }
     for (const rec of matches) {
       try {
-        const state = newGame(this.configFor(rec.id, rec.settings, rec.seats, rec.seed));
+        const state = newGame(this.configFor(rec.id, rec.settings, rec.seats, rec.seed, rec.customCards));
         for (const a of rec.actions) applyActionMut(state, a);
         const m: Match = {
           id: rec.id,
           hostId: rec.hostId,
           status: state.winner ? 'finished' : 'playing',
+          ...(state.winner ? { finishedAt: this.now() } : {}),
           settings: rec.settings,
           seats: rec.seats.map((s) => (s.kind === 'human' ? { ...s, connected: false, aiTakeover: false } : s)),
           state,
@@ -376,6 +443,7 @@ export class MatchManager {
           spectators: new Set(),
           seed: rec.seed,
           actions: rec.actions,
+          ...(rec.customCards ? { custom: rec.customCards } : {}),
         };
         this.matches.set(m.id, m);
         this.restoreOutcome.restored++;
@@ -670,7 +738,7 @@ export class MatchManager {
     const h = m.seats.find((s) => s.kind === 'human') as Extract<Seat, { kind: 'human' }> | undefined;
     if (h) m.hostId = h.guestId;
     else {
-      this.matches.delete(m.id);
+      this.forget(m);
       this.opts.aiPool?.cancel(m.id);
       event(EVT.matchAbandoned, { [ATTR.matchId]: m.id, [ATTR.matchStatus]: m.status, 'wizwar.match.age': Math.round((Date.now() - m.createdAt) / 1000) }, 'WARN');
     }
@@ -701,6 +769,20 @@ export class MatchManager {
         return { ...shown, playerId: `s${i}`, ...(look ? { look } : {}) };
       }),
       winner: m.state?.winner ?? null,
+      ...(m.custom && m.settings.customCards
+        ? {
+            custom: {
+              code: m.settings.customCards.code,
+              name: m.custom.pack.name,
+              count: m.custom.pack.cards.length,
+              author: m.custom.pack.author?.name ?? '',
+              warnings: m.custom.pack.cards.filter((c) => c.behavior.kind === 'blocks' && powerWarning(c.behavior)).length,
+              mode: m.custom.mode,
+              ...(m.custom.replaces ? { replaces: m.custom.replaces } : {}),
+              ...(m.custom.hash ? { hash: m.custom.hash } : {}),
+            },
+          }
+        : {}),
     };
   }
 
@@ -830,6 +912,7 @@ export class MatchManager {
     if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError(msg('server.invalid-settings'));
     if (patch.settings) {
       const next = { ...m.settings, ...sanitize(patch.settings) };
+      if ('customCards' in next) this.setCustom(m, next.customCards ?? null);
       if (next.maxPlayers !== m.seats.length) {
         const humans = m.seats.filter((s) => s.kind === 'human');
         if (humans.length > next.maxPlayers) throw new RuleError(msg('server.too-many-players-seated'));
@@ -869,9 +952,14 @@ export class MatchManager {
       if (n.guest >= perGuest) throw new RuleError(msg('server.too-many-ai-matches', { n: perGuest }));
       if (m.hostIp && n.ip >= perIp) throw new RuleError(msg('server.too-many-ai-matches-from-your-address', { n: perIp }));
     }
+    this.releaseIdle();
+    // a pack hidden or deleted since it was chosen: the match can't start with it (the host picks again)
+    const code = m.settings.customCards?.code;
+    if (code && !this.opts.packs?.get(code, false)) throw new RuleError(msg('server.card-pack-removed'));
     m.seats = seats.filter((s) => s.kind !== 'open');
     for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
-    m.state = newGame(this.configFor(m.id, m.settings, m.seats, seed));
+    m.state = newGame(this.configFor(m.id, m.settings, m.seats, seed, m.custom));
+    if (code) this.opts.packs!.usedBy(code, m.id);
     m.status = 'playing';
     m.seed = seed;
     m.actions = [];
@@ -879,7 +967,7 @@ export class MatchManager {
     for (const x of m.seats) if (x.kind === 'human') this.markBehind(m, x.guestId);
     this.holdForLoad(m);
     const ai = m.seats.filter((x) => x.kind === 'ai').length;
-    event(EVT.matchStarted, { [ATTR.matchId]: m.id, 'wizwar.match.players': m.seats.length, 'wizwar.match.ai_seats': ai, 'wizwar.match.human_seats': m.seats.length - ai });
+    event(EVT.matchStarted, { [ATTR.matchId]: m.id, 'wizwar.match.players': m.seats.length, 'wizwar.match.ai_seats': ai, 'wizwar.match.human_seats': m.seats.length - ai, ...customAttrs(m) });
     metrics().matchesStarted.add(1, { 'wizwar.match.has_ai': ai > 0 });
     this.persistMatch(m);
     this.persistGuests();
@@ -908,6 +996,7 @@ export class MatchManager {
   }
 
   private applyInner(m: Match, pid: string, action: Action, source: ActionSource) {
+    this.ensureCards(m);
     const s = m.state!;
     const backup = structuredClone(s);
     try {
@@ -919,6 +1008,7 @@ export class MatchManager {
     m.actions.push({ playerId: pid, action });
     if (s.winner) {
       m.status = 'finished';
+      m.finishedAt = this.now();
       this.opts.aiPool?.cancel(m.id);
       this.ended(m, action, source);
       this.broadcastLobby();
@@ -940,6 +1030,7 @@ export class MatchManager {
       'wizwar.match.turns': s.turn.number,
       'wizwar.match.actions': m.actions.length,
       'wizwar.match.players': m.seats.length,
+      ...customAttrs(m),
       ...(m.startedAt !== undefined ? { 'wizwar.match.duration': Math.round((this.now() - m.startedAt) / 1000) } : {}),
     });
     metrics().matchesEnded.add(1, { 'wizwar.match.outcome': outcome, [ATTR.reason]: how });
@@ -1201,6 +1292,7 @@ export class MatchManager {
   }
 
   broadcast(m: Match) {
+    this.ensureCards(m);
     const targets: { guestId: string; seat: string | null }[] = [];
     m.seats.forEach((s, i) => {
       if (s.kind === 'human' && s.connected) targets.push({ guestId: s.guestId, seat: `s${i}` });
@@ -1237,6 +1329,11 @@ export class MatchManager {
   }
 }
 
+/** Analytics and log tags for a match with a custom pack (kept in the stats, filterable: decision 8). */
+function customAttrs(m: Match): Record<string, string | boolean> {
+  return m.custom ? { 'wizwar.match.custom_cards': true, 'wizwar.match.custom_pack': m.custom.hash ?? m.settings.customCards?.code ?? '' } : {};
+}
+
 function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
   const out: Partial<MatchSettings> = {};
   if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
@@ -1260,5 +1357,13 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
     out.turnSeconds = !t || t <= 0 ? 0 : Math.min(900, Math.max(30, t));
   }
   if (p.aiFill === null || p.aiFill === 'casual' || p.aiFill === 'tactical' || p.aiFill === 'competitive') out.aiFill = p.aiFill;
+  if (p.customCards === null) out.customCards = null;
+  else if (p.customCards !== undefined) {
+    const c = p.customCards as Record<string, unknown>;
+    if (!c || typeof c !== 'object' || typeof c.code !== 'string' || !CODE_RE.test(c.code.toUpperCase()) || (c.mode !== 'replaceSchool' && c.mode !== 'addToDeck'))
+      throw new RuleError(msg('server.invalid-settings'));
+    const replaces = typeof c.replaces === 'string' && SELECTABLE_SCHOOLS.includes(c.replaces as never) ? c.replaces : undefined;
+    out.customCards = { code: c.code.toUpperCase(), mode: c.mode, ...(replaces ? { replaces } : {}) };
+  }
   return out;
 }

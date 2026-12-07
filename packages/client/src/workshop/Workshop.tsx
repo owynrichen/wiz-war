@@ -30,6 +30,9 @@ import './workshop.css';
 registerMessages(enWorkshop as Record<string, string>);
 
 const Sandbox = lazy(() => import('./Sandbox'));
+// sharing and importing (phase 3)
+const ShareDialog = lazy(() => import('../packs/ShareDialog'));
+const ImportDialog = lazy(() => import('../packs/ImportDialog'));
 // the block editor is only needed for cards built from blocks
 const AbilityEditor = lazy(() => import('./BlockEditor'));
 
@@ -101,6 +104,11 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
   const [browsing, setBrowsing] = useState(false);
   const [tab, setTab] = useState<'cards' | 'edit' | 'preview'>('cards');
   const [sandbox, setSandbox] = useState<CustomCard | null>(null);
+  // a share link (/?cards=CODE) opens the import with its code
+  const [dialog, setDialog] = useState<{ kind: 'share' } | { kind: 'import'; code?: string } | null>(() => {
+    const code = new URLSearchParams(location.search).get('cards');
+    return code ? { kind: 'import', code } : null;
+  });
   const phone = usePhone();
   useEffect(() => {
     void listDrafts().then((d) => {
@@ -153,6 +161,10 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
         {t('workshop.clone')}
       </Button>
       <Button onClick={() => void create(blankCard(t('workshop.newName')))}>{t('workshop.new')}</Button>
+      <Button onClick={() => setDialog({ kind: 'share' })} disabled={!drafts?.length}>
+        {t('workshop.share')}
+      </Button>
+      <Button onClick={() => setDialog({ kind: 'import' })}>{t('workshop.import')}</Button>
       {drafts && !drafts.length && <p className="muted">{t('workshop.noDrafts')}</p>}
       <ul className="workshop-drafts">
         {drafts?.map((d) => (
@@ -178,6 +190,27 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
 
   return (
     <main className={`workshop ${phone ? 'phone' : ''}`} aria-labelledby="workshop-title">
+      {dialog && (
+        <Suspense fallback={null}>
+          {dialog.kind === 'share' ? (
+            <ShareDialog cards={(drafts ?? []).map((d) => d.card)} current={selected} onClose={() => setDialog(null)} />
+          ) : (
+            <ImportDialog
+              initialCode={dialog.code}
+              onAdded={(added) => {
+                added.forEach((d) => showCard(d.card));
+                setDrafts((ds) => [...added, ...(ds ?? [])]);
+                setSelected(added[0]?.card.id ?? null);
+                setBrowsing(false);
+              }}
+              onClose={() => {
+                setDialog(null);
+                if (location.search.includes('cards=')) history.replaceState(null, '', '/workshop');
+              }}
+            />
+          )}
+        </Suspense>
+      )}
       <header className="workshop-bar">
         <Button onClick={onClose}>{t('workshop.back')}</Button>
         <h1 id="workshop-title">{t('workshop.title')}</h1>

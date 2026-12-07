@@ -2,7 +2,7 @@ import { log } from './telemetry.js';
 import { RULES_VERSION } from '@wizwar/engine';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Action } from '@wizwar/engine';
+import type { Action, CustomCardsConfig } from '@wizwar/engine';
 import type { MatchSettings, Seat } from './match.js';
 
 /** Everything needed to rebuild a match: the engine is deterministic, so config + seed + actions suffice. */
@@ -24,6 +24,8 @@ export interface StoredMatch {
   updatedAt: number;
   seed: string | number;
   actions: { playerId: string; action: Action }[];
+  /** the match's custom card pack, ids scoped to it (specs/012-card-creator); optional, so older records still load */
+  customCards?: CustomCardsConfig;
 }
 
 export interface StoredGuest {

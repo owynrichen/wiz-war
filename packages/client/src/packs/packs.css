@@ -1,0 +1,74 @@
+/* Card packs (specs/012-card-creator phase 3): previews, the host option, sharing. Tokens only, logical properties. */
+.pack-preview p {
+  margin-block: 0 var(--ui-space-2);
+  color: var(--ui-ink);
+}
+.pack-warning {
+  padding: var(--ui-space-2);
+  border-inline-start: 4px solid var(--ui-gold-dark);
+  background: var(--ui-parchment-2);
+}
+.pack-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--ui-space-3);
+  max-block-size: 60vh;
+  overflow: auto;
+}
+.pack-cards li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.pack-report,
+.custom-cards-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin-block-start: var(--ui-space-3);
+}
+.custom-cards-field .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: end;
+}
+.custom-badge {
+  display: inline-block;
+  padding-inline: var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+  font-size: var(--ui-text-sm);
+}
+.pack-share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  color: var(--ui-ink);
+}
+.pack-share input,
+.pack-share textarea,
+.pack-share select {
+  min-block-size: var(--ui-touch);
+  font: inherit;
+}
+.pack-share fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+.pack-mine {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.pack-join {
+  margin: 0;
+  max-inline-size: 40ch;
+}

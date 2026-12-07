@@ -37,6 +37,8 @@ export interface MatchSettings {
   turnSeconds: number;
   aiFill: 'casual' | 'tactical' | 'competitive' | null;
   optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters', boolean>>;
+  /** a custom card pack (specs/012-card-creator): share code and how it enters the deck */
+  customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
 }
 
 export interface MatchSummary {
@@ -47,6 +49,8 @@ export interface MatchSummary {
   settings: MatchSettings;
   seats: SeatInfo[];
   winner: string | null;
+  /** plays with a custom card pack (its cards: GET /api/matches/:id/cards) */
+  custom?: { code: string; name: string; count: number; author: string; warnings: number; mode: 'replaceSchool' | 'addToDeck'; replaces?: string; hash?: string };
 }
 
 export interface NetState {
