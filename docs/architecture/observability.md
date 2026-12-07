@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 ## What exists today
 
@@ -190,6 +190,7 @@ about three quarters of the links 404ed in Tempo.
 | `wizwar.actions` | counter | `{action}` | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` |
 | `wizwar.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.action.source` (apply + persist + `viewFor`/`listActions` per recipient) |
 | `wizwar.message.duration` | histogram | s | `wizwar.message.type` |
+| `wizwar.message.sent.size` | histogram | By | `wizwar.message.type` (uncompressed JSON; the socket sends it `permessage-deflate` compressed, wiz-war-j2g) |
 | `wizwar.ai.decision.duration` | histogram | s | `wizwar.ai.style` |
 | `wizwar.errors` | counter | `{error}` | `error.type` (unhandled errors in message or HTTP handling) |
 | `wizwar.reconnects` | counter | `{connection}` | sign-ins with a known token |
@@ -310,7 +311,8 @@ The frame, FPS, web-vitals, load, model and action histograms also carry three c
 (`chrome`, `safari`, `firefox`, `edge`, `opera`, `other`; no version) and `wizwar.phase` (`startup` before the first
 screen, `menu`, `game` (game, waiting room, tutorial), `replay`). All are fixed enumerations, so a histogram has at
 most 3 × 6 × 4 times its other attributes' series. The **real-gameplay performance** dashboard breaks frame time,
-long frames, LCP/INP and click-to-board down by them, and `npm run perf:report` ranks them weekly
+long frames, LCP/INP and click-to-board down by them (click-to-board also as its `reply` and `render` halves, p50/p95
+over time and a whole-range p95 by device and action, next to the server's message size), and `npm run perf:report` ranks them weekly
 ([docs/perf/README.md](../perf/README.md)).
 
 ### Client logs

@@ -248,6 +248,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const sockets = new Map<string, Set<WebSocket>>();
   const send = (guestId: string, msg: ServerMessage) => {
     const data = JSON.stringify(msg);
+    metrics().messageSize.record(data.length, { [ATTR.messageType]: msg.t });
     for (const ws of sockets.get(guestId) ?? []) if (ws.readyState === ws.OPEN) ws.send(data);
   };
   const version = opts.version ?? getVersion();
@@ -630,6 +631,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     server: http,
     path: '/ws',
     maxPayload: limits.maxPayload,
+    // state broadcasts are 10-20 KB of JSON that deflate 6-7x; on a phone the reply half of click-to-board is
+    // mostly moving those bytes (wiz-war-j2g). maxPayload still caps the inflated size of what clients send.
+    perMessageDeflate: { threshold: 1024, zlibDeflateOptions: { level: 3 }, concurrencyLimit: 4 },
     verifyClient: (info, cb) => {
       const ip = ipOf(info.req);
       if (!originAllowed(info.origin || undefined, info.req.headers.host, allowlist)) {

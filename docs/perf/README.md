@@ -3,6 +3,8 @@
 Findings from the live telemetry ([observability.md](../architecture/observability.md)), one file per pass:
 
 - [live-telemetry-2026-12-06.md](live-telemetry-2026-12-06.md): the first day of production.
+- [live-telemetry-2026-12-07.md](live-telemetry-2026-12-07.md): click-to-board split into reply and render; the
+  reply dominates on phones, so state messages are now compressed.
 
 ## Weekly report
 

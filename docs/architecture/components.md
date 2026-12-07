@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -108,7 +108,8 @@ flowchart TB
   `/api/analytics` (token-guarded aggregates, [observability.md](observability.md#gameplay-analytics)), `POST /api/client-errors`, `POST /api/telemetry/v1/{traces,metrics,logs}` (relay), optional `/metrics`,
   `/assets/*` (cached a day), the client bundle and SPA fallback to `index.html`. All responses carry
   `SECURITY_HEADERS`.
-- **WebSocket** (`/ws`): client messages `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`,
+- **WebSocket** (`/ws`, `permessage-deflate` for messages over 1 KiB: a `state` is 10-25 KB of JSON and crosses the
+  wire at about an eighth of that, wiz-war-j2g): client messages `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`,
   `rename`, `look`, `lang`, `ready` (table loaded). A `look` (`engine/src/look.ts`, spec 002) is one option per wizard-kit slot plus an
   optional treasure `chest` style from `data/art/treasure-kit.json` (spec 008); the server rejects anything else,
   fills a missing chest with the identity's default, and copies the look into the match config at start. Server messages (`ServerMessage` in `match.ts`): `welcome`, `lobby`, `match`, `state`,

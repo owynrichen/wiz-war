@@ -48,6 +48,7 @@ export function promQueries(days: number): [string, string, string, 's' | '%' | 
     ['Server', 'AI decision p95 by style', q(0.95, 'wizwar_ai_decision_duration_seconds', 'wizwar_ai_style', r), 's'],
     ['Server', 'action p99', q(0.99, 'wizwar_action_duration_seconds', '', r), 's'],
     ['Server', 'message p99 by type', q(0.99, 'wizwar_message_duration_seconds', 'wizwar_message_type', r), 's'],
+    ['Server', 'message size p95 by type (bytes, before deflate)', q(0.95, 'wizwar_message_sent_size_bytes', 'wizwar_message_type', r), 'n'],
     ['Problems', 'client error reports', `sum(increase(wizwar_client_errors_total[${r}]))`, 'n'],
     ['Problems', 'reconnects by outcome', `sum by (wizwar_outcome) (increase(wizwar_client_reconnects_total[${r}]))`, 'n'],
     ['Problems', 'WebGL contexts lost', `sum(increase(wizwar_client_webgl_context_lost_total[${r}]))`, 'n'],

@@ -183,4 +183,36 @@ describe('WebSocket server', () => {
       await srv.close();
     }
   });
+
+  it('sends state compressed with permessage-deflate (wiz-war-j2g)', async () => {
+    const srv = await startServer(0);
+    try {
+      const ws = new WebSocket(`ws://localhost:${srv.port}/ws`);
+      const msgs: { t: string; size: number }[] = [];
+      ws.on('message', (d) => msgs.push({ t: JSON.parse(String(d)).t, size: String(d).length }));
+      await new Promise((ok) => ws.on('open', ok));
+      expect(ws.extensions).toContain('permessage-deflate');
+      const sock = (ws as unknown as { _socket: { bytesRead: number } })._socket;
+      const next = async (t: string) => {
+        for (let i = 0; i < 500 && !msgs.some((m) => m.t === t); i++) await new Promise((ok) => setTimeout(ok, 10));
+        return msgs.find((m) => m.t === t)!;
+      };
+      ws.send(JSON.stringify({ t: 'auth', name: 'Tester' }));
+      await next('welcome');
+      ws.send(JSON.stringify({ t: 'create', settings: { maxPlayers: 2 } }));
+      const match = await new Promise<any>((ok) => ws.on('message', (d) => JSON.parse(String(d)).t === 'match' && ok(JSON.parse(String(d)))));
+      await new Promise((ok) => setTimeout(ok, 50));
+      const before = sock.bytesRead;
+      ws.send(JSON.stringify({ t: 'start', matchId: match.match.id }));
+      const state = await next('state');
+      await new Promise((ok) => setTimeout(ok, 50));
+      const wire = sock.bytesRead - before;
+      const raw = msgs.filter((x) => msgs.indexOf(x) >= msgs.indexOf(state)).reduce((n, x) => n + x.size, 0);
+      expect(state.size).toBeGreaterThan(5000);
+      expect(wire).toBeLessThan(raw / 3);
+      ws.close();
+    } finally {
+      await srv.close();
+    }
+  });
 });

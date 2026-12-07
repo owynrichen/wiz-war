@@ -28,6 +28,7 @@ export interface Instruments {
   actions: Counter;
   actionDuration: Histogram;
   messageDuration: Histogram;
+  messageSize: Histogram;
   aiDecision: Histogram;
   errors: Counter;
   reconnects: Counter;
@@ -97,6 +98,12 @@ function create(provider: MeterProvider): Instruments {
     actions: meter.createCounter('wizwar.actions', { description: 'Game actions applied', unit: '{action}' }),
     actionDuration: hist('wizwar.action.duration', 'Time to apply an action, persist it and send every recipient its view'),
     messageDuration: hist('wizwar.message.duration', 'Time to handle one WebSocket message, by type'),
+    // uncompressed JSON size of each message sent (wiz-war-j2g); the wire carries it permessage-deflate compressed
+    messageSize: meter.createHistogram('wizwar.message.sent.size', {
+      description: 'Uncompressed size of one WebSocket message sent to a client, by type',
+      unit: 'By',
+      advice: { explicitBucketBoundaries: [256, 1024, 4096, 8192, 16384, 32768, 65536, 131072] },
+    }),
     aiDecision: hist('wizwar.ai.decision.duration', 'Time for the AI to choose an action, by style'),
     errors: meter.createCounter('wizwar.errors', { description: 'Unhandled server errors, by error.type', unit: '{error}' }),
     reconnects: meter.createCounter('wizwar.reconnects', { description: 'Sign-ins with an existing token (returning or reconnecting guests)', unit: '{connection}' }),

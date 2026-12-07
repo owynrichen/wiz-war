@@ -1,6 +1,6 @@
 # Threat model (STRIDE)
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 Scope: the game server and client in production (Caddy → Node), the store, and the art supply chain. Mitigations
 cite the code and tests that cover them; open risks link beads issues. See also [../security.md](../security.md)
@@ -43,7 +43,7 @@ flowchart LR
 | S3 | Cross-site WebSocket from another origin | B1 | `originAllowed` (same host or `ALLOWED_ORIGINS`); `security.test.ts` "origin policy", "rejects foreign origins" | Mitigated |
 | S4 | Spoof client IP to dodge limits | B2 | `X-Forwarded-For` trusted only with `TRUST_PROXY=1` (set behind Caddy) | Mitigated in compose; must not be set when exposed directly |
 | T1 | Forged or illegal actions | B1 | `validateAction` shape checks, then `applyActionMut` legality with rollback on `RuleError`; `security.test.ts` "rejects malformed actions", "accepts every action the engine lists" | Mitigated |
-| T2 | Oversized or deeply nested params | B1 | `params` ≤ 2000 bytes, depth ≤ 4; `maxPayload` 16 KiB | Mitigated |
+| T2 | Oversized or deeply nested params | B1 | `params` ≤ 2000 bytes, depth ≤ 4; `maxPayload` 16 KiB (applies to the inflated size, so `permessage-deflate` can't smuggle a bigger message) | Mitigated |
 | T3 | Tampered replay file | B4 | Loaded only in the viewer's browser; `isReplayRecord` shape check; `replayMatch` stops at the first illegal action | Accepted (affects only the viewer) |
 | T4 | Tampered store files | B3 | Only the server writes `/data` (container `USER node`); unreadable files skipped; match ids checked before writing | Mitigated (host access out of scope) |
 | R1 | Deny having taken an action | — | Every accepted action is in the match's action log and replay; security events (auth failures, rate limits, rejected input, closures, token rotation) logged as OTel log records (`securityEvent`, "security events" tests) | Mitigated (wiz-war-269); logs are only as durable as their destination |
