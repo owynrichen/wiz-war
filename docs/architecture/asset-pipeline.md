@@ -54,6 +54,23 @@ wiz-war-d05) from every manifest entry with a `licence` (grouped by credit), the
 `packages/client/src/ui/fonts/` and the runtime packages' licences. Re-run it after adding licensed assets or
 dependencies: `packages/client/test/credits.test.ts` fails when the file is out of date or an asset is missing.
 
+## Import safety
+
+wiz-war-czh.13 (an import once deleted 140 voice files, and the checks agreed with the manifest it rewrote).
+`tools/asset-guard.mjs` holds the rule: a tool that writes assets or the manifest refuses, before writing anything,
+to delete files or drop entries it does not write again, unless run with `--allow-delete`:
+
+- `tools/voice-gen.mjs import` deletes only its own set's files it replaces, and fails if a file or a
+  `voice-lines.json` line of its set would go (for example a source folder with lines not voiced).
+- `npm run art:manifest` fails when an existing entry would be dropped (its card, sector or sound went away).
+- The other writers (`music-gen`, `credits`, `make-share-art`, `art:sync`, icon and illustration imports) only add
+  or overwrite files.
+
+In CI the `plan` job runs `node tools/asset-guard.mjs` against the base: removing an approved manifest entry or an
+approved asset's file fails unless the PR has the `asset-delete` label or a commit has an `Asset-Delete: <reason>`
+trailer. `packages/server/test/assetGuard.test.ts` reproduces the 140-file import and checks every line in
+`data/audio/voice-lines.json` has its files.
+
 ## Publisher reference material (not in git)
 
 The published card scans, sector board scans and official rules/FAQ PDFs (with their text extracts) are

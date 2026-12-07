@@ -93,12 +93,12 @@ and remove the entry in the same change. An expired entry is extended only with 
 
 | Job | What it checks |
 |---|---|
-| `plan` | `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
+| `plan` | `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
 | `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports. The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `ai-slow` (slow lane only) | `npm run test:ai-slow`: `packages/ai/test/ai-styles.test.ts` with `AI_SLOW=1` (skipped in the unit shards) |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
-| `docker` | builds the image with the build job's `APP_VERSION`, checks the production startup guard refuses `E2E_SCENARIO` (exit 1), runs it with a test `ANALYTICS_ID_SECRET`, checks `/api/health`, that `/api/version` reports that version for server and client, the SPA is served, `tools/check-image-assets.mjs` fetches one file from every `assets/` directory and every client `public/` file in `git ls-files` plus the page's `/static/` bundle (a directory the Dockerfile misses fails), `/data` is writable by `node`; validates `deploy/docker-compose.yml` |
+| `docker` | builds the image with the build job's `APP_VERSION`, checks the production startup guard refuses `E2E_SCENARIO` (exit 1), runs it with a test `ANALYTICS_ID_SECRET`, checks `/api/health`, that `/api/version` reports that version for server and client, the SPA is served, `tools/check-image-assets.mjs` fetches one file from every `assets/` directory and every client `public/` file in `git ls-files` plus the page's `/static/` bundle (a directory the Dockerfile misses fails), `/data` is writable by `node`; validates `deploy/docker-compose.yml`; then the [image scan](#image-scan) |
 | `k8s` (when `deploy/k8s/`, `tools/k8s-validate.mjs` or `ci.yml` change) | installs pinned `kustomize` and `kubeconform` and runs `node tools/k8s-validate.mjs` (`npm run k8s:validate` locally): renders every target under `deploy/k8s` (the KSOPS generator swapped for each target's placeholder `secret.example.yaml`) and validates it strictly, with CRD schemas from the datreeio catalog ([deploy-selfhosted.md](deploy-selfhosted.md#validation)) |
 | `image` (pushes to `main` and `v*` tags, and manual runs on `main`) | after `build`, `test`, `coverage`, `docker` and every `e2e` shard pass, and not for docs-only pushes: rebuilds the Dockerfile for linux/amd64 (layers from the `docker` job's GHA cache), with provenance and SBOM attestations and OCI labels, and pushes `ghcr.io/owynrichen/wiz-war:<short sha>`, `:<version>` (`+` → `-`), plus `:main` on `main` (only while the commit is still main HEAD) or `:latest` on a tag. A green `workflow_dispatch` run on `main` publishes the same tags, and skips the push when `:<version>` is already in GHCR (the push run published it). Uses `GITHUB_TOKEN` with `packages: write` (job-scoped). Never runs on pull requests or nightly runs. Package visibility and cluster pull access: [deploy-selfhosted.md](deploy-selfhosted.md#image) |
 | `staging-bump` (pushes to `main`) | after `image`, while the commit is still main HEAD: force-pushes the `staging-deploy` branch (main's commit plus a `staging: wizwar <tag> [skip ci]` commit setting the image in `deploy/k8s/overlays/staging`), which Argo CD's `wizwar-staging` app deploys; the in-cluster gate then posts `staging/e2e` on the commit, which promote requires ([deploy-selfhosted.md](deploy-selfhosted.md#staging)). `GITHUB_TOKEN` with `contents: write` |
@@ -109,6 +109,24 @@ and remove the entry in the same change. An expired entry is extended only with 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
 fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
 on separate runners give the parallelism instead.
+
+## Image scan
+
+wiz-war-czh.14. The `docker` job scans the image it built with Trivy (pinned in `ci.yml`, vulnerability DB cached
+by `aquasecurity/setup-trivy`, pulled from the ECR mirror):
+
+- `trivy image` and `trivy sbom` on a CycloneDX SBOM of the same image: a **fixable CRITICAL** fails the job; fixable
+  HIGH findings print and raise a warning annotation only.
+- The runtime image has no npm, npx or corepack (the server runs with `node` and `tsx`), so their bundled packages
+  are not scanned or shipped; the first scan's fixable criticals (`cross-spawn`, and `ws` HIGH) were fixed by a lockfile update.
+- Exceptions go in `.trivyignore.yaml`, each with a `statement` (why) and an `expired_at` at most 90 days out, after
+  which the finding fails again; `packages/server/test/trivyIgnore.test.ts` enforces both.
+- CRITICAL and HIGH results upload as SARIF to GitHub code scanning (category `trivy-image`; free on a public repo);
+  the SBOM, SARIF and HIGH table are kept as the `image-scan` artifact for 30 days.
+
+Dependabot alerts and **security updates** are on (enabled 2026-12-07 with
+`gh api -X PUT repos/owynrichen/wiz-war/vulnerability-alerts` and `.../automated-security-fixes`): an alert only opens
+a PR, which lands through CI like any other. The routine version-update policy is `wiz-war-czh.15`.
 
 ## Caches and checkouts
 
