@@ -368,15 +368,18 @@ jobs:
         # Chromium: the headless shell only (all the suites run headless). WebKit (the webkit-phone shard): WebKit and
         # its libraries, plus the Chromium shell for report's filing flow. The download is skipped on a cache hit, and
         # apt only runs when the cached browser can't start on this runner image. A hung download fails fast and retries.
-        timeout-minutes: 10
+        timeout-minutes: 15
         env:
           ENGINE: ${{ matrix.browser }}
         run: |
           launches() { node -e "require('playwright')[process.env.ENGINE].launch().then((b) => b.close())" 2>/dev/null; }
           if [ "$ENGINE" = webkit ]; then what="--only-shell chromium webkit"; else what="--only-shell chromium"; fi
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = true ] && launches; then echo "cached browser starts"; exit 0; fi
+          # the system libraries once, outside the retry timeout: killing apt mid-install left its lock behind, and every
+          # retry then failed with exit code 100
+          if [ "$ENGINE" = webkit ]; then sudo dpkg --configure -a || true; npx playwright install-deps webkit chromium; fi
           for i in 1 2 3; do
-            if timeout 300 npx playwright install --with-deps $what && launches; then exit 0; fi
+            if timeout 300 npx playwright install $([ "$ENGINE" = webkit ] || echo --with-deps) $what && launches; then exit 0; fi
             echo "playwright install attempt $i failed or hung, retrying"; sleep 10
           done
           exit 1
@@ -413,7 +416,9 @@ jobs:
   webkit-macos:
     name: webkit (macOS smoke)
     needs: [plan, build]
-    if: needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    # off until the repo variable MACOS_SMOKE is 'true': two trial runs (2026-12-07) never got a macOS runner in 15
+    # minutes and were cancelled, so it isn't a gate (not in ci-ok's needs)
+    if: vars.MACOS_SMOKE == 'true' && needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -460,7 +465,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [plan, build, k8s, test, ai-slow, coverage, docker, e2e, webkit-macos]
+    needs: [plan, build, k8s, test, ai-slow, coverage, docker, e2e]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed or was skipped
