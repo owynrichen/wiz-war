@@ -88,6 +88,7 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
     <Dialog
       open
       onClose={onClose}
+      backdropClose={state === 'sent' || (!description.trim() && !contact.trim() && !attached.length)}
       title={t('report.title')}
       actions={
         state === 'sent' ? (

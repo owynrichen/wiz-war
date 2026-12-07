@@ -229,9 +229,15 @@ still covers the lit target (`wiz-war-cw8`). Every `Dialog` fits the visible scr
 so Safari's toolbars and an on-screen keyboard count; `100dvh` before that), the panel is a flex column whose title
 and `.ui-dialog-actions` never shrink, and the children sit in `.ui-dialog-body`, which scrolls. Settings keeps its
 tab row and scrolls the tab's panel instead. `dialogs.mjs` (in `2d-phone`) opens Settings (each tab), the "try 2D"
-suggestion, Report a problem and Leave tutorial at 440×956, 440×830, 390×844, 360×640 and 844×390 and checks each
-is inside the viewport, nothing inside scrolls sideways, and every action button is the top element at its centre;
-locally `BROWSER=webkit TOUCH=1` runs it in Safari's engine. A hand
+suggestion, Report a problem and Leave tutorial at 440×796, 440×956, 440×830, 390×844, 360×640 and 844×390 and checks
+each is inside the viewport, nothing inside scrolls sideways, and every action button is the top element at its centre;
+locally `BROWSER=webkit TOUCH=1` runs it in Safari's engine. A tap on the backdrop closes a dialog only when the press
+also started on the backdrop, outside the panel (`wiz-war-aku`): a tap that removes or resizes something in the panel,
+after which iOS delivers its click where the panel was, never closes it, and Report a problem ignores the backdrop
+while it holds unsent text or pictures (`backdropClose`). The top bar's panels fit the same way (`wiz-war-7hi`): each
+is at most the screen's width less the margins, slides toward the end edge when its chip is too far from it, and is
+capped at `--ui-vvh` (set by `FloatingPanel` while open), scrolling inside. `dialogs.mjs` also opens every chip's
+panel, toggles the report's screenshot and adds and removes a picture ten times (with a late click and no press). A hand
 card's zoom (`HoverZoom`) is hidden and cleared while a modal prompt or confirmation is open (`wiz-war-a5q`;
 `counterPrompt` focuses a hand card under the prompt and checks no zoom is drawn).
 

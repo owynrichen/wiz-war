@@ -1,12 +1,12 @@
 // Every dialog fits the visible screen on phones (wiz-war-8t5): Settings (each tab), the "try 2D" suggestion, Report a
-// problem and Leave tutorial, at phone sizes in portrait and landscape. The dialog is inside the viewport, nothing
+// problem and Leave tutorial, plus the top bar's panels and the report's screenshot toggle, at phone sizes in portrait and landscape. The dialog is inside the viewport, nothing
 // overflows sideways, the title shows, and every action button is the top element at its centre.
 // Usage: BASE=http://localhost:3000 [BROWSER=webkit] [TOUCH=1] [SIZES=440x956,...] [OUT=dir] node e2e/dialogs.mjs
 import { mkdirSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
-const sizes = (process.env.SIZES ?? '440x956,440x830,390x844,360x640,844x390').split(',');
+const sizes = (process.env.SIZES ?? '440x796,440x956,440x830,390x844,360x640,844x390').split(',');
 const out = process.env.OUT;
 if (out) mkdirSync(out, { recursive: true });
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
@@ -49,6 +49,75 @@ async function check(page, name, size) {
   if (out) await page.screenshot({ path: `${out}/${engine.name()}-${size}-${name}.png` });
 }
 
+// the top bar's panels (Wizards, Camera, Chronicle, Menu) open inside the visible screen (wiz-war-7hi)
+async function checkPanels(page, size) {
+  const tabs = page.locator('.stage .hud .ui-floating .ui-edgetab');
+  const n = await tabs.count();
+  if (!n) problems.push(`${engine.name()} ${size} panels: no top-bar chips`);
+  for (let i = 0; i < n; i++) {
+    const tab = tabs.nth(i);
+    const name = (await tab.textContent())?.trim();
+    if ((await tab.getAttribute('aria-expanded')) !== 'true') await tab.evaluate((b) => b.click());
+    await page.waitForTimeout(450);
+    const r = await page.evaluate(() => {
+      const vw = window.visualViewport?.width ?? innerWidth;
+      const vh = window.visualViewport?.height ?? innerHeight;
+      const body = document.querySelector('.stage .hud .ui-floating[data-open] .ui-floating-body > .ui-panel');
+      if (!body) return ['did not open'];
+      const b = body.getBoundingClientRect();
+      const res = [];
+      if (b.left < -1 || b.top < -1 || b.right > vw + 1 || b.bottom > vh + 1)
+        res.push(`panel ${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)} outside ${vw}x${vh}`);
+      if (document.documentElement.scrollWidth > innerWidth + 1) res.push(`page overflows sideways (${document.documentElement.scrollWidth})`);
+      return res;
+    });
+    problems.push(...r.map((p) => `${engine.name()} ${size} panel ${name}: ${p}`));
+    if (out) await page.screenshot({ path: `${out}/${engine.name()}-${size}-panel-${i}.png` });
+    await tab.evaluate((b) => b.click());
+    await page.waitForTimeout(300);
+  }
+}
+
+// taking the screenshot out and putting it back, or removing an attached picture (each resizes the dialog under the
+// finger, and iOS may then deliver a late click where the panel was), never closes the dialog (wiz-war-aku)
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64');
+async function toggleShot(page, size) {
+  const dialog = page.locator('dialog.ui-dialog[open]');
+  const tap = (l) => (process.env.TOUCH ? l.tap() : l.click());
+  const still = async (what) => {
+    await page.waitForTimeout(120);
+    if (await dialog.count()) return true;
+    problems.push(`${engine.name()} ${size} report: closed after ${what}`);
+    return false;
+  };
+  // the page screenshot (headless WebKit can't take one)
+  const box = dialog.locator('.report-shot input[type=checkbox]').first();
+  if (
+    await box.waitFor({ timeout: 8000 }).then(
+      () => true,
+      () => false,
+    )
+  )
+    for (let i = 0; i < 10; i++) {
+      await tap(box);
+      if (!(await still(`toggling the screenshot ${i + 1}x`))) return;
+    }
+  for (let i = 0; i < 10; i++) {
+    await dialog.locator('.report-attach-input').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: PNG });
+    const remove = dialog.locator('.report-attached button').first();
+    await remove.waitFor({ timeout: 10000 });
+    const at = await remove.boundingBox();
+    await tap(remove);
+    // the late click iOS sends to where the button was, with no press of its own
+    await dialog.evaluate((d, p) => d.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: p.x, clientY: p.y })), { x: at.x + at.width / 2, y: at.y + at.height / 2 });
+    if (!(await still(`removing a picture ${i + 1}x`))) return;
+  }
+  // a tap on the backdrop itself still closes an untouched form
+  await page.mouse.click(2, 2);
+  await page.waitForTimeout(200);
+  if (await dialog.count()) problems.push(`${engine.name()} ${size} report: backdrop tap did not close`);
+}
+
 for (const size of sizes) {
   const [width, height] = size.split('x').map(Number);
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH && engine === chromium });
@@ -78,11 +147,16 @@ for (const size of sizes) {
     step = 'board';
     await page.locator('dialog.ui-dialog[open]').getByRole('button', { name: 'Switch to 2D' }).click();
     await page.locator('svg.board').waitFor({ timeout: 20000 });
+    step = 'panels';
+    await checkPanels(page, size);
+    step = 'report';
     const link = page.locator('.game-menu .report-link');
     // (at 360x640 the hand covers the Menu tab: wiz-war-5ae tracks it; this test is about the dialog)
     if (!(await link.isVisible().catch(() => false))) await page.getByRole('button', { name: 'Menu', exact: true }).evaluate((b) => b.click());
     await link.evaluate((b) => b.click());
     await check(page, 'report', size);
+    step = 'report-shot';
+    await toggleShot(page, size);
     await page.keyboard.press('Escape');
 
     step = 'tutorial';

@@ -10,16 +10,28 @@ export interface DialogProps {
   children?: ReactNode;
   /** buttons along the bottom */
   actions?: ReactNode;
+  /** whether a tap outside the panel closes it (false while a form holds unsent work: Esc and the buttons still do) */
+  backdropClose?: boolean;
+}
+
+/** Whether a point lies outside the element's box: only those are taps on the backdrop. */
+function outside(el: Element | null | undefined, x: number, y: number) {
+  if (!el) return true;
+  const r = el.getBoundingClientRect();
+  return x < r.left || x > r.right || y < r.top || y > r.bottom;
 }
 
 /**
  * A modal dialog on the native <dialog>: the rest of the page is inert (focus stays inside), Esc closes, and focus
  * goes back to where it was when it closes.
  */
-export function Dialog({ open, onClose, title, children, actions }: DialogProps) {
+export function Dialog({ open, onClose, title, children, actions, backdropClose = true }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const back = useRef<Element | null>(null);
   const titleId = useId();
+  // a backdrop close needs the press to start on the backdrop too: a tap that removes or resizes something in the
+  // panel (iOS then delivers its click where the panel was) never closes it (wiz-war-aku)
+  const downOutside = useRef(false);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -55,8 +67,14 @@ export function Dialog({ open, onClose, title, children, actions }: DialogProps)
         e.preventDefault();
         onClose();
       }}
+      onPointerDown={(e) => {
+        downOutside.current = e.target === ref.current && outside(ref.current?.firstElementChild, e.clientX, e.clientY);
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        const fromBackdrop = downOutside.current;
+        downOutside.current = false;
+        if (!backdropClose || !fromBackdrop || e.target !== ref.current) return;
+        if (outside(ref.current?.firstElementChild, e.clientX, e.clientY)) onClose();
       }}
     >
       {open && (
