@@ -25,11 +25,12 @@ import {
   type Scenario,
   type WizardLook,
   type Msg,
+  RULES_VERSION,
 } from '@wizwar/engine';
 import { chooseAction, type AIStyle } from '@wizwar/ai';
 import type { AiPool } from './aiPool.js';
 import { randomUUID } from 'node:crypto';
-import type { MatchStore, StoredMatch } from './store.js';
+import { STORE_VERSION, type MatchStore, type StoredMatch } from './store.js';
 import { ValidationError } from './security.js';
 
 /** Who an action came from (metrics and spans). */
@@ -245,6 +246,8 @@ export class MatchManager {
   guests = new Map<string, Guest>();
   private byToken = new Map<string, Guest>();
   private timers = new Map<string, unknown>();
+  /** what the startup restore did (the wizwar.matches.restore gauge) */
+  restoreOutcome = { restored: 0, failed: 0, quarantined: 0 };
   private busy = new Set<string>();
   constructor(private opts: ManagerOptions) {
     if (opts.store) this.restore();
@@ -268,6 +271,7 @@ export class MatchManager {
       id: m.id,
       name: m.settings.name,
       serverVersion: this.opts.version ?? 'unknown',
+      rulesVersion: RULES_VERSION,
       createdAt: m.createdAt,
       config: this.configFor(m.id, m.settings, m.seats, m.seed),
       seats: m.seats.map((s, i) => ({ playerId: `s${i}`, name: s.kind === 'open' ? '?' : s.name, kind: s.kind === 'ai' ? 'ai' : 'human', ...(s.kind === 'ai' ? { style: s.style } : {}) })),
@@ -286,6 +290,7 @@ export class MatchManager {
       id: m.id,
       name: m.settings.name,
       serverVersion: this.opts.version ?? 'unknown',
+      rulesVersion: RULES_VERSION,
       createdAt: m.createdAt,
       config: this.configFor(m.id, m.settings, m.seats, m.seed),
       seats: m.seats.map((s, i) => ({
@@ -304,7 +309,9 @@ export class MatchManager {
   private persistMatch(m: Match) {
     if (!this.opts.store || m.status === 'lobby' || m.seed === null) return;
     const rec: StoredMatch = {
-      version: 1,
+      version: STORE_VERSION,
+      appVersion: this.opts.version ?? 'unknown',
+      rulesVersion: RULES_VERSION,
       id: m.id,
       hostId: m.hostId,
       status: m.status,
@@ -338,7 +345,8 @@ export class MatchManager {
   /** Rebuild matches by replaying their action logs. */
   private restore() {
     const store = this.opts.store!;
-    const { matches, guests } = withSpan('wizwar.store load', storeAttrs('load', 'matches'), () => store.load());
+    const { matches, guests, quarantined = [] } = withSpan('wizwar.store load', storeAttrs('load', 'matches'), () => store.load());
+    this.restoreOutcome = { restored: 0, failed: 0, quarantined: quarantined.length };
     for (const g of guests) {
       const guest: Guest = {
         id: g.id,
@@ -370,6 +378,7 @@ export class MatchManager {
           actions: rec.actions,
         };
         this.matches.set(m.id, m);
+        this.restoreOutcome.restored++;
         event(EVT.matchRestored, { [ATTR.matchId]: m.id, [ATTR.matchStatus]: m.status, 'wizwar.match.actions': m.actions.length });
         if (m.status === 'playing') {
           m.seats.forEach((s, idx) => {
@@ -378,7 +387,19 @@ export class MatchManager {
           this.kick(m);
         }
       } catch (e) {
-        event(EVT.restoreFailed, { [ATTR.matchId]: rec.id, 'error.type': (e as Error)?.name ?? 'Error', 'exception.message': String((e as Error)?.message ?? e) }, 'WARN');
+        // the record stays on disk (a rollback, or a fixed engine, can restore it); WizwarMatchRestoreFailed alerts
+        this.restoreOutcome.failed++;
+        event(
+          EVT.restoreFailed,
+          {
+            [ATTR.matchId]: rec.id,
+            'wizwar.app.version': rec.appVersion,
+            'wizwar.rules.version': rec.rulesVersion,
+            'error.type': (e as Error)?.name ?? 'Error',
+            'exception.message': String((e as Error)?.message ?? e),
+          },
+          'WARN',
+        );
       }
     }
   }
@@ -926,7 +947,9 @@ export class MatchManager {
       try {
         const at = this.now();
         this.opts.analytics.recordMatch({
-          version: 1,
+          version: STORE_VERSION,
+          appVersion: this.opts.version ?? 'unknown',
+          rulesVersion: RULES_VERSION,
           id: m.id,
           hostId: '',
           status: 'finished',

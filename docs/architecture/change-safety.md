@@ -74,7 +74,7 @@ push has already landed on `main`.
 | Resolve tag | the newest image a successful main push run published (or the explicit tag, or main HEAD with `wait`) | that it is the commit Owyn meant: a newer HEAD whose run was cancelled, red or a `workflow_dispatch` (which never publishes, `wiz-war-mx7`) is silently skipped for an older image |
 | GHCR existence check | the tag exists | that the nightly slow lane passed for that commit |
 | Tag bump commit | the deploy is a git commit (audit, revert) | anything about the running system |
-| Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore: a restore failure is a WARN event (`restoreFailed`), no alert |
+| Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore identically (covered by the restore fixtures in CI and the `WizwarMatchRestoreFailed` alert after the restart) |
 | PostSync `wizwar-smoke` hook | in-cluster health and version match the image | the public path (Cloudflare, cloudflared, Traefik), the WebSocket, egress (GitHub issues), a game being playable |
 | `scripts/smoke-deploy.mjs` (by hand) | health and version through the public hostname | gameplay, caching headers, WebKit |
 
@@ -82,7 +82,7 @@ push has already landed on `main`.
 
 | Signal | Catches | Misses |
 |---|---|---|
-| PrometheusRules (`deploy/k8s/observability/alerting/prometheusrules.yaml`): down, not ready, 5xx, server errors, event-loop lag and stall, AI slow or saturated, disconnect spike, PVC filling, restarts, certs, Argo out of sync or degraded, Longhorn, client error spike, problem report | server-side breakage within minutes, pushed to Owyn's phone via ntfy | client-only regressions that throw no error (the iPhone animation speed, `wiz-war-klv`), restore failures, backups not running |
+| PrometheusRules (`deploy/k8s/observability/alerting/prometheusrules.yaml`): down, not ready, 5xx, server errors, event-loop lag and stall, AI slow or saturated, disconnect spike, PVC filling, restarts, certs, Argo out of sync or degraded, Longhorn, client error spike, problem report, match restore failed or quarantined, backup stale or failed | server-side breakage within minutes, pushed to Owyn's phone via ntfy | client-only regressions that throw no error (the iPhone animation speed, `wiz-war-klv`); a backup that is not running while the CronJob is suspended |
 | SLOs and multi-window burn rates (availability 99.5 %, action latency, AI latency) | sustained degradation | low traffic means the minimum event counts often aren't met right after a deploy, when risk is highest; nothing ties a burn to the promote that caused it |
 | Synthetic probe (every 5 minutes, `synthetic-probe.mjs`) | DNS, Cloudflare, tunnel, Traefik, health, version, WebSocket upgrade | gameplay, a match starting, asset caching (the Cloudflare `no-store`, `wiz-war-on7`, was found by reading headers, not by the probe) |
 | Client error telemetry, freeze detection, problem reports into GitHub issues | thrown errors, long frames, freezes, anything a player bothers to report | silent wrong behaviour; arrives after players have it |
@@ -92,9 +92,9 @@ push has already landed on `main`.
 | Data | Protection | Gap |
 |---|---|---|
 | Player settings (`packages/client/src/settings.ts`, versioned, v0 keys migrated) | `settings.test.ts` migrates old keys; unknown values fall back to defaults | no test loads a settings blob saved by each released version |
-| Guests and matches (`packages/server/src/store.ts`, `StoredMatch.version: 1`, atomic writes) | `persistence.test.ts` (restart restores identical state, skips unrestorable records, corrupt guests file) | matches are rebuilt by replaying actions through the **current** engine: any rule change can make an in-flight match restore differently or fail, and it is then skipped silently. The record has no engine or app version (the deploy notes said it did; corrected) |
-| Replays (`replay.test.ts`) | a finished match rebuilds its final state, divergence is reported | no golden replays from older versions, so replay compatibility across releases is unknown |
-| Backups (restic CronJob to the NAS) | designed and tested once before cutover | **suspended** in the prod overlay until the NAS share exists (`wiz-war-s4v.22`); there is no backup today, and no backup-stale alert |
+| Guests and matches (`packages/server/src/store.ts`, `StoredMatch.version: 2` with `appVersion` and `rulesVersion`, v1 migrated on read, atomic writes) | `persistence.test.ts` (restart restores identical state, skips unrestorable records, corrupt guests file); `restoreCompat.test.ts` (fixtures from today's formats restore to the same state digest); records from a newer version are quarantined on rollback; failed restores alert | matches are still rebuilt through the **current** engine: a rule change that alters old logs is caught by the fixtures only if it touches what they exercise |
+| Replays (`replay.test.ts`, `restoreCompat.test.ts`) | a finished match rebuilds its final state, divergence is reported; fixture replays (one with a custom card pack) replay to a pinned digest | fixtures start from today's format; older releases' replays were not kept |
+| Backups (restic CronJob to the NAS) | designed and tested once before cutover | **suspended** in the prod overlay until the NAS share exists (`wiz-war-s4v.22`); there is no backup today. `WizwarBackupStale` (no successful backup in 36 h) fires only while the CronJob is not suspended, `WizwarBackupFailed` on any failed backup Job newer than the last success |
 | Longhorn (2 replicas) | node loss | deletion, corruption, a bad migration |
 
 ## Process
@@ -141,8 +141,8 @@ From [../runbooks/rollback.md](../runbooks/rollback.md):
 4. Check the smoke hook and `smoke-deploy.mjs https://<host> <old tag>`.
 5. Emergency without git or CI: disable auto-sync, `argocd app rollback wizwar-prod <id>`, revert in git afterwards.
 
-Limits: never drilled; the decision is manual (nothing rolls back on an SLO burn); matches started or advanced on the
-new version are replayed by the old engine and may be skipped; with backups suspended there is nothing to restore if
+Limits: never drilled; the decision is manual (nothing rolls back on an SLO burn); matches saved by a newer version (store format or
+`RULES_VERSION`) are quarantined, not replayed by the old engine (`WizwarMatchQuarantined`); with backups suspended there is nothing to restore if
 the new version damaged `/data`.
 
 ## Adversarial review: how a bad change gets through
@@ -156,8 +156,8 @@ a small player base, Owyn mostly on an iPhone).
 | G2 | No staging or canary; prod is the first real k8s run | the NetworkPolicy blocked GitHub egress for problem reports (`42301c8`), found only in prod; the Cloudflare `no-store` override (`wiz-war-on7`) was invisible to every test | High | Medium | `wiz-war-czh.2` |
 | G3 | Post-deploy checks are shallow (health and version only) | the smoke hook passes on a server that can't start a match, play a turn, reach GitHub, or serve cacheable assets | High | Medium | `wiz-war-czh.3` |
 | G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4` |
-| G5 | Backups suspended, no backup alert | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
-| G6 | Stored matches replay through the current engine; no version in the record; restore failures don't alert | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |
+| G5 | Backups suspended (stale and failed alerts added, wiz-war-czh.5) | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
+| G6 | Stored matches replay through the current engine (versions recorded, restore failures alert, fixtures tested: wiz-war-czh.6) | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |
 | G7 | No golden replays or saved-data fixtures from released versions | determinism across versions is untested; settings and guests files from old versions are never loaded in tests | Medium | Medium | `wiz-war-czh.6`, `wiz-war-czh.7` |
 | G8 | Direct pushes to `main`, no required checks | local gates are optional; a red `main` blocks every agent's image; parallel agents' commits are verified together, so a failure is blamed on the wrong commit | High | Medium | `wiz-war-czh.8`: repo side done (PR flow, `ci-ok` required check, [ci.md](ci.md#landing-changes)); the ruleset awaits Owyn |
 | G9 | Concurrent pushes cancel CI | 37 of 91 main push runs cancelled; the dispatch re-runs published nothing (`wiz-war-mx7`); promote can pick an older image than you think | High | Low | `wiz-war-mx7` (existing), `wiz-war-czh.9`; main runs no longer cancel each other (`wiz-war-czh.8`, [ci.md](ci.md#landing-changes)) |

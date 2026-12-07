@@ -108,7 +108,7 @@ names (`wizwar.security.*`, above) and are not repeated here.
 | `wizwar.match.ended` | INFO | the game has a winner | `wizwar.match.id`, `wizwar.match.outcome` (`human_won`, `ai_won`, `none`), `wizwar.reason` (`victory`, `concede`, `forfeit`, `forfeit_timeout`), `wizwar.match.turns`, `wizwar.match.actions`, `wizwar.match.players`, `wizwar.match.duration` (s, absent after a restart) |
 | `wizwar.match.abandoned` | WARN | the last human left a lobby and it was dropped | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.age` (s) |
 | `wizwar.match.restored` | INFO | a stored match was rebuilt at startup | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.actions` |
-| `wizwar.match.restore_failed` | WARN | a stored match could not be rebuilt | `wizwar.match.id`, `error.type`, `exception.message` |
+| `wizwar.match.restore_failed` | WARN | a stored match could not be rebuilt (also counted on `wizwar.matches.restore`) | `wizwar.match.id`, `wizwar.app.version`, `wizwar.rules.version`, `error.type`, `exception.message` |
 | `wizwar.match.replay_downloaded` | INFO | `GET /api/matches/:id/replay` served | `wizwar.match.id`, `wizwar.match.actions` |
 | `wizwar.match.error` | ERROR (WARN for rule errors in timers) | unhandled error in a message handler, or any error in a match timer (AI move, timeout); timers no longer crash the process | `exception.*`, `wizwar.match.id`, `wizwar.message.type` or `wizwar.timer.kind`, `wizwar.guest.hash` |
 
@@ -185,6 +185,7 @@ about three quarters of the links 404ed in Tempo.
 | `wizwar.websocket.open` | observable up-down counter | `{connection}` | |
 | `wizwar.guests.online` | observable up-down counter | `{guest}` | |
 | `wizwar.matches` | observable up-down counter | `{match}` | `wizwar.match.status` (`lobby`, `playing`, `finished`) |
+| `wizwar.matches.restore` | observable gauge | `{match}` | `wizwar.restore.outcome` (`restored`, `failed`, `quarantined`): what the last startup restore did |
 | `wizwar.ai.pool.workers` | observable up-down counter | `{thread}` | `wizwar.ai.pool.state` (`idle`, `busy`) |
 | `wizwar.ai.pool.queued` | observable up-down counter | `{decision}` | |
 | `wizwar.actions` | counter | `{action}` | `wizwar.match.id`, `wizwar.action.type`, `wizwar.action.source` |

@@ -10,6 +10,8 @@ export interface ReplayRecord {
   name: string;
   /** server/engine version that produced the replay */
   serverVersion: string;
+  /** engine RULES_VERSION that produced it (absent in replays saved before it was recorded) */
+  rulesVersion?: number;
   createdAt: number;
   config: MatchConfig;
   /** display info per seat (player id = s<index>) */

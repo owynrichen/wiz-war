@@ -78,8 +78,50 @@ spec:
           annotations:
             summary: '{{ $value | humanize }} abnormal WebSocket closes in 10 minutes.'
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwardisconnectspike
+        - alert: WizwarMatchRestoreFailed
+          # the startup restore could not replay a stored match (G6): it is skipped, not deleted; the gauge holds
+          # until the next restart
+          expr: max(wizwar_matches_restore{namespace="wizwar", wizwar_restore_outcome="failed"}) > 0
+          labels: { severity: critical, service: wizwar, namespace: observability }
+          annotations:
+            summary: '{{ $value | humanize }} stored matches failed to restore at the last server start.'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarmatchrestorefailed
+        - alert: WizwarMatchQuarantined
+          expr: max(wizwar_matches_restore{namespace="wizwar", wizwar_restore_outcome="quarantined"}) > 0
+          labels: { severity: warning, service: wizwar, namespace: observability }
+          annotations:
+            summary: '{{ $value | humanize }} stored matches from a newer version were quarantined at the last server start (a rollback).'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarmatchrestorefailed
     - name: wizwar.platform
       rules:
+        # Backups (G5). kube-state-metrics v2.4 has no kube_cronjob_status_last_successful_time, so the last success
+        # is the newest completion time of a Job the CronJob owns (backup-now jobs made with --from count too).
+        # Stale fires only while the CronJob is not suspended: it is suspended until the NAS share exists (wiz-war-s4v.22).
+        - alert: WizwarBackupStale
+          expr: |
+            (
+              time() - max(kube_job_status_completion_time{namespace="wizwar"}
+                * on (namespace, job_name) group_left() (kube_job_owner{namespace="wizwar", owner_kind="CronJob", owner_name="wizwar-backup"} == 1)) > 129600
+              or on () (absent(max(kube_job_status_completion_time{namespace="wizwar"}
+                * on (namespace, job_name) group_left() (kube_job_owner{namespace="wizwar", owner_kind="CronJob", owner_name="wizwar-backup"} == 1))) and on () max(time() - kube_cronjob_created{namespace="wizwar", cronjob="wizwar-backup"}) > 129600)
+            )
+            and on () max(kube_cronjob_spec_suspend{namespace="wizwar", cronjob="wizwar-backup"}) == 0
+          for: 30m
+          labels: { severity: critical, service: wizwar, namespace: observability }
+          annotations:
+            summary: The wizwar-backup CronJob has not completed a backup in over 36 hours.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarbackupstale
+        - alert: WizwarBackupFailed
+          # a failed backup Job newer than the last successful one
+          expr: |
+            max by (job_name) (kube_job_status_failed{namespace="wizwar"} > 0)
+              * on (job_name) group_left() max by (job_name) (kube_job_owner{namespace="wizwar", owner_kind="CronJob", owner_name="wizwar-backup"})
+            and on (job_name) max by (job_name) (kube_job_created{namespace="wizwar"}) > scalar(max(kube_job_status_completion_time{namespace="wizwar"}
+                * on (namespace, job_name) group_left() (kube_job_owner{namespace="wizwar", owner_kind="CronJob", owner_name="wizwar-backup"} == 1)) or vector(0))
+          labels: { severity: critical, service: wizwar, namespace: observability }
+          annotations:
+            summary: 'Backup job {{ $labels.job_name }} failed.'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarbackupfailed
         - alert: WizwarPvcFilling
           expr: |
             kubelet_volume_stats_available_bytes{namespace=~"wizwar|observability"}

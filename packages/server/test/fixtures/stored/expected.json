@@ -1,0 +1,15 @@
+{
+  "rulesVersion": 1,
+  "match": {
+    "actions": 120,
+    "digest": "b0777cf7f3c1bcf537660abcf84c46f67e631dbb4b5bd3377b7f4111aa9b6418"
+  },
+  "replay": {
+    "actions": 120,
+    "digest": "b0777cf7f3c1bcf537660abcf84c46f67e631dbb4b5bd3377b7f4111aa9b6418"
+  },
+  "custom": {
+    "actions": 150,
+    "digest": "afa9cf49a6ed198c7af68b765a48337dde5f11fe13ec1a82d17b7f577749a006"
+  }
+}

@@ -31,7 +31,9 @@ Emergency (git or CI unavailable): `argocd app rollback wizwar-prod <history id>
 wizwar-prod`) works, but auto-sync must be disabled first (`argocd app set wizwar-prod --sync-policy none`) or it
 re-applies `main`; revert in git afterwards and re-enable auto-sync.
 
-**Stored data:** a rollback across a change to the store format can leave matches the older server can't load.
+**Stored data:** a rollback across a change to the store format or `RULES_VERSION` makes the older server move the
+newer matches to `/data/matches/quarantine/` (`WizwarMatchQuarantined`); move them back to `/data/matches/` after
+rolling forward again.
 Release notes say when a rollback is unsafe; take a backup before such an upgrade (`kubectl -n wizwar create job
 --from=cronjob/wizwar-backup backup-now`), and if needed restore it after rolling back
 ([backup-restore.md](backup-restore.md)).

@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-07
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -11,7 +11,9 @@ build on that. Nothing stores game state, only the **config (with seed) and the 
 ```mermaid
 classDiagram
   class StoredMatch {
-    version 1
+    version 2
+    appVersion
+    rulesVersion
     id
     hostId
     status: playing or finished
@@ -38,6 +40,7 @@ classDiagram
     id
     name
     serverVersion
+    rulesVersion
     createdAt
     config: MatchConfig
     seats: playerId, name, kind, style
@@ -57,6 +60,11 @@ classDiagram
 
 - `StoredMatch` and `StoredGuest` live in `packages/server/src/store.ts`. `ReplayRecord`, `replayMatch` and
   `isReplayRecord` live in `packages/engine/src/replay.ts`.
+- **Versions (wiz-war-czh.6).** Every saved match records the server build (`appVersion`) and the engine's
+  `RULES_VERSION` (`packages/engine/src/version.ts`; bump it when a change makes an existing action log replay
+  differently). Store format v1 records (before these fields) are migrated on read by `migrateStoredMatch`
+  (`appVersion: 'unknown'`, `rulesVersion: 1`); writes are always v2, and older servers ignore the new fields.
+  Replays carry `serverVersion` and, since v2 of the store, an optional `rulesVersion` (the replay format stays 1).
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/server/src/match.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)
@@ -118,13 +126,21 @@ sequenceDiagram
       MM->>MM: status from winner, humans marked disconnected
       MM->>MM: start a reconnect timer per human seat, then kick
     else throws
-      MM->>MM: log WARN Could not restore match, skip it
+      MM->>MM: WARN restore_failed, leave the file, count failed
     end
   end
 ```
 
-When the engine's rules change in a way that breaks old action logs, those matches fail to restore and get skipped.
-Nothing migrates them.
+- `load()` moves records written by a newer server (store `version` above `STORE_VERSION`, or `rulesVersion` above
+  `RULES_VERSION`: a rollback) to `<dir>/matches/quarantine/` instead of replaying them with the older engine; they
+  are never deleted, and rolling forward again restores them once moved back.
+- A match that fails to replay stays on disk and is skipped. The counts (`restored`, `failed`, `quarantined`) are
+  the `wizwar.matches.restore` gauge; `WizwarMatchRestoreFailed` and `WizwarMatchQuarantined` alert on them
+  ([../runbooks/alerts.md](../runbooks/alerts.md#wizwarmatchrestorefailed)).
+- **Cross-version fixtures:** `packages/server/test/fixtures/stored/` keeps matches (store v1 and v2) and replays
+  (one with a custom card pack embedded in its config) saved by today's code, with the digest of the state they
+  must restore to; `restoreCompat.test.ts` checks the current engine still gets there. Regenerate them (with
+  `generate.ts`) only together with a `RULES_VERSION` bump.
 
 ## Replays
 

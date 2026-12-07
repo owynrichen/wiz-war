@@ -12,6 +12,8 @@ export interface ServerGauges {
   matchesByStatus: Record<string, number>;
   /** AI worker pool: threads, threads running a decision, decisions waiting for a thread */
   aiPool?: { size: number; busy: number; queued: number };
+  /** what the startup restore did: matches rebuilt, failed to replay, or quarantined (saved by a newer version) */
+  restore?: { restored: number; failed: number; quarantined: number };
 }
 
 const observers = new Set<() => ServerGauges>();
@@ -61,6 +63,12 @@ function create(provider: MeterProvider): Instruments {
     const by: Record<string, number> = { lobby: 0, playing: 0, finished: 0 };
     for (const f of observers) for (const [k, v] of Object.entries(f().matchesByStatus)) by[k] = (by[k] ?? 0) + v;
     for (const [status, n] of Object.entries(by)) r.observe(n, { [ATTR.matchStatus]: status });
+  });
+  // Prometheus: wizwar_matches_restore; WizwarMatchRestoreFailed alerts on failed > 0 (G6, wiz-war-czh.6)
+  meter.createObservableGauge('wizwar.matches.restore', { description: 'Stored matches handled by the startup restore, by wizwar.restore.outcome', unit: '{match}' }).addCallback((r) => {
+    const by = { restored: 0, failed: 0, quarantined: 0 };
+    for (const f of observers) for (const [k, v] of Object.entries(f().restore ?? {})) by[k as keyof typeof by] += v;
+    for (const [outcome, n] of Object.entries(by)) r.observe(n, { 'wizwar.restore.outcome': outcome });
   });
   meter.createObservableUpDownCounter('wizwar.ai.pool.workers', { description: 'AI worker threads, by wizwar.ai.pool.state (idle or busy)', unit: '{thread}' }).addCallback((r) => {
     let busy = 0;

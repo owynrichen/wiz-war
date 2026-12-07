@@ -58,6 +58,30 @@ raise `AI_WORKERS` (the nodes have 4 cores each) or the CPU limit, then watch th
 More than 20 abnormal WebSocket closes (not `normal` or `going_away`) in 10 minutes. Likely the network path
 (Cloudflare, the cloudflared LXC, Traefik) or a server restart. Check pod restarts, then the cloudflared LXC.
 
+## WizwarMatchRestoreFailed
+
+At the last start the server could not replay one or more stored matches (the `wizwar.match.restore_failed` log
+names each match, its `appVersion` and `rulesVersion`, and the error). The files stay in `/data/matches/`, so
+nothing is lost yet. Usually a rules change altered old action logs: roll back
+([rollback.md](rollback.md)) and the old engine restores them; then fix the change (bump `RULES_VERSION`, keep the
+old behaviour for old logs) before promoting again. The alert clears at the next restart with no failures.
+`WizwarMatchQuarantined` (warning) means the opposite: a rollback found matches saved by a newer version and moved
+them to `/data/matches/quarantine/`; move them back after rolling forward.
+
+## WizwarBackupStale
+
+The `wizwar-backup` CronJob is not suspended but no backup Job has completed in 36 hours (or ever, for a CronJob
+older than 36 h). Check `kubectl -n wizwar get cronjob,jobs`, the last Job's logs, and the NAS share; run one now
+with `kubectl -n wizwar create job --from=cronjob/wizwar-backup backup-now` ([backup-restore.md](backup-restore.md)).
+While the CronJob is suspended (until `wiz-war-s4v.22`) this alert stays silent; it can fire within 36 h of
+unsuspending if no backup has succeeded by then.
+
+## WizwarBackupFailed
+
+A Job owned by `wizwar-backup` failed after the last successful backup. `kubectl -n wizwar logs job/<job_name>`
+(restic or the rclone sidecar); common causes are the NAS being down, SMB credentials, or a stale restic lock
+(`restic unlock`). The alert clears once a later backup succeeds.
+
 ## WizwarPvcFilling
 
 A PVC in `wizwar` or `observability` has less than 15% free. Grow it (Longhorn supports expansion: raise the size in

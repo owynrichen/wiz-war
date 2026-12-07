@@ -434,7 +434,11 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   (from the new `wizwar.ai.pool.*` gauges), `WizwarDisconnectSpike`, `WizwarPvcFilling`, `WizwarPodRestarts`,
   `CertificateExpiringSoon` (`certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400`),
   `CertificateNotReady` (`certmanager_certificate_ready_status{condition="False"} == 1` for 1 h),
-  `ArgoAppOutOfSync`, `ArgoAppDegraded`, `LonghornVolumeDegraded`/`Faulted`; and (wiz-war-s4v.21.7)
+  `ArgoAppOutOfSync`, `ArgoAppDegraded`, `LonghornVolumeDegraded`/`Faulted`, `WizwarMatchRestoreFailed` and
+  `WizwarMatchQuarantined` (from the `wizwar.matches.restore` gauge, wiz-war-czh.6), `WizwarBackupStale` and
+  `WizwarBackupFailed` (wiz-war-czh.5: kube-state-metrics v2.4 has no `kube_cronjob_status_last_successful_time`,
+  so the last success is the newest completion of a Job owned by `wizwar-backup`; stale fires only while the
+  CronJob is not suspended); and (wiz-war-s4v.21.7)
   `WizwarClientErrorSpike` (more than 10 browser error reports in 15 minutes), `WizwarProblemReport` (severity
   `info`, ntfy priority 3: a player filed a report, with the `?reports` link), the SLO burn-rate alerts
   `WizwarSlo{Availability,ActionLatency,AiLatency}{Fast,Slow}Burn` over recording rules `wizwar:slo_*`, and
