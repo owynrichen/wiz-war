@@ -21,6 +21,8 @@ let lessons = 0;
 
 async function open(path) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  // the tutor's dialog folds once said (wiz-war-7et); this walk-through keeps it open
+  await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
   await page.goto(`${base}${path}`);

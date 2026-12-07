@@ -53,6 +53,8 @@ for (const size of sizes) {
   const [width, height] = size.split('x').map(Number);
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH && engine === chromium });
   const page = await ctx.newPage();
+  // the tutor's dialog folds once said (wiz-war-7et); this walk-through keeps it open
+  await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   page.on('pageerror', (e) => problems.push(`${size} page error: ${e.message}`));
   let step = 'settings';
   try {

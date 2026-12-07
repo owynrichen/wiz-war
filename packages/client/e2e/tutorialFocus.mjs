@@ -33,6 +33,8 @@ const followed = [];
 
 async function open(path) {
   const page = await browser.newPage({ viewport: { width: vw, height: vh }, ...phone });
+  // the tutor's dialog folds once said (wiz-war-7et); this walk-through keeps it open
+  await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   page.on('pageerror', (e) => errors.push(e.message));
   if (MEM) page.on('console', (m) => /THREE\.Clock|context lost/.test(m.text()) && mem.push({ console: m.text().slice(0, 60) }));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|WebGL|GPU stall/.test(m.text()) && errors.push(m.text()));
@@ -368,6 +370,8 @@ async function camera3d() {
 
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' });
   const rm = await ctx.newPage();
+  // the tutor's dialog folds once said (wiz-war-7et); this walk-through keeps it open
+  await rm.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   rm.on('pageerror', (e) => errors.push(e.message));
   await rm.goto(`${base}/tutorial/basic?view=3d&debug3d&quality=low&pace=150`);
   await rm.locator('.guide[data-step="welcome"]').waitFor({ timeout: STEP_MS });
@@ -402,6 +406,8 @@ if (view === '3d' && which !== 'advanced') await check('camera', camera3d);
 /** wiz-war-ea7: with the models loading slowly, the tutor (bubble, voice) waits for the setup veil to lift. */
 async function slowTable() {
   const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  // the tutor's dialog folds once said (wiz-war-7et); this walk-through keeps it open
+  await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/\.glb(\?|$)/, async (r) => {
     await new Promise((res) => setTimeout(res, 2500));
