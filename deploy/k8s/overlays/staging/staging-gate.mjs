@@ -1,12 +1,13 @@
 // Staging gate (docs/architecture/deploy-selfhosted.md#staging): the PostSync hook's second step, after the smoke
 // init container wrote the deployed version to /shared/version. Plays a 2D match against the AI for one turn with
 // the image commit's own packages/client/e2e/play.mjs, then records the result as the `staging/e2e` commit status
-// on that commit, which promote.yml requires before it deploys the image to prod. Runs in the Playwright image.
+// on that commit (promote.yml reads it when `staging/e2e` from GitHub Actions is missing) before it deploys the image to prod. Runs in the Playwright image.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const REPO = 'owynrichen/wiz-war';
-const CONTEXT = 'staging/e2e';
+// the in-cluster fallback: the GitHub Actions job (ci.yml staging-e2e) posts `staging/e2e` through the public host
+const CONTEXT = 'staging/e2e-cluster';
 const base = process.env.BASE ?? 'http://wizwar:3000';
 const token = process.env.GITHUB_STATUS_TOKEN ?? '';
 const work = process.env.WORK ?? '/tmp/gate';

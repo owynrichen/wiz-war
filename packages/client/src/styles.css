@@ -344,3 +344,23 @@ label.file input {
   background: var(--ui-emerald);
   color: var(--ui-on-gem);
 }
+
+/* staging only (EnvBanner.tsx) */
+.env-banner {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  z-index: 10000;
+  padding: 2px 10px;
+  border-end-start-radius: 6px;
+  border-end-end-radius: 6px;
+  background: #c2410c;
+  color: #fff;
+  font:
+    600 12px/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}

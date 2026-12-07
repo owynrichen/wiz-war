@@ -366,7 +366,80 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -qam "staging: wizwar $tag [skip ci]"
           git push --force origin HEAD:refs/heads/staging-deploy
-          echo "### Staging: \`$tag\` (${GITHUB_SHA::7}); the gate posts \`staging/e2e\` on the commit" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Staging: \`$tag\` (${GITHUB_SHA::7}); staging-e2e posts \`staging/e2e\` on the commit" >> "$GITHUB_STEP_SUMMARY"
+
+  # The staging gate through the public path (Cloudflare, the tunnel, Traefik): waits for Argo CD to roll the image
+  # out, then the smoke test and a 1-turn 2D AI match against https://wizwar-staging.owynrichen.com, and records the
+  # result as the `staging/e2e` commit status that promote.yml requires. The in-cluster PostSync hook stays as a
+  # fallback (`staging/e2e-cluster`). docs/architecture/deploy-selfhosted.md#staging
+  staging-e2e:
+    name: staging smoke + e2e (public host)
+    needs: [build, staging-bump]
+    if: needs.staging-bump.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: staging-e2e
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      statuses: write
+    env:
+      BASE: https://wizwar-staging.owynrichen.com
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Pending status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context=staging/e2e -f description="waiting for staging to run ${VERSION//+/-}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+      - name: Install dependencies and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          for i in 1 2 3; do timeout 300 npx playwright install --with-deps --only-shell chromium && exit 0; sleep 10; done; exit 1
+
+      - name: Wait for staging to run this image
+        id: wait
+        run: |
+          # Argo CD polls git every ~3 min, then Recreate restarts the pod: up to 15 min
+          for _ in $(seq 1 90); do
+            v="$(curl -fsS -m 10 "$BASE/api/version" | node -pe 'JSON.parse(require("fs").readFileSync(0)).version.replaceAll("+", "-")' 2>/dev/null || true)"
+            [ "$v" = "${VERSION//+/-}" ] && { echo "staging runs $v"; exit 0; }
+            sleep 10
+          done
+          echo "staging never reported ${VERSION//+/-}"; exit 1
+
+      - name: Smoke test
+        run: node scripts/smoke-deploy.mjs "$BASE" "${VERSION//+/-}"
+
+      - name: Robots and staging marking
+        run: |
+          curl -fsS "$BASE/robots.txt" | grep -qx 'Disallow: /'
+          curl -fsSI "$BASE/" | grep -qi '^x-robots-tag: noindex'
+          curl -fsS "$BASE/" | grep -q '<meta name="wizwar-env" content="staging"'
+
+      - name: E2E subset (1-turn AI match, 2D)
+        run: VIEW=2d TURNS=1 LIMIT_MS=240000 node packages/client/e2e/play.mjs
+
+      - name: Record staging/e2e
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ job.status == 'success' }}
+        run: |
+          state=$([ "$OK" = true ] && echo success || echo failure)
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context=staging/e2e \
+            -f description="${VERSION//+/-} on $BASE: smoke + 1-turn AI match" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          echo "staging/e2e=$state on ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     # each shard runs its tools/e2e-all.mjs suites one at a time on its own runner (software WebGL on 2 CPUs is slow

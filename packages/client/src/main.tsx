@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { EnvBanner } from './EnvBanner';
 import './styles.css';
 import { installErrorReporting, ReportingBoundary } from './errorReporting';
 import { captureConsole } from './diagnostics';
@@ -29,6 +30,7 @@ const Gallery = new URLSearchParams(location.search).get('ui') === 'gallery' ? l
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <EnvBanner />
     <ReportingBoundary>
       {Gallery ? (
         <Suspense fallback={null}>
