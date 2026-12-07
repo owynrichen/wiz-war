@@ -61,7 +61,8 @@ gh pr merge --auto --squash --delete-branch   # lands when ci-ok is green
   before landing. GitHub only offers merge queues to organisation-owned repositories; this one is user-owned, so
   today auto-merge plus the required check is the flow, and the trigger is ready if the repo moves to an org.
 - The ruleset `main: PR + ci-ok` is on (2026-12-07): `main` takes changes only through pull requests with a green
-  `ci-ok`, no force pushes or deletion. Only the repo admin and the promote deploy key bypass it. A personal-account
+  `ci-ok`, no force pushes or deletion. The repo admin can bypass only when merging a PR (direct pushes are rejected,
+  agents included); the promote deploy key bypasses always. A personal-account
   repo can't list the GitHub Actions app as a bypass, so `promote.yml` checks out with the write deploy key
   `PROMOTE_DEPLOY_KEY` (Actions secret; private copy in Owyn's Keychain `wizwar-PROMOTE_DEPLOY_KEY`) and pushes its
   `[skip ci]` tag-bump commit with it.
