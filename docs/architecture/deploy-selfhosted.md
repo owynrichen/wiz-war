@@ -575,7 +575,13 @@ they run and in the analytics afterwards (named `LoadTest n`).
    actually published (the newest completed `ci` run on `main` whose `publish image (GHCR)` job succeeded, tagged
    with that commit's version), so a running or red HEAD no longer fails the promote (as run 47685137960 did).
    `wait: true` instead waits up to 90 min for main HEAD's run and promotes it only if its image published. The job
-   summary names the chosen tag, commit and run; the GHCR existence check still runs.
+   summary names the chosen tag, commit and run; the GHCR existence check still runs. Both lookups count `push` and
+   `workflow_dispatch` runs of `ci` (never nightly).
+   **Re-run path:** when main HEAD's push run went red on a flake, either re-run its failed jobs, or start a fresh
+   run (Actions → ci → Run workflow on `main`). A green dispatch run on `main` publishes the image with the same tags
+   (`0.1.0-<commit count>.<sha>`, `:<short sha>`, and `:main` only while that commit is still HEAD); if the push run
+   already published that version, the dispatch run's image job skips the push, so no tag is pushed twice. Then
+   promote as usual (wiz-war-mx7).
    **No loop:** the commit is pushed with `GITHUB_TOKEN`, which never triggers workflows, and says `[skip ci]` in case
    a PAT is ever used. kustomize owns the prod `kustomization.yaml`'s formatting, so it is in `.prettierignore`.
    If `main` gets branch protection, allow `github-actions[bot]` to push (or switch the job to open a PR).
