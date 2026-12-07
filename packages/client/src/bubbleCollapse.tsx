@@ -18,7 +18,7 @@ const AFTER_VOICE_MS = 1200;
 
 /**
  * `crowded`: on a phone the guide, even with its words folded, still covers your wizard or what you must click: then
- * it folds away at once (wiz-war-830.7.5.18), the speech button still opening it.
+ * it folds away at once (wiz-war-830.7.5.18), the speech button still opening it ("keep the words open" still wins).
  */
 export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean, crowded = false): { collapsed: boolean; fresh: boolean; toggle: () => void } {
   const [keep] = useSetting('accessibility.keepBubble');
@@ -49,7 +49,7 @@ export function useBubbleCollapse(lineKey: string, text: string, talking: boolea
     const id = setTimeout(() => setDone(true), readingMs(text));
     return () => clearTimeout(id);
   }, [voiced, text, lineKey]);
-  const collapsed = (crowded || (!keep && done)) && !open;
+  const collapsed = !keep && (crowded || done) && !open;
   const toggle = () => {
     setFresh(false);
     if (collapsed) setOpen(true);
