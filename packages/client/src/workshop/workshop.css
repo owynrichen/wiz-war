@@ -182,7 +182,7 @@
   color: var(--ui-danger);
 }
 .workshop-issues .muted {
-  color: var(--ui-ink-muted);
+  color: var(--ui-ink);
 }
 .workshop-broken pre {
   white-space: pre-wrap;
@@ -288,8 +288,15 @@
   background: var(--ui-parchment-2);
 }
 .workshop label,
-.workshop legend {
+.workshop legend,
+.workshop .muted,
+.workshop small {
   color: var(--ui-ink);
+}
+/* hints stay quieter by size and style, not by a low-contrast colour */
+.workshop small,
+.workshop p.muted {
+  font-style: italic;
 }
 .workshop-generate,
 .workshop-actions {
