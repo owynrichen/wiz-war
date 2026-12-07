@@ -4,6 +4,8 @@
   flex-direction: column;
   gap: var(--space-2, 0.5rem);
   max-inline-size: min(40rem, 90vw);
+  /* the dialog body scrolls the form; a field's few px of margin must not scroll it sideways */
+  overflow-x: clip;
 }
 /* the description is the point of the form (wiz-war-ybj): 16px so iOS doesn't zoom, at least 6 lines, grows with its
    text (field-sizing, or ReportDialog's fallback) up to most of the visible height (--ui-vvh from the Dialog, so it
