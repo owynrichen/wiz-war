@@ -38,9 +38,9 @@ function moved(a: THREE.Matrix4, b: THREE.Matrix4) {
  * timestamp, so r3f takes the step from its own clock in seconds (scaled by the animation speed and slow motion in
  * Camera3D) - passing rAF's millisecond time made every clip and effect run a thousand times too fast between
  * skipped frames and ignored the speed setting (wiz-war-klv). Animations therefore take the same wall time at any
- * display rate.
+ * display rate. r3f stops its clock for frameloop="never" (it expects timestamps), so the ticker keeps it running.
  */
-export function makeTicker(fps: number, advance: () => void, onIdle?: (idle: boolean) => void) {
+export function makeTicker(fps: number, clock: THREE.Clock, advance: () => void, onIdle?: (idle: boolean) => void) {
   let last = 0;
   const step = fps > 0 ? 1000 / fps : 0;
   const idleStep = 1000 / IDLE_FPS;
@@ -53,6 +53,7 @@ export function makeTicker(fps: number, advance: () => void, onIdle?: (idle: boo
     // a little slack, so a 60 Hz display capped at 60 doesn't skip every other frame
     if (now - last < Math.max(step, idle ? idleStep : 0) - 2) return false;
     last = now;
+    if (!clock.running) clock.start();
     advance();
     return true;
   };
@@ -61,6 +62,7 @@ export function makeTicker(fps: number, advance: () => void, onIdle?: (idle: boo
 export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boolean) => void }) {
   const advance = useThree((s) => s.advance);
   const camera = useThree((s) => s.camera);
+  const clock = useThree((s) => s.clock);
   useEffect(() => {
     const input = (e: Event) => wake(INPUT_MS, e.type);
     for (const e of INPUTS) window.addEventListener(e, input, { passive: true, capture: true });
@@ -70,6 +72,7 @@ export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boole
     const seen = new THREE.Matrix4();
     const pacer = makeTicker(
       fps,
+      clock,
       () => advance(undefined as unknown as number),
       (idle) => onIdle?.(idle),
     );
@@ -87,6 +90,6 @@ export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boole
       cancelAnimationFrame(raf);
       for (const e of INPUTS) window.removeEventListener(e, input, { capture: true });
     };
-  }, [advance, camera, fps, onIdle]);
+  }, [advance, camera, clock, fps, onIdle]);
   return null;
 }

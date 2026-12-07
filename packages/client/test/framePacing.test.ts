@@ -7,7 +7,8 @@ import { makeTicker, pace } from '../src/FramePacer';
 function playFor(fps: number, seconds: number, busy = true) {
   let now = 1000;
   vi.spyOn(performance, 'now').mockImplementation(() => now);
-  const clock = new THREE.Clock();
+  // as r3f leaves it for frameloop="never": stopped
+  const clock = new THREE.Clock(false);
   let walked = 0;
   const state = {
     clock,
@@ -16,8 +17,8 @@ function playFor(fps: number, seconds: number, busy = true) {
     gl: { render() {} },
   };
   pace.busyUntil = busy ? Infinity : 0;
-  const tick = makeTicker(0, () => (r3fAdvance as unknown as (t: undefined, g: boolean, s: unknown) => void)(undefined, false, state));
-  clock.getDelta();
+  const tick = makeTicker(0, clock, () => (r3fAdvance as unknown as (t: undefined, g: boolean, s: unknown) => void)(undefined, false, state));
+  tick(now);
   for (let i = 1; i <= fps * seconds; i++) {
     now = 1000 + (i * 1000) / fps;
     tick(now);

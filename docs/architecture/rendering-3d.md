@@ -215,7 +215,8 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   r3f steps the scene by its own clock in seconds (with the animation speed and slow motion from `Camera3D`): every
   clip and effect takes the same wall time at 30, 60 or 120 Hz and across skipped idle frames. Passing rAF's
   millisecond time had set the clock in milliseconds, so animations ran far too fast (`wiz-war-klv`,
-  `test/framePacing.test.ts`).
+  `test/framePacing.test.ts`). r3f stops its clock for `frameloop="never"`, so the ticker starts it (`wiz-war-1a8`:
+  without that every `dt` was 0 and model fade-ins, walks and effects froze).
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Every 45 ms (not every frame: the walk itself cost main-thread time
   on each high-tier frame) it hashes the world matrices of the visible shadow casters at two precisions, and the
   shadow map is redrawn only when they change (coarse after 3 frames and 45 ms, fine after 6 frames and 95 ms: time
