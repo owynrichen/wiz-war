@@ -231,6 +231,20 @@ spec:
           annotations:
             summary: 'New Wiz-War problem report ({{ $labels.wizwar_report_category }}): https://wizwar.owynrichen.com/?reports'
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarproblemreport
+        # card packs (specs/012-card-creator phase 5): a reported pack, and a pack store growing past its expected size
+        - alert: WizwarPackReported
+          expr: sum by (wizwar_pack_reason) (increase(wizwar_pack_reports_total{namespace="wizwar"}[15m])) > 0
+          labels: { severity: info, service: wizwar, namespace: observability }
+          annotations:
+            summary: 'A card pack was reported ({{ $labels.wizwar_pack_reason }}): https://wizwar.owynrichen.com/?reports (Card packs)'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarpackreported
+        - alert: WizwarPackStoreLarge
+          expr: max(wizwar_packs_size_bytes{namespace="wizwar"}) > 500e6 or sum(wizwar_packs{namespace="wizwar", wizwar_pack_state="active"}) > 20000
+          for: 1h
+          labels: { severity: warning, service: wizwar, namespace: observability }
+          annotations:
+            summary: 'The card pack store holds {{ $value | humanize }} (bytes or active packs): check for abuse or a stuck retention job.'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarpackstorelarge
     # SLOs (docs/runbooks/alerts.md#slos), 30-day objectives. Recording rules give each SLI's bad-event ratio over the
     # multi-window burn-rate windows (the cluster Prometheus keeps 3 d, enough for the 6 h window). An event floor on
     # each alert keeps a single failed request in a quiet hour from paging.

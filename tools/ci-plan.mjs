@@ -10,7 +10,7 @@ export const SHARDS = {
   // the fast lane: every pull request
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'look', 'settings'] },
   '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio', 'menuTour', 'workshop', 'packs'] },
-  '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'telemetry', 'report'] },
+  '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'telemetry', 'report', 'packModeration'] },
   '2d-phone': {
     lane: 'pr',
     suites: [

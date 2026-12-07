@@ -6,6 +6,7 @@ import { event, guestHash } from './events.js';
 import { CODE_RE, type PackStore } from './packs.js';
 import type { ReportStore } from './reports.js';
 import { WindowCounter } from './security.js';
+import { metrics } from './metrics.js';
 
 export interface PackRouteDeps {
   packs: PackStore;
@@ -18,7 +19,6 @@ export interface PackRouteDeps {
   moderator: (req: IncomingMessage) => boolean;
   securityEvent: (name: string, attrs: Record<string, unknown>) => void;
   matchCards: (matchId: string) => unknown | null;
-  matchExists: (id: string) => boolean;
   now?: () => number;
 }
 
@@ -41,13 +41,6 @@ export function packRoutes(d: PackRouteDeps) {
   const reads = new WindowCounter(PACK_LIMITS.readsPerMinuteIp, 60_000, now);
   const reportsBy = new WindowCounter(PACK_LIMITS.reportsPerHourGuest, HOUR, now);
   const { json } = d;
-  let lastSweep = 0;
-  const sweep = () => {
-    if (now() - lastSweep < HOUR) return;
-    lastSweep = now();
-    const gone = d.packs.sweep(d.matchExists);
-    if (gone.length) event('wizwar.pack.expired', { 'wizwar.pack.count': gone.length });
-  };
   const limited = (res: ServerResponse, ip: string, limit: string) => {
     d.securityEvent('rate_limited', { 'client.address': ip, 'wizwar.limit': limit });
     json(res, 429, { error: 'Too many requests', key: 'tooMany' });
@@ -84,7 +77,6 @@ export function packRoutes(d: PackRouteDeps) {
           return json(res, 422, { error: 'Pack refused', issues: r.issues });
         }
         event('wizwar.pack.published', { 'wizwar.pack.code': r.code, 'wizwar.guest.hash': guestHash(g.id), 'wizwar.pack.cards': (body as CustomPack).cards.length });
-        sweep();
         json(res, 200, r);
       });
       return true;
@@ -136,6 +128,8 @@ export function packRoutes(d: PackRouteDeps) {
             traces: [],
             serverLogs: [],
           });
+          metrics().packReports.add(1, { 'wizwar.pack.reason': reason });
+          metrics().problemReports.add(1, { 'wizwar.report.category': 'pack' });
           event('wizwar.pack.reported', { 'wizwar.pack.code': code, 'wizwar.pack.reason': reason, 'wizwar.guest.hash': guestHash(g.id) }, 'WARN');
           res.writeHead(204).end();
         });
@@ -153,8 +147,16 @@ export function packRoutes(d: PackRouteDeps) {
         json(
           res,
           200,
-          d.packs.list().map(({ pack, ...r }) => ({ ...r, name: pack.name, cards: pack.cards.length, author: pack.author })),
+          d.packs.list().map(({ pack, guestHash: _g, log, ...r }) => ({ ...r, name: pack.name, cards: pack.cards.length, author: pack.author, lastAction: log[log.length - 1] })),
         );
+        return true;
+      }
+      const full = path.match(/^\/api\/admin\/packs\/(WW-[0-9A-Z]{4}-[0-9A-Z]{4})$/);
+      if (full && method === 'GET') {
+        // everything about one pack, whatever its state: the cards to preview, the audit log
+        const r = d.packs.record(full[1]);
+        const { guestHash: _g, ...shown } = r ?? ({} as Record<string, unknown>);
+        json(res, r ? 200 : 404, r ? shown : { error: 'not found' });
         return true;
       }
       const a = path.match(/^\/api\/admin\/packs\/(WW-[0-9A-Z]{4}-[0-9A-Z]{4})\/(hide|unhide|delete|restore|promote|unpromote)$/);

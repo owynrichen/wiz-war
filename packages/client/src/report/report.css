@@ -99,3 +99,33 @@
   align-items: center;
   gap: var(--ui-space-3);
 }
+/* card pack moderation (specs/012-card-creator phase 5) */
+.reports-tabs {
+  display: flex;
+  gap: var(--ui-space-2);
+  margin-block: var(--ui-space-2);
+}
+.reports-tabs [aria-pressed='true'] {
+  font-weight: var(--ui-weight-strong);
+  text-decoration: underline;
+}
+.pack-moderation {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  gap: var(--ui-space-4);
+}
+@media (max-width: 800px) {
+  .pack-moderation {
+    grid-template-columns: 1fr;
+  }
+}
+.pack-moderation ul {
+  list-style: none;
+  padding: 0;
+}
+.pack-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin-block: var(--ui-space-3);
+}

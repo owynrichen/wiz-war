@@ -86,7 +86,9 @@ problem_reports`). Malformed reports get 400. The guest token in `Authorization`
 no reporter hash and no match replay. 201 returns `{ id }`.
 
 Card pack reports (`POST /api/packs/:code/report`, category `pack`, specs/012-card-creator) land in the same store
-with the code, reason and comment, and log `wizwar.pack.reported`.
+with the code, reason and comment, count in `wizwar.problem_reports` and `wizwar.pack.reports`, and log
+`wizwar.pack.reported`. The viewer's **Card packs** tab (`/?reports=packs`) is the moderation screen
+([card-creator.md](card-creator.md)).
 
 Each report logs `wizwar.problem_report.received` (id, category, screenshot, match id, server trace id) and adds to
 the `wizwar.problem_reports` counter by category (Prometheus `wizwar_problem_reports_total`). The new-report alert is

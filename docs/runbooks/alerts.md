@@ -133,6 +133,20 @@ Informational: a player filed a problem report in the last 15 minutes (`wizwar_p
 `wizwar-secrets`); the report's log record (`wizwar.problem_report.received`, `wizwar.report.id`) links to its trace
 and logs. File a bead if it is a bug. Resolves by itself after 15 minutes.
 
+## WizwarPackReported
+
+A player reported a card pack (specs/012-card-creator). Open `/?reports`, sign in with the reports token, and go to
+**Card packs**: the report is in the list (category Card pack) with the code, reason and comment. Look at the cards;
+**Hide** if it breaks the rules (the code stops resolving, matches and replays keep their copy), or leave it. Every
+action is in the pack's audit log. `wizwar.pack.reported` log events carry the code and reason.
+
+## WizwarPackStoreLarge
+
+The pack store (`DATA_DIR/packs`) is over 500 MB or 20 000 active packs. Check the `wizwar.pack.published` events
+for one author hash publishing in bulk (the publish limits should stop that) and the `wizwar.pack.retention` events
+(the job runs at start and every 6 hours: expired packs are soft-deleted, then purged after 30 days). The moderation
+screen lists packs by last use.
+
 ## SLOs
 
 Objectives over a rolling 30 days, sized for one replica on a homelab and measured on the server (the **Wiz-War

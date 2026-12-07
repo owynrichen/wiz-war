@@ -3,13 +3,15 @@
 // Grafana Explore when GRAFANA_URL is set), the screenshot, and a Reproduce action that opens the match's replay at
 // the moment of the report. Export to a bead runs from `npm run reports -- bead <id>` (shown as a command to copy).
 import type { ReplayRecord } from '@wizwar/engine';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { formatDate, t } from '../i18n';
 import './report.css';
 // registers the report text
 import './capture';
 
 const TOKEN_KEY = 'wizwar.reportsToken';
+// card pack moderation (specs/012-card-creator phase 5)
+const PackModeration = lazy(() => import('./PackModeration'));
 
 interface Summary {
   id: string;
@@ -78,6 +80,7 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
   const [shot, setShot] = useState<string | null>(null);
   const [pics, setPics] = useState<string[]>([]);
   const [traceFilter, setTraceFilter] = useState<string | null>(null);
+  const [tab, setTab] = useState<'reports' | 'packs'>(() => (new URLSearchParams(location.search).get('reports') === 'packs' ? 'packs' : 'reports'));
   const get = (path: string) => fetch(path, { headers: { Authorization: `Bearer ${token}` } });
 
   useEffect(() => {
@@ -162,10 +165,34 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
   );
   const serverLogs = open ? (traceFilter ? open.serverLogs.filter((l) => l.traceId === traceFilter) : open.serverLogs) : [];
 
+  const tabs = (
+    <div role="group" aria-label={t('reports.title')} className="reports-tabs">
+      {(['reports', 'packs'] as const).map((x) => (
+        <button key={x} aria-pressed={tab === x} onClick={() => setTab(x)}>
+          {t(`reports.tab.${x}`)}
+        </button>
+      ))}
+    </div>
+  );
+  if (tab === 'packs')
+    return (
+      <main className="reports-admin">
+        <nav aria-label={t('reports.list')}>
+          <h1>{t('reports.title')}</h1>
+          {tabs}
+          <button onClick={onClose}>{t('common.back')}</button>
+        </nav>
+        <Suspense fallback={<p>{t('app.loading')}</p>}>
+          <PackModeration token={token} />
+        </Suspense>
+      </main>
+    );
+
   return (
     <main className="reports-admin">
       <nav aria-label={t('reports.list')}>
         <h1>{t('reports.title')}</h1>
+        {tabs}
         <button onClick={onClose}>{t('common.back')}</button>{' '}
         <button
           onClick={() => {

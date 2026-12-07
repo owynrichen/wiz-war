@@ -125,6 +125,8 @@ const SUITES = {
   telemetry: {},
   // a problem report filed from a match, then reproduced from the admin viewer (starts its own server, wiz-war-3e3.16)
   report: {},
+  // card pack moderation in the admin viewer: list, preview, hide, promote, audit log (own server, specs/012-card-creator)
+  packModeration: { script: 'pack-moderation' },
 };
 const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);
 const unknown = pick.filter((n) => !SUITES[n]);

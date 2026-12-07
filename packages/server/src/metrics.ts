@@ -14,6 +14,16 @@ export interface ServerGauges {
   aiPool?: { size: number; busy: number; queued: number };
   /** what the startup restore did: matches rebuilt, failed to replay, or quarantined (saved by a newer version) */
   restore?: { restored: number; failed: number; quarantined: number };
+  /** the card pack store (specs/012-card-creator phase 5): packs by state, and its size on disk */
+  packs?: PackStats;
+}
+
+export interface PackStats {
+  active: number;
+  deleted: number;
+  hidden: number;
+  promoted: number;
+  bytes: number;
 }
 
 const observers = new Set<() => ServerGauges>();
@@ -42,6 +52,8 @@ export interface Instruments {
   matchesEnded: Counter;
   connectionCloses: Counter;
   problemReports: Counter;
+  packReports: Counter;
+  packsExpired: Counter;
   seats: Counter;
   schoolSeats: Counter;
   cardPlays: Counter;
@@ -70,6 +82,19 @@ function create(provider: MeterProvider): Instruments {
     for (const f of observers) for (const [k, v] of Object.entries(f().restore ?? {})) by[k as keyof typeof by] += v;
     for (const [outcome, n] of Object.entries(by)) r.observe(n, { 'wizwar.restore.outcome': outcome });
   });
+  // Prometheus: wizwar_packs{wizwar_pack_state}, wizwar_packs_size_bytes; WizwarPackStoreLarge alerts on growth
+  meter.createObservableUpDownCounter('wizwar.packs', { description: 'Card packs in the pack store, by wizwar.pack.state', unit: '{pack}' }).addCallback((r) => {
+    const by = { active: 0, deleted: 0, hidden: 0, promoted: 0 };
+    let seen = false;
+    for (const f of observers) {
+      const p = f().packs;
+      if (!p) continue;
+      seen = true;
+      for (const k of Object.keys(by) as (keyof typeof by)[]) by[k] += p[k];
+    }
+    if (seen) for (const [state, n] of Object.entries(by)) r.observe(n, { 'wizwar.pack.state': state });
+  });
+  meter.createObservableUpDownCounter('wizwar.packs.size', { description: 'Bytes of card packs in the pack store', unit: 'By' }).addCallback((r) => r.observe(sum((g) => g.packs?.bytes ?? 0)));
   meter.createObservableUpDownCounter('wizwar.ai.pool.workers', { description: 'AI worker threads, by wizwar.ai.pool.state (idle or busy)', unit: '{thread}' }).addCallback((r) => {
     let busy = 0;
     let size = 0;
@@ -121,6 +146,11 @@ function create(provider: MeterProvider): Instruments {
     matchesStarted: meter.createCounter('wizwar.matches.started', { description: 'Matches started, by whether any seat is AI', unit: '{match}' }),
     matchesEnded: meter.createCounter('wizwar.matches.ended', { description: 'Matches finished, by wizwar.match.outcome', unit: '{match}' }),
     // Prometheus: wizwar_problem_reports_total (the new-report alert, wiz-war-s4v.21)
+    packReports: meter.createCounter('wizwar.pack.reports', { description: 'Card packs reported by players, by wizwar.pack.reason', unit: '{report}' }),
+    packsExpired: meter.createCounter('wizwar.packs.expired', {
+      description: 'Card packs soft-deleted by the retention job (expired) or purged after the grace period (purged), by wizwar.pack.outcome',
+      unit: '{pack}',
+    }),
     problemReports: meter.createCounter('wizwar.problem_reports', { description: 'Problem reports filed by players, by wizwar.report.category', unit: '{report}' }),
     // gameplay analytics (wiz-war-s4v.21.7): low-cardinality counts from each finished match's summary and the
     // tutorial funnel, so Grafana can chart them; the full detail stays in /api/analytics

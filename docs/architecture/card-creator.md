@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-07
 
-**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox), 2 (building blocks) and 3 (share and host) are built; phases 4 and 5 are design (phase 4's detailed plan and inventory: [phase-4-plan.md](../../specs/012-card-creator/phase-4-plan.md)).** Spec and plan:
+**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox), 2 (building blocks), 3 (share and host) and 5 (moderation and retention) are built; phase 4 is planned ([phase-4-plan.md](../../specs/012-card-creator/phase-4-plan.md): inventory, design, PR-by-PR migration).** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
 
 ## Built so far
@@ -29,7 +29,10 @@ Last reviewed: 2026-12-07
 | API: `POST /api/packs`, `GET /api/packs/:code`, `DELETE /api/packs/:code`, `POST /api/packs/:code/restore`, `POST /api/packs/:code/report`, `GET /api/matches/:id/cards`, moderators `GET /api/admin/packs` and `POST /api/admin/packs/:code/{hide,unhide,delete,restore,promote,unpromote}` (reports token) | `packages/server/src/packRoutes.ts` ([auth.md](auth.md#input-validation-and-abuse-limits) limits) |
 | Host option `settings.customCards = { code, mode, replaces? }`; the server embeds its scoped copy (`Match.custom`, `StoredMatch.customCards`, `MatchConfig.customCards`); a pack removed before the start refuses the start; lobby summary `custom` (name, count, author, warnings, mode) | `packages/server/src/match.ts` |
 | Client: Share and Import dialogs (code, link `/?cards=CODE`, file), the waiting room's Custom cards field, the lobby badge and pre-join preview with Report, matches and replays install the pack before drawing | `packages/client/src/packs/`, `data/locales/en.packs.json` |
-| Tests | `packages/engine/test/custom/{schema,blocks,parity}.test.ts`, `packages/server/test/packs.test.ts`, `restoreCompat.test.ts` (custom-pack match fixture), e2e `packages/client/e2e/packs.mjs` (CI `2d-a11y`, `2d-phone`), `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
+| Moderation screen: `/?reports` → **Card packs** (reports token): packs by reports, age or last use; one pack's cards, author id, matches and audit log; hide, unhide, delete, restore, keep for good. `GET /api/admin/packs/:code` returns any pack whatever its state | `packages/client/src/report/PackModeration.tsx`, `packRoutes.ts` |
+| Retention job, in the server process: at start and every 6 hours, packs unused 180 days with no stored match and not promoted are soft-deleted (`expired`, by `system`, restorable), and any pack deleted over 30 days ago is purged (`PACK_PURGE_DAYS`) | `packs.ts` `startPackRetention`, `sweep` |
+| Metrics `wizwar.packs` (by state), `wizwar.packs.size`, `wizwar.pack.reports`, `wizwar.packs.expired`; alerts `WizwarPackReported`, `WizwarPackStoreLarge` ([runbook](../runbooks/alerts.md#wizwarpackreported)) | `metrics.ts`, `deploy/k8s/observability/alerting/prometheusrules.yaml` |
+| Tests | `packages/engine/test/custom/{schema,blocks,parity}.test.ts`, `packages/server/test/packs.test.ts`, `restoreCompat.test.ts` (custom-pack match fixture), e2e `packages/client/e2e/packs.mjs` (CI `2d-a11y`, `2d-phone`), `pack-moderation.mjs` (CI `2d-tutorial`), `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
 
 Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,
 and hosts use a pack in a match. Card behaviour is data (a target spec and steps from a closed set of building
