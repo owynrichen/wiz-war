@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 // Voices the tutorial guide (wiz-war-nzy.4) on the art PC's ComfyUI (docs/architecture/audio-voice.md). Default
 // engine: the native ChatterboxTTS node (wildminder ComfyUI-Chatterbox, official ResembleAI weights) cloning a
-// public-domain reference clip from tools/audio/voice-refs.json. `--engine wizwar` uses the optional isolated
-// wizwar_tts node instead (adds Whisper word timings; needs tools/install-tts.ps1). One job at a time, each after an
-// idle-queue check.
+// public-domain reference clip from tools/audio/voice-refs.json. One job at a time, each after an idle-queue check.
 //
-//   node tools/voice-gen.mjs check [--engine native|wizwar]
+//   node tools/voice-gen.mjs check
 //   node tools/voice-gen.mjs lines                       the spoken lines (key, hash, text); no GPU
 //   node tools/voice-gen.mjs design [id ...] [--redo]    each candidate x exaggeration reads the 4 sample lines
 //   node tools/voice-gen.mjs run [--voice <id>[@<exag>]] [--keys k1,k2] [--redo] [--force]   every tutorial line
@@ -46,7 +44,6 @@ let CANDIDATES = join(root, 'tools/audio/voice-candidates.json');
 const REFS = join(root, 'tools/audio/voice-refs.json');
 const REFS_DIR = join(SHARE, 'audio/voice-refs');
 const WF_NATIVE = join(root, 'tools/comfy/workflows/chatterbox-tts.api.json');
-const WF_WIZWAR = join(root, 'tools/comfyui/workflows/tts.json');
 const REF_SUBFOLDER = 'wizwar-voice-refs';
 const SR = 48000;
 const LUFS = -16;
@@ -96,27 +93,12 @@ async function waitIdle({ first = false, force = false } = {}) {
   }
 }
 
-async function check(engine = 'native') {
+async function check() {
   const info = await (await api('/object_info')).json();
-  if (engine === 'native') {
-    if (!info.ChatterboxTTS || !info.LoadAudio) throw new Error('ChatterboxTTS (wildminder ComfyUI-Chatterbox) is not installed on ComfyUI');
-    const packs = info.ChatterboxTTS.input.required.model_pack_name[1]?.options ?? info.ChatterboxTTS.input.required.model_pack_name[0];
-    if (!packs.includes('chatterbox')) throw new Error(`ChatterboxTTS has no 'chatterbox' pack (has ${packs.join(', ')})`);
-    console.log(`✓ ComfyUI at ${url}; queue ${await queueBusy()} busy; ChatterboxTTS pack 'chatterbox'`);
-    return { chatterbox: ['chatterbox'] };
-  }
-  const need = ['WizWarTTSVoice', 'WizWarTTSSpeak', 'WizWarTTSAlign', 'WizWarTTSText'];
-  const missing = need.filter((n) => !info[n]);
-  if (missing.length) throw new Error(`not installed on ComfyUI: ${missing.join(', ')} (run tools/install-tts-node.ps1, restart ComfyUI)`);
-  const models = {
-    chatterbox: info.WizWarTTSSpeak.input.required.model[0],
-    whisper: info.WizWarTTSAlign.input.required.model[0],
-  };
-  for (const [k, v] of Object.entries(models)) {
-    if (!v.length || v[0].startsWith('(no ')) throw new Error(`no ${k} model on the server (run tools/install-tts.ps1)`);
-  }
-  console.log(`✓ ComfyUI at ${url}; queue ${await queueBusy()} busy; wizwar_tts ${JSON.stringify(models)}`);
-  return models;
+  if (!info.ChatterboxTTS || !info.LoadAudio) throw new Error('ChatterboxTTS (wildminder ComfyUI-Chatterbox) is not installed on ComfyUI');
+  const packs = info.ChatterboxTTS.input.required.model_pack_name[1]?.options ?? info.ChatterboxTTS.input.required.model_pack_name[0];
+  if (!packs.includes('chatterbox')) throw new Error(`ChatterboxTTS has no 'chatterbox' pack (has ${packs.join(', ')})`);
+  console.log(`✓ ComfyUI at ${url}; queue ${await queueBusy()} busy; ChatterboxTTS pack 'chatterbox'`);
 }
 
 /** Uploads a reference clip into ComfyUI's input/wizwar-voice-refs/ and returns the LoadAudio value. */
@@ -197,36 +179,25 @@ function loadLines() {
 const candidates = () => JSON.parse(readFileSync(CANDIDATES, 'utf8'));
 
 /**
- * Speaks one line, cloning `ref` (an id in voice-refs.json), and saves <dest>.flac (and, with the wizwar engine,
- * <dest>.words.json for lip sync; the native node has no aligner, so lip sync uses the amplitude envelope).
+ * Speaks one line, cloning `ref` (an id in voice-refs.json), and saves <dest>.flac. The node has no aligner, so lip
+ * sync uses the amplitude envelope.
  */
-async function speak({ text, ref, settings, engine, models, dest, keepLoaded, force }) {
+async function speak({ text, ref, settings, dest, force }) {
   const refFile = join(REFS_DIR, `${ref}.flac`);
   if (!existsSync(refFile)) throw new Error(`reference clip ${refFile} missing; run node tools/audio/voice-refs.mjs`);
   await waitIdle({ force });
   const started = Date.now();
-  let out;
-  if (engine === 'native') {
-    const language = chatterboxLanguage(LOCALE);
-    const wf = JSON.parse(readFileSync(language === 'en' ? WF_NATIVE : WF_MTL, 'utf8'));
-    wf['1'].inputs.audio = await uploadRef(refFile, `${ref}.flac`);
-    Object.assign(wf['2'].inputs, { text, ...settings }, language === 'en' ? {} : { language });
-    if (!wf['2'].inputs.seed) throw new Error('seed 0 is random in ChatterboxTTS; set a fixed non-zero seed');
-    wf['3'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
-    out = await runJob(wf);
-    rmSync(`${dest}.words.json`, { force: true });
-  } else {
-    const wf = JSON.parse(readFileSync(WF_WIZWAR, 'utf8'));
-    wf['1'].inputs.audio = await uploadRef(refFile, `${ref}.flac`);
-    Object.assign(wf['3'].inputs, { text, model: models.chatterbox[0], ...settings, keep_loaded: true });
-    wf['4'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
-    Object.assign(wf['5'].inputs, { text, model: models.whisper[0], keep_loaded: keepLoaded });
-    out = await runJob(wf);
-  }
+  const language = chatterboxLanguage(LOCALE);
+  const wf = JSON.parse(readFileSync(language === 'en' ? WF_NATIVE : WF_MTL, 'utf8'));
+  wf['1'].inputs.audio = await uploadRef(refFile, `${ref}.flac`);
+  Object.assign(wf['2'].inputs, { text, ...settings }, language === 'en' ? {} : { language });
+  if (!wf['2'].inputs.seed) throw new Error('seed 0 is random in ChatterboxTTS; set a fixed non-zero seed');
+  wf['3'].inputs.filename_prefix = `wizwar/voice/${basename(dest)}`;
+  const out = await runJob(wf);
+  rmSync(`${dest}.words.json`, { force: true });
   if (!out.audio.length) throw new Error('job finished without audio');
   mkdirSync(dirname(dest), { recursive: true });
   await fetchOutput(out.audio[0], `${dest}.flac`);
-  if (engine !== 'native') writeFileSync(`${dest}.words.json`, out.text[0] ?? '{"words":[]}');
   console.log(`✓ ${relative(SHARE, dest)} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
 }
 
@@ -294,7 +265,6 @@ const round = (t) => Math.round(t * 1000) / 1000;
 // --- commands ----------------------------------------------------------------------------------------------------
 
 const refsCfg = () => JSON.parse(readFileSync(REFS, 'utf8')).refs;
-const engineOf = (a) => (a.engine === 'wizwar' ? 'wizwar' : 'native');
 
 /** Every candidate x exaggeration: { vid: 'chenevert@0.8', dir: 'chenevert-x0.8', candidate, exaggeration }. */
 function variants(cfg, ids = []) {
@@ -314,10 +284,9 @@ function sampleLines(cfg) {
 
 async function design(a) {
   const cfg = candidates();
-  const engine = engineOf(a);
   const list = variants(cfg, a._.slice(1));
   if (!list.length) throw new Error(`no candidates match ${a._.slice(1).join(', ')}`);
-  const models = await check(engine);
+  await check();
   await waitIdle({ first: true, force: a.force });
   const samples = sampleLines(cfg);
   try {
@@ -329,10 +298,7 @@ async function design(a) {
           text: s.spoken,
           ref: v.candidate.ref,
           settings: { ...v.candidate.speak, exaggeration: v.exaggeration },
-          engine,
-          models,
           dest,
-          keepLoaded: true,
           force: a.force,
         });
       }
@@ -367,23 +333,19 @@ function selected(a) {
 
 async function run(a) {
   const c = voiceId(a);
-  const engine = engineOf(a);
-  const models = await check(engine);
+  await check();
   await waitIdle({ first: true, force: a.force });
   const lines = selected(a);
   const rawDir = join(RAW, c.id, LOCALE);
   const todo = lines.filter((l) => a.redo || !existsSync(join(rawDir, `${l.id}.flac`)));
-  console.log(`${lines.length} lines, ${todo.length} to generate with ${c.id} (${engine})`);
+  console.log(`${lines.length} lines, ${todo.length} to generate with ${c.id}`);
   try {
     for (const [i, l] of todo.entries()) {
       await speak({
         text: l.spoken,
         ref: c.ref,
         settings: c.settings,
-        engine,
-        models,
         dest: join(rawDir, l.id),
-        keepLoaded: i < todo.length - 1,
         force: a.force,
       });
     }
@@ -602,7 +564,7 @@ if (['design', 'run', 'process', 'import', 'final-review', 'lines', 'stage'].inc
   }
 }
 try {
-  if (cmd === 'check') await check(engineOf(a));
+  if (cmd === 'check') await check();
   else if (cmd === 'lines') for (const l of loadLines().lines) console.log(`${l.id}\t${l.spoken}`);
   else if (cmd === 'design') await design(a);
   else if (cmd === 'run') await run(a);

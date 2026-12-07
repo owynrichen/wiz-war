@@ -1,9 +1,0 @@
-{
-  "_doc": "API-format workflow for tools/voice-gen.mjs design (wiz-war-nzy.4): 1 = TTS Voice Design (Parler-TTS, a described voice reading the reference script), 2 = SaveAudio (FLAC). The result becomes a candidate's cloning reference clip.",
-  "1": {
-    "class_type": "WizWarTTSDesign",
-    "_meta": { "title": "Voice design" },
-    "inputs": { "model": "parler-tts-mini-v1.1", "description": "An old man with a warm, deep voice.", "text": "Hello there.", "seed": 0, "keep_loaded": false }
-  },
-  "2": { "class_type": "SaveAudio", "_meta": { "title": "Save Audio" }, "inputs": { "audio": ["1", 0], "filename_prefix": "wizwar/voice/design" } }
-}
