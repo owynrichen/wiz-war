@@ -50,7 +50,30 @@ describe('Card Workshop', () => {
   });
 
   it('every validation issue has its text', () => {
-    for (const key of ['nameRequired', 'between', 'locked', 'tooLong', 'blocksLater', 'scriptLater', 'unknownParam'])
+    for (const key of [
+      'nameRequired',
+      'between',
+      'locked',
+      'tooLong',
+      'scriptLater',
+      'unknownParam',
+      'expr',
+      'cond',
+      'steps',
+      'stepTarget',
+      'depth',
+      'target',
+      'counterTarget',
+      'itemsLater',
+      'counterNeeded',
+      'castNeeded',
+      'rangeMatchesTarget',
+      'who',
+      'object',
+      'status',
+      'element',
+      'step',
+    ])
       expect(issueText({ field: 'name', key, params: { min: 1, max: 2, param: 'x' } })).not.toMatch(/workshop\./);
     expect(t('workshop.param.damage')).not.toBe('workshop.param.damage');
   });

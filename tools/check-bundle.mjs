@@ -23,6 +23,7 @@ const budgets = [
   // the Card Workshop (specs/012-card-creator): its chunk with its text and the sandbox screen; the sandbox's AI worker
   // bundles its own engine and AI (loaded only when a card is tried)
   { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 12 * KB },
+  { name: 'block editor (BlockEditor-*.js, lazy: cards built from blocks)', match: /^BlockEditor-.*\.js$/, max: 6 * KB },
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 80 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)', match: /^(Library(Preview3D)?|SoundPreview)-.*\.js$/, max: 20 * KB },
   // the rules' illustrations (wiz-war-3e3.4.3): example cards, board snippets, the annotated card; after the text

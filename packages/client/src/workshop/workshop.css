@@ -212,3 +212,95 @@
     display: none;
   }
 }
+/* building blocks */
+.block-target,
+.block-steps,
+.block-expr,
+.workshop-traits {
+  border: 1px solid var(--ui-ink-muted);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-3);
+  margin-block-end: var(--ui-space-4);
+  min-inline-size: 0;
+}
+.block-target legend,
+.block-steps legend,
+.block-expr legend,
+.workshop-traits legend {
+  font-weight: var(--ui-weight-strong);
+}
+.block-steps ol {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--ui-space-3);
+}
+.block-step {
+  background: var(--ui-parchment-2);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-3);
+}
+.block-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  align-items: end;
+}
+.block-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-inline-size: 8em;
+}
+.block-field select,
+.block-field input {
+  min-block-size: var(--ui-touch);
+  font: inherit;
+  color: var(--ui-ink);
+  background: var(--ui-parchment);
+  border: 1px solid var(--ui-ink-muted);
+  border-radius: var(--ui-radius-sm);
+}
+.block-field input {
+  inline-size: 6em;
+}
+.block-tools {
+  display: inline-flex;
+  gap: var(--ui-space-1);
+  margin-inline-start: auto;
+}
+.block-if {
+  border-inline-start: 3px solid var(--ui-gold-dark);
+  padding-inline-start: var(--ui-space-3);
+  margin-block-start: var(--ui-space-3);
+}
+.workshop-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.workshop-power {
+  align-self: stretch;
+  margin: 0;
+  padding: var(--ui-space-2);
+  border-inline-start: 4px solid var(--ui-gold-dark);
+  background: var(--ui-parchment-2);
+}
+.block-field label {
+  color: var(--ui-ink);
+}
+.workshop-generate,
+.workshop-actions {
+  margin-block: var(--ui-space-5);
+}
+.block-steps ol {
+  grid-template-columns: minmax(0, 1fr);
+}
+.block-field {
+  flex: 1 1 8em;
+  min-inline-size: 0;
+}
+.block-field select {
+  max-inline-size: 100%;
+}

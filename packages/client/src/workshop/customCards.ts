@@ -1,11 +1,14 @@
 // Player-made cards on this device (specs/012-card-creator): their definitions for the engine and the card renderer,
 // and their rules text: the author's own, or generated in the reader's language ("Write it for me").
-import { BUILTIN_PARAMS, CARD_DEFS, toCardData, type CustomCard } from '@wizwar/engine';
-import { cardRulesText, setCustomCardText } from '../i18n';
+import { blocksText, BUILTIN_PARAMS, CARD_DEFS, toCardData, type CustomCard } from '@wizwar/engine';
+import { cardRulesText, msgText, setCustomCardText } from '../i18n';
 
 /** The text the game writes for a card: a sealed clone's original text, in the reader's language, with its numbers
- * changed. A number is replaced where the original text shows the default as a whole number. */
+ * changed (a number is replaced where the original text shows the default as a whole number); a building-block card's
+ * text is written from its blocks. */
 export function generatedText(c: CustomCard): string {
+  // building blocks: their own sentences, in the reader's language
+  if (c.behavior.kind === 'blocks') return blocksText(c.behavior).map(msgText).join(' ');
   if (c.type === 'energy' || !c.clonedFrom) return '';
   let text = cardRulesText(c.clonedFrom);
   if (c.behavior.kind !== 'builtin') return text;

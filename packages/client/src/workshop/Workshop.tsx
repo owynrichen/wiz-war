@@ -1,7 +1,23 @@
 // The Card Workshop (specs/012-card-creator, phase 1): clone a card, change its name, text, art, copies and numbers,
 // see it drawn live, and try it against the AI in a local sandbox. Loaded lazily (App.tsx), never on the first screen.
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ALL_CARDS, BUILTIN_PARAMS, cloneCard, LIMITS, newCustomId, SCHOOLS, validateCustomCard, type CustomCard, type CustomIssue } from '@wizwar/engine';
+import {
+  ALL_CARDS,
+  BUILTIN_PARAMS,
+  cloneCard,
+  DURATIONS,
+  LIMITS,
+  newCustomId,
+  powerWarning,
+  rangeOf,
+  SCHOOLS,
+  TRAITS,
+  validateCustomCard,
+  type BlocksBehavior,
+  type CustomCard,
+  type CustomIssue,
+} from '@wizwar/engine';
+import { blankBehavior } from './blankBehavior';
 import { CardFace } from '../CardFace';
 import { cardName, label, registerMessages, t, traitName } from '../i18n';
 import { Button, Panel, Tabs } from '../ui';
@@ -14,6 +30,8 @@ import './workshop.css';
 registerMessages(enWorkshop as Record<string, string>);
 
 const Sandbox = lazy(() => import('./Sandbox'));
+// the block editor is only needed for cards built from blocks
+const AbilityEditor = lazy(() => import('./BlockEditor'));
 
 /** Base cards to clone: one per name (cards shared by several schools are one behaviour), in school order. */
 function baseCards() {
@@ -29,13 +47,52 @@ function illustrations(): { key: string; defId: string }[] {
 }
 
 const schoolName = (s: string) => t(`school.${s}`);
+
+/** A card with a new building-block behaviour: its range icon follows the target. */
+function withBehavior(c: CustomCard, b: BlocksBehavior): CustomCard {
+  const a = b.cast ?? b.counter;
+  const range = a ? rangeOf(a.target) : c.range;
+  return { ...c, behavior: b, range, ranges: range ? [range] : [] };
+}
+
+/** A new card from blank: an attack built from blocks. */
+function blankCard(name: string): CustomCard {
+  return withBehavior(
+    {
+      schema: 'wizwar-card@1',
+      id: newCustomId(),
+      name,
+      look: { school: 'Elemental', illustration: 'Fireball' },
+      type: 'attack',
+      types: ['attack'],
+      range: 'los',
+      ranges: ['los'],
+      duration: 'instant',
+      traits: [],
+      energyValue: null,
+      copies: 2,
+      text: '',
+      behavior: blankBehavior('attack'),
+    },
+    blankBehavior('attack'),
+  );
+}
 /** Rules text as plain words: inline icons by their names. */
 const plain = (text: string) => text.replace(/\{icon:([a-z]+)\}/g, (_, r: string) => label('range', r));
 
 /** An issue as a sentence: its field, then the problem. */
 export function issueText(i: CustomIssue): string {
-  const field = i.field.startsWith('params.') ? t(`workshop.param.${i.field.slice(7)}`) : t(`workshop.field.${i.field.split('.')[0]}`);
-  return t('workshop.issue', { field, problem: t(`workshop.issue.${i.key}`, i.params) });
+  const step = /\.steps\.(\d+)/.exec(i.field);
+  const field = i.field.startsWith('params.')
+    ? t(`workshop.param.${i.field.slice(7)}`)
+    : step
+      ? t('workshop.block.step', { n: Number(step[1]) + 1 })
+      : i.field.endsWith('.target')
+        ? t('workshop.block.target')
+        : t(`workshop.field.${i.field.split('.')[0]}`);
+  const p = i.params ?? {};
+  const params = { ...p, ...(p.step ? { step: t(`workshop.block.do.${p.step}`) } : {}), ...(p.target ? { target: t(`workshop.block.target.${p.target}`) } : {}) };
+  return t('workshop.issue', { field, problem: t(`workshop.issue.${i.key}`, params) });
 }
 
 export default function Workshop({ onClose }: { onClose: () => void }) {
@@ -66,8 +123,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
   };
   useEffect(() => () => void (saveTimer.current && clearTimeout(saveTimer.current)), []);
 
-  const clone = async (baseId: string) => {
-    const c = cloneCard(baseId, newCustomId(), t('workshop.copyName', { name: cardName(baseId) }).slice(0, LIMITS.name));
+  const create = async (c: CustomCard) => {
     showCard(c);
     const d = await saveDraft(c);
     setDrafts((ds) => [d, ...(ds ?? [])]);
@@ -75,6 +131,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
     setBrowsing(false);
     setTab('edit');
   };
+  const clone = (baseId: string) => create(cloneCard(baseId, newCustomId(), t('workshop.copyName', { name: cardName(baseId) }).slice(0, LIMITS.name)));
   const remove = async (id: string) => {
     await deleteDraft(id);
     setDrafts((ds) => (ds ?? []).filter((d) => d.card.id !== id));
@@ -95,6 +152,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
       <Button pressed={browsing} onClick={() => (setBrowsing(true), setTab('edit'))}>
         {t('workshop.clone')}
       </Button>
+      <Button onClick={() => void create(blankCard(t('workshop.newName')))}>{t('workshop.new')}</Button>
       {drafts && !drafts.length && <p className="muted">{t('workshop.noDrafts')}</p>}
       <ul className="workshop-drafts">
         {drafts?.map((d) => (
@@ -222,9 +280,12 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
   const generated = plain(generatedText(card));
   const arts = useMemo(illustrations, []);
   const [confirm, setConfirm] = useState(false);
+  const blocks = b.kind === 'blocks' ? b : null;
+  const blockType = card.type === 'counter' ? 'counter' : card.type === 'neutral' ? 'neutral' : 'attack';
   return (
     <Panel as="section" className="workshop-editor" aria-labelledby="workshop-editor-title">
       <h2 id="workshop-editor-title">{t('workshop.editor.title')}</h2>
+      {blocks && <p className="muted">{t('workshop.editor.blocks')}</p>}
       {card.clonedFrom && <p className="muted">{t(b.kind === 'builtin' ? 'workshop.editor.sealed' : 'workshop.editor.energy', { name: cardName(card.clonedFrom) })}</p>}
       <Field label={t('workshop.field.name')} error={err('name')} hint={t('workshop.chars', { n: card.name.length, max: LIMITS.name })}>
         {(id, d) => <input id={id} dir="auto" maxLength={LIMITS.name} value={card.name} aria-describedby={d} aria-invalid={!!err('name')} onChange={(e) => set({ name: e.target.value })} />}
@@ -240,6 +301,52 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
             </>
           )}
         </Field>
+      )}
+      {blocks && (
+        <>
+          <Field label={t('workshop.field.type')}>
+            {(id) => (
+              <select
+                id={id}
+                value={blockType}
+                onChange={(e) => {
+                  const type = e.target.value as 'attack' | 'neutral' | 'counter';
+                  onChange(withBehavior({ ...card, type, types: [type] }, blankBehavior(type)));
+                }}
+              >
+                {(['attack', 'neutral', 'counter'] as const).map((x) => (
+                  <option key={x} value={x}>
+                    {label('type', x)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label={t('workshop.field.duration')}>
+            {(id) => (
+              <select id={id} value={card.duration ?? 'instant'} onChange={(e) => set({ duration: e.target.value as CustomCard['duration'] })}>
+                {DURATIONS.map((x) => (
+                  <option key={x} value={x}>
+                    {label('duration', x)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <fieldset className="workshop-traits">
+            <legend>{t('workshop.field.traits')}</legend>
+            {TRAITS.map((x) => (
+              <label key={x}>
+                <input type="checkbox" checked={card.traits.includes(x)} onChange={(e) => set({ traits: e.target.checked ? [...card.traits, x] : card.traits.filter((y) => y !== x) })} />{' '}
+                {traitName(x)}
+              </label>
+            ))}
+          </fieldset>
+          <Suspense fallback={<p className="muted">{t('workshop.block.loading')}</p>}>
+            {blocks.cast && <AbilityEditor ability={blocks.cast} counter={false} onChange={(cast) => onChange(withBehavior(card, { ...blocks, cast }))} />}
+            {blocks.counter && <AbilityEditor ability={blocks.counter} counter onChange={(counter) => onChange(withBehavior(card, { ...blocks, counter }))} />}
+          </Suspense>
+        </>
       )}
       {params.map((p) => (
         <Field key={p.key} label={t(`workshop.param.${p.key}`)} error={err(`params.${p.key}`)} hint={t('workshop.range', { min: p.min, max: p.max, base: p.default })}>
@@ -285,23 +392,27 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
           </select>
         )}
       </Field>
-      <Button size="sm" disabled title={t('workshop.art.generateSoon')}>
-        {t('workshop.art.generate')}
-      </Button>
-      <dl className="workshop-locked">
-        <dt>{t('workshop.field.type')}</dt>
-        <dd>{card.types.map((x) => label('type', x)).join(' · ')}</dd>
-        {card.type !== 'energy' && (
-          <>
-            <dt>{t('workshop.field.range')}</dt>
-            <dd>{card.ranges.map((x) => label('range', x)).join(' · ')}</dd>
-            <dt>{t('workshop.field.duration')}</dt>
-            <dd>{card.duration ? label('duration', card.duration) : '—'}</dd>
-            <dt>{t('workshop.field.traits')}</dt>
-            <dd>{card.traits.length ? card.traits.map(traitName).join(' · ') : '—'}</dd>
-          </>
-        )}
-      </dl>
+      <div className="workshop-generate">
+        <Button size="sm" disabled title={t('workshop.art.generateSoon')}>
+          {t('workshop.art.generate')}
+        </Button>
+      </div>
+      {!blocks && (
+        <dl className="workshop-locked">
+          <dt>{t('workshop.field.type')}</dt>
+          <dd>{card.types.map((x) => label('type', x)).join(' · ')}</dd>
+          {card.type !== 'energy' && (
+            <>
+              <dt>{t('workshop.field.range')}</dt>
+              <dd>{card.ranges.map((x) => label('range', x)).join(' · ')}</dd>
+              <dt>{t('workshop.field.duration')}</dt>
+              <dd>{card.duration ? label('duration', card.duration) : '—'}</dd>
+              <dt>{t('workshop.field.traits')}</dt>
+              <dd>{card.traits.length ? card.traits.map(traitName).join(' · ') : '—'}</dd>
+            </>
+          )}
+        </dl>
+      )}
       <div className="workshop-actions">
         <Button onClick={onTry} disabled={issues.length > 0}>
           {t('workshop.try')}
@@ -322,6 +433,7 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
 function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIssue[]; version: number }) {
   const phone = usePhone();
   const text = card.text.trim() ? card.text : plain(generatedText(card));
+  const power = card.behavior.kind === 'blocks' ? powerWarning(card.behavior) : null;
   return (
     <Panel as="section" className="workshop-preview" aria-labelledby="workshop-preview-title">
       <h2 id="workshop-preview-title">{t('workshop.preview')}</h2>
@@ -329,6 +441,11 @@ function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIs
       <p className="workshop-preview-text" dir="auto">
         {text}
       </p>
+      {power && (
+        <p className="workshop-power" role="note">
+          {t(`workshop.power.${power.level}`, { score: power.score })}
+        </p>
+      )}
       <div role="status" aria-live="polite" className="workshop-issues">
         {issues.length ? (
           <ul>

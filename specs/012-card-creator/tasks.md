@@ -30,12 +30,12 @@ Dependencies: 0 → 1 → 2 → 3; phase 4 needs 2; phase 5 needs 3.
 
 ## Phase 2: Building blocks (US2) — beads: `wiz-war-830.7.11.3`
 
-- [ ] T016 [P] Tests: interpreter per step and target spec, budgets, determinism in packages/engine/test/custom/interpret.test.ts
-- [ ] T017 `custom/interpret.ts` (`CardImpl` from `blocks`), `custom.*` engine messages
-- [ ] T018 Parity suite: base cards re-expressed as blocks replay identically to their bespoke code (golden replays)
-- [ ] T019 Generated rules text from blocks through `m()` (localized), "Write it for me"
-- [ ] T020 `custom/power.ts` power score and warnings; AI `cardValue` for custom cards
-- [ ] T021 Block editor UI (steps, conditions, reorder by keyboard and buttons), from-blank flow
+- [x] T016 [P] Tests: interpreter per step and target spec, budgets, determinism in packages/engine/test/custom/interpret.test.ts
+- [x] T017 `custom/interpret.ts` (`CardImpl` from `blocks`), `custom.*` engine messages
+- [x] T018 Parity suite: base cards re-expressed as blocks replay identically to their bespoke code (golden replays)
+- [x] T019 Generated rules text from blocks through `m()` (localized), "Write it for me"
+- [x] T020 `custom/power.ts` power score and warnings; AI `cardValue` for custom cards
+- [x] T021 Block editor UI (steps, conditions, reorder by keyboard and buttons), from-blank flow
 
 ## Phase 3: Share and host (US4-US7) — beads: `wiz-war-830.7.11.4`
 

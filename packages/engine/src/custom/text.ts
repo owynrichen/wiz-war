@@ -1,0 +1,81 @@
+// Rules text generated from building blocks ("Write it for me", specs/012-card-creator decision 9): messages, so every
+// reader sees the card's text in their own language.
+import { m, type Msg } from '../msg.js';
+import type { Ability, BlocksBehavior, Cond, Expr, Step, TargetSpec } from './blocks.js';
+
+const join = (msgs: Msg[]): Msg => msgs.reduce((a, b) => m('custom.text.join', { a, b }));
+const signed = (add: number | undefined) => (add ? { has: 'yes', sign: add < 0 ? 'minus' : 'plus', abs: Math.abs(add) } : { has: 'no' });
+
+export function exprText(e: Expr): Msg {
+  if (typeof e === 'number') return m('custom.text.expr.n', { n: e });
+  if ('energy' in e) return m('custom.text.expr.energy', { mul: String(e.mul ?? 1), ...signed(e.add) });
+  return m('custom.text.expr.count', { count: e.count, trait: e.trait ?? '', ...signed(e.add), capped: e.max !== undefined ? 'yes' : 'no', max: e.max ?? 0 });
+}
+/** The plural category's number: the amount when fixed, otherwise "many". */
+const n = (e: Expr) => (typeof e === 'number' ? e : 2);
+
+function targetText(t: TargetSpec): Msg | null {
+  const range = 'range' in t ? m('custom.text.range', { range: t.range }) : undefined;
+  switch (t.kind) {
+    case 'self':
+      return null;
+    case 'wizard':
+      return m('custom.text.target.wizard', { who: t.self && t.others === false ? 'self' : t.self ? 'any' : 'others', range });
+    case 'wizardOrObject':
+      return m('custom.text.target.wizardOrObject', { range });
+    case 'square':
+      return m('custom.text.target.square', { range });
+    case 'edge':
+      return m('custom.text.target.edge', { is: t.is, range });
+    case 'frame':
+      return m('custom.text.target.frame', { of: t.of });
+  }
+}
+
+function condText(c: Cond): Msg {
+  const [k, v] = Object.entries(c)[0] as [string, string | number | true];
+  return m(`custom.text.cond.${k}`, k === 'targetHasTrait' ? { trait: v as string } : { n: v as number });
+}
+
+function stepText(st: Step): Msg {
+  switch (st.do) {
+    case 'damage':
+      return m('custom.text.damage', { amount: exprText(st.amount), physical: st.physical ? 'yes' : 'no', element: st.element ?? 'none' });
+    case 'stun':
+      return m('custom.text.stun', { amount: exprText(st.amount), n: n(st.amount), only: st.onlyIfDamaged ? 'yes' : 'no' });
+    case 'heal':
+      return m('custom.text.heal', { amount: exprText(st.amount), who: st.who });
+    case 'draw':
+      return m('custom.text.draw', { amount: exprText(st.amount), n: n(st.amount), who: st.who });
+    case 'teleport':
+      return m('custom.text.teleport');
+    case 'push':
+      return m('custom.text.push', { amount: exprText(st.distance), n: n(st.distance) });
+    case 'createEdge':
+      return m('custom.text.createEdge', { edge: st.edge, cracks: st.cracks });
+    case 'destroyEdge':
+      return m('custom.text.destroyEdge', { splash: st.splash });
+    case 'createObject':
+      return m('custom.text.createObject', { kind: st.object });
+    case 'cancelFrame':
+      return m('custom.text.cancelFrame');
+    case 'status':
+      return m('custom.text.status', { status: st.status });
+    case 'if':
+      return st.else?.length
+        ? m('custom.text.ifElse', { cond: condText(st.cond), then: stepsText(st.then), otherwise: stepsText(st.else) })
+        : m('custom.text.if', { cond: condText(st.cond), then: stepsText(st.then) });
+  }
+}
+
+const stepsText = (steps: Step[]): Msg => join(steps.map(stepText));
+
+function abilityText(a: Ability): Msg[] {
+  const t = targetText(a.target);
+  return [...(t ? [t] : []), ...a.steps.map(stepText)];
+}
+
+/** The card's rules as sentences (messages), in order. */
+export function blocksText(b: BlocksBehavior): Msg[] {
+  return [...(b.cast ? abilityText(b.cast) : []), ...(b.counter ? abilityText(b.counter) : [])];
+}

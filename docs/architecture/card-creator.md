@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-07
 
-**Status: phases 0 (foundations) and 1 (the MVP: clone, tweak, preview, sandbox) are built; later phases are design.** Spec and plan:
+**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox) and 2 (building blocks) are built; later phases are design.** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
 
 ## Built so far
@@ -17,7 +17,13 @@ Last reviewed: 2026-12-07
 | Drafts in IndexedDB `wizwar-workshop` (memory without it) | `packages/client/src/workshop/drafts.ts` |
 | "Write it for me": the original's text in the reader's language with the changed numbers | `packages/client/src/workshop/customCards.ts` |
 | Sandbox: a local match (`sandboxConfig`: the card added to the deck, two in hand with energy, first turn) on the normal game screen; the AI in a Web Worker that rebuilds the match from config + actions | `packages/client/src/workshop/Sandbox.tsx`, `sandboxGame.ts`, `sandbox.worker.ts` |
-| Tests | `packages/engine/test/custom/schema.test.ts`, `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
+| Building blocks: schema and validation (target, up to 8 steps, `if` depth 2, formulas, limits) | `packages/engine/src/custom/blocks.ts` |
+| Interpreter: blocks → `CardImpl` with the hand-written cards' helpers; runtime step budget 64; registered by id on install (`registry.ts` `setBlockImpl`); statuses tag their effect (`effect.data.status`, read by `rules.ts` `effectKey`) | `packages/engine/src/custom/interpret.ts` |
+| Generated rules text as engine messages (`custom.text.*` in `data/locales/engine/en.custom.json`) | `packages/engine/src/custom/text.ts` |
+| Power score and band (from the reference cards), warnings in the editor | `packages/engine/src/custom/power.ts` |
+| 14 base cards re-expressed as blocks; parity test: identical legal actions and state after every action over seeded random games | `packages/engine/src/custom/reference.ts`, `packages/engine/test/custom/parity.test.ts` |
+| Block editor (lazy `BlockEditor` chunk): target, steps with move/remove buttons, formulas, conditions, else; New card | `packages/client/src/workshop/BlockEditor.tsx`, `blankBehavior.ts` |
+| Tests | `packages/engine/test/custom/{schema,blocks,parity}.test.ts`, `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
 
 Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,
 and hosts use a pack in a match. Card behaviour is data (a target spec and steps from a closed set of building

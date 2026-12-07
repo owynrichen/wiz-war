@@ -23,48 +23,38 @@ interface CustomCard {
 }
 
 type Behavior =
-  | { kind: 'blocks'; cast?: Ability; counter?: Ability; item?: ItemSpec }
-  | { kind: 'builtin'; of: string /* base slug */; params: Record<string, number> } // sealed clone, exposed numbers only
-  | { kind: 'script'; lang: string; src: string }; // reserved: rejected by validate in v1
+  | { kind: 'none' }                                                     // energy cards
+  | { kind: 'builtin'; of: string; params: Record<string, number> }      // sealed clone, exposed numbers only
+  | BlocksBehavior                                                       // building blocks (as built, phase 2)
+  | { kind: 'script'; lang: string; src: string };                       // reserved: rejected by validate
 
-interface Ability {
-  target: TargetSpec;
-  attack?: boolean;           // default: type === 'attack'
-  unevadable?: boolean;
-  steps: Step[];              // 1..8
-}
+// As built (packages/engine/src/custom/blocks.ts). Items from blocks and area targets are phase 4.
+interface BlocksBehavior { kind: 'blocks'; cast?: Ability; counter?: Ability }   // counters: `counter` only
+interface Ability { target: TargetSpec; steps: Step[] }                         // 1..8 steps
 
 type TargetSpec =
   | { kind: 'self' }
   | { kind: 'wizard'; range: Range; self?: boolean; others?: boolean }
   | { kind: 'wizardOrObject'; range: Range }
-  | { kind: 'square'; range: Range; empty?: boolean }
-  | { kind: 'edge'; range: Range; is: 'open' | 'wall' | 'door' | 'wallOrDoor' }
-  | { kind: 'frame'; of: 'attack' | 'neutral' | 'any' | 'targetsMe' }   // counters
-  | { kind: 'area'; shape: 'adjacentSquares' | 'lineOfSight' | 'sector' };
+  | { kind: 'square'; range: Range }
+  | { kind: 'edge'; range: Range; is: 'open' | 'wallOrDoor' }
+  | { kind: 'frame'; of: 'attack' | 'neutral' | 'any' | 'targetsMe' };     // counters only
 
-type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { count: CountOf; add?: number; max?: number };
-type CountOf = 'targetItemsWithTrait:<Trait>' | 'casterItems' | 'targetStun' | 'cardsInCasterHand';
+type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { count: CountOf; trait?: Trait; add?: number; max?: number };
+type CountOf = 'targetItemsWithTrait' | 'casterItems' | 'targetStun' | 'cardsInCasterHand';
 
 type Step =
-  | { do: 'damage'; amount: Expr; element?: 'fire' | 'water' | 'lightning'; physical?: boolean; perPoint?: boolean }
-  | { do: 'stun'; amount: Expr }
-  | { do: 'heal'; amount: Expr; who: 'caster' | 'target' }
-  | { do: 'draw'; amount: Expr; who: 'caster' | 'target' }
-  | { do: 'discardRandom'; amount: Expr }
-  | { do: 'teleport'; who: 'caster' | 'target'; to: 'targetSquare' | 'home' }
-  | { do: 'push'; distance: Expr; dir: 'away' | 'toward' }
-  | { do: 'createEdge'; edge: 'wall' | 'door'; cracks: number /* 1..10, or 0 = indestructible not allowed */ }
-  | { do: 'damageEdge'; amount: Expr } | { do: 'destroyEdge'; splash?: number }
-  | { do: 'createObject'; object: 'rosebush' | 'thornbush' | 'stone-block' | 'dust-cloud' | 'tacks' }
-  | { do: 'cancelFrame' } | { do: 'reflectFrame' }
-  | { do: 'status'; status: StatusKey; tokens?: number /* temporary */ }   // phase 3: invisible, strength, shatter, ...
-  | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] };                  // depth ≤ 2
+  | { do: 'damage'; amount: Expr; element?: 'fire' | 'water' | 'lightning'; physical?: boolean }
+  | { do: 'stun'; amount: Expr; onlyIfDamaged?: boolean }
+  | { do: 'heal' | 'draw'; amount: Expr; who: 'caster' | 'target' }
+  | { do: 'teleport' } | { do: 'push'; distance: Expr }
+  | { do: 'createEdge'; edge: 'wall' | 'door'; cracks: number } | { do: 'destroyEdge'; splash: number }
+  | { do: 'createObject'; object: 'rosebush' | 'thornbush' | 'stone-block' | 'dust-cloud' }
+  | { do: 'cancelFrame' }
+  | { do: 'status'; status: 'strength' | 'shatter' | 'invisible' }       // tags the effect: rules.ts effectKey
+  | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] };              // depth ≤ 2
 
-type Cond =
-  | { targetHasTrait: Trait } | { targetLifeAtMost: number } | { casterInHome: true }
-  | { roll: { atLeast: number } }   // uses s.rng via the engine die
-  | { energySpentAtLeast: number };
+type Cond = { targetHasTrait: Trait } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
 
 interface ItemSpec {               // phase 3
   uses?: Ability[];                // active uses while carried

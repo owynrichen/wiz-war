@@ -27,7 +27,8 @@ export function countItemsWithTrait(s: GameState, p: PlayerState, trait: string)
 }
 
 export function effectKey(e: Effect): string {
-  return implKey(e.defId);
+  // a building-block card's status (custom/blocks.ts) uses the rules of the effect it names
+  return e.data?.status ?? implKey(e.defId);
 }
 
 /** Effects whose target is the given wizard. */
