@@ -338,4 +338,7 @@ flowchart LR
   the screen, chips never covered, the menu's primary action in view after each choice, the gem row's affordances
   and keyboard reach, the tour's `data-tour` names), `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
   for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,
-  nothing clipped, RTL mirrored), and the screenshot scripts (`shot.mjs`, `e2e/snapshots`).
+  nothing clipped, RTL mirrored; `VIEWPORT=` for phone and tablet sizes), `visual.mjs` (the key screens against
+  baselines at phone, tablet and desktop sizes, [ci.md](ci.md#visual-regression)), `verify-a11y.mjs` (review only:
+  axe in high contrast, text at 150 %, zoom at 200 % and on a phone with reduced motion, the live regions and a
+  keyboard-only walk into a match), and the screenshot scripts (`shot.mjs`, `e2e/snapshots`).

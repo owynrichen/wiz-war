@@ -26,7 +26,7 @@
   }
 }
 .report-form textarea,
-.report-form input:not([type='checkbox']),
+.report-form input:not([type='checkbox'], [type='radio']),
 .report-form select {
   inline-size: 100%;
   box-sizing: border-box;
@@ -90,7 +90,11 @@
     grid-template-columns: 1fr;
   }
 }
-.report-form .report-consent {
+/* a check box or radio button sits at the start of its label's line (wiz-war-830.7.5.7) */
+.report-form .report-consent,
+.report-form .report-shot label,
+.report-form .report-publish label {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--ui-space-3);

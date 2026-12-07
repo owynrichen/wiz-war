@@ -130,6 +130,8 @@ interface Job {
 }
 const jobs: Job[] = [];
 let running = false;
+// for the visual regression test (e2e/visual.mjs): screenshots wait until no render is queued or running
+(globalThis as { wizwarTopDownBusy?: () => boolean }).wizwarTopDownBusy = () => running || jobs.length > 0;
 
 /** Resolve in the browser's next idle period (at most a second away), and not within QUIET_MS of the player's last
  * click, tap or key: an action's reply and its board update come in that window. */

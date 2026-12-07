@@ -25,7 +25,7 @@ flowchart LR
 
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
-| PR (fast) | every pull request | `2d-game` (play, view, viewHint, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp) |
+| PR (fast) | every pull request | `2d-game` (play, view, viewHint, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `visual` (the visual regression check, see [Visual regression](#visual-regression)), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp) |
 | main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`), `2d-tutorial-sync` (tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D), `3d-tutorial-focus` (tutorialFocus3d: the same in 3D, the camera letting go on a drag and cutting under reduced motion) |
 | slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) |
 
@@ -153,7 +153,7 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 runs, a few at a time (`E2E_PARALLEL`, default 3; `E2E_LOGS=dir` keeps the logs, `E2E_VERBOSE=1` prints every
 suite's output). Suites: `play`, `play3d`, `a11y`, `view`, `library`, `look`, `settings`, `rules`, `credits`, `tutorial`,
 `tutorialOffScript`, `tutorialFocus`, `tutorialFocus3d`, `tutorialPseudo`, `tutorialPseudoRtl`, `camera`, `clicks`, `cardActions`, `dirCues`, `motion`, `counterPrompt`, `pseudo` (with
-the tutorial pseudo suites, `npm run soak:i18n`), `paintAlive`, `perf3d`, `cards`, `telemetry`, `report`. Suites that need
+the tutorial pseudo suites, `npm run soak:i18n`), `paintAlive`, `perf3d`, `cards`, `telemetry`, `report`, `visual`. Suites that need
 special servers get their own. To reproduce a CI shard, pass its suites with `E2E_PARALLEL=1`. Suites only run
 locally: `clicks.mjs` (plain click, jitter, touch tap, click after a pan and after a first-person look all reach the
 3D board), `rules.mjs`, `cards.mjs` (cards fit with real fonts, snapshots), `paintAlive`.
@@ -161,6 +161,30 @@ locally: `clicks.mjs` (plain click, jitter, touch tap, click after a pan and aft
 Review-only scripts (screenshots for the share, not pass/fail): `focus-shots.mjs`, `table-shots.mjs`,
 `perf-shots.mjs`, `rollout-shots.mjs`, `topdown-timing.mjs`, `shot.mjs`. `tools/ci-timings.mjs` and
 `tools/ci-watch.sh` summarise and follow CI runs.
+
+## Visual regression
+
+`packages/client/e2e/visual.mjs` (shard `visual`, wiz-war-830.7.5.7) compares the key screens with baselines in
+`packages/client/e2e/snapshots/visual/`: the main menu and its sections, two Settings tabs, the rules, credits, a
+Library card and board, a 2D match (the board, the Menu, Chronicle and Wizards panels, the report dialog), the 3D match
+(desktop only: software GL at phone and tablet sizes takes minutes), the tutorial's first lesson and its Leave dialog,
+each at phone (390x844), tablet (820x1180) and desktop (1440x900).
+
+- **Deterministic**: a fixed-seed server (`camera-scenario.json`), reduced motion, `deviceTier=low` (still portraits,
+  no particles) except for 3D, CSS animations off, the menu at every size before any match (the join list shows the
+  matches in progress), and waits for fonts, images, network idle, the 2D board's top-down renders
+  (`window.wizwarTopDownBusy()`, from `topDown.ts`) and the tutor's bubble to stop moving. Masked: the turn clock,
+  the version, guest names, the 3D tutor, the 3D board's canvas (its UI is still compared) and the Chronicle's list;
+  the report dialog's board screenshot is hidden.
+- **Threshold**: images are compared at half size in the browser itself (no image tools); a pixel differs when a
+  channel moves by more than 48/255, and a screen fails when more than 2 % of its pixels differ (`MAX_DIFF`).
+  Run-to-run noise on one machine is 0 to 0.7 %; a moved panel or a new row is 3 % or more.
+- **Storage**: half-size WebP at quality 0.7 in the repo (about 30 KB each, about 1.3 MB in all), so a change and its
+  new baselines land in one commit. Fonts render differently on macOS, so the baselines come from CI's Linux runner.
+- **Updating**: when a screen changes on purpose (or a new one is added), the shard fails and uploads the new images in
+  `e2e-logs-visual` (`visual/*.webp`); `npm run visual:update [-- <run-id>]` (`tools/visual-update.mjs`, default the
+  branch's latest failed `ci` run) copies them in. Look at them, then commit. `UPDATE=1 node e2e/visual.mjs` writes
+  local baselines for before/after comparisons on one machine (don't commit those).
 
 ## No-win servers and `E2E_SCENARIO`
 

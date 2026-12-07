@@ -1,10 +1,11 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { active, load, summary } from './quarantine.mjs';
+import { resolve } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 // Chromium refuses some ports (net::ERR_UNSAFE_PORT): 3659, 4045 and 4190 fall in the ranges used here
@@ -56,6 +57,8 @@ const SUITES = {
   // the top-bar layout at phone, tablet and desktop sizes: board + hand share, the chips (and the Menu chip, 5ae) never
   // covered, the menu's primary action in view after each choice, the gem row's scroll affordances (wiz-war-n7h)
   layout: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
+  // the key screens against their baselines at phone, tablet and desktop sizes (wiz-war-830.7.5.7): fixed seed
+  visual: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   playPhone: { script: 'play', env: { VIEWPORT: '393x852', TURNS: '3' } },
   // a phone with the browser's toolbars showing: a shorter visible height
   playPhoneShort: { script: 'play', env: { VIEWPORT: '360x640', TURNS: '3' } },
@@ -168,7 +171,10 @@ const run = (name) =>
   new Promise((ok) => {
     const s = SUITES[name];
     const t0 = Date.now();
-    const p = spawn('node', [`e2e/${s.script ?? name}.mjs`], { cwd: `${root}/packages/client`, env: { ...process.env, BASE: bases[name] ?? BASE, ...s.env } });
+    const p = spawn('node', [`e2e/${s.script ?? name}.mjs`], {
+      cwd: `${root}/packages/client`,
+      env: { ...process.env, ...(LOGS ? { E2E_LOGS: resolve(LOGS) } : {}), BASE: bases[name] ?? BASE, ...s.env },
+    });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));

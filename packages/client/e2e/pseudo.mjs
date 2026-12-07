@@ -2,7 +2,7 @@
 // lobby, waiting room, a whole match against the AI (2D, then 3D for a few turns), the Library and the replay,
 // and report any English left on screen (text, tooltips, screen-reader labels, placeholders), any text clipped by
 // its box, and, right to left, whether the layout mirrored.
-// Usage: BASE=http://localhost:3000 [LANGS=pseudo,pseudo-rtl] [TURNS=12] [OUT=dir] node e2e/pseudo.mjs
+// Usage: BASE=http://localhost:3000 [LANGS=pseudo,pseudo-rtl] [TURNS=12] [VIEWPORT=1440x900] [OUT=dir] node e2e/pseudo.mjs
 import { chromium } from 'playwright';
 import { tabRowInside } from './tabRow.mjs';
 import { scan } from './scanText.mjs';
@@ -11,11 +11,12 @@ const base = process.env.BASE ?? 'http://localhost:3000';
 const langs = (process.env.LANGS ?? 'pseudo,pseudo-rtl').split(',');
 const maxTurns = Number(process.env.TURNS ?? 12);
 const out = process.env.OUT;
+const [vw, vh] = (process.env.VIEWPORT ?? '1440x900').split('x').map(Number);
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const problems = [];
 
 for (const lang of langs) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
   // the tutor's dialog folds once said (wiz-war-7et); the scan reads it open
   await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   const errors = [];
