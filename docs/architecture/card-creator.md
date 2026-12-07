@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-07
 
-**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox), 2 (building blocks) and 3 (share and host) are built; phases 4 and 5 are design.** Spec and plan:
+**Status: phases 0 (foundations), 1 (the MVP: clone, tweak, preview, sandbox), 2 (building blocks) and 3 (share and host) are built; phases 4 and 5 are design (phase 4's detailed plan and inventory: [phase-4-plan.md](../../specs/012-card-creator/phase-4-plan.md)).** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
 
 ## Built so far
