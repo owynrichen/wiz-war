@@ -149,8 +149,9 @@ shipped after green Chromium-only CI.
   run in three, `wiz-war-3cm`) and `audio` (the music stays at 0 after looping on Linux, `wiz-war-wb9`).
 - **`frameTiming`** (`e2e/frame-timing.mjs`, wiz-war-klv): drives the page's `requestAnimationFrame` at 30, 60 and
   120 Hz and checks the 3D scene clock (`window.__wizwarPace.scene`, which every clip, walk and effect reads) keeps
-  wall time within 15 %, and runs 2× at the `faster` speed. It found that the klv fix left the clock stopped:
-  `frameloop="never"` stops r3f's clock and clears its `autoStart`, so every step was 0; `FramePacer` now starts it.
+  wall time within 15 %, and runs 2× at the `faster` speed. It caught the klv fix's
+  stopped clock (`frameloop="never"` stops r3f's clock and clears its `autoStart`, so every step was 0; fixed in
+  `wiz-war-1a8`).
 - **`webkit-macos` (nightly, manual)**: the same engine on `macos-latest` (macOS minutes are free on a public repo).
   This is WebKit, not Safari itself: Playwright's build, not Apple's.
 - **Real iOS**, evaluated, not built yet:
