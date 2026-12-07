@@ -17,6 +17,11 @@ on:
         required: false
         type: boolean
         default: false
+      ignore_nightly:
+        description: 'Promote even when the nightly slow lane for the chosen commit is red'
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tag:
@@ -84,6 +89,14 @@ jobs:
             source='newest main CI run with a published image'
           fi
           if [ -n "$sha" ]; then tag="$(version_of "$sha")"; fi
+          # an explicit tag ends in .<short sha>: find its commit for the readiness checks
+          if [ -z "$sha" ]; then sha="$(git rev-parse --verify -q "${tag##*.}^{commit}" || true)"; fi
+          if [ -n "$sha" ] && [ -z "$run" ]; then
+            run="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].id // empty')"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
           tag="${tag//+/-}" # Docker tags can't hold +, as in the image job
           if ! [[ "$tag" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "bad tag: $tag"; exit 1; fi
           echo "value=$tag" >> "$GITHUB_OUTPUT"
@@ -94,6 +107,64 @@ jobs:
             if [ -n "$sha" ]; then
               echo "- commit: [\`${sha::7}\`]($GITHUB_SERVER_URL/$REPO/commit/$sha)"
               echo "- CI run: [$run]($GITHUB_SERVER_URL/$REPO/actions/runs/$run)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # change-safety.md G11: counter-prompt, the i18n soak and ai-slow only run nightly
+      - name: Nightly slow lane gate
+        env:
+          SHA: ${{ steps.tag.outputs.sha }}
+          IGNORE: ${{ inputs.ignore_nightly || false }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          [ -n "$SHA" ] || { echo "::warning::unknown commit: nightly not checked"; echo "- nightly: not checked (unknown commit)" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          found=''
+          while read -r id nsha concl; do # newest first: the first nightly at or before the chosen commit
+            if git merge-base --is-ancestor "$nsha" "$SHA" 2>/dev/null; then found="$id $nsha $concl"; break; fi
+          done < <(gh api "repos/$REPO/actions/workflows/ci.yml/runs?event=schedule&status=completed&per_page=30" \
+            --jq '.workflow_runs[] | "\(.id) \(.head_sha) \(.conclusion)"')
+          if [ -z "$found" ]; then
+            echo "::warning::no completed nightly at or before ${SHA::7}"
+            echo "- nightly: ⚠️ none at or before \`${SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          read -r id nsha concl <<< "$found"
+          echo "- nightly: $concl ([run $id]($GITHUB_SERVER_URL/$REPO/actions/runs/$id) on \`${nsha::7}\`)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$concl" != success ]; then
+            if [ "$IGNORE" = true ]; then echo "::warning::nightly $id is $concl (overridden by ignore_nightly)"; exit 0; fi
+            echo "::error::nightly $id on ${nsha::7} is $concl: refusing (re-run with ignore_nightly to override)"; exit 1
+          fi
+
+      # change-safety.md G22: what a promoter would otherwise reconstruct by hand
+      - name: Readiness summary
+        env:
+          SHA: ${{ steps.tag.outputs.sha }}
+          RUN: ${{ steps.tag.outputs.run }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            if [ -n "$RUN" ]; then
+              gh api "repos/$REPO/actions/runs/$RUN" --jq '"- CI result: \(.conclusion) (attempt \(.run_attempt), \(.run_attempt - 1) rerun(s))"'
+              gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" --paginate \
+                --jq '.jobs[] | select(.name | startswith("staging")) | "- staging: \(.conclusion) (\(.name))"'
+              build_job="$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" --paginate \
+                --jq '.jobs[] | select(.name | startswith("typecheck, lint")) | .id' | head -1)"
+              if [ -n "$build_job" ]; then
+                echo '- bundle budgets:'
+                gh api "repos/$REPO/actions/jobs/$build_job/logs" 2>/dev/null \
+                  | sed -n 's/^[^ ]* \([✓✗] .*KB.*budget.*\)$/  - \1/p' | sort -u || echo '  - (log unavailable)'
+              fi
+            else
+              echo '- CI result: no CI run found for this commit'
+            fi
+            echo "- quarantined tests: $(node -pe 'const q=require("./tools/quarantine.json"); [...q.e2e,...q.vitest].map(e=>e.name??e.file??JSON.stringify(e)).join(", ")||"none"')"
+            live="$(sed -n 's/^ *newTag: *//p' deploy/k8s/overlays/prod/kustomization.yaml | head -1)"
+            live_sha="$(git rev-parse --verify -q "${live##*.}^{commit}" || true)"
+            echo "- live (rollback target): \`$live\`"
+            if [ -n "$SHA" ] && [ -n "$live_sha" ]; then
+              echo "<details><summary>commits since live: $(git rev-list --count "$live_sha..$SHA")</summary>"
+              echo; git log --no-merges --format='- `%h` %s' "$live_sha..$SHA"; echo '</details>'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
