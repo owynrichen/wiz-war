@@ -1,6 +1,6 @@
-# Tutorial voice: TTS research and the `wizwar_tts` node
+# Tutorial voice: Chatterbox pipeline and TTS research
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 Bead wiz-war-nzy.4. Goal: voice every guide line in `data/locales/en.tutorial.json` (the basic and advanced
 tutorials, 26 lines) with a warm, wise, slightly mischievous old wizard, on the art PC (RTX 2070, 8 GB; ComfyUI
@@ -8,6 +8,81 @@ Desktop 0.47, Python 3.13.12, torch 2.12.1+cu130), through ComfyUI's single queu
 guide's mouth shapes (`rest`, `A`, `E`, `O`, `MBP`; [tutorial.md](tutorial.md)). Researched 2026-12-02 from PyPI
 metadata, the model cards and the GitHub repos. The game is never monetised, so non-commercial licences are
 acceptable.
+
+## Voice acting pipeline
+
+What we actually run, checked on the art PC on 2026-12-07 (read-only: `/object_info`, ComfyUI-Manager's
+`/v2/customnode/installed`, and the folders on disk).
+
+| Piece | What we use |
+| --- | --- |
+| Custom node pack | **ComfyUI-ChatterboxTTS 2.0.6** (Comfy registry id `ComfyUI-ChatterboxTTS`, listed in Manager as "WM Chatterbox TTS Revised"), from [wildminder/ComfyUI-Chatterbox](https://github.com/wildminder/ComfyUI-Chatterbox). Installed through ComfyUI-Manager (a registry install, so no `.git`; version from its `pyproject.toml` and Manager) in `C:\Users\Owner\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\custom_nodes\ComfyUI-ChatterboxTTS`, Python module `custom_nodes.ComfyUI-ChatterboxTTS`, category `WMNodes/sound/tts`. |
+| Node classes | `LoadAudio` (core) → **`ChatterboxTTS`** (English) or **`ChatterboxMTLTTS`** (other languages) → `SaveAudio` (core). The pack's other nodes (ChatterboxDialog, ChatterboxSRT, ChatterboxVC) are not used. |
+| English model | Pack `chatterbox` = the official [ResembleAI/chatterbox](https://huggingface.co/ResembleAI/chatterbox) weights, in ComfyUI's shared models folder under `tts/chatterbox/` (the node's `CHATTERBOX_MODEL_SUBDIR`): `C:\Users\Owner\AppData\Local\Comfy-Desktop\ComfyUI-Shared\models\tts\chatterbox\chatterbox\` holds `t3_cfg.safetensors` (2.1 GB), `s3gen.safetensors` (1.06 GB), `ve.safetensors`, `tokenizer.json`, `conds.pt`; `tts\chatterbox\_shared\` holds shared copies of `s3gen` and `ve`. The node downloaded them from Hugging Face on first use. |
+| Multilingual model | Same pack `chatterbox`, checkpoint `model_version` **`t3_mtl23ls_v3.safetensors`** (official, from the same repo), 23 languages. Not on disk yet: no non-English locale has been voiced, so the node downloads it into the same `tts\chatterbox\chatterbox\` folder on the first `ChatterboxMTLTTS` job. |
+| Workflows (repo) | [`tools/comfy/workflows/chatterbox-tts.api.json`](../../tools/comfy/workflows/chatterbox-tts.api.json) (English) and [`tools/comfy/workflows/chatterbox-mtl-tts.api.json`](../../tools/comfy/workflows/chatterbox-mtl-tts.api.json) (others): node 1 LoadAudio, 2 the TTS node (`audio_prompt` = 1), 3 SaveAudio. Fixed in the file: `model_pack_name` `chatterbox`, `dtype` fp32 (the RTX 2070 has no bf16), `attention_mode` sdpa, `use_watermark` false. |
+| Client | [`tools/voice-gen.mjs`](../../tools/voice-gen.mjs) on the dev machine, over ComfyUI's HTTP API (`COMFY_URL` in `tools/artpc.mjs`). |
+
+**Inputs `voice-gen.mjs` sets per line:** node 1 `audio` = the reference clip it uploaded to ComfyUI's
+`input/wizwar-voice-refs/`; node 2 `text` (the spoken text), `exaggeration`, `cfg_weight`, `temperature`, `seed`
+(and `language` for ChatterboxMTLTTS, from `chatterboxLanguage(locale)`); node 3 `filename_prefix`
+`wizwar/voice/<line id>`. The settings come from the chosen candidate:
+
+| Guide | Candidates file | `chosen` | Reference clip | exaggeration | cfg_weight | temperature | seed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Star sage (`guide`) | [`tools/audio/voice-candidates.json`](../../tools/audio/voice-candidates.json) | `yearsley@0.8` | `yearsley-alchemy` (Peter Yearsley, LibriVox) | 0.8 | 0.4 | 0.8 | 101 |
+| Moon aunt (`guide-moon`, `--guide moon`) | [`tools/audio/voice2-candidates.json`](../../tools/audio/voice2-candidates.json) | `golding@0.5` | `golding-magicworld` (Ruth Golding, LibriVox) | 0.5 | 0.4 | 0.8 | 101 |
+
+The reference clips are cut by `tools/audio/voice-refs.mjs` from [`tools/audio/voice-refs.json`](../../tools/audio/voice-refs.json)
+into `audio/voice-refs/<id>.flac` on the share. Seed 0 means random in this node, so the client refuses it.
+
+```mermaid
+flowchart TD
+  text["data/tutorial/*.json + data/locales/&lt;code&gt;.tutorial.json<br/>(voice-lines.mjs: spoken text, hash)"] --> vg
+  refs["share audio/voice-refs/&lt;id&gt;.flac<br/>(voice-refs.mjs)"] --> vg
+  cand["voice-candidates.json / voice2-candidates.json<br/>(chosen voice + settings)"] --> vg
+  vg["tools/voice-gen.mjs run<br/>(idle-queue check, one line per job)"]
+  subgraph pc[Art PC ComfyUI]
+    la["LoadAudio<br/>input/wizwar-voice-refs/"] --> tts["ChatterboxTTS (en)<br/>ChatterboxMTLTTS (other)<br/>pack chatterbox"]
+    tts --> sa["SaveAudio<br/>output/wizwar/voice/"]
+  end
+  vg -- "upload ref, POST /prompt<br/>chatterbox-*.api.json" --> la
+  sa -- "/view" --> raw[("share audio/raw/voice/&lt;voice&gt;/&lt;locale&gt;/")]
+  raw --> proc["process: trim, de-ess, -16 LUFS,<br/>Opus + AAC, envelope lip sync"]
+  proc --> rev[("share audio/voice/ +<br/>review pages")]
+  rev --> stage["stage (menu tour): voice-pending.json<br/>manifest status in-review"]
+  stage --> ok{"Owyn approves"}
+  ok -- yes --> imp["import: assets/audio/voice/&lt;locale&gt;/&lt;guide&gt;/<br/>data/audio/voice-lines.json"]
+  ok -- "no: --redo --keys" --> vg
+  imp --> man["npm run art:manifest<br/>node tools/check-audio.mjs"]
+```
+
+Step by step:
+
+1. **Check the PC.** `npm run art:check-pc` (ComfyUI up, queue idle, share mounted), then
+   `node tools/voice-gen.mjs check` (fails unless `ChatterboxTTS` and `LoadAudio` are on `/object_info` and the
+   `chatterbox` pack is offered).
+2. **See the lines.** `node tools/voice-gen.mjs lines [--locale <code>] [--set menu-tour]`: each line is
+   `<text key>-<hash of the spoken text>`, so only changed text regenerates.
+3. **(New voice only) design.** `design [id ...]` reads the sample lines with every candidate × exaggeration; Owyn
+   listens on `review/audio/voice/index.html` (or `voice2/`) and sets `"chosen"`.
+4. **Generate, one line per session.** `run [--guide moon] [--set menu-tour] --keys <key>` voices a line; afterwards
+   the client `POST /free`s ComfyUI's models. **Workaround:** the Chatterbox node can fail on the second line in
+   one loaded session (a CPU/GPU tensor mismatch), so run one `--keys` line per call (or rerun just the failed
+   keys); each call loads the model fresh and unloads it at the end. Raw FLAC goes to
+   `audio/raw/voice/<voice>/<locale>/` on the share.
+5. **Process** (automatic after `run`; `process` redoes it without the GPU): trim, de-ess, -16 LUFS, Opus `.webm` +
+   AAC `.m4a`, `<id>.lipsync.json` from the amplitude envelope, in `audio/voice/<voice>/<locale>/`.
+6. **Review.** `final-review` writes `review/audio/voice/final/index.html` (every line with its caption). For the
+   menu tour, `stage` copies the takes to `review/audio/menu-tour/<guide>/` and lists them in
+   `data/audio/voice-pending.json`; `npm run art:manifest` then shows them as `in-review` while the game stays
+   captions-only.
+7. **Approve and import.** After Owyn approves, `import [--guide moon] [--set menu-tour] [--locale <code>]` copies
+   the files to `assets/audio/voice/<locale>/<guide>/`, merges them into `data/audio/voice-lines.json` (with the
+   voice, reference and licence under `guides.<guide>`) and drops them from the pending list.
+8. **Manifest and checks.** `npm run art:manifest` (entries `voice-<locale>-<guide>-<key>`, with the Chatterbox and
+   LibriVox licence), `node tools/check-audio.mjs` (both formats, lip sync, manifest entry, size budgets), then
+   `npm test` and commit.
 
 ## Models
 
@@ -38,7 +113,10 @@ Notes:
 | [stavsap/comfyui-kokoro](https://github.com/stavsap/comfyui-kokoro) | 67 stars, pushed 2026-02 | kokoro / misaki (Python < 3.13) | Yes | Yes | Won't install on 3.13; no cloning |
 | [smthemex/ComfyUI_ParlerTTS](https://github.com/smthemex/ComfyUI_ParlerTTS) | 52 stars, pushed 2026-11 | parler-tts (transformers 4.46.1 pin) | Yes | Yes | Would downgrade transformers |
 
-## Decision
+## Original decision (2026-12-02, superseded)
+
+This was the first plan; the current route (below) replaced it and its code was removed (see the last section).
+
 
 - **Chatterbox speaks every line**, cloned from one reference clip per voice: the best expressiveness on the card
   (`exaggeration` for the mischievous lines, `cfg_weight` around 0.3–0.4 for an unhurried old man), MIT, fits 8 GB.
@@ -51,55 +129,13 @@ Notes:
 - Rejected: F5-TTS (no emotion control, needs transcripts), XTTS-v2 (flatter, heavier env), Kokoro (no cloning, no
   old-man voice), and the surveyed nodes (all install into ComfyUI's Python).
 
-**Isolation: our own node, isolated venvs, workers inside ComfyUI's queue.** `tools/install-tts.ps1` makes two
-Python 3.11 venvs with uv under `<models>\tts\envs` (`chatterbox`: chatterbox-tts 0.1.7 + Whisper; `parler`:
-parler-tts 0.2.3), each with torch 2.6.0+cu124. ComfyUI's Python gets nothing. The `wizwar_tts` node (in
-ComfyUI's process, only numpy and torch) runs a job by starting `worker.py` in the right venv and talking JSON lines
-over stdin/stdout, with audio as temporary WAV files. Because the node runs inside a ComfyUI job, the queue still
-owns the GPU: the node first asks ComfyUI to unload its models, only one worker runs at a time (switching engines
-stops the other), and the worker exits after the job (`keep_loaded` keeps it for a batch; `TTS Unload` or the next
-non-keep job ends it), which frees all its VRAM. A subprocess per engine was preferred over an HTTP worker: no
-port, no service to keep running, and nothing can use the GPU outside the queue.
-
-```mermaid
-flowchart LR
-  client["tools/voice-gen.mjs<br/>(dev machine)"] -- "idle /queue, POST /prompt,<br/>/upload/image, /history, /view" --> comfy
-  subgraph artpc[Art PC]
-    comfy["ComfyUI Desktop<br/>Python 3.13, torch 2.12"]
-    node["wizwar_tts nodes<br/>(in ComfyUI's process)"]
-    cb["envs/chatterbox<br/>Py 3.11, torch 2.6<br/>Chatterbox + Whisper"]
-    pa["envs/parler<br/>Py 3.11, torch 2.6<br/>Parler-TTS"]
-    comfy --> node
-    node -- "worker.py, JSON lines + WAV" --> cb
-    node -- "worker.py, JSON lines + WAV" --> pa
-  end
-  client -- "raw FLAC + words JSON" --> share[("share audio/raw/voice/")]
-  client -- "trim, de-ess, -16 LUFS,<br/>Opus + AAC, lip-sync JSON" --> out[("share audio/voice/,<br/>review/audio/voice/")]
-```
-
-## The node (`tools/comfyui/wizwar_tts`, category `audio/tts`)
-
-- **TTS Voice**: a reference clip from `<tts>/voices` or an `audio` input (at least 3 s; 5–15 s of clean speech is
-  best), or `(default voice)` (Chatterbox's built-in voice).
-- **TTS Speak, Chatterbox**: voice, model, text, `exaggeration`, `cfg_weight`, `temperature`, `speed` (time-stretch
-  after generation, pitch kept), seed, `keep_loaded` → native AUDIO.
-- **TTS Voice Design, Parler**: model, description, text, seed → AUDIO (feed it to TTS Voice's `audio`).
-- **TTS Word Timings, Whisper**: AUDIO + script → STRING (`{text, transcript, duration, words: [{word, start, end}]}`);
-  **Text Output** puts a string in the job history (`outputs[id].text`) for API clients. **TTS Unload** stops the
-  worker.
-- Models are found in `<tts>` = a `tts` folder beside ComfyUI's known model folders (so `D:\comfyui-models\tts` with
-  Desktop's registered `D:\comfyui-models`), or `WIZWAR_TTS_DIR`. The engine is detected from the folder
-  (`t3_cfg.safetensors`, or `config.json` `model_type` `parler_tts` / `whisper`). Venvs: `<tts>/envs/<env>`, or
-  `WIZWAR_TTS_PYTHON[_<ENV>]`.
-- Errors name what's missing and the script that fixes it; a worker crash or timeout (10 min) raises with the tail
-  of its log.
-- Tests without a GPU: `python -m unittest discover -s tools/comfyui/wizwar_tts/tests` (needs numpy, optionally
-  torch) run the real worker with `WIZWAR_TTS_FAKE=1`, which writes tones instead of loading models.
+**Isolation (abandoned):** our own `wizwar_tts` node ran Chatterbox, Parler and Whisper as worker processes in
+isolated Python 3.11 venvs, so ComfyUI's Python got nothing. It was never installed on the art PC and was removed on
+2026-12-07 (last section).
 
 ## The client (`tools/voice-gen.mjs`)
 
-Since 2026-12-03 the default engine is the **native ChatterboxTTS node** (see "Current route" below);
-`--engine wizwar` uses the isolated `wizwar_tts` node, which is optional and not installed on the art PC.
+It drives only the native ChatterboxTTS / ChatterboxMTLTTS nodes (see "Current route" below).
 
 - `lines` lists the spoken lines (`tools/audio/voice-lines.mjs`): every `say` in `data/tutorial/*.json` (including
   `missed` and `fallen`), formatted with its step's params (names through `tutorial.name.<id>`, ICU plurals). Each
@@ -115,11 +151,10 @@ Since 2026-12-03 the default engine is the **native ChatterboxTTS node** (see "C
   high-pass, light `deesser`, short fades, two-pass `loudnorm` to -16 LUFS / -1.5 dBTP, 48 kHz mono Opus `.webm`
   (32 kbps) and AAC `.m4a` (64 kbps), and `<id>.lipsync.json` (`duration`, `source` `whisper` or `envelope`,
   `words`, `visemes: [{t, v}]` shifted by the trim) plus an `index.json`, in `audio/voice/<voice>/en/`.
-- Lip sync: **with the native node there is no aligner, so every line uses the amplitude-envelope fallback**: RMS at
+- Lip sync: **the native node has no aligner, so every line uses the amplitude envelope**: RMS at
   30 fps relative to the clip's peak (> 0.55 A, > 0.3 O, > 0.1 E, else rest), 60 ms minimum hold. That opens and
-  closes the mouth in time with the speech but doesn't shape real phonemes (no MBP closures). With `--engine wizwar`,
-  Whisper word timings map letters to shapes (a → A; e, i, y → E; o, u, w → O; m, b, p → MBP; other consonants fold
-  into their neighbours) with `rest` in pauses over 150 ms.
+  closes the mouth in time with the speech but doesn't shape real phonemes (no MBP closures). `processLine` still
+  maps word timings (`<raw>.words.json`) to shapes if one is supplied, but nothing writes them now.
 
 Bringing the chosen voice into `assets/` and playing it in the tutorial (the voice bus, captions, skip and replay)
 is the next step of the bead, after Owyn picks a candidate. The art manifest (`data/art/manifest.json`) gets the
@@ -133,7 +168,7 @@ Windows, RTX 2070 8 GB). Checked without installing anything: each node's `requi
 `install.py` on GitHub, and every compiled dependency's wheel list on PyPI (cp313 / abi3 / py3-none for win_amd64).
 Baseline: ComfyUI v0.47.0 `requirements.txt` pins nothing that matters here (`torch`, `torchvision` unpinned,
 `numpy>=1.25.0`, `transformers>=4.50.3`, `av>=17.1.0`, `comfy-aimdo==0.6.0`, `comfy-kitchen==0.2.42`); the actual
-installed `transformers` and `numpy` on the art PC are unknown until `tools/install-native-tts-check.ps1` runs.
+installed `transformers` and `numpy` on the art PC were then unknown (a dry-run script, since removed, checked them).
 The partner (cloud) nodes built into ComfyUI (Breeze, ElevenLabs, Fish Audio, HeyGen) are the paid cloud
 alternative and aren't considered.
 
@@ -161,28 +196,17 @@ Whisper word timings still need a home: Qwen3-TTS VoiceDesign (amber, transforme
 Parler natively once the dry run shows Desktop's transformers is in a range it supports; otherwise keep the Parler
 venv for the one-off design step. Whisper timings can stay in a venv or move to the envelope fallback.
 
-Plan: run `tools/install-native-tts-check.ps1` on the art PC. If `wm-chatterbox` comes out GREEN there, install it
-natively (below) and point `voice-gen.mjs` at its nodes; keep our `wizwar_tts` node for design and alignment only.
-If it isn't GREEN, the isolated setup stands.
-
-### Safe native install (wm-chatterbox)
-
-1. Close ComfyUI. `.\install-native-tts-check.ps1 -Candidates wm-chatterbox`: snapshots `pip freeze` and shows the
-   resolver's real result. Continue only if it says GREEN.
-2. Install: ComfyUI Manager → Custom Nodes → "WM Chatterbox TTS Revised" (wildai) → Install, or
-   `git clone https://github.com/wildminder/ComfyUI-Chatterbox <base>\custom_nodes\ComfyUI-Chatterbox` and
-   `<venv>\Scripts\python.exe -m pip install s3tokenizer soundfile` (Desktop's venv may only have uv:
-   `uv pip install --python <venv python> s3tokenizer soundfile`).
-3. Verify: `.\install-native-tts-check.ps1 -Verify <snapshot.txt>` lists every changed package (torch must be
-   unchanged: `torch 2.12.1+cu130 cuda True`); start ComfyUI and check `/system_stats` and that the node loads.
-4. Rollback: delete the node folder and
-   `uv pip sync --python <venv python> <snapshot.txt> --extra-index-url https://download.pytorch.org/whl/cu130`.
+It was installed natively (via ComfyUI-Manager) after a pip dry run and a security review, and is what we use. To
+reinstall: ComfyUI-Manager → Custom Nodes → ComfyUI-ChatterboxTTS 2.0.6 (or
+`git clone https://github.com/wildminder/ComfyUI-Chatterbox` into `custom_nodes`), with ComfyUI closed and a
+`pip freeze` snapshot taken first; afterwards check torch is unchanged and that `npm run art:check-pc` and
+`node tools/voice-gen.mjs check` pass. Rollback: delete the node folder and `uv pip sync` the snapshot.
 
 ## Current route: native ChatterboxTTS + public-domain reference voices (2026-12-03)
 
 Owyn installed wildminder ComfyUI-Chatterbox 2.0.6 natively after a security review. `/object_info` shows
 ChatterboxTTS, ChatterboxMTLTTS, ChatterboxDialog, ChatterboxSRT and ChatterboxVC (category
-`WMNodes/sound/tts`). `install-tts.ps1` was not run, so there is no Parler (voice design) or Whisper (alignment).
+`WMNodes/sound/tts`). There is no Parler (voice design) or Whisper (alignment).
 
 Rules from the review, followed by `voice-gen.mjs`:
 
@@ -325,3 +349,34 @@ in-review manifest entries. The game shows captions only until they are approved
 moon]` merges them into `voice-lines.json` (each set's import keeps the other set's lines and files) and drops them from
 the pending list. The menu tour's 20 lines (both tutors) were approved on 2026-12-06. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
 running one `--keys` line per call avoids it.
+
+## Removed: the custom `wizwar_tts` node (2026-12-07)
+
+Bead wiz-war-q51. Before the native node was an option we wrote our own ComfyUI node, `wizwar_tts`: Chatterbox,
+Parler-TTS (voice design) and Whisper (word timings) as worker processes in isolated Python 3.11 / torch 2.6 venvs,
+so ComfyUI's Python was never touched. Once wildminder's ComfyUI-Chatterbox proved to install cleanly in Desktop's
+own Python, we switched to it and the custom node was never installed on the art PC.
+
+**Why Chatterbox through the supported node:** it is maintained upstream (registry releases, fixes we don't carry),
+it runs the official ResembleAI weights we had already chosen for quality and expressiveness (`exaggeration`,
+`cfg_weight`), it clones a voice from one short public-domain clip, its ChatterboxMTLTTS node covers 23 languages
+for localized tutorials, and it runs inside ComfyUI's queue with no extra venvs, worker processes or install
+scripts of ours to keep working. What we gave up: Parler voice design (public-domain reference readings replace it)
+and Whisper word timings (the amplitude-envelope lip sync replaces them).
+
+**Removed** in commit `ce736bd` ("Remove the unused wizwar_tts ComfyUI node ...", wiz-war-q51; if history was
+rewritten, find it with git log --all -- tools/comfyui/wizwar_tts), all under tools/:
+
+- comfyui/wizwar_tts/ (the node, `worker.py` and its unit tests),
+- comfyui/workflows/tts.json and tts-design.json,
+- install-tts.ps1, install-tts-node.ps1 and install-native-tts-check.ps1,
+- `voice-gen.mjs --engine wizwar` (the client now only drives ChatterboxTTS / ChatterboxMTLTTS).
+
+`tools/comfyui/` now holds only the MusicGen node (`wizwar_musicgen/`, `workflows/musicgen.json`; see
+[audio.md](audio.md)); our API-format workflows for core and third-party nodes, Chatterbox included, are in
+`tools/comfy/workflows/`.
+
+**Art PC state (checked 2026-12-07, read-only):** `wizwar_tts` is not in ComfyUI's `custom_nodes` (which holds
+only `ComfyUI-ChatterboxTTS` and `wizwar_musicgen`), no `WizWarTTS*` class is on `/object_info`, and Manager doesn't
+list it. The empty `D:\comfyui-models\tts\` folder it would have used, and a stray copy of
+`install-native-tts-check.ps1` in `D:\comfyui-models\`, are left for Owyn to delete.

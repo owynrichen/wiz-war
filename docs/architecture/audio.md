@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 `packages/client/src/audio/`:
 
@@ -176,8 +176,8 @@ in ComfyUI, cloning a public-domain LibriVox reference clip (`tools/audio/voice-
 `tools/audio/voice-refs.mjs` into the share's `audio/voice-refs/`). `node tools/voice-gen.mjs design` makes the
 candidate voices and `review/audio/voice/index.html`; `run` voices every line in `data/locales/en.tutorial.json`,
 keyed `<text key>-<text hash>`, and post-processes each (trim, de-ess, -16 LUFS, Opus and AAC) with a lip-sync
-JSON of viseme keyframes from the amplitude envelope (Whisper word timings only with the optional isolated
-`wizwar_tts` route). Research, decision and details: [audio-voice.md](audio-voice.md). The 26 English lines (voice `yearsley@0.8`) are in
+JSON of viseme keyframes from the amplitude envelope. Step by step (node pack, models, workflows, settings, approval):
+the [voice acting pipeline](audio-voice.md#voice-acting-pipeline); research and the removed `wizwar_tts` node: [audio-voice.md](audio-voice.md). The 26 English lines (voice `yearsley@0.8`) are in
 `assets/audio/voice/en/guide/`, looked up per locale by `packages/client/src/audio/voiceLines.ts` (`voiceLine`,
 `visemeAt`) and played with `speak(files)` on the `voice` bus, which ducks music and ambience (`engine.speakLine`).
 

@@ -18,11 +18,11 @@ check them.
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-05 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-06 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay, the main menu tour | 2026-12-07 |
-| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-06 |
+| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-07 |
 | [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-04 |
-| [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-06 |
+| [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-07 |
 | [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-04 |
-| [audio-voice.md](audio-voice.md) | Tutorial voice: TTS model and node research, the `wizwar_tts` node, isolated venvs, `voice-gen.mjs`, lip sync and the Library's Tutorial voice section | 2026-12-06 |
+| [audio-voice.md](audio-voice.md) | Tutorial voice: the voice acting pipeline (ComfyUI-ChatterboxTTS nodes, models, workflows, `voice-gen.mjs`, approval), TTS research, the removed `wizwar_tts` node, lip sync and the Library's Tutorial voice section | 2026-12-07 |
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-06 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-04 |
 | [ai.md](ai.md) | The AI player | 2026-12-05 |

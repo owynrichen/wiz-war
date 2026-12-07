@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -17,7 +17,7 @@ checks all of them before a job. How the Mac reaches them from anywhere: [remote
 flowchart LR
   subgraph artpc[Art PC]
     blender["Blender + blendermcp<br/>tools/blender/*.py"]
-    comfy["ComfyUI<br/>card-repaint, Stable Audio,<br/>wizwar_musicgen, wizwar_tts nodes"]
+    comfy["ComfyUI<br/>card-repaint, Stable Audio,<br/>wizwar_musicgen, ChatterboxTTS nodes"]
   end
   share[("NAS share wiz-war-art/<br/>export/, review/, audio/raw/")]
   subgraph dev[Dev machine]
@@ -104,14 +104,15 @@ query string such as `?v=2`. `packages/client/test/sharePreview.test.ts` checks 
 | Card icons, seals, back | `tools/icon-bases.mjs`, `tools/paint-icons.mjs` | `tools/import-icons.mjs` (cut out with `tools/cutout.py`) | manifest |
 | UI kit | ComfyUI `card-repaint` from rough layouts | `tools/import-ui-kit.py` → `assets/ui/` | [ui-design-system.md](ui-design-system.md) |
 | Sound effects | Kenney CC0 + procedural ffmpeg + Stable Audio Open in ComfyUI (`tools/audio/stable-audio.mjs`, `sa-pick.mjs`) | `node tools/audio-process.mjs build` → sprite sheets in `assets/audio/`, `data/audio/sounds.json` | `tools/check-audio.mjs` |
-| Tutorial voice | Native ChatterboxTTS node in ComfyUI cloning public-domain LibriVox reference clips (`tools/audio/voice-refs.mjs`, `tools/voice-gen.mjs`, [audio-voice.md](audio-voice.md)); optional isolated `wizwar_tts` route | `voice-gen.mjs run` → Opus, AAC and lip-sync JSON (amplitude envelope) per line on the share (`audio/voice/`); into `assets/` once a voice is chosen | `tools/audio/voice-lines.mjs` tests |
+| Tutorial voice | Native ChatterboxTTS node in ComfyUI cloning public-domain LibriVox reference clips (`tools/audio/voice-refs.mjs`, `tools/voice-gen.mjs`, see the [voice acting pipeline](audio-voice.md#voice-acting-pipeline): ComfyUI-ChatterboxTTS 2.0.6, `chatterbox-tts.api.json` / `chatterbox-mtl-tts.api.json`) | `voice-gen.mjs run` → Opus, AAC and lip-sync JSON (amplitude envelope) per line on the share (`audio/voice/`); into `assets/` once a voice is chosen | `tools/audio/voice-lines.mjs` tests |
 | Music | MusicGen in ComfyUI through `tools/comfyui/wizwar_musicgen` (`tools/audio/music-batch.mjs`, `tools/music-gen.mjs`) | `node tools/audio/music-process.mjs pick` and `build` → loops, tension layers, stingers | `tools/check-audio.mjs` |
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
 `tools/comfy/comfy.json`), `tools/audio/stable-audio.mjs` for sound, `tools/music-gen.mjs` for music, `tools/voice-gen.mjs` for the tutorial voice. Install scripts for the art PC:
-`tools/install-audio-models.ps1`, `install-musicgen.ps1`, `install-musicgen-node.ps1`, `install-tts.ps1`,
-`install-tts-node.ps1`, `install-native-tts-check.ps1` (read-only dry run of native TTS nodes).
+`tools/install-audio-models.ps1`, `install-musicgen.ps1`, `install-musicgen-node.ps1`. The voice uses the registry's
+ComfyUI-ChatterboxTTS node (installed with ComfyUI-Manager); our own `wizwar_tts` node was removed on 2026-12-07
+([audio-voice.md](audio-voice.md#removed-the-custom-wizwar_tts-node-2026-12-07)).
 Seeds are fixed and picks are recorded in the repo (`card-illustrations.json`, `sfx-sa.mjs` `PICKS`,
 `sfx-batch2-picks.json`, `music-picks.json`), so results can be rebuilt. Review pages are written to the share's
 `review/` folder.

@@ -127,6 +127,9 @@ node tools/check-models.mjs   # model budgets, clips and manifest consistency
 npm run locale:extract        # regenerate data/locales/en.json (card text) from the card data
 ```
 
+The tutorial guides' voices are made with the ComfyUI-ChatterboxTTS node and `tools/voice-gen.mjs`; see the
+[voice acting pipeline](docs/architecture/audio-voice.md#voice-acting-pipeline).
+
 ### Deploying
 
 To run on a VM with Docker and automatic HTTPS, use
