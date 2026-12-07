@@ -74,6 +74,8 @@ const SLUGS = new Map<string, string>();
 export function implKey(defId: string): string {
   const def = CARD_DEFS[defId];
   if (!def) return defId;
+  // player-made cards are keyed by id, never by name (a custom "Fireball" isn't Fireball); sealed clones run their base
+  if (def.custom) return def.implKey ?? def.id;
   let k = SLUGS.get(def.name);
   if (k === undefined) SLUGS.set(def.name, (k = slug(def.name)));
   return k;

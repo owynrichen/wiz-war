@@ -2,6 +2,7 @@ import { ENGINE_MESSAGES, both, list, m, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
 import { ALL_CARDS, CARD_DEFS, COLORS, SECTORS, SELECTABLE_SCHOOLS } from './data.js';
 import { applyScenario } from './scenario.js';
+import { installCustomCards } from './custom/schema.js';
 import { hashSeed, randomInt, shuffle } from './rng.js';
 import type { CardData, GameEvent, GameState, MatchConfig, PlayerId, PlayerState, SectorPlacement } from './types.js';
 
@@ -133,9 +134,16 @@ export function createGame(config: MatchConfig): GameState {
   }
 
   s.schools = chooseSchools(s, config.schools);
+  const custom = config.customCards ? installCustomCards(config.customCards.pack.cards) : [];
+  if (config.customCards?.mode === 'replaceSchool') {
+    const r = config.customCards.replaces;
+    const last = s.schools[s.schools.length - 1];
+    const drop = r && r !== 'White Cantrip' && s.schools.includes(r) ? r : last !== 'White Cantrip' ? last : null;
+    s.schools = s.schools.filter((x) => x !== drop);
+  }
   const deck: string[] = [];
-  for (const def of ALL_CARDS) {
-    if (!s.schools.includes(def.school)) continue;
+  for (const def of [...ALL_CARDS, ...custom]) {
+    if (!def.custom && !s.schools.includes(def.school)) continue;
     for (let c = 0; c < def.copies; c++) {
       const id = newId(s, 'c');
       s.cards[id] = { id, defId: def.id };

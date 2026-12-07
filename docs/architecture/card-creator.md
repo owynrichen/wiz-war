@@ -2,8 +2,18 @@
 
 Last reviewed: 2026-12-07
 
-**Status: design only, nothing is built.** Spec and plan: [specs/012-card-creator/](../../specs/012-card-creator/spec.md)
-(bead `wiz-war-830.7.11`). This page will become the reference once phase 0 lands.
+**Status: phase 0 (foundations) is built; later phases are design.** Spec and plan:
+[specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
+
+## Built so far
+
+| Piece | Where |
+|---|---|
+| Schema `wizwar-card@1` / `wizwar-pack@1`, limits, `validateCustomCard`, `validatePack`, `cloneCard`, `installCustomCards` | `packages/engine/src/custom/schema.ts` |
+| Changeable numbers of sealed clones (`BUILTIN_PARAMS`) read by base code through `num()` | `packages/engine/src/custom/params.ts`, `cards/*.ts` |
+| Match config `customCards` (host's deck mode), deck building, id-keyed `implKey` | `state.ts`, `registry.ts`, `types.ts` |
+| Card faces of custom cards: author's text or generated text, "Custom" or violet "Variant" badge, per-content cache | `packages/client/src/cardRender.ts`, `i18n.ts` (`setCustomCardText`) |
+| Tests | `packages/engine/test/custom/schema.test.ts` |
 
 Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,
 and hosts use a pack in a match. Card behaviour is data (a target spec and steps from a closed set of building

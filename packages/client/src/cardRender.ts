@@ -3,7 +3,7 @@
 // in the printed card's units (670 x 1052) and scaled to the size asked for. Frame and icons are placeholders until
 // the painted frame layers (wiz-war-830.7.9) and illustrations (wiz-war-830.7.4) are approved.
 import { artFor, artUrl, CARD_DEFS, type CardData } from '@wizwar/engine';
-import { cardName, cardRulesText, label, locale, textParts, traitName, type TextPart } from './i18n';
+import { cardName, cardRulesText, label, locale, t, textParts, traitName, type TextPart } from './i18n';
 
 export const CARD_W = 670;
 export const CARD_H = 1052;
@@ -374,6 +374,28 @@ function rulesText(g: CanvasRenderingContext2D, def: CardData, measure: Measure,
 }
 
 /** Draw a card face at `scale` (1 = 670 x 1052). Returns whether its rules text fits. */
+const VARIANT = '#4a2f6e';
+
+/** A ribbon across the art window's top corner: "Variant" (a sealed clone) or "Custom" (a player-made card). */
+function customBadge(g: CanvasRenderingContext2D, text: string, variant: boolean) {
+  g.save();
+  g.translate(ART.x + ART.w - 70, ART.y + 46);
+  g.rotate(Math.PI / 4);
+  g.fillStyle = variant ? VARIANT : '#7a5a1e';
+  g.strokeStyle = '#f3e6c4';
+  g.lineWidth = 3;
+  g.fillRect(-130, -22, 260, 44);
+  g.strokeRect(-130, -22, 260, 44);
+  g.fillStyle = '#f8f0dc';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  let size = 26;
+  g.font = `bold ${size}px ${FONT}`;
+  while (size > 14 && g.measureText(text.toUpperCase()).width > 170) g.font = `bold ${(size -= 2)}px ${FONT}`;
+  g.fillText(text.toUpperCase(), 0, 1, 170);
+  g.restore();
+}
+
 export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: CanvasImageSource | null, icons?: Icons): Fitted | null {
   const def = CARD_DEFS[defId];
   if (!def) return null;
@@ -384,7 +406,8 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
   // body: dark rounded frame round parchment
   g.save();
   roundRect(g, 0, 0, CARD_W, CARD_H, 34);
-  g.fillStyle = '#26241e';
+  // a sealed clone's frame is violet so it is never mistaken for the card it varies (specs/012-card-creator)
+  g.fillStyle = def.variantOf ? VARIANT : '#26241e';
   g.fill();
   roundRect(g, 12, 12, CARD_W - 24, CARD_H - 24, 24);
   g.clip();
@@ -396,6 +419,10 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
     CARD_H,
     [...def.id].reduce((a, c) => a + c.charCodeAt(0), 0),
   );
+  if (def.variantOf) {
+    g.fillStyle = 'rgba(110, 70, 170, 0.12)';
+    g.fillRect(0, 0, CARD_W, CARD_H);
+  }
   // title bar
   g.fillStyle = 'rgba(80, 64, 36, 0.12)';
   g.fillRect(12, 40, CARD_W - 24, 104);
@@ -491,6 +518,7 @@ export function drawCard(g: CanvasRenderingContext2D, defId: string, art?: Canva
     g.fillText(String(def.energyValue), CARD_W / 2, 983);
   }
   if (def.duration) painted(g, icons, iconId.duration(def.duration), CARD_W - 90, 980, 34, () => durationIcon(g, def.duration!, CARD_W - 90, 980, 34));
+  if (def.custom) customBadge(g, t(def.variantOf ? 'card.badge.variant' : 'card.badge.custom'), !!def.variantOf);
   g.restore();
   return fitted;
 }
@@ -530,10 +558,27 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
 }
 
 const cache = new Map<string, Promise<string>>();
+const customFaces = new Map<string, string>();
+const hashText = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+};
 
 /** A card face as an image URL at `width` px (cached per card, language and size). */
 export function cardFaceUrl(defId: string, width = 335): Promise<string> {
-  const key = `${defId}|${locale().locale}|${width}`;
+  const def0 = CARD_DEFS[defId];
+  // player-made cards change while edited: their face is cached per content, and the last one per size is freed
+  const key = `${defId}|${locale().locale}|${width}${def0?.custom ? `|${hashText(JSON.stringify(def0) + cardRulesText(defId))}` : ''}`;
+  if (def0?.custom) {
+    const slot = `${defId}|${width}`;
+    const prev = customFaces.get(slot);
+    if (prev && prev !== key) {
+      void cache.get(prev)?.then((u) => u.startsWith('blob:') && URL.revokeObjectURL(u));
+      cache.delete(prev);
+    }
+    customFaces.set(slot, key);
+  }
   let p = cache.get(key);
   if (!p) {
     p = (async () => {

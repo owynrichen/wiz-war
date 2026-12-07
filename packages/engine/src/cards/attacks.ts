@@ -1,3 +1,4 @@
+import { num } from '../custom/params.js';
 import { DELTA, edgeSquares, manhattan, onBoard, posKey, samePos, step } from '../board.js';
 import { evades, hitWizard, resolvePunch, spellEnergy, takeTreasure } from '../engine.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
@@ -42,14 +43,14 @@ const prompt = (msg: Msg) => ({ prompt: both(msg).text, promptMsg: msg });
 register('fireball', {
   variants: (ctx) => owcTargets(ctx, 'los'),
   resolve: (s, f) => {
-    damageTarget(s, f, f.target, 5, { element: 'fire' });
+    damageTarget(s, f, f.target, num(f, 'damage', 5), { element: 'fire' });
   },
 });
 
 register('powerthrust', {
   variants: (ctx) => owcTargets(ctx, 'los'),
   resolve: (s, f) => {
-    damageTarget(s, f, f.target, f.energy + 2);
+    damageTarget(s, f, f.target, f.energy + num(f, 'bonus', 2));
   },
 });
 
@@ -88,11 +89,12 @@ register('zot', {
 register('ka-bong', {
   variants: (ctx) => owcTargets(ctx, 'adjacent'),
   resolve: (s, f) => {
-    const dealt = damageTarget(s, f, f.target, 4, { magical: false });
-    if (dealt > 0 && f.target.kind === 'wizard') {
+    const dealt = damageTarget(s, f, f.target, num(f, 'damage', 4), { magical: false });
+    const stun = num(f, 'stun', 1);
+    if (dealt > 0 && f.target.kind === 'wizard' && stun > 0) {
       const t = player(s, f.target.playerId);
       if (t.alive) {
-        t.stun += 1;
+        t.stun += stun;
         log(s, 'stun', m('attacks.stunned', { name: t.name }), t.id);
       }
     }
@@ -399,14 +401,15 @@ register('lightning-bolt', {
     const stunned = new Set<string>();
     for (const q of path) {
       for (const w of wizardsAt(s, q)) {
-        const dealt = hitWizard(s, f, w.id, 3, { element: 'lightning' });
+        const dealt = hitWizard(s, f, w.id, num(f, 'damage', 3), { element: 'lightning' });
         if (dealt > 0) stunned.add(w.id);
       }
     }
+    const stun = num(f, 'stun', 1);
     for (const id of stunned) {
       const w = player(s, id);
-      if (w.alive) {
-        w.stun += 1;
+      if (w.alive && stun > 0) {
+        w.stun += stun;
         log(s, 'stun', m('attacks.lightningStun', { name: w.name }), id);
       }
     }
@@ -446,7 +449,7 @@ register('mental-force', {
     for (const t of wizardTargets(ctx, 'anywhere', { attack: true })) {
       if (t.kind !== 'wizard') continue;
       const w = player(ctx.s, t.playerId);
-      for (const [k, path] of reachable(ctx.s, w, ctx.energy + 3)) {
+      for (const [k, path] of reachable(ctx.s, w, ctx.energy + (ctx.def?.params?.reach ?? 3))) {
         if (!path.length) continue;
         out.push(vm(ctx.s, t, m('attacks.push', { name: w.name, pos: k }), { path }));
       }

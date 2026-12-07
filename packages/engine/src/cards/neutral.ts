@@ -1,3 +1,4 @@
+import { num } from '../custom/params.js';
 import { DELTA, edgeKeyOf, isAdjacentSquare, manhattan, onBoard, posKey, samePos, sectorToBoard, SECTOR_SIZE, step } from '../board.js';
 import { adjustSpeed, drawCards, registerChoice, resolvePunch, takeTreasure, treasureGlued, objectGlued } from '../engine.js';
 import { implKey, register, type CastCtx, type Variant } from '../registry.js';
@@ -71,9 +72,11 @@ register('destroy-wall', {
     const key = f.target.key;
     const near = edgeAdjacentWizards(s, key);
     destroyEdge(s, key);
+    const splash = num(f, 'splash', 2);
     for (const w of near) {
+      if (splash <= 0) break;
       log(s, 'damage', m('neutral.rubble', { name: w.name }), w.id);
-      damageWizard(s, w.id, 2, { magical: false, sourceId: f.casterId, isAttack: false });
+      damageWizard(s, w.id, splash, { magical: false, sourceId: f.casterId, isAttack: false });
     }
   },
 });
@@ -636,7 +639,7 @@ register('meditate', {
   variants: selfOnly,
   resolve: (s, f) => {
     const me = player(s, f.casterId);
-    drawCards(s, me, 3);
+    drawCards(s, me, num(f, 'draw', 3));
     requireHandLimit(s, me);
   },
 });

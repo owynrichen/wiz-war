@@ -17,6 +17,27 @@ export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './
 export { IMPLS, implKey, slug } from './registry.js';
 export { hashSeed } from './rng.js';
 export { defaultChest, defaultLook, isValidLook, TREASURE_STYLES, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type LookSlot, type WizardLook } from './look.js';
+export {
+  BUILTIN_PARAMS,
+  CARD_SCHEMA,
+  CUSTOM_ID,
+  INTERPRETER,
+  LIMITS,
+  PACK_SCHEMA,
+  baseDefFor,
+  baseKey,
+  cloneCard,
+  installCustomCards,
+  newCustomId,
+  toCardData,
+  validateCustomCard,
+  validatePack,
+  type Behavior,
+  type CustomCard,
+  type CustomIssue,
+  type CustomPack,
+  type ParamSpec,
+} from './custom/schema.js';
 export { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS, validateCard } from './cardSchema.js';
 export { englishLocale, toLocaleText, type Locale } from './locale.js';
 export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';

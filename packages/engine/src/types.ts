@@ -70,6 +70,14 @@ export interface CardData {
   illustration: string;
   images: string[];
   notes?: string;
+  /** a player-made card (specs/012-card-creator) */
+  custom?: boolean;
+  /** behaviour key of a sealed clone (the base card's code it runs) */
+  implKey?: string;
+  /** base card a sealed clone varies (drawn with the variant tint and badge) */
+  variantOf?: string;
+  /** a sealed clone's changed numbers, read by the base code through num() */
+  params?: Record<string, number>;
 }
 
 export interface CardInstance {
@@ -264,6 +272,18 @@ export interface MatchConfig {
   options?: OptionalRules;
   /** fixed starting position (tutorials): board, hands, deck order and dice; see scenario.ts */
   scenario?: Scenario;
+  /** player-made cards in this match (specs/012-card-creator): the whole pack, so replays need nothing else */
+  customCards?: CustomCardsConfig;
+}
+
+export interface CustomCardsConfig {
+  pack: import('./custom/schema.js').CustomPack;
+  /** content hash of the pack (set by the server) */
+  hash?: string;
+  /** the host's choice: the pack replaces one of the schools, or is added to the deck */
+  mode: 'replaceSchool' | 'addToDeck';
+  /** school replaced (default: the last one chosen) */
+  replaces?: string;
 }
 
 /** A scripted starting position applied on top of a normal match setup (tutorials). Card ids are definition ids. */

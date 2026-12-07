@@ -68,6 +68,16 @@ share one implementation. An implementation provides:
 - Optional item hooks: `itemUses`, `itemCounterUses`, `resolveUse`,
   `onAcquire`, and `onLose`.
 
+### Player-made cards
+
+`MatchConfig.customCards = { pack, mode, replaces?, hash? }` carries a whole card pack
+(`wizwar-pack@1`, `packages/engine/src/custom/schema.ts`; design in `specs/012-card-creator/`). `createGame`
+validates and installs its cards into `CARD_DEFS` (ids `u-…`, never a base id), then either drops one school
+(`mode: 'replaceSchool'`, `replaces` or the last school chosen) or keeps all of them (`'addToDeck'`), and adds each
+custom card's copies to the deck. `implKey` keys custom cards by id; a sealed clone (`behavior.kind: 'builtin'`)
+runs its base card's code with its changed numbers (`BUILTIN_PARAMS`, read through `num(frame, key, default)`). Base
+cards have no `params`, so their behaviour is unchanged. Replays need nothing else: the pack is in the config.
+
 Passive items and forms (Speedstone, Golem Form, …) are handled by rule queries
 in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
 

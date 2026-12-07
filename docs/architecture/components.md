@@ -53,7 +53,9 @@ flowchart TB
   The client never computes legality itself; it picks from this list.
 - **Cards**: each card's behaviour is a `CardImpl` (`registry.ts`) registered by the `cards/*.ts` modules on
   import, keyed by the slug of the card name. Card text and stats come from `data/` and are checked by
-  `cardSchema.ts`.
+  `cardSchema.ts`. Player-made cards (`custom/schema.ts`, [card-creator.md](card-creator.md)) are installed into
+  `CARD_DEFS` by id from `MatchConfig.customCards` and keyed by id, never by name; sealed clones run their base card's
+  code, which reads its changeable numbers with `num()` (`custom/params.ts`).
 - **Line of sight and target validation (performance, wiz-war-x0f.5)**: `board.ts` keeps an occupancy grid and the
   square list per `squares` record (squares never change after `buildBoard`), interns edge keys, and tests a line's
   geometry before looking up the edge, without allocating. Edges do change, so nothing about them is cached. Applying a

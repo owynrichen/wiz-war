@@ -1,3 +1,4 @@
+import { num } from '../custom/params.js';
 import { edgeSquares, isAdjacentSquare, manhattan, onBoard, posKey } from '../board.js';
 import { drawCards } from '../engine.js';
 import { register } from '../registry.js';
@@ -28,7 +29,7 @@ register('large-rock', {
       const o = s.objects.find((x) => x.id === (f.target as any).objectId);
       if (o?.kind === 'stone-block') land = me.pos;
     }
-    damageTarget(s, f, f.target, 2, { magical: false });
+    damageTarget(s, f, f.target, num(f, 'damage', 2), { magical: false });
     const i = me.items.indexOf(f.cardId);
     if (i >= 0) {
       me.items.splice(i, 1);

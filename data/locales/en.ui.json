@@ -631,5 +631,7 @@
   "report.hang.noReply": "The server hasn't answered for a while.",
   "report.hang.frozen": "The game seems to have frozen for a moment.",
   "rules.link": "Rules",
-  "rules.opening": "Opening the rules…"
+  "rules.opening": "Opening the rules…",
+  "card.badge.custom": "Custom",
+  "card.badge.variant": "Variant"
 }

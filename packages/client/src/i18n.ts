@@ -167,11 +167,18 @@ export function keyProblems(messages: Messages): string[] {
 }
 
 export function cardName(defId: string): string {
-  return locale().cards[defId]?.name ?? ENGLISH.cards[defId]?.name ?? defId;
+  return locale().cards[defId]?.name ?? ENGLISH.cards[defId]?.name ?? CUSTOM_CARDS[defId]?.name ?? defId;
 }
 
 export function cardRulesText(defId: string): string {
-  return locale().cards[defId]?.text ?? ENGLISH.cards[defId]?.text ?? '';
+  return locale().cards[defId]?.text ?? ENGLISH.cards[defId]?.text ?? CUSTOM_CARDS[defId]?.text() ?? '';
+}
+
+/** Player-made cards (specs/012-card-creator): the author's name and text, shown as written in every language, or
+ * text generated in the reader's language when the author left it to the game. */
+const CUSTOM_CARDS: Record<string, { name: string; text: () => string }> = {};
+export function setCustomCardText(defId: string, name: string, text: () => string): void {
+  CUSTOM_CARDS[defId] = { name, text };
 }
 
 export function traitName(trait: string): string {

@@ -9,12 +9,12 @@ Dependencies: 0 → 1 → 2 → 3; phase 4 needs 2; phase 5 needs 3.
 
 ## Phase 0: Foundations — beads: `wiz-war-830.7.11.1`
 
-- [ ] T001 [P] Tests: schema validate/migrate, limits, id format, `script` rejected in packages/engine/test/custom/schema.test.ts
-- [ ] T002 `packages/engine/src/custom/{schema,validate,limits,migrate}.ts`, exported from `index.ts`
-- [ ] T003 Per-match definition resolver in `state.ts` (`cardDef` checks `s.config.customCards`), `MatchConfig.customCards` in `types.ts`, deck building in `setup.ts` (replace school / add to deck); perf check on the AI benchmark
-- [ ] T004 `implFor`/`keyOfCard` key `u-` ids by id (`registry.ts`, `rules.ts`); generic cue fallback in `cues.ts`
-- [ ] T005 `renderCard(def)` in `packages/client/src/cardRender.ts` and `CardFace` accepting a def; custom seal on the frame; variant tint and badge for sealed clones
-- [ ] T006 Docs: engine.md (custom cards), components.md, card-creator.md
+- [x] T001 [P] Tests: schema validate/migrate, limits, id format, `script` rejected in packages/engine/test/custom/schema.test.ts
+- [x] T002 `packages/engine/src/custom/{schema,validate,limits,migrate}.ts`, exported from `index.ts`
+- [x] T003 Per-match definition resolver in `state.ts` (`cardDef` checks `s.config.customCards`), `MatchConfig.customCards` in `types.ts`, deck building in `setup.ts` (replace school / add to deck); perf check on the AI benchmark
+- [x] T004 `implFor`/`keyOfCard` key `u-` ids by id (`registry.ts`, `rules.ts`); generic cue fallback in `cues.ts`
+- [x] T005 `renderCard(def)` in `packages/client/src/cardRender.ts` and `CardFace` accepting a def; custom seal on the frame; variant tint and badge for sealed clones
+- [x] T006 Docs: engine.md (custom cards), components.md, card-creator.md
 
 ## Phase 1: MVP clone, tweak, preview, sandbox (US1, US3) 🎯 — beads: `wiz-war-830.7.11.2`
 
