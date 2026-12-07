@@ -2,7 +2,7 @@
 // Usage: BASE=http://localhost:3000 node e2e/play.mjs
 // TURNS=n stops after n of your own turns instead of finishing the game (CI's 3D run: finishing a game and
 // the replay are covered by the 2D run, and rendering a whole game in software WebGL is slow).
-import { chromium } from 'playwright';
+import { CHROMIUM_GL, contextOptions, launch } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
@@ -12,14 +12,14 @@ const maxTurns = Number(process.env.TURNS ?? 0);
 // wiz-war-5d9 hang hunt: GPU=1 runs headed on the real GPU, PLAYERS=n (default 3), LONG=file.json records every
 // long-animation-frame and longtask over 100 ms (LONG_MS=n for another threshold; with scripts and the game phase), TRACE=file.json a Chrome trace
 const GPU = !!process.env.GPU;
-const browser = await chromium.launch(
+const browser = await launch(
   GPU
     ? { headless: false, args: ['--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] }
-    : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] },
+    : { args: CHROMIUM_GL },
 );
 // VIEWPORT=WxH: CI's 3D run uses a smaller window, since software WebGL cost grows with pixel count
 const [vw, vh] = (process.env.VIEWPORT ?? '1440x900').split('x').map(Number);
-const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+const page = await browser.newPage(contextOptions({ viewport: { width: vw, height: vh } }));
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

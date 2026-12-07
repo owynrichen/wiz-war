@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-/** Each shard runs its tools/e2e-all.mjs suites one after another on its own runner. */
+/** Each shard runs its tools/e2e-all.mjs suites one after another on its own runner, in `browser` (default chromium). */
 export const SHARDS = {
   // the fast lane: every pull request
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'look', 'settings'] },
@@ -15,6 +15,15 @@ export const SHARDS = {
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
   visual: { lane: 'pr', suites: ['visual'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp'] },
+  // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md), in
+  // two shards of about 10 minutes each
+  'webkit-phone': {
+    lane: 'pr',
+    browser: 'webkit',
+    env: { E2E_PHONE: '440x796', TOUCH: '1' },
+    suites: ['tutorialPhone', 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'],
+  },
+  'webkit-phone-ui': { lane: 'pr', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['menuTourPhone', 'dialogs', 'layout'] },
   // the main lane: every push to main
   '3d-camera-follow': { lane: 'main', suites: ['cameraFollow'] },
   '3d-camera-framing': { lane: 'main', suites: ['cameraFraming'] },
@@ -44,7 +53,7 @@ export function plan({ event, labels = [], files = null }) {
   // unknown changes (a new branch, a force push) count as code
   const code = !(files && docsOnly(files)) || lanes.has('slow');
   const shards = code ? Object.entries(SHARDS).filter(([, s]) => lanes.has(s.lane)) : [];
-  return { code, k8s: k8sChanged(files), lanes: [...lanes], e2e: shards.map(([name, s]) => ({ name, suites: s.suites.join(' ') })) };
+  return { code, k8s: k8sChanged(files), lanes: [...lanes], e2e: shards.map(([name, s]) => ({ name, suites: s.suites.join(' '), browser: s.browser ?? 'chromium', env: s.env ?? {} })) };
 }
 
 function changedFiles(base, head) {

@@ -13,8 +13,12 @@ const INPUT_MS = 2500;
 /** How long a game update keeps it there (moves, effects and projectiles play out from the update). */
 export const UPDATE_MS = 4000;
 
-/** Shared pacing state: `idle` is true while the board draws at IDLE_FPS (FrameStats skips those frames). */
-export const pace = { busyUntil: 0, idle: false, why: '' };
+/**
+ * Shared pacing state: `idle` is true while the board draws at IDLE_FPS (FrameStats skips those frames). `scene` is
+ * the scene clock in seconds (carried on across restarts), `sceneAt` when it was read (performance.now()):
+ * e2e/frame-timing.mjs checks the clock keeps wall time at any display rate.
+ */
+export const pace = { busyUntil: 0, idle: false, why: '', scene: 0, sceneAt: 0 };
 
 /** Keep the board at the full frame rate for `ms` from now. */
 export function wake(ms = INPUT_MS, why = 'wake') {
@@ -70,10 +74,19 @@ export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boole
     (window as { __wizwarPace?: typeof pace }).__wizwarPace = pace;
     let raf = 0;
     const seen = new THREE.Matrix4();
+    let offset = pace.scene;
+    let at = 0;
     const pacer = makeTicker(
       fps,
       clock,
-      () => advance(undefined as unknown as number),
+      () => {
+        advance(undefined as unknown as number);
+        // the clock is zeroed when restarted: pace.scene carries on from where it was
+        if (clock.elapsedTime < at) offset += at;
+        at = clock.elapsedTime;
+        pace.scene = offset + at;
+        pace.sceneAt = performance.now();
+      },
       (idle) => onIdle?.(idle),
     );
     const tick = (now: number) => {

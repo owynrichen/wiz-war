@@ -8,11 +8,10 @@
 //   by Tab, and the menu tour's data-tour names are all present.
 // Usage: BASE=http://localhost:3000 [BROWSER=webkit] [OUT=dir] [SIZES=440x796,...] node e2e/layout.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium, webkit } from 'playwright';
+import { WEBKIT, contextOptions, engine } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const out = process.env.OUT;
-const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 const SIZES = (process.env.SIZES ?? '440x796,390x844,360x640,844x390,820x1180,1024x768,1440x900').split(',').map((s) => {
   const [w, h] = s.split('x').map(Number);
   return { name: s, w, h, touch: w < 1100 && (w < 900 || h > w), phone: Math.min(w, h) < 500 };
@@ -64,7 +63,7 @@ async function passPrompts(page) {
 }
 
 for (const s of SIZES) {
-  const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, hasTouch: s.touch, isMobile: s.touch && s.w < 900 && engine === chromium });
+  const ctx = await browser.newContext(contextOptions({ viewport: { width: s.w, height: s.h }, hasTouch: s.touch, isMobile: s.touch && s.w < 900 }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${s.name}: ${e.message}`));
   page.on('dialog', (d) => d.accept());
@@ -88,7 +87,7 @@ for (const s of SIZES) {
   await gems.first().focus();
   for (let i = 1; i < n; i++) {
     // WebKit on macOS moves focus to buttons with Option-Tab
-    await page.keyboard.press(engine === webkit ? 'Alt+Tab' : 'Tab');
+    await page.keyboard.press(WEBKIT ? 'Alt+Tab' : 'Tab');
     await page.waitForTimeout(600);
     const ok = await page.evaluate(() => !!document.activeElement?.closest('.menu-buttons'));
     if (!ok) {

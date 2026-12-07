@@ -66,6 +66,7 @@ for (let i = 0; i < 60; i++) {
 }
 
 try {
+  // the filing flow in Chromium: WebKit's page capture times out headless (wiz-war-05j); WebKit's part is below
   browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
@@ -255,7 +256,8 @@ try {
 
   // wiz-war-f7v: on an iPhone the last words can sit in an uncommitted composition (predictive text) that no input
   // event has reported when Send is pressed; the whole text is still sent
-  // WebKit where it is installed (locally); CI installs only Chromium's shell, where the same simulated composition runs
+  // WebKit where it is installed (locally, CI's webkit-phone shard); the Chromium shards' runners have only Chromium's
+  // shell, where the same simulated composition runs
   const wk = await webkit.launch().catch(() => chromium.launch());
   console.log(`composition check in ${wk.browserType().name()}`);
   try {
