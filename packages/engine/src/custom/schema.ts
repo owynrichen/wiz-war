@@ -2,7 +2,8 @@
 // installing a pack's cards so the engine (and the client's card renderer) can look them up by id.
 import { CARD_DEFS } from '../data.js';
 import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
-import { slug } from '../registry.js';
+import { customImpl, IMPLS, slug } from '../registry.js';
+import { rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
 import type { CardData, CardType, Duration, Range } from '../types.js';
 
 export const CARD_SCHEMA = 'wizwar-card@1';
@@ -60,8 +61,8 @@ export type Behavior =
   | { kind: 'none' }
   /** a sealed clone: the base card's code, with only its exposed numbers changed */
   | { kind: 'builtin'; of: string; params: Record<string, number> }
-  /** building blocks (phase 2) */
-  | { kind: 'blocks'; [k: string]: unknown }
+  /** building blocks (custom/blocks.ts) */
+  | BlocksBehavior
   /** reserved for a later sandboxed scripting language */
   | { kind: 'script'; lang: string; src: string };
 
@@ -208,8 +209,11 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
         need(v === undefined || (isInt(v) && v >= p.min && v <= p.max), `params.${p.key}`, 'between', { min: p.min, max: p.max });
       }
     }
-  } else if (b.kind === 'blocks') need(false, 'behavior', 'blocksLater');
-  else if (b.kind === 'script') need(false, 'behavior', 'scriptLater');
+  } else if (b.kind === 'blocks') {
+    out.push(...validateBlocks(b, c.type));
+    const a = b.cast ?? b.counter;
+    if (a?.target && out.every((i) => !i.field.endsWith('.target'))) need(Array.isArray(c.ranges) && c.ranges.includes(rangeOf(a.target)), 'range', 'rangeMatchesTarget');
+  } else if (b.kind === 'script') need(false, 'behavior', 'scriptLater');
   else need(false, 'behavior', 'behavior');
   need(new TextEncoder().encode(JSON.stringify(c)).length <= LIMITS.cardBytes, 'card', 'tooBig');
   return out;
@@ -270,6 +274,7 @@ export function installCustomCards(cards: CustomCard[]): CardData[] {
     if (issues.length) throw new Error(`Invalid custom card ${String(c?.id)}: ${issues.map((i) => `${i.field} ${i.key}`).join(', ')}`);
     const def = toCardData(c);
     CARD_DEFS[def.id] = def;
+    if (c.behavior.kind === 'blocks') IMPLS[def.id] = customImpl(c.behavior);
     return def;
   });
 }

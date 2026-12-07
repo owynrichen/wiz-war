@@ -34,7 +34,7 @@ const backFromSandbox = async () => {
 const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
 const axe = async () => {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target}`).join(', '));
+  if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target} ${v.nodes[0]?.failureSummary?.split('\n')[1] ?? ''}`).join(', '));
 };
 
 await page.goto(`${base}/?view=2d`);
@@ -95,6 +95,43 @@ await check('sandbox: the card in hand', async () => {
   await page.locator('img[alt="Firebolt"]').first().waitFor({ state: 'attached', timeout: 30000 });
   await page.waitForTimeout(500);
   await shot('sandbox');
+  await backFromSandbox();
+});
+await check('blocks: a new card from blank', async () => {
+  await tab('Cards');
+  await page.getByRole('button', { name: 'New card' }).click();
+  // the new card's editor (not the one open before it)
+  await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
+  await page.getByLabel('Name', { exact: true }).fill('Thunderclap');
+  await page.getByLabel('Number', { exact: true }).first().fill('4');
+  await page.getByRole('button', { name: 'Add a step' }).click();
+  await page.getByLabel('Step 2', { exact: true }).selectOption({ label: 'Stun' });
+  const text = await page.getByLabel('Rules text').getAttribute('placeholder');
+  if (!/Deal 4 magical damage/.test(text ?? '') || !/stunned/.test(text ?? '')) throw new Error(`generated text ${text}`);
+  await page.getByRole('button', { name: 'Move step 2 up' }).click();
+  if ((await page.getByLabel('Step 1', { exact: true }).inputValue()) !== 'stun') throw new Error('step not moved');
+  await shot('blocks');
+  await tab('Preview');
+  await page.locator('.workshop-preview img[alt="Thunderclap"]').waitFor({ timeout: 10000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await tab('Edit');
+  await page.getByLabel('Number', { exact: true }).first().fill('6');
+  await page.getByLabel('Number', { exact: true }).nth(1).fill('12');
+  await tab('Preview');
+  await page.getByText(/Stronger than any card in the game/).waitFor({ timeout: 5000 });
+  await shot('blocks-preview');
+  await tab('Edit');
+});
+await check('blocks: accessible', axe);
+await check('blocks: try it', async () => {
+  await page
+    .getByRole('button', { name: 'Try it' })
+    .click({ timeout: 10000 })
+    .catch(async (e) => {
+      await page.screenshot({ path: '/private/var/folders/sm/6395bsm1247byfyxkc2lpwn80000gn/T/opencode/cc/tryit.png' });
+      throw e;
+    });
+  await page.locator('img[alt="Thunderclap"]').first().waitFor({ state: 'attached', timeout: 30000 });
   await backFromSandbox();
 });
 await check('right to left', async () => {

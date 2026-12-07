@@ -62,6 +62,16 @@ export interface CardImpl {
 
 export const IMPLS: Record<string, CardImpl> = {};
 
+/** Builds the behaviour of a building-block card (custom/interpret.ts sets it when the engine loads). */
+let blockImpl: ((b: import('./custom/blocks.js').BlocksBehavior) => CardImpl) | null = null;
+export function setBlockImpl(f: typeof blockImpl) {
+  blockImpl = f;
+}
+export function customImpl(b: import('./custom/blocks.js').BlocksBehavior): CardImpl {
+  if (!blockImpl) throw new Error('building blocks are not loaded');
+  return blockImpl(b);
+}
+
 export function slug(name: string): string {
   return name
     .toLowerCase()
