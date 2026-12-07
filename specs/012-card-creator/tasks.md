@@ -50,17 +50,26 @@ Dependencies: 0 → 1 → 2 → 3; phase 4 needs 2; phase 5 needs 3.
 - [x] T030 Replays and stored-match restore with packs; analytics tags custom matches (`customCards`, pack hash)
 - [x] T031 E2E: publish, import by link, host, join with preview, report (`e2e/packs.mjs`); stored-match restore fixture with a pack (`match-custom.json`); docs (auth.md limits, replay-persistence.md, engine.md protocol, threat-model.md)
 
-## Phase 4: Composable refactors — beads: `wiz-war-830.7.11.5`
+## Phase 4: Composable refactors — beads: `wiz-war-830.7.11.5` (children .1 to .11)
 
-- [ ] T032 Modifier/status table consulted by `rules.ts` queries; port speedstone, brainstone, bloodshard, fire-cloak, strength, shatter, invisible, featherweight as data; all scenarios unchanged
-- [ ] T033 Item behaviours (uses, modifiers), temporary statuses with tokens and per-turn triggers
-- [ ] T034 Area targets, push/pull, edge overlays (fire)
-- [ ] T035 Parity for the newly mappable cards; interpreter version bump rules documented
-- [ ] T036 Editor UI for items and statuses
+Detailed plan and inventory: [phase-4-plan.md](phase-4-plan.md). Each task is one PR; every PR runs the gates there
+(golden AI equality, parity, `test:ai-slow`, restore fixtures, LOS equivalence, perf ≤ 3 %).
+
+- [ ] T032 4.1 Golden harness (seeded AI state hashes in the repo) and `tools/engine-bench.mjs` perf baseline
+- [ ] T033 4.2 Modifier table `statOf` + `ITEM_MODS` (speedstone, brainstone, bloodshard, powerstone, spellstone, mightstone)
+- [ ] T034 4.3 `FORM_MODS` (form speed, punch damage, damage reduction)
+- [ ] T035 4.4 Status table `hasStatus` + `EFFECT_STATUS` (adrenaline, featherweight, homunculus, pain-link, strength, shatter, invisible)
+- [ ] T036 4.5 Visionstone → `seeThroughWalls` on the LOS path
+- [ ] T037 4.6 Block schema v2 (`INTERPRETER` 2): item modifiers and uses, area targets, wider statuses, `dot`
+- [ ] T038 4.7 Interpreter: items, area loop, statuses
+- [ ] T039 4.8 Parity for the newly re-expressed base cards
+- [ ] T040 4.9 Editor UI: items, area, statuses
+- [ ] T041 4.10 Docs, property tests (with czh.19), perf report
+- [ ] T042 Owyn answers the phase 4 open questions (phase-4-plan.md; bead `wiz-war-830.7.11.5.11`, blocks 4.1)
 
 ## Phase 5: Reporting and moderation (US8) — beads: `wiz-war-830.7.11.6`
 
-- [ ] T037 Report endpoint into the report store (category `pack`), UI from import, lobby preview and card inspect
-- [ ] T038 Moderator hide/restore/promote (viewer listing), author soft delete and restore with a log
-- [ ] T039 Retention job (180 days, replay references, promoted kept) and store caps; security events for publish/hide/report rejections
-- [ ] T040 Docs: problem-reports.md, observability.md, card-creator.md final
+- [ ] T043 Report endpoint into the report store (category `pack`), UI from import, lobby preview and card inspect
+- [ ] T044 Moderator hide/restore/promote (viewer listing), author soft delete and restore with a log
+- [ ] T045 Retention job (180 days, replay references, promoted kept) and store caps; security events for publish/hide/report rejections
+- [ ] T046 Docs: problem-reports.md, observability.md, card-creator.md final
