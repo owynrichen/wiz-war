@@ -25,7 +25,7 @@ const { sha } = await gh(`/commits/${short}`);
 console.log(`staging gate: ${version} (${sha})`);
 
 let ok = false;
-let summary = '';
+let summary;
 try {
   const play = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/packages/client/e2e/play.mjs`);
   if (!play.ok) throw new Error(`play.mjs: HTTP ${play.status}`);
