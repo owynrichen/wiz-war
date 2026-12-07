@@ -2,26 +2,8 @@
  "_doc": "Voice lines generated and waiting for approval (tools/voice-gen.mjs stage): the art manifest lists them in review; the game shows their captions only until `voice-gen import` moves them into voice-lines.json.",
  "lines": {
   "en": {
-   "guide": {
-    "tutorial.basic.endTurn.say": {
-     "hash": "f4420a62ae",
-     "captionHash": "72f3d19f",
-     "duration": 7.02,
-     "audio": "assets/audio/voice/en/guide/tutorial.basic.endTurn.say-f4420a62ae.webm",
-     "review": "review/audio/tutorial-fix/guide/tutorial.basic.endTurn.say-f4420a62ae.webm",
-     "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)"
-    }
-   },
-   "guide-moon": {
-    "tutorial.basic.endTurn.say": {
-     "hash": "f4420a62ae",
-     "captionHash": "72f3d19f",
-     "duration": 6.72,
-     "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.endTurn.say-f4420a62ae.webm",
-     "review": "review/audio/tutorial-fix/guide-moon/tutorial.basic.endTurn.say-f4420a62ae.webm",
-     "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)"
-    }
-   }
+   "guide": {},
+   "guide-moon": {}
   }
  }
 }

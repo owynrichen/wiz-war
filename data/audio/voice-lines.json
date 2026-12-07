@@ -496,6 +496,16 @@
       "m4a": "assets/audio/voice/en/guide/tutorial.menuTour.end.say-c817f3a0b7.m4a"
      },
      "lipsync": "assets/audio/voice/en/guide/tutorial.menuTour.end.say-c817f3a0b7.lipsync.json"
+    },
+    "tutorial.basic.endTurn.say": {
+     "hash": "f4420a62ae",
+     "captionHash": "72f3d19f",
+     "duration": 7.02,
+     "files": {
+      "webm": "assets/audio/voice/en/guide/tutorial.basic.endTurn.say-f4420a62ae.webm",
+      "m4a": "assets/audio/voice/en/guide/tutorial.basic.endTurn.say-f4420a62ae.m4a"
+     },
+     "lipsync": "assets/audio/voice/en/guide/tutorial.basic.endTurn.say-f4420a62ae.lipsync.json"
     }
    },
    "guide-moon": {
@@ -948,6 +958,16 @@
       "m4a": "assets/audio/voice/en/guide-moon/tutorial.menuTour.end.say-c817f3a0b7.m4a"
      },
      "lipsync": "assets/audio/voice/en/guide-moon/tutorial.menuTour.end.say-c817f3a0b7.lipsync.json"
+    },
+    "tutorial.basic.endTurn.say": {
+     "hash": "f4420a62ae",
+     "captionHash": "72f3d19f",
+     "duration": 6.72,
+     "files": {
+      "webm": "assets/audio/voice/en/guide-moon/tutorial.basic.endTurn.say-f4420a62ae.webm",
+      "m4a": "assets/audio/voice/en/guide-moon/tutorial.basic.endTurn.say-f4420a62ae.m4a"
+     },
+     "lipsync": "assets/audio/voice/en/guide-moon/tutorial.basic.endTurn.say-f4420a62ae.lipsync.json"
     }
    }
   }

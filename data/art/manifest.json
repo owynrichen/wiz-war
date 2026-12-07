@@ -5764,6 +5764,22 @@
       "rev": "73f70ae0b4"
     },
     {
+      "id": "voice-en-guide-tutorial.basic.endTurn.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.basic.endTurn.say-f4420a62ae.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-07",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Tutorial end-turn voice line for both tutors (Star sage and Moon aunt), imported with voice-gen import --set tutorial-fix; wiz-war-n8h."
+      },
+      "rev": "7561ff9039"
+    },
+    {
       "id": "voice-en-guide-moon-tutorial.basic.welcome.say",
       "kind": "audio",
       "image": null,
@@ -6306,24 +6322,20 @@
       "rev": "67490a20bc"
     },
     {
-      "id": "voice-en-guide-tutorial.basic.endTurn.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.basic.endTurn.say-f4420a62ae.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
       "id": "voice-en-guide-moon-tutorial.basic.endTurn.say",
       "kind": "audio",
       "image": null,
       "audio": "assets/audio/voice/en/guide-moon/tutorial.basic.endTurn.say-f4420a62ae.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-07",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Tutorial end-turn voice line for both tutors (Star sage and Moon aunt), imported with voice-gen import --set tutorial-fix; wiz-war-n8h."
+      },
+      "rev": "06a4854fd7"
     }
   ]
 }
