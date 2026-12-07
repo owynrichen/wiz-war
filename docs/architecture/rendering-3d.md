@@ -211,7 +211,11 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   update (`view.seq`, a sector turn, cues, legal squares, highlights) for 4 s and a moving camera for 0.5 s; anything
   else can call `wake(ms)`. A quiet board keeps its ambient motion going at `IDLE_FPS` (30). Idle frames are left out
   of the frame-time telemetry (`FrameStats`) and the frame-rate watch is unmounted while idle, since both would read
-  the idle rate as a sag. `window.__wizwarPace` shows the state.
+  the idle rate as a sag. `window.__wizwarPace` shows the state. `makeTicker` calls `advance()` with no timestamp, so
+  r3f steps the scene by its own clock in seconds (with the animation speed and slow motion from `Camera3D`): every
+  clip and effect takes the same wall time at 30, 60 or 120 Hz and across skipped idle frames. Passing rAF's
+  millisecond time had set the clock in milliseconds, so animations ran far too fast (`wiz-war-klv`,
+  `test/framePacing.test.ts`).
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Every 45 ms (not every frame: the walk itself cost main-thread time
   on each high-tier frame) it hashes the world matrices of the visible shadow casters at two precisions, and the
   shadow map is redrawn only when they change (coarse after 3 frames and 45 ms, fine after 6 frames and 95 ms: time

@@ -33,6 +33,31 @@ function moved(a: THREE.Matrix4, b: THREE.Matrix4) {
   return false;
 }
 
+/**
+ * One display frame of pacing: draws (and returns true) when the frame is due. The scene is advanced with no
+ * timestamp, so r3f takes the step from its own clock in seconds (scaled by the animation speed and slow motion in
+ * Camera3D) - passing rAF's millisecond time made every clip and effect run a thousand times too fast between
+ * skipped frames and ignored the speed setting (wiz-war-klv). Animations therefore take the same wall time at any
+ * display rate.
+ */
+export function makeTicker(fps: number, advance: () => void, onIdle?: (idle: boolean) => void) {
+  let last = 0;
+  const step = fps > 0 ? 1000 / fps : 0;
+  const idleStep = 1000 / IDLE_FPS;
+  return (now: number) => {
+    const idle = now > pace.busyUntil;
+    if (idle !== pace.idle) {
+      pace.idle = idle;
+      onIdle?.(idle);
+    }
+    // a little slack, so a 60 Hz display capped at 60 doesn't skip every other frame
+    if (now - last < Math.max(step, idle ? idleStep : 0) - 2) return false;
+    last = now;
+    advance();
+    return true;
+  };
+}
+
 export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boolean) => void }) {
   const advance = useThree((s) => s.advance);
   const camera = useThree((s) => s.camera);
@@ -42,21 +67,15 @@ export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boole
     wake(UPDATE_MS, 'mount');
     (window as { __wizwarPace?: typeof pace }).__wizwarPace = pace;
     let raf = 0;
-    let last = 0;
-    const step = fps > 0 ? 1000 / fps : 0;
-    const idleStep = 1000 / IDLE_FPS;
     const seen = new THREE.Matrix4();
+    const pacer = makeTicker(
+      fps,
+      () => advance(undefined as unknown as number),
+      (idle) => onIdle?.(idle),
+    );
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const idle = now > pace.busyUntil;
-      if (idle !== pace.idle) {
-        pace.idle = idle;
-        onIdle?.(idle);
-      }
-      // a little slack, so a 60 Hz display capped at 60 doesn't skip every other frame
-      if (now - last < Math.max(step, idle ? idleStep : 0) - 2) return;
-      last = now;
-      advance(now);
+      if (!pacer(now)) return;
       // a camera still easing (after a drag, a follow, a framing move) counts as busy
       if (moved(camera.matrixWorld, seen)) {
         seen.copy(camera.matrixWorld);
