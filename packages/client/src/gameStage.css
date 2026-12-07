@@ -28,6 +28,8 @@
   display: block;
   padding: 0;
   overflow: hidden;
+  /* clip, not hidden: the hand peeks past the bottom edge, and focus must never scroll the stage to it */
+  overflow: clip;
   background: var(--ui-img-bg-game) center / cover;
   color: var(--ui-ink);
   /* light form controls on parchment */
