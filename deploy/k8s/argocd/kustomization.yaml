@@ -5,4 +5,5 @@ namespace: argocd
 resources:
   - project.yaml
   - wizwar-prod.yaml
+  - wizwar-staging.yaml
   - wizwar-observability.yaml

@@ -70,17 +70,19 @@ const RESOURCE_KEY: Record<Signal, string> = { traces: 'resourceSpans', metrics:
 
 /**
  * A scrubbed copy of an OTLP/JSON export request for `signal`, or null when it isn't one. The resource always says
- * `service.name: wizwar-client` so browser data can't pose as the server.
+ * `service.name: wizwar-client` so browser data can't pose as the server; `extra` resource attributes (the server's
+ * `deployment.environment`) replace any the browser sent.
  */
-export function sanitizeOtlp(signal: Signal, body: unknown): Record<string, unknown> | null {
+export function sanitizeOtlp(signal: Signal, body: unknown, extra: Record<string, string> = {}): Record<string, unknown> | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const list = (body as Record<string, unknown>)[RESOURCE_KEY[signal]];
   if (!Array.isArray(list) || list.length > 16) return null;
   const cleaned = (walk(list, 0) as Record<string, unknown>[]).filter((r) => r && typeof r === 'object');
   for (const r of cleaned) {
     const res = (r.resource && typeof r.resource === 'object' ? r.resource : {}) as { attributes?: KeyValue[] };
-    const attrs = (res.attributes ?? []).filter((a) => a.key !== 'service.name');
-    r.resource = { ...res, attributes: [{ key: 'service.name', value: { stringValue: CLIENT_SERVICE_NAME } }, ...attrs] };
+    const forced = [['service.name', CLIENT_SERVICE_NAME], ...Object.entries(extra)].map(([key, v]) => ({ key, value: { stringValue: v } }));
+    const attrs = (res.attributes ?? []).filter((a) => !forced.some((f) => f.key === a.key));
+    r.resource = { ...res, attributes: [...forced, ...attrs] };
   }
   return { [RESOURCE_KEY[signal]]: cleaned };
 }

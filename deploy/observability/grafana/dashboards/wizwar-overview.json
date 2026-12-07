@@ -34,7 +34,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(wizwar_websocket_open)",
+          "expr": "sum(wizwar_websocket_open{deployment_environment=~\"$environment\"})",
           "legendFormat": "sockets"
         }
       ]
@@ -62,7 +62,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(wizwar_guests_online)",
+          "expr": "sum(wizwar_guests_online{deployment_environment=~\"$environment\"})",
           "legendFormat": "guests"
         }
       ]
@@ -90,7 +90,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(wizwar_matches{wizwar_match_status=\"playing\"})",
+          "expr": "sum(wizwar_matches{wizwar_match_status=\"playing\", deployment_environment=~\"$environment\"})",
           "legendFormat": "playing"
         }
       ]
@@ -118,7 +118,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(wizwar_errors_total[5m]))",
+          "expr": "sum(rate(wizwar_errors_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "errors/s"
         }
       ]
@@ -146,7 +146,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_match_status) (wizwar_matches)",
+          "expr": "sum by (wizwar_match_status) (wizwar_matches{deployment_environment=~\"$environment\"})",
           "legendFormat": "{{wizwar_match_status}}"
         }
       ]
@@ -174,7 +174,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_action_source) (rate(wizwar_actions_total[5m]))",
+          "expr": "sum by (wizwar_action_source) (rate(wizwar_actions_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "{{wizwar_action_source}}"
         }
       ]
@@ -202,12 +202,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(wizwar_action_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(wizwar_action_duration_seconds_bucket{deployment_environment=~\"$environment\"}[5m])))",
           "legendFormat": "p50"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_action_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_action_duration_seconds_bucket{deployment_environment=~\"$environment\"}[5m])))",
           "legendFormat": "p95"
         }
       ]
@@ -235,7 +235,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, wizwar_ai_style) (rate(wizwar_ai_decision_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, wizwar_ai_style) (rate(wizwar_ai_decision_duration_seconds_bucket{deployment_environment=~\"$environment\"}[5m])))",
           "legendFormat": "{{wizwar_ai_style}}"
         }
       ]
@@ -263,7 +263,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, wizwar_message_type) (rate(wizwar_message_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, wizwar_message_type) (rate(wizwar_message_duration_seconds_bucket{deployment_environment=~\"$environment\"}[5m])))",
           "legendFormat": "{{wizwar_message_type}}"
         }
       ]
@@ -291,7 +291,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{deployment_environment=~\"$environment\"}[5m])))",
           "legendFormat": "{{http_route}}"
         }
       ]
@@ -319,12 +319,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (error_type) (rate(wizwar_errors_total[5m]))",
+          "expr": "sum by (error_type) (rate(wizwar_errors_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "server {{error_type}}"
         },
         {
           "refId": "B",
-          "expr": "sum(rate(wizwar_client_errors_total[5m]))",
+          "expr": "sum(rate(wizwar_client_errors_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "client reports"
         }
       ]
@@ -352,7 +352,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_limit) (rate(wizwar_rate_limit_hits_total[5m]))",
+          "expr": "sum by (wizwar_limit) (rate(wizwar_rate_limit_hits_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "{{wizwar_limit}}"
         }
       ]
@@ -380,7 +380,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(wizwar_reconnects_total[5m]))",
+          "expr": "sum(rate(wizwar_reconnects_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "reconnects"
         }
       ]
@@ -408,12 +408,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(nodejs_eventloop_delay_p99_seconds)",
+          "expr": "max(nodejs_eventloop_delay_p99_seconds{deployment_environment=~\"$environment\"})",
           "legendFormat": "p99"
         },
         {
           "refId": "B",
-          "expr": "max(nodejs_eventloop_delay_max_seconds)",
+          "expr": "max(nodejs_eventloop_delay_max_seconds{deployment_environment=~\"$environment\"})",
           "legendFormat": "max"
         }
       ]
@@ -441,12 +441,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(process_memory_usage_bytes)",
+          "expr": "max(process_memory_usage_bytes{deployment_environment=~\"$environment\"})",
           "legendFormat": "rss"
         },
         {
           "refId": "B",
-          "expr": "max(v8js_memory_heap_used_bytes)",
+          "expr": "max(v8js_memory_heap_used_bytes{deployment_environment=~\"$environment\"})",
           "legendFormat": "heap"
         }
       ]
@@ -474,7 +474,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_telemetry_signal, wizwar_telemetry_outcome) (rate(wizwar_client_telemetry_total[5m]))",
+          "expr": "sum by (wizwar_telemetry_signal, wizwar_telemetry_outcome) (rate(wizwar_client_telemetry_total{deployment_environment=~\"$environment\"}[5m]))",
           "legendFormat": "{{wizwar_telemetry_signal}} {{wizwar_telemetry_outcome}}"
         }
       ]
@@ -525,12 +525,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_ai_pool_state) (wizwar_ai_pool_workers)",
+          "expr": "sum by (wizwar_ai_pool_state) (wizwar_ai_pool_workers{deployment_environment=~\"$environment\"})",
           "legendFormat": "{{wizwar_ai_pool_state}}"
         },
         {
           "refId": "B",
-          "expr": "sum(wizwar_ai_pool_queued)",
+          "expr": "sum(wizwar_ai_pool_queued{deployment_environment=~\"$environment\"})",
           "legendFormat": "queued"
         }
       ],
@@ -559,14 +559,30 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_close_reason) (rate(wizwar_connection_closes_total[$__rate_interval]))",
+          "expr": "sum by (wizwar_close_reason) (rate(wizwar_connection_closes_total{deployment_environment=~\"$environment\"}[$__rate_interval]))",
           "legendFormat": "{{wizwar_close_reason}}"
         }
       ]
     }
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "custom",
+        "query": "prod : prod|,staging : staging",
+        "current": {
+          "text": "prod",
+          "value": "prod|"
+        },
+        "options": [],
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "description": "prod or staging (deployment.environment, wiz-war-czh.2); prod also matches series from before the label existed"
+      }
+    ]
   },
   "annotations": {
     "list": []

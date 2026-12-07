@@ -23,6 +23,33 @@ spec:
       bearerTokenSecret:
         name: prometheus-scrape
         key: PROMETHEUS_METRICS_TOKEN
+      relabelings:
+        - targetLabel: deployment_environment
+          replacement: prod
+---
+# Staging, with its own scrape token (overlays/staging)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: wizwar-staging
+  labels:
+    release: prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [wizwar-staging]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      bearerTokenSecret:
+        name: prometheus-scrape
+        key: STAGING_PROMETHEUS_METRICS_TOKEN
+      relabelings:
+        - targetLabel: deployment_environment
+          replacement: staging
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

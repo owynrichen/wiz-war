@@ -22,11 +22,20 @@ on:
         required: false
         type: boolean
         default: false
+      skip_staging_gate:
+        description: "Override: promote even though staging/e2e isn't green on the image's commit (say why in the run)"
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tag:
         required: true
         type: string
+      skip_staging_gate:
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: promote
@@ -36,6 +45,7 @@ permissions:
   contents: write
   packages: read
   actions: read
+  statuses: read
 
 jobs:
   promote:
@@ -91,6 +101,7 @@ jobs:
           if [ -n "$sha" ]; then tag="$(version_of "$sha")"; fi
           # an explicit tag ends in .<short sha>: find its commit for the readiness checks
           if [ -z "$sha" ]; then sha="$(git rev-parse --verify -q "${tag##*.}^{commit}" || true)"; fi
+          if [ -z "$sha" ] && [ "$GITHUB_EVENT_NAME" = push ]; then sha="$GITHUB_SHA"; fi # a v* tag's own commit
           if [ -n "$sha" ] && [ -z "$run" ]; then
             run="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=20" \
               --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].id // empty')"
@@ -167,6 +178,29 @@ jobs:
               echo; git log --no-merges --format='- `%h` %s' "$live_sha..$SHA"; echo '</details>'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The staging gate (deploy-selfhosted.md#staging): staging's PostSync hook ran the smoke test and a 1-turn AI
+      # match on this image and posted `staging/e2e` on its commit. Anything but success refuses, unless overridden.
+      - name: Staging gate
+        env:
+          SHA: ${{ steps.tag.outputs.sha }}
+          SKIP: ${{ inputs.skip_staging_gate || false }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          state=''
+          if [ -n "$SHA" ]; then
+            state="$(gh api "repos/$REPO/commits/$SHA/status" --jq '[.statuses[] | select(.context == "staging/e2e")][0].state // ""')"
+          fi
+          echo "staging/e2e on ${SHA:-(unknown commit)}: ${state:-none}"
+          if [ "$state" = success ]; then echo "- staging gate: passed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if [ "$SKIP" = true ]; then
+            echo "- staging gate: **overridden** (staging/e2e: ${state:-none})" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::staging gate overridden: staging/e2e is ${state:-missing} on ${SHA:-the image's commit}"
+            exit 0
+          fi
+          echo "::error::staging/e2e is ${state:-missing} on ${SHA:-the image's commit}: let staging run this image (or fix it), or rerun with skip_staging_gate"
+          exit 1
 
       - uses: docker/login-action@v3
         with:

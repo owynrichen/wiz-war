@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // Kustomize directories, or single manifests (.yaml) applied by hand
-export const TARGETS = ['overlays/prod', 'observability', 'argocd', 'argocd/root.yaml', 'traefik', 'ops'];
+export const TARGETS = ['overlays/prod', 'overlays/staging', 'observability', 'argocd', 'argocd/root.yaml', 'traefik', 'ops'];
 const CRD_CATALOG = 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json';
 const GENERATOR = /\ngenerators:\n {0,2}- secret-generator\.yaml\n/;
 

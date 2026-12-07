@@ -1,4 +1,4 @@
-# Scopes the Wiz-War Applications to this repo and their two namespaces; no cluster-scoped kinds but Namespace.
+# Scopes the Wiz-War Applications to this repo and their namespaces (prod, staging, observability); no cluster-scoped kinds but Namespace.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
@@ -12,6 +12,8 @@ spec:
       namespace: wizwar
     - server: https://kubernetes.default.svc
       namespace: observability
+    - server: https://kubernetes.default.svc
+      namespace: wizwar-staging
   clusterResourceWhitelist:
     - group: ''
       kind: Namespace

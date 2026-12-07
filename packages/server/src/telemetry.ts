@@ -170,6 +170,24 @@ let serviceVersion = 'unknown';
 let contextReady = false;
 const propagator = new W3CTraceContextPropagator();
 
+/**
+ * OTEL_RESOURCE_ATTRIBUTES (`key=value,key=value`, values percent-encoded) as resource attributes, e.g.
+ * `deployment.environment=staging` to tell staging telemetry from prod's. Malformed pairs are skipped.
+ */
+export function envResourceAttributes(env: Record<string, string | undefined>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const pair of (env.OTEL_RESOURCE_ATTRIBUTES ?? '').split(',')) {
+    const i = pair.indexOf('=');
+    if (i <= 0) continue;
+    try {
+      out[decodeURIComponent(pair.slice(0, i).trim())] = decodeURIComponent(pair.slice(i + 1).trim());
+    } catch {
+      // not valid percent-encoding: skip the pair
+    }
+  }
+  return out;
+}
+
 /** Set up the logger, tracer and meter providers. Called by main.ts; tests may call it with `write`/`spanExporter`. */
 export function initTelemetry(opts: TelemetryOptions = {}) {
   const env = opts.env ?? process.env;
@@ -184,6 +202,7 @@ export function initTelemetry(opts: TelemetryOptions = {}) {
   }
   serviceVersion = opts.version ?? 'unknown';
   const resource = resourceFromAttributes({
+    ...envResourceAttributes(env),
     [ATTR_SERVICE_NAME]: env.OTEL_SERVICE_NAME || SCOPE,
     [ATTR_SERVICE_VERSION]: serviceVersion,
   });

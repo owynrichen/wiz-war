@@ -1,0 +1,27 @@
+# Staging (docs/architecture/deploy-selfhosted.md#staging). Tracks the staging-deploy branch, which CI's staging-bump
+# job force-pushes after every main image: main's commit plus one commit setting that image in overlays/staging. So
+# staging runs main's manifests with main's newest image, and main itself gets no bump commits. Each sync runs the
+# staging gate hook, which records `staging/e2e` on the image's commit for promote.yml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wizwar-staging
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: wizwar
+  source:
+    repoURL: https://github.com/owynrichen/wiz-war.git
+    targetRevision: staging-deploy
+    path: deploy/k8s/overlays/staging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wizwar-staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=true
+    # no sync retries: a retry would rerun the gate hook, and a failed gate must stay failed (fix it on main)

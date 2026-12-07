@@ -18,10 +18,11 @@ flowchart TD
   push --> ci["CI main lane<br/>plan, build and budgets, unit shards,<br/>coverage, docker smoke, e2e shards"]
   ci -->|"newer push"| cancel["run cancelled<br/>commit never verified alone"]
   ci -->|"all green"| image["image job<br/>GHCR tags sha, version, main"]
+  image --> staging["staging-bump: staging-deploy branch<br/>Argo CD wizwar-staging, gate hook:<br/>smoke + 1-turn AI match, staging/e2e status"]
   ci -->|"red"| rerun["fix forward or<br/>re-run failed jobs"]
   rerun --> ci
   nightly["nightly or full-e2e<br/>slow shards, ai-slow, i18n soak"] -.->|"not a gate for image"| image
-  image --> promote["promote.yml by hand<br/>newest published main image,<br/>GHCR check, tag bump commit"]
+  staging --> promote["promote.yml by hand<br/>newest published main image,<br/>staging gate, GHCR check, tag bump commit"]
   tag["v-tag"] --> promote
   promote --> argo["Argo CD auto-sync<br/>Recreate, a few seconds down"]
   argo --> hook["PostSync smoke hook<br/>health and version in cluster"]
@@ -73,8 +74,7 @@ push has already landed on `main`.
 |---|---|---|
 | Resolve tag | the newest image a successful main push run published (or the explicit tag, or main HEAD with `wait`) | that it is the commit Owyn meant: a newer HEAD whose run was cancelled, red or a `workflow_dispatch` (which never publishes, `wiz-war-mx7`) is silently skipped for an older image |
 | Nightly gate (`wiz-war-czh.11`) | the newest completed nightly at or before the chosen commit is green; red refuses (`ignore_nightly` overrides), none only warns | that the nightly ran on exactly this commit |
-| Readiness summary (`wiz-war-czh.22`) | the job summary lists the CI result and reruns, any staging job, bundle budgets from the build log, quarantined tests, the live (rollback) tag and the commits since it | migration risk and open bugs: still read by hand |
-| GHCR existence check | the tag exists | that the image runs |
+| GHCR existence check | the tag exists | that the nightly slow lane passed for that commit |
 | Tag bump commit | the deploy is a git commit (audit, revert) | anything about the running system |
 | Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore identically (covered by the restore fixtures in CI and the `WizwarMatchRestoreFailed` alert after the restart) |
 | PostSync `wizwar-smoke` hook | in-cluster health and version match the image | the public path (Cloudflare, cloudflared, Traefik), the WebSocket, egress (GitHub issues), a game being playable |
@@ -120,16 +120,16 @@ Before running promote:
 3. If the change touches the store format, engine rules for in-flight matches, or settings: take a backup first
    (once backups are enabled) and decide whether a rollback is safe.
 4. Run promote (Actions → promote; empty tag, or `wait: true` for HEAD) and read the job summary: it names the tag,
-   commit and CI run it chose, the nightly and readiness lines, and the commits since the live tag. Check it is the commit you meant.
+   only when the failure is staging's own, said in the run).
 
 After Argo CD syncs:
 
-5. `argocd app get wizwar-prod` shows Synced, Healthy, and the `wizwar-smoke` hook succeeded.
-6. `node scripts/smoke-deploy.mjs https://wizwar.owynrichen.com` passes through the public path.
-7. Owyn by hand: open the game on his iPhone (the main real device) and on desktop; start a match against the AI;
+6. `argocd app get wizwar-prod` shows Synced, Healthy, and the `wizwar-smoke` hook succeeded.
+7. `node scripts/smoke-deploy.mjs https://wizwar.owynrichen.com` passes through the public path.
+8. Owyn by hand: open the game on his iPhone (the main real device) and on desktop; start a match against the AI;
    play a turn in 3D; check animation speed, audio after a tap, the tutorial's first lesson; check the Grafana
    *Wiz-War SLOs* dashboard and that no ntfy alert fired in the next 30 minutes.
-8. Check the server log line `N match(es) restored` matches the number of matches in progress before the deploy.
+9. Check the server log line `N match(es) restored` matches the number of matches in progress before the deploy.
 
 ## Rollback (today)
 
@@ -155,7 +155,7 @@ a small player base, Owyn mostly on an iPhone).
 | # | Gap | How it slips through (history) | Likelihood | Impact | Bead |
 |---|---|---|---|---|---|
 | G1 | No WebKit/iOS in CI | all e2e runs in Chromium; the iPhone animation-speed bug (`wiz-war-klv`, GitHub #50) and the iPhone audio/watchdog bug (`wiz-war-dom`) shipped after green CI; `report` e2e assumed WebKit locally (`wiz-war-4ma`). **Mitigated** (czh.1): the `webkit-phone` shards run the phone suites in WebKit as an iPhone on every PR, with a 30/60/120 Hz frame-timing check that caught the klv fix's stopped clock; `webkit-macos` nightly, off until macOS runners queue reliably ([ci.md](ci.md#webkit-and-ios)). Left: real iOS (Simulator, `wiz-war-czh.23`) and WebKit's report capture (`wiz-war-05j`) | High | Medium | `wiz-war-czh.1` (done), `wiz-war-czh.23` |
-| G2 | No staging or canary; prod is the first real k8s run | the NetworkPolicy blocked GitHub egress for problem reports (`42301c8`), found only in prod; the Cloudflare `no-store` override (`wiz-war-on7`) was invisible to every test | High | Medium | `wiz-war-czh.2` |
+| G2 | No staging or canary; prod is the first real k8s run (**built**: `wizwar-staging` and the promote gate, [deploy-selfhosted.md](deploy-selfhosted.md#staging); still no canary, and staging is LAN only until its tunnel route exists) | the NetworkPolicy blocked GitHub egress for problem reports (`42301c8`), found only in prod; the Cloudflare `no-store` override (`wiz-war-on7`) was invisible to every test | High | Medium | `wiz-war-czh.2` |
 | G3 | Post-deploy checks are shallow (health and version only) | the smoke hook passes on a server that can't start a match, play a turn, reach GitHub, or serve cacheable assets | High | Medium | `wiz-war-czh.3` |
 | G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4` |
 | G5 | Backups suspended (stale and failed alerts added, wiz-war-czh.5) | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |

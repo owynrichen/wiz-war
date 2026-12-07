@@ -602,8 +602,68 @@ they run and in the analytics afterwards (named `LoadTest n`).
    `scripts/smoke-deploy.mjs <https://hostname> [tag]` does the same through the public path against the tag
    pinned in the prod overlay. Rollback is a `git revert` of the bump commit:
    [../runbooks/rollback.md](../runbooks/rollback.md).
-5. **Change safety:** what each of these steps proves and doesn't, the promote checklist (including Owyn's manual
+5. **Staging gate (built, wiz-war-czh.2):** every main image deploys to `wizwar-staging` first, and promote refuses
+   an image without a green `staging/e2e` status: [Staging](#staging).
+6. **Change safety:** what each of these steps proves and doesn't, the promote checklist (including Owyn's manual
    checks) and the gap list: [change-safety.md](change-safety.md).
+
+### Staging
+
+Staging (`wiz-war-czh.2`) is the same base in the **`wizwar-staging`** namespace on the same k3s cluster, so every
+main image runs once on real k8s (NetworkPolicies, Traefik, Longhorn, Argo CD hooks) before Owyn promotes it.
+
+```mermaid
+flowchart LR
+  main["push to main<br/>(PR merged)"] --> image["ci: image job<br/>GHCR :version"]
+  image --> bump["ci: staging-bump<br/>force-push staging-deploy<br/>(main + tag commit)"]
+  bump --> argo["Argo CD app<br/>wizwar-staging"]
+  argo --> gate["PostSync gate Job<br/>smoke + 1-turn AI match"]
+  gate -->|"staging/e2e status"| commit["image's commit<br/>on GitHub"]
+  commit --> promote["promote.yml<br/>refuses unless success<br/>(skip_staging_gate overrides)"]
+  promote --> prod["overlays/prod tag bump<br/>Argo CD wizwar-prod"]
+```
+
+- **Overlay** `deploy/k8s/overlays/staging`: the base with `namespace: wizwar-staging`, the game at 50m CPU / 192 Mi
+  requested (1 CPU / 512 Mi limits), a **1 Gi Longhorn PVC holding synthetic data only** (whatever the gate and
+  testers create; never a prod copy), `RETENTION_DAYS=7`, no backup CronJob, and the **same NetworkPolicies** as prod
+  plus one that lets the gate's pods reach public HTTPS.
+- **Auto-deploy:** CI's `staging-bump` job runs after every main `image` job (only while the commit is still main
+  HEAD) and force-pushes the **`staging-deploy`** branch: main's commit plus one `staging: wizwar <tag> [skip ci]`
+  commit setting the image in the overlay. The `wizwar-staging` Application (`deploy/k8s/argocd/wizwar-staging.yaml`)
+  tracks that branch with auto-sync, prune and self-heal, so staging runs main's manifests and main's newest image,
+  and main gets no bump commits (no deploy key needed: the ruleset only covers `main`, and `GITHUB_TOKEN` pushes
+  start no workflows). The tag on main's copy of the overlay is a placeholder (`main`). No sync retries, so a failed
+  gate stays failed.
+- **Gate:** the PostSync hook Job `wizwar-staging-gate` (`gate-hook.yaml`) first runs the smoke test in the deployed
+  game image (health, and `/api/version` equal to its `APP_VERSION`), then `staging-gate.mjs` in the Playwright image
+  (pinned to the repo's Playwright version; a test checks) downloads that commit's `packages/client/e2e/play.mjs` and
+  plays a 2D match against the AI for one turn against `http://wizwar:3000`. It posts the result as the
+  **`staging/e2e` commit status** on the image's commit with `GITHUB_STATUS_TOKEN` (a fine-grained token: this repo,
+  *Commit statuses: read and write* only) from the `wizwar-staging-gate` Secret. GitHub's runners can't reach staging
+  (LAN only until the tunnel route exists), which is why the gate runs in-cluster. `promote.yml`'s *Staging gate* step
+  refuses an image whose commit lacks a green `staging/e2e`, unless run with `skip_staging_gate` (the job summary and
+  a warning record the override).
+- **Hostnames:** `https://wizwar-staging.pdx.internal.owynrichen.com` (Ingress `wizwar-lan`, TLS from the
+  `letsencrypt-prod` ClusterIssuer like Grafana's; WARP / LAN only) and `wizwar-staging.owynrichen.com` (Ingress
+  `wizwar`, Traefik `web` like prod's) for when the Cloudflare tunnel routes it. `ALLOWED_ORIGINS` lists both plus the
+  in-cluster `http://wizwar:3000` the gate uses.
+- **Secrets:** its own, never prod's: `secret.enc.yaml` (SOPS, from `secret.example.yaml`) holds `wizwar-secrets`
+  (new `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `REPORTS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`) and
+  `wizwar-staging-gate`; copies are in the macOS Keychain as `wizwar-STAGING-<NAME>`. The observability
+  `prometheus-scrape` Secret carries the staging scrape token as `STAGING_PROMETHEUS_METRICS_TOKEN`.
+- **Telemetry:** `GITHUB_ISSUES=0` (problem reports stay in staging's store). `OTEL_RESOURCE_ATTRIBUTES` sets
+  `deployment.environment` (`prod` in the base, `staging` in the overlay); the server adds it to its traces and logs
+  and forces it onto relayed browser telemetry. Prometheus labels both scrape jobs (ours and the ServiceMonitors)
+  `deployment_environment`, and promotes the OTLP resource attribute to the same label; Loki indexes it by default.
+  Every dashboard has an **Environment** variable (`prod` also matches series from before the label existed).
+- **Alerts:** every production rule excludes staging (namespace `wizwar`, or `!= wizwar-staging` on the cluster
+  rules). Staging has three `severity: info`, `service: wizwar-staging` rules that never notify
+  ([../runbooks/alerts.md](../runbooks/alerts.md#staging-alerts)).
+- **Public DNS and tunnel (Owyn, when wanted):** a Cloudflare DNS record `wizwar-staging.owynrichen.com` from a new
+  public hostname on the existing tunnel, routed like prod's: service `http://<node IP>:80` with HTTP Host header
+  `wizwar-staging.owynrichen.com`, plus the same cache rule (`no-store`) as prod. The LAN name
+  `wizwar-staging.pdx.internal.owynrichen.com` is a CNAME to `k3s-ingress.pdx.internal.owynrichen.com`. Once public,
+  the gate could move to a GitHub Actions job.
 
 ### Validation
 

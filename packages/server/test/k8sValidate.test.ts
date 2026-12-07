@@ -62,3 +62,18 @@ describe('deploy smoke test (scripts/smoke-deploy.mjs)', () => {
     expect(await smoke('http://x', '0.1.0-5.abc', { tries: 1, fetchImpl: down })).toEqual({ ok: false, error: 'HTTP 502/502' });
   });
 });
+
+describe('k8s staging overlay (wiz-war-czh.2)', () => {
+  const k = readFileSync('deploy/k8s/overlays/staging/kustomization.yaml', 'utf8');
+  it('stays apart from prod: own namespace, no GitHub issues, staging telemetry', () => {
+    expect(k).toMatch(/^namespace: wizwar-staging$/m);
+    expect(k).toMatch(/path: \/data\/GITHUB_ISSUES\n\s+value: '0'/);
+    expect(k).toMatch(/path: \/data\/OTEL_RESOURCE_ATTRIBUTES\n\s+value: deployment\.environment=staging/);
+  });
+  it("runs the gate's Playwright image at the repo's playwright version", () => {
+    const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages['node_modules/playwright'].version;
+    const hook = readFileSync('deploy/k8s/overlays/staging/gate-hook.yaml', 'utf8');
+    expect(hook).toContain(`image: mcr.microsoft.com/playwright:v${lock}-noble`);
+    expect(hook).toMatch(new RegExp(`name: PW_VERSION\\n\\s+value: ${lock.replaceAll('.', '\\.')}\\n`));
+  });
+});
