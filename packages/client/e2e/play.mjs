@@ -273,7 +273,10 @@ while (Date.now() - start < limitMs) {
           )
         : [];
     if (view === '2d' && shown.length && rand() < 0.7) {
-      await mv.nth(shown[Math.floor(rand() * shown.length)]).click({ force: true });
+      await mv
+        .nth(shown[Math.floor(rand() * shown.length)])
+        .click({ force: true, timeout: 3000 })
+        .catch(() => {}); // the set can change under us (the AI or a prompt moves on): a missed click retries
       moves++;
       await page.waitForTimeout(120);
       continue;

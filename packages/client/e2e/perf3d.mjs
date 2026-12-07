@@ -57,7 +57,10 @@ async function sample(page, secs, act) {
       w.__dt.push(now - last);
       last = now;
       const i = w.__wizwar3d?.gl?.info;
-      if (i) w.__info.push([i.render.calls, i.render.triangles, w.__dt.length % 30 === 1 ? (w.__wizwar3d.lights?.() ?? -1) : -1, i.programs?.length ?? 0]);
+      // the last render's counts, and whether it also redrew the shadow map (about as many calls again: see ShadowCache)
+      const su = w.__wizwar3d?.gl?.shadowUpdates ?? 0;
+      if (i) w.__info.push([i.render.calls, i.render.triangles, w.__dt.length % 30 === 1 ? (w.__wizwar3d.lights?.() ?? -1) : -1, i.programs?.length ?? 0, su !== w.__su]);
+      w.__su = su;
       w.__raf = requestAnimationFrame(tick);
     };
     w.__raf = requestAnimationFrame(tick);
@@ -67,7 +70,33 @@ async function sample(page, secs, act) {
   const { dt, info, loaf } = await page.evaluate(() => (cancelAnimationFrame(window.__raf), { dt: window.__dt.slice(1), info: window.__info, loaf: window.__loaf }));
   if (process.env.LOAF) for (const l of loaf.filter((x) => x.d > 60)) console.log('loaf', JSON.stringify(l));
   const max = (k) => Math.max(0, ...info.map((r) => r[k]));
-  const med = (k) => stats(info.map((r) => r[k])).median;
+  // the scene's own cost: frames that redrew shadows too are budgeted by maxCalls' report, not the median (with a
+  // handful of frames on a slow runner, two shadow frames in three doubled the median)
+  const plain = info.filter((r) => !r[4]);
+  // a few slow frames can all be shadow frames: wait for a plain one (still a frame of this scene, a moment later)
+  if (!plain.length)
+    plain.push(
+      ...(await page
+        .evaluate(
+          () =>
+            new Promise((ok) => {
+              const w = window;
+              const end = performance.now() + 20000;
+              let su = w.__wizwar3d?.gl?.shadowUpdates ?? 0;
+              const tick = () => {
+                const g = w.__wizwar3d?.gl;
+                const now = g?.shadowUpdates ?? 0;
+                if (g && now === su) return ok([[g.info.render.calls, g.info.render.triangles, -1, g.info.programs?.length ?? 0, false]]);
+                su = now;
+                if (performance.now() < end) requestAnimationFrame(tick);
+                else ok([]);
+              };
+              requestAnimationFrame(tick);
+            }),
+        )
+        .catch(() => [])),
+    );
+  const medPlain = (k) => stats((plain.length ? plain : info).map((r) => r[k])).median;
   // hitches: frames over 50 ms (shader compiles when a new material or effect first draws show up here)
   // frames that built new shader programs
   const compiles = info.filter((r, i) => i > 0 && r[3] > info[i - 1][3]).length;
@@ -79,9 +108,9 @@ async function sample(page, secs, act) {
     hitches: dt.filter((d) => d > 50).length,
     long100: long(100),
     long250: long(250),
-    calls: med(0),
+    calls: medPlain(0),
     maxCalls: max(0),
-    tris: med(1),
+    tris: medPlain(1),
     lights: max(2),
     programs: max(3),
   };

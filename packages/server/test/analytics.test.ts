@@ -93,7 +93,7 @@ describe('match aggregates', () => {
     expect(agg.turns.total).toBeGreaterThanOrEqual(1);
     expect(agg.minutes.count).toBe(1);
     // no guest ids, names or tokens
-    expect(JSON.stringify(agg)).not.toMatch(/Analyst|g-[0-9a-f]{8}/);
+    expect(JSON.stringify(agg)).not.toMatch(/Analyst|(?<![0-9a-z])g-[0-9a-f]{8}/);
   });
 
   it('counts card plays, counters, boosts, deaths and captures exactly as the replayed log shows', () => {

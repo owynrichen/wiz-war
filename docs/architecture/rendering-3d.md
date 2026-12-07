@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -208,10 +208,14 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   `graphics.cameraView` picks the view a match starts in.
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Each frame hashes the world matrices of the visible shadow casters
   at two precisions, and the shadow map is redrawn only when they change (coarse every 3 or more frames, fine every 6
-  or more). A still board skips the shadow pass.
+  or more). A still board skips the shadow pass. It counts its redraws on the renderer (`shadowUpdates`), so
+  `e2e/perf3d.mjs` budgets a plain frame's draw calls apart from a shadow frame's (about twice as many).
+- **Lit squares**: legal and highlighted squares are drawn by two instanced meshes (two draw calls however many are
+  lit); each square keeps an undrawn mesh as its pick target.
 - **Steady light count** (`LightBudget.tsx`): three.js builds the point-light count into every lit shader, so an
   effect's light arriving or leaving recompiled the whole board. Dark stand-in lights keep the count fixed: it is set
-  by the start-up prep (below), once every piece has run a frame, 4 above the board's own, and never changes. Past it, the lights furthest from the camera go
+  by the start-up prep (below), once every piece has run a frame, 4 above the board's own but never past 14 lights of
+  any kind (`LIGHT_CAP`, the perf budget), and never changes. Past it, the lights furthest from the camera go
   dark. `LightBudget` is the canvas's first child and registers its tracked light class there, because `<Canvas>`
   re-registers every three.js class as it mounts (wiz-war-5d9; see the hang report below).
 - **Start-up prep** (`StartupPrep` in `ShaderWarmup.tsx`, wiz-war-av3): the board stays veiled ("Preparing the

@@ -90,7 +90,9 @@ await page
 
 // losing the WebGL context mid-game falls back to the 2D board with a notice
 // (mid-game: let the board textures finish loading first, as they would have in a real game)
-await page.waitForLoadState('networkidle');
+// best effort: background loads (models, top-down renders, music) can keep the network busy for long stretches on
+// a slow runner, and context loss must fall back whether or not they have finished
+await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
 await page.evaluate(() => {
   const c = document.querySelector('.board3d canvas');
   const gl = c && (c.getContext('webgl2') || c.getContext('webgl'));

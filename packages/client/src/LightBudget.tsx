@@ -10,6 +10,10 @@ import * as THREE from 'three';
 
 /** Room above the starting count for effect lights; past it the furthest lights go dark. */
 export const LIGHT_HEADROOM = 4;
+/** Every light the shaders see, of any kind (e2e/perf3d.mjs budgets the same number): the headroom never takes the
+ * count past it, however many lights the board happened to start with (a match with more glowing treasures or an
+ * effect lit at start-up used to fix a count over the budget). */
+export const LIGHT_CAP = 14;
 
 // every <pointLight> registers itself, so counting them doesn't walk the whole scene each frame
 const live = new Set<THREE.PointLight>();
@@ -80,7 +84,11 @@ export function LightBudget() {
         cutOff.delete(l);
       }
     }
-    if (state.target < 0) state.target = shown.length + LIGHT_HEADROOM;
+    if (state.target < 0) {
+      let other = 0;
+      scene.traverseVisible((o) => void ((o as THREE.Light).isLight && !(o as THREE.PointLight).isPointLight && other++));
+      state.target = Math.max(0, Math.min(shown.length + LIGHT_HEADROOM, LIGHT_CAP - other));
+    }
     if (shown.length > state.target) {
       const d = (l: THREE.PointLight) => l.getWorldPosition(at).distanceToSquared(camera.position);
       shown.sort((a, b) => d(b) - d(a));

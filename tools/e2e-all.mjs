@@ -19,7 +19,8 @@ const NO_WIN = JSON.stringify({ victoryPoints: 99, scenario: { players: Object.f
 const SUITES = {
   play: {},
   play3d: { script: 'play', env: { VIEW: '3d', TURNS: '3', VIEWPORT: '1024x700' } },
-  a11y: {},
+  // the audit waits for our turn: on a slow runner the AIs could win first (wiz-war-8sg)
+  a11y: { server: { E2E_SCENARIO: NO_WIN } },
   view: {},
   // the one-time "try 2D" suggestion on a weak device, before the first match or tutorial (wiz-war-egf)
   viewHint: {},

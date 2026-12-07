@@ -331,28 +331,62 @@ function Portals({ view }: { view: GameView }) {
 }
 
 function Squares({ view, highlights, moveSquares, onTarget }: Pick<Props, 'view' | 'highlights' | 'moveSquares' | 'onTarget'>) {
+  const lit = { hl: [] as [number, number][], mv: [] as [number, number][] };
+  const squares = Object.keys(view.board.squares).map((k) => {
+    const [x, y] = k.split(',').map(Number);
+    const hl = highlights.has(targetId({ kind: 'square', pos: { x, y } })!);
+    const mv = moveSquares.has(k);
+    if (hl) lit.hl.push([x, y]);
+    else if (mv) lit.mv.push([x, y]);
+    return { k, x, y, hl, mv };
+  });
   return (
     <group>
-      {Object.keys(view.board.squares).map((k) => {
-        const [x, y] = k.split(',').map(Number);
-        const hl = highlights.has(targetId({ kind: 'square', pos: { x, y } })!);
-        const mv = moveSquares.has(k);
-        return (
-          <mesh
-            key={k}
-            position={[x + 0.5, 0.012, y + 0.5]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            {...pick({ kind: 'square', pos: { x, y } }, onTarget)}
-            onPointerOver={() => (hl || mv) && (document.body.style.cursor = 'pointer')}
-            onPointerOut={() => (document.body.style.cursor = '')}
-          >
-            <planeGeometry args={[0.92, 0.92]} />
-            {/* an unlit square isn't drawn at all (it stays clickable: picking ignores material visibility) */}
-            <meshBasicMaterial color={hl ? HL : '#7fc4ff'} transparent opacity={hl ? 0.35 : 0.3} depthWrite={false} visible={hl || mv} />
-          </mesh>
-        );
-      })}
+      {squares.map(({ k, x, y, hl, mv }) => (
+        // every square is a pick target, never drawn (picking ignores material visibility): the lit ones are drawn by
+        // the two instanced overlays below, so a turn full of legal squares costs two draw calls, not one per square
+        <mesh
+          key={k}
+          position={[x + 0.5, 0.012, y + 0.5]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          {...pick({ kind: 'square', pos: { x, y } }, onTarget)}
+          onPointerOver={() => (hl || mv) && (document.body.style.cursor = 'pointer')}
+          onPointerOut={() => (document.body.style.cursor = '')}
+        >
+          <planeGeometry args={[0.92, 0.92]} />
+          <meshBasicMaterial visible={false} />
+        </mesh>
+      ))}
+      <LitSquares at={lit.hl} color={HL} opacity={0.35} />
+      <LitSquares at={lit.mv} color="#7fc4ff" opacity={0.3} />
     </group>
+  );
+}
+
+const SQUARE_CAP = 64;
+const squareMatrix = new THREE.Matrix4();
+const squareTurn = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+const squareScale = new THREE.Vector3(1, 1, 1);
+const squarePos = new THREE.Vector3();
+
+function LitSquares({ at, color, opacity }: { at: [number, number][]; color: string; opacity: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const key = at.map(([x, y]) => `${x},${y}`).join(';');
+  const cap = Math.max(SQUARE_CAP, at.length);
+  useEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    at.forEach(([x, y], i) => m.setMatrixAt(i, squareMatrix.compose(squarePos.set(x + 0.5, 0.012, y + 0.5), squareTurn, squareScale)));
+    m.count = at.length;
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, cap]);
+  return (
+    <instancedMesh key={cap} ref={ref} args={[undefined, undefined, cap]} raycast={() => null} frustumCulled={false} visible={at.length > 0}>
+      <planeGeometry args={[0.92, 0.92]} />
+      <meshBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
+    </instancedMesh>
   );
 }
 
@@ -1446,6 +1480,8 @@ function ShadowCache() {
       s.fine = f;
       s.frames = 0;
       gl.shadowMap.needsUpdate = true;
+      // counted for e2e/perf3d.mjs, which budgets the plain frame's draw calls apart from a shadow frame's
+      (gl as unknown as { shadowUpdates?: number }).shadowUpdates = ((gl as unknown as { shadowUpdates?: number }).shadowUpdates ?? 0) + 1;
     }
   });
   return null;

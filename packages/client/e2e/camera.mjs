@@ -73,7 +73,9 @@ if (part('follow')) {
       w.__samples.push([performance.now(), camera.position.x, camera.position.y, camera.position.z, controls.target.x, controls.target.z]);
       w.__raf = requestAnimationFrame(tick);
     };
-    tick();
+    // from a frame, not now: a sample taken mid-frame and the next taken a few ms later would see a whole frame's
+    // glide (after any stall before sampling began) as one 5 ms step
+    w.__raf = requestAnimationFrame(tick);
   });
   const SECONDS = Number(process.env.SECONDS ?? 40);
   const end = Date.now() + SECONDS * 1000;
@@ -113,7 +115,10 @@ if (part('follow')) {
   for (let i = 1; i < samples.length; i++) {
     const a = samples[i - 1];
     const b = samples[i];
-    steps.push({ at: Math.round(b[0] - samples[0][0]), d: Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]) + Math.hypot(b[4] - a[4], b[5] - a[5]) });
+    // scaled to a 1/20 s frame: a hitch (one long frame on a busy runner) moves a gliding camera further in that one
+    // frame, which is not a snap
+    const d = Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]) + Math.hypot(b[4] - a[4], b[5] - a[5]);
+    steps.push({ at: Math.round(b[0] - samples[0][0]), d: d * Math.min(1, 50 / Math.max(1, b[0] - a[0])) });
   }
   const CAP = 7 * 3 * 2 * (1 / 20) + 0.05; // preset glide speed cap for camera + target, per frame
   for (let i = 0; i < steps.length; i++) {
@@ -121,18 +126,37 @@ if (part('follow')) {
     const around = Math.max(steps[i - 1]?.d ?? 0, steps[i + 1]?.d ?? 0);
     if (d > CAP || (d > 0.3 && d > 4 * around)) jumps.push({ at, dist: +d.toFixed(2) });
   }
-  // draw-call budget (wiz-war-8ew.9): instancing keeps the board well under this
+  // draw-call budget (wiz-war-8ew.9): instancing keeps the board well under this. The median frame over 1.5 s, not
+  // the mean: a spell effect or a piece's move adds calls for a few frames, and a mean over a short window that
+  // catches one would measure the AI's timing rather than the board (wiz-war-x7i)
   const DRAW_CALL_BUDGET = 350;
-  callsPerFrame = await page.evaluate(
+  const drawCalls = await page.evaluate(
     () =>
       new Promise((ok) => {
         const { gl } = window.__wizwar3d;
         gl.info.autoReset = false;
         gl.info.reset();
-        const f0 = gl.info.render.frame;
-        setTimeout(() => ok(Math.round(gl.info.render.calls / Math.max(1, gl.info.render.frame - f0))), 1500);
+        const per = [];
+        let calls = gl.info.render.calls;
+        let frame = gl.info.render.frame;
+        const end = performance.now() + 1500;
+        const tick = () => {
+          // calls per displayed frame (gl.info's frame counter also counts the off-screen renders, which draw little)
+          const dc = gl.info.render.calls - calls;
+          if (gl.info.render.frame > frame && dc > 0) per.push(dc);
+          calls = gl.info.render.calls;
+          frame = gl.info.render.frame;
+          if (performance.now() < end || !per.length) requestAnimationFrame(tick);
+          else {
+            per.sort((a, b) => a - b);
+            ok({ median: Math.round(per[per.length >> 1]), max: Math.round(per[per.length - 1]), frames: per.length });
+          }
+        };
+        requestAnimationFrame(tick);
       }),
   );
+  callsPerFrame = drawCalls.median;
+  console.log(`draw calls per frame: ${JSON.stringify(drawCalls)}`);
   if (callsPerFrame > DRAW_CALL_BUDGET) errors.push(`draw calls per frame ${callsPerFrame} > budget ${DRAW_CALL_BUDGET}`);
   mark('follow');
 }

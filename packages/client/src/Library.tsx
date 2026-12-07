@@ -93,9 +93,10 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
     const tile = () => main?.querySelector('.library-item.on') as HTMLElement | null;
     tile()?.focus({ preventScroll: true });
     // the list's lazy art may not be laid out yet: keep the chosen tile where it was on screen while it settles
-    // (on a slow or busy phone the art can land seconds later: each shift keeps the watch going a little longer)
+    // (on a slow or busy phone the art can land seconds later: each shift keeps the watch going a little longer; while
+    // the list is still too short to scroll back to the tile the offset persists, so the watch runs until it can)
     const start = performance.now();
-    let until = start + 1500;
+    let until = start + 15000; // late art or a banner can land well after the first frames (a 20 px shift seconds later in CI)
     let raf = 0;
     const settle = () => {
       const el = tile();
@@ -104,7 +105,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
         if (Math.abs(off) > 1) {
           if (main && main.scrollHeight > main.clientHeight) main.scrollBy(0, off);
           else window.scrollBy(0, off);
-          until = Math.min(start + 8000, Math.max(until, performance.now() + 1000));
+          until = Math.min(start + 30000, Math.max(until, performance.now() + 1000));
         }
       }
       if (performance.now() < until) raf = requestAnimationFrame(settle);

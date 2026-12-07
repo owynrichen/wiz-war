@@ -51,14 +51,13 @@ async function select(page, name) {
   // under the locator meanwhile: retry the click (real, then DOM) until the card is selected, its panel open or
   // already folded into targeting. A click toggles the selection, so each try waits long enough for a slow frame.
   const inspect = page.locator(`.card-inspect-title:has-text("${name}"), .target-chip:has-text("${name}")`);
-  for (let until = Date.now() + 90000; Date.now() < until && !(await inspect.count());) {
-    await card
-      .click({ timeout: 10000 })
-      .catch(() => card.dispatchEvent('click', {}, { timeout: 5000 }))
-      .catch(() => {});
+  // A real click that Playwright reports as done can still be lost (the 3D board's drag handling takes the pointer on
+  // a stalled frame): alternate real clicks with DOM clicks, so one lost path can't use up the whole window.
+  for (let until = Date.now() + 90000, n = 0; Date.now() < until && !(await inspect.count()); n++) {
+    await (n % 2 ? card.dispatchEvent('click', {}, { timeout: 5000 }) : card.click({ timeout: 10000 }).catch(() => card.dispatchEvent('click', {}, { timeout: 5000 }))).catch(() => {});
     await inspect
       .first()
-      .waitFor({ timeout: 20000 })
+      .waitFor({ timeout: 15000 })
       .catch(() => {});
   }
   if (!(await inspect.count()))

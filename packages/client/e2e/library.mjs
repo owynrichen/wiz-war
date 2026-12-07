@@ -272,7 +272,11 @@ for (const [w, h] of [
     const before = await scrollPos();
     if (before < 200) throw new Error(`list did not scroll (${before})`);
     if (process.env.SHOT_DIR) await phone.screenshot({ path: `${process.env.SHOT_DIR}/library-phone-${tag}-list.png` });
+    // the list keeps the tile where it was when tapped: Playwright's click can scroll it first (an actionability retry
+    // on a busy runner re-scrolls it into view), so take its place at the moment of the tap, not before
+    await item.evaluate((el) => window.addEventListener('click', () => (window.__tapTop = el.getBoundingClientRect().top), { capture: true, once: true }));
     await item.click();
+    topBefore = (await phone.evaluate(() => window.__tapTop)) ?? topBefore;
     await phone.locator('.library-detail h2', { hasText: name }).waitFor({ timeout: 15000 });
     const art = phone.locator('.library-detail .library-art').first();
     await art.waitFor({ timeout: 15000 });

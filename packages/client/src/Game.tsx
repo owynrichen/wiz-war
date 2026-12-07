@@ -835,7 +835,20 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
   useEffect(() => {
     setSel([]);
     setCounter({ card: null, variant: null, energy: '' });
+    setResponded(false);
   }, [version]);
+  // one answer per prompt: a second click before the server's reply would be rejected ("Nothing to respond to")
+  const [responded, setResponded] = useState(false);
+  useEffect(() => {
+    if (!responded) return;
+    const id = setTimeout(() => setResponded(false), 5000);
+    return () => clearTimeout(id);
+  }, [responded]);
+  const respond = (a: Action) => {
+    if (responded) return;
+    setResponded(true);
+    api.act(a);
+  };
 
   if (d.kind === 'respond') {
     const frame = view.stack.find((f) => f.id === d.frameId);
@@ -914,7 +927,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
                   {t('prompt.back')}
                 </button>
                 {chosen && (
-                  <Button className="primary respond-confirm" onClick={() => api.act(chosen.action)}>
+                  <Button className="primary respond-confirm" busy={responded} onClick={() => respond(chosen.action)}>
                     {t('prompt.counterConfirm', { action: engineText(chosen) })}
                   </Button>
                 )}
@@ -923,7 +936,7 @@ function Prompt({ view, actions, api, deadline, version }: { view: GameView; act
           )}
           <div className="row end">
             {/* Pass is the default until a counter is chosen; then confirming it is */}
-            <Button size={group ? 'sm' : 'md'} className={group ? '' : 'primary'} onClick={() => api.act({ type: 'respond', cardId: null })}>
+            <Button size={group ? 'sm' : 'md'} className={group ? '' : 'primary'} busy={responded} onClick={() => respond({ type: 'respond', cardId: null })}>
               {left !== null ? t('prompt.passSeconds', { n: left }) : t('prompt.pass')}
             </Button>
           </div>
