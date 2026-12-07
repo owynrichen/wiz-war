@@ -1,12 +1,14 @@
 // Music keeps going (wiz-war-7pa): with audio on (?audio=on, so automation streams), the menu track starts after the
 // first click, and when it is fast-forwarded to its end it goes round again instead of stopping.
 // Usage: BASE=http://localhost:3000 node e2e/audio.mjs
-import { chromium } from 'playwright';
+import { contextOptions, launch } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+const browser = await launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader'] });
+// VIEWPORT=WxH (CI's webkit-phone shard: an iPhone)
+const [vw, vh] = (process.env.VIEWPORT ?? '1200x800').split('x').map(Number);
+const page = await browser.newPage(contextOptions({ viewport: { width: vw, height: vh } }));
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const time = () => page.evaluate(() => window.__wizwarAudio?.musicTime() ?? null);

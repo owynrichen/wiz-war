@@ -5,13 +5,13 @@
 // Usage: BASE=http://localhost:3000 [VIEWPORT=390x844] [SHOTS=dir] node e2e/menu-tour.mjs
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { chromium, webkit } from 'playwright';
+import { contextOptions, launch } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 // BROWSER=webkit: Safari's engine (iPhone)
-const browser = await (process.env.BROWSER === 'webkit' ? webkit.launch() : chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }));
+const browser = await launch();
 const errors = [];
 const fail = (m) => errors.push(m);
 const STEPS = 10;
@@ -19,7 +19,7 @@ const tour = (page) => page.locator('.menu-tour');
 
 // the tutor's dialog folds once said (wiz-war-7et): pages that walk the tour keep it open, except the folding check
 async function fresh(viewport = { width: 1280, height: 800 }, opts = {}, fold = false) {
-  const page = await (await browser.newContext({ viewport, ...opts })).newPage();
+  const page = await (await browser.newContext(contextOptions({ viewport, ...opts }))).newPage();
   if (!fold) await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));
   page.on('pageerror', (e) => errors.push(e.message));
   return page;

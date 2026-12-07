@@ -3,13 +3,12 @@
 // overflows sideways, the title shows, and every action button is the top element at its centre.
 // Usage: BASE=http://localhost:3000 [BROWSER=webkit] [TOUCH=1] [SIZES=440x956,...] [OUT=dir] node e2e/dialogs.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium, webkit } from 'playwright';
+import { contextOptions, engine } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const sizes = (process.env.SIZES ?? '440x796,440x956,440x830,390x844,360x640,844x390').split(',');
 const out = process.env.OUT;
 if (out) mkdirSync(out, { recursive: true });
-const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 const browser = await engine.launch();
 const problems = [];
 
@@ -120,7 +119,7 @@ async function toggleShot(page, size) {
 
 for (const size of sizes) {
   const [width, height] = size.split('x').map(Number);
-  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH && engine === chromium });
+  const ctx = await browser.newContext(contextOptions({ viewport: { width, height }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH }));
   const page = await ctx.newPage();
   // the tutor's dialog folds once said (wiz-war-7et); this walk-through keeps it open
   await page.addInitScript(() => localStorage.getItem('wizwar.settings') || localStorage.setItem('wizwar.settings', JSON.stringify({ v: 3, values: { 'accessibility.keepBubble': true } })));

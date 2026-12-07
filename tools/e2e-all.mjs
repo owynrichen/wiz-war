@@ -1,7 +1,8 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
+// BROWSER=webkit runs the suites that support it in Safari's engine (packages/client/e2e/browser.mjs)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { active, load, summary } from './quarantine.mjs';
@@ -111,6 +112,8 @@ const SUITES = {
   cards: {},
   // click-to-board latency split under 4x CPU throttle and an 80 ms round trip, against a render budget (wiz-war-35n)
   actionLatency: { script: 'action-latency', env: { BUDGET: '1', RENDER_BUDGET_MS: '300', ACTIONS: '16' } },
+  // the 3D scene clock keeps wall time with the display at 30, 60 and 120 Hz and follows the speed setting (wiz-war-klv)
+  frameTiming: { script: 'frame-timing' },
   // client spans through the relay join the server's traces (starts its own server and fake OTLP collector)
   telemetry: {},
   // a problem report filed from a match, then reproduced from the admin viewer (starts its own server, wiz-war-3e3.16)
@@ -171,10 +174,10 @@ const run = (name) =>
   new Promise((ok) => {
     const s = SUITES[name];
     const t0 = Date.now();
-    const p = spawn('node', [`e2e/${s.script ?? name}.mjs`], {
-      cwd: `${root}/packages/client`,
-      env: { ...process.env, ...(LOGS ? { E2E_LOGS: resolve(LOGS) } : {}), BASE: bases[name] ?? BASE, ...s.env },
-    });
+    const env = { ...process.env, ...(LOGS ? { E2E_LOGS: resolve(LOGS) } : {}), BASE: bases[name] ?? BASE, ...s.env };
+    // E2E_PHONE=WxH (CI's webkit-phone shard): every suite runs at that phone size, but the short-phone ones
+    if (process.env.E2E_PHONE && !(Number(s.env?.VIEWPORT?.split('x')[1]) < 700)) env.VIEWPORT = process.env.E2E_PHONE;
+    const p = spawn('node', [`e2e/${s.script ?? name}.mjs`], { cwd: `${root}/packages/client`, env });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));

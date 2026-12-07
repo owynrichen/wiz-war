@@ -2,8 +2,9 @@ name: ci
 
 # Lanes (docs/architecture/ci.md#lanes): a pull request runs the checks, unit tests and the fast e2e shards; a push to
 # main adds the 3D camera and performance shards; nightly, a manual run or the `full-e2e` label on a PR add the slow
-# shards. Docs-only changes skip e2e and docker. A merge queue run (merge_group) gets the main lane, so what lands
-# has passed it; `ci-ok` is the one required check (docs/architecture/ci.md#landing-changes).
+# shards. The webkit-phone shard runs the phone suites in Safari's engine. Docs-only changes skip e2e and docker. A
+# merge queue run (merge_group) gets the main lane, so what lands has passed it; `ci-ok` is the one required check
+# (docs/architecture/ci.md#landing-changes).
 on:
   push:
     branches: [main]
@@ -361,20 +362,29 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          key: playwright-${{ matrix.browser == 'webkit' && 'webkit' || 'shell' }}-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
       - name: Install browser and its system libraries
-        # the headless shell only (all the suites run headless). The download is skipped on a cache hit, and apt only
-        # runs when the cached browser can't start on this runner image. A hung download fails fast and retries.
+        # Chromium: the headless shell only (all the suites run headless). WebKit (the webkit-phone shard): WebKit and
+        # its libraries, plus the Chromium shell for report's filing flow. The download is skipped on a cache hit, and
+        # apt only runs when the cached browser can't start on this runner image. A hung download fails fast and retries.
         timeout-minutes: 10
+        env:
+          ENGINE: ${{ matrix.browser }}
         run: |
-          launches() { node -e "require('playwright').chromium.launch().then((b) => b.close())" 2>/dev/null; }
+          launches() { node -e "require('playwright')[process.env.ENGINE].launch().then((b) => b.close())" 2>/dev/null; }
+          if [ "$ENGINE" = webkit ]; then what="--only-shell chromium webkit"; else what="--only-shell chromium"; fi
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = true ] && launches; then echo "cached browser starts"; exit 0; fi
           for i in 1 2 3; do
-            if timeout 180 npx playwright install --with-deps --only-shell chromium && launches; then exit 0; fi
+            if timeout 300 npx playwright install --with-deps $what && launches; then exit 0; fi
             echo "playwright install attempt $i failed or hung, retrying"; sleep 10
           done
           exit 1
+
+      - name: Shard environment
+        env:
+          SHARD_ENV: ${{ toJSON(matrix.env) }}
+        run: node -e "for (const [k, v] of Object.entries(JSON.parse(process.env.SHARD_ENV || '{}'))) require('fs').appendFileSync(process.env.GITHUB_ENV, k + '=' + v + '\n')"
 
       - uses: actions/download-artifact@v4
         with:
@@ -384,6 +394,7 @@ jobs:
       - name: Suites ${{ matrix.suites }}
         env:
           APP_VERSION: ${{ needs.build.outputs.version }}
+          BROWSER: ${{ matrix.browser }}
           E2E_PARALLEL: '1'
           E2E_LOGS: e2e-logs
           E2E_VERBOSE: '1'
@@ -397,12 +408,59 @@ jobs:
           path: e2e-logs
           retention-days: 7
 
+  # Safari's engine on macOS (Playwright's WebKit build, the closest to Safari a runner offers without a device): a
+  # nightly or on-demand smoke of the phone suites as an iPhone. macOS minutes are free on a public repo.
+  webkit-macos:
+    name: webkit (macOS smoke)
+    needs: [plan, build]
+    if: needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install WebKit
+        run: npx playwright install webkit
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-dist
+          path: packages/client/dist
+
+      - name: Phone suites in WebKit
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          BROWSER: webkit
+          E2E_PHONE: 440x796
+          TOUCH: '1'
+          E2E_PARALLEL: '1'
+          E2E_LOGS: e2e-logs
+          E2E_VERBOSE: '1'
+        run: node tools/e2e-all.mjs frameTiming menuTourPhone playPhone dialogs
+
+      - name: Logs and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs-webkit-macos
+          path: e2e-logs
+          retention-days: 7
+
   # The one required check for branch protection (the e2e matrix's names change with the plan): green when every job
   # passed or was skipped by the plan. Notes a re-run in the summary (docs/architecture/ci.md#quarantine).
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [plan, build, k8s, test, ai-slow, coverage, docker, e2e]
+    needs: [plan, build, k8s, test, ai-slow, coverage, docker, e2e, webkit-macos]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed or was skipped

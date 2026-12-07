@@ -25,9 +25,9 @@ flowchart LR
 
 | Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
 |---|---|---|
-| PR (fast) | every pull request | `2d-game` (play, view, viewHint, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `visual` (the visual regression check, see [Visual regression](#visual-regression)), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp) |
+| PR (fast) | every pull request | `2d-game` (play, view, viewHint, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop), `2d-tutorial` (tutorial, telemetry, report), `2d-phone` (tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `visual` (the visual regression check, see [Visual regression](#visual-regression)), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp), `webkit-phone` (WebKit as an iPhone: tutorialPhone, playPhone, playPhoneShort, menuTourPhone, dialogs, layout, report, audio, frameTiming; see [WebKit and iOS](#webkit-and-ios)) |
 | main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`), `2d-tutorial-sync` (tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D), `3d-tutorial-focus` (tutorialFocus3d: the same in 3D, the camera letting go on a drag and cutting under reduced motion) |
-| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) |
+| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) and the `webkit-macos` job (nightly and manual runs only) |
 
 Typecheck, lint, format, the unit tests and coverage run in every lane. **Docs-only changes** (every changed file under
 `docs/`, `specs/`, `.beads/`, `.specify/`, `review/` or a `*.md`) skip e2e and docker; the unit tests still run (they
@@ -101,6 +101,7 @@ and remove the entry in the same change. An expired entry is extended only with 
 | `k8s` (when `deploy/k8s/`, `tools/k8s-validate.mjs` or `ci.yml` change) | installs pinned `kustomize` and `kubeconform` and runs `node tools/k8s-validate.mjs` (`npm run k8s:validate` locally): renders every target under `deploy/k8s` (the KSOPS generator swapped for each target's placeholder `secret.example.yaml`) and validates it strictly, with CRD schemas from the datreeio catalog ([deploy-selfhosted.md](deploy-selfhosted.md#validation)) |
 | `image` (pushes to `main` and `v*` tags, and manual runs on `main`) | after `build`, `test`, `coverage`, `docker` and every `e2e` shard pass, and not for docs-only pushes: rebuilds the Dockerfile for linux/amd64 (layers from the `docker` job's GHA cache), with provenance and SBOM attestations and OCI labels, and pushes `ghcr.io/owynrichen/wiz-war:<short sha>`, `:<version>` (`+` → `-`), plus `:main` on `main` (only while the commit is still main HEAD) or `:latest` on a tag. A green `workflow_dispatch` run on `main` publishes the same tags, and skips the push when `:<version>` is already in GHCR (the push run published it). Uses `GITHUB_TOKEN` with `packages: write` (job-scoped). Never runs on pull requests or nightly runs. Package visibility and cluster pull access: [deploy-selfhosted.md](deploy-selfhosted.md#image) |
 | `e2e` (matrix) | one runner per shard: downloads `client-dist`, then `node tools/e2e-all.mjs <suites>` with `E2E_PARALLEL=1` (software WebGL on 2 CPUs is timing-sensitive, so a shard's suites run one at a time), `APP_VERSION` from the build job (so the server and bundle agree without git history). The runner starts the servers each suite needs (no-win, fixed-start, fixed-seed). On failure it uploads `e2e-logs/` (every server's log and every suite's full output) as `e2e-logs-<shard>` |
+| `webkit-macos` (nightly and manual runs) | on `macos-latest`: Playwright's WebKit on macOS as an iPhone (frameTiming, menuTourPhone, playPhone, dialogs), [WebKit and iOS](#webkit-and-ios) |
 | `deploy-bump` (`v*` tags only) | after `image`: calls `.github/workflows/promote.yml` with the version tag, which commits `deploy: wizwar <tag> [skip ci]` to `deploy/k8s/overlays/prod` (Argo CD deploys it). The same workflow runs by hand for `main` builds (empty tag: the newest image a successful main run published; `wait` waits for HEAD's run). Its push uses `GITHUB_TOKEN`, so it starts no CI run ([deploy-selfhosted.md](deploy-selfhosted.md#cicd)) |
 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
@@ -113,7 +114,8 @@ on separate runners give the parallelism instead.
 - **Playwright**: only Chromium's headless shell (`install --only-shell`; every suite runs headless), cached in
   `~/.cache/ms-playwright` under the installed Playwright version (not the whole lockfile, which changed the key on
   any dependency bump). On a hit the step only checks the cached browser starts; the download and `--with-deps` apt
-  install run only on a miss or when the runner image lacks a library, three tries of 3 minutes each.
+  install run only on a miss or when the runner image lacks a library, three tries of 5 minutes each. The
+  `webkit-phone` shard caches WebKit plus the Chromium shell under its own key (`playwright-webkit-...`).
 - **Build**: built once per run and shared as an artifact; the Vite build takes under 10 s, so no build cache.
 - **Docker**: layers in the GHA cache (`type=gha,mode=max`).
 - **Checkouts**: only `plan` and `build` fetch history (`fetch-depth: 0`, `filter: blob:none`: commits and trees for
@@ -130,6 +132,36 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 | Push to main | 16 to 23 minutes (run 47377585257: 19 m 40 s; critical path the 3D camera job, 9 to 18 minutes; the 2D e2e job 8 m 20 s) | 11 m (run 47411578433: longest shard `3d-camera-replay` 9 m 36 s, the others 3 to 5 minutes) |
 | Pull request | same as main (no PR lane) | 5 m 35 s to 6 m (runs 47395339707, 47405660724, 47409690769: longest shard `2d-a11y`, 3 to 5 minutes) |
 | Nightly, manual or `full-e2e` | — | about 12 minutes (run 47405659317: `counter-prompt` 10 m 40 s) |
+
+## WebKit and iOS
+
+G1 in [change-safety.md](change-safety.md): iPhone-only bugs (`wiz-war-klv` animation speed, `wiz-war-dom` audio)
+shipped after green Chromium-only CI.
+
+- **`webkit-phone` shard (every PR and push)**: Playwright WebKit on the ubuntu runners, `BROWSER=webkit`. The
+  scripts open their browser through `packages/client/e2e/browser.mjs`: in WebKit a phone-sized context (under 900 px,
+  unless the suite asks for `hasTouch: false`) is an iPhone: DPR 3, touch, `isMobile` (Linux only: Playwright's macOS
+  WebKit can't emulate it) and Safari's user agent. `E2E_PHONE=440x796` (an iPhone 17 Pro Max with Safari's toolbars)
+  sets every suite's `VIEWPORT` except the short-phone ones (under 700 px tall); `TOUCH=1` taps. `SAFE` insets and
+  display sleep only matter on a Mac and are off. `report`'s filing flow stays in Chromium until WebKit's page capture
+  is fixed (`wiz-war-05j`); its iPhone part (composition, the description's size) runs in WebKit.
+- **`frameTiming`** (`e2e/frame-timing.mjs`, wiz-war-klv): drives the page's `requestAnimationFrame` at 30, 60 and
+  120 Hz and checks the 3D scene clock (`window.__wizwarPace.scene`, which every clip, walk and effect reads) keeps
+  wall time within 15 %, and runs 2× at the `faster` speed. It found that the klv fix left the clock stopped:
+  `frameloop="never"` stops r3f's clock and clears its `autoStart`, so every step was 0; `FramePacer` now starts it.
+- **`webkit-macos` (nightly, manual)**: the same engine on `macos-latest` (macOS minutes are free on a public repo).
+  This is WebKit, not Safari itself: Playwright's build, not Apple's.
+- **Real iOS**, evaluated, not built yet:
+
+| Option | What it gives | Effort | Cost |
+|---|---|---|---|
+| iOS Simulator on a macOS runner (`xcrun simctl boot`, `safaridriver --enable`, WebDriver with `safari:useSimulator`) | Mobile Safari itself: iOS rAF, audio unlock, viewport and keyboard behaviour; no ProMotion or real GPU | 1 to 2 days (a WebDriver client such as webdriverio, a smoke script) | free; a few minutes boot per run |
+| BrowserStack open-source plan (Automate, real iPhones) | real devices, ProMotion, real GPU | about a day plus the application | free if accepted; secrets don't reach fork PRs |
+| Sauce Labs Open Sauce | simulators and some real devices | about a day plus the application | free if accepted; same secret limits |
+| Owyn's iPhone (promote checklist step 7) | the real device | none | his time on every promote |
+
+  Recommended: the Simulator, nightly and before promote (`wiz-war-czh.23`); a device cloud if it misses GPU or
+  ProMotion bugs.
 
 ## Flakes fixed (wiz-war-5lk)
 

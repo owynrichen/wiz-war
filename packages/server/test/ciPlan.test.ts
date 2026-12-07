@@ -27,6 +27,13 @@ describe('CI plan (tools/ci-plan.mjs)', () => {
   it('lists every suite of a shard', () => {
     for (const s of plan({ event: 'schedule' }).e2e) expect(s.suites.length).toBeGreaterThan(0);
   });
+  it('runs the phone suites in WebKit as an iPhone on every pull request (G1)', () => {
+    const wk = plan({ event: 'pull_request', files: ['a.ts'] }).e2e.find((s) => s.name === 'webkit-phone');
+    expect(wk?.browser).toBe('webkit');
+    expect(wk?.env.E2E_PHONE).toBe('440x796');
+    expect(wk?.suites.split(' ')).toContain('frameTiming');
+    for (const s of plan({ event: 'schedule' }).e2e) if (s.name !== 'webkit-phone') expect(s.browser).toBe('chromium');
+  });
   it('validates the k8s manifests only when they (or the check) change', () => {
     expect(plan({ event: 'push', files: ['deploy/k8s/base/deployment.yaml'] }).k8s).toBe(true);
     expect(plan({ event: 'push', files: ['packages/engine/src/x.ts'] }).k8s).toBe(false);

@@ -5,7 +5,7 @@
 // finish in under 10 minutes (SC-004) at the normal pace. SHOTS=<dir> saves a screenshot per lesson.
 // Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|both, VIEWPORT=1280x800, TOUCH=1, BROWSER=webkit, SAFE=59,34,
 // LANG_TAG=pseudo|pseudo-rtl for the i18n soak)
-import { chromium, webkit } from 'playwright';
+import { contextOptions, launch } from './browser.mjs';
 import { mkdirSync } from 'node:fs';
 import { scan } from './scanText.mjs';
 
@@ -27,7 +27,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 // can't emulate, applied to the stage's --safe-* (as env(safe-area-inset-*) gives them under viewport-fit=cover).
 // Chromium: a Mac has a GPU to hand (Metal); elsewhere (CI) software GL. E2E_GL=--use-angle=swiftshader runs a Mac like CI
 const gl = process.env.E2E_GL ?? (process.platform === 'darwin' ? '--use-angle=metal' : '--use-gl=swiftshader');
-const browser = await (process.env.BROWSER === 'webkit' ? webkit.launch() : chromium.launch({ args: [gl, '--enable-webgl', '--ignore-gpu-blocklist'] }));
+const browser = await launch({ args: [gl, '--enable-webgl', '--ignore-gpu-blocklist'] });
 const [safeTop, safeBottom] = (process.env.SAFE ?? '0,0').split(',').map(Number);
 const errors = [];
 const timings = [];
@@ -35,7 +35,7 @@ const timings = [];
 async function open(path) {
   // TOUCH=1 on a phone size: touch, its pointer: coarse rules and sticky hover after a tap
   const phone = vw <= 600 && !!process.env.TOUCH;
-  const page = await browser.newPage({ viewport: { width: vw, height: vh }, hasTouch: phone, isMobile: phone });
+  const page = await browser.newPage(contextOptions({ viewport: { width: vw, height: vh }, hasTouch: phone, isMobile: phone }));
   if (safeTop || safeBottom)
     await page.addInitScript(
       (css) => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))),
@@ -396,7 +396,7 @@ async function advanced() {
 
 /** Skip goes on without doing the lesson; the reduced-motion guide holds still and its rings don't pulse. */
 async function skipAndMotion() {
-  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext(contextOptions({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/tutorial/basic?view=2d${q}`);
