@@ -26,6 +26,8 @@ import {
   ATTR_URL_PATH,
 } from '@opentelemetry/semantic-conventions';
 import { context, INVALID_SPAN_CONTEXT, trace } from '@opentelemetry/api';
+import { PackStore } from './packs.js';
+import { packRoutes } from './packRoutes.js';
 import { ATTR, extractContext, failSpan, log, securityEvent, SpanKind, tracer } from './telemetry.js';
 import { clientErrorAttributes } from './clientErrors.js';
 import { metrics, observeServer, PrometheusReader, since } from './metrics.js';
@@ -172,6 +174,8 @@ export interface ServerOptions {
   publicUrl?: string;
   /** bearer token for the admin report endpoints (default REPORTS_TOKEN); they are 404 without one */
   reportsToken?: string;
+  /** published card packs (specs/012-card-creator); the /api/packs routes answer 404 without it */
+  packs?: PackStore;
   /** forwarder for relayed client telemetry (tests); default fetch */
   forward?: (url: string, body: string, headers: Record<string, string>) => Promise<unknown>;
 }
@@ -274,6 +278,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     clientVersion,
     aiMatchesPerGuest: limits.aiMatchesPerGuest,
     aiMatchesPerIp: limits.aiMatchesPerIp,
+    packs: opts.packs,
   });
 
   const allowlist =
@@ -521,6 +526,27 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     return r ? json(res, 200, r) : json(res, 404, { error: 'not found' });
   };
 
+  const packsApi = opts.packs
+    ? packRoutes({
+        packs: opts.packs,
+        reports: opts.reports,
+        json,
+        readJson,
+        ipOf,
+        originOk: (req) => originAllowed(req.headers.origin || undefined, req.headers.host, allowlist),
+        guestOf: (req) => {
+          const token = /^Bearer (.+)$/.exec(String(req.headers.authorization ?? ''))?.[1];
+          const id = token ? manager.guestIdForToken(token) : undefined;
+          const g = id ? manager.guests.get(id) : undefined;
+          return g ? { id: g.id, name: g.name } : null;
+        },
+        moderator: (req) => bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN),
+        securityEvent: (name, attrs) => securityEvent(name as never, attrs as never),
+        matchCards: (id) => manager.customCardsOf(id),
+        matchExists: (id) => manager.matches.has(id),
+      })
+    : null;
+
   const prometheus = opts.prometheus;
   const metricsAllowed = (req: IncomingMessage) => {
     const token = process.env.PROMETHEUS_METRICS_TOKEN;
@@ -548,6 +574,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     const sig = path.match(/^\/api\/telemetry\/v1\/(traces|metrics|logs)$/);
     if (sig && SIGNALS.includes(sig[1] as Signal)) return clientTelemetry(req, res, sig[1] as Signal);
     if (path.startsWith('/api/telemetry/')) return json(res, 404, { error: 'not found' });
+    if (packsApi && (path.startsWith('/api/packs') || path.startsWith('/api/admin/packs') || /^\/api\/matches\/[^/]+\/cards$/.test(path)) && packsApi(req, res, path)) return;
     if (path === '/api/health') return json(res, 200, { ok: true, version });
     if (path === '/api/version') return json(res, 200, { version, client: clientVersion() });
     if (path === '/api/matches') return json(res, 200, manager.list());

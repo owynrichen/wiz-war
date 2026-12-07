@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { REPO_ROOT, startServer } from './server.js';
+import { PackStore } from './packs.js';
 import { FileStore } from './store.js';
 import { getVersion } from '../../../scripts/version.mjs';
 import { initTelemetry, log } from './telemetry.js';
@@ -71,7 +72,11 @@ const limits = {
   ...(process.env.REPORTS_PER_HOUR ? { reportsPerHour: Number(process.env.REPORTS_PER_HOUR) } : {}),
   ...(process.env.AI_MATCHES_PER_IP ? { aiMatchesPerIp: Number(process.env.AI_MATCHES_PER_IP) } : {}),
 };
-const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics, reports, issues });
+// Card packs (specs/012-card-creator): DATA_DIR/packs, PACKS=0 turns sharing off; kept 180 days after last use
+// (PACKS_RETENTION_DAYS), or while a stored match uses them, or for good once a moderator promotes them.
+// Without persistence (PERSIST=0: tests, dev) they live in memory.
+const packs = process.env.PACKS !== '0' ? new PackStore(store ? dataDir : null, { retentionDays: Number(process.env.PACKS_RETENTION_DAYS ?? 180) }) : undefined;
+const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics, reports, issues, packs });
 const restored = [...manager.matches.values()].filter((m) => m.status === 'playing').length;
 log('INFO', `Wiz-War server ${version} listening on http://localhost:${port}${store ? ` (data: ${dataDir}, ${restored} match(es) restored)` : ' (no persistence)'}`, {
   'server.port': port,

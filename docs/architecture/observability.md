@@ -388,6 +388,12 @@ exist for those alerts.
 
 ## Gameplay analytics
 
+Matches played with a custom card pack stay in the analytics (decision 8 of specs/012-card-creator): their raw match
+rows carry `customPack` (the pack's hash), and `wizwar.match.started` / `wizwar.match.ended` carry
+`wizwar.match.custom_cards` and `wizwar.match.custom_pack`, so they can be filtered out. Pack events:
+`wizwar.pack.published`, `.deleted`, `.restored`, `.moderated`, `.expired` and `wizwar.pack.reported` (WARN, for the
+new-report alert).
+
 wiz-war-zkq, made pseudonymous in wiz-war-qvk. On by default. The raw day files are **pseudonymous**: a stable
 HMAC player id, a random device id, an approximate location (at most country, region and city) and a coarse device
 class, but never guest ids, names, tokens, IP addresses, postal codes, coordinates or metro codes. What survives

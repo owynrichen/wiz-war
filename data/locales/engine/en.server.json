@@ -26,5 +26,7 @@
   "server.unknown-language": "Unknown language",
   "server.too-many-ai-matches": "You already have {n, plural, one {# match} other {# matches}} against AI running (including ones you left); finish one or wait for them to end",
   "server.too-many-ai-matches-from-your-address": "Too many matches against AI are running from your address ({n}); try again when one has ended",
-  "server.creating-matches-too-fast": "You are creating matches too quickly; try again in a minute"
+  "server.creating-matches-too-fast": "You are creating matches too quickly; try again in a minute",
+  "server.no-such-card-pack": "No card pack with that code (it may have been removed).",
+  "server.card-pack-removed": "The card pack was removed. Choose another pack or play without one."
 }

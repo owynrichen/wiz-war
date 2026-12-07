@@ -9,6 +9,7 @@ import { SettingsButton } from './SettingsButton';
 import { Button } from './ui';
 
 const LookPicker = lazy(() => import('./LookPicker'));
+const CustomCardsField = lazy(() => import('./packs/CustomCardsField'));
 
 const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters'] as const;
 
@@ -181,6 +182,9 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             ))}
           {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">{t('wait.pick3')}</span>}
         </fieldset>
+        <Suspense fallback={null}>
+          <CustomCardsField m={m} host={host} set={set} />
+        </Suspense>
         <fieldset className="schools" disabled={!host}>
           <legend>{t('wait.optional')}</legend>
           {OPTIONAL_RULES.map((key) => (

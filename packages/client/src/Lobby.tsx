@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import type { Api, St } from './App';
-import type { MatchSettings } from './net';
+import type { MatchSettings, MatchSummary } from './net';
 import type { ReplaySource } from './Replay';
 import { defaultLook } from './wizardLook';
 import { formatList, lang, languages, setLocale, t } from './i18n';
@@ -26,6 +26,8 @@ export interface MenuNav {
 type Section = 'play' | 'join' | 'wizard' | 'replays' | 'tutorial';
 
 const LookPicker = lazy(() => import('./LookPicker'));
+// custom card packs (specs/012-card-creator): their preview before joining
+const MatchPackPreview = lazy(() => import('./packs/MatchPackPreview'));
 const GuidePicker = lazy(() => import('./GuidePicker'));
 const TUTORIAL_KEY = 'wizwar.tutorial.done';
 const finishedTutorials = (): string[] => {
@@ -40,6 +42,7 @@ export const SCHOOLS = ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutat
 
 export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?: (src: ReplaySource) => void; nav?: MenuNav }) {
   const [section, setSection] = useState<Section>('play');
+  const [packFor, setPackFor] = useState<{ m: MatchSummary; join: boolean } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const finished = st.lobby.filter((m) => m.status === 'finished');
   const openFile = async (file: File | undefined) => {
@@ -110,6 +113,19 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
   return (
     <>
       {tour}
+      {packFor && (
+        <Suspense fallback={null}>
+          <MatchPackPreview
+            match={packFor.m}
+            join={packFor.join}
+            onJoin={() => {
+              api.join(packFor.m.id);
+              setPackFor(null);
+            }}
+            onClose={() => setPackFor(null)}
+          />
+        </Suspense>
+      )}
       <MenuShell
         label={t('lobby.menu.label')}
         greeting={st.connected ? t('lobby.menu.greeting', { name: st.name }) : t('app.reconnecting')}
@@ -228,8 +244,16 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                     <div>
                       <strong data-i18n-skip>{m.name}</strong>
                       <div className="muted small">{t('lobby.open.seated', { seated: m.seats.filter((s) => s.kind !== 'open').length, seats: m.seats.length, side: m.settings.side })}</div>
+                      {m.custom && (
+                        <div className="small">
+                          <span className="custom-badge">{t('lobby.custom.badge', { name: m.custom.name, n: m.custom.count })}</span>{' '}
+                          <button className="small" onClick={() => setPackFor({ m, join: false })}>
+                            {t('lobby.custom.view')}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                    <button onClick={() => api.join(m.id)}>{t('lobby.open.join')}</button>
+                    <button onClick={() => (m.custom ? setPackFor({ m, join: true }) : api.join(m.id))}>{t('lobby.open.join')}</button>
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,6 @@
 # Authentication and authorization
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-07
 
 See also [../security.md](../security.md).
 
@@ -91,6 +91,12 @@ Host rights move to another seated human when the host leaves a lobby (`reassign
   (`AI_MATCHES_PER_IP`, `server.too-many-ai-matches-from-your-address`). The global cap of 500 open matches stays.
 - Client error reports (`POST /api/client-errors`): same-origin only, 8 KiB, 10 per address and 300 in total per
   minute.
+- Card packs (specs/012-card-creator, `packRoutes.ts`): `POST /api/packs` needs the guest token and the same origin,
+  ≤ 68 KiB body (64 KiB pack), 10 an hour and 30 a day per guest and 30 an hour per address; reads (`GET
+  /api/packs/:code`, `/api/matches/:id/cards`) 120 a minute per address; pack reports 5 an hour per guest. The server
+  validates the pack again (schema, limits, text filter: no links, handles, addresses or blocked words) and answers
+  422 with the issues. Moderation (`/api/admin/packs*`) uses the reports token (404 without it). See
+  [card-creator.md](card-creator.md).
 - Every rejection above is a security event ([observability.md](observability.md#security-events)).
 
 ## Gaps and future work

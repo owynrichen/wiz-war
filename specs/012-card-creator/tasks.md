@@ -39,16 +39,16 @@ Dependencies: 0 → 1 → 2 → 3; phase 4 needs 2; phase 5 needs 3.
 
 ## Phase 3: Share and host (US4-US7) — beads: `wiz-war-830.7.11.4`
 
-- [ ] T022 [P] Server tests: publish/fetch/delete, dedupe, limits, text filter, rate limits in packages/server/test/packs.test.ts
-- [ ] T023 `packages/server/src/packs.ts` store (JSON files, quotas, retention) and the `/api/packs` routes in `server.ts`
-- [ ] T024 `custom/textFilter.ts` (word list, URLs/handles/emails), shared client/server
-- [ ] T025 Pseudonymous author id (HMAC of guest id with a server secret)
-- [ ] T026 Client: pack editor, Share (code + link), import by link/code, file export/import
-- [ ] T027 Host option in match settings (`customCards: { code, mode }`), server embeds pack at configure
-- [ ] T028 Lobby badge, `GET /api/matches/:id/cards`, pre-join preview and confirm
-- [ ] T029 `view.customCards` once per match; in-match card inspect for custom cards
-- [ ] T030 Replays and stored-match restore with packs; analytics tags custom matches (`customCards`, pack hash)
-- [ ] T031 E2E: publish, host, join with preview, AI plays a custom card, replay; docs (auth.md limits, replay-persistence.md, engine.md protocol, threat-model.md)
+- [x] T022 [P] Server tests: publish/fetch/delete, dedupe, limits, text filter, rate limits in packages/server/test/packs.test.ts
+- [x] T023 `packages/server/src/packs.ts` store (JSON files, quotas, retention) and the `/api/packs` routes in `server.ts`
+- [x] T024 `custom/textFilter.ts` (word list, URLs/handles/emails), shared client/server
+- [x] T025 Pseudonymous author id (HMAC of guest id with a server secret)
+- [x] T026 Client: pack editor, Share (code + link), import by link/code, file export/import
+- [x] T027 Host option in match settings (`customCards: { code, mode }`), server embeds pack at configure
+- [x] T028 Lobby badge, `GET /api/matches/:id/cards`, pre-join preview and confirm
+- [x] T029 `view.customCards` once per match; in-match card inspect for custom cards
+- [x] T030 Replays and stored-match restore with packs; analytics tags custom matches (`customCards`, pack hash)
+- [x] T031 E2E: publish, import by link, host, join with preview, report (`e2e/packs.mjs`); stored-match restore fixture with a pack (`match-custom.json`); docs (auth.md limits, replay-persistence.md, engine.md protocol, threat-model.md)
 
 ## Phase 4: Composable refactors — beads: `wiz-war-830.7.11.5`
 

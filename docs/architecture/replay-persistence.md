@@ -23,6 +23,7 @@ classDiagram
     updatedAt
     seed
     actions
+    customCards?: CustomCardsConfig
   }
   class StoredGuest {
     id
@@ -68,6 +69,14 @@ classDiagram
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/server/src/match.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)
+
+### Custom card packs
+
+A match hosted with a card pack (specs/012-card-creator) stores the pack in `StoredMatch.customCards` (optional: older
+records load unchanged), with every card id scoped to the match (`scopePack`), and passes it to `matchConfig` on
+start, restore and replay; replay records carry it in `config.customCards`, so they need nothing else. Restore fixture:
+`packages/server/test/fixtures/stored/match-custom.json` (`restoreCompat.test.ts`). A finished match's custom cards
+leave the engine's card table an hour after it ends and come back if the match is shown again (`CUSTOM_IDLE_MS`).
 
 ## Storage
 

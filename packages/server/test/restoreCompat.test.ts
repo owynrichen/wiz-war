@@ -36,6 +36,18 @@ describe('cross-version restore', () => {
     });
   }
 
+  it('restores a match hosted with a custom card pack (scoped card ids in the stored record)', () => {
+    const rec = fixture('match-custom.json') as StoredMatch;
+    expect(rec.customCards?.pack.cards[0].id).toMatch(/^u-[a-z0-9]{10}$/);
+    const d = fileStoreWith({ [`${rec.id}.json`]: { ...rec, updatedAt: Date.now() } });
+    const m = restore(new FileStore(d));
+    expect(m.restoreOutcome).toEqual({ restored: 1, failed: 0, quarantined: 0 });
+    const match = m.matches.get(rec.id)!;
+    expect(match.actions).toHaveLength(expected.customMatch.actions);
+    expect(digestOf(match.state!)).toBe(expected.customMatch.digest);
+    expect(Object.values(match.state!.cards).some((c) => c.defId === rec.customCards!.pack.cards[0].id)).toBe(true);
+  });
+
   it('migrates store format v1 to v2 on read and keeps every field', () => {
     const v1 = fixture('match-v1.json');
     const m = migrateStoredMatch(v1);

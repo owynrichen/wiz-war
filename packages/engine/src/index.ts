@@ -64,6 +64,8 @@ export {
 export { blocksText, exprText } from './custom/text.js';
 export { POWER_BAND, powerScore, powerWarning } from './custom/power.js';
 export { REFERENCE_BLOCKS } from './custom/reference.js';
+export { releaseCustomCards, scopePack } from './custom/scope.js';
+export { packTextIssues, textIssue } from './custom/textFilter.js';
 export { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS, validateCard } from './cardSchema.js';
 export { englishLocale, toLocaleText, type Locale } from './locale.js';
 export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';

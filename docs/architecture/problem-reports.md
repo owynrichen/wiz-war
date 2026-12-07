@@ -1,6 +1,6 @@
 # Player problem reports
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 Players can report a problem from inside the game with everything needed to review it and to reproduce it
 (wiz-war-3e3.16, [spec](../../specs/009-problem-reports/spec.md)). A report goes to the game server, which adds its
@@ -84,6 +84,9 @@ server (`decodeImage`); anything else in `attachments` rejects the report with 4
 (`REPORTS_PER_HOUR`), 60 per hour in total (429, a `rate_limited` security event with `wizwar.limit:
 problem_reports`). Malformed reports get 400. The guest token in `Authorization` is optional; without it there is
 no reporter hash and no match replay. 201 returns `{ id }`.
+
+Card pack reports (`POST /api/packs/:code/report`, category `pack`, specs/012-card-creator) land in the same store
+with the code, reason and comment, and log `wizwar.pack.reported`.
 
 Each report logs `wizwar.problem_report.received` (id, category, screenshot, match id, server trace id) and adds to
 the `wizwar.problem_reports` counter by category (Prometheus `wizwar_problem_reports_total`). The new-report alert is

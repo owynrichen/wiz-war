@@ -117,6 +117,9 @@ Server → client:
   `{ playerId, kind: 'turn' | 'response', remainingMs }` or `null`
 - `error { message }`
 
+HTTP (card packs, specs/012-card-creator): `POST /api/packs`, `GET /api/packs/:code`, `GET /api/matches/:id/cards` and
+the rest in [architecture/card-creator.md](architecture/card-creator.md).
+
 HTTP: `GET /api/health`, `GET /api/version`, `GET /api/matches`,
 `GET /api/matches/:id/replay` (finished matches only; 409 otherwise), and `/assets/*` (card and board
 art). Any other path serves the client from `packages/client/dist`.

@@ -1,5 +1,6 @@
 import { isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { Suspense, useEffect, useMemo, useState } from 'react';
+import { installPackCards } from './packs/matchCards';
 import { Board, colorHex } from './Board';
 import type { ReactNode } from 'react';
 import './replayScreen.css';
@@ -19,6 +20,8 @@ class ReplayPlayer {
   error: string | null = null;
   failedAt = -1;
   constructor(readonly rec: ReplayRecord) {
+    // a match played with a custom pack: its cards come with the replay (specs/012-card-creator)
+    installPackCards(rec.config.customCards);
     const s = replayMatch(rec, 0).state;
     this.snapshots.push(structuredClone(s));
     for (let i = 0; i < rec.actions.length; i++) {

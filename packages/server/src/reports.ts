@@ -11,7 +11,7 @@ import { scrub } from './clientErrors.js';
 import type { IssueState, PublishLevel } from './githubIssues.js';
 import type { RecentLog } from './telemetry.js';
 
-export const REPORT_CATEGORIES = ['gameplay', 'rules', 'graphics', 'performance', 'audio', 'connection', 'text', 'other'] as const;
+export const REPORT_CATEGORIES = ['gameplay', 'rules', 'graphics', 'performance', 'audio', 'connection', 'text', 'other', 'pack'] as const;
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
 
 /** Largest request body (the screenshot is most of it). */

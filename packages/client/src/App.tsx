@@ -29,7 +29,7 @@ const inRules = () => location.pathname.startsWith('/rules');
 /** /credits: About & Credits (wiz-war-d05); the settings menu opens it with a pushState and a popstate */
 const inCredits = () => location.pathname.startsWith('/credits');
 /** /workshop: the Card Workshop (specs/012-card-creator) */
-const inWorkshop = () => location.pathname.startsWith('/workshop');
+const inWorkshop = () => location.pathname.startsWith('/workshop') || new URLSearchParams(location.search).has('cards');
 /** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
 const tutorialAt = () => /^\/tutorial\/(basic|advanced)\/?$/.exec(location.pathname)?.[1] ?? null;
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
@@ -115,6 +115,13 @@ export function App() {
     }
   }, [st.guestId]); // eslint-disable-line react-hooks/exhaustive-deps
   const playing = !!(st.match && st.view && st.match.status === 'playing') || !!tutorial;
+  // a match with a custom card pack (specs/012-card-creator): its cards are fetched and installed before the table
+  const customMatch = st.match?.custom && st.match.status !== 'lobby' ? st.match.id : null;
+  const [cardsFor, setCardsFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!customMatch || cardsFor === customMatch) return;
+    void import('./packs/matchCards').then((x) => x.loadMatchCards(customMatch)).then(() => setCardsFor(customMatch));
+  }, [customMatch, cardsFor]);
   // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
   useEffect(() => {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
@@ -287,7 +294,12 @@ export function App() {
   else if (st.match && st.view && st.match.status !== 'lobby') {
     gameScreen = true;
     screen = 'game';
-    body = <Game st={st} api={api} onReplay={(matchId) => go(() => setReplay({ matchId }))} view3d={view3d} controls={controls} />;
+    body =
+      customMatch && cardsFor !== customMatch ? (
+        <div className="center muted">{t('app.loadingCards')}</div>
+      ) : (
+        <Game st={st} api={api} onReplay={(matchId) => go(() => setReplay({ matchId }))} view3d={view3d} controls={controls} />
+      );
   } else if (st.match) {
     gameScreen = true;
     screen = 'waiting';

@@ -635,5 +635,8 @@
   "card.badge.custom": "Custom",
   "card.badge.variant": "Variant",
   "app.workshop": "Card Workshop",
-  "app.openingWorkshop": "Opening the Card Workshop…"
+  "app.openingWorkshop": "Opening the Card Workshop…",
+  "lobby.custom.badge": "Custom cards: {name} ({n})",
+  "lobby.custom.view": "View cards",
+  "app.loadingCards": "Loading the custom cards…"
 }
