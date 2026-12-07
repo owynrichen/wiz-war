@@ -566,7 +566,11 @@ they run and in the analytics afterwards (named `LoadTest n`).
    `kustomize edit set image ghcr.io/owynrichen/wiz-war:<tag>` in `deploy/k8s/overlays/prod` on a fresh `main`,
    and commits `deploy: wizwar <tag> [skip ci]` as `github-actions[bot]`, retrying the push over a rebase. It runs
    automatically on `v*` tags (the `deploy-bump` job in `ci.yml`, after `image`), and by hand for `main` builds
-   (Actions → promote → Run workflow; the optional `tag` input defaults to the selected commit's version tag).
+   (Actions → promote → Run workflow). An explicit `tag` input wins; empty, it picks the newest image a main CI run
+   actually published (the newest completed `ci` run on `main` whose `publish image (GHCR)` job succeeded, tagged
+   with that commit's version), so a running or red HEAD no longer fails the promote (as run 47685137960 did).
+   `wait: true` instead waits up to 90 min for main HEAD's run and promotes it only if its image published. The job
+   summary names the chosen tag, commit and run; the GHCR existence check still runs.
    **No loop:** the commit is pushed with `GITHUB_TOKEN`, which never triggers workflows, and says `[skip ci]` in case
    a PAT is ever used. kustomize owns the prod `kustomization.yaml`'s formatting, so it is in `.prettierignore`.
    If `main` gets branch protection, allow `github-actions[bot]` to push (or switch the job to open a PR).
@@ -646,8 +650,13 @@ address/share in the backup manifests ([../runbooks/backup-restore.md](../runboo
    `deploy/k8s/argocd` directly with `kubectl apply -k`).
 4. **Image pull.** Make the GHCR package public, or add the `ghcr-pull` Secret (see [Image](#image)) and
    `imagePullSecrets` to the Deployment.
-5. **Promote.** Actions → promote → Run workflow on `main` (or push a `v*` tag). Argo CD syncs `wizwar-prod` and
-   `wizwar-observability`; the `wizwar-smoke` hook checks the version.
+5. **Promote.** Actions → promote → Run workflow on `main` with an empty tag (the newest published main image; tick
+   `wait` to deploy HEAD once its CI is green), or push a `v*` tag. Argo CD syncs `wizwar-prod` and
+   `wizwar-observability`; the `wizwar-smoke` hook checks the version. Argo CD polls git every ~3 min; to deploy now,
+   hard-refresh and sync:
+   `kubectl -n argocd annotate application wizwar-prod argocd.argoproj.io/refresh=hard --overwrite` then
+   `kubectl -n argocd patch application wizwar-prod --type merge -p '{"operation":{"sync":{"revision":"main"}}}'`,
+   and check `https://<hostname>/api/health`.
 6. **Traefik.** Check Traefik's `web` entrypoint timeouts; if `readTimeout` or `idleTimeout` is at or under ~100 s,
    `kubectl apply -k deploy/k8s/traefik` (merge with an existing `HelmChartConfig`).
 7. **Route.** In the cloudflared LXC, route the hostname to `http://<stable node IP>:80` with `httpHostHeader`

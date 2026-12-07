@@ -298,6 +298,7 @@ jobs:
     permissions:
       contents: write
       packages: read
+      actions: read
     uses: ./.github/workflows/promote.yml
     with:
       tag: ${{ needs.build.outputs.version }}
