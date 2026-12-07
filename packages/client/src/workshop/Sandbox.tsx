@@ -122,7 +122,17 @@ export default function Sandbox({ card, onBack }: { card: CustomCard; onBack: ()
     );
   return (
     <>
-      <Game st={st} api={api} view3d={viewMode.mode === '3d'} />
+      {/* also in the game's Menu panel; Leave returns to the editor too (phones hide the floating button under the HUD) */}
+      <Game
+        st={st}
+        api={api}
+        view3d={viewMode.mode === '3d'}
+        controls={
+          <Button size="sm" onClick={onBack}>
+            {t('workshop.sandbox.back')}
+          </Button>
+        }
+      />
       <Button size="sm" className="sandbox-back" onClick={onBack}>
         {t('workshop.sandbox.back')}
       </Button>

@@ -23,6 +23,14 @@ const check = async (what, fn) => {
   }
 };
 const shot = async (name) => shots && (await page.screenshot({ path: `${shots}/${name}-${phone ? 'phone' : `${w}`}.png` }));
+/** Back to the editor: the floating button on wide screens; on phones (where the HUD covers the top) Leave. */
+const backFromSandbox = async () => {
+  if (phone) {
+    page.once('dialog', (d) => d.accept());
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+  } else await page.locator('.sandbox-back').click();
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
+};
 const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
 const axe = async () => {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -87,8 +95,7 @@ await check('sandbox: the card in hand', async () => {
   await page.locator('img[alt="Firebolt"]').first().waitFor({ state: 'attached', timeout: 30000 });
   await page.waitForTimeout(500);
   await shot('sandbox');
-  await page.getByRole('button', { name: 'Back to the editor' }).first().click();
-  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
+  await backFromSandbox();
 });
 await check('right to left', async () => {
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
