@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneRtl, tutorialPhoneWide, tutorialPhoneWideRtl, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
 // BROWSER=webkit runs the suites that support it in Safari's engine (packages/client/e2e/browser.mjs)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
@@ -53,6 +53,10 @@ const SUITES = {
   // the same on a phone: the action buttons never under the fanned hand (wiz-war-9mk)
   // (and wiz-war-89z: each action button is the top element at its centre, also with the browser's toolbars, in a game)
   tutorialPhone: { script: 'tutorial', env: { VIEWPORT: '390x844' } },
+  // the guide clear of the target and your wizard on phones, right to left and a wider phone (wiz-war-830.7.5.18)
+  tutorialPhoneRtl: { script: 'tutorial', env: { VIEWPORT: '390x844', LANG_TAG: 'pseudo-rtl' } },
+  tutorialPhoneWide: { script: 'tutorial', env: { VIEWPORT: '440x796' } },
+  tutorialPhoneWideRtl: { script: 'tutorial', env: { VIEWPORT: '440x796', LANG_TAG: 'pseudo-rtl' } },
   // a short phone (wiz-war-6rm): the board clear of the turn panel, the guide clear of the hand
   tutorialPhoneShort: { script: 'tutorial', env: { VIEWPORT: '360x640' } },
   // every dialog fits the visible screen at phone sizes, its title and buttons showing and tappable (wiz-war-8t5);

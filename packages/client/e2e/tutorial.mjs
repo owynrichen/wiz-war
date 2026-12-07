@@ -93,14 +93,19 @@ async function leave(page) {
 }
 /** Every action-bar button is the top element at its centre, on screen: never under the fanned hand (wiz-war-89z). */
 async function onTop(page, what) {
-  const bad = await page.evaluate(() =>
-    [...document.querySelectorAll('.action-bar button')].flatMap((b) => {
-      const r = b.getBoundingClientRect();
-      const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-      const top = document.elementFromPoint(x, y);
-      return b.contains(top) && r.bottom <= innerHeight && r.top >= 0 ? [] : [`${b.textContent} under ${top?.className}`];
-    }),
-  );
+  // a few tries: the guide may still be gliding out of the way
+  let bad = [];
+  for (let i = 0; i < 8 && (i === 0 || bad.length); i++) {
+    if (i) await page.waitForTimeout(250);
+    bad = await page.evaluate(() =>
+      [...document.querySelectorAll('.action-bar button')].flatMap((b) => {
+        const r = b.getBoundingClientRect();
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+        const top = document.elementFromPoint(x, y);
+        return b.contains(top) && r.bottom <= innerHeight && r.top >= 0 ? [] : [`${b.textContent} under ${top?.className}`];
+      }),
+    );
+  }
   if (bad.length) throw new Error(`${what} at ${vw}x${vh}: ${bad.join('; ')}`);
 }
 const endMove = async (page) => {
@@ -147,6 +152,38 @@ async function pick(page, def) {
     await card.click(at ? { position: at, force: true } : {});
   }
 }
+/**
+ * The guide (its bubble, buttons and speech toggle), open or folded, settles clear of the target you must click and
+ * of your wizard, in both reading directions (wiz-war-830.7.5.18). Faded over a click its bubble lets clicks through, so
+ * then only its buttons count (on a desktop the faded guide is not checked).
+ */
+async function guideClear(page, target) {
+  let hit = '';
+  for (let i = 0; i < 20; i++) {
+    hit = await page.evaluate((sel) => {
+      const g = document.querySelector('.guide');
+      if (!g || (innerWidth > 600 && g.hasAttribute('data-over'))) return '';
+      // faded over a click (data-over), the bubble lets clicks through: then only its buttons count
+      const parts = [
+        ...g.querySelectorAll(
+          g.hasAttribute('data-over') ? '.guide-actions .ui-btn, .guide-bubble-toggle' : '.guide-bubble:not([hidden]), .guide-actions .ui-btn, .guide-bubble-toggle, .guide-portrait',
+        ),
+      ].map((e) => e.getBoundingClientRect());
+      // your wizard too on a phone (elsewhere the guide only keeps off it when some corner allows)
+      for (const s of innerWidth > 600 ? [sel] : [sel, '.board-wrap [data-player="you"]']) {
+        const t = document.querySelector(s)?.getBoundingClientRect();
+        if (!t || !t.width) continue;
+        const [x, y] = [t.left + t.width / 2, t.top + t.height / 2];
+        if (parts.some((r) => r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) return s;
+      }
+      return '';
+    }, target);
+    if (!hit) return;
+    await page.waitForTimeout(250);
+  }
+  if (shots) await page.screenshot({ path: `${shots}/${tag}guide-over.png` });
+  throw new Error(`the guide covers ${hit} while you aim at ${target}`);
+}
 /** Select a card in hand and aim it at a board target (a wizard, a square or an edge). */
 async function cast(page, def, target, { energy } = {}) {
   await pick(page, def);
@@ -164,6 +201,7 @@ async function cast(page, def, target, { energy } = {}) {
     // a thin SVG edge line can read as "not visible" to Playwright: click its centre, once nothing covers it
     const loc = page.locator(target).first();
     await loc.waitFor({ state: 'attached', timeout: 10000 });
+    await guideClear(page, target);
     for (let i = 0; ; i++) {
       const r = await loc.boundingBox();
       const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
@@ -172,6 +210,7 @@ async function cast(page, def, target, { energy } = {}) {
         await page.mouse.click(x, y);
         break;
       }
+      if (i > 40 && shots) await page.screenshot({ path: `${shots}/${tag}covered.png` });
       if (i > 40) throw new Error(`${target} stays covered by ${await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y])}`);
       await page.waitForTimeout(250);
     }

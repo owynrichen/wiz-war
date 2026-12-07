@@ -98,6 +98,16 @@ describe('where the guide sits', () => {
     // right to left its corner is on the right
     expect(guidePlacement(size, 16, 200, 1280, 800, true, [lowStart])).toBe('home');
   });
+
+  it('never trades a click for what the step only talks about (wiz-war-830.7.5.18)', () => {
+    // a phone: the guide spans the width; your wizard (the click) low, a large lit play area at the top
+    const phone = { w: 382, h: 246 };
+    const wizard = { x: 85, y: 512, w: 77, h: 77 };
+    const area = { x: 28, y: 62, w: 336, h: 63 };
+    expect(guidePlacement(phone, 4, 205, 390, 844, true, [wizard], 8, [area])).toBe('top');
+    // with nothing to click, it keeps off what's lit
+    expect(guidePlacement(phone, 4, 205, 390, 844, false, [], 8, [{ x: 0, y: 450, w: 390, h: 50 }])).toBe('top');
+  });
 });
 
 describe('the paced run the UI drives', () => {

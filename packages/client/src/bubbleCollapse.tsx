@@ -16,7 +16,11 @@ export function readingMs(text: string): number {
 /** Pause after the voice ends before folding, so the last words can still be glanced at. */
 const AFTER_VOICE_MS = 1200;
 
-export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean): { collapsed: boolean; fresh: boolean; toggle: () => void } {
+/**
+ * `crowded`: on a phone the guide, even with its words folded, still covers your wizard or what you must click: then
+ * it folds away at once (wiz-war-830.7.5.18), the speech button still opening it.
+ */
+export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean, crowded = false): { collapsed: boolean; fresh: boolean; toggle: () => void } {
   const [keep] = useSetting('accessibility.keepBubble');
   const [done, setDone] = useState(false);
   const [open, setOpen] = useState(false);
@@ -45,7 +49,7 @@ export function useBubbleCollapse(lineKey: string, text: string, talking: boolea
     const id = setTimeout(() => setDone(true), readingMs(text));
     return () => clearTimeout(id);
   }, [voiced, text, lineKey]);
-  const collapsed = !keep && done && !open;
+  const collapsed = (crowded || (!keep && done)) && !open;
   const toggle = () => {
     setFresh(false);
     if (collapsed) setOpen(true);

@@ -36,7 +36,9 @@ for (const lang of langs) {
   if (lang.endsWith('rtl')) {
     // mirrored: in the menu's bar the title (at the start) sits to the right of the gem row (wiz-war-n7h)
     const [a, b] = await page.locator('.menu-panel > .ui-title, .menu-panel > .menu-nav').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().left));
-    if (!(a > b)) problems.push(`[${lang}] lobby is not mirrored (title at ${a}, gems at ${b})`);
+    // (a phone stacks them: there both start at the same edge, and the bar's direction is checked)
+    const stacked = a === b && (await page.locator('.menu-panel').evaluate((e) => getComputedStyle(e).direction === 'rtl'));
+    if (!(a > b) && !stacked) problems.push(`[${lang}] lobby is not mirrored (title at ${a}, gems at ${b})`);
   }
 
   // the tutorials (wiz-war-3e3.4.2.4): the menu sheet, the guide's bubble, the Leave confirmation and the end screen; right to left, the guide sits in the right-hand corner
@@ -47,7 +49,8 @@ for (const lang of langs) {
   await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 30000 });
   await page.waitForTimeout(800);
   await look('tutorial-welcome');
-  {
+  // (a phone has no corner: the guide spans the width there)
+  if (page.viewportSize().width > 600) {
     // the guide's corner (the reserved slot) is the start corner: on the right, right to left
     const r = await page.locator('.tutorial-slot').boundingBox();
     if (lang.endsWith('rtl') ? r.x < 720 : r.x > 720) problems.push(`[${lang}] tutorial guide's corner is on the wrong side (x ${Math.round(r.x)})`);
@@ -127,7 +130,8 @@ for (const lang of langs) {
       // select a usable card now and then, to show the card panel and its options
       const card = page.locator('.hand .card.usable').first();
       if (turns % 3 === 1 && (await card.isVisible().catch(() => false))) {
-        await card.click();
+        // a DOM click: on a phone the hand is fanned and the next card overlaps this one's centre (wiz-war-830.7.5.19)
+        await card.evaluate((e) => e.click());
         await page.waitForTimeout(300);
         await look(`card options ${turns}`);
       }
