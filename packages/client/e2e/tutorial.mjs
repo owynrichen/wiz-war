@@ -119,6 +119,9 @@ const hand = (page, def) => page.locator(`.hand [data-def="${def}"]`).first();
 async function pick(page, def) {
   const card = hand(page, def);
   await card.waitFor();
+  // no other card held up by the pointer: a lifted neighbour covers the strip of this one that shows in the fan
+  await page.mouse.move(2, Math.round((page.viewportSize()?.height ?? 600) / 2));
+  await page.waitForTimeout(250);
   const at = await card.evaluate((el) => {
     const r = el.getBoundingClientRect();
     for (let f = 0.5; f > 0.1; f -= 0.05)

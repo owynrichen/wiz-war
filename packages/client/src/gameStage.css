@@ -682,3 +682,239 @@
   text-decoration: underline;
   text-decoration-color: var(--ui-gold);
 }
+
+/* ------------------------------------------------------------ the top bar (wiz-war-n7h, Owyn's "minimal-c") */
+/* Everything but the board and the hand sits in one slim parchment bar along the top: the turn line (its details
+   unfold under it), the wizards' small portraits and the panels' chips (Wizards, Camera, Chronicle, Menu) at the end,
+   each opening its panel down from the bar. The board starts under the bar; the hand peeks up from the bottom edge and
+   a card rises when pointed at, focused or picked. Phones in portrait stack the bar in two rows (chips, then turn). */
+.game.stage {
+  --bar-row: 40px;
+  --bar-h: var(--bar-row);
+  --chip-w: 104px;
+  --chips: 4;
+  --stage-side: var(--ui-space-1);
+  --stage-top: calc(var(--safe-top) + var(--bar-h));
+  --stage-chronicle-top: calc(var(--safe-top) + 4px);
+  --stage-wizards-top: var(--stage-chronicle-top);
+  --stage-camera-top: var(--stage-chronicle-top);
+  --stage-menu-top: var(--stage-chronicle-top);
+  --stage-board-bottom: calc(var(--card-h) * 0.5 + var(--safe-bottom));
+  --hand-peek: calc(var(--card-h) * 0.3);
+}
+.game.stage:not(:has(.ui-floating[data-panel='menu'])) {
+  --chips: 3;
+}
+.stage .hud::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: var(--stage-top);
+  background: var(--ui-parchment-glass);
+  border-block-end: 1px solid var(--ui-gold);
+  box-shadow: var(--ui-shadow-pop);
+}
+/* the chips */
+.stage .hud .ui-floating {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.stage .hud .ui-floating[data-panel='menu'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1));
+}
+.stage .hud .ui-floating[data-panel='chronicle'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 3) * var(--chip-w));
+}
+.stage .hud .ui-floating[data-panel='camera'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 2) * var(--chip-w));
+}
+.stage .hud .ui-floating[data-panel='wizards'] {
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-1) + (var(--chips) - 1) * var(--chip-w));
+}
+.stage .hud .ui-edgetab {
+  inline-size: calc(var(--chip-w) - var(--ui-space-1));
+  min-inline-size: 0;
+  min-block-size: calc(var(--bar-row) - 8px);
+  margin: 0;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  font-size: var(--ui-text-xs);
+  filter: none;
+}
+.stage .hud .ui-edgetab::before,
+.stage .hud .ui-floating[data-open] .ui-edgetab::before,
+.stage .hud .ui-floating[data-closing] .ui-edgetab::before {
+  border: 1px solid var(--ui-gold-dark);
+  border-image: none;
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-parchment-2);
+  transform: none;
+}
+.stage .hud .ui-floating[data-open] .ui-edgetab::before {
+  background: var(--ui-parchment);
+  border-color: var(--ui-emerald);
+}
+.stage .hud .ui-edgetab::after {
+  display: none;
+}
+.stage .hud .ui-edgetab-label {
+  writing-mode: horizontal-tb;
+  transform: none;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage .hud .ui-floating-body {
+  margin-block-start: var(--ui-space-2);
+}
+.stage .hud .ui-floating-body > .ui-panel {
+  clip-path: none;
+  max-block-size: calc(100dvh - var(--stage-top) - var(--hand-peek) - var(--ui-space-6));
+}
+/* the turn line: flat in the bar, one line, its details unfolding under it */
+.stage .game-prompt {
+  inset-block-start: var(--safe-top);
+  inset-inline-start: calc(var(--safe-start) + var(--ui-space-1));
+  translate: none;
+  inline-size: calc(100% - var(--chips) * var(--chip-w) - var(--portraits-w, 0px) - var(--ui-space-4) - var(--safe-start) - var(--safe-end));
+  min-block-size: var(--bar-row);
+  max-block-size: 60dvh;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-image: none;
+  background: none;
+  filter: none;
+  font-size: var(--ui-text-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.stage .game-prompt:not([data-folded]) {
+  background: var(--ui-parchment-glass);
+  box-shadow: var(--ui-shadow-pop);
+  padding-block-end: var(--ui-space-2);
+  border-end-start-radius: var(--ui-radius-md);
+  border-end-end-radius: var(--ui-radius-md);
+}
+.stage .game-prompt .side {
+  gap: var(--ui-space-1);
+}
+/* folded, but with something to do now (pick up, drop, discard): those show under the line, on parchment */
+.stage .game-prompt[data-folded]:has(.panel.turn > .row.wrap:not(:empty), .discard-hint) {
+  background: var(--ui-parchment-glass);
+  box-shadow: var(--ui-shadow-pop);
+  padding-block-end: var(--ui-space-2);
+}
+.stage .game-prompt .panel.turn > .row.spread {
+  flex-wrap: nowrap;
+  min-block-size: var(--bar-row);
+  align-items: center;
+}
+.stage .game-prompt .panel.turn > .row.spread > span:first-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stage .game-prompt .panel.turn > .row.spread > .row {
+  flex: 0 0 auto;
+  gap: var(--ui-space-1);
+}
+.stage .game-prompt.ui-panel .row button.small {
+  /* in the bar: 36 px targets (WCAG 2.2 asks 24) */
+  min-block-size: 36px;
+  min-inline-size: 36px;
+  padding-block: 0;
+}
+/* the wizards: small portraits in the bar, beside the turn line */
+.stage .game-portraits {
+  inset-block-start: calc(var(--safe-top) + (var(--bar-row) - 28px) / 2);
+  inset-inline-start: auto;
+  inset-inline-end: calc(var(--safe-end) + var(--ui-space-2) + var(--chips) * var(--chip-w));
+  z-index: 1;
+}
+.game.stage {
+  --portraits-w: calc(var(--n-wizards, 4) * 30px + var(--ui-space-2));
+}
+.stage .game-portraits .ui-portraits {
+  flex-direction: row;
+  gap: 2px;
+}
+.stage .game-portraits .ui-portrait {
+  --ui-portrait: 28px;
+}
+/* the board under the bar, the hand peeking up from the bottom edge */
+.stage .board-wrap,
+.stage.stage .board-wrap {
+  inset-block-start: calc(var(--stage-top) + var(--ui-space-1));
+}
+.stage .hand-row {
+  inset-block-end: calc(var(--safe-bottom) - var(--hand-peek));
+}
+.stage .hand.fan .card:is(:hover, :focus-visible, .selected) {
+  transform: translateY(calc(var(--card-h) * -0.12));
+}
+.stage .catch-up {
+  inset-block-start: calc(var(--stage-top) + var(--ui-space-2));
+}
+@media (max-width: 1000px) {
+  .game.stage {
+    --chip-w: 92px;
+    --stage-side: var(--ui-space-1);
+  }
+}
+/* phone portrait: two rows, the chips over the turn line and portraits */
+@media (max-width: 600px) {
+  .game.stage {
+    --chip-w: calc((100vw - var(--safe-start) - var(--safe-end) - var(--ui-space-2)) / var(--chips));
+    --bar-h: calc(var(--bar-row) * 2 - 6px);
+    --portraits-w: calc(var(--n-wizards, 4) * 28px + var(--ui-space-4));
+    --stage-side: 0px;
+    --bar-row: 40px;
+    /* the board runs on under the hand's lower half: the hand's gaps show board, not table */
+    --stage-board-bottom: calc(var(--card-h) * 0.4 + var(--action-bar-h, var(--ui-btn-h)) + var(--safe-bottom));
+  }
+  .stage .game-prompt {
+    inset-block-start: calc(var(--safe-top) + var(--bar-row) - 6px);
+    inline-size: calc(100% - var(--portraits-w) - var(--ui-space-2));
+    max-block-size: 50dvh;
+  }
+  .stage .game-portraits {
+    inset-block-start: calc(var(--safe-top) + var(--bar-row) - 6px + (var(--bar-row) - 24px) / 2);
+    inset-inline-end: calc(var(--safe-end) + var(--ui-space-3));
+  }
+  .stage .game-portraits .ui-portraits {
+    gap: var(--ui-space-1);
+  }
+  .stage .game-portraits .ui-portrait {
+    --ui-portrait: 24px;
+  }
+  .stage .board-wrap,
+  .stage.stage .board-wrap {
+    inset-block-start: var(--stage-top);
+  }
+  .stage .hand-row {
+    inset-block-end: calc(var(--safe-bottom) + var(--action-bar-h, var(--ui-btn-h)) - var(--hand-peek));
+  }
+}
+@media (max-height: 500px) {
+  .game.stage {
+    --chip-w: 88px;
+    --bar-row: 40px;
+    --stage-board-bottom: calc(var(--card-h) * 0.1 + var(--safe-bottom));
+  }
+  .stage .game-portraits {
+    inset-inline-start: auto;
+  }
+  .stage .game-prompt {
+    max-inline-size: none;
+    inset-inline-end: auto;
+  }
+}
+/* the action bar's strip lets taps through to the hand beside its buttons */
+.stage .action-bar {
+  pointer-events: none;
+}
+.stage .action-bar > * {
+  pointer-events: auto;
+}

@@ -280,6 +280,12 @@ body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
   .guide-bubble::before {
     display: none;
   }
+  /* over a lit click at the bottom (the board's lower squares sit just above the peeking hand): up under the bar */
+  body:not(:has(.card-inspect)) .guide[data-over]:not([data-place^='top']) {
+    inset-block-start: var(--guide-top, var(--ui-space-2));
+    inset-block-end: auto;
+    align-items: flex-start;
+  }
 }
 
 /* the guide's "not yet" hint for an action outside the lesson (wiz-war-3e3.4.2.10) */

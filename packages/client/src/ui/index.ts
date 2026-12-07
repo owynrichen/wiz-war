@@ -15,6 +15,7 @@ export { Panel, ornamentFlags, type PanelProps } from './Panel';
 export { PortraitStrip, portraitLabel, type PortraitWizard, type PortraitStripProps } from './PortraitStrip';
 export { Tabs, nextTabIndex, type TabItem, type TabsProps } from './Tabs';
 export { Screen } from './Screen';
+export { ScrollRow } from './ScrollRow';
 export { Title } from './Title';
 export { Toast, ToastRegion, type ToastProps } from './Toast';
 export { TurnBanner } from './TurnBanner';

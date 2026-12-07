@@ -33,9 +33,9 @@ for (const lang of langs) {
   if (dir !== (lang.endsWith('rtl') ? 'rtl' : 'ltr')) problems.push(`[${lang}] <html dir> is ${dir}`);
   await look('lobby');
   if (lang.endsWith('rtl')) {
-    // mirrored: the first lobby panel sits to the right of the second
-    const [a, b] = await page.locator('main.lobby > section').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().left));
-    if (!(a > b)) problems.push(`[${lang}] lobby is not mirrored (first panel at ${a}, second at ${b})`);
+    // mirrored: in the menu's bar the title (at the start) sits to the right of the gem row (wiz-war-n7h)
+    const [a, b] = await page.locator('.menu-panel > .ui-title, .menu-panel > .menu-nav').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().left));
+    if (!(a > b)) problems.push(`[${lang}] lobby is not mirrored (title at ${a}, gems at ${b})`);
   }
 
   // the tutorials (wiz-war-3e3.4.2.4): the menu sheet, the guide's bubble, the Leave confirmation and the end screen; right to left, the guide sits in the right-hand corner

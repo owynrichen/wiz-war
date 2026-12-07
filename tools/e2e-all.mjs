@@ -48,6 +48,9 @@ const SUITES = {
   // every dialog fits the visible screen at phone sizes, its title and buttons showing and tappable (wiz-war-8t5);
   // Safari's engine locally: BROWSER=webkit TOUCH=1 node packages/client/e2e/dialogs.mjs
   dialogs: {},
+  // the top-bar layout at phone, tablet and desktop sizes: board + hand share, the chips (and the Menu chip, 5ae) never
+  // covered, the menu's primary action in view after each choice, the gem row's scroll affordances (wiz-war-n7h)
+  layout: { server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   playPhone: { script: 'play', env: { VIEWPORT: '393x852', TURNS: '3' } },
   // a phone with the browser's toolbars showing: a shorter visible height
   playPhoneShort: { script: 'play', env: { VIEWPORT: '360x640', TURNS: '3' } },

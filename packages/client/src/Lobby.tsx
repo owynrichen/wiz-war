@@ -110,7 +110,7 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
         footer={
           <>
             {nav?.footer}
-            <p className="menu-credit small" style={{ margin: 0, flexBasis: '100%', textAlign: 'center' }}>
+            <p className="menu-credit small" style={{ margin: 0, textAlign: 'center' }}>
               {t('app.creditLine', { designer: 'Tom Jolly' })}
             </p>
           </>
@@ -249,9 +249,6 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
             <section className="panel tutorial-menu">
               <h2>{t('lobby.tutorial.menu.title')}</h2>
               <p className="muted small">{t('lobby.tutorial.menu.intro')}</p>
-              <Suspense fallback={null}>
-                <GuidePicker />
-              </Suspense>
               {(['basic', 'advanced'] as const).map((id) => {
                 const done = finishedTutorials().includes(id);
                 return (
@@ -273,6 +270,10 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                   </div>
                 );
               })}
+              {/* the guide after the tutorials, so Start shows without scrolling on a phone (wiz-war-n7h) */}
+              <Suspense fallback={null}>
+                <GuidePicker />
+              </Suspense>
             </section>
           )}
           {section === 'replays' && (

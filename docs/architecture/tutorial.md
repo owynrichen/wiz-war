@@ -48,7 +48,9 @@ for no gain: the lessons are single-player and the engine is the same on both si
   panel (start, then end), whichever covers no highlight and none of the game's pop-ups (respond prompt, a card's
   actions, board choices); if every place covers something, the least. While you aim a card and nowhere is clear the
   bubble folds to its title and buttons (the line stays in the live region). With a respond prompt up the guide goes
-  to the top and the prompt moves down below it. Never over the hand.
+  to the top and the prompt moves down below it. Never over the hand. With the game's top bar (wiz-war-n7h) the top
+  is under the turn line, and on phones over the bar; a phone guide that would sit over a lit click above the
+  peeking hand goes up there too (while no card's actions are open).
 - **Highlights**: each step's `highlight` is found on screen (2D board squares `data-sq`, wizards `data-player`,
   treasures `data-treasure`, edges between two squares; hand and prompt cards `data-def`; controls `data-tutorial`:
   `endMoveCast`, `draw`, `pickUp`, `drop`, `respond`, and `energy` for the energy cards in hand) and followed as the

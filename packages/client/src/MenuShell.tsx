@@ -1,7 +1,7 @@
-// The menu screens' shell (spec 007 "Menu", phase 3): a tall emerald panel to one side with the title, a greeting and
-// gem buttons, and the painted scene filling the rest, where the chosen section opens in a glass sheet.
+// The menu screens' shell (spec 007 "Menu"; wiz-war-n7h): the chosen section in a glass sheet at the top, over the
+// painted scene, and a bar at the bottom with the title in front of a row of gem buttons that scrolls when it doesn't fit.
 import type { ReactNode } from 'react';
-import { Panel, Title } from './ui';
+import { Panel, ScrollRow, Title } from './ui';
 import './menuScreen.css';
 
 export function MenuShell({
@@ -28,8 +28,10 @@ export function MenuShell({
       <Panel as="section" clasp className="menu-panel" aria-label={label}>
         <Title />
         {greeting && <p className="menu-greeting">{greeting}</p>}
-        <nav className="menu-buttons" aria-label={label}>
-          {buttons}
+        <nav className="menu-nav" aria-label={label}>
+          <ScrollRow id="menu" label={label} className="menu-scroll" trackClassName="menu-buttons">
+            {buttons}
+          </ScrollRow>
         </nav>
         {footer && <div className="menu-footer">{footer}</div>}
       </Panel>

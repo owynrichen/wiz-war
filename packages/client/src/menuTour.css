@@ -1,10 +1,12 @@
-/* The main menu tour (MenuTour.tsx): the tutorial's guide and bubble (tutorial.css), set on the menu's painted scene,
-   clear of the menu panel at the start side. Logical properties, so it mirrors right to left. */
+/* The main menu tour (MenuTour.tsx): the tutorial's guide and bubble (tutorial.css), at the top of the menu's painted
+   scene, clear of the gem row along the bottom (wiz-war-n7h). Logical properties, so it mirrors right to left. */
 
 .menu-tour.guide {
   inset-inline-start: auto;
   inset-inline-end: var(--ui-space-4);
-  inset-block-end: var(--ui-space-4);
+  inset-block-start: var(--ui-space-4);
+  inset-block-end: auto;
+  align-items: flex-start;
   z-index: 60;
   max-inline-size: min(560px, calc(100vw - 2 * var(--ui-space-3)));
 }
@@ -17,11 +19,11 @@
   object-fit: contain;
 }
 
-/* phones and portrait tablets: full width along the bottom, or the top when the lit button is low */
+/* phones and portrait tablets: full width along the top */
 @media (max-width: 800px), (max-height: 500px), (orientation: portrait) and (max-width: 1100px) {
   .menu-tour.guide {
     inset-inline: var(--ui-space-2);
-    inset-block-end: var(--ui-space-2);
+    inset-block-start: var(--ui-space-2);
     max-inline-size: none;
   }
   .menu-tour .guide-portrait {
@@ -30,10 +32,6 @@
   }
   .menu-tour .guide-say {
     max-block-size: 22dvh;
-  }
-  .menu-tour.guide[data-place='top'] {
-    inset-block-start: var(--ui-space-2);
-    inset-block-end: auto;
   }
 }
 

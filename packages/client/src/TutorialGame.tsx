@@ -396,14 +396,15 @@ function useSlot(): { style: CSSProperties; start: number; bottom: number; top: 
       // never over the hand: the cards overlap the board's lower edge
       const hand = document.querySelector('.stage .hand')?.getBoundingClientRect();
       // nor the phone's action bar (its Draw choices can sit over the hand in WebKit: wiz-war-6rm)
-      const bar = innerWidth <= 600 ? document.querySelector('.stage .action-bar')?.getBoundingClientRect() : undefined;
+      // (and on larger screens since the hand peeks from the bottom edge: the bar then stands above it, wiz-war-n7h)
+      const bar = document.querySelector('.stage .action-bar')?.getBoundingClientRect();
       const bottom = Math.max(r ? innerHeight - r.bottom : 0, hand && hand.height ? innerHeight - hand.top + 8 : 0, bar && bar.height ? innerHeight - bar.top + 8 : 0);
       if (!r) return;
       const start = Math.round(document.dir === 'rtl' ? innerWidth - r.right : r.left);
-      // at the top it sits under the turn panel (its buttons: pick up, drop, open a door)
-      // (on a phone the board starts under the panel, so the top is over the panel instead: wiz-war-6rm)
+      // at the top it sits under the top bar and the turn line (its buttons: pick up, drop, open a door) (wiz-war-n7h);
+      // a phone has no room for that, so there it goes over the bar (wiz-war-6rm)
       const prompt = document.querySelector('.stage .game-prompt')?.getBoundingClientRect();
-      const top = Math.round((innerWidth <= 600 ? (prompt?.top ?? 0) : (prompt?.bottom ?? 0)) + 8);
+      const top = Math.round((innerWidth <= 600 ? 0 : (prompt?.bottom ?? 0)) + 8);
       setPos((p) =>
         p.start === start && p.bottom === bottom && p.top === top
           ? p

@@ -778,3 +778,74 @@
   display: flex;
   flex-direction: column;
 }
+
+/* ------------------------------------------------------------------------- scroll row (ScrollRow.tsx) */
+/* A row that scrolls sideways and shows it: the edges fade where there is more, chevrons scroll a page. */
+.ui-scrollrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+.ui-scrollrow-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--ui-space-8);
+  --fade: var(--ui-space-8);
+}
+.ui-scrollrow-track::-webkit-scrollbar {
+  display: none;
+}
+.ui-scrollrow[data-more] .ui-scrollrow-track {
+  -webkit-mask-image: linear-gradient(to var(--ui-end-side, right), black calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to var(--ui-end-side, right), black calc(100% - var(--fade)), transparent);
+}
+.ui-scrollrow[data-back] .ui-scrollrow-track {
+  -webkit-mask-image: linear-gradient(to var(--ui-start-side, left), black calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to var(--ui-start-side, left), black calc(100% - var(--fade)), transparent);
+}
+.ui-scrollrow[data-back][data-more] .ui-scrollrow-track {
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+}
+[dir='rtl'] .ui-scrollrow {
+  --ui-end-side: left;
+  --ui-start-side: right;
+}
+.ui-scrollrow-btn {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  margin-block: auto;
+  display: grid;
+  place-items: center;
+  inline-size: var(--ui-touch);
+  block-size: var(--ui-touch);
+  padding: 0;
+  border: 1px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-parchment);
+  color: var(--ui-ink-heading);
+  font-size: var(--ui-text-xl);
+  line-height: 1;
+  box-shadow: var(--ui-shadow-pop);
+  cursor: pointer;
+}
+.ui-scrollrow-btn[hidden] {
+  display: none;
+}
+.ui-scrollrow-back {
+  inset-inline-start: 0;
+}
+.ui-scrollrow-more {
+  inset-inline-end: 0;
+}
+.ui-scrollrow-btn:focus-visible {
+  outline: 3px solid var(--ui-focus);
+}

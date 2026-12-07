@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -110,23 +110,74 @@ flowchart LR
 
 ## The game stage
 
-`Game.tsx` with `gameStage.css` (phases 1 and 2, `wiz-war-830.7.5.5`, `.5.6.1`): the board and the fanned hand fill
-about 80 % of the screen and everything else floats over them in glass panels (Wizards, Camera, Chronicle, Menu)
-that fold into edge tabs, beside a portrait strip of the wizards and an End turn action bar. Stage sizes are CSS
-custom properties (`--stage-*`, `--card-w` clamped to the viewport, `--n-wizards`) with safe-area insets, and
-layouts for narrow (≤ 1000 px), phone (≤ 600 px), landscape phone (height ≤ 500 px) and coarse pointers. CSS uses
-logical properties (start/end) throughout. The `.tutorial-slot` marks the tutorial guide's corner: the overlay
-(`TutorialGame.tsx`, `tutorial.css`) measures it and draws the guide there above the stage's layers, moving to the
-other corner or the top when it would cover a highlight or a prompt ([tutorial.md](tutorial.md#the-guide-overlay-wiz-war-3e3424)).
-Its highlight layer and dimmed backdrop never take clicks (`pointer-events: none`); only the bubble's buttons do.
+`Game.tsx` with `gameStage.css` (phases 1 and 2, `wiz-war-830.7.5.5`, `.5.6.1`; the top bar, `wiz-war-n7h`): the
+board and the fanned hand take the screen (the board and hand are the top element at about 88 % of the screen on
+tall phones, 84 % at 360×640, 82 % in phone landscape and 87–92 % on tablets and desktops; `e2e/layout.mjs` checks
+it). Everything else sits in one slim parchment bar along the top:
+
+- **The turn line** (`.game-prompt`): one line (turn, wizard, phase, clock, Leave, and the fold button). It starts
+  folded. Its details (moves left, hints, spell notes) unfold under it over the board. What can be done now (pick
+  up, drop, open a door, discard) always shows under the line.
+- **The portraits:** small, beside the turn line.
+- **The chips:** Wizards, Camera, Chronicle and Menu at the end. They are `FloatingPanel` tabs (all `edge="end"`)
+  restyled as pills, each opening its glass panel down from the bar. The Menu chip is never under the hand
+  (`wiz-war-5ae`).
+
+Phones in portrait stack the bar in two rows (the chips, then the turn line and portraits). The board starts under
+the bar and runs on under the hand. The hand peeks up from the bottom edge (`--hand-peek`), and a card lifts when
+pointed at, focused or picked. End turn stays under the hand on phones. The action bar's strip lets taps through
+beside its buttons.
+
+Stage sizes are CSS custom properties (`--stage-*`, `--bar-row`, `--bar-h`, `--chip-w`, `--card-w` clamped to the
+viewport, `--n-wizards`) with safe-area insets, and there are layouts for:
+
+- narrow windows (≤ 1000 px)
+- phones (≤ 600 px)
+- landscape phones (height ≤ 500 px)
+- coarse pointers
+
+CSS uses logical properties (start/end) throughout.
+
+**The tutorial guide.** The `.tutorial-slot` marks the guide's corner. The overlay (`TutorialGame.tsx`,
+`tutorial.css`) measures the slot and draws the guide there, above the stage's layers. It moves to the other corner,
+or to the top, when it would cover a highlight or a prompt
+([tutorial.md](tutorial.md#the-guide-overlay-wiz-war-3e3424)):
+- On larger screens, the top is under the turn line.
+- On phones, the top is over the bar.
+- On a phone, a guide that would sit over a lit click above the hand also goes up there.
+
+The guide's highlight layer and dimmed backdrop never take clicks (`pointer-events: none`). Only the bubble's
+buttons do.
 
 ### The menu screens
 
-`MenuShell.tsx` with `menuScreen.css` (phase 3, `wiz-war-830.7.5.6.2`): the main menu (`Lobby.tsx`) and the waiting
-room are a tall panel to one side (the replaceable `Title`, a greeting, gem buttons, the board-view toggle and
-version at its foot) and the painted scene filling the rest, where the chosen section (Play, Join a game, My wizard,
-Replays; the match setup in the waiting room) opens in a glass sheet. Library, Rules and Settings are gems too, so
-these screens have no top bar. Below 800 px the panel sits above the sheet with the gems in two columns.
+`MenuShell.tsx` with `menuScreen.css` (phase 3, `wiz-war-830.7.5.6.2`; reworked in `wiz-war-n7h`) covers the main
+menu (`Lobby.tsx`) and the waiting room.
+
+**The layout:**
+- **The chosen section** (Play, Tutorial, Join a game, My wizard, Replays; the match setup in the waiting room) opens
+  in a glass sheet at the top, over the painted scene. The sheet takes the rest of the screen and scrolls inside
+  itself, so the page never scrolls.
+- **The primary action** (`button[type=submit]`, `.ui-btn.primary`) is pinned at the sheet's foot. After any choice,
+  the section and its primary action are on screen. The tutorial section lists the tutorials before the guide picker.
+- **The bar** runs along the bottom: the replaceable `Title` (the approved vines logo) in front of the gem buttons,
+  then the board-view toggle, the version and the credit line.
+  - Wide screens: the title sits beside the gems.
+  - Below 800 px: the title sits above them.
+  - Height ≤ 500 px: the title sits beside them again, and everything is smaller.
+
+Library, Rules, About & Credits and Settings are gems too, so these screens have no top bar. The gems keep the menu
+tour's `data-tour` names. The tour's bubble sits at the top, clear of the bar.
+
+**The gem row** is a `ScrollRow` (`ui/ScrollRow.tsx`). When the row doesn't fit, it shows that it scrolls:
+- edge fades where there is more
+- a partly visible next gem
+- ‹ › chevron buttons that scroll the row by a page. They are labelled and skipped by Tab, and they are bidi-mirrored
+  characters, so they point the right way right to left.
+- one nudge along and back the first time a row overflows (`wizwar.scrollHint.<id>` in localStorage). There is no
+  nudge with reduced motion, and none once the player has touched or focused the row.
+
+Every gem is in the tab order, and a focused gem is scrolled clear of the fades.
 
 ### The Library and the rules reference
 
@@ -277,20 +328,8 @@ flowchart LR
 - `tools/check-bundle.mjs`: first-screen styles ≤ 10 KB (raised from 8 KB on 2026-12-06 with Owyn's agreement: the menu had reached 8.0 KB, leaving no room for the minimal-UI work, wiz-war-n7h) (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
   (`assets/ui/*@2x.webp`) ≤ 400 KB and the portrait backgrounds ≤ 100 KB
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
-- e2e: `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
+- e2e: `layout.mjs` (the top bar and menu at seven sizes, `BROWSER=webkit` locally: the board and hand's share of
+  the screen, chips never covered, the menu's primary action in view after each choice, the gem row's affordances
+  and keyboard reach, the tour's `data-tour` names), `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`
   for counter-spell prompts), `a11y.mjs` (WCAG 2.1 AA on desktop and tablet), `pseudo.mjs` (`npm run soak:i18n`: pseudo and pseudo-rtl,
   nothing clipped, RTL mirrored), and the screenshot scripts (`shot.mjs`, `e2e/snapshots`).
-
-## Minimal-UI prototypes (wiz-war-n7h)
-
-`?ui=minimal-a|minimal-b|minimal-c` (`uiOption.ts`) sets `data-ui` on the root element for the tab, and lazily loads
-`uiMinimal.css`, which is not part of the first screen. The options are:
-
-- **A, corner tray:** the panels' tabs sit behind one ☰ corner button, and the hand peeks up from the bottom.
-- **B, slim rail:** the tabs are small chips on the end edge.
-- **C, top bar:** the tabs are chips in a slim top bar.
-
-In all three, the turn panel starts folded, and on phones the menu fits the screen with the chosen section's primary
-action pinned. These are mock-ups for choosing a direction, not the shipped UI. `e2e/minimal-shots.mjs` takes their
-screenshots and measures the board and hand's share of the screen.
-
