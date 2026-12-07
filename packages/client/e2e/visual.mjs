@@ -185,6 +185,8 @@ async function menu(s) {
     await page.locator(`[data-tour="${id}"]`).first().click();
     await page.locator(wait).first().waitFor();
     await settle(page, 1200);
+    // the rules' example boards draw their pieces as top-down renders too, one by one (a half-drawn board was 3.4 %)
+    if (id === 'rules') await renders(page);
     await check(page, `${id}-${s.name}`);
     await page.goBack();
     await page.locator('main.menu-screen').waitFor();
