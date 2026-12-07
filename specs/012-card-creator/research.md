@@ -103,5 +103,5 @@ Roughly 26 clean + 34 refactor = 60/77 ≈ 78% composable after phase 3-4 (targe
 | Storage cost and retention | yes | none | none |
 | Use in a hosted match | direct | must upload first | must upload first |
 
-Decision proposed: server codes for sharing and hosting; file export/import for backup and offline; URL-encoded
-links not in v1 (open question 2).
+Decided (Owyn): server codes for sharing and hosting; file export/import for backup and offline; URL-encoded
+links not in v1.

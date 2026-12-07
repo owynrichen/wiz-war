@@ -11,7 +11,7 @@ interface CustomCard {
   id: string;                 // 'u-' + 10 base32 chars, random at creation; never a base id
   clonedFrom?: string;        // base defId, informational only
   name: string;               // ≤ 32 chars, filtered
-  look: { school: School; illustration: string; seal?: 'custom' }; // art: existing illustration key + school badge
+  look: { school: School; illustration: string }; // art: existing illustration key + school badge; frame adds a custom seal (variant tint+badge for builtin clones)
   type: CardType; types: CardType[];
   range: Range | null; ranges: Range[];
   duration: Duration | null;
@@ -95,7 +95,7 @@ Serialized size: ≤ 4 KiB per card, ≤ 64 KiB per pack (canonical JSON, keys s
 
 ```ts
 interface MatchConfig {        // added
-  customCards?: { pack: CustomPack; hash: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string };
+  customCards?: { pack: CustomPack; hash: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string }; // host chooses the mode
 }
 ```
 
@@ -105,7 +105,9 @@ for `u-` ids, keyed by id, never by name.
 
 ## Server store record
 
-`{ code, hash, pack, author: { name, aid }, guestHash, createdAt, lastUsedAt, hidden?: { at, reason }, reports: n }`
+`{ code, hash, pack, author: { name, aid }, guestHash, createdAt, lastUsedAt, hidden?: { at, by, reason }, deleted?: { at, by }, promoted?: { at, by }, log: [{ at, by, action }], reports: n }`.
+Deletes are soft (restorable by the author or a moderator); promoted packs are never evicted; retention is 180 days
+after `lastUsedAt` unless a stored replay references the hash
 in `data/packs/<code>.json` (same JSON-file-store pattern as reports), indexed by hash for dedupe.
 
 ## Draft (client)

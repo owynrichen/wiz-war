@@ -15,36 +15,26 @@ Design detail: [plan.md](plan.md), [research.md](research.md) (engine inventory)
 (card schema and building blocks), [contracts/api.md](contracts/api.md), and the architecture draft
 [../../docs/architecture/card-creator.md](../../docs/architecture/card-creator.md).
 
-## Open questions for Owyn
+## Decisions (Owyn, 2026-12-07, bead `wiz-war-830.7.11.7`)
 
-1. **How custom cards enter a match.** Options: (a) a custom pack replaces one of the three chosen schools,
-   (b) the pack's cards are shuffled into the normal deck on top of the three schools, (c) the host picks either.
-   Proposal: (c), default (a), because (b) dilutes the deck and changes the base game's pacing.
-2. **Sharing transport.** Proposal: server-stored, immutable, content-addressed share codes (`WW-7KQ3-M9TD`) as the
-   main path, plus "Export / import as a file" for offline use. URL-encoded cards (no server) are possible for single
-   cards up to about 2 KB, but they make links long, can't be taken down after a report, and bypass the rate limits.
-   Do we want URL-encoded links at all? Proposal: no in v1.
-3. **Retention.** Proposal: a stored pack lives for 180 days after its last use (open, clone, or played in a match);
-   packs used by a stored replay are kept as long as the replay is kept. OK?
-4. **Clone of bespoke cards.** About a third of the cards (Thought Steal, Brain Burn, Rotate Sector, the forms,
-   Dispel...) are bespoke code. Proposal: a clone of one of them keeps the original behaviour as a sealed
-   **built-in block** with only its exposed numbers editable (for example Fireball's 5 damage), and its text is
-   marked "behaviour: as <original>". Alternatively, cloning is only offered for cards that map fully onto building
-   blocks. Proposal: the sealed built-in, because it makes "what if Fireball did 4?" testable on day one.
-5. **Balance guardrails: warn or block?** Proposal: hard limits block (damage ≤ 12, ≤ 6 copies, ≤ 40 cards a pack,
-   step count ≤ 8), and a "power score" outside the base game's range only warns, and the lobby shows the warning to
-   joining players.
-6. **Moderation.** Who handles reports, and is a word filter plus "no links" enough before a gallery exists?
-   Proposal: reports go to the existing problem-report store and admin viewer with an "author's card" category; an
-   admin can hide a code (it stops resolving, matches already started keep their embedded copy).
-7. **Authorship.** Proposal: the author is the guest's display name at publish time plus a short pseudonymous
-   author id (a hash of the guest id with a server secret), never the guest id itself. Should authors be able to
-   delete their own codes (only from the same guest token)? Proposal: yes.
-8. **Ranked/stats.** Matches with custom cards are excluded from gameplay analytics' balance figures and from any
-   future rating. OK?
-9. **Card text.** The author's text is shown as typed (not translated). Should the editor also offer generated
-   rules text from the blocks (localized, like the base cards' text in each locale)? Proposal: yes, as a "Write it for
-   me" button; the generated text is localized for every reader when the author keeps it unedited.
+1. **Deck**: the host chooses how a pack enters the deck: it **replaces one of the three schools** or is **added to
+   the deck** on top of them (default: replace a school).
+2. **Sharing**: server-stored, immutable share codes plus file export/import. **No self-contained (URL-encoded) card
+   links in v1.**
+3. **Retention**: 180 days after last use, and as long as any stored replay uses the pack. A moderator can
+   **promote** a pack so it is kept indefinitely.
+4. **Sealed clones**: a clone of a bespoke card keeps the original's code with only its exposed numbers editable, and
+   it must **look clearly different** from the original: a *variant* frame tint and badge.
+5. **Guardrails**: hard limits block saving (values in [data-model.md](data-model.md#limits-hard-customlimitsts));
+   the power score only warns.
+6. **Moderation**: reports reach Owyn through the report viewer, ntfy and GitHub issues; a word filter and "no links"
+   are enough before a gallery exists.
+7. **Author deletes**: authors may delete their codes; deletes are **soft and logged**, restorable by the author or a
+   moderator.
+8. **Stats**: matches with custom cards stay in stats and analytics, **tagged** (`customCards: true` and the pack
+   hash) so they can be filtered out.
+9. **Card text**: "Write it for me" generates localized rules text from the card's behaviour; unedited generated
+   text is localized for every reader.
 
 ## User Scenarios & Testing
 
@@ -90,7 +80,7 @@ a "report a bug" option, not a crash.
 The player groups cards into a **pack** (1-40 cards, a name, a description) and presses **Share**. They get a code
 `WW-7KQ3-M9TD` and a link `https://<host>/?cards=WW-7KQ3-M9TD`.
 
-**Acceptance**: publishing validates on the server again; a published pack is immutable (edits publish a new code);
+**Acceptance**: publishing validates on the server again; a published pack is immutable (edits publish a new code); no self-contained links;
 the publish is rate limited; names and text with links or blocked words are refused with a localized reason; the
 author is shown pseudonymously.
 
@@ -102,7 +92,7 @@ Opening a link or typing a code shows the pack (cards in the painted style, auth
 ### User Story 6 - Host a match with custom cards (Priority: P2)
 
 In the lobby's match setup the host picks **Custom cards** and a pack from their workshop or by code, and how it
-enters the deck (see open question 1).
+enters the deck (replace a school or add to the deck).
 
 **Acceptance**: the pack's full definitions are embedded in the match config at start; AI seats can play the cards;
 the replay of the match replays exactly, even if the code is later hidden or expires.
@@ -115,7 +105,7 @@ joining asks once to confirm. Spectators see the same.
 ### User Story 8 - Report a card (Priority: P3)
 
 Any viewer of a pack (import screen, lobby preview, in-match card inspect) can **Report** it (reason + optional
-comment). Reports reach the admin viewer; an admin can hide the code.
+comment). Reports reach the report viewer (and ntfy/GitHub issues); a moderator can hide, restore or promote the code.
 
 ### Edge cases
 
@@ -142,10 +132,12 @@ comment). Reports reach the admin viewer; an admin can hide the code.
 - **FR-004** Live preview drawn by the existing card renderer (`cardRender.ts`) from the draft.
 - **FR-005** Validation: schema, hard limits, block compatibility, text filters; balance power score as a warning.
 - **FR-006** A browser sandbox running the real engine and AI in a worker.
-- **FR-007** Server pack store: publish, fetch, hide, delete-own; immutable content-addressed codes; limits per
+- **FR-007** Server pack store: publish, fetch, hide, soft delete (author, logged, restorable), restore, promote; immutable content-addressed codes; limits per
   [contracts/api.md](contracts/api.md).
 - **FR-008** Match config embeds the full pack; replays carry it; AI plays custom cards through the normal
   `listActions`/`applyActionMut` path.
+- **FR-008a** Matches with custom cards are tagged in stats and analytics (`customCards`, pack hash), not excluded.
+- **FR-008b** Sealed clones draw with a variant tint and badge so they are never mistaken for the original.
 - **FR-009** Lobby badge and read-only preview before joining.
 - **FR-010** Report from every place a pack is shown.
 - **FR-011** All editor UI localized (`t()`), card text is the author's (not translated) unless generated.

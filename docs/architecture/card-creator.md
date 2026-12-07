@@ -64,6 +64,12 @@ sequenceDiagram
 
 ## Key rules
 
+- **Deck mode**: the host chooses to replace one of the three schools or add the pack to the deck.
+- **Sealed clones** keep the original card's code with only its numbers editable, and draw with a variant tint and
+  badge.
+- **Retention**: 180 days after last use or while a replay uses the pack; moderators can promote a pack to keep it
+  indefinitely; author deletes are soft, logged and restorable.
+- **Stats**: custom-card matches are tagged in analytics so they can be filtered out.
 - **Brand-new cards only**: custom ids are `u-…`, keyed by id (never by name slug); base data is never written.
 - **Versioned**: cards `wizwar-card@1`, packs `wizwar-pack@1` with `interpreter: n`; old interpreter semantics are kept
   so replays stay exact.

@@ -6,9 +6,10 @@ HTTP, same origin only (like `/api/client-errors`), guest token in `Authorizatio
 |---|---|---|
 | `POST /api/packs` | `CustomPack` (no author/code) → `{ code, hash, author }`; same hash returns the existing code | body ≤ 64 KiB; 10/hour and 30/day per guest, 30/hour per IP; server re-validates schema, limits and text filters (`pack.rejected` with a reason key) |
 | `GET /api/packs/:code` | → `CustomPack` with `author`, `code`, `createdAt` (404 hidden or unknown) | 120/min per IP; touches `lastUsedAt` at most daily |
-| `DELETE /api/packs/:code` | author's own (same guest) → 204 | matches and replays keep their embedded copy |
-| `POST /api/packs/:code/report` | `{ reason: 'offensive' \| 'spam' \| 'broken' \| 'other', comment? ≤ 500 }` | 5/hour per guest; goes to the report store, category `pack` |
-| `POST /api/admin/packs/:code/hide` | admin only | — |
+| `DELETE /api/packs/:code` | author's own (same guest) → 204, soft delete, logged | matches and replays keep their embedded copy |
+| `POST /api/packs/:code/restore` | author (same guest) or moderator → 204 | logged |
+| `POST /api/packs/:code/report` | `{ reason: 'offensive' \| 'spam' \| 'broken' \| 'other', comment? ≤ 500 }` | 5/hour per guest; goes to the report store, category `pack`, and on to ntfy/GitHub issues like problem reports |
+| `POST /api/admin/packs/:code/{hide,restore,promote}` | moderator only; promote keeps the pack indefinitely | logged |
 
 WebSocket: `configure.patch.settings.customCards = { code, mode, replaces? }` (a code, never the pack: socket payload
 is 16 KiB). The server fetches the pack from its store, embeds `{ pack, hash, mode }` in the match at configure time,

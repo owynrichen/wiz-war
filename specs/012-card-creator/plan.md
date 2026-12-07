@@ -29,8 +29,12 @@ TypeScript 5; engine (pure, deterministic), server (Node 22, `ws`, JSON file sto
    register their entries as data, so custom items can add the same modifiers. Gate: every scenario and golden replay
    unchanged.
 4. **Sealed built-ins**: `behavior.kind = 'builtin'` reuses a base `CardImpl` with exposed numeric parameters
-   (`params`), added card by card by reading `f.params`/a `num(s, f, 'damage', 5)` helper in the base code. Lets
-   clones of bespoke cards be tweaked.
+   (`params`), read through a `num(s, f, 'damage', 5)` helper in the base code. Lets clones of bespoke cards be
+   tweaked. They draw with a **variant** frame tint and badge so they can't be mistaken for the original (decision 4).
+10. **Deck mode**: the host chooses replace-a-school or add-to-deck (decision 1).
+11. **Stats**: matches with custom cards are tagged (`customCards`, pack hash) in analytics, not excluded (decision 8).
+12. **Generated text**: "Write it for me" builds localized rules text from the behaviour (decision 9; phase 1 for
+    sealed clones from the original's localized text with the new numbers, phase 2 from blocks).
 5. **Interpreter versioning**: packs carry `interpreter: n`; changes that alter outcomes bump n and keep the old path;
    golden replays per version in `packages/engine/test/custom/`.
 6. **Scripting extension point**: `Behavior.kind = 'script'` with `{ lang, src }`, validated as "unsupported" in v1.
@@ -81,7 +85,8 @@ TypeScript 5; engine (pure, deterministic), server (Node 22, `ws`, JSON file sto
 | Repudiation | publish/hide/report events in observability as security events |
 | Information disclosure | pack records store a guest *hash*, never the token or IP; codes are random, not hashes |
 | DoS: huge or pathological cards | size caps, step/depth caps, runtime step budget, AI time budget unchanged, publish rate limits |
-| DoS: store growth | per-guest quotas, retention 180 days since last use, total cap with oldest-unused eviction |
+| DoS: store growth | per-guest quotas, retention 180 days since last use or while a replay uses the pack, promoted packs kept, total cap with oldest-unused eviction |
+| Repudiation of deletes | soft deletes with a log (who, when), restorable by the author or a moderator |
 | Elevation / code execution | no code in v1 (`script` rejected); future scripts sandboxed with fuel, no host APIs |
 | Abuse content | text filter, no links, reporting, admin hide; images only from the repo's art (no uploads in v1) |
 | XSS via card text | text rendered as text in React and drawn on canvas; never as HTML |
@@ -99,7 +104,7 @@ art PC queue and lands as a stored image referenced by `look.illustration = 'gen
 | 2. Blocks v1 | interpreter for target specs and the "maps cleanly" steps, generated localized text, power score, parity tests for those base cards | L (6-8 d) | parity of edge cases (evasion, Shield, splash), interpreter versioning discipline |
 | 3. Share and host | pack store + API + limits + text filter, codes/links/import/file export, host option, embedded config, lobby badge and pre-join preview, replays, AI value estimate | L (6-8 d) | moderation burden, 16 KiB socket limit, restore of stored matches with packs |
 | 4. Composable refactors | modifier/status table, items, temporary effects, area targets, push; port base passives to data; parity | XL (8-12 d) | regressions across the rules (scenario suite is the net), AI perf |
-| 5. Report and moderation | report flow, admin hide, security events, retention job | M (3 d) | admin surface doesn't exist yet |
+| 5. Report and moderation | report flow (viewer, ntfy, GitHub issues), moderator hide/restore/promote, soft deletes with log, security events, retention job | M (3 d) | admin surface doesn't exist yet |
 | Later | `script` behaviours, public gallery, AI-generated art | — | sandbox security |
 
 MVP = phases 0 and 1 (testable "what if Fireball did 3?" locally); first shareable release = 0-3 + 5.
