@@ -167,3 +167,12 @@ open/close on `/ws`, so it also catches what the in-cluster alerts can't see: Cl
 Traefik and DNS. `kubectl -n observability logs job/<latest wizwar-synthetic job>` prints which check failed (JSON).
 If only the probe fails and `WizwarDown` is quiet, look at the tunnel LXC and Cloudflare; if the probe can't run at
 all (no job pods), check the CronJob and its NetworkPolicy. The *Wiz-War SLOs* dashboard charts each check's time.
+
+## Staging alerts
+
+`WizwarStagingDown`, `WizwarStagingGateFailed` and `WizwarStagingArgoUnhealthy` cover the `wizwar-staging` namespace
+([deploy-selfhosted.md#staging](../architecture/deploy-selfhosted.md#staging)). They are `severity: info` with
+`service: wizwar-staging`, so the ntfy route never notifies; they show in Alertmanager and Grafana only, and every
+production rule above excludes staging. A failed gate means promote refuses that image: read
+`kubectl -n wizwar-staging logs job/wizwar-staging-gate -c smoke` and `-c gate`, fix on main (the next image redeploys
+staging and reruns the gate), or promote with the override if the failure is staging's own.

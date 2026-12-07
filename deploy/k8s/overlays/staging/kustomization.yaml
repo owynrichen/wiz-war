@@ -1,0 +1,85 @@
+# Staging (docs/architecture/deploy-selfhosted.md#staging): the base in the wizwar-staging namespace, with small
+# resources, its own small volume of synthetic data only, its own secrets, no backups, no GitHub issues, telemetry
+# tagged deployment.environment=staging, and the staging gate hook (gate-hook.yaml). The image tag below is only a
+# placeholder on main: CI's staging-bump job sets the newest main image on the staging-deploy branch, which the
+# wizwar-staging Argo CD Application tracks.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: wizwar-staging
+resources:
+  - ../../base
+  - gate-hook.yaml
+  - ingress-lan.yaml
+generators:
+  - secret-generator.yaml
+configMapGenerator:
+  - name: wizwar-staging-gate
+    files:
+      - staging-gate.mjs
+images:
+  - name: ghcr.io/owynrichen/wiz-war
+    newTag: main
+patches:
+  - patch: |-
+      - op: replace
+        path: /data/ALLOWED_ORIGINS
+        value: https://wizwar-staging.pdx.internal.owynrichen.com,https://wizwar-staging.owynrichen.com,http://wizwar:3000
+      - op: replace
+        path: /data/GITHUB_ISSUES
+        value: '0'
+      - op: replace
+        path: /data/RETENTION_DAYS
+        value: '7'
+      - op: replace
+        path: /data/OTEL_RESOURCE_ATTRIBUTES
+        value: deployment.environment=staging
+      - op: add
+        path: /data/GRAFANA_URL
+        value: https://wizwar-grafana.pdx.internal.owynrichen.com
+      - op: add
+        path: /data/GRAFANA_LOGS_UID
+        value: loki
+    target:
+      kind: ConfigMap
+      name: wizwar-env
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 50m
+            memory: 192Mi
+          limits:
+            cpu: '1'
+            memory: 512Mi
+    target:
+      kind: Deployment
+      name: wizwar
+  - patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 1Gi
+    target:
+      kind: PersistentVolumeClaim
+      name: wizwar-data
+  # the public host, through the Cloudflare tunnel on web like prod's (ingress-lan.yaml is the LAN one)
+  - patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: wizwar-staging.owynrichen.com
+    target:
+      kind: Ingress
+      name: wizwar
+  # no backups of synthetic data
+  - patch: |-
+      $patch: delete
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: wizwar-backup
+  - patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: wizwar-backup

@@ -12,7 +12,23 @@
     "to": "now"
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "custom",
+        "query": "prod : prod|,staging : staging",
+        "current": {
+          "text": "prod",
+          "value": "prod|"
+        },
+        "options": [],
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "description": "prod or staging (deployment.environment, wiz-war-czh.2); prod also matches series from before the label existed"
+      }
+    ]
   },
   "annotations": {
     "list": []
@@ -51,7 +67,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (service_name, severity_text) (count_over_time({service_name=~\"wizwar.*\"} [1m]))",
+          "expr": "sum by (service_name, severity_text) (count_over_time({service_name=~\"wizwar.*\", deployment_environment=~\"$environment\"} [1m]))",
           "legendFormat": "{{service_name}} {{severity_text}}",
           "queryType": "range"
         }
@@ -87,7 +103,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"wizwar-server\"} |= \"security: \"",
+          "expr": "{service_name=\"wizwar-server\", deployment_environment=~\"$environment\"} |= \"security: \"",
           "queryType": "range"
         }
       ]
@@ -122,7 +138,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"wizwar-server\"} | severity_text=~\"ERROR|FATAL\"",
+          "expr": "{service_name=\"wizwar-server\", deployment_environment=~\"$environment\"} | severity_text=~\"ERROR|FATAL\"",
           "queryType": "range"
         }
       ]
@@ -157,7 +173,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"wizwar-server\"} |= \"wizwar.match.\"",
+          "expr": "{service_name=\"wizwar-server\", deployment_environment=~\"$environment\"} |= \"wizwar.match.\"",
           "queryType": "range"
         }
       ]
@@ -192,7 +208,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"wizwar-client\"} | severity_text=~\"WARN|ERROR|FATAL\"",
+          "expr": "{service_name=\"wizwar-client\", deployment_environment=~\"$environment\"} | severity_text=~\"WARN|ERROR|FATAL\"",
           "queryType": "range"
         }
       ]

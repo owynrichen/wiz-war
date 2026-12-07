@@ -33,7 +33,7 @@ import { AiPool, defaultAiWorkers } from './aiPool.js';
 import { closeCategory, event, EVT, guestHash } from './events.js';
 import { anonymiseReplay, MAX_REPORT_BYTES, sanitizeReport, serverLogsFor, type ReportStore } from './reports.js';
 import { issueDraft, type IssueQueue } from './githubIssues.js';
-import { recentLogs, sampledSpanContext } from './telemetry.js';
+import { envResourceAttributes, recentLogs, sampledSpanContext } from './telemetry.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp, SIGNALS, type Signal } from './telemetryRelay.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -353,7 +353,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       return json(res, 429, { error: 'Too many requests' });
     }
     readJson(req, res, ip, MAX_CLIENT_TELEMETRY_BYTES, 'client_telemetry_too_large', (body) => {
-      const clean = sanitizeOtlp(signal, body);
+      const clean = sanitizeOtlp(signal, body, envResourceAttributes(env));
       if (!clean) {
         securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'client_telemetry_malformed' });
         return json(res, 400, { error: 'Bad OTLP/JSON' });

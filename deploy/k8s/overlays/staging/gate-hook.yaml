@@ -1,0 +1,145 @@
+# Argo CD PostSync hook for staging: the smoke test (same checks as overlays/prod/smoke-hook.yaml, in an init
+# container running the deployed game image, which also hands its APP_VERSION to the gate), then the staging gate
+# (staging-gate.mjs in the Playwright image: a 1-turn AI match, then the `staging/e2e` commit status that promote.yml
+# requires). Its pods carry the wizwar-smoke label, so the base NetworkPolicies let them reach the game.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: wizwar-staging-gate
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wizwar-smoke
+        app.kubernetes.io/component: staging-gate
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: smoke
+          image: ghcr.io/owynrichen/wiz-war
+          command: ['node', '-e']
+          args:
+            - |
+              const base = 'http://wizwar:3000', want = process.env.APP_VERSION;
+              const get = async (p) => { const r = await fetch(base + p); if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); };
+              (async () => {
+                let last;
+                for (let i = 0; i < 30; i++) {
+                  try {
+                    const h = await get('/api/health');
+                    const v = await get('/api/version');
+                    if (h.ok && v.version === want && v.client === want) {
+                      require('fs').writeFileSync('/shared/version', want.replaceAll('+', '-'));
+                      return console.log(`smoke ok: ${want}`);
+                    }
+                    last = `want ${want}, got server ${v.version} client ${v.client}`;
+                  } catch (e) { last = e.message; }
+                  await new Promise((r) => setTimeout(r, 5000));
+                }
+                console.error(`smoke failed: ${last}`);
+                process.exit(1);
+              })();
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext: &restricted
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: shared
+              mountPath: /shared
+      containers:
+        - name: gate
+          # keep in step with playwright in package-lock.json (a test checks)
+          image: mcr.microsoft.com/playwright:v1.65.0-noble
+          command: ['node', '/gate/staging-gate.mjs']
+          env:
+            - name: PW_VERSION
+              value: 1.65.0
+            - name: HOME
+              value: /tmp
+            - name: WORK
+              value: /tmp
+            - name: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
+              value: '1'
+            - name: GITHUB_STATUS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: wizwar-staging-gate
+                  key: GITHUB_STATUS_TOKEN
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: '2'
+              memory: 1536Mi
+          securityContext: *restricted
+          volumeMounts:
+            - name: shared
+              mountPath: /shared
+            - name: gate
+              mountPath: /gate
+            - name: tmp
+              mountPath: /tmp
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: shared
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: gate
+          configMap:
+            name: wizwar-staging-gate
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+---
+# The gate also fetches the commit's e2e script and the playwright package and posts the commit status: public HTTPS
+# only (NetworkPolicies add up, so this widens the base wizwar-smoke policy for these pods alone).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wizwar-staging-gate
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: staging-gate
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - port: 443
+          protocol: TCP

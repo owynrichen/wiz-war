@@ -6,7 +6,7 @@ import { ROOT_CONTEXT, SpanKind, trace } from '@opentelemetry/api';
 import { startServer } from '../src/server.js';
 import { MatchManager } from '../src/match.js';
 import { MemoryStore } from '../src/store.js';
-import { extractContext, initTelemetry, log, samplerFromEnv, withSpan, type JsonLogRecord } from '../src/telemetry.js';
+import { envResourceAttributes, extractContext, initTelemetry, log, samplerFromEnv, withSpan, type JsonLogRecord } from '../src/telemetry.js';
 import { PrometheusReader, toPrometheus } from '../src/metrics.js';
 import { optedOut, otlpHeaders, relayTarget, sanitizeOtlp } from '../src/telemetryRelay.js';
 
@@ -292,6 +292,13 @@ describe('client telemetry relay', () => {
     expect(out).toContain('https://h/m/1');
     expect(out).toContain(TRACE);
     expect(sanitizeOtlp('traces', { resourceMetrics: [] })).toBeNull();
+    // the server's deployment.environment replaces whatever the browser claims (staging vs prod, wiz-war-czh.2)
+    const body = spansBody() as { resourceSpans: { resource: { attributes: unknown[] } }[] };
+    body.resourceSpans[0].resource.attributes.push({ key: 'deployment.environment', value: { stringValue: 'prod' } });
+    const env = JSON.stringify(sanitizeOtlp('traces', body, envResourceAttributes({ OTEL_RESOURCE_ATTRIBUTES: 'deployment.environment=staging,bad,x=%E0' })));
+    expect(env).toContain('{"key":"deployment.environment","value":{"stringValue":"staging"}}');
+    expect(env).not.toContain('"stringValue":"prod"');
+    expect(envResourceAttributes({})).toEqual({});
     expect(sanitizeOtlp('logs', [])).toBeNull();
     expect(optedOut({ 'sec-gpc': '1' })).toBe(true);
     expect(optedOut({ 'x-wizwar-telemetry': 'off' })).toBe(true);

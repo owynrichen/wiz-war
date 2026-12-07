@@ -328,9 +328,45 @@ jobs:
       contents: write
       packages: read
       actions: read
+      statuses: read
     uses: ./.github/workflows/promote.yml
     with:
       tag: ${{ needs.build.outputs.version }}
+
+  # Every main image goes to staging: force-push main's commit plus one commit setting the image in overlays/staging
+  # to the staging-deploy branch, which the wizwar-staging Argo CD app tracks (main stays free of bump commits, and
+  # GITHUB_TOKEN pushes start no workflows). Its PostSync gate posts `staging/e2e` on the commit, which promote.yml
+  # requires. Only main HEAD's run deploys, so an older run finishing late can't roll staging back.
+  # docs/architecture/deploy-selfhosted.md#staging
+  staging-bump:
+    name: deploy image to staging
+    needs: [build, image]
+    if: needs.image.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: staging-bump
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Push the staging-deploy branch
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "main has moved past $GITHUB_SHA: its own run deploys staging"; exit 0
+          fi
+          tag="${VERSION//+/-}"
+          f=deploy/k8s/overlays/staging/kustomization.yaml
+          sed -i -E "/name: ghcr\.io\/owynrichen\/wiz-war\$/{n;s/newTag: .*/newTag: $tag/}" "$f"
+          grep -q "newTag: $tag\$" "$f" || { echo "could not set the tag in $f"; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "staging: wizwar $tag [skip ci]"
+          git push --force origin HEAD:refs/heads/staging-deploy
+          echo "### Staging: \`$tag\` (${GITHUB_SHA::7}); the gate posts \`staging/e2e\` on the commit" >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     # each shard runs its tools/e2e-all.mjs suites one at a time on its own runner (software WebGL on 2 CPUs is slow

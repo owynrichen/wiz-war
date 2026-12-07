@@ -11,7 +11,23 @@
     "to": "now"
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "custom",
+        "query": "prod : prod|,staging : staging",
+        "current": {
+          "text": "prod",
+          "value": "prod|"
+        },
+        "options": [],
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "description": "prod or staging (deployment.environment, wiz-war-czh.2); prod also matches series from before the label existed"
+      }
+    ]
   },
   "annotations": {
     "list": []
@@ -40,7 +56,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1 - ((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[30d])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[30d])))",
+          "expr": "1 - ((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\", deployment_environment=~\"$environment\"}[30d])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])))",
           "legendFormat": "SLI"
         }
       ],
@@ -86,7 +102,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1 - ((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[30d])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[30d]))) / 0.005",
+          "expr": "1 - ((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\", deployment_environment=~\"$environment\"}[30d])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count{deployment_environment=~\"$environment\"}[30d]))) / 0.005",
           "legendFormat": "budget"
         }
       ]
@@ -114,12 +130,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[1h])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[1h]))) / 0.005",
+          "expr": "((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\", deployment_environment=~\"$environment\"}[1h])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count{deployment_environment=~\"$environment\"}[1h]))) / 0.005",
           "legendFormat": "1 h"
         },
         {
           "refId": "B",
-          "expr": "((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[6h])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count[6h]))) / 0.005",
+          "expr": "((sum(increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\", deployment_environment=~\"$environment\"}[6h])) or vector(0)) / sum(increase(http_server_request_duration_seconds_count{deployment_environment=~\"$environment\"}[6h]))) / 0.005",
           "legendFormat": "6 h"
         }
       ]
@@ -147,7 +163,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1 - ((sum(increase(wizwar_action_duration_seconds_count[30d])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[30d]))) / sum(increase(wizwar_action_duration_seconds_count[30d])))",
+          "expr": "1 - ((sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\", deployment_environment=~\"$environment\"}[30d]))) / sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])))",
           "legendFormat": "SLI"
         }
       ],
@@ -193,7 +209,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1 - ((sum(increase(wizwar_action_duration_seconds_count[30d])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[30d]))) / sum(increase(wizwar_action_duration_seconds_count[30d]))) / 0.01",
+          "expr": "1 - ((sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\", deployment_environment=~\"$environment\"}[30d]))) / sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[30d]))) / 0.01",
           "legendFormat": "budget"
         }
       ]
@@ -221,12 +237,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((sum(increase(wizwar_action_duration_seconds_count[1h])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[1h]))) / sum(increase(wizwar_action_duration_seconds_count[1h]))) / 0.01",
+          "expr": "((sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[1h])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\", deployment_environment=~\"$environment\"}[1h]))) / sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[1h]))) / 0.01",
           "legendFormat": "1 h"
         },
         {
           "refId": "B",
-          "expr": "((sum(increase(wizwar_action_duration_seconds_count[6h])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\"}[6h]))) / sum(increase(wizwar_action_duration_seconds_count[6h]))) / 0.01",
+          "expr": "((sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[6h])) - sum(increase(wizwar_action_duration_seconds_bucket{le=\"0.25\", deployment_environment=~\"$environment\"}[6h]))) / sum(increase(wizwar_action_duration_seconds_count{deployment_environment=~\"$environment\"}[6h]))) / 0.01",
           "legendFormat": "6 h"
         }
       ]
@@ -254,7 +270,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1 - ((sum(increase(wizwar_ai_decision_duration_seconds_count[30d])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[30d]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[30d])))",
+          "expr": "1 - ((sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\", deployment_environment=~\"$environment\"}[30d]))) / sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])))",
           "legendFormat": "SLI"
         }
       ],
@@ -300,7 +316,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1 - ((sum(increase(wizwar_ai_decision_duration_seconds_count[30d])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[30d]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[30d]))) / 0.01",
+          "expr": "1 - ((sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[30d])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\", deployment_environment=~\"$environment\"}[30d]))) / sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[30d]))) / 0.01",
           "legendFormat": "budget"
         }
       ]
@@ -328,12 +344,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((sum(increase(wizwar_ai_decision_duration_seconds_count[1h])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[1h]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[1h]))) / 0.01",
+          "expr": "((sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[1h])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\", deployment_environment=~\"$environment\"}[1h]))) / sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[1h]))) / 0.01",
           "legendFormat": "1 h"
         },
         {
           "refId": "B",
-          "expr": "((sum(increase(wizwar_ai_decision_duration_seconds_count[6h])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\"}[6h]))) / sum(increase(wizwar_ai_decision_duration_seconds_count[6h]))) / 0.01",
+          "expr": "((sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[6h])) - sum(increase(wizwar_ai_decision_duration_seconds_bucket{le=\"2.5\", deployment_environment=~\"$environment\"}[6h]))) / sum(increase(wizwar_ai_decision_duration_seconds_count{deployment_environment=~\"$environment\"}[6h]))) / 0.01",
           "legendFormat": "6 h"
         }
       ]

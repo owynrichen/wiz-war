@@ -1,0 +1,26 @@
+# Staging on the LAN at https://wizwar-staging.pdx.internal.owynrichen.com (WARP / home network only), like Grafana's
+# ingress: cert-manager issues the certificate from the letsencrypt-prod ClusterIssuer (DNS-01 via Cloudflare). The
+# base wizwar NetworkPolicy already admits Traefik.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wizwar-lan
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: wizwar-staging.pdx.internal.owynrichen.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wizwar
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - wizwar-staging.pdx.internal.owynrichen.com
+      secretName: wizwar-staging-tls

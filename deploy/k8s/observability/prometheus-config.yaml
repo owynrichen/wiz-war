@@ -4,7 +4,7 @@ global:
   scrape_interval: 30s
 
 otlp:
-  promote_resource_attributes: [service.name, service.version]
+  promote_resource_attributes: [service.name, service.version, deployment.environment]
 
 storage:
   tsdb:
@@ -17,6 +17,16 @@ scrape_configs:
       credentials_file: /etc/prometheus/secrets/PROMETHEUS_METRICS_TOKEN
     static_configs:
       - targets: ['wizwar.wizwar.svc:3000']
+        labels: { deployment_environment: prod }
+  # staging (overlays/staging) with its own token. The dashboards filter on deployment_environment, the same label
+  # the OTLP metrics get from the deployment.environment resource attribute
+  - job_name: wizwar-server-staging
+    metrics_path: /metrics
+    authorization:
+      credentials_file: /etc/prometheus/secrets/STAGING_PROMETHEUS_METRICS_TOKEN
+    static_configs:
+      - targets: ['wizwar.wizwar-staging.svc:3000']
+        labels: { deployment_environment: staging }
   - job_name: prometheus
     static_configs:
       - targets: ['localhost:9090']

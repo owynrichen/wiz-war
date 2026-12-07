@@ -140,47 +140,72 @@ spec:
     - name: wizwar.cluster
       rules:
         - alert: CertificateExpiringSoon
-          expr: certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400
+          expr: certmanager_certificate_expiration_timestamp_seconds{exported_namespace!="wizwar-staging"} - time() < 14 * 86400
           for: 1h
           labels: { severity: warning, service: wizwar, namespace: observability }
           annotations:
             summary: Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#certificateexpiringsoon
         - alert: CertificateNotReady
-          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          expr: certmanager_certificate_ready_status{condition="False", exported_namespace!="wizwar-staging"} == 1
           for: 1h
           labels: { severity: warning, service: wizwar, namespace: observability }
           annotations:
             summary: Certificate {{ $labels.namespace }}/{{ $labels.name }} has not been Ready for an hour.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#certificatenotready
         - alert: ArgoAppOutOfSync
-          expr: argocd_app_info{sync_status!="Synced"} == 1
+          expr: argocd_app_info{sync_status!="Synced", name!="wizwar-staging"} == 1
           for: 30m
           labels: { severity: warning, service: wizwar, namespace: observability }
           annotations:
             summary: Argo CD app {{ $labels.name }} is {{ $labels.sync_status }}.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#argoappoutofsync
         - alert: ArgoAppDegraded
-          expr: argocd_app_info{health_status=~"Degraded|Missing|Unknown"} == 1
+          expr: argocd_app_info{health_status=~"Degraded|Missing|Unknown", name!="wizwar-staging"} == 1
           for: 15m
           labels: { severity: critical, service: wizwar, namespace: observability }
           annotations:
             summary: Argo CD app {{ $labels.name }} is {{ $labels.health_status }}.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#argoappdegraded
         - alert: LonghornVolumeDegraded
-          expr: longhorn_volume_robustness == 2
+          expr: longhorn_volume_robustness{pvc_namespace!="wizwar-staging"} == 2
           for: 15m
           labels: { severity: warning, service: wizwar, namespace: observability }
           annotations:
             summary: Longhorn volume {{ $labels.volume }} ({{ $labels.pvc_namespace }}/{{ $labels.pvc }}) is degraded.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#longhornvolumedegraded
         - alert: LonghornVolumeFaulted
-          expr: longhorn_volume_robustness == 3
+          expr: longhorn_volume_robustness{pvc_namespace!="wizwar-staging"} == 3
           for: 2m
           labels: { severity: critical, service: wizwar, namespace: observability }
           annotations:
             summary: Longhorn volume {{ $labels.volume }} ({{ $labels.pvc_namespace }}/{{ $labels.pvc }}) is faulted.
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#longhornvolumedegraded
+    # Staging (overlays/staging): prod's rules above all exclude it. These are info only and carry
+    # `service: wizwar-staging`, which the ntfy route doesn't match, so they show in Alertmanager and Grafana but never
+    # notify.
+    - name: wizwar.staging
+      rules:
+        - alert: WizwarStagingDown
+          expr: up{namespace="wizwar-staging", job="wizwar"} == 0
+          for: 30m
+          labels: { severity: info, service: wizwar-staging, namespace: observability }
+          annotations:
+            summary: Staging has been down for 30 minutes.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#staging-alerts
+        - alert: WizwarStagingGateFailed
+          expr: kube_job_status_failed{namespace="wizwar-staging", job_name="wizwar-staging-gate"} > 0
+          labels: { severity: info, service: wizwar-staging, namespace: observability }
+          annotations:
+            summary: The staging gate (smoke + e2e) failed for the image staging runs; promote will refuse it.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#staging-alerts
+        - alert: WizwarStagingArgoUnhealthy
+          expr: argocd_app_info{name="wizwar-staging", health_status!="Healthy"} == 1 or argocd_app_info{name="wizwar-staging", sync_status!="Synced"} == 1
+          for: 30m
+          labels: { severity: info, service: wizwar-staging, namespace: observability }
+          annotations:
+            summary: Argo CD app wizwar-staging is {{ $labels.health_status }} / {{ $labels.sync_status }}.
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#staging-alerts
     - name: wizwar.synthetic
       rules:
         - alert: WizwarSyntheticFailing

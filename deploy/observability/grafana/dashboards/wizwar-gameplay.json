@@ -11,7 +11,23 @@
     "to": "now"
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "custom",
+        "query": "prod : prod|,staging : staging",
+        "current": {
+          "text": "prod",
+          "value": "prod|"
+        },
+        "options": [],
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "description": "prod or staging (deployment.environment, wiz-war-czh.2); prod also matches series from before the label existed"
+      }
+    ]
   },
   "annotations": {
     "list": []
@@ -40,7 +56,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (increase(wizwar_matches_ended_total[$__range]))",
+          "expr": "sum (increase(wizwar_matches_ended_total{deployment_environment=~\"$environment\"}[$__range]))",
           "legendFormat": "matches"
         }
       ]
@@ -68,7 +84,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (increase(wizwar_analytics_seats_total{wizwar_seat_style=\"human\", wizwar_seat_won=\"true\"}[$__range])) / sum (increase(wizwar_analytics_seats_total{wizwar_seat_style=\"human\"}[$__range]))",
+          "expr": "sum (increase(wizwar_analytics_seats_total{wizwar_seat_style=\"human\", wizwar_seat_won=\"true\", deployment_environment=~\"$environment\"}[$__range])) / sum (increase(wizwar_analytics_seats_total{wizwar_seat_style=\"human\", deployment_environment=~\"$environment\"}[$__range]))",
           "legendFormat": "human"
         }
       ]
@@ -96,7 +112,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (increase(wizwar_analytics_match_turns_bucket[$__range])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (increase(wizwar_analytics_match_turns_bucket{deployment_environment=~\"$environment\"}[$__range])))",
           "legendFormat": "p50"
         }
       ]
@@ -124,7 +140,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (increase(wizwar_analytics_match_duration_seconds_bucket[$__range])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (increase(wizwar_analytics_match_duration_seconds_bucket{deployment_environment=~\"$environment\"}[$__range])))",
           "legendFormat": "p50"
         }
       ]
@@ -152,7 +168,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_seat_style) (increase(wizwar_analytics_seats_total{wizwar_seat_won=\"true\"}[$__range])) / sum by (wizwar_seat_style) (increase(wizwar_analytics_seats_total[$__range]))",
+          "expr": "sum by (wizwar_seat_style) (increase(wizwar_analytics_seats_total{wizwar_seat_won=\"true\", deployment_environment=~\"$environment\"}[$__range])) / sum by (wizwar_seat_style) (increase(wizwar_analytics_seats_total{deployment_environment=~\"$environment\"}[$__range]))",
           "legendFormat": "{{wizwar_seat_style}}",
           "instant": true
         }
@@ -191,7 +207,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_card_school) (increase(wizwar_analytics_school_seats_total{wizwar_seat_won=\"true\"}[$__range])) / sum by (wizwar_card_school) (increase(wizwar_analytics_school_seats_total[$__range]))",
+          "expr": "sum by (wizwar_card_school) (increase(wizwar_analytics_school_seats_total{wizwar_seat_won=\"true\", deployment_environment=~\"$environment\"}[$__range])) / sum by (wizwar_card_school) (increase(wizwar_analytics_school_seats_total{deployment_environment=~\"$environment\"}[$__range]))",
           "legendFormat": "{{wizwar_card_school}}",
           "instant": true
         }
@@ -230,7 +246,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sort_desc(sum by (wizwar_tutorial_step) (increase(wizwar_analytics_tutorial_total{wizwar_tutorial_id=\"basic\", wizwar_tutorial_outcome=\"reached\"}[$__range])))",
+          "expr": "sort_desc(sum by (wizwar_tutorial_step) (increase(wizwar_analytics_tutorial_total{wizwar_tutorial_id=\"basic\", wizwar_tutorial_outcome=\"reached\", deployment_environment=~\"$environment\"}[$__range])))",
           "legendFormat": "{{wizwar_tutorial_step}}",
           "instant": true
         }
@@ -268,7 +284,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sort_desc(sum by (wizwar_tutorial_step) (increase(wizwar_analytics_tutorial_total{wizwar_tutorial_id=\"advanced\", wizwar_tutorial_outcome=\"reached\"}[$__range])))",
+          "expr": "sort_desc(sum by (wizwar_tutorial_step) (increase(wizwar_analytics_tutorial_total{wizwar_tutorial_id=\"advanced\", wizwar_tutorial_outcome=\"reached\", deployment_environment=~\"$environment\"}[$__range])))",
           "legendFormat": "{{wizwar_tutorial_step}}",
           "instant": true
         }
@@ -306,7 +322,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_tutorial_id, wizwar_tutorial_outcome) (increase(wizwar_analytics_tutorial_total{wizwar_tutorial_outcome!=\"reached\"}[1d]))",
+          "expr": "sum by (wizwar_tutorial_id, wizwar_tutorial_outcome) (increase(wizwar_analytics_tutorial_total{wizwar_tutorial_outcome!=\"reached\", deployment_environment=~\"$environment\"}[1d]))",
           "legendFormat": "{{wizwar_tutorial_id}} {{wizwar_tutorial_outcome}}"
         }
       ]
@@ -334,7 +350,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(20, sum by (wizwar_card_def) (increase(wizwar_analytics_card_plays_total[$__range])))",
+          "expr": "topk(20, sum by (wizwar_card_def) (increase(wizwar_analytics_card_plays_total{deployment_environment=~\"$environment\"}[$__range])))",
           "legendFormat": "{{wizwar_card_def}}",
           "instant": true
         }
@@ -372,7 +388,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (le) (increase(wizwar_analytics_match_turns_bucket[$__range]))",
+          "expr": "sum by (le) (increase(wizwar_analytics_match_turns_bucket{deployment_environment=~\"$environment\"}[$__range]))",
           "legendFormat": "{{le}}",
           "instant": true,
           "format": "heatmap"
@@ -411,7 +427,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (wizwar_match_outcome) (increase(wizwar_matches_ended_total[1d]))",
+          "expr": "sum by (wizwar_match_outcome) (increase(wizwar_matches_ended_total{deployment_environment=~\"$environment\"}[1d]))",
           "legendFormat": "{{wizwar_match_outcome}}"
         }
       ]
