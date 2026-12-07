@@ -30,6 +30,8 @@
   "tutorial.basic.attack.say": "Your turn. {opponent} is right there in your line of sight. Cast {fireball} at him!",
   "tutorial.basic.treasure.title": "Taking a treasure",
   "tutorial.basic.treasure.say": "There's {opponent}'s treasure, right next to you. Step onto it and pick it up. Picking up a treasure ends your move.",
+  "tutorial.basic.endTurn.title": "Ending your turn",
+  "tutorial.basic.endTurn.say": "Got it! Your move is over, so end your turn: draw cards to refill your hand, then it's {opponent}'s turn.",
   "tutorial.basic.energy.title": "Energy and boosting",
   "tutorial.basic.energy.say": "Cards with a gold badge are energy. Slow {opponent} down: cast {wall} between you, or boost a spell with your {energyCard} card.",
   "tutorial.basic.items.title": "Items",

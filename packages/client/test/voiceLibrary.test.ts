@@ -30,8 +30,11 @@ describe('Library: Tutorial voice (wiz-war-nzy.11)', () => {
     expect(counter.rows.map((r) => r.kind)).toEqual(['say', 'missed', 'missed']);
     const ambush = groups[1].lessons.find((l) => l.lesson === 'ambush')!;
     expect(ambush.rows.map((r) => r.kind)).toEqual(['say', 'fallen', 'missed']);
-    expect(voicedCount(rows)).toBe(rows.length);
-    for (const r of rows) expect(r.entry!.duration).toBeGreaterThan(0);
+    // lines waiting for approval (data/audio/voice-pending.json) are captions only until imported
+    const pending = json('data/audio/voice-pending.json').lines.en.guide as Record<string, unknown>;
+    const voiced = rows.filter((r) => !pending[r.key]);
+    expect(voicedCount(rows)).toBe(voiced.length);
+    for (const r of voiced) expect(r.entry!.duration).toBeGreaterThan(0);
   });
 
   it('filters by locale and guide: no voice means captions only, never English audio', () => {

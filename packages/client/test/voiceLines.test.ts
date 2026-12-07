@@ -33,7 +33,11 @@ describe('voice line lookup (wiz-war-nzy.4)', () => {
     const strings = json('data/locales/en.tutorial.json');
     const tutorials = ['basic', 'advanced'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
     const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => json(`data/cards/schools/${f}`).map((c: { id: string; name: string }) => [c.id, c.name])));
-    const lines = tool.tutorialLines(tutorials, strings, cards) as { key: string; text: string; hash: string }[];
+    // lines waiting for Owyn's approval (data/audio/voice-pending.json) show captions only until imported
+    const pending = json('data/audio/voice-pending.json').lines.en.guide as Record<string, { captionHash: string }>;
+    const all = tool.tutorialLines(tutorials, strings, cards) as { key: string; text: string; hash: string }[];
+    for (const l of all.filter((x) => pending[x.key])) expect(pending[l.key].captionHash, l.key).toBe(captionHash(l.text));
+    const lines = all.filter((l) => !pending[l.key]);
     const en = (table as unknown as VoiceLineTable).lines.en.guide;
     // the main menu tour's lines are imported separately (voice-gen --set menu-tour) once approved
     expect(

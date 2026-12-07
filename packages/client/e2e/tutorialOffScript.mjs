@@ -162,10 +162,11 @@ async function basic() {
   await lesson(page, 'treasure', 'basic-06');
   await walk(page, ['S', 'N', 'S']);
   await page.locator('[data-tutorial="pickUp"]').click();
+  await lesson(page, 'endTurn', 'basic-06b');
+  await draw(page);
 
   // out of order: the Speedstone before the wall; the items lesson is then already done
   await lesson(page, 'energy', 'basic-07');
-  await draw(page);
   await myTurn(page);
   await cast(page, 'alchemy-speedstone');
   await page.waitForTimeout(400);

@@ -347,7 +347,12 @@ tutorials'. New lines are not imported straight away: `stage` copies them to `re
 share (with an index page) and lists them in `data/audio/voice-pending.json`, which `npm run art:manifest` turns into
 in-review manifest entries. The game shows captions only until they are approved and `import --set menu-tour [--guide
 moon]` merges them into `voice-lines.json` (each set's import keeps the other set's lines and files) and drops them from
-the pending list. The menu tour's 20 lines (both tutors) were approved on 2026-12-06. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
+the pending list. The menu tour's 20 lines (both tutors) were approved on 2026-12-06.
+
+A **fix set** names a few tutorial lines (`SETS` in `voice-gen.mjs`, e.g. `--set tutorial-fix`: the basic tutorial's
+`endTurn` line, wiz-war-n8h). Its lines leave the `tutorial` set, are staged in `review/audio/<set>/<guide>/`, and its
+`import` replaces only its own lines and files (each key belongs to exactly one set), so approving a fix never re-imports
+or drops the other tutorial lines. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
 running one `--keys` line per call avoids it.
 
 ## Removed: the custom `wizwar_tts` node (2026-12-07)

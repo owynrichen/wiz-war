@@ -259,8 +259,13 @@ async function basic() {
   await walkRings(page, 'focus:treasure');
   await control(page, 'pickUp').click();
 
-  await lesson(page, 'energy');
+  // the guide waits on the end of the turn before the next lesson (wiz-war-n8h)
+  await lesson(page, 'endTurn');
+  await page.waitForTimeout(1500);
+  if ((await page.locator('.guide').getAttribute('data-step')) !== 'endTurn') throw new Error('endTurn: the guide moved on before the turn ended');
   await control(page, 'draw').click();
+
+  await lesson(page, 'energy');
   await myTurn(page);
   await focused(page, 'energy', ['focus:edge']);
   const e = await follow(page, 'energy');

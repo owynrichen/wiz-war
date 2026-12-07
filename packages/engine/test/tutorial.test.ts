@@ -56,7 +56,8 @@ function playTo(stepId: string): TutorialRun {
     ['counter', () => r.act({ type: 'respond', cardId: handCard(r, 'conjuring-shield'), target: { kind: 'spell', frameId: r.state.stack[0].id } })],
     ['attack', () => r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'grimbald' } })],
     ['treasure', () => (r.act({ type: 'move', dir: 'S' }), r.act({ type: 'pickUp', treasureId: 't-grimbald-0' }))],
-    ['energy', () => (r.act({ type: 'draw', count: 2 }), r.act({ type: 'cast', cardId: handCard(r, 'cantrip-create-wall'), target: { kind: 'edge', key: 'h:4,3' } }))],
+    ['endTurn', () => r.act({ type: 'draw', count: 2 })],
+    ['energy', () => r.act({ type: 'cast', cardId: handCard(r, 'cantrip-create-wall'), target: { kind: 'edge', key: 'h:4,3' } })],
     ['items', () => r.act({ type: 'cast', cardId: handCard(r, 'alchemy-speedstone'), target: { kind: 'none' } })],
     ['home', () => goHome(r)],
   ];
@@ -72,9 +73,9 @@ function playTo(stepId: string): TutorialRun {
 describe('tutorial data', () => {
   const all = Object.values(TUTORIALS);
 
-  it('has the basic tutorial with 10 lessons ending in a choice', () => {
-    expect(basic.steps).toHaveLength(10);
-    expect(basic.steps.map((s) => s.id)).toEqual(['welcome', 'move', 'endPhase', 'counter', 'attack', 'treasure', 'energy', 'items', 'home', 'next']);
+  it('has the basic tutorial with 11 lessons ending in a choice', () => {
+    expect(basic.steps).toHaveLength(11);
+    expect(basic.steps.map((s) => s.id)).toEqual(['welcome', 'move', 'endPhase', 'counter', 'attack', 'treasure', 'endTurn', 'energy', 'items', 'home', 'next']);
     expect(basic.steps.at(-1)!.end?.choices.map((c) => c.id)).toEqual(['advanced', 'match', 'rules']);
     expect(basic.deathAllowed).toBe(false);
   });
@@ -249,7 +250,7 @@ describe('scenario setup', () => {
 });
 
 describe('basic tutorial playthrough', () => {
-  it('plays all 10 lessons in order and wins', () => {
+  it('plays all 11 lessons in order and wins', () => {
     const r = start();
     const s = () => r.state;
 
@@ -296,9 +297,12 @@ describe('basic tutorial playthrough', () => {
     expect(me(r).treasure).toBe('t-grimbald-0');
     expect(s().turn.phase).toBe('discardDraw');
 
-    // 7. Energy: draw, Grimbald's turn passes, then wall him off
-    expect(r.step!.id).toBe('energy');
+    // 7. End your turn: the guide waits on the draw (wiz-war-n8h)
+    expect(r.step!.id).toBe('endTurn');
     r.act({ type: 'draw', count: 2 });
+
+    // 8. Energy: Grimbald's turn has passed, wall him off
+    expect(r.step!.id).toBe('energy');
     expect(s().players[s().turn.active].id).toBe('you');
     expect(grim(r).pos).toEqual({ x: 4, y: 2 });
     r.act({ type: 'cast', cardId: handCard(r, 'cantrip-create-wall'), target: { kind: 'edge', key: 'h:4,3' } });
@@ -331,9 +335,20 @@ describe('basic tutorial playthrough', () => {
     expect(me(r).alive && grim(r).alive).toBe(true);
   });
 
+  it('after the treasure pickup the guide asks you to end your turn and waits for it (wiz-war-n8h)', () => {
+    const r = playTo('treasure');
+    r.act({ type: 'move', dir: 'S' });
+    r.act({ type: 'pickUp', treasureId: 't-grimbald-0' });
+    expect(r.step!.id).toBe('endTurn');
+    expect(r.scriptedTurn).toBe(false);
+    expect(r.step!.id).toBe('endTurn');
+    r.act({ type: 'draw', count: 2 });
+    expect(r.step!.id).toBe('energy');
+    expect(r.state.players[r.state.turn.active].id).toBe('you');
+  });
+
   it('boosting a second Fireball also completes the energy lesson', () => {
     const r = playTo('energy');
-    r.act({ type: 'draw', count: 2 });
     r.act({ type: 'cast', cardId: handCard(r, 'elemental-fireball'), target: { kind: 'wizard', playerId: 'grimbald' }, energyCardIds: [handCard(r, 'alchemy-energy-4')] });
     expect(r.step!.id).toBe('items');
     expect(grim(r).alive).toBe(true);
@@ -388,7 +403,6 @@ describe('basic tutorial playthrough', () => {
 
   it('nobody can die, even if Grimbald is attacked again and again', () => {
     const r = playTo('energy');
-    r.act({ type: 'draw', count: 2 });
     r.state.turnsTaken.you = 99;
     for (const defId of ['elemental-fireball', 'cantrip-zot']) {
       r.state.turn.attacks = 0;

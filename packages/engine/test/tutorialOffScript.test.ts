@@ -275,7 +275,9 @@ describe('basic tutorial off script', () => {
     expect(r.step!.id).toBe('treasure');
     move(r, 'S');
     act(r, { type: 'pickUp', treasureId: 't-grimbald-0' });
-    // energy (the wall) and items (the Speedstone) were done already: home
+    // the guide asks to end the turn first; energy (the wall) and items (the Speedstone) were done already: home
+    expect(r.step!.id).toBe('endTurn');
+    act(r, { type: 'draw', count: maxDraw(r.state, me(r.state)) });
     expect(r.step!.id).toBe('home');
     followGuide(r);
   });

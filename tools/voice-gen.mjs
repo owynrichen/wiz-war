@@ -10,6 +10,7 @@
 //   node tools/voice-gen.mjs process [--voice ...]       redo post-processing and lip sync from raw; no GPU
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
 // --guide moon uses the second tutor's candidates (voice2-candidates.json) and review/audio/voice2/.
+// --set tutorial-fix: only the named fix lines (SETS), staged in review/audio/tutorial-fix/<guide>/ and imported alone.
 // --set menu-tour works on the main menu tour's lines (data/tutorial/menu-tour.json, wiz-war-hmf) instead:
 //   run, then `stage` (review copies in review/audio/menu-tour/<guide>/ and the pending list
 //   data/audio/voice-pending.json, so the manifest lists them in review while the game stays silent), and after
@@ -55,9 +56,23 @@ const ASSETS = join(root, 'assets/audio/voice');
 const LOOKUP = join(root, 'data/audio/voice-lines.json');
 const WF_MTL = join(root, 'tools/comfy/workflows/chatterbox-mtl-tts.api.json');
 const PENDING = join(root, 'data/audio/voice-pending.json');
-/** --set: 'tutorial' (the basic and advanced tutorials) or 'menu-tour' */
+/**
+ * --set: 'tutorial' (the basic and advanced tutorials), 'menu-tour', or a fix set: a few named tutorial lines voiced,
+ * staged and imported on their own (review/audio/<set>/), so approving them never touches the other lines.
+ */
 let SET = 'tutorial';
-const SETS = { tutorial: ['basic', 'advanced'], 'menu-tour': ['menu-tour'] };
+const SETS = {
+  tutorial: { tutorials: ['basic', 'advanced'] },
+  'menu-tour': { tutorials: ['menu-tour'] },
+  // wiz-war-n8h: the basic tutorial's "end your turn" step after the first treasure
+  'tutorial-fix': { tutorials: ['basic'], keys: ['tutorial.basic.endTurn.say'] },
+};
+/** The set a text key belongs to: a fix set that names it, else the menu tour or the tutorials. */
+function setOf(key) {
+  const fix = Object.entries(SETS).find(([, v]) => v.keys?.includes(key));
+  if (fix) return fix[0];
+  return key.startsWith('tutorial.menuTour.') ? 'menu-tour' : 'tutorial';
+}
 
 function args(argv) {
   const out = { _: [] };
@@ -168,12 +183,12 @@ function localeProblem(locale) {
 
 function loadLines() {
   const strings = JSON.parse(readFileSync(join(root, `data/locales/${LOCALE}.tutorial.json`), 'utf8'));
-  const tutorials = SETS[SET].map((id) => ({
+  const tutorials = SETS[SET].tutorials.map((id) => ({
     id,
     json: JSON.parse(readFileSync(join(root, `data/tutorial/${id}.json`), 'utf8')),
   }));
   const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => JSON.parse(readFileSync(join(root, 'data/cards/schools', f), 'utf8')).map((c) => [c.id, c.name])));
-  return { lines: tutorialLines(tutorials, strings, cards), strings };
+  return { lines: tutorialLines(tutorials, strings, cards).filter((l) => setOf(l.key) === SET), strings };
 }
 
 const candidates = () => JSON.parse(readFileSync(CANDIDATES, 'utf8'));
@@ -416,9 +431,9 @@ function importLines(a) {
   const { lines } = loadLines();
   const src = join(OUT, c.id, LOCALE);
   const dest = join(ASSETS, LOCALE, GUIDE);
-  // clear only this set's files: the other set (tutorial or menu tour) shares the folder
+  // clear only this set's files: the other sets share the folder (files are <key>-<hash>.<ext>)
   mkdirSync(dest, { recursive: true });
-  for (const f of readdirSync(dest)) if ((SET === 'menu-tour') === f.startsWith('tutorial.menuTour.')) rmSync(join(dest, f), { force: true });
+  for (const f of readdirSync(dest)) if (setOf(f.replace(/-[0-9a-f]+\..*$/, '')) === SET) rmSync(join(dest, f), { force: true });
   const ref = refsCfg().find((r) => r.id === c.ref);
   const lookup = existsSync(LOOKUP) ? JSON.parse(readFileSync(LOOKUP, 'utf8')) : { version: 1, guides: {}, lines: {} };
   lookup._doc =
@@ -449,10 +464,8 @@ function importLines(a) {
     writeFileSync(join(root, lipsync), `${JSON.stringify({ duration: ls.duration, source: ls.source, visemes: ls.visemes })}\n`);
     out[l.key] = { hash: l.hash, captionHash: captionHash(l.text), duration: ls.duration, files, lipsync };
   }
-  // the other set's lines for this guide stay (the tutorial and the menu tour are imported separately)
-  const mine = new Set(lines.map((l) => l.key));
-  const inSet = (key) => (SET === 'menu-tour') === key.startsWith('tutorial.menuTour.');
-  const kept = Object.fromEntries(Object.entries(lookup.lines[LOCALE]?.[GUIDE] ?? {}).filter(([k]) => !mine.has(k) && !inSet(k)));
+  // the other sets' lines for this guide stay (each set is imported separately)
+  const kept = Object.fromEntries(Object.entries(lookup.lines[LOCALE]?.[GUIDE] ?? {}).filter(([k]) => setOf(k) !== SET));
   lookup.lines[LOCALE] = { ...(lookup.lines[LOCALE] ?? {}), [GUIDE]: { ...kept, ...out } };
   writeFileSync(LOOKUP, `${JSON.stringify(lookup, null, 1)}\n`);
   // imported: no longer pending

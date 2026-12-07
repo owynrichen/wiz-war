@@ -129,6 +129,23 @@
       "guard": [{ "action": "endTurn" }]
     },
     {
+      "id": "endTurn",
+      "title": "tutorial.basic.endTurn.title",
+      "say": "tutorial.basic.endTurn.say",
+      "params": { "opponent": "grimbald" },
+      "highlight": [{ "kind": "control", "id": "draw" }],
+      "focus": [{ "kind": "pile", "pile": "deck" }],
+      "rules": ["turn", "treasures"],
+      "clip": "read",
+      "complete": {
+        "kind": "any",
+        "of": [
+          { "kind": "turn", "player": "grimbald" },
+          { "kind": "turn", "player": "you", "phase": "moveCast" }
+        ]
+      }
+    },
+    {
       "id": "energy",
       "title": "tutorial.basic.energy.title",
       "say": "tutorial.basic.energy.say",

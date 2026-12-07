@@ -207,7 +207,7 @@ async function basic() {
   await lesson(page, 'welcome', t0);
   if (new URL(page.url()).pathname !== '/tutorial/basic') throw new Error(`url ${page.url()}`);
   // the bubble is announced and Next has focus
-  await page.locator('.guide [role="status"]', { hasText: '10' }).waitFor({ timeout: 15000 * SLOW });
+  await page.locator('.guide [role="status"]', { hasText: '11' }).waitFor({ timeout: 15000 * SLOW });
   if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Next is not focused');
   await highlighted(page, 'welcome');
   await shot(page, 'basic-01-welcome');
@@ -271,9 +271,15 @@ async function basic() {
   await walk(page, ['S']);
   await page.locator('[data-tutorial="pickUp"]').click();
 
+  // after the pickup the guide asks you to end your turn and waits for it (wiz-war-n8h)
+  await lesson(page, 'endTurn', t0);
+  await shot(page, 'basic-06b-endTurn');
+  await page.waitForTimeout(1500);
+  if ((await page.locator('.guide').getAttribute('data-step')) !== 'endTurn') throw new Error('endTurn: the guide moved on before the turn ended');
+  await draw(page);
+
   await lesson(page, 'energy', t0);
   await shot(page, 'basic-07-energy');
-  await draw(page);
   await myTurn(page);
   await cast(page, 'cantrip-create-wall', '.board-wrap [data-edge="h:4,3"]');
 
