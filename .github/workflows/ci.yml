@@ -2,22 +2,26 @@ name: ci
 
 # Lanes (docs/architecture/ci.md#lanes): a pull request runs the checks, unit tests and the fast e2e shards; a push to
 # main adds the 3D camera and performance shards; nightly, a manual run or the `full-e2e` label on a PR add the slow
-# shards. Docs-only changes skip e2e and docker.
+# shards. Docs-only changes skip e2e and docker. A merge queue run (merge_group) gets the main lane, so what lands
+# has passed it; `ci-ok` is the one required check (docs/architecture/ci.md#landing-changes).
 on:
   push:
     branches: [main]
     tags: ['v*']
   pull_request:
     types: [opened, synchronize, reopened, labeled]
+  merge_group:
+    types: [checks_requested]
   schedule:
     - cron: '17 9 * * *' # nightly, 01:17 Pacific
   workflow_dispatch:
 
-# one run per PR (or ref) at a time: a newer push cancels the run it supersedes
-# (nightly and manual runs, and labelling a PR, get groups of their own so they don't cancel the push lane)
+# a PR's newer push cancels the PR run it supersedes; pushes to main, tags and merge queue runs each get a group of
+# their own (keyed on the commit), so they never cancel each other (wiz-war-czh.8, G9). Nightly and manual runs, and
+# labelling a PR, get groups of their own so they don't cancel the push lane.
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && format('-{0}', github.event.label.name) || '' }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'pull_request' && github.ref) || github.sha }}${{ github.event.action == 'labeled' && format('-{0}', github.event.label.name) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   plan:
@@ -38,8 +42,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
         run: node tools/ci-plan.mjs
 
   build:
@@ -135,6 +139,10 @@ jobs:
       - name: Install game workspace dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Quarantine list (every entry has a bead and an expiry)
+        if: matrix.shard == 1
+        run: node tools/quarantine.mjs check
+
       - name: Game tests (shard ${{ matrix.shard }}/2)
         run: npx vitest run --coverage --coverage.thresholds.lines=0 --coverage.thresholds.statements=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --shard=${{ matrix.shard }}/2 --reporter=default --reporter=blob
 
@@ -144,6 +152,10 @@ jobs:
           path: .vitest-reports
           include-hidden-files: true
           retention-days: 1
+
+      - name: Quarantined unit tests (non-blocking, reported)
+        if: matrix.shard == 1
+        run: node tools/quarantine.mjs vitest
 
   # AI checks too heavy for the unit shards (minutes of CPU): the SC-003 style classification. Slow lane only.
   ai-slow:
@@ -242,6 +254,10 @@ jobs:
     needs: [plan, build, test, coverage, docker, e2e]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && needs.plan.outputs.code == 'true'
     runs-on: ubuntu-latest
+    # main runs no longer cancel each other: publishing waits its turn, so `:main` is moved one run at a time
+    concurrency:
+      group: image-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
@@ -371,3 +387,22 @@ jobs:
           name: e2e-logs-${{ matrix.name }}
           path: e2e-logs
           retention-days: 7
+
+  # The one required check for branch protection (the e2e matrix's names change with the plan): green when every job
+  # passed or was skipped by the plan. Notes a re-run in the summary (docs/architecture/ci.md#quarantine).
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [plan, build, k8s, test, ai-slow, coverage, docker, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          echo "### ci-ok" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ATTEMPT" -gt 1 ]; then echo "Re-run: attempt $ATTEMPT (the target is zero re-runs; a suite that needs two gets quarantined with a bead)" >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then echo "a required job failed or was cancelled" >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          echo "every job passed or was skipped" >> "$GITHUB_STEP_SUMMARY"

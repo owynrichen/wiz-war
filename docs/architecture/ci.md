@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-07
 
-`.github/workflows/ci.yml` runs on pull requests, pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
+`.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
 build runs once and every e2e shard serves its bundle. What CI does and doesn't prove, end to end with promote and
 production signals, and the open gaps: [change-safety.md](change-safety.md).
@@ -37,7 +37,53 @@ To run the slow suites on a pull request, add the `full-e2e` label (`gh pr edit 
 starts a run of its own, in its own concurrency group, so it does not cancel the PR's push run. Other labels start no
 jobs.
 
-**Concurrency**: one run per event and ref (or PR) at a time; a newer push cancels the run it supersedes.
+**Concurrency**: a PR's newer push cancels its older PR run. Pushes to `main`, tags and merge queue runs are grouped
+by commit, so they never cancel each other (37 of 91 main runs were cancelled this way, G9); the `image` job has its
+own non-cancelling group per ref, so `:main` is moved by one run at a time.
+
+## Landing changes
+
+Agents land work through pull requests (wiz-war-czh.8, [change-safety.md](change-safety.md) G8), not pushes to `main`:
+
+```sh
+git push -u origin HEAD                       # the worktree's branch
+gh pr create --fill --base main               # .github/pull_request_template.md
+gh pr merge --auto --squash --delete-branch   # lands when ci-ok is green
+```
+
+- The PR lane runs on the PR (on GitHub's merge of it with `main`). **`ci-ok`** is the single required check: it
+  needs every job and passes when each passed or was skipped by the plan (the e2e matrix's job names change, so they
+  can't be required one by one).
+- **Docs-only fast path**: the plan skips e2e and docker for docs-only changes, so `ci-ok` is green in a few minutes.
+- After the squash merge the push to `main` runs the main lane on the landed commit, uncancelled, and publishes the
+  image. A main-lane failure there is blamed on one PR, not on a burst of pushes.
+- **Merge queue**: `merge_group` runs get the main lane, so a queue would test the merged result with the 3D shards
+  before landing. GitHub only offers merge queues to organisation-owned repositories; this one is user-owned, so
+  today auto-merge plus the required check is the flow, and the trigger is ready if the repo moves to an org.
+- Until the ruleset is enabled direct pushes to `main` still work and still run CI. The ruleset lets the repo admin
+  and the GitHub Actions app (the promote workflow's `[skip ci]` deploy commit) bypass it.
+
+## Quarantine
+
+`tools/quarantine.json` lists known-flaky e2e suites (`e2e[].suite`, `tools/e2e-all.mjs` names) and vitest files
+(`vitest[].file`). Each entry has a `bead`, an `expires` date and a `reason`.
+
+- **e2e**: `tools/e2e-all.mjs` still runs a quarantined suite and prints it as `⚠`; its failure doesn't fail the
+  shard. In CI every shard writes a table of its suites, times and quarantine notes to the job summary.
+- **vitest**: `vitest.config.ts` excludes quarantined files from the normal run (and the coverage merge);
+  `node tools/quarantine.mjs vitest` runs them separately in test shard 1, reports pass or fail in the summary, and
+  never fails.
+- **Expiry**: an entry stops protecting its test after `expires` and the test blocks again.
+  `node tools/quarantine.mjs check` (test shard 1, and `ciPlan.test.ts`) fails on an entry without a bead, without an
+  expiry, or expiring more than 14 days out.
+- **Re-runs**: the `ci-ok` job notes a re-run (`run_attempt` > 1) in its summary. `npm run ci:reruns`
+  (`tools/ci-reruns.mjs [--limit n] [--branch main] [--jobs]`) prints main's runs, re-runs, cancellations and failures
+  per week, and with `--jobs` the jobs that failed on attempt 1 of each re-run run.
+
+**Policy**: the target is zero re-runs. A suite that needs a re-run twice is quarantined with an open bead and an
+owner, for at most 14 days. It leaves quarantine (is promoted) once it has passed with zero re-runs, for example
+`node tools/e2e-all.mjs <suite>` 10 times in a row with `E2E_PARALLEL=1`, plus its CI shard on `main`. Close the bead
+and remove the entry in the same change. An expired entry is extended only with a new reason in the bead.
 
 ## Jobs
 

@@ -38,7 +38,7 @@ export const FULL_LABEL = 'full-e2e';
 
 export function plan({ event, labels = [], files = null }) {
   const lanes = new Set(['pr']);
-  if (event === 'push' || event === 'schedule' || event === 'workflow_dispatch') lanes.add('main');
+  if (event === 'push' || event === 'merge_group' || event === 'schedule' || event === 'workflow_dispatch') lanes.add('main');
   if (event === 'schedule' || event === 'workflow_dispatch' || labels.includes(FULL_LABEL)) lanes.add('main').add('slow');
   // unknown changes (a new branch, a force push) count as code
   const code = !(files && docsOnly(files)) || lanes.has('slow');

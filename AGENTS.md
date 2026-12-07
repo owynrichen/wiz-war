@@ -61,9 +61,15 @@ shared main checkout:
 - **Create it** with OpenCode's worktree tool (or `git worktree add ../wiz-war-<task> -b <task> origin/main`), run
   `npm ci` there, and work, build and test only inside it. Its `dist`, test servers and ports are its own (pick ports
   away from 3000/5173 and from other agents).
-- **Land it** by committing on the worktree's branch, then `git fetch && git rebase origin/main`, re-running the gates
-  that the rebase could affect, and `git push origin HEAD:main`. Resolve conflicts at rebase; never `git stash` or
-  reset files in another agent's checkout. Remove the worktree when the task is done.
+- **Land it through a pull request** (docs/architecture/ci.md#landing-changes): commit on the worktree's branch,
+  `git fetch && git rebase origin/main`, re-run the gates the rebase could affect, then
+  `git push -u origin HEAD`, `gh pr create --fill --base main` and `gh pr merge --auto --squash --delete-branch`.
+  It lands when the `ci-ok` check is green (docs-only PRs skip e2e, so they land in minutes). Watch it with
+  `gh pr checks --watch`; if it fails, fix on the branch and push again. Don't push to `main` directly (still possible
+  until the ruleset is on, but it skips review of the PR lane). Resolve conflicts at rebase; never `git stash` or reset
+  files in another agent's checkout. Remove the worktree when the PR has merged.
+- **Flaky tests**: never just re-run. A test that needed a re-run twice goes into `tools/quarantine.json` with an open
+  bead and an expiry at most 14 days out (docs/architecture/ci.md#quarantine).
 - **Shared resources stay one at a time**: the art PC's GPU (Blender, ComfyUI, MusicGen, Stable Audio: check
   the ComfyUI queue is idle first with `npm run art:check-pc`; addresses are in `tools/artpc.mjs`, see
   `docs/architecture/remote-access.md`) and the art share are outside git.

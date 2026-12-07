@@ -4,6 +4,7 @@
 // Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import { active, load, summary } from './quarantine.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 // Chromium refuses some ports (net::ERR_UNSAFE_PORT): 3659, 4045 and 4190 fall in the ranges used here
@@ -196,5 +197,13 @@ await Promise.all(
   }),
 );
 for (const sv of servers) sv.kill();
-for (const r of results) console.log(`${r.code ? '✗' : '✓'} ${r.name} (${r.secs}s)${r.code || process.env.E2E_VERBOSE ? `\n${r.out}` : ''}`);
-process.exit(results.some((r) => r.code) ? 1 : 0);
+// quarantined suites (tools/quarantine.json, unexpired) run and are reported, but their failure doesn't fail the run
+const quarantine = new Map(active(load().e2e).map((e) => [e.suite, e]));
+const mark = (r) => (!r.code ? '✓' : quarantine.has(r.name) ? '⚠' : '✗');
+for (const r of results) console.log(`${mark(r)} ${r.name} (${r.secs}s)${r.code || process.env.E2E_VERBOSE ? `\n${r.out}` : ''}`);
+const rows = results.map((r) => {
+  const q = quarantine.get(r.name);
+  return `| ${mark(r)} | ${r.name} | ${r.secs}s | ${q ? `quarantined: ${q.bead}, expires ${q.expires}` : ''} |`;
+});
+if (process.env.GITHUB_STEP_SUMMARY) summary(`### e2e suites\n\n| | Suite | Time | Note |\n|---|---|---|---|\n${rows.join('\n')}\n`);
+process.exit(results.some((r) => r.code && !quarantine.has(r.name)) ? 1 : 0);
