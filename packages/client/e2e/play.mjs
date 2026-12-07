@@ -22,7 +22,8 @@ const [vw, vh] = (process.env.VIEWPORT ?? '1440x900').split('x').map(Number);
 const page = await browser.newPage(contextOptions({ viewport: { width: vw, height: vh } }));
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+// Cloudflare's injected Web Analytics beacon is refused by our CSP on the public hosts (staging-e2e): not ours
+page.on('console', (m) => m.type() === 'error' && !/static\.cloudflareinsights\.com/.test(m.text()) && errors.push(m.text()));
 if (process.env.LONG)
   await page.addInitScript(
     ([glWrap, longMs]) => {

@@ -28,9 +28,18 @@ console.log(`staging gate: ${version} (${sha})`);
 let ok = false;
 let summary;
 try {
-  const play = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/packages/client/e2e/play.mjs`);
-  if (!play.ok) throw new Error(`play.mjs: HTTP ${play.status}`);
-  writeFileSync(`${work}/play.mjs`, await play.text());
+  // play.mjs and the e2e helpers it imports (relative `./x.mjs` only), at the image's commit
+  const todo = ['play.mjs'];
+  for (const seen = new Set(); todo.length;) {
+    const name = todo.pop();
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/packages/client/e2e/${name}`);
+    if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+    const text = await r.text();
+    writeFileSync(`${work}/${name}`, text);
+    for (const [, dep] of text.matchAll(/from '\.\/([\w-]+\.(?:mjs|json))'/g)) todo.push(dep);
+  }
   // the Playwright image carries the browsers, not the package: install the matching version next to the script
   execFileSync('npm', ['install', '--no-save', '--no-audit', '--no-fund', `playwright@${process.env.PW_VERSION}`], { cwd: work, stdio: 'inherit' });
   execFileSync('node', ['play.mjs'], { cwd: work, stdio: 'inherit', env: { ...process.env, BASE: base, VIEW: '2d', TURNS: '1', LIMIT_MS: '240000' }, timeout: 300_000 });
