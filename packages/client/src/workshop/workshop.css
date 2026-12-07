@@ -287,7 +287,8 @@
   border-inline-start: 4px solid var(--ui-gold-dark);
   background: var(--ui-parchment-2);
 }
-.block-field label {
+.workshop label,
+.workshop legend {
   color: var(--ui-ink);
 }
 .workshop-generate,
