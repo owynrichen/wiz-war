@@ -340,7 +340,7 @@ async function run(a) {
   const todo = lines.filter((l) => a.redo || !existsSync(join(rawDir, `${l.id}.flac`)));
   console.log(`${lines.length} lines, ${todo.length} to generate with ${c.id}`);
   try {
-    for (const [i, l] of todo.entries()) {
+    for (const l of todo) {
       await speak({
         text: l.spoken,
         ref: c.ref,
