@@ -72,7 +72,9 @@ push has already landed on `main`.
 | Step | Proves | Doesn't prove |
 |---|---|---|
 | Resolve tag | the newest image a successful main push run published (or the explicit tag, or main HEAD with `wait`) | that it is the commit Owyn meant: a newer HEAD whose run was cancelled, red or a `workflow_dispatch` (which never publishes, `wiz-war-mx7`) is silently skipped for an older image |
-| GHCR existence check | the tag exists | that the nightly slow lane passed for that commit |
+| Nightly gate (`wiz-war-czh.11`) | the newest completed nightly at or before the chosen commit is green; red refuses (`ignore_nightly` overrides), none only warns | that the nightly ran on exactly this commit |
+| Readiness summary (`wiz-war-czh.22`) | the job summary lists the CI result and reruns, any staging job, bundle budgets from the build log, quarantined tests, the live (rollback) tag and the commits since it | migration risk and open bugs: still read by hand |
+| GHCR existence check | the tag exists | that the image runs |
 | Tag bump commit | the deploy is a git commit (audit, revert) | anything about the running system |
 | Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore identically (covered by the restore fixtures in CI and the `WizwarMatchRestoreFailed` alert after the restart) |
 | PostSync `wizwar-smoke` hook | in-cluster health and version match the image | the public path (Cloudflare, cloudflared, Traefik), the WebSocket, egress (GitHub issues), a game being playable |
@@ -114,11 +116,11 @@ Before running promote:
 
 1. The `ci` push run for the commit you want is green and its `publish image (GHCR)` job succeeded (not a
    `workflow_dispatch` run: those never publish). If it was cancelled by a newer push, promote the newer one.
-2. The latest nightly (slow lane) is green, or you know why not.
+2. The latest nightly (slow lane) is green, or you know why not (promote refuses a red one unless `ignore_nightly`).
 3. If the change touches the store format, engine rules for in-flight matches, or settings: take a backup first
    (once backups are enabled) and decide whether a rollback is safe.
 4. Run promote (Actions → promote; empty tag, or `wait: true` for HEAD) and read the job summary: it names the tag,
-   commit and CI run it chose. Check it is the commit you meant.
+   commit and CI run it chose, the nightly and readiness lines, and the commits since the live tag. Check it is the commit you meant.
 
 After Argo CD syncs:
 
@@ -162,8 +164,8 @@ a small player base, Owyn mostly on an iPhone).
 | G8 | Direct pushes to `main`, no required checks | local gates are optional; a red `main` blocks every agent's image; parallel agents' commits are verified together, so a failure is blamed on the wrong commit | High | Medium | `wiz-war-czh.8`: done: PR flow, `ci-ok` required, ruleset on since 2026-12-07 (admin and the promote deploy key bypass; [ci.md](ci.md#landing-changes)) |
 | G9 | Concurrent pushes cancel CI | 37 of 91 main push runs cancelled; the dispatch re-runs published nothing (`wiz-war-mx7`); promote can pick an older image than you think | High | Low | `wiz-war-mx7` (existing), `wiz-war-czh.9`; main runs no longer cancel each other (`wiz-war-czh.8`, [ci.md](ci.md#landing-changes)) |
 | G10 | Flaky tests normalise re-runs | 13 of 91 main push runs needed a re-run; the flake table in [ci.md](ci.md#flakes-fixed-wiz-war-5lk) keeps growing; a real failure looks like a flake | High | Medium | `wiz-war-czh.10`: done, [quarantine](ci.md#quarantine) with a bead and expiry per entry, `npm run ci:reruns` |
-| G11 | Slow lane isn't a gate | `counter-prompt`, i18n soak and `ai-slow` only run nightly; promote doesn't look at the nightly result | Medium | Medium | `wiz-war-czh.11` |
-| G12 | Image completeness is probed by one asset path | the Dockerfile missed `assets/rules` (`19d9dcd`); CI's docker smoke only fetched one card illustration | Medium | Medium | `wiz-war-czh.12` |
+| G11 | Slow lane isn't a gate | `counter-prompt`, i18n soak and `ai-slow` only run nightly; promote doesn't look at the nightly result | Medium | Medium | `wiz-war-czh.11`: done, promote refuses a red nightly at or before the commit |
+| G12 | Image completeness is probed by one asset path | the Dockerfile missed `assets/rules` (`19d9dcd`); CI's docker smoke only fetched one card illustration | Medium | Medium | `wiz-war-czh.12`: done, `tools/check-image-assets.mjs` fetches one file per asset directory from the container |
 | G13 | Asset imports can delete files with their manifest | the TTS import deleted 140 voice files; manifest-based checks agree with a manifest rewritten by the same import | Medium | Medium | `wiz-war-czh.13` |
 | G14 | No image vulnerability scan, no dependency update policy | SBOMs are attached but unread; Dependabot security updates are off; the docs claimed scanning | Medium | Medium | `wiz-war-czh.14`, `wiz-war-czh.15` |
 | G15 | WebSocket protocol has no contract or version check | a client cached before a deploy talks to a new server (the reload banner only prompts); message shape changes are only caught if both sides are typechecked together | Medium | Medium | `wiz-war-czh.16` |
@@ -173,7 +175,7 @@ a small player base, Owyn mostly on an iPhone).
 | G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule | Medium | Medium | `wiz-war-czh.19` |
 | G20 | Docs drift | deploy-selfhosted.md said "Image scanned in CI" and that stored matches carry the engine version: both false (corrected in this review); `docs.test.ts` checks links and paths, not claims | Medium | Low | `wiz-war-czh.20` |
 | G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; no rotation schedule | Low | High | `wiz-war-czh.21` |
-| G22 | No promote readiness summary | Owyn reconstructs readiness by hand from several runs (main, nightly, migrations, open P0/P1 bugs) | High | Low | `wiz-war-czh.22` |
+| G22 | No promote readiness summary | Owyn reconstructs readiness by hand from several runs (main, nightly, migrations, open P0/P1 bugs) | High | Low | `wiz-war-czh.22`: done, promote's readiness summary (migration risk and open bugs still by hand) |
 | G23 | Server state across restarts | catch-up for missed moves had to be added after the fact (`wiz-war-19o`); each deploy restarts the only replica, so any restore bug hits every live match | Medium | Medium | `wiz-war-czh.6` |
 
 ### Evaluated and not filed

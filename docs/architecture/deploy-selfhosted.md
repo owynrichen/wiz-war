@@ -576,7 +576,9 @@ they run and in the analytics afterwards (named `LoadTest n`).
    with that commit's version), so a running or red HEAD no longer fails the promote (as run 47685137960 did).
    `wait: true` instead waits up to 90 min for main HEAD's run and promotes it only if its image published. The job
    summary names the chosen tag, commit and run; the GHCR existence check still runs. Both lookups count `push` and
-   `workflow_dispatch` runs of `ci` (never nightly).
+   `workflow_dispatch` runs of `ci` (never nightly). It then refuses when the newest completed nightly at or before
+   the commit is red (the `ignore_nightly` input overrides; none only warns, wiz-war-czh.11) and writes a readiness
+   summary: CI result and reruns, staging, bundle budgets, quarantined tests, live tag and changelog (wiz-war-czh.22).
    **Re-run path:** when main HEAD's push run went red on a flake, either re-run its failed jobs, or start a fresh
    run (Actions → ci → Run workflow on `main`). A green dispatch run on `main` publishes the image with the same tags
    (`0.1.0-<commit count>.<sha>`, `:<short sha>`, and `:main` only while that commit is still HEAD); if the push run
