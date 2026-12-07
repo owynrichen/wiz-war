@@ -1,0 +1,73 @@
+// Render on demand (wiz-war-gg6): the 3D canvas runs with frameloop="never" and this drives it. While something is
+// happening (input, a game update, the camera moving, a sector turning, anything calling wake()) it draws every
+// display frame, up to the Graphics frame-rate cap; a quiet board only keeps its ambient motion (breathing, bobbing
+// treasures, torches) going at IDLE_FPS, which frees the GPU and the main thread on phones.
+import { useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
+import * as THREE from 'three';
+
+/** Frames per second drawn while the board is quiet. */
+export const IDLE_FPS = 30;
+/** How long input keeps the board at the full frame rate. */
+const INPUT_MS = 2500;
+/** How long a game update keeps it there (moves, effects and projectiles play out from the update). */
+export const UPDATE_MS = 4000;
+
+/** Shared pacing state: `idle` is true while the board draws at IDLE_FPS (FrameStats skips those frames). */
+export const pace = { busyUntil: 0, idle: false, why: '' };
+
+/** Keep the board at the full frame rate for `ms` from now. */
+export function wake(ms = INPUT_MS, why = 'wake') {
+  const until = performance.now() + ms;
+  if (until > pace.busyUntil) {
+    pace.busyUntil = until;
+    pace.why = why;
+  }
+}
+
+const INPUTS = ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'touchstart', 'touchmove'] as const;
+
+/** Whether the camera moved visibly (float drift from a settled ease doesn't count). */
+function moved(a: THREE.Matrix4, b: THREE.Matrix4) {
+  for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i] - b.elements[i]) > 1e-4) return true;
+  return false;
+}
+
+export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boolean) => void }) {
+  const advance = useThree((s) => s.advance);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    const input = (e: Event) => wake(INPUT_MS, e.type);
+    for (const e of INPUTS) window.addEventListener(e, input, { passive: true, capture: true });
+    wake(UPDATE_MS, 'mount');
+    (window as { __wizwarPace?: typeof pace }).__wizwarPace = pace;
+    let raf = 0;
+    let last = 0;
+    const step = fps > 0 ? 1000 / fps : 0;
+    const idleStep = 1000 / IDLE_FPS;
+    const seen = new THREE.Matrix4();
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const idle = now > pace.busyUntil;
+      if (idle !== pace.idle) {
+        pace.idle = idle;
+        onIdle?.(idle);
+      }
+      // a little slack, so a 60 Hz display capped at 60 doesn't skip every other frame
+      if (now - last < Math.max(step, idle ? idleStep : 0) - 2) return;
+      last = now;
+      advance(now);
+      // a camera still easing (after a drag, a follow, a framing move) counts as busy
+      if (moved(camera.matrixWorld, seen)) {
+        seen.copy(camera.matrixWorld);
+        wake(500, 'camera');
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const e of INPUTS) window.removeEventListener(e, input, { capture: true });
+    };
+  }, [advance, camera, fps, onIdle]);
+  return null;
+}

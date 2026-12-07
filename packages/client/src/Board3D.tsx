@@ -44,6 +44,8 @@ import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
 import { useSetting } from './settings';
+import { useWizardLod } from './WizardLod';
+import { FramePacer, UPDATE_MS, wake } from './FramePacer';
 import { pointInSector, SpinDriver, SpinVeil, Spun } from './SectorSpin3D';
 import { columnInSector, currentSpin, edgeInSector, inSector, noteSpins, spinning, useSpin, type Spin } from './sectorSpin';
 import { fadeNearCamera, firstPerson, onReplayFx, useCamera } from './Camera3D';
@@ -181,19 +183,31 @@ function Sector({ sectorId, origin, rotation }: { sectorId: string; origin: { x:
   const tex = useTexture(url);
   return (
     // a thick board tile: printed top, dark pressed-board edges
-    <mesh position={[origin.x + 2.5, -TILE / 2, origin.y + 2.5]} rotation={[0, -(rotation * Math.PI) / 2, 0]} receiveShadow castShadow>
-      <boxGeometry args={[4.98, TILE, 4.98]} />
-      {[0, 1, 2, 3, 4, 5].map((i) =>
-        // keyed on the texture: a material compiled without a map ignores one added later (three.js needs a
-        // shader rebuild), which left every board plain white
-        i === 2 ? (
-          <meshStandardMaterial key={`${i}-${tex ? tex.uuid : 'none'}`} attach={`material-${i}`} map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} />
-        ) : (
-          <meshStandardMaterial key={i} attach={`material-${i}`} color="#1d1813" roughness={1} />
-        ),
-      )}
+    <mesh position={[origin.x + 2.5, -TILE / 2, origin.y + 2.5]} rotation={[0, -(rotation * Math.PI) / 2, 0]} receiveShadow castShadow geometry={sectorTile()}>
+      {/* keyed on the texture: a material compiled without a map ignores one added later (three.js needs a shader
+          rebuild), which left every board plain white */}
+      <meshStandardMaterial attach="material-0" color="#1d1813" roughness={1} />
+      <meshStandardMaterial key={tex ? tex.uuid : 'none'} attach="material-1" map={tex} color={tex ? '#ffffff' : '#3a3f45'} roughness={0.9} />
     </mesh>
   );
+}
+
+let tileGeom: THREE.BufferGeometry | null = null;
+/** The sector tile: its five dark edges in one draw and the printed top in another (a plain box draws six). */
+function sectorTile() {
+  if (tileGeom) return tileGeom;
+  const g = new THREE.BoxGeometry(4.98, TILE, 4.98);
+  const idx = g.index!.array;
+  const top = g.groups[2];
+  const order: number[] = [];
+  for (const gr of g.groups) if (gr !== top) for (let i = gr.start; i < gr.start + gr.count; i++) order.push(idx[i]);
+  const edges = order.length;
+  for (let i = top.start; i < top.start + top.count; i++) order.push(idx[i]);
+  g.setIndex(order);
+  g.clearGroups();
+  g.addGroup(0, edges, 0);
+  g.addGroup(edges, top.count, 1);
+  return (tileGeom = g);
 }
 
 function edgeGeom(key: string) {
@@ -645,6 +659,7 @@ function Wizard({
   const started = action?.started ?? walkStart;
   // first person: the camera is inside this figure, so it is hidden (from view and from clicks: layer 31 is off)
   const hidden = useRef(false);
+  useWizardLod(ref);
   useFrame(() => {
     const hide = firstPerson.hide === pid;
     if (!ref.current || (!hide && !hidden.current)) return;
@@ -1432,9 +1447,12 @@ export { smoothDamp, type CameraPreset } from './Camera3D';
  * on a still board the shadow pass (about as many draw calls again as the scene) is skipped, with identical pixels.
  * Each frame compares a cheap signature of the visible shadow casters' world transforms with the last one.
  */
+/** How often ShadowCache looks for moved shadow casters (ms). */
+const SHADOW_CHECK_MS = 45;
+
 function ShadowCache() {
   const { gl, scene } = useThree();
-  const last = useRef({ coarse: '', fine: '', frames: 0 });
+  const last = useRef({ coarse: '', fine: '', at: 0, checked: 0, frames: 0 });
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
@@ -1444,6 +1462,14 @@ function ShadowCache() {
   }, [gl]);
   useFrame(() => {
     if (!gl.shadowMap.enabled) return;
+    // timed as well as counted (the board draws at a lower rate when idle, FramePacer; a slow device must not
+    // redraw shadows every frame), and the scene walk itself only every SHADOW_CHECK_MS: hashing every caster
+    // each frame cost the main thread on every high-tier frame
+    const now = performance.now();
+    const s = last.current;
+    s.frames++;
+    if (now - s.checked < SHADOW_CHECK_MS) return;
+    s.checked = now;
     scene.updateMatrixWorld();
     // two signatures of the visible shadow casters (and shadow lights): coarse (~1/10 square, ~6 degrees) catches real
     // movement, fine (~1/50 square) catches idle breathing and a treasure's gentle bob
@@ -1471,13 +1497,12 @@ function ShadowCache() {
     });
     const c = `${n}:${coarse}`;
     const f = `${n}:${fine}`;
-    const s = last.current;
-    s.frames++;
     // shadows follow movement at up to ~20 updates a second (a 50 ms lag on a sway or a tumble isn't visible), and
     // small idle motion (breathing, a bob) at ~10; a still board skips the shadow pass entirely
-    if ((c !== s.coarse && s.frames >= 3) || (f !== s.fine && s.frames >= 6)) {
+    if ((c !== s.coarse && s.frames >= 3 && now - s.at >= 45) || (f !== s.fine && s.frames >= 6 && now - s.at >= 95)) {
       s.coarse = c;
       s.fine = f;
+      s.at = now;
       s.frames = 0;
       gl.shadowMap.needsUpdate = true;
       // counted for e2e/perf3d.mjs, which budgets the plain frame's draw calls apart from a shadow frame's
@@ -1566,26 +1591,6 @@ const SETUP_TIMEOUT_MS = 5000;
 /** Parse the match's models in priority order; null once the essentials are in (or the wait timed out), else
  * how many of them have arrived. */
 const PARTICLE_SCALE = { low: 0.5, normal: 1, high: 1.5 } as const;
-
-/** Draws frames at most `fps` a second (the Graphics frame-rate cap): the canvas runs with frameloop="never". */
-function FrameLimiter({ fps }: { fps: number }) {
-  const advance = useThree((s) => s.advance);
-  useEffect(() => {
-    let raf = 0;
-    let last = 0;
-    const step = 1000 / fps;
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      // a little slack, so a 60 Hz display capped at 60 doesn't skip every other frame
-      if (now - last < step - 2) return;
-      last = now;
-      advance(now);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [advance, fps]);
-  return null;
-}
 
 function useSettingUp(view: GameView, me: string | null): { done: number; total: number } | null {
   const [plan] = useState(() => modelPlan(view, me));
@@ -1763,6 +1768,10 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
     if (low) setFocus((f) => (f === 'vignette-layer' ? 'vignette' : f));
   }, [low]);
   const veiled = !!props.settingUp || !prepared;
+  const [pacedIdle, setPacedIdle] = useState(false);
+  // a game update (a move, a spell, an effect starting) draws at the full frame rate while it plays out
+  // (the view object is rebuilt with the same content as the clock ticks: its sequence number says when it changed)
+  useEffect(() => wake(UPDATE_MS, 'update'), [view.seq, spin, veiled, props.cues?.cues.length, props.moveSquares.size, highlights.size]);
   const { onReady } = props;
   useEffect(() => {
     if (!veiled) onReady?.();
@@ -1777,7 +1786,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           shadows={shadows}
           camera={{ position: cam.initial.pos, fov: 45 }}
           dpr={dpr}
-          frameloop={fpsCap === 'unlimited' ? 'always' : 'never'}
+          frameloop="never"
           gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
           onCreated={({ gl, invalidate }) => {
             const made = performance.now();
@@ -1807,9 +1816,9 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           {/* one-way: a sag never flips back */}
           <ProgramPin />
           <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} onProgress={setPrep} />
-          {fpsCap !== 'unlimited' && <FrameLimiter fps={Number(fpsCap)} />}
-          {/* a capped frame rate would read as a sagging one */}
-          {!pinned && watchFps && fpsCap === 'unlimited' && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
+          <FramePacer fps={fpsCap === 'unlimited' ? 0 : Number(fpsCap)} onIdle={setPacedIdle} />
+          {/* a capped frame rate (or the quiet board's idle rate) would read as a sagging one */}
+          {!pinned && watchFps && fpsCap === 'unlimited' && !pacedIdle && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
           <FrameStats tier={low || sagged ? 'low' : 'high'} />
           <CameraShake />
           <FxFlash />

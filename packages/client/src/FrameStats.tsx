@@ -3,6 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { noteFrame } from './diagnostics';
+import { pace } from './FramePacer';
 import { count, deviceContext, type Attrs, histogram, telemetryEnabled, telemetryReady, warn } from './telemetry';
 
 export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
@@ -19,6 +20,8 @@ export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
     };
   }, [gl, scene, camera]);
   useFrame((_, delta) => {
+    // a quiet board draws at the idle rate on purpose (FramePacer): its frames say nothing about the device
+    if (pace.idle) return;
     if (delta > 0.05 && delta <= 1) noteFrame(delta * 1000);
     if (!on.current || !telemetryReady() || delta <= 0 || delta > 1) return;
     histogram('wizwar.client.frame.duration', delta, { 'wizwar.quality.tier': tier });

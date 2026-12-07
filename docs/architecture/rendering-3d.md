@@ -201,15 +201,28 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   recompiles every shader on the board (a 2 to 3 s hang that made the sag worse). A second sag, or the monitor
   giving up, takes that one recompile and goes fully low, so weak devices still get the cheap tier.
 - **Graphics settings** (Settings → Graphics, [settings.md](settings.md)): `graphics.shadows` and
-  `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 runs the Canvas with
-  `frameloop="never"` and a `FrameLimiter`; the frame-rate watch only runs uncapped); `graphics.effects` and
+  `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 caps `FramePacer`,
+  below; the frame-rate watch only runs uncapped); `graphics.effects` and
   `graphics.particles` thin the spell effects; `graphics.tableProps` (`TableDressing.tsx`) thins the table dressing;
   `graphics.cameraShake` turns `CameraShake` off; `graphics.board3d` off disables the 3D option (`viewMode.ts`);
   `graphics.cameraView` picks the view a match starts in.
-- **ShadowCache**: `shadowMap.autoUpdate` is off. Each frame hashes the world matrices of the visible shadow casters
-  at two precisions, and the shadow map is redrawn only when they change (coarse every 3 or more frames, fine every 6
-  or more). A still board skips the shadow pass. It counts its redraws on the renderer (`shadowUpdates`), so
+- **Render on demand** (`FramePacer.tsx`, wiz-war-gg6): the Canvas always runs `frameloop="never"` and `FramePacer`
+  drives it. Input (pointer, wheel, keys, touch) keeps it at the full rate (or the `graphics.fpsCap`) for 2.5 s, a game
+  update (`view.seq`, a sector turn, cues, legal squares, highlights) for 4 s and a moving camera for 0.5 s; anything
+  else can call `wake(ms)`. A quiet board keeps its ambient motion going at `IDLE_FPS` (30). Idle frames are left out
+  of the frame-time telemetry (`FrameStats`) and the frame-rate watch is unmounted while idle, since both would read
+  the idle rate as a sag. `window.__wizwarPace` shows the state.
+- **ShadowCache**: `shadowMap.autoUpdate` is off. Every 45 ms (not every frame: the walk itself cost main-thread time
+  on each high-tier frame) it hashes the world matrices of the visible shadow casters at two precisions, and the
+  shadow map is redrawn only when they change (coarse after 3 frames and 45 ms, fine after 6 frames and 95 ms: time
+  alone redrew shadows every frame on a slow device, counted frames alone too often at the idle rate). A still board skips the shadow pass. It counts its redraws on the renderer (`shadowUpdates`), so
   `e2e/perf3d.mjs` budgets a plain frame's draw calls apart from a shadow frame's (about twice as many).
+- **Sector tiles** draw in two calls (the five dark edges, the printed top) instead of a box's six (`sectorTile`).
+- **Wizard LODs** (`WizardLod.tsx`, wiz-war-8ew.52): a figure under 110 drawing-buffer pixels tall (checked 4 times a
+  second) draws a simplified copy of each mesh: meshoptimizer's simplifier (shipped with three) halves the triangles
+  with UV seams locked and at most 1 % error; the copy shares the original's vertex buffers (skinning, UVs, team
+  material) and only adds an index list. Close up the full meshes draw. The copies are never disposed (they share
+  buffers with the original).
 - **Lit squares**: legal and highlighted squares are drawn by two instanced meshes (two draw calls however many are
   lit); each square keeps an undrawn mesh as its pick target.
 - **Steady light count** (`LightBudget.tsx`): three.js builds the point-light count into every lit shader, so an
@@ -522,5 +535,37 @@ caches its resized canvas by source image. On the fixed seed: phone 128.7 to 118
 (47 to 45 scene textures), with no visible change (shots on the share at `review/perf/team-tex/`). The phone and
 tablet budget came down from 140 to 130 MB, about 10 % over the measured value.
 
-Not done yet (follow-ups): KTX2/Basis textures (needs `toktx` in the export pipeline and the transcoder shipped with
-the client), wizard LODs, merging the remaining per-piece meshes, sector culling and render-on-demand.
+### Frame pacing (wiz-war-gg6, wiz-war-8ew.52)
+
+Render on demand, sector tiles in two calls, wizard LODs and the timed `ShadowCache`. Fixed seed (`{"seed":"perf"}`),
+`SECONDS=10`; WebKit (`BROWSER=webkit PROFILES=phone440`: 440x796 @3x, Safari's engine, headless, unthrottled) and
+Chromium on the real GPU (`GPU=1`, phone 390x844 @3x low, desktop 1440x900 high). Frame times are
+`requestAnimationFrame` deltas in ms (median / p90 / p95 / p99, worst), "idle" is your turn with the AIs still moving,
+"active" is the AIs playing; calls and triangles are a plain frame's (a shadow frame's calls in brackets).
+
+| | before | after |
+| --- | --- | --- |
+| WebKit phone, low, idle | 17 / 18 / 19 / 34, 73 | 17 / 18 / 19 / 23, 62 |
+| WebKit phone, low, active | 17 / 20 / 26 / 60, 484; 14 over 50 ms | 17 / 19 / 22 / 45, 70; 4 over 50 ms |
+| WebKit phone, high, idle | 18 / 29 / 32 / 57, 698 | 17 / 27 / 28 / 34, 402 |
+| WebKit phone, high, active | 18 / 30 / 34 / 69, 535; 17 over 50 ms | 17 / 28 / 30 / 52, 72; 13 over 50 ms |
+| GPU phone, low, active | 16.7 / 17.5 / 18 / 18.5, 401 | 16.7 / 17.9 / 18.5 / 18.7, 51 |
+| GPU desktop, high, idle | 16.7 / 17.6 / 18 / 31.6, 34 | 16.7 / 17.9 / 18.2 / 18.5, 19 |
+| GPU desktop, high, active | 16.7 / 17.6 / 18 / 33.3, 83; 4 over 50 ms | 16.7 / 17.7 / 18.2 / 18.6, 52; 1 over 50 ms |
+| Draw calls, phone low (WebKit) | 269 to 280 | 253 to 259 |
+| Draw calls, desktop high | 293 to 304 (549 to 597) | 273 to 279 (504 to 518) |
+| Triangles, phone / desktop | 106k / 110k | 100k / 107k |
+| Texture memory, phone / desktop | 118 / 246 MB | 118 / 246 MB |
+| Board ready after Start (GPU phone / desktop) | 4.3 / 6.3 s | 4.0 / 5.8 s |
+
+Renders per display frame while the AIs play fell to 0.68 to 0.86 on low (1 before); a board with nothing happening
+draws at 30 fps. "Under 16.7 ms" (the telemetry's line) stays at 40 to 60 % on a 60 Hz display because deltas
+straddle the vsync interval (16.6 to 17.0); p95 and p99 are the useful numbers. The Look costs about 9 ms of p90 on
+the high tier in WebKit (`PAINT=off`: 21, hybrid: 28); dropping its 4x MSAA saved under 2 ms, so it is unchanged.
+Visual parity: before/after shots on the share at `review/perf/3d/` differ no more than two runs of the same build
+(flicker, the treasures' random models; mean brightness within 1 %).
+
+Not done yet (follow-ups): KTX2/Basis textures. GPU memory is not the frame-time problem (118 MB on phones, capped), the
+export pipeline has no `toktx`/`basisu`, Basis is lossy (banding on painted gradients, so the look would change),
+and the transcoder must be self-hosted under the CSP. Also: merging the remaining multi-material props (the table's
+dials, pointers and chests, 4 to 7 draws each per player; walls and columns are already instanced) and sector culling.

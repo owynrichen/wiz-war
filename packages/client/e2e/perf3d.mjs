@@ -4,8 +4,9 @@
 // Also: load time and bytes, GPU memory (textures, an estimate in MB), shader compiles that cost a frame, and long frames.
 // Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4
 //   FOCUS=spotlight|vignette|off  PAINT=<mode> (wiz-war-8ew.48)  QUALITY=high|low  BUDGET=1 (fail over budget)  GPU=1 (headed, real GPU)  PROGRAMS=1 (new shaders)
-//   LOAF=1 (long frames with their scripts)  TEXLIST=1 (every texture)  OUT=file.json)
-import { chromium } from 'playwright';
+//   LOAF=1 (long frames with their scripts)  TEXLIST=1 (every texture)  OUT=file.json
+//   BROWSER=webkit (Safari's engine; no CPU throttling there)  PROFILES=phone440 (440x796 @3x, wiz-war-gg6))
+import { chromium, webkit } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3130';
 const SECONDS = Number(process.env.SECONDS ?? 10);
@@ -15,23 +16,34 @@ const PROFILES = {
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  phone440: { viewport: { width: 440, height: 796 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
 const pick = (process.env.PROFILES ?? 'phone,tablet,desktop').split(',');
 // GPU=1: a headed window on the real GPU (frame times are then the machine's own, unthrottled unless THROTTLE is set)
 const GPU = !!process.env.GPU;
-const browser = await chromium.launch(
-  GPU
-    ? {
-        headless: false,
-        args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'],
-      }
-    : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] },
+const WEBKIT = process.env.BROWSER === 'webkit';
+const browser = await (WEBKIT ? webkit : chromium).launch(
+  WEBKIT
+    ? { headless: !GPU }
+    : GPU
+      ? {
+          headless: false,
+          args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'],
+        }
+      : { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] },
 );
 
 const stats = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
   const q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? 0;
-  return { frames: s.length, median: +q(0.5).toFixed(1), p95: +q(0.95).toFixed(1) };
+  return {
+    frames: s.length,
+    median: +q(0.5).toFixed(1),
+    p90: +q(0.9).toFixed(1),
+    p95: +q(0.95).toFixed(1),
+    p99: +q(0.99).toFixed(1),
+    under16: +((100 * s.filter((x) => x <= 16.7).length) / Math.max(1, s.length)).toFixed(0),
+  };
 };
 
 async function sample(page, secs, act) {
@@ -59,7 +71,7 @@ async function sample(page, secs, act) {
       const i = w.__wizwar3d?.gl?.info;
       // the last render's counts, and whether it also redrew the shadow map (about as many calls again: see ShadowCache)
       const su = w.__wizwar3d?.gl?.shadowUpdates ?? 0;
-      if (i) w.__info.push([i.render.calls, i.render.triangles, w.__dt.length % 30 === 1 ? (w.__wizwar3d.lights?.() ?? -1) : -1, i.programs?.length ?? 0, su !== w.__su]);
+      if (i) w.__info.push([i.render.calls, i.render.triangles, w.__dt.length % 30 === 1 ? (w.__wizwar3d.lights?.() ?? -1) : -1, i.programs?.length ?? 0, su !== w.__su, i.render.frame]);
       w.__su = su;
       w.__raf = requestAnimationFrame(tick);
     };
@@ -113,6 +125,8 @@ async function sample(page, secs, act) {
     tris: medPlain(1),
     lights: max(2),
     programs: max(3),
+    // renders per display frame: under 1 when the board idles at a lower rate (render on demand, wiz-war-gg6)
+    rendered: info.length > 1 ? +((info[info.length - 1][5] - info[0][5]) / (info.length - 1)).toFixed(2) : 0,
   };
 }
 
@@ -166,6 +180,7 @@ function memInfo() {
 // has settled, with the AIs playing a fixed-seed match (E2E_SCENARIO seed "perf"), and budgeted with headroom for
 // CI's software GL (locally 0 to 1 over 100 ms, none over 250). Measured: docs/architecture/rendering-3d.md.
 const BUDGETS = {
+  phone440: { calls: 330, tris: 130000, textureMB: 130, lights: 14, over100: 6, over250: 2 },
   phone: { calls: 330, tris: 130000, textureMB: 130, lights: 14, over100: 6, over250: 2 },
   tablet: { calls: 330, tris: 130000, textureMB: 130, lights: 14, over100: 6, over250: 2 },
   desktop: { calls: 360, tris: 130000, textureMB: 360, lights: 14, over100: 6, over250: 2 },
@@ -202,7 +217,7 @@ const results = {};
 for (const name of pick) {
   const ctx = await browser.newContext(PROFILES[name]);
   const page = await ctx.newPage();
-  const cdp = await ctx.newCDPSession(page);
+  const cdp = WEBKIT ? null : await ctx.newCDPSession(page);
   await page.goto(
     `${base}/?view=3d&debug3d&perf${process.env.TEXLIST ? '&texlist' : ''}${process.env.FOCUS ? `&focus=${process.env.FOCUS}` : ''}${process.env.PAINT ? `&paint=${process.env.PAINT}` : ''}${process.env.QUALITY ? `&quality=${process.env.QUALITY}` : ''}`,
   );
@@ -261,7 +276,7 @@ for (const name of pick) {
   // long frames after interactive (wiz-war-7cs): the AIs playing, CPU not throttled, every animation frame over
   // 100 and 250 ms (the main-thread hangs players feel: shader builds, uploads, big React commits)
   const longs = await sample(page, LONG_SECONDS, play);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
+  await cdp?.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
   // idle: your turn, nothing happening but ambient animation (bobbing treasures, glow pulses, torches)
   const progs = () => page.evaluate(() => window.__wizwar3d.gl.info.programs.map((p) => p.name + ':' + p.cacheKey.length));
   const before = new Set(await progs());
