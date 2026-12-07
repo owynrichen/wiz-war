@@ -23,7 +23,7 @@
     "@wizwar/ai": "0.1.0",
     "@wizwar/engine": "0.1.0",
     "tsx": "^4.19.2",
-    "ws": "^8.18.0"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/ws": "^8.5.13"
