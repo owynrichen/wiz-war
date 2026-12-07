@@ -9,7 +9,7 @@ generators:
 - secret-generator.yaml
 images:
 - name: ghcr.io/owynrichen/wiz-war
-  newTag: 0.1.0-559.01f11e8
+  newTag: 0.1.0-563.62e703c
 # The nightly NAS backup stays suspended until the NAS share and its rclone credentials are set in secret.enc.yaml
 # (wizwar-nas still holds placeholders); remove this patch then (deploy-selfhosted.md, cutover checklist).
 patches:
