@@ -207,3 +207,8 @@
 .workshop-cols .workshop-drafts li {
   flex: 0 0 240px;
 }
+@media (max-width: 800px), (max-height: 500px) {
+  .sandbox-back {
+    display: none;
+  }
+}
