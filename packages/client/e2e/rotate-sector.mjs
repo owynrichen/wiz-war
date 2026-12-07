@@ -153,8 +153,10 @@ for (const view of views)
       if (spin.sector !== 0 || spin.quarters !== 1) errors.push(`${label}: turned sector ${spin.sector} by ${spin.quarters} quarters`);
       if (spin.fade !== (motion === 'reduce')) errors.push(`${label}: fade is ${spin.fade} under ${motion} motion`);
       const ms = spin.end - spin.start;
-      // the 3D spin runs on the scene clock, a few frames for the crossfade: software GL's slow frames stretch it
-      if (view === '3d' && motion === 'reduce' ? spin.frames > 8 : motion === 'reduce' ? ms > 1000 : ms < 1000) errors.push(`${label}: the spin took ${Math.round(ms)} ms (${spin.frames} frames)`);
+      // the 3D spin runs on the scene clock in wall time (wiz-war-1a8): the crossfade is a short fade, or a few frames
+      // where software GL's slow frames hit the per-frame step cap
+      if (view === '3d' && motion === 'reduce' ? ms > 1000 && spin.frames > 8 : motion === 'reduce' ? ms > 1000 : ms < 1000)
+        errors.push(`${label}: the spin took ${Math.round(ms)} ms (${spin.frames} frames)`);
       if (view === '3d') {
         // the spin's own frames (the cast before it can load a card face, so only frames once it started count)
         r.longFrames = await page.evaluate(({ a, b }) => window.__spinLong.filter(([t, d]) => t + d >= a && t <= b).map(([, d]) => Math.round(d)), { a: spin.start, b: spin.end });
