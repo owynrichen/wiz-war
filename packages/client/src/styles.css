@@ -356,8 +356,8 @@ label.file input {
   padding: 2px 10px;
   border-end-start-radius: 6px;
   border-end-end-radius: 6px;
-  background: #c2410c;
-  color: #fff;
+  background: var(--ui-danger);
+  color: var(--ui-on-gem);
   font:
     600 12px/1.4 system-ui,
     sans-serif;
