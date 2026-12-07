@@ -261,8 +261,19 @@ while (Date.now() - start < limitMs) {
       await page.waitForTimeout(150);
       continue;
     }
-    if (view === '2d' && (await mv.count()) && rand() < 0.7) {
-      await mv.nth(Math.floor(rand() * (await mv.count()))).click({ force: true });
+    // the move squares on screen (the 2D board pans; on a phone some lie outside the view, and the stage never scrolls)
+    const shown =
+      view === '2d'
+        ? await mv.evaluateAll((els) =>
+            els.flatMap((e, i) => {
+              const r = e.getBoundingClientRect();
+              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return hit && (hit === e || e.contains(hit) || hit.closest('svg') === e.closest('svg')) && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth ? [i] : [];
+            }),
+          )
+        : [];
+    if (view === '2d' && shown.length && rand() < 0.7) {
+      await mv.nth(shown[Math.floor(rand() * shown.length)]).click({ force: true });
       moves++;
       await page.waitForTimeout(120);
       continue;
