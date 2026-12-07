@@ -335,7 +335,7 @@ Once `data/locales/<code>.tutorial.json` is translated:
    with a candidate in `voice-candidates.json` sounds more natural than the English reference speaking the language;
    pass `--voice <id>@<exaggeration>`.
 3. `node tools/voice-gen.mjs final-review --locale <code>` and listen; `--redo --keys <key>` re-takes a line.
-4. `node tools/voice-gen.mjs import --locale <code>`, `npm run art:manifest`, `node tools/check-audio.mjs`, commit.
+4. `node tools/voice-gen.mjs import --locale <code>`, `npm run art:manifest`, `node tools/check-audio.mjs`, commit. The import refuses to delete files or lines of its set it does not write again (add `--allow-delete` when that is intended; [asset-pipeline.md](asset-pipeline.md#import-safety)).
 
 A line whose translation changes later is stale (its caption hash no longer matches), so it falls silent with
 captions until it is re-voiced.

@@ -65,7 +65,7 @@ push has already landed on `main`.
 | `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
 | slow lane (nightly, `full-e2e`): `counter-prompt`, `i18n-soak`, `ai-slow` | counter prompts at five sizes, pseudo and RTL soak, AI styles | **not a gate for the image**: a nightly failure doesn't block a promote |
 | `k8s` (only when `deploy/k8s` changes) | manifests valid | runtime effect of a policy change |
-| `image` (main push, all jobs green) | only images from a green main push are published, with SBOM and provenance attestations | the SBOM is never read: **no image vulnerability scan runs** (the deploy page said "Image scanned in CI"; corrected) |
+| `image` (main push, all jobs green) | only images from a green main push are published, with SBOM and provenance attestations | Trivy scans the image and SBOM in the `docker` job (fixable CRITICAL fails, wiz-war-czh.14) |
 | Local only | `clicks`, `rules`, `cards`, `paintAlive`, real-GPU `perf3d`, `tools/load-test.ts` | they run when someone remembers |
 
 ### Promote (`.github/workflows/promote.yml`, Argo CD)
@@ -166,8 +166,8 @@ a small player base, Owyn mostly on an iPhone).
 | G10 | Flaky tests normalise re-runs | 13 of 91 main push runs needed a re-run; the flake table in [ci.md](ci.md#flakes-fixed-wiz-war-5lk) keeps growing; a real failure looks like a flake | High | Medium | `wiz-war-czh.10`: done, [quarantine](ci.md#quarantine) with a bead and expiry per entry, `npm run ci:reruns` |
 | G11 | Slow lane isn't a gate | `counter-prompt`, i18n soak and `ai-slow` only run nightly; promote doesn't look at the nightly result | Medium | Medium | `wiz-war-czh.11`: done, promote refuses a red nightly at or before the commit |
 | G12 | Image completeness is probed by one asset path | the Dockerfile missed `assets/rules` (`19d9dcd`); CI's docker smoke only fetched one card illustration | Medium | Medium | `wiz-war-czh.12`: done, `tools/check-image-assets.mjs` fetches one file per asset directory from the container |
-| G13 | Asset imports can delete files with their manifest | the TTS import deleted 140 voice files; manifest-based checks agree with a manifest rewritten by the same import | Medium | Medium | `wiz-war-czh.13` |
-| G14 | No image vulnerability scan, no dependency update policy | SBOMs are attached but unread; Dependabot security updates are off; the docs claimed scanning | Medium | Medium | `wiz-war-czh.14`, `wiz-war-czh.15` |
+| G13 | Asset imports can delete files with their manifest | the TTS import deleted 140 voice files; manifest-based checks agree with a manifest rewritten by the same import | Medium | Medium | `wiz-war-czh.13`: done, `--allow-delete` guard and CI asset guard ([asset-pipeline.md](asset-pipeline.md#import-safety)) |
+| G14 | No image vulnerability scan, no dependency update policy | SBOMs are attached but unread; Dependabot security updates are off; the docs claimed scanning | Medium | Medium | `wiz-war-czh.14`: done, Trivy scan, SARIF, security updates on ([ci.md](ci.md#image-scan)); `wiz-war-czh.15` |
 | G15 | WebSocket protocol has no contract or version check | a client cached before a deploy talks to a new server (the reload banner only prompts); message shape changes are only caught if both sides are typechecked together | Medium | Medium | `wiz-war-czh.16` |
 | G16 | Bundle budgets near their limits | 2D first screen 141.5/150 KB, telemetry 44.1/50, Library 17.5/20 KB: the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17` |
 | G17 | No visual regression | the redesign changes every screen; screenshots are review-only | Medium | Medium | `wiz-war-830.7.5.7` (in progress) |

@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../scripts/version.mjs';
+// @ts-expect-error plain .mjs tool module without types
+import { droppedEntries, guardDeletions } from './asset-guard.mjs';
 
 interface Entry {
   id: string;
@@ -291,6 +293,13 @@ for (const e of fresh) {
   else delete e.rev;
 }
 
+// wiz-war-czh.13: an entry whose card, sector or file went away is dropped only with --allow-delete
+try {
+  guardDeletions('art:manifest: dropping manifest entries', droppedEntries(existing, fresh));
+} catch (err) {
+  console.error((err as Error).message);
+  process.exit(1);
+}
 mkdirSync(join(REPO_ROOT, 'data/art'), { recursive: true });
 writeFileSync(file, JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n');
 const counts = fresh.reduce<Record<string, number>>((m, e) => ((m[e.kind] = (m[e.kind] ?? 0) + 1), m), {});

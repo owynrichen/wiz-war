@@ -26,6 +26,7 @@
 // Reference clips are uploaded only to ComfyUI's input/wizwar-voice-refs/.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { guardDeletions, setDeletions } from './asset-guard.mjs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -433,7 +434,23 @@ function importLines(a) {
   const dest = join(ASSETS, LOCALE, GUIDE);
   // clear only this set's files: the other sets share the folder (files are <key>-<hash>.<ext>)
   mkdirSync(dest, { recursive: true });
-  for (const f of readdirSync(dest)) if (setOf(f.replace(/-[0-9a-f]+\..*$/, '')) === SET) rmSync(join(dest, f), { force: true });
+  // wiz-war-czh.13: an import once deleted 140 voice files; refuse to delete files it doesn't write again
+  const voiced = lines.filter((l) => existsSync(join(src, `${l.id}.webm`)));
+  const written = voiced.flatMap((l) => [`${l.id}.webm`, `${l.id}.m4a`, `${l.id}.lipsync.json`]);
+  const inSet = (f) => setOf(f.replace(/-[0-9a-f]+\..*$/, '')) === SET;
+  guardDeletions(
+    `voice-gen import (${LOCALE}/${GUIDE}, set ${SET})`,
+    setDeletions(readdirSync(dest), inSet, written).map((f) => join(dest, f)),
+    a['allow-delete'] === true,
+  );
+  const before = existsSync(LOOKUP) ? Object.keys(JSON.parse(readFileSync(LOOKUP, 'utf8')).lines?.[LOCALE]?.[GUIDE] ?? {}) : [];
+  const voicedKeys = new Set(voiced.map((l) => l.key));
+  guardDeletions(
+    `voice-gen import (${LOCALE}/${GUIDE}, set ${SET}) voice-lines.json`,
+    before.filter((k) => setOf(k) === SET && !voicedKeys.has(k)).map((k) => `line ${k}`),
+    a['allow-delete'] === true,
+  );
+  for (const f of readdirSync(dest)) if (inSet(f) && !written.includes(f)) rmSync(join(dest, f), { force: true });
   const ref = refsCfg().find((r) => r.id === c.ref);
   const lookup = existsSync(LOOKUP) ? JSON.parse(readFileSync(LOOKUP, 'utf8')) : { version: 1, guides: {}, lines: {} };
   lookup._doc =

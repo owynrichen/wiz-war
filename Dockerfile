@@ -32,7 +32,10 @@ WORKDIR /app
 # Card and board images first: they rarely change, so this large layer stays cached across code changes.
 # (Scans: private/dev use only, see docs/release/licensing-review.md)
 COPY assets assets
-RUN mkdir -p /data && chown node:node /data
+# the server runs with node and tsx: npm, npx and corepack are dropped (smaller attack surface; the image scan,
+# docs/architecture/ci.md#image-scan, flagged npm's bundled packages)
+RUN mkdir -p /data && chown node:node /data \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/package.json /app/tsconfig.base.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/scripts scripts

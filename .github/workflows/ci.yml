@@ -29,7 +29,7 @@ jobs:
     name: plan (lanes, changed paths)
     runs-on: ubuntu-latest
     # a label other than full-e2e changes nothing: don't re-run CI for it
-    if: github.event.action != 'labeled' || github.event.label.name == 'full-e2e'
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-e2e' || github.event.label.name == 'asset-delete'
     outputs:
       code: ${{ steps.plan.outputs.code }}
       e2e: ${{ steps.plan.outputs.e2e }}
@@ -46,6 +46,14 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
         run: node tools/ci-plan.mjs
+      # removed approved assets (manifest entries or their files) need the asset-delete label or an Asset-Delete:
+      # trailer (wiz-war-czh.13, docs/architecture/asset-pipeline.md#import-safety)
+      - name: Asset guard (no approved assets removed by accident)
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+        run: node tools/asset-guard.mjs
 
   build:
     name: typecheck, lint, format, build, budgets
@@ -208,6 +216,13 @@ jobs:
     needs: [plan, build]
     if: needs.plan.outputs.code == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # SARIF upload to code scanning
+    env:
+      # the GHCR trivy-db is rate limited; the ECR mirror is not
+      TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db,ghcr.io/aquasecurity/trivy-db
+      TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db,ghcr.io/aquasecurity/trivy-java-db
     steps:
       - uses: actions/checkout@v4
 
@@ -247,6 +262,54 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs wizwar || true
+
+      # Vulnerability scan (wiz-war-czh.14, docs/architecture/ci.md#image-scan): the image and its SBOM. Fixable
+      # CRITICAL fails the job, HIGH only warns; exceptions live in .trivyignore.yaml, each with a statement and an
+      # expired_at (checked by packages/server/test/trivyIgnore.test.ts).
+      - uses: aquasecurity/setup-trivy@v0.3.1
+        with:
+          version: v0.77.0
+          cache: true
+
+      - name: SBOM (CycloneDX)
+        run: trivy image --quiet --format cyclonedx --output sbom.cdx.json wizwar:ci
+
+      - name: Scan image (fixable CRITICAL fails)
+        run: trivy image --quiet --scanners vuln --ignore-unfixed --severity CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 wizwar:ci
+
+      - name: Scan SBOM (fixable CRITICAL fails)
+        run: trivy sbom --quiet --ignore-unfixed --severity CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 sbom.cdx.json
+
+      - name: HIGH findings (warning only)
+        if: always()
+        run: |
+          trivy image --quiet --scanners vuln --ignore-unfixed --severity HIGH --ignorefile .trivyignore.yaml --format table --output high.txt wizwar:ci
+          cat high.txt
+          if grep -q 'Total: [1-9]' high.txt; then echo "::warning title=image scan::fixable HIGH vulnerabilities in the image (see this step)"; fi
+
+      - name: Scan results as SARIF
+        if: always()
+        run: trivy image --quiet --scanners vuln --severity CRITICAL,HIGH --ignorefile .trivyignore.yaml --format sarif --output trivy.sarif wizwar:ci
+
+      - name: Upload to code scanning
+        if: always() && hashFiles('trivy.sarif') != ''
+        continue-on-error: true # a fork PR's token can't write security events
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-image
+
+      - name: Keep the SBOM and scan results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-scan
+          path: |
+            sbom.cdx.json
+            trivy.sarif
+            high.txt
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Validate compose file
         run: DOMAIN=example.com docker compose -f deploy/docker-compose.yml config -q

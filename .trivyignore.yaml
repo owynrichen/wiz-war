@@ -1,0 +1,9 @@
+# Trivy exceptions for the image scan (wiz-war-czh.14, docs/architecture/ci.md#image-scan). Every entry needs a
+# statement (why it doesn't apply or why it can wait) and an expired_at at most 90 days out; after that date the
+# finding fails CI again. packages/server/test/trivyIgnore.test.ts checks both.
+#
+# vulnerabilities:
+#   - id: CVE-2099-0001
+#     statement: not reachable, the affected tool is not run in the image (bead wiz-war-xxx)
+#     expired_at: 2027-03-01
+vulnerabilities: []
