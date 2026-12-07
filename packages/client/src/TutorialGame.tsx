@@ -187,6 +187,8 @@ function richText(text: string, cards: string[]): ReactNode[] {
 
 /** A box on screen, with what it lights up (for tests: `data-kind` on its ring). */
 type Ring = HighlightRing;
+/** A pop-up the guide must not cover, or (soft) something it keeps off only when it can. */
+type Obstacle = Box & { soft?: boolean };
 
 const SQUARE_3D = (p: { x: number; y: number }, tall = 0): [number, number, number][] => [
   [p.x, 0, p.y],
@@ -315,16 +317,19 @@ function highlightBoxes(hl: TutorialHighlight[], focus: TutorialFocus[], scene: 
 }
 
 /** The game's own pop-ups the guide must not cover: the respond prompt, a card's actions, choices on the board. */
-const OBSTACLES = '.game .overlay .prompt, .stage .game-prompt button, .card-inspect-actions, .square-choice, .stage .hud > .menu';
+const OBSTACLES = '.game .overlay .prompt, .stage .game-prompt button, .stage .action-bar button, .card-inspect-actions, .square-choice, .stage .hud > .menu';
 
 /**
  * The rings for the step, followed as the board pans and the hand changes (checked a few times a second), and the
  * click the lesson's card is at (wiz-war-3e3.4.2.11): while it's under way only that click is lit; when it's put
  * back or cancelled the step's own highlights come back.
  */
-function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, version: number): { boxes: Ring[]; obstacles: Box[]; sub: SubStep | null } {
+/** Your wizard on the 2D board: the guide keeps off it when it can (wiz-war-830.7.5.18). */
+const YOU = '.board-wrap [data-player="you"]';
+
+function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, version: number): { boxes: Ring[]; obstacles: Obstacle[]; sub: SubStep | null } {
   const [boxes, setBoxes] = useState<Ring[]>([]);
-  const [obstacles, setObstacles] = useState<Box[]>([]);
+  const [obstacles, setObstacles] = useState<Obstacle[]>([]);
   const [sub, setSub] = useState<SubStep | null>(null);
   const okey = useRef('');
   const key = useRef('');
@@ -360,9 +365,9 @@ function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, versio
           key.current = k;
           setBoxes(b);
         }
-        const o = Array.from(document.querySelectorAll(OBSTACLES), (el) => el.getBoundingClientRect())
-          .filter((r) => r.width && r.height)
-          .map((r) => ({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }));
+        const o = Array.from(document.querySelectorAll(`${OBSTACLES}, ${YOU}`), (el) => [el, el.getBoundingClientRect()] as const)
+          .filter(([, r]) => r.width && r.height)
+          .map(([el, r]) => ({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), soft: el.matches(YOU) }));
         const ok = JSON.stringify(o);
         if (ok !== okey.current) {
           okey.current = ok;
@@ -486,7 +491,9 @@ export function GuideOverlay({
   const captionHidden = captions === 'unvoiced' && voiced;
   const canNext = run.fallen || run.missed || step.complete.kind === 'next';
   // the words fold away once said; the speech button by the tutor opens them again (wiz-war-49z)
-  const { collapsed, fresh, toggle } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced);
+  // on a phone, folded and still over your wizard or a click: the whole bubble folds away for this click
+  const [crowded, setCrowded] = useState(false);
+  const { collapsed, fresh, toggle } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced, crowded && !hint && !run.fallen && !run.missed);
   const sayId = useId();
   // the bubble's buttons move when the step changes: the second click of a double click must not press what slid
   // under the pointer (a press soon after a press on the step before is ignored)
@@ -506,28 +513,64 @@ export function GuideOverlay({
   const [place, setPlace] = useState<Placement>('home');
   const [folded, setFolded] = useState(false);
   const [over, setOver] = useState(false);
+  // the guide's size: placed and measured again whenever it changes (a fold, a wrapped row of buttons, a late font)
+  const [size, setSize] = useState('');
+  useEffect(() => {
+    const el = guideRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      setSize(`${Math.round(r.width)}x${Math.round(r.height)}`);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   // the clicks the step asks for weigh more than what it talks about: the guide covers a lit square before a click
   const clicks = useMemo(() => boxes.filter((b) => !b.kind.startsWith('focus:')), [boxes]);
   // folded for this step's click: opened again when the click (or the step) changes
   const foldKey = `${stepKey}:${sub?.id ?? ''}`;
-  useEffect(() => setFolded(false), [foldKey]);
+  useEffect(() => (setFolded(false), setCrowded(false)), [foldKey]);
+  useEffect(() => {
+    if (!folded || canNext || innerWidth > 600) return;
+    const check = () => {
+      const g = guideRef.current?.querySelector('.guide-bubble:not([hidden])')?.getBoundingClientRect();
+      const you = document.querySelector(YOU)?.getBoundingClientRect();
+      const keep = [...clicks, ...(you && you.width ? [{ x: you.left, y: you.top, w: you.width, h: you.height }] : [])];
+      if (g && keep.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top)) setCrowded(true);
+    };
+    check();
+    const id = setInterval(check, 250);
+    return () => clearInterval(id);
+  }, [folded, canNext, clicks]);
   useEffect(() => {
     const r = guideRef.current?.getBoundingClientRect();
     if (!r) return;
-    const avoid = [...clicks, ...clicks, ...clicks, ...boxes.filter((b) => b.kind.startsWith('focus:')), ...obstacles];
-    const args = [{ w: r.width, h: r.height }, anchor.start, anchor.bottom, innerWidth, innerHeight, document.dir === 'rtl', avoid, anchor.top] as const;
-    setPlace(guidePlacement(...args));
+    // what you must click and the game's pop-ups come first; what the step talks about and your wizard only break ties
+    const soft = [...boxes.filter((b) => b.kind.startsWith('focus:')), ...obstacles.filter((o) => o.soft)];
+    const hard = [...clicks, ...obstacles.filter((o) => !o.soft)];
+    const args = [{ w: r.width, h: r.height }, anchor.start, anchor.bottom, innerWidth, innerHeight, document.dir === 'rtl', hard, anchor.top] as const;
+    setPlace(guidePlacement(...args, soft));
     // nowhere clear of what you must click (a lit square, the card's target): the bubble folds to its title and
     // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
     // still over a lit click after folding (a long line, a small screen): fade and let the click through
-    if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...clicks, ...obstacles], args[7])) setFolded(true);
-  }, [boxes, clicks, obstacles, anchor, folded, canNext, collapsed]);
+    // on a phone your wizard counts too: the guide spans the width there, and folded it is short enough to clear it
+    const you = innerWidth <= 600 ? obstacles.filter((o) => o.soft) : [];
+    if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...hard, ...you], args[7])) setFolded(true);
+  }, [boxes, clicks, obstacles, anchor, folded, canNext, collapsed, size]);
   // measured where the guide is now (after a move or a fold; phones place it by CSS): over a lit click, it lets it through
+  // checked a few times a second (it may still be gliding, or grow when its buttons wrap); once over, it stays out of
+  // the way until the click or the step changes (moved off on a phone, it would no longer hit and so would come back)
   useEffect(() => {
-    const g = guideRef.current?.getBoundingClientRect();
-    const hit = !!g && !canNext && clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top);
-    setOver((o) => (o === hit ? o : hit));
-  }, [clicks, anchor, folded, canNext, place, collapsed]);
+    setOver(false);
+    if (canNext) return;
+    const check = () => {
+      const g = guideRef.current?.getBoundingClientRect();
+      if (g && clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top)) setOver(true);
+    };
+    check();
+    const id = setInterval(check, 250);
+    return () => clearInterval(id);
+  }, [clicks, canNext, foldKey]);
   // where to point: the first highlight, on the viewer's left or right of the guide
   const [guideAt, setGuideAt] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -615,7 +658,7 @@ export function GuideOverlay({
           <Suspense fallback={null}>
             <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
           </Suspense>
-          {!folded && <BubbleToggle collapsed={collapsed} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}
+          {(!folded || collapsed) && <BubbleToggle collapsed={collapsed} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}
         </div>
         <section id="guide-dialog" className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title" hidden={collapsed}>
           <p className="guide-progress small muted">{t('tutorial.step', { n: index + 1, total })}</p>
