@@ -147,13 +147,13 @@ jobs:
             if [ -n "$RUN" ]; then
               gh api "repos/$REPO/actions/runs/$RUN" --jq '"- CI result: \(.conclusion) (attempt \(.run_attempt), \(.run_attempt - 1) rerun(s))"'
               gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" --paginate \
-                --jq '.jobs[] | select(.name | startswith("staging")) | "- staging: \(.conclusion) (\(.name))"'
+                --jq '.jobs[] | select(.name | startswith("staging")) | "- staging: \(.conclusion) (\(.name))"' || echo '- staging: (lookup failed)'
               build_job="$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" --paginate \
-                --jq '.jobs[] | select(.name | startswith("typecheck, lint")) | .id' | head -1)"
+                --jq '.jobs[] | select(.name | startswith("typecheck, lint")) | .id' | head -1 || true)"
               if [ -n "$build_job" ]; then
                 echo '- bundle budgets:'
-                gh api "repos/$REPO/actions/jobs/$build_job/logs" 2>/dev/null \
-                  | sed -n 's/^[^ ]* \([✓✗] .*KB.*budget.*\)$/  - \1/p' | sort -u || echo '  - (log unavailable)'
+                gh run view --job "$build_job" --log -R "$REPO" 2>/dev/null \
+                  | grep -oE '[✓✗] [^:]+: [0-9.]+ KB.*budget [0-9.]+ KB\)' | sort -u | sed 's/^/  - /' || echo '  - (log unavailable)'
               fi
             else
               echo '- CI result: no CI run found for this commit'
