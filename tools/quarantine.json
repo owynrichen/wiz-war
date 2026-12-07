@@ -1,12 +1,5 @@
 {
   "$comment": "Known-flaky tests that run but don't fail the build (docs/architecture/ci.md#quarantine). Every entry needs an open bead and an expiry (at most 14 days out); an expired entry blocks again. e2e: tools/e2e-all.mjs suite names; vitest: test files, run non-blocking by tools/quarantine.mjs.",
-  "e2e": [
-    {
-      "suite": "cameraReplay",
-      "bead": "wiz-war-tx7",
-      "expires": "2026-12-21",
-      "reason": "first person not at the wizard's eyes; Skip/replay waits under load"
-    }
-  ],
+  "e2e": [],
   "vitest": []
 }

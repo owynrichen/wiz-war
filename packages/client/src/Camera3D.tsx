@@ -538,7 +538,10 @@ function CameraRig({
         return !!goal.current || (m.kind === 'preset' && m.preset === 'first' && fp.current.entering);
       },
       /** first person: whose eyes, the look angles, and whose figure is hidden */
-      firstPerson: () => ({ id: state.current.fpId, pitch: fp.current.pitch, look: fp.current.look, hidden: firstPerson.hide }),
+      firstPerson: () => {
+        const id = state.current.fpId;
+        return { id, pitch: fp.current.pitch, look: fp.current.look, hidden: firstPerson.hide, drawn: (id && livePos(id)?.toArray()) || null };
+      },
       bounds,
       /** centres of every card and dial in every play area, by player */
       playAreas: () => Object.fromEntries(state.current.view.players.map((p) => [p.id, slots(p.id)])),
@@ -554,8 +557,10 @@ function CameraRig({
       /** the pose the current view wants */
       pose: () => modePose(state.current.mode, state.current.view, camera.aspect, null, handInset(gl.domElement), state.current.fpId),
       inset: () => handInset(gl.domElement),
-      /** start a replay of a made-up attack between the first two wizards (e2e/camera.mjs) */
-      testReplay: () => {
+      /** start a replay of a made-up attack between the first two wizards (e2e/camera.mjs); `secs` runs it longer, so
+       * that only Skip can end it however slowly the test's clicks arrive */
+      testReplay: (secs?: number) => {
+        replaySecs.current = secs ?? null;
         const v = state.current.view;
         const [a, b] = v.players;
         const m = keyMoment(v, [{ seq: 1e9, turn: v.turn.number, type: 'damage', playerId: b.id, text: '' }]);
@@ -677,6 +682,7 @@ function CameraRig({
   onTest.current = onTestReplay;
   const onDone = useRef(onReplayDone);
   onDone.current = onReplayDone;
+  const replaySecs = useRef<number | null>(null);
   useEffect(() => {
     if (!replay || !controls) return;
     const saved = { pos: camera.position.clone(), target: controls.target.clone() };
@@ -690,8 +696,9 @@ function CameraRig({
       },
       reducedMotion ? 0 : REPLAY_LEAD * 1000,
     );
-    const end = setTimeout(() => onDone.current(), (REPLAY_LEAD + REPLAY_SECS) * 1000);
+    const end = setTimeout(() => onDone.current(), (REPLAY_LEAD + (replaySecs.current ?? REPLAY_SECS)) * 1000);
     return () => {
+      replaySecs.current = null;
       clearTimeout(start);
       clearTimeout(end);
       timeScale.v = 1;

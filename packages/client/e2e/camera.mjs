@@ -15,6 +15,8 @@ const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 // CI runners render WebGL in software on 2 CPUs: waits scale by this factor there
 const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
+// screenshots, clicks and evaluations too: a loaded machine's page can be busy past 30 s behind its frames (wiz-war-tx7)
+page.setDefaultTimeout(30000 * SLOW);
 /** Polls `check` (async, returns a value) until `ok(value)` or the time runs out; returns the last value. */
 async function until(check, ok, ms) {
   const end = Date.now() + ms * SLOW;
@@ -164,7 +166,8 @@ if (part('follow')) {
 const SHOTS = process.env.SHOTS; // a folder for screenshots, e.g. the art share's review/camera
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
 // a counter-spell prompt may cover the board: click the camera controls directly
-const press = (loc) => loc.evaluate((el) => el.click());
+// a page busy behind slow software-GL frames can take a while to run the click (seen past 30 s on a loaded machine)
+const press = (loc) => loc.evaluate((el) => el.click(), null, { timeout: 30000 * SLOW });
 // the view change commits a frame or two after the click (slow under software GL): give it a moment first
 const settle = () =>
   page
@@ -277,18 +280,18 @@ if (part('replay')) {
   const before = await page.evaluate(() => window.__wizwar3d.camera.position.toArray());
   await page.evaluate(() => window.__wizwar3d.cam.testReplay());
   // software GL runs at a few frames a second: wait for the slow motion to start rather than a fixed time
-  await page.waitForFunction(() => window.__wizwar3d.cam.timeScale() < 1, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(() => window.__wizwar3d.cam.timeScale() < 1, null, { timeout: 10000 * SLOW }).catch(() => {});
   during = await page.evaluate(() => ({ replaying: window.__wizwar3d.cam.replaying, scale: window.__wizwar3d.cam.timeScale() }));
   // the banner renders a frame after the replay starts (slow under software GL): wait for it
   const banner = await page
     .locator('.replay-banner')
-    .waitFor({ timeout: 8000 })
+    .waitFor({ timeout: 8000 * SLOW })
     .then(
       () => true,
       () => false,
     );
   if (!banner) errors.push('no replay banner');
-  await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => !window.__wizwar3d.cam.gliding, null, { timeout: 8000 * SLOW }).catch(() => {});
   away = await page.evaluate((b) => Math.hypot(...window.__wizwar3d.camera.position.toArray().map((v, i) => v - b[i])), before);
   await shot('replay');
   if (!during.replaying || !(during.scale < 1)) errors.push(`replay did not start in slow motion: ${JSON.stringify(during)}`);
@@ -299,19 +302,19 @@ if (part('replay')) {
   const after = await until(
     () => page.evaluate(() => ({ pos: window.__wizwar3d.camera.position.toArray(), home: window.__wizwar3d.cam.pose().pos, scale: window.__wizwar3d.cam.timeScale() })),
     (a) => a.scale === 1 && Math.hypot(...a.pos.map((v, i) => v - a.home[i])) <= 0.3,
-    20000,
+    // the camera eases on real time capped per frame (1/20 s), so at a frame or two a second the glide takes a minute
+    60000,
   );
   back = Math.hypot(...after.pos.map((v, i) => v - after.home[i]));
   if (back > 0.3 || after.scale !== 1) errors.push(`replay did not return (off by ${back.toFixed(2)}, time scale ${after.scale})`);
-  // Skip ends a replay at once
-  await page.evaluate(() => window.__wizwar3d.cam.testReplay());
+  // Skip ends a replay at once. This replay runs for 10 minutes, so only Skip can end it: under load the page's
+  // frames (and so the click and React's render after it) can take longer than a real replay's 5.2 s, which ended it
+  // first and detached the Skip button mid-click (wiz-war-tx7)
+  await page.evaluate(() => window.__wizwar3d.cam.testReplay(600));
   await page.waitForFunction(() => window.__wizwar3d.cam.replaying, null, { timeout: 10000 * SLOW });
   await press(page.locator('.replay-banner').getByRole('button', { name: 'Skip' }));
-  // the click's state change commits on React's next render, which under software GL can wait behind a slow frame:
-  // wait for it (a fixed 300 ms flaked) rather than sampling once, but well inside the replay's own 5.2 s so that only
-  // Skip can have ended it
   const skipped = await page
-    .waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 3500 })
+    .waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 10000 * SLOW })
     .then(
       () => true,
       () => false,
@@ -338,9 +341,13 @@ if (part('replay')) {
       const f = cam.firstPerson();
       return { ...f, cam: camera.position.toArray(), wiz: f.id && cam.wizard(f.id) };
     });
-  const nearWizard = (p) => p.wiz && Math.abs(p.cam[1] - 0.62) < 0.05 && Math.hypot(p.cam[0] - p.wiz[0], p.cam[2] - p.wiz[2]) < 0.6;
+  // the camera rides the figure as drawn: at its eyes, and the figure (once it has walked any steps the AI's pushes
+  // queued) on the wizard's square. CI 47793077234 compared the camera with the square alone while the figure was
+  // still walking: the camera was exactly at eye height over the drawn figure, two squares from the square
+  const flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+  const nearWizard = (p) => p.wiz && p.drawn && Math.abs(p.cam[1] - 0.62) < 0.05 && flat(p.cam, p.drawn) < 0.6 && flat(p.drawn, p.wiz) < 0.6;
   // entering eases in from the orbit view (slowly under software GL): wait (bounded) for the eyes
-  let fpp = await until(fpPose, nearWizard, 10000);
+  let fpp = await until(fpPose, nearWizard, 30000);
   firstPerson.enter = fpp;
   const said = await page.locator('.camera-bar [aria-live]').textContent();
   if (said !== 'Camera: First person') errors.push(`first person not announced: ${said}`);
