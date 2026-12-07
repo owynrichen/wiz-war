@@ -1,0 +1,81 @@
+# Card creator (draft)
+
+Last reviewed: 2026-12-07
+
+**Status: design only, nothing is built.** Spec and plan: [specs/012-card-creator/](../../specs/012-card-creator/spec.md)
+(bead `wiz-war-830.7.11`). This page will become the reference once phase 0 lands.
+
+Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,
+and hosts use a pack in a match. Card behaviour is data (a target spec and steps from a closed set of building
+blocks) run by a deterministic interpreter inside the engine.
+
+## Components
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    ws["Workshop (lazy chunk)<br/>editor, art picker, preview"]
+    idb[("IndexedDB<br/>drafts and packs")]
+    sbx["Sandbox worker<br/>engine + AI"]
+  end
+  subgraph Engine["@wizwar/engine"]
+    schema["custom/schema, validate,<br/>limits, textFilter"]
+    interp["custom/interpret<br/>Behavior to CardImpl"]
+    resolver["cardDef / implFor<br/>per-match resolver"]
+  end
+  subgraph Server
+    api["/api/packs routes"]
+    store[("pack store<br/>JSON files")]
+    match["MatchManager<br/>embeds pack in config"]
+    reports[("report store")]
+  end
+  ws --> idb
+  ws --> schema
+  ws --> sbx
+  sbx --> interp
+  ws -- "publish, fetch" --> api
+  api --> schema
+  api --> store
+  api -- "report" --> reports
+  match -- "resolve code" --> store
+  match --> resolver
+  resolver --> interp
+```
+
+## Host flow
+
+```mermaid
+sequenceDiagram
+  participant H as Host client
+  participant S as Server
+  participant P as Pack store
+  participant J as Joining player
+  H->>S: configure settings.customCards = code, mode
+  S->>P: load pack by code
+  P-->>S: pack (or 404 hidden)
+  S->>S: validate, embed pack and hash in match
+  S-->>J: lobby matches with custom cards badge
+  J->>S: GET /api/matches/:id/cards
+  S-->>J: embedded pack (preview)
+  J->>S: join (after confirming)
+  H->>S: start
+  S->>S: newGameFromConfig(config with customCards)
+```
+
+## Key rules
+
+- **Brand-new cards only**: custom ids are `u-…`, keyed by id (never by name slug); base data is never written.
+- **Versioned**: cards `wizwar-card@1`, packs `wizwar-pack@1` with `interpreter: n`; old interpreter semantics are kept
+  so replays stay exact.
+- **Replays and restore** need nothing but the config: the full pack is embedded in `MatchConfig.customCards`.
+- **No packs over the WebSocket** from clients (16 KiB payload limit and tampering): the host sends a code.
+- **AI** plays custom cards through `listActions`/`applyActionMut`; custom card value comes from the power score.
+- **Limits**: pack ≤ 64 KiB and 40 cards; publish 10/hour and 30/day per guest; steps ≤ 8 per ability, runtime step
+  budget per resolve; text filter (word list, no links). See [contracts](../../specs/012-card-creator/contracts/api.md).
+- **Extension point**: `behavior.kind = 'script'` is reserved for a later sandboxed, fuel-limited language.
+
+## Security
+
+Threats and mitigations are in [plan.md#security-threat-model-additions](../../specs/012-card-creator/plan.md#security-threat-model-additions);
+they will move into [threat-model.md](threat-model.md) with phase 3. A public gallery is out of scope until reports,
+admin hide and accounts exist.

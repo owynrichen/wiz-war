@@ -26,6 +26,7 @@ check them.
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-07 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-04 |
 | [ai.md](ai.md) | The AI player | 2026-12-05 |
+| [card-creator.md](card-creator.md) | Card Workshop (draft design): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-07 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-07 |
 
 ## Keeping these docs current
