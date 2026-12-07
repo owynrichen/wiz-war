@@ -1,0 +1,209 @@
+/* The Card Workshop (specs/012-card-creator): painted panels on the menu background, tokens only, logical properties
+   (mirrors for right-to-left). Desktop: drafts | editor | preview. Tablet: drafts over editor and preview. Phone: tabs. */
+.workshop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-block-size: 100dvh;
+  padding: max(var(--ui-space-4), env(safe-area-inset-top, 0px)) max(var(--ui-space-4), env(safe-area-inset-right, 0px)) max(var(--ui-space-4), env(safe-area-inset-bottom, 0px))
+    max(var(--ui-space-4), env(safe-area-inset-left, 0px));
+  background: var(--ui-img-bg-menu) center / cover fixed;
+  color: var(--ui-ink);
+  color-scheme: light;
+}
+.workshop-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  flex-wrap: wrap;
+}
+.workshop-bar h1 {
+  margin: 0;
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-text-xl);
+  color: var(--ui-ink-heading);
+  text-shadow: var(--ui-heading-shadow);
+}
+.workshop-cols {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(320px, 1fr) minmax(300px, 360px);
+  gap: var(--ui-space-4);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .workshop-cols {
+    grid-template-columns: minmax(300px, 1fr) minmax(280px, 340px);
+  }
+  .workshop-cols > .workshop-list {
+    grid-column: 1 / -1;
+  }
+  .workshop-cols .workshop-drafts {
+    display: flex;
+    overflow-x: auto;
+  }
+}
+.workshop .panel {
+  border: var(--ui-frame-width) solid transparent;
+  border-image: var(--ui-frame);
+  border-radius: 0;
+  background: var(--ui-parchment) padding-box;
+  filter: var(--ui-shadow-panel);
+  padding: var(--ui-frame-pad);
+  min-inline-size: 0;
+}
+.workshop h2 {
+  margin-block: 0 var(--ui-space-3);
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-text-lg);
+  color: var(--ui-ink-heading);
+}
+.workshop-drafts,
+.workshop-grid {
+  list-style: none;
+  margin: var(--ui-space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.workshop-draft,
+.workshop-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  inline-size: 100%;
+  min-block-size: var(--ui-touch);
+  padding: var(--ui-space-2);
+  border: 2px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.workshop-draft span {
+  display: flex;
+  flex-direction: column;
+}
+.workshop-draft.on {
+  border-color: var(--ui-gold-dark);
+  box-shadow: var(--ui-ring-selected);
+}
+.workshop-grid {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.workshop-pick {
+  flex-direction: column;
+  text-align: center;
+}
+.workshop-draft:focus-visible,
+.workshop-pick:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.workshop-browse input[type='search'],
+.workshop-field input,
+.workshop-field textarea,
+.workshop-field select {
+  inline-size: 100%;
+  min-block-size: var(--ui-touch);
+  font: inherit;
+  color: var(--ui-ink);
+  background: var(--ui-parchment-2);
+  border: 1px solid var(--ui-ink-muted);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-2);
+  box-sizing: border-box;
+}
+.workshop-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin-block-end: var(--ui-space-4);
+}
+.workshop-field label {
+  font-weight: var(--ui-weight-strong);
+}
+.workshop-field.invalid input,
+.workshop-field.invalid textarea {
+  border-color: var(--ui-danger);
+}
+.workshop-error {
+  color: var(--ui-danger);
+}
+.workshop-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.workshop-stepper input {
+  inline-size: 5em;
+  text-align: center;
+}
+.workshop-stepper button {
+  min-inline-size: var(--ui-touch);
+  min-block-size: var(--ui-touch);
+  font: inherit;
+  font-size: var(--ui-text-lg);
+}
+.workshop-locked {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  margin-block: var(--ui-space-4);
+}
+.workshop-locked dt {
+  font-weight: var(--ui-weight-strong);
+}
+.workshop-locked dd {
+  margin: 0;
+}
+.workshop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+}
+.workshop-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.workshop-preview-col {
+  position: sticky;
+  inset-block-start: var(--ui-space-4);
+}
+.workshop-preview-text {
+  white-space: pre-line;
+  margin: 0;
+}
+.workshop-issues {
+  align-self: stretch;
+  color: var(--ui-danger);
+}
+.workshop-issues .muted {
+  color: var(--ui-ink-muted);
+}
+.workshop-broken pre {
+  white-space: pre-wrap;
+  max-inline-size: 60ch;
+}
+.sandbox-back {
+  position: fixed;
+  inset-block-start: calc(var(--ui-touch) + var(--ui-space-4));
+  inset-inline-end: var(--ui-space-3);
+  z-index: 5;
+}
+/* phones: the tab panel is the frame */
+.workshop.phone .workshop-list,
+.workshop.phone .workshop-browse,
+.workshop.phone .workshop-editor,
+.workshop.phone .workshop-preview {
+  border: none;
+  background: none;
+  filter: none;
+  padding: 0;
+}
+.workshop-cols .workshop-drafts li {
+  flex: 0 0 240px;
+}

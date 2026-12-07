@@ -633,5 +633,7 @@
   "rules.link": "Rules",
   "rules.opening": "Opening the rules…",
   "card.badge.custom": "Custom",
-  "card.badge.variant": "Variant"
+  "card.badge.variant": "Variant",
+  "app.workshop": "Card Workshop",
+  "app.openingWorkshop": "Opening the Card Workshop…"
 }

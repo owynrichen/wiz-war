@@ -1,0 +1,109 @@
+// Card Workshop (specs/012-card-creator phase 1): from the main menu, clone Fireball, change its name and damage, see
+// the preview and the "Write it for me" text follow, reload and find the draft, try it in the sandbox and cast it,
+// back to the editor; axe finds nothing; RTL mirrors. VIEWPORT=390x844 runs the phone layout (tabs).
+// SHOTS=dir saves screenshots. Usage: BASE=http://localhost:3000 node e2e/workshop.mjs
+import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const [w, h] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
+const phone = w < 700;
+const shots = process.env.SHOTS;
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+const page = await context.newPage();
+const errors = [];
+// a view transition cut short (the next screen, or the phone's viewport settling) is not an error
+page.on('pageerror', (e) => /Transition was (skipped|aborted)/.test(e.message) || errors.push(e.message));
+const check = async (what, fn) => {
+  try {
+    await fn();
+  } catch (e) {
+    errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
+  }
+};
+const shot = async (name) => shots && (await page.screenshot({ path: `${shots}/${name}-${phone ? 'phone' : `${w}`}.png` }));
+const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
+const axe = async () => {
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target}`).join(', '));
+};
+
+await page.goto(`${base}/?view=2d`);
+await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 20000 });
+await check('open from the menu', async () => {
+  await page.getByRole('button', { name: 'Card Workshop' }).click();
+  await page.getByRole('heading', { name: 'Card Workshop' }).waitFor({ timeout: 15000 });
+  if (new URL(page.url()).pathname !== '/workshop') throw new Error(`url ${page.url()}`);
+});
+await check('clone Fireball', async () => {
+  await tab('Edit');
+  await page.getByLabel('Search by name or school').fill('Fireball');
+  await shot('browse');
+  await page
+    .getByRole('button', { name: /^Clone Fireball/ })
+    .first()
+    .click();
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 5000 });
+});
+await check('edit the name and damage', async () => {
+  await page.getByLabel('Name', { exact: true }).fill('Firebolt');
+  const dmg = page.getByLabel('Damage', { exact: true });
+  if ((await dmg.inputValue()) !== '5') throw new Error(`damage ${await dmg.inputValue()}`);
+  await page.getByRole('button', { name: 'Less' }).first().click();
+  await page.getByRole('button', { name: 'Less' }).first().click();
+  if ((await dmg.inputValue()) !== '3') throw new Error(`damage after Less ${await dmg.inputValue()}`);
+  const text = await page.getByLabel('Rules text').getAttribute('placeholder');
+  if (!/\b3\b/.test(text ?? '') || /\b5\b/.test(text ?? '')) throw new Error(`generated text ${text}`);
+  await shot('edit');
+});
+await check('preview', async () => {
+  await tab('Preview');
+  await page.locator('.workshop-preview img[alt="Firebolt"]').waitFor({ timeout: 10000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await shot('preview');
+});
+await check('validation', async () => {
+  await tab('Edit');
+  await page.getByLabel('Name', { exact: true }).fill('');
+  await page.getByText('give the card a name').first().waitFor({ timeout: 5000 });
+  if (!(await page.getByRole('button', { name: 'Try it' }).isDisabled())) throw new Error('Try it enabled on an invalid card');
+  await page.getByLabel('Name', { exact: true }).fill('Firebolt');
+});
+await check('accessible', axe);
+await check('drafts persist', async () => {
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Card Workshop' }).waitFor({ timeout: 15000 });
+  await tab('Cards');
+  await page.locator('.workshop-draft', { hasText: 'Firebolt' }).first().waitFor({ timeout: 5000 });
+});
+await check('sandbox: the card in hand', async () => {
+  await page.locator('.workshop-draft', { hasText: 'Firebolt' }).first().click();
+  await tab('Edit');
+  await page.getByRole('button', { name: 'Try it' }).click();
+  await page.locator('.game, .board, [data-board]').first().waitFor({ timeout: 30000 });
+  // the hand's faces are drawn once the table is up (slow on a busy phone runner)
+  await page.locator('img[alt="Firebolt"]').first().waitFor({ state: 'attached', timeout: 30000 });
+  await page.waitForTimeout(500);
+  await shot('sandbox');
+  await page.getByRole('button', { name: 'Back to the editor' }).first().click();
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
+});
+await check('right to left', async () => {
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  await shot('rtl');
+  const dir = await page.locator('.workshop').evaluate((el) => getComputedStyle(el).direction);
+  if (dir !== 'rtl') throw new Error(`direction ${dir}`);
+  await page.evaluate(() => (document.documentElement.dir = 'ltr'));
+});
+await check('back to the menu', async () => {
+  await page.getByRole('button', { name: 'Back to the menu' }).click();
+  await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 10000 });
+});
+await browser.close();
+if (errors.length) {
+  console.error(`workshop${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`workshop${phone ? ' (phone)' : ''}: ok`);

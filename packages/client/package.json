@@ -21,6 +21,7 @@
     "@opentelemetry/sdk-trace": "^3.1.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@wizwar/ai": "0.1.0",
     "@wizwar/engine": "0.1.0",
     "modern-screenshot": "^4.7.0",
     "react": "^19.0.0",

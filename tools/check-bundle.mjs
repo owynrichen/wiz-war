@@ -20,6 +20,10 @@ const budgets = [
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   // the tutorial (wiz-war-3e3.4.2.4): its own chunk with its text, loaded only when a tutorial starts
   { name: 'tutorial (TutorialGame-*.js, lazy)', match: /^TutorialGame-.*\.js$/, max: 15 * KB },
+  // the Card Workshop (specs/012-card-creator): its chunk with its text and the sandbox screen; the sandbox's AI worker
+  // bundles its own engine and AI (loaded only when a card is tried)
+  { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 12 * KB },
+  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 80 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)', match: /^(Library(Preview3D)?|SoundPreview)-.*\.js$/, max: 20 * KB },
   // the rules' illustrations (wiz-war-3e3.4.3): example cards, board snippets, the annotated card; after the text
   { name: 'rules illustrations (RulesFigures-*.js, lazy)', match: /^RulesFigures-.*\.js$/, max: 6 * KB },

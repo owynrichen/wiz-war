@@ -18,15 +18,15 @@ Dependencies: 0 → 1 → 2 → 3; phase 4 needs 2; phase 5 needs 3.
 
 ## Phase 1: MVP clone, tweak, preview, sandbox (US1, US3) 🎯 — beads: `wiz-war-830.7.11.2`
 
-- [ ] T007 [P] Tests: drafts store, clone never mutates base data, sealed-builtin params, preview updates in packages/client/test/workshop.test.ts
-- [ ] T008 `behavior.kind = 'builtin'`: a `num(f, key, default)` helper and exposed params for ~15 cards (fireball, powerthrust, zot, ka-bong, lightning-bolt, waterbolt, create-wall, destroy-wall, teleport, meditate, shield, rosebush, stone-block, large-rock, handful-of-tacks); parity: default params replay identically
-- [ ] T009 Lazy `Workshop.tsx` (menu entry, route), browser of base cards reusing Library list/filters, drafts in IndexedDB
-- [ ] T010 Editor form: name, type, range, duration, traits, energy value, copies, text, exposed numbers; field validation; "Write it for me" (localized text from the original with the new numbers)
-- [ ] T011 Art picker (illustrations + school badge), disabled "Generate" slot
-- [ ] T012 Live preview (`CardFace` from def), phone/tablet/desktop layouts in the painted kit
-- [ ] T013 Sandbox worker: engine + AI in a lazy worker chunk, test board scenario with the card in hand, back-to-editor, error handling
-- [ ] T014 Localization (`workshop.*`), a11y pass, bundle budget in `tools/check-bundle.mjs`
-- [ ] T015 E2E `packages/client/e2e/workshop.mjs` (desktop + phone): clone, edit, preview, sandbox cast; add to CI 2D lanes
+- [x] T007 [P] Tests: drafts store, clone never mutates base data, sealed-builtin params, preview updates in packages/client/test/workshop.test.ts
+- [x] T008 `behavior.kind = 'builtin'`: a `num(f, key, default)` helper and exposed params for ~15 cards (fireball, powerthrust, zot, ka-bong, lightning-bolt, waterbolt, create-wall, destroy-wall, teleport, meditate, shield, rosebush, stone-block, large-rock, handful-of-tacks); parity: default params replay identically
+- [x] T009 Lazy `Workshop.tsx` (menu entry, route), browser of base cards reusing Library list/filters, drafts in IndexedDB
+- [x] T010 Editor form: name, type, range, duration, traits, energy value, copies, text, exposed numbers; field validation; "Write it for me" (localized text from the original with the new numbers)
+- [x] T011 Art picker (illustrations + school badge), disabled "Generate" slot
+- [x] T012 Live preview (`CardFace` from def), phone/tablet/desktop layouts in the painted kit
+- [x] T013 Sandbox worker: engine + AI in a lazy worker chunk, test board scenario with the card in hand, back-to-editor, error handling
+- [x] T014 Localization (`workshop.*`), a11y pass, bundle budget in `tools/check-bundle.mjs`
+- [x] T015 E2E `packages/client/e2e/workshop.mjs` (desktop + phone): clone, edit, preview, sandbox cast; add to CI 2D lanes
 
 ## Phase 2: Building blocks (US2) — beads: `wiz-war-830.7.11.3`
 

@@ -15,6 +15,8 @@ export interface MenuNav {
   openRules: () => void;
   /** About & Credits (wiz-war-d05) */
   openCredits?: () => void;
+  /** the Card Workshop (specs/012-card-creator) */
+  openWorkshop?: () => void;
   /** start a tutorial (basic or advanced) */
   openTutorial?: (id: string) => void;
   /** board view toggle, version and the like */
@@ -80,6 +82,11 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
       {nav && (
         <Button className="library-link" data-tour="library" onClick={nav.openLibrary}>
           {t('app.library')}
+        </Button>
+      )}
+      {nav?.openWorkshop && (
+        <Button className="workshop-link" onClick={nav.openWorkshop}>
+          {t('app.workshop')}
         </Button>
       )}
       {nav && (

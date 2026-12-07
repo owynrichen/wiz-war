@@ -25,7 +25,22 @@ function probeScans() {
     .catch(() => (scansMissing = true));
 }
 
-export function CardFace({ defId, width = 335, className, decorative, lazy }: { defId: string; width?: number; className?: string; decorative?: boolean; lazy?: boolean }) {
+export function CardFace({
+  defId,
+  width = 335,
+  className,
+  decorative,
+  lazy,
+  version,
+}: {
+  defId: string;
+  width?: number;
+  className?: string;
+  decorative?: boolean;
+  lazy?: boolean;
+  /** redraw when it changes (a player-made card being edited, specs/012-card-creator) */
+  version?: number;
+}) {
   const [src, setSrc] = useState<string | null>(null);
   // lazy (long lists like the Library's): draw only once the card scrolls into view
   const [visible, setVisible] = useState(!lazy);
@@ -44,7 +59,7 @@ export function CardFace({ defId, width = 335, className, decorative, lazy }: { 
     return () => {
       live = false;
     };
-  }, [defId, width, visible]);
+  }, [defId, width, visible, version]);
   return src ? (
     <img src={src} alt={decorative ? '' : cardName(defId)} width={width} className={className} draggable={false} />
   ) : (

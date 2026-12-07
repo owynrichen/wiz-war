@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-07
 
-**Status: phase 0 (foundations) is built; later phases are design.** Spec and plan:
+**Status: phases 0 (foundations) and 1 (the MVP: clone, tweak, preview, sandbox) are built; later phases are design.** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
 
 ## Built so far
@@ -13,7 +13,11 @@ Last reviewed: 2026-12-07
 | Changeable numbers of sealed clones (`BUILTIN_PARAMS`) read by base code through `num()` | `packages/engine/src/custom/params.ts`, `cards/*.ts` |
 | Match config `customCards` (host's deck mode), deck building, id-keyed `implKey` | `state.ts`, `registry.ts`, `types.ts` |
 | Card faces of custom cards: author's text or generated text, "Custom" or violet "Variant" badge, per-content cache | `packages/client/src/cardRender.ts`, `i18n.ts` (`setCustomCardText`) |
-| Tests | `packages/engine/test/custom/schema.test.ts` |
+| Card Workshop screen (`/workshop`, main menu): drafts, clone browser, editor, live preview, validation, phone tabs | `packages/client/src/workshop/Workshop.tsx`, `workshop.css`, `data/locales/en.workshop.json` |
+| Drafts in IndexedDB `wizwar-workshop` (memory without it) | `packages/client/src/workshop/drafts.ts` |
+| "Write it for me": the original's text in the reader's language with the changed numbers | `packages/client/src/workshop/customCards.ts` |
+| Sandbox: a local match (`sandboxConfig`: the card added to the deck, two in hand with energy, first turn) on the normal game screen; the AI in a Web Worker that rebuilds the match from config + actions | `packages/client/src/workshop/Sandbox.tsx`, `sandboxGame.ts`, `sandbox.worker.ts` |
+| Tests | `packages/engine/test/custom/schema.test.ts`, `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
 
 Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,
 and hosts use a pack in a match. Card behaviour is data (a target spec and steps from a closed set of building

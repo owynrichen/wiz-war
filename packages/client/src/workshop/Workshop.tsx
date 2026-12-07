@@ -1,0 +1,345 @@
+// The Card Workshop (specs/012-card-creator, phase 1): clone a card, change its name, text, art, copies and numbers,
+// see it drawn live, and try it against the AI in a local sandbox. Loaded lazily (App.tsx), never on the first screen.
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ALL_CARDS, BUILTIN_PARAMS, cloneCard, LIMITS, newCustomId, SCHOOLS, validateCustomCard, type CustomCard, type CustomIssue } from '@wizwar/engine';
+import { CardFace } from '../CardFace';
+import { cardName, label, registerMessages, t, traitName } from '../i18n';
+import { Button, Panel, Tabs } from '../ui';
+import { usePhone } from '../usePhone';
+import { deleteDraft, listDrafts, saveDraft, type Draft } from './drafts';
+import { generatedText, showCard } from './customCards';
+import enWorkshop from '../../../../data/locales/en.workshop.json';
+import './workshop.css';
+
+registerMessages(enWorkshop as Record<string, string>);
+
+const Sandbox = lazy(() => import('./Sandbox'));
+
+/** Base cards to clone: one per name (cards shared by several schools are one behaviour), in school order. */
+function baseCards() {
+  const seen = new Set<string>();
+  return ALL_CARDS.filter((d) => !seen.has(d.name) && seen.add(d.name));
+}
+
+/** Every painting a card may use, labelled with the first card that shows it. */
+function illustrations(): { key: string; defId: string }[] {
+  const seen = new Map<string, string>();
+  for (const d of ALL_CARDS) if (!seen.has(d.illustration)) seen.set(d.illustration, d.id);
+  return [...seen].map(([key, defId]) => ({ key, defId }));
+}
+
+const schoolName = (s: string) => t(`school.${s}`);
+/** Rules text as plain words: inline icons by their names. */
+const plain = (text: string) => text.replace(/\{icon:([a-z]+)\}/g, (_, r: string) => label('range', r));
+
+/** An issue as a sentence: its field, then the problem. */
+export function issueText(i: CustomIssue): string {
+  const field = i.field.startsWith('params.') ? t(`workshop.param.${i.field.slice(7)}`) : t(`workshop.field.${i.field.split('.')[0]}`);
+  return t('workshop.issue', { field, problem: t(`workshop.issue.${i.key}`, i.params) });
+}
+
+export default function Workshop({ onClose }: { onClose: () => void }) {
+  const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState(false);
+  const [tab, setTab] = useState<'cards' | 'edit' | 'preview'>('cards');
+  const [sandbox, setSandbox] = useState<CustomCard | null>(null);
+  const phone = usePhone();
+  useEffect(() => {
+    void listDrafts().then((d) => {
+      d.forEach((x) => showCard(x.card));
+      setDrafts(d);
+      setSelected((s) => s ?? d[0]?.card.id ?? null);
+      if (!d.length) setBrowsing(true);
+    });
+  }, []);
+  const card = drafts?.find((d) => d.card.id === selected)?.card ?? null;
+  const issues = useMemo(() => (card ? validateCustomCard(card) : []), [card]);
+
+  // edits show at once and are saved shortly after the last change
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const update = (next: CustomCard) => {
+    showCard(next);
+    setDrafts((ds) => (ds ?? []).map((d) => (d.card.id === next.id ? { card: next, updatedAt: Date.now() } : d)));
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => void saveDraft(next), 300);
+  };
+  useEffect(() => () => void (saveTimer.current && clearTimeout(saveTimer.current)), []);
+
+  const clone = async (baseId: string) => {
+    const c = cloneCard(baseId, newCustomId(), t('workshop.copyName', { name: cardName(baseId) }).slice(0, LIMITS.name));
+    showCard(c);
+    const d = await saveDraft(c);
+    setDrafts((ds) => [d, ...(ds ?? [])]);
+    setSelected(c.id);
+    setBrowsing(false);
+    setTab('edit');
+  };
+  const remove = async (id: string) => {
+    await deleteDraft(id);
+    setDrafts((ds) => (ds ?? []).filter((d) => d.card.id !== id));
+    setSelected(null);
+    setTab('cards');
+  };
+
+  if (sandbox)
+    return (
+      <Suspense fallback={<div className="center muted">{t('workshop.sandbox.opening')}</div>}>
+        <Sandbox card={sandbox} onBack={() => setSandbox(null)} />
+      </Suspense>
+    );
+
+  const list = (
+    <Panel as="section" className="workshop-list" aria-labelledby="workshop-drafts">
+      <h2 id="workshop-drafts">{t('workshop.drafts')}</h2>
+      <Button pressed={browsing} onClick={() => (setBrowsing(true), setTab('edit'))}>
+        {t('workshop.clone')}
+      </Button>
+      {drafts && !drafts.length && <p className="muted">{t('workshop.noDrafts')}</p>}
+      <ul className="workshop-drafts">
+        {drafts?.map((d) => (
+          <li key={d.card.id}>
+            <button
+              className={`workshop-draft ${d.card.id === selected && !browsing ? 'on' : ''}`}
+              aria-current={d.card.id === selected && !browsing ? 'true' : undefined}
+              onClick={() => (setSelected(d.card.id), setBrowsing(false), setTab('edit'))}
+            >
+              <CardFace defId={d.card.id} width={56} decorative lazy version={d.updatedAt} />
+              <span>
+                <bdi>{d.card.name || t('workshop.unnamed')}</bdi>
+                {d.card.clonedFrom && <small className="muted">{t('workshop.variantOf', { name: cardName(d.card.clonedFrom) })}</small>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+  const middle = browsing || !card ? <CloneBrowser onPick={clone} /> : <Editor card={card} issues={issues} onChange={update} onDelete={() => void remove(card.id)} onTry={() => setSandbox(card)} />;
+  const preview = card && !browsing ? <Preview card={card} issues={issues} version={drafts?.find((d) => d.card.id === card.id)?.updatedAt ?? 0} /> : null;
+
+  return (
+    <main className={`workshop ${phone ? 'phone' : ''}`} aria-labelledby="workshop-title">
+      <header className="workshop-bar">
+        <Button onClick={onClose}>{t('workshop.back')}</Button>
+        <h1 id="workshop-title">{t('workshop.title')}</h1>
+      </header>
+      {phone ? (
+        <Tabs
+          label={t('workshop.title')}
+          selected={tab}
+          onSelect={(id) => setTab(id as typeof tab)}
+          items={[
+            { id: 'cards', label: t('workshop.tab.cards'), content: list },
+            { id: 'edit', label: t('workshop.tab.edit'), content: middle },
+            { id: 'preview', label: t('workshop.tab.preview'), disabled: !preview, content: preview },
+          ]}
+        />
+      ) : (
+        <div className="workshop-cols">
+          {list}
+          {middle}
+          {preview && <aside className="workshop-preview-col">{preview}</aside>}
+        </div>
+      )}
+    </main>
+  );
+}
+
+function CloneBrowser({ onPick }: { onPick: (defId: string) => void }) {
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLocaleLowerCase();
+  const cards = baseCards().filter((d) => !q || cardName(d.id).toLocaleLowerCase().includes(q) || schoolName(d.school).toLocaleLowerCase().includes(q));
+  const searchId = useId();
+  return (
+    <Panel as="section" className="workshop-browse" aria-labelledby="workshop-browse-title">
+      <h2 id="workshop-browse-title">{t('workshop.browse.title')}</h2>
+      <p className="muted">{t('workshop.browse.help')}</p>
+      <label htmlFor={searchId}>{t('workshop.browse.search')}</label>
+      <input id={searchId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <ul className="workshop-grid">
+        {cards.map((d) => (
+          <li key={d.id}>
+            <button className="workshop-pick" onClick={() => onPick(d.id)} aria-label={t('workshop.browse.cloneCard', { name: cardName(d.id), school: schoolName(d.school) })}>
+              <CardFace defId={d.id} width={110} decorative lazy />
+              <span>{cardName(d.id)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function Field({ label: text, children, hint, error }: { label: string; children: (id: string, describedBy?: string) => ReactNode; hint?: string; error?: string }) {
+  const id = useId();
+  const hintId = hint || error ? `${id}-hint` : undefined;
+  return (
+    <div className={`workshop-field ${error ? 'invalid' : ''}`}>
+      <label htmlFor={id}>{text}</label>
+      {children(id, hintId)}
+      {(hint || error) && (
+        <small id={hintId} className={error ? 'workshop-error' : 'muted'}>
+          {error ?? hint}
+        </small>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ id, value, min, max, onChange, describedBy }: { id: string; value: number; min: number; max: number; onChange: (n: number) => void; describedBy?: string }) {
+  const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  return (
+    <span className="workshop-stepper">
+      <button type="button" aria-label={t('workshop.less')} onClick={() => onChange(clamp(value - 1))} disabled={value <= min}>
+        −
+      </button>
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={value}
+        aria-describedby={describedBy}
+        onChange={(e) => e.target.value !== '' && onChange(Math.trunc(Number(e.target.value)))}
+      />
+      <button type="button" aria-label={t('workshop.more')} onClick={() => onChange(clamp(value + 1))} disabled={value >= max}>
+        +
+      </button>
+    </span>
+  );
+}
+
+function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard; issues: CustomIssue[]; onChange: (c: CustomCard) => void; onDelete: () => void; onTry: () => void }) {
+  const err = (field: string) => {
+    const i = issues.find((x) => x.field === field);
+    return i ? t(`workshop.issue.${i.key}`, i.params) : undefined;
+  };
+  const set = (patch: Partial<CustomCard>) => onChange({ ...card, ...patch });
+  const b = card.behavior;
+  const params = b.kind === 'builtin' ? (BUILTIN_PARAMS[b.of] ?? []) : [];
+  const generated = plain(generatedText(card));
+  const arts = useMemo(illustrations, []);
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <Panel as="section" className="workshop-editor" aria-labelledby="workshop-editor-title">
+      <h2 id="workshop-editor-title">{t('workshop.editor.title')}</h2>
+      {card.clonedFrom && <p className="muted">{t(b.kind === 'builtin' ? 'workshop.editor.sealed' : 'workshop.editor.energy', { name: cardName(card.clonedFrom) })}</p>}
+      <Field label={t('workshop.field.name')} error={err('name')} hint={t('workshop.chars', { n: card.name.length, max: LIMITS.name })}>
+        {(id, d) => <input id={id} dir="auto" maxLength={LIMITS.name} value={card.name} aria-describedby={d} aria-invalid={!!err('name')} onChange={(e) => set({ name: e.target.value })} />}
+      </Field>
+      {card.type !== 'energy' && (
+        <Field label={t('workshop.field.text')} error={err('text')} hint={card.text.trim() ? t('workshop.chars', { n: card.text.length, max: LIMITS.text }) : t('workshop.text.generatedHint')}>
+          {(id, d) => (
+            <>
+              <textarea id={id} dir="auto" rows={5} maxLength={LIMITS.text} value={card.text} placeholder={generated} aria-describedby={d} onChange={(e) => set({ text: e.target.value })} />
+              <Button size="sm" onClick={() => set({ text: '' })} disabled={!card.text}>
+                {t('workshop.text.writeForMe')}
+              </Button>
+            </>
+          )}
+        </Field>
+      )}
+      {params.map((p) => (
+        <Field key={p.key} label={t(`workshop.param.${p.key}`)} error={err(`params.${p.key}`)} hint={t('workshop.range', { min: p.min, max: p.max, base: p.default })}>
+          {(id, d) => (
+            <Stepper
+              id={id}
+              describedBy={d}
+              value={b.kind === 'builtin' ? (b.params[p.key] ?? p.default) : p.default}
+              min={p.min}
+              max={p.max}
+              onChange={(n) => b.kind === 'builtin' && set({ behavior: { ...b, params: { ...b.params, [p.key]: n } } })}
+            />
+          )}
+        </Field>
+      ))}
+      {card.type === 'energy' && (
+        <Field label={t('workshop.field.energyValue')} error={err('energyValue')}>
+          {(id, d) => <Stepper id={id} describedBy={d} value={card.energyValue ?? 1} min={1} max={LIMITS.energyValue} onChange={(n) => set({ energyValue: n })} />}
+        </Field>
+      )}
+      <Field label={t('workshop.field.copies')} error={err('copies')}>
+        {(id, d) => <Stepper id={id} describedBy={d} value={card.copies} min={1} max={LIMITS.copies} onChange={(n) => set({ copies: n })} />}
+      </Field>
+      <Field label={t('workshop.field.illustration')}>
+        {(id) => (
+          <select id={id} value={card.look.illustration} onChange={(e) => set({ look: { ...card.look, illustration: e.target.value } })}>
+            {arts.map((a) => (
+              <option key={a.key} value={a.key}>
+                {cardName(a.defId)}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Field label={t('workshop.field.school')} hint={t('workshop.school.hint')}>
+        {(id, d) => (
+          <select id={id} aria-describedby={d} value={card.look.school} onChange={(e) => set({ look: { ...card.look, school: e.target.value } })}>
+            {SCHOOLS.map((s) => (
+              <option key={s} value={s}>
+                {schoolName(s)}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Button size="sm" disabled title={t('workshop.art.generateSoon')}>
+        {t('workshop.art.generate')}
+      </Button>
+      <dl className="workshop-locked">
+        <dt>{t('workshop.field.type')}</dt>
+        <dd>{card.types.map((x) => label('type', x)).join(' · ')}</dd>
+        {card.type !== 'energy' && (
+          <>
+            <dt>{t('workshop.field.range')}</dt>
+            <dd>{card.ranges.map((x) => label('range', x)).join(' · ')}</dd>
+            <dt>{t('workshop.field.duration')}</dt>
+            <dd>{card.duration ? label('duration', card.duration) : '—'}</dd>
+            <dt>{t('workshop.field.traits')}</dt>
+            <dd>{card.traits.length ? card.traits.map(traitName).join(' · ') : '—'}</dd>
+          </>
+        )}
+      </dl>
+      <div className="workshop-actions">
+        <Button onClick={onTry} disabled={issues.length > 0}>
+          {t('workshop.try')}
+        </Button>
+        {confirm ? (
+          <>
+            <Button onClick={onDelete}>{t('workshop.delete.confirm')}</Button>
+            <Button onClick={() => setConfirm(false)}>{t('workshop.delete.cancel')}</Button>
+          </>
+        ) : (
+          <Button onClick={() => setConfirm(true)}>{t('workshop.delete')}</Button>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIssue[]; version: number }) {
+  const phone = usePhone();
+  const text = card.text.trim() ? card.text : plain(generatedText(card));
+  return (
+    <Panel as="section" className="workshop-preview" aria-labelledby="workshop-preview-title">
+      <h2 id="workshop-preview-title">{t('workshop.preview')}</h2>
+      <CardFace defId={card.id} width={phone ? 260 : 300} version={version} />
+      <p className="workshop-preview-text" dir="auto">
+        {text}
+      </p>
+      <div role="status" aria-live="polite" className="workshop-issues">
+        {issues.length ? (
+          <ul>
+            {issues.map((i) => (
+              <li key={`${i.field}:${i.key}`}>{issueText(i)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">{t('workshop.valid')}</p>
+        )}
+      </div>
+    </Panel>
+  );
+}

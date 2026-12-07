@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 ## System context
 
@@ -156,12 +156,13 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 | `SoundPreview` visualisers | with the Library or gallery (shared chunk) | `audio/viz/` |
 | `telemetrySdk` | after `load`, when idle, only if not opted out | `telemetry.ts` |
 | `Credits` (with `data/credits.json`, `data/locales/en.credits.json`, `credits.css`) | About & Credits opens (`/credits`, main menu or settings menu) | `App.tsx`, `Credits.tsx` |
+| `Workshop` (with `data/locales/en.workshop.json`, `workshop.css`), `Sandbox`; the sandbox's AI `sandbox.worker` (engine + AI, a Web Worker) | the Card Workshop opens (`/workshop`, main menu); Try it | `App.tsx`, `workshop/` ([card-creator.md](card-creator.md)) |
 | `ReportDialog` (with `capture`, `data/locales/en.report.json`), `ReportsAdmin` | Report a problem is pressed; `/?reports` | `diagnostics.ts`, `App.tsx` ([problem-reports.md](problem-reports.md)) |
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
 first screen JS 150 KB, first-screen CSS 10 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
-visualisers 20 KB, telemetry SDK 50 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
+visualisers 20 KB, telemetry SDK 50 KB, Card Workshop 12 KB and its sandbox worker 80 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
 header), so every machine and Node version measures the same bytes; it runs about 3% above `node:zlib`. The first
 screen measured 148.3 KB (node:zlib) before wiz-war-e5f and 137.2 KB (fflate; 133.0 KB node:zlib) after: the Library
 and rules text left the entry chunk, and the client build drops the art manifest's unused approval checklists and

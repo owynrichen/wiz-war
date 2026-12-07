@@ -20,6 +20,7 @@ const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.Rep
 const Library = lazy(() => import('./Library'));
 const Rules = lazy(() => import('./Rules'));
 const Credits = lazy(() => import('./Credits'));
+const Workshop = lazy(() => import('./workshop/Workshop'));
 const TutorialGame = lazy(() => import('./TutorialGame'));
 const ViewHintDialog = lazy(() => import('./ViewHintDialog'));
 const ReportsAdmin = lazy(() => import('./report/ReportsAdmin'));
@@ -27,6 +28,8 @@ const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
 /** /credits: About & Credits (wiz-war-d05); the settings menu opens it with a pushState and a popstate */
 const inCredits = () => location.pathname.startsWith('/credits');
+/** /workshop: the Card Workshop (specs/012-card-creator) */
+const inWorkshop = () => location.pathname.startsWith('/workshop');
 /** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
 const tutorialAt = () => /^\/tutorial\/(basic|advanced)\/?$/.exec(location.pathname)?.[1] ?? null;
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
@@ -38,6 +41,7 @@ export function App() {
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);
   const [credits, setCredits] = useState(inCredits);
+  const [workshop, setWorkshop] = useState(inWorkshop);
   const [tutorial, setTutorial] = useState(tutorialAt);
   // a new run each time a tutorial starts (also when going from Basic straight into Advanced)
   const [tutorialRun, setTutorialRun] = useState(0);
@@ -47,6 +51,7 @@ export function App() {
         setLibrary(inLibrary());
         setRules(inRules());
         setCredits(inCredits());
+        setWorkshop(inWorkshop());
         // the rules open over a tutorial (/rules/... while it runs) and close back to it
         if (!inRules() && !inCredits()) setTutorial(tutorialAt());
       });
@@ -73,6 +78,14 @@ export function App() {
       setCredits(open);
       setRules(false);
       setLibrary(false);
+    });
+  const openWorkshop = (open: boolean) =>
+    go(() => {
+      history.pushState(null, '', open ? '/workshop' : '/');
+      setWorkshop(open);
+      setLibrary(false);
+      setRules(false);
+      setCredits(false);
     });
   const openTutorial = (id: string | null) =>
     go(() => {
@@ -188,6 +201,7 @@ export function App() {
     openLibrary: () => openLibrary(true),
     openRules: () => openRules(true),
     openCredits: () => openCredits(true),
+    openWorkshop: () => openWorkshop(true),
     openTutorial: (id: string) => openTutorial(id),
     footer: (
       <>
@@ -230,6 +244,14 @@ export function App() {
     gameScreen = true;
     screen = 'rules';
     body = rulesScreen;
+  } else if (workshop && !playing) {
+    gameScreen = true;
+    screen = 'workshop';
+    body = (
+      <Suspense fallback={<div className="center muted">{t('app.openingWorkshop')}</div>}>
+        <Workshop onClose={() => openWorkshop(false)} />
+      </Suspense>
+    );
   } else if (library) {
     gameScreen = true;
     screen = 'library';
