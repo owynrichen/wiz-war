@@ -33,6 +33,9 @@ const backFromSandbox = async () => {
 };
 const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
 const axe = async () => {
+  // a tab or screen still fading in blends its text with the background: audit once every animation has finished
+  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(200);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target} ${v.nodes[0]?.failureSummary?.split('\n')[1] ?? ''}`).join(', '));
 };
