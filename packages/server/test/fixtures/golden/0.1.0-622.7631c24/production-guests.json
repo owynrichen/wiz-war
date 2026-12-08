@@ -1,0 +1,54 @@
+[
+  {
+    "id": "g-golden-5",
+    "token": "golden-token-1",
+    "name": "Wizard 1",
+    "matchId": null,
+    "lastSeen": 1796658362674,
+    "tokenIssuedAt": 1796658357583,
+    "lang": "en"
+  },
+  {
+    "id": "g-golden-6",
+    "token": "golden-token-2",
+    "name": "Wizard 2",
+    "matchId": null,
+    "lastSeen": 1796658852545,
+    "tokenIssuedAt": 1796658848196,
+    "lang": "en"
+  },
+  {
+    "id": "g-golden-7",
+    "token": "golden-token-3",
+    "name": "Wizard 3",
+    "matchId": null,
+    "lastSeen": 1796659091394,
+    "tokenIssuedAt": 1796659091394,
+    "lang": "en"
+  },
+  {
+    "id": "g-golden-8",
+    "token": "golden-token-4",
+    "name": "Wizard 4",
+    "matchId": null,
+    "lastSeen": 1796676878250,
+    "tokenIssuedAt": 1796676748254,
+    "look": {
+      "body": "male",
+      "hat": "pointed",
+      "robe": "cloak",
+      "prop": "lantern",
+      "chest": "hoard"
+    },
+    "lang": "en"
+  },
+  {
+    "id": "g-golden-1",
+    "token": "golden-token-5",
+    "name": "Wizard 5",
+    "matchId": "371854",
+    "lastSeen": 1796685592474,
+    "tokenIssuedAt": 1796683301009,
+    "lang": "en"
+  }
+]

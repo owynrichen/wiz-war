@@ -1,0 +1,2656 @@
+{
+  "version": 1,
+  "id": "1d7cae",
+  "hostId": "g-golden-2",
+  "status": "finished",
+  "settings": {
+    "name": "golden match",
+    "maxPlayers": 2,
+    "side": "A",
+    "schools": null,
+    "victoryPoints": 2,
+    "reconnectSeconds": 60,
+    "disconnectPolicy": "ai",
+    "responseSeconds": 30,
+    "turnSeconds": 120,
+    "aiFill": "tactical",
+    "optionalRules": {}
+  },
+  "seats": [
+    {
+      "kind": "human",
+      "guestId": "g-golden-2",
+      "name": "Wizard 1",
+      "connected": true,
+      "aiTakeover": true,
+      "look": {
+        "body": "female",
+        "hat": "floppy",
+        "robe": "belted",
+        "prop": "staff",
+        "chest": "gilded"
+      }
+    },
+    {
+      "kind": "ai",
+      "style": "tactical",
+      "name": "Mordrax"
+    }
+  ],
+  "createdAt": 1796651343276,
+  "updatedAt": 1796651759843,
+  "seed": "34eb2049-5377-4859-95b3-6fb6a87a40cf",
+  "actions": [
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "boost",
+        "cardId": "c21"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "pickUp",
+        "treasureId": "t-s0-0"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "boost",
+        "cardId": "c8"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c18",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 4,
+            "y": 2
+          }
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c47",
+        "target": {
+          "kind": "none"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c48",
+        "target": {
+          "kind": "none"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c79",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c39",
+        "target": {
+          "kind": "edge",
+          "key": "v:4,2"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "boost",
+        "cardId": "c81"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c50",
+        "target": {
+          "kind": "none"
+        },
+        "params": {
+          "dir": "W"
+        },
+        "energyCardIds": ["c31"]
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "drop",
+        "treasure": true
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "boost",
+        "cardId": "c68"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c1"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c49",
+        "target": {
+          "kind": "none"
+        },
+        "params": {
+          "dir": "W"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c56",
+        "target": {
+          "kind": "edge",
+          "key": "h:4,3"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c60",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 8,
+            "y": 2
+          }
+        },
+        "params": {
+          "dir": "E"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c12",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "params": {
+          "mode": "stun"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c29",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 8,
+            "y": 4
+          }
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c15",
+        "target": {
+          "kind": "edge",
+          "key": "h:4,2"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "pickUp",
+        "treasureId": "t-s1-1"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c3"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c43",
+        "target": {
+          "kind": "none"
+        }
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c82",
+        "target": {
+          "kind": "edge",
+          "key": "h:6,3"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c25",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "respond",
+        "cardId": "c71",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "choose",
+        "optionIds": ["W"]
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "choose",
+        "optionIds": ["W"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c70",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s0"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "pickUp",
+        "treasureId": "t-s0-1"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": "c36",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c59",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        "params": {
+          "dir": "W"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "drop",
+        "treasure": true
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c64",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s0"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c26",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s0"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "boost",
+        "cardId": "c57"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "boost",
+        "cardId": "c5"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c14",
+        "target": {
+          "kind": "none"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "choose",
+        "optionIds": ["4,0", "4,1", "4,3", "4,4"]
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "choose",
+        "optionIds": ["4,1"]
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c84",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s0"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c13"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c77"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c52"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c2"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "discard",
+        "cardIds": ["c76"]
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "holdDoor",
+        "key": "h:4,2",
+        "hold": true
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c28",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 5,
+            "y": 4
+          }
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 0
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "drop",
+        "treasure": true
+      }
+    }
+  ]
+}

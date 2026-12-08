@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -121,10 +121,32 @@ The hooks fall back to the old health and version check on an image without the 
 | Data | Protection | Gap |
 |---|---|---|
 | Player settings (`packages/client/src/settings.ts`, versioned, v0 keys migrated) | `settings.test.ts` migrates old keys; unknown values fall back to defaults | no test loads a settings blob saved by each released version |
-| Guests and matches (`packages/server/src/store.ts`, `StoredMatch.version: 2` with `appVersion` and `rulesVersion`, v1 migrated on read, atomic writes) | `persistence.test.ts` (restart restores identical state, skips unrestorable records, corrupt guests file); `restoreCompat.test.ts` (fixtures from today's formats restore to the same state digest); records from a newer version are quarantined on rollback; failed restores alert | matches are still rebuilt through the **current** engine: a rule change that alters old logs is caught by the fixtures only if it touches what they exercise |
-| Replays (`replay.test.ts`, `restoreCompat.test.ts`) | a finished match rebuilds its final state, divergence is reported; fixture replays (one with a custom card pack) replay to a pinned digest | fixtures start from today's format; older releases' replays were not kept |
+| Guests and matches (`packages/server/src/store.ts`, `StoredMatch.version: 2` with `appVersion` and `rulesVersion`, v1 migrated on read, atomic writes) | `persistence.test.ts` (restart restores identical state, skips unrestorable records, corrupt guests file); `restoreCompat.test.ts` (fixtures from today's formats restore to the same state digest); `goldenFixtures.test.ts` ([golden fixtures](#golden-fixtures): anonymised production and staging matches and guests files from released versions); records from a newer version are quarantined on rollback; failed restores alert | matches are still rebuilt through the **current** engine: a rule change that alters old logs is caught by the fixtures only if it touches what they exercise |
+| Replays (`replay.test.ts`, `restoreCompat.test.ts`) | a finished match rebuilds its final state, divergence is reported; fixture replays (one with a custom card pack) replay to a pinned digest | [golden fixtures](#golden-fixtures) keep anonymised replays from released versions since 0.1.0-514; older ones were not kept |
 | Backups (restic CronJob to the NAS) | designed and tested once before cutover | **suspended** in the prod overlay until the NAS share exists (`wiz-war-s4v.22`); there is no backup today. `WizwarBackupStale` (no successful backup in 36 h) fires only while the CronJob is not suspended, `WizwarBackupFailed` on any failed backup Job newer than the last success |
 | Longhorn (2 replicas) | node loss | deletion, corruption, a bad migration |
+
+#### Golden fixtures
+
+`packages/server/test/fixtures/golden/` holds stored matches, replays and guests files produced by released versions,
+grouped by release (`<version>/`, or `build-<version>/` for a staging build that was never promoted), listed in
+`index.json` with the release tag that produced each one (`inferred` from the date for records older than
+`appVersion`) and the state digest, action count and winner today's engine restores and replays them to.
+`goldenFixtures.test.ts` checks every one on every PR.
+
+- **Sampled** by `npx tsx tools/golden-sample.ts --env production|staging [--max 4]`: read-only (`kubectl exec
+  deploy/wizwar -- cat`) from the pod's `DATA_DIR`, one match per build, newest first, plus the last few guests.
+  Guest ids become `g-golden-<n>`, typed names `Wizard <n>`, tokens placeholders, the match name `golden match`;
+  replays go through the problem-report anonymiser (`anonymiseReplay`). Analytics, reports and packs are never read,
+  and stored matches hold no chat or addresses. With no match in flight, one finished sample is also saved cut in
+  half as a `playing` record (`truncated`).
+- **Synthesised** nightly by the `golden-synth` CI job (`tools/golden-synth.ts`): for each new `release/*` tag it runs
+  `ghcr.io/owynrichen/wiz-war:<version>` with `tools/golden/synth-in-image.mjs`, which plays a seeded match (and a
+  custom-pack match on releases with packs) with that release's own engine. The job fails if today's engine reaches a
+  different outcome (actions, winner) than the release did, and otherwise opens a PR with the fixtures
+  (`releaseResult` keeps what the release reported).
+- **Drift**: a failing golden test means a change alters games saved by that release. Fix it, or make it on purpose:
+  bump `RULES_VERSION`, re-run the tool to re-baseline, and say why in the PR.
 
 ## Process
 
@@ -192,7 +214,7 @@ a small player base, Owyn mostly on an iPhone).
 | G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4`: done: `rollback.yml`, the post-promote watch with automatic rollback, the alert relay and a quarterly staging drill ([rollback runbook](../runbooks/rollback.md#automatic-rollback)) |
 | G5 | Backups suspended (stale and failed alerts added, wiz-war-czh.5) | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
 | G6 | Stored matches replay through the current engine (versions recorded, restore failures alert, fixtures tested: wiz-war-czh.6) | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |
-| G7 | No golden replays or saved-data fixtures from released versions | determinism across versions is untested; settings and guests files from old versions are never loaded in tests | Medium | Medium | `wiz-war-czh.6`, `wiz-war-czh.7` |
+| G7 | Golden replays and saved data from released versions ([golden fixtures](#golden-fixtures)) | a rule change alters games saved by a release; caught only for what the samples exercise, and client settings blobs from old releases are still not loaded | Low | Medium | `wiz-war-czh.7`: done |
 | G8 | Direct pushes to `main`, no required checks | local gates are optional; a red `main` blocks every agent's image; parallel agents' commits are verified together, so a failure is blamed on the wrong commit | High | Medium | `wiz-war-czh.8`: done: PR flow, `ci-ok` required, ruleset on since 2026-12-07 (admin and the promote deploy key bypass; [ci.md](ci.md#landing-changes)) |
 | G9 | Concurrent pushes cancel CI | 37 of 91 main push runs cancelled; the dispatch re-runs published nothing (`wiz-war-mx7`); promote can pick an older image than you think | High | Low | `wiz-war-mx7` (existing), `wiz-war-czh.9`; main runs no longer cancel each other (`wiz-war-czh.8`, [ci.md](ci.md#landing-changes)) |
 | G10 | Flaky tests normalise re-runs | 13 of 91 main push runs needed a re-run; the flake table in [ci.md](ci.md#flakes-fixed-wiz-war-5lk) keeps growing; a real failure looks like a flake | High | Medium | `wiz-war-czh.10`: done, [quarantine](ci.md#quarantine) with a bead and expiry per entry, `npm run ci:reruns` |

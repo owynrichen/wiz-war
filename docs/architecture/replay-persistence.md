@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -150,6 +150,10 @@ sequenceDiagram
   (one with a custom card pack embedded in its config) saved by today's code, with the digest of the state they
   must restore to; `restoreCompat.test.ts` checks the current engine still gets there. Regenerate them (with
   `generate.ts`) only together with a `RULES_VERSION` bump.
+- **Golden fixtures:** `packages/server/test/fixtures/golden/` keeps anonymised matches, replays and guests files
+  from released versions (sampled from production and staging, and played nightly by each release's image);
+  `goldenFixtures.test.ts` restores and replays each to its recorded state
+  ([change-safety.md](change-safety.md#golden-fixtures)).
 
 ## Replays
 

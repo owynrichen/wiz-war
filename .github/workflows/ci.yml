@@ -187,6 +187,59 @@ jobs:
       - name: AI slow tests
         run: npm run test:ai-slow
 
+  # Golden fixtures (docs/architecture/change-safety.md#golden-fixtures, G7): each release tag's own image plays a
+  # seeded match; its save and replay become fixtures in a PR, and the job fails if today's engine reaches a different
+  # outcome than the release did. Nightly lane only; not a ci-ok gate.
+  golden-synth:
+    name: golden fixtures from release images (nightly)
+    needs: plan
+    if: needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install game workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Play a seeded match with each new release image
+        run: |
+          git fetch -q origin "+refs/tags/release/*:refs/tags/release/*"
+          npx tsx tools/golden-synth.ts --max 3
+
+      - name: Open a PR with the new fixtures
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain packages/server/test/fixtures/golden)" ]; then echo "no new release tags"; exit 0; fi
+          npx prettier --write packages/server/test/fixtures/golden > /dev/null || true
+          branch="golden/${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add packages/server/test/fixtures/golden
+          git commit -qm "test: golden fixtures from new release images"
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" --title "test: golden fixtures from new release images" \
+            --body "Seeded matches played by each new release's own image (tools/golden-synth.ts). Today's engine reached the same outcome. Close and reopen to run CI (PRs opened by the workflow token don't trigger it)."
+
   coverage:
     name: coverage gate (engine, AI, server >= 90% lines)
     needs: test
