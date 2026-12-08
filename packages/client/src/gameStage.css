@@ -932,3 +932,51 @@
 .stage .action-bar > * {
   pointer-events: auto;
 }
+
+/* in a match, toasts are a slim strip under the top bar, pushing the board down while shown: never over the turn
+   actions, the chips or an open panel, and under the guide (wiz-war-wsd8). Full width on phones, at the end on
+   larger screens. */
+body:has(.game.stage) .ui-toasts {
+  --toast-h: 44px;
+  inset-block: calc(env(safe-area-inset-top, 0px) + var(--strip-top, 40px)) auto;
+  inset-inline: auto calc(max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + var(--ui-space-1));
+  inline-size: min(420px, calc(100vw - 2 * var(--ui-space-1)));
+  gap: var(--ui-space-1);
+  z-index: 44;
+}
+body:has(.game.stage .ui-floating[data-open]) .ui-toasts {
+  visibility: hidden;
+}
+body:has(.game.stage) .ui-toast {
+  max-inline-size: none;
+  block-size: var(--toast-h);
+  padding-block: 0;
+  font-size: var(--ui-text-xs);
+  touch-action: none;
+  animation: ui-toast-drop var(--ui-dur-toast) var(--ui-ease-out);
+}
+body:has(.game.stage) .ui-toast .ui-toast-msg {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+body:has(.ui-toasts > .ui-toast) .game.stage {
+  --stage-top: calc(var(--safe-top) + var(--bar-h) + 48px);
+}
+body:has(.ui-toasts > .ui-toast + .ui-toast) .game.stage {
+  --stage-top: calc(var(--safe-top) + var(--bar-h) + 96px);
+}
+@media (max-width: 600px) {
+  body:has(.game.stage) .ui-toasts {
+    --strip-top: 74px;
+    inset-inline-start: calc(max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + var(--ui-space-1));
+    inline-size: auto;
+  }
+}
+@keyframes ui-toast-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

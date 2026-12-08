@@ -8,6 +8,7 @@
 //   by Tab, and the menu tour's data-tour names are all present.
 // Usage: BASE=http://localhost:3000 [BROWSER=webkit] [OUT=dir] [SIZES=440x796,...] node e2e/layout.mjs
 import { mkdirSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { WEBKIT, contextOptions, engine } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
@@ -65,6 +66,12 @@ async function passPrompts(page) {
 for (const s of SIZES) {
   const ctx = await browser.newContext(contextOptions({ viewport: { width: s.w, height: s.h }, hasTouch: s.touch, isMobile: s.touch && s.w < 900 }));
   const page = await ctx.newPage();
+  // the server's socket, through a route: the toast checks push an error message to the page (wiz-war-wsd8)
+  let sock = null;
+  await page.routeWebSocket(/\/ws/, (ws) => {
+    sock = ws;
+    ws.connectToServer();
+  });
   page.on('pageerror', (e) => errors.push(`${s.name}: ${e.message}`));
   page.on('dialog', (d) => d.accept());
   const fail = (msg) => errors.push(`${s.name}: ${msg}`);
@@ -179,6 +186,53 @@ for (const s of SIZES) {
   await page.mouse.move(s.w / 2, s.h * 0.4);
   await page.waitForTimeout(400);
   await shot('game');
+
+  // toasts during a match (wiz-war-wsd8): on phones a strip under the top bar, inside the screen; the turn's
+  // actions and the chips stay tappable, also for a tap under way as one appears; swipe up dismisses; axe passes
+  const toasts = page.locator('.ui-toasts .ui-toast');
+  const controls = async (what) => {
+    for (const b of await page.locator('.action-bar button:visible, .ui-floating[data-panel] .ui-edgetab').all())
+      if (!(await tappable(b))) fail(`${what}: ${(await b.textContent())?.trim()} covered by the toast`);
+  };
+  const inside = () =>
+    page.locator('.ui-toasts').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const bar = document.querySelector('.stage .hud')?.getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (!bar || r.top >= 40);
+    });
+  for (const kind of ['no_reply', 'frozen', 'error', 'both']) {
+    // a tap under way on the board's top edge when the toast appears goes to the board, not the toast
+    const y = await page.evaluate(() => (document.querySelector('.ui-toasts')?.getBoundingClientRect().top ?? 0) + 20);
+    if (kind !== 'error') await page.evaluate((k) => window.__wizwarHang(k === 'both' ? 'no_reply' : k), kind);
+    if (kind === 'error' || kind === 'both') sock.send(JSON.stringify({ t: 'error', message: 'That spell needs a target in sight.' }));
+    await toasts.first().waitFor({ timeout: 5000 });
+    {
+      const hit = await page.evaluate((y) => document.elementFromPoint(innerWidth / 2, y)?.closest('.ui-toast'), y);
+      if (hit) fail(`toast ${kind}: took a tap under way as it appeared`);
+    }
+    await page.waitForTimeout(600);
+    if (!(await inside())) fail(`toast ${kind}: outside the screen or over the top bar`);
+    await controls(`toast ${kind}`);
+    const axe = await new AxeBuilder({ page }).include('.ui-toasts').withTags(['wcag2a', 'wcag2aa']).analyze();
+    for (const v of axe.violations) fail(`toast ${kind}: axe ${v.id}`);
+    await shot(`game-toast-${kind}`);
+    if (kind === 'no_reply') {
+      const r = await toasts.first().boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(r.x + r.width / 2, r.y - 20, { steps: 4 });
+      await page.mouse.up();
+      await page.waitForTimeout(400);
+      if (await toasts.count()) fail('toast: swipe up did not dismiss it');
+    }
+    for (let i = 0; i < 3 && (await toasts.count()); i++)
+      await toasts
+        .last()
+        .getByRole('button', { name: 'Dismiss' })
+        .click()
+        .catch(() => {});
+    await page.waitForTimeout(300);
+  }
   results.push(row);
   await ctx.close();
 }

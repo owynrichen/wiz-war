@@ -317,6 +317,8 @@ export function App() {
       count('wizwar.client.hangs', 1, { 'wizwar.hang.kind': kind });
       setHang(kind);
     });
+    // e2e: hangs are never offered under automation, so the toast checks show one this way (wiz-war-wsd8)
+    if (navigator.webdriver) Object.assign(window, { __wizwarHang: setHang });
     return () => {
       stop();
       off();
