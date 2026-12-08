@@ -5,7 +5,7 @@
 // argocd.argoproj.io/refresh=normal, so Argo CD fetches and auto-syncs within seconds. Outbound only (GitHub and the
 // Kubernetes API); nothing is exposed. Plain node:22, no dependencies.
 //   WATCH="main=wizwar-prod,wizwar-observability,wizwar-apps;staging-deploy=wizwar-staging" node git-poller.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const SA = '/var/run/secrets/kubernetes.io/serviceaccount';
@@ -58,7 +58,8 @@ async function refresh(app, { fetchImpl = fetch } = {}) {
   if (!r.ok) throw new Error(`refresh ${app}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// realpath: a ConfigMap mount is a symlink (/x/f.mjs -> ..data/f.mjs) and import.meta.url is the resolved file
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const repo = process.env.REPO_URL || 'https://github.com/owynrichen/wiz-war.git';
   const watch = parseWatch(process.env.WATCH);
   const every = (Number(process.env.POLL_SECONDS) || 15) * 1000;
