@@ -1,29 +1,21 @@
 # Phase 4 plan: composable passives, statuses, items and area blocks
 
-**Bead**: `wiz-war-830.7.11.5` · **Status**: plan only (Owyn, 2026-12-07), nothing built · **Parent**: [plan.md](plan.md)
+**Bead**: `wiz-war-830.7.11.5` · **Status**: plan; questions answered 2026-12-07 (below); 4.1 to 4.5 being built · **Parent**: [plan.md](plan.md)
 (architecture decision 3), [data-model.md](data-model.md), [tasks.md](tasks.md) phase 4.
 
 Phase 4 makes the rules that are hard-coded by card key (a passive item's bonus, a status like Strength, a form's
 restrictions) into **data the rules look up**, so building-block cards can use them, and adds **item** and **area**
 blocks. The base game must behave identically at every step.
 
-## Open questions for Owyn
+## Decisions (Owyn, 2026-12-07, bead `wiz-war-830.7.11.5.11`)
 
-1. **Scope of forms.** Forms (Golem, Werewolf, Slime, Gnome, Big Man, Mist Body) touch about 25 call sites with
-   unusual rules (walking through doors, no casting, punch damage). Proposal: phase 4 moves their *numbers* (speed,
-   punch damage, damage reduction) into the modifier table, but custom cards can't create forms; forms stay
-   bespoke. OK?
-2. **Global effects** (Flood, Gravity, Fog) change the whole board. Proposal: not available to blocks in phase 4.
-3. **Item blocks.** Proposal: custom items may have passive modifiers (speed, hand limit, damage taken, damage
-   dealt, immunity to one element) and up to two active uses built from the existing steps; no "while carried,
-   react to X" triggers (Fire Cloak style) in phase 4.
-4. **Area targets.** Proposal: three shapes: every wizard in line of sight, every wizard next to you, every wizard
-   in your sector. Area attacks follow the existing rules (`mods.area`: Shield-type counters may answer, Full
-   Shield may not). OK?
-5. **`RULES_VERSION`.** Proposal: refactor PRs keep it (behaviour unchanged, proven by the gates below); the PR that
-   adds new *capabilities* for custom cards bumps `INTERPRETER` (custom cards only) but not `RULES_VERSION`.
-6. **Perf budget.** Proposal: at most +3 % on the AI benchmark (`test:ai-slow` timings) and the LOS equivalence
-   bench; any PR above that is held.
+1. **Forms**: their numbers move into the modifier table; their special rules stay bespoke; no custom forms.
+2. **Global effects**: CHANGED: custom cards get a **global effect block** (Flood, Gravity, Fog style). Design below
+   ([Global effects as a block](#global-effects-as-a-block)), PRs 4.6g and 4.7g.
+3. **Items**: passive modifiers and up to two uses; no "while carried, react to X" triggers.
+4. **Area targets**: three shapes (in sight, next to you, your sector), following the existing area rules.
+5. **`RULES_VERSION`**: not bumped by the refactors; `INTERPRETER` goes to 2 in 4.6.
+6. **Perf**: not answered; the proposed hold stands (any PR more than 3 % slower on the 4.1 benchmark is held).
 
 ## Inventory: hard-coded passive checks (at `origin/main`, 2026-12-07)
 
@@ -148,6 +140,64 @@ count becomes `statOf`, each status `effectsOn(..., key).length` becomes `hasSta
 `FORM_MODS`; their rule checks stay. No change to `GameState`, the protocol, views or stored data: modifiers and
 statuses are looked up from card data, never stored.
 
+## Global effects as a block
+
+A global effect is a lasting effect on the whole board (`effect.target = { kind: 'none' }`, the `Global` trait), the
+way Flood, Gravity and Fog are today: one at a time per kind, lasting while the caster keeps it (temporary: tokens
+from the energy spent, like every temporary spell), dispellable by anyone (all wizards see Global spells, as the
+rules say).
+
+### Model
+
+```ts
+// a step, only on a card whose target is { kind: 'board' } (new target kind, the card's range icon "anywhere")
+{ do: 'global'; rules: GlobalRule[]; onCast?: GlobalOnCast[] }
+type GlobalRule =                                   // while it lasts, for every wizard (or the board)
+  | { rule: 'losMax'; squares: 1 | 2 | 3 }           // Fog-style: sight limited to n squares (Fog = 1)
+  | { rule: 'noPickUp' }                             // Gravity-style: nothing can be picked up
+  | { rule: 'blockTrait'; trait: Trait }             // Flood-style: cards with the trait can't be cast or used
+  | { rule: 'stat'; stat: 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy'; add: -2 | -1 | 1 | 2 }  // through statOf
+type GlobalOnCast =                                 // once, as it takes effect
+  | { do: 'endTrait'; trait: Trait }                 // Flood: Fire spells end, Fire items lost
+  | { do: 'dropAll' }                                // Gravity: everyone drops items and treasure
+```
+
+- **Representation.** The effect carries `data.global = { rules, key }`, where `key` is the custom card's id. The
+  engine's rule queries ask a **global rule table** instead of a card key: `globalRule(s, 'losMax')`,
+  `globalRule(s, 'noPickUp')`, `blockedTraits(s)`, and `statOf` adds `stat` rules for every wizard. The base cards
+  register their rules as data: Fog = `[losMax 1]`, Gravity = `[noPickUp]`, Flood = `[blockTrait Fire]`, so the
+  existing checks (`rules.ts:136,163` LOS, `engine.ts:662,691` and `legal.ts:144,157` pick up, `engine.ts:190`,
+  `legal.ts:180`, `targeting.ts:245` Flood) become table lookups returning the same answers.
+- **Stacking and replacing.** Rules from several global effects combine: `losMax` takes the smallest, `noPickUp`
+  and `blockTrait` are unions, `stat` rules add (capped as the modifier table caps). A card can't be cast while a
+  global effect **of the same card** is up (as today: one Flood at a time); a custom fog and the base Fog may both
+  be up, and the tighter sight wins. No replacing: each ends on its own (tokens, the caster ends it, Dispel).
+- **Dispel.** Unchanged: it targets any non-item effect, globals included; ending the effect ends its rules (they
+  are read live from `s.effects`, never copied into state).
+- **Board UI.** Base Flood, Fog and Gravity keep their visuals (`Spells3D.tsx` Fog/Flood, the 2D overlays). A custom
+  global effect gets a **generic visual** chosen from its rules: `losMax` uses the fog visual (thinner for 2 and 3),
+  `blockTrait Fire` or `Water` the flood visual, `noPickUp` the gravity visual, anything else a neutral painted
+  tint over the board with the card's school colour. The 2D board shows a "global effect" banner chip (card name,
+  tokens left) beside the turn line, already shared with the base globals; 3D the same chip in the HUD. The rules
+  text is generated (`custom.text.global.*`).
+- **AI.** Nothing special: it plays through `listActions` and the rules; `losMax` and `noPickUp` change what it can
+  do, which its search already sees. The power score values a global by its rules (losMax 3 per step below 4,
+  noPickUp 3, blockTrait 2, stat 1.5 per point × number of opponents) so the band warns on strong ones.
+
+### Limits
+
+At most **2 rules and 2 on-cast effects** per global; `losMax` ≥ 1; `stat` ±2; one `global` step per card, on a
+`board` target; **temporary only** (tokens from the energy spent: a permanent global could lock a game, e.g. no
+pick-up forever); no global on items; `dropAll` and `endTrait` at most once each.
+
+### Base globals re-expressed (parity)
+
+Fog (`[losMax 1]`), Gravity (`[noPickUp]`, on cast `dropAll`) and Flood (`[blockTrait Fire]`, on cast `endTrait
+Fire`) are re-expressed as blocks, with parity tests like phase 2's (identical legal actions and states over seeded
+games). Flood's water side (`waterAffects`: Acid Bath washes off) and its counter use ("cast as a counter when
+attacked by Fire") stay bespoke unless the parity test shows the blocks cover them; if not, Flood keeps its code
+and only Fog and Gravity are re-expressed.
+
 ## Migration path: small PRs, behaviour identical at every step
 
 Every PR runs the **gates**: engine tests, the 14 parity tests, the seeded AI-vs-AI equality (12 games, golden
@@ -165,9 +215,11 @@ pack match), the scenario suite, the LOS equivalence test, and the perf check (b
 | 4.7 | Interpreter: items (uses, modifiers through `statOf`), area loop, statuses | L (3 d) | AI: items with uses add actions every turn (beam width), check `test:ai-slow` time |
 | 4.8 | Parity: re-express speedstone, brainstone, bloodshard, powerstone, mightstone, strength, shatter, invisible, adrenaline, featherweight, Globe of Pain, Lightning Bolt (area), slow-death (`dot`) as blocks; parity tests | M (2 d) | Lightning Bolt's path is a line, not an area shape: may stay bespoke |
 | 4.9 | Editor UI: item section (modifiers, uses), area targets, statuses; text and power warnings | M (2 d) | phone layout of nested uses |
+| 4.6g | Global rule table: `globalRule` / `blockedTraits` / `stat` rules; base Fog, Gravity, Flood registered as data; call sites switched (pure refactor, same gates as 4.1 to 4.5) | M (1.5 d) | LOS hot path (`losMax`): bench, like 4.5 |
+| 4.7g | `global` step and `board` target in the v2 schema, interpreter, limits, text, power, generic visuals (2D chip and tint, 3D reuse), parity for Fog and Gravity (and Flood if covered), editor UI | L (3 d) | visuals on phones; AI search with a global up |
 | 4.10 | Docs, property tests (below), perf report, `tasks.md` | S (1 d) | — |
 
-Total about 15 working days. 4.1 to 4.5 are pure refactors (base game only); 4.6 to 4.9 add capabilities for
+Total about 19.5 working days (4.6g and 4.7g add 4.5). 4.1 to 4.5 are pure refactors (base game only); 4.6 to 4.9 add capabilities for
 custom cards.
 
 ## Risks
@@ -189,7 +241,8 @@ custom cards.
 
 ## What stays bespoke
 
-Forms' rules (Mist Body, Slime, Golem casting limits, Big Man), global effects (Flood, Gravity, Fog), triggers
+Forms' rules (Mist Body, Slime, Golem casting limits, Big Man), the base global effects' one-off side effects (Flood
+washing away Fire, Gravity dropping everything: kept in their base code, see below), triggers
 (Fire Cloak, Boomstone, Disease, Glue), multi-step choices (Thought Steal, Brain Burn, Fire Darts split, Mental
 Force), Dispel, Anti-Anti, Backlash, Rotate Sector, Windrider, Stretch, Extra Arms, Lightning Bolt's path. Their
 numbers may still move into the tables where that's free.
