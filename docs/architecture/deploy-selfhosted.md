@@ -471,6 +471,14 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
     resolved after the rule was removed.
 
 - **Tested 2026-12-06 (wiz-war-s4v.21.7/.5):** see [Alerting and logs test](#alerting-and-logs-test-2026-12-06).
+- **Rollback relay (wiz-war-czh.4):** a second AlertmanagerConfig `wizwar-rollback-relay`
+  (`alerting/rollback-relay-config.yaml`) sends the fast SLO burns, `WizwarHttp5xxRate`, `WizwarClientErrorSpike`,
+  `WizwarDown` and `WizwarSyntheticFailing` to the `wizwar-rollback-relay` Deployment (`rollback-relay.yaml`, node
+  alpine, script `rollback-relay.mjs`). The operator sets `continue: true` on each config's top route, so ntfy still
+  gets them. The relay posts a `prod/alerts` commit status on the live version's commit, using a fine-grained token
+  that can only write commit statuses (`rollback-relay` Secret; a placeholder until Owyn sets it, so it runs dry).
+  promote's watch job reads that status ([rollback runbook](../runbooks/rollback.md#automatic-rollback)). Ingress
+  comes only from the Alertmanager pod (namespace `default`), and egress only to DNS and 443.
 
 ```mermaid
 flowchart LR
@@ -482,6 +490,8 @@ flowchart LR
   ksm[kube-state-metrics, kubelet] --> kps
   kps -->|PrometheusRule wizwar| am[existing Alertmanager]
   am -->|AlertmanagerConfig wizwar-ntfy| recv[ntfy.sh topic: phone push]
+  am -->|AlertmanagerConfig wizwar-rollback-relay| relay[rollback relay]
+  relay -->|prod/alerts commit status| gh[GitHub: promote watch job]
   col[OTel collector: browser metrics] --> ours
   ours --> graf[Grafana dashboards]
   syn[CronJob wizwar-synthetic] -->|https, wss via Cloudflare| site[public site]
@@ -556,8 +566,11 @@ they run and in the analytics afterwards (named `LoadTest n`).
 - **Upgrade:** the bump commit changes the tag; Argo CD (auto-sync, prune, self-heal on) applies it. Recreate stops
   the old pod (SIGTERM: the server flushes and closes sockets) and starts the new one: a few seconds of downtime.
   Clients reconnect, and match persistence restores in-flight matches ([replay-persistence.md](replay-persistence.md)).
-- **Rollback:** `git revert` the bump commit (or promote the previous tag), Argo CD syncs. Images are immutable per
-  sha. Runbook: [../runbooks/rollback.md](../runbooks/rollback.md).
+- **Rollback (wiz-war-czh.4):** `.github/workflows/rollback.yml` commits the previous release's tag (or a given
+  `release/*`-tagged one) to the prod overlay with the deploy key, skipping the staging and nightly gates, and pushes a
+  `rollback/<bad tag>` marker; Argo CD syncs. Images are immutable per sha. After a promote, `promote.yml`'s watch job
+  rolls back automatically when the public smoke test fails or the rollback relay reports an alert (below). A
+  `drill: true` run rehearses on staging. Runbook: [../runbooks/rollback.md](../runbooks/rollback.md).
 - **Schema/version note:** stored matches carry only a store-format version (`version: 1`), not the app or engine
   version, and are rebuilt by replaying their actions through the running engine (`wiz-war-czh.6`); a rollback across a stored-format change can
   leave matches the older server can't load. Any change to the store format must stay backward readable for one
@@ -614,7 +627,10 @@ they run and in the analytics afterwards (named `LoadTest n`).
    [../runbooks/rollback.md](../runbooks/rollback.md).
 5. **Staging gate (built, wiz-war-czh.2):** every main image deploys to `wizwar-staging` first, and promote refuses
    an image without a green `staging/e2e` status: [Staging](#staging).
-6. **Change safety:** what each of these steps proves and doesn't, the promote checklist (including Owyn's manual
+6. **Post-promote watch and automatic rollback (wiz-war-czh.4):** promote's `watch` job (30 min, `watch_minutes`)
+   and `auto-rollback` job (calls `rollback.yml`): [rollback runbook](../runbooks/rollback.md#automatic-rollback).
+   `ci.yml`'s `deploy-bump` passes `secrets: inherit`, so a `v*` promote has the deploy key too.
+7. **Change safety:** what each of these steps proves and doesn't, the promote checklist (including Owyn's manual
    checks) and the gap list: [change-safety.md](change-safety.md).
 
 ### Staging

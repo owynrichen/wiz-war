@@ -158,7 +158,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vitest-blob-${{ matrix.shard }}
-          path: .vitest-reports
+          path: .vitest/blob
           include-hidden-files: true
           retention-days: 1
 
@@ -206,7 +206,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: vitest-blob-*
-          path: .vitest-reports
+          path: .vitest/blob
           merge-multiple: true
 
       - name: Merge shard results and check coverage thresholds
@@ -395,6 +395,7 @@ jobs:
     uses: ./.github/workflows/promote.yml
     with:
       tag: ${{ needs.build.outputs.version }}
+    secrets: inherit # PROMOTE_DEPLOY_KEY for the bump, the release tag and an automatic rollback
 
   # Every main image goes to staging: force-push main's commit plus one commit setting the image in overlays/staging
   # to the staging-deploy branch, which the wizwar-staging Argo CD app tracks (main stays free of bump commits, and

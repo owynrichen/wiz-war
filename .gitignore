@@ -11,7 +11,7 @@ dist/
 coverage/
 *.tsbuildinfo
 /var/
-.vitest-reports/
+.vitest/
 
 # Review screenshots and frames live on the art share (review/), not in the repo
 /review/

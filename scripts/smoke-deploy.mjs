@@ -8,8 +8,8 @@
 //   - with SMOKE_METRICS_TOKEN (or PROMETHEUS_METRICS_TOKEN) set: GET /api/health?deep=1 reports the data dir
 //     writable and the OTel collector and GitHub reachable from the pod.
 // It uses one guest, one match and a handful of messages per run, well inside the abuse limits. Usage:
-//   node scripts/smoke-deploy.mjs https://wizwar.example.com [tag] [--staging] [--shallow]
-// SMOKE_TRIES (default 12, 5 s apart) is how long to wait for the version to go live.
+//   node scripts/smoke-deploy.mjs https://wizwar.example.com [tag] [--staging] [--shallow] [--tries N]
+// --tries (or SMOKE_TRIES; default 12, 5 s apart) is how long to wait for the version to go live.
 // The tag defaults to the one pinned in deploy/k8s/overlays/prod/kustomization.yaml. Exits 1 on any failure.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -166,13 +166,15 @@ export async function deepHealth(base, token, { fetchImpl = fetch } = {}) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
+  const at = args.indexOf('--tries');
+  const tries = at >= 0 ? Number(args.splice(at, 2)[1]) : Number(process.env.SMOKE_TRIES ?? 12);
   const flags = new Set(args.filter((a) => a.startsWith('--')));
   const [base, tag = pinnedTag()] = args.filter((a) => !a.startsWith('--'));
   if (!base || !tag) {
-    console.error('usage: node scripts/smoke-deploy.mjs <base url> [image tag] [--staging] [--shallow]');
+    console.error('usage: node scripts/smoke-deploy.mjs <base url> [image tag] [--staging] [--shallow] [--tries N]');
     process.exit(2);
   }
-  const r = await smoke(base, tag, { tries: Number(process.env.SMOKE_TRIES ?? 12) });
+  const r = await smoke(base, tag, { tries });
   if (!r.ok) {
     console.log(`smoke failed: ${base}: ${r.error}`);
     process.exit(1);

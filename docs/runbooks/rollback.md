@@ -21,16 +21,99 @@ and Argo CD (`wizwar-prod`, auto-sync) applies it. The design is in
 
 ## Roll back
 
-1. Find the previous release: every promoted commit carries an annotated `release/<image tag>` tag
-   (`git fetch --tags && git tag -l 'release/*' --sort=-creatordate | head`; `git show release/<tag>` shows the
-   image, promote date and run). The live one is also named in the last promote run's readiness summary.
-2. Run the promote workflow (Actions → promote → Run workflow on `main`) with the previous release's image tag
-   (the tag name without `release/`) as input; add `skip_staging_gate` if its `staging/e2e` is missing. Equivalent:
-   revert the bump commit (`git log --oneline -- deploy/k8s/overlays/prod/kustomization.yaml`, messages
-   `deploy: wizwar <tag> [skip ci]`) with a PR. (Use a normal commit, not a force push: Argo CD follows `main`.)
-3. Argo CD syncs within its poll interval (about 3 minutes; `argocd app sync wizwar-prod` to go now). Recreate
-   stops the bad pod and starts the old image; clients reconnect and matches are restored from `/data`.
-4. Check: the `wizwar-smoke` hook passes, and `node scripts/smoke-deploy.mjs https://<hostname> <old tag>`.
+**Use the rollback workflow** (`.github/workflows/rollback.yml`; Actions → rollback → Run workflow on `main`):
+
+- **`tag`:** empty means the release promoted before the live one: the newest earlier tag in the prod overlay's git
+  history that has a `release/<tag>` tag. Or give an image tag; it must have a `release/<tag>` tag (it was promoted
+  before), otherwise the workflow refuses. List them with `git fetch --tags && git tag -l 'release/*'
+  --sort=-creatordate | head`; `git show release/<tag>` shows the image, promote date and run.
+- **`reason`:** required. It goes into the job summary, the bump commit and the marker tag.
+
+The workflow skips the staging and nightly gates, because the target already passed them when it was promoted. It
+checks the image exists in GHCR, then pushes an annotated marker tag `rollback/<bad tag>` with the reason and run
+link. It creates no `release/*` tag. It commits `deploy: wizwar <target> (rollback from <bad>) [skip ci]` to the prod
+overlay with the deploy key, then waits up to 15 minutes for the public site to serve the target. The job summary
+records the time to healthy, and the run fails if prod doesn't get healthy.
+
+Argo CD polls about every 3 minutes (`argocd app sync wizwar-prod` to go now). Recreate stops the bad pod and starts
+the old image; clients reconnect and matches are restored from `/data`. Afterwards, check that the `wizwar-smoke`
+hook passed.
+
+**Without the workflow:** run promote with the previous release's tag (add `skip_staging_gate` and
+`ignore_nightly` if needed, and `watch_minutes: 0`), or revert the bump commit in a PR
+(`git log --oneline -- deploy/k8s/overlays/prod/kustomization.yaml`). Use a normal commit, not a force push: Argo CD
+follows `main`.
+
+## Automatic rollback
+
+After a promote that changed prod, `promote.yml`'s **watch** job watches prod for `watch_minutes` (default 30; 0
+turns it off).
+
+1. It waits up to 15 minutes for `https://wizwar.owynrichen.com` to serve the new tag (`scripts/smoke-deploy.mjs`).
+2. Then, every minute, it runs the smoke test once and reads the commit's **`prod/alerts`** statuses.
+3. Prod counts as bad if any of these happens:
+   - it never serves the new tag;
+   - the smoke test fails 3 times in a row;
+   - a `prod/alerts` failure status appears that is newer than the watch.
+4. When prod is bad, the **auto-rollback** job calls `rollback.yml` with `automatic: true`. The target is the tag that was live before
+   the promote.
+
+**Where `prod/alerts` comes from:**
+
+- The AlertmanagerConfig `wizwar-rollback-relay` (`deploy/k8s/observability/alerting/rollback-relay-config.yaml`)
+  sends these alerts to the in-cluster relay `wizwar-rollback-relay` (`deploy/k8s/observability/rollback-relay.yaml`):
+  `WizwarSlo{Availability,ActionLatency,AiLatency}FastBurn`, `WizwarHttp5xxRate`, `WizwarClientErrorSpike`,
+  `WizwarDown` and `WizwarSyntheticFailing`. They still go to ntfy as well, because the operator sets `continue`.
+- The relay reads the live version from the public `/api/version`. It posts `prod/alerts` as `failure`, with the
+  alert names, on that version's commit, or as `success` when the alerts resolve.
+
+**Guards:**
+
+- No automatic rollback when the previous tag has no `release/*` tag (unknown previous release), or when the promote
+  changed nothing.
+- At most one automatic rollback per release: the marker `rollback/<bad tag>` refuses a second one.
+- It does nothing if prod has already moved off the bad tag, for example after a manual rollback or a newer promote.
+- The rollback doesn't call promote, so it can't start another watch.
+- A next promote waits for the watch, because both use the `promote` concurrency group.
+
+**Why this design** (wiz-war-czh.4): Prometheus and Alertmanager aren't reachable from GitHub, so something in the
+cluster has to report out. We didn't give the cluster a token with Actions permissions, so it can't call
+`gh workflow run`. The relay's token can only write commit statuses. A leaked token or a forged alert can at worst
+roll prod back once, to a release that already passed the gates. The relay has no inbound route except from the
+Alertmanager pod (NetworkPolicy), and outbound it only reaches 443. The decision and the deploy key stay in GitHub
+Actions.
+
+**Token (Owyn):** create a fine-grained personal access token:
+
+- **Resource owner:** owynrichen. **Repository access:** only `owynrichen/wiz-war`.
+- **Repository permissions:** *Commit statuses: Read and write*, nothing else. Metadata: read is added
+  automatically.
+- **Expiry:** 1 year.
+
+Put it in the `rollback-relay` Secret with
+`sops deploy/k8s/observability/secret.enc.yaml` (key `GITHUB_STATUS_TOKEN`), commit, and let Argo CD sync. Then
+restart the relay: `kubectl -n observability rollout restart deploy/wizwar-rollback-relay`. Until then, the relay
+logs alerts and posts nothing (dry run), and only the smoke checks can trigger an automatic rollback. To test the
+relay: `kubectl -n observability logs deploy/wizwar-rollback-relay` after an alert fires.
+
+**After an automatic rollback:** the failed promote run's summary and the `rollback/<tag>` tag say why. Fix forward,
+and promote a newer tag. To promote the same tag again (if the alert was a false alarm), promote it by hand; it gets
+watched again, but there is no second automatic rollback.
+
+## Rollback drill (quarterly)
+
+Run rollback with `drill: true` (and a `reason`). It only touches **staging**:
+
+1. It pushes the given tag, or by default prod's live release, to the `staging-deploy` branch.
+2. It waits for `https://wizwar-staging.owynrichen.com` to serve that tag.
+3. It pushes back the tag staging ran before, and waits again.
+4. It records both times to healthy in the job summary.
+
+If it fails halfway, the next main push redeploys staging anyway. Record each result below. A recurring bead reminds
+us every quarter.
+
+| Date | Run | Deploy known image | Roll back | Notes |
+| ---- | --- | ------------------ | --------- | ----- |
 
 Emergency (git or CI unavailable): `argocd app rollback wizwar-prod <history id>` (`argocd app history
 wizwar-prod`) works, but auto-sync must be disabled first (`argocd app set wizwar-prod --sync-policy none`) or it
