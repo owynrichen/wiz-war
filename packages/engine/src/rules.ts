@@ -1,4 +1,5 @@
 import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjacentSquare, OPPOSITE, onBoard, posKey, samePos, step } from './board.js';
+import { losLimit, withinSight } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
 import { card, english, m, objectMsg } from './msg.js';
@@ -131,7 +132,8 @@ export interface SeeOptions {
 /** Can a wizard standing at `from` see square `to`? */
 export function canSee(s: GameState, from: Pos, to: Pos, opts: SeeOptions = {}): boolean {
   if (samePos(from, to)) return true;
-  if (globalEffect(s, 'fog') && !isAdjacentSquare(s.board, from, to)) return false;
+  const limit = losLimit(s);
+  if (limit !== null && !withinSight(s.board, from, to, limit)) return false;
   if (objectsAt(s, from).some((o) => o.kind === 'dust-cloud')) return false;
   if (objectsAt(s, to).some((o) => o.kind === 'dust-cloud')) {
     // the dust cloud itself is visible but not things inside it; we treat its square as seeable
@@ -158,7 +160,8 @@ export function canSeeEdge(s: GameState, from: Pos, key: string): boolean {
   // seeing a border line: need LOS to one adjacent square without crossing that edge itself
   return sides.some((p) => {
     if (samePos(p, from)) return true;
-    if (globalEffect(s, 'fog') && !isAdjacentSquare(s.board, from, p)) return false;
+    const limit = losLimit(s);
+    if (limit !== null && !withinSight(s.board, from, p, limit)) return false;
     return (
       hasLos(s.board, from, p, {
         squareBlocks: (q) => squareBlocksLos(s, q) && !samePos(q, p),
