@@ -35,6 +35,8 @@ function stepScore(s: Step): number {
       return 2.5;
     case 'cancelFrame':
       return 4;
+    case 'dot':
+      return value(s.amount) * s.tokens * 0.8;
     case 'status':
       return 3;
     case 'if':
@@ -42,10 +44,18 @@ function stepScore(s: Step): number {
   }
 }
 const stepsScore = (steps: Step[]) => steps.reduce((n, s) => n + stepScore(s), 0);
-const abilityScore = (a: Ability) => stepsScore(a.steps) * RANGE_FACTOR[rangeOf(a.target)];
+// an area hits every wizard in it: count it as about two targets
+const abilityScore = (a: Ability) => stepsScore(a.steps) * RANGE_FACTOR[rangeOf(a.target)] * (a.target.kind === 'area' ? 2 : 1);
+/** stats an item changes while carried: a point of each is worth this much */
+const STAT_VALUE = { speed: 2.5, handLimit: 1, damageTaken: 2.5, spellEnergy: 2, draw: 2 } as const;
 
 export function powerScore(b: BlocksBehavior): number {
-  return Math.round(10 * ((b.cast ? abilityScore(b.cast) : 0) + (b.counter ? abilityScore(b.counter) : 0))) / 10;
+  // item uses come back every turn the item is carried: worth more than one cast; damage taken counts down
+  const item = b.item
+    ? (b.item.modifiers ?? []).reduce((n, x) => n + Math.abs(x.add) * STAT_VALUE[x.stat] * (x.stat === 'damageTaken' ? (x.add < 0 ? 1 : -1) : Math.sign(x.add)), 0) +
+      (b.item.uses ?? []).reduce((n, a) => n + 1.5 * abilityScore(a), 0)
+    : 0;
+  return Math.round(10 * ((b.cast ? abilityScore(b.cast) : 0) + (b.counter ? abilityScore(b.counter) : 0) + item)) / 10;
 }
 
 const scores = Object.values(REFERENCE_BLOCKS).map(powerScore);

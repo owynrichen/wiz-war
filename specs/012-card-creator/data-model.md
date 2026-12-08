@@ -54,6 +54,12 @@ type Step =
   | { do: 'status'; status: 'strength' | 'shatter' | 'invisible' }       // tags the effect: rules.ts effectKey
   | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] };              // depth ≤ 2
 
+// v2 (INTERPRETER 2, phase 4.6): packs that use any of these must say interpreter: 2 (older servers refuse them)
+//   TargetSpec | { kind: 'area'; shape: 'losWizards' | 'adjacentWizards' | 'sectorWizards'; others?: boolean }
+//   Step | { do: 'status'; status: 'strength' | 'shatter' | 'invisible' | 'extraAttack' | 'featherweight' | 'ward' | 'painLink'; tokens?: 1..5 }
+//        | { do: 'dot'; amount: Expr (0..4); tokens: 1..5 }
+//   BlocksBehavior.item?: { modifiers?: { stat: 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy' | 'draw'; add }[] (<= 3); uses?: Ability[] (<= 2) }
+
 type Cond = { targetHasTrait: Trait } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
 
 interface ItemSpec {               // phase 3

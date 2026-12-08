@@ -10,7 +10,12 @@ export type TargetSpec =
   | { kind: 'wizardOrObject'; range: NonNullable<Range> }
   | { kind: 'square'; range: NonNullable<Range> }
   | { kind: 'edge'; range: NonNullable<Range>; is: 'open' | 'wallOrDoor' }
-  | { kind: 'frame'; of: 'attack' | 'neutral' | 'any' | 'targetsMe' };
+  | { kind: 'frame'; of: 'attack' | 'neutral' | 'any' | 'targetsMe' }
+  /** v2: every wizard in a shape (an area attack: Shield-type counters may answer, Full Shield may not); the steps
+   * run once per wizard; `others: false` includes the caster */
+  | { kind: 'area'; shape: (typeof AREA_SHAPES)[number]; others?: boolean };
+
+export const AREA_SHAPES = ['losWizards', 'adjacentWizards', 'sectorWizards'] as const;
 
 export const COUNTS = ['targetItemsWithTrait', 'casterItems', 'targetStun', 'cardsInCasterHand'] as const;
 export type CountOf = (typeof COUNTS)[number];
@@ -20,8 +25,12 @@ export type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { coun
 
 export const ELEMENTS = ['fire', 'water', 'lightning'] as const;
 export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud'] as const;
-/** Statuses a block may put on the caster: existing rules keyed by effect (rules.ts effectsOn). */
-export const STATUSES = ['strength', 'shatter', 'invisible'] as const;
+/** Statuses a block may put on the caster (statuses.ts): v1 had the first three. */
+export const STATUSES = ['strength', 'shatter', 'invisible', 'extraAttack', 'featherweight', 'ward', 'painLink'] as const;
+export const V1_STATUSES = ['strength', 'shatter', 'invisible'] as const;
+/** Stats a custom item may change while carried (modifiers.ts), and how far. */
+export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1] } as const;
+export type ItemStat = keyof typeof ITEM_STATS;
 
 export type Step =
   | { do: 'damage'; amount: Expr; element?: (typeof ELEMENTS)[number]; physical?: boolean }
@@ -34,7 +43,9 @@ export type Step =
   | { do: 'destroyEdge'; splash: number }
   | { do: 'createObject'; object: (typeof OBJECTS)[number] }
   | { do: 'cancelFrame' }
-  | { do: 'status'; status: (typeof STATUSES)[number] }
+  | { do: 'status'; status: (typeof STATUSES)[number]; tokens?: number }
+  /** v2: damage at each of the target's Time Passes while it lasts (a temporary effect on the wizard) */
+  | { do: 'dot'; amount: Expr; tokens: number }
   | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] };
 
 export type Cond = { targetHasTrait: string } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
@@ -50,22 +61,31 @@ export interface BlocksBehavior {
   cast?: Ability;
   /** cast in response to a spell (counter cards; neutral cards that may also be cast as a counter) */
   counter?: Ability;
+  /** v2, item cards: what carrying it changes, and up to two uses while carried */
+  item?: ItemBlocks;
 }
 
-export const STEP_KINDS = ['damage', 'stun', 'heal', 'draw', 'teleport', 'push', 'createEdge', 'destroyEdge', 'createObject', 'cancelFrame', 'status', 'if'] as const;
-export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame'] as const;
+export interface ItemBlocks {
+  modifiers?: { stat: ItemStat; add: number }[];
+  uses?: Ability[];
+}
+
+export const STEP_KINDS = ['damage', 'stun', 'heal', 'draw', 'teleport', 'push', 'createEdge', 'destroyEdge', 'createObject', 'cancelFrame', 'status', 'dot', 'if'] as const;
+export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame', 'area'] as const;
 export const COND_KINDS = ['targetHasTrait', 'targetLifeAtMost', 'casterInHome', 'rollAtLeast', 'energySpentAtLeast'] as const;
 
-export const BLOCK_LIMITS = { steps: 8, ifDepth: 2, damage: 12, small: 6, push: 3, add: 6, cracks: 10, splash: 6, life: 20, roll: 6 } as const;
+export const BLOCK_LIMITS = { steps: 8, ifDepth: 2, damage: 12, small: 6, push: 3, add: 6, cracks: 10, splash: 6, life: 20, roll: 6, tokens: 5, dot: 4, uses: 2, modifiers: 3 } as const;
 
 /** Which steps fit which target: everything else is refused. */
 export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean {
   switch (step) {
     case 'damage':
-      return target === 'wizard' || target === 'wizardOrObject' || target === 'edge';
+      return target === 'wizard' || target === 'wizardOrObject' || target === 'edge' || target === 'area';
     case 'stun':
     case 'push':
-      return target === 'wizard' || target === 'wizardOrObject';
+      return target === 'wizard' || target === 'wizardOrObject' || target === 'area';
+    case 'dot':
+      return target === 'wizard' || target === 'area';
     case 'heal':
     case 'draw':
       return true;
@@ -170,6 +190,11 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
         break;
       case 'status':
         if (!(STATUSES as readonly string[]).includes(s.status)) out.push({ field: f, key: 'status' });
+        if (s.tokens !== undefined && (!isInt(s.tokens) || s.tokens < 1 || s.tokens > BLOCK_LIMITS.tokens)) out.push({ field: f, key: 'between', params: { min: 1, max: BLOCK_LIMITS.tokens } });
+        break;
+      case 'dot':
+        exprIssues(s.amount, `${f}.amount`, BLOCK_LIMITS.dot, out);
+        if (!isInt(s.tokens) || s.tokens < 1 || s.tokens > BLOCK_LIMITS.tokens) out.push({ field: `${f}.tokens`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.tokens } });
         break;
       case 'if':
         if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
@@ -191,14 +216,36 @@ function targetIssues(t: TargetSpec, field: string, counter: boolean, out: Block
   if (t.kind === 'edge' && t.is !== 'open' && t.is !== 'wallOrDoor') out.push({ field, key: 'target' });
   if (t.kind === 'frame' && !['attack', 'neutral', 'any', 'targetsMe'].includes(t.of)) out.push({ field, key: 'target' });
   if (t.kind === 'wizard' && t.self === false && t.others === false) out.push({ field, key: 'target' });
+  if (t.kind === 'area' && !(AREA_SHAPES as readonly string[]).includes(t.shape)) out.push({ field, key: 'target' });
 }
 
 /** Problems with a building-block behaviour for a card of `type` (empty when valid). */
 export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] {
   const out: BlockIssue[] = [];
-  if (type === 'item' || type === 'energy') return [{ field: 'behavior', key: type === 'item' ? 'itemsLater' : 'behavior' }];
-  const extra = Object.keys(b).filter((k) => k !== 'kind' && k !== 'cast' && k !== 'counter');
+  if (type === 'energy') return [{ field: 'behavior', key: 'behavior' }];
+  const extra = Object.keys(b).filter((k) => k !== 'kind' && k !== 'cast' && k !== 'counter' && k !== 'item');
   if (extra.length) out.push({ field: 'behavior', key: 'behavior' });
+  if (type === 'item') {
+    // an item: passive modifiers and/or uses, nothing cast from the hand
+    if (!b.item || b.cast || b.counter) out.push({ field: 'behavior', key: 'itemNeeded' });
+    const mods = b.item?.modifiers ?? [];
+    const uses = b.item?.uses ?? [];
+    if (!mods.length && !uses.length) out.push({ field: 'behavior', key: 'itemNeeded' });
+    if (mods.length > BLOCK_LIMITS.modifiers) out.push({ field: 'behavior.item.modifiers', key: 'between', params: { min: 0, max: BLOCK_LIMITS.modifiers } });
+    if (new Set(mods.map((m) => m?.stat)).size !== mods.length) out.push({ field: 'behavior.item.modifiers', key: 'duplicateStat' });
+    mods.forEach((m, i) => {
+      const range = ITEM_STATS[m?.stat as ItemStat];
+      if (!range || !isInt(m.add) || m.add === 0 || m.add < range[0] || m.add > range[1])
+        out.push({ field: `behavior.item.modifiers.${i}`, key: 'between', params: { min: range?.[0] ?? 0, max: range?.[1] ?? 0 } });
+    });
+    if (uses.length > BLOCK_LIMITS.uses) out.push({ field: 'behavior.item.uses', key: 'between', params: { min: 0, max: BLOCK_LIMITS.uses } });
+    uses.forEach((a, i) => {
+      targetIssues(a?.target, `behavior.item.uses.${i}.target`, false, out);
+      if (a?.target) stepsIssues(a.steps, a.target, `behavior.item.uses.${i}.steps`, 0, out, false);
+    });
+    return out;
+  }
+  if (b.item) out.push({ field: 'behavior', key: 'behavior' });
   if (type === 'counter' && (!b.counter || b.cast)) out.push({ field: 'behavior', key: 'counterNeeded' });
   if (type !== 'counter' && !b.cast) out.push({ field: 'behavior', key: 'castNeeded' });
   for (const [name, a] of [
@@ -212,8 +259,24 @@ export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] 
   return out;
 }
 
+/** Whether a behaviour needs interpreter 2 (items, area targets, damage over time, the newer statuses or tokens). */
+export function needsV2(b: BlocksBehavior): boolean {
+  if (b.item) return true;
+  const abilities = [b.cast, b.counter].filter((a): a is Ability => !!a);
+  return abilities.some(
+    (a) =>
+      a.target?.kind === 'area' || allSteps(a.steps ?? []).some((s) => s.do === 'dot' || (s.do === 'status' && (!(V1_STATUSES as readonly string[]).includes(s.status) || s.tokens !== undefined))),
+  );
+}
+
+/** The abilities of a behaviour: cast, counter and an item's uses. */
+export function abilitiesOf(b: BlocksBehavior): Ability[] {
+  return [b.cast, b.counter, ...(b.item?.uses ?? [])].filter((a): a is Ability => !!a);
+}
+
 /** The card's range icon for a target. */
 export function rangeOf(t: TargetSpec): NonNullable<Range> {
+  if (t.kind === 'area') return t.shape === 'losWizards' ? 'los' : t.shape === 'adjacentWizards' ? 'adjacent' : 'anywhere';
   return t.kind === 'self' ? 'caster' : t.kind === 'frame' ? 'anywhere' : t.range;
 }
 

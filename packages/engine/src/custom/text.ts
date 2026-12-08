@@ -29,6 +29,8 @@ function targetText(t: TargetSpec): Msg | null {
       return m('custom.text.target.edge', { is: t.is, range });
     case 'frame':
       return m('custom.text.target.frame', { of: t.of });
+    case 'area':
+      return m('custom.text.target.area', { shape: t.shape, you: t.others === false ? 'yes' : 'no' });
   }
 }
 
@@ -60,7 +62,9 @@ function stepText(st: Step): Msg {
     case 'cancelFrame':
       return m('custom.text.cancelFrame');
     case 'status':
-      return m('custom.text.status', { status: st.status });
+      return st.tokens ? m('custom.text.statusFor', { status: m('custom.text.status', { status: st.status }), n: st.tokens }) : m('custom.text.status', { status: st.status });
+    case 'dot':
+      return m('custom.text.dot', { amount: exprText(st.amount), n: st.tokens });
     case 'if':
       return st.else?.length
         ? m('custom.text.ifElse', { cond: condText(st.cond), then: stepsText(st.then), otherwise: stepsText(st.else) })
@@ -77,5 +81,11 @@ function abilityText(a: Ability): Msg[] {
 
 /** The card's rules as sentences (messages), in order. */
 export function blocksText(b: BlocksBehavior): Msg[] {
-  return [...(b.cast ? abilityText(b.cast) : []), ...(b.counter ? abilityText(b.counter) : [])];
+  const item = b.item
+    ? [
+        ...(b.item.modifiers ?? []).map((x) => m('custom.text.carry', { stat: x.stat, sign: x.add < 0 ? 'minus' : 'plus', n: Math.abs(x.add) })),
+        ...(b.item.uses ?? []).flatMap((a, i) => [m('custom.text.use', { n: i + 1 }), ...abilityText(a)]),
+      ]
+    : [];
+  return [...(b.cast ? abilityText(b.cast) : []), ...(b.counter ? abilityText(b.counter) : []), ...item];
 }

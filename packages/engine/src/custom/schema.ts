@@ -3,13 +3,13 @@
 import { CARD_DEFS } from '../data.js';
 import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
 import { customImpl, IMPLS, slug } from '../registry.js';
-import { rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
+import { needsV2, rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
 import type { CardData, CardType, Duration, Range } from '../types.js';
 
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 1;
+export const INTERPRETER = 2;
 
 export const LIMITS = {
   name: 32,
@@ -211,7 +211,7 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
     }
   } else if (b.kind === 'blocks') {
     out.push(...validateBlocks(b, c.type));
-    const a = b.cast ?? b.counter;
+    const a = b.cast ?? b.counter ?? b.item?.uses?.[0];
     if (a?.target && out.every((i) => !i.field.endsWith('.target'))) need(Array.isArray(c.ranges) && c.ranges.includes(rangeOf(a.target)), 'range', 'rangeMatchesTarget');
   } else if (b.kind === 'script') need(false, 'behavior', 'scriptLater');
   else need(false, 'behavior', 'behavior');
@@ -236,6 +236,8 @@ export function validatePack(p: CustomPack): CustomIssue[] {
   need(cards.reduce((n, c) => n + (isInt(c?.copies) ? c.copies : 0), 0) <= LIMITS.packCopies, 'cards', 'tooManyCopies', { max: LIMITS.packCopies });
   need(new Set(cards.map((c) => c?.id)).size === cards.length, 'cards', 'duplicateId');
   cards.forEach((c, i) => out.push(...validateCustomCard(c).map((x) => ({ ...x, field: `cards.${i}.${x.field}` }))));
+  // a pack written for interpreter 1 can't use what interpreter 2 added (so a v1 server never meets them)
+  cards.forEach((c, i) => need(!(p.interpreter < 2 && c?.behavior?.kind === 'blocks' && needsV2(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
   need(new TextEncoder().encode(JSON.stringify(p)).length <= LIMITS.packBytes, 'pack', 'tooBig');
   return out;
 }
