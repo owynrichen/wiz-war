@@ -99,7 +99,8 @@ export function Table({ width, height }: { width: number; height: number }) {
 }
 
 /** Warm lamp over the table, with a cool fill so the stone keeps its colour. */
-export function Lighting({ cx, cz, shadows }: { cx: number; cz: number; shadows: boolean }) {
+/** shadows: the shadow pipeline is built; shadowsOn (default true): the Settings toggle, a uniform (no recompile) */
+export function Lighting({ cx, cz, shadows, shadowsOn = true }: { cx: number; cz: number; shadows: boolean; shadowsOn?: boolean }) {
   return (
     <>
       <hemisphereLight args={['#ffe7c4', '#2a1b10', 0.9]} />
@@ -109,6 +110,7 @@ export function Lighting({ cx, cz, shadows }: { cx: number; cz: number; shadows:
         color="#ffe2b0"
         intensity={2.4}
         castShadow={shadows}
+        shadow-intensity={shadowsOn ? 1 : 0}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
         // offsets the lookup along the surface normal: stops small, bump-mapped pieces shadowing themselves in

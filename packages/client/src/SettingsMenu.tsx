@@ -16,6 +16,7 @@ import {
   SR_VERBOSITY,
   TAP_TOLERANCES,
   TEAM_PALETTES,
+  TEAM_PATTERNS,
   TEXT_SIZES,
   CAMERA_VIEWS,
   CAPTION_MODES,
@@ -180,6 +181,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>, onClose
           <Check k="accessibility.keepBubble" label={t('settings.accessibility.keepBubble')} />
           <Select k="accessibility.textSize" label={t('settings.accessibility.textSize')} options={TEXT_SIZES} />
           <Select k="accessibility.teamColours" label={t('settings.accessibility.teamColours')} options={TEAM_PALETTES} note={note('settings.accessibility.teamColoursNote')} />
+          <Select k="accessibility.teamPatterns" label={t('settings.accessibility.teamPatterns')} options={TEAM_PATTERNS} note={note('settings.accessibility.teamPatternsNote')} />
           <Select k="accessibility.srVerbosity" label={t('settings.accessibility.srVerbosity')} options={SR_VERBOSITY} note={note('settings.accessibility.srVerbosityNote')} />
         </>
       );

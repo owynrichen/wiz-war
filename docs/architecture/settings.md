@@ -1,6 +1,6 @@
 # Player settings
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-08
 
 One typed, versioned store for everything a player can change on this device (wiz-war-3e3.14.1,
 [specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md)). Code: `packages/client/src/settings.ts`, the menu in
@@ -26,7 +26,7 @@ flowchart LR
   `graphics.paint`, `graphics.table`, `graphics.cardArt`, `graphics.autoReplay`, `graphics.shadows|effects|particles|tableProps|fpsCap|resolution|board3d`,
   `graphics.cameraView|cameraShake|lookSensitivity|invertLook`, `gameplay.guide`, `audio.<bus>` and `audio.<bus>Muted` for the buses
   master, music, sfx, voice and ambience, `audio.muteHidden|ambienceOn|tutorialVoice|captions`, `gameplay.confirmEnd|confirmCast|showMoves|hints|animSpeed|timerWarnings`,
-  `accessibility.reduceMotion|highContrast|textSize|teamColours|srVerbosity`, `controls.keys|tapTolerance|dragSpeed|leftDrag`, `language.locale`, `privacy.telemetry`, `privacy.analytics`,
+  `accessibility.reduceMotion|highContrast|textSize|teamColours|teamPatterns|srVerbosity`, `controls.keys|tapTolerance|dragSpeed|leftDrag`, `language.locale`, `privacy.telemetry`, `privacy.analytics`,
   `privacy.telemetrySample`) to its tab, default, a `check` that returns a valid value or `undefined`, and optionally
   the URL parameter that overrides it (`param`, `parse`).
 - **Saved form**: `localStorage['wizwar.settings'] = {"v": SETTINGS_VERSION, "values": {...}}`. Unknown keys and
@@ -68,7 +68,7 @@ flags keys shared by two actions. Gameplay also has the tutorial guide (the Star
 | `graphics.paint` | the Look: `Board3D.tsx` and `LibraryPreview3D.tsx` mount `PaintPass.tsx` (Hybrid by default, Off on low quality, `?paint=` overrides; see [rendering-3d.md](rendering-3d.md#painterly-look-wiz-war-8ew48)). Added without a version bump: older saved settings get the default |
 | `graphics.table`, `graphics.cardArt` | `Model3D.tsx` `tableWood()`, `CardFace.tsx` drawn or scanned art |
 | `graphics.autoReplay` | `Camera3D.tsx` instant replays |
-| `graphics.shadows`, `graphics.resolution`, `graphics.fpsCap` | `Board3D.tsx` Canvas: shadow maps (always off on low quality), the `dpr` cap (auto: 1 on low, up to 1.5), and the frame-rate cap (30 or 60 runs the Canvas with `frameloop="never"` and `FrameLimiter` calls `advance`; the frame-rate watch that drops to low quality only runs uncapped) |
+| `graphics.shadows`, `graphics.resolution`, `graphics.fpsCap` | `Board3D.tsx` Canvas: shadow maps (always off on low quality; on high the shadow shaders are always built and the setting only sets the light's `shadow.intensity` and stops `ShadowCache` redrawing the map, so toggling it builds no shaders, wiz-war-ce5), the `dpr` cap (auto: 1 on low, up to 1.5), and the frame-rate cap (30 or 60 runs the Canvas with `frameloop="never"` and `FrameLimiter` calls `advance`; the frame-rate watch that drops to low quality only runs uncapped) |
 | `graphics.effects`, `graphics.particles`, `graphics.cameraShake` | `Board3D.tsx` sets `Fx3D.fxQuality` each render: minimal = the low-quality effects, reduced = no painted flipbook sheets (`sheets`), `particles` scales counts (`particles()`, `SpellFx` `count()`, aura emit rates), `shake` gates `shake()` (shakes and impact nudges) |
 | `graphics.tableProps` | `TableDressing.tsx` artifact piles: `propsBudget()` in `dressingLayout.ts` (none 0, few 24, normal 90, many 144; `?piles=budget:` wins; low quality still caps at 24) |
 | `graphics.board3d` | `viewMode.ts`: off forces the 2D board and disables the 3D toggle (the saved view comes back when turned on) |
@@ -80,10 +80,11 @@ flags keys shared by two actions. Gameplay also has the tutorial guide (the Star
 | `accessibility.reduceMotion` | `ui/motion.ts` (with `prefers-reduced-motion`): `--ui-anim-scale` 0, script animations skipped |
 | `accessibility.highContrast`, `accessibility.textSize` | `ui/display.ts` sets `<html data-contrast="high">` and `<html data-text-size>`; `ui/tokens.css` swaps the colour tokens and sets the root font size, which scales every rem-based token |
 | `accessibility.teamColours` | `Board.tsx` `colorHex()` (Okabe-Ito colours for `colourBlind`): the 2D and 3D pieces, swatches and tints |
+| `accessibility.teamPatterns` (`?patterns=`) | `teamPatterns.ts` (off, on, or auto: on with the colour-blind colours, wiz-war-ce5): a pattern per team (stripes, dots, chevrons, checks, crosses) from one 16-unit SVG path tile, drawn as SVG `<pattern>` fills on the 2D board's homes, wizard rings and treasure badges, as a CSS background on swatches and portraits (`PortraitStrip` `pattern`), and as a canvas texture on the 3D floor rings (`TeamRing3D.tsx`, homes, wizards and treasures) |
 | `accessibility.srVerbosity` | `Game.tsx` log and `Camera3D.tsx` view announcements: `brief` sets their `aria-live` to off |
 | `gameplay.confirmEnd`, `gameplay.confirmCast` | `useGameInteraction.ts` `run()` asks `interaction.ts` `confirmReason()` first (ending Move and Cast with a move, cast, item or use left; any cast) and `Game.tsx` shows the confirm `Dialog` (wiz-war-3e3.2) |
 | `gameplay.showMoves`, `gameplay.hints` | `useGameInteraction.ts` `markedSquares` (clicks still move); `Game.tsx` direction and discard hints |
-| `gameplay.animSpeed` | `Camera3D.tsx` scene clock (`ANIM_SPEED` × the replay `timeScale`): every 3D clip and effect; `ui/motion.ts` (`html[data-anim-speed]` → `--ui-anim-scale`): every 2D UI animation |
+| `gameplay.animSpeed` | `Camera3D.tsx` scene clock (`ANIM_SPEED` × the replay `timeScale`): every 3D clip and effect; `ui/motion.ts` (`html[data-anim-speed]` → `--ui-anim-scale`): every 2D UI animation; `boardMotion.ts`: the 2D board's own CSS animations and transitions (their `playbackRate`, so durations and delays scale by the clock; ambient loops and the self-timed sector turn excepted; jumped to their end under reduced motion), and `Fx2D` timers |
 | `gameplay.timerWarnings` | `sfx.ts` `useTimerWarning` |
 | `controls.keys` | `keymap.ts` (actions and defaults in `keyNames.ts`): only changed bindings are saved; `keyAction()`/`keyIs()` are read by `useGameInteraction.ts` (moves, cues), `Camera3D.tsx` (rotate, zoom, views, reset, replay, Shift+move pans), `Board2DView.tsx` (zoom, reset, pan) and `SettingsButton.tsx`; tooltips and the camera key line name the bound keys (`keyName()`, `keys.*` strings). Enter, Escape, Tab, Space and 5–9 are reserved |
 | `controls.tapTolerance`, `controls.dragSpeed`, `controls.leftDrag` | `pointerGesture.ts` `dragThreshold()` (2D and 3D click-versus-drag, card drags); `Camera3D.tsx` OrbitControls `rotateSpeed`/`panSpeed` and swapped `mouseButtons`/`touches` |

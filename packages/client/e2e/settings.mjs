@@ -34,6 +34,12 @@ try {
   const ink = await html(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-ink').trim());
   if (ink !== '#000000') fail(`high contrast: --ui-ink is ${ink}`);
   await dialog.getByLabel('Text size').selectOption('100');
+  // team patterns (wiz-war-ce5): on, the board and the portraits show them (checked in game below)
+  await dialog.getByLabel('Team patterns').selectOption('on');
+
+  // Gameplay: the fastest animation speed (checked on the 2D board below)
+  await tab('Gameplay');
+  await dialog.getByLabel('Animation speed').selectOption('faster');
 
   // Graphics: the 3D board off disables the 3D view
   await tab('Graphics');
@@ -76,6 +82,24 @@ try {
   await page.getByRole('button', { name: 'Create match' }).click();
   await page.getByRole('button', { name: 'Start match' }).click();
   await page.locator('svg.board').waitFor();
+  // team patterns: a patterned ring on each wizard, the pattern fills defined, and patterned portraits
+  if (!(await page.locator('svg.board .team-pattern').count())) fail('team patterns on: no patterned rings on the 2D board');
+  if (!(await page.locator('svg.board pattern[id^=team-pattern-]').count())) fail('team patterns on: no pattern fills defined');
+  if (!(await page.locator('.ui-portrait-face[data-pattern]').count())) fail('team patterns on: portraits not patterned');
+  // the animation speed reaches the 2D board's CSS animations (boardMotion.ts): a test animation inside it runs at 2x
+  const rate = await page.evaluate(async () => {
+    const svg = document.querySelector('svg.board');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'fx2d');
+    g.innerHTML = '<path class="fx2d-flow" d="M0 0L10 10"/>';
+    svg.appendChild(g);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const a = g.getAnimations({ subtree: true })[0];
+    const r = a?.playbackRate ?? -1;
+    g.remove();
+    return r;
+  });
+  if (rate !== 2) fail(`2D board animation at Faster speed has playbackRate ${rate}, not 2`);
   await page.locator('.ui-floating[data-panel=menu] .ui-edgetab').evaluate((e) => e.click());
   if (!(await page.getByRole('button', { name: '3D', exact: true }).isDisabled())) fail('3D view still available with the 3D board off');
   await page.locator('.ui-floating[data-panel=menu] .ui-edgetab').evaluate((e) => e.click());

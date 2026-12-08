@@ -81,8 +81,13 @@ flowchart LR
   `--ui-stagger`, each `calc(<base>ms * var(--ui-anim-scale))`; easings `--ui-ease-out|in|standard` and the springs
   `--ui-ease-spring|bounce` (CSS `linear()`). `--ui-anim-scale` is 1, 1/1.5 or 1/2 for the Animation speed setting
   (`html[data-anim-speed]`, now for the 2D UI as well as the 3D board) and 0 under reduced motion, so everything is
-  instant then (the 2D board's effects may still crossfade). Script animations read the same numbers through
+  instant then. The 2D board's own animations (`play.css`, with their own durations) follow the same setting through
+  `boardMotion.ts`, which sets each new finite animation's `playbackRate` to the speed, or finishes it under reduced
+  motion (wiz-war-ce5). Script animations read the same numbers through
   `MOTION_MS` and `dur()` in `ui/motion.ts`; `test/motion.test.ts` keeps the two in step.
+- **Team patterns** (wiz-war-ce5, `teamPatterns.ts`): swatches, dots and portraits take `patternBackground()` /
+  `patternImage()` (the team pattern over the team colour, ink dark or light for contrast) when Settings →
+  Accessibility → Team patterns is on, so teams never differ by colour alone.
 - **Rules**: only `transform`, `translate`, `scale` and `opacity` animate; WAAPI animations have no fill, so the end
   state is always the element's own styles; nothing waits on an animation (input is handled at once); `will-change`
   only on flying card ghosts; nothing starts in a hidden tab. The animations themselves are in `ui/motion.css`, which

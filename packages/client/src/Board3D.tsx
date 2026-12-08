@@ -1,5 +1,7 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
+import { TeamRing } from './TeamRing3D';
+import { usePatternsOn } from './teamPatterns';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Label } from './Label3D';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
@@ -314,10 +316,9 @@ function Homes({ view }: { view: GameView }) {
         const p = view.players.find((x) => x.id === pid);
         return (
           <Spun key={pid} inside={(s) => inSector(s, h)}>
-            <mesh position={[h.x + 0.5, 0.015, h.y + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-              <ringGeometry args={[0.36, 0.46, 48]} />
-              <meshBasicMaterial color={colorHex(p?.color ?? '')} transparent opacity={0.85} />
-            </mesh>
+            <group position={[h.x + 0.5, 0, h.y + 0.5]}>
+              <TeamRing colour={p?.color ?? ''} hex={colorHex(p?.color ?? '')} inner={0.36} outer={0.46} />
+            </group>
           </Spun>
         );
       })}
@@ -643,6 +644,7 @@ function Wizard({
   const { handlers, tip } = useHover(label, highlighted);
   const [moving, setMoving] = useState(false);
   const [walkStart, setWalkStart] = useState(0);
+  const patterns = usePatternsOn();
   const { ref, face } = useGlide(
     [p.pos.x + 0.5 + offset, 0, p.pos.y + 0.5],
     pid,
@@ -687,6 +689,7 @@ function Wizard({
           )}
         </group>
         {carriedModel && <TreasureGlow color={carriedModel.tint} radius={0.3} />}
+        {patterns && <TeamRing colour={p.color} hex={colorHex(p.color)} inner={0.38} outer={0.47} y={0.022} opacity={0.95} />}
         {active && (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
             <ringGeometry args={[0.3, 0.34, 40]} />
@@ -894,8 +897,10 @@ function TreasureGem({
   const ownerP = view.players.find((p) => p.id === owner);
   const { handlers, tip } = useHover(t('board.treasure', { name: ownerP?.name ?? '?' }), highlighted);
   const tm = treasureModel(view, owner);
+  const patterns = usePatternsOn();
   let body: ReactNode = (
     <>
+      {patterns && ownerP && <TeamRing colour={ownerP.color} hex={colorHex(ownerP.color)} inner={0.3} outer={0.38} y={0.02} opacity={0.95} />}
       <Bob>
         <Model {...tm} fallback={<Chest color={tm.tint} />} />
       </Bob>
@@ -1450,18 +1455,18 @@ export { smoothDamp, type CameraPreset } from './Camera3D';
 /** How often ShadowCache looks for moved shadow casters (ms). */
 const SHADOW_CHECK_MS = 45;
 
-function ShadowCache() {
+function ShadowCache({ on }: { on: boolean }) {
   const { gl, scene } = useThree();
   const last = useRef({ coarse: '', fine: '', at: 0, checked: 0, frames: 0 });
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
-    gl.shadowMap.needsUpdate = true;
+    gl.shadowMap.needsUpdate = on;
     return () => {
       gl.shadowMap.autoUpdate = true;
     };
-  }, [gl]);
+  }, [gl, on]);
   useFrame(() => {
-    if (!gl.shadowMap.enabled) return;
+    if (!gl.shadowMap.enabled || !on) return;
     // timed as well as counted (the board draws at a lower rate when idle, FramePacer; a slow device must not
     // redraw shadows every frame), and the scene walk itself only every SHADOW_CHECK_MS: hashing every caster
     // each frame cost the main thread on every high-tier frame
@@ -1707,7 +1712,9 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   textureCap.max = low || phoneClass ? 1024 : 4096;
   const tierNow = useRef<'low' | 'high'>('high');
   tierNow.current = low || sagged ? 'low' : 'high';
-  const shadows = !low && shadowsOn;
+  // the shadow pipeline is compiled whenever quality allows it; the Shadows setting only fades the light's shadow and
+  // stops redrawing the map (a uniform, no shader recompile: toggling it used to hitch, wiz-war-ce5)
+  const shadows = !low;
   const dpr: number | [number, number] =
     resolution === 'auto'
       ? low || sagged
@@ -1824,8 +1831,8 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           <FxFlash />
           <color attach="background" args={['#120d09']} />
           <fog attach="fog" args={['#120d09', 26, 48]} />
-          <Lighting cx={cx} cz={cz} shadows={shadows} />
-          <ShadowCache />
+          <Lighting cx={cx} cz={cz} shadows={shadows} shadowsOn={shadowsOn} />
+          <ShadowCache on={shadowsOn} />
           <ShaderWarmup ready={prepared} painted={paint !== 'off'} models={warmModels} onSettled={() => setWarmed(true)} />
           {paintMounted.current && (
             <Suspense fallback={null}>

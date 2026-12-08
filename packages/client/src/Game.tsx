@@ -1,4 +1,5 @@
 import { CardFace, drawnCards } from './CardFace';
+import { patternBackground, patternImage, usePatternsOn } from './teamPatterns';
 import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
@@ -174,6 +175,7 @@ export function Game({
   // Settings → Gameplay hints; the team colours re-render the board when changed (Accessibility)
   const [hints] = useSetting('gameplay.hints');
   useSetting('accessibility.teamColours');
+  usePatternsOn();
   useGameSounds(view, me);
   useLastingLoops(view);
   useAmbienceBeds(view, me, use3D);
@@ -390,7 +392,7 @@ export function Game({
               <div className="row spread">
                 <span>
                   {t('game.turnLine', { n: view.turn.number })}
-                  <span className="swatch" style={{ background: colorHex(active?.color ?? '') }} />
+                  <span className="swatch" style={patternBackground(active?.color ?? '', colorHex(active?.color ?? ''))} />
                   <strong>{active?.name}</strong> · {phaseText}{' '}
                   <a
                     className="rules-help"
@@ -515,7 +517,15 @@ export function Game({
             <PortraitStrip
               label={t('game.panel.wizards')}
               size="sm"
-              wizards={view.players.map((p) => ({ id: p.id, name: p.name, life: Math.max(0, p.life), colour: colorHex(p.color), active: p.id === active?.id, out: !p.alive }))}
+              wizards={view.players.map((p) => ({
+                id: p.id,
+                name: p.name,
+                life: Math.max(0, p.life),
+                colour: colorHex(p.color),
+                pattern: patternImage(p.color, colorHex(p.color)),
+                active: p.id === active?.id,
+                out: !p.alive,
+              }))}
               onSelect={use3D ? focusPlayer : undefined}
             />
           </div>
@@ -525,7 +535,7 @@ export function Game({
                 const seat = seatInfo(p.id);
                 return (
                   <div key={p.id} className={`player ${p.alive ? '' : 'dead'} ${p.id === active?.id ? 'active' : ''}`}>
-                    <span className="swatch" style={{ background: colorHex(p.color) }} />
+                    <span className="swatch" style={patternBackground(p.color, colorHex(p.color))} />
                     <div className="grow">
                       <div className="row spread">
                         <strong>
@@ -767,14 +777,22 @@ export function Game({
             <PortraitStrip
               label={t('game.panel.wizards')}
               orientation="horizontal"
-              wizards={view.players.map((p) => ({ id: p.id, name: p.name, life: Math.max(0, p.life), colour: colorHex(p.color), active: p.id === winner.id, out: !p.alive }))}
+              wizards={view.players.map((p) => ({
+                id: p.id,
+                name: p.name,
+                life: Math.max(0, p.life),
+                colour: colorHex(p.color),
+                pattern: patternImage(p.color, colorHex(p.color)),
+                active: p.id === winner.id,
+                out: !p.alive,
+              }))}
             />
             <ul className="endgame-scores">
               {[...view.players]
                 .sort((a, b) => b.vp - a.vp)
                 .map((p) => (
                   <li key={p.id} data-winner={p.id === winner.id ? '' : undefined}>
-                    <span className="swatch" style={{ background: colorHex(p.color) }} />
+                    <span className="swatch" style={patternBackground(p.color, colorHex(p.color))} />
                     {t(p.alive ? 'game.score' : 'game.scoreSlain', { name: p.name, vp: p.vp })}
                   </li>
                 ))}
@@ -817,7 +835,7 @@ function Log({ view, unseenFrom }: { view: GameView; unseenFrom?: number }) {
         return (
           <div key={e.seq} className={`log-${e.type}${unseenFrom !== undefined && e.seq > unseenFrom ? ' log-unseen' : ''}`}>
             {unseenFrom !== undefined && e.seq > unseenFrom && <span className="sr-only">{t('game.catchUp.unseen')}</span>}
-            {p && <span className="dot" style={{ background: colorHex(p.color) }} />}
+            {p && <span className="dot" style={patternBackground(p.color, colorHex(p.color))} />}
             {engineText(e)}
           </div>
         );

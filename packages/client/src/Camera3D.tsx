@@ -1,6 +1,7 @@
 // The 3D board's camera (wiz-war-7cc.5, wiz-war-8ew.44): presets that frame the board with every play area, panning
 // with bounds, per-player views, and instant replay of key battle moments in slow motion.
 
+import { patternBackground } from './teamPatterns';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -33,7 +34,7 @@ import { reducedMotion } from './Fx3D';
 import { gesture, isDrag } from './pointerGesture';
 import { showSelfTarget } from './selfTarget';
 import { formatNumber, t } from './i18n';
-import { ANIM_SPEED, getSetting, useSetting } from './settings';
+import { ANIM_SPEED, getSetting, setSetting, useSetting } from './settings';
 import { boundKey, keyAction, keyPair, type KeyAction } from './keymap';
 import { keyMoment, type KeyMoment } from './keyMoments';
 import { setListener, setTimeScale } from './audio';
@@ -333,7 +334,7 @@ export function useCamera({ view, me, livePos, slots, highlights, onTargetSelf }
             title={i < 5 ? t('camera.viewKey', { view: playerLabel(p.id), shortcut: formatNumber(i + 5) }) : playerLabel(p.id)}
             onClick={() => focusOn(p.id)}
           >
-            <span className="swatch" style={{ background: colorHex(p.color) }} />
+            <span className="swatch" style={patternBackground(p.color, colorHex(p.color))} />
             {p.name}
           </button>
         );
@@ -571,7 +572,7 @@ function CameraRig({
         return p ? [p.x + 0.5, 0, p.y + 0.5] : null;
       },
     };
-    (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, cam, ...(q.has('perf') ? { scene, lights } : {}) };
+    (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, cam, ...(q.has('perf') ? { scene, lights, setSetting } : {}) };
   }, [camera, controls, gl, scene, bounds, slots]);
 
   // a grab with the mouse or a finger hands the camera to the player until they pick a view again

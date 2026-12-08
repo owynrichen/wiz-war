@@ -1,4 +1,5 @@
 import { isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { patternBackground } from './teamPatterns';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { installPackCards } from './packs/matchCards';
 import { Board, colorHex } from './Board';
@@ -169,7 +170,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
           <input type="range" min={0} max={player.total} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label={t('replay.position')} />
           <div className="small">
             {t('replay.status', { step, total: player.total, turn: view.turn.number })}
-            <span className="swatch" style={{ background: colorHex(active?.color ?? '') }} />
+            <span className="swatch" style={patternBackground(active?.color ?? '', colorHex(active?.color ?? ''))} />
             <strong>{active?.name}</strong>
             {lastBy && t('replay.lastAction', { name: lastBy, action: last!.action.type })}
           </div>
@@ -182,7 +183,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
         <div className="panel players">
           {view.players.map((p) => (
             <div key={p.id} className={`player ${p.alive ? '' : 'dead'} ${p.id === active?.id ? 'active' : ''}`}>
-              <span className="swatch" style={{ background: colorHex(p.color) }} />
+              <span className="swatch" style={patternBackground(p.color, colorHex(p.color))} />
               <div className="grow">
                 <div className="row spread">
                   <strong>{p.name}</strong>

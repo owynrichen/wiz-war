@@ -45,6 +45,8 @@ export const ANIM_SPEEDS = ['normal', 'fast', 'faster'] as const;
 export const ANIM_SPEED = { normal: 1, fast: 1.5, faster: 2 } as const;
 export const TEXT_SIZES = ['100', '115', '130', '150'] as const;
 export const TEAM_PALETTES = ['standard', 'colourBlind'] as const;
+/** team patterns (wiz-war-ce5): auto shows them with the colour-blind team colours */
+export const TEAM_PATTERNS = ['auto', 'off', 'on'] as const;
 export const SR_VERBOSITY = ['full', 'brief'] as const;
 export const TAP_TOLERANCES = ['small', 'normal', 'large'] as const;
 export const LEFT_DRAG = ['rotate', 'pan'] as const;
@@ -141,6 +143,8 @@ export const SETTINGS = {
   /** percent of the browser's text size (scales every rem-based UI token) */
   'accessibility.textSize': def({ tab: 'accessibility', default: '100' as (typeof TEXT_SIZES)[number], check: oneOf(TEXT_SIZES) }),
   'accessibility.teamColours': def({ tab: 'accessibility', default: 'standard' as (typeof TEAM_PALETTES)[number], check: oneOf(TEAM_PALETTES) }),
+  /** stripes, dots, chevrons... on team rings, tokens and swatches, so teams differ by more than colour */
+  'accessibility.teamPatterns': def({ tab: 'accessibility', default: 'auto' as (typeof TEAM_PATTERNS)[number], check: oneOf(TEAM_PATTERNS), param: 'patterns' }),
   /** brief: the game log and camera changes aren't read out as they happen */
   'accessibility.srVerbosity': def({ tab: 'accessibility', default: 'full' as (typeof SR_VERBOSITY)[number], check: oneOf(SR_VERBOSITY) }),
   /** changed key bindings only (keymap.ts) */

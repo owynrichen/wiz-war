@@ -42,6 +42,8 @@ const SCENE: Record<string, number> = {
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,
   'teamColours.ts': 11,
+  'teamPatterns.ts': 3, // the pattern ink, dark or light over a team colour (wiz-war-ce5)
+  'TeamRing3D.tsx': 1,
   'Tabletop3D.tsx': 13,
   'Walls3D.tsx': 21,
 };
