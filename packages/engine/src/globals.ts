@@ -44,7 +44,7 @@ export function withinSight(board: GameState['board'], from: Pos, to: Pos, limit
 
 /** Whether any player-made card with a global effect has been installed in this process: until one has, the stat
  * queries skip looking for global stat rules (the hot path of base games stays as it was). */
-let customGlobals = false;
+export let customGlobals = false;
 export const hasCustomGlobals = () => customGlobals;
 export function noteCustomGlobals() {
   customGlobals = true;

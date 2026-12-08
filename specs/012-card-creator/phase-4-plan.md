@@ -1,6 +1,6 @@
 # Phase 4 plan: composable passives, statuses, items and area blocks
 
-**Bead**: `wiz-war-830.7.11.5` · **Status**: plan; questions answered 2026-12-07 (below); 4.1 to 4.5 being built · **Parent**: [plan.md](plan.md)
+**Bead**: `wiz-war-830.7.11.5` · **Status**: built (4.1 to 4.10, 2026-12-08); results below · **Parent**: [plan.md](plan.md)
 (architecture decision 3), [data-model.md](data-model.md), [tasks.md](tasks.md) phase 4.
 
 Phase 4 makes the rules that are hard-coded by card key (a passive item's bonus, a status like Strength, a form's
@@ -257,3 +257,34 @@ numbers may still move into the tables where that's free.
   same under the v2 interpreter.
 - **Perf budgets**: `tools/engine-bench.ts` in CI (main lane), ≤ 3 % regression on AI decisions per second and LOS
   calls per second, against a checked-in baseline.
+
+## Results (2026-12-08)
+
+All ten PRs landed with the base game identical: the golden seeded AI games (nine games, hashes unchanged), the parity
+tests (20 base cards re-expressed as blocks, each identical in legal actions and state over seeded games), the czh.6
+restore fixtures, `test:ai-slow`, the LOS equivalence test.
+
+**Re-expressed with parity**: Fireball, Powerthrust, Ka-Bong, Meditate, Create Wall, Destroy Wall, Rosebush, Thornbush,
+Stone Block, Dust Cloud, Negate Neutral, Full Shield, Strength, Shatter (phase 2); Speedstone, Bloodshard, Powerstone,
+Spellstone (item modifiers), Fog, Gravity (global effects). **Not re-expressed** (bespoke parts the blocks don't model):
+Brainstone (draws 2 when gained), Flood (counter use, water side), Adrenaline (targets others), Featherweight and
+Invisible (counter uses), Homunculus (its life), Globe of Pain (distance), Psychic Storm (a square and its neighbours).
+
+**Benchmark** (`tools/engine-bench.ts`, paired CPU-time slices in one process, median paired change and overall;
+shared machine at a load average of 15 to 50, so a few per cent is noise; the los metric's code was untouched in most
+of these and moved as much):
+
+| PR | legal actions | stat queries | LOS | AI decisions |
+|---|---|---|---|---|
+| 4.2 (vs 4.1) | −1.6 % / −3.4 % | +15.8 % | +1.2 % | −3.2 % / +0.1 % |
+| 4.3 (vs 4.2) | +9.6 % | −1.9 % / +0.1 % | +0.9 % | −2.0 % |
+| 4.4 (vs 4.3, 5 runs) | −6.3 % to +5.8 % | +1.4 % | +0.9 % | −2.5 % to +8.2 % |
+| 4.5 (vs 4.4) | +1.1 %, +2.4 % | +4.5 %, +16.1 % | −2.2 %, −0.5 % | ≈ 0 % |
+| 4.6g (vs main) | +5.9 % / +3.0 % | +4.3 % | +1.9 % | +1.8 % |
+| 4.7 (vs main, 3 runs) | −12.6 % then +4.0 %, +3.0 % | +1.1 % | −3.8 % then −0.9 %, +2.3 % | −0.4 % |
+| 4.7g (vs main) | +2.2 %, +4.5 % | −9 % before the fix, −1.8 %, −1.2 % after | ≈ 0 % | ≈ 0 % |
+| 4.10, cumulative 4.6 to 4.10 vs 4.5 | −3.6 % to +2.6 % | −1.3 %, +1.0 %, +0.2 % | −1.6 %, +0.8 % | +0.2 %, +2.6 % |
+
+The one real regression was 4.7g's stat queries (−9 %): the global stat rules scanned every effect on every speed and
+hand-limit query. Fixed by scanning only once a player-made global has been installed in the process
+(`globals.ts` `customGlobals`) and by skipping the custom-item lookup when the base table answers (`modifiers.ts`).
