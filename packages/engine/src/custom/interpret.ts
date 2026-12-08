@@ -226,6 +226,7 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
             .filter((x) => x.kind === 'edge')
             .map((x) => v(s, x));
     case 'frame':
+    case 'area': // the interpreter plays area targets from 4.7
       return [];
   }
 }

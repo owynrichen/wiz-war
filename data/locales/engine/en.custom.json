@@ -26,12 +26,17 @@
   "custom.text.destroyEdge": "Destroy it.{splash, plural, =0 {} other { Each wizard beside it suffers # physical damage.}}",
   "custom.text.createObject": "Create {kind, select, rosebush {a Rosebush} thornbush {a Thornbush} stone-block {a Stone Block} other {a Dust Cloud}} there.",
   "custom.text.cancelFrame": "Cancel that spell.",
-  "custom.text.status": "{status, select, strength {You grow strong: your physical damage is doubled.} shatter {Your damage shatters walls and objects.} other {You turn invisible.}}",
+  "custom.text.status": "{status, select, strength {You grow strong: your physical damage is doubled.} shatter {Your damage shatters walls and objects.} invisible {You turn invisible.} extraAttack {You may attack twice this turn, and move after attacking even when stunned.} featherweight {Damage pushes you away instead of hurting you.} ward {The next attack on you in line of sight is blocked.} other {Attack damage done to you is also done to the attacker.}}",
   "custom.text.if": "If {cond}: {then}",
   "custom.text.ifElse": "If {cond}: {then} Otherwise: {otherwise}",
   "custom.text.cond.targetHasTrait": "the target carries a {trait} item",
   "custom.text.cond.targetLifeAtMost": "the target has {n} life or less",
   "custom.text.cond.casterInHome": "you are in your home square",
   "custom.text.cond.rollAtLeast": "you roll {n} or more on a die",
-  "custom.text.cond.energySpentAtLeast": "you spent {n} or more energy"
+  "custom.text.cond.energySpentAtLeast": "you spent {n} or more energy",
+  "custom.text.statusFor": "{status} It lasts {n, plural, one {# turn} other {# turns}}.",
+  "custom.text.dot": "The target suffers {amount} damage at the start of each of its turns, for {n, plural, one {# turn} other {# turns}}.",
+  "custom.text.target.area": "{shape, select, losWizards {Every wizard in line of sight} adjacentWizards {Every wizard next to you} other {Every wizard in your sector}}{you, select, yes {, you included,} other {}} is a target.",
+  "custom.text.carry": "While carried: {stat, select, speed {speed} handLimit {hand limit} damageTaken {damage you take} spellEnergy {each energy card you spend} other {cards you draw}} {sign, select, minus {minus} other {plus}} {n}.",
+  "custom.text.use": "Use {n}:"
 }

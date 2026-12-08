@@ -194,11 +194,12 @@
   "workshop.issue.depth": "at most {max} “if” inside each other",
   "workshop.issue.target": "pick a target",
   "workshop.issue.counterTarget": "a counter targets a spell being cast",
-  "workshop.issue.itemsLater": "items built from blocks are coming later",
   "workshop.issue.counterNeeded": "a counter needs its response",
   "workshop.issue.castNeeded": "the card needs something to do",
   "workshop.issue.rangeMatchesTarget": "the range icon must match the target",
   "workshop.block.loading": "Opening the blocks…",
   "workshop.share": "Share cards",
-  "workshop.import": "Import cards"
+  "workshop.import": "Import cards",
+  "workshop.issue.itemNeeded": "an item needs something it changes or a use, and nothing cast from the hand",
+  "workshop.issue.duplicateStat": "each stat only once"
 }
