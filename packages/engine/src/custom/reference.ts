@@ -27,4 +27,13 @@ export const REFERENCE_BLOCKS: Record<string, BlocksBehavior> = {
   'thaumaturgy-full-shield': { kind: 'blocks', counter: { target: { kind: 'frame', of: 'targetsMe' }, steps: [{ do: 'cancelFrame' }] } },
   'mutation-strength': { kind: 'blocks', cast: { target: { kind: 'self' }, steps: [{ do: 'status', status: 'strength' }] } },
   'mentalism-shatter': { kind: 'blocks', cast: { target: { kind: 'self' }, steps: [{ do: 'status', status: 'shatter' }] } },
+  // format v2 (phase 4.8): carried stones as item modifiers, global spells as global effect blocks. Not here: Brainstone
+  // (draws 2 when gained, discards when lost), Flood (its counter use and water side), Adrenaline (targets others),
+  // Featherweight and Invisible (counter uses), Homunculus (its life), Globe of Pain (distance), Psychic Storm (square)
+  'alchemy-speedstone': { kind: 'blocks', item: { modifiers: [{ stat: 'speed', add: 1 }] } },
+  'alchemy-bloodshard': { kind: 'blocks', item: { modifiers: [{ stat: 'damageTaken', add: -1 }] } },
+  'alchemy-powerstone': { kind: 'blocks', item: { modifiers: [{ stat: 'spellEnergy', add: 1 }] } },
+  'alchemy-spellstone': { kind: 'blocks', item: { modifiers: [{ stat: 'draw', add: 1 }] } },
+  'elemental-fog': { kind: 'blocks', cast: { target: { kind: 'board' }, steps: [{ do: 'global', rules: [{ rule: 'losMax', squares: 1 }] }] } },
+  'thaumaturgy-gravity': { kind: 'blocks', cast: { target: { kind: 'board' }, steps: [{ do: 'global', rules: [{ rule: 'noPickUp' }], onCast: [{ do: 'dropAll' }] }] } },
 };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CARD_DEFS,
   blocksText,
   english,
   installCustomCards,
@@ -51,7 +52,7 @@ function cast(c: CustomCard, target = { kind: 'wizard' as const, playerId: 'p1' 
 
 describe('building blocks: validation', () => {
   it('every reference card is valid with its base card fields', () => {
-    for (const b of Object.values(REFERENCE_BLOCKS)) expect(validateBlocks(b, b.counter ? 'counter' : 'neutral')).toEqual([]);
+    for (const [id, b] of Object.entries(REFERENCE_BLOCKS)) expect(validateBlocks(b, CARD_DEFS[id].type), id).toEqual([]);
   });
   it('refuses steps that do not fit the target, deep ifs, too many steps and big numbers', () => {
     const keys = (b: BlocksBehavior, type: 'attack' | 'counter' = 'attack') => validateBlocks(b, type).map((i) => i.key);
