@@ -127,7 +127,23 @@ by `aquasecurity/setup-trivy`, pulled from the ECR mirror):
 
 Dependabot alerts and **security updates** are on (enabled 2026-12-07 with
 `gh api -X PUT repos/owynrichen/wiz-war/vulnerability-alerts` and `.../automated-security-fixes`): an alert only opens
-a PR, which lands through CI like any other. The routine version-update policy is `wiz-war-czh.15`.
+a PR, which lands through CI like any other. The routine version-update policy is below.
+
+## Dependency updates
+
+wiz-war-czh.15. `.github/dependabot.yml` opens **weekly** (Monday) version-update PRs for npm, GitHub Actions and
+the `Dockerfile` base image, at most 5 npm, 3 Actions and 2 Docker PRs open at once (security updates are not capped).
+npm updates are grouped so packages that must move together arrive as one PR: the vitest family (`vitest`,
+`@vitest/*`, `tinypool`, `glob`; split bumps broke `npm ci` with ERESOLVE and the coverage gate, wiz-war-3gi),
+Playwright, three/react-three-fiber, React, eslint/prettier/TypeScript, OpenTelemetry, and every other dev-dependency
+minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the full lane.
+
+- A Dependabot PR goes through the normal [PR flow](#landing-changes): it lands only when `ci-ok` is green, with no
+  direct pushes. The repo owner (or an agent acting for them) reviews and merges it with
+  `gh pr merge --auto --squash --delete-branch`; a failing one is fixed on its branch or closed with a bead filed for a
+  coordinated upgrade, never merged red.
+- PRs that change `.github/workflows/` need a token with the `workflow` scope to push fixes or merge; the
+  maintainer's `gh` token now has it.
 
 ## Caches and checkouts
 
