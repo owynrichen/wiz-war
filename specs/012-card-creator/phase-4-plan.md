@@ -206,7 +206,7 @@ pack match), the scenario suite, the LOS equivalence test, and the perf check (b
 
 | PR | Scope | Size | Risk |
 |---|---|---|---|
-| 4.1 | Golden harness in the repo: `packages/engine/test/golden.test.ts` (seeded AI games, state hashes checked in), perf baseline script `tools/engine-bench.mjs` (AI decisions/s, LOS calls/s) | S (0.5 d) | none |
+| 4.1 | Golden harness in the repo: `packages/engine/test/golden.test.ts` (seeded AI games, state hashes checked in), benchmark `tools/engine-bench.ts` (legal actions, stat queries, LOS, AI decisions; two checkouts compared in one process, paired CPU-time slices) | S (0.5 d) | bench noise on a busy machine |
 | 4.2 | `statOf` + `ITEM_MODS` for speedstone, brainstone, bloodshard, powerstone, spellstone, mightstone; call sites switched one stat at a time | M (1.5 d) | hot path in `baseSpeed`/`handLimit` (called by legal-action listing): cache per state seq if the bench moves |
 | 4.3 | `FORM_MODS` (speed set, punch damage, damage reduction) | S (1 d) | order of operations (set then add) |
 | 4.4 | `hasStatus` + `EFFECT_STATUS` (adrenaline, featherweight, homunculus, pain-link, strength, shatter, invisible) | M (1.5 d) | `effectsOn` per-call cost; keep the filter, add a key alias only |
@@ -225,7 +225,7 @@ custom cards.
 ## Risks
 
 - **Hot paths.** `baseSpeed`, `handLimit` and `effectsOn` run inside `listActions` and the AI's beam search;
-  `seeThroughWalls` is inside LOS. Each refactor PR runs `tools/engine-bench.mjs` before and after; > 3 % is held and
+  `seeThroughWalls` is inside LOS. Each refactor PR runs `tools/engine-bench.ts` before and after; > 3 % is held and
   fixed (a per-state cache keyed by `s.seq`, or precomputed key→modifier arrays).
 - **AI behaviour.** The AI picks from `listActions` and scores states; identical rules give identical picks (the
   golden hashes prove it). New custom items with uses add actions: the AI's time budget caps the search, so only
@@ -255,5 +255,5 @@ numbers may still move into the tables where that's free.
   `statOf` equals the old hand-written formula; adding a carried item with `speed +1` never lowers speed; no
   modifier makes damage negative; area steps hit exactly the wizards in the shape; v1 packs validate and play the
   same under the v2 interpreter.
-- **Perf budgets**: `tools/engine-bench.mjs` in CI (main lane), ≤ 3 % regression on AI decisions per second and LOS
+- **Perf budgets**: `tools/engine-bench.ts` in CI (main lane), ≤ 3 % regression on AI decisions per second and LOS
   calls per second, against a checked-in baseline.

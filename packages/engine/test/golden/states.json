@@ -1,0 +1,56 @@
+{
+  "1-2p-casual": {
+    "seq": 251,
+    "final": "1edb14ceb5ca1519e9a73f8eb71cadfe",
+    "marks": ["11071ecabaca3ff9ad4193bf82083bf4", "b976db9654b675cc3550e722104ecd20", "7a431703c76d3b8b41df773a313b6562", "64c91bf9029683d8569c4aab8adf6ed8"]
+  },
+  "2-3p-casual": {
+    "seq": 234,
+    "final": "f82492a3080ac0cde14c051600bfa48a",
+    "marks": ["c602258d3a626971a57d0ddfeaaeca95", "85d0bd124c437baebaaa2dfab8558ac1", "99ba721f9b5c4879bcf81c2bef306721", "a43afe78b19f5f428b86f3a68a098053"]
+  },
+  "3-4p-casual": {
+    "seq": 272,
+    "final": "6a1a4b01edd7362c8f3bd1113305cf9e",
+    "marks": ["d3c2b28679032a46ebf55fb6f758a057", "cf6d9c38f49e5249267eace5650ca8c1", "bcbb59826be46bb1a69c4c6a54e8a7f3", "e540dad60bacd3587e23d84f9a5dae74", "5c36dbcddded3de7fdb63aca50b71785"]
+  },
+  "4-2p-tactical": {
+    "seq": 59,
+    "final": "f8720a103ed25fd0a7fc8d93293b4056",
+    "marks": ["23f2984c24b8dec8859ee1948a200b4a"]
+  },
+  "5-3p-tactical": {
+    "seq": 128,
+    "final": "109021f73a36f9b2ec6e5d9e363a300f",
+    "marks": ["0886f6096495bf6ea27205c38f041759", "e58a3461f1c3066785bf842f33dfa7e9"]
+  },
+  "6-2p-competitive": {
+    "seq": 76,
+    "final": "5a731587ebe0b5e5a270efb2cf0445e2",
+    "marks": ["40601011733d843c6e6f710b9f7f8598"]
+  },
+  "7-2p-casual": {
+    "seq": 177,
+    "final": "85f83c9aadf0255a3327a402f308f691",
+    "marks": ["ac1e3118898554b4eaccf092df85492f", "6deab32af03855ad5c0e687d5a5e1510", "e54d11b0d14253046718d7fa60431e3e"]
+  },
+  "8-4p-casual": {
+    "seq": 371,
+    "final": "dbb8481b8afd26fdea320f72295c2438",
+    "marks": [
+      "3b907eca8a3b7459d602fbadbef529c4",
+      "132df91e34ac8867c1ed4d492a8edc58",
+      "658a8e90af052f1ce9a39a45b57a2831",
+      "cdcabc17b585e93c791373eb355b1ea4",
+      "e1cdcee47a5594d00c50590c5fcf406b",
+      "83ae2982330feae34d97f151c075a296",
+      "a3e3daa31d759f3d7833d51e72675cff",
+      "6e101e57edf7f0630a4e3a26e71413a2"
+    ]
+  },
+  "9-3p-tactical": {
+    "seq": 134,
+    "final": "325dca67efb292e94b6c93e14e981aa7",
+    "marks": ["0290703053cbada1d13c2e84dd58b0cb", "f83db8cfa16973ffb47da56150bc9abb"]
+  }
+}

@@ -44,7 +44,8 @@
     "lint": "eslint .",
     "k8s:validate": "node tools/k8s-validate.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "bench:engine": "tsx tools/engine-bench.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

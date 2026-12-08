@@ -63,6 +63,13 @@ flowchart TB
   `objectTargets`/`borderTargets` skip every other edge and object) instead of checking sight to every edge.
   `packages/engine/test/losEquivalence.test.ts` checks both against the old code (`test/boardBaseline.ts`) over
   seeded random games.
+- **Golden games and the engine benchmark** (phase 4 of specs/012-card-creator): `packages/engine/test/golden.test.ts`
+  plays nine seeded AI-vs-AI games and compares their state hashes with `test/golden/states.json`; any rules
+  refactor must keep them (regenerating them is a rules change: bump `RULES_VERSION`). `npm run bench:engine`
+  (`tools/engine-bench.ts`) measures legal actions, stat queries, line of sight and tactical AI decisions per second;
+  `npx tsx tools/engine-bench.ts <base-dir> [<head-dir>]` compares two checkouts in one process, in paired slices
+  of CPU time (median ratio), and fails when the head is more than 3 % slower. On a busy machine the noise is a few
+  per cent: compare on an idle one, or run it twice.
 - **Messages**: log entries, labels and errors are `Msg` objects (`{key, params}`) with English in
   `data/locales/engine/`. See [../localization.md](../localization.md).
 - **Scenarios and tutorials**: `applyScenario` places a fixed start on a normal setup (tutorials and the e2e
