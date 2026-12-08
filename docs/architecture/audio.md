@@ -49,8 +49,8 @@ The whole generation and processing pipeline, with the other asset kinds, is sum
 written by `npm run art:manifest`. `node tools/check-audio.mjs` (CI) checks files, offsets, manifest entries,
 formats (real sounds need both Opus and AAC) and budgets (512 KB per sheet, 3 MB per track, 20 MB total).
 
-`assets/audio/placeholder-sfx.*` is a PLACEHOLDER (two generated sine blips, `tools/make-audio-placeholder.mjs`) to
-exercise the pipeline; the dev-only "Audio test" row on `?ui=gallery` plays it on each bus.
+The volume sliders' test buttons and the dev-only "Audio test" row on `?ui=gallery` play `ui-click-1` (or
+`turn-start` for music and ambience) on each bus. (The old generated `placeholder-sfx` sheet was retired in wiz-war-3ku.)
 
 ## Sound effects (wiz-war-nzy.2)
 

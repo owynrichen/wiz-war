@@ -20,7 +20,7 @@ Load `wizwar-blender-conventions` first. Spec: `docs/release/art-replacement-bri
 The 2D board draws every piece that has a 3D model as that model **seen from straight above, rendered live in the browser** (`packages/client/src/topDown.ts`, wiz-war-8ew.31). So these tokens are never rendered in Blender or delivered as files: wizards and forms, treasure, rosebush, thornbush, stone block, dust cloud, tacks, traps, dropped items, created wall, destroyed wall (rubble) and sealed door. In `data/art/manifest.json` each has `"from": "<model id>"` and shares the model's status and approval, so getting the model right is the whole job. Check the result on the 2D board (`?view=2d`).
 
 - Model so the top-down view reads: a clear silhouette from above, the `team` colour visible from above, nothing important hidden under an overhang. Upright edge pieces identified by their face (doors, portals) get a raised view instead (`UPRIGHT_TILT` in `packages/client/src/pieceModels.ts`): add a new piece like that to the same list in `Board.tsx` (`upright(...)`) and `topDownSpec` in `LibraryPreview3D.tsx`.
-- New modelled piece: add its token to `TOKEN_MODEL` in `tools/art-manifest.ts` and draw it with `ModelImage` in `packages/client/src/Board.tsx`.
+- New modelled piece: it needs no token manifest entry (the model entry covers it); draw it with `ModelImage` in `packages/client/src/Board.tsx`.
 
 Only tokens without a model are 2D art: Wall of Fire, crack marker, stun, energy token, card back. Deliver those as SVG (preferred) or 128×128 transparent PNG to `<blender tokens path>/<token id>.png`.
 

@@ -76,7 +76,7 @@ function Check({ k, label, note, disabled }: { k: SettingKey; label: string; not
 
 /** A short sound on one bus (the first click also unlocks audio, so wait for the engine). */
 function testSound(bus: (typeof AUDIO_BUSES)[number]) {
-  void audioReady().then(() => play(bus === 'music' || bus === 'ambience' ? 'placeholder-low' : 'placeholder-blip', bus === 'master' ? undefined : { bus }));
+  void audioReady().then(() => play(bus === 'music' || bus === 'ambience' ? 'turn-start' : 'ui-click-1', bus === 'master' ? undefined : { bus }));
 }
 
 function Volume({ bus }: { bus: (typeof AUDIO_BUSES)[number] }) {

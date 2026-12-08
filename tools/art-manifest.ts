@@ -44,59 +44,11 @@ const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.jso
 // npm run art:fetch-reference); a new sector starts as a placeholder for its original painted floor
 for (const s of sectors) add({ id: s.id, kind: 'board', image: null, source: 'procedural', status: 'placeholder', approval: null });
 
-// 2D board tokens. A token whose piece has a 3D model is drawn as that model seen from above (rendered in
-// the browser, wiz-war-8ew.31), so it isn't separate art: `from` names the model, whose status it shares.
-// The rest are drawn by the client as SVG shapes or emoji until original art replaces them.
-export const TOKEN_MODEL: Record<string, string> = {
-  wizard: 'wizard',
-  'form-big-man': 'form-big-man',
-  'form-golem': 'form-golem',
-  'form-werewolf': 'form-werewolf',
-  'form-slime': 'form-slime',
-  'form-gnome': 'form-gnome',
-  'form-mist': 'form-mist',
-  treasure: 'treasure',
-  rosebush: 'rosebush',
-  thornbush: 'thornbush',
-  'stone-block': 'stone-block',
-  tacks: 'tacks',
-  trap: 'trap',
-  'dropped-item': 'dropped-item',
-  'created-wall': 'created-wall',
-  'destroyed-wall': 'rubble',
-  'sealed-door': 'door',
-};
-const TOKENS = [
-  'wizard',
-  'form-big-man',
-  'form-golem',
-  'form-werewolf',
-  'form-slime',
-  'form-gnome',
-  'form-mist',
-  'treasure',
-  'rosebush',
-  'thornbush',
-  'stone-block',
-  'dust-cloud',
-  'tacks',
-  'trap',
-  'dropped-item',
-  'created-wall',
-  'destroyed-wall',
-  'wall-of-fire',
-  'sealed-door',
-  'crack',
-  'stun',
-  'energy-token',
-  'card-back',
-];
+// 2D board tokens. A piece with a 3D model is drawn on the 2D board as that model seen from above (rendered in
+// the browser, wiz-war-8ew.31), so it has no token entry of its own (the model's entry covers it; the old `from`
+// stand-in entries were retired in wiz-war-3ku). These are the tokens with no 3D model: painted images or card art.
+const TOKENS = ['dust-cloud', 'wall-of-fire', 'crack', 'stun', 'energy-token', 'card-back'];
 for (const t of TOKENS) add({ id: t, kind: 'token', image: null, source: 'procedural', status: 'placeholder', approval: null });
-for (const e of fresh) {
-  if (e.kind !== 'token') continue;
-  if (TOKEN_MODEL[e.id]) e.from = TOKEN_MODEL[e.id];
-  else delete e.from;
-}
 
 // 3D models (wiz-war-8ew). The client draws a procedural stand-in until `model` points at an approved .glb.
 // Naming, animation clips and budgets: docs/3d-style-guide.md
@@ -228,7 +180,7 @@ if (existsSync(join(REPO_ROOT, 'packages/client/public/og-image.jpg')))
   add({ id: 'share-image', kind: 'ui', image: 'packages/client/public/og-image.jpg', source: 'original', status: 'in-review', approval: null });
 
 // audio (wiz-war-nzy.1): one entry per sprite sheet and music track in data/audio/sounds.json; the file is the
-// preferred (Opus) one when present. Placeholders are generated tones (tools/make-audio-placeholder.mjs).
+// preferred (Opus) one when present. A sheet flagged `placeholder` would be a generated stand-in.
 const sounds = JSON.parse(readFileSync(join(REPO_ROOT, 'data/audio/sounds.json'), 'utf8')) as {
   sheets: Record<string, AudioDef>;
   music: Record<string, AudioDef>;

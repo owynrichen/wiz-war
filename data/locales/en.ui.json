@@ -496,7 +496,7 @@
   "ui.gallery.sounds.note": "Every sound effect (batch 1, in review). Click anywhere first to unlock sound.",
   "ui.gallery.sounds.variation": "{name} {n}",
   "ui.gallery.audio": "Audio test",
-  "ui.gallery.audio.note": "Placeholder tones (dev only). Click anywhere first to unlock sound.",
+  "ui.gallery.audio.note": "Sample sounds (dev only). Click anywhere first to unlock sound.",
   "ui.gallery.audio.play": "Play on {bus}",
   "ui.gallery.tokens": "Tokens",
   "ui.gallery.title": "Title",

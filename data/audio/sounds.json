@@ -1,14 +1,6 @@
 {
   "version": 1,
   "sheets": {
-    "placeholder-sfx": {
-      "bus": "sfx",
-      "placeholder": true,
-      "files": {
-        "wav": "assets/audio/placeholder-sfx.wav"
-      },
-      "offsets": "assets/audio/placeholder-sfx.json"
-    },
     "sfx-ui": {
       "bus": "sfx",
       "licence": "CC0 1.0: Kenney interface-sounds (https://kenney.nl/assets/interface-sounds); Kenney rpg-audio (https://kenney.nl/assets/rpg-audio); procedural (tools/audio/sfx-batch1.mjs); Stable Audio Open 1.0 (Stability AI Community License): ui-toast (seed 1101), turn-start (seed 1101); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",

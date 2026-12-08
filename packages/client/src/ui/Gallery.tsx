@@ -287,7 +287,7 @@ export default function Gallery() {
           <p>{t('ui.gallery.audio.note')}</p>
           <div className="ui-gallery-row ui-gallery-buttons">
             {BUSES.filter((b) => b !== 'master').map((bus) => (
-              <Button key={bus} size="sm" onClick={() => void play(bus === 'music' || bus === 'ambience' ? 'placeholder-low' : 'placeholder-blip', { bus })}>
+              <Button key={bus} size="sm" onClick={() => void play(bus === 'music' || bus === 'ambience' ? 'turn-start' : 'ui-click-1', { bus })}>
                 {t('ui.gallery.audio.play', { bus })}
               </Button>
             ))}
