@@ -535,7 +535,7 @@ Three ways out were weighed:
 | promote/rollback workflows call `argocd app sync` | GitHub runners can't reach the LAN; would need a self-hosted runner or the same exposure | instant | ruled out |
 | In-cluster poller | none: outbound only, no token | ≤ 15 s + Argo CD's fetch | **chosen** |
 
-The `wizwar-git-poller` Deployment (`deploy/k8s/argocd/git-poller.yaml`, script `git-poller.mjs`, plain `node:22`)
+The `wizwar-git-poller` Deployment (`deploy/k8s/argocd/git-poller.yaml`, script `git-poller.mjs`, plain `node:26`)
 in the `argocd` namespace reads GitHub's public smart-HTTP ref advertisement (what `git ls-remote` reads; no token
 and no API rate limit) every 15 seconds. When `main` moves it annotates `wizwar-prod`, `wizwar-observability` and
 `wizwar-apps` with `argocd.argoproj.io/refresh=normal`; when `staging-deploy` moves, `wizwar-staging`. Argo CD then

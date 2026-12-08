@@ -3,7 +3,7 @@
 // Wiz-War Applications track through GitHub's public smart-HTTP ref advertisement (what `git ls-remote` reads; no
 // token, no API rate limit) every POLL_SECONDS, and when a branch tip moves it annotates the Applications on it with
 // argocd.argoproj.io/refresh=normal, so Argo CD fetches and auto-syncs within seconds. Outbound only (GitHub and the
-// Kubernetes API); nothing is exposed. Plain node:22, no dependencies.
+// Kubernetes API); nothing is exposed. Plain node:26, no dependencies.
 //   WATCH="main=wizwar-prod,wizwar-observability,wizwar-apps;staging-deploy=wizwar-staging" node git-poller.mjs
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';

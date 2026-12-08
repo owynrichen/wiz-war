@@ -54,7 +54,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: poller
-          image: node:22.12.0-alpine
+          image: node:26.8.1-alpine
           command: ['node', '/poller/git-poller.mjs']
           env:
             - name: REPO_URL
