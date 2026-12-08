@@ -1,4 +1,5 @@
 import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjacentSquare, OPPOSITE, onBoard, posKey, samePos, step } from './board.js';
+import { itemStat } from './modifiers.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
@@ -51,11 +52,11 @@ export function baseSpeed(s: GameState, p: PlayerState): number {
   let speed = BASE_SPEED;
   if (f === 'gnome-form' || f === 'golem-form') speed = 2;
   else if (f === 'werewolf-form') speed = 4;
-  return speed + p.items.filter((c) => keyOfCard(s, c) === 'speedstone').length;
+  return speed + itemStat(s, p, 'speed');
 }
 
 export function handLimit(s: GameState, p: PlayerState): number {
-  return HAND_LIMIT + 2 * p.items.filter((c) => keyOfCard(s, c) === 'brainstone').length;
+  return HAND_LIMIT + itemStat(s, p, 'handLimit');
 }
 
 export function maintainedBy(s: GameState, pid: PlayerId): Effect[] {
@@ -424,7 +425,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   if (!p.alive || amount <= 0) return 0;
   let dmg = amount;
   if (form(s, p) === 'golem-form') dmg -= 2;
-  dmg -= p.items.filter((c) => keyOfCard(s, c) === 'bloodshard').length;
+  dmg += itemStat(s, p, 'damageTaken');
   if (dmg <= 0) {
     log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
     return 0;
