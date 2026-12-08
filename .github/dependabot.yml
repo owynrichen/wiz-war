@@ -28,6 +28,34 @@ updates:
       dev-minor-patch:
         dependency-type: development
         update-types: [minor, patch]
+        # the named groups above own these (#102 pulled playwright in here, splitting it from its pinned image)
+        exclude-patterns:
+          [
+            'vitest',
+            '@vitest/*',
+            'playwright',
+            '@playwright/*',
+            'playwright-core',
+            'three',
+            '@types/three',
+            '@react-three/*',
+            'react',
+            'react-dom',
+            '@types/react',
+            '@types/react-dom',
+            'eslint',
+            'eslint-*',
+            '@eslint/*',
+            'typescript-eslint',
+            '@typescript-eslint/*',
+            'prettier',
+            'typescript',
+            '@opentelemetry/*',
+          ]
+    ignore:
+      # TypeScript 7 (native compiler) needs a planned migration (wiz-war-9q0z)
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -49,3 +77,7 @@ updates:
     labels: [deps, full-e2e]
     commit-message:
       prefix: deps
+    ignore:
+      # the runtime Node major moves together with CI's setup-node, engines and docs (wiz-war-lzul)
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

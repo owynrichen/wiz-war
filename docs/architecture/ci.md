@@ -144,6 +144,13 @@ minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the 
   coordinated upgrade, never merged red.
 - PRs that change `.github/workflows/` need a token with the `workflow` scope to push fixes or merge; the
   maintainer's `gh` token now has it.
+- The `dev-minor-patch` group excludes every package a named group owns, so a package never arrives in two groups
+  (#102 once pulled Playwright in there, splitting it from the staging gate's pinned Playwright image).
+- **Held majors:** TypeScript 7 (the native compiler changed the `tsc` CLI; #95, wiz-war-9q0z) and the Docker `node`
+  base image (#91 wanted 26 while CI tests on 22; it moves with `setup-node`, engines and docs, wiz-war-lzul) are
+  ignored until their migration beads land.
+- Playwright bumps must also bump the staging gate's image (`deploy/k8s/overlays/staging/gate-hook.yaml`,
+  `mcr.microsoft.com/playwright:v<version>-noble`); `k8sValidate.test.ts` fails until they match.
 
 ## Caches and checkouts
 
