@@ -251,7 +251,7 @@ jobs:
             sleep 2
           done
           # server and the client bundle it serves must both carry the build's version
-          test "$(curl -fsS http://localhost:3000/api/version)" = '{"version":"${{ needs.build.outputs.version }}","client":"${{ needs.build.outputs.version }}"}'
+          test "$(curl -fsS http://localhost:3000/api/version)" = '{"version":"${{ needs.build.outputs.version }}","client":"${{ needs.build.outputs.version }}","smokeMatches":true}'
           curl -fsS -o /dev/null "http://localhost:3000/assets/cards/illustrations/fireball.webp"
           curl -fsS http://localhost:3000/ | grep -q '<div id="root">'
           docker exec wizwar sh -c 'test -w /data && whoami' | grep -qx node

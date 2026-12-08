@@ -42,7 +42,7 @@ describe('served client version', () => {
     const srv = await startServer(0, { version: '1.0.0+5.aaaaaaa', clientDir: dir });
     try {
       const get = async () => (await fetch(`http://localhost:${srv.port}/api/version`)).json();
-      expect(await get()).toEqual({ version: '1.0.0+5.aaaaaaa', client: null });
+      expect(await get()).toEqual({ version: '1.0.0+5.aaaaaaa', client: null, smokeMatches: true });
       writeFileSync(join(dir, 'version.json'), JSON.stringify({ version: '1.0.0+4.bbbbbbb' }));
       expect((await get()).client).toBe('1.0.0+4.bbbbbbb');
       writeFileSync(join(dir, 'version.json'), JSON.stringify({ version: '1.0.0+5.aaaaaaa' }));

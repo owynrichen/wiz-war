@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
-import { timingSafeEqual } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkClientMessage, CLIENT_MESSAGE_TYPES, clientProtocolOk, english, m, MAX_CLIENT_MESSAGE_BYTES, PROTOCOL_VERSION, RuleError, type Msg } from '@wizwar/engine';
 
 /** An error reply: English `message` plus `msg` for the player's language. */
@@ -192,6 +192,10 @@ export interface ServerOptions {
   reportsToken?: string;
   /** published card packs (specs/012-card-creator); the /api/packs routes answer 404 without it */
   packs?: PackStore;
+  /** the data directory, checked for writes by GET /api/health?deep=1 */
+  dataDir?: string;
+  /** fetch for the deep health check's egress probes (tests); default fetch */
+  probeFetch?: typeof fetch;
   /** forwarder for relayed client telemetry (tests); default fetch */
   forward?: (url: string, body: string, headers: Record<string, string>) => Promise<unknown>;
 }
@@ -584,7 +588,53 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     return !req.headers['x-forwarded-for'] && !req.headers.forwarded;
   };
 
-  const handle = (req: IncomingMessage, res: ServerResponse, path: string, versioned = false) => {
+  /** GET /api/health?deep=1 (behind the metrics token): the dependencies a deploy needs, for the post-deploy smoke
+   * test. Only booleans and HTTP statuses come back: no URLs, tokens or bodies. Cached briefly, so it can't be used
+   * to make the pod hammer GitHub or the collector. */
+  const probeFetch = opts.probeFetch ?? fetch;
+  let deepCache: { at: number; body: Promise<Record<string, unknown>> } | null = null;
+  const deepHealth = async () => {
+    const dataDir = (() => {
+      if (!opts.dataDir) return { ok: true, configured: false };
+      const f = join(opts.dataDir, `.health-${randomUUID()}`);
+      try {
+        writeFileSync(f, 'ok');
+        rmSync(f, { force: true });
+        return { ok: true, configured: true };
+      } catch {
+        return { ok: false, configured: true };
+      }
+    })();
+    const otelTarget = relayTarget('traces', { ...env, CLIENT_TELEMETRY: undefined });
+    const status = async (p: Promise<Response>) => {
+      try {
+        return (await p).status;
+      } catch {
+        return 0;
+      }
+    };
+    const [otel, github] = await Promise.all([
+      otelTarget
+        ? status(
+            probeFetch(otelTarget, { method: 'POST', body: '{"resourceSpans":[]}', headers: { ...otlpHeaders(env), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(5000) }),
+          ).then((s) => ({
+            ok: s >= 200 && s < 300,
+            configured: true,
+            status: s,
+          }))
+        : { ok: true, configured: false },
+      opts.issues
+        ? opts.issues.probe().then((p) => ({ ok: p.ok, issues: true, status: p.status, queued: p.queued }))
+        : status(probeFetch('https://api.github.com/rate_limit', { headers: { 'User-Agent': 'wizwar-health' }, signal: AbortSignal.timeout(5000) })).then((s) => ({
+            ok: s === 200,
+            issues: false,
+            status: s,
+          })),
+    ]);
+    return { ok: dataDir.ok && otel.ok && github.ok, version, checks: { dataDir, otel, github } };
+  };
+
+  const handle = (req: IncomingMessage, res: ServerResponse, path: string, versioned = false, deep = false) => {
     if (path === '/metrics' && prometheus) {
       if (!metricsAllowed(req)) return json(res, 404, { error: 'not found' });
       void prometheus.text().then(
@@ -604,8 +654,15 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (sig && SIGNALS.includes(sig[1] as Signal)) return clientTelemetry(req, res, sig[1] as Signal);
     if (path.startsWith('/api/telemetry/')) return json(res, 404, { error: 'not found' });
     if (packsApi && (path.startsWith('/api/packs') || path.startsWith('/api/admin/packs') || /^\/api\/matches\/[^/]+\/cards$/.test(path)) && packsApi(req, res, path)) return;
+    if (path === '/api/health' && deep && metricsAllowed(req)) {
+      if (!deepCache || Date.now() - deepCache.at > 30_000) deepCache = { at: Date.now(), body: deepHealth() };
+      res.setHeader('Cache-Control', 'no-store');
+      void deepCache.body.then((b) => json(res, 200, b));
+      return;
+    }
     if (path === '/api/health') return json(res, 200, { ok: true, version });
-    if (path === '/api/version') return json(res, 200, { version, client: clientVersion() });
+    // smokeMatches: this server keeps `smoke` matches out of the store and analytics (scripts/smoke-deploy.mjs)
+    if (path === '/api/version') return json(res, 200, { version, client: clientVersion(), smokeMatches: true });
     if (path === '/api/matches') return json(res, 200, manager.list());
     if (path === '/api/client-errors') return clientErrors(req, res);
     if (path === '/api/reports' && req.method === 'POST') {
@@ -677,7 +734,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     });
     context.with(trace.setSpan(context.active(), span), () => {
       try {
-        handle(req, res, path, url.searchParams.has('v'));
+        handle(req, res, path, url.searchParams.has('v'), url.searchParams.get('deep') === '1');
       } catch (e) {
         failSpan(span, e);
         metrics().errors.add(1, { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });

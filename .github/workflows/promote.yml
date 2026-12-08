@@ -338,11 +338,11 @@ jobs:
               --jq "[.[] | select(.context == \"prod/alerts\" and .state == \"failure\" and .created_at >= \"$since\")][0].description // empty"
           }
           echo "### Watching prod on \`$TAG\` for $MINUTES min" >> "$GITHUB_STEP_SUMMARY"
-          node scripts/smoke-deploy.mjs "$URL" "$TAG" --tries 180 || bad "prod never served $TAG within 15 min"
+          node scripts/smoke-deploy.mjs "$URL" "$TAG" --tries 180 --shallow || bad "prod never served $TAG within 15 min"
           echo "- serving \`$TAG\` from $(date -u +%H:%M:%SZ)" >> "$GITHUB_STEP_SUMMARY"
           end=$(( $(date +%s) + MINUTES * 60 )) fails=0
           while [ "$(date +%s)" -lt "$end" ]; do
-            if node scripts/smoke-deploy.mjs "$URL" "$TAG" --tries 1 > /dev/null; then fails=0; else fails=$((fails + 1)); fi
+            if node scripts/smoke-deploy.mjs "$URL" "$TAG" --tries 1 --shallow > /dev/null; then fails=0; else fails=$((fails + 1)); fi
             [ "$fails" -lt 3 ] || bad "smoke failed 3 times in a row on $TAG"
             a="$(alerts || true)"
             [ -z "$a" ] || bad "alert on $TAG: $a"

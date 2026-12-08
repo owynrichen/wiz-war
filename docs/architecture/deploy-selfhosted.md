@@ -618,10 +618,12 @@ they run and in the analytics afterwards (named `LoadTest n`).
    `argocd.argoproj.io/sync-options: Delete=false,Prune=false`, so neither a prune nor deleting the Application can
    remove the game's data.
 4. **Smoke test (built, wiz-war-s4v.19):** the PostSync hook Job `wizwar-smoke`
-   (`deploy/k8s/overlays/prod/smoke-hook.yaml`) runs the deployed game image and checks `/api/health` and that
-   `/api/version` (server and client) equals its baked-in `APP_VERSION`; a failure marks the sync failed in Argo CD.
-   `scripts/smoke-deploy.mjs <https://hostname> [tag]` does the same through the public path against the tag
-   pinned in the prod overlay. Rollback is a `git revert` of the bump commit:
+   (`deploy/k8s/overlays/prod/smoke-hook.yaml`) runs the deployed game image's `scripts/smoke-deploy.mjs`: health,
+   `/api/version` (server and client) equal to its baked-in `APP_VERSION`, cache and security headers, a 1v1 turn
+   against the AI over the WebSocket (a purged `smoke` match) and the pod's dependencies (`/api/health?deep=1`)
+   ([change-safety.md](change-safety.md#post-deploy-smoke-test), wiz-war-czh.3); a failure marks the sync failed in
+   Argo CD. `scripts/smoke-deploy.mjs <https://hostname> [tag]` does the same through the public path against the
+   tag pinned in the prod overlay. Rollback is a `git revert` of the bump commit:
    [../runbooks/rollback.md](../runbooks/rollback.md).
 5. **Staging gate (built, wiz-war-czh.2):** every main image deploys to `wizwar-staging` first, and promote refuses
    an image without a green `staging/e2e` status: [Staging](#staging).

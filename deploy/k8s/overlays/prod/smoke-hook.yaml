@@ -1,7 +1,9 @@
-# Argo CD PostSync hook: after a sync leaves the app healthy, checks /api/health and that /api/version reports the
-# version baked into the deployed image. It runs the game image itself (the `images:` stanza rewrites it too), so
-# APP_VERSION is exactly the version that should be live. A failure marks the sync failed in Argo CD; rollback is a
-# git revert (docs/runbooks/rollback.md).
+# Argo CD PostSync hook: after a sync leaves the app healthy, runs scripts/smoke-deploy.mjs against the game: health
+# and that /api/version reports the version baked into the deployed image, cache and security headers, a 1v1 turn
+# against the AI over the WebSocket (a `smoke` match, never stored or counted in analytics, purged when it ends) and
+# the pod's dependencies (GET /api/health?deep=1). It runs the game image itself (the `images:` stanza rewrites it
+# too), so APP_VERSION is exactly the version that should be live. A failure fails the Job, which marks the sync
+# failed in Argo CD; rollback is a git revert (docs/runbooks/rollback.md).
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -29,11 +31,16 @@ spec:
       containers:
         - name: smoke
           image: ghcr.io/owynrichen/wiz-war
-          # inline rather than a script in the image, so the hook works with any image version; same checks as
-          # scripts/smoke-deploy.mjs
-          command: ['node', '-e']
+          # The image's own scripts/smoke-deploy.mjs (the full check, same as through the public host); an image from
+          # before it had the deep checks (a rollback) gets the old health and version check instead.
+          command: ['sh', '-c']
           args:
             - |
+              tag="$(printf %s "$APP_VERSION" | tr + -)"
+              if grep -qs playMatch scripts/smoke-deploy.mjs; then
+                node scripts/smoke-deploy.mjs http://wizwar:3000 "$tag" || exit 1
+              else
+              node - <<'EOF' || exit 1
               const base = 'http://wizwar:3000', want = process.env.APP_VERSION;
               const get = async (p) => { const r = await fetch(base + p); if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); };
               (async () => {
@@ -50,6 +57,18 @@ spec:
                 console.error(`smoke failed: ${last}`);
                 process.exit(1);
               })();
+              EOF
+              fi
+          env:
+            - name: SMOKE_TRIES
+              value: '30'
+            # the deep health check (dependencies seen from the game pod); never printed
+            - name: SMOKE_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: wizwar-secrets
+                  key: PROMETHEUS_METRICS_TOKEN
+                  optional: true
           resources:
             requests:
               cpu: 50m

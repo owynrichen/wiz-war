@@ -175,7 +175,7 @@ jobs:
           AT: ${{ steps.bump.outputs.at }}
         run: |
           # Argo CD polls about every 3 min; the smoke test then checks health and both versions
-          if node scripts/smoke-deploy.mjs "$PROD_URL" "$TARGET" --tries 180; then
+          if node scripts/smoke-deploy.mjs "$PROD_URL" "$TARGET" --tries 180 --shallow; then
             echo "- ✅ prod healthy on \`$TARGET\` after $(( $(date +%s) - AT )) s" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "- ❌ prod not healthy on \`$TARGET\` after $(( $(date +%s) - AT )) s: see docs/runbooks/rollback.md (emergency)" >> "$GITHUB_STEP_SUMMARY"
@@ -219,7 +219,7 @@ jobs:
             git commit -qam "staging: wizwar $1 ($2) [skip ci]"
             git push -q origin HEAD:refs/heads/staging-deploy
             start=$(date +%s)
-            node scripts/smoke-deploy.mjs "$STAGING_URL" "$1" --tries 180 > /dev/null || { echo "::error::staging never served $1"; return 1; }
+            node scripts/smoke-deploy.mjs "$STAGING_URL" "$1" --tries 180 --shallow > /dev/null || { echo "::error::staging never served $1"; return 1; }
             echo $(( $(date +%s) - start ))
           }
           {
