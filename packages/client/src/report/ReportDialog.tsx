@@ -123,7 +123,9 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
               rows={6}
               maxLength={2000}
               ref={whatRef}
-              value={description}
+              // uncontrolled: a render while iOS holds a composition (predictive text) must not write the older
+              // state back over the words in the field (wiz-war-10t)
+              defaultValue=""
               onChange={(e) => setDescription(e.target.value)}
               onCompositionEnd={(e) => setDescription(e.currentTarget.value)}
               onBlur={(e) => setDescription(e.currentTarget.value)}

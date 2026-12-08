@@ -87,7 +87,13 @@ try {
     await page.waitForTimeout(250);
   }
 
-  // open the form from the game's Menu panel
+  // open the form from the game's Menu panel. A decision the game is waiting on (respond, discard, a choice) is modal
+  // and rightly covers the menu: answer it first (its last button passes or takes the default) (wiz-war-10t)
+  const prompt = page.locator('.overlay .panel.prompt');
+  for (let i = 0; i < 10 && (await prompt.isVisible().catch(() => false)); i++) {
+    await prompt.locator('button').last().click({ timeout: 5000 });
+    await page.waitForTimeout(300);
+  }
   const link = page.locator('.game-menu .report-link');
   if (!(await link.isVisible().catch(() => false))) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await link.click();

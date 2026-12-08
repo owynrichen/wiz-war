@@ -15,6 +15,8 @@ const check = async (what, fn) => {
     errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
   }
 };
+/** Stop a voice line if it is still playing: checked and pressed in one go, since it may end in between (wiz-war-830.7.5.20). */
+const stopLine = (pg) => pg.evaluate(() => [...document.querySelectorAll('.sound-viz button')].find((b) => /^■/.test(b.textContent ?? ''))?.click());
 
 await page.goto(`${base}/?view=2d`);
 await page.getByRole('button', { name: 'Library' }).click();
@@ -175,6 +177,12 @@ await check('tutorial voice', async () => {
   await page.waitForTimeout(300);
   const before = await page.evaluate(() => Math.max(...window.__guideInk));
   if (before < 100) throw new Error(`guide canvas blank before speaking (${before} pixels)`);
+  // whether a spoken word is ever marked, recorded as it happens (a slow runner may reach the end of the line first)
+  await page.evaluate(() => {
+    window.__marked = false;
+    const bubble = document.querySelector('.library-voice-bubble') ?? document.body;
+    new MutationObserver(() => (window.__marked ||= !!document.querySelector('.library-voice-bubble .on'))).observe(bubble, { subtree: true, attributes: true, childList: true });
+  });
   await page.locator('.sound-viz button', { hasText: /^▶/ }).click();
   await page
     .locator('.library-voice-stage[data-talking]')
@@ -192,14 +200,13 @@ await check('tutorial voice', async () => {
   const low = Math.min(...ink);
   if (low < before * 0.6) throw new Error(`guide flashed while speaking: ${low} of ${before} pixels drawn in a frame (${ink.length} frames sampled)`);
   if ((await page.locator('.library-voice-stage canvas').getAttribute('data-e2e-tag')) !== 'guide') throw new Error('guide canvas was remounted while speaking');
-  if (!(await page.locator('.library-voice-bubble .on').count())) throw new Error('no spoken word marked');
+  if (!(await page.evaluate(() => window.__marked || !!document.querySelector('.library-voice-bubble .on')))) throw new Error('no spoken word marked');
   const wave = await inked('.sound-viz-wave');
   const spec = await inked('.sound-viz-spectrum');
   if (wave < 50 || spec < 50) throw new Error(`visualisers look blank (wave ${wave}, spectrum ${spec} pixels)`);
   if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-voice-speaking.png` });
   // stop (unless the line already ended under a slow software renderer); the guide goes back to idle either way
-  const stop = page.locator('.sound-viz button', { hasText: /^■/ });
-  if (await stop.count()) await stop.click();
+  await stopLine(page);
   await page
     .locator('.library-voice-stage:not([data-talking])')
     .waitFor({ timeout: 10000 })
@@ -221,8 +228,7 @@ await check('tutorial voice with reduced motion', async () => {
     await page.waitForTimeout(150);
   }
   if (process.env.SHOT_DIR) await page.locator('.library-detail').screenshot({ path: `${process.env.SHOT_DIR}/library-voice-reduced-motion.png` });
-  const stop = page.locator('.sound-viz button', { hasText: /^■/ });
-  if (await stop.count()) await stop.click();
+  await stopLine(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 await check('back to lobby', async () => {
