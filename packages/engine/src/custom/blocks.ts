@@ -115,7 +115,7 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'board';
     case 'heal':
     case 'draw':
-      return true;
+      return target !== 'board';
     case 'teleport':
     case 'createObject':
       return target === 'square';
@@ -127,7 +127,7 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
     case 'status':
       return target === 'self';
     case 'if':
-      return true;
+      return target !== 'board';
   }
 }
 

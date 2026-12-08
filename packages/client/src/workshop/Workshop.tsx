@@ -35,6 +35,7 @@ const ShareDialog = lazy(() => import('../packs/ShareDialog'));
 const ImportDialog = lazy(() => import('../packs/ImportDialog'));
 // the block editor is only needed for cards built from blocks
 const AbilityEditor = lazy(() => import('./BlockEditor'));
+const ItemEditor = lazy(() => import('./BlockEditor').then((x) => ({ default: x.ItemEditor })));
 
 /** Base cards to clone: one per name (cards shared by several schools are one behaviour), in school order. */
 function baseCards() {
@@ -53,9 +54,12 @@ const schoolName = (s: string) => t(`school.${s}`);
 
 /** A card with a new building-block behaviour: its range icon follows the target. */
 function withBehavior(c: CustomCard, b: BlocksBehavior): CustomCard {
-  const a = b.cast ?? b.counter;
-  const range = a ? rangeOf(a.target) : c.range;
-  return { ...c, behavior: b, range, ranges: range ? [range] : [] };
+  const a = b.cast ?? b.counter ?? b.item?.uses?.[0];
+  const range = a ? rangeOf(a.target) : b.item ? 'caster' : c.range;
+  // a global effect is a temporary Global spell (the rules ask for both)
+  const global = b.cast?.target.kind === 'board';
+  const traits = global && !c.traits.includes('Global') ? [...c.traits, 'Global'] : c.traits;
+  return { ...c, behavior: b, range, ranges: range ? [range] : [], traits, ...(global ? { duration: 'temporary' as const } : {}) };
 }
 
 /** A new card from blank: an attack built from blocks. */
@@ -314,7 +318,7 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
   const arts = useMemo(illustrations, []);
   const [confirm, setConfirm] = useState(false);
   const blocks = b.kind === 'blocks' ? b : null;
-  const blockType = card.type === 'counter' ? 'counter' : card.type === 'neutral' ? 'neutral' : 'attack';
+  const blockType = card.type === 'counter' ? 'counter' : card.type === 'neutral' ? 'neutral' : card.type === 'item' ? 'item' : 'attack';
   return (
     <Panel as="section" className="workshop-editor" aria-labelledby="workshop-editor-title">
       <h2 id="workshop-editor-title">{t('workshop.editor.title')}</h2>
@@ -343,11 +347,11 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
                 id={id}
                 value={blockType}
                 onChange={(e) => {
-                  const type = e.target.value as 'attack' | 'neutral' | 'counter';
-                  onChange(withBehavior({ ...card, type, types: [type] }, blankBehavior(type)));
+                  const type = e.target.value as 'attack' | 'neutral' | 'counter' | 'item';
+                  onChange(withBehavior({ ...card, type, types: [type], ...(type === 'item' ? { duration: 'permanent' as const } : {}) }, blankBehavior(type)));
                 }}
               >
-                {(['attack', 'neutral', 'counter'] as const).map((x) => (
+                {(['attack', 'neutral', 'counter', 'item'] as const).map((x) => (
                   <option key={x} value={x}>
                     {label('type', x)}
                   </option>
@@ -378,6 +382,7 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
           <Suspense fallback={<p className="muted">{t('workshop.block.loading')}</p>}>
             {blocks.cast && <AbilityEditor ability={blocks.cast} counter={false} onChange={(cast) => onChange(withBehavior(card, { ...blocks, cast }))} />}
             {blocks.counter && <AbilityEditor ability={blocks.counter} counter onChange={(counter) => onChange(withBehavior(card, { ...blocks, counter }))} />}
+            {blocks.item && <ItemEditor item={blocks.item} onChange={(item) => onChange(withBehavior(card, { ...blocks, item }))} />}
           </Suspense>
         </>
       )}
