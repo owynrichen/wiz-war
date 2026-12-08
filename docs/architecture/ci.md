@@ -95,7 +95,7 @@ and remove the entry in the same change. An expired entry is extended only with 
 |---|---|
 | `plan` | `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
 | `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
-| `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports. The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
+| `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports (vitest 5 writes them to `.vitest/blob`, which the `coverage` job downloads and merges). The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `ai-slow` (slow lane only) | `npm run test:ai-slow`: `packages/ai/test/ai-styles.test.ts` with `AI_SLOW=1` (skipped in the unit shards) |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
 | `docker` | builds the image with the build job's `APP_VERSION`, checks the production startup guard refuses `E2E_SCENARIO` (exit 1), runs it with a test `ANALYTICS_ID_SECRET`, checks `/api/health`, that `/api/version` reports that version for server and client, the SPA is served, `tools/check-image-assets.mjs` fetches one file from every `assets/` directory and every client `public/` file in `git ls-files` plus the page's `/static/` bundle (a directory the Dockerfile misses fails), `/data` is writable by `node`; validates `deploy/docker-compose.yml`; then the [image scan](#image-scan) |
@@ -127,7 +127,23 @@ by `aquasecurity/setup-trivy`, pulled from the ECR mirror):
 
 Dependabot alerts and **security updates** are on (enabled 2026-12-07 with
 `gh api -X PUT repos/owynrichen/wiz-war/vulnerability-alerts` and `.../automated-security-fixes`): an alert only opens
-a PR, which lands through CI like any other. The routine version-update policy is `wiz-war-czh.15`.
+a PR, which lands through CI like any other. The routine version-update policy is below.
+
+## Dependency updates
+
+wiz-war-czh.15. `.github/dependabot.yml` opens **weekly** (Monday) version-update PRs for npm, GitHub Actions and
+the `Dockerfile` base image, at most 5 npm, 3 Actions and 2 Docker PRs open at once (security updates are not capped).
+npm updates are grouped so packages that must move together arrive as one PR: the vitest family (`vitest`,
+`@vitest/*`, `tinypool`, `glob`; split bumps broke `npm ci` with ERESOLVE and the coverage gate, wiz-war-3gi),
+Playwright, three/react-three-fiber, React, eslint/prettier/TypeScript, OpenTelemetry, and every other dev-dependency
+minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the full lane.
+
+- A Dependabot PR goes through the normal [PR flow](#landing-changes): it lands only when `ci-ok` is green, with no
+  direct pushes. The repo owner (or an agent acting for them) reviews and merges it with
+  `gh pr merge --auto --squash --delete-branch`; a failing one is fixed on its branch or closed with a bead filed for a
+  coordinated upgrade, never merged red.
+- PRs that change `.github/workflows/` need a token with the `workflow` scope to push fixes or merge; the
+  maintainer's `gh` token now has it.
 
 ## Caches and checkouts
 

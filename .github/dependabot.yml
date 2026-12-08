@@ -1,0 +1,51 @@
+# Version-update policy: docs/architecture/ci.md#dependency-updates (wiz-war-czh.15).
+# Security updates are enabled in the repo settings and are not limited by these settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [deps, full-e2e]
+    commit-message:
+      prefix: deps
+    groups:
+      # vitest, its plugins and its pinned internals must move together (wiz-war-3gi: ERESOLVE on split bumps)
+      vitest:
+        patterns: ['vitest', '@vitest/*', 'tinypool', 'glob']
+      playwright:
+        patterns: ['playwright', '@playwright/*', 'playwright-core']
+      three:
+        patterns: ['three', '@types/three', '@react-three/*']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      lint-types:
+        patterns: ['eslint', 'eslint-*', '@eslint/*', 'typescript-eslint', '@typescript-eslint/*', 'prettier', 'typescript']
+      opentelemetry:
+        patterns: ['@opentelemetry/*']
+      dev-minor-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels: [deps]
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    labels: [deps, full-e2e]
+    commit-message:
+      prefix: deps
