@@ -1,6 +1,6 @@
 // Post-deploy smoke test (docs/runbooks/rollback.md): checks /api/health and that /api/version (server and client)
 // matches the deployed image tag. Usage:
-//   node scripts/smoke-deploy.mjs https://wizwar.example.com [tag]
+//   node scripts/smoke-deploy.mjs https://wizwar.example.com [tag] [--tries N]   (5 s apart, default 12)
 // The tag defaults to the one pinned in deploy/k8s/overlays/prod/kustomization.yaml. Exits 1 on a mismatch.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -31,12 +31,15 @@ export async function smoke(base, tag, { tries = 12, delayMs = 5000, fetchImpl =
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [base, tag = pinnedTag()] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const at = args.indexOf('--tries');
+  const tries = at >= 0 ? Number(args.splice(at, 2)[1]) : 12;
+  const [base, tag = pinnedTag()] = args;
   if (!base || !tag) {
-    console.error('usage: node scripts/smoke-deploy.mjs <base url> [image tag]');
+    console.error('usage: node scripts/smoke-deploy.mjs <base url> [image tag] [--tries N]');
     process.exit(2);
   }
-  const r = await smoke(base, tag);
+  const r = await smoke(base, tag, { tries });
   console.log(r.ok ? `smoke ok: ${base} runs ${r.version}` : `smoke failed: ${base}: ${r.error}`);
   process.exit(r.ok ? 0 : 1);
 }

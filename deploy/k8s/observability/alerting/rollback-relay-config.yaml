@@ -1,0 +1,27 @@
+# The alerts that justify an automatic rollback, sent to the rollback relay (../rollback-relay.yaml) as well as to
+# ntfy: the operator sets `continue: true` on every AlertmanagerConfig's top route, so wizwar-ntfy still gets them.
+# Only critical, user-facing signals: the fast SLO burns, 5xx, browser error spikes, down and the synthetic probe.
+# The relay only records a commit status; promote.yml's watch job decides (docs/runbooks/rollback.md#automatic-rollback).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: wizwar-rollback-relay
+spec:
+  route:
+    receiver: rollback-relay
+    matchers:
+      - name: service
+        value: wizwar
+      - name: alertname
+        regex: true
+        value: WizwarSlo(Availability|ActionLatency|AiLatency)FastBurn|WizwarHttp5xxRate|WizwarClientErrorSpike|WizwarDown|WizwarSyntheticFailing
+    groupBy: [alertname]
+    groupWait: 30s
+    groupInterval: 1m
+    repeatInterval: 1h
+  receivers:
+    - name: rollback-relay
+      webhookConfigs:
+        - sendResolved: true
+          maxAlerts: 10
+          url: http://wizwar-rollback-relay.observability.svc:8080/alert

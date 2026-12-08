@@ -27,6 +27,11 @@ on:
         required: false
         type: boolean
         default: false
+      watch_minutes:
+        description: 'Watch prod this long after the promote and roll back automatically on a failed smoke or a rollback-worthy alert (0: off)'
+        required: false
+        type: number
+        default: 30
   workflow_call:
     inputs:
       tag:
@@ -36,6 +41,10 @@ on:
         required: false
         type: boolean
         default: false
+      watch_minutes:
+        required: false
+        type: number
+        default: 30
 
 concurrency:
   group: promote
@@ -51,6 +60,11 @@ jobs:
   promote:
     name: promote image to prod (tag bump)
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.value }}
+      sha: ${{ steps.tag.outputs.sha }}
+      previous: ${{ steps.bump.outputs.previous }}
+      changed: ${{ steps.bump.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -226,13 +240,19 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
 
       - name: Bump the prod overlay and push to main
+        id: bump
         env:
           TAG: ${{ steps.tag.outputs.value }}
         run: |
           git fetch origin main
           git checkout -B main origin/main
+          # the automatic rollback target: the live tag, only if it is a known release (release/<tag>)
+          previous="$(sed -n 's/^ *newTag: *//p' deploy/k8s/overlays/prod/kustomization.yaml | head -1)"
+          git fetch -q origin "+refs/tags/release/*:refs/tags/release/*"
+          if git rev-parse -q --verify "refs/tags/release/$previous" > /dev/null; then echo "previous=$previous" >> "$GITHUB_OUTPUT"; fi
           (cd deploy/k8s/overlays/prod && kustomize edit set image "ghcr.io/owynrichen/wiz-war:$TAG")
           if git diff --quiet; then echo "already at $TAG"; exit 0; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -am "deploy: wizwar $TAG [skip ci]"
@@ -273,3 +293,74 @@ jobs:
           EOF
           git push origin "refs/tags/$name"
           echo "- release tag: [\`$name\`]($GITHUB_SERVER_URL/$REPO/tree/$name)" >> "$GITHUB_STEP_SUMMARY"
+
+  # Post-promote watch (wiz-war-czh.4, docs/runbooks/rollback.md#automatic-rollback): wait for the public site to
+  # serve the new tag, then for watch_minutes check it every minute (3 failed smokes in a row is bad) and look for a
+  # `prod/alerts` failure status the in-cluster rollback relay posts on the commit when a rollback-worthy alert fires.
+  # Holds the promote concurrency group, so a next promote waits. Only when the bump changed prod and the previous
+  # tag is a known release.
+  watch:
+    name: watch prod after the promote
+    needs: promote
+    if: needs.promote.outputs.changed == 'true' && needs.promote.outputs.previous != '' && inputs.watch_minutes > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      statuses: read
+    outputs:
+      bad: ${{ steps.watch.outputs.bad }}
+      reason: ${{ steps.watch.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Watch
+        id: watch
+        env:
+          TAG: ${{ needs.promote.outputs.tag }}
+          SHA: ${{ needs.promote.outputs.sha }}
+          MINUTES: ${{ inputs.watch_minutes }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          URL: https://wizwar.owynrichen.com
+        run: |
+          since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          bad() { echo "bad=true" >> "$GITHUB_OUTPUT"; echo "reason=$1" >> "$GITHUB_OUTPUT"; echo "- ❌ $1: rolling back" >> "$GITHUB_STEP_SUMMARY"; echo "::error::$1"; exit 0; }
+          alerts() { # newest prod/alerts failure on the commit since the watch started
+            [ -n "$SHA" ] || return 0
+            gh api "repos/$REPO/commits/$SHA/statuses?per_page=100" \
+              --jq "[.[] | select(.context == \"prod/alerts\" and .state == \"failure\" and .created_at >= \"$since\")][0].description // empty"
+          }
+          echo "### Watching prod on \`$TAG\` for $MINUTES min" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/smoke-deploy.mjs "$URL" "$TAG" --tries 180 || bad "prod never served $TAG within 15 min"
+          echo "- serving \`$TAG\` from $(date -u +%H:%M:%SZ)" >> "$GITHUB_STEP_SUMMARY"
+          end=$(( $(date +%s) + MINUTES * 60 )) fails=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            if node scripts/smoke-deploy.mjs "$URL" "$TAG" --tries 1 > /dev/null; then fails=0; else fails=$((fails + 1)); fi
+            [ "$fails" -lt 3 ] || bad "smoke failed 3 times in a row on $TAG"
+            a="$(alerts || true)"
+            [ -z "$a" ] || bad "alert on $TAG: $a"
+            sleep 60
+          done
+          echo "- ✅ healthy for $MINUTES min" >> "$GITHUB_STEP_SUMMARY"
+
+  auto-rollback:
+    name: automatic rollback
+    needs: [promote, watch]
+    if: needs.watch.outputs.bad == 'true'
+    permissions:
+      contents: write
+      packages: read
+    uses: ./.github/workflows/rollback.yml
+    with:
+      tag: ${{ needs.promote.outputs.previous }}
+      bad_tag: ${{ needs.promote.outputs.tag }}
+      reason: 'automatic, after promote run ${{ github.run_id }}: ${{ needs.watch.outputs.reason }}'
+      automatic: true
+    secrets: inherit
