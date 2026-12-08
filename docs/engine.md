@@ -81,7 +81,9 @@ cards have no `params`, so their behaviour is unchanged. A building-block card (
 
 Passive items' numbers come from the modifier table (`modifiers.ts` `ITEM_MODS`, `itemStat`: Speedstone, Brainstone,
 Bloodshard, Powerstone, Spellstone, Mightstone; phase 4 of specs/012-card-creator), and forms' numbers from
-`FORM_MODS` (`formMods`: speed, punch, damage taken). Other passive items and the forms' special rules are handled by
+`FORM_MODS` (`formMods`: speed, punch, damage taken). Statuses (Strength, Shatter, Invisible, Adrenaline's extra attack,
+Featherweight, Homunculus's ward, Pain Link) are asked through the status table (`statuses.ts` `hasStatus`,
+`EFFECT_STATUS`), which also answers for building-block statuses. Other passive items and the forms' special rules are handled by
 rule queries
 in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
 

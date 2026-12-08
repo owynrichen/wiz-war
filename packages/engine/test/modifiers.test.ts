@@ -150,3 +150,34 @@ describe('form numbers (PR 4.3): same as the hand-written checks', () => {
     }
   });
 });
+
+describe('status table (PR 4.4): same answers as the effects by card key', () => {
+  it('every status, for base effects and building-block statuses', async () => {
+    const { hasStatus, statusEffects, EFFECT_STATUS } = await import('../src/statuses.js');
+    const { effectsOn } = await import('../src/rules.js');
+    const s = newGame({
+      seed: 'status',
+      side: 'A',
+      players: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+    });
+    let n = 0;
+    for (const [key, st] of Object.entries(EFFECT_STATUS)) {
+      for (const pid of ['a', 'b']) {
+        expect(hasStatus(s, pid, st)).toBe(effectsOn(s, pid, key).length > 0);
+        const defId = idOf(key);
+        s.cards[`k${n}`] = { id: `k${n}`, defId };
+        s.effects.push({ id: `e${n}`, cardId: `k${n}`, defId, casterId: pid, target: { kind: 'wizard', playerId: pid }, energy: 1, tokens: 2, maintained: true, data: {} });
+        n++;
+        expect(hasStatus(s, pid, st)).toBe(true);
+        expect(statusEffects(s, pid, st)).toEqual(effectsOn(s, pid, key));
+      }
+    }
+    // a block's status effect (data.status) gives the same status
+    s.effects = [{ id: 'eb', cardId: 'k0', defId: 'u-blockstatus', casterId: 'a', target: { kind: 'wizard', playerId: 'a' }, energy: 1, tokens: 2, maintained: true, data: { status: 'strength' } }];
+    expect(hasStatus(s, 'a', 'strength')).toBe(true);
+    expect(hasStatus(s, 'b', 'strength')).toBe(false);
+  });
+});

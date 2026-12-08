@@ -1,3 +1,4 @@
+import { hasStatus } from './statuses.js';
 import {
   astralSquares,
   extraArmsLoot,
@@ -130,7 +131,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   if (s.turn.phase !== 'moveCast') return [];
 
   // movement
-  const stunBlock = s.turn.stunned && s.turn.attacked && !(effectsOn(s, pid, 'adrenaline').length && s.turn.attacks < 2);
+  const stunBlock = s.turn.stunned && s.turn.attacked && !(hasStatus(s, pid, 'extraAttack') && s.turn.attacks < 2);
   if (s.turn.movement >= 1 && !stunBlock && !s.turn.flags.noMove) {
     const inDust = objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body';
     for (const d of ['N', 'E', 'S', 'W'] as Dir[]) if (inDust || checkStep(s, p, d).ok) out.push(act({ action: { type: 'move', dir: d }, label: m('action.move', { dir: d }), kind: 'move' }));
