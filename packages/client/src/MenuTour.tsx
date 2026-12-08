@@ -59,7 +59,7 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
   const title = t(step.title);
   const { viseme, talking, voiced, recorded } = useGuideVoice(step.say, said, index, guide);
   const [captions] = useSetting('audio.captions');
-  const { collapsed, fresh, toggle } = useBubbleCollapse(`${index}`, said, talking, voiced);
+  const { collapsed, fresh, toggle, engage } = useBubbleCollapse(`${index}`, said, talking, voiced);
   const bubbleRef = useRef<HTMLElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Ring[]>([]);
@@ -144,7 +144,17 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
           )}
           <BubbleToggle collapsed={collapsed} fresh={fresh} controls="menu-tour-dialog" onToggle={toggle} />
         </div>
-        <section id="menu-tour-dialog" className="guide-bubble" ref={bubbleRef} hidden={collapsed} role="dialog" aria-modal="false" aria-labelledby="menu-tour-title" aria-describedby="menu-tour-say">
+        <section
+          id="menu-tour-dialog"
+          className="guide-bubble"
+          ref={bubbleRef}
+          hidden={collapsed}
+          onPointerDown={engage}
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="menu-tour-title"
+          aria-describedby="menu-tour-say"
+        >
           <p className="guide-progress small muted">{t('tutorial.menuTour.step', { n: index + 1, total })}</p>
           <h2 id="menu-tour-title" className="guide-title">
             {title}

@@ -72,12 +72,31 @@ const key = async (page, ...keys) => {
 };
 const ARROW = { N: 'ArrowUp', S: 'ArrowDown', E: 'ArrowRight', W: 'ArrowLeft' };
 const walk = (page, dirs) => key(page, ...dirs.map((d) => ARROW[d]));
-const next = (page) => page.locator('.guide-next').click();
+/**
+ * Press a button in the guide's bubble. The bubble folds away by itself once its line is said (wiz-war-49z) or when
+ * it crowds a phone (830.7.5.18), so it may fold between finding the button and pressing it: then the speech button
+ * opens it again, and opened by the player it stays open for the rest of the line (wiz-war-gm1, 830.7.5.21). Any
+ * other failure is real.
+ */
+async function press(page, sel) {
+  for (let i = 0; i < 2; i++) {
+    if (await page.locator('.guide[data-collapsed]').count()) await page.locator('.guide .guide-bubble-toggle').click();
+    const err = await page
+      .locator(sel)
+      .click({ timeout: 5000 * SLOW })
+      .then(
+        () => null,
+        (e) => e,
+      );
+    if (!err) return;
+    if (i || !(await page.locator('.guide[data-collapsed]').count())) throw err;
+  }
+}
+const next = (page) => press(page, '.guide-next');
 /** Leave and confirm; the dialog may have folded once said (wiz-war-7et), so open it first. */
 async function leave(page) {
   for (let i = 0; i < 3; i++) {
-    if (await page.locator('.guide[data-collapsed]').count()) await page.locator('.guide .guide-bubble-toggle').click();
-    await page.locator('.guide-leave').click();
+    await press(page, '.guide-leave');
     if (
       await page
         .locator('.guide-leave-confirm')
@@ -248,7 +267,8 @@ async function basic() {
   if (new URL(page.url()).pathname !== '/tutorial/basic') throw new Error(`url ${page.url()}`);
   // the bubble is announced and Next has focus
   await page.locator('.guide [role="status"]', { hasText: '11' }).waitFor({ timeout: 15000 * SLOW });
-  if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Next is not focused');
+  // (or, once the words have folded on a slow runner, the speech button that opens them again: focus is never dropped)
+  if (!(await page.locator('.guide-next, .guide[data-collapsed] .guide-bubble-toggle').evaluateAll((els) => els.includes(document.activeElement)))) throw new Error('Next is not focused');
   await highlighted(page, 'welcome');
   await shot(page, 'basic-01-welcome');
   // wiz-war-49z: once said (no voice here: its reading time) the words fold away; Next, the highlights and the
@@ -279,7 +299,7 @@ async function basic() {
   await page.goBack();
   await lesson(page, 'welcome', t0);
   // Leave asks first
-  await page.locator('.guide-leave').click();
+  await press(page, '.guide-leave');
   await page.locator('dialog.ui-dialog[open]').waitFor({ timeout: 5000 * SLOW });
   await shot(page, 'basic-01b-leave');
   await page.locator('dialog[open] .ui-btn:not(.guide-leave-confirm)').click();
@@ -410,9 +430,9 @@ async function advanced() {
   await page.waitForTimeout(700);
   await pass(page);
   await page.locator('.guide[data-fallen]').waitFor({ timeout: STEP_MS });
-  if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Try again is not focused');
+  if (!(await page.locator('.guide-next, .guide[data-collapsed] .guide-bubble-toggle').evaluateAll((els) => els.includes(document.activeElement)))) throw new Error('Try again is not focused');
   await shot(page, 'advanced-08b-fallen');
-  await page.locator('.guide-next').click();
+  await next(page);
   await lesson(page, 'ambush', t0);
   if (await page.locator('.guide[data-fallen]').count()) throw new Error('still fallen after Try again');
   await promptUp(page);
@@ -459,7 +479,7 @@ async function skipAndMotion() {
     .first()
     .evaluate((el) => getComputedStyle(el).animationName);
   if (anim !== 'none') throw new Error(`rings pulse under reduced motion (${anim})`);
-  await page.locator('.guide-skip').click();
+  await press(page, '.guide-skip');
   await page.locator('.guide[data-step="endPhase"]').waitFor({ timeout: 5000 * SLOW });
   await ctx.close();
 }

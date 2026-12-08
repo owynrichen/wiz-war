@@ -3,7 +3,7 @@
 // tutor opens it again; the Accessibility setting "keep the tutor's words open" turns this off. The words stay in the
 // live region either way. Folding hides the whole dialog (title and buttons too, wiz-war-7et); only the speech button
 // stays, with a dot while the newest line hasn't been reopened, and T toggles it from the keyboard.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { t } from './i18n';
 import { useSetting } from './settings';
 
@@ -20,17 +20,20 @@ const AFTER_VOICE_MS = 1200;
  * `crowded`: on a phone the guide, even with its words folded, still covers your wizard or what you must click: then
  * it folds away at once (wiz-war-830.7.5.18), the speech button still opening it ("keep the words open" still wins).
  */
-export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean, crowded = false): { collapsed: boolean; fresh: boolean; toggle: () => void } {
+export function useBubbleCollapse(lineKey: string, text: string, talking: boolean, voiced: boolean, crowded = false): { collapsed: boolean; fresh: boolean; toggle: () => void; engage: () => void } {
   const [keep] = useSetting('accessibility.keepBubble');
   const [done, setDone] = useState(false);
   const [open, setOpen] = useState(false);
   const [fresh, setFresh] = useState(true);
   const talked = useRef(false);
+  // pressed while open (a ref: no render under the finger, which could move what it is pressing)
+  const engaged = useRef(false);
   useEffect(() => {
     setDone(false);
     setOpen(false);
     setFresh(true);
     talked.current = false;
+    engaged.current = false;
   }, [lineKey]);
   // heard: when the voice stops
   useEffect(() => {
@@ -49,14 +52,20 @@ export function useBubbleCollapse(lineKey: string, text: string, talking: boolea
     const id = setTimeout(() => setDone(true), readingMs(text));
     return () => clearTimeout(id);
   }, [voiced, text, lineKey]);
-  const collapsed = !keep && (crowded || done) && !open;
+  const collapsed = !keep && (crowded || done) && !open && !engaged.current;
   const toggle = () => {
     setFresh(false);
     if (collapsed) setOpen(true);
     else {
+      engaged.current = false;
       setOpen(false);
       setDone(true);
     }
+  };
+  // a finger or pointer pressed on the open bubble: the player is using it, so it stays open for this line rather
+  // than folding away under a tap on Next or Leave (wiz-war-3cm)
+  const engage = () => {
+    if (!collapsed) engaged.current = true;
   };
   const toggleRef = useRef(toggle);
   toggleRef.current = toggle;
@@ -72,13 +81,20 @@ export function useBubbleCollapse(lineKey: string, text: string, talking: boolea
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  return { collapsed, fresh: collapsed && fresh, toggle };
+  return { collapsed, fresh: collapsed && fresh, toggle, engage };
 }
 
 /** The small speech button by the tutor: opens the folded bubble again (and folds it). */
 export function BubbleToggle({ collapsed, fresh, controls, onToggle }: { collapsed: boolean; fresh?: boolean; controls: string; onToggle: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  // folding with focus inside the bubble (Next is focused on every step you read): focus goes to this button rather
+  // than being dropped to the page (wiz-war-gm1)
+  useLayoutEffect(() => {
+    if (collapsed && document.getElementById(controls)?.contains(document.activeElement)) ref.current?.focus();
+  }, [collapsed, controls]);
   return (
     <button
+      ref={ref}
       type="button"
       className="guide-bubble-toggle"
       aria-expanded={!collapsed}
