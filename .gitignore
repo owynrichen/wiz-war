@@ -6,7 +6,7 @@
 # game monorepo (packages/*)
 .beads/proxieddb/
 *.gate.lock*
-node_modules/
+node_modules
 dist/
 coverage/
 *.tsbuildinfo
