@@ -78,6 +78,6 @@ updates:
     commit-message:
       prefix: deps
     ignore:
-      # the runtime Node major moves together with CI's setup-node, engines and docs (wiz-war-lzul)
+      # held on Node 26 (Active LTS); the major moves together with CI's setup-node, engines, .nvmrc and docs (wiz-war-lzul)
       - dependency-name: node
         update-types: ['version-update:semver-major']

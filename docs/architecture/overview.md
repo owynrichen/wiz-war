@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 ## System context
 
@@ -11,7 +11,7 @@ flowchart LR
   artist([Art lead])
   subgraph prod[Production VM]
     caddy[Caddy<br/>TLS, reverse proxy]
-    game[Wiz-War server<br/>Node 22]
+    game[Wiz-War server<br/>Node 26]
     vol[(/data volume<br/>JSON files)]
   end
   subgraph art[Art PC, offline]
@@ -88,7 +88,7 @@ flowchart TB
 | Area | Choice |
 |---|---|
 | Language | TypeScript 5, ES modules, npm workspaces (`engine`, `ai`, `server`, `client`) |
-| Server | Node 22, `node:http`, `ws`, run with `tsx` (no compile step, see `Dockerfile` CMD) |
+| Server | Node 26, `node:http`, `ws`, run with `tsx` (no compile step, see `Dockerfile` CMD) |
 | Client | React 18, Vite, three.js via react-three-fiber and drei |
 | Tests | Vitest (unit, coverage gate on engine/AI/server), Playwright scripts in `packages/client/e2e` |
 | Lint and format | ESLint, Prettier |

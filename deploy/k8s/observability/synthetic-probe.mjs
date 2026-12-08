@@ -1,5 +1,5 @@
 // Synthetic probe of the public site (wiz-war-s4v.21.5, docs/architecture/deploy-selfhosted.md#synthetic-monitoring).
-// Runs from the wizwar-synthetic CronJob every 5 minutes with no dependencies (plain node:22). Checks, through
+// Runs from the wizwar-synthetic CronJob every 5 minutes with no dependencies (plain node:26). Checks, through
 // Cloudflare, the tunnel and Traefik: GET /api/health, GET /api/version, GET / (the client), the cache and security
 // headers (smoke-deploy.mjs checkHeaders), and a WebSocket upgrade on /ws offering permessage-deflate that must be
 // negotiated and that it closes cleanly (code 1000) without signing in. With METRICS_TOKEN, /api/health?deep=1 (the
