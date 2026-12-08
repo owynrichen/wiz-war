@@ -59,7 +59,7 @@ This first version includes:
 
 ## Quick start
 
-Requires Node.js 22+.
+Requires Node.js 26 (Active LTS).
 
 ```bash
 npm install

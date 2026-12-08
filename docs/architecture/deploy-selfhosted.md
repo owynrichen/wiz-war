@@ -22,7 +22,7 @@ and [overview.md](overview.md).
 
 | Criterion | k3s + Argo CD | Proxmox LXC (native Node + systemd) |
 |---|---|---|
-| Effort to first deploy | Medium: Kustomize base/overlay, Argo CD app, a Traefik Ingress, secrets tooling. All declarative and reviewable in git. | Low-medium: install Node 22, clone or unpack a build, a systemd unit, a route in the existing cloudflared LXC. But the image CI already builds is not used; the LXC needs its own build/artifact path. |
+| Effort to first deploy | Medium: Kustomize base/overlay, Argo CD app, a Traefik Ingress, secrets tooling. All declarative and reviewable in git. | Low-medium: install Node 26, clone or unpack a build, a systemd unit, a route in the existing cloudflared LXC. But the image CI already builds is not used; the LXC needs its own build/artifact path. |
 | Ops burden | Low once running: Argo CD reconciles drift, restarts, probes, logs via `kubectl`. | Medium: OS and Node patching by hand inside the LXC, a second artifact pipeline, update script per release. |
 | Upgrades | CI bumps the image tag in git, Argo CD syncs. Recreate restart takes seconds. | `update.sh` pulls a tarball/repo, `npm ci`, builds, restarts the unit. Builds on the box or ships a release artifact. |
 | Rollback | Revert the tag commit (or Argo CD history rollback); the previous image is immutable in GHCR. | Keep the previous release directory and flip a symlink, or restore a vzdump snapshot. Workable but bespoke. |
@@ -502,7 +502,7 @@ flowchart LR
 ### Synthetic monitoring
 
 wiz-war-s4v.21.5. The `wizwar-synthetic` CronJob (`deploy/k8s/observability/synthetic.yaml`, script
-`synthetic-probe.mjs` from a ConfigMap, plain `node:22` image, no dependencies) runs every 5 minutes from inside the
+`synthetic-probe.mjs` from a ConfigMap, plain `node:26` image, no dependencies) runs every 5 minutes from inside the
 cluster out through the public internet, so it also covers what the in-cluster alerts can't see: DNS, Cloudflare,
 the cloudflared tunnel and Traefik. Each run checks `GET /api/health`, `GET /api/version`, `GET /` (the client page),
 the cache and security headers (`checkHeaders` from `scripts/smoke-deploy.mjs`: HTML no-cache, hashed `/static` and
@@ -742,7 +742,7 @@ Install the tools locally from their releases (kustomize v5.7.1, kubeconform v0.
 ### The LXC alternative (reference only)
 
 - Unprivileged Debian 12 LXC, 2 vCPU, 2 GB RAM, 10 GB disk, `DATA_DIR=/var/lib/wizwar`.
-- Node 22 from NodeSource; the app from a CI-built release tarball (built output plus production `node_modules`),
+- Node 26 from NodeSource; the app from a CI-built release tarball (built output plus production `node_modules`),
   unpacked to `/opt/wizwar/releases/<version>` with a `current` symlink.
 - `wizwar.service`: `User=wizwar`, `EnvironmentFile=/etc/wizwar/env` (mode 0600), `ExecStart=/usr/bin/node
   node_modules/.bin/tsx packages/server/src/main.ts`, `Restart=always`, `NoNewPrivileges`, `ProtectSystem=strict`,
