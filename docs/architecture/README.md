@@ -14,8 +14,8 @@ check them.
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-07 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-07 |
 | [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-07 |
-| [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-07 |
-| [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-07 |
+| [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-08 |
+| [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-08 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-05 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-07 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay, the main menu tour | 2026-12-07 |
@@ -28,7 +28,7 @@ check them.
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-07 |
 | [ai.md](ai.md) | The AI player | 2026-12-05 |
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-07 |
-| [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-07 |
+| [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-08 |
 
 ## Keeping these docs current
 

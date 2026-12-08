@@ -1,7 +1,8 @@
 # Synthetic probe of the public site through Cloudflare, the tunnel and Traefik (wiz-war-s4v.21.5,
-# docs/architecture/deploy-selfhosted.md#synthetic-monitoring): every 5 minutes, health, version, the client page and
-# a clean WebSocket open/close; no sign-in, so no guests, matches or analytics. Timings go to the collector; the
-# WizwarSyntheticFailing alert watches the jobs' completion times in kube-state-metrics.
+# docs/architecture/deploy-selfhosted.md#synthetic-monitoring): every 5 minutes, health, version, the client page,
+# cache/security headers, a clean WebSocket open/close with permessage-deflate, and the deep health check with the
+# metrics token; once an hour also a turn against the AI in a smoke match (never stored, purged with its guest).
+# Timings go to the collector; the WizwarSyntheticFailing alert watches the jobs' completion times in kube-state-metrics.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -16,7 +17,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: 90
+      activeDeadlineSeconds: 150
       ttlSecondsAfterFinished: 3600
       template:
         metadata:
@@ -41,6 +42,14 @@ spec:
                   value: https://wizwar.owynrichen.com
                 - name: OTLP_ENDPOINT
                   value: http://otel-collector:4318
+                - name: MATCH_EVERY_MINUTES
+                  value: '60'
+                - name: METRICS_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: prometheus-scrape
+                      key: PROMETHEUS_METRICS_TOKEN
+                      optional: true
               resources:
                 requests:
                   cpu: 20m

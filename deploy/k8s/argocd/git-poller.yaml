@@ -1,0 +1,103 @@
+# Fast sync without exposing Argo CD (wiz-war-czh.27, docs/architecture/deploy-selfhosted.md#fast-sync): polls the
+# branch tips the Wiz-War Applications track every 15 s (git-poller.mjs) and asks Argo CD to refresh the ones that
+# moved. It may only get and patch these four Applications; outbound only to GitHub and the Kubernetes API.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: wizwar-git-poller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: wizwar-git-poller
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    resourceNames: [wizwar-prod, wizwar-staging, wizwar-observability, wizwar-apps]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: wizwar-git-poller
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: wizwar-git-poller
+subjects:
+  - kind: ServiceAccount
+    name: wizwar-git-poller
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wizwar-git-poller
+  labels:
+    app.kubernetes.io/name: wizwar-git-poller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-git-poller
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wizwar-git-poller
+    spec:
+      serviceAccountName: wizwar-git-poller
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: poller
+          image: node:22.12.0-alpine
+          command: ['node', '/poller/git-poller.mjs']
+          env:
+            - name: REPO_URL
+              value: https://github.com/owynrichen/wiz-war.git
+            - name: WATCH
+              value: main=wizwar-prod,wizwar-observability,wizwar-apps;staging-deploy=wizwar-staging
+            - name: POLL_SECONDS
+              value: '15'
+            - name: NODE_EXTRA_CA_CERTS
+              value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 96Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: poller
+              mountPath: /poller
+      volumes:
+        - name: poller
+          configMap:
+            name: wizwar-git-poller
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wizwar-git-poller
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-git-poller
+  policyTypes: [Ingress, Egress]
+  egress:
+    - ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # GitHub, and the Kubernetes API (its Service on 443, the k3s server on 6443)
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }

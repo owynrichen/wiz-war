@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -504,17 +504,44 @@ flowchart LR
 wiz-war-s4v.21.5. The `wizwar-synthetic` CronJob (`deploy/k8s/observability/synthetic.yaml`, script
 `synthetic-probe.mjs` from a ConfigMap, plain `node:22` image, no dependencies) runs every 5 minutes from inside the
 cluster out through the public internet, so it also covers what the in-cluster alerts can't see: DNS, Cloudflare,
-the cloudflared tunnel and Traefik. Each run makes four requests: `GET /api/health`, `GET /api/version`, `GET /`
-(the client page) and a WebSocket upgrade on `/ws` that it closes cleanly with code 1000 (so it shows as a `normal`
-close, never in `WizwarDisconnectSpike`). It never signs in, so it creates no guest, match or analytics data. Its
+the cloudflared tunnel and Traefik. Each run checks `GET /api/health`, `GET /api/version`, `GET /` (the client page),
+the cache and security headers (`checkHeaders` from `scripts/smoke-deploy.mjs`: HTML no-cache, hashed `/static` and
+`?v=` models immutable, CSP, `X-Robots-Tag` only on staging), a WebSocket upgrade on `/ws` that must negotiate
+`permessage-deflate` and that it closes cleanly with code 1000 (so it shows as a `normal` close, never in
+`WizwarDisconnectSpike`), and, with the `prometheus-scrape` Secret's metrics token, `GET /api/health?deep=1` (the
+pod's data dir, collector and GitHub). Only the first run of each hour (`MATCH_EVERY_MINUTES`, default 60) also plays
+a turn against the AI (`playMatch`, over Node's built-in WebSocket): a `smoke` match, never stored, listed or counted
+in analytics, and purged with its guest when it ends (wiz-war-pvrf). The ConfigMap ships a byte-for-byte copy of
+`scripts/smoke-deploy.mjs` next to the probe (kustomize can't load files outside its directory; the test fails when
+they differ). Its
 timings and pass/fail go to the collector as OTLP gauges (`wizwar_synthetic_duration_seconds`,
 `wizwar_synthetic_success`, by `wizwar_synthetic_check`) for the SLOs dashboard, and a failing check fails the Job.
 `WizwarSyntheticFailing` fires when no run has passed for 20 minutes (kube-state-metrics
 `kube_job_status_completion_time`; it also catches a CronJob that stops running). Its NetworkPolicy allows DNS, the
 collector, and port 443 to public addresses only. Test: `packages/server/test/synthetic.test.ts`.
 
-A full synthetic player (sign in, play against AI) was left out of the schedule on purpose: every run would add a
-guest and a match to production data and the analytics. `tools/load-test.ts` (below) does that on demand.
+The hourly match costs one short-lived guest and one purged match; a real player's data and the analytics never see
+it. `tools/load-test.ts` (below) plays longer matches on demand.
+
+### Fast sync
+
+wiz-war-czh.27. Argo CD (`argocd.pdx.internal.owynrichen.com`) is LAN only, so GitHub's push webhook can't reach it
+and it falls back to polling git about every 3 minutes, which made a rollback take up to ~7 minutes to go healthy.
+Three ways out were weighed:
+
+| Option | Exposure | Speed | Verdict |
+| ------ | -------- | ----- | ------- |
+| Public webhook host through the Cloudflare tunnel, routed to `argocd-server` `/api/webhook` only, `webhook.github.secret` in `argocd-secret` | a new internet-facing path into Argo CD (HMAC-checked, but the argocd-server is reachable from the internet if the path filter is wrong) | instant | not needed |
+| promote/rollback workflows call `argocd app sync` | GitHub runners can't reach the LAN; would need a self-hosted runner or the same exposure | instant | ruled out |
+| In-cluster poller | none: outbound only, no token | ≤ 15 s + Argo CD's fetch | **chosen** |
+
+The `wizwar-git-poller` Deployment (`deploy/k8s/argocd/git-poller.yaml`, script `git-poller.mjs`, plain `node:22`)
+in the `argocd` namespace reads GitHub's public smart-HTTP ref advertisement (what `git ls-remote` reads; no token
+and no API rate limit) every 15 seconds. When `main` moves it annotates `wizwar-prod`, `wizwar-observability` and
+`wizwar-apps` with `argocd.argoproj.io/refresh=normal`; when `staging-deploy` moves, `wizwar-staging`. Argo CD then
+fetches and auto-syncs at once. Its Role can only get and patch those four Applications, and its NetworkPolicy
+allows no ingress and only DNS and 443/6443 out. If it stops, Argo CD's 3-minute poll still deploys everything,
+only slower. Test: `packages/server/test/gitPoller.test.ts`.
 
 ### Load testing
 
@@ -764,7 +791,7 @@ address/share in the backup manifests ([../runbooks/backup-restore.md](../runboo
    `imagePullSecrets` to the Deployment.
 5. **Promote.** Actions → promote → Run workflow on `main` with an empty tag (the newest published main image; tick
    `wait` to deploy HEAD once its CI is green), or push a `v*` tag. Argo CD syncs `wizwar-prod` and
-   `wizwar-observability`; the `wizwar-smoke` hook checks the version. Argo CD polls git every ~3 min; to deploy now,
+   `wizwar-observability`; the `wizwar-smoke` hook checks the version. Argo CD polls git every ~3 min (the git poller, [Fast sync](#fast-sync), refreshes within 15 s); to deploy now,
    hard-refresh and sync:
    `kubectl -n argocd annotate application wizwar-prod argocd.argoproj.io/refresh=hard --overwrite` then
    `kubectl -n argocd patch application wizwar-prod --type merge -p '{"operation":{"sync":{"revision":"main"}}}'`,

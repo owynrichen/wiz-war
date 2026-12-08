@@ -10,6 +10,8 @@
 // It uses one guest, one match and a handful of messages per run, well inside the abuse limits. Usage:
 //   node scripts/smoke-deploy.mjs https://wizwar.example.com [tag] [--staging] [--shallow] [--tries N]
 // --tries (or SMOKE_TRIES; default 12, 5 s apart) is how long to wait for the version to go live.
+// deploy/k8s/observability/smoke-deploy.mjs is a byte-for-byte copy for the synthetic probe's ConfigMap (kustomize
+// can't load files outside its directory); `cp scripts/smoke-deploy.mjs deploy/k8s/observability/` after editing.
 // The tag defaults to the one pinned in deploy/k8s/overlays/prod/kustomization.yaml. Exits 1 on any failure.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -79,9 +81,11 @@ export function pickAction(actions) {
 
 /**
  * A 1v1 against the AI over the WebSocket: start, play until the AI has the turn, see it act, then leave.
- * `WebSocketImpl` is the `ws` package's class (it exposes the negotiated extensions and takes an Origin).
+ * `WebSocketImpl` is the `ws` package's class (it exposes the negotiated extensions and takes an Origin), or anything
+ * with its `on`/`send`/`close` shape (the synthetic probe adapts Node's built-in WebSocket and passes
+ * `requireDeflate: false`, checking deflate on its own handshake instead).
  */
-export async function playMatch(base, { WebSocketImpl, timeoutMs = 60_000, log = () => {} } = {}) {
+export async function playMatch(base, { WebSocketImpl, timeoutMs = 60_000, log = () => {}, requireDeflate = true } = {}) {
   const url = new URL('/ws', base);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   const ws = new WebSocketImpl(url, { origin: new URL(base).origin, perMessageDeflate: true });
@@ -99,7 +103,7 @@ export async function playMatch(base, { WebSocketImpl, timeoutMs = 60_000, log =
       ws.on('close', (code) => !step.left && fail(new Error(`socket closed ${code} (${JSON.stringify(step)})`)));
       ws.on('open', () => {
         step.deflate = /permessage-deflate/.test(ws.extensions ?? '');
-        if (!step.deflate) return fail(new Error(`permessage-deflate not negotiated (extensions "${ws.extensions}")`));
+        if (!step.deflate && requireDeflate) return fail(new Error(`permessage-deflate not negotiated (extensions "${ws.extensions}")`));
         send({ t: 'auth', name: 'Smoke test' });
       });
       ws.on('message', (raw) => {

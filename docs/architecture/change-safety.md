@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -113,7 +113,7 @@ The hooks fall back to the old health and version check on an image without the 
 |---|---|---|
 | PrometheusRules (`deploy/k8s/observability/alerting/prometheusrules.yaml`): down, not ready, 5xx, server errors, event-loop lag and stall, AI slow or saturated, disconnect spike, PVC filling, restarts, certs, Argo out of sync or degraded, Longhorn, client error spike, problem report, match restore failed or quarantined, backup stale or failed | server-side breakage within minutes, pushed to Owyn's phone via ntfy | client-only regressions that throw no error (the iPhone animation speed, `wiz-war-klv`); a backup that is not running while the CronJob is suspended |
 | SLOs and multi-window burn rates (availability 99.5 %, action latency, AI latency) | sustained degradation | low traffic means the minimum event counts often aren't met right after a deploy, when risk is highest; nothing ties a burn to the promote that caused it |
-| Synthetic probe (every 5 minutes, `synthetic-probe.mjs`) | DNS, Cloudflare, tunnel, Traefik, health, version, WebSocket upgrade | gameplay, a match starting, asset caching (the Cloudflare `no-store`, `wiz-war-on7`, was found by reading headers, not by the probe) |
+| Synthetic probe (every 5 minutes, `synthetic-probe.mjs`) | DNS, Cloudflare, tunnel, Traefik, health, version, cache and security headers, WebSocket upgrade with deflate, deep health (data dir, collector, GitHub); hourly, a turn against the AI in a purged smoke match (wiz-war-pvrf) | gameplay beyond one turn |
 | Client error telemetry, freeze detection, problem reports into GitHub issues | thrown errors, long frames, freezes, anything a player bothers to report | silent wrong behaviour; arrives after players have it |
 
 ### Data safety

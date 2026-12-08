@@ -7,3 +7,8 @@ resources:
   - wizwar-prod.yaml
   - wizwar-staging.yaml
   - wizwar-observability.yaml
+  - git-poller.yaml
+configMapGenerator:
+  - name: wizwar-git-poller
+    files:
+      - git-poller.mjs
