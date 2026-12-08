@@ -69,6 +69,9 @@ export interface MatchSettings {
   optionalRules: OptionalRules;
   /** a published card pack (specs/012-card-creator): its share code and how it enters the deck (the host's choice) */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
+  /** the post-deploy smoke test's match (scripts/smoke-deploy.mjs): never stored, listed or recorded in analytics;
+   * it and its guest are purged when it ends */
+  smoke?: true;
 }
 
 export interface Match {
@@ -372,7 +375,7 @@ export class MatchManager {
   // --- persistence ---------------------------------------------------------------
 
   private persistMatch(m: Match) {
-    if (!this.opts.store || m.status === 'lobby' || m.seed === null) return;
+    if (!this.opts.store || m.status === 'lobby' || m.seed === null || m.settings.smoke) return;
     const rec: StoredMatch = {
       version: STORE_VERSION,
       appVersion: this.opts.version ?? 'unknown',
@@ -788,7 +791,7 @@ export class MatchManager {
 
   /** The lobby list as `viewer` sees it (null: anonymous, e.g. `/api/matches`). */
   list(viewer: string | null = null): MatchSummary[] {
-    return [...this.matches.values()].filter((m) => m.status !== 'finished' || Date.now() - m.createdAt < 3600_000).map((m) => this.summary(m, viewer));
+    return [...this.matches.values()].filter((m) => !m.settings.smoke && (m.status !== 'finished' || Date.now() - m.createdAt < 3600_000)).map((m) => this.summary(m, viewer));
   }
 
   private sendLobby(guestId: string) {
@@ -1034,6 +1037,7 @@ export class MatchManager {
       ...(m.startedAt !== undefined ? { 'wizwar.match.duration': Math.round((this.now() - m.startedAt) / 1000) } : {}),
     });
     metrics().matchesEnded.add(1, { 'wizwar.match.outcome': outcome, [ATTR.reason]: how });
+    if (m.settings.smoke) return void this.schedule(`smoke:${m.id}`, () => this.purgeSmoke(m), 0);
     if (this.opts.analytics && m.seed !== null)
       try {
         const at = this.now();
@@ -1054,6 +1058,20 @@ export class MatchManager {
       } catch (e) {
         log('WARN', 'Could not record match analytics', { [ATTR.matchId]: m.id, 'error.type': (e as Error)?.name ?? 'Error' });
       }
+  }
+
+  /** A finished smoke match (scripts/smoke-deploy.mjs) leaves memory, and so do its humans' guest records. */
+  private purgeSmoke(m: Match) {
+    this.forget(m);
+    let changed = false;
+    for (const s of m.seats) {
+      const g = s.kind === 'human' ? this.guests.get(s.guestId) : undefined;
+      if (!g || (g.matchId && g.matchId !== m.id)) continue;
+      for (const [t, x] of this.byToken) if (x === g) this.byToken.delete(t);
+      this.guests.delete(g.id);
+      changed = true;
+    }
+    if (changed) this.persistGuests();
   }
 
   /** Whose input the game is waiting for. */
@@ -1331,7 +1349,10 @@ export class MatchManager {
 
 /** Analytics and log tags for a match with a custom pack (kept in the stats, filterable: decision 8). */
 function customAttrs(m: Match): Record<string, string | boolean> {
-  return m.custom ? { 'wizwar.match.custom_cards': true, 'wizwar.match.custom_pack': m.custom.hash ?? m.settings.customCards?.code ?? '' } : {};
+  return {
+    ...(m.custom ? { 'wizwar.match.custom_cards': true, 'wizwar.match.custom_pack': m.custom.hash ?? m.settings.customCards?.code ?? '' } : {}),
+    ...(m.settings.smoke ? { 'wizwar.match.smoke': true } : {}),
+  };
 }
 
 function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
@@ -1356,6 +1377,7 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
     const t = Math.floor(Number(p.turnSeconds));
     out.turnSeconds = !t || t <= 0 ? 0 : Math.min(900, Math.max(30, t));
   }
+  if (p.smoke === true) out.smoke = true;
   if (p.aiFill === null || p.aiFill === 'casual' || p.aiFill === 'tactical' || p.aiFill === 'competitive') out.aiFill = p.aiFill;
   if (p.customCards === null) out.customCards = null;
   else if (p.customCards !== undefined) {

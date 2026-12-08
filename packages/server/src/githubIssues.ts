@@ -185,6 +185,20 @@ export class IssueQueue {
     return this.q.length;
   }
 
+  /** Egress self-check (GET /api/health?deep=1): GitHub's rate-limit endpoint, which costs no quota, with the token,
+   * so a 200 means reachable and the token still works. Only the status is returned, never the token or a body. */
+  async probe(timeoutMs = 5000): Promise<{ ok: boolean; status: number; queued: number }> {
+    try {
+      const r = await this.o.fetch(`${this.o.api}/rate_limit`, {
+        headers: { Authorization: `Bearer ${this.o.token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'wizwar-health' },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      return { ok: r.ok, status: r.status, queued: this.q.length };
+    } catch {
+      return { ok: false, status: 0, queued: this.q.length };
+    }
+  }
+
   stop() {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;

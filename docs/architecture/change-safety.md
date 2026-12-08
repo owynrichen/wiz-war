@@ -77,8 +77,32 @@ push has already landed on `main`.
 | GHCR existence check | the tag exists | that the nightly slow lane passed for that commit |
 | Tag bump commit | the deploy is a git commit (audit, revert) | anything about the running system |
 | Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore identically (covered by the restore fixtures in CI and the `WizwarMatchRestoreFailed` alert after the restart) |
-| PostSync `wizwar-smoke` hook | in-cluster health and version match the image | the public path (Cloudflare, cloudflared, Traefik), the WebSocket, egress (GitHub issues), a game being playable |
-| `scripts/smoke-deploy.mjs` (by hand) | health and version through the public hostname | gameplay, caching headers, WebKit |
+| PostSync `wizwar-smoke` hook (and staging's gate init container) | in-cluster: health and version match the image, cache and security headers, a 1v1 turn against the AI over a deflated WebSocket, and the pod's dependencies (`/api/health?deep=1`: data dir writable, OTel collector and GitHub reachable) (`wiz-war-czh.3`) | the public path (Cloudflare, cloudflared, Traefik), WebKit, more than one turn |
+| `scripts/smoke-deploy.mjs` (CI `staging-e2e`, by hand) | the same checks through the public hostname (the dependency check needs `SMOKE_METRICS_TOKEN`); X-Robots-Tag only on staging | WebKit, more than one turn |
+
+### Post-deploy smoke test
+
+`scripts/smoke-deploy.mjs <base> [tag] [--staging] [--shallow]` (`wiz-war-czh.3`) is run by the prod PostSync hook
+(`deploy/k8s/overlays/prod/smoke-hook.yaml`), staging's gate init container (`--staging`) and CI's `staging-e2e`
+job. Any failure exits 1: the hook Job fails, so Argo CD marks the sync failed. It checks:
+
+- `/api/health`, and `/api/version` (server and client) equal to the image tag (`SMOKE_TRIES` × 5 s to go live);
+- `/` is `no-cache` and has a CSP; a hashed `/static/` file and `/assets/models/die.glb?v=` are `immutable`;
+  `X-Robots-Tag: noindex` on staging (`--staging`, or "staging" in the hostname) and absent on prod;
+- over `/ws`: `permessage-deflate` negotiated, a new guest creates a 2-seat match with a casual AI, starts it, plays
+  until the AI has the turn (end move, draw, pass), sees the AI act, and leaves (a concede);
+- with `SMOKE_METRICS_TOKEN` (the hooks read `PROMETHEUS_METRICS_TOKEN` from `wizwar-secrets`):
+  `GET /api/health?deep=1` reports the data dir writable, the OTel collector accepting an empty OTLP export, and
+  GitHub's `/rate_limit` answering (with the issues token when issues are on: no quota used). Only booleans and
+  statuses come back, never URLs or tokens; without the token (or through the proxy without it) it is the plain
+  health answer, and results are cached 30 s so it can't be used to make the pod hammer GitHub.
+
+**No real data:** the match is created with `settings.smoke: true`. The server never writes it to the store, lists
+it in the lobby or `/api/matches`, or records it in gameplay analytics; its events carry `wizwar.match.smoke`; when
+it ends (leave, or the 5 s forfeit if the socket drops) the match and its guest are purged from memory and
+`guests.json`. A server older than this (no `smokeMatches` in `/api/version`) is not played against, so a rollback
+or an old staging stays clean. One guest, one match and about ten messages per run stay far inside the abuse limits.
+The hooks fall back to the old health and version check on an image without the deep script (a rollback).
 
 ### Production signals
 
@@ -156,7 +180,7 @@ a small player base, Owyn mostly on an iPhone).
 |---|---|---|---|---|---|
 | G1 | No WebKit/iOS in CI | all e2e runs in Chromium; the iPhone animation-speed bug (`wiz-war-klv`, GitHub #50) and the iPhone audio/watchdog bug (`wiz-war-dom`) shipped after green CI; `report` e2e assumed WebKit locally (`wiz-war-4ma`). **Mitigated** (czh.1): the `webkit-phone` shards run the phone suites in WebKit as an iPhone on every PR, with a 30/60/120 Hz frame-timing check that caught the klv fix's stopped clock; `webkit-macos` nightly, off until macOS runners queue reliably ([ci.md](ci.md#webkit-and-ios)). Left: real iOS (Simulator, `wiz-war-czh.23`) and WebKit's report capture (`wiz-war-05j`) | High | Medium | `wiz-war-czh.1` (done), `wiz-war-czh.23` |
 | G2 | No staging or canary; prod is the first real k8s run (**built**: `wizwar-staging` and the promote gate, [deploy-selfhosted.md](deploy-selfhosted.md#staging); still no canary) | the NetworkPolicy blocked GitHub egress for problem reports (`42301c8`), found only in prod; the Cloudflare `no-store` override (`wiz-war-on7`) was invisible to every test | High | Medium | `wiz-war-czh.2` |
-| G3 | Post-deploy checks are shallow (health and version only) | the smoke hook passes on a server that can't start a match, play a turn, reach GitHub, or serve cacheable assets | High | Medium | `wiz-war-czh.3` |
+| G3 | Post-deploy checks are shallow (health and version only) | the smoke hook passes on a server that can't start a match, play a turn, reach GitHub, or serve cacheable assets | High | Medium | `wiz-war-czh.3`: done, [smoke test](#post-deploy-smoke-test) |
 | G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4` |
 | G5 | Backups suspended (stale and failed alerts added, wiz-war-czh.5) | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
 | G6 | Stored matches replay through the current engine (versions recorded, restore failures alert, fixtures tested: wiz-war-czh.6) | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |

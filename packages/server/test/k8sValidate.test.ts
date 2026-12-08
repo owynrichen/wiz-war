@@ -53,7 +53,7 @@ describe('deploy smoke test (scripts/smoke-deploy.mjs)', () => {
   });
   it('passes when server and client report the deployed tag', async () => {
     const fetchImpl = async (u: URL | string) => (String(u).endsWith('/api/health') ? res({ ok: true }) : res({ version: '0.1.0+5.abc', client: '0.1.0+5.abc' }));
-    expect(await smoke('http://x', asTag('0.1.0+5.abc'), { tries: 1, fetchImpl })).toEqual({ ok: true, version: '0.1.0+5.abc' });
+    expect(await smoke('http://x', asTag('0.1.0+5.abc'), { tries: 1, fetchImpl })).toEqual({ ok: true, version: '0.1.0+5.abc', smokeMatches: false });
   });
   it('fails on a version mismatch or an error', async () => {
     const old = async () => res({ version: '0.1.0+4.def', client: '0.1.0+4.def' });

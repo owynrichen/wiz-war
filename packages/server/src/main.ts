@@ -76,7 +76,7 @@ const limits = {
 // (PACKS_RETENTION_DAYS), or while a stored match uses them, or for good once a moderator promotes them.
 // Without persistence (PERSIST=0: tests, dev) they live in memory.
 const packs = process.env.PACKS !== '0' ? new PackStore(store ? dataDir : null, { retentionDays: Number(process.env.PACKS_RETENTION_DAYS ?? 180) }) : undefined;
-const { port, manager, version } = await startServer(undefined, { store, limits, prometheus, analytics, reports, issues, packs });
+const { port, manager, version } = await startServer(undefined, { store, ...(store ? { dataDir } : {}), limits, prometheus, analytics, reports, issues, packs });
 const restored = [...manager.matches.values()].filter((m) => m.status === 'playing').length;
 log('INFO', `Wiz-War server ${version} listening on http://localhost:${port}${store ? ` (data: ${dataDir}, ${restored} match(es) restored)` : ' (no persistence)'}`, {
   'server.port': port,

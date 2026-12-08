@@ -10,7 +10,9 @@ and Argo CD (`wizwar-prod`, auto-sync) applies it. The design is in
   (`deploy/k8s/overlays/prod/smoke-hook.yaml`) runs after every sync that leaves the app healthy. It runs the
   deployed game image, so its baked-in `APP_VERSION` is the version that should be live, and checks for up to 2.5
   minutes that `http://wizwar:3000/api/health` is OK and `/api/version` reports that version for both server and
-  client. If it fails, the sync shows **Failed** in Argo CD (`argocd app get wizwar-prod`, or the hook's log:
+  client, then the headers, a 1v1 turn against the AI and the pod's dependencies
+  ([change-safety.md](../architecture/change-safety.md#post-deploy-smoke-test)); an older image without those gets
+  only the health and version check. If it fails, the sync shows **Failed** in Argo CD (`argocd app get wizwar-prod`, or the hook's log:
   `kubectl -n wizwar logs job/wizwar-smoke`).
 - **Through the public hostname, by hand or from any machine:** `node scripts/smoke-deploy.mjs
   https://<hostname>` checks the same thing via Cloudflare, the LXC and Traefik, against the tag pinned in the prod

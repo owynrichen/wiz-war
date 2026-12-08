@@ -7,7 +7,7 @@ Last reviewed: 2026-12-07
 | Signal | Where |
 |---|---|
 | Structured logs in the OpenTelemetry log data model (startup, warnings, unhandled errors, security events, match and connection lifecycle events, client errors) | `server/src/telemetry.ts` |
-| Health: `GET /api/health` → `{ok, version}`; Docker `HEALTHCHECK` uses it | `server.ts`, `Dockerfile` |
+| Health: `GET /api/health` → `{ok, version}`; Docker `HEALTHCHECK` uses it. `?deep=1` with the metrics token: data dir, OTel collector and GitHub reachability as booleans and statuses ([smoke test](change-safety.md#post-deploy-smoke-test)) | `server.ts`, `Dockerfile` |
 | Version: `GET /api/version` → server and served client versions; the client shows when a newer build is out | `server.ts`, `client/src/version.ts` |
 | Client error reports: `POST /api/client-errors` (rate limited, scrubbed) | `client/src/errorReporting.tsx`, `server/src/clientErrors.ts` |
 | Traces: spans for WebSocket messages, match actions, engine apply, AI decisions, timers, store reads/writes, HTTP requests; W3C trace context from the message envelope | `server/src/telemetry.ts`, `server.ts`, `match.ts` |

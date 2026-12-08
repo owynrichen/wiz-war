@@ -1,4 +1,4 @@
-# Argo CD PostSync hook for staging: the smoke test (same checks as overlays/prod/smoke-hook.yaml, in an init
+# Argo CD PostSync hook for staging: the smoke test (same checks as overlays/prod/smoke-hook.yaml, with --staging, in an init
 # container running the deployed game image, which also hands its APP_VERSION to the gate), then the staging gate
 # (staging-gate.mjs in the Playwright image: a 1-turn AI match, then the `staging/e2e` commit status that promote.yml
 # requires). Its pods carry the wizwar-smoke label, so the base NetworkPolicies let them reach the game.
@@ -32,9 +32,16 @@ spec:
       initContainers:
         - name: smoke
           image: ghcr.io/owynrichen/wiz-war
-          command: ['node', '-e']
+          # The image's own scripts/smoke-deploy.mjs (the full check, same as through the public host); an image from
+          # before it had the deep checks (a rollback) gets the old health and version check instead.
+          command: ['sh', '-c']
           args:
             - |
+              tag="$(printf %s "$APP_VERSION" | tr + -)"
+              if grep -qs playMatch scripts/smoke-deploy.mjs; then
+                node scripts/smoke-deploy.mjs http://wizwar:3000 "$tag" --staging || exit 1
+              else
+              node - <<'EOF' || exit 1
               const base = 'http://wizwar:3000', want = process.env.APP_VERSION;
               const get = async (p) => { const r = await fetch(base + p); if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); };
               (async () => {
@@ -43,10 +50,7 @@ spec:
                   try {
                     const h = await get('/api/health');
                     const v = await get('/api/version');
-                    if (h.ok && v.version === want && v.client === want) {
-                      require('fs').writeFileSync('/shared/version', want.replaceAll('+', '-'));
-                      return console.log(`smoke ok: ${want}`);
-                    }
+                    if (h.ok && v.version === want && v.client === want) return console.log(`smoke ok: ${want}`);
                     last = `want ${want}, got server ${v.version} client ${v.client}`;
                   } catch (e) { last = e.message; }
                   await new Promise((r) => setTimeout(r, 5000));
@@ -54,6 +58,19 @@ spec:
                 console.error(`smoke failed: ${last}`);
                 process.exit(1);
               })();
+              EOF
+              fi
+              printf %s "$tag" > /shared/version
+          env:
+            - name: SMOKE_TRIES
+              value: '30'
+            # the deep health check (dependencies seen from the game pod); never printed
+            - name: SMOKE_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: wizwar-secrets
+                  key: PROMETHEUS_METRICS_TOKEN
+                  optional: true
           resources:
             requests:
               cpu: 50m
