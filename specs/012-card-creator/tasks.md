@@ -64,8 +64,10 @@ Detailed plan and inventory: [phase-4-plan.md](phase-4-plan.md). Each task is on
 - [ ] T038 4.7 Interpreter: items, area loop, statuses
 - [ ] T039 4.8 Parity for the newly re-expressed base cards
 - [ ] T040 4.9 Editor UI: items, area, statuses
+- [ ] T047 4.6g Global rule table (pure refactor): base Fog, Gravity, Flood as data
+- [ ] T048 4.7g Global effect block: schema, interpreter, limits, text, power, generic visuals, parity, editor
 - [ ] T041 4.10 Docs, property tests (with czh.19), perf report
-- [ ] T042 Owyn answers the phase 4 open questions (phase-4-plan.md; bead `wiz-war-830.7.11.5.11`, blocks 4.1)
+- [x] T042 Owyn answers the phase 4 open questions (phase-4-plan.md; bead `wiz-war-830.7.11.5.11`, blocks 4.1)
 
 ## Phase 5: Reporting and moderation (US8) — beads: `wiz-war-830.7.11.6`
 
