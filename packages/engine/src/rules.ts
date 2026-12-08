@@ -1,4 +1,5 @@
 import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjacentSquare, OPPOSITE, onBoard, posKey, samePos, step } from './board.js';
+import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
@@ -426,7 +427,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
     return 0;
   }
   // Featherweight: damage becomes knockback
-  if (!info.raw && effectsOn(s, pid, 'featherweight').length) {
+  if (!info.raw && hasStatus(s, pid, 'featherweight')) {
     const src = info.sourcePos ?? (info.sourceId ? player(s, info.sourceId).pos : null);
     let dir: Dir | null = null;
     if (src && !samePos(src, p.pos)) {
@@ -452,7 +453,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
 
   // Pain Link
   if (info.isAttack && info.sourceId && info.sourceId !== pid) {
-    for (const e of effectsOn(s, pid, 'pain-link')) {
+    for (const e of statusEffects(s, pid, 'painLink')) {
       void e;
       const src = player(s, info.sourceId);
       if (src.alive) {
@@ -616,7 +617,7 @@ export function requireHandLimit(s: GameState, p: PlayerState) {
 // ---------------------------------------------------------------------------
 
 export function cracksFor(s: GameState, sourceId: PlayerId | null, amount: number, perPoint = false): number {
-  const shatter = sourceId ? effectsOn(s, sourceId, 'shatter').length > 0 : false;
+  const shatter = sourceId ? hasStatus(s, sourceId, 'shatter') : false;
   return perPoint || shatter ? amount : Math.floor(amount / 3);
 }
 

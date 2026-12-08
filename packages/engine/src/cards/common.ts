@@ -1,7 +1,8 @@
 import { edgeSquares, onBoard, samePos } from '../board.js';
+import { hasStatus, statusEffects } from '../statuses.js';
 import { adjustSpeed, evades, hitWizard, HitOptions } from '../engine.js';
 import type { CastCtx, Variant } from '../registry.js';
-import { createEffect, damageEdge, damageObject, effectKey, effectsOn, endEffect, keyOfCard, loseItemToDiscard } from '../rules.js';
+import { createEffect, damageEdge, damageObject, effectKey, endEffect, keyOfCard, loseItemToDiscard } from '../rules.js';
 import { cardDef, log, player } from '../state.js';
 import { card, m, type Text } from '../msg.js';
 import { objectTargets, targetLabel, wizardTargets } from '../targeting.js';
@@ -27,9 +28,9 @@ export interface DmgOpts extends HitOptions {
 /** Deal damage to a wizard, wall/door, or object target. Returns damage dealt to wizards. */
 export function damageTarget(s: GameState, f: Frame, t: Target, amount: number, opts: DmgOpts = {}): number {
   // Strength: double any physical damage dealt by the wizard
-  if (opts.magical === false && effectsOn(s, f.casterId, 'strength').length) amount *= 2;
+  if (opts.magical === false && hasStatus(s, f.casterId, 'strength')) amount *= 2;
   if (t.kind === 'wizard') return hitWizard(s, f, t.playerId, amount, opts);
-  const shatter = effectsOn(s, f.casterId, 'shatter').length > 0;
+  const shatter = hasStatus(s, f.casterId, 'shatter');
   if (t.kind === 'edge') damageEdge(s, t.key, amount, f.casterId, opts.perPoint || shatter);
   if (t.kind === 'object') damageObject(s, t.objectId, amount, opts.element, f.casterId, opts.perPoint || shatter);
   return 0;
@@ -40,7 +41,7 @@ export function lands(s: GameState, f: Frame, pid: PlayerId, unevadable = false)
   const t = player(s, pid);
   if (!t.alive) return false;
   if (f.isAttack && !unevadable) {
-    const hom = effectsOn(s, pid, 'homunculus')[0];
+    const hom = statusEffects(s, pid, 'ward')[0];
     if (hom && f.kind !== 'punch') {
       log(s, 'homunculus', m('common.homunculus', { name: t.name }), pid);
       return false;
