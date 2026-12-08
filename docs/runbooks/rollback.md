@@ -19,10 +19,13 @@ and Argo CD (`wizwar-prod`, auto-sync) applies it. The design is in
 
 ## Roll back
 
-1. Find the bump commit: `git log --oneline -- deploy/k8s/overlays/prod/kustomization.yaml` (messages are
-   `deploy: wizwar <tag> [skip ci]`).
-2. Revert it and push: `git revert <sha> && git push`. Equivalent: run the promote workflow with the previous
-   tag as input. (Use a normal commit, not a force push: Argo CD follows `main`.)
+1. Find the previous release: every promoted commit carries an annotated `release/<image tag>` tag
+   (`git fetch --tags && git tag -l 'release/*' --sort=-creatordate | head`; `git show release/<tag>` shows the
+   image, promote date and run). The live one is also named in the last promote run's readiness summary.
+2. Run the promote workflow (Actions → promote → Run workflow on `main`) with the previous release's image tag
+   (the tag name without `release/`) as input; add `skip_staging_gate` if its `staging/e2e` is missing. Equivalent:
+   revert the bump commit (`git log --oneline -- deploy/k8s/overlays/prod/kustomization.yaml`, messages
+   `deploy: wizwar <tag> [skip ci]`) with a PR. (Use a normal commit, not a force push: Argo CD follows `main`.)
 3. Argo CD syncs within its poll interval (about 3 minutes; `argocd app sync wizwar-prod` to go now). Recreate
    stops the bad pod and starts the old image; clients reconnect and matches are restored from `/data`.
 4. Check: the `wizwar-smoke` hook passes, and `node scripts/smoke-deploy.mjs https://<hostname> <old tag>`.

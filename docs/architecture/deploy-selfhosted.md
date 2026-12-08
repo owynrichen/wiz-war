@@ -587,6 +587,14 @@ they run and in the analytics afterwards (named `LoadTest n`).
    **No loop:** the commit is pushed with `GITHUB_TOKEN`, which never triggers workflows, and says `[skip ci]` in case
    a PAT is ever used. kustomize owns the prod `kustomization.yaml`'s formatting, so it is in `.prettierignore`.
    If `main` gets branch protection, allow `github-actions[bot]` to push (or switch the job to open a PR).
+   <a id="release-tags"></a>**Release tags:** after the bump, promote pushes an annotated tag `release/<image tag>`
+   (e.g. `release/0.1.0-598.9788ab2`) on the image's source commit, with the deploy key. Its message holds the
+   image, the deploy commit and date, and the promote run. It is idempotent (same tag on the same commit passes, so
+   re-promoting an old release for a rollback is fine) and fails if the tag already points elsewhere. The prefix is
+   deliberately not `v*`: `v*` tags trigger `ci.yml` and an automatic promote, and no workflow filters on
+   `release/*`. Every earlier promotion (back to the hand-set `0.1.0-458.7032e3f`) was backfilled on 2026-12-07. The
+   readiness summary names the live release tag as the rollback target ([rollback runbook](../runbooks/rollback.md)).
+   A GitHub Release per tag is possible (`gh release create release/<tag> --notes-from-tag`) but not done.
 3. **Argo CD (built):** `deploy/k8s/argocd/`: AppProject `wizwar` (this repo only; namespaces `wizwar` and
    `observability`; only `Namespace` cluster-wide), Applications `wizwar-prod` (`deploy/k8s/overlays/prod`) and
    `wizwar-observability` (`deploy/k8s/observability`), and an optional app-of-apps root `root.yaml` (applied once
