@@ -78,6 +78,8 @@ export interface CardData {
   variantOf?: string;
   /** a sealed clone's changed numbers, read by the base code through num() */
   params?: Record<string, number>;
+  /** a player-made item's modifiers while carried (modifiers.ts itemStat) */
+  itemMods?: Partial<Record<string, number>>;
 }
 
 export interface CardInstance {

@@ -5,7 +5,7 @@
   "custom.stunnedN": "{name} is stunned for {n} turns.",
   "custom.healed": "{name} heals {n}.",
   "custom.pushed": "{name} is pushed {n, plural, one {# square} other {# squares}}.",
-  "custom.status": "{name} {status, select, strength {grows strong} shatter {can shatter walls and objects} other {turns invisible}}.",
+  "custom.status": "{name} {status, select, strength {grows strong} shatter {can shatter walls and objects} invisible {turns invisible} adrenaline {may attack twice} featherweight {turns light as a feather} homunculus {is warded} other {links their pain to their attackers}}.",
   "custom.text.join": "{a} {b}",
   "custom.text.range": "{range, select, caster {in your square} adjacent {next to you} los {in line of sight} other {anywhere}}",
   "custom.text.target.wizard": "{who, select, self {Target yourself} any {Target any wizard} other {Target another wizard}} {range}.",
@@ -35,8 +35,12 @@
   "custom.text.cond.rollAtLeast": "you roll {n} or more on a die",
   "custom.text.cond.energySpentAtLeast": "you spent {n} or more energy",
   "custom.text.statusFor": "{status} It lasts {n, plural, one {# turn} other {# turns}}.",
-  "custom.text.dot": "The target suffers {amount} damage at the start of each of its turns, for {n, plural, one {# turn} other {# turns}}.",
+  "custom.text.dot": "The target suffers {amount} damage at the start of each of your turns, for {n, plural, one {# turn} other {# turns}}.",
   "custom.text.target.area": "{shape, select, losWizards {Every wizard in line of sight} adjacentWizards {Every wizard next to you} other {Every wizard in your sector}}{you, select, yes {, you included,} other {}} is a target.",
   "custom.text.carry": "While carried: {stat, select, speed {speed} handLimit {hand limit} damageTaken {damage you take} spellEnergy {each energy card you spend} other {cards you draw}} {sign, select, minus {minus} other {plus}} {n}.",
-  "custom.text.use": "Use {n}:"
+  "custom.text.use": "Use {n}:",
+  "custom.dotStarts": "{name} will suffer {n} damage at the start of each of the caster's turns, for {turns, plural, one {# turn} other {# turns}}.",
+  "custom.dotBurns": "{name} suffers {n} damage over time.",
+  "custom.area": "{shape, select, losWizards {Every wizard in line of sight} adjacentWizards {Every wizard next to you} other {Every wizard in your sector}}",
+  "custom.use": "Use {n}: {target}"
 }

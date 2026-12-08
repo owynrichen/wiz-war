@@ -1,6 +1,7 @@
 // The modifier table (specs/012-card-creator phase-4-plan.md, PR 4.2): what carrying an item adds to a wizard's
 // stats, as data, so the rules ask one function (itemStat) instead of counting items by card key, and player-made
 // items can add the same modifiers (phase 4.7).
+import { CARD_DEFS } from './data.js';
 import { form, keyOfCard } from './rules.js';
 import type { GameState, PlayerState } from './types.js';
 
@@ -28,7 +29,8 @@ export const ITEM_MODS: Record<string, Partial<Record<Stat, number>>> = {
 export function itemStat(s: GameState, p: PlayerState, stat: Stat): number {
   let n = 0;
   for (const c of p.items) {
-    const m = ITEM_MODS[keyOfCard(s, c)];
+    // a player-made item carries its own modifiers (custom/schema.ts toCardData)
+    const m = ITEM_MODS[keyOfCard(s, c)] ?? CARD_DEFS[s.cards[c].defId]?.itemMods;
     if (m) n += m[stat] ?? 0;
   }
   return n;

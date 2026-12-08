@@ -78,7 +78,7 @@ describe('block format v2', () => {
   it('writes the new rules in words and scores them', () => {
     const text = (b: BlocksBehavior) => blocksText(b).map(english).join(' ');
     expect(text(area)).toBe('Every wizard in line of sight is a target. Deal 2 magical damage to the target.');
-    expect(text(dot)).toBe('Target another wizard in line of sight. The target suffers 1 damage at the start of each of its turns, for 3 turns.');
+    expect(text(dot)).toBe('Target another wizard in line of sight. The target suffers 1 damage at the start of each of your turns, for 3 turns.');
     expect(text(item)).toContain('While carried: speed plus 1.');
     expect(text(item)).toContain('Use 1:');
     expect(powerScore(area)).toBeGreaterThan(powerScore({ kind: 'blocks', cast: { target: { kind: 'wizard', range: 'los' }, steps: [{ do: 'damage', amount: 2 }] } }));
