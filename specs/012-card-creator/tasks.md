@@ -69,7 +69,7 @@ Detailed plan and inventory: [phase-4-plan.md](phase-4-plan.md). Each task is on
 
 ## Phase 5: Reporting and moderation (US8) — beads: `wiz-war-830.7.11.6`
 
-- [ ] T043 Report endpoint into the report store (category `pack`), UI from import, lobby preview and card inspect
-- [ ] T044 Moderator hide/restore/promote (viewer listing), author soft delete and restore with a log
-- [ ] T045 Retention job (180 days, replay references, promoted kept) and store caps; security events for publish/hide/report rejections
-- [ ] T046 Docs: problem-reports.md, observability.md, card-creator.md final
+- [x] T043 Report endpoint into the report store (category `pack`), UI from import, lobby preview and card inspect
+- [x] T044 Moderator hide/restore/promote (viewer listing), author soft delete and restore with a log
+- [x] T045 Retention job (180 days, replay references, promoted kept; soft delete, purge after 30 days), pack metrics and alerts; security events for publish/hide/report rejections
+- [x] T046 Docs: problem-reports.md, observability.md, card-creator.md final

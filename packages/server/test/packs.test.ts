@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { CARD_DEFS, cloneCard, replayMatch, type CustomPack } from '@wizwar/engine';
 import { MatchManager } from '../src/match.js';
-import { CODE_RE, PackStore } from '../src/packs.js';
+import { CODE_RE, PackStore, startPackRetention } from '../src/packs.js';
 import { startServer } from '../src/server.js';
 import { MemoryStore } from '../src/store.js';
 
@@ -60,10 +60,10 @@ describe('pack store', () => {
     expect(s.get(r.code)).toBeNull();
     expect(s.unhide(r.code)).toBe(true);
     expect(s.promote(r.code)).toBe(true);
-    expect(s.record(r.code)!.log.map((l) => l.action)).toEqual(['published', 'deleted', 'restored', 'deleted', 'restored', 'hidden', 'restored', 'promoted']);
+    expect(s.record(r.code)!.log.map((l) => l.action)).toEqual(['published', 'deleted', 'restored', 'deleted', 'restored', 'hidden', 'unhidden', 'promoted']);
   });
 
-  it('keeps packs 180 days after last use, while a stored match uses them, or for good when promoted', () => {
+  it('retention: soft-deletes packs unused for 180 days (unless a stored match uses them or promoted), purges 30 days later', () => {
     let now = 0;
     const s = new PackStore(null, { now: () => now });
     const codes = ['a', 'b', 'c'].map((x) => {
@@ -74,9 +74,32 @@ describe('pack store', () => {
     s.usedBy(codes[1], 'm1');
     s.promote(codes[2]);
     now = 181 * 86_400_000;
-    expect(s.sweep((id) => id === 'm1')).toEqual([codes[0]]);
-    expect(s.sweep(() => false)).toEqual([codes[1]]);
+    expect(s.sweep((id) => id === 'm1')).toEqual({ expired: [codes[0]], purged: [] });
+    expect(s.get(codes[0])).toBeNull();
+    expect(s.record(codes[0])!.log.at(-1)).toMatchObject({ by: 'system', action: 'expired' });
+    // the author can still bring it back before the purge
+    expect(s.restore(codes[0], 'author', 'g')).toBe(true);
+    s.delete(codes[0], 'author', 'g');
+    expect(s.stats()).toMatchObject({ active: 2, deleted: 1, promoted: 1 });
+    expect(s.stats().bytes).toBeGreaterThan(0);
+    expect(s.sweep(() => false)).toEqual({ expired: [codes[1]], purged: [] });
+    now += 31 * 86_400_000;
+    expect(s.sweep(() => false).purged.sort()).toEqual([codes[0], codes[1]].sort());
+    expect(s.record(codes[0])).toBeUndefined();
     expect(s.get(codes[2])).not.toBeNull();
+  });
+
+  it('the retention job sweeps at start and on its interval', () => {
+    const s = new PackStore(null, { now: () => 200 * 86_400_000 });
+    const seen: number[] = [];
+    const stop = startPackRetention(
+      s,
+      () => false,
+      (r) => seen.push(r.expired.length + r.purged.length),
+      60_000,
+    );
+    stop();
+    expect(seen).toEqual([0]);
   });
 
   it('survives a restart from its directory', () => {
@@ -190,8 +213,17 @@ describe('pack API', () => {
       const hide = await fetch(`${base}/api/admin/packs/${code}/hide`, { method: 'POST', headers: { Authorization: 'Bearer mod' }, body: '{"reason":"test"}' });
       expect(hide.status).toBe(200);
       expect((await fetch(`${base}/api/packs/${code}`)).status).toBe(404);
-      const list = (await (await fetch(`${base}/api/admin/packs`, { headers: { Authorization: 'Bearer mod' } })).json()) as { code: string; reports: number }[];
+      const list = (await (await fetch(`${base}/api/admin/packs`, { headers: { Authorization: 'Bearer mod' } })).json()) as { code: string; reports: number; guestHash?: string }[];
       expect(list.find((x) => x.code === code)?.reports).toBe(1);
+      expect(list[0].guestHash).toBeUndefined();
+      const one = (await (await fetch(`${base}/api/admin/packs/${code}`, { headers: { Authorization: 'Bearer mod' } })).json()) as {
+        hidden?: unknown;
+        pack: { cards: unknown[] };
+        log: { action: string }[];
+      };
+      expect(one.hidden).toBeDefined();
+      expect(one.pack.cards).toHaveLength(1);
+      expect(one.log.map((l) => l.action)).toEqual(['published', 'reported', 'hidden']);
       ws.close();
     } finally {
       await srv.close();

@@ -26,7 +26,7 @@ import {
   ATTR_URL_PATH,
 } from '@opentelemetry/semantic-conventions';
 import { context, INVALID_SPAN_CONTEXT, trace } from '@opentelemetry/api';
-import { PackStore } from './packs.js';
+import { PackStore, startPackRetention } from './packs.js';
 import { packRoutes } from './packRoutes.js';
 import { ATTR, extractContext, failSpan, log, securityEvent, SpanKind, tracer } from './telemetry.js';
 import { clientErrorAttributes } from './clientErrors.js';
@@ -561,8 +561,19 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         moderator: (req) => bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN),
         securityEvent: (name, attrs) => securityEvent(name as never, attrs as never),
         matchCards: (id) => manager.customCardsOf(id),
-        matchExists: (id) => manager.matches.has(id),
       })
+    : null;
+
+  const stopRetention = opts.packs
+    ? startPackRetention(
+        opts.packs,
+        (id) => manager.matches.has(id),
+        ({ expired, purged }) => {
+          if (expired.length) metrics().packsExpired.add(expired.length, { 'wizwar.pack.outcome': 'expired' });
+          if (purged.length) metrics().packsExpired.add(purged.length, { 'wizwar.pack.outcome': 'purged' });
+          if (expired.length || purged.length) event('wizwar.pack.retention', { 'wizwar.pack.expired': expired.length, 'wizwar.pack.purged': purged.length });
+        },
+      )
     : null;
 
   const prometheus = opts.prometheus;
@@ -704,7 +715,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const unobserve = observeServer(() => {
     const matchesByStatus: Record<string, number> = {};
     for (const x of manager.matches.values()) matchesByStatus[x.status] = (matchesByStatus[x.status] ?? 0) + 1;
-    return { openSockets: wss.clients.size, guestsOnline: sockets.size, matchesByStatus, aiPool: aiPool?.load, restore: manager.restoreOutcome };
+    return { openSockets: wss.clients.size, guestsOnline: sockets.size, matchesByStatus, aiPool: aiPool?.load, restore: manager.restoreOutcome, ...(opts.packs ? { packs: opts.packs.stats() } : {}) };
   });
   const alive = new WeakMap<WebSocket, boolean>();
   const heartbeat = setInterval(() => {
@@ -904,6 +915,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           new Promise<void>((done) => {
             for (const c of wss.clients) c.terminate();
             clearInterval(heartbeat);
+            stopRetention?.();
             unobserve();
             wss.close();
             manager.shutdown();

@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { INTERPRETER, LIMITS, PACK_SCHEMA, packTextIssues, powerWarning, validatePack, type CustomIssue, type CustomPack } from '@wizwar/engine';
 
 export const PACK_RETENTION_DAYS = 180;
+/** Soft-deleted packs (by the retention job, the author or a moderator) are purged this long after the delete. */
+export const PACK_PURGE_DAYS = 30;
 const DAY = 86_400_000;
 /** Crockford base32 without I, L, O, U */
 const CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -17,7 +19,7 @@ export interface PackLogEntry {
   at: number;
   /** 'author', 'moderator' or 'system' */
   by: string;
-  action: 'published' | 'deleted' | 'restored' | 'hidden' | 'promoted' | 'unpromoted' | 'reported' | 'expired';
+  action: 'published' | 'deleted' | 'restored' | 'hidden' | 'unhidden' | 'promoted' | 'unpromoted' | 'reported' | 'expired';
   reason?: string;
 }
 
@@ -33,7 +35,7 @@ export interface PackRecord {
   matches: string[];
   reports: number;
   hidden?: { at: number; reason: string };
-  deleted?: { at: number; by: 'author' | 'moderator' };
+  deleted?: { at: number; by: 'author' | 'moderator' | 'system' };
   promoted?: { at: number };
   log: PackLogEntry[];
 }
@@ -52,6 +54,8 @@ export type PublishResult = { ok: true; code: string; hash: string; author: { na
 export interface PackStoreOptions {
   now?: () => number;
   retentionDays?: number;
+  /** days a soft-deleted pack is kept before it is purged (default PACK_PURGE_DAYS) */
+  purgeDays?: number;
   /** secret for author ids (default: a random one kept in the store's directory) */
   secret?: string;
 }
@@ -73,17 +77,38 @@ export function cleanPack(p: CustomPack): CustomPack {
   return { schema: PACK_SCHEMA, interpreter: p.interpreter ?? INTERPRETER, name: String(p.name ?? '').trim(), description: String(p.description ?? ''), look: p.look, cards: p.cards };
 }
 
+/**
+ * The automatic retention job (phase 5): sweeps at start and then every `everyMs` (default 6 hours), in the server
+ * process (one replica; the store is a directory on its volume). Returns the stop function.
+ */
+export function startPackRetention(packs: PackStore, matchExists: (id: string) => boolean, report: (r: { expired: string[]; purged: string[] }) => void, everyMs = 6 * 3_600_000) {
+  const run = () => {
+    try {
+      report(packs.sweep(matchExists));
+    } catch {
+      // a failed sweep is retried at the next run
+    }
+  };
+  run();
+  const h = setInterval(run, everyMs);
+  h.unref?.();
+  return () => clearInterval(h);
+}
+
 export class PackStore {
   private recs = new Map<string, PackRecord>();
   private byHash = new Map<string, string>();
   private dir: string | null;
   private now: () => number;
   private retentionMs: number;
+  private purgeMs: number;
+  private sizes = new Map<string, number>();
   private secret: string;
 
   constructor(dataDir: string | null, o: PackStoreOptions = {}) {
     this.now = o.now ?? Date.now;
     this.retentionMs = (o.retentionDays ?? PACK_RETENTION_DAYS) * DAY;
+    this.purgeMs = (o.purgeDays ?? PACK_PURGE_DAYS) * DAY;
     this.dir = dataDir ? join(dataDir, 'packs') : null;
     if (this.dir) {
       mkdirSync(this.dir, { recursive: true });
@@ -92,8 +117,10 @@ export class PackStore {
       this.secret = o.secret ?? readFileSync(sf, 'utf8').trim();
       for (const f of readdirSync(this.dir).filter((x) => /^WW-.*\.json$/.test(x))) {
         try {
-          const r = JSON.parse(readFileSync(join(this.dir, f), 'utf8')) as PackRecord;
+          const raw = readFileSync(join(this.dir, f), 'utf8');
+          const r = JSON.parse(raw) as PackRecord;
           this.recs.set(r.code, r);
+          this.sizes.set(r.code, Buffer.byteLength(raw));
           this.byHash.set(r.hash, r.code);
         } catch {
           // a damaged file stays on disk for a look; it just isn't served
@@ -114,9 +141,11 @@ export class PackStore {
   private save(r: PackRecord) {
     this.recs.set(r.code, r);
     this.byHash.set(r.hash, r.code);
+    const body = JSON.stringify(r);
+    this.sizes.set(r.code, Buffer.byteLength(body));
     if (!this.dir) return;
     const f = join(this.dir, `${r.code}.json`);
-    writeFileSync(`${f}.tmp`, JSON.stringify(r));
+    writeFileSync(`${f}.tmp`, body);
     renameSync(`${f}.tmp`, f);
   }
 
@@ -203,7 +232,8 @@ export class PackStore {
     return this.change(code, by, 'deleted', (r) => !r.deleted && !!(r.deleted = { at: this.now(), by }));
   }
 
-  /** Undo a soft delete: the author (of their own pack, unless a moderator deleted it) or a moderator. */
+  /** Undo a soft delete: the author (of their own pack, unless a moderator deleted it) or a moderator. A pack the
+   * retention job expired comes back for its author or a moderator until it is purged. */
   restore(code: string, by: 'author' | 'moderator', guestId?: string) {
     if (by === 'author' && (!guestId || !this.isAuthor(code, guestId) || this.recs.get(code)?.deleted?.by === 'moderator')) return false;
     return this.change(code, by, 'restored', (r) => {
@@ -219,7 +249,7 @@ export class PackStore {
   }
 
   unhide(code: string) {
-    return this.change(code, 'moderator', 'restored', (r) => !!r.hidden && delete r.hidden);
+    return this.change(code, 'moderator', 'unhidden', (r) => !!r.hidden && delete r.hidden);
   }
 
   promote(code: string, keep = true) {
@@ -244,19 +274,44 @@ export class PackStore {
     this.save(r);
   }
 
-  /** Remove packs unused for the retention period, unless promoted or still used by a stored match. */
-  sweep(matchExists: (id: string) => boolean): string[] {
-    const gone: string[] = [];
+  /**
+   * The retention job: soft-delete (log `expired`) packs unused for the retention period, unless promoted or still
+   * used by a stored match; purge packs soft-deleted (by anyone) longer than the grace period, unless promoted.
+   */
+  sweep(matchExists: (id: string) => boolean): { expired: string[]; purged: string[] } {
+    const expired: string[] = [];
+    const purged: string[] = [];
     const t = this.now();
     for (const r of [...this.recs.values()]) {
       r.matches = r.matches.filter(matchExists);
-      if (r.promoted || r.matches.length || t - r.lastUsedAt < this.retentionMs) continue;
-      this.recs.delete(r.code);
-      this.byHash.delete(r.hash);
-      if (this.dir) rmSync(join(this.dir, `${r.code}.json`), { force: true });
-      gone.push(r.code);
+      if (r.promoted) continue;
+      if (r.deleted && t - r.deleted.at >= this.purgeMs) {
+        this.recs.delete(r.code);
+        this.byHash.delete(r.hash);
+        this.sizes.delete(r.code);
+        if (this.dir) rmSync(join(this.dir, `${r.code}.json`), { force: true });
+        purged.push(r.code);
+      } else if (!r.deleted && !r.matches.length && t - r.lastUsedAt >= this.retentionMs) {
+        r.deleted = { at: t, by: 'system' };
+        r.log.push({ at: t, by: 'system', action: 'expired' });
+        this.save(r);
+        expired.push(r.code);
+      }
     }
-    return gone;
+    return { expired, purged };
+  }
+
+  /** Counts by state and total bytes (the wizwar.packs and wizwar.packs.size metrics). */
+  stats() {
+    const out = { active: 0, deleted: 0, hidden: 0, promoted: 0, bytes: 0 };
+    for (const r of this.recs.values()) {
+      if (r.deleted) out.deleted++;
+      else if (r.hidden) out.hidden++;
+      else out.active++;
+      if (r.promoted) out.promoted++;
+      out.bytes += this.sizes.get(r.code) ?? 0;
+    }
+    return out;
   }
 
   /** Everything, for the moderator view. */
