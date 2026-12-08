@@ -102,3 +102,51 @@ describe('modifier table in play', () => {
     }
   });
 });
+
+describe('form numbers (PR 4.3): same as the hand-written checks', () => {
+  const FORMS = ['golem-form', 'gnome-form', 'werewolf-form', 'big-man-form', 'slime-form', 'mist-body', null];
+  const make = (f: string | null) => {
+    const s = newGame({
+      seed: 'forms',
+      side: 'A',
+      players: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+    });
+    const p = s.players[1];
+    if (f) {
+      const defId = idOf(f);
+      s.cards.f1 = { id: 'f1', defId };
+      s.effects.push({ id: 'e1', cardId: 'f1', defId, casterId: 'b', target: { kind: 'wizard', playerId: 'b' }, energy: 1, tokens: null, maintained: true, data: {} });
+      p.transformation = 'e1';
+    }
+    return { s, p };
+  };
+  it('speed', () => {
+    for (const f of FORMS) {
+      const { s, p } = make(f);
+      expect(form(s, p)).toBe(f);
+      expect(baseSpeed(s, p), String(f)).toBe(old.speed(s, p));
+    }
+  });
+  it('damage taken (Golem takes 2 less)', async () => {
+    const { damageWizard } = await import('../src/rules.js');
+    for (const f of FORMS) {
+      const { s, p } = make(f);
+      const before = p.life;
+      damageWizard(s, 'b', 5, { magical: true, sourceId: 'a', isAttack: true });
+      expect(before - p.life, String(f)).toBe(f === 'golem-form' ? 3 : 5);
+    }
+  });
+  it('punch damage (Golem 2, Big Man 3, Werewolf a die, others 1)', async () => {
+    const { formMods } = await import('../src/modifiers.js');
+    for (const f of FORMS) {
+      const { s, p } = make(f);
+      const m = formMods(s, p);
+      const was = f === 'golem-form' ? 2 : f === 'big-man-form' ? 3 : 1;
+      expect(m.punch ?? 1, String(f)).toBe(was);
+      expect(!!m.punchDie).toBe(f === 'werewolf-form');
+    }
+  });
+});

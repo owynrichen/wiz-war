@@ -1,5 +1,5 @@
 import { both, card, m, type Msg, type Text } from './msg.js';
-import { itemStat } from './modifiers.js';
+import { formMods, itemStat } from './modifiers.js';
 import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
@@ -578,11 +578,9 @@ export function resolvePunch(s: GameState, f: Frame) {
   for (const tid of targets) {
     const t = player(s, tid);
     if (!t.alive) continue;
-    const fm = form(s, p);
-    let dmg = 1;
-    if (fm === 'golem-form') dmg = 2;
-    if (fm === 'big-man-form') dmg = 3;
-    if (fm === 'werewolf-form') {
+    const fm = formMods(s, p);
+    let dmg = fm.punch ?? 1;
+    if (fm.punchDie) {
       dmg = rollDie(s);
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
