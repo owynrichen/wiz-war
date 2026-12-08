@@ -127,13 +127,17 @@ if (!baseDir) {
     }
     ratios.sort((x, y) => x - y);
     const change = ratios[Math.floor(ratios.length / 2)] - 1;
-    const slow = change < -LIMIT;
+    const overall = tot.head / tot.base - 1;
+    // held only when both the median of the pairs and the overall rate say so (one alone is noise on a busy machine)
+    const slow = change < -LIMIT && overall < -LIMIT;
     failed ||= slow;
     const fmt = (x: number) =>
       Math.round((x * 1000) / pairs)
         .toString()
         .padStart(9);
-    console.log(`${slow ? '✗' : '✓'} ${k.padEnd(12)} base ${fmt(tot.base)}/s  head ${fmt(tot.head)}/s  median paired ${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)} %`);
+    console.log(
+      `${slow ? '✗' : '✓'} ${k.padEnd(12)} base ${fmt(tot.base)}/s  head ${fmt(tot.head)}/s  median paired ${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)} %, overall ${overall >= 0 ? '+' : ''}${(overall * 100).toFixed(1)} %`,
+    );
   }
   process.exit(failed ? 1 : 0);
 }

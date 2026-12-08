@@ -68,7 +68,7 @@ flowchart TB
   refactor must keep them (regenerating them is a rules change: bump `RULES_VERSION`). `npm run bench:engine`
   (`tools/engine-bench.ts`) measures legal actions, stat queries, line of sight and tactical AI decisions per second;
   `npx tsx tools/engine-bench.ts <base-dir> [<head-dir>]` compares two checkouts in one process, in paired slices
-  of CPU time (median ratio), and fails when the head is more than 3 % slower. On a busy machine the noise is a few
+  of CPU time, and fails when both the median paired ratio and the overall rate show the head more than 3 % slower. On a busy machine the noise is a few
   per cent: compare on an idle one, or run it twice.
 - **Messages**: log entries, labels and errors are `Msg` objects (`{key, params}`) with English in
   `data/locales/engine/`. See [../localization.md](../localization.md).
