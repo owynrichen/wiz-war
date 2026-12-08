@@ -13,6 +13,13 @@
   pointer-events: none;
   max-inline-size: min(720px, calc(100vw - 2 * var(--ui-space-3)));
 }
+/* not shown, and no taps, before its place first holds still (TutorialGame useSlot) */
+.guide[data-unplaced] {
+  opacity: 0;
+}
+.guide[data-unplaced] * {
+  pointer-events: none !important;
+}
 
 .guide .ui-dialog {
   pointer-events: auto;

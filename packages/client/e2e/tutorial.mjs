@@ -41,6 +41,23 @@ async function open(path) {
       (css) => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))),
       `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
     );
+  // the last presses and where they landed, for a failed step's report (a lost tap shows its target)
+  await page.addInitScript(() => {
+    window.__presses = [];
+    for (const type of ['pointerdown', 'pointerup', 'click'])
+      addEventListener(
+        type,
+        (e) => {
+          const g = document.querySelector('.guide');
+          const el = e.target instanceof Element ? e.target : null;
+          window.__presses.push(
+            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} unplaced=${!!g?.hasAttribute('data-unplaced')} t=${Math.round(performance.now())}`,
+          );
+          window.__presses.splice(0, window.__presses.length - 12);
+        },
+        true,
+      );
+  });
   page.on('crash', () => errors.push(`the page crashed (${path})`));
   // WebKit reports the benign "ResizeObserver loop" notice as a page error (wiz-war-6rm)
   page.on('pageerror', (e) => !/^ResizeObserver loop/.test(e.message) && errors.push(e.message));
@@ -72,12 +89,33 @@ const key = async (page, ...keys) => {
 };
 const ARROW = { N: 'ArrowUp', S: 'ArrowDown', E: 'ArrowRight', W: 'ArrowLeft' };
 const walk = (page, dirs) => key(page, ...dirs.map((d) => ARROW[d]));
-const next = (page) => page.locator('.guide-next').click();
+/**
+ * Press a button in the guide's bubble. The bubble folds away by itself once its line is said (wiz-war-49z) or when
+ * it crowds a phone (830.7.5.18), so it may fold between finding the button and pressing it: then the speech button
+ * opens it again, and opened by the player it stays open for the rest of the line (wiz-war-gm1, 830.7.5.21). Any
+ * other failure is real.
+ */
+async function press(page, sel) {
+  for (let i = 0; i < 2; i++) {
+    if (await page.locator('.guide[data-collapsed]').count()) {
+      await page.locator('.guide .guide-bubble-toggle').click();
+    }
+    const err = await page
+      .locator(sel)
+      .click({ timeout: 5000 * SLOW })
+      .then(
+        () => null,
+        (e) => e,
+      );
+    if (!err) return;
+    if (i || !(await page.locator('.guide[data-collapsed]').count())) throw err;
+  }
+}
+const next = (page) => press(page, '.guide-next');
 /** Leave and confirm; the dialog may have folded once said (wiz-war-7et), so open it first. */
 async function leave(page) {
   for (let i = 0; i < 3; i++) {
-    if (await page.locator('.guide[data-collapsed]').count()) await page.locator('.guide .guide-bubble-toggle').click();
-    await page.locator('.guide-leave').click();
+    await press(page, '.guide-leave');
     if (
       await page
         .locator('.guide-leave-confirm')
@@ -184,6 +222,21 @@ async function guideClear(page, target) {
   if (shots) await page.screenshot({ path: `${shots}/${tag}guide-over.png` });
   throw new Error(`the guide covers ${hit} while you aim at ${target}`);
 }
+/**
+ * Tap the first `sel` at its centre once it is the top element there. The guide glides off a panel that just opened
+ * under it, and a forced click in the meantime pressed the guide's Skip instead (wiz-war-3cm).
+ */
+async function tapClear(page, sel) {
+  const loc = page.locator(sel).first();
+  await loc.waitFor({ timeout: 10000 * SLOW });
+  for (let i = 0; ; i++) {
+    const r = await loc.boundingBox();
+    const [x, y] = r ? [r.x + r.width / 2, r.y + r.height / 2] : [0, 0];
+    if (r && (await page.evaluate(([x, y, sel]) => !!document.elementFromPoint(x, y)?.closest(sel), [x, y, sel]))) return page.mouse.click(x, y);
+    if (i > 40) throw new Error(`${sel} stays covered by ${await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y])}`);
+    await page.waitForTimeout(100);
+  }
+}
 /** Select a card in hand and aim it at a board target (a wizard, a square or an edge). */
 async function cast(page, def, target, { energy } = {}) {
   await pick(page, def);
@@ -196,7 +249,7 @@ async function cast(page, def, target, { energy } = {}) {
         () => false,
       )
     )
-      await aim.click({ force: true });
+      await tapClear(page, '.card-target');
     await page.waitForTimeout(400);
     // a thin SVG edge line can read as "not visible" to Playwright: click its centre, once nothing covers it
     const loc = page.locator(target).first();
@@ -215,7 +268,7 @@ async function cast(page, def, target, { energy } = {}) {
       await page.waitForTimeout(250);
     }
   } else {
-    await page.locator('.card-action').first().click({ force: true });
+    await tapClear(page, '.card-action');
   }
 }
 /** Counter in the respond prompt with a card. */
@@ -248,7 +301,8 @@ async function basic() {
   if (new URL(page.url()).pathname !== '/tutorial/basic') throw new Error(`url ${page.url()}`);
   // the bubble is announced and Next has focus
   await page.locator('.guide [role="status"]', { hasText: '11' }).waitFor({ timeout: 15000 * SLOW });
-  if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Next is not focused');
+  // (or, once the words have folded on a slow runner, the speech button that opens them again: focus is never dropped)
+  if (!(await page.locator('.guide-next, .guide[data-collapsed] .guide-bubble-toggle').evaluateAll((els) => els.includes(document.activeElement)))) throw new Error('Next is not focused');
   await highlighted(page, 'welcome');
   await shot(page, 'basic-01-welcome');
   // wiz-war-49z: once said (no voice here: its reading time) the words fold away; Next, the highlights and the
@@ -279,7 +333,7 @@ async function basic() {
   await page.goBack();
   await lesson(page, 'welcome', t0);
   // Leave asks first
-  await page.locator('.guide-leave').click();
+  await press(page, '.guide-leave');
   await page.locator('dialog.ui-dialog[open]').waitFor({ timeout: 5000 * SLOW });
   await shot(page, 'basic-01b-leave');
   await page.locator('dialog[open] .ui-btn:not(.guide-leave-confirm)').click();
@@ -367,7 +421,7 @@ async function advanced() {
   await lesson(page, 'boost', t0);
   await shot(page, 'advanced-02-boost');
   await pick(page, 'elemental-energy-4');
-  await page.locator('.card-action').first().click({ force: true });
+  await tapClear(page, '.card-action');
   await walk(page, ['S', 'S', 'E', 'E']);
 
   await lesson(page, 'portal', t0);
@@ -410,9 +464,9 @@ async function advanced() {
   await page.waitForTimeout(700);
   await pass(page);
   await page.locator('.guide[data-fallen]').waitFor({ timeout: STEP_MS });
-  if (!(await page.locator('.guide-next').evaluate((el) => el === document.activeElement))) throw new Error('Try again is not focused');
+  if (!(await page.locator('.guide-next, .guide[data-collapsed] .guide-bubble-toggle').evaluateAll((els) => els.includes(document.activeElement)))) throw new Error('Try again is not focused');
   await shot(page, 'advanced-08b-fallen');
-  await page.locator('.guide-next').click();
+  await next(page);
   await lesson(page, 'ambush', t0);
   if (await page.locator('.guide[data-fallen]').count()) throw new Error('still fallen after Try again');
   await promptUp(page);
@@ -459,7 +513,7 @@ async function skipAndMotion() {
     .first()
     .evaluate((el) => getComputedStyle(el).animationName);
   if (anim !== 'none') throw new Error(`rings pulse under reduced motion (${anim})`);
-  await page.locator('.guide-skip').click();
+  await press(page, '.guide-skip');
   await page.locator('.guide[data-step="endPhase"]').waitFor({ timeout: 5000 * SLOW });
   await ctx.close();
 }
@@ -565,7 +619,8 @@ const check = async (what, fn) => {
     const views = await Promise.all(
       pages.map((p) => p.evaluate(() => ({ scale: visualViewport?.scale, w: innerWidth, h: innerHeight, scrollW: document.documentElement.scrollWidth, x: scrollX, y: scrollY })).catch(() => null)),
     );
-    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)}`);
+    const presses = await Promise.all(pages.map((p) => p.evaluate(() => window.__presses).catch(() => null)));
+    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)}`);
   }
 };
 if (which !== 'advanced' && which !== 'guides') await check('basic', basic);

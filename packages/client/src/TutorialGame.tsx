@@ -53,6 +53,8 @@ export const tutorialDebug = typeof location !== 'undefined' && new URLSearchPar
 const HINT_REPEAT_MS = 600;
 /** A guide button pressed this soon after a press on the step before is the end of a double click (ms). */
 const NEXT_REPEAT_MS = 350;
+/** How long the guide's place must hold still before it first shows (longer than its 500 ms re-check). */
+const SETTLE_MS = 600;
 
 /** Longest the scripted wizards wait for the table to be ready (as the server's LOAD_TIMEOUT_MS). */
 const TABLE_WAIT_MS = 60_000;
@@ -393,8 +395,16 @@ function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, versio
  * Where the game's reserved .tutorial-slot is (its corner follows the stage layout and the reading direction). The
  * guide is drawn there but outside the game's layers, so it stays above the respond prompt and the end screen.
  */
-function useSlot(): { style: CSSProperties; start: number; bottom: number; top: number } {
+function useSlot(): { style: CSSProperties; start: number; bottom: number; top: number; placed: boolean } {
   const [pos, setPos] = useState<{ style: CSSProperties; start: number; bottom: number; top: number }>({ style: {}, start: 16, bottom: 240, top: 8 });
+  // the hand and the bars settle for a moment after the game appears: until the guide's place has held still once it
+  // is not shown and takes no taps, so it never jumps out from under a first tap on Next (wiz-war-3cm)
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => {
+    if (placed) return;
+    const id = setTimeout(() => setPlaced(true), SETTLE_MS);
+    return () => clearTimeout(id);
+  }, [pos, placed]);
   useEffect(() => {
     const place = () => {
       const r = document.querySelector('.tutorial-slot')?.getBoundingClientRect();
@@ -416,14 +426,24 @@ function useSlot(): { style: CSSProperties; start: number; bottom: number; top: 
           : { style: { '--guide-start': `${start}px`, '--guide-bottom': `${bottom}px`, '--guide-top': `${top}px` } as CSSProperties, start, bottom, top },
       );
     };
-    place();
+    // the hand and the action bar are watched too: the hand settles a frame or two after a step appears, and a guide
+    // that followed only on the next poll jumped under a tap on Next half a second later (wiz-war-3cm)
     const ro = new ResizeObserver(place);
-    ro.observe(document.documentElement);
+    const watched = new Set<Element>();
+    const watch = () => {
+      for (const el of [document.documentElement, ...document.querySelectorAll('.tutorial-slot, .stage .hand, .stage .action-bar')])
+        if (!watched.has(el)) {
+          watched.add(el);
+          ro.observe(el);
+        }
+    };
+    watch();
+    place();
     // the hand comes and goes (and the game screen loads after the overlay)
-    const h = setInterval(place, 500);
+    const h = setInterval(() => (watch(), place()), 500);
     return () => (ro.disconnect(), clearInterval(h));
   }, []);
-  return pos;
+  return useMemo(() => ({ ...pos, placed }), [pos, placed]);
 }
 
 /** The guide's corner overlay: the animated guide, the speech bubble and its buttons, and the highlights. */
@@ -493,7 +513,7 @@ export function GuideOverlay({
   // the words fold away once said; the speech button by the tutor opens them again (wiz-war-49z)
   // on a phone, folded and still over your wizard or a click: the whole bubble folds away for this click
   const [crowded, setCrowded] = useState(false);
-  const { collapsed, fresh, toggle } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced, crowded && !hint && !run.fallen && !run.missed);
+  const { collapsed, fresh, toggle, engage } = useBubbleCollapse(`${index}:${run.missed}:${run.fallen}:${lineCue}:${sayKey}`, said, talking, voiced, crowded && !hint && !run.fallen && !run.missed);
   const sayId = useId();
   // the bubble's buttons move when the step changes: the second click of a double click must not press what slid
   // under the pointer (a press soon after a press on the step before is ignored)
@@ -653,6 +673,7 @@ export function GuideOverlay({
         ref={guideRef}
         style={anchor.style}
         data-place={place}
+        data-unplaced={anchor.placed ? undefined : ''}
         data-folded={folded ? '' : undefined}
         data-collapsed={collapsed ? '' : undefined}
         data-over={over ? '' : undefined}
@@ -670,7 +691,7 @@ export function GuideOverlay({
           </Suspense>
           {(!folded || collapsed) && <BubbleToggle collapsed={collapsed} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}
         </div>
-        <section id="guide-dialog" className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title" hidden={collapsed}>
+        <section id="guide-dialog" className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title" hidden={collapsed} onPointerDown={engage}>
           <p className="guide-progress small muted">{t('tutorial.step', { n: index + 1, total })}</p>
           <h2 id="guide-title" className="guide-title">
             {title}
