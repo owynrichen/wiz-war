@@ -24,4 +24,7 @@ spec:
     syncOptions:
       - PruneLast=true
       - ApplyOutOfSyncOnly=true
-    # no sync retries: a retry would rerun the gate hook, and a failed gate must stay failed (fix it on main)
+    # no sync retries (explicit: Argo CD otherwise retried 5 times): a retry would rerun the gate hook, and a failed
+    # gate must stay failed (fix it on main)
+    retry:
+      limit: 0
