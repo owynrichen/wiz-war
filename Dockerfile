@@ -3,7 +3,7 @@
 # Build:  docker build --build-arg APP_VERSION="$(node scripts/version.mjs)" -t wizwar .
 # Run:    docker run -p 3000:3000 -v wizwar-data:/data wizwar
 
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/engine/package.json packages/engine/
@@ -24,7 +24,7 @@ RUN npm run build \
   && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
   && rm -rf packages/*/test packages/client/e2e packages/client/src
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data
