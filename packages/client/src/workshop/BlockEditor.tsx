@@ -1,19 +1,28 @@
 // The building-block editor (specs/012-card-creator phase 2): a card's target and its steps (damage, stun, heal, draw,
-// teleport, push, walls and doors, objects, cancel, statuses, if/else) with small formulas. Every control is a native,
+// teleport, push, walls and doors, objects, cancel, statuses, if/else) with small formulas; format v2 (phase 4.9): item
+// modifiers and uses, area targets, statuses with turns, damage over time, global effects. Every control is a native,
 // labelled input; steps move with buttons (no dragging needed).
 import { useId, type ReactNode } from 'react';
 import {
+  AREA_SHAPES,
   BLOCK_LIMITS,
   COND_KINDS,
+  GLOBAL_RULE_KINDS,
+  GLOBAL_STATS,
+  ITEM_STATS,
+  STATUSES,
   COUNTS,
   ELEMENTS,
   OBJECTS,
-  V1_STATUSES,
   STEP_KINDS,
   TARGET_KINDS,
   TRAITS,
   stepFits,
   type Ability,
+  type GlobalOnCast,
+  type GlobalRuleSpec,
+  type ItemBlocks,
+  type ItemStat,
   type Cond,
   type Expr,
   type Step,
@@ -234,7 +243,21 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
     case 'createObject':
       return <Select label={t('workshop.block.object')} value={step.object} options={OBJECTS} name={(o) => t(`workshop.block.object.${o}`)} onChange={(object) => onChange({ ...step, object })} />;
     case 'status':
-      return <Select label={t('workshop.block.status')} value={step.status} options={V1_STATUSES} name={(x) => t(`workshop.block.status.${x}`)} onChange={(status) => onChange({ ...step, status })} />;
+      return (
+        <div className="block-row">
+          <Select label={t('workshop.block.status')} value={step.status} options={STATUSES} name={(x) => t(`workshop.block.status.${x}`)} onChange={(status) => onChange({ ...step, status })} />
+          <NumberIn label={t('workshop.block.turns')} value={step.tokens ?? 0} min={0} max={BLOCK_LIMITS.tokens} onChange={(n) => onChange({ ...step, tokens: n || undefined })} />
+        </div>
+      );
+    case 'dot':
+      return (
+        <>
+          <ExprEditor label={t('workshop.block.dot.amount')} value={step.amount} max={BLOCK_LIMITS.dot} onChange={(amount) => onChange({ ...step, amount })} />
+          <NumberIn label={t('workshop.block.turns')} value={step.tokens} min={1} max={BLOCK_LIMITS.tokens} onChange={(tokens) => onChange({ ...step, tokens })} />
+        </>
+      );
+    case 'global':
+      return <GlobalEditor step={step} onChange={onChange} />;
     default:
       return null;
   }
@@ -242,7 +265,7 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
 
 function StepsEditor({ steps, target, counter, depth, onChange, label: text }: { steps: Step[]; target: TargetSpec; counter: boolean; depth: number; onChange: (s: Step[]) => void; label: string }) {
   // v2 steps (damage over time) come to the editor with 4.9
-  const kinds = STEP_KINDS.filter((k) => k !== 'dot' && k !== 'global' && stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && (k !== 'if' || depth < BLOCK_LIMITS.ifDepth));
+  const kinds = STEP_KINDS.filter((k) => stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && (k !== 'if' || depth < BLOCK_LIMITS.ifDepth));
   const set = (i: number, s: Step) => onChange(steps.map((x, j) => (j === i ? s : x)));
   const move = (i: number, d: -1 | 1) => {
     const out = [...steps];
@@ -291,7 +314,7 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
           </li>
         ))}
       </ol>
-      <Button size="sm" onClick={() => onChange([...steps, newStep(kinds.find((k) => k !== 'if') ?? 'heal')])} disabled={steps.length >= BLOCK_LIMITS.steps}>
+      <Button size="sm" onClick={() => onChange([...steps, newStep(kinds.find((k) => k !== 'if') ?? 'heal')])} disabled={steps.length >= BLOCK_LIMITS.steps || target.kind === 'board'}>
         {t('workshop.block.add')}
       </Button>
     </fieldset>
@@ -300,7 +323,7 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
 
 /** A default target of a kind. */
 function newTarget(kind: TargetSpec['kind']): TargetSpec {
-  return kind === 'self'
+  return kind === 'self' || kind === 'board'
     ? { kind }
     : kind === 'frame'
       ? { kind, of: 'any' }
@@ -311,8 +334,8 @@ function newTarget(kind: TargetSpec['kind']): TargetSpec {
           : { kind, range: 'los' };
 }
 
-function TargetEditor({ value, counter, onChange }: { value: TargetSpec; counter: boolean; onChange: (t: TargetSpec) => void }) {
-  const kinds = TARGET_KINDS.filter((k) => k !== 'area' && k !== 'board' && (k === 'frame') === counter);
+function TargetEditor({ value, counter, board, onChange }: { value: TargetSpec; counter: boolean; board: boolean; onChange: (t: TargetSpec) => void }) {
+  const kinds = TARGET_KINDS.filter((k) => (k !== 'board' || board) && (k === 'frame') === counter);
   return (
     <fieldset className="block-target">
       <legend>{t('workshop.block.target')}</legend>
@@ -336,6 +359,18 @@ function TargetEditor({ value, counter, onChange }: { value: TargetSpec; counter
             name={(x) => t(`workshop.block.edgeIs.${x}`)}
             onChange={(is) => onChange({ ...value, is })}
           />
+        )}
+        {value.kind === 'area' && (
+          <>
+            <Select label={t('workshop.block.area')} value={value.shape} options={AREA_SHAPES} name={(x) => t(`workshop.block.area.${x}`)} onChange={(shape) => onChange({ ...value, shape })} />
+            <Select
+              label={t('workshop.block.who')}
+              value={value.others === false ? 'you' : 'others'}
+              options={['others', 'you'] as const}
+              name={(x) => t(`workshop.block.areaWho.${x}`)}
+              onChange={(x) => onChange({ ...value, others: x === 'you' ? false : undefined })}
+            />
+          </>
         )}
         {value.kind === 'frame' && (
           <Select
@@ -368,16 +403,140 @@ function refit(steps: Step[], target: TargetSpec, counter: boolean): Step[] {
                   : 'destroyEdge'
                 : target.kind === 'self'
                   ? 'draw'
-                  : 'damage',
+                  : target.kind === 'board'
+                    ? 'global'
+                    : 'damage',
         ),
       ];
 }
 
-export default function AbilityEditor({ ability, counter, onChange }: { ability: Ability; counter: boolean; onChange: (a: Ability) => void }) {
+export default function AbilityEditor({ ability, counter, board = !counter, onChange }: { ability: Ability; counter: boolean; board?: boolean; onChange: (a: Ability) => void }) {
   return (
     <>
-      <TargetEditor value={ability.target} counter={counter} onChange={(target) => onChange({ target, steps: refit(ability.steps, target, counter) })} />
+      <TargetEditor value={ability.target} counter={counter} board={board} onChange={(target) => onChange({ target, steps: refit(ability.steps, target, counter) })} />
       <StepsEditor label={t('workshop.block.steps')} steps={ability.steps} target={ability.target} counter={counter} depth={0} onChange={(steps) => onChange({ ...ability, steps })} />
+    </>
+  );
+}
+
+/** A global effect's rules (up to two) and its one-off effects as it starts (up to two). */
+function GlobalEditor({ step, onChange }: { step: Extract<Step, { do: 'global' }>; onChange: (s: Step) => void }) {
+  const newRule = (k: (typeof GLOBAL_RULE_KINDS)[number]): GlobalRuleSpec =>
+    k === 'losMax' ? { rule: k, squares: 1 } : k === 'noPickUp' ? { rule: k } : k === 'blockTrait' ? { rule: k, trait: 'Fire' } : { rule: k, stat: 'speed', add: -1 };
+  const setRule = (i: number, r: GlobalRuleSpec) => onChange({ ...step, rules: step.rules.map((x, j) => (j === i ? r : x)) });
+  const once = step.onCast ?? [];
+  const setOnce = (list: GlobalOnCast[]) => onChange({ ...step, onCast: list.length ? list : undefined });
+  return (
+    <>
+      <fieldset className="block-expr">
+        <legend>{t('workshop.block.global.rules')}</legend>
+        {step.rules.map((r, i) => (
+          <div key={i} className="block-row">
+            <Select
+              label={t('workshop.block.global.rule', { n: i + 1 })}
+              value={r.rule}
+              options={GLOBAL_RULE_KINDS}
+              name={(k) => t(`workshop.block.global.${k}`)}
+              onChange={(k) => setRule(i, newRule(k))}
+            />
+            {r.rule === 'losMax' && <NumberIn label={t('workshop.block.global.squares')} value={r.squares} min={1} max={3} onChange={(n) => setRule(i, { ...r, squares: n as 1 | 2 | 3 })} />}
+            {r.rule === 'blockTrait' && <Select label={t('workshop.field.traits')} value={r.trait} options={TRAITS} name={traitName} onChange={(trait) => setRule(i, { ...r, trait })} />}
+            {r.rule === 'stat' && (
+              <>
+                <Select label={t('workshop.block.global.stat')} value={r.stat} options={GLOBAL_STATS} name={(x) => t(`workshop.block.stat.${x}`)} onChange={(stat) => setRule(i, { ...r, stat })} />
+                <NumberIn label={t('workshop.block.expr.add')} value={r.add} min={-2} max={2} onChange={(add) => add && setRule(i, { ...r, add })} />
+              </>
+            )}
+            <IconButton
+              onClick={() => onChange({ ...step, rules: step.rules.filter((_, j) => j !== i) })}
+              disabled={step.rules.length === 1}
+              label={t('workshop.block.global.removeRule', { n: i + 1 })}
+              icon="✕"
+            />
+          </div>
+        ))}
+        <Button size="sm" onClick={() => onChange({ ...step, rules: [...step.rules, newRule('noPickUp')] })} disabled={step.rules.length >= BLOCK_LIMITS.globalRules}>
+          {t('workshop.block.global.addRule')}
+        </Button>
+      </fieldset>
+      <fieldset className="block-expr">
+        <legend>{t('workshop.block.global.onCast')}</legend>
+        {once.map((o, i) => (
+          <div key={i} className="block-row">
+            <Select
+              label={t('workshop.block.global.once', { n: i + 1 })}
+              value={o.do}
+              options={['dropAll', 'endTrait'] as const}
+              name={(k) => t(`workshop.block.global.${k}`)}
+              onChange={(k) => setOnce(once.map((x, j) => (j === i ? (k === 'dropAll' ? { do: k } : { do: k, trait: 'Fire' }) : x)))}
+            />
+            {o.do === 'endTrait' && (
+              <Select
+                label={t('workshop.field.traits')}
+                value={o.trait}
+                options={TRAITS}
+                name={traitName}
+                onChange={(trait) => setOnce(once.map((x, j) => (j === i ? { do: 'endTrait', trait } : x)))}
+              />
+            )}
+            <IconButton onClick={() => setOnce(once.filter((_, j) => j !== i))} label={t('workshop.block.global.removeOnce', { n: i + 1 })} icon="✕" />
+          </div>
+        ))}
+        <Button size="sm" onClick={() => setOnce([...once, { do: 'dropAll' }])} disabled={once.length >= BLOCK_LIMITS.globalRules}>
+          {t('workshop.block.global.addOnce')}
+        </Button>
+      </fieldset>
+    </>
+  );
+}
+
+/** An item: what carrying it changes (up to three stats) and up to two uses while carried. */
+export function ItemEditor({ item, onChange }: { item: ItemBlocks; onChange: (i: ItemBlocks) => void }) {
+  const mods = item.modifiers ?? [];
+  const uses = item.uses ?? [];
+  const stats = Object.keys(ITEM_STATS) as ItemStat[];
+  const setMods = (m: typeof mods) => onChange({ ...item, modifiers: m.length ? m : undefined });
+  const setUses = (u: Ability[]) => onChange({ ...item, uses: u.length ? u : undefined });
+  return (
+    <>
+      <fieldset className="block-steps">
+        <legend>{t('workshop.block.item.carry')}</legend>
+        {mods.map((x, i) => {
+          const [min, max] = ITEM_STATS[x.stat];
+          return (
+            <div key={i} className="block-row">
+              <Select
+                label={t('workshop.block.item.stat', { n: i + 1 })}
+                value={x.stat}
+                options={stats}
+                name={(k) => t(`workshop.block.stat.${k}`)}
+                onChange={(stat) => setMods(mods.map((y, j) => (j === i ? { stat, add: ITEM_STATS[stat][1] } : y)))}
+              />
+              <NumberIn label={t('workshop.block.expr.add')} value={x.add} min={min} max={max} onChange={(add) => add && setMods(mods.map((y, j) => (j === i ? { ...y, add } : y)))} />
+              <IconButton onClick={() => setMods(mods.filter((_, j) => j !== i))} label={t('workshop.block.item.removeStat', { n: i + 1 })} icon="✕" />
+            </div>
+          );
+        })}
+        <Button size="sm" onClick={() => setMods([...mods, { stat: stats.find((k) => !mods.some((m) => m.stat === k)) ?? 'speed', add: 1 }])} disabled={mods.length >= BLOCK_LIMITS.modifiers}>
+          {t('workshop.block.item.addStat')}
+        </Button>
+      </fieldset>
+      {uses.map((a, i) => (
+        <fieldset key={i} className="block-steps">
+          <legend>{t('workshop.block.item.use', { n: i + 1 })}</legend>
+          <AbilityEditor ability={a} counter={false} board={false} onChange={(x) => setUses(uses.map((y, j) => (j === i ? x : y)))} />
+          <Button size="sm" onClick={() => setUses(uses.filter((_, j) => j !== i))}>
+            {t('workshop.block.item.removeUse', { n: i + 1 })}
+          </Button>
+        </fieldset>
+      ))}
+      <Button
+        size="sm"
+        onClick={() => setUses([...uses, { target: { kind: 'wizardOrObject', range: 'los' }, steps: [{ do: 'damage', amount: 2, physical: true }] }])}
+        disabled={uses.length >= BLOCK_LIMITS.uses}
+      >
+        {t('workshop.block.item.addUse')}
+      </Button>
     </>
   );
 }

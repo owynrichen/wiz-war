@@ -126,15 +126,40 @@ await check('blocks: a new card from blank', async () => {
   await tab('Edit');
 });
 await check('blocks: accessible', axe);
-await check('blocks: try it', async () => {
-  await page
-    .getByRole('button', { name: 'Try it' })
-    .click({ timeout: 10000 })
-    .catch(async (e) => {
-      await page.screenshot({ path: '/private/var/folders/sm/6395bsm1247byfyxkc2lpwn80000gn/T/opencode/cc/tryit.png' });
-      throw e;
-    });
-  await page.locator('img[alt="Thunderclap"]').first().waitFor({ state: 'attached', timeout: 30000 });
+await check('v2: an item, an area attack and a global effect', async () => {
+  await tab('Cards');
+  await page.getByRole('button', { name: 'New card' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
+  await page.getByLabel('Name', { exact: true }).fill('Swiftstone');
+  await page.getByLabel('Type', { exact: true }).selectOption('item');
+  await page.getByRole('button', { name: 'Add a use' }).waitFor({ timeout: 10000 });
+  const itemText = await page.getByLabel('Rules text').getAttribute('placeholder');
+  if (!/While carried: speed plus 1\./.test(itemText ?? '')) throw new Error(`item text ${itemText}`);
+  await shot('v2-item');
+  // an area attack
+  await page.getByLabel('Type', { exact: true }).selectOption('attack');
+  await page.getByLabel('What it targets').selectOption({ label: 'Every wizard in an area' });
+  await page.getByLabel('Area', { exact: true }).selectOption({ label: 'Next to you' });
+  const areaText = await page.getByLabel('Rules text').getAttribute('placeholder');
+  if (!/Every wizard next to you is a target/.test(areaText ?? '')) throw new Error(`area text ${areaText}`);
+  // a global effect: the whole board, sight limited to 2 squares, everyone drops everything
+  await page.getByLabel('Type', { exact: true }).selectOption('neutral');
+  await page.getByLabel('What it targets').selectOption({ label: 'The whole board (a global effect)' });
+  await page.getByLabel('Squares of sight').fill('2');
+  await page.getByRole('button', { name: 'Add an effect as it starts' }).click();
+  const globalText = await page.getByLabel('Rules text').getAttribute('placeholder');
+  if (!/No one can see farther than 2 squares/.test(globalText ?? '') || !/drops all items/.test(globalText ?? '')) throw new Error(`global text ${globalText}`);
+  await tab('Preview');
+  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(1500); // the card face redraws after the text
+  await shot('v2-global');
+  await tab('Edit');
+});
+await check('v2: accessible', axe);
+await check('v2: try the global effect', async () => {
+  await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
+  await page.locator('img[alt="Swiftstone"]').first().waitFor({ state: 'attached', timeout: 30000 });
+  await shot('v2-sandbox');
   await backFromSandbox();
 });
 await check('right to left', async () => {

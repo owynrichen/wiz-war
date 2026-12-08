@@ -2,7 +2,8 @@
 import type { BlocksBehavior } from '@wizwar/engine';
 
 /** A blank building-block behaviour for a card type. */
-export function blankBehavior(type: 'attack' | 'neutral' | 'counter'): BlocksBehavior {
+export function blankBehavior(type: 'attack' | 'neutral' | 'counter' | 'item'): BlocksBehavior {
+  if (type === 'item') return { kind: 'blocks', item: { modifiers: [{ stat: 'speed', add: 1 }] } };
   return type === 'counter'
     ? { kind: 'blocks', counter: { target: { kind: 'frame', of: 'any' }, steps: [{ do: 'cancelFrame' }] } }
     : type === 'attack'
