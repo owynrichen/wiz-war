@@ -151,6 +151,7 @@ jobs:
         env:
           SHA: ${{ steps.tag.outputs.sha }}
           RUN: ${{ steps.tag.outputs.run }}
+          TAG: ${{ steps.tag.outputs.value }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
@@ -172,7 +173,12 @@ jobs:
             echo "- quarantined tests: $(node -pe 'const q=require("./tools/quarantine.json"); [...q.e2e,...q.vitest].map(e=>e.name??e.file??JSON.stringify(e)).join(", ")||"none"')"
             live="$(sed -n 's/^ *newTag: *//p' deploy/k8s/overlays/prod/kustomization.yaml | head -1)"
             live_sha="$(git rev-parse --verify -q "${live##*.}^{commit}" || true)"
-            echo "- live (rollback target): \`$live\`"
+            if git rev-parse -q --verify "refs/tags/release/$live" > /dev/null; then
+              echo "- live (rollback target): [\`release/$live\`]($GITHUB_SERVER_URL/$REPO/tree/release/$live)"
+            else
+              echo "- live (rollback target): \`$live\` (no release tag)"
+            fi
+            echo "- release tag on success: \`release/$TAG\`"
             if [ -n "$SHA" ] && [ -n "$live_sha" ]; then
               echo "<details><summary>commits since live: $(git rev-list --count "$live_sha..$SHA")</summary>"
               echo; git log --no-merges --format='- `%h` %s' "$live_sha..$SHA"; echo '</details>'
@@ -235,3 +241,35 @@ jobs:
             git pull --rebase origin main
           done
           exit 1
+
+      # The released commit gets an annotated release/<version> tag (deploy-selfhosted.md#release-tags), pushed with
+      # the deploy key. Not v*: those trigger ci.yml and an automatic promote.
+      - name: Tag the release
+        env:
+          TAG: ${{ steps.tag.outputs.value }}
+          SHA: ${{ steps.tag.outputs.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          name="release/$TAG"
+          if [ -z "$SHA" ]; then echo "::error::unknown source commit for $TAG: can't tag $name"; exit 1; fi
+          git fetch -q origin "+refs/tags/release/*:refs/tags/release/*"
+          if existing="$(git rev-parse -q --verify "refs/tags/$name^{commit}")"; then
+            if [ "$existing" = "$SHA" ]; then
+              echo "$name already on ${SHA::7}"
+              echo "- release tag: \`$name\` (already present)" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            echo "::error::$name exists on ${existing::7}, not ${SHA::7}"; exit 1
+          fi
+          deploy="$(git log -1 --format='%h %cI' -- deploy/k8s/overlays/prod/kustomization.yaml)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "$name" "$SHA" -F - <<EOF
+          Production release $TAG
+
+          image: ghcr.io/owynrichen/wiz-war:$TAG
+          promoted: ${deploy#* } (deploy commit ${deploy%% *})
+          promote run: $GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID
+          rollback target for: the next promotion
+          EOF
+          git push origin "refs/tags/$name"
+          echo "- release tag: [\`$name\`]($GITHUB_SERVER_URL/$REPO/tree/$name)" >> "$GITHUB_STEP_SUMMARY"

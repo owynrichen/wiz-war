@@ -135,9 +135,9 @@ After Argo CD syncs:
 
 From [../runbooks/rollback.md](../runbooks/rollback.md):
 
-1. `git log --oneline -- deploy/k8s/overlays/prod/kustomization.yaml`, find the `deploy: wizwar <tag> [skip ci]`
-   commit.
-2. `git revert <sha> && git push` (or run promote with the previous tag).
+1. Find the previous release: each promoted commit has an annotated `release/<image tag>` git tag
+   (`git tag -l 'release/*' --sort=-creatordate`); the promote readiness summary names the live one.
+2. Run promote with that image tag (or revert the bump commit through a PR).
 3. Argo CD syncs within about 3 minutes (`argocd app sync wizwar-prod` to go now). Recreate restarts the pod on the old
    image; clients reconnect and matches are restored from `/data`.
 4. Check the smoke hook and `smoke-deploy.mjs https://<host> <old tag>`.
