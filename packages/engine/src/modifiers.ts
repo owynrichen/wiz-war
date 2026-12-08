@@ -2,6 +2,7 @@
 // stats, as data, so the rules ask one function (itemStat) instead of counting items by card key, and player-made
 // items can add the same modifiers (phase 4.7).
 import { CARD_DEFS } from './data.js';
+import { globalStat, hasCustomGlobals } from './globals.js';
 import { form, keyOfCard } from './rules.js';
 import type { GameState, PlayerState } from './types.js';
 
@@ -25,14 +26,21 @@ export const ITEM_MODS: Record<string, Partial<Record<Stat, number>>> = {
   visionstone: { seeThroughWalls: 1 },
 };
 
+/** A player-made card's id ('u-…'): only they carry their own modifiers or global rules. */
+const isCustom = (defId: string) => defId.charCodeAt(0) === 117 && defId.charCodeAt(1) === 45;
+
 /** What the wizard's carried items add to a stat. */
 export function itemStat(s: GameState, p: PlayerState, stat: Stat): number {
   let n = 0;
   for (const c of p.items) {
     // a player-made item carries its own modifiers (custom/schema.ts toCardData)
-    const m = ITEM_MODS[keyOfCard(s, c)] ?? CARD_DEFS[s.cards[c].defId]?.itemMods;
+    // a sealed clone runs its base's key (ITEM_MODS); a block item carries its own modifiers
+    const defId = s.cards[c].defId;
+    const m = ITEM_MODS[keyOfCard(s, c)] ?? (isCustom(defId) ? CARD_DEFS[defId]?.itemMods : undefined);
     if (m) n += m[stat] ?? 0;
   }
+  // a player-made global effect may change everyone's stat (globals.ts)
+  if (hasCustomGlobals() && s.effects.some((e) => isCustom(e.defId) && e.data?.global)) n += globalStat(s, stat);
   return n;
 }
 

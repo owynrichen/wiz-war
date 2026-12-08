@@ -541,6 +541,13 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
         })}
       {cues && cues.cues.length > 0 && <Cues2D layer={cues} />}
       <Fx2D view={view} cell={CELL} targetSquare={(tg) => targetSquare(view, tg)} />
+      {/* a player-made global effect (specs/012-card-creator 4.7g): a wash over the whole board in the shade of its
+          first rule; the base Fog, Flood and Gravity keep their own visuals */}
+      {view.effects
+        .filter((e) => e.data?.global?.rules?.length)
+        .map((e) => (
+          <rect key={e.id} className={`board-global board-global-${e.data.global.rules[0].rule}`} x={-8} y={-8} width={W + 16} height={H + 16} pointerEvents="none" />
+        ))}
     </svg>
   );
 }

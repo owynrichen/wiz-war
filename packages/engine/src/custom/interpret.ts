@@ -18,10 +18,14 @@ import {
   moveOne,
   requireHandLimit,
   wizardsAt,
+  dropItem,
+  dropTreasure,
+  endEffect,
+  loseItemToDiscard,
 } from '../rules.js';
 import { rollDie } from '../rng.js';
 import { cardDef, log, newId, player } from '../state.js';
-import { m } from '../msg.js';
+import { card, m } from '../msg.js';
 import { borderTargets, frameLabel, objectTargets, squareTargets, wizardTargets } from '../targeting.js';
 import { EFFECT_STATUS } from '../statuses.js';
 import type { Dir, Frame, GameState, Target } from '../types.js';
@@ -197,6 +201,26 @@ function runSteps(r: Run, steps: Step[]) {
         log(s, 'buff', m('custom.status', { name: player(s, f.casterId).name, status: STATUS_EFFECT[st.status] }), f.casterId);
         break;
       }
+      case 'global': {
+        // the whole board while it lasts (tokens from the energy spent: the card is temporary); its rules are read live
+        // from the effect (globals.ts), so ending it (tokens, the caster, Dispel) ends them
+        createEffect(s, f, { target: { kind: 'none' }, data: { global: { rules: st.rules } } });
+        log(s, 'global', m('custom.globalStarts', { card: card(f.defId) }), f.casterId);
+        for (const o of st.onCast ?? []) {
+          if (o.do === 'dropAll')
+            for (const p of s.players) {
+              if (!p.alive) continue;
+              if (p.treasure) dropTreasure(s, p);
+              for (const c of [...p.items]) dropItem(s, p, c);
+            }
+          else {
+            for (const e of [...s.effects]) if (s.effects.includes(e) && e.data?.global === undefined && cardDef(s, e.cardId).traits.includes(o.trait)) endEffect(s, e.id, 'washed away');
+            for (const fr of s.stack) if (fr.cardId && fr.id !== f.id && cardDef(s, fr.cardId).traits.includes(o.trait)) fr.canceled = true;
+            for (const p of s.players) for (const c of [...p.items]) if (cardDef(s, c).traits.includes(o.trait)) loseItemToDiscard(s, p, c);
+          }
+        }
+        break;
+      }
       case 'dot': {
         const pid = landedWizard(r);
         const n = evalExpr(r, st.amount, BLOCK_LIMITS.dot);
@@ -238,6 +262,9 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
             .map((x) => v(s, x));
     case 'frame':
       return [];
+    case 'board':
+      // one global effect of a card at a time (as Flood, Fog and Gravity)
+      return s.effects.some((e) => e.defId === ctx.def?.id && e.data?.global) ? [] : [v(s, { kind: 'none' }, m('neutral.entireBoard'))];
     case 'area':
       // one variant: the whole shape (who is in it is fixed as it is cast: onCast)
       return areaTargets(ctx, t, attack).length ? [v(s, { kind: 'none' }, m('custom.area', { shape: t.shape }))] : [];

@@ -42,5 +42,13 @@
   "custom.dotStarts": "{name} will suffer {n} damage at the start of each of the caster's turns, for {turns, plural, one {# turn} other {# turns}}.",
   "custom.dotBurns": "{name} suffers {n} damage over time.",
   "custom.area": "{shape, select, losWizards {Every wizard in line of sight} adjacentWizards {Every wizard next to you} other {Every wizard in your sector}}",
-  "custom.use": "Use {n}: {target}"
+  "custom.use": "Use {n}: {target}",
+  "custom.globalStarts": "{card} covers the whole board.",
+  "custom.text.target.board": "It covers the whole board while it lasts.",
+  "custom.text.global.losMax": "No one can see farther than {n, plural, one {the next square} other {# squares}}.",
+  "custom.text.global.noPickUp": "Nothing can be picked up.",
+  "custom.text.global.blockTrait": "{trait} spells and items can't be played.",
+  "custom.text.global.stat": "Every wizard's {stat, select, speed {speed} handLimit {hand limit} damageTaken {damage taken} other {energy from each energy card}} is {sign, select, minus {lowered} other {raised}} by {n}.",
+  "custom.text.global.dropAll": "As it starts, every wizard drops all items and treasure.",
+  "custom.text.global.endTrait": "As it starts, every {trait} spell ends and every {trait} item is lost."
 }

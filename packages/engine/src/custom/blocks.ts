@@ -13,7 +13,9 @@ export type TargetSpec =
   | { kind: 'frame'; of: 'attack' | 'neutral' | 'any' | 'targetsMe' }
   /** v2: every wizard in a shape (an area attack: Shield-type counters may answer, Full Shield may not); the steps
    * run once per wizard; `others: false` includes the caster */
-  | { kind: 'area'; shape: (typeof AREA_SHAPES)[number]; others?: boolean };
+  | { kind: 'area'; shape: (typeof AREA_SHAPES)[number]; others?: boolean }
+  /** v2 (4.7g): the whole board, for a global effect */
+  | { kind: 'board' };
 
 export const AREA_SHAPES = ['losWizards', 'adjacentWizards', 'sectorWizards'] as const;
 
@@ -46,6 +48,8 @@ export type Step =
   | { do: 'status'; status: (typeof STATUSES)[number]; tokens?: number }
   /** v2: damage at each of the target's Time Passes while it lasts (a temporary effect on the wizard) */
   | { do: 'dot'; amount: Expr; tokens: number }
+  /** v2 (4.7g): a global effect on the whole board while it lasts (globals.ts), with one-off effects as it starts */
+  | { do: 'global'; rules: GlobalRuleSpec[]; onCast?: GlobalOnCast[] }
   | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] };
 
 export type Cond = { targetHasTrait: string } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
@@ -65,16 +69,37 @@ export interface BlocksBehavior {
   item?: ItemBlocks;
 }
 
+export type GlobalRuleSpec = { rule: 'losMax'; squares: 1 | 2 | 3 } | { rule: 'noPickUp' } | { rule: 'blockTrait'; trait: string } | { rule: 'stat'; stat: (typeof GLOBAL_STATS)[number]; add: number };
+export type GlobalOnCast = { do: 'dropAll' } | { do: 'endTrait'; trait: string };
+export const GLOBAL_STATS = ['speed', 'handLimit', 'damageTaken', 'spellEnergy'] as const;
+export const GLOBAL_RULE_KINDS = ['losMax', 'noPickUp', 'blockTrait', 'stat'] as const;
+
 export interface ItemBlocks {
   modifiers?: { stat: ItemStat; add: number }[];
   uses?: Ability[];
 }
 
-export const STEP_KINDS = ['damage', 'stun', 'heal', 'draw', 'teleport', 'push', 'createEdge', 'destroyEdge', 'createObject', 'cancelFrame', 'status', 'dot', 'if'] as const;
-export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame', 'area'] as const;
+export const STEP_KINDS = ['damage', 'stun', 'heal', 'draw', 'teleport', 'push', 'createEdge', 'destroyEdge', 'createObject', 'cancelFrame', 'status', 'dot', 'global', 'if'] as const;
+export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame', 'area', 'board'] as const;
 export const COND_KINDS = ['targetHasTrait', 'targetLifeAtMost', 'casterInHome', 'rollAtLeast', 'energySpentAtLeast'] as const;
 
-export const BLOCK_LIMITS = { steps: 8, ifDepth: 2, damage: 12, small: 6, push: 3, add: 6, cracks: 10, splash: 6, life: 20, roll: 6, tokens: 5, dot: 4, uses: 2, modifiers: 3 } as const;
+export const BLOCK_LIMITS = {
+  steps: 8,
+  ifDepth: 2,
+  damage: 12,
+  small: 6,
+  push: 3,
+  add: 6,
+  cracks: 10,
+  splash: 6,
+  life: 20,
+  roll: 6,
+  tokens: 5,
+  dot: 4,
+  uses: 2,
+  modifiers: 3,
+  globalRules: 2,
+} as const;
 
 /** Which steps fit which target: everything else is refused. */
 export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean {
@@ -86,6 +111,8 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'wizard' || target === 'wizardOrObject' || target === 'area';
     case 'dot':
       return target === 'wizard' || target === 'area';
+    case 'global':
+      return target === 'board';
     case 'heal':
     case 'draw':
       return true;
@@ -192,6 +219,31 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
         if (!(STATUSES as readonly string[]).includes(s.status)) out.push({ field: f, key: 'status' });
         if (s.tokens !== undefined && (!isInt(s.tokens) || s.tokens < 1 || s.tokens > BLOCK_LIMITS.tokens)) out.push({ field: f, key: 'between', params: { min: 1, max: BLOCK_LIMITS.tokens } });
         break;
+      case 'global': {
+        const rules = Array.isArray(s.rules) ? s.rules : [];
+        const once = Array.isArray(s.onCast) ? s.onCast : s.onCast === undefined ? [] : null;
+        if (rules.length < 1 || rules.length > BLOCK_LIMITS.globalRules) out.push({ field: `${f}.rules`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.globalRules } });
+        if (!once || once.length > BLOCK_LIMITS.globalRules) out.push({ field: `${f}.onCast`, key: 'between', params: { min: 0, max: BLOCK_LIMITS.globalRules } });
+        rules.forEach((g, k) => {
+          const ok =
+            g?.rule === 'losMax'
+              ? [1, 2, 3].includes(g.squares)
+              : g?.rule === 'noPickUp'
+                ? true
+                : g?.rule === 'blockTrait'
+                  ? (TRAITS as readonly string[]).includes(g.trait)
+                  : g?.rule === 'stat'
+                    ? (GLOBAL_STATS as readonly string[]).includes(g.stat) && isInt(g.add) && g.add !== 0 && Math.abs(g.add) <= 2
+                    : false;
+          if (!ok) out.push({ field: `${f}.rules.${k}`, key: 'globalRule' });
+        });
+        const ruleKeys = rules.map((g) => `${g?.rule}:${(g as { stat?: string }).stat ?? (g as { trait?: string }).trait ?? ''}`);
+        if (new Set(ruleKeys).size !== ruleKeys.length) out.push({ field: `${f}.rules`, key: 'duplicateStat' });
+        (once ?? []).forEach((o, k) => {
+          if (!(o?.do === 'dropAll' || (o?.do === 'endTrait' && (TRAITS as readonly string[]).includes(o.trait)))) out.push({ field: `${f}.onCast.${k}`, key: 'globalRule' });
+        });
+        break;
+      }
       case 'dot':
         exprIssues(s.amount, `${f}.amount`, BLOCK_LIMITS.dot, out);
         if (!isInt(s.tokens) || s.tokens < 1 || s.tokens > BLOCK_LIMITS.tokens) out.push({ field: `${f}.tokens`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.tokens } });
@@ -219,6 +271,13 @@ function targetIssues(t: TargetSpec, field: string, counter: boolean, out: Block
   if (t.kind === 'area' && !(AREA_SHAPES as readonly string[]).includes(t.shape)) out.push({ field, key: 'target' });
 }
 
+/** A board target holds exactly one global step and nothing else. */
+function boardIssues(a: Ability, field: string, out: BlockIssue[]) {
+  if (a.target?.kind !== 'board') return;
+  const steps = Array.isArray(a.steps) ? a.steps : [];
+  if (steps.length !== 1 || steps[0]?.do !== 'global') out.push({ field, key: 'boardOnlyGlobal' });
+}
+
 /** Problems with a building-block behaviour for a card of `type` (empty when valid). */
 export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] {
   const out: BlockIssue[] = [];
@@ -240,6 +299,7 @@ export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] 
     });
     if (uses.length > BLOCK_LIMITS.uses) out.push({ field: 'behavior.item.uses', key: 'between', params: { min: 0, max: BLOCK_LIMITS.uses } });
     uses.forEach((a, i) => {
+      if (a?.target?.kind === 'board') out.push({ field: `behavior.item.uses.${i}.target`, key: 'target' });
       targetIssues(a?.target, `behavior.item.uses.${i}.target`, false, out);
       if (a?.target) stepsIssues(a.steps, a.target, `behavior.item.uses.${i}.steps`, 0, out, false);
     });
@@ -255,6 +315,7 @@ export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] 
     if (!a) continue;
     targetIssues(a.target, `behavior.${name}.target`, name === 'counter', out);
     if (a.target) stepsIssues(a.steps, a.target, `behavior.${name}.steps`, 0, out, name === 'counter');
+    boardIssues(a, `behavior.${name}.steps`, out);
   }
   return out;
 }
@@ -265,7 +326,9 @@ export function needsV2(b: BlocksBehavior): boolean {
   const abilities = [b.cast, b.counter].filter((a): a is Ability => !!a);
   return abilities.some(
     (a) =>
-      a.target?.kind === 'area' || allSteps(a.steps ?? []).some((s) => s.do === 'dot' || (s.do === 'status' && (!(V1_STATUSES as readonly string[]).includes(s.status) || s.tokens !== undefined))),
+      a.target?.kind === 'area' ||
+      a.target?.kind === 'board' ||
+      allSteps(a.steps ?? []).some((s) => s.do === 'dot' || s.do === 'global' || (s.do === 'status' && (!(V1_STATUSES as readonly string[]).includes(s.status) || s.tokens !== undefined))),
   );
 }
 
@@ -277,6 +340,7 @@ export function abilitiesOf(b: BlocksBehavior): Ability[] {
 /** The card's range icon for a target. */
 export function rangeOf(t: TargetSpec): NonNullable<Range> {
   if (t.kind === 'area') return t.shape === 'losWizards' ? 'los' : t.shape === 'adjacentWizards' ? 'adjacent' : 'anywhere';
+  if (t.kind === 'board') return 'anywhere';
   return t.kind === 'self' ? 'caster' : t.kind === 'frame' ? 'anywhere' : t.range;
 }
 

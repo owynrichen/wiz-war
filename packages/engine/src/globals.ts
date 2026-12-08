@@ -5,7 +5,12 @@ import { isAdjacentSquare, manhattan } from './board.js';
 import { effectKey } from './rules.js';
 import type { Effect, GameState, Pos } from './types.js';
 
-export type GlobalRule = { rule: 'losMax'; squares: number } | { rule: 'noPickUp' } | { rule: 'blockTrait'; trait: string };
+export type GlobalRule =
+  | { rule: 'losMax'; squares: number }
+  | { rule: 'noPickUp' }
+  | { rule: 'blockTrait'; trait: string }
+  /** a player-made global (4.7g): every wizard's stat changes while it lasts (modifiers.ts itemStat adds it) */
+  | { rule: 'stat'; stat: 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy'; add: number };
 
 /** The base global spells' rules, by behaviour key. */
 export const GLOBAL_RULES: Record<string, GlobalRule[]> = {
@@ -35,6 +40,24 @@ export function losLimit(s: GameState): number | null {
 /** Whether `to` is within a sight limit of `from` (1: the next square, as Fog; more: that many squares away). */
 export function withinSight(board: GameState['board'], from: Pos, to: Pos, limit: number): boolean {
   return limit <= 1 ? isAdjacentSquare(board, from, to) : manhattan(from, to) <= limit;
+}
+
+/** Whether any player-made card with a global effect has been installed in this process: until one has, the stat
+ * queries skip looking for global stat rules (the hot path of base games stays as it was). */
+let customGlobals = false;
+export const hasCustomGlobals = () => customGlobals;
+export function noteCustomGlobals() {
+  customGlobals = true;
+}
+
+/** What player-made global effects in play add to every wizard's stat (base globals change no stat). */
+export function globalStat(s: GameState, stat: string): number {
+  let n = 0;
+  for (const e of s.effects) {
+    const rs = e.data?.global?.rules as GlobalRule[] | undefined;
+    if (rs) for (const r of rs) if (r.rule === 'stat' && r.stat === stat) n += r.add;
+  }
+  return n;
 }
 
 /** Whether a global effect in play stops anything being picked up. */

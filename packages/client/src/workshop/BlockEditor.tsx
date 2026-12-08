@@ -133,6 +133,8 @@ export function newStep(kind: Step['do']): Step {
       return { do: 'if', cond: { rollAtLeast: 4 }, then: [{ do: 'damage', amount: 2 }] };
     case 'dot':
       return { do: 'dot', amount: 1, tokens: 3 };
+    case 'global':
+      return { do: 'global', rules: [{ rule: 'losMax', squares: 1 }] };
   }
 }
 
@@ -240,7 +242,7 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
 
 function StepsEditor({ steps, target, counter, depth, onChange, label: text }: { steps: Step[]; target: TargetSpec; counter: boolean; depth: number; onChange: (s: Step[]) => void; label: string }) {
   // v2 steps (damage over time) come to the editor with 4.9
-  const kinds = STEP_KINDS.filter((k) => k !== 'dot' && stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && (k !== 'if' || depth < BLOCK_LIMITS.ifDepth));
+  const kinds = STEP_KINDS.filter((k) => k !== 'dot' && k !== 'global' && stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && (k !== 'if' || depth < BLOCK_LIMITS.ifDepth));
   const set = (i: number, s: Step) => onChange(steps.map((x, j) => (j === i ? s : x)));
   const move = (i: number, d: -1 | 1) => {
     const out = [...steps];
@@ -310,7 +312,7 @@ function newTarget(kind: TargetSpec['kind']): TargetSpec {
 }
 
 function TargetEditor({ value, counter, onChange }: { value: TargetSpec; counter: boolean; onChange: (t: TargetSpec) => void }) {
-  const kinds = TARGET_KINDS.filter((k) => k !== 'area' && (k === 'frame') === counter);
+  const kinds = TARGET_KINDS.filter((k) => k !== 'area' && k !== 'board' && (k === 'frame') === counter);
   return (
     <fieldset className="block-target">
       <legend>{t('workshop.block.target')}</legend>
