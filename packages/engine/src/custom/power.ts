@@ -35,6 +35,12 @@ function stepScore(s: Step): number {
       return 2.5;
     case 'cancelFrame':
       return 4;
+    case 'global':
+      // a board-wide rule: sight limits and no pick-ups hit everyone for several turns
+      return (
+        s.rules.reduce((n, g) => n + (g.rule === 'losMax' ? 3 * (4 - g.squares) : g.rule === 'noPickUp' ? 3 : g.rule === 'blockTrait' ? 2 : 1.5 * Math.abs(g.add) * 2), 0) +
+        (s.onCast ?? []).reduce((n, o) => n + (o.do === 'dropAll' ? 2 : 1.5), 0)
+      );
     case 'dot':
       return value(s.amount) * s.tokens * 0.8;
     case 'status':

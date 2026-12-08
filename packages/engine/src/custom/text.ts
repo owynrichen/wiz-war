@@ -29,6 +29,8 @@ function targetText(t: TargetSpec): Msg | null {
       return m('custom.text.target.edge', { is: t.is, range });
     case 'frame':
       return m('custom.text.target.frame', { of: t.of });
+    case 'board':
+      return m('custom.text.target.board');
     case 'area':
       return m('custom.text.target.area', { shape: t.shape, you: t.others === false ? 'yes' : 'no' });
   }
@@ -63,6 +65,19 @@ function stepText(st: Step): Msg {
       return m('custom.text.cancelFrame');
     case 'status':
       return st.tokens ? m('custom.text.statusFor', { status: m('custom.text.status', { status: st.status }), n: st.tokens }) : m('custom.text.status', { status: st.status });
+    case 'global':
+      return join([
+        ...st.rules.map((g) =>
+          g.rule === 'losMax'
+            ? m('custom.text.global.losMax', { n: g.squares })
+            : g.rule === 'noPickUp'
+              ? m('custom.text.global.noPickUp')
+              : g.rule === 'blockTrait'
+                ? m('custom.text.global.blockTrait', { trait: g.trait })
+                : m('custom.text.global.stat', { stat: g.stat, sign: g.add < 0 ? 'minus' : 'plus', n: Math.abs(g.add) }),
+        ),
+        ...(st.onCast ?? []).map((o) => (o.do === 'dropAll' ? m('custom.text.global.dropAll') : m('custom.text.global.endTrait', { trait: o.trait }))),
+      ]);
     case 'dot':
       return m('custom.text.dot', { amount: exprText(st.amount), n: st.tokens });
     case 'if':

@@ -418,10 +418,15 @@ function floodWalls(view: GameView): Wall[] {
 
 /** Board-wide lasting spells. */
 export function Ambience({ view }: { view: GameView }) {
+  // player-made global effects (specs/012-card-creator 4.7g) borrow the base visuals by their rules: a sight limit is
+  // fog, a blocked Fire or Water trait is the flood
+  const rules: { rule: string; trait?: string }[] = view.effects.flatMap((e) => e.data?.global?.rules ?? []);
+  const fog = hasEffect(view, 'fog') || rules.some((r) => r.rule === 'losMax');
+  const flood = hasEffect(view, 'flood') || rules.some((r) => r.rule === 'blockTrait' && (r.trait === 'Fire' || r.trait === 'Water'));
   return (
     <group>
-      {hasEffect(view, 'fog') && <Fog width={view.board.width} height={view.board.height} />}
-      {hasEffect(view, 'flood') && (
+      {fog && <Fog width={view.board.width} height={view.board.height} />}
+      {flood && (
         <Flood
           width={view.board.width}
           height={view.board.height}

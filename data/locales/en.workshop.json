@@ -201,5 +201,9 @@
   "workshop.share": "Share cards",
   "workshop.import": "Import cards",
   "workshop.issue.itemNeeded": "an item needs something it changes or a use, and nothing cast from the hand",
-  "workshop.issue.duplicateStat": "each stat only once"
+  "workshop.issue.duplicateStat": "each stat only once",
+  "workshop.issue.globalRule": "not a valid global rule",
+  "workshop.issue.boardOnlyGlobal": "a card on the whole board does one global effect and nothing else",
+  "workshop.issue.globalTemporary": "a global effect is temporary",
+  "workshop.issue.globalTrait": "a global effect has the Global trait"
 }

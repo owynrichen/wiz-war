@@ -3,7 +3,8 @@
 import { CARD_DEFS } from '../data.js';
 import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
 import { customImpl, IMPLS, slug } from '../registry.js';
-import { needsV2, rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
+import { abilitiesOf, allSteps, needsV2, rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
+import { noteCustomGlobals } from '../globals.js';
 import type { CardData, CardType, Duration, Range } from '../types.js';
 
 export const CARD_SCHEMA = 'wizwar-card@1';
@@ -212,6 +213,11 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
   } else if (b.kind === 'blocks') {
     out.push(...validateBlocks(b, c.type));
     const a = b.cast ?? b.counter ?? b.item?.uses?.[0];
+    // a global effect is a temporary Global spell (its tokens bound it; everyone sees Global spells to dispel them)
+    if (allSteps([...(b.cast?.steps ?? []), ...(b.counter?.steps ?? [])]).some((x) => x.do === 'global')) {
+      need(c.duration === 'temporary', 'duration', 'globalTemporary');
+      need(c.traits.includes('Global'), 'traits', 'globalTrait');
+    }
     if (a?.target && out.every((i) => !i.field.endsWith('.target'))) need(Array.isArray(c.ranges) && c.ranges.includes(rangeOf(a.target)), 'range', 'rangeMatchesTarget');
   } else if (b.kind === 'script') need(false, 'behavior', 'scriptLater');
   else need(false, 'behavior', 'behavior');
@@ -277,7 +283,10 @@ export function installCustomCards(cards: CustomCard[]): CardData[] {
     if (issues.length) throw new Error(`Invalid custom card ${String(c?.id)}: ${issues.map((i) => `${i.field} ${i.key}`).join(', ')}`);
     const def = toCardData(c);
     CARD_DEFS[def.id] = def;
-    if (c.behavior.kind === 'blocks') IMPLS[def.id] = customImpl(c.behavior);
+    if (c.behavior.kind === 'blocks') {
+      IMPLS[def.id] = customImpl(c.behavior);
+      if (abilitiesOf(c.behavior).some((a) => allSteps(a.steps).some((x) => x.do === 'global'))) noteCustomGlobals();
+    }
     return def;
   });
 }

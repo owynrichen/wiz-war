@@ -1392,3 +1392,22 @@ span.card {
     opacity: 1;
   }
 }
+
+/* a player-made global effect on the 2D board (Board.tsx, specs/012-card-creator 4.7g): tokens only */
+.board-global {
+  fill: var(--ui-parchment);
+  opacity: 0.18;
+}
+.board-global-losMax {
+  fill: var(--ui-parchment-2);
+  opacity: 0.35;
+}
+.board-global-blockTrait {
+  fill: var(--ui-emerald-dark);
+  opacity: 0.22;
+}
+.board-global-noPickUp,
+.board-global-stat {
+  fill: var(--ui-ink);
+  opacity: 0.18;
+}
