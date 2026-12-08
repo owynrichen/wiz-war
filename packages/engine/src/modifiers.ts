@@ -1,7 +1,7 @@
 // The modifier table (specs/012-card-creator phase-4-plan.md, PR 4.2): what carrying an item adds to a wizard's
 // stats, as data, so the rules ask one function (itemStat) instead of counting items by card key, and player-made
 // items can add the same modifiers (phase 4.7).
-import { keyOfCard } from './rules.js';
+import { form, keyOfCard } from './rules.js';
 import type { GameState, PlayerState } from './types.js';
 
 export type Stat = 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy' | 'draw' | 'punchDice';
@@ -30,4 +30,31 @@ export function itemStat(s: GameState, p: PlayerState, stat: Stat): number {
     if (m) n += m[stat] ?? 0;
   }
   return n;
+}
+
+/** A form's numbers (PR 4.3): its speed and punch replace the wizard's, its damage change adds. Its other rules
+ * (Mist Body through doors, no casting in some forms, ...) stay in the rules code. */
+export interface FormMods {
+  /** speed in this form (instead of 3) */
+  speed?: number;
+  /** punch damage in this form (instead of 1) */
+  punch?: number;
+  /** the punch is a die roll instead */
+  punchDie?: boolean;
+  /** added to damage taken */
+  damageTaken?: number;
+}
+
+export const FORM_MODS: Record<string, FormMods> = {
+  'golem-form': { speed: 2, punch: 2, damageTaken: -2 },
+  'gnome-form': { speed: 2 },
+  'werewolf-form': { speed: 4, punchDie: true },
+  'big-man-form': { punch: 3 },
+};
+
+const NONE: FormMods = {};
+/** The numbers of the wizard's current form (none: an empty object). */
+export function formMods(s: GameState, p: PlayerState): FormMods {
+  const f = form(s, p);
+  return (f && FORM_MODS[f]) || NONE;
 }
