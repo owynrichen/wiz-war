@@ -584,6 +584,14 @@
 .ui-toasts.ui-inline {
   position: static;
 }
+/* a phone's turn actions and hand fill the bottom edge: toasts go to the top, never over what you tap to play */
+@media (max-width: 600px) {
+  .ui-toasts:not(.ui-inline) {
+    inset-block: calc(var(--ui-space-2) + env(safe-area-inset-top, 0px)) auto;
+    inset-inline: var(--ui-space-2);
+    align-items: center;
+  }
+}
 .ui-toast {
   display: flex;
   align-items: center;

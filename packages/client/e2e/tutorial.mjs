@@ -41,6 +41,23 @@ async function open(path) {
       (css) => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))),
       `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
     );
+  // the last presses and where they landed, for a failed step's report (a lost tap shows its target)
+  await page.addInitScript(() => {
+    window.__presses = [];
+    for (const type of ['pointerdown', 'pointerup', 'click'])
+      addEventListener(
+        type,
+        (e) => {
+          const g = document.querySelector('.guide');
+          const el = e.target instanceof Element ? e.target : null;
+          window.__presses.push(
+            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} settling=${!!g?.hasAttribute('data-settling')} t=${Math.round(performance.now())}`,
+          );
+          window.__presses.splice(0, window.__presses.length - 12);
+        },
+        true,
+      );
+  });
   page.on('crash', () => errors.push(`the page crashed (${path})`));
   // WebKit reports the benign "ResizeObserver loop" notice as a page error (wiz-war-6rm)
   page.on('pageerror', (e) => !/^ResizeObserver loop/.test(e.message) && errors.push(e.message));
@@ -585,7 +602,8 @@ const check = async (what, fn) => {
     const views = await Promise.all(
       pages.map((p) => p.evaluate(() => ({ scale: visualViewport?.scale, w: innerWidth, h: innerHeight, scrollW: document.documentElement.scrollWidth, x: scrollX, y: scrollY })).catch(() => null)),
     );
-    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)}`);
+    const presses = await Promise.all(pages.map((p) => p.evaluate(() => window.__presses).catch(() => null)));
+    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)}`);
   }
 };
 if (which !== 'advanced' && which !== 'guides') await check('basic', basic);
