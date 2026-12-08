@@ -105,6 +105,7 @@ export async function playMatch(base, { WebSocketImpl, timeoutMs = 60_000, log =
       ws.on('message', (raw) => {
         const msg = JSON.parse(String(raw));
         if (msg.t === 'error') return fail(new Error(`server error: ${msg.message}`));
+        if (msg.t === 'reload') return fail(new Error(`server wants client protocol ${msg.protocol}: update playMatch`));
         if (msg.t === 'welcome' && !step.guest) {
           step.guest = true;
           log('guest session open');

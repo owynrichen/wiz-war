@@ -28,5 +28,6 @@
   "server.too-many-ai-matches-from-your-address": "Too many matches against AI are running from your address ({n}); try again when one has ended",
   "server.creating-matches-too-fast": "You are creating matches too quickly; try again in a minute",
   "server.no-such-card-pack": "No card pack with that code (it may have been removed).",
-  "server.card-pack-removed": "The card pack was removed. Choose another pack or play without one."
+  "server.card-pack-removed": "The card pack was removed. Choose another pack or play without one.",
+  "server.reload-for-update": "Wiz-War was updated. Please reload the page to keep playing."
 }

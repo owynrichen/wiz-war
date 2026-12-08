@@ -114,6 +114,7 @@ us every quarter.
 
 | Date | Run | Deploy known image | Roll back | Notes |
 | ---- | --- | ------------------ | --------- | ----- |
+| 2026-12-08 | [48011349986](https://github.com/owynrichen/wiz-war/actions/runs/48011349986) | `0.1.0-598.9788ab2`: 105 s | back to `0.1.0-619.5298830`: 396 s | First drill. Time to healthy is mostly Argo CD's 3-minute poll; the variance is where the push lands in the poll cycle (+ Recreate and image pull). Worst case is about 7 minutes; an Argo CD git webhook would cut it to under 2. |
 
 Emergency (git or CI unavailable): `argocd app rollback wizwar-prod <history id>` (`argocd app history
 wizwar-prod`) works, but auto-sync must be disabled first (`argocd app set wizwar-prod --sync-policy none`) or it

@@ -8,7 +8,7 @@ import { MatchManager, type ServerMessage } from './match.js';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { english, m, RuleError, type Msg } from '@wizwar/engine';
+import { checkClientMessage, CLIENT_MESSAGE_TYPES, clientProtocolOk, english, m, MAX_CLIENT_MESSAGE_BYTES, PROTOCOL_VERSION, RuleError, type Msg } from '@wizwar/engine';
 
 /** An error reply: English `message` plus `msg` for the player's language. */
 const errorMsg = (x: Msg) => ({ t: 'error' as const, message: english(x), msg: x });
@@ -138,7 +138,7 @@ export interface ClientMessage {
   [k: string]: any;
 }
 
-const MESSAGE_TYPES = new Set(['auth', 'create', 'join', 'leave', 'configure', 'start', 'action', 'rename', 'look', 'lang', 'ready', 'caughtUp']);
+const MESSAGE_TYPES = new Set<string>(CLIENT_MESSAGE_TYPES);
 
 /** Rule and validation errors are the player's doing: not span errors. */
 const isUserError = (e: unknown) => e instanceof RuleError || e instanceof ValidationError;
@@ -231,7 +231,7 @@ export interface Limits {
 }
 
 export const DEFAULT_LIMITS: Limits = {
-  maxPayload: 16 * 1024,
+  maxPayload: MAX_CLIENT_MESSAGE_BYTES,
   msgRate: 20,
   msgBurst: 40,
   maxDropped: 100,
@@ -839,7 +839,19 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_message' });
             return reply(errorMsg(m('server.bad-message')));
           }
+          // the schema (engine/src/protocol.ts) after the auth gate, so unauthenticated messages are still reported as such
+          const misfit = () => {
+            if (!MESSAGE_TYPES.has(msg.t) || !checkClientMessage(msg)) return false;
+            securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'bad_shape', [ATTR.messageType]: msg.t });
+            reply(errorMsg(m('server.bad-message')));
+            return true;
+          };
           if (msg.t === 'auth') {
+            if (misfit()) return;
+            if (!clientProtocolOk(msg.protocol)) {
+              const why = m('server.reload-for-update');
+              return reply({ t: 'reload', protocol: PROTOCOL_VERSION, message: english(why), msg: why });
+            }
             const token = typeof msg.token === 'string' && msg.token.length <= 64 ? msg.token : undefined;
             const known = token ? manager.hasToken(token) : false;
             if (!known && !newGuests.hit(ip)) {
@@ -865,6 +877,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'unauthenticated', [ATTR.messageType]: msg.t.slice(0, 32) });
             return reply(errorMsg(m('server.authenticate-first')));
           }
+          if (misfit()) return;
           switch (msg.t) {
             case 'create':
               if (!createsByIp.hit(ip) || !createsByGuest.hit(guestId)) {

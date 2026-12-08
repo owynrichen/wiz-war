@@ -102,3 +102,15 @@ export {
   type TutorialStep,
   type WizardScript,
 } from './tutorial.js';
+export {
+  CLIENT_MESSAGE_TYPES,
+  MAX_CLIENT_MESSAGE_BYTES,
+  MIN_CLIENT_PROTOCOL,
+  PROTOCOL_VERSION,
+  SERVER_MESSAGE_TYPES,
+  checkClientMessage,
+  clientProtocolOk,
+  type ClientMessage as ProtocolClientMessage,
+  type ClientMessageType,
+  type ServerMessageType,
+} from './protocol.js';
