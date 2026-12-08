@@ -73,15 +73,11 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # Node majors move together with setup-node, engines and .nvmrc (wiz-war-lzul); stay on the LTS major here.
-    ignore:
-      - dependency-name: node
-        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 2
     labels: [deps, full-e2e]
     commit-message:
       prefix: deps
     ignore:
-      # the runtime Node major moves together with CI's setup-node, engines and docs (wiz-war-lzul)
+      # held on Node 26 (Active LTS); the major moves together with CI's setup-node, engines, .nvmrc and docs (wiz-war-lzul)
       - dependency-name: node
         update-types: ['version-update:semver-major']
