@@ -181,3 +181,26 @@ describe('status table (PR 4.4): same answers as the effects by card key', () =>
     expect(hasStatus(s, 'b', 'strength')).toBe(false);
   });
 });
+
+describe('Visionstone through the modifier table (PR 4.5)', () => {
+  it('line of sight for spells sees through one wall exactly when a Visionstone is carried', async () => {
+    const { ctxFor, inRange } = await import('../src/targeting.js');
+    const { canSee, hasItem } = await import('../src/rules.js');
+    let checked = 0;
+    for (const s of states()) {
+      for (const p of s.players) {
+        const cardId = p.hand[0];
+        if (!cardId) continue;
+        const ctx = ctxFor(s, p.id, cardId, 1);
+        const through = hasItem(s, p, 'visionstone');
+        expect(itemStat(s, p, 'seeThroughWalls') > 0).toBe(through);
+        for (const k of Object.keys(s.board.squares).slice(0, 40)) {
+          const [x, y] = k.split(',').map(Number);
+          expect(inRange(ctx, { x, y }, 'los')).toBe(canSee(s, p.pos, { x, y }, { throughOneWall: through }));
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(500);
+  });
+});
