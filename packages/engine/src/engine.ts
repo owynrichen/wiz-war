@@ -1,4 +1,5 @@
 import { both, card, m, type Msg, type Text } from './msg.js';
+import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
 import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
@@ -91,12 +92,12 @@ const SELF_MOVE = new Set(['teleport', 'windrider', 'pass-through-wall', 'swap',
 
 export function canAttackNow(s: GameState, p: PlayerState): boolean {
   if (s.turnsTaken[p.id] <= 1) return false;
-  const allowed = effectsOn(s, p.id, 'adrenaline').length ? 2 : 1;
+  const allowed = hasStatus(s, p.id, 'extraAttack') ? 2 : 1;
   if (s.turn.attacks >= allowed) return false;
   if (form(s, p) === 'mist-body' || form(s, p) === 'slime-form') return false;
   if (s.turn.stunned && s.turn.moved) {
     // stunned wizards may move or attack (Adrenaline: attack once and move)
-    if (!(effectsOn(s, p.id, 'adrenaline').length && s.turn.attacks === 0)) return false;
+    if (!(hasStatus(s, p.id, 'extraAttack') && s.turn.attacks === 0)) return false;
   }
   return true;
 }
@@ -512,7 +513,7 @@ export function evades(s: GameState, f: Frame, pid: PlayerId, unevadable = false
       ev = r <= 2;
       log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'gnome', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
     }
-    if (!ev && effectsOn(s, pid, 'invisible').length) {
+    if (!ev && hasStatus(s, pid, 'invisible')) {
       const r = rollDie(s);
       ev = r >= 2;
       log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'invisible', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
@@ -536,7 +537,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     return 0;
   }
   // Homunculus intercepts LOS attacks that target its owner
-  const hom = f.isAttack && frameIsLos(s, f) && frameTargets(f, pid) ? effectsOn(s, pid, 'homunculus')[0] : undefined;
+  const hom = f.isAttack && frameIsLos(s, f) && frameTargets(f, pid) ? statusEffects(s, pid, 'ward')[0] : undefined;
   if (hom) {
     hom.data.life = (hom.data.life ?? hom.energy) - amount;
     log(s, 'homunculus', m('log.homunculus', { name: t.name }), pid);
@@ -589,7 +590,7 @@ export function resolvePunch(s: GameState, f: Frame) {
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
       dmg += r;
     }
-    if (effectsOn(s, p.id, 'strength').length) dmg *= 2;
+    if (hasStatus(s, p.id, 'strength')) dmg *= 2;
     log(s, 'punch', m('log.punches', { name: p.name, other: t.name }), p.id);
     if (evades(s, f, tid)) {
       log(s, 'evade', m('log.evadesPunch', { name: t.name }), tid);
@@ -635,7 +636,7 @@ function markAttack(s: GameState, p: PlayerState) {
 
 function doMove(s: GameState, p: PlayerState, dir: Dir) {
   if (s.turn.movement < 1) fail(m('error.noMovement'));
-  if (s.turn.stunned && s.turn.attacked && !(effectsOn(s, p.id, 'adrenaline').length && s.turn.attacks < 2)) fail(m('error.stunnedNoMove'));
+  if (s.turn.stunned && s.turn.attacked && !(hasStatus(s, p.id, 'extraAttack') && s.turn.attacks < 2)) fail(m('error.stunnedNoMove'));
   if (s.turn.flags.noMove) fail(m('error.noMoreMoves'));
   let d = dir;
   if (objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body') {
