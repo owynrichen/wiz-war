@@ -119,7 +119,15 @@ for (const s of SIZES) {
       await page.waitForTimeout(700);
       const after = await page.locator('.menu-buttons').evaluate((e) => Math.abs(e.scrollLeft));
       if (!(after > before)) fail('menu: the "more" chevron did not scroll the row');
-      if (!(await page.locator('.ui-scrollrow-back').isVisible())) fail('menu: no "back" chevron after scrolling');
+      // shown once the row reports its scroll (a smooth scroll on a slow runner can still be under way here)
+      const back = await page
+        .locator('.ui-scrollrow-back')
+        .waitFor({ timeout: 3000 })
+        .then(
+          () => true,
+          () => false,
+        );
+      if (!back) fail('menu: no "back" chevron after scrolling');
     }
   }
   // each section: its primary action on screen and tappable without scrolling

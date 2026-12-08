@@ -56,19 +56,32 @@ export function ScrollRow({ id, label, className, trackClassName, children }: { 
       return;
     }
     const rtl = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
-    const go = setTimeout(() => el.scrollBy({ left: 56 * rtl, behavior: 'smooth' }), 500);
-    const back = setTimeout(() => el.scrollBy({ left: -56 * rtl, behavior: 'smooth' }), 1200);
-    // the player got there first: no nudge
+    // only from the start, and back only from where the nudge left it: a row someone else scrolled (a swipe, a
+    // screen reader, focus) is left alone, so no control slides away from under a tap (wiz-war-2xy)
+    let moving = false;
+    const go = setTimeout(() => {
+      if (Math.abs(el.scrollLeft) > 1) return;
+      moving = true;
+      el.scrollBy({ left: 56 * rtl, behavior: 'smooth' });
+    }, 500);
+    const back = setTimeout(() => {
+      if (moving && Math.abs(Math.abs(el.scrollLeft) - 56) <= 2) el.scrollBy({ left: -56 * rtl, behavior: 'smooth' });
+    }, 1200);
+    // the player got there first: no nudge, and one under way stops where it is
     const stop = () => {
       clearTimeout(go);
       clearTimeout(back);
+      if (moving) el.scrollTo({ left: el.scrollLeft });
+      moving = false;
     };
-    el.addEventListener('focusin', stop);
-    el.addEventListener('pointerdown', stop);
+    // the whole row: a press on a chevron counts too (wiz-war-2xy)
+    const row = el.parentElement ?? el;
+    row.addEventListener('focusin', stop);
+    row.addEventListener('pointerdown', stop);
     return () => {
       stop();
-      el.removeEventListener('focusin', stop);
-      el.removeEventListener('pointerdown', stop);
+      row.removeEventListener('focusin', stop);
+      row.removeEventListener('pointerdown', stop);
     };
   }, [edges.more, id]);
   const page = (dir: 1 | -1) => {
