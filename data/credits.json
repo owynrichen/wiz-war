@@ -2,7 +2,7 @@
   "made": {
     "card": 120,
     "board": 10,
-    "token": 23,
+    "token": 6,
     "model": 63,
     "fx": 31,
     "illustration": 91,
@@ -54,12 +54,6 @@
       "credit": "CC0 1.0: procedural (tools/audio/sfx-batch1.mjs)",
       "ids": [
         "sfx-stingers"
-      ]
-    },
-    {
-      "credit": "generated placeholder (CC0)",
-      "ids": [
-        "placeholder-sfx"
       ]
     },
     {

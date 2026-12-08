@@ -49,9 +49,8 @@ describe('art manifest', () => {
     // a placeholder model still blocks release, once, under its own name
     const stand: ArtManifest = { version: 1, entries: [{ ...model, model: null, source: 'procedural', status: 'placeholder', approval: null }, token] };
     expect(artReleaseProblems(stand)).toEqual(['model:door still uses a procedural stand-in']);
-    // every token for a modelled piece is drawn from it; the rest stay separate art
+    // modelled pieces have no token entry of their own (wiz-war-3ku); only the unmodelled tokens are separate art
     const tokens = ART_MANIFEST.entries.filter((e) => e.kind === 'token');
-    expect(tokens.filter((e) => e.from).map((e) => e.id)).toEqual(expect.arrayContaining(['wizard', 'sealed-door', 'created-wall', 'destroyed-wall']));
     for (const t of tokens.filter((e) => e.from)) expect(artFor('model', t.from!), t.id).toBeDefined();
     expect(
       tokens
