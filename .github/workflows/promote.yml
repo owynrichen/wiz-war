@@ -66,7 +66,7 @@ jobs:
       previous: ${{ steps.bump.outputs.previous }}
       changed: ${{ steps.bump.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the version's commit count
           filter: blob:none
@@ -224,7 +224,7 @@ jobs:
           echo "::error::staging/e2e is ${state:-missing} on ${SHA:-unknown commit}: let staging run this image (or fix it), or rerun with skip_staging_gate"
           exit 1
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -312,11 +312,11 @@ jobs:
       bad: ${{ steps.watch.outputs.bad }}
       reason: ${{ steps.watch.outputs.reason }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
