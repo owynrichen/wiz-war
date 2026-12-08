@@ -1,6 +1,7 @@
 import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
+import { itemStat } from './modifiers.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
-import { form, effectsOn, hasItem, canSee, canSeeEdge, globalEffect, squareBlocksLos } from './rules.js';
+import { form, effectsOn, canSee, canSeeEdge, globalEffect, squareBlocksLos } from './rules.js';
 import { cardDef } from './state.js';
 import { card, m, type Msg, type Text } from './msg.js';
 import type { Effect, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
@@ -17,7 +18,7 @@ export function caster(ctx: CastCtx): PlayerState {
 }
 
 function seeOpts(ctx: CastCtx) {
-  return { throughOneWall: hasItem(ctx.s, caster(ctx), 'visionstone') };
+  return { throughOneWall: itemStat(ctx.s, caster(ctx), 'seeThroughWalls') > 0 };
 }
 
 /** LOS from the cast origin, optionally bending around one corner. */
