@@ -549,7 +549,7 @@ export function GuideOverlay({
     const soft = [...boxes.filter((b) => b.kind.startsWith('focus:')), ...obstacles.filter((o) => o.soft)];
     const hard = [...clicks, ...obstacles.filter((o) => !o.soft)];
     const args = [{ w: r.width, h: r.height }, anchor.start, anchor.bottom, innerWidth, innerHeight, document.dir === 'rtl', hard, anchor.top] as const;
-    setPlace(guidePlacement(...args, soft));
+    setPlace((now) => guidePlacement(...args, soft, now));
     // nowhere clear of what you must click (a lit square, the card's target): the bubble folds to its title and
     // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
     // still over a lit click after folding (a long line, a small screen): fade and let the click through

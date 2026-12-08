@@ -108,6 +108,15 @@ describe('where the guide sits', () => {
     // with nothing to click, it keeps off what's lit
     expect(guidePlacement(phone, 4, 205, 390, 844, false, [], 8, [{ x: 0, y: 450, w: 390, h: 50 }])).toBe('top');
   });
+
+  it('stays where it is while nowhere else is better (wiz-war-rdq)', () => {
+    const size = { w: 720, h: 152 };
+    // clear at home and at the top: where it is now wins, so a size change can't make it hop back and forth
+    expect(guidePlacement(size, 16, 200, 1280, 800, false, [], 8, [], 'top')).toBe('top');
+    expect(guidePlacement(size, 16, 200, 1280, 800, false, [], 8, [], 'home')).toBe('home');
+    // but it still leaves a place that now covers a click
+    expect(guidePlacement(size, 16, 200, 1280, 800, false, [{ x: 20, y: 20, w: 10, h: 10 }], 8, [], 'top')).toBe('home');
+  });
 });
 
 describe('the paced run the UI drives', () => {
