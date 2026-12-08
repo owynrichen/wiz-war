@@ -35,7 +35,7 @@ jobs:
       e2e: ${{ steps.plan.outputs.e2e }}
       k8s: ${{ steps.plan.outputs.k8s }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the diff against the base; blob:none keeps it to commits and trees
           filter: blob:none
@@ -62,12 +62,12 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.value }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history so the version's commit count is correct
           filter: blob:none # ...but only today's file contents (the repo history holds GBs of art)
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -102,7 +102,7 @@ jobs:
         run: node tools/check-audio.mjs
 
       # built once: the e2e shards serve this bundle instead of rebuilding it
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: client-dist
           path: packages/client/dist
@@ -116,7 +116,7 @@ jobs:
     if: needs.plan.outputs.k8s == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install kustomize and kubeconform
         run: |
           mkdir -p "$HOME/bin"
@@ -137,9 +137,9 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4 # no test reads git history or LFS files: a shallow checkout
+      - uses: actions/checkout@v7 # no test reads git history or LFS files: a shallow checkout
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -155,7 +155,7 @@ jobs:
       - name: Game tests (shard ${{ matrix.shard }}/2)
         run: npx vitest run --coverage --coverage.thresholds.lines=0 --coverage.thresholds.statements=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --shard=${{ matrix.shard }}/2 --reporter=default --reporter=blob
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vitest-blob-${{ matrix.shard }}
           path: .vitest/blob
@@ -173,9 +173,9 @@ jobs:
     if: needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-e2e'))
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -192,9 +192,9 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -203,7 +203,7 @@ jobs:
       - name: Install game workspace dependencies
         run: npm ci --no-audit --no-fund
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: vitest-blob-*
           path: .vitest/blob
@@ -224,12 +224,12 @@ jobs:
       TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db,ghcr.io/aquasecurity/trivy-db
       TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db,ghcr.io/aquasecurity/trivy-java-db
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build image (layers cached between runs)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           load: true
@@ -294,14 +294,14 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('trivy.sarif') != ''
         continue-on-error: true # a fork PR's token can't write security events
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy.sarif
           category: trivy-image
 
       - name: Keep the SBOM and scan results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: image-scan
           path: |
@@ -331,11 +331,11 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -361,7 +361,7 @@ jobs:
 
       - name: Build and push (linux/amd64, provenance and SBOM)
         if: steps.tags.outputs.skip != 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64
@@ -413,7 +413,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Push the staging-deploy branch
         env:
@@ -452,9 +452,9 @@ jobs:
       BASE: https://wizwar-staging.owynrichen.com
       VERSION: ${{ needs.build.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -518,9 +518,9 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.e2e) }}
     steps:
-      - uses: actions/checkout@v4 # shallow, no LFS: the server takes its version from the build job
+      - uses: actions/checkout@v7 # shallow, no LFS: the server takes its version from the build job
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -535,7 +535,7 @@ jobs:
 
       - name: Cache Playwright browser
         id: pw-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ matrix.browser == 'webkit' && 'webkit' || 'shell' }}-${{ runner.os }}-${{ steps.pw.outputs.version }}
@@ -565,7 +565,7 @@ jobs:
           SHARD_ENV: ${{ toJSON(matrix.env) }}
         run: node -e "for (const [k, v] of Object.entries(JSON.parse(process.env.SHARD_ENV || '{}'))) require('fs').appendFileSync(process.env.GITHUB_ENV, k + '=' + v + '\n')"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: client-dist
           path: packages/client/dist
@@ -581,7 +581,7 @@ jobs:
 
       - name: Logs and screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-logs-${{ matrix.name }}
           path: e2e-logs
@@ -598,9 +598,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -612,7 +612,7 @@ jobs:
       - name: Install WebKit
         run: npx playwright install webkit
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: client-dist
           path: packages/client/dist
@@ -630,7 +630,7 @@ jobs:
 
       - name: Logs and screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-logs-webkit-macos
           path: e2e-logs
