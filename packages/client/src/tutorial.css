@@ -13,12 +13,12 @@
   pointer-events: none;
   max-inline-size: min(720px, calc(100vw - 2 * var(--ui-space-3)));
 }
-/* just moved (TutorialGame useSlot): no presses until it stays put; not shown before its first place */
-.guide[data-settling] :is(.guide-bubble-toggle, .guide-actions .ui-btn) {
-  pointer-events: none !important;
-}
+/* not shown, and no taps, before its place first holds still (TutorialGame useSlot) */
 .guide[data-unplaced] {
   opacity: 0;
+}
+.guide[data-unplaced] * {
+  pointer-events: none !important;
 }
 
 .guide .ui-dialog {

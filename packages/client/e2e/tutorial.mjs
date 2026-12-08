@@ -51,7 +51,7 @@ async function open(path) {
           const g = document.querySelector('.guide');
           const el = e.target instanceof Element ? e.target : null;
           window.__presses.push(
-            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} settling=${!!g?.hasAttribute('data-settling')} t=${Math.round(performance.now())}`,
+            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} unplaced=${!!g?.hasAttribute('data-unplaced')} t=${Math.round(performance.now())}`,
           );
           window.__presses.splice(0, window.__presses.length - 12);
         },
@@ -97,7 +97,9 @@ const walk = (page, dirs) => key(page, ...dirs.map((d) => ARROW[d]));
  */
 async function press(page, sel) {
   for (let i = 0; i < 2; i++) {
-    if (await page.locator('.guide[data-collapsed]').count()) await page.locator('.guide .guide-bubble-toggle').click();
+    if (await page.locator('.guide[data-collapsed]').count()) {
+      await page.locator('.guide .guide-bubble-toggle').click();
+    }
     const err = await page
       .locator(sel)
       .click({ timeout: 5000 * SLOW })
@@ -220,6 +222,21 @@ async function guideClear(page, target) {
   if (shots) await page.screenshot({ path: `${shots}/${tag}guide-over.png` });
   throw new Error(`the guide covers ${hit} while you aim at ${target}`);
 }
+/**
+ * Tap the first `sel` at its centre once it is the top element there. The guide glides off a panel that just opened
+ * under it, and a forced click in the meantime pressed the guide's Skip instead (wiz-war-3cm).
+ */
+async function tapClear(page, sel) {
+  const loc = page.locator(sel).first();
+  await loc.waitFor({ timeout: 10000 * SLOW });
+  for (let i = 0; ; i++) {
+    const r = await loc.boundingBox();
+    const [x, y] = r ? [r.x + r.width / 2, r.y + r.height / 2] : [0, 0];
+    if (r && (await page.evaluate(([x, y, sel]) => !!document.elementFromPoint(x, y)?.closest(sel), [x, y, sel]))) return page.mouse.click(x, y);
+    if (i > 40) throw new Error(`${sel} stays covered by ${await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y])}`);
+    await page.waitForTimeout(100);
+  }
+}
 /** Select a card in hand and aim it at a board target (a wizard, a square or an edge). */
 async function cast(page, def, target, { energy } = {}) {
   await pick(page, def);
@@ -232,7 +249,7 @@ async function cast(page, def, target, { energy } = {}) {
         () => false,
       )
     )
-      await aim.click({ force: true });
+      await tapClear(page, '.card-target');
     await page.waitForTimeout(400);
     // a thin SVG edge line can read as "not visible" to Playwright: click its centre, once nothing covers it
     const loc = page.locator(target).first();
@@ -251,7 +268,7 @@ async function cast(page, def, target, { energy } = {}) {
       await page.waitForTimeout(250);
     }
   } else {
-    await page.locator('.card-action').first().click({ force: true });
+    await tapClear(page, '.card-action');
   }
 }
 /** Counter in the respond prompt with a card. */
@@ -404,7 +421,7 @@ async function advanced() {
   await lesson(page, 'boost', t0);
   await shot(page, 'advanced-02-boost');
   await pick(page, 'elemental-energy-4');
-  await page.locator('.card-action').first().click({ force: true });
+  await tapClear(page, '.card-action');
   await walk(page, ['S', 'S', 'E', 'E']);
 
   await lesson(page, 'portal', t0);

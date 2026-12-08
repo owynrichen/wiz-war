@@ -53,8 +53,8 @@ export const tutorialDebug = typeof location !== 'undefined' && new URLSearchPar
 const HINT_REPEAT_MS = 600;
 /** A guide button pressed this soon after a press on the step before is the end of a double click (ms). */
 const NEXT_REPEAT_MS = 350;
-/** How long the guide must stay put before its buttons take presses again. */
-const SETTLE_MS = 200;
+/** How long the guide's place must hold still before it first shows (longer than its 500 ms re-check). */
+const SETTLE_MS = 600;
 
 /** Longest the scripted wizards wait for the table to be ready (as the server's LOAD_TIMEOUT_MS). */
 const TABLE_WAIT_MS = 60_000;
@@ -395,17 +395,16 @@ function useBoxes(step: TutorialStep, active: boolean, scene: FocusScene, versio
  * Where the game's reserved .tutorial-slot is (its corner follows the stage layout and the reading direction). The
  * guide is drawn there but outside the game's layers, so it stays above the respond prompt and the end screen.
  */
-function useSlot(): { style: CSSProperties; start: number; bottom: number; top: number; settling: boolean; placed: boolean } {
+function useSlot(): { style: CSSProperties; start: number; bottom: number; top: number; placed: boolean } {
   const [pos, setPos] = useState<{ style: CSSProperties; start: number; bottom: number; top: number }>({ style: {}, start: 16, bottom: 240, top: 8 });
-  // just moved: its buttons take no presses for a moment, so a tap can't start on one and end on whatever slid under
-  // it (the hand settles a frame or two after a step appears; wiz-war-3cm). Until it first settles it isn't shown.
-  const [settling, setSettling] = useState(true);
+  // the hand and the bars settle for a moment after the game appears: until the guide's place has held still once it
+  // is not shown and takes no taps, so it never jumps out from under a first tap on Next (wiz-war-3cm)
   const [placed, setPlaced] = useState(false);
   useEffect(() => {
-    setSettling(true);
-    const id = setTimeout(() => (setSettling(false), setPlaced(true)), SETTLE_MS);
+    if (placed) return;
+    const id = setTimeout(() => setPlaced(true), SETTLE_MS);
     return () => clearTimeout(id);
-  }, [pos]);
+  }, [pos, placed]);
   useEffect(() => {
     const place = () => {
       const r = document.querySelector('.tutorial-slot')?.getBoundingClientRect();
@@ -444,7 +443,7 @@ function useSlot(): { style: CSSProperties; start: number; bottom: number; top: 
     const h = setInterval(() => (watch(), place()), 500);
     return () => (ro.disconnect(), clearInterval(h));
   }, []);
-  return useMemo(() => ({ ...pos, settling, placed }), [pos, settling, placed]);
+  return useMemo(() => ({ ...pos, placed }), [pos, placed]);
 }
 
 /** The guide's corner overlay: the animated guide, the speech bubble and its buttons, and the highlights. */
@@ -674,7 +673,6 @@ export function GuideOverlay({
         ref={guideRef}
         style={anchor.style}
         data-place={place}
-        data-settling={anchor.settling ? '' : undefined}
         data-unplaced={anchor.placed ? undefined : ''}
         data-folded={folded ? '' : undefined}
         data-collapsed={collapsed ? '' : undefined}
