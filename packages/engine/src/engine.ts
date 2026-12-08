@@ -1,4 +1,5 @@
 import { both, card, m, type Msg, type Text } from './msg.js';
+import { noPickUp, traitBlocked } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
 import { boardSquares, samePos, isAdjacentSquare } from './board.js';
@@ -15,7 +16,6 @@ import {
   enterSquare,
   form,
   gainItem,
-  globalEffect,
   handCount,
   handLimit,
   hasItem,
@@ -189,7 +189,7 @@ export function itemUseVariants(s: GameState, pid: PlayerId, itemId: string, ene
   if (!p.items.includes(itemId) && !fromEffect) return [];
   const impl = implFor(s.cards[itemId].defId);
   if (!impl?.itemUses) return [];
-  if (globalEffect(s, 'flood') && cardDef(s, itemId).traits.includes('Fire')) return [];
+  if (traitBlocked(s, cardDef(s, itemId).traits)) return [];
   try {
     validateEnergyCards(s, p, energyCardIds, [itemId], false);
   } catch {
@@ -657,7 +657,7 @@ function doMove(s: GameState, p: PlayerState, dir: Dir) {
 
 function canPickUpTreasure(s: GameState, p: PlayerState): boolean {
   if (p.treasure) return false;
-  if (globalEffect(s, 'gravity')) return false;
+  if (noPickUp(s)) return false;
   if (s.turn.flags.noTreasure) return false;
   return true;
 }
@@ -686,7 +686,7 @@ export function extraArmsLoot(s: GameState, p: PlayerState) {
 }
 
 function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pickUp' }>) {
-  if (globalEffect(s, 'gravity')) fail(m('error.gravity'));
+  if (noPickUp(s)) fail(m('error.gravity'));
   if (a.all) {
     if (!effectsOn(s, p.id, 'extra-arms').length) fail(m('error.onlyExtraArms'));
     if (s.turn.movement < 1) fail(m('error.noMovement'));

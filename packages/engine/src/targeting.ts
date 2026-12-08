@@ -1,7 +1,8 @@
 import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
+import { traitBlocked } from './globals.js';
 import { itemStat } from './modifiers.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
-import { form, effectsOn, canSee, canSeeEdge, globalEffect, squareBlocksLos } from './rules.js';
+import { form, effectsOn, canSee, canSeeEdge, squareBlocksLos } from './rules.js';
 import { cardDef } from './state.js';
 import { card, m, type Msg, type Text } from './msg.js';
 import type { Effect, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
@@ -243,7 +244,7 @@ export function castRestricted(s: GameState, p: PlayerState, cardId: string, asC
   const def = cardDef(s, cardId);
   const f = form(s, p);
   if (!asCounter && (f === 'golem-form' || f === 'werewolf-form' || f === 'slime-form') && def.type !== 'item' && !def.traits.includes('Mundane')) return m('restrict.form');
-  if (globalEffect(s, 'flood') && def.traits.includes('Fire')) return m('restrict.flood');
+  if (traitBlocked(s, def.traits)) return m('restrict.flood');
   return null;
 }
 

@@ -1,3 +1,4 @@
+import { noPickUp, traitBlocked } from './globals.js';
 import { hasStatus } from './statuses.js';
 import {
   astralSquares,
@@ -13,7 +14,7 @@ import {
   treasureGlued,
   objectGlued,
 } from './engine.js';
-import { canHoldDoor, checkStep, effectsOn, globalEffect, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
+import { canHoldDoor, checkStep, effectsOn, keyOfCard, objectsAt, treasuresAt, form } from './rules.js';
 import { activePlayer, cardDef, player } from './state.js';
 import { both, card, list, m, type Msg, type Text } from './msg.js';
 import { variantKey, withVisibilityCache } from './targeting.js';
@@ -142,7 +143,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
       if (v !== null) out.push(act({ action: { type: 'boost', cardId: c }, label: m('action.boost', { n: v, card: cardOf(s, c) }), kind: 'boost', cardId: c }));
     }
   // pick up / drop
-  if (!globalEffect(s, 'gravity')) {
+  if (!noPickUp(s)) {
     if (s.turn.movement >= 1)
       for (const o of objectsAt(s, p.pos))
         if (o.kind === 'item' && !objectGlued(s, o.id)) out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.pickUp', { card: cardOf(s, o.cardId!) }), kind: 'pickup' }));
@@ -155,7 +156,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     if (!s.turn.moved && !s.turn.attacked && !s.turn.flags.acted)
       for (const o of s.objects) if (o.kind === 'tacks' && elig.includes(o.id)) out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.gatherTacks'), kind: 'pickup' }));
   }
-  if (!globalEffect(s, 'gravity') && s.turn.movement >= 1 && effectsOn(s, pid, 'extra-arms').length) {
+  if (!noPickUp(s) && s.turn.movement >= 1 && effectsOn(s, pid, 'extra-arms').length) {
     const loot = extraArmsLoot(s, p);
     if (loot.items.length + (loot.treasure ? 1 : 0) > 1)
       out.push(act({ action: { type: 'pickUp', all: true }, label: m('action.extraArms', { n: loot.items.length, treasure: loot.treasure ? 'yes' : 'no' }), kind: 'pickup' }));
@@ -178,8 +179,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     const name = cardOf(s, c);
     const type = cardDef(s, c).type;
     if (type === 'item') {
-      if (!(globalEffect(s, 'flood') && cardDef(s, c).traits.includes('Fire')))
-        out.push(act({ action: { type: 'cast', cardId: c, target: { kind: 'none' } }, label: m('action.play', { card: name }), kind: 'item', cardId: c }));
+      if (!traitBlocked(s, cardDef(s, c).traits)) out.push(act({ action: { type: 'cast', cardId: c, target: { kind: 'none' } }, label: m('action.play', { card: name }), kind: 'item', cardId: c }));
       continue;
     }
     if (type !== 'attack' && type !== 'neutral') continue;
