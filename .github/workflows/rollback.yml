@@ -1,0 +1,234 @@
+name: rollback
+
+# Rolls production back to a known-good release (docs/runbooks/rollback.md): commits the previous release's image
+# tag (or a given one) to deploy/k8s/overlays/prod with the deploy key, Argo CD syncs, then waits for the public site
+# to serve it and records the time to healthy. The target must carry a release/<tag> tag (it was promoted, and passed
+# the gates, before), so the staging and nightly gates are skipped; the reason is recorded in the job summary, the
+# bump commit and an annotated rollback/<bad tag> marker tag. No release/* tag is created.
+# Automatic runs come from promote.yml's watch job (workflow_call, automatic: true): at most one per release (the
+# marker tag), none when the previous release is unknown, and none if prod has already moved off the bad tag.
+# `drill: true` rehearses on STAGING instead (staging-deploy branch, wizwar-staging): deploys the target, rolls back
+# to what staging ran, and times both; prod is untouched.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to roll back to. Empty: the release promoted before the live one'
+        required: false
+        default: ''
+      reason:
+        description: 'Why (recorded in the summary, the commit and the rollback marker tag)'
+        required: true
+      drill:
+        description: 'Drill on STAGING instead of prod: deploy the target there, roll back, time both'
+        required: false
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      bad_tag:
+        required: true
+        type: string
+      reason:
+        required: true
+        type: string
+      automatic:
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: rollback
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: read
+
+env:
+  PROD_URL: https://wizwar.owynrichen.com
+  STAGING_URL: https://wizwar-staging.owynrichen.com
+  OVERLAY: deploy/k8s/overlays/prod/kustomization.yaml
+
+jobs:
+  rollback:
+    name: roll prod back to a release
+    if: ${{ !inputs.drill }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Resolve the target
+        id: t
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          BAD_TAG: ${{ inputs.bad_tag }}
+          AUTOMATIC: ${{ inputs.automatic || false }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          git fetch -q origin "+refs/tags/release/*:refs/tags/release/*" "+refs/tags/rollback/*:refs/tags/rollback/*"
+          live="$(sed -n 's/^ *newTag: *//p' "$OVERLAY" | head -1)"
+          bad="${BAD_TAG:-$live}"
+          target="$INPUT_TAG"
+          if [ -z "$target" ]; then # the newest earlier prod tag with a release tag, from the overlay's history
+            while read -r c; do
+              t="$(git show "$c:$OVERLAY" | sed -n 's/^ *newTag: *//p' | head -1)"
+              if [ -n "$t" ] && [ "$t" != "$live" ] && git rev-parse -q --verify "refs/tags/release/$t" > /dev/null; then
+                target="$t"; break
+              fi
+            done < <(git log --format=%H -- "$OVERLAY")
+          fi
+          refuse() { echo "::error::$1"; echo "- **refused:** $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          skip() { echo "::notice::$1"; echo "- **nothing to do:** $1" >> "$GITHUB_STEP_SUMMARY"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          {
+            echo "### Rollback ($([ "$AUTOMATIC" = true ] && echo automatic || echo manual))"
+            echo "- reason: $REASON"
+            echo "- live: \`$live\`; rolling back from: \`$bad\`; target: \`${target:-unknown}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$target" ] || refuse 'no previous release is known (no earlier prod tag has a release/* tag)'
+          [[ "$target" =~ ^[A-Za-z0-9._-]+$ ]] || refuse "bad tag: $target"
+          git rev-parse -q --verify "refs/tags/release/$target" > /dev/null || refuse "\`$target\` has no release/$target tag: not a known-good release"
+          [ "$target" != "$live" ] || skip "prod already runs $target"
+          if [ "$AUTOMATIC" = true ]; then
+            [ "$live" = "$bad" ] || skip "prod moved from $bad to $live since the watch started"
+            if git rev-parse -q --verify "refs/tags/rollback/$bad" > /dev/null; then
+              refuse "$bad was already rolled back once (rollback/$bad): no second automatic rollback"
+            fi
+          fi
+          echo "live=$live" >> "$GITHUB_OUTPUT"
+          echo "bad=$bad" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        if: steps.t.outputs.skip != 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check the image exists
+        if: steps.t.outputs.skip != 'true'
+        run: docker buildx imagetools inspect "ghcr.io/owynrichen/wiz-war:${{ steps.t.outputs.target }}" > /dev/null
+
+      - name: Mark the rolled-back release
+        if: steps.t.outputs.skip != 'true'
+        env:
+          BAD: ${{ steps.t.outputs.bad }}
+          TARGET: ${{ steps.t.outputs.target }}
+          REASON: ${{ inputs.reason }}
+          AUTOMATIC: ${{ inputs.automatic || false }}
+        run: |
+          # rollback/<bad tag>: the loop guard for automatic rollbacks, and the record of why
+          name="rollback/$BAD"
+          sha="$(git rev-parse --verify -q "${BAD##*.}^{commit}" || git rev-parse HEAD)"
+          if git rev-parse -q --verify "refs/tags/$name" > /dev/null; then echo "$name exists"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "$name" "$sha" -m "Rolled back $BAD to $TARGET ($([ "$AUTOMATIC" = true ] && echo automatic || echo manual))" \
+            -m "reason: $REASON" -m "rollback run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git push origin "refs/tags/$name"
+          echo "- marker: \`$name\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install kustomize
+        if: steps.t.outputs.skip != 'true'
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.7.1/kustomize_v5.7.1_linux_amd64.tar.gz | tar xz -C "$HOME/bin"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Bump the prod overlay back and push to main
+        id: bump
+        if: steps.t.outputs.skip != 'true'
+        env:
+          BAD: ${{ steps.t.outputs.bad }}
+          TARGET: ${{ steps.t.outputs.target }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          (cd deploy/k8s/overlays/prod && kustomize edit set image "ghcr.io/owynrichen/wiz-war:$TARGET")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "deploy: wizwar $TARGET (rollback from $BAD) [skip ci]" -m "reason: $REASON"
+          for i in 1 2 3; do
+            if git push origin main; then echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git pull --rebase origin main
+          done
+          exit 1
+
+      - name: Wait for prod to serve the target
+        if: steps.t.outputs.skip != 'true'
+        env:
+          TARGET: ${{ steps.t.outputs.target }}
+          AT: ${{ steps.bump.outputs.at }}
+        run: |
+          # Argo CD polls about every 3 min; the smoke test then checks health and both versions
+          if node scripts/smoke-deploy.mjs "$PROD_URL" "$TARGET" --tries 180; then
+            echo "- ✅ prod healthy on \`$TARGET\` after $(( $(date +%s) - AT )) s" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- ❌ prod not healthy on \`$TARGET\` after $(( $(date +%s) - AT )) s: see docs/runbooks/rollback.md (emergency)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  drill:
+    name: rollback drill on staging
+    if: ${{ inputs.drill }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: staging-bump # never interleave with CI's staging deploys
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Drill
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          f=deploy/k8s/overlays/staging/kustomization.yaml
+          git fetch -q origin staging-deploy "+refs/tags/release/*:refs/tags/release/*"
+          git checkout -q -B staging-deploy origin/staging-deploy
+          current="$(sed -n '/name: ghcr\.io\/owynrichen\/wiz-war$/{n;s/ *newTag: *//p}' "$f")"
+          # the known image: the given tag, or the live prod release
+          known="${INPUT_TAG:-$(git show "origin/main:$OVERLAY" | sed -n 's/^ *newTag: *//p' | head -1)}"
+          [ "$known" != "$current" ] || { echo "::error::staging already runs $known: pass a different tag"; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          deploy() { # tag, label -> seconds from push to healthy on the public staging host
+            sed -i -E "/name: ghcr\.io\/owynrichen\/wiz-war\$/{n;s/newTag: .*/newTag: $1/}" "$f"
+            git commit -qam "staging: wizwar $1 ($2) [skip ci]"
+            git push -q origin HEAD:refs/heads/staging-deploy
+            start=$(date +%s)
+            node scripts/smoke-deploy.mjs "$STAGING_URL" "$1" --tries 180 > /dev/null || { echo "::error::staging never served $1"; return 1; }
+            echo $(( $(date +%s) - start ))
+          }
+          {
+            echo "### Rollback drill on staging"
+            echo "- reason: $REASON"
+            echo "- staging ran \`$current\`; known image \`$known\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          up="$(deploy "$known" 'rollback drill: deploy')"
+          echo "- deploy \`$known\`: healthy after **$up s**" >> "$GITHUB_STEP_SUMMARY"
+          back="$(deploy "$current" 'rollback drill: roll back')"
+          echo "- roll back to \`$current\`: healthy after **$back s**" >> "$GITHUB_STEP_SUMMARY"
+          echo "drill: deploy ${up}s, rollback ${back}s"

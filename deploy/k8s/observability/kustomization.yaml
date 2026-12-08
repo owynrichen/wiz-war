@@ -17,9 +17,11 @@ resources:
   - prometheus.yaml
   - grafana.yaml
   - synthetic.yaml
+  - rollback-relay.yaml
   - alerting/servicemonitors.yaml
   - alerting/prometheusrules.yaml
   - alerting/alertmanagerconfig.yaml
+  - alerting/rollback-relay-config.yaml
   - ingress.yaml
 generators:
   - secret-generator.yaml
@@ -33,6 +35,9 @@ configMapGenerator:
   - name: synthetic-probe
     files:
       - synthetic-probe.mjs
+  - name: rollback-relay
+    files:
+      - rollback-relay.mjs
   - name: loki-config
     files:
       - loki.yaml=loki-config.yaml

@@ -28,7 +28,9 @@ flowchart TD
   argo --> hook["PostSync smoke hook<br/>health and version in cluster"]
   hook --> owyn["Owyn by hand<br/>smoke-deploy.mjs, plays on iPhone"]
   owyn --> prod["Production signals<br/>alerts, SLO burn, synthetic probe,<br/>client errors, problem reports"]
-  prod -->|"bad"| rollback["rollback: revert the bump commit<br/>or promote the previous tag"]
+  promote --> watch["watch job, 30 min<br/>public smoke + prod/alerts status<br/>(relay from Alertmanager)"]
+  watch -->|"bad"| rollback
+  prod -->|"bad"| rollback["rollback.yml<br/>previous release tag, gates skipped,<br/>rollback/&lt;tag&gt; marker"]
   rollback --> argo
 ```
 
@@ -135,15 +137,20 @@ After Argo CD syncs:
 
 From [../runbooks/rollback.md](../runbooks/rollback.md):
 
-1. Find the previous release: each promoted commit has an annotated `release/<image tag>` git tag
-   (`git tag -l 'release/*' --sort=-creatordate`); the promote readiness summary names the live one.
-2. Run promote with that image tag (or revert the bump commit through a PR).
-3. Argo CD syncs within about 3 minutes (`argocd app sync wizwar-prod` to go now). Recreate restarts the pod on the old
-   image; clients reconnect and matches are restored from `/data`.
-4. Check the smoke hook and `smoke-deploy.mjs https://<host> <old tag>`.
-5. Emergency without git or CI: disable auto-sync, `argocd app rollback wizwar-prod <id>`, revert in git afterwards.
+1. **Manual:** Actions → rollback (`rollback.yml`) with a reason. It targets the previous release by default (the
+   newest earlier prod tag with a `release/*` tag), or a given tag that has one, and skips the staging and nightly
+   gates. It pushes a `rollback/<bad tag>` marker, commits the bump with the deploy key and waits for the public site
+   to serve the target; the job summary records the time to healthy.
+2. **Automatic (wiz-war-czh.4):** promote's watch job checks prod for 30 minutes after the bump: a public smoke test
+   every minute (3 failures in a row), plus a `prod/alerts` failure status. The in-cluster rollback relay posts that
+   status when a fast SLO burn, 5xx, client error spike, down or synthetic alert fires. A bad result calls
+   `rollback.yml` with the tag that was live before. At most one automatic rollback per release, and none when the previous
+   release is unknown. The relay's token can only write commit statuses.
+3. **Drill:** `rollback.yml` with `drill: true` deploys a known image to staging and rolls back, timing both, each
+   quarter.
+4. Emergency without git or CI: disable auto-sync, `argocd app rollback wizwar-prod <id>`, revert in git afterwards.
 
-Limits: never drilled; the decision is manual (nothing rolls back on an SLO burn); matches saved by a newer version (store format or
+Limits: the automatic path only watches the first 30 minutes and only for the listed alerts (until the relay's token is set, only the smoke test); matches saved by a newer version (store format or
 `RULES_VERSION`) are quarantined, not replayed by the old engine (`WizwarMatchQuarantined`); with backups suspended there is nothing to restore if
 the new version damaged `/data`.
 
@@ -157,7 +164,7 @@ a small player base, Owyn mostly on an iPhone).
 | G1 | No WebKit/iOS in CI | all e2e runs in Chromium; the iPhone animation-speed bug (`wiz-war-klv`, GitHub #50) and the iPhone audio/watchdog bug (`wiz-war-dom`) shipped after green CI; `report` e2e assumed WebKit locally (`wiz-war-4ma`). **Mitigated** (czh.1): the `webkit-phone` shards run the phone suites in WebKit as an iPhone on every PR, with a 30/60/120 Hz frame-timing check that caught the klv fix's stopped clock; `webkit-macos` nightly, off until macOS runners queue reliably ([ci.md](ci.md#webkit-and-ios)). Left: real iOS (Simulator, `wiz-war-czh.23`) and WebKit's report capture (`wiz-war-05j`) | High | Medium | `wiz-war-czh.1` (done), `wiz-war-czh.23` |
 | G2 | No staging or canary; prod is the first real k8s run (**built**: `wizwar-staging` and the promote gate, [deploy-selfhosted.md](deploy-selfhosted.md#staging); still no canary) | the NetworkPolicy blocked GitHub egress for problem reports (`42301c8`), found only in prod; the Cloudflare `no-store` override (`wiz-war-on7`) was invisible to every test | High | Medium | `wiz-war-czh.2` |
 | G3 | Post-deploy checks are shallow (health and version only) | the smoke hook passes on a server that can't start a match, play a turn, reach GitHub, or serve cacheable assets | High | Medium | `wiz-war-czh.3` |
-| G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4` |
+| G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4`: done: `rollback.yml`, the post-promote watch with automatic rollback, the alert relay and a quarterly staging drill ([rollback runbook](../runbooks/rollback.md#automatic-rollback)) |
 | G5 | Backups suspended (stale and failed alerts added, wiz-war-czh.5) | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
 | G6 | Stored matches replay through the current engine (versions recorded, restore failures alert, fixtures tested: wiz-war-czh.6) | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |
 | G7 | No golden replays or saved-data fixtures from released versions | determinism across versions is untested; settings and guests files from old versions are never loaded in tests | Medium | Medium | `wiz-war-czh.6`, `wiz-war-czh.7` |

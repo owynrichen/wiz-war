@@ -1,0 +1,121 @@
+# Rollback relay (wiz-war-czh.4, docs/runbooks/rollback.md#automatic-rollback): takes the cluster Alertmanager's
+# webhook for the rollback-worthy alerts (alerting/rollback-relay-config.yaml) and posts a `prod/alerts` commit
+# status on the live version's commit, which promote.yml's post-promote watch reads. Outbound only to GitHub and the
+# public site (443); inbound only from the Alertmanager pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wizwar-rollback-relay
+  labels:
+    app.kubernetes.io/name: wizwar-rollback-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-rollback-relay
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wizwar-rollback-relay
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: relay
+          image: node:22.12.0-alpine
+          command: ['node', '/relay/rollback-relay.mjs']
+          env:
+            - name: PUBLIC_URL
+              value: https://wizwar.owynrichen.com
+            - name: GITHUB_REPOSITORY
+              value: owynrichen/wiz-war
+            - name: GITHUB_STATUS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: rollback-relay
+                  key: GITHUB_STATUS_TOKEN
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 96Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: relay
+              mountPath: /relay
+      volumes:
+        - name: relay
+          configMap:
+            name: rollback-relay
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wizwar-rollback-relay
+spec:
+  selector:
+    app.kubernetes.io/name: wizwar-rollback-relay
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wizwar-rollback-relay
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: wizwar-rollback-relay
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alertmanager
+      ports:
+        - port: 8080
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - port: 443
+          protocol: TCP
