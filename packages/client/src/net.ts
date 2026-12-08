@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PROTOCOL_VERSION, type Action, type ClientMessageType, type GameView, type LegalAction, type ProtocolClientMessage, type ServerMessageType, type WizardLook } from '@wizwar/engine';
+import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
+import { PROTOCOL_VERSION, type ClientMessage as ProtocolClientMessage, type ClientMessageType, type ServerMessageType } from '@wizwar/engine/src/protocol.js';
 import type { CatchUp } from './catchUp';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
 import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
