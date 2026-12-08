@@ -600,6 +600,12 @@
 .ui-toast-msg {
   flex: 1;
 }
+.ui-toast[data-fresh] {
+  pointer-events: none;
+}
+.ui-toast:nth-last-child(n + 3) {
+  display: none;
+}
 
 /* ------------------------------------------------------------------------------------------- tooltip */
 .ui-tip-wrap {

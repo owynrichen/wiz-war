@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -268,6 +268,17 @@ parchment, and `styles.css` has no literal colours left. Server errors are a `To
 `ToastRegion`; the turn's prompts (respond, discard, choose) use gem buttons for their default actions; the board's
 info tags and notes are parchment with coloured rims. A legacy `button.primary` that is also a gem keeps the gem's
 look. The tutorial guide sits at `.tutorial-slot` in the game stage.
+
+**Toasts in a match** (`wiz-war-wsd8`, `gameStage.css`): the bottom-end corner put the error and "server not
+replying" toasts over End move and Draw at every size. In a match they are a slim strip (44 px a toast, two lines at
+most) just under the top bar: full width on phones in portrait, 420 px at the end edge elsewhere. While one shows the
+stage's `--stage-top` grows by the strip, so the board moves down instead of being covered. At most two show (older
+ones collapse, `ui.css`). The strip sits under the tutorial guide (z 44, the guide is 45), hides while a top-bar
+panel is open, and drops in on `--ui-dur-toast` (no movement under reduced motion). A toast ignores the pointer for
+its first 450 ms (`data-fresh`), so a tap under way when it appears reaches what was under it, and a swipe up
+dismisses it. The region stays a polite live region; errors are `role="alert"`. `e2e/layout.mjs` forces each toast
+(an error frame through a routed socket, a hang through `window.__wizwarHang` under automation) and checks the action
+bar and chips stay tappable, the strip is on screen and axe passes, in Chromium and WebKit.
 
 ### The 2D board camera
 

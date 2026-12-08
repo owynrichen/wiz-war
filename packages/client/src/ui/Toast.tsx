@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconButton } from './Button';
 import { Panel } from './Panel';
 import { t } from '../i18n';
@@ -20,8 +20,24 @@ export function Toast({ tone = 'info', children, onDismiss, timeout }: ToastProp
     const h = setTimeout(onDismiss, timeout);
     return () => clearTimeout(h);
   }, [timeout, onDismiss, tone]);
+  // a tap already on its way to whatever was under the toast goes there, not to the toast (wiz-war-wsd8)
+  const [fresh, setFresh] = useState(true);
+  useEffect(() => {
+    const h = setTimeout(() => setFresh(false), 450);
+    return () => clearTimeout(h);
+  }, []);
+  // swipe up to dismiss (the strip under the game's top bar); the lift may end off the toast
+  const swipe = useRef(onDismiss);
+  swipe.current = onDismiss;
   return (
-    <Panel className="ui-toast" data-tone={tone} corners={false} role={tone === 'error' ? 'alert' : undefined}>
+    <Panel
+      className="ui-toast"
+      data-tone={tone}
+      data-fresh={fresh || undefined}
+      corners={false}
+      role={tone === 'error' ? 'alert' : undefined}
+      onPointerDown={(e) => swipeUp(e.clientY, () => swipe.current?.())}
+    >
       <span className="ui-toast-icon" aria-hidden="true">
         {tone === 'error' ? '✕' : tone === 'warn' ? '!' : '✓'}
       </span>
@@ -29,6 +45,16 @@ export function Toast({ tone = 'info', children, onDismiss, timeout }: ToastProp
       {onDismiss && <IconButton label={t('ui.toast.dismiss')} icon="✕" onClick={onDismiss} />}
       {timeout && onDismiss && tone !== 'error' && <span className="ui-toast-timer" style={{ '--ui-toast-time': `${timeout}ms` } as CSSProperties} aria-hidden="true" />}
     </Panel>
+  );
+}
+
+function swipeUp(y0: number, dismiss: () => void) {
+  addEventListener(
+    'pointerup',
+    (u) => {
+      if (y0 - u.clientY > 24) dismiss();
+    },
+    { once: true },
   );
 }
 
