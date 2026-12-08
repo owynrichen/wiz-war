@@ -12,6 +12,7 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { connect as tcp } from 'node:net';
 import { connect as tls } from 'node:tls';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { checkHeaders, deepHealth, playMatch } from './smoke-deploy.mjs';
 
@@ -191,7 +192,8 @@ export function otlpBody(results, now = Date.now()) {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// realpath: a ConfigMap mount is a symlink (/x/f.mjs -> ..data/f.mjs) and import.meta.url is the resolved file
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const base = process.argv[2] || process.env.PROBE_URL;
   if (!base) {
     console.error('usage: node synthetic-probe.mjs <base url>');

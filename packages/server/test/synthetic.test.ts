@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { startServer } from '../src/server.js';
 // @ts-expect-error plain .mjs without types (deploy/k8s/observability/synthetic-probe.mjs)
@@ -44,6 +47,19 @@ describe('synthetic probe', () => {
     const read = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
     expect(read('deploy/k8s/observability/smoke-deploy.mjs'), 'cp scripts/smoke-deploy.mjs deploy/k8s/observability/').toBe(read('scripts/smoke-deploy.mjs'));
   });
+
+  it('runs when started through a symlink, as from a ConfigMap mount', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'probe-'));
+    const link = join(dir, 'synthetic-probe.mjs');
+    symlinkSync(new URL('../../../deploy/k8s/observability/synthetic-probe.mjs', import.meta.url).pathname, link);
+    let out = '';
+    try {
+      execFileSync(process.execPath, [link, 'http://127.0.0.1:9'], { env: { ...process.env, PROBE_TIMEOUT_MS: '2000', MATCH_EVERY_MINUTES: '0' }, encoding: 'utf8' });
+    } catch (e) {
+      out = (e as { stdout: string }).stdout;
+    }
+    expect(out).toContain('"results"');
+  }, 20_000);
 
   it('fails when nothing is listening', async () => {
     const r = await probe('http://127.0.0.1:9');
