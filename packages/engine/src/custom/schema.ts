@@ -262,6 +262,7 @@ export function toCardData(c: CustomCard): CardData {
     images: [],
     custom: true,
     ...(b.kind === 'builtin' ? { implKey: b.of, variantOf: c.clonedFrom ?? baseDefFor(b.of)?.id, params: { ...b.params } } : {}),
+    ...(b.kind === 'blocks' && b.item?.modifiers?.length ? { itemMods: Object.fromEntries(b.item.modifiers.map((x) => [x.stat, x.add])) } : {}),
   };
 }
 

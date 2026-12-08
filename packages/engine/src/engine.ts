@@ -439,6 +439,14 @@ export function startTurn(s: GameState) {
   if (lifestones) healWizard(s, p.id, lifestones);
   for (const e of [...s.effects]) {
     if (e.casterId !== p.id || !s.effects.includes(e)) continue;
+    // a building-block card's damage over time (custom/interpret.ts 'dot'); base effects never carry data.dot
+    if (e.data?.dot && e.target.kind === 'wizard') {
+      const t = player(s, e.target.playerId);
+      if (t.alive) {
+        log(s, 'damage', m('custom.dotBurns', { name: t.name, n: e.data.dot }), t.id);
+        damageWizard(s, t.id, e.data.dot, { magical: true, sourceId: p.id, isAttack: false });
+      }
+    }
     if (implKey(e.defId) === 'acid-bath' && e.target.kind === 'wizard') {
       const t = player(s, e.target.playerId);
       if (t.alive) {

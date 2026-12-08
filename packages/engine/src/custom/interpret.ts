@@ -1,7 +1,7 @@
 // The building-block interpreter (specs/012-card-creator phase 2): turns a card's blocks (custom/blocks.ts) into the
 // engine's CardImpl, using the same helpers as the hand-written cards so targeting, counters, evasion, Strength and
 // Shatter, logs and cues behave alike. Deterministic: dice come from the state's RNG; nothing else is random.
-import { samePos } from '../board.js';
+import { posKey, samePos } from '../board.js';
 import { drawCards } from '../engine.js';
 import { setBlockImpl, type CardImpl, type CastCtx, type Variant } from '../registry.js';
 import {
@@ -22,10 +22,11 @@ import {
 import { rollDie } from '../rng.js';
 import { cardDef, log, newId, player } from '../state.js';
 import { m } from '../msg.js';
-import { borderTargets, frameLabel, objectTargets, squareTargets } from '../targeting.js';
+import { borderTargets, frameLabel, objectTargets, squareTargets, wizardTargets } from '../targeting.js';
+import { EFFECT_STATUS } from '../statuses.js';
 import type { Dir, Frame, GameState, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, selfTarget, threatens, v, wizardVariants } from '../cards/common.js';
-import { BLOCK_LIMITS, type Ability, type BlocksBehavior, type Cond, type Expr, type Step } from './blocks.js';
+import { allSteps, BLOCK_LIMITS, type Ability, type BlocksBehavior, type Cond, type Expr, type Step, type TargetSpec } from './blocks.js';
 
 /** Executed steps per resolve at most (an `if` counts too): a card can never loop or run away. */
 export const STEP_BUDGET = 64;
@@ -191,8 +192,18 @@ function runSteps(r: Run, steps: Step[]) {
         break;
       }
       case 'status': {
-        createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId }, data: { status: st.status } });
-        log(s, 'buff', m('custom.status', { name: player(s, f.casterId).name, status: st.status }), f.casterId);
+        // the effect names the base effect whose rules it takes (statuses.ts EFFECT_STATUS), for as many turns as given
+        createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId }, data: { status: STATUS_EFFECT[st.status] }, ...(st.tokens ? { tokens: st.tokens } : {}) });
+        log(s, 'buff', m('custom.status', { name: player(s, f.casterId).name, status: STATUS_EFFECT[st.status] }), f.casterId);
+        break;
+      }
+      case 'dot': {
+        const pid = landedWizard(r);
+        const n = evalExpr(r, st.amount, BLOCK_LIMITS.dot);
+        if (!pid || n <= 0) break;
+        // dealt at the start of each of the caster's turns while it lasts (engine.ts startTurn), like Acid Bath
+        createEffect(s, f, { target: { kind: 'wizard', playerId: pid }, data: { dot: n }, tokens: st.tokens });
+        log(s, 'curse', m('custom.dotStarts', { name: player(s, pid).name, n, turns: st.tokens }), pid);
         break;
       }
       case 'if':
@@ -226,9 +237,23 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
             .filter((x) => x.kind === 'edge')
             .map((x) => v(s, x));
     case 'frame':
-    case 'area': // the interpreter plays area targets from 4.7
       return [];
+    case 'area':
+      // one variant: the whole shape (who is in it is fixed as it is cast: onCast)
+      return areaTargets(ctx, t, attack).length ? [v(s, { kind: 'none' }, m('custom.area', { shape: t.shape }))] : [];
   }
+}
+
+/** The wizards in an area shape, from the caster's point of view. */
+export function areaTargets(ctx: CastCtx, t: Extract<TargetSpec, { kind: 'area' }>, attack: boolean): string[] {
+  const s = ctx.s;
+  const self = t.others === false;
+  const ids = (ts: Target[]) => ts.flatMap((x) => (x.kind === 'wizard' ? [x.playerId] : []));
+  if (t.shape === 'losWizards') return ids(wizardTargets(ctx, 'los', { self, others: true, attack }));
+  if (t.shape === 'adjacentWizards') return ids(wizardTargets(ctx, 'adjacent', { self, others: true, attack }));
+  // the caster's sector: every living wizard standing in it
+  const sector = s.board.squares[posKey(ctx.origin)]?.sector;
+  return s.players.filter((p) => p.alive && (self || p.id !== ctx.casterId) && s.board.squares[posKey(p.pos)]?.sector === sector).map((p) => p.id);
 }
 
 function counterTargets(ctx: CastCtx, a: Ability, f: Frame): Variant[] {
@@ -239,17 +264,60 @@ function counterTargets(ctx: CastCtx, a: Ability, f: Frame): Variant[] {
   return ok ? [{ target: { kind: 'spell', frameId: f.id } as Target, label: m('counters.counter', { frame: frameLabel(ctx.s, f) }) }] : [];
 }
 
+/** Base effect key a status takes its rules from (statuses.ts EFFECT_STATUS, reversed). */
+const STATUS_EFFECT: Record<string, string> = Object.fromEntries(Object.entries(EFFECT_STATUS).map(([k, v]) => [v, k]));
+
+/** Run an ability's steps on its frame: once, or once per wizard of an area (each with its own landing). */
+function runAbility(s: GameState, f: Frame, a: Ability) {
+  if (a.target.kind !== 'area') return runSteps({ s, f, dealt: 0, landed: null, budget: STEP_BUDGET }, a.steps);
+  let budget = STEP_BUDGET;
+  for (const pid of (f.mods.targets ?? []) as string[]) {
+    if (!player(s, pid).alive) continue;
+    const one = { ...f, target: { kind: 'wizard', playerId: pid } as Target };
+    const r = { s, f: one, dealt: 0, landed: null, budget };
+    runSteps(r, a.steps);
+    budget = r.budget;
+    if (one.kept) f.kept = true;
+  }
+}
+
+/** An area's wizards, fixed as it is cast (counters and Shield see them in f.mods.targets). */
+function fixArea(s: GameState, f: Frame, a: Ability | undefined) {
+  if (a?.target.kind !== 'area') return;
+  const ctx = { s, casterId: f.casterId, cardId: f.cardId, def: cardDef(s, f.cardId), energy: f.energy, origin: f.origin, aroundCorner: !!f.mods.aroundCorner, boosted: false } as CastCtx;
+  f.mods.targets = areaTargets(ctx, a.target, f.isAttack);
+}
+
+/** Whether an ability is an attack on others (it damages, stuns, pushes or curses a target that isn't the caster). */
+const attacks = (a: Ability) => a.target.kind !== 'self' && a.target.kind !== 'frame' && allSteps(a.steps).some((x) => x.do === 'damage' || x.do === 'stun' || x.do === 'push' || x.do === 'dot');
+
 /** A building-block card's behaviour. */
 export function blocksImpl(b: BlocksBehavior): CardImpl {
   const resolve = (s: GameState, f: Frame) => {
     const a = f.target.kind === 'spell' ? b.counter : b.cast;
-    if (!a) return;
-    runSteps({ s, f, dealt: 0, landed: null, budget: STEP_BUDGET }, a.steps);
+    if (a) runAbility(s, f, a);
   };
+  const uses = b.item?.uses ?? [];
+  const area = [b.cast, ...uses].some((a) => a?.target.kind === 'area');
   return {
     variants: b.cast ? (ctx) => castVariants(ctx, b.cast!, ctx.def ? ctx.def.type === 'attack' : true) : undefined,
     counterVariants: b.counter ? (ctx, f) => counterTargets(ctx, b.counter!, f) : undefined,
+    ...(area ? { area: true, onCast: (s: GameState, f: Frame) => fixArea(s, f, f.kind === 'use' ? uses[f.params.use ?? 0] : b.cast) } : {}),
     resolve,
+    // an item's uses while carried (frames from them have kind 'use' and params.use)
+    ...(uses.length
+      ? {
+          itemUses: (ctx: CastCtx) =>
+            uses.flatMap((a, use) => castVariants(ctx, a, attacks(a)).map((x) => ({ ...x, params: { ...(x.params ?? {}), use }, label: m('custom.use', { n: use + 1, target: x.label }) }))),
+          useIsAttack: (f: Frame) => attacks(uses[f.params.use ?? 0] ?? uses[0]),
+          resolveUse: (s: GameState, f: Frame) => {
+            const a = uses[f.params.use ?? 0];
+            // item uses get no cast-time hook: an area use takes its wizards as it resolves
+            if (a?.target.kind === 'area' && !f.mods.targets) fixArea(s, f, a);
+            if (a) runAbility(s, f, a);
+          },
+        }
+      : {}),
   };
 }
 
