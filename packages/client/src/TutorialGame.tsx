@@ -529,7 +529,13 @@ export function GuideOverlay({
   const clicks = useMemo(() => boxes.filter((b) => !b.kind.startsWith('focus:')), [boxes]);
   // folded for this step's click: opened again when the click (or the step) changes
   const foldKey = `${stepKey}:${sub?.id ?? ''}`;
-  useEffect(() => (setFolded(false), setCrowded(false)), [foldKey]);
+  // the places the guide has left for this click (wiz-war-rdq)
+  const left = useRef<Placement[]>([]);
+  useEffect(() => {
+    setFolded(false);
+    setCrowded(false);
+    left.current = [];
+  }, [foldKey]);
   useEffect(() => {
     if (!folded || canNext || innerWidth > 600) return;
     const check = () => {
@@ -549,7 +555,11 @@ export function GuideOverlay({
     const soft = [...boxes.filter((b) => b.kind.startsWith('focus:')), ...obstacles.filter((o) => o.soft)];
     const hard = [...clicks, ...obstacles.filter((o) => !o.soft)];
     const args = [{ w: r.width, h: r.height }, anchor.start, anchor.bottom, innerWidth, innerHeight, document.dir === 'rtl', hard, anchor.top] as const;
-    setPlace(guidePlacement(...args, soft));
+    setPlace((now) => {
+      const next = guidePlacement(...args, soft, left.current);
+      if (next !== now && !left.current.includes(now)) left.current.push(now);
+      return next;
+    });
     // nowhere clear of what you must click (a lit square, the card's target): the bubble folds to its title and
     // buttons (the words stay in the live region) until the click or the step changes. Steps you read stay open.
     // still over a lit click after folding (a long line, a small screen): fade and let the click through

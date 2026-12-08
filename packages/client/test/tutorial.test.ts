@@ -108,6 +108,30 @@ describe('where the guide sits', () => {
     // with nothing to click, it keeps off what's lit
     expect(guidePlacement(phone, 4, 205, 390, 844, false, [], 8, [{ x: 0, y: 450, w: 390, h: 50 }])).toBe('top');
   });
+
+  it("doesn't go back to a place it left while another is clear (wiz-war-rdq)", () => {
+    const size = { w: 720, h: 152 };
+    expect(guidePlacement(size, 16, 200, 1280, 800, false, [], 8, [], ['home'])).toBe('flip');
+    expect(guidePlacement(size, 16, 200, 1280, 800, false, [{ x: 1000, y: 500, w: 10, h: 10 }], 8, [], ['home'])).toBe('top');
+    // when it's the only clear place, it goes back
+    expect(
+      guidePlacement(
+        size,
+        16,
+        200,
+        1280,
+        800,
+        false,
+        [
+          { x: 0, y: 20, w: 1280, h: 10 },
+          { x: 1000, y: 500, w: 10, h: 10 },
+        ],
+        8,
+        [],
+        ['home'],
+      ),
+    ).toBe('home');
+  });
 });
 
 describe('the paced run the UI drives', () => {
