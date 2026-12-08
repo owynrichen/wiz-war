@@ -1,0 +1,91 @@
+{
+  "welcome": {
+    "clientVersion": "null",
+    "guestId": "string",
+    "lang": "null",
+    "look": {
+      "body": "string",
+      "chest": "string",
+      "hat": "string",
+      "prop": "string",
+      "robe": "string"
+    },
+    "lookChosen": "boolean",
+    "minProtocol": "number",
+    "name": "string",
+    "protocol": "number",
+    "serverVersion": "string",
+    "t": "string",
+    "token": "string"
+  },
+  "lobby": {
+    "matches": "array",
+    "t": "string"
+  },
+  "match": {
+    "match": {
+      "hostId": "string",
+      "id": "string",
+      "name": "string",
+      "seats": "array",
+      "settings": "object",
+      "status": "string",
+      "winner": "null"
+    },
+    "seat": "string",
+    "t": "string"
+  },
+  "state": {
+    "actions": "array",
+    "loading": "boolean",
+    "matchId": "string",
+    "seat": "string",
+    "t": "string",
+    "timer": "null",
+    "view": {
+      "board": "object",
+      "cards": "object",
+      "config": "object",
+      "deckSize": "number",
+      "discard": "array",
+      "effects": "array",
+      "idCounter": "number",
+      "log": "array",
+      "objects": "array",
+      "options": "object",
+      "pending": "array",
+      "players": "array",
+      "schools": "array",
+      "seq": "number",
+      "stack": "array",
+      "treasures": "array",
+      "turn": "object",
+      "turnsTaken": "object",
+      "victoryPoints": "number",
+      "viewer": "string",
+      "winner": "null"
+    }
+  },
+  "catchup": {
+    "from": "number",
+    "matchId": "string",
+    "missed": "number",
+    "t": "string",
+    "views": "array"
+  },
+  "error": {
+    "message": "string",
+    "msg": {
+      "key": "string"
+    },
+    "t": "string"
+  },
+  "reload": {
+    "message": "string",
+    "msg": {
+      "key": "string"
+    },
+    "protocol": "number",
+    "t": "string"
+  }
+}

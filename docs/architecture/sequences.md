@@ -1,6 +1,6 @@
 # Use cases and sequences
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-07
 
 ## Use cases
 
@@ -30,14 +30,18 @@ sequenceDiagram
   participant S as server.ts
   participant M as MatchManager
   C->>S: WebSocket /ws (origin and per-IP connection checks)
-  C->>S: {t:'auth', token?, name?}
+  C->>S: {t:'auth', token?, name?, protocol}
+  alt protocol below MIN_CLIENT_PROTOCOL
+    S-->>C: reload {protocol, msg}
+    C->>C: painted reload dialog
+  end
   alt unknown or no token
     S->>S: newGuests.hit(ip) (≤10 per minute)
   end
   S->>M: resolveGuest(token, name)
   M-->>S: Guest (new id + token if unknown)
   S->>M: greet(guest)
-  M-->>C: welcome {guestId, token, name, look, lang, versions}
+  M-->>C: welcome {guestId, token, name, look, lang, versions, protocol}
   M-->>C: lobby {matches}
   opt guest.matchId set
     M-->>C: match + state (reconnect)

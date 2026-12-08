@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
+import { PROTOCOL_VERSION, type Action, type ClientMessageType, type GameView, type LegalAction, type ProtocolClientMessage, type ServerMessageType, type WizardLook } from '@wizwar/engine';
 import type { CatchUp } from './catchUp';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
 import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
@@ -79,6 +79,76 @@ export interface NetState {
   missed?: { from: number; count: number } | null;
   /** increments whenever a new state arrives */
   version: number;
+  /** the server no longer serves this client's protocol: only a reload helps (wiz-war-czh.16) */
+  reloadRequired?: boolean;
+}
+
+/** Every message this client sends, built in one place so the contract tests can check them (wiz-war-czh.16). */
+export const clientMsg = {
+  auth: (token?: string, name?: string) => ({ t: 'auth', token, name, protocol: PROTOCOL_VERSION }),
+  create: (settings: Partial<MatchSettings>) => ({ t: 'create', settings }),
+  join: (matchId: string) => ({ t: 'join', matchId }),
+  leave: () => ({ t: 'leave' }),
+  configure: (matchId: string, patch: Record<string, unknown>) => ({ t: 'configure', matchId, patch }),
+  start: (matchId: string) => ({ t: 'start', matchId }),
+  action: (matchId: string, action: Action) => ({ t: 'action', matchId, action: action as unknown as Record<string, unknown> }),
+  rename: (name: string) => ({ t: 'rename', name }),
+  look: (look: WizardLook) => ({ t: 'look', look: look as unknown as Record<string, unknown> }),
+  lang: (lang: string) => ({ t: 'lang', lang }),
+  ready: (matchId: string) => ({ t: 'ready', matchId }),
+  caughtUp: (matchId: string) => ({ t: 'caughtUp', matchId }),
+} satisfies { [K in ClientMessageType]: (...a: any[]) => Extract<ProtocolClientMessage, { t: K }> };
+
+/** Every server message type this client handles (a new server message must be added here and to applyServerMessage). */
+export const HANDLED_SERVER_MESSAGES: Record<ServerMessageType, true> = { welcome: true, lobby: true, match: true, state: true, catchup: true, error: true, reload: true };
+
+/**
+ * The state after one server message. `sameMatch`: a 'match' message identical to the last one (skipped while a
+ * match is shown, wiz-war-35n).
+ */
+export function applyServerMessage(s: NetState, msg: any, sameMatch = false, now = Date.now()): NetState {
+  switch (msg.t as ServerMessageType) {
+    case 'welcome':
+      return {
+        ...s,
+        guestId: msg.guestId,
+        name: msg.name,
+        look: msg.look ?? s.look,
+        lookChosen: !!msg.lookChosen,
+        serverVersion: msg.serverVersion ?? s.serverVersion,
+        servedClientVersion: msg.clientVersion ?? s.servedClientVersion,
+        reloadRequired: typeof msg.minProtocol === 'number' && PROTOCOL_VERSION < msg.minProtocol ? true : s.reloadRequired,
+      };
+    case 'lobby':
+      return {
+        ...s,
+        lobby: msg.matches,
+        ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby'
+          ? { match: null, view: null, seat: null }
+          : {}),
+      };
+    case 'match':
+      if (sameMatch && s.match) return s;
+      return { ...s, match: msg.match, seat: msg.seat };
+    case 'state':
+      return {
+        ...s,
+        view: msg.view,
+        actions: msg.actions,
+        seat: msg.seat,
+        timer: msg.timer ? { playerId: msg.timer.playerId, kind: msg.timer.kind, deadline: now + msg.timer.remainingMs } : null,
+        loading: !!msg.loading,
+        version: s.version + 1,
+      };
+    case 'catchup':
+      return { ...s, catchUp: { from: msg.from, views: msg.views, missed: msg.missed }, missed: { from: msg.from, count: msg.missed } };
+    case 'error':
+      return { ...s, error: msg.msg ? msgText(msg.msg) : msg.message };
+    case 'reload':
+      return { ...s, reloadRequired: true };
+    default:
+      return s;
+  }
 }
 
 /** Messages the server always answers (state, match or error): no answer in 15 s offers a problem report. */
@@ -136,7 +206,7 @@ export function useNet() {
       const trace = wsEvent('open');
       retry.current = 0;
       setSt((s) => ({ ...s, connected: true }));
-      ws.send(JSON.stringify({ t: 'auth', token: localStorage.getItem(TOKEN_KEY) ?? undefined, name: localStorage.getItem(NAME_KEY) ?? undefined, ...trace }));
+      ws.send(JSON.stringify({ ...clientMsg.auth(localStorage.getItem(TOKEN_KEY) ?? undefined, localStorage.getItem(NAME_KEY) ?? undefined), ...trace }));
     };
     ws.onclose = () => {
       wsEvent('close');
@@ -151,54 +221,16 @@ export function useNet() {
       wsEvent('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
       if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
       if (msg.t === 'welcome') setAnalyticsGuest(msg.guestId);
-      if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify({ t: 'lang', lang })));
+      if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
       // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
       // delay the state right behind it (wiz-war-35n)
       const sameMatch = msg.t === 'match' && ev.data === lastMatch.current;
       if (msg.t === 'match') lastMatch.current = ev.data;
-      setSt((s) => {
-        switch (msg.t) {
-          case 'welcome':
-            localStorage.setItem(TOKEN_KEY, msg.token);
-            localStorage.setItem(NAME_KEY, msg.name);
-            return {
-              ...s,
-              guestId: msg.guestId,
-              name: msg.name,
-              look: msg.look ?? s.look,
-              lookChosen: !!msg.lookChosen,
-              serverVersion: msg.serverVersion ?? s.serverVersion,
-              servedClientVersion: msg.clientVersion ?? s.servedClientVersion,
-            };
-          case 'lobby':
-            return {
-              ...s,
-              lobby: msg.matches,
-              ...(s.match && !msg.matches.some((m: MatchSummary) => m.id === s.match!.id && m.seats.some((x) => x.guestId === s.guestId)) && s.match.status === 'lobby'
-                ? { match: null, view: null, seat: null }
-                : {}),
-            };
-          case 'match':
-            if (sameMatch && s.match) return s;
-            return { ...s, match: msg.match, seat: msg.seat };
-          case 'state':
-            return {
-              ...s,
-              view: msg.view,
-              actions: msg.actions,
-              seat: msg.seat,
-              timer: msg.timer ? { playerId: msg.timer.playerId, kind: msg.timer.kind, deadline: Date.now() + msg.timer.remainingMs } : null,
-              loading: !!msg.loading,
-              version: s.version + 1,
-            };
-          case 'catchup':
-            return { ...s, catchUp: { from: msg.from, views: msg.views, missed: msg.missed }, missed: { from: msg.from, count: msg.missed } };
-          case 'error':
-            return { ...s, error: msg.msg ? msgText(msg.msg) : msg.message };
-          default:
-            return s;
-        }
-      });
+      if (msg.t === 'welcome') {
+        localStorage.setItem(TOKEN_KEY, msg.token);
+        localStorage.setItem(NAME_KEY, msg.name);
+      }
+      setSt((s) => applyServerMessage(s, msg, sameMatch));
     };
   }, []);
 
@@ -219,38 +251,38 @@ export function useNet() {
   const api = {
     rename: (name: string) => {
       localStorage.setItem(NAME_KEY, name);
-      send({ t: 'rename', name });
+      send(clientMsg.rename(name));
     },
     /** Save this player's look; the server confirms with a new welcome (or replies with an error). */
-    setLook: (look: WizardLook) => send({ t: 'look', look }),
-    setLang: (lang: string) => send({ t: 'lang', lang }),
+    setLook: (look: WizardLook) => send(clientMsg.look(look)),
+    setLang: (lang: string) => send(clientMsg.lang(lang)),
     create: (settings: Partial<MatchSettings>) => {
       left.current = null;
-      send({ t: 'create', settings });
+      send(clientMsg.create(settings));
     },
     join: (matchId: string) => {
       left.current = null;
-      send({ t: 'join', matchId });
+      send(clientMsg.join(matchId));
     },
     leave: () => {
       left.current = stRef.current?.match?.id ?? null;
-      send({ t: 'leave' });
+      send(clientMsg.leave());
       setSt((s) => ({ ...s, match: null, view: null, seat: null, actions: [] }));
     },
-    configure: (matchId: string, patch: unknown) => send({ t: 'configure', matchId, patch }),
-    start: (matchId: string) => send({ t: 'start', matchId }),
+    configure: (matchId: string, patch: Record<string, unknown>) => send(clientMsg.configure(matchId, patch)),
+    start: (matchId: string) => send(clientMsg.start(matchId)),
     /** this client's table is ready: the server may start the clocks */
-    ready: (matchId: string) => send({ t: 'ready', matchId }),
+    ready: (matchId: string) => send(clientMsg.ready(matchId)),
     /** the catch-up replay ended or was skipped: the server runs this player's clock again */
     caughtUp: (matchId: string) => {
       setSt((s) => ({ ...s, catchUp: null }));
-      send({ t: 'caughtUp', matchId });
+      send(clientMsg.caughtUp(matchId));
     },
     /** stop highlighting the moves missed */
     clearMissed: () => setSt((s) => ({ ...s, missed: null })),
     act: (action: Action) => {
       setSt((s) => ({ ...s, error: null, missed: null }));
-      if (st.match) send({ t: 'action', matchId: st.match.id, action });
+      if (st.match) send(clientMsg.action(st.match.id, action));
     },
     clearError: () => setSt((s) => ({ ...s, error: null })),
   };

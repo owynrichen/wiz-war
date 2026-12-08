@@ -105,22 +105,31 @@ Client → server:
 
 | `t` | Fields | Notes |
 |-----|--------|-------|
-| `auth` | `token?`, `name?` | Must be sent first. Reusing a stored token resumes the same guest and seat. |
+| `auth` | `token?`, `name?`, `protocol?` | Must be sent first. Reusing a stored token resumes the same guest and seat. `protocol` is the client's `PROTOCOL_VERSION` (absent counts as 1). |
 | `rename` | `name` | |
 | `create` | `settings` | `{ name, maxPlayers, side, schools (3 or null), victoryPoints, reconnectSeconds, disconnectPolicy: 'ai' \| 'forfeit', responseSeconds, turnSeconds, aiFill }` |
 | `join` / `leave` | `matchId` | Joining a match that has started makes you a spectator. |
 | `configure` | `matchId`, `patch: { settings?, seats?: [{ index, seat: 'open' \| 'casual' \| 'tactical' \| 'competitive' }] }` | Host only |
 | `start` | `matchId` | Host only |
 | `action` | `matchId`, `action` | An engine `Action`, usually taken from `actions[i].action` |
+| `look` | `look` | The player's wizard appearance |
+| `lang` | `lang` | The player's interface language |
+| `ready` | `matchId` | This client's table has loaded: the clocks may run |
+| `caughtUp` | `matchId` | The catch-up replay ended or was skipped |
+
+Every message may also carry `traceparent` / `tracestate`. The schema, versioning and contract tests are in
+[architecture/components.md#websocket-protocol](architecture/components.md#websocket-protocol).
 
 Server → client:
 
-- `welcome { guestId, token, name, serverVersion }`
+- `welcome { guestId, token, name, look, lookChosen, lang, serverVersion, clientVersion, protocol, minProtocol }`
 - `lobby { matches }`
 - `match { match, seat }`
 - `state { matchId, view, actions, seat, timer }`, where `timer` is
   `{ playerId, kind: 'turn' | 'response', remainingMs }` or `null`
-- `error { message }`
+- `catchup { matchId, from, views, missed }`: the views of the moves this player missed
+- `error { message, msg? }`
+- `reload { protocol, message, msg }`: the client's protocol is older than the server serves; it shows a reload dialog
 
 HTTP (card packs, specs/012-card-creator): `POST /api/packs`, `GET /api/packs/:code`, `GET /api/matches/:id/cards` and
 the rest in [architecture/card-creator.md](architecture/card-creator.md).

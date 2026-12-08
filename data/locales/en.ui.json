@@ -242,6 +242,8 @@
   "app.versionTitle": "Client build / server version",
   "app.serverVersion": " · server {version}",
   "app.newVersion": "A new version of Wiz-War is available.",
+  "app.updatedTitle": "Wiz-War was updated",
+  "app.updatedReload": "The game was updated while this page was open. Please reload to keep playing.",
   "clock.timeLeft": "Time left",
   "clock.aria": "{label}: {n, plural, one {# second} other {# seconds}}",
   "spell.fallback": "Spell",
