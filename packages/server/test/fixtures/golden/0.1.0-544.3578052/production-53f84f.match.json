@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "id": "53f84f",
+  "hostId": "g-golden-3",
+  "status": "finished",
+  "settings": {
+    "name": "golden match",
+    "maxPlayers": 2,
+    "side": "A",
+    "schools": null,
+    "victoryPoints": 2,
+    "reconnectSeconds": 60,
+    "disconnectPolicy": "ai",
+    "responseSeconds": 30,
+    "turnSeconds": 120,
+    "aiFill": "tactical",
+    "optionalRules": {}
+  },
+  "seats": [
+    {
+      "kind": "human",
+      "guestId": "g-golden-3",
+      "name": "Wizard 1",
+      "connected": true,
+      "aiTakeover": false,
+      "look": {
+        "body": "male",
+        "hat": "pointed",
+        "robe": "belted",
+        "prop": "staff",
+        "chest": "banded"
+      }
+    },
+    {
+      "kind": "ai",
+      "style": "tactical",
+      "name": "Mordrax"
+    }
+  ],
+  "createdAt": 1796588861492,
+  "updatedAt": 1796589000937,
+  "seed": "12db18e2-feaf-4ed8-9d9e-78881993a42d",
+  "actions": [
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "boost",
+        "cardId": "c40"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "boost",
+        "cardId": "c62"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c8",
+        "target": {
+          "kind": "none"
+        }
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "pickUp",
+        "treasureId": "t-s0-1"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "concede"
+      }
+    }
+  ]
+}
