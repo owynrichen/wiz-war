@@ -22,9 +22,22 @@ Inc. "Wiz-War" is a trademark of Tom Jolly.
 | 9 | Rules interpretations, examples, and scenarios | `specs/.../rules.md`, `ambiguities.md`, `scenarios/` | Our own writing, citing page numbers | No | Check for quoted passages |
 | 10 | "Wiz-War" name, logo-like title | Client header, README, page title | Trademark | Yes | A product name or branding decision is needed |
 
-Our own code depends only on permissively licensed open-source packages:
-React, Vite, ws, and Vitest. Run `npx license-checker --summary` at release time
-to confirm.
+### Dependency licence check (2026-12-07)
+
+`npx license-checker --summary --excludePrivatePackages` over the full install (377 packages): MIT 274,
+Apache-2.0 44, ISC 24, BlueOak-1.0.0 7, BSD-3-Clause 7, BSD-2-Clause 6, MPL-2.0 2, CC-BY-4.0 1,
+GPL-3.0-or-later 1, BSD 1, 0BSD 1, MIT* 1. `--production` lists no third-party runtime package outside these
+permissive licences. Flagged, none shipped to players:
+
+| Package | Licence | Where | Assessment |
+|---------|---------|-------|------------|
+| `ffmpeg-static` | GPL-3.0-or-later | `packages/client` devDependency, used only by `tools/audio-process.mjs` and `tools/audio/sa-pick.mjs` to encode audio | Build tool only; the ffmpeg binary is never bundled or served. Only its output (our audio files) ships. OK. |
+| `axe-core`, `@axe-core/playwright` | MPL-2.0 | dev, accessibility tests | Not shipped. OK. |
+| `caniuse-lite` | CC-BY-4.0 | dev, browserslist data for the build | Not shipped. OK. |
+| `webgl-constants` | MIT* (inferred) | runtime, via `@react-three/drei` → `detect-gpu` | MIT per its repository; permissive. OK. |
+| `parse-cache-control` | BSD (unversioned) | dev | Permissive. OK. |
+
+Re-run before each public release.
 
 ## Questions for the reviewer
 
@@ -43,11 +56,35 @@ to confirm.
 5. Is the repository itself public, or will it become public? GitHub hosting
    of #1–#4 counts as distribution.
 
+## Owner decisions (Owyn Richen, project owner, 2026-12-07)
+
+**Context:** Wiz-War online is a **non-commercial fan project**. It is never monetised (no sales, ads, donations
+tied to access, or paid tiers). It credits Tom Jolly as the designer and Fantasy Flight Publishing / the
+publishers as the rights holders on the About & Credits screen (wiz-war-d05), and shows the fan-project
+disclaimer there (unofficial, not affiliated with or endorsed by the rights holders, trademarks belong to their
+owners).
+
+1. **Permission / licence (Q1, Q2):** no licence is held. The project goes ahead as an unofficial,
+   non-commercial fan adaptation on the terms above. All art is original (scans replaced: every art manifest
+   entry is original and approved, wiz-war-830.7, wiz-war-3ku).
+2. **Card rules text (#5, Q3): keep it, fully transcribed as-is.** Not paraphrased.
+3. **Name and title (#6, #10, Q2): keep the "Wiz-War" name and title**, with the credit and disclaimer above.
+4. **Scans, PDFs and OCR text (#1–#4, Q4, Q5):** removed from the repository *and its history*
+   (2026-12-03, wiz-war-830.8). They live only on the private art share (`wiz-war-art/reference/`) and are
+   copied into git-ignored folders for private comparison (`npm run art:fetch-reference`); they are never
+   committed or served. The repository can therefore be public without distributing them.
+5. **Rules interpretations and docs (#8, #9):** our own writing, citing page numbers; kept.
+
+If a rights holder objects, the owner will comply (re-word, rename or take down).
+
 ## Release gate
 
-- [ ] Decisions on questions 1–5 have been recorded in this file, with the
-      owner and date.
-- [ ] Runtime material (#1, #2, #5, #6, #10) is licensed, replaced, or
-      re-worded according to those decisions.
-- [ ] Reference-only material (#3, #4) is removed or confirmed permitted.
-- [ ] The open-source dependency licence summary has been checked.
+- [x] Decisions on questions 1–5 have been recorded in this file, with the
+      owner and date. (Owyn Richen, 2026-12-07, above.)
+- [x] Runtime material (#1, #2, #5, #6, #10) is licensed, replaced, or
+      re-worded according to those decisions. (#1, #2 replaced by original art; #5, #6, #10 kept by owner
+      decision as a credited, non-commercial fan project.)
+- [x] Reference-only material (#3, #4) is removed or confirmed permitted. (Removed from repo and history,
+      wiz-war-830.8.)
+- [x] The open-source dependency licence summary has been checked. (2026-12-07, above: no non-permissive
+      runtime dependency.)
