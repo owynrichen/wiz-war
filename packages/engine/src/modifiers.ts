@@ -4,7 +4,7 @@
 import { form, keyOfCard } from './rules.js';
 import type { GameState, PlayerState } from './types.js';
 
-export type Stat = 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy' | 'draw' | 'punchDice';
+export type Stat = 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy' | 'draw' | 'punchDice' | 'seeThroughWalls';
 
 /** Per behaviour key: what each carried copy adds. */
 export const ITEM_MODS: Record<string, Partial<Record<Stat, number>>> = {
@@ -20,6 +20,8 @@ export const ITEM_MODS: Record<string, Partial<Record<Stat, number>>> = {
   spellstone: { draw: 1 },
   // a die added to each punch (engine.ts punch)
   mightstone: { punchDice: 1 },
+  // line of sight through one wall (targeting.ts seeOpts; PR 4.5)
+  visionstone: { seeThroughWalls: 1 },
 };
 
 /** What the wizard's carried items add to a stat. */

@@ -80,7 +80,7 @@ cards have no `params`, so their behaviour is unchanged. A building-block card (
 `custom/blocks.ts`) is played by `custom/interpret.ts`, registered by id when installed. Replays need nothing else: the pack is in the config.
 
 Passive items' numbers come from the modifier table (`modifiers.ts` `ITEM_MODS`, `itemStat`: Speedstone, Brainstone,
-Bloodshard, Powerstone, Spellstone, Mightstone; phase 4 of specs/012-card-creator), and forms' numbers from
+Bloodshard, Powerstone, Spellstone, Mightstone, Visionstone's sight through one wall; phase 4 of specs/012-card-creator), and forms' numbers from
 `FORM_MODS` (`formMods`: speed, punch, damage taken). Statuses (Strength, Shatter, Invisible, Adrenaline's extra attack,
 Featherweight, Homunculus's ward, Pain Link) are asked through the status table (`statuses.ts` `hasStatus`,
 `EFFECT_STATUS`), which also answers for building-block statuses. Other passive items and the forms' special rules are handled by
