@@ -473,7 +473,7 @@ jobs:
       - name: Wait for staging to run this image
         id: wait
         run: |
-          # Argo CD polls git every ~3 min, then Recreate restarts the pod: up to 15 min
+          # the git poller refreshes Argo CD within ~15 s (its own poll is ~3 min), then Recreate restarts the pod: up to 15 min
           for _ in $(seq 1 90); do
             v="$(curl -fsS -m 10 "$BASE/api/version" | node -pe 'JSON.parse(require("fs").readFileSync(0)).version.replaceAll("+", "-")' 2>/dev/null || true)"
             [ "$v" = "${VERSION//+/-}" ] && { echo "staging runs $v"; exit 0; }
@@ -482,6 +482,9 @@ jobs:
           echo "staging never reported ${VERSION//+/-}"; exit 1
 
       - name: Smoke test
+        env:
+          # staging's own metrics token (wiz-war-pvrf), for the /api/health?deep=1 dependency check
+          SMOKE_METRICS_TOKEN: ${{ secrets.STAGING_METRICS_TOKEN }}
         run: node scripts/smoke-deploy.mjs "$BASE" "${VERSION//+/-}"
 
       - name: Robots and staging marking

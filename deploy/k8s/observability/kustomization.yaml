@@ -35,6 +35,7 @@ configMapGenerator:
   - name: synthetic-probe
     files:
       - synthetic-probe.mjs
+      - smoke-deploy.mjs
   - name: rollback-relay
     files:
       - rollback-relay.mjs

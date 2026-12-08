@@ -35,7 +35,7 @@ link. It creates no `release/*` tag. It commits `deploy: wizwar <target> (rollba
 overlay with the deploy key, then waits up to 15 minutes for the public site to serve the target. The job summary
 records the time to healthy, and the run fails if prod doesn't get healthy.
 
-Argo CD polls about every 3 minutes (`argocd app sync wizwar-prod` to go now). Recreate stops the bad pod and starts
+The `wizwar-git-poller` asks Argo CD to refresh within ~15 seconds of the push (its own poll, the fallback, is about every 3 minutes; `argocd app sync wizwar-prod` to go now). Recreate stops the bad pod and starts
 the old image; clients reconnect and matches are restored from `/data`. Afterwards, check that the `wizwar-smoke`
 hook passed.
 
