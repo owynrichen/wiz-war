@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { artFor, artUrl, SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { RUNE_OF, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
 import { projectileFamily, projectileSounds } from './sfx';
+import { boardSpeed } from './boardMotion';
 
 type Shape = 'streak' | 'jagged' | 'arc' | 'darts' | 'rings' | 'stream' | 'orb';
 const FX2D: Record<string, { color: string; shape: Shape }> = {
@@ -399,14 +400,14 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
       if (hit) add.push({ id: ++counter.current, ...FX2D[hit[0]], a: centre(hit[1]), b: centre(hit[2]) });
       // the shot's sounds: it flies for 0.4 s and hits (the .fx2d-hit animation)
       const family = hit && projectileFamily(hit[0]);
-      if (hit && family) projectileSounds(family, [hit[1].x + 0.5, 0.45, hit[1].y + 0.5], [hit[2].x + 0.5, 0.3, hit[2].y + 0.5], 0, 0.4);
+      if (hit && family) projectileSounds(family, [hit[1].x + 0.5, 0.45, hit[1].y + 0.5], [hit[2].x + 0.5, 0.3, hit[2].y + 0.5], 0, 0.4 / boardSpeed());
       for (const g of spells2dFor(view, e, targetSquare))
         add.push({ id: ++counter.current, sign: true, effect: g.effect, shape: g.shape, size: g.size, color: g.color, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
     }
     if (!add.length) return;
     setShots((cur) => [...cur, ...add]);
     const ids = new Set(add.map((s) => s.id));
-    timers.current.push(setTimeout(() => setShots((cur) => cur.filter((s) => !ids.has(s.id))), 2000));
+    timers.current.push(setTimeout(() => setShots((cur) => cur.filter((s) => !ids.has(s.id))), 2000 / boardSpeed()));
   }, [view, cell, targetSquare]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   return <>{shots.map((s) => ('sign' in s ? <SignView key={s.id} s={s} cell={cell} /> : <ShotView key={s.id} s={s} />))}</>;

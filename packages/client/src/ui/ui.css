@@ -693,7 +693,10 @@
   place-items: center;
   overflow: hidden;
   border-radius: var(--ui-radius-round);
-  background: var(--ui-portrait-colour, var(--ui-emerald));
+  /* the team pattern (Settings → Accessibility, teamPatterns.ts) over the team colour */
+  background:
+    var(--ui-portrait-pattern, none) 0 0 / 30% 30%,
+    var(--ui-portrait-colour, var(--ui-emerald));
   color: var(--ui-on-gem);
   font-family: var(--ui-font-heading);
   font-weight: 600;

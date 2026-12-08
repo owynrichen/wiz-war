@@ -12,12 +12,14 @@ import { casterColor, doorAway, doorSwing, lookAt, lookModel, objectModelId, tre
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
 import { Fx2D } from './Fx2D';
+import { useBoardAnimSpeed } from './boardMotion';
 import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
 import type { ReactNode } from 'react';
 import { objectName, t, t as tr } from './i18n';
 import './play.css';
 import { getSetting } from './settings';
 import { teamColour } from './teamColours';
+import { inkFor, patternFor, patternId, TILE, TILE_PATH, usePatternsOn } from './teamPatterns';
 
 export function colorHex(c: string) {
   return teamColour(c, getSetting('accessibility.teamColours'));
@@ -172,6 +174,15 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
     return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   };
 
+  // the board's CSS animations follow the animation speed setting and reduced motion
+  const svgRef = useRef<SVGSVGElement>(null);
+  useBoardAnimSpeed(svgRef);
+  const patterns = usePatternsOn();
+  /** the team pattern fill for a player, or null with patterns off */
+  const patternOf = (pid: string) => {
+    const c = colorOf(pid);
+    return patterns && patternFor(c) ? `url(#${patternId(c)})` : null;
+  };
   // group wizards per square to offset them
   const bySquare = new Map<string, string[]>();
   for (const p of view.players) {
@@ -182,6 +193,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
 
   return (
     <svg
+      ref={svgRef}
       className="board"
       viewBox={viewBox ?? (crop ? `${crop.x * CELL} ${crop.y * CELL} ${crop.w * CELL} ${crop.h * CELL}` : `-8 -8 ${W + 16} ${H + 16}`)}
       style={viewBox ? undefined : { aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
@@ -189,6 +201,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
       aria-label={t('board.label')}
       data-spinning={sp ? `${sp.fade ? 'fade' : 'turn'} ${sp.sector} ${sp.quarters}` : undefined}
     >
+      {patterns && <TeamPatternDefs colours={view.players.map((p) => p.color)} />}
       <rect x={-8} y={-8} width={W + 16} height={H + 16} fill="#0b0d12" />
       {board.sectors.map((sec, i) => {
         const [color, side] = sec.sectorId.split('-');
@@ -214,8 +227,8 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
           height={CELL - 6}
           rx={8}
           fill="none"
-          stroke={colorHex(colorOf(pid))}
-          strokeWidth={3}
+          stroke={patternOf(pid) ?? colorHex(colorOf(pid))}
+          strokeWidth={patternOf(pid) ? 8 : 3}
           opacity={0.9}
         />
       ))}
@@ -458,6 +471,9 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
                 w={0.6 * CELL}
                 fallback={<rect x={cx - 8} y={cy - 8} width={16} height={16} transform={`rotate(45 ${cx} ${cy})`} fill={colorHex(colorOf(t.ownerId))} stroke="#ffd54f" strokeWidth={2.5} />}
               />
+              {patternOf(t.ownerId) && (
+                <circle cx={cx + 0.2 * CELL} cy={cy + 0.2 * CELL} r={9} fill={patternOf(t.ownerId)!} stroke="#111" strokeWidth={1.5} aria-hidden="true" pointerEvents="none" className="team-pattern" />
+              )}
               {hl && <circle cx={cx} cy={cy} r={14} className="ring" />}
             </g>
           );
@@ -494,6 +510,20 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
                   </>
                 }
               />
+              {patternOf(pid) && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={ids.length > 1 ? 21 : 26}
+                  fill="none"
+                  stroke={patternOf(pid)!}
+                  strokeWidth={7}
+                  opacity={0.95}
+                  aria-hidden="true"
+                  pointerEvents="none"
+                  className="team-pattern"
+                />
+              )}
               {pid === me && modelUrl(wm.id) && <circle cx={cx} cy={cy} r={ids.length > 1 ? 15 : 19} fill="none" stroke="#fff" strokeWidth={1.5} opacity={0.8} />}
               {p.treasure &&
                 (() => {
@@ -614,5 +644,25 @@ function TreasureHalo({ id, cx, cy, r, color }: { id: string; cx: number; cy: nu
       <circle cx={cx} cy={cy} r={r} fill={`url(#${gid})`} />
       <path d={`M${cx} ${cy - d}L${cx + d} ${cy}L${cx} ${cy + d}L${cx - d} ${cy}Z`} fill="none" stroke="#ffd54f" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.85} />
     </g>
+  );
+}
+
+/** The team pattern fills (teamPatterns.ts): the colour with its pattern's ink over it, in board units. */
+function TeamPatternDefs({ colours }: { colours: string[] }) {
+  const size = 12;
+  return (
+    <defs>
+      {[...new Set(colours)].map((c) => {
+        const kind = patternFor(c);
+        if (!kind) return null;
+        const hex = colorHex(c);
+        return (
+          <pattern key={c} id={patternId(c)} patternUnits="userSpaceOnUse" width={size} height={size}>
+            <rect width={size} height={size} fill={hex} />
+            <path d={TILE_PATH[kind]} fill={inkFor(hex)} transform={`scale(${size / TILE})`} />
+          </pattern>
+        );
+      })}
+    </defs>
   );
 }

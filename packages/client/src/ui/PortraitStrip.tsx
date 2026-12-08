@@ -8,6 +8,8 @@ export interface PortraitWizard {
   life: number;
   /** the wizard's team colour (from the game's palette, e.g. a seat colour token) */
   colour?: string;
+  /** the team pattern over the colour, a CSS image (teamPatterns.ts patternImage) */
+  pattern?: string;
   /** a portrait image URL; the name's first letter if none */
   image?: string;
   /** whose turn it is */
@@ -45,7 +47,8 @@ export function PortraitStrip({ wizards, label, size = 'md', orientation = 'vert
             <span
               className="ui-portrait-face"
               data-initial={w.image ? undefined : Array.from(w.name)[0]}
-              style={w.colour ? ({ '--ui-portrait-colour': w.colour } as CSSProperties) : undefined}
+              data-pattern={w.pattern ? '' : undefined}
+              style={w.colour ? ({ '--ui-portrait-colour': w.colour, ...(w.pattern ? { '--ui-portrait-pattern': w.pattern } : {}) } as CSSProperties) : undefined}
               aria-hidden="true"
             >
               {w.image && <img src={w.image} alt="" />}

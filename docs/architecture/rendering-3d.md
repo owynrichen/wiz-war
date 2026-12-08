@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-08
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -200,6 +200,13 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   to 1x and the effects to their low set, one way, but keeps shadows, the Look and the focus: changing those
   recompiles every shader on the board (a 2 to 3 s hang that made the sag worse). A second sag, or the monitor
   giving up, takes that one recompile and goes fully low, so weak devices still get the cheap tier.
+- **Shadows toggle without a hitch** (wiz-war-ce5): on high quality the Canvas always has shadow maps and the lamp
+  always casts, so every shader is built with its shadow code once; Settings → Graphics → Shadows only sets the
+  lamp's `shadow.intensity` (a uniform) and stops `ShadowCache` redrawing the map. Measured with
+  `SHADOW_TOGGLE=1 GPU=1 node e2e/perf3d.mjs` (the worst frame after each flip): before, the first flip took 1684 ms
+  (desktop) and 301 ms (phone) building 22 to 23 programs; after, 26 to 28 ms and no new programs, the same as an
+  untouched frame. Team pattern rings (`TeamRing3D.tsx`) all use one basic, mapped material, so turning patterns on
+  builds nothing new either.
 - **Graphics settings** (Settings → Graphics, [settings.md](settings.md)): `graphics.shadows` and
   `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 caps `FramePacer`,
   below; the frame-rate watch only runs uncapped); `graphics.effects` and

@@ -239,6 +239,36 @@ for (const name of pick) {
   // after the AIs had played it swung 114-168 MB with whatever spells, effects and items happened to be on the board
   const settled = await settledMem(page);
   const load = { canvasMs, readyMs, ...(await page.evaluate(loadInfo)) };
+  if (process.env.SHADOW_TOGGLE) {
+    // wiz-war-ce5: flip Settings → Graphics shadows off and on a few times on the settled board; the worst frame
+    // after each flip (a shader recompile shows up here) and the programs it built
+    const flips = [];
+    for (const on of [null, false, true, false, true]) {
+      flips.push(
+        await page.evaluate(async (on) => {
+          const w = window;
+          const gl = w.__wizwar3d.gl;
+          const progs = gl.info.programs.length;
+          const dts = [];
+          await new Promise((r) => requestAnimationFrame(r));
+          if (on !== null) w.__wizwar3d.setSetting('graphics.shadows', on);
+          let last = performance.now();
+          for (let i = 0; i < 20; i++) {
+            await new Promise((r) => requestAnimationFrame(r));
+            const now = performance.now();
+            dts.push(now - last);
+            last = now;
+          }
+          return { on, maxMs: Math.round(Math.max(...dts)), newPrograms: gl.info.programs.length - progs };
+        }, on),
+      );
+      await page.waitForTimeout(1500);
+    }
+    console.log(name, 'shadow toggle', JSON.stringify(flips));
+    results[name] = { shadowToggle: flips };
+    await ctx.close();
+    continue;
+  }
   // effects: end turns and let the AIs move, fight and cast
   const play = async () => {
     const pass = page.locator('.prompt').getByRole('button', { name: /^Pass/ });
