@@ -1,4 +1,5 @@
 import { both, card, m, type Msg, type Text } from './msg.js';
+import { formMods, itemStat } from './modifiers.js';
 import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
@@ -61,7 +62,7 @@ function fail(text: Text): never {
 export function energyValueOf(s: GameState, p: PlayerState, cardId: string): number | null {
   const v = cardDef(s, cardId).energyValue;
   if (v === null) return null;
-  return v + p.items.filter((c) => keyOfCard(s, c) === 'powerstone').length;
+  return v + itemStat(s, p, 'spellEnergy');
 }
 
 export function spellEnergy(s: GameState, p: PlayerState, energyCardIds: string[]): number {
@@ -577,20 +578,16 @@ export function resolvePunch(s: GameState, f: Frame) {
   for (const tid of targets) {
     const t = player(s, tid);
     if (!t.alive) continue;
-    const fm = form(s, p);
-    let dmg = 1;
-    if (fm === 'golem-form') dmg = 2;
-    if (fm === 'big-man-form') dmg = 3;
-    if (fm === 'werewolf-form') {
+    const fm = formMods(s, p);
+    let dmg = fm.punch ?? 1;
+    if (fm.punchDie) {
       dmg = rollDie(s);
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
-    for (const c of p.items) {
-      if (keyOfCard(s, c) === 'mightstone') {
-        const r = rollDie(s);
-        log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
-        dmg += r;
-      }
+    for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
+      const r = rollDie(s);
+      log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
+      dmg += r;
     }
     if (effectsOn(s, p.id, 'strength').length) dmg *= 2;
     log(s, 'punch', m('log.punches', { name: p.name, other: t.name }), p.id);
@@ -998,7 +995,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
 }
 
 export function maxDraw(s: GameState, p: PlayerState): number {
-  const extra = p.items.filter((c) => keyOfCard(s, c) === 'spellstone').length;
+  const extra = itemStat(s, p, 'draw');
   return Math.max(0, Math.min(2 + extra, handLimit(s, p) - handCount(s, p)));
 }
 

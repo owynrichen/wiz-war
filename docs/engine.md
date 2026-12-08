@@ -79,7 +79,10 @@ runs its base card's code with its changed numbers (`BUILTIN_PARAMS`, read throu
 cards have no `params`, so their behaviour is unchanged. A building-block card (`behavior.kind: 'blocks'`,
 `custom/blocks.ts`) is played by `custom/interpret.ts`, registered by id when installed. Replays need nothing else: the pack is in the config.
 
-Passive items and forms (Speedstone, Golem Form, …) are handled by rule queries
+Passive items' numbers come from the modifier table (`modifiers.ts` `ITEM_MODS`, `itemStat`: Speedstone, Brainstone,
+Bloodshard, Powerstone, Spellstone, Mightstone; phase 4 of specs/012-card-creator), and forms' numbers from
+`FORM_MODS` (`formMods`: speed, punch, damage taken). Other passive items and the forms' special rules are handled by
+rule queries
 in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
 
 ## Data files
