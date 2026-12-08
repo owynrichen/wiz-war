@@ -214,12 +214,50 @@ flowchart TB
 | `LegalAction` `{action, label, msg, kind, cardId}` | `engine/src/legal.ts` | server → client |
 | `GameView`, `PlayerView` | `engine/src/view.ts` | server → client |
 | `Msg` `{key, params}` | `engine/src/msg.ts` | engine/server → client (rendered in the player's language) |
-| `MatchSummary`, `ServerMessage` | `server/src/match.ts` (mirrored in `client/src/net.ts`) | server → client |
+| `MatchSummary`, `ServerMessage` | `server/src/match.ts` (mirrored in `client/src/net.ts`, `applyServerMessage`) | server → client |
 | `ReplayRecord` | `engine/src/replay.ts` | server → client, file download |
 | `StoredMatch`, `StoredGuest` | `server/src/store.ts` | server ↔ disk |
 | Analytics day files, `aggregates.json` | `server/src/analytics.ts` (`DATA_DIR/analytics/`) | server ↔ disk |
-| `ClientMessage` envelope with optional `traceparent`, `tracestate` | `server/src/server.ts` | client → server |
+| `ClientMessage` (schema, `checkClientMessage`, `PROTOCOL_VERSION`) with optional `traceparent`, `tracestate` | `engine/src/protocol.ts`, built by `clientMsg` in `client/src/net.ts` | client → server |
 | OTLP/JSON batches | `client/src/telemetrySdk.ts` → `server/src/telemetryRelay.ts` | client → server → collector |
 | Settings `{v, values}` | `client/src/settings.ts` | browser localStorage only |
 | `Scenario`, `Tutorial` | `engine/src/types.ts`, `engine/src/tutorial.ts`, `data/tutorial/*.json` | data → engine |
 | `sounds.json`, art manifest | `data/audio/sounds.json`, `data/art/manifest.json` | build → client ([asset-pipeline.md](asset-pipeline.md)) |
+
+## WebSocket protocol
+
+`packages/engine/src/protocol.ts` is the one schema for the WebSocket messages (wiz-war-czh.16, gap G15 in
+[change-safety.md](change-safety.md#adversarial-review-how-a-bad-change-gets-through)):
+
+- **Client → server**: `ClientMessage` (a typed union) and `checkClientMessage`, a hand-written guard: known `t`,
+  required fields present and of the right kind, unknown extra fields allowed. The server runs it on every message
+  before dispatch and answers `server.bad-message` on a misfit; deeper checks (`validateAction`, settings, looks)
+  stay in the server. The client builds every message with `clientMsg` in `client/src/net.ts`.
+- **Server → client**: `ServerMessage` in `server/src/match.ts`; `SERVER_MESSAGE_TYPES` lists its types (a type
+  check fails if they drift) and the client reduces them in `applyServerMessage`, with `HANDLED_SERVER_MESSAGES`
+  listing what it handles.
+- **Size**: `MAX_CLIENT_MESSAGE_BYTES` (16 KiB) is the server's `maxPayload`, the inflated size after
+  `permessage-deflate`.
+- **Handshake**: `auth` carries `protocol: PROTOCOL_VERSION`; no field counts as 1 (clients from before the
+  handshake). A client below `MIN_CLIENT_PROTOCOL` gets `reload { protocol, msg: server.reload-for-update }` instead
+  of a welcome and shows the painted reload dialog (`app.updatedTitle`); `welcome` carries `protocol` and
+  `minProtocol` so a client can tell too. The `clientVersion` banner (`staleClient`) still offers a reload for any
+  newer build.
+
+**Contract tests**: `packages/server/test/protocol.test.ts` sends every golden client message
+(`packages/server/test/fixtures/protocol/client-v<N>.json`, one file per protocol still served) to a real server
+and checks none is refused as malformed, checks the reload path, and compares the shape of every server message
+with `packages/server/test/__golden__/protocol-server.json`. `packages/client/test/protocol.test.ts` checks that
+`clientMsg` builds every message type, that each fits the schema and the golden fixture, and that every server
+message type changes the client state. `packages/server/test/wsClient.ts` is a schema-checked test client for
+other socket tests.
+
+### Versioning
+
+- A **compatible change** (a new optional field, a new server message old clients can ignore): update the schema,
+  the fixtures or golden file (`vitest -u`), no bump.
+- **Bump `PROTOCOL_VERSION`** when a message changes in a way the other side must know: a new required field, a
+  renamed or removed field or message, a changed meaning. Add `client-v<N>.json` and keep the old fixture.
+- **Raise `MIN_CLIENT_PROTOCOL`** only when the server stops accepting older clients' messages; those clients get
+  the reload dialog. Delete fixtures below the new minimum in the same change.
+

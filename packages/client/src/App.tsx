@@ -8,7 +8,7 @@ import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
-import { Screen, screenTransition, Toast, ToastRegion } from './ui';
+import { Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 import { count, deviceContext, uxEvent } from './telemetry';
 import { onHang, openReport, watchHangs, where, type HangKind } from './diagnostics';
@@ -336,6 +336,16 @@ export function App() {
           {t('app.newVersion')} <button onClick={() => location.reload()}>{t('app.reload')}</button>
         </div>
       )}
+      {/* the server no longer serves this client's protocol (wiz-war-czh.16): reloading fetches the new build */}
+      <Dialog
+        open={!!st.reloadRequired}
+        onClose={() => location.reload()}
+        backdropClose={false}
+        title={t('app.updatedTitle')}
+        actions={<Button onClick={() => location.reload()}>{t('app.reload')}</Button>}
+      >
+        <p>{t('app.updatedReload')}</p>
+      </Dialog>
       <ToastRegion>
         {hang && (
           <Toast tone="warn" onDismiss={() => setHang(null)} timeout={20_000}>

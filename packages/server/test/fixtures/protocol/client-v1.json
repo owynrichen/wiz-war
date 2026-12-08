@@ -1,0 +1,19 @@
+{
+  "_doc": "Golden client → server messages for protocol 1 (wiz-war-czh.16): what a protocol-1 client sends. Never edit an existing entry: a new protocol adds client-v<N>.json, and the server keeps accepting these until MIN_CLIENT_PROTOCOL passes 1. MATCH is replaced with a real match id.",
+  "messages": [
+    { "t": "auth", "token": "0123456789abcdef", "name": "Tester", "protocol": 1, "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01" },
+    { "t": "auth", "name": "Legacy" },
+    { "t": "rename", "name": "Tester Two" },
+    { "t": "look", "look": { "body": "female", "hat": "floppy", "robe": "long", "prop": "staff", "chest": "banded" } },
+    { "t": "lang", "lang": "en" },
+    { "t": "create", "settings": { "maxPlayers": 2, "customCards": { "code": "ABCDEF", "mode": "addToDeck" } } },
+    { "t": "configure", "matchId": "MATCH", "patch": { "settings": { "victoryPoints": 3 } } },
+    { "t": "configure", "matchId": "MATCH", "patch": { "seats": [{ "index": 1, "seat": "ai" }] } },
+    { "t": "start", "matchId": "MATCH" },
+    { "t": "ready", "matchId": "MATCH" },
+    { "t": "caughtUp", "matchId": "MATCH" },
+    { "t": "action", "matchId": "MATCH", "action": { "type": "endMoveCast" } },
+    { "t": "join", "matchId": "MATCH" },
+    { "t": "leave" }
+  ]
+}

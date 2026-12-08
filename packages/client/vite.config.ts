@@ -78,11 +78,11 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.startsWith(ASSETS_DIR + sep) ? false : undefined),
     rollupOptions: {
       output: {
-        // the lobby needs only the engine's messages, card data, looks and art manifest (engine-core, preloaded);
+        // the lobby needs only the engine's messages, card data, looks, art manifest and protocol (engine-core, preloaded);
         // the rules engine itself loads with the game. Left alone, Rollup pulls the whole engine (its modules import
         // each other in cycles) into the entry chunk.
         manualChunks(id) {
-          if (/packages\/engine\/src\/(msg|data|look|art)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
+          if (/packages\/engine\/src\/(msg|data|look|art|protocol)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
           if (/packages\/engine\/src\//.test(id)) return 'engine';
         },
       },

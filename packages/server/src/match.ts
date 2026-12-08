@@ -26,6 +26,8 @@ import {
   type WizardLook,
   type Msg,
   RULES_VERSION,
+  PROTOCOL_VERSION,
+  MIN_CLIENT_PROTOCOL,
   CARD_DEFS,
   installCustomCards,
   powerWarning,
@@ -149,12 +151,26 @@ export interface MatchSummary {
 }
 
 export type ServerMessage =
-  | { t: 'welcome'; guestId: string; token: string; name: string; look: WizardLook; lookChosen: boolean; lang?: string | null; serverVersion?: string; clientVersion?: string | null }
+  | {
+      t: 'welcome';
+      guestId: string;
+      token: string;
+      name: string;
+      look: WizardLook;
+      lookChosen: boolean;
+      lang?: string | null;
+      serverVersion?: string;
+      clientVersion?: string | null;
+      protocol?: number;
+      minProtocol?: number;
+    }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
   | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean }
   | { t: 'catchup'; matchId: string; from: number; views: GameView[]; missed: number }
-  | { t: 'error'; message: string; msg?: Msg };
+  | { t: 'error'; message: string; msg?: Msg }
+  /** the client's protocol is too old for this server: it must reload (wiz-war-czh.16) */
+  | { t: 'reload'; protocol: number; message: string; msg: Msg };
 
 export interface Guest {
   id: string;
@@ -637,6 +653,8 @@ export class MatchManager {
       lang: g.lang ?? null,
       serverVersion: this.opts.version,
       clientVersion: this.opts.clientVersion?.() ?? null,
+      protocol: PROTOCOL_VERSION,
+      minProtocol: MIN_CLIENT_PROTOCOL,
     });
   }
 
