@@ -31,6 +31,13 @@ try {
   const t1 = after.t;
   await page.waitForTimeout(1500);
   const t2 = (await time())?.t ?? 0;
+  if (!(t2 > t1)) {
+    // wiz-war-wb9 diagnosis: how the element sits, and whether it recovers
+    for (let i = 0; i < 20; i++) {
+      console.log(`after loop +${i}s: ${JSON.stringify(await time())}`);
+      await page.waitForTimeout(1000);
+    }
+  }
   if (!(t2 > t1)) throw new Error(`the music isn't playing after looping (${t1} -> ${t2})`);
   console.log(`music ${first.id} looped: ${first.duration.toFixed(1)}s track, now at ${t2.toFixed(1)}s`);
 } catch (e) {

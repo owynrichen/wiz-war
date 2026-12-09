@@ -132,26 +132,53 @@ async function canvasShot(snaps: { c: HTMLCanvasElement; url: string }[]): Promi
   return out.toDataURL('image/jpeg', 0.7);
 }
 
+/** Draws the page's SVG to a JPEG. Safari (and Firefox) may draw an SVG's embedded images only on a later draw, so
+ * it is redrawn until it stops changing. modern-screenshot's own fix redraws once per embedded image with a growing
+ * pause (100 ms + i), which on a game page (150+ images) took over 30 s on an iPhone (wiz-war-05j). */
+async function rasterize(svg: SVGElement, w: number, h: number): Promise<string> {
+  const xml = new XMLSerializer().serializeToString(svg).replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu, '');
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+  await img.decode();
+  const scale = Math.min(1, MAX_W / w);
+  const out = document.createElement('canvas');
+  out.width = Math.round(w * scale);
+  out.height = Math.round(h * scale);
+  const g = out.getContext('2d')!;
+  const bg = getComputedStyle(document.body).backgroundColor || 'black';
+  let last = '';
+  // up to 4 s, until three draws in a row agree
+  for (let i = 0, same = 0; i < 25 && same < 2; i++) {
+    g.fillStyle = bg;
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(img, 0, 0, out.width, out.height);
+    const url = out.toDataURL('image/jpeg', 0.7);
+    same = url === last ? same + 1 : 0;
+    last = url;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return last;
+}
+
 /** The whole visible page (DOM, board canvases, tutor bubbles, panels), with player names blocked out and the
  * report form left out; JPEG at most MAX_W wide. Falls back to the canvases alone if the page can't be drawn. */
 export async function screenshot(): Promise<string | undefined> {
   const snaps = snapCanvases();
   try {
     // lazy: the capture library loads only when a report is filed
-    const { domToJpeg } = await import('modern-screenshot');
+    const { domToForeignObjectSvg } = await import('modern-screenshot');
     const names = (where.names?.() ?? []).filter((n) => n && n.trim().length > 1).sort((a, b) => b.length - a.length);
     // the canvases are cloned from their snapshots, not re-read after the WebGL buffer was cleared
     for (const { c, url } of snaps) Object.defineProperty(c, 'toDataURL', { value: () => url, configurable: true });
     try {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const shot = domToJpeg(document.body, {
+      const shot = domToForeignObjectSvg(document.body, {
         width: w,
         height: h,
-        scale: Math.min(1, MAX_W / w),
-        quality: 0.7,
-        backgroundColor: getComputedStyle(document.body).backgroundColor || null,
         timeout: 5000,
+        // the clone keeps the UA's body margin in WebKit
+        style: { margin: '0' },
         filter: (n) => !(n instanceof Element && n.hasAttribute(HIDE_ATTR)),
         onCloneEachNode: (n) => {
           // called for elements once their children are cloned (not for text nodes): redact the element's own text
@@ -164,8 +191,8 @@ export async function screenshot(): Promise<string | undefined> {
             for (const a of ['title', 'aria-label', 'alt']) if (n.hasAttribute(a)) n.setAttribute(a, redactText(n.getAttribute(a)!, names));
           }
         },
-      });
-      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error('capture timed out')), 8000))]);
+      }).then((svg) => rasterize(svg, w, h));
+      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error('capture timed out')), 15000))]);
     } finally {
       for (const { c } of snaps) delete (c as { toDataURL?: unknown }).toDataURL;
     }
