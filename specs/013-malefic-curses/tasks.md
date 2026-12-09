@@ -14,11 +14,12 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 
 ## Phase 1: foundations (shared with Bestial Forces and Black Cantrip) (`wiz-war-pjh.1.2`)
 
-- [ ] **MC-1.1** `MatchConfig.expansions` (off by default), card schema for expansion fields (`expansion`,
+- [x] **MC-1.1** `MatchConfig.expansions` (off by default), card schema for expansion fields (`expansion`,
   `energyKind`, `randomEnergy`, range `sector`, new traits), expansion school loading, deck building, random school
   pool; no change for configs without it (golden hashes, restore fixtures). (M, 1.5 d)
-- [ ] **MC-1.2** Server `settings.expansions` validation, protocol field and `PROTOCOL_VERSION` 2, lobby Expansions
+- [x] **MC-1.2** Server `settings.expansions` validation, protocol field and `PROTOCOL_VERSION` 2, lobby Expansions
   toggle and school grid, lobby badge, localized strings, e2e. `docs/engine.md`, `replay-persistence.md`. (M, 2 d)
+  Done without the lobby badge and e2e (follow-up bead); the toggle shows once a school is ready.
 - [ ] **MC-1.3** Block steps `discard`, `moveTarget`, `drop`, `endPhase`, `rollTable`, the `roll` term and the
   `cardsInTargetHand` count (`INTERPRETER` 3): schema, validation, text, power, editor UI; v2 packs unchanged.
   `card-creator.md`. (L, 3 d)
