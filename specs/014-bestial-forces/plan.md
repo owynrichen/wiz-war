@@ -5,20 +5,16 @@
 Reuses the foundations in [Malefic Curses' plan](../013-malefic-curses/plan.md#foundations-shared-by-all-expansions)
 (expansion config and lobby, versioning, flash energy, the `pull`/`move`/`discard` steps).
 
-## Mapping summary (provisional until BF-0.2)
+## Mapping summary (verified, BF-0.2)
 
-| Bucket | Cards | Notes |
+| Bucket | Entries | Notes |
 |---|---|---|
-| D: data only | 4 | Anti-Anti, Negate Neutral (reprints), Energy 4, Energy 5 |
-| B / B+: building blocks | 14 | Siren Song and Yank! need the `pull` step from MC-1.3 |
-| T / I: tables and item blocks | 6 | Eye of Horus, Hermes' Sandals, Thor's Hammer (items); Bone Armor, Cloak of Shadows, Enervate |
-| K: totem bond (new) | 7 | 6 spirits, Spiritual Infusion |
-| F: flash energy (from Malefic Curses) | 2 | Flash Energy 4, 5 |
-| S: creatures (new) | 9 | Summon Boggart, Genie, Grendel, Minotaur, Totem Spirit, Skull Servant, Boneyard, Planar Call (Totem, Mythology) |
-| N: bespoke | 5 | Ilmarien's Astrolabe, Embrace of Jorogumo, Medusa's Gaze, Phoenix Flames, Delay Death |
-
-About **24 of 47** (51 %) use existing systems, **18** need the new creature or totem systems (or flash energy), and
-**5** need one-off code.
+| D / F: reprints and energy | 9 | Adrenaline, Anti-Anti, Negate Neutral, Energy 4/5, Flash Energy 4/5/6 (rule from Malefic Curses), Spiritual Infusion (energy = 1 + Totems) |
+| B / B+ / T: building blocks and tables | 12 | new area shape `squareAndAdjacent` (Flame Breath), path range (Tail Slap), `placeAtCaster` (Jorogumo), `rooted` status (Medusa's Gaze, Fearsome Bite at speed 0) |
+| K: Totem spirits | 6 | objects with an aura while maintained; Totem counts feed 4 more cards |
+| L: relics | 4 | relic carry rule (one relic or one treasure) on top of item blocks |
+| S: creatures | 9 | 6 summons (Drake, Totem Spirit, Boggart, Genie, Grendel, Minotaur), Planar Call ×3 |
+| N: bespoke | 7 | Magic Resistance, Treasure Lust, Mercy of Quetzalcoatl (heal part), Phoenix Flames, Siren Song, Wrath of Quetzalcoatl (reflect, shared with Ghost Shield), Wrath of the Ancestors (pick-up counter window) |
 
 ## New engine concepts
 
@@ -48,28 +44,34 @@ const CREATURES: Record<string, CreatureDef>;   // life, speed, attack (damage, 
 - **Client**: creature models in `Board3D` (instanced via `GltfInstances`), 2D tokens, a selection affordance to
   direct a creature, life pips, a "creature turn" hint; keyboard and screen-reader paths like wizard moves.
 
-### Totem bond (`totems.ts`)
+### Totems (`totems.ts`)
 
-A totem spirit is a status effect with `data.totem = key`, at most one per wizard (a new bond replaces the old, per
-the rules). Its numbers are modifier-table entries (`TOTEM_MODS`, read by `statOf` like `FORM_MODS`), its abilities
-status-table entries. Spiritual Infusion acts on the bonded spirit. Small: ≈ 1.5 days.
+Spirits are created board objects (1 damage or crack destroys them) carrying `data.totem = key`; their auras are table
+entries (`TOTEM_AURAS`: `damageTaken`, `freeStep`, `losSector`, `keepTokens`, `enterSectorHarm`, `attackBonus`) applied
+while the caster maintains the spirit and stands in its sector (BF-L5). `totemsInPlay(s)` and `totemsMaintainedBy`
+feed Feral Strike, Primal Scream, Spiritual Infusion, Summon Totem Spirit and Wrath of the Ancestors. ≈ 2 days.
 
-### Artifacts
+### Relics
 
-Item blocks (phase 4.7) cover passive modifiers and up to two uses; Eye of Horus, Hermes' Sandals and Thor's Hammer
-are item-block cards. Ilmarien's Astrolabe is bespoke if its ability is a trigger (decision 3: no "while carried,
-react to X" in blocks).
+Relic is a trait on item cards. The carry rule (BF-R17: one relic or one treasure; the marker shows in the base) is a
+check in pick-up and in steals; the passives are item modifiers (Eye of Horus `noMagicalDamage`, Thor's Hammer
+`noLightningDamage`), Hermes' Sandals a once-per-turn roll, Ilmarinen's Astrolabe a reroll hook on `rollDie` and the
+Uncluttered Minds rule for its carrier.
+
+### Creature attack spells
+
+A new card type icon `creatureAttack` (shown with the attack icon): a wizard casts it as his attack, or a creature
+casts it during its activation as its one attack (BF-R6).
 
 ### New statuses
 
-`petrified` (Medusa's Gaze), `webbed` (Jorogumo), `deathDelayed` (Delay Death) join `statuses.ts`; the last two need
-hooks in `damageWizard` and the death path (bespoke).
+`rooted` (Medusa's Gaze; Fearsome Bite at speed 0), `speedTimed` (Fearsome Bite), relic passives as modifiers.
 
-## Rules interactions with base cards (to confirm in BF-0.2)
+## Rules interactions with base cards
 
-Creature vs: Fireball, Lightning Bolt's path, Globe of Pain area, Rosebush/Thornbush squares, doors (creatures open
-doors?), Teleport, Dispel (is a summon dispellable?), Flood/Fog/Gravity, Mist Body. Totems vs forms and Strength.
-Artifacts vs Fire (Magic Stone trait), Heavy Items, Deadly Treasures, Treasure Hunters (creatures carrying treasure?).
+See [rulings.md](rulings.md). Base "target wizard" cards don't target creatures (BF-L2); creatures can be punched
+(BF-R14) and transformed (BF-R15); Teleport, Dispel and Mist Body as in the rulings; relics vs Heavy Items and Deadly
+Treasures (a relic is not a treasure for Deadly Treasures).
 
 ## AI
 
@@ -84,15 +86,14 @@ Artifacts vs Fire (Magic Stone trait), Heavy Items, Deadly Treasures, Treasure H
 
 | Need | Count | Art PC GPU / agent time | Approval |
 |---|---|---|---|
-| Card illustrations | 38 (47 minus the two reprints, Energy 4/5 and Flash Energy 4/5 reusing energy art, and the two Planar Calls and Yank! shared with Malefic Curses) | ≈ 4 min each → ≈ 3 h GPU, ≈ 5 h with redos | Owyn per school batch (`art:pick`) |
+| Card illustrations | 37 (47 minus the three reprints, Energy 4/5 and Flash Energy 4/5/6 reusing energy art, and the other two Planar Calls) | ≈ 4 min each → ≈ 3 h GPU, ≈ 5 h with redos | Owyn per school batch (`art:pick`) |
 | School icons | 3 | < 30 min | Owyn |
-| Creature models (Boggart, Genie, Grendel, Minotaur, Skull Servant, Totem Spirit), rigged with clips idle, move, attack, hit, die | 6 | Blender MCP ≈ 1.5 d each → ≈ 9 d; renders < 1 h | Owyn per model: blockout, textured, animated |
-| Boneyard prop (board object) | 1 | ≈ 0.5 d | Owyn |
-| Artifact models (Eye of Horus, Hermes' Sandals, Astrolabe, Thor's Hammer; `artifact-kit.json`) | 4 | ≈ 0.5 d each | Owyn |
-| Totem spirit auras (6 animal spirits, translucent, idle loop) | 6 | ≈ 0.5 d each → 3 d | Owyn |
+| Creature models (Drake, Boggart, Genie, Grendel, Minotaur, Totem Spirit), rigged with clips idle, move, attack, hit, die | 6 | Blender MCP ≈ 1.5 d each → ≈ 9 d; renders < 1 h | Owyn per model: blockout, textured, animated |
+| Relic models (Eye of Horus, Hermes' Sandals, Astrolabe, Thor's Hammer; `artifact-kit.json`) | 4 | ≈ 0.5 d each | Owyn |
+| Totem spirit board objects (6 animal spirits, translucent, idle loop) | 6 | ≈ 0.5 d each → 3 d | Owyn |
 | 2D creature tokens (live top-down renders) | 6 | minutes | with the models |
-| FX (summon portal, petrify, webs, drain-life beam, spectral hand) | ~6 | ≈ 2 d | Owyn in game |
-| Sounds (summon, each creature's attack/hurt/death, totem bond, petrify, bones) | ~25 | ≈ 1 h GPU | Owyn in Library |
+| FX (summon portal, petrify, webs, flame breath, tail slap) | ~6 | ≈ 2 d | Owyn in game |
+| Sounds (summon, each creature's attack/hurt/death, spirit created, petrify, dragon roar) | ~25 | ≈ 1 h GPU | Owyn in Library |
 | Tutorial voice lines (Creatures lesson) | ~12 | ≈ 15 min GPU | Owyn |
 
 Total ≈ 5 h GPU (images and audio) plus ≈ 17 days of Blender/agent time, the biggest cost of this expansion.
@@ -100,8 +101,8 @@ Total ≈ 5 h GPU (images and audio) plus ≈ 17 days of Blender/agent time, the
 ## Tutorial, Library, rules, localization
 
 - Library: a Creatures section (model preview in `LibraryPreview3D`, life/speed/attack, its sounds), Totems and
-  Artifacts topics; Expansions filter from Malefic Curses.
-- Rules reference: Creatures, Totems, Artifacts, FAQ rulings.
+  Relics topics; Expansions filter from Malefic Curses.
+- Rules reference: Creatures, Totems, Relics, rulings.
 - Tutorial: optional "Creatures" lesson (summon, move, attack, kill an enemy creature).
 - Localization: creature names (`engine/en.creatures.json`), messages, UI; `soak:i18n`; RTL check of creature HUD.
 
@@ -128,8 +129,8 @@ phone; 3D frame budget with 6 animated creatures on a phone (`docs/perf`).
 
 ## Open questions for Owyn
 
-1. May creatures ship with placeholder models first (gameplay before art), or must art be approved first?
-2. Creature direction UX: click the creature then its square (like the wizard), or a separate "creature phase"?
-3. Should player-made packs get a `summon` step with a fixed creature roster?
-4. Totem spirits: an aura on the wizard, or a small companion model following them?
-5. Rule calls the FAQ leaves open (e.g. do creature kills score?) — follow the rulebook literally or decide per case?
+Working assumptions (assumed, pending Owyn) are in [Malefic Curses' spec](../013-malefic-curses/spec.md#working-assumptions-assumed-pending-owyn):
+placeholder creature models allowed until art is approved; click the creature then a square; no `summon` step for
+player-made packs yet; follow the rulebook literally where the FAQ is silent (rulings.md lists the cases). Still open:
+
+1. Optional rules More Summons and Specializations: wanted, and when?

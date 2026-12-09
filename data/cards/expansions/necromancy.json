@@ -1,0 +1,352 @@
+[
+  {
+    "id": "necromancy-bone-armor",
+    "name": "Bone Armor",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Your body is encased in a thick suit of bones. While this spell lasts, all damage you suffer from any source is reduced by 1. Any wizard or creature that enters your square suffers 1 physical damage.\nWhen this spell ends or is cancelled, any wizards or creatures in your square or in squares adjacent to you suffer 1 physical damage. This spell is not an attack and cannot be countered.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Bone Armor.png",
+      "assets/cards/Necromancy/Bone Armor 2.png"
+    ],
+    "notes": "",
+    "illustration": "Bone Armor"
+  },
+  {
+    "id": "necromancy-boneyard",
+    "name": "Boneyard",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": 3,
+    "text": "Create 1 Boneyard in target empty square.\nBoneyard blocks [LOS] but does not block movement. Boneyard takes 1 crack to destroy. Any wizard or creature entering a square with a Boneyard suffers physical damage equal to the result of 1 die roll.\nWhen a Boneyard token is removed from the board, it shatters in an explosion of bone splinters. All wizards or creatures within [LOS] of the Boneyard suffer physical damage equal to the result of 1 die roll.\nThis spell is not an attack and cannot be evaded.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Boneyard.png",
+      "assets/cards/Necromancy/Boneyard 2.png"
+    ],
+    "notes": "",
+    "illustration": "Boneyard"
+  },
+  {
+    "id": "necromancy-cloak-of-shadows",
+    "name": "Cloak of Shadows",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "item",
+    "types": [
+      "item"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [
+      "Trinket"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you may move through any target adjacent door or target adjacent cracked wall.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Necromancy/Cloak of Shadows.png"
+    ],
+    "notes": "",
+    "illustration": "Cloak of Shadows"
+  },
+  {
+    "id": "necromancy-delay-death",
+    "name": "Delay Death",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Cast this spell when suffering damage. Your life cannot be reduced below 1. Then, gain life equal to the result of 1 die roll.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Necromancy/Delay Death.png"
+    ],
+    "notes": "",
+    "illustration": "Delay Death"
+  },
+  {
+    "id": "necromancy-drain-life",
+    "name": "Drain Life",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Deal magical damage to target wizard or creature equal to this spell's energy. Then, gain life equal to half of this spell's energy, rounded up.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Drain Life.png",
+      "assets/cards/Necromancy/Drain Life 2.png"
+    ],
+    "notes": "",
+    "illustration": "Drain Life"
+  },
+  {
+    "id": "necromancy-enervate",
+    "name": "Enervate",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "While this spell lasts, each time you perform an attack that deals damage, deal 1 additional magical damage. If the target of your attack loses life, gain 1 life.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Enervate.png",
+      "assets/cards/Necromancy/Enervate 2.png"
+    ],
+    "notes": "",
+    "illustration": "Enervate"
+  },
+  {
+    "id": "necromancy-flash-energy-4",
+    "name": "Flash Energy 4",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Flash Energy 4.png",
+      "assets/cards/Necromancy/Flash Energy 4 2.png"
+    ],
+    "notes": "",
+    "illustration": "Flash Energy",
+    "energyKind": "flash"
+  },
+  {
+    "id": "necromancy-flash-energy-5",
+    "name": "Flash Energy 5",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Flash Energy 5.png",
+      "assets/cards/Necromancy/Flash Energy 5 2.png"
+    ],
+    "notes": "",
+    "illustration": "Flash Energy",
+    "energyKind": "flash"
+  },
+  {
+    "id": "necromancy-ghost-shield",
+    "name": "Ghost Shield",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "When you are targeted by an attack spell, cast this spell as a counter, then roll 1 die and apply the effect from the list below that matches the result of the roll.\n1. Resolve the attack spell as normal.\n2. Cancel the attack spell.\n3. The caster becomes the target of the attack spell and you become the caster. Any modifiers to the original attack spell still apply.\n4. The ghosts go berserk! Cancel the attack spell. Then, you and the caster each suffer 3 magical damage.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Ghost Shield.png",
+      "assets/cards/Necromancy/Ghost Shield 2.png"
+    ],
+    "notes": "",
+    "illustration": "Ghost Shield"
+  },
+  {
+    "id": "necromancy-screaming-skull",
+    "name": "Screaming Skull",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "sector",
+    "ranges": [
+      "sector"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Deal 2 magical damage to target wizard or creature. Then, move the target wizard or creature a number of squares equal to the result of 1 die roll. The target moves as normal, per your direction.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Screaming Skull.png",
+      "assets/cards/Necromancy/Screaming Skull 2.png"
+    ],
+    "notes": "",
+    "illustration": "Screaming Skull"
+  },
+  {
+    "id": "necromancy-skull-servant",
+    "name": "Skull Servant",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Skull Servant in target empty square.\nSkull Servant takes 1 crack to destroy.\nWhile this spell lasts, you may cast any [LOS] spells from the target square as if your wizard were standing in that square.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Necromancy/Skull Servant.png"
+    ],
+    "notes": "",
+    "illustration": "Skull Servant"
+  },
+  {
+    "id": "necromancy-spectral-grasp",
+    "name": "Spectral Grasp",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Deal magical damage to target wizard or creature equal to this spell's energy. When you cast this spell, you have [LOS] through adjacent walls and doors.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Spectral Grasp.png",
+      "assets/cards/Necromancy/Spectral Grasp 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spectral Grasp"
+  },
+  {
+    "id": "necromancy-wraith-strike",
+    "name": "Wraith Strike",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "sector",
+    "ranges": [
+      "sector"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Deal 3 magical damage to target wizard or creature.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Necromancy/Wraith Strike.png",
+      "assets/cards/Necromancy/Wraith Strike 2.png"
+    ],
+    "notes": "",
+    "illustration": "Wraith Strike"
+  },
+  {
+    "id": "necromancy-yank",
+    "name": "Yank!",
+    "school": "Necromancy",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "After suffering damage from an attack, steal 1 treasure or 1 carried item from the attacking wizard. The stolen item is placed in your square and can be picked up normally.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Necromancy/Yank!.png"
+    ],
+    "notes": "",
+    "illustration": "Yank!"
+  }
+]

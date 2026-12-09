@@ -1,0 +1,360 @@
+[
+  {
+    "id": "chaos-chaos-claws",
+    "name": "Chaos Claws",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "While this spell lasts, your punch attacks inflict a random effect on the target wizard instead of normal damage. Roll 1 die and apply the effect from the list below that matches the result of the roll.\n1. The wizard suffers 4 magical damage.\n2. Steal 2 random spell cards from the wizard then discard down to your max hand size.\n3. The wizard gains 2 stun tokens.\n4. You choose which of the above effects to apply.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Chaos Claws.png",
+      "assets/cards/Chaos/Chaos Claws 2.png"
+    ],
+    "notes": "",
+    "illustration": "Chaos Claws",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-chaos-shards",
+    "name": "Chaos Shards",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Shards of pure chaos magic explode from your square and fly out in every direction!\nEach wizard or creature within direct [LOS] of your square suffers 3 magical damage. Each door, wall, and object adjacent to your square suffers 3 cracks.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Chaos Shards.png",
+      "assets/cards/Chaos/Chaos Shards 2.png"
+    ],
+    "notes": "",
+    "illustration": "Chaos Shards",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-dematerialize",
+    "name": "Dematerialize",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cast when you are the target of an attack spell. Suffer half that spell's damage, rounded down. Then, teleport 1 square in a random direction.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Dematerialize.png",
+      "assets/cards/Chaos/Dematerialize 2.png"
+    ],
+    "notes": "",
+    "illustration": "Dematerialize",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-dispelport",
+    "name": "Dispelport",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 attack spell targeting you as it is cast. Then, your wizard and the attacking wizard exchange places on the board. That is, you teleport to his square and he teleports to yours. After teleporting, both wizards ignore the effects of any tokens or obstacles in their new square.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Chaos/Dispelport.png"
+    ],
+    "notes": "",
+    "illustration": "Dispelport",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-flux-shield",
+    "name": "Flux Shield",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Reduce damage being dealt to you from a single source by an amount equal to the result of 1 die roll.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Chaos/Flux Shield.png"
+    ],
+    "notes": "",
+    "illustration": "Flux Shield",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-mind-meld",
+    "name": "Mind Meld",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target any wizard and set this spell card aside. Then, without looking at the target's cards, shuffle your hand of spell cards together with the target's hand of spell cards, not including items or maintained spells.\nAfter shuffling, randomly distribute the shuffled cards evenly between you and the target wizard. If there is an odd number of cards, you keep the extra card.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Chaos/Mind Meld.png"
+    ],
+    "notes": "",
+    "illustration": "Mind Meld",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-nevermind",
+    "name": "Nevermind",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "While this spell lasts, each time you attack a wizard and deal at least 1 damage, you may draw 1 card from his hand at random and add it to your hand. Then, discard down to your maximum hand size.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Nevermind.png",
+      "assets/cards/Chaos/Nevermind 2.png"
+    ],
+    "notes": "",
+    "illustration": "Nevermind",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-prismatic-bolt",
+    "name": "Prismatic Bolt",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Deal magical damage to target wizard or creature equal to 1 plus the result of 1 die roll. Then, you may deal half that damage, rounded down, to 1 different wizard or creature within [LOS].",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Prismatic Bolt.png",
+      "assets/cards/Chaos/Prismatic Bolt 2.png"
+    ],
+    "notes": "",
+    "illustration": "Prismatic Bolt",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-prismatic-mist",
+    "name": "Prismatic Mist",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "sector",
+    "ranges": [
+      "sector"
+    ],
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create Prismatic Mist in target empty square. Then, place 1 Prismatic Mist token in each empty square adjacent to the target, but not across walls or doors. Prismatic Mist does not block [LOS] or movement.\nWhen a wizard enters a square with Prismatic Mist, roll 1 die and apply the effect from the list below that matches the result of the roll.\n1. He suffers 2 magical damage.\n2. He discards 2 random spell cards.\n3. He loses 2 movement points this turn.\n4. He draws 2 spell cards then discards down to his maximum hand size.\nThis spell is not an attack and cannot be evaded.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Prismatic Mist.png",
+      "assets/cards/Chaos/Prismatic Mist 2.png"
+    ],
+    "notes": "",
+    "illustration": "Prismatic Mist",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-prismatic-storm",
+    "name": "Prismatic Storm",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "sector",
+    "ranges": [
+      "sector"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Deal magical damage equal to the sum of the results of 2 die rolls to all other wizards or creatures in the same sector as your wizard. Then, you suffer half that damage, rounded down.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Prismatic Storm.png",
+      "assets/cards/Chaos/Prismatic Storm 2.png"
+    ],
+    "notes": "",
+    "illustration": "Prismatic Storm",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-random-energy-2",
+    "name": "Random Energy +2",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 2,
+    "text": "",
+    "copies": 3,
+    "images": [
+      "assets/cards/Chaos/Random Energy +2.png",
+      "assets/cards/Chaos/Random Energy +2 2.png",
+      "assets/cards/Chaos/Random Energy +2 3.png"
+    ],
+    "notes": "",
+    "illustration": "Random Energy",
+    "energyKind": "random"
+  },
+  {
+    "id": "chaos-random-energy-3",
+    "name": "Random Energy +3",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 3,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Chaos/Random Energy +3.png"
+    ],
+    "notes": "",
+    "illustration": "Random Energy",
+    "energyKind": "random"
+  },
+  {
+    "id": "chaos-second-sight",
+    "name": "Second Sight",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "While this spell lasts, you have [LOS] to all wizards and creatures in your current sector.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Chaos/Second Sight.png",
+      "assets/cards/Chaos/Second Sight 2.png"
+    ],
+    "notes": "",
+    "illustration": "Second Sight",
+    "randomEnergy": true
+  },
+  {
+    "id": "chaos-yank",
+    "name": "Yank!",
+    "school": "Chaos",
+    "expansion": "malefic-curses",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "After suffering damage from an attack, steal 1 treasure or 1 carried item from the attacking wizard. The stolen item is placed in your square and can be picked up normally.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Chaos/Yank!.png"
+    ],
+    "notes": "",
+    "illustration": "Yank!",
+    "randomEnergy": true
+  }
+]

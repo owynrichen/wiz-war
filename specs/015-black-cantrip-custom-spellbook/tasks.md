@@ -5,23 +5,24 @@
 
 ## Phase 0: sources (`wiz-war-pjh.2.1`)
 
-- [ ] **BC-0.1** Find the source of Black Cantrip and the Custom Spellbook rule in `reference/`; transcribe the cards
-  into `data/cards/schools/black-cantrip.json`; rule summary in `rules.md`; fill the spec's tables. (M, 1.5 d)
-- [ ] **BC-0.2** Mapping per card; choose Custom Spellbook option A or B with Owyn. (S, 0.5 d)
+- [x] **BC-0.1** Sources found: Black Cantrip and Custom Spellbook are in the base rulebook (p.3, p.17); the share's
+  `cards/Cantrip/` is White Cantrip; the rule is two drafted group decks. (Done 2026-12-09.)
+- [ ] **BC-0.1b** Scan or confirm the Black Cantrip cards (needs Owyn's base box); transcribe into
+  `data/cards/expansions/black-cantrip.json`. (S, 0.5 d after the scans)
+- [x] **BC-0.2** Option chosen by the rule: group decks (B-shaped, two decks). (Done 2026-12-09.)
 
-## Phase 1: Black Cantrip (MVP slice) (`wiz-war-pjh.2.2`)
+## Phase 1: Custom Spellbook engine (`wiz-war-pjh.2.2`)
 
-- [ ] **BC-1.1** `MatchConfig.cantrip`, deck setup, lobby choice, protocol field. (S, 1 d)
-- [ ] **BC-1.2** The 12 cards (blocks, small steps, bespoke), scenario tests. (M, 2 d)
-- [ ] **BC-1.3** 12 illustrations, icon, sounds, Library page, rules note, localization; Owyn batch. (M, 1.5 d + ≈ 1 h GPU)
+- [ ] **BC-1.1** `deckOf`/`discardOf`, `GameState.decks`, `PlayerState.group`, setup from `MatchConfig.spellbooks`;
+  parity and golden; restore fixture. (L, 3 d)
+- [ ] **BC-1.2** Black Cantrip data (shares White's implementations) once scanned. (S, 0.5 d)
 
-## Phase 2: Custom Spellbook (`wiz-war-pjh.2.3`)
+## Phase 2: draft and release (`wiz-war-pjh.2.3`)
 
-- [ ] **BC-2.1** Engine: `options.customSpellbook`, `MatchConfig.spellbooks`, validation; option B personal decks
-  if chosen (parity, golden, restore). (S 1 d for A, L 4 d for B)
-- [ ] **BC-2.2** Server `setSpellbook`, privacy, timer and auto-fill, `PROTOCOL_VERSION` bump. (M, 1.5 d)
-- [ ] **BC-2.3** Waiting-room Spellbook builder (desktop and phone), presets, import/export, e2e. (L, 3 d)
-- [ ] **BC-2.4** AI book-builder and, for B, deck awareness. (M, 1.5 d)
-- [ ] **BC-2.5** Library and rules reference, docs (`docs/engine.md`, `replay-persistence.md`), `soak:i18n`. (S, 1 d)
+- [ ] **BC-2.1** Server `setGroups`/`draftSchool`, timer and random fill, protocol field. (M, 1.5 d)
+- [ ] **BC-2.2** Waiting-room draft UI (desktop and phone), e2e. (M, 2 d)
+- [ ] **BC-2.3** AI drafter and group-deck draw expectations. (S, 1 d)
+- [ ] **BC-2.4** Library and rules reference, docs (`docs/engine.md`, `replay-persistence.md`), `soak:i18n`. (S, 1 d)
 
-**Total ≈ 15 days with option A, ≈ 18 days with option B** (phase 0: 2, phase 1: 4.5, phase 2: 8 to 11).
+**Total ≈ 9.5 days** (phase 0: 0.5 left; phase 1: 3.5; phase 2: 5.5), down from 15 to 18: Black Cantrip is data only
+under the working assumption, and the draft is simpler than free-form spellbook building.
