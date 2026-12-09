@@ -4,7 +4,7 @@
 # Run:    docker run -p 3000:3000 -v wizwar-data:/data wizwar
 
 # the base is pinned by digest so Dependabot (weekly) refreshes it with Debian's security fixes
-FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/engine/package.json packages/engine/
@@ -25,7 +25,7 @@ RUN npm run build \
   && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
   && rm -rf packages/*/test packages/client/e2e packages/client/src
 
-FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
 ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data

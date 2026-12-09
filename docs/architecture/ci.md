@@ -121,9 +121,10 @@ by `aquasecurity/setup-trivy`, pulled from the ECR mirror):
   HIGH findings print and raise a warning annotation only.
 - The runtime image has no npm, npx or corepack (the server runs with `node` and `tsx`), so their bundled packages
   are not scanned or shipped; the first scan's fixable criticals (`cross-spawn`, and `ws` HIGH) were fixed by a lockfile update.
-- The base is `node:26-trixie-slim` pinned by digest, and the runtime stage runs `apt-get upgrade` (wiz-war-4sz8):
+- The base is `node:26-bookworm-slim` pinned by digest, and the runtime stage runs `apt-get upgrade` (wiz-war-4sz8):
   Debian security fixes land at build time, and Dependabot's weekly Docker update bumps the digest, so the upgrade
-  layer is rebuilt at least weekly. Moving from bookworm (2026-12-09) cleared the bookworm-only findings.
+  layer is rebuilt at least weekly. `node:26-trixie-slim` was tried (2026-12-09) and scanned worse: 46 open findings,
+  none fixable (newer util-linux and sqlite CVEs), against bookworm's unfixed handful after the upgrade.
 - Exceptions go in `.trivyignore.yaml`, each with a `statement` (why) and an `expired_at` at most 90 days out, after
   which the finding fails again; `packages/server/test/trivyIgnore.test.ts` enforces both.
 - CRITICAL and HIGH results upload as SARIF to GitHub code scanning (category `trivy-image`; free on a public repo);
