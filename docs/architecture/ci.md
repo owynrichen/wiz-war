@@ -93,8 +93,8 @@ and remove the entry in the same change. An expired entry is extended only with 
 
 | Job | What it checks |
 |---|---|
-| `plan` | `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
-| `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
+| `plan` | `tools/repo-hygiene.mjs` fails on a tracked `node_modules` path or a tracked symlink pointing outside the repo ([repo hygiene](#repo-hygiene)); `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
+| `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks); a budget past 90% warns, see [bundle headroom](#bundle-headroom)), `tools/npm-audit.mjs` ([npm audit](#npm-audit)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports (vitest 5 writes them to `.vitest/blob`, which the `coverage` job downloads and merges). The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `ai-slow` (slow lane only) | `npm run test:ai-slow`: `packages/ai/test/ai-styles.test.ts` with `AI_SLOW=1` (skipped in the unit shards) |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
@@ -111,6 +111,34 @@ and remove the entry in the same change. An expired entry is extended only with 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
 fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
 on separate runners give the parallelism instead.
+
+## Repo hygiene
+
+wiz-war-u2lb. PR #108 committed a `node_modules` symlink into a worktree; Argo CD refuses a repo with an
+out-of-bounds symlink and stopped rendering every app until #113 untracked it. `tools/repo-hygiene.mjs` (the `plan`
+job, tested by `packages/server/test/ciHygiene.test.ts`) reads `git ls-files -s` and fails on any path with a
+`node_modules` segment and on any symlink (mode `120000`) whose target is absolute or resolves above the repo root.
+
+Before committing in a worktree, run `node tools/repo-hygiene.mjs` (or add it to `.git/hooks/pre-commit`), and
+check `git status` for a `node_modules` entry: `.gitignore` ignores `node_modules` as a file or a directory, but
+`git add -f` or an older `.gitignore` can still track it.
+
+## npm audit
+
+wiz-war-f03y. The `build` job runs `tools/npm-audit.mjs`: `npm audit --omit=dev` (what ships) and the full audit,
+with a severity table in the job summary. A **critical runtime** advisory fails the job unless
+`tools/audit-exceptions.json` lists its id (`GHSA-...`) with a `reason` and an `expires` date at most 90 days out
+(checked by `ciHygiene.test.ts`); high advisories, and critical ones only in dev dependencies, raise warning
+annotations. It complements the [image scan](#image-scan): npm audit sees the lockfile, Trivy the built image
+(OS packages and the runtime `node_modules`); a finding in both is fixed once, by a lockfile or base image update.
+
+## Bundle headroom
+
+wiz-war-czh.17. `tools/check-bundle.mjs` warns (a `::warning` annotation and a job summary list) for every budget
+over 90% of its limit, so a squeeze is seen before a feature fails the build. It also logs one
+`bundle-sizes: {...}` JSON line; the promote readiness summary runs `tools/bundle-trend.mjs 5`, which reads that line
+from the build job logs of the last 5 `main` push runs and shows a size-per-commit table. The logs are the record (no
+artifact or data branch), so the trend reaches back as far as GitHub keeps logs.
 
 ## Image scan
 

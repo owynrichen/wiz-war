@@ -1,6 +1,6 @@
 # Player settings
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-09
 
 One typed, versioned store for everything a player can change on this device (wiz-war-3e3.14.1,
 [specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md)). Code: `packages/client/src/settings.ts`, the menu in
@@ -35,8 +35,9 @@ flowchart LR
 - **Migrations** (`migrate`): version 0 (no saved settings) reads the old scattered keys listed in `LEGACY`, maps
   them in and removes them, plus the Library's old `wizwar.fxVariant.*` picks. Version 2 (wiz-war-3e3.4.2.9.3) adds
   `gameplay.guide`: settings saved before it keep the Star sage. The migrated form is written back straight away
-  (as the current version) so the old keys are read once. Future versions add `if (v < n)` steps there and bump
-  `SETTINGS_VERSION`.
+  (as the current version) so the old keys are read once. Version 3 (wiz-war-gvg) moves ambience and music volumes still at the old default of 1 to the new defaults.
+  Future versions add `if (v < n)` steps there, bump `SETTINGS_VERSION` and add a sample from the previous release
+  ([change-safety.md](change-safety.md#golden-fixtures), `settingsGolden.test.ts`).
 - **URL overrides** (`overridesFrom`): a bad value is ignored. `get` returns the override, `saved` the stored
   value, `overridden(k)` lets the menu say "set by the page address", and `set` drops the override. `atLoad` gives
   the value the page started with, for settings that need a reload (the canvas alpha for the `vignette-layer` focus).
