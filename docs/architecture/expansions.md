@@ -17,16 +17,18 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 
 ```mermaid
 flowchart LR
-  J["data/cards/expansions/*.json"] --> E["EXPANSION_CARDS (data.ts)"]
-  E -->|"readyExpansionSchool(school)"| D["CARD_DEFS"]
+  J["data/cards/expansions/school.json"] -->|"imported by the school's code"| R["readyExpansionSchool(school, cards)"]
+  R --> E["EXPANSION_CARDS"]
+  R --> D["CARD_DEFS"]
   C["MatchConfig.expansions"] --> P["selectableSchools()"]
   D --> P
   P --> S["chooseSchools() and the deck (state.ts)"]
 ```
 
-- Every transcribed card is in `data/cards/expansions/<school>.json` (`packages/engine/src/data.ts` `EXPANSION_CARDS`).
-- A school's code calls `readyExpansionSchool` when every card in it is implemented (`packages/engine/src/cards/hexcraft.ts`);
-  only then do its cards join `CARD_DEFS`, the English card text (`playableCards`, `tools/locale-extract.ts`) and the
+- Every transcribed card is in `data/cards/expansions/<school>.json`.
+- A school's code imports its file and calls `readyExpansionSchool` when every card in it is implemented
+  (`packages/engine/src/cards/hexcraft.ts`); only then do its cards join `EXPANSION_CARDS`, `CARD_DEFS`, the client
+  bundles (unbuilt schools cost nothing), the English card text (`playableCards`, `tools/locale-extract.ts`) and the
   lobby.
 - `MatchConfig.expansions` (absent: the base game) lets a match choose the ready schools of its expansions
   (`selectableSchools`, used by `chooseSchools` for chosen and random schools). With no ready school, or the field

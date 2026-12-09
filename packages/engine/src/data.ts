@@ -56,5 +56,5 @@ export const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'] as const;
 
 /** Cards that can be in a match: the base cards and the ready expansion schools' cards (display text, Library). */
 export function playableCards(): CardData[] {
-  return [...ALL_CARDS, ...EXPANSION_CARDS.filter((c) => CARD_DEFS[c.id] === c)];
+  return [...ALL_CARDS, ...EXPANSION_CARDS];
 }

@@ -1,5 +1,6 @@
 // Hexcraft (Malefic Curses; specs/013-malefic-curses, card data data/cards/expansions/hexcraft.json, rulings in
 // rulings.md). Hexes live in hexes.ts; this module registers the cards and marks the school ready.
+import hexcraft from '../../../../data/cards/expansions/hexcraft.json';
 import { posKey } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
 import { hitWizard, registerChoice } from '../engine.js';
@@ -179,4 +180,4 @@ register('beguile', {
   },
 });
 
-readyExpansionSchool('Hexcraft');
+readyExpansionSchool('Hexcraft', hexcraft);
