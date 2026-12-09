@@ -4616,106 +4616,119 @@
     {
       "id": "beguile",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/beguile.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "210a717779"
     },
     {
       "id": "counter-curse",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/counter-curse.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ea78eb7471"
     },
     {
       "id": "curse-of-fire",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/curse-of-fire.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3479686597"
     },
     {
       "id": "curse-of-ice",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/curse-of-ice.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5262bd4e9f"
     },
     {
       "id": "flash-energy",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/flash-energy.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "98961fb59a"
     },
     {
       "id": "flux-shield",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/flux-shield.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d8b8656598"
     },
     {
       "id": "hex-of-amnesia",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/hex-of-amnesia.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ad198f1778"
     },
     {
       "id": "hex-of-lethargy",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/hex-of-lethargy.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "62890340b7"
     },
     {
       "id": "hex-of-pain",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/hex-of-pain.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "91543fd2ae"
     },
     {
       "id": "hex-of-teleportation",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/hex-of-teleportation.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "058a5a9042"
     },
     {
       "id": "scourge",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/scourge.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "49fd4d6b3b"
     },
     {
       "id": "stunning-gaze",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/stunning-gaze.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "77d59ef45f"
     },
     {
       "id": "terrify",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/terrify.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e8251b9a8b"
     },
     {
       "id": "frame",

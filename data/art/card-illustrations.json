@@ -6505,7 +6505,8 @@
      },
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple hypnotises a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green: thin glowing magenta threads run like puppet strings from the caster's crooked fingers to the dazed victim, whose eyes are glowing spirals as he shuffles forward like a puppet. Setting: a crooked night market of a goblin town, lanterns and stalls. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-469552324441"
   },
   "Counter Curse": {
    "ids": [
@@ -6590,7 +6591,8 @@
      ],
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue throws up a hand and a glowing magenta hexagram sigil catches an incoming dark curse bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, splitting it into a handful of glittering golden energy coins that hover round the sigil, while the attacker recoils, her own hands bound by dark smoke. Setting: a shadowy ruined cathedral with shafts of moonlight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-90433036699"
   },
   "Curse of Fire": {
    "ids": [
@@ -6623,7 +6625,7 @@
     [
      "fx-fire.blend",
      "fx-fireball",
-     1.0,
+     1,
      2.1,
      0,
      0.9
@@ -6660,7 +6662,8 @@
      "setting": "ruins",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple points a crooked staff and lays a curse of fire on a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal: cursed purple-and-orange flames cling all over the victim's robes and hat and keep burning, the victim hopping and flailing, smoke curling up. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-1028114954474"
   },
   "Curse of Ice": {
    "ids": [
@@ -6729,7 +6732,8 @@
      },
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red sends a curse of freezing frost at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is half encased in jagged blue ice up to his chest, frost creeping over his beard and hat, his breath steaming, his feet frozen to the floor. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-190617169540"
   },
   "Flash Energy": {
    "ids": [
@@ -6804,7 +6808,8 @@
      ],
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is lit by a sudden blinding flash of raw magenta magic bursting from a hexagram sigil under his feet, six bright sparks of energy flying out like a camera flash, his shadow thrown hard behind him. Setting: a dusty forbidden library with chained books and floating candles."
     }
-   ]
+   ],
+   "imported": "v2-1002307826923"
   },
   "Flux Shield": {
    "ids": [
@@ -6898,7 +6903,8 @@
      ],
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green raises a wobbling, rippling shield of shifting magenta and teal light like a soap bubble, which soaks up and shrinks an incoming fireball from a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red, the fireball breaking into fizzling sparks. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-576217785410"
   },
   "Hex of Amnesia": {
    "ids": [
@@ -6953,7 +6959,7 @@
       "shot": "worms-eye",
       "az": -30,
       "el": -4,
-      "dist": 1.0,
+      "dist": 1,
       "lens": 20,
       "roll": 6,
       "focus": "center"
@@ -6973,7 +6979,8 @@
      ],
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple draws a glowing pale-violet hexagonal sigil on the flagstones with her finger; wisps of fog rise from it carrying faded ghostly playing cards that dissolve into mist, as if memories were being forgotten. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-78268838089"
   },
   "Hex of Lethargy": {
    "ids": [
@@ -7011,7 +7018,7 @@
      "rings": [
       {
        "at": [
-        0.0,
+        0,
         0.55,
         0.01
        ],
@@ -7037,7 +7044,7 @@
      "rings": [
       {
        "at": [
-        0.0,
+        0,
         0.55,
         0.01
        ],
@@ -7048,7 +7055,8 @@
      ],
      "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange has stepped onto a glowing sleepy-blue hexagonal sigil on the floor and is overcome by heavy drowsiness, yawning hugely, eyelids drooping, slumped over his staff, with lazy curling wisps and floating 'z' shapes of mist drifting up around him. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
     }
-   ]
+   ],
+   "imported": "v1-674888581580"
   },
   "Hex of Pain": {
    "ids": [
@@ -7086,7 +7094,7 @@
      "rings": [
       {
        "at": [
-        0.0,
+        0,
         0.55,
         0.01
        ],
@@ -7112,7 +7120,7 @@
      "rings": [
       {
        "at": [
-        0.0,
+        0,
         0.55,
         0.01
        ],
@@ -7123,7 +7131,8 @@
      ],
      "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue steps onto a hidden blood-red hexagonal sigil that flares up under her, sharp jagged red thorns of light stabbing up from it, the wizard leaping up in pain with her hat flying off. Setting: an overgrown witch's garden of thorny black roses at dusk. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-337577031547"
   },
   "Hex of Teleportation": {
    "ids": [
@@ -7161,7 +7170,7 @@
      "rings": [
       {
        "at": [
-        0.0,
+        0,
         0.55,
         0.01
        ],
@@ -7197,7 +7206,7 @@
      "rings": [
       {
        "at": [
-        0.0,
+        0,
         0.55,
         0.01
        ],
@@ -7218,7 +7227,8 @@
      ],
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red steps onto a swirling golden hexagonal sigil and is yanked away in a spiralling burst of light, half of him already vanished, while far across the scene a matching sigil flares where he will land. Setting: a crooked night market of a goblin town, lanterns and stalls."
     }
-   ]
+   ],
+   "imported": "v1-659772790041"
   },
   "Scourge": {
    "ids": [
@@ -7291,7 +7301,8 @@
      },
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal lashes a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple with a crackling magenta whip of hex magic; the fan of cards he is clutching bursts into stinging sparks that sting him in return, the more cards the more it hurts. Setting: a misty bog at night under a green moon, gnarled dead trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v2-378839499669"
   },
   "Stunning Gaze": {
    "ids": [
@@ -7364,7 +7375,8 @@
      },
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey glares with two blazing magenta eyes that shoot twin beams of hypnotic light at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, who reels dazed with little golden stars and swirls circling her head. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "imported": "v1-296509658161"
   },
   "Terrify": {
    "ids": [
@@ -7434,7 +7446,8 @@
      "setting": "labyrinth",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple looms up with a huge monstrous shadow of horns and claws cast on the wall behind him, terrifying a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green, who drops a treasure chest of gold and flees in panic, coins spilling. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
     }
-   ]
+   ],
+   "imported": "v1-586632143172"
   }
  }
 }

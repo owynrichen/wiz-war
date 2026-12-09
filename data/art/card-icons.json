@@ -47,7 +47,9 @@
   "school-hexcraft": {
    "kind": "school",
    "key": "Hexcraft",
-   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a glowing magenta hexagonal witch's sigil with a crooked eye at its heart, wisps of dark violet smoke curling round it."
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a glowing magenta hexagonal witch's sigil with a crooked eye at its heart, wisps of dark violet smoke curling round it.",
+   "pick": "561680472170",
+   "review": "in-review: provisional pick, awaiting Owyn (wiz-war-pjh.1.16)"
   },
   "type-attack": {
    "kind": "type",
@@ -106,7 +108,9 @@
   "range-sector": {
    "kind": "range",
    "key": "sector",
-   "prompt": "A small dark ink icon of a crosshair inside a square frame, drawn with bold brush strokes."
+   "prompt": "A small dark ink icon of a crosshair inside a square frame, drawn with bold brush strokes.",
+   "pick": "220097834706",
+   "review": "in-review: provisional pick, awaiting Owyn (wiz-war-pjh.1.16)"
   },
   "trait-creation": {
    "kind": "trait",
