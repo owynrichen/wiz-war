@@ -189,6 +189,7 @@ jobs:
                 gh run view --job "$build_job" --log -R "$REPO" 2>/dev/null \
                   | grep -oE '[✓✗] [^:]+: [0-9.]+ KB.*budget [0-9.]+ KB\)' | sort -u | sed 's/^/  - /' || echo '  - (log unavailable)'
               fi
+              node tools/bundle-trend.mjs 5 || echo '- bundle trend: (lookup failed)'
             else
               echo '- CI result: no CI run found for this commit'
             fi

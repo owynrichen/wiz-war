@@ -1,6 +1,6 @@
 // Bundle size budgets (ADR 001): fails if the gzipped client bundles grow past their budgets.
 // Usage: node tools/check-bundle.mjs   (after `npm run build`)
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 // a pure-JS gzip at a fixed level, so every machine and Node version gets the same sizes (node:zlib's output depends
 // on the zlib build Node ships with)
@@ -41,6 +41,14 @@ const budgets = [
   { name: 'UI fonts, all scripts (*.woff2)', match: /\.woff2$/, max: 72 * KB },
 ];
 let failed = false;
+// headroom (wiz-war-czh.17): a budget past 90% warns, as a CI annotation and in the job summary
+const WARN_AT = 0.9;
+const near = [];
+const sizes = {};
+const check = (name, size, max) => {
+  sizes[name] = Math.round((size / KB) * 10) / 10;
+  if (size <= max && size > max * WARN_AT) near.push(`${name}: ${(size / KB).toFixed(1)} of ${max / KB} KB (${Math.round((size / max) * 100)}%)`);
+};
 const files = readdirSync(dir);
 for (const b of budgets) {
   const hits = files.filter((f) => (typeof b.match === 'function' ? b.match(f) : b.match.test(f)));
@@ -52,6 +60,7 @@ for (const b of budgets) {
   const size = hits.reduce((n, f) => n + gzipSize(readFileSync(join(dir, f))), 0);
   const ok = size <= b.max;
   if (!ok) failed = true;
+  check(b.name, size, b.max);
   console.log(`${ok ? '✓' : '✗'} ${b.name}: ${(size / KB).toFixed(1)} KB gzipped (budget ${b.max / KB} KB)`);
 }
 
@@ -67,6 +76,11 @@ for (const k of [
   const size = hits.reduce((n, f) => n + statSync(join(uiDir, f)).size, 0);
   const ok = hits.length > 0 && size <= k.max;
   if (!ok) failed = true;
+  check(k.name, size, k.max);
   console.log(`${ok ? '✓' : '✗'} ${k.name}: ${(size / KB).toFixed(1)} KB in ${hits.length} files (budget ${k.max / KB} KB)`);
 }
+for (const n of near) console.log(`::warning title=Bundle budget over 90%::${n}`);
+if (process.env.GITHUB_STEP_SUMMARY && near.length) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Bundle budgets over ${WARN_AT * 100}%\n\n${near.map((n) => `- ⚠ ${n}`).join('\n')}\n\n`);
+// one machine-readable line: the promote readiness summary reads it from the last main runs' logs (the size trend)
+console.log(`bundle-sizes: ${JSON.stringify(sizes)}`);
 process.exit(failed ? 1 : 0);

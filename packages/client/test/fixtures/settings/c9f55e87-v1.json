@@ -1,0 +1,6 @@
+{
+  "ref": "9f55e87",
+  "storage": {
+    "wizwar.settings": "{\"v\":1,\"values\":{\"graphics.quality\":\"low\",\"graphics.focus\":\"default\",\"graphics.focusStart\":null,\"graphics.focusWidth\":null,\"graphics.focusCurve\":null,\"graphics.table\":\"walnut\",\"graphics.cardArt\":\"drawn\",\"graphics.autoReplay\":false,\"audio.master\":0.8,\"audio.masterMuted\":false,\"audio.music\":1,\"audio.musicMuted\":false,\"audio.sfx\":0.5,\"audio.sfxMuted\":false,\"audio.voice\":1,\"audio.voiceMuted\":false,\"audio.ambience\":1,\"audio.ambienceMuted\":false,\"accessibility.reduceMotion\":true,\"language.locale\":null,\"privacy.telemetry\":true,\"privacy.telemetrySample\":null}}"
+  }
+}

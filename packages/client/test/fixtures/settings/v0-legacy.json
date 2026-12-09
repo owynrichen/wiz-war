@@ -1,0 +1,13 @@
+{
+  "ref": "before 9f55e87 (the scattered keys, read once into settings v1)",
+  "storage": {
+    "wizwar.table": "walnut",
+    "wizwar.cards": "drawn",
+    "wizwar.autoReplay": "1",
+    "wizwar.reduceMotion": "1",
+    "wizwar.lang": "fr",
+    "wizwar.telemetry": "off",
+    "wizwar.telemetry.sample": "0.25",
+    "wizwar.fxVariant.fireball": "b"
+  }
+}

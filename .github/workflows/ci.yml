@@ -54,6 +54,9 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
         run: node tools/asset-guard.mjs
+      # no tracked node_modules or symlinks leaving the repo (wiz-war-u2lb: Argo CD refuses them; ci.md#repo-hygiene)
+      - name: Repo hygiene (no node_modules, no out-of-repo symlinks)
+        run: node tools/repo-hygiene.mjs
 
   build:
     name: typecheck, lint, format, build, budgets
@@ -94,6 +97,10 @@ jobs:
 
       - name: Bundle size budgets (2D app, 3D board)
         run: node tools/check-bundle.mjs
+
+      # runtime and full audits in the job summary; critical runtime advisories fail (ci.md#npm-audit)
+      - name: npm audit summary
+        run: node tools/npm-audit.mjs
 
       - name: 3D model budgets
         run: node tools/check-models.mjs

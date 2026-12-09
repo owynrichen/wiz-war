@@ -48,7 +48,7 @@ commits that follow them.
 | `npm run -s lint`, `npm run format:check` | no lint errors, Prettier-clean | warnings are reported, not failed |
 | `npm test` (vitest) | engine rules and card tests, fuzz (`packages/engine/test/fuzz.test.ts`), AI, server (persistence, replay, security, telemetry, `docs.test.ts`, `ciPlan.test.ts`, `k8sValidate.test.ts`), client pure modules, `rawStrings.test.ts`, the i18n message soak; coverage ≥ 90 % lines on engine, AI, server | the client's coverage (no gate), the browser, real timing, old stored data (tests build their own fixtures), restore across versions |
 | `npm run test:ai-slow` | the AI styles still classify (SC-003) | only run in the slow lane: a regression lands first and shows up nightly |
-| `npm run build`, `tools/check-bundle.mjs` | the client builds and each chunk is under its gzipped budget | the 2D first screen is at 141.5 of 150 KB, telemetry SDK 44.1 of 50, Library 17.5 of 20: a feature can be forced into trimming at the worst time |
+| `npm run build`, `tools/check-bundle.mjs` | the client builds and each chunk is under its gzipped budget | the 2D first screen is at 145.4 of 150 KB, the Workshop 11.2 of 12, the sandbox worker 77 of 80: a feature can be forced into trimming at the worst time. Budgets over 90% warn, and promote shows the size trend ([ci.md](ci.md#bundle-headroom)) |
 | `tools/check-models.mjs`, `tools/check-audio.mjs`, `npm run art:check` | model, audio budgets and the art manifest are consistent | that the files a manifest lists were not deleted by an import that also rewrote the manifest |
 | `tools/e2e-all.mjs`, `npm run soak:i18n` | the Playwright suites (Chromium, headless, software WebGL) | WebKit, real GPUs, 120 Hz displays, touch on a real phone, network latency |
 | `npm run k8s:validate` | every Kustomize target renders and passes kubeconform | the policy actually allows the traffic the app needs, Cloudflare and Traefik behaviour |
@@ -60,8 +60,8 @@ push has already landed on `main`.
 
 | Job / lane | Proves | Doesn't prove |
 |---|---|---|
-| `plan` (`tools/ci-plan.mjs`) | picks the lane; docs-only pushes skip e2e and docker | a misclassified path (a `.md` file read at runtime, such as a rules text) skips e2e |
-| `build`, `test`, `coverage` | as the local gates, on a clean checkout | client coverage, migration of old data |
+| `plan` (`tools/ci-plan.mjs`, `tools/repo-hygiene.mjs`) | picks the lane; docs-only pushes skip e2e and docker; no tracked `node_modules` or out-of-repo symlinks (Argo CD refuses them) | a misclassified path (a `.md` file read at runtime, such as a rules text) skips e2e |
+| `build`, `test`, `coverage` | as the local gates, on a clean checkout; `npm audit` summary (critical runtime advisories fail, [ci.md](ci.md#npm-audit)) | client coverage, migration of old data |
 | `docker` | the image builds, refuses `E2E_SCENARIO` in production, serves `/api/health`, `/api/version` for server and client, an asset, the SPA, `/data` writable | that every runtime directory is in the image (only one asset path is probed: `assets/rules` was missed, `19d9dcd`), or how the image behaves under the k8s security context and NetworkPolicy |
 | `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-cues`, `3d-game`, `webkit-phone`, `webkit-phone-ui`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock; the phone suites in WebKit as an iPhone, and the scene clock at 30/60/120 Hz | real iOS Safari and devices (ProMotion, GPU), Safari's own audio and keyboard behaviour |
 | `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
@@ -147,6 +147,12 @@ grouped by release (`<version>/`, or `build-<version>/` for a staging build that
   (`releaseResult` keeps what the release reported).
 - **Drift**: a failing golden test means a change alters games saved by that release. Fix it, or make it on purpose:
   bump `RULES_VERSION`, re-run the tool to re-baseline, and say why in the PR.
+- **Client settings** (wiz-war-czh.28): `packages/client/test/fixtures/settings/` holds the `localStorage` a released
+  client saved (v0 legacy keys, v1, and v2/v3 from release tags), made by `npx tsx tools/settings-samples.ts <ref>
+  <name>` from that ref's own `settings.ts`. `settingsGolden.test.ts` loads each with today's client (values kept,
+  migrations applied, saved back at the current version) and fails if any `SETTINGS_VERSION` lacks a sample, so a
+  version bump must add one. They are not in the nightly `golden-synth` job: settings are pure client code, read
+  from git, so no release image is needed.
 
 ## Process
 
@@ -214,7 +220,7 @@ a small player base, Owyn mostly on an iPhone).
 | G4 | No automatic rollback; rollback never drilled | rollback is a manual git revert, decided by Owyn from ntfy; never timed or rehearsed | Medium | High | `wiz-war-czh.4`: done: `rollback.yml`, the post-promote watch with automatic rollback, the alert relay and a quarterly staging drill ([rollback runbook](../runbooks/rollback.md#automatic-rollback)) |
 | G5 | Backups suspended (stale and failed alerts added, wiz-war-czh.5) | `wiz-war-s4v.22` open; a deploy that corrupts `/data` is unrecoverable | Medium | High | `wiz-war-s4v.22` (existing), `wiz-war-czh.5` |
 | G6 | Stored matches replay through the current engine (versions recorded, restore failures alert, fixtures tested: wiz-war-czh.6) | a rule change silently drops or alters in-flight matches on restart; a rollback replays new-version matches with the old engine | Medium | High | `wiz-war-czh.6` |
-| G7 | Golden replays and saved data from released versions ([golden fixtures](#golden-fixtures)) | a rule change alters games saved by a release; caught only for what the samples exercise, and client settings blobs from old releases are still not loaded | Low | Medium | `wiz-war-czh.7`: done |
+| G7 | Golden replays and saved data from released versions ([golden fixtures](#golden-fixtures)) | a rule change alters games saved by a release; caught only for what the samples exercise | Low | Medium | `wiz-war-czh.7`, `wiz-war-czh.28` (client settings samples): done |
 | G8 | Direct pushes to `main`, no required checks | local gates are optional; a red `main` blocks every agent's image; parallel agents' commits are verified together, so a failure is blamed on the wrong commit | High | Medium | `wiz-war-czh.8`: done: PR flow, `ci-ok` required, ruleset on since 2026-12-07 (admin and the promote deploy key bypass; [ci.md](ci.md#landing-changes)) |
 | G9 | Concurrent pushes cancel CI | 37 of 91 main push runs cancelled; the dispatch re-runs published nothing (`wiz-war-mx7`); promote can pick an older image than you think | High | Low | `wiz-war-mx7` (existing), `wiz-war-czh.9`; main runs no longer cancel each other (`wiz-war-czh.8`, [ci.md](ci.md#landing-changes)) |
 | G10 | Flaky tests normalise re-runs | 13 of 91 main push runs needed a re-run; the flake table in [ci.md](ci.md#flakes-fixed-wiz-war-5lk) keeps growing; a real failure looks like a flake | High | Medium | `wiz-war-czh.10`: done, [quarantine](ci.md#quarantine) with a bead and expiry per entry, `npm run ci:reruns` |
@@ -223,7 +229,7 @@ a small player base, Owyn mostly on an iPhone).
 | G13 | Asset imports can delete files with their manifest | the TTS import deleted 140 voice files; manifest-based checks agree with a manifest rewritten by the same import | Medium | Medium | `wiz-war-czh.13`: done, `--allow-delete` guard and CI asset guard ([asset-pipeline.md](asset-pipeline.md#import-safety)) |
 | G14 | No image vulnerability scan, no dependency update policy | SBOMs are attached but unread; Dependabot security updates are off; the docs claimed scanning | Medium | Medium | `wiz-war-czh.14`: done, Trivy scan, SARIF, security updates on ([ci.md](ci.md#image-scan)); `wiz-war-czh.15`: done, grouped weekly Dependabot updates ([ci.md](ci.md#dependency-updates)) |
 | G15 | WebSocket protocol has no contract or version check | a client cached before a deploy talks to a new server (the reload banner only prompts); message shape changes are only caught if both sides are typechecked together | Medium | Medium | `wiz-war-czh.16`: done, one schema in `engine/src/protocol.ts`, golden fixtures and contract tests, `protocol` in `auth` with a reload dialog ([components.md](components.md#websocket-protocol)) |
-| G16 | Bundle budgets near their limits | 2D first screen 141.5/150 KB, telemetry 44.1/50, Library 17.5/20 KB: the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17` |
+| G16 | Bundle budgets near their limits | 2D first screen 145.4/150 KB, Workshop 11.2/12, sandbox worker 77/80 KB: the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17`: 90% warning and trend done; headroom itself is open |
 | G17 | No visual regression | the redesign changes every screen; screenshots are review-only | Medium | Medium | `wiz-war-830.7.5.7` (in progress) |
 | G18 | No load or soak before promote | `tools/load-test.ts` ran once (2026-12-06); AI worker or memory regressions show only under real load | Low | Medium | `wiz-war-czh.18` |
 | G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule | Medium | Medium | `wiz-war-czh.19` |
