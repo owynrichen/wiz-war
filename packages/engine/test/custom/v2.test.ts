@@ -30,7 +30,7 @@ const item: BlocksBehavior = {
 };
 
 describe('block format v2', () => {
-  it('is interpreter 2', () => expect(INTERPRETER).toBe(2));
+  it('is interpreter 2 or later', () => expect(INTERPRETER).toBeGreaterThanOrEqual(2));
 
   it('validates area targets, damage over time, statuses with tokens and items', () => {
     expect(keys(area)).toEqual([]);
@@ -71,8 +71,8 @@ describe('block format v2', () => {
     expect(validatePack(pack(card(area), 1)).map((i) => i.key)).toContain('interpreter');
     expect(validatePack(pack(card(area), 2))).toEqual([]);
     expect(validatePack(pack(card(item, { type: 'item', types: ['item'], range: 'los', ranges: ['los'], duration: 'permanent' }), 2))).toEqual([]);
-    // a server still on interpreter 1 refuses interpreter 2 packs (its check: interpreter <= INTERPRETER)
-    expect(validatePack(pack(card(v1), 3)).map((i) => i.key)).toContain('interpreter');
+    // a server refuses packs for a newer interpreter than its own (its check: interpreter <= INTERPRETER)
+    expect(validatePack(pack(card(v1), INTERPRETER + 1)).map((i) => i.key)).toContain('interpreter');
   });
 
   it('writes the new rules in words and scores them', () => {

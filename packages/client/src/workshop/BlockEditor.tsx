@@ -69,17 +69,36 @@ function NumberIn({ label: text, value, min, max, onChange }: { label: string; v
 
 /** A formula: a fixed number, the energy spent (doubled or not, plus or minus), or a count. */
 function ExprEditor({ label: text, value, max, onChange }: { label: string; value: Expr; max: number; onChange: (e: Expr) => void }) {
-  const mode = typeof value === 'number' ? 'fixed' : 'energy' in value ? 'energy' : 'count';
+  const mode = typeof value === 'number' ? 'fixed' : 'energy' in value ? 'energy' : 'roll' in value ? 'roll' : 'count';
   return (
     <fieldset className="block-expr">
       <legend>{text}</legend>
       <Select
         label={t('workshop.block.expr.mode')}
         value={mode}
-        options={['fixed', 'energy', 'count'] as const}
+        options={['fixed', 'energy', 'count', 'roll'] as const}
         name={(m) => t(`workshop.block.expr.${m}`)}
-        onChange={(m) => onChange(m === 'fixed' ? 1 : m === 'energy' ? { energy: true } : { count: 'casterItems' })}
+        onChange={(m) => onChange(m === 'fixed' ? 1 : m === 'energy' ? { energy: true } : m === 'roll' ? { roll: 1 } : { count: 'casterItems' })}
       />
+      {typeof value === 'object' && 'roll' in value && (
+        <>
+          <Select
+            label={t('workshop.block.expr.dice')}
+            value={String(value.roll) as '1' | '2'}
+            options={['1', '2'] as const}
+            name={(x) => t('workshop.block.expr.diceN', { n: Number(x) })}
+            onChange={(x) => onChange({ ...value, roll: Number(x) as 1 | 2 })}
+          />
+          <NumberIn label={t('workshop.block.expr.add')} value={value.add ?? 0} min={-BLOCK_LIMITS.add} max={BLOCK_LIMITS.add} onChange={(n) => onChange({ ...value, add: n })} />
+          <Select
+            label={t('workshop.block.expr.half')}
+            value={value.half ? 'yes' : 'no'}
+            options={['no', 'yes'] as const}
+            name={(x) => t(`workshop.block.expr.half.${x}`)}
+            onChange={(x) => onChange({ ...value, half: x === 'yes' || undefined })}
+          />
+        </>
+      )}
       {typeof value === 'number' && <NumberIn label={t('workshop.block.expr.value')} value={value} min={0} max={max} onChange={onChange} />}
       {typeof value === 'object' && 'energy' in value && (
         <>
@@ -144,6 +163,16 @@ export function newStep(kind: Step['do']): Step {
       return { do: 'dot', amount: 1, tokens: 3 };
     case 'global':
       return { do: 'global', rules: [{ rule: 'losMax', squares: 1 }] };
+    case 'discard':
+      return { do: 'discard', amount: 1 };
+    case 'moveTarget':
+      return { do: 'moveTarget', distance: 2 };
+    case 'drop':
+      return { do: 'drop' };
+    case 'endPhase':
+      return { do: 'endPhase' };
+    case 'rollTable':
+      return { do: 'rollTable', rows: [[{ do: 'damage', amount: 2 }], [{ do: 'stun', amount: 1 }]] };
   }
 }
 
@@ -258,6 +287,10 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
       );
     case 'global':
       return <GlobalEditor step={step} onChange={onChange} />;
+    case 'discard':
+      return <ExprEditor label={t('workshop.block.discard.amount')} value={step.amount} max={BLOCK_LIMITS.small} onChange={(amount) => onChange({ ...step, amount })} />;
+    case 'moveTarget':
+      return <ExprEditor label={t('workshop.block.push.distance')} value={step.distance} max={BLOCK_LIMITS.push} onChange={(distance) => onChange({ ...step, distance })} />;
     default:
       return null;
   }
@@ -265,7 +298,7 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
 
 function StepsEditor({ steps, target, counter, depth, onChange, label: text }: { steps: Step[]; target: TargetSpec; counter: boolean; depth: number; onChange: (s: Step[]) => void; label: string }) {
   // v2 steps (damage over time) come to the editor with 4.9
-  const kinds = STEP_KINDS.filter((k) => stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && (k !== 'if' || depth < BLOCK_LIMITS.ifDepth));
+  const kinds = STEP_KINDS.filter((k) => stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && ((k !== 'if' && k !== 'rollTable') || depth < BLOCK_LIMITS.ifDepth));
   const set = (i: number, s: Step) => onChange(steps.map((x, j) => (j === i ? s : x)));
   const move = (i: number, d: -1 | 1) => {
     const out = [...steps];
@@ -293,6 +326,27 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
               </span>
             </div>
             <StepFields step={s} onChange={(x) => set(i, x)} />
+            {s.do === 'rollTable' && (
+              <div className="block-if">
+                {s.rows.map((row, k) => (
+                  <StepsEditor
+                    key={k}
+                    label={t('workshop.block.rollRow', { n: k + 1 })}
+                    steps={row}
+                    target={target}
+                    counter={counter}
+                    depth={depth + 1}
+                    onChange={(r) => set(i, { ...s, rows: s.rows.map((x, j) => (j === k ? r : x)) })}
+                  />
+                ))}
+                <Button size="sm" onClick={() => set(i, { ...s, rows: [...s.rows, [newStep('damage')]] })} disabled={s.rows.length >= BLOCK_LIMITS.rollRows}>
+                  {t('workshop.block.addRollRow')}
+                </Button>
+                <Button size="sm" onClick={() => set(i, { ...s, rows: s.rows.slice(0, -1) })} disabled={s.rows.length <= 1}>
+                  {t('workshop.block.removeRollRow')}
+                </Button>
+              </div>
+            )}
             {s.do === 'if' && (
               <div className="block-if">
                 <CondEditor value={s.cond} onChange={(cond) => set(i, { ...s, cond })} />

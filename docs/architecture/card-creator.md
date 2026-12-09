@@ -1,6 +1,6 @@
 # Card creator (draft)
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-09
 
 **Status: phases 0 to 5 are built (phase 4: [phase-4-plan.md](../../specs/012-card-creator/phase-4-plan.md), with its results).** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
@@ -17,7 +17,7 @@ Last reviewed: 2026-12-07
 | Drafts in IndexedDB `wizwar-workshop` (memory without it) | `packages/client/src/workshop/drafts.ts` |
 | "Write it for me": the original's text in the reader's language with the changed numbers | `packages/client/src/workshop/customCards.ts` |
 | Sandbox: a local match (`sandboxConfig`: the card added to the deck, two in hand with energy, first turn) on the normal game screen; the AI in a Web Worker that rebuilds the match from config + actions | `packages/client/src/workshop/Sandbox.tsx`, `sandboxGame.ts`, `sandbox.worker.ts` |
-| Building blocks: schema and validation (target, up to 8 steps, `if` depth 2, formulas, limits). Format v2 (`INTERPRETER` 2, phase 4.6): items (modifiers, up to two uses), area targets, the wider statuses with tokens, damage over time; a pack using them must declare interpreter 2, so a server on interpreter 1 refuses it (`needsV2`) | `packages/engine/src/custom/blocks.ts` |
+| Building blocks: schema and validation (target, up to 8 steps, `if` depth 2, formulas, limits). Format v2 (`INTERPRETER` 2, phase 4.6): items (modifiers, up to two uses), area targets, the wider statuses with tokens, damage over time; a pack using them must declare interpreter 2, so a server on interpreter 1 refuses it (`needsV2`). Format v3 (`INTERPRETER` 3, specs/013-malefic-curses MC-1.3): the steps `discard`, `moveTarget` (the caster moves the target, one choice per square), `drop`, `endPhase` and `rollTable` (up to 4 rows picked by a die), the `roll` formula (1 or 2 dice, plus or minus, halved) and the `cardsInTargetHand` count; a pack using them must declare interpreter 3 (`needsV3`). No hex or summon step yet (pending Owyn) | `packages/engine/src/custom/blocks.ts` |
 | Interpreter: blocks → `CardImpl` with the hand-written cards' helpers; v2 (phase 4.7): items (modifiers read by `itemStat` through `CardData.itemMods`, uses as `itemUses`/`resolveUse`), area targets (`area: true`, the wizards fixed in `f.mods.targets` as it is cast, steps run once per wizard), statuses with tokens (`effect.data.status` = the base effect key), damage over time (`effect.data.dot`, dealt in `startTurn` like Acid Bath); runtime step budget 64; registered by id on install (`registry.ts` `setBlockImpl`); statuses tag their effect (`effect.data.status`, read by `rules.ts` `effectKey`) | `packages/engine/src/custom/interpret.ts` |
 | Generated rules text as engine messages (`custom.text.*` in `data/locales/engine/en.custom.json`) | `packages/engine/src/custom/text.ts` |
 | Power score and band (from the reference cards), warnings in the editor | `packages/engine/src/custom/power.ts` |

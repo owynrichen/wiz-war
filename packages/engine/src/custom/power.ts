@@ -10,6 +10,8 @@ const RANGE_FACTOR = { caster: 0.6, adjacent: 0.8, los: 1, anywhere: 1.3, sector
 function value(e: Expr): number {
   if (typeof e === 'number') return e;
   if ('energy' in e) return Math.max(0, TYPICAL_ENERGY * (e.mul ?? 1) + (e.add ?? 0));
+  // a d4 averages 2.5
+  if ('roll' in e) return Math.max(0, (2.5 * e.roll + (e.add ?? 0)) / (e.half ? 2 : 1));
   return Math.max(0, Math.min(2 + (e.add ?? 0), e.max ?? 99));
 }
 
@@ -47,6 +49,17 @@ function stepScore(s: Step): number {
       return 3;
     case 'if':
       return 0.5 * (stepsScore(s.then) + stepsScore(s.else ?? []));
+    case 'discard':
+      return 1.5 * value(s.amount);
+    case 'moveTarget':
+      return 1 * value(s.distance);
+    case 'drop':
+      return 2;
+    case 'endPhase':
+      return 2;
+    case 'rollTable':
+      // each row comes up a quarter of the time
+      return s.rows.reduce((n, r) => n + stepsScore(r), 0) / 4;
   }
 }
 const stepsScore = (steps: Step[]) => steps.reduce((n, s) => n + stepScore(s), 0);

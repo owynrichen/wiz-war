@@ -20,7 +20,7 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 - [x] **MC-1.2** Server `settings.expansions` validation, protocol field and `PROTOCOL_VERSION` 2, lobby Expansions
   toggle and school grid, lobby badge, localized strings, e2e. `docs/engine.md`, `replay-persistence.md`. (M, 2 d)
   Done; the lobby badge and the `expansions`/`expansionsPhone` e2e suites followed (wiz-war-pjh.1.14).
-- [ ] **MC-1.3** Block steps `discard`, `moveTarget`, `drop`, `endPhase`, `rollTable`, the `roll` term and the
+- [x] **MC-1.3** Block steps `discard`, `moveTarget`, `drop`, `endPhase`, `rollTable`, the `roll` term and the
   `cardsInTargetHand` count (`INTERPRETER` 3): schema, validation, text, power, editor UI; v2 packs unchanged.
   `card-creator.md`. (L, 3 d)
 
