@@ -116,7 +116,8 @@ sequenceDiagram
 - **Threat** (Competitive): `threat x` the leading enemy's progress (see Styles).
 - **Hexes** (expansion matches only, specs/013-malefic-curses): a hex square adds its `HEX_COST` (Pain and Lethargy
   +4, Amnesia and Teleportation +3) to the path cost of every wizard, the caster included; each of my hexes scores
-  `2 + 2 x (4 - distance to my home or nearest treasure)`, so hexes guard where enemies must walk.
+  `2 + 2 x (4 - distance to my home or nearest treasure)`, so hexes guard where enemies must walk. Prismatic Mist adds
+  +2 on each of its squares.
 
 `distances` is a Dijkstra search on a binary heap.
 
@@ -152,7 +153,7 @@ sequenceDiagram
 - `ai-strength.test.ts` checks that Competitive beats Casual more often than not.
 - `ai-search.test.ts` checks the belief state (own hand kept, unknown cards reshuffled in the same counts), that a
   decision without a time budget is deterministic, and that a decision cut short by `budgetMs` is still legal.
-- `ai-expansions.test.ts` (slow lane): 12 seeded games with Hexcraft and two base schools across all styles must
+- `ai-expansions.test.ts` (slow lane): 12 seeded games with Hexcraft and Chaos (with base schools) across all styles must
   finish, cast expansion cards, and trigger the AI's own hexes no more often than its opponents' hexes.
 - `ai-styles.test.ts` (SC-003, wiz-war-x0f.2; slow lane only, `npm run test:ai-slow`, as it takes a few minutes of
   CPU): about 300 Move and Cast positions are recorded from four 3-player Tactical games; every style decides on the

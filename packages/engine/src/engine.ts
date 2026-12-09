@@ -6,6 +6,7 @@ import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import { beguiledFrom } from './hexes.js';
+import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, PUNCH } from './hooks.js';
 import {
   baseSpeed,
   canSee,
@@ -68,10 +69,39 @@ export function canBoostSpeedWith(s: GameState, p: PlayerState, cardId: string):
   return !effectsOn(s, p.id, 'curse-of-ice').length;
 }
 
+/** A random-energy card (MC-R3): its printed bonus (0 for a spell with the die icon), or null if not random. */
+function randomBonus(s: GameState, cardId: string): number | null {
+  if (!s.config.expansions) return null;
+  const d = cardDef(s, cardId);
+  if (d.energyKind === 'random') return d.energyValue ?? 0;
+  if (d.randomEnergy) return 0;
+  return null;
+}
+
+/** The energy a card gives. A random-energy card shows its bonus plus 2 (a die's floor expectation) until it is
+ * committed, when committedEnergy rolls for it. */
 export function energyValueOf(s: GameState, p: PlayerState, cardId: string): number | null {
-  const v = cardDef(s, cardId).energyValue;
+  const r = randomBonus(s, cardId);
+  const v = r !== null ? r + 2 : cardDef(s, cardId).energyValue;
   if (v === null) return null;
   return v + itemStat(s, p, 'spellEnergy');
+}
+
+/** Energy of cards actually spent: random-energy cards roll one die now (logged for everyone), Powerstone after it. */
+export function committedEnergy(s: GameState, p: PlayerState, energyCardIds: string[]): number {
+  if (!s.config.expansions || !energyCardIds.some((c) => randomBonus(s, c) !== null)) return spellEnergy(s, p, energyCardIds);
+  let sum = 0;
+  for (const c of energyCardIds) {
+    const r = randomBonus(s, c);
+    if (r === null) {
+      sum += energyValueOf(s, p, c) ?? 0;
+      continue;
+    }
+    const roll = rollDie(s);
+    log(s, 'roll', m('chaos.energyRoll', { name: p.name, card: card(cardDef(s, c).id), n: roll, total: roll + r }), p.id, { value: roll });
+    sum += roll + r + itemStat(s, p, 'spellEnergy');
+  }
+  return sum;
 }
 
 export function spellEnergy(s: GameState, p: PlayerState, energyCardIds: string[]): number {
@@ -320,6 +350,7 @@ function resolveFrame(s: GameState, f: Frame) {
       for (const { key, prev } of earth) s.board.edges[key] = prev;
       if (earth.length) log(s, 'block', m('log.wallOfEarthCollapses'));
     }
+    if (s.config.expansions) for (const h of AFTER_FRAME) h(s, f);
   }
   // card disposal
   if (f.kind === 'card' && !f.kept) {
@@ -577,6 +608,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     log(s, 'evade', m('log.evades', { name: t.name, spell: frameLabel(s, f) }), pid);
     return 0;
   }
+  if (s.config.expansions) for (const h of BEFORE_HIT) amount = h(s, f, pid, amount);
   const red = f.reduce[pid] ?? 0;
   const dmg = amount - red;
   if (red) f.reduce[pid] = Math.max(0, red - amount);
@@ -585,13 +617,18 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     return 0;
   }
   const casterPos = player(s, f.casterId).pos;
-  return damageWizard(s, pid, dmg, {
+  const dealt = damageWizard(s, pid, dmg, {
     magical: opts.magical ?? true,
     element: opts.element,
     sourceId: f.casterId,
     isAttack: opts.isAttack ?? f.isAttack,
     sourcePos: opts.sourcePos ?? casterPos,
   });
+  if (s.config.expansions && dealt > 0) {
+    f.mods.dealt = { ...(f.mods.dealt ?? {}), [pid]: ((f.mods.dealt ?? {})[pid] ?? 0) + dealt };
+    for (const h of AFTER_HIT) h(s, f, pid, dealt);
+  }
+  return dealt;
 }
 
 // ---------------------------------------------------------------------------
@@ -625,6 +662,7 @@ export function resolvePunch(s: GameState, f: Frame) {
       log(s, 'evade', m('log.evadesPunch', { name: t.name }), tid);
       continue;
     }
+    if (s.config.expansions && PUNCH.some((h) => h(s, f, p, t))) continue;
     hitWizard(s, f, tid, dmg, { magical: false });
     const cloaks = p.items.filter((c) => keyOfCard(s, c) === 'fire-cloak').length;
     if (cloaks && t.alive) hitWizard(s, f, tid, 2 * cloaks, { magical: true, element: 'fire' });
@@ -856,8 +894,9 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       removeFromHand(p, [a.cardId]);
       s.discard.push(a.cardId);
       s.turn.boostUsed = true;
-      s.turn.movement += v;
-      log(s, 'boost', m('log.boost', { name: p.name, n: v }), p.id);
+      const n = committedEnergy(s, p, [a.cardId]);
+      s.turn.movement += n;
+      log(s, 'boost', m('log.boost', { name: p.name, n }), p.id);
       break;
     }
     case 'pickUp':
@@ -909,7 +948,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       const v = matchVariant(variants, a.target, a.params);
       const impl = implFor(def.id)!;
       const energyIds = a.energyCardIds ?? [];
-      const energy = spellEnergy(s, p, energyIds);
+      const energy = committedEnergy(s, p, energyIds);
       const f = newFrame(s, {
         kind: 'card',
         cardId: a.cardId,
@@ -960,7 +999,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
         casterId: p.id,
         target: v.target,
         params: v.params ?? {},
-        energy: spellEnergy(s, p, energyIds),
+        energy: committedEnergy(s, p, energyIds),
         energyCardIds: energyIds,
       });
       f.isAttack = impl.useIsAttack ? impl.useIsAttack(f) : false;
@@ -1076,7 +1115,7 @@ function handleRespond(s: GameState, p: PlayerState, frameId: string, a: Extract
     casterId: p.id,
     target: v.target,
     params: { ...(v.params ?? {}), asCounter: true },
-    energy: spellEnergy(s, p, energyIds),
+    energy: committedEnergy(s, p, energyIds),
     energyCardIds: energyIds,
     isSpell: !opt.fromItem,
     respondsTo: frame.id,

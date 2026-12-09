@@ -44,14 +44,15 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 
 ## Phase 3: Chaos (`wiz-war-pjh.1.3`)
 
-- [ ] **MC-3.1** Random energy (rolled from `s.rng`, shown, replay-stable): Random Energy +2/+3 and every card with
+- [x] **MC-3.1** Random energy (rolled from `s.rng`, shown, replay-stable): Random Energy +2/+3 and every card with
   the die icon used as energy. (S, 1 d)
-- [ ] **MC-3.2** Chaos block cards (Chaos Shards, Prismatic Bolt/Storm, Second Sight) and Prismatic Mist (multi-square
+- [x] **MC-3.2** Chaos block cards (Chaos Shards, Prismatic Bolt/Storm, Second Sight) and Prismatic Mist (multi-square
   hex). (M, 2 d)
-- [ ] **MC-3.3** Bespoke: Chaos Claws, Dematerialize, Dispelport, Mind Meld, Nevermind, Yank! (post-damage counter
+- [x] **MC-3.3** Bespoke: Chaos Claws, Dematerialize, Dispelport, Mind Meld, Nevermind, Yank! (post-damage counter
   window). (L, 3 d)
 - [ ] **MC-3.4** AI (random energy expectation, roll tables), FX variants, sounds, 11 illustrations, icon; Owyn
-  batch 2. (M, 2 d)
+  batch 2. (M, 2 d) Partly done: the AI plays every Chaos card (random energy valued at bonus + 2), placeholder mist
+  markers; illustrations, icon, FX and sounds remain for the art batch.
 
 ## Phase 4: Necromancy (`wiz-war-pjh.1.5`)
 

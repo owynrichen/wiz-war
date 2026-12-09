@@ -8,7 +8,8 @@ const STYLES: AIStyle[] = ['casual', 'tactical', 'competitive'];
 const EXPANSIONS: ExpansionId[] = ['malefic-curses'];
 const SCHOOLS = [
   ['Hexcraft', 'Alchemy', 'Elemental'],
-  ['Hexcraft', 'Conjuring', 'Mentalism'],
+  ['Hexcraft', 'Chaos', 'Mentalism'],
+  ['Chaos', 'Conjuring', 'Thaumaturgy'],
 ];
 
 describe.runIf(process.env.AI_SLOW === '1')('AI with expansions', () => {
@@ -20,7 +21,7 @@ describe.runIf(process.env.AI_SLOW === '1')('AI with expansions', () => {
       await new Promise((r) => setImmediate(r));
       const n = 2 + (seed % 2);
       const styles = Array.from({ length: n }, (_, i) => STYLES[(seed + i) % 3]);
-      const s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: styles.map((_, i) => ({ id: `p${i}`, name: `AI${i}` })), expansions: EXPANSIONS, schools: SCHOOLS[seed % 2] });
+      const s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: styles.map((_, i) => ({ id: `p${i}`, name: `AI${i}` })), expansions: EXPANSIONS, schools: SCHOOLS[seed % 3] });
       for (let step = 0; !s.winner && step < 5000; step++) {
         const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
         const a = chooseAction(s, pid, { style: styles[Number(pid.slice(1))], seed: seed * 31 + Number(pid.slice(1)) });

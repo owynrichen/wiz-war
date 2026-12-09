@@ -8,9 +8,9 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 
 ## Status
 
-- **Built**: the foundations (match option, ready-school gate, lobby, protocol 2) and the Malefic Curses MVP: the
-  Hexcraft school with hexes, the teleportation rule, the same-sector range and flash energy.
-- **Planned**: Chaos (random energy), Necromancy, Bestial Forces (creatures, Totems, relics), the new building-block
+- **Built**: the foundations (match option, ready-school gate, lobby, protocol 2), Hexcraft (hexes, the teleportation
+  rule, the same-sector range, flash energy) and Chaos (random energy, Prismatic Mist, the expansion hooks).
+- **Planned**: Necromancy, Bestial Forces (creatures, Totems, relics), the new building-block
   steps for player-made cards (MC-1.3), the Library and tutorial for expansions.
 
 ## Data and loading
@@ -59,11 +59,16 @@ flowchart LR
 | Counter Curse | `counterCursed` (`hexes.ts`), `castRestricted` | The cursed caster can't cast counter spells while its tokens last |
 | Beguile | `beguiledFrom` (`hexes.ts`), `castVariants` and `cast` (`engine.ts`) | The caster's next neutral or extra attack spell is cast from the target's square; cleared by that cast or a move |
 
+| Random energy | `energyValueOf`, `committedEnergy` (`engine.ts`) | `energyKind: 'random'` and `randomEnergy` cards list as bonus + 2 and roll one die (logged) when spent on a cast, use, counter or boost |
+| Prismatic Mist | `mistAt`, `MISTS` (`hexes.ts`) | One effect over several squares (`data.mist`, `data.squares`), triggered like a hex; drawn by `MistMarkers.tsx` |
+| Hooks | `packages/engine/src/hooks.ts` | `AFTER_FRAME` (Dematerialize's teleport, Yank!), `BEFORE_HIT` (Dematerialize halves), `AFTER_HIT` (Nevermind; `f.mods.dealt` records damage per wizard), `PUNCH` (Chaos Claws), `SEES` (Second Sight), each called from `engine.ts`/`targeting.ts` |
+
 Every expansion check is behind `s.config.expansions`, so base matches never take these paths.
 
 ## Client
 
-Hexes draw as a placeholder runic ring: 2D in `packages/client/src/Board.tsx` (`.hex-marker`, tokens `--hex-*`), 3D in
+Prismatic Mist draws as a placeholder cloud (`packages/client/src/MistMarkers.tsx`, tokens `--mist-*`, the caster's
+colour in 3D). Hexes draw as a placeholder runic ring: 2D in `packages/client/src/Board.tsx` (`.hex-marker`, tokens `--hex-*`), 3D in
 `HexMarkers` (`packages/client/src/Board3D.tsx`) in the caster's colour. The same-sector range icon has a vector
 fallback in `cardRender.ts`. Approved art replaces them through the art manifest.
 

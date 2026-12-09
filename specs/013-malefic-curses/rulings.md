@@ -55,3 +55,9 @@ The FAQ has no Malefic Curses entries. Base rulings that the new cards touch, al
 | MC-L14 | Beguile's window | The caster's next cast (a neutral spell, or an attack that doesn't count against the attack limit) comes from the target's square; a move or any other cast ends the window |
 | MC-L15 | Stunning Gaze and Curse of Fire/Ice when evaded | An evaded or Homunculus-stopped attack has no further effect (no stun, no lasting curse) |
 | MC-L16 | Terrify's "moves as normal" | One square at a time through open edges and doors he could pass; the caster may stop early |
+| MC-L17 | Nevermind's "may draw" | Always taken when the target has a card (one card per target per attack) |
+| MC-L18 | Dematerialize's timing | Cast as a counter when targeted; the attack's damage to you is halved (rounded down), then you teleport 1 square at random after the attack resolves, damaged or not |
+| MC-L19 | Yank!'s timing | Cast as a counter to the attack (choosing the treasure or item then); it takes effect after the attack resolves, only if you lost life to it |
+| MC-L20 | Prismatic Mist "loses 2 movement points this turn" | Only on the entering wizard's own turn; otherwise nothing |
+| MC-L21 | Chaos Shards' "direct line of sight" | Ordinary line of sight from your square; it is an area attack (Shield may answer, Full Shield may not) |
+| MC-L22 | Dispelport's swap | Both wizards move without entering their new squares (no hexes, mist, bushes or traps) |

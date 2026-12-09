@@ -1424,3 +1424,10 @@ span.card {
   stroke: var(--hex-rune);
   stroke-width: 2;
 }
+
+/* Prismatic Mist (Malefic Curses): placeholder cloud until the art is approved */
+.mist-square {
+  fill: var(--mist-fill);
+  stroke: var(--mist-edge);
+  stroke-width: 1.5;
+}

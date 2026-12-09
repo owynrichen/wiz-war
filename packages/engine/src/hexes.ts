@@ -19,20 +19,34 @@ export function hexAt(s: GameState, pos: Pos): Effect | undefined {
   return s.effects.find((e) => e.data?.hex && e.target.kind === 'square' && samePos(e.target.pos, pos));
 }
 
+/** Prismatic Mist (Chaos) on a square: one effect covering several squares (`data.mist`, `data.squares`). */
+export function mistAt(s: GameState, pos: Pos): Effect | undefined {
+  return s.effects.find((e) => e.data?.mist && (e.data.squares as Pos[]).some((q) => samePos(q, pos)));
+}
+
+/** Marker effects that trigger on entering: hexes and Prismatic Mist. */
+export const MISTS: Record<string, HexDef> = {};
+
 /** Where a hex may go: an empty square (no wizard, object, treasure or hex), never a home base (MC-R6, MC-L2). */
 export function canHexAt(s: GameState, pos: Pos): boolean {
-  return squareEmpty(s, pos) && objectsAt(s, pos).length === 0 && !isHome(s, pos) && !hexAt(s, pos);
+  return squareEmpty(s, pos) && objectsAt(s, pos).length === 0 && !isHome(s, pos) && !hexAt(s, pos) && !mistAt(s, pos);
 }
 
 /** A wizard entered `p.pos`: trigger the hex there, if any (each entry triggers again: MC-R8). */
 export function triggerHexes(s: GameState, p: PlayerState) {
   if (!p.alive) return;
   const hex = hexAt(s, p.pos);
-  if (!hex) return;
-  const def = HEXES[hex.data.hex as string];
-  if (!def) return;
-  log(s, 'hex', m('hex.triggered', { name: p.name, hex: card(hex.defId) }), p.id, { hex: hex.data.hex, pos: { ...p.pos } });
-  def(s, p, hex);
+  const def = hex && HEXES[hex.data.hex as string];
+  if (hex && def) {
+    log(s, 'hex', m('hex.triggered', { name: p.name, hex: card(hex.defId) }), p.id, { hex: hex.data.hex, pos: { ...p.pos } });
+    def(s, p, hex);
+  }
+  const mist = p.alive ? mistAt(s, p.pos) : undefined;
+  const md = mist && MISTS[mist.data.mist as string];
+  if (mist && md) {
+    log(s, 'hex', m('hex.triggered', { name: p.name, hex: card(mist.defId) }), p.id, { mist: mist.data.mist, pos: { ...p.pos } });
+    md(s, p, mist);
+  }
 }
 setEnterHook((s, p) => {
   if (hexesPossible(s)) triggerHexes(s, p);
