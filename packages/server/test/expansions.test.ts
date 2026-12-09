@@ -1,6 +1,7 @@
 // Expansion settings in the lobby (specs/013-malefic-curses MC-1.2): validation, school fit and the protocol gate.
 import { readyExpansionSchool } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
+import hexcraft from '../../../data/cards/expansions/hexcraft.json';
 import { MatchManager, matchConfig } from '../src/match.js';
 
 const mgr = () => new MatchManager({ send: () => {}, aiDelay: 10, schedule: () => 0, cancel: () => {} });
@@ -18,7 +19,7 @@ describe('expansion settings', () => {
   });
 
   it('accepts expansion schools only while their expansion is on, and never in Giant Book of Spells', () => {
-    readyExpansionSchool('Hexcraft');
+    readyExpansionSchool('Hexcraft', hexcraft);
     const m = mgr();
     const a = m.resolveGuest(undefined, 'A');
     a.protocol = 2;

@@ -143,7 +143,7 @@ export function createGame(config: MatchConfig): GameState {
     s.schools = s.schools.filter((x) => x !== drop);
   }
   const deck: string[] = [];
-  const expansionCards = config.expansions?.length ? EXPANSION_CARDS.filter((c) => CARD_DEFS[c.id] === c) : [];
+  const expansionCards = config.expansions?.length ? EXPANSION_CARDS : [];
   for (const def of [...ALL_CARDS, ...expansionCards, ...custom]) {
     if (!def.custom && !s.schools.includes(def.school)) continue;
     for (let c = 0; c < def.copies; c++) {

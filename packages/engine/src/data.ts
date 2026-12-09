@@ -5,12 +5,6 @@ import elemental from '../../../data/cards/schools/elemental.json';
 import mentalism from '../../../data/cards/schools/mentalism.json';
 import mutation from '../../../data/cards/schools/mutation.json';
 import thaumaturgy from '../../../data/cards/schools/thaumaturgy.json';
-import hexcraft from '../../../data/cards/expansions/hexcraft.json';
-import chaos from '../../../data/cards/expansions/chaos.json';
-import necromancy from '../../../data/cards/expansions/necromancy.json';
-import draconic from '../../../data/cards/expansions/draconic.json';
-import totem from '../../../data/cards/expansions/totem.json';
-import mythology from '../../../data/cards/expansions/mythology.json';
 import sectorsJson from '../../../data/boards/sectors.json';
 import type { CardData, ExpansionId } from './types.js';
 import type { SectorData } from './board.js';
@@ -31,18 +25,23 @@ export const EXPANSIONS: Record<ExpansionId, readonly string[]> = {
 };
 export const EXPANSION_IDS = Object.keys(EXPANSIONS) as ExpansionId[];
 
-/** Every transcribed expansion card (data/cards/expansions), playable or not. Only cards of ready schools are in
- * CARD_DEFS and can reach a deck. */
-export const EXPANSION_CARDS: CardData[] = [...hexcraft, ...chaos, ...necromancy, ...draconic, ...totem, ...mythology] as unknown as CardData[];
+/** Cards of the ready expansion schools (data/cards/expansions). A school's code imports its own JSON when it is
+ * built, so unbuilt schools cost nothing in the client bundles. */
+export const EXPANSION_CARDS: CardData[] = [];
 
 /** Expansion schools whose every card is implemented (a school's code marks it ready when it loads). */
 export const READY_EXPANSION_SCHOOLS = new Set<string>();
 
-/** Mark an expansion school playable: its cards join CARD_DEFS and it may be chosen when its expansion is on. */
-export function readyExpansionSchool(school: string) {
+/** Mark an expansion school playable with its card data: its cards join CARD_DEFS and it may be chosen when its
+ * expansion is on. */
+export function readyExpansionSchool(school: string, cards: readonly unknown[]) {
   if (READY_EXPANSION_SCHOOLS.has(school)) return;
   READY_EXPANSION_SCHOOLS.add(school);
-  for (const c of EXPANSION_CARDS) if (c.school === school) CARD_DEFS[c.id] = c;
+  for (const c of cards as CardData[]) {
+    if (c.school !== school) continue;
+    EXPANSION_CARDS.push(c);
+    CARD_DEFS[c.id] = c;
+  }
 }
 
 /** Schools a match may choose from besides White Cantrip: the base six, plus the ready schools of its expansions. */

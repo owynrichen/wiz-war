@@ -1,6 +1,7 @@
 // MatchConfig.expansions (specs/013-malefic-curses MC-1.1): off by default, no change to base matches, expansion
 // schools join the pool and the deck only when ready and on.
 import { describe, expect, it } from 'vitest';
+import hexcraft from '../../../data/cards/expansions/hexcraft.json';
 import { CARD_DEFS, readyExpansionSchool, selectableSchools } from '../src/data.js';
 import { createGame } from '../src/state.js';
 import type { MatchConfig } from '../src/types.js';
@@ -27,7 +28,7 @@ describe('expansions in the match config', () => {
   });
 
   it('a ready school joins the pool and the deck only in matches with its expansion', () => {
-    readyExpansionSchool('Hexcraft');
+    readyExpansionSchool('Hexcraft', hexcraft);
     expect(CARD_DEFS['hexcraft-hex-of-pain']?.school).toBe('Hexcraft');
     expect(selectableSchools()).not.toContain('Hexcraft');
     expect(selectableSchools(['malefic-curses'])).toContain('Hexcraft');
