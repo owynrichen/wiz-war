@@ -19,7 +19,7 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
   pool; no change for configs without it (golden hashes, restore fixtures). (M, 1.5 d)
 - [x] **MC-1.2** Server `settings.expansions` validation, protocol field and `PROTOCOL_VERSION` 2, lobby Expansions
   toggle and school grid, lobby badge, localized strings, e2e. `docs/engine.md`, `replay-persistence.md`. (M, 2 d)
-  Done without the lobby badge and e2e (follow-up bead); the toggle shows once a school is ready.
+  Done; the lobby badge and the `expansions`/`expansionsPhone` e2e suites followed (wiz-war-pjh.1.14).
 - [ ] **MC-1.3** Block steps `discard`, `moveTarget`, `drop`, `endPhase`, `rollTable`, the `roll` term and the
   `cardsInTargetHand` count (`INTERPRETER` 3): schema, validation, text, power, editor UI; v2 packs unchanged.
   `card-creator.md`. (L, 3 d)
@@ -32,9 +32,10 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 - [x] **MC-2.2** Hexcraft cards: 4 hexes, Curse of Fire/Ice (element ending as Acid Bath, `speedSet`), Counter Curse
   (`noCounters`), Scourge, Stunning Gaze, Terrify, Flux Shield; scenario test per card. (M, 2 d)
 - [x] **MC-2.3** Flash energy rule (`energy.ts`) and Flash Energy 6; Beguile (cast from another square). (M, 1.5 d)
-- [ ] **MC-2.4** AI: hex path costs and placement value; expansion seed set for `test:ai-slow`. (M, 2 d) Partly done:
+- [x] **MC-2.4** AI: hex path costs and placement value; expansion seed set for `test:ai-slow`. (M, 2 d) Partly done:
   the AI casts every Hexcraft card and values hexes through its search; `tools/soak.ts` takes `SOAK_EXPANSIONS`
-  (30 games, no failure or stall). Explicit hex evaluation and the `test:ai-slow` seed set remain.
+  (30 games, no failure or stall). Hex path costs, hex placement value and the `ai-expansions.test.ts` seed set
+  followed (wiz-war-pjh.1.15).
 - [ ] **MC-2.5** Client: hex markers in 2D and 3D (placeholder decals until art is approved), Hexcraft card display,
   sounds; Hexcraft illustrations (12) and icon for Owyn's approval batch 1. (M, 2 d agent + ~1.5 h GPU) Partly done:
   placeholder hex markers in 2D and 3D and the same-sector icon; sounds, illustrations and icon remain.

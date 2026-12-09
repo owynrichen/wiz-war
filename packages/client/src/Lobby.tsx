@@ -244,6 +244,11 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                     <div>
                       <strong data-i18n-skip>{m.name}</strong>
                       <div className="muted small">{t('lobby.open.seated', { seated: m.seats.filter((s) => s.kind !== 'open').length, seats: m.seats.length, side: m.settings.side })}</div>
+                      {!!m.settings.expansions?.length && (
+                        <div className="small" data-testid="expansion-badge">
+                          <span className="custom-badge">{t('lobby.expansions.badge', { names: m.settings.expansions.map((e) => t(`expansion.${e}`)).join(', ') })}</span>
+                        </div>
+                      )}
                       {m.custom && (
                         <div className="small">
                           <span className="custom-badge">{t('lobby.custom.badge', { name: m.custom.name, n: m.custom.count })}</span>{' '}

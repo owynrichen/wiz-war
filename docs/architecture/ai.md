@@ -1,6 +1,6 @@
 # AI (`@wizwar/ai`)
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-09
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
 (`packages/server/src/match.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
@@ -114,6 +114,9 @@ sequenceDiagram
   distance) adds a little.
 - **Exposure**: below 10 life, each enemy that can see me costs `exposure x (10 - life)`.
 - **Threat** (Competitive): `threat x` the leading enemy's progress (see Styles).
+- **Hexes** (expansion matches only, specs/013-malefic-curses): a hex square adds its `HEX_COST` (Pain and Lethargy
+  +4, Amnesia and Teleportation +3) to the path cost of every wizard, the caster included; each of my hexes scores
+  `2 + 2 x (4 - distance to my home or nearest treasure)`, so hexes guard where enemies must walk.
 
 `distances` is a Dijkstra search on a binary heap.
 
@@ -149,6 +152,8 @@ sequenceDiagram
 - `ai-strength.test.ts` checks that Competitive beats Casual more often than not.
 - `ai-search.test.ts` checks the belief state (own hand kept, unknown cards reshuffled in the same counts), that a
   decision without a time budget is deterministic, and that a decision cut short by `budgetMs` is still legal.
+- `ai-expansions.test.ts` (slow lane): 12 seeded games with Hexcraft and two base schools across all styles must
+  finish, cast expansion cards, and trigger the AI's own hexes no more often than its opponents' hexes.
 - `ai-styles.test.ts` (SC-003, wiz-war-x0f.2; slow lane only, `npm run test:ai-slow`, as it takes a few minutes of
   CPU): about 300 Move and Cast positions are recorded from four 3-player Tactical games; every style decides on the
   same positions, and each batch of 25 gives one feature vector per style: how often it passes up the action that looks
