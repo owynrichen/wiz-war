@@ -38,7 +38,7 @@ export const SHARDS = {
     lane: 'pr',
     browser: 'webkit',
     env: { E2E_PHONE: '440x796', TOUCH: '1' },
-    suites: ['audioTrace1', 'audioTrace2', 'audioTrace3', 'audioTrace4', 'audioTrace5', 'audioTrace6', 'tutorialPhone', 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'],
+    suites: [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `audioRep${i}`), 'tutorialPhone', 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'],
   },
   'webkit-phone-ui': { lane: 'pr', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['menuTourPhone', 'dialogs', 'layout'] },
   // the main lane: every push to main

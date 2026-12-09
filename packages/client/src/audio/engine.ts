@@ -652,11 +652,9 @@ export class AudioEngine {
   }
 
   /** The playing track's position and length (seconds), or null. */
-  musicTime(): { id: string; t: number; duration: number; paused: boolean; ended: boolean; readyState: number; seeking: boolean; loop: boolean; ctx: string } | null {
+  musicTime(): { id: string; t: number; duration: number } | null {
     const m = this.music;
-    return m
-      ? { id: m.id, t: m.el.currentTime, duration: m.el.duration, paused: m.el.paused, ended: m.el.ended, readyState: m.el.readyState, seeking: m.el.seeking, loop: m.el.loop, ctx: this.ctx.state }
-      : null;
+    return m ? { id: m.id, t: m.el.currentTime, duration: m.el.duration } : null;
   }
 
   /** Jumps the playing track (and its tension layer) to `t` seconds. */
