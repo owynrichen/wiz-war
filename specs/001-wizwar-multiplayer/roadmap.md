@@ -146,7 +146,7 @@ Tasks:
   and Malefic Curses (Hexcraft, Chaos, Draconic). The card images and OCR
   already exist in `assets/`. This needs creatures/totems and curse mechanics in
   the engine.
-- **Black Cantrip and the Custom Spellbook rule** [wiz-war-pjh.2].
+- **Black Cantrip and the Custom Spellbook rule** [wiz-war-pjh.2]. Plans: [013 Malefic Curses](../013-malefic-curses/plan.md), [014 Bestial Forces](../014-bestial-forces/plan.md), [015 Black Cantrip and Custom Spellbook](../015-black-cantrip-custom-spellbook/plan.md) (draft, 2026-12-09).
 
 ## 6. Release readiness
 
