@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-09
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -75,7 +75,7 @@ push has already landed on `main`.
 | Step | Proves | Doesn't prove |
 |---|---|---|
 | Resolve tag | the newest image a successful main push run published (or the explicit tag, or main HEAD with `wait`) | that it is the commit Owyn meant: a newer HEAD whose run was cancelled, red or a `workflow_dispatch` (which never publishes, `wiz-war-mx7`) is silently skipped for an older image |
-| Nightly gate (`wiz-war-czh.11`) | the newest completed nightly at or before the chosen commit is green; red refuses (`ignore_nightly` overrides), none only warns | that the nightly ran on exactly this commit |
+| Nightly gate (`wiz-war-czh.11`) | the newest completed nightly at or before the chosen commit is green; red refuses (`ignore_nightly` overrides) unless only `Publish ...` steps failed, none only warns | that the nightly ran on exactly this commit |
 | GHCR existence check | the tag exists | that the nightly slow lane passed for that commit |
 | Tag bump commit | the deploy is a git commit (audit, revert) | anything about the running system |
 | Argo CD sync (auto, prune, self-heal) | the manifests apply; probes pass on `/api/health` | that matches restore identically (covered by the restore fixtures in CI and the `WizwarMatchRestoreFailed` alert after the restart) |
@@ -143,7 +143,7 @@ grouped by release (`<version>/`, or `build-<version>/` for a staging build that
 - **Synthesised** nightly by the `golden-synth` CI job (`tools/golden-synth.ts`): for each new `release/*` tag it runs
   `ghcr.io/owynrichen/wiz-war:<version>` with `tools/golden/synth-in-image.mjs`, which plays a seeded match (and a
   custom-pack match on releases with packs) with that release's own engine. The job fails if today's engine reaches a
-  different outcome (actions, winner) than the release did, and otherwise opens a PR with the fixtures
+  different outcome (actions, winner) than the release did. Publishing the fixtures is a separate, non-failing step: it pushes a `golden/<run>` branch with the deploy key and opens a PR, or leaves a link in the job summary (wiz-war-cnx5)
   (`releaseResult` keeps what the release reported).
 - **Drift**: a failing golden test means a change alters games saved by that release. Fix it, or make it on purpose:
   bump `RULES_VERSION`, re-run the tool to re-baseline, and say why in the PR.
