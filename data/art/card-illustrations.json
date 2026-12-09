@@ -6433,6 +6433,1021 @@
     }
    ],
    "pick": "v4-861409399732"
+  },
+  "Beguile": {
+   "ids": [
+    "hexcraft-beguile"
+   ],
+   "name": "Beguile",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "garden",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple hypnotises a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green: thin glowing magenta threads run like puppet strings from the caster's crooked fingers to the dazed victim, whose eyes are glowing spirals as he shuffles forward like a puppet. Setting: an overgrown witch's garden of thorny black roses at dusk.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -20,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -6,
+      "focus": "center"
+     },
+     "setting": "garden",
+     "arc": {
+      "colour": "#d14fa0",
+      "height": 0.25,
+      "beads": 16,
+      "radius": 0.025
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple hypnotises a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green: thin glowing magenta threads run like puppet strings from the caster's crooked fingers to the dazed victim, whose eyes are glowing spirals as he shuffles forward like a puppet. Setting: an overgrown witch's garden of thorny black roses at dusk."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 58,
+      "el": 22,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 16,
+      "focus": "target"
+     },
+     "setting": "market",
+     "arc": {
+      "colour": "#d14fa0",
+      "height": 0.35,
+      "beads": 16,
+      "radius": 0.025
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple hypnotises a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green: thin glowing magenta threads run like puppet strings from the caster's crooked fingers to the dazed victim, whose eyes are glowing spirals as he shuffles forward like a puppet. Setting: a crooked night market of a goblin town, lanterns and stalls. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-469552324441"
+  },
+  "Counter Curse": {
+   "ids": [
+    "hexcraft-counter-curse"
+   ],
+   "name": "Counter Curse",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "counterspell"
+   },
+   "target": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "flame"
+    },
+    "clip": "cast-target"
+   },
+   "props": [],
+   "setting": "crypt",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue throws up a hand and a glowing magenta hexagram sigil catches an incoming dark curse bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, splitting it into a handful of glittering golden energy coins that hover round the sigil, while the attacker recoils, her own hands bound by dark smoke. Setting: a candlelit crypt full of cobwebs and old bones.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "reverse",
+      "az": 160,
+      "el": 16,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 4,
+      "focus": "caster"
+     },
+     "setting": "crypt",
+     "rings": [
+      {
+       "at": [
+        0.1,
+        0.35,
+        0.42
+       ],
+       "radius": 0.3,
+       "colour": "#d14fa0",
+       "turn": 0
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue throws up a hand and a glowing magenta hexagram sigil catches an incoming dark curse bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, splitting it into a handful of glittering golden energy coins that hover round the sigil, while the attacker recoils, her own hands bound by dark smoke. Setting: a candlelit crypt full of cobwebs and old bones."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -70,
+      "el": 10,
+      "dist": 1.7,
+      "lens": 24,
+      "roll": -18,
+      "focus": "center"
+     },
+     "setting": "cathedral",
+     "rings": [
+      {
+       "at": [
+        0.1,
+        0.35,
+        0.42
+       ],
+       "radius": 0.3,
+       "colour": "#d14fa0",
+       "turn": 0
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue throws up a hand and a glowing magenta hexagram sigil catches an incoming dark curse bolt from a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, splitting it into a handful of glittering golden energy coins that hover round the sigil, while the attacker recoils, her own hands bound by dark smoke. Setting: a shadowy ruined cathedral with shafts of moonlight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-90433036699"
+  },
+  "Curse of Fire": {
+   "ids": [
+    "hexcraft-curse-of-fire"
+   ],
+   "name": "Curse of Fire",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#16a085",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "hit"
+   },
+   "props": [
+    [
+     "fx-fire.blend",
+     "fx-fireball",
+     1,
+     2.1,
+     0,
+     0.9
+    ]
+   ],
+   "setting": "forge",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple points a crooked staff and lays a curse of fire on a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal: cursed purple-and-orange flames cling all over the victim's robes and hat and keep burning, the victim hopping and flailing, smoke curling up. Setting: a ruined forge full of embers and smoke.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 18,
+      "dist": 1.4,
+      "lens": 28,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "forge",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple points a crooked staff and lays a curse of fire on a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal: cursed purple-and-orange flames cling all over the victim's robes and hat and keep burning, the victim hopping and flailing, smoke curling up. Setting: a ruined forge full of embers and smoke."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 20,
+      "el": -5,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": -8,
+      "focus": "target"
+     },
+     "setting": "ruins",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple points a crooked staff and lays a curse of fire on a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal: cursed purple-and-orange flames cling all over the victim's robes and hat and keep burning, the victim hopping and flailing, smoke curling up. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-1028114954474"
+  },
+  "Curse of Ice": {
+   "ids": [
+    "hexcraft-curse-of-ice"
+   ],
+   "name": "Curse of Ice",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "glacier",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red sends a curse of freezing frost at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is half encased in jagged blue ice up to his chest, frost creeping over his beard and hat, his breath steaming, his feet frozen to the floor. Setting: a frozen cavern of blue glacier ice and icicles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "close-up",
+      "az": 30,
+      "el": 10,
+      "dist": 1.2,
+      "lens": 36,
+      "roll": -3,
+      "focus": "target"
+     },
+     "setting": "glacier",
+     "arc": {
+      "colour": "#8fe3ff",
+      "height": 0.3
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red sends a curse of freezing frost at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is half encased in jagged blue ice up to his chest, frost creeping over his beard and hat, his breath steaming, his feet frozen to the floor. Setting: a frozen cavern of blue glacier ice and icicles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -45,
+      "el": 24,
+      "dist": 1.7,
+      "lens": 24,
+      "roll": 14,
+      "focus": "center"
+     },
+     "setting": "tower",
+     "arc": {
+      "colour": "#8fe3ff",
+      "height": 0.3
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red sends a curse of freezing frost at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is half encased in jagged blue ice up to his chest, frost creeping over his beard and hat, his breath steaming, his feet frozen to the floor. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-190617169540"
+  },
+  "Flash Energy": {
+   "ids": [
+    "hexcraft-flash-energy-6"
+   ],
+   "name": "Flash Energy",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "boost"
+   },
+   "props": [],
+   "setting": "crypt",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is lit by a sudden blinding flash of raw magenta magic bursting from a hexagram sigil under his feet, six bright sparks of energy flying out like a camera flash, his shadow thrown hard behind him. Setting: a candlelit crypt full of cobwebs and old bones.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 6,
+      "dist": 1.1,
+      "lens": 22,
+      "roll": -5,
+      "focus": "caster"
+     },
+     "setting": "crypt",
+     "rings": [
+      {
+       "at": [
+        -0.35,
+        -0.1,
+        0.01
+       ],
+       "radius": 0.45,
+       "colour": "#d14fa0",
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is lit by a sudden blinding flash of raw magenta magic bursting from a hexagram sigil under his feet, six bright sparks of energy flying out like a camera flash, his shadow thrown hard behind him. Setting: a candlelit crypt full of cobwebs and old bones."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "birds-eye",
+      "az": 100,
+      "el": 65,
+      "dist": 2.2,
+      "lens": 28,
+      "roll": 6,
+      "focus": "caster"
+     },
+     "setting": "library",
+     "rings": [
+      {
+       "at": [
+        -0.35,
+        -0.1,
+        0.01
+       ],
+       "radius": 0.45,
+       "colour": "#d14fa0",
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is lit by a sudden blinding flash of raw magenta magic bursting from a hexagram sigil under his feet, six bright sparks of energy flying out like a camera flash, his shadow thrown hard behind him. Setting: a dusty forbidden library with chained books and floating candles."
+    }
+   ],
+   "imported": "v2-1002307826923"
+  },
+  "Flux Shield": {
+   "ids": [
+    "hexcraft-flux-shield"
+   ],
+   "name": "Flux Shield",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "block"
+   },
+   "target": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "flame"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "fx-fire.blend",
+     "fx-fireball",
+     0.6,
+     1.3,
+     0,
+     0.8
+    ]
+   ],
+   "setting": "bog",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green raises a wobbling, rippling shield of shifting magenta and teal light like a soap bubble, which soaks up and shrinks an incoming fireball from a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red, the fireball breaking into fizzling sparks. Setting: a misty bog at night under a green moon, gnarled dead trees.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "reverse",
+      "az": 170,
+      "el": 14,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 6,
+      "focus": "caster"
+     },
+     "setting": "bog",
+     "rings": [
+      {
+       "at": [
+        0.12,
+        0.3,
+        0.4
+       ],
+       "radius": 0.32,
+       "colour": "#58e0c8",
+       "turn": -25
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green raises a wobbling, rippling shield of shifting magenta and teal light like a soap bubble, which soaks up and shrinks an incoming fireball from a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red, the fireball breaking into fizzling sparks. Setting: a misty bog at night under a green moon, gnarled dead trees."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -60,
+      "el": 20,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": -15,
+      "focus": "center"
+     },
+     "setting": "tower",
+     "rings": [
+      {
+       "at": [
+        0.12,
+        0.3,
+        0.4
+       ],
+       "radius": 0.32,
+       "colour": "#58e0c8",
+       "turn": -25
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in green raises a wobbling, rippling shield of shifting magenta and teal light like a soap bubble, which soaks up and shrinks an incoming fireball from a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red, the fireball breaking into fizzling sparks. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-576217785410"
+  },
+  "Hex of Amnesia": {
+   "ids": [
+    "hexcraft-hex-of-amnesia"
+   ],
+   "name": "Hex of Amnesia",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast"
+   },
+   "props": [],
+   "setting": "library",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple draws a glowing pale-violet hexagonal sigil on the flagstones with her finger; wisps of fog rise from it carrying faded ghostly playing cards that dissolve into mist, as if memories were being forgotten. Setting: a dusty forbidden library with chained books and floating candles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "high",
+      "az": 35,
+      "el": 40,
+      "dist": 1.6,
+      "lens": 28,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "library",
+     "rings": [
+      {
+       "at": [
+        0.05,
+        0.1,
+        0.01
+       ],
+       "radius": 0.32,
+       "colour": "#b9a6ff",
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple draws a glowing pale-violet hexagonal sigil on the flagstones with her finger; wisps of fog rise from it carrying faded ghostly playing cards that dissolve into mist, as if memories were being forgotten. Setting: a dusty forbidden library with chained books and floating candles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": -30,
+      "el": -4,
+      "dist": 1,
+      "lens": 20,
+      "roll": 6,
+      "focus": "center"
+     },
+     "setting": "labyrinth",
+     "rings": [
+      {
+       "at": [
+        0.05,
+        0.1,
+        0.01
+       ],
+       "radius": 0.32,
+       "colour": "#b9a6ff",
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple draws a glowing pale-violet hexagonal sigil on the flagstones with her finger; wisps of fog rise from it carrying faded ghostly playing cards that dissolve into mist, as if memories were being forgotten. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-78268838089"
+  },
+  "Hex of Lethargy": {
+   "ids": [
+    "hexcraft-hex-of-lethargy"
+   ],
+   "name": "Hex of Lethargy",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "swamp",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange has stepped onto a glowing sleepy-blue hexagonal sigil on the floor and is overcome by heavy drowsiness, yawning hugely, eyelids drooping, slumped over his staff, with lazy curling wisps and floating 'z' shapes of mist drifting up around him. Setting: a witch's hut in a swamp, a bubbling cauldron and hanging charms.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "close-up",
+      "az": 20,
+      "el": 12,
+      "dist": 1.2,
+      "lens": 34,
+      "roll": -3,
+      "focus": "caster"
+     },
+     "setting": "swamp",
+     "rings": [
+      {
+       "at": [
+        0,
+        0.55,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#6aa8ff",
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange has stepped onto a glowing sleepy-blue hexagonal sigil on the floor and is overcome by heavy drowsiness, yawning hugely, eyelids drooping, slumped over his staff, with lazy curling wisps and floating 'z' shapes of mist drifting up around him. Setting: a witch's hut in a swamp, a bubbling cauldron and hanging charms."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "birds-eye",
+      "az": -120,
+      "el": 62,
+      "dist": 2.2,
+      "lens": 26,
+      "roll": 8,
+      "focus": "caster"
+     },
+     "setting": "ruins",
+     "rings": [
+      {
+       "at": [
+        0,
+        0.55,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#6aa8ff",
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange has stepped onto a glowing sleepy-blue hexagonal sigil on the floor and is overcome by heavy drowsiness, yawning hugely, eyelids drooping, slumped over his staff, with lazy curling wisps and floating 'z' shapes of mist drifting up around him. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
+    }
+   ],
+   "imported": "v1-674888581580"
+  },
+  "Hex of Pain": {
+   "ids": [
+    "hexcraft-hex-of-pain"
+   ],
+   "name": "Hex of Pain",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "hit-heavy"
+   },
+   "props": [],
+   "setting": "crypt",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue steps onto a hidden blood-red hexagonal sigil that flares up under her, sharp jagged red thorns of light stabbing up from it, the wizard leaping up in pain with her hat flying off. Setting: a candlelit crypt full of cobwebs and old bones.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": -20,
+      "el": 5,
+      "dist": 1.1,
+      "lens": 22,
+      "roll": 7,
+      "focus": "caster"
+     },
+     "setting": "crypt",
+     "rings": [
+      {
+       "at": [
+        0,
+        0.55,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#ff3b3b",
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue steps onto a hidden blood-red hexagonal sigil that flares up under her, sharp jagged red thorns of light stabbing up from it, the wizard leaping up in pain with her hat flying off. Setting: a candlelit crypt full of cobwebs and old bones."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 70,
+      "el": 28,
+      "dist": 1.5,
+      "lens": 24,
+      "roll": -16,
+      "focus": "caster"
+     },
+     "setting": "garden",
+     "rings": [
+      {
+       "at": [
+        0,
+        0.55,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#ff3b3b",
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue steps onto a hidden blood-red hexagonal sigil that flares up under her, sharp jagged red thorns of light stabbing up from it, the wizard leaping up in pain with her hat flying off. Setting: an overgrown witch's garden of thorny black roses at dusk. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-337577031547"
+  },
+  "Hex of Teleportation": {
+   "ids": [
+    "hexcraft-hex-of-teleportation"
+   ],
+   "name": "Hex of Teleportation",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "teleport-out"
+   },
+   "props": [],
+   "setting": "labyrinth",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red steps onto a swirling golden hexagonal sigil and is yanked away in a spiralling burst of light, half of him already vanished, while far across the scene a matching sigil flares where he will land. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "wide",
+      "az": 25,
+      "el": 22,
+      "dist": 2.2,
+      "lens": 24,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "labyrinth",
+     "rings": [
+      {
+       "at": [
+        0,
+        0.55,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#ffc94a",
+       "flat": true
+      },
+      {
+       "at": [
+        1.8,
+        2.6,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#ffc94a",
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red steps onto a swirling golden hexagonal sigil and is yanked away in a spiralling burst of light, half of him already vanished, while far across the scene a matching sigil flares where he will land. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "birds-eye",
+      "az": -60,
+      "el": 60,
+      "dist": 2.8,
+      "lens": 26,
+      "roll": 5,
+      "focus": "center"
+     },
+     "setting": "market",
+     "rings": [
+      {
+       "at": [
+        0,
+        0.55,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#ffc94a",
+       "flat": true
+      },
+      {
+       "at": [
+        1.8,
+        2.6,
+        0.01
+       ],
+       "radius": 0.38,
+       "colour": "#ffc94a",
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red steps onto a swirling golden hexagonal sigil and is yanked away in a spiralling burst of light, half of him already vanished, while far across the scene a matching sigil flares where he will land. Setting: a crooked night market of a goblin town, lanterns and stalls."
+    }
+   ],
+   "imported": "v1-659772790041"
+  },
+  "Scourge": {
+   "ids": [
+    "hexcraft-scourge"
+   ],
+   "name": "Scourge",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "hit-heavy"
+   },
+   "props": [],
+   "setting": "cathedral",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal lashes a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple with a crackling magenta whip of hex magic; the fan of cards he is clutching bursts into stinging sparks that sting him in return, the more cards the more it hurts. Setting: a shadowy ruined cathedral with shafts of moonlight.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 16,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -8,
+      "focus": "center"
+     },
+     "setting": "cathedral",
+     "arc": {
+      "colour": "#d14fa0",
+      "height": 0.15,
+      "beads": 18,
+      "radius": 0.03
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal lashes a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple with a crackling magenta whip of hex magic; the fan of cards he is clutching bursts into stinging sparks that sting him in return, the more cards the more it hurts. Setting: a shadowy ruined cathedral with shafts of moonlight."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 35,
+      "el": -6,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": 9,
+      "focus": "target"
+     },
+     "setting": "bog",
+     "arc": {
+      "colour": "#d14fa0",
+      "height": 0.15,
+      "beads": 18,
+      "radius": 0.03
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal lashes a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple with a crackling magenta whip of hex magic; the fan of cards he is clutching bursts into stinging sparks that sting him in return, the more cards the more it hurts. Setting: a misty bog at night under a green moon, gnarled dead trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v2-378839499669"
+  },
+  "Stunning Gaze": {
+   "ids": [
+    "hexcraft-stunning-gaze"
+   ],
+   "name": "Stunning Gaze",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#7f8c8d",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#d68910",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "crypt",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey glares with two blazing magenta eyes that shoot twin beams of hypnotic light at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, who reels dazed with little golden stars and swirls circling her head. Setting: a candlelit crypt full of cobwebs and old bones.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "close-up",
+      "az": -35,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 36,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "crypt",
+     "arc": {
+      "colour": "#d14fa0",
+      "height": 0.05,
+      "beads": 14,
+      "radius": 0.02
+     },
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey glares with two blazing magenta eyes that shoot twin beams of hypnotic light at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, who reels dazed with little golden stars and swirls circling her head. Setting: a candlelit crypt full of cobwebs and old bones."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 50,
+      "el": 18,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 18,
+      "focus": "center"
+     },
+     "setting": "ruins",
+     "arc": {
+      "colour": "#d14fa0",
+      "height": 0.05,
+      "beads": 14,
+      "radius": 0.02
+     },
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey glares with two blazing magenta eyes that shoot twin beams of hypnotic light at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange, who reels dazed with little golden stars and swirls circling her head. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "imported": "v1-296509658161"
+  },
+  "Terrify": {
+   "ids": [
+    "hexcraft-terrify"
+   ],
+   "name": "Terrify",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "knockback"
+   },
+   "props": [
+    [
+     "treasure.blend",
+     "treasure",
+     0.8,
+     1.7,
+     20,
+     0.9
+    ]
+   ],
+   "setting": "cathedral",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple looms up with a huge monstrous shadow of horns and claws cast on the wall behind him, terrifying a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green, who drops a treasure chest of gold and flees in panic, coins spilling. Setting: a shadowy ruined cathedral with shafts of moonlight.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "worms-eye",
+      "az": -25,
+      "el": -6,
+      "dist": 1.2,
+      "lens": 20,
+      "roll": -8,
+      "focus": "caster"
+     },
+     "setting": "cathedral",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple looms up with a huge monstrous shadow of horns and claws cast on the wall behind him, terrifying a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green, who drops a treasure chest of gold and flees in panic, coins spilling. Setting: a shadowy ruined cathedral with shafts of moonlight. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -15,
+      "el": 18,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 5,
+      "focus": "center"
+     },
+     "setting": "labyrinth",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple looms up with a huge monstrous shadow of horns and claws cast on the wall behind him, terrifying a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green, who drops a treasure chest of gold and flees in panic, coins spilling. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+    }
+   ],
+   "imported": "v1-586632143172"
   }
  }
 }

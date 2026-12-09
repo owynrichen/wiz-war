@@ -197,6 +197,8 @@ const OBJECTS: { id: string; cards: string[]; token?: string }[] = [
   { id: 'tacks', cards: ['handful-of-tacks'], token: 'tacks' },
   { id: 'dust-cloud', cards: ['dust-cloud'], token: 'dust-cloud' },
   { id: 'dropped-item', cards: [], token: 'dropped-item' },
+  // hex markers (Malefic Curses): one model per hex card, named by the engine's hex key
+  ...['amnesia', 'lethargy', 'pain', 'teleportation'].map((h) => ({ id: `hex-of-${h}`, cards: [`hexcraft-hex-of-${h}`] })),
 ];
 
 const BOARD_PIECES: { id: string; token?: string }[] = [
@@ -330,13 +332,17 @@ export function libraryEntries(): LibEntry[] {
       section: 'objects',
       id: o.id,
       name: t(`library.entry.object.${o.id}`),
-      group: t(o.id.startsWith('trap') ? 'library.group.traps' : o.id === 'treasure' ? 'library.group.treasure' : 'library.group.createdObjects'),
+      group: t(o.id.startsWith('trap') ? 'library.group.traps' : o.id.startsWith('hex-') ? 'library.group.hexes' : o.id === 'treasure' ? 'library.group.treasure' : 'library.group.createdObjects'),
       summary: t(`library.summary.object.${o.id}`),
       // an object drawn by an effect rather than a model (the dust cloud) shows its painted 2D token
       preview: !model(o.id) && o.token && artFor('token', o.token)?.image ? { type: 'token', token: o.token, src: `/${artFor('token', o.token)!.image}` } : { type: 'piece', piece: o.id, model: o.id },
       art: arts([model(o.id), o.token ? artFor('token', o.token) : undefined]),
       data: { kind: o.id },
-      related: o.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
+      related: o.cards.flatMap((s) =>
+        playableCards()
+          .filter((c) => slug(c.id) === s)
+          .map(cardLink),
+      ),
     });
   for (const c of playableCards().filter((x) => x.type === 'item')) {
     const id = `item-${slug(c.id)}`;

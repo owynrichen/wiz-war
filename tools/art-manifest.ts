@@ -39,6 +39,9 @@ for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism
   // cards are drawn by the game from their data (specs/004-card-system); a new card starts in review until its illustration is approved
   for (const c of cards) add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
 }
+// expansion cards (specs/013-malefic-curses): drawn the same way, in review until their illustrations are approved
+for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/hexcraft.json'), 'utf8')) as { id: string }[])
+  add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
 const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.json'), 'utf8')).sectors;
 // sectors.json's `image` names the publisher's scan, which isn't in the repo (art share reference/boards/,
 // npm run art:fetch-reference); a new sector starts as a placeholder for its original painted floor
@@ -111,6 +114,10 @@ for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism
   }
 }
 MODELS.push(...TRAP_CARDS.map((t) => `trap-${t}`));
+// hex markers (Malefic Curses, tools/blender/hex.py): one per hex card, its id the engine's hex key (`hex-of-<name>`)
+for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/hexcraft.json'), 'utf8')) as { id: string }[]) {
+  if (c.id.startsWith('hexcraft-hex-of-')) MODELS.push(c.id.replace('hexcraft-', ''));
+}
 for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets

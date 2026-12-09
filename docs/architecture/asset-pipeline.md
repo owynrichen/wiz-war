@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-09
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -123,6 +123,11 @@ query string such as `?v=2`. `packages/client/test/sharePreview.test.ts` checks 
 | Sound effects | Kenney CC0 + procedural ffmpeg + Stable Audio Open in ComfyUI (`tools/audio/stable-audio.mjs`, `sa-pick.mjs`) | `node tools/audio-process.mjs build` → sprite sheets in `assets/audio/`, `data/audio/sounds.json` | `tools/check-audio.mjs` |
 | Tutorial voice | Native ChatterboxTTS node in ComfyUI cloning public-domain LibriVox reference clips (`tools/audio/voice-refs.mjs`, `tools/voice-gen.mjs`, see the [voice acting pipeline](audio-voice.md#voice-acting-pipeline): ComfyUI-ChatterboxTTS 2.0.6, `chatterbox-tts.api.json` / `chatterbox-mtl-tts.api.json`) | `voice-gen.mjs run` → Opus, AAC and lip-sync JSON (amplitude envelope) per line on the share (`audio/voice/`); into `assets/` once a voice is chosen | `tools/audio/voice-lines.mjs` tests |
 | Music | MusicGen in ComfyUI through `tools/comfyui/wizwar_musicgen` (`tools/audio/music-batch.mjs`, `tools/music-gen.mjs`) | `node tools/audio/music-process.mjs pick` and `build` → loops, tension layers, stingers | `tools/check-audio.mjs` |
+
+Card stagings can run as a batch: `tools/blender/card_job.py` (a timer job, `JOBS = [[card, variant], ...]`) empties
+the file on one tick and stages and renders each card on the next. When the art PC's share drive is offline, the
+same scripts can run from a local root (`SHARE` set to a folder inside ComfyUI's input directory): files go up with
+ComfyUI's `/upload/image` and come back with `/view?type=input`, then are copied to the share from the Mac.
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in

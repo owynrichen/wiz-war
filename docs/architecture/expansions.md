@@ -70,9 +70,16 @@ Every expansion check is behind `s.config.expansions`, so base matches never tak
 ## Client
 
 Prismatic Mist draws as a placeholder cloud (`packages/client/src/MistMarkers.tsx`, tokens `--mist-*`, the caster's
-colour in 3D). Hexes draw as a placeholder runic ring: 2D in `packages/client/src/Board.tsx` (`.hex-marker`, tokens `--hex-*`), 3D in
-`HexMarkers` (`packages/client/src/Board3D.tsx`) in the caster's colour. The same-sector range icon has a vector
-fallback in `cardRender.ts`. Approved art replaces them through the art manifest.
+colour in 3D).
+Each hex draws as its own marker model (`hex-of-<name>`, built by `tools/blender/hex.py`): a slate hexagon inlaid
+in the square, a ring in the caster's colour (`team` material) and a glowing rune that tells the hexes apart by shape
+and colour (Amnesia a spiral, Lethargy a crescent moon, Pain a ring of thorns, Teleportation three swirling arrows).
+`HexMarkers` (`packages/client/src/Board3D.tsx`) places it in 3D; the 2D board (`packages/client/src/Board.tsx`) draws
+the same model from above. The runic ring (`.hex-marker`, tokens `--hex-*`) is the stand-in while the model loads.
+Placing a hex plays `hex-place` at its square and a hex springing plays `hex-trigger` at the wizard
+(`packages/client/src/sfx.ts`, sheet `sfx-effects`). Hexcraft's card colour is `#9c2f7a` and its effect colour
+`#e05aa8`; its seal and the same-sector range icon are painted like the base icons (`data/art/card-icons.json`),
+with vector fallbacks in `cardRender.ts`. All of it is in review in the art manifest until Owyn approves it.
 
 ## Library and rules
 
