@@ -59,6 +59,9 @@ export const SA2 = {
   drain: f('a glass crystal ringing with a liquid gurgling drain'),
   'gem-pulse': f('a quartz crystal glass resonating, soft warm hum'),
   powder: f('a handful of powder thrown, a soft dusty puff', 1),
+  // Hexcraft (Malefic Curses, wiz-war-pjh.1.16): a hex drawn into the floor, and a hex springing on whoever enters
+  'hex-place': f('a piece of chalk scraping a circle on a stone floor, then a low hollow whisper of wind and a soft resonant hum settling', 1.5),
+  'hex-trigger': f('a sudden sharp gasp of wind and a deep wooden knock, a dry crackle of burning paper and a low eerie ringing of a struck glass', 1.5),
   // the lasting effects' loops (ambience bus)
   'fog-loop': f('soft wind blowing over an empty moor, hollow and low, steady', 6, { loop: true }),
   'flood-loop': f('water lapping and trickling in a flooded stone cellar, steady', 6, { loop: true }),
@@ -123,6 +126,8 @@ const moves = [
   'drain',
   'gem-pulse',
   'powder',
+  'hex-place',
+  'hex-trigger',
 ];
 const LOUD = { 'wall-smash': -13, boom: -13, spikes: -14, 'wall-rise': -14, backlash: -15, teleport: -15 };
 

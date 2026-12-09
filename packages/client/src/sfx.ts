@@ -255,7 +255,11 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
     }
     // the spell effect itself (a door, a trap, a wall of fire) has its own sound: only stone thuds here
     case 'create':
+      // a hex drawn into its square (Malefic Curses)
+      if (ev.msg?.key === 'hex.placed') return [{ id: 'hex-place', at: ev.data?.pos ? sq(ev.data.pos as Pos) : at }];
       return ev.msg?.key === 'neutral.stoneWall' || ev.msg?.key === 'neutral.creationAppears' ? [{ id: 'wall-thud', at }] : [];
+    case 'hex':
+      return [{ id: 'hex-trigger', at }];
     case 'destroy':
     case 'block':
       return [{ id: 'wall-thud', at }];

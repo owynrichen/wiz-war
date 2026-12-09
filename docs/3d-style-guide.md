@@ -26,6 +26,7 @@ on the printed sector boards, lit by a warm lamp.
   | Conjuring   | `#4fc3f7` |
   | Thaumaturgy | `#ffd54f` |
   | Cantrip     | `#f3c96b` |
+  | Hexcraft    | `#e05aa8` |
 
 - **Player colours** come from the game (`colorHex` in `Board.tsx`). Don't
   bake them into textures: name the material `team` and the client tints it.

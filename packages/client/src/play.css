@@ -1412,7 +1412,7 @@ span.card {
   opacity: 0.18;
 }
 
-/* hexes (Malefic Curses, specs/013-malefic-curses): placeholder runic ring until the art is approved */
+/* hexes (Malefic Curses, specs/013-malefic-curses): the runic ring stand-in while the hex marker model loads */
 .hex-marker circle {
   fill: var(--hex-fill);
   stroke: var(--hex-ring);

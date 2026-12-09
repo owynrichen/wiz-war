@@ -570,16 +570,30 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
             </line>
           );
         })}
-      {/* hexes (Malefic Curses): a runic ring on the square, placeholder art until approved */}
+      {/* hexes (Malefic Curses): the hex's marker model seen from above, rimmed in its caster's colour; the runic
+          ring is the stand-in while it loads */}
       {view.effects
         .filter((e) => e.data?.hex && e.target.kind === 'square')
         .map((e) => {
           const p = (e.target as { pos: Pos }).pos;
+          const cx = p.x * CELL + CELL / 2;
+          const cy = p.y * CELL + CELL / 2;
           return (
             <g key={e.id} className={`hex-marker hex-${e.data.hex}`} data-hex={e.data.hex} pointerEvents="none">
               <title>{cardName(e.defId)}</title>
-              <circle cx={p.x * CELL + CELL / 2} cy={p.y * CELL + CELL / 2} r={CELL * 0.36} />
-              <path d={hexPath(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, CELL * 0.24)} />
+              <ModelImage
+                id={String(e.data.hex)}
+                spec={{ extent: 1, tint: colorHex(colorOf(e.casterId)) }}
+                cx={cx}
+                cy={cy}
+                w={CELL}
+                fallback={
+                  <>
+                    <circle cx={cx} cy={cy} r={CELL * 0.36} />
+                    <path d={hexPath(cx, cy, CELL * 0.24)} />
+                  </>
+                }
+              />
             </g>
           );
         })}

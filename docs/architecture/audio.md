@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-09
 
 `packages/client/src/audio/`:
 
@@ -121,6 +121,10 @@ Playing (`packages/client/src/sfx.ts`): `EFFECT_SOUND` gives each spell effect (
 both ends; fizzle; item use; magic stones shattering); `useLastingLoops(view)` plays each lasting effect's loop quietly
 at its target, in overlapping 8 s chunks so the engine needs nothing new. The Library lists every new sound in the
 Sounds section, and the effect panels play their sound.
+
+Hexcraft (wiz-war-pjh.1.16) adds `hex-place` and `hex-trigger` to `sfx-effects`, prompted the same way (chalk on
+stone and a settling hum; a gasp of wind, a knock and a glassy ring), seeds in `sfx-batch2-picks.json`. Review page:
+`review/audio/hexcraft/index.html` on the share.
 
 ## Music (wiz-war-nzy.3)
 

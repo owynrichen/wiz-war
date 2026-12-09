@@ -1067,7 +1067,8 @@ function ObjectPiece({
   );
 }
 
-/** Hexes (Malefic Curses): a glowing rune ring flat on the square in its caster's colour; placeholder art until approved. */
+/** Hexes (Malefic Curses): the hex's marker inlaid on the square, rimmed in its caster's colour; a glowing ring while
+ * it loads. */
 function HexMarkers({ view }: { view: GameView }) {
   return (
     <group>
@@ -1076,12 +1077,17 @@ function HexMarkers({ view }: { view: GameView }) {
         .map((e) => {
           const p = (e.target as { pos: { x: number; y: number } }).pos;
           const tint = colorHex(view.players.find((pl) => pl.id === e.casterId)?.color ?? '');
+          const standIn = (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+              <ringGeometry args={[0.28, 0.38, 6]} />
+              <meshStandardMaterial color={tint} emissive={tint} emissiveIntensity={0.8} transparent opacity={0.8} />
+            </mesh>
+          );
           return (
             <Spun key={e.id} inside={(sp) => inSector(sp, p)}>
-              <mesh position={[p.x + 0.5, 0.02, p.y + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[0.28, 0.38, 6]} />
-                <meshStandardMaterial color={tint} emissive={tint} emissiveIntensity={0.8} transparent opacity={0.8} />
-              </mesh>
+              <group position={[p.x + 0.5, 0, p.y + 0.5]}>
+                <Model id={String(e.data.hex)} tint={tint} fallback={standIn} />
+              </group>
             </Spun>
           );
         })}

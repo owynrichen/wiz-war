@@ -44,6 +44,11 @@
    "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a radiant golden eight-pointed star.",
    "pick": "524566388102"
   },
+  "school-hexcraft": {
+   "kind": "school",
+   "key": "Hexcraft",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a glowing magenta hexagonal witch's sigil with a crooked eye at its heart, wisps of dark violet smoke curling round it."
+  },
   "type-attack": {
    "kind": "type",
    "key": "attack",
@@ -97,6 +102,11 @@
    "key": "anywhere",
    "prompt": "A small dark ink icon of a crosshair target, drawn with bold brush strokes.",
    "pick": "859831071243"
+  },
+  "range-sector": {
+   "kind": "range",
+   "key": "sector",
+   "prompt": "A small dark ink icon of a crosshair inside a square frame, drawn with bold brush strokes."
   },
   "trait-creation": {
    "kind": "trait",

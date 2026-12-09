@@ -184,6 +184,7 @@ export const SCHOOL_FX: Record<string, string> = {
   Conjuring: '#4fc3f7',
   Thaumaturgy: '#ffd54f',
   Alchemy: '#4dd0b0',
+  Hexcraft: '#e05aa8',
   'White Cantrip': '#eceff1',
 };
 export const ENERGY = '#ffe082';

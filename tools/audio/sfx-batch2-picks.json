@@ -39,5 +39,7 @@
   "fog-loop": 8808,
   "flood-loop": 7707,
   "fire-wall-loop": 9909,
-  "flies-loop": 8808
+  "flies-loop": 8808,
+  "hex-place": 7707,
+  "hex-trigger": 8808
 }
