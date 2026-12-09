@@ -66,7 +66,9 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 ## Phase 5: learning and release (`wiz-war-pjh.1.6`)
 
 - [ ] **MC-5.1** Library expansion filter and school pages, rules-reference sections (hexes, teleportation, energy),
-  Hexes tutorial lesson with voice lines, `soak:i18n`. (M, 2 d)
+  Hexes tutorial lesson with voice lines, `soak:i18n`. (M, 2 d) Partly done: the Library lists the playable expansion
+  cards with a Game filter, and the rules reference has a Malefic Curses section; the tutorial lesson and its voice
+  lines remain (they need Owyn's voice approval).
 - [ ] **MC-5.2** Expansion golden set, restore fixture, 200-game soak, perf report, docs. (M, 1.5 d)
 
 **Total ≈ 39.5 working days** (phase 0: done, 3.5 spent; phase 1: 6.5; phase 2: 10.5; phase 3: 8; phase 4: 6.5;

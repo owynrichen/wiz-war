@@ -13,7 +13,8 @@ export const ART = { x: 22, y: 158, w: 626, h: 357 };
 export const RULES = { x: 62, y: 612, w: 546, h: 318 };
 const FONT = "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif";
 /** Rules text sizes tried, largest first; below the last the card fails the fit check. */
-export const RULES_SIZES = [34, 32, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18];
+// 17 and 16 only for the longest expansion cards (Prismatic Mist) in the longer test languages
+export const RULES_SIZES = [34, 32, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16];
 
 export const SCHOOL_COLOUR: Record<string, string> = {
   'White Cantrip': '#c9b98f',

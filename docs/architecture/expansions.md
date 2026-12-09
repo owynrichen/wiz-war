@@ -74,6 +74,13 @@ colour in 3D). Hexes draw as a placeholder runic ring: 2D in `packages/client/sr
 `HexMarkers` (`packages/client/src/Board3D.tsx`) in the caster's colour. The same-sector range icon has a vector
 fallback in `cardRender.ts`. Approved art replaces them through the art manifest.
 
+## Library and rules
+
+The Library lists every playable card (`playableCards`) with its school and expansion as the group, and a Game filter
+(all, base, Malefic Curses) in `packages/client/src/Library.tsx`; inline icons in rules text read as words in the
+summary. The rules reference has a `maleficCurses` section (`packages/client/src/rulesData.ts`, `data/locales/en.rules.json`).
+The longest card text (Prismatic Mist) may shrink to 16 px in the longer test languages (`RULES_SIZES`).
+
 ## AI
 
 The beam search plays expansion cards through `listActions`. Hexes add a path cost for every wizard and the AI values

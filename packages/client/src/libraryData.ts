@@ -1,7 +1,7 @@
 // Library catalogue (wiz-war-3e3.10): every card, wizard and form, token and object, board piece, table
 // piece and spell effect, with its art status and backing data. Pure data, so tests can check that
 // nothing in the game or the art manifest is missing from it.
-import { ALL_CARDS, ART_MANIFEST, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
+import { ALL_CARDS, ART_MANIFEST, playableCards, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
 import { ARTIFACT_MODEL, ARTIFACTS } from './artifactKit';
 import { CLIPS } from './animation';
 import { GUIDE_CLIPS, VISEMES } from './guide';
@@ -9,7 +9,7 @@ import { PROJECTILE_ART } from './fxArt';
 import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
 import { SOUNDS, variantsOf } from './sfx';
 import { MUSIC_TRACKS } from './music';
-import { cardName, cardRulesText, lang, t } from './i18n';
+import { cardName, cardRulesText, label, lang, t } from './i18n';
 import './libraryText';
 import { voiceRows } from './voiceLibrary';
 
@@ -63,7 +63,7 @@ export interface LibEntry {
   related: { section: LibSection; id: string; label: string }[];
 }
 
-const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;
+const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy|hexcraft|chaos|necromancy)-/;
 const slug = (id: string) => id.replace(SCHOOL, '');
 const model = (id: string) => artFor('model', id);
 /** An entry's art: tokens drawn from a model count as that model (listed once). */
@@ -242,7 +242,8 @@ let cache: { lang: string; entries: LibEntry[] } | null = null;
 export function libraryEntries(): LibEntry[] {
   if (cache?.lang === lang()) return cache.entries;
   const out: LibEntry[] = [];
-  for (const c of ALL_CARDS) {
+  // base cards and the playable expansion schools' cards (specs/013-malefic-curses)
+  for (const c of playableCards()) {
     const s = slug(c.id);
     const related: LibEntry['related'] = [];
     if (c.type === 'item') related.push({ section: 'objects', id: `item-${s}`, label: t('library.related.droppedItem') });
@@ -258,8 +259,9 @@ export function libraryEntries(): LibEntry[] {
       section: 'cards',
       id: c.id,
       name: cardName(c.id),
-      group: t(`school.${c.school}`),
-      summary: cardRulesText(c.id) || t(`library.summary.card.${c.type}`),
+      group: c.expansion ? t('library.group.expansionSchool', { school: t(`school.${c.school}`), expansion: t(`expansion.${c.expansion}`) }) : t(`school.${c.school}`),
+      // inline icons ({icon:los}) read as their range name in the plain-text summary
+      summary: cardRulesText(c.id).replace(/\{icon:(\w+)\}/g, (_, k: string) => label('range', k).toLowerCase()) || t(`library.summary.card.${c.type}`),
       preview: { type: 'card', defId: c.id },
       art: arts([
         art,
@@ -336,7 +338,7 @@ export function libraryEntries(): LibEntry[] {
       data: { kind: o.id },
       related: o.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
     });
-  for (const c of ALL_CARDS.filter((x) => x.type === 'item')) {
+  for (const c of playableCards().filter((x) => x.type === 'item')) {
     const id = `item-${slug(c.id)}`;
     out.push({
       section: 'objects',
@@ -473,8 +475,13 @@ export function artStatus(e: LibEntry): Exclude<ArtFilter, 'all'> | 'none' {
   return 'needs-art';
 }
 
-export function matches(e: LibEntry, query: string, filter: ArtFilter): boolean {
+/** Which product an entry belongs to: 'base', or an expansion id (cards only; other entries are base). */
+export type ExpansionFilter = 'all' | 'base' | 'malefic-curses';
+export const entryExpansion = (e: LibEntry): string => (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
+
+export function matches(e: LibEntry, query: string, filter: ArtFilter, expansion: ExpansionFilter = 'all'): boolean {
   if (filter !== 'all' && artStatus(e) !== filter) return false;
+  if (expansion !== 'all' && entryExpansion(e) !== expansion) return false;
   const q = query.trim().toLowerCase();
   return !q || `${e.name} ${e.group} ${e.summary} ${e.id}`.toLowerCase().includes(q);
 }
