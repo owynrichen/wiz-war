@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-09
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -243,6 +243,10 @@ flowchart TB
   of a welcome and shows the painted reload dialog (`app.updatedTitle`); `welcome` carries `protocol` and
   `minProtocol` so a client can tell too. The `clientVersion` banner (`staleClient`) still offers a reload for any
   newer build.
+- **Protocol 2** (specs/013-malefic-curses) adds `settings.expansions`. Protocol-1 clients are still served, but the
+  server remembers each guest's protocol (`Guest.protocol`, in memory) and refuses to let a protocol-1 client create,
+  configure or join a match with expansions (`server.update-for-expansions`), so an old client never sees cards it
+  can't draw.
 
 **Contract tests**: `packages/server/test/protocol.test.ts` sends every golden client message
 (`packages/server/test/fixtures/protocol/client-v<N>.json`, one file per protocol still served) to a real server

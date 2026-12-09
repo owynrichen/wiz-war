@@ -8,7 +8,7 @@
  */
 
 /** this build's protocol version: clients send it in `auth`, the server in `welcome` */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 /** the oldest client protocol the server still serves; a client that sends no version counts as 1 */
 export const MIN_CLIENT_PROTOCOL = 1;
 /** the server's cap on one incoming WebSocket message (after per-message deflate is undone), bytes */

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Api, St } from './App';
+import { EXPANSIONS, EXPANSION_IDS, READY_EXPANSION_SCHOOLS, selectableSchools } from '@wizwar/engine';
 import { SCHOOLS } from './Lobby';
 import { describeLook } from './wizardLook';
 import { t } from './i18n';
@@ -25,6 +26,9 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
   const [picking, setPicking] = useState(false);
   const mySeat = m.seats.findIndex((x) => x.kind === 'human' && x.guestId === st.guestId);
   useEffect(() => setPicked(s.schools ?? []), [s.schools?.join()]);
+  const choosable = selectableSchools(s.expansions);
+  // expansions with at least one playable school (the others are not offered yet)
+  const offered = EXPANSION_IDS.filter((e) => EXPANSIONS[e].some((x) => READY_EXPANSION_SCHOOLS.has(x)));
 
   const buttons = (
     <>
@@ -152,6 +156,22 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             <input disabled={!host} type="number" min={5} max={600} value={s.reconnectSeconds} onChange={(e) => set({ reconnectSeconds: Number(e.target.value) })} />
           </label>
         </div>
+        {offered.length > 0 && (
+          <fieldset className="schools" disabled={!host}>
+            <legend>{t('wait.expansions')}</legend>
+            {offered.map((e) => (
+              <label key={e} className="check">
+                <input
+                  type="checkbox"
+                  checked={!!s.expansions?.includes(e)}
+                  onChange={(ev) => set({ expansions: ev.target.checked ? [...(s.expansions ?? []), e] : (s.expansions ?? []).filter((x) => x !== e) })}
+                />{' '}
+                {t(`expansion.${e}`)}
+                <span className="muted small"> — {t(`expansion.${e}.help`)}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <fieldset className="schools" disabled={!host}>
           <legend>{t('wait.schools')}</legend>
           <label className="check">
@@ -161,11 +181,12 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> {t('wait.schoolsChoose')}
           </label>
           <label className="check" title={t('wait.schoolsAllTitle')}>
-            <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length} onChange={() => set({ schools: SCHOOLS })} /> {t('wait.schoolsAll')}
+            <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length && s.schools.every((x) => SCHOOLS.includes(x))} onChange={() => set({ schools: SCHOOLS })} />{' '}
+            {t('wait.schoolsAll')}
           </label>
           {s.schools &&
             s.schools.length === 3 &&
-            SCHOOLS.map((sc) => (
+            choosable.map((sc) => (
               <label key={sc} className="check">
                 <input
                   type="checkbox"

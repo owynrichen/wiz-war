@@ -40,6 +40,8 @@ export interface MatchSettings {
   optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters', boolean>>;
   /** a custom card pack (specs/012-card-creator): share code and how it enters the deck */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
+  /** expansions on (specs/013-malefic-curses) */
+  expansions?: ('malefic-curses' | 'bestial-forces')[];
 }
 
 export interface MatchSummary {

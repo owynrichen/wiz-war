@@ -1,6 +1,6 @@
 import { ENGINE_MESSAGES, both, list, m, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
-import { ALL_CARDS, CARD_DEFS, COLORS, SECTORS, SELECTABLE_SCHOOLS } from './data.js';
+import { ALL_CARDS, CARD_DEFS, COLORS, EXPANSION_CARDS, SECTORS, selectableSchools } from './data.js';
 import { applyScenario } from './scenario.js';
 import { installCustomCards } from './custom/schema.js';
 import { hashSeed, randomInt, shuffle } from './rng.js';
@@ -48,12 +48,13 @@ export function cardName(s: GameState, cardId: string): string {
   return cardDef(s, cardId).name;
 }
 
-export function chooseSchools(s: { rng: number }, requested?: string[]): string[] {
+export function chooseSchools(s: { rng: number }, requested?: string[], expansions?: MatchConfig['expansions']): string[] {
+  const pool = selectableSchools(expansions);
   if (requested && requested.length) {
     const set = new Set(requested.filter((r) => r !== 'White Cantrip'));
-    return ['White Cantrip', ...SELECTABLE_SCHOOLS.filter((x) => set.has(x))];
+    return ['White Cantrip', ...pool.filter((x) => set.has(x))];
   }
-  return ['White Cantrip', ...shuffle(s, [...SELECTABLE_SCHOOLS]).slice(0, 3)];
+  return ['White Cantrip', ...shuffle(s, [...pool]).slice(0, 3)];
 }
 
 export function createGame(config: MatchConfig): GameState {
@@ -133,7 +134,7 @@ export function createGame(config: MatchConfig): GameState {
     });
   }
 
-  s.schools = chooseSchools(s, config.schools);
+  s.schools = chooseSchools(s, config.schools, config.expansions);
   const custom = config.customCards ? installCustomCards(config.customCards.pack.cards) : [];
   if (config.customCards?.mode === 'replaceSchool') {
     const r = config.customCards.replaces;
@@ -142,7 +143,8 @@ export function createGame(config: MatchConfig): GameState {
     s.schools = s.schools.filter((x) => x !== drop);
   }
   const deck: string[] = [];
-  for (const def of [...ALL_CARDS, ...custom]) {
+  const expansionCards = config.expansions?.length ? EXPANSION_CARDS.filter((c) => CARD_DEFS[c.id] === c) : [];
+  for (const def of [...ALL_CARDS, ...expansionCards, ...custom]) {
     if (!def.custom && !s.schools.includes(def.school)) continue;
     for (let c = 0; c < def.copies; c++) {
       const id = newId(s, 'c');

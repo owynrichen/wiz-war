@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkClientMessage, CLIENT_MESSAGE_TYPES, PROTOCOL_VERSION, SERVER_MESSAGE_TYPES, type ClientMessageType } from '@wizwar/engine';
 import { applyServerMessage, clientMsg, HANDLED_SERVER_MESSAGES, type NetState } from '../src/net';
 
-const golden = JSON.parse(readFileSync(new URL('../../server/test/fixtures/protocol/client-v1.json', import.meta.url), 'utf8')).messages as { t: string }[];
+const golden = JSON.parse(readFileSync(new URL('../../server/test/fixtures/protocol/client-v2.json', import.meta.url), 'utf8')).messages as { t: string }[];
 
 const base: NetState = {
   connected: true,
