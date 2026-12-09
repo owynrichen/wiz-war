@@ -1,0 +1,473 @@
+[
+  {
+    "id": "mythology-embrace-of-jorogumo",
+    "name": "Embrace of Jorogumo",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Remove target wizard or creature from the board and place him into your square. Then, the target suffers 1 magical damage and gains 1 stun token.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mythology/Embrace of Jorogumo.png",
+      "assets/cards/Mythology/Embrace of Jorogumo 2.png"
+    ],
+    "notes": "",
+    "illustration": "Embrace of Jorogumo"
+  },
+  {
+    "id": "mythology-energy-4",
+    "name": "Energy 4",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mythology/Energy 4.png",
+      "assets/cards/Mythology/Energy 4 2.png"
+    ],
+    "notes": "",
+    "illustration": "energy-4"
+  },
+  {
+    "id": "mythology-energy-5",
+    "name": "Energy 5",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Energy 5.png"
+    ],
+    "notes": "",
+    "illustration": "energy-5"
+  },
+  {
+    "id": "mythology-eye-of-horus",
+    "name": "Eye of Horus",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "item",
+    "types": [
+      "item"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [
+      "Relic"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you cannot suffer magical damage.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Eye of Horus.png"
+    ],
+    "notes": "",
+    "illustration": "Eye of Horus"
+  },
+  {
+    "id": "mythology-hermes-sandals",
+    "name": "Hermes' Sandals",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "item",
+    "types": [
+      "item"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [
+      "Relic"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, roll 1 die during your turn to increase your base speed by 1 plus the result until the end of your turn.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Hermes' Sandals.png"
+    ],
+    "notes": "",
+    "illustration": "Hermes' Sandals"
+  },
+  {
+    "id": "mythology-ilmarinens-astrolabe",
+    "name": "Ilmarinen's Astrolabe",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "item",
+    "types": [
+      "item"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [
+      "Relic"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, each time you are instructed to roll 1 die, you can reroll that die once.\nWhile carrying this item, your maintained spells do not count against your hand size.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Ilmarien's Astrolabe.png"
+    ],
+    "notes": "",
+    "illustration": "Ilmarinen's Astrolabe"
+  },
+  {
+    "id": "mythology-medusas-gaze",
+    "name": "Medusa's Gaze",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target wizard suffers 1 magical damage and cannot move out of his square until the end of his next turn.\n-or-\nTarget creature suffers 1 magical damage and cannot move out of its square until the end of its controlling wizard's next turn.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mythology/Medusa's Gaze.png",
+      "assets/cards/Mythology/Medusa's Gaze 2.png"
+    ],
+    "notes": "",
+    "illustration": "Medusa's Gaze"
+  },
+  {
+    "id": "mythology-mercy-of-quetzalcoatl",
+    "name": "Mercy of Quetzalcoatl",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Reduce all damage being dealt to you from a single source to 0. Then, gain life equal to half the amount of damage reduced, rounded down.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Mercy of Quetzalcoatl.png"
+    ],
+    "notes": "",
+    "illustration": "Mercy of Quetzalcoatl"
+  },
+  {
+    "id": "mythology-phoenix-flames",
+    "name": "Phoenix Flames",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster",
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Cast this spell immediately after target wizard's life is reduced to 0 or lower. He does not die. He immediately drops any treasure he is carrying, returns to his home square, and sets his life tracker to this spell's energy.\n-or-\nCast this spell immediately after target creature's life is reduced to 0 or lower. Place the creature in your square and set its life tracker to this spell's energy. You now control this creature.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Phoenix Flames.png"
+    ],
+    "notes": "",
+    "illustration": "Phoenix Flames"
+  },
+  {
+    "id": "mythology-planar-call",
+    "name": "Planar Call",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster",
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Reveal cards from the bottom of the Magic deck one at a time. Draw the first creature you reveal into your hand and shuffle the Magic deck. If no creatures are revealed after revealing all cards in the Magic deck, place this card back into your hand and shuffle the Magic deck.\n-or-\nTarget creature suffers magical damage equal to the results of 2 die rolls. This is not an attack.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mythology/Planar Call.png",
+      "assets/cards/Mythology/Planar Call 2.png"
+    ],
+    "notes": "",
+    "illustration": "Planar Call"
+  },
+  {
+    "id": "mythology-siren-song",
+    "name": "Siren Song",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target wizard suffers 4 magical damage. The target wizard may choose to randomly give you up to 4 cards from his hand. Reduce the damage caused by this spell by an amount equal to the number of cards given.\nThis spell cannot be cancelled or evaded, and the damage cannot be increased or reduced by any other means.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mythology/Siren Song.png",
+      "assets/cards/Mythology/Spirit Song.png"
+    ],
+    "notes": "scan file \"Spirit Song.png\" is a second Siren Song (there is no Spirit Song card)",
+    "illustration": "Siren Song"
+  },
+  {
+    "id": "mythology-summon-boggart",
+    "name": "Summon Boggart",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Creature"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "The boggart cannot attack.\nThe boggart can carry 1 treasure in its base. While the boggart is not carrying a treasure during its activation, it can pick up 1 treasure in its space. If it does, its activation immediately ends. During the boggart's activation, it can drop 1 carried treasure in its space.\nEach time an attack spell targets the boggart, roll 1 die. On a result of 1-2, the boggart evades the spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Summon Boggart.png"
+    ],
+    "notes": "",
+    "illustration": "Summon Boggart",
+    "creature": {
+      "speed": 4,
+      "life": 2
+    }
+  },
+  {
+    "id": "mythology-summon-genie",
+    "name": "Summon Genie",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Creature"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "While this spell lasts, your hand size is increased by 2.\nAttack: Draw 1 card. Then, you may cast 1 spell as if your wizard were casting it from the same square as the genie. If this is an attack spell, it does not count as the wizard's attack for the turn.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Summon Gene.png"
+    ],
+    "notes": "",
+    "illustration": "Summon Genie",
+    "creature": {
+      "speed": 3,
+      "life": 4
+    }
+  },
+  {
+    "id": "mythology-summon-grendel",
+    "name": "Summon Grendel",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Creature"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "Attack: Target an adjacent wizard or creature. This attack inflicts physical damage equal to 1 plus the result of 1 die roll.\n-or-\nTarget an adjacent object, door, or wall. Inflict cracks equal to 1 plus the result of 1 die roll.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Summon Grendel.png"
+    ],
+    "notes": "",
+    "illustration": "Summon Grendel",
+    "creature": {
+      "speed": 3,
+      "life": 6
+    }
+  },
+  {
+    "id": "mythology-summon-minotaur",
+    "name": "Summon Minotaur",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Creature"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "When activated, the minotaur may move into any square in its [LOS], following the most direct path.\nWhen a wizard enters a square in [LOS] of the minotaur, the minotaur may immediately perform 1 attack against that wizard. The minotaur can attack once during each wizard's turn, but cannot attack during its activation.\nAttack: Move into target wizard's square, following the most direct path, and roll 1 die. On a result of 1, no damage is dealt. On any other result, the wizard suffers 4 physical damage.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Summon Minotaur.png"
+    ],
+    "notes": "",
+    "illustration": "Summon Minotaur",
+    "creature": {
+      "speed": null,
+      "life": 4
+    }
+  },
+  {
+    "id": "mythology-thors-hammer",
+    "name": "Thor's Hammer",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "item",
+    "types": [
+      "item"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [
+      "Relic",
+      "Thrown Weapon"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "While carrying this item, you cannot suffer lightning damage.\nYou may throw Thor's Hammer as an attack at target object, wizard, or creature for 3 physical damage. If thrown at a cracked wall or cracked door, the target is destroyed. The hammer returns to you after being thrown.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Thor's Hammer.png"
+    ],
+    "notes": "",
+    "illustration": "Thor's Hammer"
+  },
+  {
+    "id": "mythology-wrath-of-quetzalcoatl",
+    "name": "Wrath of Quetzalcoatl",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "When you are targeted by an instant attack spell, cast this spell as a counter. Immediately target the attacking caster with an exact copy of that attack, ignoring line of sight.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Mythology/Wrath of Quetzalcoatl.png"
+    ],
+    "notes": "",
+    "illustration": "Wrath of Quetzalcoatl"
+  },
+  {
+    "id": "mythology-zeus-fury",
+    "name": "Zeus' Fury",
+    "school": "Mythology",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [
+      "Lightning"
+    ],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target a number of wizards and creatures up to this spell's energy. Each target suffers 1 magical lightning damage, plus 1 additional magical lightning damage if he is carrying a Relic or treasure. This damage cannot be increased or reduced by any other means.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Mythology/Zeus' Fury.png",
+      "assets/cards/Mythology/Zeus' Fury 2.png"
+    ],
+    "notes": "",
+    "illustration": "Zeus' Fury"
+  }
+]

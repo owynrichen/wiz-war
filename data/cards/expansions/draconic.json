@@ -1,0 +1,387 @@
+[
+  {
+    "id": "draconic-adrenaline",
+    "name": "Adrenaline",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster",
+      "los"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": null,
+    "text": "Target yourself, a wizard, or a creature. While this spell lasts, the target may attack twice per turn.\nIf the target is stunned, it may either attack once and move, or attack twice without moving.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Draconic/Adrenaline.png"
+    ],
+    "notes": "",
+    "illustration": "Adrenaline",
+    "reprintOf": "mutation-adrenaline"
+  },
+  {
+    "id": "draconic-dragon-scales",
+    "name": "Dragon Scales",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere",
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": 3,
+    "text": "Your skin hardens into thick dragon scales.\nTarget yourself or a creature. While this spell lasts, the target cannot suffer fire damage and all damage it suffers from any source is reduced by 1.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Dragon Scales.png",
+      "assets/cards/Draconic/Dragon Scales 2.png"
+    ],
+    "notes": "",
+    "illustration": "Dragon Scales"
+  },
+  {
+    "id": "draconic-fearsome-bite",
+    "name": "Fearsome Bite",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack",
+      "creatureAttack"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Target wizard suffers physical damage equal to the result of 1 die roll.\nReduce that wizard's base speed until the end of his next turn by the amount of damage he suffers from this spell. If this reduces his base speed to 0 or less, he cannot move out of his square until the end of his next turn.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Fearsome Bite.png",
+      "assets/cards/Draconic/Fearsome Bite 2.png"
+    ],
+    "notes": "",
+    "illustration": "Fearsome Bite"
+  },
+  {
+    "id": "draconic-flame-breath",
+    "name": "Flame Breath",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack",
+      "creatureAttack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [
+      "Fire"
+    ],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Target each object, wizard, and creature in 1 square. Each target suffers magical fire damage equal to this spell's energy.\nEach object, wizard, and creature adjacent to that square suffers magical fire damage equal to half this spell's energy rounded down.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Flame Breath.png",
+      "assets/cards/Draconic/Flame Breath 2.png"
+    ],
+    "notes": "",
+    "illustration": "Flame Breath"
+  },
+  {
+    "id": "draconic-flash-energy-4",
+    "name": "Flash Energy 4",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 4,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Draconic/Flash Energy 4.png"
+    ],
+    "notes": "",
+    "illustration": "Flash Energy",
+    "energyKind": "flash"
+  },
+  {
+    "id": "draconic-flash-energy-5",
+    "name": "Flash Energy 5",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 5,
+    "text": "",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Flash Energy 5.png",
+      "assets/cards/Draconic/Flash Energy 5 2.png"
+    ],
+    "notes": "",
+    "illustration": "Flash Energy",
+    "energyKind": "flash"
+  },
+  {
+    "id": "draconic-flash-energy-6",
+    "name": "Flash Energy 6",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 6,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Draconic/Flash Energy 6.png"
+    ],
+    "notes": "",
+    "illustration": "Flash Energy",
+    "energyKind": "flash"
+  },
+  {
+    "id": "draconic-magic-resistance",
+    "name": "Magic Resistance",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Play after you or a creature you control is targeted by an attack spell. The attacking wizard must give you an energy card from his hand or the attack spell is cancelled.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Magic Resistance.png",
+      "assets/cards/Draconic/Magic Resistance 2.png"
+    ],
+    "notes": "",
+    "illustration": "Magic Resistance"
+  },
+  {
+    "id": "draconic-planar-call",
+    "name": "Planar Call",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster",
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Reveal cards from the bottom of the Magic deck one at a time. Draw the first creature you reveal into your hand and shuffle the Magic deck. If no creatures are revealed after revealing all cards in the Magic deck, place this card back into your hand and shuffle the Magic deck.\n-or-\nTarget creature suffers magical damage equal to the results of 2 die rolls. This is not an attack.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Draconic/Planar Call.png"
+    ],
+    "notes": "",
+    "illustration": "Planar Call"
+  },
+  {
+    "id": "draconic-raking-talons",
+    "name": "Raking Talons",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack",
+      "creatureAttack"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target object, wizard, or creature suffers physical damage equal to this spell's energy.\n-or-\nTake 1 carried treasure or item of your choice from target wizard or creature. If you take an item, place it in your play area. If you take a treasure, put the marker in your plastic base; your move and cast phase immediately ends. If you are already carrying a treasure, you cannot take another treasure.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Raking Talons.png",
+      "assets/cards/Draconic/Raking Talons 2.png"
+    ],
+    "notes": "",
+    "illustration": "Raking Talons"
+  },
+  {
+    "id": "draconic-regeneration",
+    "name": "Regeneration",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere",
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": 3,
+    "text": "Ancient blood courses through your veins, healing your wounds!\nTarget yourself or a creature. The target heals 1 life when you cast this spell.\nEach time you remove an energy token from this spell during your Time Passes phase, the target heals 1 life.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Regenation 2.png",
+      "assets/cards/Draconic/Regeneration.png"
+    ],
+    "notes": "",
+    "illustration": "Regeneration"
+  },
+  {
+    "id": "draconic-summon-drake",
+    "name": "Summon Drake",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral",
+      "counter"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Creature"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "Attack: Target an adjacent wizard or creature. This attack inflicts 3 magical fire damage.\nEach treasure in the same square as the drake cannot be picked up by another wizard.\nWhen a wizard picks up 1 treasure in your home sector, you may summon the drake in that wizard's square (even if you are not adjacent). That wizard's turn ends and he drops the treasure in his square.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Draconic/Summon Drake.png"
+    ],
+    "notes": "",
+    "illustration": "Summon Drake",
+    "creature": {
+      "speed": 3,
+      "life": 5
+    }
+  },
+  {
+    "id": "draconic-tail-slap",
+    "name": "Tail Slap",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack",
+      "creatureAttack"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Attack target wizard or creature a number of squares away from you equal to this spell's energy. This spell affects targets around corners, but not through objects that block movement. This attack inflicts physical damage equal to 1 die roll. If the target suffers damage, he must drop 1 item or treasure of your choice in his current square.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Tail Slap.png",
+      "assets/cards/Draconic/Tail Slap 2.png"
+    ],
+    "notes": "",
+    "illustration": "Tail Slap"
+  },
+  {
+    "id": "draconic-treasure-lust",
+    "name": "Treasure Lust",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster"
+    ],
+    "traits": [],
+    "duration": "temporary",
+    "energyValue": 3,
+    "text": "While this spell lasts, each time you attack a wizard that is carrying a Relic or treasure, that wizard may immediately drop any Relic or treasure he is carrying. If he suffers damage from that attack and did not drop the Relic or treasure, that attack inflicts 3 additional damage.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Draconic/Treasure Lust.png"
+    ],
+    "notes": "",
+    "illustration": "Treasure Lust"
+  },
+  {
+    "id": "draconic-winged-strike",
+    "name": "Winged Strike",
+    "school": "Draconic",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack",
+      "creatureAttack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Move into the square of target wizard or creature, following the most direct path. Then, the target suffers 3 physical damage. This attack does not allow you to move through objects that block movement.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Draconic/Winged Strike.png",
+      "assets/cards/Draconic/Winged Strike 2.png"
+    ],
+    "notes": "",
+    "illustration": "Winged Strike"
+  }
+]

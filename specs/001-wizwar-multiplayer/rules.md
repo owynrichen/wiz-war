@@ -97,3 +97,6 @@ Implementation status:
 - These rules are implemented in `packages/engine` and verified by the
   canonical scenarios in `scenarios/`.
 - Interpretations and v1 simplifications are recorded in `ambiguities.md`.
+- Expansion rules and rulings (Malefic Curses, Bestial Forces) are recorded per expansion in
+  `specs/013-malefic-curses/rulings.md` and `specs/014-bestial-forces/rulings.md`; the Custom Spellbook optional rule
+  and Black Cantrip in `specs/015-black-cantrip-custom-spellbook/spec.md`.

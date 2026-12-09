@@ -1,0 +1,375 @@
+[
+  {
+    "id": "totem-anti-anti",
+    "name": "Anti-Anti",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Cancel 1 target counter spell targeting one of your spells.\nAnti-Anti cannot be canceled.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Totem/Anti-Anti.png"
+    ],
+    "notes": "",
+    "illustration": "Anti-Anti",
+    "reprintOf": "thaumaturgy-anti-anti"
+  },
+  {
+    "id": "totem-feral-strike",
+    "name": "Feral Strike",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Target object, wizard, or creature suffers physical damage equal to the result of 1 die roll.\nIf you have more maintained Totem spells than the target (or the wizard that is maintaining the target), this damage cannot be reduced and this spell cannot be cancelled or evaded.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Feral Strike.png",
+      "assets/cards/Totem/Feral Strike 2.png"
+    ],
+    "notes": "",
+    "illustration": "Feral Strike"
+  },
+  {
+    "id": "totem-negate-neutral",
+    "name": "Negate Neutral",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target neutral spell as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Totem/Negate Neutral.png"
+    ],
+    "notes": "",
+    "illustration": "Negate Neutral",
+    "reprintOf": "cantrip-negate-neutral"
+  },
+  {
+    "id": "totem-planar-call",
+    "name": "Planar Call",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "caster",
+    "ranges": [
+      "caster",
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Reveal cards from the bottom of the Magic deck one at a time. Draw the first creature you reveal into your hand and shuffle the Magic deck. If no creatures are revealed after revealing all cards in the Magic deck, place this card back into your hand and shuffle the Magic deck.\n-or-\nTarget creature suffers magical damage equal to the results of 2 die rolls. This is not an attack.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Totem/Planar Call.png"
+    ],
+    "notes": "",
+    "illustration": "Planar Call"
+  },
+  {
+    "id": "totem-primal-scream",
+    "name": "Primal Scream",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Each wizard (including yourself) suffers magical damage equal to the number of Totems in his current sector. This damage cannot be reduced.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Primal Scream.png",
+      "assets/cards/Totem/Primal Scream 2.png"
+    ],
+    "notes": "",
+    "illustration": "Primal Scream"
+  },
+  {
+    "id": "totem-spirit-of-the-bear",
+    "name": "Spirit of the Bear",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Spirit of the Bear in target empty square. Spirit of the Bear takes 1 damage or 1 crack to destroy.\nWhile you are in the same sector as a Spirit of the Bear you maintain, each time you suffer damage, reduce that damage by 2.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Spirit of the Bear.png",
+      "assets/cards/Totem/Spirit of the Bear 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spirit of the Bear"
+  },
+  {
+    "id": "totem-spirit-of-the-cat",
+    "name": "Spirit of the Cat",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Spirit of the Cat in target empty square. Spirit of the Cat takes 1 damage or 1 crack to destroy.\nEach time you spend 1 movement point to move into a square on the same sector as a Spirit of the Cat you maintain, you may immediately move 1 additional square.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Sprit of the Cat.png",
+      "assets/cards/Totem/Spirit of the Cat 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spirit of the Cat"
+  },
+  {
+    "id": "totem-spirit-of-the-owl",
+    "name": "Spirit of the Owl",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Spirit of the Owl in target empty square. Spirit of the Owl takes 1 damage or 1 crack to destroy.\nWhile casting a spell in the same sector as a Spirit of the Owl you maintain, you have [LOS] to all objects, wizards, and creatures in your current sector.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Spirit of the Owl.png",
+      "assets/cards/Totem/Spirit of the Owl 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spirit of the Owl"
+  },
+  {
+    "id": "totem-spirit-of-the-raven",
+    "name": "Spirit of the Raven",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Spirit of the Raven in target empty square. Spirit of the Raven takes 1 damage or 1 crack to destroy.\nWhile you are in the same sector as a Spirit of the Raven you maintain, you may choose to not remove energy from any number of your temporary spells during the Time Passes phase.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Spirit of the Raven.png",
+      "assets/cards/Totem/Spirit of the Raven 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spirit of the Raven"
+  },
+  {
+    "id": "totem-spirit-of-the-serpent",
+    "name": "Spirit of the Serpent",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Spirit of the Serpent in target empty square. Spirit of the Serpent takes 1 damage or 1 crack to destroy.\nEach time another wizard enters or starts his turn in the same sector as a Spirit of the Serpent you maintain, his base speed is reduced by 1 and he suffers 1 magical damage. This damage cannot be reduced.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Spirit of the Serpent.png",
+      "assets/cards/Totem/Spirit of the Serpent 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spirit of the Serpent"
+  },
+  {
+    "id": "totem-spirit-of-the-wolf",
+    "name": "Spirit of the Wolf",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create 1 Spirit of the Wolf in target empty square. Spirit of the Wolf takes 1 damage or 1 crack to destroy.\nWhile you are in the same sector as a Spirit of the Wolf you maintain, each time a wizard suffers 1 or more damage from 1 of your attacks, that attack inflicts 2 additional damage to that wizard.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Spirit of the Wolf.png",
+      "assets/cards/Totem/Spirit of the Wolf 2.png"
+    ],
+    "notes": "",
+    "illustration": "Spirit of the Wolf"
+  },
+  {
+    "id": "totem-spiritual-infusion",
+    "name": "Spiritual Infusion",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": null,
+    "text": "This card's energy value is equal to 1 plus the number of Totems in play.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Spritual Infusion.png",
+      "assets/cards/Totem/Spiritual Infusion.png"
+    ],
+    "notes": "",
+    "illustration": "Spiritual Infusion",
+    "energyKind": "totem"
+  },
+  {
+    "id": "totem-summon-totem-spirit",
+    "name": "Summon Totem Spirit",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Totem",
+      "Creature"
+    ],
+    "duration": "permanent",
+    "energyValue": 2,
+    "text": "The Totem Spirit can move (but not attack) through walls and doors.\nAttack: Target an adjacent wizard or creature. This attack inflicts magical damage equal to the number of Totems in play, including this one.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Totem/Summon Totem Spirit.png"
+    ],
+    "notes": "",
+    "illustration": "Summon Totem Spirit",
+    "creature": {
+      "speed": 3,
+      "life": 4
+    }
+  },
+  {
+    "id": "totem-wrath-of-the-ancestors",
+    "name": "Wrath of the Ancestors",
+    "school": "Totem",
+    "expansion": "bestial-forces",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cast this spell when a wizard picks up 1 treasure in your home sector. That wizard suffers magical damage equal to 2 plus the number of your maintained Totem spells.",
+    "copies": 2,
+    "images": [
+      "assets/cards/Totem/Wrath of the Ancestors.png",
+      "assets/cards/Totem/Wrath of the Ancestors 2.png"
+    ],
+    "notes": "",
+    "illustration": "Wrath of the Ancestors"
+  }
+]
