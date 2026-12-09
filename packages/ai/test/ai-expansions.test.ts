@@ -35,7 +35,8 @@ describe.runIf(process.env.AI_SLOW === '1')('AI with expansions', () => {
       for (const ev of s.log) {
         if (ev.type !== 'hex' || !ev.playerId) continue;
         const hex = s.effects.find((e) => e.data?.hex && e.target.kind === 'square' && ev.data?.pos && e.target.pos.x === ev.data.pos.x && e.target.pos.y === ev.data.pos.y);
-        if (hex) hex.casterId === ev.playerId ? ownHex++ : enemyHex++;
+        if (hex && hex.casterId === ev.playerId) ownHex++;
+        else if (hex) enemyHex++;
       }
     }
     expect(expansionCasts).toBeGreaterThan(10);
