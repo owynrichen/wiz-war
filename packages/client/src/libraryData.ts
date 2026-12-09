@@ -338,7 +338,11 @@ export function libraryEntries(): LibEntry[] {
       preview: !model(o.id) && o.token && artFor('token', o.token)?.image ? { type: 'token', token: o.token, src: `/${artFor('token', o.token)!.image}` } : { type: 'piece', piece: o.id, model: o.id },
       art: arts([model(o.id), o.token ? artFor('token', o.token) : undefined]),
       data: { kind: o.id },
-      related: o.cards.flatMap((s) => playableCards().filter((c) => slug(c.id) === s).map(cardLink)),
+      related: o.cards.flatMap((s) =>
+        playableCards()
+          .filter((c) => slug(c.id) === s)
+          .map(cardLink),
+      ),
     });
   for (const c of playableCards().filter((x) => x.type === 'item')) {
     const id = `item-${slug(c.id)}`;
