@@ -2,7 +2,7 @@
 // stats, as data, so the rules ask one function (itemStat) instead of counting items by card key, and player-made
 // items can add the same modifiers (phase 4.7).
 import { CARD_DEFS } from './data.js';
-import { globalStat, hasCustomGlobals } from './globals.js';
+import { customGlobals, globalStat } from './globals.js';
 import { form, keyOfCard } from './rules.js';
 import type { GameState, PlayerState } from './types.js';
 
@@ -33,14 +33,17 @@ const isCustom = (defId: string) => defId.charCodeAt(0) === 117 && defId.charCod
 export function itemStat(s: GameState, p: PlayerState, stat: Stat): number {
   let n = 0;
   for (const c of p.items) {
-    // a player-made item carries its own modifiers (custom/schema.ts toCardData)
-    // a sealed clone runs its base's key (ITEM_MODS); a block item carries its own modifiers
+    // base items and sealed clones by behaviour key; a block item carries its own modifiers (custom/schema.ts)
+    const m = ITEM_MODS[keyOfCard(s, c)];
+    if (m) {
+      n += m[stat] ?? 0;
+      continue;
+    }
     const defId = s.cards[c].defId;
-    const m = ITEM_MODS[keyOfCard(s, c)] ?? (isCustom(defId) ? CARD_DEFS[defId]?.itemMods : undefined);
-    if (m) n += m[stat] ?? 0;
+    if (isCustom(defId)) n += CARD_DEFS[defId]?.itemMods?.[stat] ?? 0;
   }
   // a player-made global effect may change everyone's stat (globals.ts)
-  if (hasCustomGlobals() && s.effects.some((e) => isCustom(e.defId) && e.data?.global)) n += globalStat(s, stat);
+  if (customGlobals && s.effects.some((e) => isCustom(e.defId) && e.data?.global)) n += globalStat(s, stat);
   return n;
 }
 

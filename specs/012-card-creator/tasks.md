@@ -55,18 +55,18 @@ Dependencies: 0 → 1 → 2 → 3; phase 4 needs 2; phase 5 needs 3.
 Detailed plan and inventory: [phase-4-plan.md](phase-4-plan.md). Each task is one PR; every PR runs the gates there
 (golden AI equality, parity, `test:ai-slow`, restore fixtures, LOS equivalence, perf ≤ 3 %).
 
-- [ ] T032 4.1 Golden harness (seeded AI state hashes in the repo) and `tools/engine-bench.mjs` perf baseline
-- [ ] T033 4.2 Modifier table `statOf` + `ITEM_MODS` (speedstone, brainstone, bloodshard, powerstone, spellstone, mightstone)
-- [ ] T034 4.3 `FORM_MODS` (form speed, punch damage, damage reduction)
-- [ ] T035 4.4 Status table `hasStatus` + `EFFECT_STATUS` (adrenaline, featherweight, homunculus, pain-link, strength, shatter, invisible)
-- [ ] T036 4.5 Visionstone → `seeThroughWalls` on the LOS path
-- [ ] T037 4.6 Block schema v2 (`INTERPRETER` 2): item modifiers and uses, area targets, wider statuses, `dot`
-- [ ] T038 4.7 Interpreter: items, area loop, statuses
-- [ ] T039 4.8 Parity for the newly re-expressed base cards
-- [ ] T040 4.9 Editor UI: items, area, statuses
-- [ ] T047 4.6g Global rule table (pure refactor): base Fog, Gravity, Flood as data
-- [ ] T048 4.7g Global effect block: schema, interpreter, limits, text, power, generic visuals, parity, editor
-- [ ] T041 4.10 Docs, property tests (with czh.19), perf report
+- [x] T032 4.1 Golden harness (seeded AI state hashes in the repo) and `tools/engine-bench.mjs` perf baseline
+- [x] T033 4.2 Modifier table `statOf` + `ITEM_MODS` (speedstone, brainstone, bloodshard, powerstone, spellstone, mightstone)
+- [x] T034 4.3 `FORM_MODS` (form speed, punch damage, damage reduction)
+- [x] T035 4.4 Status table `hasStatus` + `EFFECT_STATUS` (adrenaline, featherweight, homunculus, pain-link, strength, shatter, invisible)
+- [x] T036 4.5 Visionstone → `seeThroughWalls` on the LOS path
+- [x] T037 4.6 Block schema v2 (`INTERPRETER` 2): item modifiers and uses, area targets, wider statuses, `dot`
+- [x] T038 4.7 Interpreter: items, area loop, statuses
+- [x] T039 4.8 Parity for the newly re-expressed base cards
+- [x] T040 4.9 Editor UI: items, area, statuses
+- [x] T047 4.6g Global rule table (pure refactor): base Fog, Gravity, Flood as data
+- [x] T048 4.7g Global effect block: schema, interpreter, limits, text, power, generic visuals, parity, editor
+- [x] T041 4.10 Docs, property tests (with czh.19), perf report
 - [x] T042 Owyn answers the phase 4 open questions (phase-4-plan.md; bead `wiz-war-830.7.11.5.11`, blocks 4.1)
 
 ## Phase 5: Reporting and moderation (US8) — beads: `wiz-war-830.7.11.6`

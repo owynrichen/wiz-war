@@ -13,6 +13,13 @@
       "bead": "wiz-war-6yyo",
       "expires": "2026-12-22",
       "reason": "advanced lesson: the guide-skip button intermittently covers the player board in pseudo locale (also seen on Node 22)"
+    },
+    {
+      "suite": "dialogs",
+      "browser": "webkit",
+      "bead": "wiz-war-aynb",
+      "expires": "2026-12-22",
+      "reason": "WebKit phone-ui: dialogs times out (807 s) about 1 run in 3 (PR #71, PR #116), unrelated changes"
     }
   ],
   "vitest": []
