@@ -3,7 +3,8 @@
 # Build:  docker build --build-arg APP_VERSION="$(node scripts/version.mjs)" -t wizwar .
 # Run:    docker run -p 3000:3000 -v wizwar-data:/data wizwar
 
-FROM node:26-bookworm-slim AS build
+# the base is pinned by digest so Dependabot (weekly) refreshes it with Debian's security fixes
+FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/engine/package.json packages/engine/
@@ -24,7 +25,7 @@ RUN npm run build \
   && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
   && rm -rf packages/*/test packages/client/e2e packages/client/src
 
-FROM node:26-bookworm-slim
+FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data
@@ -34,7 +35,10 @@ WORKDIR /app
 COPY assets assets
 # the server runs with node and tsx: npm, npx and corepack are dropped (smaller attack surface; the image scan,
 # docs/architecture/ci.md#image-scan, flagged npm's bundled packages)
-RUN mkdir -p /data && chown node:node /data \
+# Debian security updates on top of the base (docs/architecture/ci.md#image-scan)
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+  && apt-get clean && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /data && chown node:node /data \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/package.json /app/tsconfig.base.json ./
 COPY --from=build /app/node_modules node_modules

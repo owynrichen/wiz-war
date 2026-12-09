@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-09
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -104,7 +104,7 @@ and remove the entry in the same change. An expired entry is extended only with 
 | `staging-bump` (pushes to `main`) | after `image`, while the commit is still main HEAD: force-pushes the `staging-deploy` branch (main's commit plus a `staging: wizwar <tag> [skip ci]` commit setting the image in `deploy/k8s/overlays/staging`), which Argo CD's `wizwar-staging` app deploys; `staging-e2e` then posts `staging/e2e` on the commit, which promote requires ([deploy-selfhosted.md](deploy-selfhosted.md#staging)). `GITHUB_TOKEN` with `contents: write` |
 | `staging-e2e` (after `staging-bump`) | waits for `https://wizwar-staging.owynrichen.com` to run the image, then the smoke test (with the `STAGING_METRICS_TOKEN` secret, staging's own metrics token, for the `/api/health?deep=1` dependency check), the robots/staging checks and a 1-turn 2D AI match (`play.mjs`) through the public path; records the `staging/e2e` commit status promote requires (`statuses: write`). Not part of `ci-ok` ([deploy-selfhosted.md](deploy-selfhosted.md#staging)) |
 | `e2e` (matrix) | one runner per shard: downloads `client-dist`, then `node tools/e2e-all.mjs <suites>` with `E2E_PARALLEL=1` (software WebGL on 2 CPUs is timing-sensitive, so a shard's suites run one at a time), `APP_VERSION` from the build job (so the server and bundle agree without git history). The runner starts the servers each suite needs (no-win, fixed-start, fixed-seed). On failure it uploads `e2e-logs/` (every server's log and every suite's full output) as `e2e-logs-<shard>` |
-| `golden-synth` (nightly and manual runs) | each new `release/*` image plays a seeded match; its save and replay become golden fixtures in a PR opened by the job, and it fails if today's engine reaches a different outcome ([change-safety.md](change-safety.md#golden-fixtures)). Not a `ci-ok` gate |
+| `golden-synth` (nightly and manual runs) | each new `release/*` image plays a seeded match; its save and replay become golden fixtures; it fails only if today's engine reaches a different outcome. Publishing (a `golden/<run>` branch pushed with `PROMOTE_DEPLOY_KEY`, then a PR, or a job-summary link when Actions may not open PRs) is a non-failing step (wiz-war-cnx5) ([change-safety.md](change-safety.md#golden-fixtures)). Not a `ci-ok` gate |
 | `webkit-macos` (nightly and manual runs, when `MACOS_SMOKE` is `true`) | on `macos-latest`: Playwright's WebKit on macOS as an iPhone (frameTiming, menuTourPhone, playPhone, dialogs), [WebKit and iOS](#webkit-and-ios) |
 | `deploy-bump` (`v*` tags only) | after `image`: calls `.github/workflows/promote.yml` with the version tag, which commits `deploy: wizwar <tag> [skip ci]` to `deploy/k8s/overlays/prod` (Argo CD deploys it) and tags the image's commit `release/<tag>` ([deploy-selfhosted.md](deploy-selfhosted.md#release-tags); not `v*`, so it triggers nothing). The same workflow runs by hand for `main` builds (empty tag: the newest image a successful main run published; `wait` waits for HEAD's run). Its push uses `GITHUB_TOKEN`, so it starts no CI run ([deploy-selfhosted.md](deploy-selfhosted.md#cicd)). Promote refuses a commit without a green `staging/e2e` status unless `skip_staging_gate` is set ([deploy-selfhosted.md](deploy-selfhosted.md#staging)) |
 
@@ -121,6 +121,9 @@ by `aquasecurity/setup-trivy`, pulled from the ECR mirror):
   HIGH findings print and raise a warning annotation only.
 - The runtime image has no npm, npx or corepack (the server runs with `node` and `tsx`), so their bundled packages
   are not scanned or shipped; the first scan's fixable criticals (`cross-spawn`, and `ws` HIGH) were fixed by a lockfile update.
+- The base is `node:26-trixie-slim` pinned by digest, and the runtime stage runs `apt-get upgrade` (wiz-war-4sz8):
+  Debian security fixes land at build time, and Dependabot's weekly Docker update bumps the digest, so the upgrade
+  layer is rebuilt at least weekly. Moving from bookworm (2026-12-09) cleared the bookworm-only findings.
 - Exceptions go in `.trivyignore.yaml`, each with a `statement` (why) and an `expired_at` at most 90 days out, after
   which the finding fails again; `packages/server/test/trivyIgnore.test.ts` enforces both.
 - CRITICAL and HIGH results upload as SARIF to GitHub code scanning (category `trivy-image`; free on a public repo);

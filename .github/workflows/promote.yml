@@ -156,6 +156,14 @@ jobs:
           read -r id nsha concl <<< "$found"
           echo "- nightly: $concl ([run $id]($GITHUB_SERVER_URL/$REPO/actions/runs/$id) on \`${nsha::7}\`)" >> "$GITHUB_STEP_SUMMARY"
           if [ "$concl" != success ]; then
+            # publish-only failures don't count (wiz-war-cnx5): every failed step is a "Publish ..." step
+            real=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" --paginate \
+              --jq '.jobs[] | select(.conclusion == "failure") | .steps[] | select(.conclusion == "failure") | .name' \
+              | grep -cv '^Publish ' || true)
+            if [ "$real" = 0 ]; then
+              echo "::warning::nightly $id is $concl only in publish steps: counted as passed"
+              echo "  - only publish steps failed: counted as passed" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
             if [ "$IGNORE" = true ]; then echo "::warning::nightly $id is $concl (overridden by ignore_nightly)"; exit 0; fi
             echo "::error::nightly $id on ${nsha::7} is $concl: refusing (re-run with ignore_nightly to override)"; exit 1
           fi

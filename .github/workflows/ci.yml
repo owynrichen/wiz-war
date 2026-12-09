@@ -224,9 +224,14 @@ jobs:
           git fetch -q origin "+refs/tags/release/*:refs/tags/release/*"
           npx tsx tools/golden-synth.ts --max 3
 
-      - name: Open a PR with the new fixtures
+      # Publishing is separate from the check above (wiz-war-cnx5): the check decides pass or fail; publishing never
+      # fails the job. The branch is pushed with the deploy key (it can't push to main), so the PR it gets runs CI.
+      # Actions may not open PRs in this repo, so if `gh pr create` is refused the branch stays and the summary says so.
+      - name: Publish new fixtures (branch + PR, non-failing)
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_KEY: ${{ secrets.PROMOTE_DEPLOY_KEY }}
         run: |
           if [ -z "$(git status --porcelain packages/server/test/fixtures/golden)" ]; then echo "no new release tags"; exit 0; fi
           npx prettier --write packages/server/test/fixtures/golden > /dev/null || true
@@ -236,9 +241,22 @@ jobs:
           git switch -c "$branch"
           git add packages/server/test/fixtures/golden
           git commit -qm "test: golden fixtures from new release images"
-          git push -q origin "$branch"
-          gh pr create --base main --head "$branch" --title "test: golden fixtures from new release images" \
-            --body "Seeded matches played by each new release's own image (tools/golden-synth.ts). Today's engine reached the same outcome. Close and reopen to run CI (PRs opened by the workflow token don't trigger it)."
+          if [ -n "$DEPLOY_KEY" ]; then
+            install -m 600 /dev/null "$RUNNER_TEMP/deploy_key" && printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy_key"
+            GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+              git push -q "git@github.com:${GITHUB_REPOSITORY}.git" "$branch"
+            rm -f "$RUNNER_TEMP/deploy_key"
+          else
+            git push -q origin "$branch"
+          fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          if gh pr create --base main --head "$branch" --title "test: golden fixtures from new release images" \
+            --body "Seeded matches played by each new release's own image (tools/golden-synth.ts). Today's engine reached the same outcome."; then
+            echo "- golden fixtures: PR opened from \`$branch\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::could not open the PR; branch $branch is pushed"
+            echo "- golden fixtures: branch \`$branch\` pushed, [open the PR]($url) (Actions may not create PRs)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   coverage:
     name: coverage gate (engine, AI, server >= 90% lines)
