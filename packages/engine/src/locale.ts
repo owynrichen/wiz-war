@@ -38,7 +38,7 @@ export function englishLocale(cards: CardData[]): Locale {
     direction: 'ltr',
     labels: {
       type: Object.fromEntries(CARD_TYPES.map((t) => [t, title(t)])),
-      range: Object.fromEntries(RANGES.map((r) => [r, RANGE_NAMES[r]])),
+      range: { ...Object.fromEntries(RANGES.map((r) => [r, RANGE_NAMES[r]])), sector: 'Same sector' },
       duration: Object.fromEntries(DURATIONS.map((d) => [d, title(d)])),
       energy: 'Energy',
     },

@@ -141,6 +141,16 @@ function rangeIcon(g: CanvasRenderingContext2D, kind: string, cx: number, cy: nu
     g.moveTo(cx, cy - r);
     g.lineTo(cx, cy + r);
     g.stroke();
+  } else if (kind === 'sector') {
+    // same sector (Malefic Curses): a crosshair in a square frame
+    g.strokeRect(cx - r * 0.9, cy - r * 0.9, r * 1.8, r * 1.8);
+    g.beginPath();
+    g.arc(cx, cy, r * 0.45, 0, Math.PI * 2);
+    g.moveTo(cx - r * 0.7, cy);
+    g.lineTo(cx + r * 0.7, cy);
+    g.moveTo(cx, cy - r * 0.7);
+    g.lineTo(cx, cy + r * 0.7);
+    g.stroke();
   } else if (kind === 'caster') {
     // a wizard: hat and shoulders
     g.beginPath();

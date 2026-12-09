@@ -26,15 +26,18 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 
 ## Phase 2: MVP slice, Hexcraft (`wiz-war-pjh.1.4`)
 
-- [ ] **MC-2.1** `hexes.ts`: `HexDef` table, enter hook (move, push, teleport) behind an "any hex" flag, `sector` range
+- [x] **MC-2.1** `hexes.ts`: `HexDef` table, enter hook (move, push, teleport) behind an "any hex" flag, `sector` range
   and empty-not-home placement, Dispel/Negate Neutral, view; teleportation rule (`teleportStep`); property tests;
   `docs/engine.md` + new `docs/architecture/expansions.md`. (L, 3 d)
-- [ ] **MC-2.2** Hexcraft cards: 4 hexes, Curse of Fire/Ice (element ending as Acid Bath, `speedSet`), Counter Curse
+- [x] **MC-2.2** Hexcraft cards: 4 hexes, Curse of Fire/Ice (element ending as Acid Bath, `speedSet`), Counter Curse
   (`noCounters`), Scourge, Stunning Gaze, Terrify, Flux Shield; scenario test per card. (M, 2 d)
-- [ ] **MC-2.3** Flash energy rule (`energy.ts`) and Flash Energy 6; Beguile (cast from another square). (M, 1.5 d)
-- [ ] **MC-2.4** AI: hex path costs and placement value; expansion seed set for `test:ai-slow`. (M, 2 d)
+- [x] **MC-2.3** Flash energy rule (`energy.ts`) and Flash Energy 6; Beguile (cast from another square). (M, 1.5 d)
+- [ ] **MC-2.4** AI: hex path costs and placement value; expansion seed set for `test:ai-slow`. (M, 2 d) Partly done:
+  the AI casts every Hexcraft card and values hexes through its search; `tools/soak.ts` takes `SOAK_EXPANSIONS`
+  (30 games, no failure or stall). Explicit hex evaluation and the `test:ai-slow` seed set remain.
 - [ ] **MC-2.5** Client: hex markers in 2D and 3D (placeholder decals until art is approved), Hexcraft card display,
-  sounds; Hexcraft illustrations (12) and icon for Owyn's approval batch 1. (M, 2 d agent + ~1.5 h GPU)
+  sounds; Hexcraft illustrations (12) and icon for Owyn's approval batch 1. (M, 2 d agent + ~1.5 h GPU) Partly done:
+  placeholder hex markers in 2D and 3D and the same-sector icon; sounds, illustrations and icon remain.
 
 **MVP**: Hexcraft playable with the base schools, hexes visible and understood by the AI (≈ 21 days with phase 1).
 

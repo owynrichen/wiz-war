@@ -50,6 +50,8 @@ export function form(s: GameState, p: PlayerState): string | null {
 }
 
 export function baseSpeed(s: GameState, p: PlayerState): number {
+  // Curse of Ice (Malefic Curses): base speed 2 while it lasts
+  if (s.config.expansions && effectsOn(s, p.id, 'curse-of-ice').length) return 2;
   return (formMods(s, p).speed ?? BASE_SPEED) + itemStat(s, p, 'speed');
 }
 
@@ -296,6 +298,12 @@ export function moveOne(s: GameState, p: PlayerState, dir: Dir, opts: MoveOption
 }
 
 /** Effects of a wizard entering its current square. */
+/** Expansion squares (hexes.ts) react to a wizard entering; base matches never set anything off here. */
+let enterHook: ((s: GameState, p: PlayerState) => void) | null = null;
+export function setEnterHook(h: typeof enterHook) {
+  enterHook = h;
+}
+
 export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
   if (!p.alive) return;
   const f = form(s, p);
@@ -341,6 +349,7 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
       damageWizard(s, o.id, 1, { magical: false, sourceId: p.id, isAttack: false });
     }
   }
+  if (enterHook && p.alive) enterHook(s, p);
 }
 
 function triggerTrap(s: GameState, p: PlayerState, trap: BoardObject) {

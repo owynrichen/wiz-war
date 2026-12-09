@@ -1066,6 +1066,28 @@ function ObjectPiece({
   );
 }
 
+/** Hexes (Malefic Curses): a glowing rune ring flat on the square in its caster's colour; placeholder art until approved. */
+function HexMarkers({ view }: { view: GameView }) {
+  return (
+    <group>
+      {view.effects
+        .filter((e) => e.data?.hex && e.target.kind === 'square')
+        .map((e) => {
+          const p = (e.target as { pos: { x: number; y: number } }).pos;
+          const tint = colorHex(view.players.find((pl) => pl.id === e.casterId)?.color ?? '');
+          return (
+            <Spun key={e.id} inside={(sp) => inSector(sp, p)}>
+              <mesh position={[p.x + 0.5, 0.02, p.y + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[0.28, 0.38, 6]} />
+                <meshStandardMaterial color={tint} emissive={tint} emissiveIntensity={0.8} transparent opacity={0.8} />
+              </mesh>
+            </Spun>
+          );
+        })}
+    </group>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Spell effects and damage numbers, driven by new log events (wiz-war-7cc.9)
 
@@ -1871,6 +1893,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           <YawTracker />
           {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
           <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
+          <HexMarkers view={view} />
           <Treasures view={view} highlights={highlights} onTarget={onTarget} />
           <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
           <PlayArea view={view} />

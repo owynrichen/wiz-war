@@ -44,7 +44,7 @@ export interface Edge {
 }
 
 export type CardType = 'attack' | 'counter' | 'neutral' | 'item' | 'energy';
-export type Range = 'caster' | 'adjacent' | 'los' | 'anywhere' | null;
+export type Range = 'caster' | 'adjacent' | 'los' | 'anywhere' | 'sector' | null;
 export type Duration = 'instant' | 'temporary' | 'permanent' | null;
 
 /** A card definition (data/cards/schools/*.json; schema and validation in cardSchema.ts). The English `name`,

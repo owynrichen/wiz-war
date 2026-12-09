@@ -34,8 +34,8 @@ describe('custom card schema', () => {
     expect(c.id).toMatch(/^u-[a-z0-9]{10}$/);
   });
 
-  it('every base card can be cloned into a valid card', () => {
-    for (const d of Object.values(CARD_DEFS).filter((x) => !x.custom)) {
+  it('every base card can be cloned into a valid card (expansion cards are not clonable yet)', () => {
+    for (const d of Object.values(CARD_DEFS).filter((x) => !x.custom && !x.expansion)) {
       expect(validateCustomCard(cloneCard(d.id, 'u-abcdefghij', d.name.slice(0, 32))), d.id).toEqual([]);
     }
   });

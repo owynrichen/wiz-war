@@ -1,6 +1,7 @@
 import './cards/attacks.js';
 import './cards/counters.js';
 import './cards/neutral.js';
+import './cards/hexcraft.js';
 import './cards/items.js';
 import './cards/movement.js';
 import './custom/interpret.js';
@@ -23,6 +24,7 @@ export {
   READY_EXPANSION_SCHOOLS,
   readyExpansionSchool,
   selectableSchools,
+  playableCards,
 } from './data.js';
 export { applyAction, applyActionMut, RuleError, castVariants, itemUseVariants, counterOptions, energyValueOf, maxDraw } from './engine.js';
 export { listActions, type LegalAction } from './legal.js';

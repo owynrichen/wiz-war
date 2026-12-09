@@ -53,3 +53,8 @@ export function selectableSchools(expansions?: readonly ExpansionId[]): string[]
 export const SECTORS: SectorData[] = (sectorsJson as unknown as { sectors: SectorData[] }).sectors;
 
 export const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'] as const;
+
+/** Cards that can be in a match: the base cards and the ready expansion schools' cards (display text, Library). */
+export function playableCards(): CardData[] {
+  return [...ALL_CARDS, ...EXPANSION_CARDS];
+}

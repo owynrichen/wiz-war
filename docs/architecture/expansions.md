@@ -1,0 +1,73 @@
+# Expansions
+
+Last reviewed: 2026-12-09
+
+How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
+[013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
+[015-black-cantrip-custom-spellbook](../../specs/015-black-cantrip-custom-spellbook/spec.md).
+
+## Status
+
+- **Built**: the foundations (match option, ready-school gate, lobby, protocol 2) and the Malefic Curses MVP: the
+  Hexcraft school with hexes, the teleportation rule, the same-sector range and flash energy.
+- **Planned**: Chaos (random energy), Necromancy, Bestial Forces (creatures, Totems, relics), the new building-block
+  steps for player-made cards (MC-1.3), the Library and tutorial for expansions.
+
+## Data and loading
+
+```mermaid
+flowchart LR
+  J["data/cards/expansions/school.json"] -->|"imported by the school's code"| R["readyExpansionSchool(school, cards)"]
+  R --> E["EXPANSION_CARDS"]
+  R --> D["CARD_DEFS"]
+  C["MatchConfig.expansions"] --> P["selectableSchools()"]
+  D --> P
+  P --> S["chooseSchools() and the deck (state.ts)"]
+```
+
+- Every transcribed card is in `data/cards/expansions/<school>.json`.
+- A school's code imports its file and calls `readyExpansionSchool` when every card in it is implemented
+  (`packages/engine/src/cards/hexcraft.ts`); only then do its cards join `EXPANSION_CARDS`, `CARD_DEFS`, the client
+  bundles (unbuilt schools cost nothing), the English card text (`playableCards`, `tools/locale-extract.ts`) and the
+  lobby.
+- `MatchConfig.expansions` (absent: the base game) lets a match choose the ready schools of its expansions
+  (`selectableSchools`, used by `chooseSchools` for chosen and random schools). With no ready school, or the field
+  absent, setup and the RNG sequence are exactly the base game's, so golden games, replays and stored matches are
+  unchanged.
+
+## Server, lobby and protocol
+
+- `MatchSettings.expansions` (`packages/server/src/match.ts`): unknown ids are dropped; chosen schools must belong to
+  the match's expansions (`fitSchools`), else the match falls back to random schools; Giant Book of Spells stays the six
+  base schools.
+- Protocol 2 (`packages/engine/src/protocol.ts`): the server records each guest's protocol at `auth` (`Guest.protocol`,
+  in memory) and refuses to let a protocol-1 client create, configure or join an expansion match
+  (`server.update-for-expansions`). Fixture: `packages/server/test/fixtures/protocol/client-v2.json`.
+- The waiting room (`packages/client/src/WaitingRoom.tsx`) shows an Expansions fieldset only for expansions with a ready
+  school, and adds their schools to the school picker.
+
+## Engine concepts
+
+| Concept | Where | Notes |
+|---|---|---|
+| Hexes | `packages/engine/src/hexes.ts` (`HEXES`, `triggerHexes`, `canHexAt`) | A permanent effect on a square with `data.hex`; triggered from `enterSquare` through `setEnterHook` (rules.ts) and only when the match has expansions; Dispel ends it like any effect |
+| Teleportation rule | `teleportWizard` in `hexes.ts` | Ignores edges and objects on the way, wraps at map edges and portals (`step`), 1 damage per Stone Block end square; used by Hex of Teleportation (the base Teleport is unchanged: working assumption 6) |
+| Same-sector range | `Range` `'sector'`, `inRange` (`targeting.ts`) | Target square on the caster's sector board |
+| Flash energy | `canBoostSpeedWith` (`engine.ts`, `legal.ts`) | `energyKind: 'flash'` cards boost spells only; Curse of Ice blocks speed boosts too |
+| Curse trait spells | `cards/hexcraft.ts`, `startTurn` (Curse of Fire's burn), `baseSpeed` (Curse of Ice), `hitWizard` (Fire ends Curse of Ice) | As the base Acid Bath |
+| Counter Curse | `counterCursed` (`hexes.ts`), `castRestricted` | The cursed caster can't cast counter spells while its tokens last |
+| Beguile | `beguiledFrom` (`hexes.ts`), `castVariants` and `cast` (`engine.ts`) | The caster's next neutral or extra attack spell is cast from the target's square; cleared by that cast or a move |
+
+Every expansion check is behind `s.config.expansions`, so base matches never take these paths.
+
+## Client
+
+Hexes draw as a placeholder runic ring: 2D in `packages/client/src/Board.tsx` (`.hex-marker`, tokens `--hex-*`), 3D in
+`HexMarkers` (`packages/client/src/Board3D.tsx`) in the caster's colour. The same-sector range icon has a vector
+fallback in `cardRender.ts`. Approved art replaces them through the art manifest.
+
+## AI
+
+The beam search plays expansion cards through `listActions`; hexes are valued through the simulated damage, stun and
+discards when it searches a move onto one. `tools/soak.ts` takes `SOAK_EXPANSIONS` and `SOAK_SCHOOLS` for expansion
+soaks.

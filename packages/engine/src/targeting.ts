@@ -1,5 +1,6 @@
-import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, samePos } from './board.js';
+import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, posKey, samePos } from './board.js';
 import { traitBlocked } from './globals.js';
+import { counterCursed } from './hexes.js';
 import { itemStat } from './modifiers.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
 import { form, effectsOn, canSee, canSeeEdge, squareBlocksLos } from './rules.js';
@@ -45,6 +46,9 @@ export function inRange(ctx: CastCtx, pos: Pos, range: Range): boolean {
       return isAdjacentSquare(ctx.s.board, ctx.origin, pos) && canSee(ctx.s, ctx.origin, pos);
     case 'los':
       return sees(ctx, pos);
+    case 'sector':
+      // same-sector range (Malefic Curses): on the same sector board as the cast origin
+      return ctx.s.board.squares[posKey(pos)]?.sector === ctx.s.board.squares[posKey(ctx.origin)]?.sector;
     default:
       return true;
   }
@@ -245,6 +249,7 @@ export function castRestricted(s: GameState, p: PlayerState, cardId: string, asC
   const f = form(s, p);
   if (!asCounter && (f === 'golem-form' || f === 'werewolf-form' || f === 'slime-form') && def.type !== 'item' && !def.traits.includes('Mundane')) return m('restrict.form');
   if (traitBlocked(s, def.traits)) return m('restrict.flood');
+  if (asCounter && counterCursed(s, p.id)) return m('restrict.counterCurse');
   return null;
 }
 

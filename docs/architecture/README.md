@@ -7,7 +7,7 @@ check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
-| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-08 |
+| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-09 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-09 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-07 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-07 |
@@ -28,6 +28,7 @@ check them.
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-09 |
 | [ai.md](ai.md) | The AI player | 2026-12-05 |
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-07 |
+| [expansions.md](expansions.md) | Malefic Curses and Bestial Forces: expansion data and loading, the match option, protocol 2, hexes, teleportation, flash energy | 2026-12-09 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-08 |
 
 ## Keeping these docs current
