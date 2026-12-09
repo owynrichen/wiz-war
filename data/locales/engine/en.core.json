@@ -135,5 +135,11 @@
   "school.Elemental": "Elemental",
   "school.Mentalism": "Mentalism",
   "school.Mutation": "Mutation",
-  "school.Thaumaturgy": "Thaumaturgy"
+  "school.Thaumaturgy": "Thaumaturgy",
+  "school.Hexcraft": "Hexcraft",
+  "school.Chaos": "Chaos",
+  "school.Necromancy": "Necromancy",
+  "school.Draconic": "Draconic",
+  "school.Totem": "Totem",
+  "school.Mythology": "Mythology"
 }

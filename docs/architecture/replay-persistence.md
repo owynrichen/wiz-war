@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-09
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -69,6 +69,13 @@ classDiagram
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/server/src/match.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)
+
+### Expansions
+
+A match with expansions (specs/013-malefic-curses) keeps them in `settings.expansions`; `matchConfig` copies them
+into `config.expansions` only when non-empty, so base matches, stored records and replays are byte-for-byte as before.
+Restore and replay rebuild the deck from the config, so they need nothing else. Expansion schools reach the deck only
+when ready (`readyExpansionSchool`) and on in the match.
 
 ### Custom card packs
 

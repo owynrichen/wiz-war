@@ -11,7 +11,19 @@ export * from './types.js';
 export { RULES_VERSION } from './version.js';
 export { both, card, english, ENGINE_MESSAGES, formatMessage, isMsg, list, m, objectMsg, type Msg, type MsgArg, type Text } from './msg.js';
 export * from './board.js';
-export { ALL_CARDS, CARD_DEFS, BASE_SCHOOLS, SELECTABLE_SCHOOLS, SECTORS } from './data.js';
+export {
+  ALL_CARDS,
+  CARD_DEFS,
+  BASE_SCHOOLS,
+  SELECTABLE_SCHOOLS,
+  SECTORS,
+  EXPANSIONS,
+  EXPANSION_IDS,
+  EXPANSION_CARDS,
+  READY_EXPANSION_SCHOOLS,
+  readyExpansionSchool,
+  selectableSchools,
+} from './data.js';
 export { applyAction, applyActionMut, RuleError, castVariants, itemUseVariants, counterOptions, energyValueOf, maxDraw } from './engine.js';
 export { listActions, type LegalAction } from './legal.js';
 export { viewFor, type GameView, type PlayerView } from './view.js';

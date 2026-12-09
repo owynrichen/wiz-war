@@ -95,8 +95,11 @@ in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
   `{ id, name, school, type, range, traits[], duration, energyValue, text, copies, images[], notes }`.
 - `data/cards/expansions/<school>.json`: the Malefic Curses and Bestial Forces schools, same shape plus `expansion`,
   and where printed `randomEnergy` (die icon), `energyKind` (`flash`, `random`, `totem`), `reprintOf`, `creature`
-  (`{ speed, life }`), range `sector` and type `creatureAttack`. Not loaded until `MatchConfig.expansions` exists
-  (specs/013-malefic-curses).
+  (`{ speed, life }`), range `sector` and type `creatureAttack`. A school's code imports its own file and calls
+  `readyExpansionSchool(school, cards)` once every card is built: only then are its cards in `EXPANSION_CARDS` and
+  `CARD_DEFS` (and in the client bundles), and a match draws them only when its
+  `MatchConfig.expansions` lists the expansion (`selectableSchools`, `chooseSchools`). Absent `expansions` is the
+  base game, unchanged (specs/013-malefic-curses).
 - `data/boards/sectors.json`: `{ size: 5, sectors: [{ id: "blue-A", color, side, image, home: [x,y], treasureStarts: [[x,y],…], hWalls[6][5], vWalls[5][6] }] }`.
   - `hWalls[r][c]` is the edge above row `r` in column `c`.
   - `vWalls[r][c]` is the edge to the left of column `c` in row `r`.

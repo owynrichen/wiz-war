@@ -859,6 +859,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
               return reply(errorMsg(m('server.too-many-new-players-from-your-address-t')));
             }
             const { guest: g, status } = manager.authenticate(token, cleanName(msg.name));
+            g.protocol = typeof msg.protocol === 'number' && Number.isInteger(msg.protocol) ? msg.protocol : 1;
             opts.analytics?.noteGuest(g.id, geoFromHeaders(req.headers));
             // never log the token itself
             if (status === 'unknown' || status === 'expired') securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `token_${status}`, [ATTR.guestId]: g.id }, 'INFO');

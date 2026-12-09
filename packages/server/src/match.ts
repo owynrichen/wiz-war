@@ -14,6 +14,9 @@ import {
   newGame,
   RuleError,
   SELECTABLE_SCHOOLS,
+  EXPANSION_IDS,
+  selectableSchools,
+  type ExpansionId,
   viewFor,
   type Action,
   type GameState,
@@ -69,6 +72,8 @@ export interface MatchSettings {
   aiFill: AIStyle | null;
   /** optional rules from the rulebook */
   optionalRules: OptionalRules;
+  /** expansions on (specs/013-malefic-curses); absent or empty: the base game */
+  expansions?: ExpansionId[];
   /** a published card pack (specs/012-card-creator): its share code and how it enters the deck (the host's choice) */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** the post-deploy smoke test's match (scripts/smoke-deploy.mjs): never stored, listed or recorded in analytics;
@@ -190,6 +195,8 @@ export interface Guest {
   /** the token before the last rotation, accepted until `prevTokenUntil` (other tabs, reconnect races) */
   prevToken?: string;
   prevTokenUntil?: number;
+  /** protocol version the guest's client sent in `auth` (in memory only; absent: 1) */
+  protocol?: number;
 }
 
 /** Result of presenting a token: a known guest, or a new one because the token was missing, unknown or expired. */
@@ -274,6 +281,7 @@ export function matchConfig(matchId: string, settings: MatchSettings, seats: Sea
     schools: settings.schools ?? undefined,
     victoryPoints: e2e?.victoryPoints ?? settings.victoryPoints,
     options: settings.optionalRules ?? {},
+    ...(settings.expansions?.length ? { expansions: [...settings.expansions] } : {}),
     players: seats.map((s, i) => {
       const look = seatLook(matchId, s, i);
       return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
@@ -840,7 +848,8 @@ export class MatchManager {
     const open = [...this.matches.values()].filter((x) => x.status !== 'finished').length;
     if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError(msg('server.the-server-is-full-please-try-again-late'));
     if (g.matchId) this.leave(guestId);
-    const s: MatchSettings = { ...DEFAULT_SETTINGS, ...sanitize(settings) };
+    const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitize(settings) });
+    if (s.expansions?.length) this.needsProtocol(g, 2);
     const m: Match = {
       id: randomUUID().slice(0, 6),
       hostId: g.id,
@@ -884,6 +893,7 @@ export class MatchManager {
       this.reconnect(m, g);
       return;
     }
+    if (m.settings.expansions?.length) this.needsProtocol(g, 2);
     if (g.matchId && g.matchId !== m.id) this.leave(guestId);
     g.matchId = m.id;
     const idx = m.seats.findIndex((s) => s.kind === 'open');
@@ -932,7 +942,11 @@ export class MatchManager {
     if (m.status !== 'lobby') throw new RuleError(msg('server.the-match-has-started'));
     if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError(msg('server.invalid-settings'));
     if (patch.settings) {
-      const next = { ...m.settings, ...sanitize(patch.settings) };
+      const next = fitSchools({ ...m.settings, ...sanitize(patch.settings) });
+      if (next.expansions?.length) {
+        this.needsProtocol(this.mustGuest(guestId), 2);
+        for (const seat of m.seats) if (seat.kind === 'human') this.needsProtocol(this.mustGuest(seat.guestId), 2);
+      }
       if ('customCards' in next) this.setCustom(m, next.customCards ?? null);
       if (next.maxPlayers !== m.seats.length) {
         const humans = m.seats.filter((s) => s.kind === 'human');
@@ -953,6 +967,11 @@ export class MatchManager {
     }
     this.broadcast(m);
     this.broadcastLobby();
+  }
+
+  /** A match with expansions needs a client that knows them (PROTOCOL_VERSION 2): older ones are asked to update. */
+  private needsProtocol(g: Guest, version: number) {
+    if ((g.protocol ?? 1) < version) throw new RuleError(msg('server.update-for-expansions'));
   }
 
   private aiName(m: Match) {
@@ -1373,15 +1392,25 @@ function customAttrs(m: Match): Record<string, string | boolean> {
   };
 }
 
+/** Chosen schools only from the match's expansions: a school whose expansion is off means 3 random schools. */
+function fitSchools(s: MatchSettings): MatchSettings {
+  if (!s.schools) return s;
+  const pool = selectableSchools(s.expansions);
+  return s.schools.every((x) => pool.includes(x)) ? s : { ...s, schools: null };
+}
+
 function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
   const out: Partial<MatchSettings> = {};
   if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
   if (p.maxPlayers !== undefined) out.maxPlayers = Math.min(4, Math.max(2, Math.floor(Number(p.maxPlayers))));
   if (p.side === 'A' || p.side === 'B') out.side = p.side;
-  // 3 chosen schools, or all 6 (Giant Book of Spells); anything else means 3 random schools
+  if (Array.isArray(p.expansions)) out.expansions = EXPANSION_IDS.filter((e) => (p.expansions as unknown[]).includes(e));
+  // 3 chosen schools (expansion schools too: checked against the match's expansions in fitSchools), or all 6 base
+  // schools (Giant Book of Spells); anything else means 3 random schools
   if (p.schools === null || Array.isArray(p.schools)) {
-    const valid = Array.isArray(p.schools) ? [...new Set(p.schools.map(String))].filter((x) => SELECTABLE_SCHOOLS.includes(x as any)) : [];
-    out.schools = valid.length === 3 || valid.length === SELECTABLE_SCHOOLS.length ? valid : null;
+    const all = selectableSchools(EXPANSION_IDS);
+    const valid = Array.isArray(p.schools) ? [...new Set(p.schools.map(String))].filter((x) => all.includes(x)) : [];
+    out.schools = valid.length === 3 || (valid.length === SELECTABLE_SCHOOLS.length && valid.every((x) => SELECTABLE_SCHOOLS.includes(x as never))) ? valid : null;
   }
   if (p.optionalRules !== undefined && typeof p.optionalRules === 'object' && p.optionalRules !== null) {
     const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters'] as const;

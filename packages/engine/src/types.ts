@@ -78,6 +78,16 @@ export interface CardData {
   variantOf?: string;
   /** a sealed clone's changed numbers, read by the base code through num() */
   params?: Record<string, number>;
+  /** expansion the card comes from (data/cards/expansions) */
+  expansion?: ExpansionId;
+  /** energy card kind: flash (spells only), random (one die plus energyValue), totem (1 + Totems in play) */
+  energyKind?: 'flash' | 'random' | 'totem';
+  /** shows the random-energy die icon: one die of energy when used as an energy card */
+  randomEnergy?: boolean;
+  /** base card this is a reprint of (same behaviour) */
+  reprintOf?: string;
+  /** a summon card's creature: base speed (null: moves by its own rule) and printed life */
+  creature?: { speed: number | null; life: number };
   /** a player-made item's modifiers while carried (modifiers.ts itemStat) */
   itemMods?: Partial<Record<string, number>>;
 }
@@ -276,7 +286,11 @@ export interface MatchConfig {
   scenario?: Scenario;
   /** player-made cards in this match (specs/012-card-creator): the whole pack, so replays need nothing else */
   customCards?: CustomCardsConfig;
+  /** expansions on in this match (absent: none, the base game; specs/013-malefic-curses) */
+  expansions?: ExpansionId[];
 }
+
+export type ExpansionId = 'malefic-curses' | 'bestial-forces';
 
 export interface CustomCardsConfig {
   pack: import('./custom/schema.js').CustomPack;
