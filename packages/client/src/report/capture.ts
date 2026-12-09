@@ -137,6 +137,16 @@ async function canvasShot(snaps: { c: HTMLCanvasElement; url: string }[]): Promi
  * pause (100 ms + i), which on a game page (150+ images) took over 30 s on an iPhone (wiz-war-05j). */
 async function rasterize(svg: SVGElement, w: number, h: number): Promise<string> {
   const xml = new XMLSerializer().serializeToString(svg).replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu, '');
+  // the embedded pictures decoded first: WebKit otherwise may leave them out of every draw (the 2D board's tiles)
+  const pics = new Set<string>();
+  for (const m of xml.matchAll(/(?:href|src)="(data:image\/[^"]+)"|url\(&quot;(data:image\/[^&]+)&quot;\)|url\("?(data:image\/[^")]+)"?\)/g)) pics.add((m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, '&'));
+  await Promise.all(
+    [...pics].map((src) => {
+      const p = new Image();
+      p.src = src;
+      return p.decode().catch(() => {});
+    }),
+  );
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
   await img.decode();

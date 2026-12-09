@@ -71,6 +71,7 @@ try {
   browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
+  if (process.env.REPORT_E2E_DUMP) page.on('console', (m) => m.type() === 'warning' && console.log('warn:', m.text().slice(0, 200)));
   // the page capture must not fall back to the board alone (wiz-war-05j, wiz-war-fhja)
   page.on('console', (m) => m.type() === 'warning' && /report: page capture failed/.test(m.text()) && errors.push(`page: ${m.text()}`));
   await page.goto(`${base}/?view=2d`);
