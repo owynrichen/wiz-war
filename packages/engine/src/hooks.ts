@@ -1,7 +1,7 @@
 // Expansion hooks (specs/013-malefic-curses): moments where expansion cards act inside base rules paths. Every caller
 // checks `s.config.expansions` first, so base matches never run them. Each list is filled by an expansion school's
 // card module when it loads.
-import type { Frame, GameState, PlayerId, PlayerState, Pos } from './types.js';
+import type { BoardObject, Edge, Frame, GameState, PlayerId, PlayerState, Pos } from './types.js';
 
 /** After a frame resolves (Dematerialize's teleport, Yank!'s steal). */
 export const AFTER_FRAME: ((s: GameState, f: Frame) => void)[] = [];
@@ -13,3 +13,13 @@ export const AFTER_HIT: ((s: GameState, f: Frame, pid: PlayerId, dealt: number) 
 export const PUNCH: ((s: GameState, f: Frame, p: PlayerState, t: PlayerState) => boolean)[] = [];
 /** Extra line of sight for a caster (Second Sight). */
 export const SEES: ((s: GameState, casterId: PlayerId, from: Pos, to: Pos) => boolean)[] = [];
+/** Added to damage a wizard takes from any source (Bone Armor: -1). */
+export const DAMAGE_TAKEN: ((s: GameState, p: PlayerState) => number)[] = [];
+/** A wizard entered a square (Bone Armor's spikes, Boneyard). */
+export const ENTER: ((s: GameState, p: PlayerState) => void)[] = [];
+/** A board object is gone, destroyed or dispelled (Boneyard shatters). */
+export const OBJECT_GONE: ((s: GameState, o: BoardObject) => void)[] = [];
+/** May the wizard pass this closed edge (Cloak of Shadows)? */
+export const STEP_THROUGH: ((s: GameState, p: PlayerState, e: Edge) => boolean)[] = [];
+/** Other squares a wizard may cast line-of-sight spells from (Skull Servant). */
+export const CAST_ORIGINS: ((s: GameState, pid: PlayerId) => Pos[])[] = [];

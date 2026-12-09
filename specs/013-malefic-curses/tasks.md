@@ -56,12 +56,12 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
 
 ## Phase 4: Necromancy (`wiz-war-pjh.1.5`)
 
-- [ ] **MC-4.1** Table and block cards (Drain Life, Enervate, Spectral Grasp, Wraith Strike, Screaming Skull, Cloak of
+- [x] **MC-4.1** Table and block cards (Drain Life, Enervate, Spectral Grasp, Wraith Strike, Screaming Skull, Cloak of
   Shadows), Flash Energy 4/5. (M, 2 d)
-- [ ] **MC-4.2** Bespoke: Bone Armor, Boneyard (object with triggers), Skull Servant (cast from its square), Delay
+- [x] **MC-4.2** Bespoke: Bone Armor, Boneyard (object with triggers), Skull Servant (cast from its square), Delay
   Death, Ghost Shield (reflect). (L, 3 d)
 - [ ] **MC-4.3** Boneyard and Skull Servant props, 12 illustrations, icon, sounds; Owyn batch 3. (M, 1.5 d agent +
-  ~1.5 h GPU)
+  ~1.5 h GPU) Placeholders until the art lands: objects use the generic stand-ins.
 
 ## Phase 5: learning and release (`wiz-war-pjh.1.6`)
 

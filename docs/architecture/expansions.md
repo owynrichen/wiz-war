@@ -9,8 +9,10 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 ## Status
 
 - **Built**: the foundations (match option, ready-school gate, lobby, protocol 2), Hexcraft (hexes, the teleportation
-  rule, the same-sector range, flash energy) and Chaos (random energy, Prismatic Mist, the expansion hooks).
-- **Planned**: Necromancy, Bestial Forces (creatures, Totems, relics), the new building-block
+  rule, the same-sector range, flash energy), Chaos (random energy, Prismatic Mist, the expansion hooks) and Necromancy
+  (Boneyard and Skull Servant objects, Bone Armor, Cloak of Shadows, Ghost Shield). Malefic Curses' 41 entries are all
+  playable.
+- **Planned**: Bestial Forces (creatures, Totems, relics), the new building-block
   steps for player-made cards (MC-1.3), the Library and tutorial for expansions.
 
 ## Data and loading
@@ -61,7 +63,7 @@ flowchart LR
 
 | Random energy | `energyValueOf`, `committedEnergy` (`engine.ts`) | `energyKind: 'random'` and `randomEnergy` cards list as bonus + 2 and roll one die (logged) when spent on a cast, use, counter or boost |
 | Prismatic Mist | `mistAt`, `MISTS` (`hexes.ts`) | One effect over several squares (`data.mist`, `data.squares`), triggered like a hex; drawn by `MistMarkers.tsx` |
-| Hooks | `packages/engine/src/hooks.ts` | `AFTER_FRAME` (Dematerialize's teleport, Yank!), `BEFORE_HIT` (Dematerialize halves), `AFTER_HIT` (Nevermind; `f.mods.dealt` records damage per wizard), `PUNCH` (Chaos Claws), `SEES` (Second Sight), each called from `engine.ts`/`targeting.ts` |
+| Hooks | `packages/engine/src/hooks.ts` | `AFTER_FRAME` (Dematerialize's teleport, Yank!), `BEFORE_HIT` (Dematerialize halves), `AFTER_HIT` (Nevermind; `f.mods.dealt` records damage per wizard), `PUNCH` (Chaos Claws), `SEES` (Second Sight), `DAMAGE_TAKEN` and `ENTER` (Bone Armor, Boneyard), `OBJECT_GONE` (Boneyard shatters), `STEP_THROUGH` (Cloak of Shadows, in `checkStep`), `CAST_ORIGINS` (Skull Servant: `castFrom` variants in `castVariants`), each called from `engine.ts`, `rules.ts`, `targeting.ts` or `hexes.ts` |
 
 Every expansion check is behind `s.config.expansions`, so base matches never take these paths.
 
