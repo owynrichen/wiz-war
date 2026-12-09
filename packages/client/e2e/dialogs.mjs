@@ -89,7 +89,7 @@ async function toggleShot(page, size) {
     problems.push(`${engine.name()} ${size} report: closed after ${what}`);
     return false;
   };
-  // the page screenshot (headless WebKit can't take one)
+  // the page screenshot (in WebKit too since wiz-war-05j: the capture used to tie the page up for minutes)
   const box = dialog.locator('.report-shot input[type=checkbox]').first();
   if (
     await box.waitFor({ timeout: 8000 }).then(

@@ -50,6 +50,7 @@ const SUITES = {
   expansionsPhone: { script: 'expansions', env: { VIEWPORT: '390x844' } },
   // music keeps going: the menu track fast-forwarded to its end goes round again (wiz-war-7pa)
   audio: {},
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`audioTrace${i}`, { script: 'audio', env: { WB9_TRACE: '1' } }])),
   // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test
   // languages, checking every lesson's screen for English left and clipped text (part of soak:i18n)
   tutorial: {},

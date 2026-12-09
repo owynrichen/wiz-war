@@ -394,3 +394,6 @@ body:has(.guide[data-place^='top']) .game .overlay:has(.prompt) {
 .guide[data-over] .guide-actions .ui-btn {
   pointer-events: auto;
 }
+.guide[data-over] .guide-actions .ui-btn[data-through] {
+  pointer-events: none;
+}

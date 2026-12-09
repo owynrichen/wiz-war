@@ -23,6 +23,11 @@ try {
   if (!Number.isFinite(first.duration) || first.duration < 5) throw new Error(`music has no length: ${JSON.stringify(first)}`);
   // to just before the end, then past it
   await page.evaluate((d) => window.__wizwarAudio.seekMusic(d - 1), first.duration);
+  if (process.env.WB9_TRACE)
+    for (let i = 0; i < 30; i++) {
+      console.log(`trace +${i * 400}ms ${JSON.stringify(await time())}`);
+      await page.waitForTimeout(400);
+    }
   await page.waitForTimeout(4000 * SLOW);
   const after = await time();
   if (!after) throw new Error('the music stopped at the end of the track');
