@@ -44,7 +44,8 @@ flowchart LR
   in memory) and refuses to let a protocol-1 client create, configure or join an expansion match
   (`server.update-for-expansions`). Fixture: `packages/server/test/fixtures/protocol/client-v2.json`.
 - The waiting room (`packages/client/src/WaitingRoom.tsx`) shows an Expansions fieldset only for expansions with a ready
-  school, and adds their schools to the school picker.
+  school, and adds their schools to the school picker. The lobby list shows an "Expansions: …" badge on expansion
+  matches (`Lobby.tsx`). E2E: `packages/client/e2e/expansions.mjs` (suites `expansions`, `expansionsPhone`).
 
 ## Engine concepts
 
@@ -68,6 +69,7 @@ fallback in `cardRender.ts`. Approved art replaces them through the art manifest
 
 ## AI
 
-The beam search plays expansion cards through `listActions`; hexes are valued through the simulated damage, stun and
-discards when it searches a move onto one. `tools/soak.ts` takes `SOAK_EXPANSIONS` and `SOAK_SCHOOLS` for expansion
+The beam search plays expansion cards through `listActions`. Hexes add a path cost for every wizard and the AI values
+its own hexes by how well they guard its home and treasures (`HEX_COST`, `hexValue`, docs/architecture/ai.md).
+`packages/ai/test/ai-expansions.test.ts` is the expansion seed set in `npm run test:ai-slow`. `tools/soak.ts` takes `SOAK_EXPANSIONS` and `SOAK_SCHOOLS` for expansion
 soaks.

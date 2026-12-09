@@ -57,6 +57,22 @@ function rand(state: { r: number }): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+/** Path cost of entering a hex square, roughly its expected harm in life points. */
+const HEX_COST: Record<string, number> = { 'hex-of-pain': 4, 'hex-of-lethargy': 4, 'hex-of-amnesia': 3, 'hex-of-teleportation': 3 };
+
+/** Value of my hexes: worth most guarding my treasures and home, where enemies must walk. */
+function hexValue(s: GameState, meId: PlayerId): number {
+  let v = 0;
+  const guard = [s.board.homes[meId], ...s.treasures.filter((t) => t.ownerId === meId && t.pos).map((t) => t.pos!)];
+  for (const e of s.effects) {
+    if (e.casterId !== meId || !e.data?.hex || e.target.kind !== 'square') continue;
+    const p = e.target.pos;
+    const near = Math.min(...guard.map((g) => Math.abs(g.x - p.x) + Math.abs(g.y - p.y)));
+    v += 2 + Math.max(0, 4 - near) * 2;
+  }
+  return v;
+}
+
 /** Weighted path costs from a wizard's square (Dijkstra). Hazards and obstacles that could be
  * removed (locked doors, breakable walls, bushes) cost extra instead of being impassable, so the
  * AI always has a gradient toward its goal and values clearing the way. */
@@ -68,6 +84,14 @@ function distances(s: GameState, p: PlayerState): Map<string, number> {
     const c = o.kind === 'stone-block' ? 12 : o.kind === 'rosebush' || o.kind === 'tacks' ? 3 : o.kind === 'thornbush' ? 4 : 0;
     hazard.set(k, (hazard.get(k) ?? 0) + c);
   }
+  // hexes (Malefic Curses): every wizard who enters pays, the caster too (specs/013-malefic-curses)
+  if (s.config.expansions)
+    for (const e of s.effects) {
+      const hex = e.data?.hex as string | undefined;
+      if (!hex || e.target.kind !== 'square') continue;
+      const k = posKey(e.target.pos);
+      hazard.set(k, (hazard.get(k) ?? 0) + (HEX_COST[hex] ?? 3));
+    }
   const dirs: Dir[] = ['N', 'E', 'S', 'W'];
   // binary min-heap of [cost, pos]
   const heap: [number, Pos][] = [[0, p.pos]];
@@ -175,6 +199,7 @@ export function evaluate(s: GameState, meId: PlayerId, w: Weights): number {
   if (active) score += Math.min(s.turn.movement, gd) * 1.5;
   score += me.hand.length * w.hand + me.items.length * 3;
   score += s.effects.filter((e) => e.casterId === meId).length * 3;
+  if (s.config.expansions) score += hexValue(s, meId);
   score -= me.stun * 6;
   if (w.threat) {
     let lead = 0;
