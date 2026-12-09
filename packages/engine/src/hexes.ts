@@ -2,6 +2,7 @@
 // square (not a board object), triggered each time a wizard enters the square. The table maps a hex's behaviour key to
 // what it does to the entering wizard, so new hexes are data plus a function, not new rules paths.
 import { posKey, samePos, step } from './board.js';
+import { ENTER } from './hooks.js';
 import { card, m } from './msg.js';
 import { rollDie, shuffle } from './rng.js';
 import { damageWizard, enterSquare, isHome, objectsAt, randomDir, setEnterHook, squareEmpty } from './rules.js';
@@ -49,7 +50,9 @@ export function triggerHexes(s: GameState, p: PlayerState) {
   }
 }
 setEnterHook((s, p) => {
-  if (hexesPossible(s)) triggerHexes(s, p);
+  if (!hexesPossible(s)) return;
+  triggerHexes(s, p);
+  for (const h of ENTER) if (p.alive) h(s, p);
 });
 
 const MAX_TELEPORT_CHAIN = 8;

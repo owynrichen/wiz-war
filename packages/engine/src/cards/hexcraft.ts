@@ -127,7 +127,7 @@ register('terrify', {
 });
 
 /** The caster moves a wizard up to `left` squares, one step at a time ("moves as normal, per your direction"). */
-function queueMove(s: GameState, casterId: PlayerId, pid: PlayerId, left: number) {
+export function queueMove(s: GameState, casterId: PlayerId, pid: PlayerId, left: number) {
   const t = player(s, pid);
   if (!t.alive || left <= 0) return;
   const dirs = (['N', 'E', 'S', 'W'] as Dir[]).filter((d) => checkStep(s, t, d).ok);

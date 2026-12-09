@@ -61,3 +61,9 @@ The FAQ has no Malefic Curses entries. Base rulings that the new cards touch, al
 | MC-L20 | Prismatic Mist "loses 2 movement points this turn" | Only on the entering wizard's own turn; otherwise nothing |
 | MC-L21 | Chaos Shards' "direct line of sight" | Ordinary line of sight from your square; it is an area attack (Shield may answer, Full Shield may not) |
 | MC-L22 | Dispelport's swap | Both wizards move without entering their new squares (no hexes, mist, bushes or traps) |
+| MC-L23 | Delay Death's "when suffering damage" | Cast as a counter to a spell, attack or punch that threatens you; that source can't take you below 1 life, and you gain a die of life after it resolves |
+| MC-L24 | Ghost Shield's reflect (3) | Only for an attack aimed at you alone; for an area attack a 3 resolves it as normal |
+| MC-L25 | Bone Armor's "cannot be countered" | No counter window opens when it is cast; its end-of-spell damage is not an attack |
+| MC-L26 | Skull Servant | Every line-of-sight spell is offered from the caster's square and from each of his servants' squares |
+| MC-L27 | Cloak of Shadows | Lets the carrier step through any closed door (locked or not) or cracked inner wall next to him; never outer walls |
+| MC-L28 | Boneyard shattering | One die roll for everyone in sight of the Boneyard, including a wizard standing on it |

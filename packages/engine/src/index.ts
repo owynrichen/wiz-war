@@ -3,6 +3,7 @@ import './cards/counters.js';
 import './cards/neutral.js';
 import './cards/hexcraft.js';
 import './cards/chaos.js';
+import './cards/necromancy.js';
 import './cards/items.js';
 import './cards/movement.js';
 import './custom/interpret.js';

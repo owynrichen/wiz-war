@@ -6,7 +6,7 @@ import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import { beguiledFrom } from './hexes.js';
-import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, PUNCH } from './hooks.js';
+import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CAST_ORIGINS, PUNCH } from './hooks.js';
 import {
   baseSpeed,
   canSee,
@@ -213,6 +213,13 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
   // a stunned wizard who attacked may not leave his square, even by spells
   if (s.turn.stunned && s.turn.attacked && SELF_MOVE.has(implKey(def.id))) return [];
   const variants = impl.variants(ctx);
+  // Skull Servant (Necromancy): line-of-sight spells may also be cast from its square
+  if (s.config.expansions && !beguiled && !mods.length && def.ranges.includes('los'))
+    for (const from of CAST_ORIGINS.flatMap((h) => h(s, pid))) {
+      const c2 = ctxFor(s, pid, input.cardId, energy, from, info.around, (input.energyCardIds ?? []).length > 0);
+      c2.only = ctx.only;
+      for (const v2 of impl.variants(c2)) variants.push({ ...v2, params: { ...(v2.params ?? {}), castFrom: { ...from } } });
+    }
   // attack restrictions
   return variants.filter((v) => {
     const f = { kind: 'card', cardId: input.cardId, defId: def.id, target: v.target, params: v.params ?? {} } as Frame;
@@ -959,7 +966,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
         energy,
         energyCardIds: energyIds,
         modifierCardIds: mods.map((m) => m.cardId),
-        origin: beguiled ?? info.origin,
+        origin: beguiled ?? (v.params?.castFrom as Pos | undefined) ?? info.origin,
         isSpell: true,
       });
       f.mods.aroundCorner = info.around;

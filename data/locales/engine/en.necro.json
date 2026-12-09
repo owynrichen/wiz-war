@@ -1,0 +1,18 @@
+{
+  "_doc": "Malefic Curses: Necromancy cards (specs/013-malefic-curses).",
+  "necro.boneArmor": "{name} is encased in bone",
+  "necro.boneArmorBurst": "{name}'s bone armor bursts apart",
+  "necro.boneSpikes": "{name} is cut by {other}'s bone armor",
+  "necro.boneyard": "A boneyard rises from the floor",
+  "necro.boneyardEnter": "{name} stumbles through the boneyard for {n} damage",
+  "necro.boneyardShatters": "The boneyard shatters: {n} damage to everyone in sight",
+  "necro.delayDeath": "Delay death from {frame}",
+  "necro.delayDeathHeal": "{name} clings to life and gains {n}",
+  "necro.enervate": "{name}'s attacks drain life",
+  "necro.enervateHit": "{name} is drained for 1 more",
+  "necro.ghostShield": "Raise a Ghost Shield against {frame}",
+  "necro.ghostRoll": "The ghosts roll {n}",
+  "necro.ghostReflect": "The ghosts turn the spell on its caster",
+  "necro.ghostBerserk": "The ghosts go berserk",
+  "necro.skullServant": "A skull servant takes its place"
+}

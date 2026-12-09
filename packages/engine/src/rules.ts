@@ -2,6 +2,7 @@ import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjace
 import { losLimit, withinSight } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
+import { DAMAGE_TAKEN, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
@@ -101,7 +102,8 @@ export function treasuresAt(s: GameState, pos: Pos) {
   return s.treasures.filter((t) => !t.carriedBy && t.pos && samePos(t.pos, pos));
 }
 
-export const LOS_BLOCKING_OBJECTS = new Set(['rosebush', 'thornbush', 'stone-block', 'dust-cloud']);
+// boneyard: Necromancy (Malefic Curses); only expansion matches create one
+export const LOS_BLOCKING_OBJECTS = new Set(['rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'boneyard']);
 export const MOVE_BLOCKING_OBJECTS = new Set(['stone-block']);
 
 export function isHome(s: GameState, pos: Pos): boolean {
@@ -210,6 +212,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
       if (e.outer) return { ok: false, reason: 'outer wall' };
       continue;
     }
+    if (s.config.expansions && !e.outer && STEP_THROUGH.some((h) => h(s, p, e))) continue;
     if (e.kind === 'wall') return { ok: false, reason: 'wall' };
     if (e.kind === 'door') {
       if (opts.noDoors && form(s, p) !== 'mist-body') return { ok: false, reason: 'closed door' };
@@ -434,6 +437,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   if (!p.alive || amount <= 0) return 0;
   let dmg = amount;
   dmg += (formMods(s, p).damageTaken ?? 0) + itemStat(s, p, 'damageTaken');
+  if (s.config.expansions) for (const h of DAMAGE_TAKEN) dmg += h(s, p);
   if (dmg <= 0) {
     log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
     return 0;
@@ -664,7 +668,7 @@ export function damageEdge(s: GameState, key: string, amount: number, sourceId: 
   if (e.cracks >= e.maxCracks) destroyEdge(s, key);
 }
 
-export const OBJECT_CRACKS: Record<string, number> = { 'stone-block': 8, rosebush: 1, thornbush: 1 };
+export const OBJECT_CRACKS: Record<string, number> = { 'stone-block': 8, rosebush: 1, thornbush: 1, boneyard: 1, 'skull-servant': 1 };
 
 export function objectDamageable(o: BoardObject): boolean {
   return o.kind in OBJECT_CRACKS;
@@ -689,6 +693,7 @@ export function removeObject(s: GameState, objectId: string) {
   if (!o) return;
   s.objects = s.objects.filter((x) => x.id !== objectId);
   log(s, 'destroy', m('log.objectDestroyed', { object: objectMsg(o.kind) }));
+  if (s.config.expansions) for (const h of OBJECT_GONE) h(s, o);
   if (o.effectId && !s.objects.some((x) => x.effectId === o.effectId)) endEffect(s, o.effectId, 'destroyed');
   if (o.cardId && !o.effectId) s.discard.push(o.cardId);
 }
@@ -723,9 +728,12 @@ export function endEffect(s: GameState, effectId: string, reason?: EndReason) {
   const e = s.effects.find((x) => x.id === effectId);
   if (!e) return;
   s.effects = s.effects.filter((x) => x.id !== effectId);
-  implFor(e.defId)?.onEnd?.(s, effectId);
+  implFor(e.defId)?.onEnd?.(s, effectId, e);
   // created objects/walls
-  for (const o of s.objects.filter((x) => x.effectId === effectId)) s.objects = s.objects.filter((x) => x.id !== o.id);
+  for (const o of s.objects.filter((x) => x.effectId === effectId)) {
+    s.objects = s.objects.filter((x) => x.id !== o.id);
+    if (s.config.expansions) for (const h of OBJECT_GONE) h(s, o);
+  }
   for (const edge of Object.values(s.board.edges)) {
     if (edge.createdBy === effectId) restoreEdge(edge);
     if (edge.overlayBy === effectId) {

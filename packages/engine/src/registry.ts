@@ -46,7 +46,7 @@ export interface CardImpl {
   /** Apply the effect. */
   resolve(s: GameState, frame: Frame): void;
   /** Called when a maintained effect created by this card ends. */
-  onEnd?(s: GameState, effectId: string): void;
+  onEnd?(s: GameState, effectId: string, effect?: import('./types.js').Effect): void;
   /** Item: called when put into play / picked up. */
   onAcquire?(s: GameState, playerId: PlayerId, cardId: string, firstTime: boolean): void;
   /** Item: called when it leaves a player's possession. */

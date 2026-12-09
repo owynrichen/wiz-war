@@ -68,7 +68,10 @@ function hexValue(s: GameState, meId: PlayerId): number {
     if (e.casterId !== meId || !e.data?.hex || e.target.kind !== 'square') continue;
     const p = e.target.pos;
     const near = Math.min(...guard.map((g) => Math.abs(g.x - p.x) + Math.abs(g.y - p.y)));
-    v += 2 + Math.max(0, 4 - near) * 2;
+    // right next to home it is on my own way in and out: worth little
+    const home = s.board.homes[meId];
+    const atDoor = Math.abs(home.x - p.x) + Math.abs(home.y - p.y) <= 1;
+    v += atDoor ? 1 : 2 + Math.max(0, 4 - near) * 2;
   }
   return v;
 }
@@ -81,7 +84,7 @@ function distances(s: GameState, p: PlayerState): Map<string, number> {
   const hazard = new Map<string, number>();
   for (const o of s.objects) {
     const k = posKey(o.pos);
-    const c = o.kind === 'stone-block' ? 12 : o.kind === 'rosebush' || o.kind === 'tacks' ? 3 : o.kind === 'thornbush' ? 4 : 0;
+    const c = o.kind === 'stone-block' ? 12 : o.kind === 'rosebush' || o.kind === 'tacks' || o.kind === 'boneyard' ? 3 : o.kind === 'thornbush' ? 4 : 0;
     hazard.set(k, (hazard.get(k) ?? 0) + c);
   }
   // hexes (Malefic Curses): every wizard who enters pays, the caster too (specs/013-malefic-curses)
