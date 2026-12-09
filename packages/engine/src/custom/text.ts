@@ -9,6 +9,7 @@ const signed = (add: number | undefined) => (add ? { has: 'yes', sign: add < 0 ?
 export function exprText(e: Expr): Msg {
   if (typeof e === 'number') return m('custom.text.expr.n', { n: e });
   if ('energy' in e) return m('custom.text.expr.energy', { mul: String(e.mul ?? 1), ...signed(e.add) });
+  if ('roll' in e) return m('custom.text.expr.roll', { dice: e.roll, half: e.half ? 'yes' : 'no', ...signed(e.add) });
   return m('custom.text.expr.count', { count: e.count, trait: e.trait ?? '', ...signed(e.add), capped: e.max !== undefined ? 'yes' : 'no', max: e.max ?? 0 });
 }
 /** The plural category's number: the amount when fixed, otherwise "many". */
@@ -80,6 +81,16 @@ function stepText(st: Step): Msg {
       ]);
     case 'dot':
       return m('custom.text.dot', { amount: exprText(st.amount), n: st.tokens });
+    case 'discard':
+      return m('custom.text.discard', { amount: exprText(st.amount), n: n(st.amount) });
+    case 'moveTarget':
+      return m('custom.text.moveTarget', { amount: exprText(st.distance), n: n(st.distance) });
+    case 'drop':
+      return m('custom.text.drop');
+    case 'endPhase':
+      return m('custom.text.endPhase');
+    case 'rollTable':
+      return join([m('custom.text.rollTable'), ...st.rows.map((row, i) => m('custom.text.rollRow', { n: i + 1, then: stepsText(row) }))]);
     case 'if':
       return st.else?.length
         ? m('custom.text.ifElse', { cond: condText(st.cond), then: stepsText(st.then), otherwise: stepsText(st.else) })

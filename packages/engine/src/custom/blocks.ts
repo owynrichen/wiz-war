@@ -19,11 +19,12 @@ export type TargetSpec =
 
 export const AREA_SHAPES = ['losWizards', 'adjacentWizards', 'sectorWizards'] as const;
 
-export const COUNTS = ['targetItemsWithTrait', 'casterItems', 'targetStun', 'cardsInCasterHand'] as const;
+export const COUNTS = ['targetItemsWithTrait', 'casterItems', 'targetStun', 'cardsInCasterHand', 'cardsInTargetHand'] as const;
 export type CountOf = (typeof COUNTS)[number];
 
 /** A whole number: fixed, from the energy spent, or a count on the board. */
-export type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { count: CountOf; trait?: string; add?: number; max?: number };
+/** v3: `roll` is one or two dice (d4), plus `add`, halved (rounded down) when `half`. */
+export type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { count: CountOf; trait?: string; add?: number; max?: number } | { roll: 1 | 2; add?: number; half?: true };
 
 export const ELEMENTS = ['fire', 'water', 'lightning'] as const;
 export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud'] as const;
@@ -50,7 +51,17 @@ export type Step =
   | { do: 'dot'; amount: Expr; tokens: number }
   /** v2 (4.7g): a global effect on the whole board while it lasts (globals.ts), with one-off effects as it starts */
   | { do: 'global'; rules: GlobalRuleSpec[]; onCast?: GlobalOnCast[] }
-  | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] };
+  | { do: 'if'; cond: Cond; then: Step[]; else?: Step[] }
+  /** v3 (specs/013-malefic-curses MC-1.3): the target discards cards at random */
+  | { do: 'discard'; amount: Expr }
+  /** v3: the caster moves the target up to `distance` squares, a step at a time */
+  | { do: 'moveTarget'; distance: Expr }
+  /** v3: the target drops its treasure (or, carrying none, its first item) */
+  | { do: 'drop' }
+  /** v3: on his own turn, the target's Move and Cast phase ends */
+  | { do: 'endPhase' }
+  /** v3: roll a die; row n runs on a roll of n (rows beyond the roll do nothing) */
+  | { do: 'rollTable'; rows: Step[][] };
 
 export type Cond = { targetHasTrait: string } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
 
@@ -79,7 +90,29 @@ export interface ItemBlocks {
   uses?: Ability[];
 }
 
-export const STEP_KINDS = ['damage', 'stun', 'heal', 'draw', 'teleport', 'push', 'createEdge', 'destroyEdge', 'createObject', 'cancelFrame', 'status', 'dot', 'global', 'if'] as const;
+export const STEP_KINDS = [
+  'damage',
+  'stun',
+  'heal',
+  'draw',
+  'teleport',
+  'push',
+  'createEdge',
+  'destroyEdge',
+  'createObject',
+  'cancelFrame',
+  'status',
+  'dot',
+  'global',
+  'if',
+  'discard',
+  'moveTarget',
+  'drop',
+  'endPhase',
+  'rollTable',
+] as const;
+/** Steps interpreter 3 added. */
+export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
 export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame', 'area', 'board'] as const;
 export const COND_KINDS = ['targetHasTrait', 'targetLifeAtMost', 'casterInHome', 'rollAtLeast', 'energySpentAtLeast'] as const;
 
@@ -99,6 +132,7 @@ export const BLOCK_LIMITS = {
   uses: 2,
   modifiers: 3,
   globalRules: 2,
+  rollRows: 4,
 } as const;
 
 /** Which steps fit which target: everything else is refused. */
@@ -127,7 +161,14 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
     case 'status':
       return target === 'self';
     case 'if':
+    case 'rollTable':
       return target !== 'board';
+    case 'discard':
+    case 'drop':
+    case 'endPhase':
+      return target === 'wizard' || target === 'area';
+    case 'moveTarget':
+      return target === 'wizard';
   }
 }
 
@@ -148,6 +189,10 @@ function exprIssues(e: Expr, field: string, max: number, out: BlockIssue[]) {
   if (!e || typeof e !== 'object') return void out.push({ field, key: 'expr' });
   if ('energy' in e) {
     if (e.energy !== true || (e.add !== undefined && (!isInt(e.add) || Math.abs(e.add) > BLOCK_LIMITS.add)) || (e.mul !== undefined && e.mul !== 1 && e.mul !== 2)) out.push({ field, key: 'expr' });
+    return;
+  }
+  if ('roll' in e) {
+    if ((e.roll !== 1 && e.roll !== 2) || (e.add !== undefined && (!isInt(e.add) || Math.abs(e.add) > BLOCK_LIMITS.add)) || (e.half !== undefined && e.half !== true)) out.push({ field, key: 'expr' });
     return;
   }
   if ('count' in e) {
@@ -248,6 +293,19 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
         exprIssues(s.amount, `${f}.amount`, BLOCK_LIMITS.dot, out);
         if (!isInt(s.tokens) || s.tokens < 1 || s.tokens > BLOCK_LIMITS.tokens) out.push({ field: `${f}.tokens`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.tokens } });
         break;
+      case 'discard':
+        exprIssues(s.amount, `${f}.amount`, BLOCK_LIMITS.small, out);
+        break;
+      case 'moveTarget':
+        exprIssues(s.distance, `${f}.distance`, BLOCK_LIMITS.push, out);
+        break;
+      case 'rollTable': {
+        if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
+        const rows = Array.isArray(s.rows) ? s.rows : [];
+        if (rows.length < 1 || rows.length > BLOCK_LIMITS.rollRows) out.push({ field: `${f}.rows`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.rollRows } });
+        rows.forEach((row, k) => stepsIssues(row, target, `${f}.rows.${k}`, depth + 1, out, counter));
+        break;
+      }
       case 'if':
         if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
         condIssues(s.cond, `${f}.cond`, out);
@@ -332,6 +390,20 @@ export function needsV2(b: BlocksBehavior): boolean {
   );
 }
 
+const usesRoll = (e: Expr | undefined) => !!e && typeof e === 'object' && 'roll' in e;
+const usesV3Count = (e: Expr | undefined) => !!e && typeof e === 'object' && 'count' in e && e.count === 'cardsInTargetHand';
+
+/** Whether a behaviour needs interpreter 3 (the Malefic Curses steps, the roll formula or the target-hand count). */
+export function needsV3(b: BlocksBehavior): boolean {
+  return abilitiesOf(b).some((a) =>
+    allSteps(a.steps ?? []).some((st) => {
+      if ((V3_STEPS as readonly string[]).includes(st.do)) return true;
+      const e = (st as { amount?: Expr; distance?: Expr }).amount ?? (st as { distance?: Expr }).distance;
+      return usesRoll(e) || usesV3Count(e);
+    }),
+  );
+}
+
 /** The abilities of a behaviour: cast, counter and an item's uses. */
 export function abilitiesOf(b: BlocksBehavior): Ability[] {
   return [b.cast, b.counter, ...(b.item?.uses ?? [])].filter((a): a is Ability => !!a);
@@ -346,5 +418,5 @@ export function rangeOf(t: TargetSpec): NonNullable<Range> {
 
 /** Every step, nested ones included. */
 export function allSteps(steps: Step[]): Step[] {
-  return steps.flatMap((s) => (s.do === 'if' ? [s, ...allSteps(s.then), ...allSteps(s.else ?? [])] : [s]));
+  return steps.flatMap((s) => (s.do === 'if' ? [s, ...allSteps(s.then), ...allSteps(s.else ?? [])] : s.do === 'rollTable' ? [s, ...s.rows.flatMap((r) => allSteps(r))] : [s]));
 }

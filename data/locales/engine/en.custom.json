@@ -50,5 +50,12 @@
   "custom.text.global.blockTrait": "{trait} spells and items can't be played.",
   "custom.text.global.stat": "Every wizard's {stat, select, speed {speed} handLimit {hand limit} damageTaken {damage taken} other {energy from each energy card}} is {sign, select, minus {lowered} other {raised}} by {n}.",
   "custom.text.global.dropAll": "As it starts, every wizard drops all items and treasure.",
-  "custom.text.global.endTrait": "As it starts, every {trait} spell ends and every {trait} item is lost."
+  "custom.text.global.endTrait": "As it starts, every {trait} spell ends and every {trait} item is lost.",
+  "custom.text.expr.roll": "{dice, plural, one {a die roll} other {the total of # die rolls}}{has, select, yes {{sign, select, minus { minus } other { plus }}{abs}} other {}}{half, select, yes {, halved and rounded down} other {}}",
+  "custom.text.discard": "The target discards {n, plural, one {a card} other {cards}} at random: {amount}.",
+  "custom.text.moveTarget": "You move the target up to {amount} {n, plural, one {square} other {squares}}, one at a time, as it could move itself.",
+  "custom.text.drop": "The target drops its treasure, or if it carries none, its first item.",
+  "custom.text.endPhase": "If it is the target's turn, its Move and Cast phase ends.",
+  "custom.text.rollTable": "Roll a die:",
+  "custom.text.rollRow": "on a {n}, {then}"
 }

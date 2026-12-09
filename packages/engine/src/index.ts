@@ -73,6 +73,7 @@ export {
   abilitiesOf,
   allSteps,
   needsV2,
+  needsV3,
   rangeOf,
   stepFits,
   validateBlocks,

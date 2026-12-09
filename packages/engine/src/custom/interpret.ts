@@ -30,6 +30,8 @@ import { borderTargets, frameLabel, objectTargets, squareTargets, wizardTargets 
 import { EFFECT_STATUS } from '../statuses.js';
 import type { Dir, Frame, GameState, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, selfTarget, threatens, v, wizardVariants } from '../cards/common.js';
+import { queueMove } from '../cards/hexcraft.js';
+import { discardRandom } from '../hexes.js';
 import { allSteps, BLOCK_LIMITS, type Ability, type BlocksBehavior, type Cond, type Expr, type Step, type TargetSpec } from './blocks.js';
 
 /** Executed steps per resolve at most (an `if` counts too): a card can never loop or run away. */
@@ -50,6 +52,13 @@ const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.trunc(n
 export function evalExpr(r: Pick<Run, 's' | 'f'>, e: Expr, max: number): number {
   if (typeof e === 'number') return clamp(e, max);
   if ('energy' in e) return clamp(r.f.energy * (e.mul ?? 1) + (e.add ?? 0), max);
+  if ('roll' in e) {
+    let n = 0;
+    for (let i = 0; i < e.roll; i++) n += rollDie(r.s);
+    log(r.s, 'roll', m('custom.roll', { name: player(r.s, r.f.casterId).name, n }), r.f.casterId, { value: n });
+    n += e.add ?? 0;
+    return clamp(e.half ? Math.floor(n / 2) : n, max);
+  }
   const t = r.f.target.kind === 'wizard' ? player(r.s, r.f.target.playerId) : null;
   const me = player(r.s, r.f.casterId);
   const n =
@@ -61,7 +70,9 @@ export function evalExpr(r: Pick<Run, 's' | 'f'>, e: Expr, max: number): number 
         ? me.items.length
         : e.count === 'targetStun'
           ? (t?.stun ?? 0)
-          : me.hand.length;
+          : e.count === 'cardsInTargetHand'
+            ? (t?.hand.length ?? 0)
+            : me.hand.length;
   return clamp(Math.min(n + (e.add ?? 0), e.max ?? max), max);
 }
 
@@ -233,6 +244,37 @@ function runSteps(r: Run, steps: Step[]) {
       case 'if':
         runSteps(r, holds(r, st.cond) ? st.then : (st.else ?? []));
         break;
+      case 'discard': {
+        const pid = landedWizard(r);
+        const n = evalExpr(r, st.amount, BLOCK_LIMITS.small);
+        if (pid && n > 0) discardRandom(s, player(s, pid), n);
+        break;
+      }
+      case 'moveTarget': {
+        const pid = landedWizard(r);
+        const n = evalExpr(r, st.distance, BLOCK_LIMITS.push);
+        if (pid && pid !== f.casterId && n > 0) queueMove(s, f.casterId, pid, n);
+        break;
+      }
+      case 'drop': {
+        const pid = landedWizard(r);
+        if (!pid) break;
+        const p = player(s, pid);
+        if (p.treasure) dropTreasure(s, p);
+        else if (p.items.length) dropItem(s, p, p.items[0]);
+        break;
+      }
+      case 'endPhase': {
+        const pid = landedWizard(r);
+        if (pid && s.players[s.turn.active].id === pid && s.turn.phase === 'moveCast') s.turn.flags.endMoveCast = true;
+        break;
+      }
+      case 'rollTable': {
+        const n = rollDie(s);
+        log(s, 'roll', m('custom.roll', { name: player(s, f.casterId).name, n }), f.casterId, { value: n });
+        runSteps(r, st.rows[n - 1] ?? []);
+        break;
+      }
     }
   }
 }
@@ -316,7 +358,10 @@ function fixArea(s: GameState, f: Frame, a: Ability | undefined) {
 }
 
 /** Whether an ability is an attack on others (it damages, stuns, pushes or curses a target that isn't the caster). */
-const attacks = (a: Ability) => a.target.kind !== 'self' && a.target.kind !== 'frame' && allSteps(a.steps).some((x) => x.do === 'damage' || x.do === 'stun' || x.do === 'push' || x.do === 'dot');
+const attacks = (a: Ability) =>
+  a.target.kind !== 'self' &&
+  a.target.kind !== 'frame' &&
+  allSteps(a.steps).some((x) => x.do === 'damage' || x.do === 'stun' || x.do === 'push' || x.do === 'dot' || x.do === 'discard' || x.do === 'moveTarget' || x.do === 'drop' || x.do === 'endPhase');
 
 /** A building-block card's behaviour. */
 export function blocksImpl(b: BlocksBehavior): CardImpl {

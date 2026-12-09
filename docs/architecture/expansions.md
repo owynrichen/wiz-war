@@ -12,8 +12,8 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   rule, the same-sector range, flash energy), Chaos (random energy, Prismatic Mist, the expansion hooks) and Necromancy
   (Boneyard and Skull Servant objects, Bone Armor, Cloak of Shadows, Ghost Shield). Malefic Curses' 41 entries are all
   playable.
-- **Planned**: Bestial Forces (creatures, Totems, relics), the new building-block
-  steps for player-made cards (MC-1.3), the Library and tutorial for expansions.
+- **Built for player-made cards**: the block steps of format v3 (card-creator.md).
+- **Planned**: Bestial Forces (creatures, Totems, relics) and the expansion tutorial lesson.
 
 ## Data and loading
 
