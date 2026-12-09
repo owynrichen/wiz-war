@@ -14,7 +14,8 @@
       "caster": "Caster",
       "adjacent": "Adjacent",
       "los": "Line of sight",
-      "anywhere": "Anywhere"
+      "anywhere": "Anywhere",
+      "sector": "Same sector"
     },
     "duration": {
       "instant": "Instant",
@@ -517,6 +518,58 @@
     "thaumaturgy-yoink": {
       "name": "Yoink!",
       "text": "Take 1 carried item (not a treasure) from target wizard and immediately place it in your play area. It is now 1 of your carried items."
+    },
+    "hexcraft-beguile": {
+      "name": "Beguile",
+      "text": "You hypnotize the target wizard to do your bidding.\nAfter casting this spell, you may cast 1 neutral spell or 1 additional attack spell from your hand as if your wizard were standing in the target wizard's square."
+    },
+    "hexcraft-counter-curse": {
+      "name": "Counter Curse",
+      "text": "Cancel incoming attack spell targeting you. Then, place a number of energy tokens equal to the energy value of the cancelled attack spell on this card. While this spell lasts, the caster of the cancelled attack spell cannot cast counter spells."
+    },
+    "hexcraft-curse-of-fire": {
+      "name": "Curse of Fire",
+      "text": "Deal magical fire damage to target wizard equal to 1 plus the result of 1 die roll.\nWhile this spell lasts, the target suffers 1 point of magical fire damage during his Time Passes phase.\nIf the target is affected by a Water spell, the flames are extinguished and this spell ends."
+    },
+    "hexcraft-curse-of-ice": {
+      "name": "Curse of Ice",
+      "text": "Deal 2 magical ice damage to target wizard.\nWhile this spell lasts, the target's base speed is 2 and cannot be boosted with energy.\nIf the target is affected by a Fire spell, he warms up and this spell ends."
+    },
+    "hexcraft-flash-energy-6": {
+      "name": "Flash Energy 6",
+      "text": ""
+    },
+    "hexcraft-flux-shield": {
+      "name": "Flux Shield",
+      "text": "Reduce damage being dealt to you from a single source by an amount equal to the result of 1 die roll."
+    },
+    "hexcraft-hex-of-amnesia": {
+      "name": "Hex of Amnesia",
+      "text": "Create 1 Hex of Amnesia in target empty square.\nIf a wizard enters a square with a Hex of Amnesia, he must randomly discard a number of cards from his hand equal to the result of 1 die roll.\nThis spell is not an attack and cannot be evaded."
+    },
+    "hexcraft-hex-of-lethargy": {
+      "name": "Hex of Lethargy",
+      "text": "Create 1 Hex of Lethargy in target empty square.\nIf a wizard or creature enters a square with a Hex of Lethargy, he gains 1 stun token. If the wizard or creature is carrying a treasure, he gains 2 stun tokens instead.\nIf a wizard enters a square with a Hex of Lethargy on his turn, his Move and Cast phase immediately ends.\nThis spell is not an attack and cannot be evaded."
+    },
+    "hexcraft-hex-of-pain": {
+      "name": "Hex of Pain",
+      "text": "Create 1 Hex of Pain in target empty square.\nIf a wizard or creature enters a square with a Hex of Pain, he suffers magical damage equal to 1 plus the result of 1 die roll.\nThis spell is not an attack and cannot be evaded."
+    },
+    "hexcraft-hex-of-teleportation": {
+      "name": "Hex of Teleportation",
+      "text": "Create 1 Hex of Teleportation in target empty square.\nIf a wizard or creature enters a square with a Hex of Teleportation, he is teleported 3 squares in a random direction.\nThis spell is not an attack and cannot be evaded."
+    },
+    "hexcraft-scourge": {
+      "name": "Scourge",
+      "text": "Deal magical damage to target wizard equal to the number of cards in his hand, not including maintained spells or carried items."
+    },
+    "hexcraft-stunning-gaze": {
+      "name": "Stunning Gaze",
+      "text": "Deal 2 magical damage to target wizard. Then, target wizard gains 2 stun tokens."
+    },
+    "hexcraft-terrify": {
+      "name": "Terrify",
+      "text": "Target wizard or creature drops 1 item or treasure of your choice in his current square. Then, move target wizard or creature up to 3 squares. The target moves as normal, per your direction."
     }
   }
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ALL_CARDS, englishLocale, validateCard } from '../src/index.js';
+import { ALL_CARDS, englishLocale, playableCards, validateCard } from '../src/index.js';
 
 // specs/004-card-system: cards are data (FR-002) and their display text lives in locales (FR-004)
 describe('card data', () => {
@@ -26,6 +26,6 @@ describe('card data', () => {
 
   it('data/locales/en.json is up to date with the card data (run npm run locale:extract)', () => {
     const file = JSON.parse(readFileSync(new URL('../../../data/locales/en.json', import.meta.url), 'utf8'));
-    expect(file).toEqual(englishLocale(ALL_CARDS));
+    expect(file).toEqual(englishLocale(playableCards()));
   });
 });

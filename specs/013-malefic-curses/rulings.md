@@ -52,3 +52,6 @@ The FAQ has no Malefic Curses entries. Base rulings that the new cards touch, al
 | MC-L11 | Counter Curse's "cannot cast counter spells" | Lasts while Counter Curse's energy tokens last (it is temporary), blocking all counters for that wizard, Anti-Anti included |
 | MC-L12 | Mind Meld when one hand is empty | Still shuffles and deals: the caster may lose cards |
 | MC-L13 | Bone Armor "cannot be countered" | Applies to its end-of-spell damage, which is not an attack |
+| MC-L14 | Beguile's window | The caster's next cast (a neutral spell, or an attack that doesn't count against the attack limit) comes from the target's square; a move or any other cast ends the window |
+| MC-L15 | Stunning Gaze and Curse of Fire/Ice when evaded | An evaded or Homunculus-stopped attack has no further effect (no stun, no lasting curse) |
+| MC-L16 | Terrify's "moves as normal" | One square at a time through open edges and doors he could pass; the caster may stop early |

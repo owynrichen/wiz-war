@@ -90,6 +90,10 @@
   --ui-parchment-2: #e4d2a8;
   --ui-gold: #c89a42;
   --ui-gold-light: #e8c470;
+  /* hex markers on the 2D board (Malefic Curses; placeholder until the art is approved) */
+  --hex-fill: rgba(120, 40, 160, 0.18);
+  --hex-ring: rgba(170, 90, 220, 0.85);
+  --hex-rune: rgba(210, 150, 255, 0.9);
   --ui-gold-dark: #6a4818;
   --ui-emerald: #1d6b42;
   --ui-emerald-dark: #0a3a1f;

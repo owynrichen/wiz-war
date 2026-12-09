@@ -10,6 +10,7 @@ import items from '../../../data/locales/engine/en.items.json';
 import neutral from '../../../data/locales/engine/en.neutral.json';
 import server from '../../../data/locales/engine/en.server.json';
 import custom from '../../../data/locales/engine/en.custom.json';
+import hexes from '../../../data/locales/engine/en.hexes.json';
 import { CARD_DEFS } from './data.js';
 
 export type MsgArg = string | number | Msg;
@@ -22,7 +23,7 @@ export type Text = string | Msg;
 
 /** All English engine messages by key. */
 export const ENGINE_MESSAGES: Record<string, string> = Object.fromEntries(
-  [core, actions, attacks, counters, items, neutral, server, custom].flatMap((f) => Object.entries(f as Record<string, string>)).filter(([k]) => !k.startsWith('_')),
+  [core, actions, attacks, counters, items, neutral, server, custom, hexes].flatMap((f) => Object.entries(f as Record<string, string>)).filter(([k]) => !k.startsWith('_')),
 );
 
 /** A message. */

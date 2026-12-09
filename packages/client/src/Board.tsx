@@ -15,7 +15,7 @@ import { Fx2D } from './Fx2D';
 import { useBoardAnimSpeed } from './boardMotion';
 import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
 import type { ReactNode } from 'react';
-import { objectName, t, t as tr } from './i18n';
+import { cardName, objectName, t, t as tr } from './i18n';
 import './play.css';
 import { getSetting } from './settings';
 import { teamColour } from './teamColours';
@@ -569,6 +569,19 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
             </line>
           );
         })}
+      {/* hexes (Malefic Curses): a runic ring on the square, placeholder art until approved */}
+      {view.effects
+        .filter((e) => e.data?.hex && e.target.kind === 'square')
+        .map((e) => {
+          const p = (e.target as { pos: Pos }).pos;
+          return (
+            <g key={e.id} className={`hex-marker hex-${e.data.hex}`} data-hex={e.data.hex} pointerEvents="none">
+              <title>{cardName(e.defId)}</title>
+              <circle cx={p.x * CELL + CELL / 2} cy={p.y * CELL + CELL / 2} r={CELL * 0.36} />
+              <path d={hexPath(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, CELL * 0.24)} />
+            </g>
+          );
+        })}
       {cues && cues.cues.length > 0 && <Cues2D layer={cues} />}
       <Fx2D view={view} cell={CELL} targetSquare={(tg) => targetSquare(view, tg)} />
       {/* a player-made global effect (specs/012-card-creator 4.7g): a wash over the whole board in the shade of its
@@ -579,6 +592,16 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
           <rect key={e.id} className={`board-global board-global-${e.data.global.rules[0].rule}`} x={-8} y={-8} width={W + 16} height={H + 16} pointerEvents="none" />
         ))}
     </svg>
+  );
+}
+
+/** A hexagon outline around (cx, cy). */
+function hexPath(cx: number, cy: number, r: number) {
+  return (
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (Math.PI / 3) * i;
+      return `${i ? 'L' : 'M'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+    }).join('') + 'Z'
   );
 }
 

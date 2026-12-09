@@ -1,11 +1,14 @@
 // Seeded AI-vs-AI soak test: plays many complete games and reports crashes or stalls.
 // Usage: npx tsx tools/soak.ts [games=100] [startSeed=1]
-import { applyActionMut, newGame, type GameState } from '../packages/engine/src/index.js';
+// Expansions: SOAK_EXPANSIONS=malefic-curses [SOAK_SCHOOLS=Hexcraft,Alchemy,Elemental] (specs/013-malefic-curses)
+import { applyActionMut, newGame, type ExpansionId, type GameState } from '../packages/engine/src/index.js';
 import { chooseAction, type AIStyle } from '../packages/ai/src/index.js';
 
 const games = Number(process.argv[2] ?? 100);
 const start = Number(process.argv[3] ?? 1);
 const STYLES: AIStyle[] = ['casual', 'tactical', 'competitive'];
+const expansions = process.env.SOAK_EXPANSIONS ? (process.env.SOAK_EXPANSIONS.split(',') as ExpansionId[]) : undefined;
+const schools = process.env.SOAK_SCHOOLS ? process.env.SOAK_SCHOOLS.split(',') : undefined;
 let failures = 0;
 let stalls = 0;
 let totalTurns = 0;
@@ -18,7 +21,7 @@ for (let seed = start; seed < start + games; seed++) {
   const styles = Array.from({ length: n }, (_, i) => STYLES[(seed + i) % 3]);
   let s: GameState | null = null;
   try {
-    s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: styles.map((_, i) => ({ id: `p${i}`, name: `AI${i}` })) });
+    s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: styles.map((_, i) => ({ id: `p${i}`, name: `AI${i}` })), ...(expansions ? { expansions } : {}), ...(schools ? { schools } : {}) });
     let steps = 0;
     while (!s.winner && steps < 5000) {
       const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;

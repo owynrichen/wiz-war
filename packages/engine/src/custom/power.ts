@@ -5,7 +5,7 @@ import { REFERENCE_BLOCKS } from './reference.js';
 
 /** Energy assumed for formulas that use the energy spent. */
 const TYPICAL_ENERGY = 3;
-const RANGE_FACTOR = { caster: 0.6, adjacent: 0.8, los: 1, anywhere: 1.3 } as const;
+const RANGE_FACTOR = { caster: 0.6, adjacent: 0.8, los: 1, anywhere: 1.3, sector: 1.1 } as const;
 
 function value(e: Expr): number {
   if (typeof e === 'number') return e;

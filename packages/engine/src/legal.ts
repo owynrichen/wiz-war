@@ -6,6 +6,7 @@ import {
   castVariants,
   counterOptions,
   energyValueOf,
+  canBoostSpeedWith,
   itemUseVariants,
   maxDraw,
   MODIFIER_KEYS,
@@ -140,7 +141,7 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   if (!s.turn.boostUsed)
     for (const c of p.hand) {
       const v = energyValueOf(s, p, c);
-      if (v !== null) out.push(act({ action: { type: 'boost', cardId: c }, label: m('action.boost', { n: v, card: cardOf(s, c) }), kind: 'boost', cardId: c }));
+      if (v !== null && canBoostSpeedWith(s, p, c)) out.push(act({ action: { type: 'boost', cardId: c }, label: m('action.boost', { n: v, card: cardOf(s, c) }), kind: 'boost', cardId: c }));
     }
   // pick up / drop
   if (!noPickUp(s)) {

@@ -5,6 +5,7 @@ import { formMods, itemStat } from './modifiers.js';
 import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
+import { beguiledFrom } from './hexes.js';
 import {
   baseSpeed,
   canSee,
@@ -59,6 +60,13 @@ function fail(text: Text): never {
 // ---------------------------------------------------------------------------
 // Energy
 // ---------------------------------------------------------------------------
+
+/** Whether a card may boost speed: flash energy never does (MC-R2), and Curse of Ice forbids speed boosts. */
+export function canBoostSpeedWith(s: GameState, p: PlayerState, cardId: string): boolean {
+  if (!s.config.expansions) return true;
+  if (cardDef(s, cardId).energyKind === 'flash') return false;
+  return !effectsOn(s, p.id, 'curse-of-ice').length;
+}
 
 export function energyValueOf(s: GameState, p: PlayerState, cardId: string): number | null {
   const v = cardDef(s, cardId).energyValue;
@@ -169,7 +177,8 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
     return [];
   }
   const energy = spellEnergy(s, p, input.energyCardIds ?? []);
-  const ctx = ctxFor(s, pid, input.cardId, energy, info.origin, info.around, (input.energyCardIds ?? []).length > 0);
+  const beguiled = s.config.expansions && !mods.length ? beguiledFrom(s, pid) : null;
+  const ctx = ctxFor(s, pid, input.cardId, energy, beguiled ?? info.origin, info.around, (input.energyCardIds ?? []).length > 0);
   ctx.only = onlyKey(input.only);
   // a stunned wizard who attacked may not leave his square, even by spells
   if (s.turn.stunned && s.turn.attacked && SELF_MOVE.has(implKey(def.id))) return [];
@@ -178,6 +187,8 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
   return variants.filter((v) => {
     const f = { kind: 'card', cardId: input.cardId, defId: def.id, target: v.target, params: v.params ?? {} } as Frame;
     const isAttack = impl.isAttack ? impl.isAttack(f) : def.type === 'attack';
+    // Beguile: 1 neutral or 1 additional attack spell from the target's square
+    if (beguiled) return isAttack || def.type === 'neutral';
     return !isAttack || canAttackNow(s, p);
   });
 }
@@ -447,6 +458,13 @@ export function startTurn(s: GameState) {
         damageWizard(s, t.id, e.data.dot, { magical: true, sourceId: p.id, isAttack: false });
       }
     }
+    if (s.config.expansions && implKey(e.defId) === 'curse-of-fire' && e.target.kind === 'wizard') {
+      const t = player(s, e.target.playerId);
+      if (t.alive) {
+        log(s, 'damage', m('hex.curseBurns', { name: t.name }), t.id);
+        damageWizard(s, t.id, 1, { magical: true, element: 'fire', sourceId: p.id, isAttack: false });
+      }
+    }
     if (implKey(e.defId) === 'acid-bath' && e.target.kind === 'wizard') {
       const t = player(s, e.target.playerId);
       if (t.alive) {
@@ -539,6 +557,9 @@ export interface HitOptions extends Partial<DamageInfo> {
 export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number, opts: HitOptions = {}): number {
   const t = player(s, pid);
   if (!t.alive) return 0;
+  // a Fire spell warms up a wizard under Curse of Ice (Malefic Curses)
+  if (s.config.expansions && f.cardId && (opts.element === 'fire' || cardDef(s, f.cardId).traits.includes('Fire')))
+    for (const e of effectsOn(s, pid, 'curse-of-ice')) endEffect(s, e.id, 'washed away');
   const unevadable = !!opts.unevadable;
   if ((opts.isAttack ?? f.isAttack) && form(s, t) === 'mist-body') {
     log(s, 'mist', m('log.mist', { name: t.name }), pid);
@@ -644,6 +665,7 @@ function markAttack(s: GameState, p: PlayerState) {
 
 function doMove(s: GameState, p: PlayerState, dir: Dir) {
   if (s.turn.movement < 1) fail(m('error.noMovement'));
+  if (s.turn.flags.beguile) delete s.turn.flags.beguile;
   if (s.turn.stunned && s.turn.attacked && !(hasStatus(s, p.id, 'extraAttack') && s.turn.attacks < 2)) fail(m('error.stunnedNoMove'));
   if (s.turn.flags.noMove) fail(m('error.noMoreMoves'));
   let d = dir;
@@ -830,6 +852,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (!p.hand.includes(a.cardId)) fail(m('error.cardNotInHand'));
       const v = energyValueOf(s, p, a.cardId);
       if (v === null) fail(m('error.noEnergyValue'));
+      if (!canBoostSpeedWith(s, p, a.cardId)) fail(m('error.noSpeedBoost'));
       removeFromHand(p, [a.cardId]);
       s.discard.push(a.cardId);
       s.turn.boostUsed = true;
@@ -880,7 +903,9 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       }
       const mods = a.modifiers ?? [];
       const info = modifierInfo(s, p, mods);
+      const beguiled = s.config.expansions && !mods.length ? beguiledFrom(s, p.id) : null;
       const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers, only: a.target });
+      if (beguiled) delete s.turn.flags.beguile;
       const v = matchVariant(variants, a.target, a.params);
       const impl = implFor(def.id)!;
       const energyIds = a.energyCardIds ?? [];
@@ -895,7 +920,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
         energy,
         energyCardIds: energyIds,
         modifierCardIds: mods.map((m) => m.cardId),
-        origin: info.origin,
+        origin: beguiled ?? info.origin,
         isSpell: true,
       });
       f.mods.aroundCorner = info.around;
