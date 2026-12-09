@@ -8,7 +8,7 @@ import { Board } from './Board';
 import { music } from './audio';
 import { SoundPreview } from './audio/viz/SoundPreview';
 import { effectSounds, variantsOf } from './sfx';
-import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type LibEntry, type LibSection } from './libraryData';
+import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type ExpansionFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
 import { formatDate, lang, languages, t } from './i18n';
 import { DEFAULT_GUIDE } from './audio/voiceLines';
@@ -40,6 +40,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
   const [{ section, id }, setRoute] = useState(parsePath);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ArtFilter>('all');
+  const [expansion, setExpansion] = useState<ExpansionFilter>('all');
   // Tutorial voice: which locale's captions and recordings, and which guide's voice
   const [voice, setVoice] = useState<VoiceFilter>(() => ({ locale: lang(), guide: DEFAULT_GUIDE }));
   const voiceByKey = useMemo(() => (section === 'voice' ? new Map(voiceRows(voice.locale, voice.guide).map((r) => [r.key, r])) : null), [section, voice]);
@@ -121,7 +122,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
     };
   }, [phone, id]);
   const all = libraryEntries();
-  const list = all.filter((e) => e.section === section && matches(e, query, filter));
+  const list = all.filter((e) => e.section === section && matches(e, query, filter, expansion));
   const groups = useMemo(() => {
     const m = new Map<string, LibEntry[]>();
     for (const e of list) m.set(e.group, [...(m.get(e.group) ?? []), e]);
@@ -180,7 +181,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
               ))}
             </ul>
           )}
-          {(!phone || filtersOpen || query || filter !== 'all') && (
+          {(!phone || filtersOpen || query || filter !== 'all' || expansion !== 'all') && (
             <div id="library-filters" className="library-filters">
               <label className="small">
                 {t('library.search')}
@@ -195,6 +196,16 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
                   <option value="approved">{t('library.status.approved')}</option>
                 </select>
               </label>
+              {section === 'cards' && (
+                <label className="small">
+                  {t('library.expansion')}
+                  <select value={expansion} onChange={(e) => setExpansion(e.target.value as ExpansionFilter)}>
+                    <option value="all">{t('library.status.all')}</option>
+                    <option value="base">{t('library.expansion.base')}</option>
+                    <option value="malefic-curses">{t('expansion.malefic-curses')}</option>
+                  </select>
+                </label>
+              )}
               {section === 'voice' && <VoiceFilters value={voice} onChange={setVoice} rows={voiceByKey} />}
               <p className="small muted" aria-label={t('library.progressLabel')}>
                 {t('library.progress', progress)}

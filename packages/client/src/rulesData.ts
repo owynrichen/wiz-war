@@ -5,7 +5,7 @@ import { label, t, traitName } from './i18n';
 import './rulesText';
 import en from '../../../data/locales/en.json';
 
-export type RulesSection = 'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d';
+export type RulesSection = 'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d' | 'maleficCurses';
 
 export interface RulesSectionDef {
   id: RulesSection;
@@ -53,6 +53,16 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'optional', paragraphs: 6, see: ['treasures', 'durations'], library: [] },
   { id: 'cards', paragraphs: 1, see: ['spells', 'energy'], library: [{ section: 'cards', id: 'elemental-fireball' }] },
   { id: 'board3d', paragraphs: 3, see: ['attacks', 'durations'], library: [] },
+  {
+    id: 'maleficCurses',
+    paragraphs: 8,
+    see: ['energy', 'spells', 'movement'],
+    library: [
+      { section: 'cards', id: 'hexcraft-hex-of-pain' },
+      { section: 'cards', id: 'chaos-random-energy-2' },
+      { section: 'cards', id: 'necromancy-boneyard' },
+    ],
+  },
 ];
 
 /** Board snippets drawn from a real game: 2D tokens in context (RulesFigures.tsx). */
