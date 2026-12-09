@@ -1,26 +1,5 @@
 {
   "$comment": "Known-flaky tests that run but don't fail the build (docs/architecture/ci.md#quarantine). Every entry needs an open bead and an expiry (at most 14 days out); an expired entry blocks again. e2e: tools/e2e-all.mjs suite names (with `browser`, only in that engine); vitest: test files, run non-blocking by tools/quarantine.mjs.",
-  "e2e": [
-    {
-      "suite": "audio",
-      "browser": "webkit",
-      "bead": "wiz-war-wb9",
-      "expires": "2026-12-21",
-      "reason": "WebKit on Linux: music stays at 0 after looping (runner media backend or a real loop bug)"
-    },
-    {
-      "suite": "tutorialPseudo",
-      "bead": "wiz-war-6yyo",
-      "expires": "2026-12-22",
-      "reason": "advanced lesson: the guide-skip button intermittently covers the player board in pseudo locale (also seen on Node 22)"
-    },
-    {
-      "suite": "dialogs",
-      "browser": "webkit",
-      "bead": "wiz-war-aynb",
-      "expires": "2026-12-22",
-      "reason": "WebKit phone-ui: dialogs times out (807 s) about 1 run in 3 (PR #71, PR #116), unrelated changes"
-    }
-  ],
+  "e2e": [],
   "vitest": []
 }

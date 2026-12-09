@@ -290,9 +290,13 @@ export class AudioEngine {
     const m = this.music;
     if (!m) return;
     const at = m.el.currentTime || 0;
+    const d = m.el.duration;
     this.stopMusic(0.2);
     this.playMusic(m.id, { fade: 0.5, loop: m.el.loop });
-    if (Number.isFinite(at) && at > 0) this.seekMusic(at);
+    // back where it was, unless that is where it stuck again, or the last moments before the loop point: a stream
+    // frozen there froze again after the same seek, restart after restart (wiz-war-wb9)
+    const nearEnd = Number.isFinite(d) && at > d - 2;
+    if (Number.isFinite(at) && at > 0 && !nearEnd && this.reloads < 2) this.seekMusic(at);
   }
 
   private reloadBed(id: string) {

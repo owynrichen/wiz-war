@@ -21,17 +21,28 @@ try {
   await page.waitForFunction(() => (window.__wizwarAudio?.musicTime()?.t ?? 0) > 0.3, null, { timeout: 30000 * SLOW });
   const first = await time();
   if (!Number.isFinite(first.duration) || first.duration < 5) throw new Error(`music has no length: ${JSON.stringify(first)}`);
-  // to just before the end, then past it
+  // to just before the end, then past it. Linux WebKit's media backend (GStreamer, CI) sometimes freezes the playhead
+  // after a script seek (readyState 4, not paused, the time not moving: wiz-war-wb9); the watchdog then restarts the
+  // track after STUCK_SECONDS. Real play never seeks the menu music, and macOS WebKit and Chromium don't freeze, so what
+  // is checked is the promise itself: the music goes round and keeps playing, with the watchdog's help if need be.
   await page.evaluate((d) => window.__wizwarAudio.seekMusic(d - 1), first.duration);
-  await page.waitForTimeout(4000 * SLOW);
-  const after = await time();
-  if (!after) throw new Error('the music stopped at the end of the track');
-  if (after.id !== first.id) throw new Error(`the track changed: ${first.id} -> ${after.id}`);
-  if (after.t >= first.duration - 1) throw new Error(`the track didn't go round again (at ${after.t} of ${first.duration})`);
-  const t1 = after.t;
-  await page.waitForTimeout(1500);
-  const t2 = (await time())?.t ?? 0;
-  if (!(t2 > t1)) throw new Error(`the music isn't playing after looping (${t1} -> ${t2})`);
+  const deadline = Date.now() + 40000 * SLOW;
+  let looped = null;
+  let prev = null;
+  for (;;) {
+    await page.waitForTimeout(500);
+    const now = await time();
+    if (!now) throw new Error('the music stopped at the end of the track');
+    if (now.id !== first.id) throw new Error(`the track changed: ${first.id} -> ${now.id}`);
+    // round again (below where it was sent) and moving
+    if (prev && now.t < first.duration - 1 && prev.t < first.duration - 1 && now.t > prev.t) {
+      looped = now;
+      break;
+    }
+    prev = now;
+    if (Date.now() > deadline) throw new Error(`the music isn't playing after looping (at ${now.t} of ${first.duration})`);
+  }
+  const t2 = looped.t;
   console.log(`music ${first.id} looped: ${first.duration.toFixed(1)}s track, now at ${t2.toFixed(1)}s`);
 } catch (e) {
   errors.push(String(e.message ?? e));

@@ -55,6 +55,8 @@ const HINT_REPEAT_MS = 600;
 const NEXT_REPEAT_MS = 350;
 /** How long the guide's place must hold still before it first shows (longer than its 500 ms re-check). */
 const SETTLE_MS = 600;
+/** The longest the guide waits for its corner to hold still before it shows anyway. */
+const SETTLE_MAX_MS = 3000;
 
 /** Longest the scripted wizards wait for the table to be ready (as the server's LOAD_TIMEOUT_MS). */
 const TABLE_WAIT_MS = 60_000;
@@ -587,19 +589,37 @@ export function GuideOverlay({
     const you = innerWidth <= 600 ? obstacles.filter((o) => o.soft) : [];
     if (!folded && !canNext && !guideFits(args[0], args[1], args[2], args[3], args[4], args[5], [...hard, ...you], args[7])) setFolded(true);
   }, [boxes, clicks, obstacles, anchor, folded, canNext, collapsed, size]);
+  // its corner holds still too before the guide first shows: the highlights it keeps off arrive (and move, while the
+  // board frames them) after the slot settles, and a guide that then jumped to the top went from under a tap on Leave
+  // (wiz-war-mbbd); at most SETTLE_MAX_MS after it appears
+  const [steady, setSteady] = useState(false);
+  const shownAt = useRef(Date.now());
+  useEffect(() => {
+    if (steady || !anchor.placed) return;
+    const id = setTimeout(() => setSteady(true), Math.max(0, Math.min(SETTLE_MS, shownAt.current + SETTLE_MAX_MS - Date.now())));
+    return () => clearTimeout(id);
+  }, [place, boxes, steady, anchor.placed]);
   // measured where the guide is now (after a move or a fold; phones place it by CSS): over a lit click, it lets it through
   // checked a few times a second (it may still be gliding, or grow when its buttons wrap); once over, it stays out of
   // the way until the click or the step changes (moved off on a phone, it would no longer hit and so would come back)
   useEffect(() => {
     setOver(false);
+    const buttons = () => [...(guideRef.current?.querySelectorAll<HTMLElement>('.guide-actions .ui-btn') ?? [])];
+    const hits = (g: DOMRect) => clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top);
     if (canNext) return;
     const check = () => {
       const g = guideRef.current?.getBoundingClientRect();
-      if (g && clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top)) setOver(true);
+      if (g && hits(g)) setOver(true);
+      // a button of the faded guide over the click lets it through too: a long label (a long language) could sit
+      // right over the wizard you must click (wiz-war-6yyo)
+      for (const b of buttons()) b.toggleAttribute('data-through', hits(b.getBoundingClientRect()));
     };
     check();
     const id = setInterval(check, 250);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      for (const b of buttons()) b.removeAttribute('data-through');
+    };
   }, [clicks, canNext, foldKey]);
   // where to point: the first highlight, on the viewer's left or right of the guide
   const [guideAt, setGuideAt] = useState<{ x: number; y: number } | null>(null);
@@ -673,7 +693,7 @@ export function GuideOverlay({
         ref={guideRef}
         style={anchor.style}
         data-place={place}
-        data-unplaced={anchor.placed ? undefined : ''}
+        data-unplaced={anchor.placed && steady ? undefined : ''}
         data-folded={folded ? '' : undefined}
         data-collapsed={collapsed ? '' : undefined}
         data-over={over ? '' : undefined}

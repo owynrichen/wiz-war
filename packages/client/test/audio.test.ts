@@ -310,6 +310,18 @@ describe('music watchdog (wiz-war-7pa)', () => {
     expect(e.musicTime()?.id).toBe(track);
   });
 
+  it('restarts a track stuck just before its loop point from the top, not at the same spot (wiz-war-wb9)', () => {
+    const { e } = musicEngine();
+    e.playMusic(track, { loop: true });
+    const el = FakeAudio.all[0];
+    el.duration = 64;
+    el.currentTime = 63.3;
+    e.check(0);
+    e.check(STUCK_SECONDS * 1000 + 1);
+    expect(FakeAudio.all.length).toBe(2);
+    expect(FakeAudio.all[1].currentTime).toBe(0);
+  });
+
   it('leaves a hidden page quiet, and plays again when it is shown', () => {
     const { e } = musicEngine();
     e.playMusic(track);

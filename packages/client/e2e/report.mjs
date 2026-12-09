@@ -11,6 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, webkit } from 'playwright';
+import { launch } from './browser.mjs';
 
 const root = new URL('../../..', import.meta.url).pathname;
 const port = 4100 + Math.floor(Math.random() * 400);
@@ -66,10 +67,13 @@ for (let i = 0; i < 60; i++) {
 }
 
 try {
-  // the filing flow in Chromium: WebKit's page capture times out headless (wiz-war-05j); WebKit's part is below
-  browser = await chromium.launch();
+  // the filing flow in the chosen engine (WebKit on the webkit-phone shard, wiz-war-05j)
+  browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
+  if (process.env.REPORT_E2E_DUMP) page.on('console', (m) => m.type() === 'warning' && console.log('warn:', m.text().slice(0, 200)));
+  // the page capture must not fall back to the board alone (wiz-war-05j, wiz-war-fhja)
+  page.on('console', (m) => m.type() === 'warning' && /report: page capture failed/.test(m.text()) && errors.push(`page: ${m.text()}`));
   await page.goto(`${base}/?view=2d`);
   await page.getByLabel('Players').selectOption('2');
   await page.getByLabel('Fill empty seats with').selectOption('tactical');
@@ -102,7 +106,7 @@ try {
   await dialog.getByLabel('What happened?').fill('The wall did not block my move (e2e)');
   // the page screenshot: wait for it, then look at what it holds
   const shotImg = dialog.getByRole('img', { name: 'Screenshot of the game' });
-  await shotImg.waitFor({ timeout: 20000 });
+  await shotImg.waitFor({ timeout: 30000 });
   const probe = await page.evaluate(() => {
     const img = document.querySelector('.report-shot img');
     const r = (el) => el && (({ x, y, width, height }) => ({ x, y, w: width, h: height }))(el.getBoundingClientRect());
