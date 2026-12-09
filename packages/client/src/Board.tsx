@@ -12,6 +12,7 @@ import { casterColor, doorAway, doorSwing, lookAt, lookModel, objectModelId, tre
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
 import { Fx2D } from './Fx2D';
+import { Mist2D } from './MistMarkers';
 import { useBoardAnimSpeed } from './boardMotion';
 import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
 import type { ReactNode } from 'react';
@@ -582,6 +583,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
             </g>
           );
         })}
+      <Mist2D view={view} cell={CELL} />
       {cues && cues.cues.length > 0 && <Cues2D layer={cues} />}
       <Fx2D view={view} cell={CELL} targetSquare={(tg) => targetSquare(view, tg)} />
       {/* a player-made global effect (specs/012-card-creator 4.7g): a wash over the whole board in the shade of its

@@ -15,6 +15,7 @@ import { paintFor } from './paintFlag';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
+import { Mist3D } from './MistMarkers';
 import { cardDrag } from './cardDrag';
 import { gesture } from './pointerGesture';
 import { Cues3D, YawTracker } from './Cues3D';
@@ -1894,6 +1895,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
           <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
           <HexMarkers view={view} />
+          <Mist3D view={view} tint={(id) => colorHex(view.players.find((pl) => pl.id === id)?.color ?? '')} />
           <Treasures view={view} highlights={highlights} onTarget={onTarget} />
           <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
           <PlayArea view={view} />

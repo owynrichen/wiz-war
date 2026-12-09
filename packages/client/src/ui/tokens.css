@@ -94,6 +94,8 @@
   --hex-fill: rgba(120, 40, 160, 0.18);
   --hex-ring: rgba(170, 90, 220, 0.85);
   --hex-rune: rgba(210, 150, 255, 0.9);
+  --mist-fill: rgba(200, 160, 255, 0.22);
+  --mist-edge: rgba(150, 220, 255, 0.6);
   --ui-gold-dark: #6a4818;
   --ui-emerald: #1d6b42;
   --ui-emerald-dark: #0a3a1f;

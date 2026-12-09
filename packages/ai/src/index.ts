@@ -92,6 +92,12 @@ function distances(s: GameState, p: PlayerState): Map<string, number> {
       const k = posKey(e.target.pos);
       hazard.set(k, (hazard.get(k) ?? 0) + (HEX_COST[hex] ?? 3));
     }
+  // Prismatic Mist (Chaos): a die-roll table, about 2 life's worth on each square
+  if (s.config.expansions)
+    for (const e of s.effects) {
+      if (!e.data?.mist) continue;
+      for (const q of e.data.squares as Pos[]) hazard.set(posKey(q), (hazard.get(posKey(q)) ?? 0) + 2);
+    }
   const dirs: Dir[] = ['N', 'E', 'S', 'W'];
   // binary min-heap of [cost, pos]
   const heap: [number, Pos][] = [[0, p.pos]];

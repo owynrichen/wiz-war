@@ -570,6 +570,62 @@
     "hexcraft-terrify": {
       "name": "Terrify",
       "text": "Target wizard or creature drops 1 item or treasure of your choice in his current square. Then, move target wizard or creature up to 3 squares. The target moves as normal, per your direction."
+    },
+    "chaos-chaos-claws": {
+      "name": "Chaos Claws",
+      "text": "While this spell lasts, your punch attacks inflict a random effect on the target wizard instead of normal damage. Roll 1 die and apply the effect from the list below that matches the result of the roll.\n1. The wizard suffers 4 magical damage.\n2. Steal 2 random spell cards from the wizard then discard down to your max hand size.\n3. The wizard gains 2 stun tokens.\n4. You choose which of the above effects to apply."
+    },
+    "chaos-chaos-shards": {
+      "name": "Chaos Shards",
+      "text": "Shards of pure chaos magic explode from your square and fly out in every direction!\nEach wizard or creature within direct {icon:los} of your square suffers 3 magical damage. Each door, wall, and object adjacent to your square suffers 3 cracks."
+    },
+    "chaos-dematerialize": {
+      "name": "Dematerialize",
+      "text": "Cast when you are the target of an attack spell. Suffer half that spell's damage, rounded down. Then, teleport 1 square in a random direction."
+    },
+    "chaos-dispelport": {
+      "name": "Dispelport",
+      "text": "Cancel 1 attack spell targeting you as it is cast. Then, your wizard and the attacking wizard exchange places on the board. That is, you teleport to his square and he teleports to yours. After teleporting, both wizards ignore the effects of any tokens or obstacles in their new square."
+    },
+    "chaos-flux-shield": {
+      "name": "Flux Shield",
+      "text": "Reduce damage being dealt to you from a single source by an amount equal to the result of 1 die roll."
+    },
+    "chaos-mind-meld": {
+      "name": "Mind Meld",
+      "text": "Target any wizard and set this spell card aside. Then, without looking at the target's cards, shuffle your hand of spell cards together with the target's hand of spell cards, not including items or maintained spells.\nAfter shuffling, randomly distribute the shuffled cards evenly between you and the target wizard. If there is an odd number of cards, you keep the extra card."
+    },
+    "chaos-nevermind": {
+      "name": "Nevermind",
+      "text": "While this spell lasts, each time you attack a wizard and deal at least 1 damage, you may draw 1 card from his hand at random and add it to your hand. Then, discard down to your maximum hand size."
+    },
+    "chaos-prismatic-bolt": {
+      "name": "Prismatic Bolt",
+      "text": "Deal magical damage to target wizard or creature equal to 1 plus the result of 1 die roll. Then, you may deal half that damage, rounded down, to 1 different wizard or creature within {icon:los}."
+    },
+    "chaos-prismatic-mist": {
+      "name": "Prismatic Mist",
+      "text": "Create Prismatic Mist in target empty square. Then, place 1 Prismatic Mist token in each empty square adjacent to the target, but not across walls or doors. Prismatic Mist does not block {icon:los} or movement.\nWhen a wizard enters a square with Prismatic Mist, roll 1 die and apply the effect from the list below that matches the result of the roll.\n1. He suffers 2 magical damage.\n2. He discards 2 random spell cards.\n3. He loses 2 movement points this turn.\n4. He draws 2 spell cards then discards down to his maximum hand size.\nThis spell is not an attack and cannot be evaded."
+    },
+    "chaos-prismatic-storm": {
+      "name": "Prismatic Storm",
+      "text": "Deal magical damage equal to the sum of the results of 2 die rolls to all other wizards or creatures in the same sector as your wizard. Then, you suffer half that damage, rounded down."
+    },
+    "chaos-random-energy-2": {
+      "name": "Random Energy +2",
+      "text": ""
+    },
+    "chaos-random-energy-3": {
+      "name": "Random Energy +3",
+      "text": ""
+    },
+    "chaos-second-sight": {
+      "name": "Second Sight",
+      "text": "While this spell lasts, you have {icon:los} to all wizards and creatures in your current sector."
+    },
+    "chaos-yank": {
+      "name": "Yank!",
+      "text": "After suffering damage from an attack, steal 1 treasure or 1 carried item from the attacking wizard. The stolen item is placed in your square and can be picked up normally."
     }
   }
 }

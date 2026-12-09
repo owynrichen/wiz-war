@@ -1,6 +1,7 @@
 import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, posKey, samePos } from './board.js';
 import { traitBlocked } from './globals.js';
 import { counterCursed } from './hexes.js';
+import { SEES } from './hooks.js';
 import { itemStat } from './modifiers.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
 import { form, effectsOn, canSee, canSeeEdge, squareBlocksLos } from './rules.js';
@@ -27,6 +28,7 @@ function seeOpts(ctx: CastCtx) {
 export function sees(ctx: CastCtx, to: Pos): boolean {
   const { s, origin } = ctx;
   if (canSee(s, origin, to, seeOpts(ctx))) return true;
+  if (s.config.expansions && SEES.some((h) => h(s, ctx.casterId, origin, to))) return true;
   if (!ctx.aroundCorner) return false;
   // around one corner: via an intermediate square visible in a straight line
   for (const c of boardSquares(s.board)) {
