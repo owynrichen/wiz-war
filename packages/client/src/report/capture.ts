@@ -134,40 +134,51 @@ async function canvasShot(snaps: { c: HTMLCanvasElement; url: string }[]): Promi
 
 /** Draws the page's SVG to a JPEG. Safari (and Firefox) may draw an SVG's embedded images only on a later draw, so
  * it is redrawn until it stops changing. modern-screenshot's own fix redraws once per embedded image with a growing
- * pause (100 ms + i), which on a game page (150+ images) took over 30 s on an iPhone (wiz-war-05j). */
+ * pause (100 ms + i), which on a game page (150+ images) took over 30 s on an iPhone (wiz-war-05j).*/
 async function rasterize(svg: SVGElement, w: number, h: number): Promise<string> {
+  // WebKit often leaves SVG <image>s (the 2D board's sectors, walls, pieces) out of an SVG drawn inside a
+  // foreignObject, while it draws HTML <img>s: each becomes an <img> in a foreignObject of the same box
+  const XHTML = 'http://www.w3.org/1999/xhtml';
+  for (const im of svg.querySelectorAll('foreignObject image')) {
+    const href = im.getAttribute('href') ?? im.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+    if (!href) continue;
+    const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+    for (const a of ['x', 'y', 'width', 'height', 'transform', 'class', 'style', 'opacity', 'clip-path', 'mask']) if (im.hasAttribute(a)) fo.setAttribute(a, im.getAttribute(a)!);
+    fo.style.overflow = 'visible';
+    const pic = document.createElementNS(XHTML, 'img') as HTMLImageElement;
+    pic.setAttribute('src', href);
+    const fit = (im.getAttribute('preserveAspectRatio') ?? '').startsWith('none') ? 'fill' : 'contain';
+    pic.setAttribute('style', `display:block;width:100%;height:100%;object-fit:${fit}`);
+    fo.append(pic);
+    im.replaceWith(fo);
+  }
   const xml = new XMLSerializer().serializeToString(svg).replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu, '');
-  // the embedded pictures decoded first: WebKit otherwise may leave them out of every draw (the 2D board's tiles)
-  const pics = new Set<string>();
-  for (const m of xml.matchAll(/(?:href|src)="(data:image\/[^"]+)"|url\(&quot;(data:image\/[^&]+)&quot;\)|url\("?(data:image\/[^")]+)"?\)/g)) pics.add((m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, '&'));
-  await Promise.all(
-    [...pics].map((src) => {
-      const p = new Image();
-      p.src = src;
-      return p.decode().catch(() => {});
-    }),
-  );
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
-  await img.decode();
+  // a data URL: a blob: SVG with a foreignObject taints the canvas in WebKit
+  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
   const scale = Math.min(1, MAX_W / w);
   const out = document.createElement('canvas');
   out.width = Math.round(w * scale);
   out.height = Math.round(h * scale);
   const g = out.getContext('2d')!;
   const bg = getComputedStyle(document.body).backgroundColor || 'black';
-  let last = '';
-  // up to 4 s, until three draws in a row agree
-  for (let i = 0, same = 0; i < 25 && same < 2; i++) {
-    g.fillStyle = bg;
-    g.fillRect(0, 0, out.width, out.height);
-    g.drawImage(img, 0, 0, out.width, out.height);
-    const url = out.toDataURL('image/jpeg', 0.7);
-    same = url === last ? same + 1 : 0;
-    last = url;
-    await new Promise((r) => setTimeout(r, 150));
-  }
-  return last;
+  const attempt = async () => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    let last = '';
+    // up to about 2 s, until three draws in a row agree
+    for (let i = 0, same = 0; i < 14 && same < 2; i++) {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, out.width, out.height);
+      g.drawImage(img, 0, 0, out.width, out.height);
+      const url = out.toDataURL('image/jpeg', 0.7);
+      same = url === last ? same + 1 : 0;
+      last = url;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return last;
+  };
+  return attempt();
 }
 
 /** The whole visible page (DOM, board canvases, tutor bubbles, panels), with player names blocked out and the
