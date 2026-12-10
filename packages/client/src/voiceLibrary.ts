@@ -1,7 +1,7 @@
 // The Library's Tutorial voice section (wiz-war-nzy.11): every spoken tutorial line, grouped by tutorial and lesson,
 // with its caption in a locale and whether that locale and guide have a current recording. Pure data and timing
 // helpers, so tests can check the list, the filters and the lip-sync timing. Loaded with the Library chunk only.
-import { ALL_CARDS, stepMissed, TUTORIALS } from '@wizwar/engine';
+import { playableCards, stepMissed, TUTORIALS } from '@wizwar/engine';
 import enTutorial from '../../../data/locales/en.tutorial.json';
 import voiceData from '../../../data/audio/voice-lines.json';
 import { cardName, format, hasKey, lang, registerMessages, t } from './i18n';
@@ -63,7 +63,7 @@ export function spokenKeys(): SpokenKey[] {
 }
 
 const EN = enTutorial as Record<string, string>;
-const cardNames = new Map(ALL_CARDS.map((c) => [c.id, c.name]));
+const cardNames = new Map(playableCards().map((c) => [c.id, c.name]));
 
 /**
  * A line's caption in `locale`, filled in as the tutorial does (wizard ids through tutorial.name.<id>, card ids by

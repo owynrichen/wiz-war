@@ -11,9 +11,10 @@ import { SOUNDS, variantsOf } from './sfx';
 import { MUSIC_TRACKS } from './music';
 import { cardName, cardRulesText, label, lang, t } from './i18n';
 import './libraryText';
+import './rulesText';
 import { voiceRows } from './voiceLibrary';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -25,6 +26,8 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'sounds', title: 'Sounds' },
   { id: 'music', title: 'Music' },
   { id: 'voice', title: 'Tutorial voice' },
+  // one section per playable expansion (wiz-war-pjh.3): its schools, cards, markers and rules notes
+  { id: 'malefic-curses', title: 'Malefic Curses' },
 ];
 
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
@@ -44,7 +47,9 @@ export type Preview =
   /** a music track with play/stop (and, for a gameplay loop, its tension layer) (wiz-war-nzy.3) */
   | { type: 'music'; id: string; layered: boolean }
   /** a spoken tutorial line: the guide saying it, its caption, waveform and spectrum (wiz-war-nzy.11) */
-  | { type: 'voice'; key: string };
+  | { type: 'voice'; key: string }
+  /** an expansion's school or rule: its painted icon (if any) and a link to the rules section that explains it */
+  | { type: 'note'; icon?: string; rules?: string };
 
 export interface LibEntry {
   section: LibSection;
@@ -468,7 +473,90 @@ export function libraryEntries(): LibEntry[] {
       data: { key: r.key, tutorial: r.tutorial, lesson: r.lesson, params: r.params },
       related: [],
     });
+  out.push(...maleficCursesEntries(out));
   cache = { lang: lang(), entries: out };
+  return out;
+}
+
+const MC_SCHOOLS = ['Hexcraft', 'Chaos', 'Necromancy'];
+/** Markers the Malefic Curses spells leave on the board: hex runes (with models) and the Chaos and Necromancy creations. */
+const MC_MARKERS: { id: string; card: string; object?: string }[] = [
+  ...['amnesia', 'lethargy', 'pain', 'teleportation'].map((h) => ({ id: `hex-of-${h}`, card: `hexcraft-hex-of-${h}`, object: `hex-of-${h}` })),
+  { id: 'prismatic-mist', card: 'chaos-prismatic-mist' },
+  { id: 'boneyard', card: 'necromancy-boneyard' },
+  { id: 'skull-servant', card: 'necromancy-skull-servant' },
+];
+/** Rules notes: each is a paragraph of the rules reference's Malefic Curses section (rules.maleficCurses.pN). */
+const MC_NOTES: { id: string; p: number }[] = [
+  { id: 'hex-placing', p: 2 },
+  { id: 'hex-triggering', p: 3 },
+  { id: 'hex-removal', p: 4 },
+  { id: 'same-sector', p: 5 },
+  { id: 'flash-energy', p: 6 },
+  { id: 'random-energy', p: 7 },
+  { id: 'random-magic', p: 8 },
+  { id: 'teleporting', p: 9 },
+  { id: 'teleport-edges', p: 10 },
+  { id: 'several-targets', p: 11 },
+];
+
+/** The Malefic Curses section (wiz-war-pjh.3): schools, cards by school, board markers and rules notes. */
+function maleficCursesEntries(base: LibEntry[]): LibEntry[] {
+  const section: LibSection = 'malefic-curses';
+  const cards = playableCards().filter((c) => c.expansion === 'malefic-curses');
+  const out: LibEntry[] = [];
+  for (const sc of MC_SCHOOLS) {
+    const mine = cards.filter((c) => c.school === sc);
+    if (!mine.length) continue;
+    out.push({
+      section,
+      id: `school-${sc.toLowerCase()}`,
+      name: t(`school.${sc}`),
+      group: t('library.mc.group.schools'),
+      summary: t(`library.mc.school.${sc.toLowerCase()}`, { n: mine.length }),
+      preview: { type: 'note', icon: `school-${sc.toLowerCase()}`, rules: 'maleficCurses' },
+      art: [],
+      data: { school: sc, expansion: 'malefic-curses', cards: mine.map((c) => c.id) },
+      related: mine.map((c) => ({ section, id: c.id, label: cardName(c.id) })),
+    });
+  }
+  for (const c of cards) {
+    const card = base.find((e) => e.section === 'cards' && e.id === c.id)!;
+    const marker = MC_MARKERS.find((mk) => mk.card === c.id);
+    out.push({
+      ...card,
+      section,
+      group: t(`school.${c.school}`),
+      related: [{ section: 'cards', id: c.id, label: t('library.mc.related.allCards') }, ...(marker ? [{ section, id: marker.id, label: t('library.mc.related.marker') }] : []), ...card.related],
+    });
+  }
+  for (const mk of MC_MARKERS) {
+    if (!cards.some((c) => c.id === mk.card)) continue;
+    const obj = mk.object ? base.find((e) => e.section === 'objects' && e.id === mk.object) : undefined;
+    out.push({
+      section,
+      id: mk.id,
+      name: obj?.name ?? cardName(mk.card),
+      group: t('library.mc.group.markers'),
+      summary: t(`library.mc.marker.${mk.id}`),
+      preview: obj?.preview ?? { type: 'note', rules: 'maleficCurses' },
+      art: obj?.art ?? [],
+      data: { marker: mk.id, card: mk.card },
+      related: [{ section, id: mk.card, label: cardName(mk.card) }, ...(obj ? [{ section: 'objects' as LibSection, id: obj.id, label: t('library.mc.related.object') }] : [])],
+    });
+  }
+  for (const n of MC_NOTES)
+    out.push({
+      section,
+      id: `rule-${n.id}`,
+      name: t(`library.mc.rule.${n.id}`),
+      group: t('library.mc.group.rules'),
+      summary: t(`rules.maleficCurses.p${n.p}`),
+      preview: { type: 'note', rules: 'maleficCurses' },
+      art: [],
+      data: { rules: 'maleficCurses', paragraph: n.p },
+      related: [],
+    });
   return out;
 }
 
@@ -484,7 +572,7 @@ export function artStatus(e: LibEntry): Exclude<ArtFilter, 'all'> | 'none' {
 
 /** Which product an entry belongs to: 'base', or an expansion id (cards only; other entries are base). */
 export type ExpansionFilter = 'all' | 'base' | 'malefic-curses';
-export const entryExpansion = (e: LibEntry): string => (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
+export const entryExpansion = (e: LibEntry): string => (e.section === 'malefic-curses' ? 'malefic-curses' : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base');
 
 export function matches(e: LibEntry, query: string, filter: ArtFilter, expansion: ExpansionFilter = 'all'): boolean {
   if (filter !== 'all' && artStatus(e) !== filter) return false;

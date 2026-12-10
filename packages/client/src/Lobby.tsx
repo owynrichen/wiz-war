@@ -285,7 +285,7 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
             <section className="panel tutorial-menu">
               <h2>{t('lobby.tutorial.menu.title')}</h2>
               <p className="muted small">{t('lobby.tutorial.menu.intro')}</p>
-              {(['basic', 'advanced'] as const).map((id) => {
+              {(['basic', 'advanced', 'malefic-curses'] as const).map((id) => {
                 const done = finishedTutorials().includes(id);
                 return (
                   <div key={id} className="tutorial-choice row wrap" data-tutorial-id={id}>
@@ -294,7 +294,7 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                         {t(`lobby.tutorial.menu.${id}Title`)} {done && <span className="tag">{t('lobby.tutorial.menu.done')}</span>}
                       </h3>
                       <p className="small">{t(`lobby.tutorial.menu.${id}`)}</p>
-                      {id === 'advanced' && !finishedTutorials().includes('basic') && <p className="small muted">{t('lobby.tutorial.menu.suggested')}</p>}
+                      {id !== 'basic' && !finishedTutorials().includes('basic') && <p className="small muted">{t('lobby.tutorial.menu.suggested')}</p>}
                     </div>
                     <Button
                       className={id === 'basic' ? 'primary' : ''}

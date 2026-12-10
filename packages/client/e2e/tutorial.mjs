@@ -3,7 +3,7 @@
 // the guide's bubble (Next, Why?, Skip, Leave with its confirmation), the highlights, the end screen's choices, and
 // timing: no step may wait forever (each has a deadline, scripted opponents included) and the basic tutorial must
 // finish in under 10 minutes (SC-004) at the normal pace. SHOTS=<dir> saves a screenshot per lesson.
-// Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|both, VIEWPORT=1280x800, TOUCH=1, BROWSER=webkit, SAFE=59,34,
+// Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|expansions|both, VIEWPORT=1280x800, TOUCH=1, BROWSER=webkit, SAFE=59,34,
 // LANG_TAG=pseudo|pseudo-rtl for the i18n soak)
 import { contextOptions, launch } from './browser.mjs';
 import { mkdirSync } from 'node:fs';
@@ -608,6 +608,60 @@ async function guides() {
   await page.close();
 }
 
+/** Expansions: Malefic Curses (wiz-war-pjh.3): from the menu, random energy, flash energy, a hex, the teleport, the end. */
+async function expansions() {
+  // the menu's carousel moves on a phone: there the lesson opens from its address
+  const page = await open(vw > 600 ? '/?view=2d' : '/tutorial/malefic-curses?view=2d');
+  if (vw > 600) {
+    await page.locator('.menu-buttons .ui-btn').nth(1).click();
+    await page.locator('[data-tutorial-id="malefic-curses"] .ui-btn').click();
+  }
+  const t0 = Date.now();
+  await lesson(page, 'welcome', t0);
+  if (new URL(page.url()).pathname !== '/tutorial/malefic-curses') throw new Error(`url ${page.url()}`);
+  await page.locator('.guide [role="status"]', { hasText: '7' }).waitFor({ timeout: 15000 * SLOW });
+  await highlighted(page, 'welcome');
+  await shot(page, 'mc-01-welcome');
+  await next(page);
+
+  await lesson(page, 'random', t0);
+  await highlighted(page, 'random');
+  await shot(page, 'mc-02-random');
+  // Flash Energy offers no boost: only the Random Energy card can boost speed
+  await pick(page, 'hexcraft-flash-energy-6');
+  await page.waitForTimeout(300);
+  if (await page.locator('.card-inspect .card-action').count()) throw new Error('Flash Energy offers a speed boost');
+  await page.keyboard.press('Escape');
+  await pick(page, 'chaos-random-energy-2');
+  await tapClear(page, '.card-action');
+
+  await lesson(page, 'flash', t0);
+  await shot(page, 'mc-03-flash');
+  await pick(page, 'elemental-fireball');
+  await page.locator('.card-inspect .card-inspect-list [role="group"] .chip').nth(1).click();
+  await tapClear(page, '.card-target');
+  await page.waitForTimeout(400);
+  await guideClear(page, '.board-wrap [data-player="grimbald"]');
+  await page.locator('.board-wrap [data-player="grimbald"]').first().click({ force: true });
+
+  await lesson(page, 'hex', t0);
+  await shot(page, 'mc-04-hex');
+  await cast(page, 'hexcraft-hex-of-teleportation', '.board-wrap [data-sq="3,2"]');
+
+  await lesson(page, 'trigger', t0);
+  await shot(page, 'mc-05-trigger');
+  await walk(page, ['E']);
+
+  await lesson(page, 'teleport', t0);
+  await highlighted(page, 'teleport');
+  await shot(page, 'mc-06-teleport');
+  await next(page);
+
+  await page.locator('.guide-end-choices [data-choice="match"]').waitFor({ timeout: STEP_MS });
+  await shot(page, 'mc-07-end');
+  await page.close();
+}
+
 const check = async (what, fn) => {
   try {
     await fn();
@@ -623,8 +677,9 @@ const check = async (what, fn) => {
     errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)}`);
   }
 };
-if (which !== 'advanced' && which !== 'guides') await check('basic', basic);
-if (which !== 'basic' && which !== 'guides') await check('advanced', advanced);
+if (which !== 'advanced' && which !== 'guides' && which !== 'expansions') await check('basic', basic);
+if (which !== 'basic' && which !== 'guides' && which !== 'expansions') await check('advanced', advanced);
+if (which === 'both' || which === 'expansions') await check('expansions-malefic-curses', expansions);
 if (which === 'both') await check('skip and reduced motion', skipAndMotion);
 if (which === 'both' || which === 'guides') await check('choosing your guide', guides);
 await browser.close();

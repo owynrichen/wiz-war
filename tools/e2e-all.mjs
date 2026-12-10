@@ -59,6 +59,9 @@ const SUITES = {
   // the same on a phone: the action buttons never under the fanned hand (wiz-war-9mk)
   // (and wiz-war-89z: each action button is the top element at its centre, also with the browser's toolbars, in a game)
   tutorialPhone: { script: 'tutorial', env: { VIEWPORT: '390x844' } },
+  // the expansion lesson (wiz-war-pjh.3): Expansions: Malefic Curses, desktop and phone
+  tutorialExpansions: { script: 'tutorial', env: { TUTORIAL: 'expansions' } },
+  tutorialExpansionsPhone: { script: 'tutorial', env: { TUTORIAL: 'expansions', VIEWPORT: '390x844' } },
   // the guide clear of the target and your wizard on phones, right to left and a wider phone (wiz-war-830.7.5.18)
   tutorialPhoneRtl: { script: 'tutorial', env: { VIEWPORT: '390x844', LANG_TAG: 'pseudo-rtl' } },
   tutorialPhoneWide: { script: 'tutorial', env: { VIEWPORT: '440x796' } },

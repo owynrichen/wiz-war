@@ -1,0 +1,422 @@
+{
+  "_comment": "Expansions: Malefic Curses lesson (wiz-war-pjh.3; specs/013-malefic-curses rulings MC-R2, R3, R6-R11): you against a quiet scripted Grimbald who never acts, nobody can die. Board: blue-A (you, home 2,2) and red-A, unrotated; Grimbald stands at 2,1, in your sight. The dice are fixed: 3 is the Random Energy roll (spent first, so the Fireball can only take the Flash Energy), then 4 sends the Hex of Teleportation west (3,2 -> 0,2, over the wall v:2,2). Format: packages/engine/src/tutorial.ts. Text: data/locales/en.tutorial.json (tutorial.mc.*).",
+  "id": "malefic-curses",
+  "title": "tutorial.mc.title",
+  "deathAllowed": false,
+  "players": [
+    {
+      "id": "you",
+      "scripted": false
+    },
+    {
+      "id": "grimbald",
+      "name": "tutorial.name.grimbald",
+      "scripted": true
+    }
+  ],
+  "match": {
+    "seed": "wizwar-tutorial-mc",
+    "side": "A",
+    "schools": [
+      "Hexcraft",
+      "Chaos",
+      "Elemental"
+    ],
+    "victoryPoints": 3,
+    "expansions": [
+      "malefic-curses"
+    ]
+  },
+  "scenario": {
+    "first": "you",
+    "players": {
+      "you": {
+        "color": "blue",
+        "rotation": 0,
+        "hand": [
+          "hexcraft-flash-energy-6",
+          "elemental-fireball",
+          "hexcraft-hex-of-teleportation",
+          "chaos-random-energy-2"
+        ],
+        "turnsTaken": 1,
+        "minLife": 1
+      },
+      "grimbald": {
+        "color": "red",
+        "rotation": 0,
+        "pos": {
+          "x": 2,
+          "y": 1
+        },
+        "life": 15,
+        "hand": [],
+        "turnsTaken": 1,
+        "minLife": 1
+      }
+    },
+    "deckTop": [],
+    "dice": [
+      3,
+      4
+    ]
+  },
+  "scripts": {
+    "grimbald": {
+      "turns": [
+        {
+          "actions": []
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "tutorial.mc.welcome.title",
+      "say": "tutorial.mc.welcome.say",
+      "params": {
+        "opponent": "grimbald"
+      },
+      "highlight": [
+        {
+          "kind": "wizard",
+          "player": "you"
+        },
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        }
+      ],
+      "focus": [
+        {
+          "kind": "wizard",
+          "player": "you"
+        },
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        }
+      ],
+      "rules": [
+        "maleficCurses"
+      ],
+      "clip": "idle",
+      "complete": {
+        "kind": "next"
+      }
+    },
+    {
+      "id": "random",
+      "title": "tutorial.mc.random.title",
+      "say": "tutorial.mc.random.say",
+      "params": {
+        "random": "chaos-random-energy-2"
+      },
+      "highlight": [
+        {
+          "kind": "card",
+          "card": "chaos-random-energy-2"
+        }
+      ],
+      "focus": [
+        {
+          "kind": "hand"
+        }
+      ],
+      "play": {
+        "card": "chaos-random-energy-2",
+        "boost": true
+      },
+      "rules": [
+        "maleficCurses",
+        "energy"
+      ],
+      "clip": "boost",
+      "complete": {
+        "kind": "event",
+        "type": "boost",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.mc.random.missed"
+      }
+    },
+    {
+      "id": "flash",
+      "title": "tutorial.mc.flash.title",
+      "say": "tutorial.mc.flash.say",
+      "params": {
+        "opponent": "grimbald",
+        "flash": "hexcraft-flash-energy-6",
+        "fireball": "elemental-fireball"
+      },
+      "highlight": [
+        {
+          "kind": "card",
+          "card": "elemental-fireball"
+        },
+        {
+          "kind": "card",
+          "card": "hexcraft-flash-energy-6"
+        }
+      ],
+      "focus": [
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        },
+        {
+          "kind": "hand"
+        }
+      ],
+      "play": {
+        "card": "elemental-fireball",
+        "energy": true,
+        "target": [
+          {
+            "kind": "wizard",
+            "player": "grimbald"
+          }
+        ]
+      },
+      "rules": [
+        "maleficCurses",
+        "energy"
+      ],
+      "clip": "cast-target",
+      "complete": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "event",
+            "type": "cast",
+            "player": "you",
+            "card": "fireball"
+          },
+          {
+            "kind": "settled"
+          }
+        ]
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.mc.flash.missed"
+      }
+    },
+    {
+      "id": "hex",
+      "title": "tutorial.mc.hex.title",
+      "say": "tutorial.mc.hex.say",
+      "params": {
+        "hex": "hexcraft-hex-of-teleportation"
+      },
+      "highlight": [
+        {
+          "kind": "card",
+          "card": "hexcraft-hex-of-teleportation"
+        },
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 2
+          }
+        }
+      ],
+      "focus": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        {
+          "kind": "home",
+          "player": "you"
+        }
+      ],
+      "play": {
+        "card": "hexcraft-hex-of-teleportation",
+        "target": [
+          {
+            "kind": "square",
+            "pos": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ]
+      },
+      "rules": [
+        "maleficCurses"
+      ],
+      "clip": "cast",
+      "complete": {
+        "kind": "event",
+        "type": "create",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.mc.hex.missed"
+      }
+    },
+    {
+      "id": "trigger",
+      "title": "tutorial.mc.trigger.title",
+      "say": "tutorial.mc.trigger.say",
+      "params": {
+        "hex": "hexcraft-hex-of-teleportation"
+      },
+      "highlight": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 2
+          }
+        }
+      ],
+      "focus": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 2
+          }
+        }
+      ],
+      "rules": [
+        "maleficCurses",
+        "movement"
+      ],
+      "clip": "walk",
+      "complete": {
+        "kind": "event",
+        "type": "hex",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.mc.trigger.missed"
+      }
+    },
+    {
+      "id": "teleport",
+      "title": "tutorial.mc.teleport.title",
+      "say": "tutorial.mc.teleport.say",
+      "highlight": [
+        {
+          "kind": "wizard",
+          "player": "you"
+        },
+        {
+          "kind": "path",
+          "squares": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 2
+            }
+          ]
+        }
+      ],
+      "focus": [
+        {
+          "kind": "wizard",
+          "player": "you"
+        },
+        {
+          "kind": "wall",
+          "key": "v:2,2"
+        }
+      ],
+      "rules": [
+        "maleficCurses"
+      ],
+      "clip": "teleport-in",
+      "complete": {
+        "kind": "next"
+      }
+    },
+    {
+      "id": "next",
+      "title": "tutorial.mc.next.title",
+      "say": "tutorial.mc.next.say",
+      "highlight": [],
+      "rules": [
+        "maleficCurses"
+      ],
+      "clip": "victory",
+      "complete": {
+        "kind": "next"
+      },
+      "end": {
+        "choices": [
+          {
+            "id": "match",
+            "label": "tutorial.end.match"
+          },
+          {
+            "id": "rules",
+            "label": "tutorial.end.rules"
+          }
+        ]
+      }
+    }
+  ]
+}

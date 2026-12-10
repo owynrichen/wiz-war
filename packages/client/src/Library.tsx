@@ -2,6 +2,7 @@
 // table piece and spell effect, with previews (art, 3D turntables and animations), backing data and art
 // status. Deep links: /library/<section>/<id>.
 import { CardFace } from './CardFace';
+import { hasIcon, iconUrl } from './cardRender';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
@@ -23,7 +24,7 @@ import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
 
 /** The rules section that explains each Library section (specs/006-rules-reference). */
-const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks' };
+const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks', 'malefic-curses': 'maleficCurses' };
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
 const GuideWizard = lazy(() => import('./GuideWizard'));
@@ -269,6 +270,7 @@ function iconFor(e: LibEntry): string {
   if (e.section === 'sounds') return '♪';
   if (e.section === 'music') return '♫';
   if (e.section === 'voice') return '🗨';
+  if (e.preview.type === 'note') return '§';
   return '◆';
 }
 
@@ -368,6 +370,7 @@ function PreviewView({ entry: e, voice }: { entry: LibEntry; voice: VoiceFilter 
   if (p.type === 'layout') return <Layout players={p.players} />;
   if (p.type === 'sound') return <SoundButtons ids={p.ids} sprites />;
   if (p.type === 'music') return <MusicButtons id={p.id} layered={p.layered} />;
+  if (p.type === 'note') return p.icon && hasIcon(p.icon) ? <img className="library-note-icon" src={iconUrl(p.icon)} alt="" width={96} height={96} /> : null;
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   if (p.type === 'guide') return <GuidePreview name={e.name} model={p.model} />;
   return (

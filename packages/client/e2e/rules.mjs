@@ -35,7 +35,7 @@ await check('sections', async () => {
 await check('search', async () => {
   await page.getByLabel('Search the rules').fill('door');
   const names = await page.locator('.library-nav ul a').allInnerTexts();
-  if (!names.includes('Walls, doors and portals') || names.includes('Optional rules')) throw new Error(`search found ${JSON.stringify(names)}`);
+  if (!names.includes('Walls, doors and portals') || names.includes('Energy and boosting')) throw new Error(`search found ${JSON.stringify(names)}`);
   await page.getByLabel('Search the rules').fill('xyzzy');
   await page.getByText('No rules match that search.').waitFor({ timeout: 5000 });
   await page.getByLabel('Search the rules').fill('');
@@ -79,6 +79,18 @@ await check('help from the game', async () => {
 const fig = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 fig.on('pageerror', (e) => errors.push(e.message));
 const shot = (name) => (process.env.SHOT_DIR ? { path: `${process.env.SHOT_DIR}/${name}.png`, fullPage: true } : {});
+await check('Malefic Curses section with figures, and the Bestial Forces stub', async () => {
+  await fig.goto(`${base}/rules/maleficCurses`);
+  await fig.locator('.rules-body h2', { hasText: 'Malefic Curses expansion' }).waitFor({ timeout: 15000 });
+  for (const text of ['Placing a hex', 'Flash energy', 'Random energy', 'Same sector', 'Teleporting off the map', 'Boneyard', 'Skull Servant', 'Prismatic Mist'])
+    await fig.locator('.rules-body p', { hasText: text }).first().waitFor({ timeout: 5000 });
+  await fig.locator('.rules-board [data-hex]').first().waitFor({ state: 'attached', timeout: 15000 });
+  if ((await fig.locator('.rules-board').count()) !== 2) throw new Error('hex and teleport figures missing');
+  if ((await fig.locator('.rules-card').count()) !== 6) throw new Error('example cards missing');
+  await fig.screenshot(shot('rules-malefic-curses'));
+  await fig.goto(`${base}/rules/bestialForces`);
+  await fig.locator('.rules-body h2', { hasText: 'Bestial Forces expansion' }).waitFor({ timeout: 15000 });
+});
 await check('reading a card illustrated', async () => {
   await fig.goto(`${base}/rules/cards`);
   await fig.locator('.rules-callout-card img').waitFor({ timeout: 15000 });
