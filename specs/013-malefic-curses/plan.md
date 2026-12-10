@@ -163,3 +163,24 @@ Still open:
 2. Teleport clarification in base-only matches: keep today's Teleport (assumed) or adopt the expansion rule for every
    match (a `RULES_VERSION` bump with new fixtures)?
 3. Five-player games (the purple board): wanted, and when?
+
+## On-demand expansion code (wiz-war-pjh.5, Owyn 2026-12-10)
+
+**Question.** Keep the expansion code in every download and raise the budgets, or let player-made cards use the
+expansion mechanics and download that code only when needed?
+
+**Evaluation (feasible, implemented).**
+
+| Concern | Finding | Choice |
+|---|---|---|
+| Registration | Expansion cards register their behaviour, hooks (`hooks.ts`) and hex effects at module load; the core only reads tables | Move the schools' code into `packages/engine/src/expansions/` (`index.ts` imports `hexDefs.ts` and the three card modules); keep the generic parts in core (hex lookup and triggering, `teleportWizard`, `discardRandom`, `queueMove` in `moves.ts`, the hooks, random and flash energy) |
+| Entry points | Node (server, server AI worker, tools, tests) can load everything | `index.ts` = core + expansions (eager); `core.ts` = without; the client's Vite alias maps `@wizwar/engine` to `core.ts` |
+| Determinism | Replays and matches stay exact only if the code is in before a match is built | `createGame` throws "expansion code not loaded" for an unready school; the interpreter throws on a `createHex` without its runner; the client loads the code before showing a match, replay or sandbox that needs it (`packages/client/src/expansions.ts` `ensureExpansions`) |
+| What needs it | Matches with `expansions`, replays of them, packs whose cards use expansion steps, the Library, the card-fit check | `App.tsx` and `Replay.tsx` wait for it; the Library's lazy import loads it; `loadMatchCards` and the Workshop sandbox (main thread and worker) load it when `packUsesExpansions(pack)` is non-empty |
+| Player-made cards | The packs must say what they need | Derived, not declared: `packUsesExpansions` reads the steps (`EXPANSION_STEPS`), so a pack can't lie; the first such step is `createHex` (interpreter 4) |
+| Card text | The expansion cards' English text was in `en.json` (first screen) | `en.json` holds base cards only; the client adds the expansion cards' text from their data when their code loads (`i18n.ts`) |
+| Lobby | The waiting room must offer schools before the code loads | `PLAYABLE_EXPANSION_SCHOOLS` (static) drives `selectableSchools`; a test checks it equals the schools the code readies |
+| Budgets | 2D app 154.0 KB and sandbox worker 89.3 KB with the code eager | 149.5 KB and 82.8 KB; budgets back down to 152 KB and 85 KB; the expansion chunk is 9 KB with its own 20 KB budget |
+
+Bestial Forces schools go into `expansions/` the same way; summons for player-made cards would be another
+`EXPANSION_STEPS` entry.

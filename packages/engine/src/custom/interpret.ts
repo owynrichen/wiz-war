@@ -30,8 +30,9 @@ import { borderTargets, frameLabel, objectTargets, squareTargets, wizardTargets 
 import { EFFECT_STATUS } from '../statuses.js';
 import type { Dir, Frame, GameState, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, selfTarget, threatens, v, wizardVariants } from '../cards/common.js';
-import { queueMove } from '../cards/hexcraft.js';
-import { discardRandom } from '../hexes.js';
+import { queueMove } from '../moves.js';
+import { canHexAt, discardRandom } from '../hexes.js';
+import { EXPANSION_STEP_RUNNERS } from '../hooks.js';
 import { allSteps, BLOCK_LIMITS, type Ability, type BlocksBehavior, type Cond, type Expr, type Step, type TargetSpec } from './blocks.js';
 
 /** Executed steps per resolve at most (an `if` counts too): a card can never loop or run away. */
@@ -269,6 +270,13 @@ function runSteps(r: Run, steps: Step[]) {
         if (pid && s.players[s.turn.active].id === pid && s.turn.phase === 'moveCast') s.turn.flags.endMoveCast = true;
         break;
       }
+      case 'createHex': {
+        // the expansion's code (loaded on demand in the client): without it the match must not go on
+        const run = EXPANSION_STEP_RUNNERS[st.do];
+        if (!run) throw new Error('expansion code not loaded: createHex');
+        run(s, f, st);
+        break;
+      }
       case 'rollTable': {
         const n = rollDie(s);
         log(s, 'roll', m('custom.roll', { name: player(s, f.casterId).name, n }), f.casterId, { value: n });
@@ -291,7 +299,8 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
       return owcTargets(ctx, t.range, attack);
     case 'square': {
       const builds = a.steps.some((x) => x.do === 'createObject');
-      return squareTargets(ctx, t.range, (p) => (builds ? canCreateAt(s, p) : !samePos(p, ctx.origin) && wizardsAt(s, p).length === 0)).map((x) => v(s, x));
+      const hexes = a.steps.some((x) => x.do === 'createHex');
+      return squareTargets(ctx, t.range, (p) => (hexes ? canHexAt(s, p) : builds ? canCreateAt(s, p) : !samePos(p, ctx.origin) && wizardsAt(s, p).length === 0)).map((x) => v(s, x));
     }
     case 'edge':
       return t.is === 'open'

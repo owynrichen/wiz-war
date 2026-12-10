@@ -89,6 +89,8 @@ function stepText(st: Step): Msg {
       return m('custom.text.drop');
     case 'endPhase':
       return m('custom.text.endPhase');
+    case 'createHex':
+      return m('custom.text.createHex', { hex: m('card', { id: `hexcraft-${st.hex}` }) });
     case 'rollTable':
       return join([m('custom.text.rollTable'), ...st.rows.map((row, i) => m('custom.text.rollRow', { n: i + 1, then: stepsText(row) }))]);
     case 'if':

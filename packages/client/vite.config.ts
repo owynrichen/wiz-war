@@ -82,7 +82,9 @@ export default defineConfig({
         // the rules engine itself loads with the game. Left alone, Rollup pulls the whole engine (its modules import
         // each other in cycles) into the entry chunk.
         manualChunks(id) {
-          if (/packages\/engine\/src\/(msg|data|look|art|protocol)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
+          // the expansion schools' code and cards load on demand (wiz-war-pjh.5: packages/client/src/expansions.ts)
+          if (/packages\/engine\/src\/(expansions\/|cards\/(hexcraft|chaos|necromancy)\.ts$)|data\/cards\/expansions\//.test(id)) return 'engine-expansions';
+          if (/packages\/engine\/src\/(msg|data|look|art|protocol|locale|cardSchema)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
           if (/packages\/engine\/src\//.test(id)) return 'engine';
         },
       },
@@ -98,8 +100,14 @@ export default defineConfig({
     dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'],
     // CSS url('/assets/...') (the painted UI kit, the card back): bundled from the repo's assets/ as content-hashed
     // /static/ files, so updated art gets a new URL and the server can cache it forever (wiz-war-830.7.5.13)
-    alias: [{ find: /^\/assets\//, replacement: ASSETS_DIR + '/' }],
+    alias: [
+      { find: /^\/assets\//, replacement: ASSETS_DIR + '/' },
+      // the engine without the expansion schools: they load on demand (wiz-war-pjh.5)
+      { find: /^@wizwar\/engine$/, replacement: fileURLToPath(new URL('../engine/src/core.ts', import.meta.url)) },
+    ],
   },
+  // module workers (both are created with type: 'module'): the sandbox worker loads the expansion code on demand
+  worker: { format: 'es' },
   define: { __APP_VERSION__: JSON.stringify(CLIENT_VERSION) },
   server: {
     port: 5173,

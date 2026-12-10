@@ -23,3 +23,5 @@ export const OBJECT_GONE: ((s: GameState, o: BoardObject) => void)[] = [];
 export const STEP_THROUGH: ((s: GameState, p: PlayerState, e: Edge) => boolean)[] = [];
 /** Other squares a wizard may cast line-of-sight spells from (Skull Servant). */
 export const CAST_ORIGINS: ((s: GameState, pid: PlayerId) => Pos[])[] = [];
+/** Building-block steps whose code is an expansion's (createHex): the interpreter calls them (wiz-war-pjh.5). */
+export const EXPANSION_STEP_RUNNERS: Record<string, (s: GameState, f: Frame, step: { do: string } & Record<string, unknown>) => void> = {};

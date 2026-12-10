@@ -57,6 +57,8 @@ function stepScore(s: Step): number {
       return 2;
     case 'endPhase':
       return 2;
+    case 'createHex':
+      return 3;
     case 'rollTable':
       // each row comes up a quarter of the time
       return s.rows.reduce((n, r) => n + stepsScore(r), 0) / 4;

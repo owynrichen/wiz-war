@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Api, St } from './App';
-import { EXPANSIONS, EXPANSION_IDS, READY_EXPANSION_SCHOOLS, selectableSchools } from '@wizwar/engine';
+import { EXPANSIONS, EXPANSION_IDS, PLAYABLE_EXPANSION_SCHOOLS, selectableSchools } from '@wizwar/engine';
 import { SCHOOLS } from './Lobby';
 import { describeLook } from './wizardLook';
 import { t } from './i18n';
@@ -28,7 +28,7 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
   useEffect(() => setPicked(s.schools ?? []), [s.schools?.join()]);
   const choosable = selectableSchools(s.expansions);
   // expansions with at least one playable school (the others are not offered yet)
-  const offered = EXPANSION_IDS.filter((e) => EXPANSIONS[e].some((x) => READY_EXPANSION_SCHOOLS.has(x)));
+  const offered = EXPANSION_IDS.filter((e) => EXPANSIONS[e].some((x) => PLAYABLE_EXPANSION_SCHOOLS.includes(x)));
 
   const buttons = (
     <>

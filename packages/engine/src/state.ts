@@ -1,6 +1,6 @@
 import { ENGINE_MESSAGES, both, list, m, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
-import { ALL_CARDS, CARD_DEFS, COLORS, EXPANSION_CARDS, SECTORS, selectableSchools } from './data.js';
+import { ALL_CARDS, BASE_SCHOOLS, CARD_DEFS, COLORS, EXPANSION_CARDS, READY_EXPANSION_SCHOOLS, SECTORS, selectableSchools } from './data.js';
 import { applyScenario } from './scenario.js';
 import { installCustomCards } from './custom/schema.js';
 import { hashSeed, randomInt, shuffle } from './rng.js';
@@ -135,6 +135,9 @@ export function createGame(config: MatchConfig): GameState {
   }
 
   s.schools = chooseSchools(s, config.schools, config.expansions);
+  // the expansion code must be loaded before such a match is built (wiz-war-pjh.5), else its deck would differ
+  const missing = s.schools.filter((x) => !(BASE_SCHOOLS as readonly string[]).includes(x) && !READY_EXPANSION_SCHOOLS.has(x));
+  if (missing.length) throw new Error(`expansion code not loaded: ${missing.join(', ')}`);
   const custom = config.customCards ? installCustomCards(config.customCards.pack.cards) : [];
   if (config.customCards?.mode === 'replaceSchool') {
     const r = config.customCards.replaces;

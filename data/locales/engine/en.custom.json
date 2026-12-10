@@ -57,5 +57,6 @@
   "custom.text.drop": "The target drops its treasure, or if it carries none, its first item.",
   "custom.text.endPhase": "If it is the target's turn, its Move and Cast phase ends.",
   "custom.text.rollTable": "Roll a die:",
-  "custom.text.rollRow": "on a {n}, {then}"
+  "custom.text.rollRow": "on a {n}, {then}",
+  "custom.text.createHex": "Etch {hex} on the target square: it works as that card's hex."
 }

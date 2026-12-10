@@ -13,6 +13,7 @@ import {
   STATUSES,
   COUNTS,
   ELEMENTS,
+  HEX_KINDS,
   OBJECTS,
   STEP_KINDS,
   TARGET_KINDS,
@@ -173,6 +174,8 @@ export function newStep(kind: Step['do']): Step {
       return { do: 'endPhase' };
     case 'rollTable':
       return { do: 'rollTable', rows: [[{ do: 'damage', amount: 2 }], [{ do: 'stun', amount: 1 }]] };
+    case 'createHex':
+      return { do: 'createHex', hex: 'hex-of-pain' };
   }
 }
 
@@ -287,6 +290,8 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
       );
     case 'global':
       return <GlobalEditor step={step} onChange={onChange} />;
+    case 'createHex':
+      return <Select label={t('workshop.block.hex')} value={step.hex} options={HEX_KINDS} name={(h) => t(`workshop.block.hex.${h}`)} onChange={(hex) => onChange({ ...step, hex })} />;
     case 'discard':
       return <ExprEditor label={t('workshop.block.discard.amount')} value={step.amount} max={BLOCK_LIMITS.small} onChange={(amount) => onChange({ ...step, amount })} />;
     case 'moveTarget':
@@ -314,7 +319,7 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
             <div className="block-row">
               <Select
                 label={t('workshop.block.step', { n: i + 1 })}
-                value={s.do}
+                value={s.do as Step['do']}
                 options={kinds.includes(s.do) ? kinds : [s.do, ...kinds]}
                 name={(k) => t(`workshop.block.do.${k}`)}
                 onChange={(k) => set(i, newStep(k))}
