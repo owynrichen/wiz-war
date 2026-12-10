@@ -1,7 +1,6 @@
 # Spec: Black Cantrip and the Custom Spellbook rule
 
-**Bead**: `wiz-war-pjh.2` (planning: `wiz-war-1ms`, verification: `wiz-war-pjh.2.1`) · **Status**: sources found
-(2026-12-09), Black Cantrip scans still missing, not built · **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md)
+**Bead**: `wiz-war-pjh.2` (planning: `wiz-war-1ms`, verification: `wiz-war-pjh.2.1`) · **Status**: built (2026-12-10) · **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md)
 · **Depends on**: the expansion foundations in
 [Malefic Curses](../013-malefic-curses/plan.md#foundations-shared-by-all-expansions).
 
@@ -59,7 +58,7 @@ If the scans show different cards, BC-0.2 maps them like the other expansions.
 
 ## Working assumptions (assumed, pending Owyn)
 
-1. Black Cantrip duplicates White Cantrip (until scanned).
+1. Black Cantrip duplicates White Cantrip (confirmed by Owyn, 2026-12-10).
 2. With two players each is one group; with three, the host chooses the split (default 2 + 1); with four, 2 + 2.
 3. Groups are only for decks: victory stays individual (the rulebook says nothing about team play).
 
@@ -67,3 +66,13 @@ If the scans show different cards, BC-0.2 maps them like the other expansions.
 
 - A Custom Spellbook match with 4 seats (2 AI) drafts, plays and restores; drafting takes under 2 minutes, on a phone
   too. Base golden hashes unchanged.
+
+## As built (2026-12-10)
+
+- Engine: `MatchConfig.spellbooks`, `GameState.groupDecks`, `PlayerState.group`, `CardInstance.group`; `drawCards`
+  refills a group deck from that group's discards; `viewFor` shows only `groupDeckSizes`. A player-made pack added to
+  the deck is split between the two decks.
+- Server: `settings.spellbook` (groups per seat, alternating by default; picks), the `draft` message (protocol 3); AI
+  groups pick at once (`draftSchool` in `packages/ai`); the AI finishes an unfinished draft at start (no timer:
+  assumed, pending Owyn).
+- Waiting room: a Custom Spellbook section (switch groups, pick on your group's turn); the normal school choice hides.

@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -76,6 +76,13 @@ A match with expansions (specs/013-malefic-curses) keeps them in `settings.expan
 into `config.expansions` only when non-empty, so base matches, stored records and replays are byte-for-byte as before.
 Restore and replay rebuild the deck from the config, so they need nothing else. Expansion schools reach the deck only
 when ready (`readyExpansionSchool`) and on in the match.
+
+### Custom Spellbook
+
+A match with the Custom Spellbook rule (specs/015) keeps the groups and the finished draft in `settings.spellbook`;
+`matchConfig` turns them into `config.spellbooks` (two groups, each with its cantrip and three schools), so restore and
+replay rebuild the two decks (`GameState.groupDecks`) with nothing else. The draft is completed by the AI at start, so
+the stored settings are always whole.
 
 ### Custom card packs
 

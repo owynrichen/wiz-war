@@ -1,0 +1,282 @@
+[
+  {
+    "id": "blackcantrip-around-the-corner",
+    "name": "Around the Corner",
+    "school": "Black Cantrip",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Aim one target LOS spell you cast around one corner (up to 180°).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Around the Corner.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Around the Corner"
+  },
+  {
+    "id": "blackcantrip-create-wall",
+    "name": "Create Wall",
+    "school": "Black Cantrip",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [
+      "Creation"
+    ],
+    "duration": "permanent",
+    "energyValue": null,
+    "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there).",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Create Wall.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Create Wall"
+  },
+  {
+    "id": "blackcantrip-destroy-wall",
+    "name": "Destroy Wall",
+    "school": "Black Cantrip",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Destroy either a 1-square-long section of target wall or 1 target door.\nAny wizard or creature adjacent to target wall (or door) suffers 2 physical damage. This spell is not an attack and cannot be evaded.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Destroy Wall.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Destroy Wall"
+  },
+  {
+    "id": "blackcantrip-dispel",
+    "name": "Dispel",
+    "school": "Black Cantrip",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Dispel.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Dispel"
+  },
+  {
+    "id": "blackcantrip-drop-object",
+    "name": "Drop Object",
+    "school": "Black Cantrip",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": 2,
+    "text": "Force target wizard to drop 1 treasure or carried item of your choice.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Drop Object.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Drop Object"
+  },
+  {
+    "id": "blackcantrip-energy-6",
+    "name": "Energy 6",
+    "school": "Black Cantrip",
+    "type": "energy",
+    "types": [
+      "energy"
+    ],
+    "range": null,
+    "ranges": [],
+    "traits": [],
+    "duration": null,
+    "energyValue": 6,
+    "text": "",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Energy 6.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "energy-6"
+  },
+  {
+    "id": "blackcantrip-full-shield",
+    "name": "Full Shield",
+    "school": "Black Cantrip",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target spell targeting you as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Full Shield.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Full Shield"
+  },
+  {
+    "id": "blackcantrip-large-rock",
+    "name": "Large Rock",
+    "school": "Black Cantrip",
+    "type": "item",
+    "types": [
+      "item"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [
+      "Thrown Weapon"
+    ],
+    "duration": "permanent",
+    "energyValue": 3,
+    "text": "While carrying this item, you may throw this hefty rock as an attack at target object, wizard, or creature for 2 physical damage. After hitting the target, the rock falls to the ground in the target's square (if possible), where it can be picked up.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Large Rock.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Large Rock"
+  },
+  {
+    "id": "blackcantrip-negate-neutral",
+    "name": "Negate Neutral",
+    "school": "Black Cantrip",
+    "type": "counter",
+    "types": [
+      "counter"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Cancel 1 target neutral spell as it is cast.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Negate Neutral.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Negate Neutral"
+  },
+  {
+    "id": "blackcantrip-pick-lock",
+    "name": "Pick Lock",
+    "school": "Black Cantrip",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "adjacent",
+    "ranges": [
+      "adjacent"
+    ],
+    "traits": [
+      "Mundane"
+    ],
+    "duration": "instant",
+    "energyValue": 3,
+    "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may \"hold the door open\" for others while you are adjacent to the door.\nMundane actions cannot be countered.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Pick Lock.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Pick Lock"
+  },
+  {
+    "id": "blackcantrip-rotate-sector",
+    "name": "Rotate Sector",
+    "school": "Black Cantrip",
+    "type": "neutral",
+    "types": [
+      "neutral"
+    ],
+    "range": "anywhere",
+    "ranges": [
+      "anywhere"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Rotate target sector board in either direction by 90° or 180°.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Rotate Sector.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Rotate Sector"
+  },
+  {
+    "id": "blackcantrip-zot",
+    "name": "Zot!",
+    "school": "Black Cantrip",
+    "type": "attack",
+    "types": [
+      "attack"
+    ],
+    "range": "los",
+    "ranges": [
+      "los"
+    ],
+    "traits": [],
+    "duration": "instant",
+    "energyValue": null,
+    "text": "Deal magical damage to target object, wizard, or creature equal to this spell's energy.\n-or-\nStun target wizard or creature for 2 turns.",
+    "copies": 1,
+    "images": [
+      "assets/cards/Cantrip/Zot!.png"
+    ],
+    "notes": "Duplicate of the White Cantrip card (Owyn, 2026-12-10); used only with the Custom Spellbook optional rule.",
+    "illustration": "Zot!"
+  }
+]

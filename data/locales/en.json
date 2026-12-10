@@ -518,6 +518,54 @@
     "thaumaturgy-yoink": {
       "name": "Yoink!",
       "text": "Take 1 carried item (not a treasure) from target wizard and immediately place it in your play area. It is now 1 of your carried items."
+    },
+    "blackcantrip-around-the-corner": {
+      "name": "Around the Corner",
+      "text": "Aim one target LOS spell you cast around one corner (up to 180°)."
+    },
+    "blackcantrip-create-wall": {
+      "name": "Create Wall",
+      "text": "Create a 1-square-long section of stone wall on a target border line between 2 squares. Stone walls take 5 cracks to destroy.\nCreate Wall cannot be cast on a border line that is already occupied (i.e., there cannot already be a wall or door there)."
+    },
+    "blackcantrip-destroy-wall": {
+      "name": "Destroy Wall",
+      "text": "Destroy either a 1-square-long section of target wall or 1 target door.\nAny wizard or creature adjacent to target wall (or door) suffers 2 physical damage. This spell is not an attack and cannot be evaded."
+    },
+    "blackcantrip-dispel": {
+      "name": "Dispel",
+      "text": "Immediately end 1 target non-instant spell, as well as any spells affecting that spell."
+    },
+    "blackcantrip-drop-object": {
+      "name": "Drop Object",
+      "text": "Force target wizard to drop 1 treasure or carried item of your choice."
+    },
+    "blackcantrip-energy-6": {
+      "name": "Energy 6",
+      "text": ""
+    },
+    "blackcantrip-full-shield": {
+      "name": "Full Shield",
+      "text": "Cancel 1 target spell targeting you as it is cast."
+    },
+    "blackcantrip-large-rock": {
+      "name": "Large Rock",
+      "text": "While carrying this item, you may throw this hefty rock as an attack at target object, wizard, or creature for 2 physical damage. After hitting the target, the rock falls to the ground in the target's square (if possible), where it can be picked up."
+    },
+    "blackcantrip-negate-neutral": {
+      "name": "Negate Neutral",
+      "text": "Cancel 1 target neutral spell as it is cast."
+    },
+    "blackcantrip-pick-lock": {
+      "name": "Pick Lock",
+      "text": "Unlock target door momentarily. The door re-locks after you pass through it, although you may \"hold the door open\" for others while you are adjacent to the door.\nMundane actions cannot be countered."
+    },
+    "blackcantrip-rotate-sector": {
+      "name": "Rotate Sector",
+      "text": "Rotate target sector board in either direction by 90° or 180°."
+    },
+    "blackcantrip-zot": {
+      "name": "Zot!",
+      "text": "Deal magical damage to target object, wizard, or creature equal to this spell's energy.\n-or-\nStun target wizard or creature for 2 turns."
     }
   }
 }

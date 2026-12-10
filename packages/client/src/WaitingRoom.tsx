@@ -172,37 +172,40 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             ))}
           </fieldset>
         )}
-        <fieldset className="schools" disabled={!host}>
-          <legend>{t('wait.schools')}</legend>
-          <label className="check">
-            <input type="radio" checked={!s.schools} onChange={() => set({ schools: null })} /> {t('wait.schoolsRandom')}
-          </label>
-          <label className="check">
-            <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> {t('wait.schoolsChoose')}
-          </label>
-          <label className="check" title={t('wait.schoolsAllTitle')}>
-            <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length && s.schools.every((x) => SCHOOLS.includes(x))} onChange={() => set({ schools: SCHOOLS })} />{' '}
-            {t('wait.schoolsAll')}
-          </label>
-          {s.schools &&
-            s.schools.length === 3 &&
-            choosable.map((sc) => (
-              <label key={sc} className="check">
-                <input
-                  type="checkbox"
-                  checked={picked.includes(sc)}
-                  onChange={(e) => {
-                    const next = e.target.checked ? [...picked, sc] : picked.filter((x) => x !== sc);
-                    if (next.length > 3) return;
-                    setPicked(next);
-                    if (next.length === 3) set({ schools: next });
-                  }}
-                />{' '}
-                {t(`school.${sc}`)}
-              </label>
-            ))}
-          {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">{t('wait.pick3')}</span>}
-        </fieldset>
+        <SpellbookField m={m} host={host} mySeat={mySeat} set={set} draft={(school) => api.draft(m.id, school)} />
+        {!s.spellbook && (
+          <fieldset className="schools" disabled={!host}>
+            <legend>{t('wait.schools')}</legend>
+            <label className="check">
+              <input type="radio" checked={!s.schools} onChange={() => set({ schools: null })} /> {t('wait.schoolsRandom')}
+            </label>
+            <label className="check">
+              <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> {t('wait.schoolsChoose')}
+            </label>
+            <label className="check" title={t('wait.schoolsAllTitle')}>
+              <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length && s.schools.every((x) => SCHOOLS.includes(x))} onChange={() => set({ schools: SCHOOLS })} />{' '}
+              {t('wait.schoolsAll')}
+            </label>
+            {s.schools &&
+              s.schools.length === 3 &&
+              choosable.map((sc) => (
+                <label key={sc} className="check">
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(sc)}
+                    onChange={(e) => {
+                      const next = e.target.checked ? [...picked, sc] : picked.filter((x) => x !== sc);
+                      if (next.length > 3) return;
+                      setPicked(next);
+                      if (next.length === 3) set({ schools: next });
+                    }}
+                  />{' '}
+                  {t(`school.${sc}`)}
+                </label>
+              ))}
+            {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">{t('wait.pick3')}</span>}
+          </fieldset>
+        )}
         <Suspense fallback={null}>
           <CustomCardsField m={m} host={host} set={set} />
         </Suspense>
@@ -217,5 +220,63 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
         </fieldset>
       </section>
     </MenuShell>
+  );
+}
+
+/** Custom Spellbook (base rulebook p.17, specs/015): the host turns it on and splits the seats into two groups; the
+ * groups then take turns choosing schools (three each) for their own deck. */
+function SpellbookField({ m, host, mySeat, set, draft }: { m: St['match'] & object; host: boolean; mySeat: number; set: (p: Record<string, unknown>) => void; draft: (school: string) => void }) {
+  const s = m.settings;
+  const sb = s.spellbook;
+  const turn = sb && sb.picks.length < 6 ? ((sb.picks.length % 2) as 0 | 1) : null;
+  const taken = new Set(sb?.picks.map((p) => p.school) ?? []);
+  const free = selectableSchools(s.expansions).filter((x) => !taken.has(x));
+  const myGroup = sb && mySeat >= 0 ? sb.groups[mySeat] : undefined;
+  return (
+    <fieldset className="schools">
+      <legend>{t('wait.spellbook')}</legend>
+      <label className="check" title={t('wait.spellbook.help')}>
+        <input type="checkbox" disabled={!host} checked={!!sb} onChange={(e) => set({ spellbook: e.target.checked ? { groups: [] } : null })} /> {t('wait.spellbook.on')}
+        <span className="muted small"> — {t('wait.spellbook.help')}</span>
+      </label>
+      {sb &&
+        ([0, 1] as const).map((g) => (
+          <div key={g} className="small" data-testid={`spellbook-group-${g}`}>
+            <strong>{t(g === 0 ? 'wait.spellbook.white' : 'wait.spellbook.black')}</strong>{' '}
+            {m.seats.map((seat, i) =>
+              (sb.groups[i] ?? i % 2) === g ? (
+                <span key={i} className="muted">
+                  {seat.kind === 'open' ? t('wait.spellbook.openSeat', { n: i + 1 }) : seat.name}{' '}
+                  {host && (
+                    <button className="small" onClick={() => set({ spellbook: { groups: m.seats.map((_, j) => (j === i ? 1 - g : (sb.groups[j] ?? j % 2))) } })}>
+                      {t('wait.spellbook.move')}
+                    </button>
+                  )}{' '}
+                </span>
+              ) : null,
+            )}
+            <div>
+              {t('wait.spellbook.picks', {
+                list:
+                  sb.picks
+                    .filter((p) => p.group === g)
+                    .map((p) => t(`school.${p.school}`))
+                    .join(', ') || t('wait.spellbook.none'),
+              })}
+            </div>
+          </div>
+        ))}
+      {sb && turn !== null && myGroup === turn && (
+        <div className="small" role="group" aria-label={t('wait.spellbook.yourPick')}>
+          {t('wait.spellbook.yourPick')}{' '}
+          {free.map((x) => (
+            <button key={x} className="small" onClick={() => draft(x)}>
+              {t(`school.${x}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {sb && turn !== null && myGroup !== turn && <p className="muted small">{t('wait.spellbook.waiting', { group: t(turn === 0 ? 'wait.spellbook.whiteName' : 'wait.spellbook.blackName') })}</p>}
+    </fieldset>
   );
 }

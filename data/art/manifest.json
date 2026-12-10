@@ -158,6 +158,162 @@
       }
     },
     {
+      "id": "blackcantrip-around-the-corner",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-create-wall",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-destroy-wall",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-dispel",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-drop-object",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-energy-6",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-full-shield",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-large-rock",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-negate-neutral",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-pick-lock",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-rotate-sector",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
+      "id": "blackcantrip-zot",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Black Cantrip duplicates White Cantrip (Owyn, 2026-12-10): drawn by the game from the card data like its White Cantrip twin."
+      }
+    },
+    {
       "id": "alchemy-acid-bath",
       "kind": "card",
       "image": null,

@@ -134,9 +134,11 @@ export function createGame(config: MatchConfig): GameState {
     });
   }
 
-  s.schools = chooseSchools(s, config.schools, config.expansions);
+  // Custom Spellbook (specs/015): the schools are the two groups' cantrips and drafted schools
+  const books = config.spellbooks;
+  s.schools = books ? [...new Set(books.groups.flatMap((g) => [g.cantrip, ...g.schools]))] : chooseSchools(s, config.schools, config.expansions);
   // the expansion code must be loaded before such a match is built (wiz-war-pjh.5), else its deck would differ
-  const missing = s.schools.filter((x) => !(BASE_SCHOOLS as readonly string[]).includes(x) && !READY_EXPANSION_SCHOOLS.has(x));
+  const missing = s.schools.filter((x) => !(BASE_SCHOOLS as readonly string[]).includes(x) && x !== 'Black Cantrip' && !READY_EXPANSION_SCHOOLS.has(x));
   if (missing.length) throw new Error(`expansion code not loaded: ${missing.join(', ')}`);
   const custom = config.customCards ? installCustomCards(config.customCards.pack.cards) : [];
   if (config.customCards?.mode === 'replaceSchool') {
@@ -155,8 +157,25 @@ export function createGame(config: MatchConfig): GameState {
       deck.push(id);
     }
   }
-  s.deck = shuffle(s, deck);
-  for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
+  if (books) {
+    // each group shuffles the deck it built; a school both groups drafted (not allowed by the server) goes to the first
+    const groupOf = (school: string) => books.groups.findIndex((g) => g.cantrip === school || g.schools.includes(school)) as 0 | 1;
+    s.groupDecks = [[], []];
+    for (const id of deck) {
+      const def = CARD_DEFS[s.cards[id].defId];
+      // a player-made pack added to the deck goes into both decks, alternately
+      const g = def.custom ? ((s.groupDecks[0].length <= s.groupDecks[1].length ? 0 : 1) as 0 | 1) : groupOf(def.school);
+      s.cards[id].group = g;
+      s.groupDecks[g].push(id);
+    }
+    s.groupDecks = s.groupDecks.map((d) => shuffle(s, d));
+    for (const p of s.players) p.group = books.groups[1].players.includes(p.id) ? 1 : 0;
+    s.deck = [];
+    for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.groupDecks[p.group!].pop()!);
+  } else {
+    s.deck = shuffle(s, deck);
+    for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
+  }
 
   s.turn.active = randomInt(s, n);
   if (config.scenario) applyScenario(s, config.scenario);

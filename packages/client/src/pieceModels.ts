@@ -23,7 +23,7 @@ export function wizardModel(view: GameView, p: Player): { id: string; tint: stri
 }
 
 /** Card id without its school prefix: elemental-fireball -> fireball. */
-export const slug = (defId: string) => defId.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
+export const slug = (defId: string) => defId.replace(/^(cantrip|blackcantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
 
 /** A board object's model: its kind, a dropped item's own model, or a trap (real only to its owner). */
 export function objectModelId(view: GameView, o: BoardObject, me: string | null): string {

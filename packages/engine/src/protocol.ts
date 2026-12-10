@@ -8,7 +8,7 @@
  */
 
 /** this build's protocol version: clients send it in `auth`, the server in `welcome` */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 /** the oldest client protocol the server still serves; a client that sends no version counts as 1 */
 export const MIN_CLIENT_PROTOCOL = 1;
 /** the server's cap on one incoming WebSocket message (after per-message deflate is undone), bytes */
@@ -26,6 +26,8 @@ export type ClientMessage = Trace &
     | { t: 'leave' }
     | { t: 'configure'; matchId: string; patch: Obj }
     | { t: 'start'; matchId: string }
+    /** protocol 3: draft a school for your group (Custom Spellbook) */
+    | { t: 'draft'; matchId: string; school: string }
     | { t: 'action'; matchId: string; action: Obj }
     | { t: 'rename'; name: string }
     | { t: 'look'; look: Obj }
@@ -44,6 +46,7 @@ const CLIENT_FIELDS: Record<ClientMessageType, Record<string, FieldKind | `${Fie
   leave: {},
   configure: { matchId: 'string', patch: 'object' },
   start: { matchId: 'string' },
+  draft: { matchId: 'string', school: 'string' },
   action: { matchId: 'string', action: 'object' },
   rename: { name: 'string' },
   look: { look: 'object' },
