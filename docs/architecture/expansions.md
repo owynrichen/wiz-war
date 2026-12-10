@@ -54,7 +54,7 @@ flowchart LR
 | Concept | Where | Notes |
 |---|---|---|
 | Hexes | `packages/engine/src/hexes.ts` (`HEXES`, `triggerHexes`, `canHexAt`) | A permanent effect on a square with `data.hex`; triggered from `enterSquare` through `setEnterHook` (rules.ts) and only when the match has expansions; Dispel ends it like any effect |
-| Teleportation rule | `teleportWizard` in `hexes.ts` | Ignores edges and objects on the way, wraps at map edges and portals (`step`), 1 damage per Stone Block end square; used by Hex of Teleportation (the base Teleport is unchanged: working assumption 6) |
+| Teleportation rule | `teleportWizard` in `hexes.ts` | Ignores edges and objects on the way, wraps at map edges and portals (`step`), 1 damage per Stone Block end square; used by Hex of Teleportation and Dematerialize; the base Teleport uses it only with the `teleportRule` match option (straight lines, `packages/engine/src/cards/neutral.ts`) |
 | Same-sector range | `Range` `'sector'`, `inRange` (`targeting.ts`) | Target square on the caster's sector board |
 | Flash energy | `canBoostSpeedWith` (`engine.ts`, `legal.ts`) | `energyKind: 'flash'` cards boost spells only; Curse of Ice blocks speed boosts too |
 | Curse trait spells | `cards/hexcraft.ts`, `startTurn` (Curse of Fire's burn), `baseSpeed` (Curse of Ice), `hitWizard` (Fire ends Curse of Ice) | As the base Acid Bath |

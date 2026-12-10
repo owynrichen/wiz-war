@@ -50,7 +50,7 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'energy', paragraphs: 2, see: ['movement', 'spells'], library: [{ section: 'cards', id: 'alchemy-energy-4' }] },
   { id: 'durations', paragraphs: 3, see: ['turn', 'optional'], library: [{ section: 'cards', id: 'cantrip-dispel' }] },
   { id: 'treasures', paragraphs: 3, see: ['overview', 'optional'], library: [{ section: 'objects', id: 'treasure' }] },
-  { id: 'optional', paragraphs: 6, see: ['treasures', 'durations'], library: [] },
+  { id: 'optional', paragraphs: 7, see: ['treasures', 'durations'], library: [] },
   { id: 'cards', paragraphs: 1, see: ['spells', 'energy'], library: [{ section: 'cards', id: 'elemental-fireball' }] },
   { id: 'board3d', paragraphs: 3, see: ['attacks', 'durations'], library: [] },
   {

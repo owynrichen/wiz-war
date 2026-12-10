@@ -96,6 +96,8 @@
   "rule.permanentCreations.help": "created objects stay until destroyed and are not maintained",
   "rule.treasureHunters": "Treasure Hunters",
   "rule.treasureHunters.help": "kills score nothing; win with two enemy treasures in your home base",
+  "rule.teleportRule": "Teleport rule",
+  "rule.teleportRule.help": "Teleport goes 1 to 4 squares in a straight line, wrapping round the map, and a Stone Block costs 1 damage",
   "replay.stepFailed": "Step {n} could not be replayed ({error}). The replay may come from a different game version.",
   "replay.notReplay": "Not a Wiz-War replay",
   "replay.unavailable": "Replay unavailable",

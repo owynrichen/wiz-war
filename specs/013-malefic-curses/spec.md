@@ -160,8 +160,9 @@ to be easy to reverse:
 4. **Directing a creature**: click the creature, then a square.
 5. **Where the FAQ is silent, follow the rulebook literally**, and list each such case for Owyn (rulings.md, "Literal
    readings").
-6. **Teleport clarification only when Malefic Curses is on**: the base Teleport keeps today's behaviour in base-only
-   matches (golden games unchanged); expansion matches use the expansion's teleportation rule for every teleport.
+6. **Base Teleport: decided by Owyn (2026-12-10, wiz-war-pjh.4).** The expansion's teleport rule for the base Teleport
+   card is a match option (`OptionalRules.teleportRule`, "Teleport rule" in the waiting room), off by default, in any
+   match. Expansion cards always use the rule.
 7. **Giant Book of Spells** stays "all six base schools" (the base rulebook's wording predates the expansions).
 8. **Quick match** stays base-only.
 9. **The fifth player** (purple sector) is out of scope for the MVP (a separate bead).
