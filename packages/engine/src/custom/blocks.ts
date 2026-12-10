@@ -61,7 +61,14 @@ export type Step =
   /** v3: on his own turn, the target's Move and Cast phase ends */
   | { do: 'endPhase' }
   /** v3: roll a die; row n runs on a roll of n (rows beyond the roll do nothing) */
-  | { do: 'rollTable'; rows: Step[][] };
+  | { do: 'rollTable'; rows: Step[][] }
+  /** v4 (wiz-war-pjh.5): etch one of Hexcraft's hexes on the target square; its code is the expansion's, loaded on
+   * demand (packUsesExpansions) */
+  | { do: 'createHex'; hex: (typeof HEX_KINDS)[number] };
+
+export const HEX_KINDS = ['hex-of-pain', 'hex-of-amnesia', 'hex-of-lethargy', 'hex-of-teleportation'] as const;
+/** Steps whose code is an expansion's (loaded on demand in the client), and which expansion. */
+export const EXPANSION_STEPS: Partial<Record<Step['do'], 'malefic-curses'>> = { createHex: 'malefic-curses' };
 
 export type Cond = { targetHasTrait: string } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
 
@@ -110,6 +117,7 @@ export const STEP_KINDS = [
   'drop',
   'endPhase',
   'rollTable',
+  'createHex',
 ] as const;
 /** Steps interpreter 3 added. */
 export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
@@ -169,6 +177,8 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'wizard' || target === 'area';
     case 'moveTarget':
       return target === 'wizard';
+    case 'createHex':
+      return target === 'square';
   }
 }
 
@@ -299,6 +309,9 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
       case 'moveTarget':
         exprIssues(s.distance, `${f}.distance`, BLOCK_LIMITS.push, out);
         break;
+      case 'createHex':
+        if (!(HEX_KINDS as readonly string[]).includes(s.hex)) out.push({ field: f, key: 'object' });
+        break;
       case 'rollTable': {
         if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
         const rows = Array.isArray(s.rows) ? s.rows : [];
@@ -402,6 +415,18 @@ export function needsV3(b: BlocksBehavior): boolean {
       return usesRoll(e) || usesV3Count(e);
     }),
   );
+}
+
+/** Whether a behaviour needs interpreter 4 (expansion mechanics: createHex). */
+export function needsV4(b: BlocksBehavior): boolean {
+  return abilitiesOf(b).some((a) => allSteps(a.steps ?? []).some((st) => !!EXPANSION_STEPS[st.do]));
+}
+
+/** The expansions whose code a behaviour's steps run (empty for most cards). */
+export function behaviourExpansions(b: BlocksBehavior): 'malefic-curses'[] {
+  const out = new Set<'malefic-curses'>();
+  for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) if (EXPANSION_STEPS[st.do]) out.add(EXPANSION_STEPS[st.do]!);
+  return [...out];
 }
 
 /** The abilities of a behaviour: cast, counter and an item's uses. */

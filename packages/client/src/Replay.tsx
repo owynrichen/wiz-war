@@ -1,6 +1,7 @@
-import { isReplayRecord, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { isReplayRecord, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { patternBackground } from './teamPatterns';
 import { Suspense, useEffect, useMemo, useState } from 'react';
+import { ensureExpansions, expansionsLoaded } from './expansions';
 import { installPackCards } from './packs/matchCards';
 import { Board, colorHex } from './Board';
 import type { ReactNode } from 'react';
@@ -65,7 +66,13 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
       .catch((e) => setLoadError(e.message));
   }, [source]);
 
-  const player = useMemo(() => (rec ? new ReplayPlayer(rec) : null), [rec]);
+  // a match with expansions replays once their code is in (wiz-war-pjh.5)
+  const needExp = !!rec?.config.expansions?.length || packUsesExpansions(rec?.config.customCards?.pack).length > 0;
+  const [expReady, setExpReady] = useState(() => expansionsLoaded());
+  useEffect(() => {
+    if (needExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
+  }, [needExp, expReady]);
+  const player = useMemo(() => (rec && (!needExp || expReady) ? new ReplayPlayer(rec) : null), [rec, needExp, expReady]);
   const state = useMemo(() => (player ? player.stateAt(step) : null), [player, step]);
 
   useEffect(() => {

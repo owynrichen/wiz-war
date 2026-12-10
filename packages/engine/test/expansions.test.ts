@@ -17,21 +17,21 @@ const deckDefs = (c: MatchConfig) => {
 };
 
 describe('expansions in the match config', () => {
-  it('with no ready school, turning an expansion on changes nothing', () => {
-    expect(selectableSchools(['malefic-curses'])).toEqual(selectableSchools());
-    const a = createGame(base);
-    const b = createGame({ ...base, expansions: ['malefic-curses'] });
-    expect(b.schools).toEqual(a.schools);
+  it('without the expansion code (the client before it loads), such a match refuses to build', () => {
+    expect(selectableSchools(['malefic-curses'])).toContain('Hexcraft');
+    expect(CARD_DEFS['hexcraft-hex-of-pain']).toBeUndefined();
+    expect(() => createGame({ ...base, schools: ['Hexcraft', 'Alchemy', 'Elemental'], expansions: ['malefic-curses'] })).toThrow(/not loaded/);
+    // base schools only: identical to a base match
+    const a = createGame({ ...base, schools: ['Alchemy', 'Elemental', 'Mentalism'] });
+    const b = createGame({ ...base, schools: ['Alchemy', 'Elemental', 'Mentalism'], expansions: ['malefic-curses'] });
     expect(b.deck).toEqual(a.deck);
     expect(b.rng).toBe(a.rng);
-    expect(CARD_DEFS['hexcraft-hex-of-pain']).toBeUndefined();
   });
 
   it('a ready school joins the pool and the deck only in matches with its expansion', () => {
     readyExpansionSchool('Hexcraft', hexcraft);
     expect(CARD_DEFS['hexcraft-hex-of-pain']?.school).toBe('Hexcraft');
     expect(selectableSchools()).not.toContain('Hexcraft');
-    expect(selectableSchools(['malefic-curses'])).toContain('Hexcraft');
     const schools = ['Hexcraft', 'Alchemy', 'Elemental'];
     expect(createGame({ ...base, schools }).schools).toEqual(['White Cantrip', 'Alchemy', 'Elemental']);
     const on = { ...base, schools, expansions: ['malefic-curses'] } as MatchConfig;

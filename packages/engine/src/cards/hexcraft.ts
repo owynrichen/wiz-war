@@ -3,19 +3,19 @@
 import hexcraft from '../../../../data/cards/expansions/hexcraft.json';
 import { posKey } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
-import { hitWizard, registerChoice } from '../engine.js';
+import { hitWizard } from '../engine.js';
 import { canHexAt, HEXES } from '../hexes.js';
-import { both, card, m, type Msg } from '../msg.js';
+import { queueMove } from '../moves.js';
+import { card, m } from '../msg.js';
 import { register, type Variant } from '../registry.js';
 import { rollDie } from '../rng.js';
-import { checkStep, createEffect, dropItem, dropTreasure, moveOne } from '../rules.js';
+import { createEffect, dropItem, dropTreasure } from '../rules.js';
 import { log, player } from '../state.js';
 import { frameLabel, squareTargets, wizardTargets } from '../targeting.js';
-import type { Dir, Frame, GameState, PlayerId } from '../types.js';
+import type { Frame, GameState } from '../types.js';
 import { attackedBy, lands, threatens, v, wizardVariants } from './common.js';
 
 const cardOf = (s: GameState, cardId: string) => card(s.cards[cardId].defId);
-const option = (id: string, label: Msg) => ({ id, label: both(label).text, msg: label });
 const frameOf = (s: GameState, f: Frame) => (f.target.kind === 'spell' ? s.stack.find((x) => x.id === (f.target as { frameId: string }).frameId) : undefined);
 
 // --- hexes (MC-R6 to MC-R8) ------------------------------------------------------------
@@ -124,32 +124,6 @@ register('terrify', {
     else if (f.params.item && t.items.includes(f.params.item)) dropItem(s, t, f.params.item);
     queueMove(s, f.casterId, t.id, 3);
   },
-});
-
-/** The caster moves a wizard up to `left` squares, one step at a time ("moves as normal, per your direction"). */
-export function queueMove(s: GameState, casterId: PlayerId, pid: PlayerId, left: number) {
-  const t = player(s, pid);
-  if (!t.alive || left <= 0) return;
-  const dirs = (['N', 'E', 'S', 'W'] as Dir[]).filter((d) => checkStep(s, t, d).ok);
-  if (!dirs.length) return;
-  const msg = m('hex.moveTarget', { name: t.name, n: left });
-  s.pending.push({
-    kind: 'choice',
-    playerId: casterId,
-    prompt: both(msg).text,
-    promptMsg: msg,
-    options: [...dirs.map((d) => option(d, m('attacks.dir', { d: { N: 'north', E: 'east', S: 'south', W: 'west' }[d] }))), option('stop', m('hex.stop'))],
-    handler: 'hex-move-target',
-    data: { target: pid, left },
-  });
-}
-
-registerChoice('hex-move-target', (s, d, [dir]) => {
-  if (dir === 'stop') return;
-  const t = player(s, d.data.target);
-  if (!t.alive || !checkStep(s, t, dir as Dir).ok) return;
-  moveOne(s, t, dir as Dir, { forced: true });
-  queueMove(s, d.playerId, t.id, (d.data.left as number) - 1);
 });
 
 // --- Flux Shield: reduce one source's damage by a die (counter, as Shield) ----------------

@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 ## System context
 
@@ -161,8 +161,8 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
-first screen JS 157 KB (150 KB before the Malefic Curses schools), first-screen CSS 10 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
-visualisers 20 KB, telemetry SDK 50 KB, Card Workshop 12 KB, its block editor 6 KB and its sandbox worker 92 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
+first screen JS 152 KB (the expansion schools load on demand, 20 KB budget), first-screen CSS 10 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
+visualisers 20 KB, telemetry SDK 50 KB, Card Workshop 12 KB, its block editor 6 KB and its sandbox worker 85 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
 header), so every machine and Node version measures the same bytes; it runs about 3% above `node:zlib`. The first
 screen measured 148.3 KB (node:zlib) before wiz-war-e5f and 137.2 KB (fflate; 133.0 KB node:zlib) after: the Library
 and rules text left the entry chunk, and the client build drops the art manifest's unused approval checklists and

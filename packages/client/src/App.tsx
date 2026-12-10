@@ -6,6 +6,7 @@ import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
+import { ensureExpansions, expansionsLoaded } from './expansions';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
@@ -17,7 +18,8 @@ import { onHang, openReport, watchHangs, where, type HangKind } from './diagnost
 const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
 const WaitingRoom = lazy(() => import('./WaitingRoom').then((m) => ({ default: m.WaitingRoom })));
 const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.ReplayViewer })));
-const Library = lazy(() => import('./Library'));
+// the Library lists the expansion cards too: their code loads with it (wiz-war-pjh.5)
+const Library = lazy(() => Promise.all([import('./Library'), ensureExpansions()]).then(([m]) => m));
 const Rules = lazy(() => import('./Rules'));
 const Credits = lazy(() => import('./Credits'));
 const Workshop = lazy(() => import('./workshop/Workshop'));
@@ -126,7 +128,13 @@ export function App() {
   useEffect(() => {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
-  const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby'));
+  // a match with expansions shows once their code is in (wiz-war-pjh.5); until then the menu stays up
+  const needExp = !!st.match?.settings.expansions?.length;
+  const [expReady, setExpReady] = useState(() => expansionsLoaded());
+  useEffect(() => {
+    if (needExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
+  }, [needExp, expReady]);
+  const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby') && (!needExp || expReady));
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   // a device likely to struggle with 3D is offered 2D once, before its first match or tutorial (wiz-war-egf); the
   // board under it stays 2D until the player answers

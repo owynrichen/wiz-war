@@ -13,7 +13,7 @@ import { cardDef, log, newId, player } from '../state.js';
 import { frameLabel, squareTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerId, Pos } from '../types.js';
 import { attackedBy, threatens, v, wizardVariants } from './common.js';
-import { queueMove } from './hexcraft.js';
+import { queueMove } from '../moves.js';
 
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
 const frameOf = (s: GameState, f: Frame) => (f.target.kind === 'spell' ? s.stack.find((x) => x.id === (f.target as { frameId: string }).frameId) : undefined);

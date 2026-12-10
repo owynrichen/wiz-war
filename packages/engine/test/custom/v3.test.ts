@@ -52,7 +52,7 @@ const roll = at([{ do: 'damage', amount: { roll: 2, add: 1 } }]);
 const table4 = at([{ do: 'rollTable', rows: [[{ do: 'damage', amount: 4 }], [{ do: 'discard', amount: 2 }], [{ do: 'stun', amount: 2 }], [{ do: 'moveTarget', distance: 2 }]] }]);
 
 describe('block format v3', () => {
-  it('is interpreter 3', () => expect(INTERPRETER).toBe(3));
+  it('is interpreter 3 or later', () => expect(INTERPRETER).toBeGreaterThanOrEqual(3));
 
   it('validates the new steps, the roll formula and the target-hand count', () => {
     expect(keys(roll)).toEqual([]);

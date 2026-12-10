@@ -2,10 +2,11 @@
 // square (not a board object), triggered each time a wizard enters the square. The table maps a hex's behaviour key to
 // what it does to the entering wizard, so new hexes are data plus a function, not new rules paths.
 import { posKey, samePos, step } from './board.js';
+import { packUsesExpansions } from './custom/schema.js';
 import { ENTER } from './hooks.js';
 import { card, m } from './msg.js';
-import { rollDie, shuffle } from './rng.js';
-import { damageWizard, enterSquare, isHome, objectsAt, randomDir, setEnterHook, squareEmpty } from './rules.js';
+import { shuffle } from './rng.js';
+import { damageWizard, enterSquare, isHome, objectsAt, setEnterHook, squareEmpty } from './rules.js';
 import { log } from './state.js';
 import type { Dir, Effect, GameState, PlayerId, PlayerState, Pos } from './types.js';
 
@@ -14,7 +15,16 @@ export type HexDef = (s: GameState, p: PlayerState, hex: Effect) => void;
 export const HEXES: Record<string, HexDef> = {};
 
 /** Hexes exist only in matches with an expansion: base matches skip every hex check. */
-export const hexesPossible = (s: GameState) => !!s.config.expansions?.length;
+const PACK_HEXES = new WeakMap<object, boolean>();
+export const hexesPossible = (s: GameState) => {
+  if (s.config.expansions?.length) return true;
+  // a player-made pack whose cards etch hexes (wiz-war-pjh.5)
+  const pack = s.config.customCards?.pack;
+  if (!pack) return false;
+  let v = PACK_HEXES.get(pack);
+  if (v === undefined) PACK_HEXES.set(pack, (v = packUsesExpansions(pack).length > 0));
+  return v;
+};
 
 export function hexAt(s: GameState, pos: Pos): Effect | undefined {
   return s.effects.find((e) => e.data?.hex && e.target.kind === 'square' && samePos(e.target.pos, pos));
@@ -95,33 +105,6 @@ export function discardRandom(s: GameState, p: PlayerState, n: number) {
   s.discard.push(...gone);
   log(s, 'discard', m('hex.discards', { name: p.name, n: gone.length }), p.id);
 }
-
-let teleportChain = 0;
-
-HEXES['hex-of-pain'] = (s, p) => {
-  const n = 1 + rollDie(s);
-  log(s, 'damage', m('hex.pain', { name: p.name, n }), p.id);
-  damageWizard(s, p.id, n, { magical: true, sourceId: null, isAttack: false });
-};
-
-HEXES['hex-of-amnesia'] = (s, p) => discardRandom(s, p, rollDie(s));
-
-HEXES['hex-of-lethargy'] = (s, p) => {
-  const n = p.treasure ? 2 : 1;
-  p.stun += n;
-  log(s, 'stun', m('hex.lethargy', { name: p.name, n }), p.id);
-  // on his own turn, his Move and Cast phase ends (MC-L4)
-  if (s.players[s.turn.active].id === p.id && s.turn.phase === 'moveCast') s.turn.flags.endMoveCast = true;
-};
-
-HEXES['hex-of-teleportation'] = (s, p) => {
-  teleportChain += 1;
-  try {
-    teleportWizard(s, p, randomDir(s), 3, teleportChain);
-  } finally {
-    teleportChain -= 1;
-  }
-};
 
 /** Counter Curse on this wizard: no counter spells while it lasts (MC-L11). */
 export function counterCursed(s: GameState, pid: PlayerId): boolean {

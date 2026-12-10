@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -36,6 +36,27 @@ flowchart LR
   (`selectableSchools`, used by `chooseSchools` for chosen and random schools). With no ready school, or the field
   absent, setup and the RNG sequence are exactly the base game's, so golden games, replays and stored matches are
   unchanged.
+
+## Loading on demand (wiz-war-pjh.5)
+
+```mermaid
+flowchart LR
+  I["index.ts (Node: server, AI, tools, tests)"] --> C["core.ts"]
+  I --> X["expansions/index.ts"]
+  V["client bundle (Vite alias)"] --> C
+  E["ensureExpansions()"] -->|"dynamic import"| X
+  M["match, replay, sandbox, pack, Library"] --> E
+```
+
+- `packages/engine/src/core.ts` is the engine without the expansion schools; `packages/engine/src/index.ts` adds
+  `packages/engine/src/expansions/index.ts` (hex effects, Hexcraft, Chaos, Necromancy). The client's Vite config
+  aliases `@wizwar/engine` to `core.ts` and puts the expansion modules in an `engine-expansions` chunk.
+- `packages/client/src/expansions.ts` `ensureExpansions` loads it once. `App.tsx` waits for it before showing a match
+  with expansions, `Replay.tsx` before replaying one, the Library loads it with its chunk, `loadMatchCards` and the
+  Workshop sandbox (and its worker) when `packUsesExpansions(pack)` says a pack's cards use expansion steps.
+- `createGame` refuses to build a match whose expansion schools aren't loaded, so a client can never diverge from the
+  server. `PLAYABLE_EXPANSION_SCHOOLS` lists the built schools for the lobby before the code is in.
+- The expansion cards' English text comes from their data when the code loads (`i18n.ts`), not from `en.json`.
 
 ## Server, lobby and protocol
 

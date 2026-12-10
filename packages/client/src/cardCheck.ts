@@ -4,6 +4,7 @@
 import { CARD_DEFS } from '@wizwar/engine';
 import { CARD_H, CARD_W, drawCard } from './cardRender';
 import { cardName, setLocale } from './i18n';
+import { ensureExpansions } from './expansions';
 
 const FONT = "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif";
 
@@ -14,6 +15,8 @@ export interface CardProblem {
 }
 
 export async function checkCards(lang: string): Promise<CardProblem[]> {
+  // the expansion cards too (their code loads on demand: wiz-war-pjh.5)
+  await ensureExpansions();
   setLocale(lang);
   if (document.fonts) await document.fonts.ready;
   const c = document.createElement('canvas');

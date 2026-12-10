@@ -4,6 +4,8 @@
 import type { Locale } from '@wizwar/engine';
 // the message module alone, not the engine's index (which registers every card's rules): keeps the lobby light
 import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine/src/msg.js';
+import { EXPANSION_CARDS } from '@wizwar/engine/src/data.js';
+import { toLocaleText } from '@wizwar/engine/src/locale.js';
 import en from '../../../data/locales/en.json';
 import enUi from '../../../data/locales/en.ui.json';
 import { getSetting, setSetting } from './settings';
@@ -166,11 +168,23 @@ export function keyProblems(messages: Messages): string[] {
   return out;
 }
 
+/** The expansion cards' English text comes with their code, not with en.json (wiz-war-pjh.5): added once loaded. */
+let syncedExpansionCards = 0;
+function syncExpansionText() {
+  if (EXPANSION_CARDS.length === syncedExpansionCards) return;
+  syncedExpansionCards = EXPANSION_CARDS.length;
+  for (const c of EXPANSION_CARDS) if (!ENGLISH.cards[c.id]) ENGLISH.cards[c.id] = { name: c.name, text: toLocaleText(c.text) };
+  // the pseudo-locales are made from English: rebuild the active one
+  if (current && currentTag && isPseudo(currentTag)) current = BUNDLES[currentTag]();
+}
+
 export function cardName(defId: string): string {
+  syncExpansionText();
   return locale().cards[defId]?.name ?? ENGLISH.cards[defId]?.name ?? CUSTOM_CARDS[defId]?.name ?? defId;
 }
 
 export function cardRulesText(defId: string): string {
+  syncExpansionText();
   return locale().cards[defId]?.text ?? ENGLISH.cards[defId]?.text ?? CUSTOM_CARDS[defId]?.text() ?? '';
 }
 
@@ -219,6 +233,7 @@ export function objectName(kind: string, cardDefId?: string): string {
   if (cardDefId) return cardName(cardDefId);
   if (hasKey(`object.${kind}`)) return t(`object.${kind}`);
   // created objects are named after their card: "rosebush" is the card id "conjuring-rosebush"
+  syncExpansionText();
   const id = ENGLISH.cards[kind] ? kind : Object.keys(ENGLISH.cards).find((c) => c.endsWith(`-${kind}`));
   if (id) return cardName(id);
   return kind.replace(/-/g, ' ');
