@@ -266,6 +266,16 @@ export function beliefState(s: GameState, meId: PlayerId, rs: { r: number }): Ga
   let k = 0;
   for (const p of enemies) p.hand = p.hand.map(() => pool[k++]);
   c.deck = pool.slice(k);
+  // Custom Spellbook: each group deck's order is unknown too
+  if (c.groupDecks)
+    c.groupDecks = c.groupDecks.map((d) => {
+      const a = [...d];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rand(rs) * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    });
   const traps = new Map<string, NonNullable<GameState['objects']>>();
   for (const o of c.objects) {
     if (o.kind !== 'trap' || o.ownerId === meId || !o.effectId) continue;
@@ -413,7 +423,7 @@ export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Ac
 }
 
 function counterRate(s: GameState, meId: PlayerId): number {
-  const unseen = [...s.deck, ...s.players.filter((p) => p.id !== meId).flatMap((p) => p.hand)];
+  const unseen = [...s.deck, ...(s.groupDecks ?? []).flat(), ...s.players.filter((p) => p.id !== meId).flatMap((p) => p.hand)];
   if (!unseen.length) return 0;
   return unseen.filter((c) => CARD_DEFS[s.cards[c].defId].type === 'counter').length / unseen.length;
 }
@@ -520,4 +530,18 @@ function extend(s: GameState, ctx: Ctx, here: number, depth: number): number {
   if (!bestState) return -Infinity;
   ctx.depth = Math.max(ctx.depth, DEPTH - depth + 1);
   return Math.max(best, extend(bestState, ctx, best, depth - 1));
+}
+
+/** Custom Spellbook draft (specs/015): the AI's pick among the schools still free. It wants attacks and counters,
+ * and a school its group hasn't got the like of; ties go by the seed (deterministic). */
+export function draftSchool(free: string[], mine: string[], seed: number): string {
+  const rs = { r: seed >>> 0 };
+  const score = (school: string) => {
+    const cards = Object.values(CARD_DEFS).filter((c) => c.school === school && !c.custom);
+    const n = (t: string) => cards.filter((c) => c.type === t).reduce((k, c) => k + c.copies, 0);
+    const counters = mine.length && !mine.some((m) => Object.values(CARD_DEFS).some((c) => c.school === m && c.type === 'counter')) ? 2 : 1;
+    return n('attack') * 1.5 + n('counter') * counters + n('item') * 0.5 + rand(rs);
+  };
+  const scored = new Map(free.map((x) => [x, score(x)]));
+  return [...free].sort((a, b) => scored.get(b)! - scored.get(a)! || a.localeCompare(b))[0];
 }

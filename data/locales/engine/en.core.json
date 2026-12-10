@@ -130,6 +130,7 @@
   "option.go": "Step to the highlighted square (row {row}, column {col})",
   "option.float": "Float to the highlighted square (row {row}, column {col})",
   "school.White Cantrip": "White Cantrip",
+  "school.Black Cantrip": "Black Cantrip",
   "school.Alchemy": "Alchemy",
   "school.Conjuring": "Conjuring",
   "school.Elemental": "Elemental",

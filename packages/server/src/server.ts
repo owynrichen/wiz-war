@@ -896,6 +896,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             case 'configure':
               manager.configure(guestId!, String(msg.matchId), typeof msg.patch === 'object' && msg.patch ? msg.patch : {});
               return;
+            case 'draft':
+              manager.draft(guestId!, String(msg.matchId), String(msg.school));
+              return;
             case 'start':
               manager.start(guestId!, String(msg.matchId));
               return;

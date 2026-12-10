@@ -39,7 +39,7 @@ import {
   type CustomCardsConfig,
 } from '@wizwar/engine';
 import { CODE_RE, type PackStore } from './packs.js';
-import { chooseAction, type AIStyle } from '@wizwar/ai';
+import { chooseAction, draftSchool, type AIStyle } from '@wizwar/ai';
 import type { AiPool } from './aiPool.js';
 import { randomUUID } from 'node:crypto';
 import { STORE_VERSION, type MatchStore, type StoredMatch } from './store.js';
@@ -74,6 +74,9 @@ export interface MatchSettings {
   optionalRules: OptionalRules;
   /** expansions on (specs/013-malefic-curses); absent or empty: the base game */
   expansions?: ExpansionId[];
+  /** Custom Spellbook optional rule (specs/015): each seat's group (0: White Cantrip, 1: Black Cantrip) and the
+   * schools drafted so far, in order (the groups alternate, group 0 first, three each) */
+  spellbook?: SpellbookSettings | null;
   /** a published card pack (specs/012-card-creator): its share code and how it enters the deck (the host's choice) */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** the post-deploy smoke test's match (scripts/smoke-deploy.mjs): never stored, listed or recorded in analytics;
@@ -287,7 +290,49 @@ export function matchConfig(matchId: string, settings: MatchSettings, seats: Sea
       return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
     }),
     ...(custom ? { customCards: custom } : {}),
+    ...(settings.spellbook ? { spellbooks: spellbooksFor(settings.spellbook, seats) } : {}),
   };
+}
+
+/** The engine's two group decks from the draft (Custom Spellbook). */
+function spellbooksFor(sb: SpellbookSettings, seats: Seat[]): NonNullable<MatchConfig['spellbooks']> {
+  const group = (g: 0 | 1) => ({
+    players: seats.map((_, i) => `s${i}`).filter((_, i) => (sb.groups[i] ?? i % 2) === g),
+    cantrip: g === 0 ? ('White Cantrip' as const) : ('Black Cantrip' as const),
+    schools: sb.picks.filter((p) => p.group === g).map((p) => p.school),
+  });
+  return { groups: [group(0), group(1)] };
+}
+
+export interface SpellbookSettings {
+  groups: (0 | 1)[];
+  picks: { group: 0 | 1; school: string }[];
+}
+
+/** The group whose turn it is to draft, or null when both have their three schools. */
+export function draftTurn(sb: SpellbookSettings): 0 | 1 | null {
+  if (sb.picks.length >= 6) return null;
+  return (sb.picks.length % 2) as 0 | 1;
+}
+
+/** Schools still free to draft. */
+export function draftFree(settings: MatchSettings): string[] {
+  const taken = new Set(settings.spellbook?.picks.map((p) => p.school) ?? []);
+  return selectableSchools(settings.expansions).filter((x) => !taken.has(x));
+}
+
+/** Let the AI pick for every group on turn that has no human in it (and, with `all`, for every group). */
+export function autoDraft(settings: MatchSettings, seats: Seat[], seed: number, all = false): void {
+  const sb = settings.spellbook;
+  if (!sb) return;
+  for (let t = draftTurn(sb); t !== null; t = draftTurn(sb)) {
+    const humans = seats.some((x, i) => x.kind === 'human' && sb.groups[i] === t);
+    if (humans && !all) return;
+    const mine = sb.picks.filter((p) => p.group === t).map((p) => p.school);
+    const free = draftFree(settings);
+    if (!free.length) return;
+    sb.picks.push({ group: t, school: draftSchool(free, mine, seed + sb.picks.length) });
+  }
 }
 
 export class MatchManager {
@@ -850,6 +895,7 @@ export class MatchManager {
     if (g.matchId) this.leave(guestId);
     const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitize(settings) });
     if (s.expansions?.length) this.needsProtocol(g, 2);
+    if (s.spellbook) this.needsProtocol(g, 3);
     const m: Match = {
       id: randomUUID().slice(0, 6),
       hostId: g.id,
@@ -894,6 +940,7 @@ export class MatchManager {
       return;
     }
     if (m.settings.expansions?.length) this.needsProtocol(g, 2);
+    if (m.settings.spellbook) this.needsProtocol(g, 3);
     if (g.matchId && g.matchId !== m.id) this.leave(guestId);
     g.matchId = m.id;
     const idx = m.seats.findIndex((s) => s.kind === 'open');
@@ -942,10 +989,17 @@ export class MatchManager {
     if (m.status !== 'lobby') throw new RuleError(msg('server.the-match-has-started'));
     if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError(msg('server.invalid-settings'));
     if (patch.settings) {
-      const next = fitSchools({ ...m.settings, ...sanitize(patch.settings) });
-      if (next.expansions?.length) {
-        this.needsProtocol(this.mustGuest(guestId), 2);
-        for (const seat of m.seats) if (seat.kind === 'human') this.needsProtocol(this.mustGuest(seat.guestId), 2);
+      const clean = sanitize(patch.settings);
+      const next = fitSchools({ ...m.settings, ...clean });
+      if (clean.spellbook) {
+        // turning it on, or regrouping: every seat in a group (alternating by default), and the draft starts again
+        const groups = m.seats.map((_, i) => clean.spellbook!.groups[i] ?? m.settings.spellbook?.groups[i] ?? ((i % 2) as 0 | 1));
+        next.spellbook = { groups, picks: [] };
+      } else if (next.spellbook && clean.expansions) next.spellbook = { ...next.spellbook, picks: [] };
+      const need = next.spellbook ? 3 : next.expansions?.length ? 2 : 1;
+      if (need > 1) {
+        this.needsProtocol(this.mustGuest(guestId), need);
+        for (const seat of m.seats) if (seat.kind === 'human') this.needsProtocol(this.mustGuest(seat.guestId), need);
       }
       if ('customCards' in next) this.setCustom(m, next.customCards ?? null);
       if (next.maxPlayers !== m.seats.length) {
@@ -956,6 +1010,7 @@ export class MatchManager {
         m.seats = kept;
       }
       m.settings = next;
+      autoDraft(m.settings, m.seats, this.draftSeed(m));
     }
     if (patch.seats !== undefined && (!Array.isArray(patch.seats) || patch.seats.length > 4)) throw new RuleError(msg('server.invalid-seats'));
     for (const { index, seat } of patch.seats ?? []) {
@@ -969,9 +1024,30 @@ export class MatchManager {
     this.broadcastLobby();
   }
 
+  private draftSeed(m: Match): number {
+    let h = 0;
+    for (const ch of m.id) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+    return h;
+  }
+
+  /** A seated player drafts a school for their group (Custom Spellbook), on their group's turn. */
+  draft(guestId: string, matchId: string, school: string) {
+    const m = this.mustMatch(matchId);
+    const sb = m.settings.spellbook;
+    if (m.status !== 'lobby' || !sb) throw new RuleError(msg('server.invalid-settings'));
+    const seat = m.seats.findIndex((x) => x.kind === 'human' && x.guestId === guestId);
+    const turn = draftTurn(sb);
+    if (seat < 0 || turn === null || sb.groups[seat] !== turn) throw new RuleError(msg('server.not-your-draft'));
+    if (!draftFree(m.settings).includes(school)) throw new RuleError(msg('server.invalid-settings'));
+    sb.picks.push({ group: turn, school });
+    autoDraft(m.settings, m.seats, this.draftSeed(m));
+    this.broadcast(m);
+    this.broadcastLobby();
+  }
+
   /** A match with expansions needs a client that knows them (PROTOCOL_VERSION 2): older ones are asked to update. */
   private needsProtocol(g: Guest, version: number) {
-    if ((g.protocol ?? 1) < version) throw new RuleError(msg('server.update-for-expansions'));
+    if ((g.protocol ?? 1) < version) throw new RuleError(version >= 3 ? msg('server.update-for-rules') : msg('server.update-for-expansions'));
   }
 
   private aiName(m: Match) {
@@ -996,6 +1072,14 @@ export class MatchManager {
     // a pack hidden or deleted since it was chosen: the match can't start with it (the host picks again)
     const code = m.settings.customCards?.code;
     if (code && !this.opts.packs?.get(code, false)) throw new RuleError(msg('server.card-pack-removed'));
+    if (m.settings.spellbook) {
+      // Custom Spellbook: unfinished picks are made by the AI, and the groups follow the seats that play
+      autoDraft(m.settings, seats, this.draftSeed(m), true);
+      m.settings.spellbook.groups = seats
+        .map((x, i) => ({ x, g: m.settings.spellbook!.groups[i] ?? ((i % 2) as 0 | 1) }))
+        .filter((y) => y.x.kind !== 'open')
+        .map((y) => y.g);
+    }
     m.seats = seats.filter((s) => s.kind !== 'open');
     for (const s of m.seats) if (s.kind === 'ai' && !s.name) s.name = this.aiName(m);
     m.state = newGame(this.configFor(m.id, m.settings, m.seats, seed, m.custom));
@@ -1404,6 +1488,12 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
   if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
   if (p.maxPlayers !== undefined) out.maxPlayers = Math.min(4, Math.max(2, Math.floor(Number(p.maxPlayers))));
   if (p.side === 'A' || p.side === 'B') out.side = p.side;
+  if (p.spellbook === null) out.spellbook = null;
+  else if (p.spellbook !== undefined) {
+    const g = (p.spellbook as { groups?: unknown })?.groups;
+    // the host sets the groups; picks come only from draft(), so a patch never carries them
+    out.spellbook = { groups: Array.isArray(g) ? g.slice(0, 4).map((x) => (x === 1 ? 1 : 0)) : [], picks: [] };
+  }
   if (Array.isArray(p.expansions)) out.expansions = EXPANSION_IDS.filter((e) => (p.expansions as unknown[]).includes(e));
   // 3 chosen schools (expansion schools too: checked against the match's expansions in fitSchools), or all 6 base
   // schools (Giant Book of Spells); anything else means 3 random schools

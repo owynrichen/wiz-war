@@ -30,5 +30,7 @@
   "server.no-such-card-pack": "No card pack with that code (it may have been removed).",
   "server.card-pack-removed": "The card pack was removed. Choose another pack or play without one.",
   "server.reload-for-update": "Wiz-War was updated. Please reload the page to keep playing.",
-  "server.update-for-expansions": "This match uses expansions. Please reload the page to update Wiz-War first."
+  "server.update-for-expansions": "This match uses expansions. Please reload the page to update Wiz-War first.",
+  "server.not-your-draft": "It isn't your group's turn to choose a school.",
+  "server.update-for-rules": "This match uses rules your version of Wiz-War doesn't know yet. Please reload the page to update first."
 }

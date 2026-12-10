@@ -95,6 +95,8 @@ export interface CardData {
 export interface CardInstance {
   id: string; // unique instance id e.g. c17
   defId: string;
+  /** Custom Spellbook: the group deck it belongs to (it is drawn from and discarded to that group's deck) */
+  group?: 0 | 1;
 }
 
 export type Target =
@@ -148,6 +150,8 @@ export interface Effect {
 export interface PlayerState {
   id: PlayerId;
   name: string;
+  /** Custom Spellbook: the player's group (0 or 1) */
+  group?: 0 | 1;
   /** cosmetic appearance from the match config; never read by the rules */
   look?: WizardLook;
   color: string;
@@ -289,11 +293,24 @@ export interface MatchConfig {
   scenario?: Scenario;
   /** player-made cards in this match (specs/012-card-creator): the whole pack, so replays need nothing else */
   customCards?: CustomCardsConfig;
+  /** Custom Spellbook optional rule (base rulebook p.17, specs/015): two groups, each with its cantrip and three
+   * drafted schools, drawing from its own deck (absent: one shared deck) */
+  spellbooks?: SpellbookConfig;
   /** expansions on in this match (absent: none, the base game; specs/013-malefic-curses) */
   expansions?: ExpansionId[];
 }
 
 export type ExpansionId = 'malefic-curses' | 'bestial-forces';
+
+export interface SpellbookConfig {
+  groups: [SpellbookGroup, SpellbookGroup];
+}
+export interface SpellbookGroup {
+  players: PlayerId[];
+  cantrip: 'White Cantrip' | 'Black Cantrip';
+  /** the three drafted schools */
+  schools: string[];
+}
 
 export interface CustomCardsConfig {
   pack: import('./custom/schema.js').CustomPack;
@@ -374,6 +391,9 @@ export interface GameState {
   cards: Record<string, CardInstance>;
   deck: string[];
   discard: string[];
+  /** Custom Spellbook (specs/015): each group's own draw deck (`deck` is then empty); discards are shared physically
+   * but each card goes back to its own group's deck when that deck runs out */
+  groupDecks?: string[][];
   objects: BoardObject[];
   treasures: Treasure[];
   effects: Effect[];

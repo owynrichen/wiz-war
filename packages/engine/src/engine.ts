@@ -1081,12 +1081,25 @@ export function maxDraw(s: GameState, p: PlayerState): number {
 
 export function drawCards(s: GameState, p: PlayerState, n: number) {
   for (let i = 0; i < n; i++) {
-    if (!s.deck.length) {
-      if (!s.discard.length) break;
-      s.deck = shuffleDiscard(s);
-      log(s, 'shuffle', m('log.reshuffle'));
+    if (s.groupDecks) {
+      // Custom Spellbook: the player's group deck, refilled from that group's discards
+      const g = p.group ?? 0;
+      if (!s.groupDecks[g].length) {
+        const mine = s.discard.filter((c) => (s.cards[c].group ?? 0) === g);
+        if (!mine.length) break;
+        s.discard = s.discard.filter((c) => (s.cards[c].group ?? 0) !== g);
+        s.groupDecks[g] = shuffle(s, mine);
+        log(s, 'shuffle', m('log.reshuffle'));
+      }
+      p.hand.push(s.groupDecks[g].pop()!);
+    } else {
+      if (!s.deck.length) {
+        if (!s.discard.length) break;
+        s.deck = shuffleDiscard(s);
+        log(s, 'shuffle', m('log.reshuffle'));
+      }
+      p.hand.push(s.deck.pop()!);
     }
-    p.hand.push(s.deck.pop()!);
     for (const e of effectsOn(s, p.id, 'slow-death')) {
       void e;
       log(s, 'damage', m('log.slowDeath', { name: p.name }), p.id);

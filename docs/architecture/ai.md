@@ -1,6 +1,6 @@
 # AI (`@wizwar/ai`)
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
 (`packages/server/src/match.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
@@ -120,6 +120,12 @@ sequenceDiagram
   +2 on each of its squares; a Boneyard costs +3 like a rose bush.
 
 `distances` is a Dijkstra search on a binary heap.
+
+## Custom Spellbook draft
+
+`draftSchool(free, mine, seed)` picks a school for an AI-only group (and finishes any draft at start): attacks count
+1.5, counters 1 (2 if its group has none yet), items 0.5, and a seeded tiebreak. In play the belief state shuffles
+each group deck (`groupDecks`) so the AI never peeks at its draws.
 
 ## Determinism and the server
 

@@ -25,10 +25,12 @@ export interface PlayerView {
   look?: WizardLook;
 }
 
-export interface GameView extends Omit<GameState, 'players' | 'deck' | 'rng'> {
+export interface GameView extends Omit<GameState, 'players' | 'deck' | 'rng' | 'groupDecks'> {
   viewer: PlayerId | null;
   players: PlayerView[];
   deckSize: number;
+  /** Custom Spellbook: each group deck's size */
+  groupDeckSizes?: number[];
 }
 
 /** State as seen by one player (hidden information removed). */
@@ -71,8 +73,18 @@ export function viewFor(s: GameState, viewer: PlayerId | null, opts: { reveal?: 
   for (const d of s.pending) if (d.kind === 'choice' && (d.playerId === viewer || opts.reveal)) d.options.forEach((o) => s.cards[o.id] && known.add(o.id));
   const cards = Object.fromEntries([...known].map((c) => [c, s.cards[c]]));
   const objects = s.objects.map((o) => (o.kind === 'trap' && o.ownerId !== viewer && !opts.reveal ? { ...o, data: {} } : o));
-  const { players: _p, deck, rng: _r, ...rest } = structuredClone(s);
-  return { ...rest, objects: structuredClone(objects), cards, pending: structuredClone(pending), viewer, players, deckSize: deck.length };
+  const { players: _p, deck, rng: _r, groupDecks, ...rest } = structuredClone(s);
+  // Custom Spellbook: only the group decks' sizes are public
+  return {
+    ...rest,
+    objects: structuredClone(objects),
+    cards,
+    pending: structuredClone(pending),
+    viewer,
+    players,
+    deckSize: groupDecks ? groupDecks[0].length + groupDecks[1].length : deck.length,
+    ...(groupDecks ? { groupDeckSizes: groupDecks.map((d) => d.length) } : {}),
+  };
 }
 
 export { CARD_DEFS };

@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -247,6 +247,9 @@ flowchart TB
   server remembers each guest's protocol (`Guest.protocol`, in memory) and refuses to let a protocol-1 client create,
   configure or join a match with expansions (`server.update-for-expansions`), so an old client never sees cards it
   can't draw.
+- **Protocol 3** (specs/015) adds `settings.spellbook` and the `draft` message (a seated player picks a school for
+  their group); matches with Custom Spellbook refuse older clients (`server.update-for-rules`). Fixture
+  `packages/server/test/fixtures/protocol/client-v3.json`.
 
 **Contract tests**: `packages/server/test/protocol.test.ts` sends every golden client message
 (`packages/server/test/fixtures/protocol/client-v<N>.json`, one file per protocol still served) to a real server

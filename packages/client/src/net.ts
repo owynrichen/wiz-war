@@ -42,6 +42,8 @@ export interface MatchSettings {
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** expansions on (specs/013-malefic-curses) */
   expansions?: ('malefic-curses' | 'bestial-forces')[];
+  /** Custom Spellbook (specs/015): each seat's group and the schools drafted so far */
+  spellbook?: { groups: (0 | 1)[]; picks: { group: 0 | 1; school: string }[] } | null;
 }
 
 export interface MatchSummary {
@@ -94,6 +96,7 @@ export const clientMsg = {
   leave: () => ({ t: 'leave' }),
   configure: (matchId: string, patch: Record<string, unknown>) => ({ t: 'configure', matchId, patch }),
   start: (matchId: string) => ({ t: 'start', matchId }),
+  draft: (matchId: string, school: string) => ({ t: 'draft', matchId, school }),
   action: (matchId: string, action: Action) => ({ t: 'action', matchId, action: action as unknown as Record<string, unknown> }),
   rename: (name: string) => ({ t: 'rename', name }),
   look: (look: WizardLook) => ({ t: 'look', look: look as unknown as Record<string, unknown> }),
@@ -274,6 +277,7 @@ export function useNet() {
     },
     configure: (matchId: string, patch: Record<string, unknown>) => send(clientMsg.configure(matchId, patch)),
     start: (matchId: string) => send(clientMsg.start(matchId)),
+    draft: (matchId: string, school: string) => send(clientMsg.draft(matchId, school)),
     /** this client's table is ready: the server may start the clocks */
     ready: (matchId: string) => send(clientMsg.ready(matchId)),
     /** the catch-up replay ended or was skipped: the server runs this player's clock again */

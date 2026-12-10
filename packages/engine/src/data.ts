@@ -1,5 +1,6 @@
 import alchemy from '../../../data/cards/schools/alchemy.json';
 import cantrip from '../../../data/cards/schools/cantrip.json';
+import blackCantrip from '../../../data/cards/schools/black-cantrip.json';
 import conjuring from '../../../data/cards/schools/conjuring.json';
 import elemental from '../../../data/cards/schools/elemental.json';
 import mentalism from '../../../data/cards/schools/mentalism.json';
@@ -14,7 +15,9 @@ export const BASE_SCHOOLS = ['White Cantrip', 'Alchemy', 'Conjuring', 'Elemental
 /** Schools a match may choose from besides White Cantrip (always included). */
 export const SELECTABLE_SCHOOLS = BASE_SCHOOLS.filter((s) => s !== 'White Cantrip');
 
-export const ALL_CARDS: CardData[] = [...cantrip, ...alchemy, ...conjuring, ...elemental, ...mentalism, ...mutation, ...thaumaturgy] as CardData[];
+// Black Cantrip duplicates White Cantrip and is used only by the Custom Spellbook rule (specs/015); last, so base decks
+// are built exactly as before
+export const ALL_CARDS: CardData[] = [...cantrip, ...alchemy, ...conjuring, ...elemental, ...mentalism, ...mutation, ...thaumaturgy, ...blackCantrip] as CardData[];
 
 export const CARD_DEFS: Record<string, CardData> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 

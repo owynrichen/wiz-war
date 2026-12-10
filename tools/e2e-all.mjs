@@ -48,6 +48,9 @@ const SUITES = {
   // expansions: lobby option, school choice, badge before joining (specs/013-malefic-curses)
   expansions: {},
   expansionsPhone: { script: 'expansions', env: { VIEWPORT: '390x844' } },
+  // Custom Spellbook: groups, the draft, the start (specs/015)
+  spellbook: {},
+  spellbookPhone: { script: 'spellbook', env: { VIEWPORT: '390x844' } },
   // music keeps going: the menu track fast-forwarded to its end goes round again (wiz-war-7pa)
   audio: {},
   // both tutorials driven through the UI (lessons, the fall and restart, Skip, Leave, timing), then in the test

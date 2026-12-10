@@ -99,7 +99,9 @@ in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
   `readyExpansionSchool(school, cards)` once every card is built: only then are its cards in `EXPANSION_CARDS` and
   `CARD_DEFS` (and in the client bundles), and a match draws them only when its
   `MatchConfig.expansions` lists the expansion (`selectableSchools`, `chooseSchools`). Absent `expansions` is the
-  base game, unchanged (specs/013-malefic-curses). Hexes, teleportation and the other expansion rules:
+  base game, unchanged (specs/013-malefic-curses).
+- `data/cards/schools/black-cantrip.json`: Black Cantrip, a duplicate of White Cantrip used only by the Custom
+  Spellbook rule (`MatchConfig.spellbooks`: two groups drawing from `GameState.groupDecks`, specs/015). Hexes, teleportation and the other expansion rules:
   `docs/architecture/expansions.md`.
 - `data/boards/sectors.json`: `{ size: 5, sectors: [{ id: "blue-A", color, side, image, home: [x,y], treasureStarts: [[x,y],…], hWalls[6][5], vWalls[5][6] }] }`.
   - `hWalls[r][c]` is the edge above row `r` in column `c`.

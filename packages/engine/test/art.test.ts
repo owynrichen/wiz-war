@@ -72,7 +72,7 @@ describe('art manifest', () => {
   });
 
   it('has a model entry for every item card and trap card (wiz-war-8ew.13)', () => {
-    const slug = (id: string) => id.replace(/^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
+    const slug = (id: string) => id.replace(/^(cantrip|blackcantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/, '');
     const items = ALL_CARDS.filter((c) => c.type === 'item');
     expect(items.length).toBeGreaterThan(10);
     for (const c of items) expect(artFor('model', `item-${slug(c.id)}`), c.id).toBeDefined();

@@ -6,7 +6,7 @@ export const CARD_TYPES = ['attack', 'counter', 'neutral', 'item', 'energy'] as 
 export const RANGES = ['caster', 'adjacent', 'los', 'anywhere'] as const;
 export const DURATIONS = ['instant', 'temporary', 'permanent'] as const;
 export const TRAITS = ['Creation', 'Curse', 'Fire', 'Global', 'Lightning', 'Magic Stone', 'Mundane', 'Thrown Weapon', 'Transformation', 'Trinket', 'Water', 'Weapon'] as const;
-export const SCHOOLS = ['White Cantrip', 'Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'] as const;
+export const SCHOOLS = ['White Cantrip', 'Black Cantrip', 'Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'] as const;
 /** Inline icons rules text may use, written [LOS] in the source text (see locales: {icon:los}). */
 export const INLINE_ICONS = ['LOS'] as const;
 

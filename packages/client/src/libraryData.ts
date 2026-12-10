@@ -63,7 +63,7 @@ export interface LibEntry {
   related: { section: LibSection; id: string; label: string }[];
 }
 
-const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy|hexcraft|chaos|necromancy)-/;
+const SCHOOL = /^(cantrip|blackcantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy|hexcraft|chaos|necromancy)-/;
 const slug = (id: string) => id.replace(SCHOOL, '');
 const model = (id: string) => artFor('model', id);
 /** An entry's art: tokens drawn from a model count as that model (listed once). */
@@ -344,7 +344,8 @@ export function libraryEntries(): LibEntry[] {
           .map(cardLink),
       ),
     });
-  for (const c of playableCards().filter((x) => x.type === 'item')) {
+  // one entry per item model (Black Cantrip's Large Rock is White Cantrip's)
+  for (const c of playableCards().filter((x, i, all) => x.type === 'item' && all.findIndex((y) => slug(y.id) === slug(x.id)) === i)) {
     const id = `item-${slug(c.id)}`;
     out.push({
       section: 'objects',

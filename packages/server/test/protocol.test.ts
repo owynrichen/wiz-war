@@ -39,7 +39,9 @@ describe('protocol schema (wiz-war-czh.16)', () => {
   it('accepts every golden client message from every still-served protocol, each under the size limit', () => {
     for (let v = MIN_CLIENT_PROTOCOL; v <= PROTOCOL_VERSION; v++) {
       const msgs = fixture(v);
-      expect(new Set(msgs.map((m) => m.t))).toEqual(new Set(CLIENT_MESSAGE_TYPES));
+      // the newest fixture covers every message; older ones every message their protocol had
+      if (v === PROTOCOL_VERSION) expect(new Set(msgs.map((m) => m.t))).toEqual(new Set(CLIENT_MESSAGE_TYPES));
+      else for (const m of msgs) expect(CLIENT_MESSAGE_TYPES).toContain(m.t);
       for (const m of msgs) {
         expect(checkClientMessage(m), JSON.stringify(m)).toBeNull();
         expect(JSON.stringify(m).length).toBeLessThan(MAX_CLIENT_MESSAGE_BYTES);
