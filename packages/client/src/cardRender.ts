@@ -324,6 +324,7 @@ export const iconId = {
 };
 // the painted icons, bundled as content-hashed /static/ files so an updated icon is never served stale
 const ICON_URLS = import.meta.glob<string>('../../../assets/cards/icons/*.webp', { query: '?url', import: 'default', eager: true });
+export const hasIcon = (id: string) => !!ICON_URLS[`../../../assets/cards/icons/${id}.webp`];
 export const iconUrl = (id: string) => ICON_URLS[`../../../assets/cards/icons/${id}.webp`] ?? `/assets/cards/icons/${id}.webp`;
 /** Loaded painted icons by id (missing ones fall back to the drawn shapes). */
 export type Icons = (id: string) => CanvasImageSource | null | undefined;

@@ -3,6 +3,7 @@
 // data/locales/en.tutorial.json under the keys the steps name.
 import advanced from '../../../data/tutorial/advanced.json';
 import basic from '../../../data/tutorial/basic.json';
+import maleficCurses from '../../../data/tutorial/malefic-curses.json';
 import { applyActionMut, maxDraw } from './engine.js';
 import { CARD_DEFS } from './data.js';
 import { implKey } from './registry.js';
@@ -10,7 +11,7 @@ import { baseSpeed, canSee } from './rules.js';
 import { newGameFromConfig } from './setup.js';
 import { applyStepSetup, type StepSetupPlayer } from './scenario.js';
 import type { WizardLook } from './look.js';
-import type { Action, Dir, GameEvent, GameState, MatchConfig, Modifier, PlayerId, Pos, Scenario, Target } from './types.js';
+import type { Action, Dir, ExpansionId, GameEvent, GameState, MatchConfig, Modifier, PlayerId, Pos, Scenario, Target } from './types.js';
 
 /** A condition on the game, checked after every action while a step is current. */
 export type TutorialCheck =
@@ -193,7 +194,8 @@ export interface Tutorial {
   /** whether a wizard may die (the basic tutorial keeps everyone alive with minLife) */
   deathAllowed: boolean;
   players: TutorialPlayer[];
-  match: { seed: number | string; side: 'A' | 'B'; schools: string[]; victoryPoints: number };
+  /** `expansions`: the expansion lessons' match options (specs/013-malefic-curses) */
+  match: { seed: number | string; side: 'A' | 'B'; schools: string[]; victoryPoints: number; expansions?: ExpansionId[] };
   scenario: Scenario;
   scripts: Record<PlayerId, WizardScript>;
   steps: TutorialStep[];
@@ -202,6 +204,7 @@ export interface Tutorial {
 export const TUTORIALS: Record<string, Tutorial> = {
   basic: basic as unknown as Tutorial,
   advanced: advanced as unknown as Tutorial,
+  'malefic-curses': maleficCurses as unknown as Tutorial,
 };
 
 /** The human player in a tutorial. */
@@ -216,6 +219,7 @@ export function tutorialConfig(t: Tutorial, names: Record<PlayerId, string>, loo
     side: t.match.side,
     schools: t.match.schools,
     victoryPoints: t.match.victoryPoints,
+    ...(t.match.expansions ? { expansions: t.match.expansions } : {}),
     players: t.players.map((p) => {
       const l = p.scripted ? p.look : look;
       return { id: p.id, name: names[p.id] ?? p.id, ...(l ? { look: l } : {}) };

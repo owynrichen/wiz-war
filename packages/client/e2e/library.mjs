@@ -397,6 +397,32 @@ for (const [w, h] of [
     await pg.close();
   });
 }
+// the Malefic Curses section (wiz-war-pjh.3): schools, cards, markers with their 3D models, rules notes; desktop and phone
+for (const [w, h] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  await check(`${w}x${h} Malefic Curses section`, async () => {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: w < 800, isMobile: w < 800 });
+    pg.on('pageerror', (e) => errors.push(e.message));
+    await pg.goto(`${base}/library/malefic-curses`);
+    for (const name of ['Hexcraft', 'Hex of Pain', 'Boneyard', 'Flash energy']) await pg.locator('.library-item', { hasText: name }).first().waitFor({ timeout: 15000 });
+    await pg.goto(`${base}/library/malefic-curses/school-hexcraft`);
+    await pg.locator('.library-detail h2', { hasText: 'Hexcraft' }).waitFor({ timeout: 15000 });
+    await pg.locator('.library-detail a', { hasText: 'Hex of Pain' }).first().click();
+    await pg.locator('.library-detail h2', { hasText: 'Hex of Pain' }).waitFor({ timeout: 10000 });
+    await pg.goto(`${base}/library/malefic-curses/hex-of-pain`);
+    await pg.locator('.library-detail .library-stage, .library-detail canvas').first().waitFor({ timeout: 20000 });
+    await pg.goto(`${base}/library/malefic-curses/rule-random-energy`);
+    await pg.locator('.library-detail p', { hasText: 'one die of energy' }).first().waitFor({ timeout: 10000 });
+    await pg.locator('.library-rules-link').click();
+    await pg.locator('.rules-body h2', { hasText: 'Malefic Curses expansion' }).waitFor({ timeout: 15000 });
+    // the base Library is unchanged: the cards section still lists the base schools first
+    await pg.goto(`${base}/library/cards`);
+    await pg.locator('.library-item', { hasText: 'Fireball' }).first().waitFor({ timeout: 15000 });
+    await pg.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

@@ -1,6 +1,6 @@
 # Tutorial voice: Chatterbox pipeline and TTS research
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-10
 
 Bead wiz-war-nzy.4. Goal: voice every guide line in `data/locales/en.tutorial.json` (the basic and advanced
 tutorials, 26 lines) with a warm, wise, slightly mischievous old wizard, on the art PC (RTX 2070, 8 GB; ComfyUI
@@ -354,6 +354,13 @@ A **fix set** names a few tutorial lines (`SETS` in `voice-gen.mjs`, e.g. `--set
 `import` replaces only its own lines and files (each key belongs to exactly one set), so approving a fix never re-imports
 or drops the other tutorial lines. The ComfyUI Chatterbox node can fail on a second line in one loaded session (a CPU/GPU tensor mismatch);
 running one `--keys` line per call avoids it.
+
+`--set tutorial-expansions` voices the expansion lessons (`data/tutorial/malefic-curses.json`, keys `tutorial.mc.*`,
+wiz-war-pjh.3). It works like the menu tour: `run` one key per call for each guide, `stage` into
+`review/audio/tutorial-expansions/<guide>/` and `data/audio/voice-pending.json`, and `import --set
+tutorial-expansions` only after Owyn approves. Card names come from `data/cards/schools` and `data/cards/expansions`.
+The art PC's share drive may be disconnected: the reference clips go through ComfyUI's input folder
+(`/upload/image`) and the takes come back over its API, so the PC never needs the share.
 
 ## Removed: the custom `wizwar_tts` node (2026-12-07)
 

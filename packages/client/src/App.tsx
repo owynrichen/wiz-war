@@ -32,8 +32,8 @@ const inRules = () => location.pathname.startsWith('/rules');
 const inCredits = () => location.pathname.startsWith('/credits');
 /** /workshop: the Card Workshop (specs/012-card-creator) */
 const inWorkshop = () => location.pathname.startsWith('/workshop') || new URLSearchParams(location.search).has('cards');
-/** /tutorial/basic or /tutorial/advanced: a tutorial, played in the browser (TutorialGame.tsx) */
-const tutorialAt = () => /^\/tutorial\/(basic|advanced)\/?$/.exec(location.pathname)?.[1] ?? null;
+/** /tutorial/basic, /tutorial/advanced or /tutorial/malefic-curses: a tutorial, played in the browser (TutorialGame.tsx) */
+const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses)\/?$/.exec(location.pathname)?.[1] ?? null;
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
 const go = (update: () => void) => screenTransition(() => flushSync(update));
 

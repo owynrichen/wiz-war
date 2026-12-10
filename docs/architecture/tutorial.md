@@ -1,6 +1,6 @@
 # Tutorial engine
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-10
 
 Guided lessons ([specs/006-rules-reference](../../specs/006-rules-reference/), US3). A tutorial is an ordinary match:
 the same engine and rules, started from a fixed scenario, with scripted opponents and a list of steps that watch the
@@ -10,7 +10,7 @@ game. It runs entirely in the browser and is never sent to or stored by the serv
 |---|---|
 | Scenario: fixed start on top of a normal setup | `packages/engine/src/scenario.ts` (`applyScenario`, `applyStepSetup`), `Scenario` in `types.ts` |
 | Lessons, scripts, checks, the run | `packages/engine/src/tutorial.ts` (`TUTORIALS`, `TutorialRun`, `checkMet`, `nextScriptedAction`) |
-| Lesson data | `data/tutorial/basic.json`, `data/tutorial/advanced.json` |
+| Lesson data | `data/tutorial/basic.json`, `data/tutorial/advanced.json`, `data/tutorial/malefic-curses.json` |
 | Lesson text | `data/locales/en.tutorial.json` (step `title`, `say`), Why? links into `en.rules.json` |
 | Client | `TutorialGame.tsx` (the run, the guide overlay, highlights, end screen; a lazy chunk with `en.tutorial.json`), `tutorialLayout.ts` (where the guide sits), `tutorial.css`; the main menu's Tutorial sheet (`Lobby.tsx`), routes `/tutorial/basic` and `/tutorial/advanced` (`App.tsx`); `music.ts` plays the tutorial loop |
 | Guide wizard | `packages/client/src/GuideWizard.tsx` (canvas for the overlay), `guide.ts` (clips, visemes, step clip mapping), `guideVoice.ts` (the voice hook), `GuidePicker.tsx` (choosing your tutor); models `assets/models/guide.glb` (the Star sage, `tools/blender/guide.py`) and `guide-moon.glb` (the Moon aunt) |
@@ -177,6 +177,20 @@ flowchart LR
   N --> E[Skip / Esc / Done]
   R[Settings: Replay menu tour] --> W
 ```
+
+## Expansion lessons (wiz-war-pjh.3)
+
+**Expansions: Malefic Curses** (`data/tutorial/malefic-curses.json`, route `/tutorial/malefic-curses`, the third
+entry on the Tutorial sheet) is a match with `match.expansions: ['malefic-curses']` (passed on by `tutorialConfig`)
+against a quiet Grimbald whose script is empty. Seven lessons in one turn: welcome, random energy (boost speed; the
+fixed die rolls 3), flash energy (Fireball with Flash Energy 6, which never offers a boost), placing Hex of
+Teleportation on (3,2), stepping on it (the fixed die 4 throws you west over a wall to (0,2)), the teleport rule (and
+the base Teleport match option), and an end with "if one target cancels, nobody is hit". Random energy goes first
+so the Fireball can only take the flash card. Text `tutorial.mc.*`; voice set `tutorial-expansions`
+([audio-voice.md](audio-voice.md#line-sets-and-approval-wiz-war-hmf)), captions only until approved. Tests:
+`packages/engine/test/tutorialMaleficCurses.test.ts` (playthrough, replay, ending the turn early, a seeded fuzz),
+`e2e/tutorial.mjs` with `TUTORIAL=expansions` (suites `tutorialExpansions`, `tutorialExpansionsPhone`, also in the
+WebKit phone shard; part of `TUTORIAL=both` and the pseudo soak).
 
 ## Scenario
 

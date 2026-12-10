@@ -10,6 +10,7 @@
 //   node tools/voice-gen.mjs process [--voice ...]       redo post-processing and lip sync from raw; no GPU
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
 // --guide moon uses the second tutor's candidates (voice2-candidates.json) and review/audio/voice2/.
+// --set tutorial-expansions: the expansion lessons (data/tutorial/malefic-curses.json), staged like the menu tour.
 // --set tutorial-fix: only the named fix lines (SETS), staged in review/audio/tutorial-fix/<guide>/ and imported alone.
 // --set menu-tour works on the main menu tour's lines (data/tutorial/menu-tour.json, wiz-war-hmf) instead:
 //   run, then `stage` (review copies in review/audio/menu-tour/<guide>/ and the pending list
@@ -67,11 +68,14 @@ const SETS = {
   'menu-tour': { tutorials: ['menu-tour'] },
   // wiz-war-n8h: the basic tutorial's "end your turn" step after the first treasure
   'tutorial-fix': { tutorials: ['basic'], keys: ['tutorial.basic.endTurn.say'] },
+  // wiz-war-pjh.3: the expansion lessons (Malefic Curses), staged in review/audio/tutorial-expansions/<guide>/
+  'tutorial-expansions': { tutorials: ['malefic-curses'] },
 };
 /** The set a text key belongs to: a fix set that names it, else the menu tour or the tutorials. */
 function setOf(key) {
   const fix = Object.entries(SETS).find(([, v]) => v.keys?.includes(key));
   if (fix) return fix[0];
+  if (key.startsWith('tutorial.mc.')) return 'tutorial-expansions';
   return key.startsWith('tutorial.menuTour.') ? 'menu-tour' : 'tutorial';
 }
 
@@ -188,7 +192,8 @@ function loadLines() {
     id,
     json: JSON.parse(readFileSync(join(root, `data/tutorial/${id}.json`), 'utf8')),
   }));
-  const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => JSON.parse(readFileSync(join(root, 'data/cards/schools', f), 'utf8')).map((c) => [c.id, c.name])));
+  const cardsIn = (d) => readdirSync(join(root, d)).flatMap((f) => JSON.parse(readFileSync(join(root, d, f), 'utf8')).map((c) => [c.id, c.name]));
+  const cards = Object.fromEntries([...cardsIn('data/cards/schools'), ...cardsIn('data/cards/expansions')]);
   return { lines: tutorialLines(tutorials, strings, cards).filter((l) => setOf(l.key) === SET), strings };
 }
 

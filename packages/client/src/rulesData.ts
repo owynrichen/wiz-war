@@ -5,7 +5,8 @@ import { label, t, traitName } from './i18n';
 import './rulesText';
 import en from '../../../data/locales/en.json';
 
-export type RulesSection = 'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d' | 'maleficCurses';
+export type RulesSection =
+  'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d' | 'maleficCurses' | 'bestialForces';
 
 export interface RulesSectionDef {
   id: RulesSection;
@@ -55,18 +56,21 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'board3d', paragraphs: 3, see: ['attacks', 'durations'], library: [] },
   {
     id: 'maleficCurses',
-    paragraphs: 8,
-    see: ['energy', 'spells', 'movement'],
+    paragraphs: 16,
+    see: ['energy', 'spells', 'movement', 'optional'],
     library: [
       { section: 'cards', id: 'hexcraft-hex-of-pain' },
       { section: 'cards', id: 'chaos-random-energy-2' },
       { section: 'cards', id: 'necromancy-boneyard' },
+      { section: 'malefic-curses', id: 'school-hexcraft' },
     ],
   },
+  // a stub until Bestial Forces is playable (specs/014-bestial-forces)
+  { id: 'bestialForces', paragraphs: 1, see: ['maleficCurses'], library: [] },
 ];
 
 /** Board snippets drawn from a real game: 2D tokens in context (RulesFigures.tsx). */
-export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals' | 'home';
+export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals' | 'home' | 'hexes' | 'teleport';
 
 /**
  * The illustrations beside a section's text (wiz-war-3e3.4.3): example cards (drawn, zoomable, linking to the
@@ -81,6 +85,10 @@ export const RULES_FIGURES: Partial<Record<RulesSection, { cards: string[]; boar
   energy: { cards: ['alchemy-energy-4', 'cantrip-pick-lock'], boards: [] },
   durations: { cards: ['conjuring-glue', 'elemental-stone-block', 'cantrip-dispel'], boards: [] },
   treasures: { cards: ['conjuring-ward', 'cantrip-drop-object'], boards: [] },
+  maleficCurses: {
+    cards: ['hexcraft-hex-of-pain', 'hexcraft-flash-energy-6', 'chaos-random-energy-2', 'chaos-prismatic-mist', 'necromancy-boneyard', 'necromancy-skull-servant'],
+    boards: ['hexes', 'teleport'],
+  },
 };
 
 /** "Reading a card": the annotated example, and where each numbered callout sits (card units, 670 x 1052, beside each part

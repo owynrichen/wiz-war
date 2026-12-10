@@ -520,3 +520,9 @@
   font-family: inherit;
   text-align: center;
 }
+
+/* an expansion school's painted icon (wiz-war-pjh.3) */
+.library-note-icon {
+  display: block;
+  margin-block: 0.5rem;
+}

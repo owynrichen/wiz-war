@@ -13,7 +13,9 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   (Boneyard and Skull Servant objects, Bone Armor, Cloak of Shadows, Ghost Shield). Malefic Curses' 41 entries are all
   playable.
 - **Built for player-made cards**: the block steps of format v3 (card-creator.md).
-- **Planned**: Bestial Forces (creatures, Totems, relics) and the expansion tutorial lesson.
+- **Built (wiz-war-pjh.3)**: the rules reference's Malefic Curses section with figures, the Library's own Malefic
+  Curses section, and the Expansions: Malefic Curses tutorial lesson ([tutorial.md](tutorial.md#expansion-lessons-wiz-war-pjh3)).
+- **Planned**: Bestial Forces (creatures, Totems, relics); its rules section is a stub.
 
 ## Data and loading
 
@@ -106,7 +108,19 @@ with vector fallbacks in `cardRender.ts`. All of it is in review in the art mani
 
 The Library lists every playable card (`playableCards`) with its school and expansion as the group, and a Game filter
 (all, base, Malefic Curses) in `packages/client/src/Library.tsx`; inline icons in rules text read as words in the
-summary. The rules reference has a `maleficCurses` section (`packages/client/src/rulesData.ts`, `data/locales/en.rules.json`).
+summary. The base sections stay as they were.
+
+- **Library section** (wiz-war-pjh.3): `malefic-curses` (`/library/malefic-curses`, `maleficCursesEntries` in
+  `packages/client/src/libraryData.ts`) groups the expansion's schools (painted seal where there is one, their cards
+  as links), its cards by school (each linking to the same card in Cards and to its marker), the hexes and markers
+  (the hex markers' 3D models from Tokens & objects; Prismatic Mist, Boneyard and Skull Servant until their models
+  exist) and rules notes, each a paragraph of the rules section (preview type `note`). Text: `library.mc.*` in
+  `data/locales/en.library.json`. One section per expansion as each becomes playable.
+- **Rules reference**: `maleficCurses` (16 paragraphs: hexes placed, triggered and removed, same sector, flash and
+  random energy, the die, teleporting and wrapping, the base Teleport match option, several targets, Boneyard, Skull
+  Servant, Prismatic Mist, other terms) with figures (`RULES_FIGURES`: six example cards and two board snippets drawn
+  from a real game, `hexes` and `teleport` in `RulesFigures.tsx`), and a `bestialForces` stub.
+- Tests: `packages/client/test/rules.test.ts`, `library.test.ts`; e2e `e2e/rules.mjs`, `e2e/library.mjs`.
 The longest card text (Prismatic Mist) may shrink to 16 px in the longer test languages (`RULES_SIZES`).
 
 ## AI

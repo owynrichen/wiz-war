@@ -2,7 +2,7 @@
 // Library entry), board snippets from a real game (2D tokens in context), and the annotated example card. Loaded
 // lazily after the section's text.
 import { useMemo, useState } from 'react';
-import { applyAction, getEdge, listActions, losSquares, newGame, viewFor, type GameState } from '@wizwar/engine';
+import { applyAction, edgeKeyOf, getEdge, listActions, losSquares, newGame, step, viewFor, type Dir, type GameState, type Pos } from '@wizwar/engine';
 import { Board } from './Board';
 import { CardFace } from './CardFace';
 import { CARD_H, CARD_W, iconUrl } from './cardRender';
@@ -121,6 +121,8 @@ function boardScene(id: BoardSnippet) {
     const at = (v: number, max: number) => Math.max(0, Math.min(max - n, v - 3));
     return { view: viewFor(s, null), highlights: none, moves: none, crop: { x: at(me.pos.x, s.board.width), y: at(me.pos.y, s.board.height), w: n, h: n } };
   }
+  if (id === 'hexes') return hexScene(s, me.id);
+  if (id === 'teleport') return teleportScene(s, me.pos);
   if (id === 'portals') return { view: viewFor(s, null), highlights: none, moves: none, crop: { x: 3, y: 3, w: 6, h: 6 } };
   // walls: the active wizard's door and, nearby, an inner wall one crack from breaking
   const door = Object.values(s.board.edges).find((e) => e.kind === 'door' && e.homeOf === me.id);
@@ -135,6 +137,78 @@ function boardScene(id: BoardSnippet) {
   });
   if (wall) Object.assign(getEdge(s.board, wall.key)!, { cracks: 2, maxCracks: 3 });
   return { view: viewFor(s, null), highlights: none, moves: none, crop };
+}
+
+const HEX_KINDS = ['pain', 'amnesia', 'lethargy', 'teleportation'];
+
+/** Our sector with one of each hex on empty squares near the wizard (never the home base). */
+function hexScene(s: GameState, pid: string) {
+  const me = s.players.find((p) => p.id === pid)!;
+  const n = 7;
+  const at = (v: number, max: number) => Math.max(0, Math.min(max - n, v - 3));
+  const crop = { x: at(me.pos.x, s.board.width), y: at(me.pos.y, s.board.height), w: n, h: n };
+  const taken = new Set([
+    key(me.pos),
+    ...s.players.map((p) => key(p.pos)),
+    ...s.treasures.flatMap((tr) => (tr.pos ? [key(tr.pos)] : [])),
+    ...s.objects.map((o) => key(o.pos)),
+    ...Object.values(s.board.homes).map(key),
+  ]);
+  const free: Pos[] = [];
+  for (let y = crop.y + 1; y < crop.y + crop.h - 1; y++)
+    for (let x = crop.x + 1; x < crop.x + crop.w - 1; x++) {
+      const k = key({ x, y });
+      if (!taken.has(k) && Math.abs(x - me.pos.x) + Math.abs(y - me.pos.y) >= 2) free.push({ x, y });
+    }
+  HEX_KINDS.forEach((h, i) => {
+    const pos = free[Math.floor(((i + 0.5) * free.length) / HEX_KINDS.length)];
+    if (pos)
+      s.effects.push({
+        id: `rules-hex-${h}`,
+        cardId: `rules-hex-${h}`,
+        defId: `hexcraft-hex-of-${h}`,
+        casterId: pid,
+        target: { kind: 'square', pos },
+        energy: 0,
+        tokens: null,
+        maintained: false,
+        data: { hex: h },
+      });
+  });
+  return { view: viewFor(s, null), highlights: new Set<string>(), moves: new Set<string>(), crop };
+}
+
+/** A straight three-square jump that crosses a wall or door: the squares on the way lit, the landing square marked. */
+function teleportScene(s: GameState, from: Pos) {
+  const dirs: Dir[] = ['E', 'W', 'S', 'N'];
+  let best: { path: Pos[]; walls: number } = { path: [], walls: -1 };
+  for (const d of dirs) {
+    const path: Pos[] = [];
+    let at = from;
+    let walls = 0;
+    for (let i = 0; i < 3; i++) {
+      const e = getEdge(s.board, edgeKeyOf(at, d));
+      if (e && e.kind !== 'open') walls++;
+      const st = step(s.board, at, d);
+      if (!st) break;
+      at = st.to;
+      path.push(at);
+    }
+    if (path.length === 3 && walls > best.walls) best = { path, walls };
+  }
+  const all = [from, ...best.path];
+  const xs = all.map((p) => p.x);
+  const ys = all.map((p) => p.y);
+  const x0 = Math.max(0, Math.min(...xs) - 1);
+  const y0 = Math.max(0, Math.min(...ys) - 1);
+  const crop = { x: x0, y: y0, w: Math.min(s.board.width - x0, Math.max(...xs) - x0 + 2), h: Math.min(s.board.height - y0, Math.max(...ys) - y0 + 2) };
+  const last = best.path[best.path.length - 1];
+  return {
+    view: viewFor(s, null),
+    highlights: new Set(best.path.slice(0, -1).map((p) => `sq:${key(p)}`)),
+    moves: new Set(last ? [key(last)] : []),
+    crop,
+  };
 }
 
 function BoardFigure({ id }: { id: BoardSnippet }) {
