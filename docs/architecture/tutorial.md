@@ -186,7 +186,8 @@ against a quiet Grimbald whose script is empty. Seven lessons in one turn: welco
 fixed die rolls 3), flash energy (Fireball with Flash Energy 6, which never offers a boost), placing Hex of
 Teleportation on (3,2), stepping on it (the fixed die 4 throws you west over a wall to (0,2)), the teleport rule (and
 the base Teleport match option), and an end with "if one target cancels, nobody is hit". Random energy goes first
-so the Fireball can only take the flash card. Text `tutorial.mc.*`; voice set `tutorial-expansions`
+so the Fireball can only take the flash card. The lesson waits for the expansion code (`ensureExpansions`, wiz-war-pjh.5)
+before it starts (`App.tsx`), as the rules reference does for its figures. Text `tutorial.mc.*`; voice set `tutorial-expansions`
 ([audio-voice.md](audio-voice.md#line-sets-and-approval-wiz-war-hmf)), captions only until approved. Tests:
 `packages/engine/test/tutorialMaleficCurses.test.ts` (playthrough, replay, ending the turn early, a seeded fuzz),
 `e2e/tutorial.mjs` with `TUTORIAL=expansions` (suites `tutorialExpansions`, `tutorialExpansionsPhone`, also in the

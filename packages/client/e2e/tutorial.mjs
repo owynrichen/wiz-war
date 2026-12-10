@@ -679,7 +679,7 @@ const check = async (what, fn) => {
 };
 if (which !== 'advanced' && which !== 'guides' && which !== 'expansions') await check('basic', basic);
 if (which !== 'basic' && which !== 'guides' && which !== 'expansions') await check('advanced', advanced);
-if (which === 'both' || which === 'expansions') await check('expansions: Malefic Curses', expansions);
+if (which === 'both' || which === 'expansions') await check('expansions-malefic-curses', expansions);
 if (which === 'both') await check('skip and reduced motion', skipAndMotion);
 if (which === 'both' || which === 'guides') await check('choosing your guide', guides);
 await browser.close();

@@ -35,7 +35,7 @@ await check('sections', async () => {
 await check('search', async () => {
   await page.getByLabel('Search the rules').fill('door');
   const names = await page.locator('.library-nav ul a').allInnerTexts();
-  if (!names.includes('Walls, doors and portals') || names.includes('Optional rules')) throw new Error(`search found ${JSON.stringify(names)}`);
+  if (!names.includes('Walls, doors and portals') || names.includes('Energy and boosting')) throw new Error(`search found ${JSON.stringify(names)}`);
   await page.getByLabel('Search the rules').fill('xyzzy');
   await page.getByText('No rules match that search.').waitFor({ timeout: 5000 });
   await page.getByLabel('Search the rules').fill('');

@@ -20,7 +20,8 @@ const WaitingRoom = lazy(() => import('./WaitingRoom').then((m) => ({ default: m
 const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.ReplayViewer })));
 // the Library lists the expansion cards too: their code loads with it (wiz-war-pjh.5)
 const Library = lazy(() => Promise.all([import('./Library'), ensureExpansions()]).then(([m]) => m));
-const Rules = lazy(() => import('./Rules'));
+// the rules' Malefic Curses figures draw expansion cards (wiz-war-pjh.3)
+const Rules = lazy(() => Promise.all([import('./Rules'), ensureExpansions()]).then(([m]) => m));
 const Credits = lazy(() => import('./Credits'));
 const Workshop = lazy(() => import('./workshop/Workshop'));
 const TutorialGame = lazy(() => import('./TutorialGame'));
@@ -134,6 +135,11 @@ export function App() {
   useEffect(() => {
     if (needExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
   }, [needExp, expReady]);
+  // an expansion lesson (wiz-war-pjh.3) waits for the expansion code the same way
+  const tutorialNeedsExp = tutorial === 'malefic-curses';
+  useEffect(() => {
+    if (tutorialNeedsExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
+  }, [tutorialNeedsExp, expReady]);
   const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby') && (!needExp || expReady));
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   // a device likely to struggle with 3D is offered 2D once, before its first match or tutorial (wiz-war-egf); the
@@ -278,22 +284,25 @@ export function App() {
   } else if (tutorial) {
     gameScreen = true;
     screen = 'tutorial';
-    body = (
-      <TutorialGame
-        key={`${tutorial}-${tutorialRun}`}
-        id={tutorial}
-        name={st.name || t('lobby.wizard.defaultName')}
-        look={st.look ?? undefined}
-        view3d={view3d}
-        controls={controls}
-        onLeave={() => openTutorial(null)}
-        onStart={(id) => openTutorial(id)}
-        onRules={() => {
-          flushSync(() => setTutorial(null));
-          openRules(true);
-        }}
-      />
-    );
+    body =
+      tutorialNeedsExp && !expReady ? (
+        <div className="center muted">{t('app.loading')}</div>
+      ) : (
+        <TutorialGame
+          key={`${tutorial}-${tutorialRun}`}
+          id={tutorial}
+          name={st.name || t('lobby.wizard.defaultName')}
+          look={st.look ?? undefined}
+          view3d={view3d}
+          controls={controls}
+          onLeave={() => openTutorial(null)}
+          onStart={(id) => openTutorial(id)}
+          onRules={() => {
+            flushSync(() => setTutorial(null));
+            openRules(true);
+          }}
+        />
+      );
   } else if (replay) {
     gameScreen = true;
     screen = 'replay';
