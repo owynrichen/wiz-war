@@ -37,6 +37,7 @@ import { borderTargets, inRange, objectTargets, squareTargets, targetLabel, wiza
 import type { Dir, Frame, GameState, PlayerId, Pos, Target } from '../types.js';
 import { damageTarget, edgesBordering, otherSide, owcTargets, selfTarget, transform, v, waterAffects, wizardVariants } from './common.js';
 import { whenAttacked } from './counters.js';
+import { teleportWizard } from '../hexes.js';
 
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
 
@@ -548,30 +549,67 @@ function teleportDests(s: GameState, from: Pos): Pos[] {
   return out;
 }
 
+/** The teleport rule option (Malefic Curses' rule as a house rule, wiz-war-pjh.4): 1 to 4 squares in a straight line,
+ * wrapping at edges and portals; the landing square is where the line ends (a Stone Block there bumps him on). */
+function straightTeleports(s: GameState, from: Pos): { pos: Pos; dir: Dir; n: number }[] {
+  const out: { pos: Pos; dir: Dir; n: number }[] = [];
+  for (const d0 of DIRS) {
+    let at = from;
+    let d = d0;
+    for (let n = 1; n <= 4; n++) {
+      const st = step(s.board, at, d);
+      if (!st) break;
+      at = st.to;
+      d = st.dir;
+      if (!samePos(at, from)) out.push({ pos: at, dir: d0, n });
+    }
+  }
+  return out;
+}
+
+const teleportOptions = (s: GameState, from: Pos): { target: Target; params?: Record<string, any>; label: Msg }[] =>
+  s.options?.teleportRule
+    ? straightTeleports(s, from).map((t) => ({
+        target: { kind: 'square', pos: t.pos } as Target,
+        params: { dir: t.dir, n: t.n },
+        label: m('neutral.teleportLine', { pos: posKey(t.pos), dir: t.dir, n: t.n }),
+      }))
+    : teleportDests(s, from).map((p) => ({ target: { kind: 'square', pos: p } as Target, label: m('neutral.teleportTo', { pos: posKey(p) }) }));
+
 register('teleport', {
-  variants: (ctx) => (ctx.s.turn.flags.noMove ? [] : teleportDests(ctx.s, ctx.origin).map((p) => v(ctx.s, { kind: 'square', pos: p }, m('neutral.teleportTo', { pos: posKey(p) })))),
+  variants: (ctx) => (ctx.s.turn.flags.noMove ? [] : teleportOptions(ctx.s, ctx.origin).map((o) => v(ctx.s, o.target, o.label, o.params))),
   counterVariants: (ctx, f) => {
     if (!whenAttackedOk(ctx, f)) return [];
     const me = player(ctx.s, ctx.casterId);
-    return teleportDests(ctx.s, me.pos).map((p) => ({ target: { kind: 'square', pos: p } as Target, params: { frame: f.id }, label: m('neutral.teleportTo', { pos: posKey(p) }) }));
+    return teleportOptions(ctx.s, me.pos).map((o) => ({ target: o.target, params: { ...(o.params ?? {}), frame: f.id }, label: o.label }));
   },
   resolve: (s, f) => {
     if (f.target.kind !== 'square') return;
     const me = player(s, f.casterId);
     const from = me.pos;
+    if (s.options?.teleportRule && f.params.dir) {
+      teleportWizard(s, me, f.params.dir, f.params.n ?? 1);
+      if (!f.params.asCounter) s.turn.flags.noMove = true;
+      evadeIfHidden(s, f, me);
+      return;
+    }
     me.pos = { ...f.target.pos };
     log(s, 'move', m('neutral.teleports', { name: me.name }), me.id, { teleport: true, from: { ...from }, to: { ...me.pos } });
     if (!f.params.asCounter) s.turn.flags.noMove = true;
     enterSquare(s, me, from);
-    if (f.params.frame) {
-      const atk = s.stack.find((x) => x.id === f.params.frame);
-      if (atk && !canSee(s, atk.origin, me.pos)) {
-        atk.mods.evaded = [...(atk.mods.evaded ?? []), me.id];
-        log(s, 'evade', m('neutral.teleportsOut', { name: me.name }), me.id);
-      }
-    }
+    evadeIfHidden(s, f, me);
   },
 });
+
+/** Teleport as a counter: a line-of-sight attack that can no longer see him is evaded. */
+function evadeIfHidden(s: GameState, f: Frame, me: { id: string; name: string; pos: Pos }) {
+  if (!f.params.frame) return;
+  const atk = s.stack.find((x) => x.id === f.params.frame);
+  if (atk && !canSee(s, atk.origin, me.pos)) {
+    atk.mods.evaded = [...(atk.mods.evaded ?? []), me.id];
+    log(s, 'evade', m('neutral.teleportsOut', { name: me.name }), me.id);
+  }
+}
 
 function whenAttackedOk(ctx: CastCtx, f: Frame) {
   return whenAttacked(ctx, f, '').length > 0;

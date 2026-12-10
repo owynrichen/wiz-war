@@ -18,7 +18,7 @@ quotes. Each ruling gets a scenario test when its card is built.
 | MC-R8 | Hex trigger | Entering the square triggers it at once; entering again in the same turn triggers it again | MC p.3 | New |
 | MC-R9 | Teleportation | Ignores walls, doors, objects and hexes on the way; objects and hexes in the end square apply; an end square that can't be occupied costs 1 physical damage and the wizard moves one more square that way, repeating | MC p.3 | Differs (see MC-L1) |
 | MC-R10 | Teleport off the map | Through a portal edge: re-enter on the matching portal's edge as if the two sectors were adjacent; any other outer edge: re-enter on the opposite side | MC p.3 | Differs |
-| MC-R11 | Base Teleport | The base spell Teleport follows MC-R9/R10 | MC p.4 | Working assumption 6: only in expansion matches |
+| MC-R11 | Base Teleport | The base spell Teleport follows MC-R9/R10 | MC p.4 | Match option `teleportRule` (Owyn, 2026-12-10), off by default: Teleport then goes 1 to 4 squares in a straight line (MC-L29) |
 | MC-R12 | Multiple targets | Every wizard or creature affected by an attack spell is a target; if any one target cancels it, no target is affected | MC p.4 | Area attacks today: check (`area` targets) |
 | MC-R13 | Stun | Stun tokens as in the base game (Time Passes, stunned turn) | MC p.4, Base p.6, p.15 | Same |
 | MC-R14 | Optional: Extended Flash Energy | Only without Necromancy and Hexcraft: after choosing schools, return four random energy cards and add four random flash energy cards | MC p.4 | New `OptionalRules` flag |
@@ -67,3 +67,4 @@ The FAQ has no Malefic Curses entries. Base rulings that the new cards touch, al
 | MC-L26 | Skull Servant | Every line-of-sight spell is offered from the caster's square and from each of his servants' squares |
 | MC-L27 | Cloak of Shadows | Lets the carrier step through any closed door (locked or not) or cracked inner wall next to him; never outer walls |
 | MC-L28 | Boneyard shattering | One die roll for everyone in sight of the Boneyard, including a wizard standing on it |
+| MC-L29 | Base Teleport under the teleport rule | The rule speaks of a number of squares in a direction, so with the option on Teleport is cast as a direction and 1 to 4 squares, not any path |

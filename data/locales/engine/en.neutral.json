@@ -68,5 +68,6 @@
   "neutral.punch": "Punch {target}",
   "neutral.stretchDrop": "{name} stretches and drops a treasure.",
   "neutral.rotate": "Rotate {colour} sector {rot, select, 1 {90° clockwise} 2 {180°} other {90° counter-clockwise}}",
-  "neutral.rotated": "A sector of the labyrinth grinds around!"
+  "neutral.rotated": "A sector of the labyrinth grinds around!",
+  "neutral.teleportLine": "Teleport {n} {dir, select, N {north} E {east} S {south} other {west}} to {pos}"
 }

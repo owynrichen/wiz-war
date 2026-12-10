@@ -131,5 +131,6 @@
   "rules.maleficCurses.p5": "Flash energy: Flash Energy cards boost a spell like any energy card, but never your speed.",
   "rules.maleficCurses.p6": "Teleporting in this expansion: the wizard jumps the given number of squares in a straight line, ignoring walls, doors and objects on the way, and wraps around the edge of the map or through a portal. Landing on a Stone Block costs 1 damage and carries him one square further. The base Teleport spell is unchanged.",
   "rules.maleficCurses.p7": "An attack that hits several wizards is aimed at all of them: if any one of them cancels it, none of them is affected.",
-  "rules.maleficCurses.p8": "Where the rulebooks leave a case open, this app follows the printed rules literally; the cases are listed in the project's rulings so they can be revisited."
+  "rules.maleficCurses.p8": "Where the rulebooks leave a case open, this app follows the printed rules literally; the cases are listed in the project's rulings so they can be revisited.",
+  "rules.optional.p7": "Teleport rule: Teleport moves you 1 to 4 squares in a straight line instead of along any path, ignoring walls, doors and objects and wrapping round the edges of the map and through portals; landing on a Stone Block costs 1 damage and carries you one square further."
 }

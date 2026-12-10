@@ -1413,7 +1413,7 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
     out.schools = valid.length === 3 || (valid.length === SELECTABLE_SCHOOLS.length && valid.every((x) => SELECTABLE_SCHOOLS.includes(x as never))) ? valid : null;
   }
   if (p.optionalRules !== undefined && typeof p.optionalRules === 'object' && p.optionalRules !== null) {
-    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters'] as const;
+    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule'] as const;
     out.optionalRules = Object.fromEntries(keys.filter((k) => (p.optionalRules as any)[k] === true).map((k) => [k, true]));
   }
   if (p.victoryPoints !== undefined) out.victoryPoints = Math.min(4, Math.max(2, Math.floor(Number(p.victoryPoints))));

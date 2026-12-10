@@ -273,6 +273,9 @@ export interface OptionalRules {
   permanentCreations?: boolean;
   /** win by being sole survivor or having 2 enemy treasures in your home base; kills score nothing */
   treasureHunters?: boolean;
+  /** house rule (wiz-war-pjh.4): Teleport follows the Malefic Curses teleport rule, a straight line that wraps, bumping
+   * past a Stone Block for 1 damage */
+  teleportRule?: boolean;
 }
 
 export interface MatchConfig {
