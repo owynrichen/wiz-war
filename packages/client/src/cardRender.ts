@@ -25,6 +25,8 @@ export const SCHOOL_COLOUR: Record<string, string> = {
   Mutation: '#3f8f3f',
   Thaumaturgy: '#b38b1d',
   Hexcraft: '#9c2f7a',
+  Chaos: '#4a4f9c',
+  Necromancy: '#3f5f55',
 };
 
 // ---------------------------------------------------------------------------------------------- text layout

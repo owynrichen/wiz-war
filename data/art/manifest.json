@@ -3116,6 +3116,36 @@
       "rev": "7eef4301d6"
     },
     {
+      "id": "boneyard",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/boneyard.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2e7a866843"
+    },
+    {
+      "id": "skull-servant",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/skull-servant.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e07c6d8767"
+    },
+    {
+      "id": "prismatic-mist",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/prismatic-mist.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "8c497336ef"
+    },
+    {
       "id": "fx-fire-burst",
       "kind": "fx",
       "image": "assets/fx/fx-fire-burst.webp",
@@ -5037,6 +5067,213 @@
       "rev": "e8251b9a8b"
     },
     {
+      "id": "chaos-claws",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/chaos-claws.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f5d2e1fb6b"
+    },
+    {
+      "id": "chaos-shards",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/chaos-shards.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "12202a4bef"
+    },
+    {
+      "id": "dematerialize",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/dematerialize.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "f94b45845d"
+    },
+    {
+      "id": "dispelport",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/dispelport.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e6ff41604b"
+    },
+    {
+      "id": "mind-meld",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mind-meld.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "bd4f02dc4e"
+    },
+    {
+      "id": "nevermind",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/nevermind.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "34656b8439"
+    },
+    {
+      "id": "prismatic-bolt",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/prismatic-bolt.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1ab2a9a6cf"
+    },
+    {
+      "id": "prismatic-mist",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/prismatic-mist.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "020ac436a4"
+    },
+    {
+      "id": "prismatic-storm",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/prismatic-storm.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e122df410f"
+    },
+    {
+      "id": "random-energy",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/random-energy.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c4362159cd"
+    },
+    {
+      "id": "second-sight",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/second-sight.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "198cccd58d"
+    },
+    {
+      "id": "yank",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/yank.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0758ac0095"
+    },
+    {
+      "id": "bone-armor",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/bone-armor.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "657c8804cb"
+    },
+    {
+      "id": "boneyard",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/boneyard.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "82da12f8f5"
+    },
+    {
+      "id": "cloak-of-shadows",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/cloak-of-shadows.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d2b99031fd"
+    },
+    {
+      "id": "delay-death",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/delay-death.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c349c27243"
+    },
+    {
+      "id": "drain-life",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/drain-life.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "038ca9a0a8"
+    },
+    {
+      "id": "enervate",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/enervate.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "ac25e2de43"
+    },
+    {
+      "id": "ghost-shield",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/ghost-shield.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "1c23ce2120"
+    },
+    {
+      "id": "screaming-skull",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/screaming-skull.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "7e6e837688"
+    },
+    {
+      "id": "skull-servant",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/skull-servant.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a24b1884b4"
+    },
+    {
+      "id": "spectral-grasp",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/spectral-grasp.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "79e3e149e8"
+    },
+    {
+      "id": "wraith-strike",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wraith-strike.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "0ab1511084"
+    },
+    {
       "id": "frame",
       "kind": "ui",
       "image": "assets/ui/frame.webp",
@@ -5431,6 +5668,17 @@
         "notes": "Sound effects batch 2 (wiz-war-nzy.6): default picks, except vines and petrify 9909, gem-pulse and flood-loop 7707, flies-loop 8808."
       },
       "rev": "546604f7a5"
+    },
+    {
+      "id": "sfx-curses",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/sfx-curses.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-hexcraft (seed 9909), cast-chaos (seed 8808), cast-necromancy (seed 9909), prismatic (seed 8808), chaos-burst (seed 7707), bones (seed 8808), skull-scream (seed 7707), ghost (seed 7707), life-drain (seed 7707); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e53005e09e"
     },
     {
       "id": "music-menu",

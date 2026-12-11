@@ -3,9 +3,9 @@
     "card": 145,
     "board": 10,
     "token": 6,
-    "model": 67,
+    "model": 70,
     "fx": 31,
-    "illustration": 104,
+    "illustration": 127,
     "ui": 18
   },
   "assets": [
@@ -66,6 +66,7 @@
         "amb-study",
         "amb-tide",
         "sfx-ambience",
+        "sfx-curses",
         "sfx-effects",
         "sfx-spells"
       ]

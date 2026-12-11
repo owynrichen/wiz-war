@@ -44,7 +44,9 @@ flowchart LR
 `token`, `ui`, `audio`), the file, `source`, `licence`, `status` (placeholder, in-review, approved) and `approval`.
 `npm run art:manifest` (`tools/art-manifest.ts`) adds entries for new cards, boards and sounds and keeps the
 existing ones' fields. The engine reads it (`artFor` in `engine/src/art.ts`); the client only loads an approved or
-in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. `npm run art:check`
+in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. The client bundles (first screen and
+sandbox worker) carry a slimmed copy: `slimArtManifest` in `packages/client/vite.config.ts` drops each approval's
+checklist and notes and each entry's licence, which only the tools and the server read. `npm run art:check`
 (`tools/art-check.ts --production`) is the release gate: no scanned or unapproved art left. Kits: wizard parts
 (`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
 (`clips.json`, including the tutorial guide's own clips and visemes under `guide`), board floors and card icons and illustrations.

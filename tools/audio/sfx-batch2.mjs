@@ -62,6 +62,16 @@ export const SA2 = {
   // Hexcraft (Malefic Curses, wiz-war-pjh.1.16): a hex drawn into the floor, and a hex springing on whoever enters
   'hex-place': f('a piece of chalk scraping a circle on a stone floor, then a low hollow whisper of wind and a soft resonant hum settling', 1.5),
   'hex-trigger': f('a sudden sharp gasp of wind and a deep wooden knock, a dry crackle of burning paper and a low eerie ringing of a struck glass', 1.5),
+  // Malefic Curses (wiz-war-pjh.1.18): the three schools' cast swells and the Chaos and Necromancy effects
+  'cast-hexcraft': f('a witch whispering an incantation over a bubbling cauldron, a hollow wooden knock and a low resonant hum swelling', 2.5, { expect: 'swell' }),
+  'cast-chaos': f('a handful of glass marbles and wind chimes tumbling, a music box spring twanging and a rising whoosh of wind', 2.5, { expect: 'swell' }),
+  'cast-necromancy': f('a cold wind moaning through a crypt, old bones rattling and a deep stone door groaning open', 2.5, { expect: 'swell' }),
+  prismatic: f('a crystal glass prism ringing, shimmering wind chimes and a soft rush of air', 1.5),
+  'chaos-burst': f('a glass bottle shattering and sparkling shards tinkling across a stone floor with a pop', 1.5),
+  bones: f('a pile of dry old bones and wooden sticks clattering and rattling as they tumble', 1.5),
+  'skull-scream': f('a howling gust of wind through a narrow cave and a hollow wooden rattle, rushing past', 1.5),
+  ghost: f('a long hollow moan of wind through a broken window and cloth sheets flapping', 2),
+  'life-drain': f('a deep slow gurgling drain of water through a pipe and a long exhaled breath', 1.5),
   // the lasting effects' loops (ambience bus)
   'fog-loop': f('soft wind blowing over an empty moor, hollow and low, steady', 6, { loop: true }),
   'flood-loop': f('water lapping and trickling in a flooded stone cellar, steady', 6, { loop: true }),
@@ -129,6 +139,8 @@ const moves = [
   'hex-place',
   'hex-trigger',
 ];
+/** Malefic Curses sounds (sheet sfx-curses) */
+export const CURSES = ['cast-hexcraft', 'cast-chaos', 'cast-necromancy', 'prismatic', 'chaos-burst', 'bones', 'skull-scream', 'ghost', 'life-drain'];
 const LOUD = { 'wall-smash': -13, boom: -13, spikes: -14, 'wall-rise': -14, backlash: -15, teleport: -15 };
 
 export const SHEETS2 = {
@@ -162,5 +174,6 @@ export const SHEETS2 = {
       'fools-gold': { layers: [k('rpg-audio/handleCoins2')], lufs: -16, rev: 0.12 },
     },
   },
+  'sfx-curses': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CURSES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-ambience': { bus: 'ambience', channels: 1, sprites: Object.fromEntries(['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop'].map((id) => [id, saSprite(id)])) },
 };

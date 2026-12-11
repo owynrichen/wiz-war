@@ -50,6 +50,20 @@
    "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a glowing magenta hexagonal witch's sigil with a crooked eye at its heart, wisps of dark violet smoke curling round it.",
    "pick": "561680472170"
   },
+  "school-chaos": {
+   "kind": "school",
+   "key": "Chaos",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a swirling prismatic spiral of rainbow light bursting into scattered crystal shards.",
+   "review": "in-review (wiz-war-pjh.1.18)",
+   "pick": "834122545504"
+  },
+  "school-necromancy": {
+   "kind": "school",
+   "key": "Necromancy",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a grinning skull wreathed in pale green ghostly witchfire.",
+   "review": "in-review (wiz-war-pjh.1.18)",
+   "pick": "35967395734"
+  },
   "type-attack": {
    "kind": "type",
    "key": "attack",

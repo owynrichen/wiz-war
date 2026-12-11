@@ -48,22 +48,32 @@ function devAssets(): Plugin {
   };
 }
 
+/**
+ * The art manifest ships with the first screen (engine-core) and the sandbox worker: the client never reads an
+ * approval's review checklist or notes, or an entry's licence (the credits page has its own data), so they are left
+ * out of the bundles (the server and tools read the full file).
+ */
+function slimArtManifest(): Plugin {
+  return {
+    name: 'wizwar-slim-art-manifest',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.replace(/\\/g, '/').endsWith('/data/art/manifest.json')) return null;
+      const manifest = JSON.parse(code) as { entries: { approval?: { checklist?: string; notes?: string } | null; licence?: string }[] };
+      for (const e of manifest.entries) {
+        if (e.approval) e.approval = { ...e.approval, checklist: undefined, notes: undefined };
+        delete e.licence;
+      }
+      return { code: JSON.stringify(manifest), map: null };
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     devAssets(),
-    {
-      // the art manifest ships with the first screen (engine-core): the client never reads an approval's review
-      // checklist or notes, so they are left out of the bundle (the server and tools read the full file)
-      name: 'wizwar-slim-art-manifest',
-      enforce: 'pre',
-      transform(code, id) {
-        if (!id.replace(/\\/g, '/').endsWith('/data/art/manifest.json')) return null;
-        const manifest = JSON.parse(code) as { entries: { approval?: { checklist?: string; notes?: string } | null }[] };
-        for (const e of manifest.entries) if (e.approval) e.approval = { ...e.approval, checklist: undefined, notes: undefined };
-        return { code: JSON.stringify(manifest), map: null };
-      },
-    },
+    slimArtManifest(),
     {
       // dist/version.json: lets the server report which client build it is serving
       name: 'wizwar-version-file',
@@ -107,7 +117,7 @@ export default defineConfig({
     ],
   },
   // module workers (both are created with type: 'module'): the sandbox worker loads the expansion code on demand
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [slimArtManifest()] },
   define: { __APP_VERSION__: JSON.stringify(CLIENT_VERSION) },
   server: {
     port: 5173,
