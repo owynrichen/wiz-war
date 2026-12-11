@@ -46,6 +46,7 @@ const text = (a: unknown[]) =>
 export const noteError = (body: string) => cap(errors, { t: Date.now(), level: 'ERROR', body: body.slice(0, 4000) }, 20);
 export function noteFrame(ms: number, now = Date.now()) {
   cap(frames, { t: now, ms: Math.round(ms) }, 100);
+  if (ms >= SLOW_FRAME_MS && frames.filter((f) => f.ms >= SLOW_FRAME_MS && now - f.t <= 10_000).length >= SLOW_FRAMES) noteSlow('slow_frames');
   if (ms >= STALL_FRAME_MS && frames.filter((f) => f.ms >= STALL_FRAME_MS && now - f.t <= 10_000).length >= STALL_FRAMES) noteHang('frozen', now);
 }
 
@@ -61,8 +62,20 @@ export const HANG_EVERY_MS = 10 * 60_000;
 export const HANG_MAX = 2;
 const hang = { awaiting: 0, last: -Infinity, n: 0, fns: new Set<(k: HangKind) => void>() };
 export const onHang = (f: (k: HangKind) => void) => (hang.fns.add(f), () => void hang.fns.delete(f));
+// A struggling 3D board (wiz-war-iyf): a freeze, or SLOW_FRAMES frames of SLOW_FRAME_MS+ (under 15 fps) within
+// 10 s. The app may then offer the 2D board (viewHint.ts); the listeners do their own rate limiting.
+export type SlowKind = 'frozen' | 'slow_frames';
+const SLOW_FRAME_MS = 66;
+const SLOW_FRAMES = 30;
+const slow = new Set<(k: SlowKind) => void>();
+export const onSlow = (f: (k: SlowKind) => void) => (slow.add(f), () => void slow.delete(f));
+export function noteSlow(kind: SlowKind) {
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+  slow.forEach((f) => f(kind));
+}
 /** Report a hang to the listeners, unless one was offered recently; true when it was. */
 export function noteHang(kind: HangKind, now = Date.now()): boolean {
+  if (kind === 'frozen') noteSlow('frozen');
   // browser automation (the e2e suites on loaded machines, software WebGL) stalls by design: no offers there
   if (hang.n >= HANG_MAX || (typeof navigator !== 'undefined' && navigator.webdriver) || now - hang.last < HANG_EVERY_MS || !hang.fns.size) return false;
   hang.n++;

@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-10
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -21,6 +21,10 @@ side is in [../art-pipeline.md](../art-pipeline.md).
   the check with `?deviceTier=low|high`. It only opens on entering play, never on the main menu, so it cannot stack
   with a main-menu tour (wiz-war-hmf). Shown and answered are counted (`wizwar.client.view_hint`,
   `wizwar.ux.viewHint`, see [observability.md](observability.md)).
+- If the dialog was never shown and the 3D board struggles in play (a freeze, or 30 frames of 66 ms+ within 10 s,
+  `onSlow` in `diagnostics.ts`), a toast offers it (wiz-war-iyf): "Try 2D?" opens the same dialog over the 3D board
+  rather than interrupting a turn. Once a page, and not for 3 days after the toast is dismissed
+  (`wizwar.viewHintOffer`); never under browser automation (e2e raises it with `window.__wizwarSlow`).
 - `Game.tsx` loads `Board3D` lazily (`lazy(() => import('./Board3D'))`), so three.js and react-three-fiber only
   download for 3D players. The replay viewer uses the same component.
 
