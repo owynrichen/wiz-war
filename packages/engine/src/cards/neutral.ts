@@ -407,7 +407,7 @@ register('strength', {
     if (f.target.kind !== 'wizard') return;
     const me = player(s, f.casterId);
     const w = player(s, f.target.playerId);
-    const r = rollDie(s);
+    const r = rollDie(s, { by: me.id, for: f.defId });
     log(s, 'roll', m('neutral.tearRoll', { name: me.name, n: r }), me.id, { value: r });
     if (r < 2) return;
     if (f.params.treasure && w.treasure && !me.treasure) {

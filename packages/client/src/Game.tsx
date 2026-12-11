@@ -852,7 +852,10 @@ function focusFirst(el: HTMLDivElement | null) {
 }
 
 function Log({ view, unseenFrom }: { view: GameView; unseenFrom?: number }) {
-  const entries = view.log.slice(-120).reverse();
+  const entries = view.log
+    .filter((e) => e.type !== 'die')
+    .slice(-120)
+    .reverse(); // die events are shown as the rolling die, not as log lines
   // Settings → Accessibility "screen reader detail: brief": the log is there to read, not read out as it grows
   const [verbosity] = useSetting('accessibility.srVerbosity');
   return (

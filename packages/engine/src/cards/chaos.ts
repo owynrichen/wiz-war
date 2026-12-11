@@ -52,7 +52,7 @@ function clawEffect(s: GameState, f: Frame, p: PlayerState, t: PlayerState, n: n
 
 PUNCH.push((s, f, p, t) => {
   if (!effectsOn(s, p.id, 'chaos-claws').length) return false;
-  const n = rollDie(s);
+  const n = rollDie(s, { by: p.id, for: 'chaos-claws' });
   log(s, 'roll', m('chaos.clawsRoll', { name: p.name, n }), p.id, { value: n });
   if (n === 4) {
     const msg = m('chaos.clawsChoose', { name: t.name });
@@ -108,7 +108,7 @@ BEFORE_HIT.push((s, f, pid, amount) => (f.mods.demat?.includes(pid) ? Math.floor
 AFTER_FRAME.push((s, f) => {
   for (const pid of (f.mods.demat ?? []) as PlayerId[]) {
     const p = player(s, pid);
-    if (p.alive) teleportWizard(s, p, randomDir(s), 1);
+    if (p.alive) teleportWizard(s, p, randomDir(s, p.id), 1);
   }
 });
 
@@ -175,7 +175,7 @@ register('prismatic-bolt', {
   variants: (ctx) => wizardVariants(ctx, 'los', { attack: true }),
   resolve: (s, f) => {
     if (f.target.kind !== 'wizard') return;
-    const n = 1 + rollDie(s);
+    const n = 1 + rollDie(s, { by: f.casterId, for: f.defId });
     const first = f.target.playerId;
     hitWizard(s, f, first, n);
     const half = Math.floor(n / 2);
@@ -220,7 +220,7 @@ register('prismatic-mist', {
 });
 
 MISTS['prismatic-mist'] = (s, p) => {
-  const n = rollDie(s);
+  const n = rollDie(s, { by: p.id, for: 'prismatic-mist' });
   log(s, 'roll', m('chaos.mistRoll', { name: p.name, n }), p.id, { value: n });
   if (n === 1) damageWizard(s, p.id, 2, { magical: true, sourceId: null, isAttack: false });
   else if (n === 2) discardRandom(s, p, 2);
@@ -241,7 +241,7 @@ register('prismatic-storm', {
   resolve: (s, f) => {
     const me = player(s, f.casterId);
     const sec = sectorOf(s, me.pos);
-    const n = rollDie(s) + rollDie(s);
+    const n = rollDie(s, { by: f.casterId, for: f.defId }) + rollDie(s, { by: f.casterId, for: f.defId });
     log(s, 'roll', m('chaos.stormRoll', { n }), f.casterId, { value: n });
     const hit = s.players.filter((w) => w.alive && w.id !== me.id && sectorOf(s, w.pos) === sec);
     f.mods.targets = hit.map((w) => w.id);

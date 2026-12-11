@@ -79,7 +79,7 @@ export function summonSquares(s: GameState, origin: Pos): Pos[] {
 export function summonCreature(s: GameState, f: Frame, kind: string, pos: Pos): Creature | null {
   const def = CREATURES[kind];
   const p = player(s, f.casterId);
-  const roll = rollDie(s);
+  const roll = rollDie(s, { by: p.id, for: 'summon' });
   log(s, 'roll', m('creature.summonRoll', { name: p.name, n: roll }), p.id, { value: roll });
   let hurt = roll - 1;
   const floor = s.minLife?.[p.id];

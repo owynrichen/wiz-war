@@ -97,7 +97,7 @@ export function committedEnergy(s: GameState, p: PlayerState, energyCardIds: str
       sum += energyValueOf(s, p, c) ?? 0;
       continue;
     }
-    const roll = rollDie(s);
+    const roll = rollDie(s, { by: p.id, for: 'randomEnergy' });
     log(s, 'roll', m('chaos.energyRoll', { name: p.name, card: card(cardDef(s, c).id), n: roll, total: roll + r }), p.id, { value: roll });
     sum += roll + r + itemStat(s, p, 'spellEnergy');
   }
@@ -585,12 +585,12 @@ export function evades(s: GameState, f: Frame, pid: PlayerId, unevadable = false
   if ((f.mods.evaded ?? []).includes(pid)) ev = true;
   else if (!unevadable && f.isAttack) {
     if (form(s, t) === 'gnome-form') {
-      const r = rollDie(s);
+      const r = rollDie(s, { by: pid, for: 'evade' });
       ev = r <= 2;
       log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'gnome', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
     }
     if (!ev && hasStatus(s, pid, 'invisible')) {
-      const r = rollDie(s);
+      const r = rollDie(s, { by: pid, for: 'evade' });
       ev = r >= 2;
       log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'invisible', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
     }
@@ -666,11 +666,11 @@ export function resolvePunch(s: GameState, f: Frame) {
     const fm = formMods(s, p);
     let dmg = fm.punch ?? 1;
     if (fm.punchDie) {
-      dmg = rollDie(s);
+      dmg = rollDie(s, { by: p.id, for: 'punch' });
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
     for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
-      const r = rollDie(s);
+      const r = rollDie(s, { by: p.id, for: 'punch' });
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
       dmg += r;
     }
@@ -686,11 +686,11 @@ export function resolvePunch(s: GameState, f: Frame) {
     const fm = formMods(s, p);
     let dmg = fm.punch ?? 1;
     if (fm.punchDie) {
-      dmg = rollDie(s);
+      dmg = rollDie(s, { by: p.id, for: 'punch' });
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
     for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
-      const r = rollDie(s);
+      const r = rollDie(s, { by: p.id, for: 'punch' });
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
       dmg += r;
     }
@@ -747,7 +747,7 @@ function doMove(s: GameState, p: PlayerState, dir: Dir) {
   if (s.config.expansions && ROOTED.some((h) => h(s, p))) fail(m('error.noMoreMoves'));
   let d = dir;
   if (objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body') {
-    d = randomDir(s);
+    d = randomDir(s, p.id);
     log(s, 'dust', m('log.dustStumble', { name: p.name, dir: d }), p.id);
     if (!checkStep(s, p, d).ok) {
       s.turn.movement -= 1;

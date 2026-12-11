@@ -375,8 +375,8 @@ function triggerTrap(s: GameState, p: PlayerState, trap: BoardObject) {
 }
 
 /** Random direction from the die (1=N, 2=E, 3=S, 4=W). */
-export function randomDir(s: GameState): Dir {
-  return (['N', 'E', 'S', 'W'] as Dir[])[rollDie(s) - 1];
+export function randomDir(s: GameState, who?: PlayerId): Dir {
+  return (['N', 'E', 'S', 'W'] as Dir[])[rollDie(s, { by: who, for: 'direction' }) - 1];
 }
 
 // ---------------------------------------------------------------------------

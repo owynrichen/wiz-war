@@ -380,7 +380,10 @@ export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Ac
   const acts = listActions(real, meId);
   if (!acts.length) return null;
   const w = WEIGHTS[ai.style];
-  const rs = { r: (ai.seed ^ (real.seq * 2654435761)) >>> 0 };
+  // seeded on the rules' own events: the die events every roll adds (rng.ts) don't change the AI's choices
+  let seq = real.seq;
+  for (const e of real.log) if (e.type === 'die') seq--;
+  const rs = { r: (ai.seed ^ (seq * 2654435761)) >>> 0 };
   const me = real.players.find((p) => p.id === meId)!;
   const pend = real.pending[0];
 

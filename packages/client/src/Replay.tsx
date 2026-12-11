@@ -215,6 +215,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
         </div>
         <div className="panel log" role="log" aria-label={t('game.log')} tabIndex={0}>
           {view.log
+            .filter((e) => e.type !== 'die')
             .slice(-80)
             .reverse()
             .map((e) => (

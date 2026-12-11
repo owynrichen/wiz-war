@@ -55,7 +55,7 @@ export function evalExpr(r: Pick<Run, 's' | 'f'>, e: Expr, max: number): number 
   if ('energy' in e) return clamp(r.f.energy * (e.mul ?? 1) + (e.add ?? 0), max);
   if ('roll' in e) {
     let n = 0;
-    for (let i = 0; i < e.roll; i++) n += rollDie(r.s);
+    for (let i = 0; i < e.roll; i++) n += rollDie(r.s, { by: r.f.casterId, for: r.f.defId });
     log(r.s, 'roll', m('custom.roll', { name: player(r.s, r.f.casterId).name, n }), r.f.casterId, { value: n });
     n += e.add ?? 0;
     return clamp(e.half ? Math.floor(n / 2) : n, max);
@@ -83,7 +83,7 @@ function holds(r: Run, c: Cond): boolean {
   if ('targetLifeAtMost' in c) return !!t && t.life <= c.targetLifeAtMost;
   if ('casterInHome' in c) return isHome(r.s, player(r.s, r.f.casterId).pos);
   if ('rollAtLeast' in c) {
-    const n = rollDie(r.s);
+    const n = rollDie(r.s, { by: r.f.casterId, for: r.f.defId });
     log(r.s, 'roll', m('custom.roll', { name: player(r.s, r.f.casterId).name, n }), r.f.casterId, { value: n });
     return n >= c.rollAtLeast;
   }
@@ -278,7 +278,7 @@ function runSteps(r: Run, steps: Step[]) {
         break;
       }
       case 'rollTable': {
-        const n = rollDie(s);
+        const n = rollDie(s, { by: f.casterId, for: f.defId });
         log(s, 'roll', m('custom.roll', { name: player(s, f.casterId).name, n }), f.casterId, { value: n });
         runSteps(r, st.rows[n - 1] ?? []);
         break;
