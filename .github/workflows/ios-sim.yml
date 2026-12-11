@@ -1,0 +1,88 @@
+name: ios-sim
+
+# Mobile Safari smoke in the iOS Simulator against staging (wiz-war-czh.23,
+# docs/architecture/ci.md#webkit-and-ios). Nightly when the repo variable IOS_SIM_SMOKE is 'true', by hand, and
+# from promote (input `ios_smoke`). Not part of ci.yml, so `ci-ok` never waits for a macOS runner.
+on:
+  push:
+    branches: [ios-sim-smoke]
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Site to test'
+        required: false
+        default: 'https://wizwar-staging.owynrichen.com'
+  workflow_call:
+    inputs:
+      base:
+        required: false
+        type: string
+        default: 'https://wizwar-staging.owynrichen.com'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ios-sim
+  cancel-in-progress: false
+
+jobs:
+  ios-sim:
+    if: github.event_name != 'schedule' || vars.IOS_SIM_SMOKE == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      BASE: ${{ inputs.base || 'https://wizwar-staging.owynrichen.com' }}
+      OUT: ios-shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Queue time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs" \
+            --jq '.jobs[] | select(.status=="in_progress") | "queued \(.created_at) started \(.started_at)"' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Boot an iPhone simulator
+        run: |
+          xcodebuild -version
+          # the newest iOS runtime's largest iPhone (Pro Max), nearest Owyn's iPhone 17 Pro Max
+          read -r UDID NAME OS < <(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0)).devices;
+            const rows = Object.entries(d).filter(([r]) => /iOS/.test(r)).flatMap(([r, l]) => l.map((x) => ({ ...x, os: r.split("iOS-")[1].replace(/-/g, ".") })));
+            const v = (s) => s.split(".").map(Number).reduce((a, b) => a * 100 + b, 0);
+            rows.sort((a, b) => v(b.os) - v(a.os) || /Pro Max/.test(b.name) - /Pro Max/.test(a.name) || b.name.localeCompare(a.name));
+            const p = rows.find((x) => /iPhone.*Pro Max/.test(x.name)) ?? rows.find((x) => /iPhone/.test(x.name));
+            console.log(p.udid, JSON.stringify(p.name), p.os);')
+          NAME=$(node -e 'console.log(JSON.parse(process.argv[1]))' "$NAME")
+          echo "device: $NAME iOS $OS ($UDID)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "DEVICE=$NAME" >> "$GITHUB_ENV"
+          echo "OS=$OS" >> "$GITHUB_ENV"
+          start=$(date +%s)
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "boot: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Start safaridriver
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 > safaridriver.log 2>&1 &
+          sleep 2
+      - name: Smoke
+        run: |
+          # webdriverio outside the workspace: no npm ci, no lockfile change
+          mkdir -p "$RUNNER_TEMP/wd" && cp tools/ios-sim-smoke.mjs "$RUNNER_TEMP/wd/"
+          (cd "$RUNNER_TEMP/wd" && npm init -y > /dev/null && npm i --silent webdriverio@9)
+          OUT="$PWD/ios-shots" node "$RUNNER_TEMP/wd/ios-sim-smoke.mjs"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-sim-shots
+          path: |
+            ios-shots
+            safaridriver.log
+          if-no-files-found: ignore

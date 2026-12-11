@@ -1,0 +1,107 @@
+// Mobile Safari smoke in the iOS Simulator (wiz-war-czh.23, docs/architecture/ci.md#webkit-and-ios).
+// Needs macOS with Xcode, a booted iPhone simulator, `sudo safaridriver --enable` and `safaridriver -p 4444` running,
+// and webdriverio (the workflow installs it with --no-save). Usage:
+//   BASE=https://wizwar-staging.owynrichen.com DEVICE='iPhone 17 Pro Max' OS=26.0 OUT=shots node tools/ios-sim-smoke.mjs
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { remote } from 'webdriverio';
+
+const base = process.env.BASE ?? 'https://wizwar-staging.owynrichen.com';
+const out = process.env.OUT ?? 'ios-shots';
+mkdirSync(out, { recursive: true });
+const results = [];
+const t0 = Date.now();
+const step = async (name, fn) => {
+  const s = Date.now();
+  try {
+    const note = await fn();
+    results.push({ name, ok: true, ms: Date.now() - s, note });
+  } catch (e) {
+    results.push({ name, ok: false, ms: Date.now() - s, note: String(e?.message ?? e).slice(0, 400) });
+  }
+  await browser
+    .saveScreenshot(`${out}/${String(results.length).padStart(2, '0')}-${name}.png`)
+    .catch(() => {});
+  console.log(`${results.at(-1).ok ? 'PASS' : 'FAIL'} ${name} (${results.at(-1).ms} ms) ${results.at(-1).note ?? ''}`);
+};
+
+const browser = await remote({
+  hostname: 'localhost',
+  port: 4444,
+  path: '/',
+  logLevel: 'warn',
+  connectionRetryTimeout: 300_000,
+  capabilities: {
+    browserName: 'Safari',
+    platformName: 'iOS',
+    'safari:useSimulator': true,
+    'safari:deviceType': 'iPhone',
+    ...(process.env.DEVICE ? { 'safari:deviceName': process.env.DEVICE } : {}),
+    ...(process.env.OS ? { 'safari:platformVersion': process.env.OS } : {}),
+  },
+});
+const sessionMs = Date.now() - t0;
+console.log(`session in ${sessionMs} ms`);
+
+const byText = (re) =>
+  browser.execute((src) => {
+    const r = new RegExp(src, 'i');
+    return [...document.querySelectorAll('button, [role=button], a, .menu-item')].some((b) => r.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && b.offsetParent);
+  }, re);
+// a real tap (WebDriver element click, which Safari delivers as a touch on iOS) on the first visible match
+const tap = async (re) => {
+  await browser.waitUntil(() => byText(re), { timeout: 30_000, timeoutMsg: `no button ${re}` });
+  const els = await browser.$$('button, [role=button], a, .menu-item');
+  for (const el of els) {
+    const label = (await el.getAttribute('aria-label')) || (await el.getText());
+    if (new RegExp(re, 'i').test(label.trim()) && (await el.isDisplayed())) return el.click();
+  }
+  throw new Error(`no visible ${re}`);
+};
+
+await step('load', async () => {
+  await browser.url(`${base}/?audio=on`);
+  await browser.waitUntil(() => browser.execute(() => document.readyState === 'complete' && !!document.querySelector('button')), { timeout: 60_000 });
+  return browser.execute(() => `${innerWidth}x${innerHeight} dpr ${devicePixelRatio} ${navigator.userAgent}`);
+});
+await step('menu-tap', async () => {
+  await tap('^Play|^Create match|^Quick');
+  return browser.execute(() => location.href);
+});
+await step('audio-unlock', async () => {
+  await browser.waitUntil(() => browser.execute(() => (window.__wizwarAudio?.musicTime?.() ?? 0) > 0.2), { timeout: 20_000, timeoutMsg: 'music time did not advance after a tap' });
+  return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().toFixed(2))} s`;
+});
+await step('quick-match', async () => {
+  if (await byText('^Create match')) await tap('^Create match');
+  await tap('^Start match');
+  await browser.waitUntil(() => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')), { timeout: 60_000, timeoutMsg: 'no board' });
+  return browser.execute(() => (document.querySelector('.board3d canvas') ? '3d' : '2d'));
+});
+await step('board-render', async () => {
+  const r = await browser.execute(() => {
+    const c = document.querySelector('.board3d canvas');
+    if (!c) return { svg: !!document.querySelector('svg.board') };
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    return { canvas: `${c.width}x${c.height}`, gl: !!gl };
+  });
+  if (!r.svg && !r.canvas) throw new Error('neither a 3D canvas nor the 2D fallback');
+  return JSON.stringify(r);
+});
+await step('end-move', async () => {
+  // wait for our turn: the AI may move first
+  await browser.waitUntil(() => byText('^End Move'), { timeout: 120_000, timeoutMsg: 'End Move never offered' });
+  await tap('^End Move');
+  if (await byText('^End Move and Cast$')) await tap('^End Move and Cast$');
+  return 'tapped';
+});
+
+await browser.deleteSession().catch(() => {});
+const summary = { base, sessionMs, totalMs: Date.now() - t0, results };
+writeFileSync(`${out}/result.json`, JSON.stringify(summary, null, 2));
+if (process.env.GITHUB_STEP_SUMMARY)
+  writeFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    `### iOS Simulator smoke\n\n${base}, session ${sessionMs} ms\n\n| step | result | ms | note |\n|---|---|---|---|\n${results.map((r) => `| ${r.name} | ${r.ok ? 'pass' : '**fail**'} | ${r.ms} | ${(r.note ?? '').replace(/\|/g, '/').slice(0, 160)} |`).join('\n')}\n`,
+    { flag: 'a' },
+  );
+process.exit(results.every((r) => r.ok) ? 0 : 1);
