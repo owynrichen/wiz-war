@@ -64,7 +64,7 @@ CREATURES.grendel = {
       label: m('creature.attack.claw'),
       targets: adjacentFoes,
       resolve: (s, f) => {
-        const n = 1 + rollDie(s);
+        const n = 1 + rollDie(s, { roller: f.casterId, purpose: 'grendel' });
         log(s, 'roll', m('myth.grendelRoll', { n }), f.casterId, { value: n - 1 });
         damageTarget(s, f, f.target, n, { magical: false });
       },
@@ -81,7 +81,7 @@ CREATURES.grendel = {
           .map((e) => ({ kind: 'edge', key: e.key }) as Target),
       ],
       resolve: (s, f) => {
-        const n = 1 + rollDie(s);
+        const n = 1 + rollDie(s, { roller: f.casterId, purpose: 'grendel' });
         log(s, 'roll', m('myth.grendelRoll', { n }), f.casterId, { value: n - 1 });
         if (f.target.kind === 'edge') damageEdge(s, f.target.key, n, f.casterId, true);
         if (f.target.kind === 'object') damageObject(s, f.target.objectId, n, undefined, f.casterId, true);
@@ -139,7 +139,7 @@ TREASURE_OPS.boggart = (s, c, op) => {
 };
 CREATURE_HOOKS.evade.push((s, f, c) => {
   if (c.kind !== 'boggart' || !f.isSpell) return false;
-  const r = rollDie(s);
+  const r = rollDie(s, { roller: c.controller, purpose: 'boggart-evade' });
   log(s, 'roll', m('myth.boggartRoll', { n: r }), c.controller, { value: r });
   return r <= 2;
 });
@@ -193,7 +193,7 @@ const CHARGE = {
     if (!dist.has(posKey(w.pos))) return;
     c.pos = { ...w.pos };
     log(s, 'creatureMove', m('creature.moves', { creature: creatureName(c) }), c.controller, { creatureId: c.id, to: { ...c.pos } });
-    const r = rollDie(s);
+    const r = rollDie(s, { roller: c.controller, purpose: 'minotaur' });
     log(s, 'roll', m('myth.minotaurRoll', { n: r }), c.controller, { value: r });
     if (r > 1) hitWizard(s, f, w.id, 4, { magical: false });
   },
@@ -254,7 +254,7 @@ register('planar-call', {
     if (f.params.mode === 'damage') {
       if (f.target.kind !== 'creature') return;
       const c = creatureById(s, f.target.creatureId);
-      const n = rollDie(s) + rollDie(s);
+      const n = rollDie(s, { roller: p.id, purpose: 'planar-call' }) + rollDie(s, { roller: p.id, purpose: 'planar-call' });
       log(s, 'roll', m('myth.planarRoll', { n }), p.id, { value: n });
       if (c) damageCreature(s, c, n, { magical: true, sourceId: p.id });
       return;
@@ -305,7 +305,7 @@ register('hermes-sandals', {
     return [v(s, { kind: 'self' }, m('myth.sandals'))];
   },
   resolveUse: (s, f) => {
-    const r = rollDie(s);
+    const r = rollDie(s, { roller: f.casterId, purpose: 'hermes-sandals' });
     s.turn.flags.sandals = true;
     s.turn.movement += 1 + r;
     s.turn.baseSpeed += 1 + r;

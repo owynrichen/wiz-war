@@ -14,10 +14,25 @@ export function randomInt(state: { rng: number }, maxExclusive: number): number 
 /** Expansion rerolls (Ilmarinen's Astrolabe): may replace a result; only expansion matches fill it. */
 export const ROLL_HOOKS: ((state: { rng: number }, r: number) => number)[] = [];
 
-export function rollDie(state: { rng: number; dice?: number[] }): number {
-  if (state.dice?.length) return state.dice.shift()!;
-  let r = randomInt(state, 4) + 1;
-  for (const h of ROLL_HOOKS) r = h(state, r);
+/** Who rolls a die and why (for the animated dice, wiz-war-v0yq): `roller` is the player the roll is for (null: no
+ * one), `purpose` a short key such as 'summon', 'evade-gnome' or 'hex-of-pain'. */
+export interface RollInfo {
+  roller: string | null;
+  purpose: string;
+}
+/** A die was rolled: every roll in a match goes through rollDie, which tells these listeners. Listeners must never
+ * change the game state (replays and golden games stay identical). */
+export const ROLL_LISTENERS: ((ev: RollInfo & { result: number; state: object }) => void)[] = [];
+
+/** The one die roll of the rules (a d4 here; scripted dice first). Pass who rolls and why. */
+export function rollDie(state: { rng: number; dice?: number[] }, info: RollInfo = { roller: null, purpose: 'roll' }): number {
+  let r: number;
+  if (state.dice?.length) r = state.dice.shift()!;
+  else {
+    r = randomInt(state, 4) + 1;
+    for (const h of ROLL_HOOKS) r = h(state, r);
+  }
+  for (const l of ROLL_LISTENERS) l({ ...info, result: r, state });
   return r;
 }
 

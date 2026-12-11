@@ -9,12 +9,12 @@ import { log } from '../state.js';
 let teleportChain = 0;
 
 HEXES['hex-of-pain'] = (s, p) => {
-  const n = 1 + rollDie(s);
+  const n = 1 + rollDie(s, { roller: p.id, purpose: 'hex-of-pain' });
   log(s, 'damage', m('hex.pain', { name: p.name, n }), p.id);
   damageWizard(s, p.id, n, { magical: true, sourceId: null, isAttack: false });
 };
 
-HEXES['hex-of-amnesia'] = (s, p) => discardRandom(s, p, rollDie(s));
+HEXES['hex-of-amnesia'] = (s, p) => discardRandom(s, p, rollDie(s, { roller: p.id, purpose: 'hex-of-amnesia' }));
 
 HEXES['hex-of-lethargy'] = (s, p) => {
   const n = p.treasure ? 2 : 1;
