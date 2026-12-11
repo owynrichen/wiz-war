@@ -6,6 +6,7 @@ import '../cards/hexcraft.js';
 import '../cards/chaos.js';
 import '../cards/necromancy.js';
 import '../creatures.js';
+import '../cards/mythology.js';
 
 export const EXPANSIONS_LOADED = true;
 /** English messages that come with the expansion code (the client adds them to its catalogue) */

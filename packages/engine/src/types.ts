@@ -140,6 +140,8 @@ export interface Activation {
   movement: number;
   attacks: number;
   moved: boolean;
+  /** a spell its attack lets the wizard cast from its square (the Genie) */
+  free?: boolean;
 }
 
 export interface BoardObject {

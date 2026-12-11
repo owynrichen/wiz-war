@@ -48,3 +48,30 @@ describe.runIf(process.env.AI_SLOW === '1')('AI with expansions', () => {
     expect(ownHex).toBeLessThanOrEqual(enemyHex);
   }, 600_000);
 });
+
+// Bestial Forces seed set (specs/014-bestial-forces): games with Mythology finish, and creatures get summoned and act.
+describe.runIf(process.env.AI_SLOW === '1')('AI with Bestial Forces', () => {
+  it('finishes seeded Mythology games, summoning and directing creatures', async () => {
+    let summons = 0;
+    let activations = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      await new Promise((r) => setImmediate(r));
+      const n = 2 + (seed % 2);
+      const styles = Array.from({ length: n }, (_, i) => STYLES[(seed + i) % 3]);
+      const schools = [['Mythology', 'Elemental', 'Conjuring'], ['Mythology', 'Hexcraft', 'Mutation']][seed % 2];
+      const s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: styles.map((_, i) => ({ id: `p${i}`, name: `AI${i}` })), expansions: ['bestial-forces', 'malefic-curses'], schools });
+      for (let step = 0; !s.winner && step < 6000; step++) {
+        const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
+        const a = chooseAction(s, pid, { style: styles[Number(pid.slice(1))], seed: seed * 31 + Number(pid.slice(1)) });
+        expect(a, `seed ${seed}`).toBeTruthy();
+        if (a!.type === 'activateCreature') activations++;
+        const before = s.log.length;
+        applyActionMut(s, { playerId: pid, action: a! });
+        summons += s.log.slice(before).filter((e) => e.type === 'summon').length;
+      }
+      expect(s.winner, `seed ${seed} has a winner`).toBeTruthy();
+    }
+    expect(summons).toBeGreaterThan(3);
+    expect(activations).toBeGreaterThan(3);
+  }, 900_000);
+});

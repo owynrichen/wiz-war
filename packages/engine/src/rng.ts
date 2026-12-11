@@ -11,9 +11,14 @@ export function randomInt(state: { rng: number }, maxExclusive: number): number 
   return Math.floor(nextRandom(state) * maxExclusive);
 }
 
+/** Expansion rerolls (Ilmarinen's Astrolabe): may replace a result; only expansion matches fill it. */
+export const ROLL_HOOKS: ((state: { rng: number }, r: number) => number)[] = [];
+
 export function rollDie(state: { rng: number; dice?: number[] }): number {
   if (state.dice?.length) return state.dice.shift()!;
-  return randomInt(state, 4) + 1;
+  let r = randomInt(state, 4) + 1;
+  for (const h of ROLL_HOOKS) r = h(state, r);
+  return r;
 }
 
 export function shuffle<T>(state: { rng: number }, items: T[]): T[] {

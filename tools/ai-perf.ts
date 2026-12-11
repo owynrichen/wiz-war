@@ -8,7 +8,7 @@
 //     worker pool
 // The moves mode runs the AI on one thread, so those are single-core numbers whatever the machine's core count.
 import { monitorEventLoopDelay } from 'node:perf_hooks';
-import { applyActionMut, newGame, type GameState } from '../packages/engine/src/index.js';
+import { applyActionMut, newGame, type ExpansionId, type GameState } from '../packages/engine/src/index.js';
 import { chooseAction, lastSearch } from '../packages/ai/src/index.js';
 import { chooseAction as oldChoose } from '../packages/ai/test/baseline.js';
 import { percentile } from '../packages/ai/test/tournament.js';
@@ -17,7 +17,10 @@ import { AiPool } from '../packages/server/src/aiPool.js';
 const mode = process.argv[2] ?? 'moves';
 
 function game(seed: number, players: number): GameState {
-  return newGame({ seed, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `AI${i}` })) });
+  // PERF_EXPANSIONS / PERF_SCHOOLS (comma lists): measure expansion matches, e.g. Bestial Forces' creatures
+  const expansions = process.env.PERF_EXPANSIONS?.split(',') as ExpansionId[] | undefined;
+  const schools = process.env.PERF_SCHOOLS?.split(',');
+  return newGame({ seed, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `AI${i}` })), ...(expansions ? { expansions } : {}), ...(schools ? { schools } : {}) });
 }
 
 if (mode === 'moves') {

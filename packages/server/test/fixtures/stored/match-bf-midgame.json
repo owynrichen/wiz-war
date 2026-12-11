@@ -1,0 +1,157 @@
+{
+ "version": 2,
+ "appVersion": "fixture-app",
+ "rulesVersion": 1,
+ "id": "df3b5c",
+ "hostId": "g-0c8fbe86",
+ "status": "playing",
+ "settings": {
+  "name": "Wiz-War",
+  "maxPlayers": 2,
+  "side": "A",
+  "schools": [
+   "Mythology",
+   "Elemental",
+   "Conjuring"
+  ],
+  "victoryPoints": 2,
+  "reconnectSeconds": 600,
+  "disconnectPolicy": "ai",
+  "responseSeconds": 30,
+  "turnSeconds": 120,
+  "aiFill": "casual",
+  "optionalRules": {},
+  "expansions": [
+   "bestial-forces"
+  ]
+ },
+ "seats": [
+  {
+   "kind": "human",
+   "guestId": "g-0c8fbe86",
+   "name": "Fixture",
+   "connected": true,
+   "aiTakeover": false,
+   "look": {
+    "body": "female",
+    "hat": "pointed",
+    "robe": "long",
+    "prop": "flame",
+    "chest": "banded"
+   }
+  },
+  {
+   "kind": "ai",
+   "style": "casual",
+   "name": "Mordrax"
+  }
+ ],
+ "createdAt": 1796991159782,
+ "updatedAt": 1796991159890,
+ "seed": "bf-fixture-1",
+ "actions": [
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "boost",
+    "cardId": "c64"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "cast",
+    "cardId": "c53",
+    "target": {
+     "kind": "wizard",
+     "playerId": "s1"
+    },
+    "energyCardIds": []
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "E"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "S"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "E"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "N"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "E"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "N"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "move",
+    "dir": "E"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "endMoveCast"
+   }
+  },
+  {
+   "playerId": "s1",
+   "action": {
+    "type": "draw",
+    "count": 2
+   }
+  },
+  {
+   "playerId": "s0",
+   "action": {
+    "type": "cast",
+    "cardId": "c80",
+    "target": {
+     "kind": "square",
+     "pos": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "energyCardIds": []
+   }
+  },
+  {
+   "playerId": "s0",
+   "action": {
+    "type": "activateCreature",
+    "creatureId": "k88"
+   }
+  }
+ ]
+}

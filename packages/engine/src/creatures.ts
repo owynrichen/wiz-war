@@ -374,6 +374,7 @@ type Legal = { action: Action; label: Text; kind: string; cardId?: string };
 
 /** Card ids in hand castable through the acting creature: creature attack spells (BF-R6). */
 function viaCards(s: GameState, p: PlayerState, c: Creature): string[] {
+  if (s.turn.activation?.free) return p.hand.filter((id) => ['attack', 'neutral'].includes(cardDef(s, id).type));
   if (CREATURES[c.kind]?.casts === false || !canCreatureAttack(s, c)) return [];
   return p.hand.filter((id) => cardDef(s, id).types.includes('creatureAttack' as never));
 }
@@ -399,8 +400,8 @@ function legal(s: GameState, pid: PlayerId): Legal[] {
       for (const to of CREATURES[c.kind]?.moveTargets?.(s, c) ?? [])
         out.push({ action: { type: 'creatureMove', creatureId: c.id, to }, label: m('creature.action.moveTo', { creature: creatureName(c), pos: posKey(to) }), kind: 'creatureMove' });
   }
-  if (canCreatureAttack(s, c)) {
-    (CREATURES[c.kind]?.attacks ?? []).forEach((atk, i) => {
+  if (canCreatureAttack(s, c) || a.free) {
+    if (canCreatureAttack(s, c)) (CREATURES[c.kind]?.attacks ?? []).forEach((atk, i) => {
       for (const t of atk.targets(s, c))
         out.push({
           action: { type: 'creatureAttack', creatureId: c.id, attack: i, target: t },
@@ -453,11 +454,15 @@ function startTurn(s: GameState, p: PlayerState) {
 /** A cast through a creature: allowed during its activation for creature attack spells; returns its square. */
 function castVia(s: GameState, pid: PlayerId, creatureId: string, cardId: string): Pos | null {
   const c = creatureById(s, creatureId);
-  if (!c || c.controller !== pid || s.turn.activation?.creatureId !== c.id || !canCreatureAttack(s, c)) return null;
+  if (!c || c.controller !== pid || s.turn.activation?.creatureId !== c.id) return null;
+  if (s.turn.activation.free) return c.pos;
+  if (!canCreatureAttack(s, c)) return null;
   const allowed = cardDef(s, cardId).types.includes('creatureAttack' as never) || !!VIA_EXTRA.some((h) => h(s, c, cardId));
   return allowed && CREATURES[c.kind]?.casts !== false ? c.pos : null;
 }
-/** Other casts a creature allows (the Genie's spell). */
+/** A wizard entered a square (the Minotaur's charge). */
+export const ENTERED: ((s: GameState, p: PlayerState) => void)[] = [];
+/** Other casts a creature allows. */
 export const VIA_EXTRA: ((s: GameState, c: Creature, cardId: string) => boolean)[] = [];
 
 Object.assign(CREATURE_RULES, {
@@ -470,7 +475,13 @@ Object.assign(CREATURE_RULES, {
   castVia,
   resolve: resolveCreatureFrame,
   committedVia: (s: GameState) => {
-    if (s.turn.activation) s.turn.activation.attacks += 1;
+    const a = s.turn.activation;
+    if (!a) return;
+    if (a.free) delete a.free;
+    else a.attacks += 1;
+  },
+  entered: (s: GameState, p: PlayerState) => {
+    for (const h of ENTERED) h(s, p);
   },
   label: (s: GameState, id: string) => {
     const c = creatureById(s, id);
