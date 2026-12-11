@@ -35,6 +35,9 @@ describe('sound effects (wiz-war-nzy.2)', () => {
     expect(soundsFor(view, ev('win', 'p0'), 'p0').map((c) => c.id)).toEqual(['win']);
     expect(soundsFor(view, ev('turn', 'p1'), 'p0')).toEqual([]);
     expect(soundsFor(view, ev('door', 'p0', { action: 'pass' }), 'p0').map((c) => c.id)).toEqual(['door-open', 'door-close']);
+    // every die the engine rolls tumbles once; the rules' roll line is silent (wiz-war-v0yq)
+    expect(soundsFor(view, ev('die', 'p0', { value: 3, purpose: 'summon' }), 'p0').map((c) => c.id)).toEqual(['die-tumble']);
+    expect(soundsFor(view, ev('roll', 'p0', { value: 3 }), 'p0')).toEqual([]);
     expect(stepsBetween({ x: 0, y: 0 }, { x: 2, y: 1 })).toBe(3);
     expect(stepsBetween({ x: 0, y: 0 }, { x: 9, y: 0 })).toBe(0);
   });

@@ -22,14 +22,15 @@ check them.
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay, the main menu tour | 2026-12-10 |
 | [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-11 |
 | [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-04 |
-| [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-10 |
+| [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-11 |
 | [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-04 |
 | [audio-voice.md](audio-voice.md) | Tutorial voice: the voice acting pipeline (ComfyUI-ChatterboxTTS nodes, models, workflows, `voice-gen.mjs`, approval), TTS research, the removed `wizwar_tts` node, lip sync and the Library's Tutorial voice section | 2026-12-10 |
 | [board-debug.md](board-debug.md) | The developer board debug overlay (`?debug`): coordinates, walls and doors, sight, objects and effects, the AI's last move | 2026-12-10 |
-| [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-10 |
+| [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-11 |
 | [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-10 |
 | [ai.md](ai.md) | The AI player | 2026-12-11 |
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-10 |
+| [dice.md](dice.md) | Dice rolls: the one roll helper and its `die` event, and how clients show every roll | 2026-12-11 |
 | [expansions.md](expansions.md) | Malefic Curses and Bestial Forces: expansion data and loading, the match option, protocols 2 and 4, hexes, teleportation, flash energy, creatures | 2026-12-11 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-08 |
 

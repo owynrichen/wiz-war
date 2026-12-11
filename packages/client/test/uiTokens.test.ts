@@ -42,6 +42,8 @@ const SCENE: Record<string, number> = {
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,
   // the developer board debug overlay's diagnostic palette (wiz-war-3e3.6): never shown to players
+  // the big die's stand-in until its model loads (wiz-war-v0yq)
+  'DiceRoll3D.tsx': 3,
   'BoardDebug.tsx': 1,
   'boardDebug.css': 23,
   'teamColours.ts': 11,

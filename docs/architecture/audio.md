@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 `packages/client/src/audio/`:
 
@@ -130,6 +130,10 @@ Malefic Curses (wiz-war-pjh.1.18) adds the sheet `sfx-curses` (`CURSES` in `sfx-
 Hexcraft, Chaos and Necromancy, and `prismatic`, `chaos-burst`, `bones`, `skull-scream`, `ghost` and `life-drain`, which
 `CARD_SOUND` plays just after the swell for the spells that use them. Review page:
 `review/audio/malefic-curses/index.html`.
+
+The big die (wiz-war-v0yq, [dice.md](dice.md)) adds the sheet `sfx-dice` (`die-tumble`, a bone die thrown and
+clattering to a stop on wood; prompt in `sfx-batch2.mjs`, seed in `sfx-batch2-picks.json`), its own sheet so the
+approved sheets are untouched while it is in review. `soundsFor` plays it for every `die` event.
 
 ## Music (wiz-war-nzy.3)
 

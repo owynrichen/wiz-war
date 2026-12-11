@@ -1,0 +1,128 @@
+/* The big die (DiceRoll.tsx): centred over the board, above the board and HUD, under dialogs. */
+.dice-roll {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  --die-size: clamp(88px, 26vmin, 190px);
+}
+.dice-skip {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.dice-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.25rem 0.9rem;
+  border-radius: 1rem;
+  background: radial-gradient(closest-side, var(--ui-scrim), transparent);
+  pointer-events: none;
+}
+.dice-row {
+  display: flex;
+  gap: calc(var(--die-size) * 0.12);
+}
+.painted-die,
+.die-3d {
+  inline-size: var(--die-size);
+  block-size: var(--die-size);
+}
+.painted-die {
+  overflow: visible;
+  filter: drop-shadow(0 0 0.6rem var(--die-team));
+}
+.dice-roll.tumbling .painted-die {
+  animation: die-tumble var(--die-tumble) var(--ui-ease-out) both;
+  animation-delay: calc(var(--die-i) * var(--ui-stagger));
+}
+.dice-roll.landed .painted-die {
+  animation: die-land var(--ui-dur-panel) var(--ui-ease-out);
+}
+.die-body {
+  stroke: var(--die-team);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.die-edge {
+  fill: none;
+  stroke: var(--ui-gold-dark);
+  stroke-opacity: 0.45;
+  stroke-width: 2;
+}
+.die-shadow {
+  fill: var(--ui-shadow-deep);
+}
+.die-number {
+  font: var(--ui-weight-strong) 38px/1 var(--ui-font-display);
+  fill: var(--ui-ink);
+}
+.dice-caption {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  color: var(--ui-parchment);
+  text-shadow: var(--ui-gem-text-shadow-off);
+  font-size: clamp(0.9rem, 2.6vmin, 1.15rem);
+  max-inline-size: min(90vw, 28rem);
+}
+.dice-result {
+  font-size: clamp(1.6rem, 6vmin, 2.6rem);
+  color: var(--die-team);
+  text-shadow: var(--ui-gem-text-shadow-off);
+}
+.dice-roll.landed .dice-card {
+  animation: die-fade var(--ui-dur-banner) var(--ui-ease-in) both;
+}
+.dice-roll.still .dice-card,
+.dice-roll.still .painted-die {
+  animation: none;
+}
+
+@keyframes die-tumble {
+  0% {
+    transform: translate(-60%, -70%) rotate(-540deg) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(8%, 0) rotate(-60deg) scale(1.05);
+  }
+  75% {
+    transform: translate(-3%, -12%) rotate(20deg) scale(1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes die-land {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes die-fade {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-roll .dice-card,
+  .dice-roll .painted-die {
+    animation: none !important;
+  }
+}

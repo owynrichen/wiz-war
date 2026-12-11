@@ -1,4 +1,5 @@
 // Deterministic PRNG (mulberry32). State is a single uint32 stored in GameState.
+import { both, m } from './msg.js';
 
 export function nextRandom(state: { rng: number }): number {
   let t = (state.rng = (state.rng + 0x6d2b79f5) >>> 0);
@@ -21,7 +22,7 @@ export interface RollInfo {
   purpose: string;
 }
 /** A die was rolled: every roll in a match goes through rollDie, which tells these listeners. Listeners must never
- * change the game state (replays and golden games stay identical). */
+ * change the game state (replays and golden games stay identical); rollDie itself logs the roll as a `die` event. */
 export const ROLL_LISTENERS: ((ev: RollInfo & { result: number; state: object }) => void)[] = [];
 
 /** The one die roll of the rules (a d4 here; scripted dice first). Pass who rolls and why. */
@@ -33,7 +34,40 @@ export function rollDie(state: { rng: number; dice?: number[] }, info: RollInfo 
     for (const h of ROLL_HOOKS) r = h(state, r);
   }
   for (const l of ROLL_LISTENERS) l({ ...info, result: r, state });
+  dieEvent(state, info, r);
   return r;
+}
+
+type LogState = { log?: { seq: number; type: string }[]; seq?: number; turn?: { number: number; active: number }; players?: { id: string }[] };
+
+/** Every roll in the game log as a `die` event ({ value, purpose }, playerId the roller or else the active player),
+ * for every client to animate (docs/architecture/dice.md). Presentation only: no rule reads it. */
+function dieEvent(state: object, info: RollInfo, value: number) {
+  const s = state as LogState;
+  if (!Array.isArray(s.log) || s.seq === undefined || !s.turn) return;
+  const by = info.roller ?? s.players?.[s.turn.active]?.id;
+  s.seq += 1;
+  const { text, msg } = both(m('log.dieRoll', { n: value }));
+  s.log.push({ seq: s.seq, turn: s.turn.number, type: 'die', text, ...(msg ? { msg } : {}), ...(by ? { playerId: by } : {}), data: { value, purpose: info.purpose } } as { seq: number; type: string });
+}
+
+/** The game's `seq` counting only the rules' own events (not the `die` events), for anything that keys on it. */
+export function rulesSeq(state: { seq: number; log: { type: string }[] }): number {
+  let n = state.seq;
+  for (const e of state.log) if (e.type === 'die') n--;
+  return n;
+}
+
+/** The state as it was before rolls were logged: the `die` events dropped and the other events renumbered. For
+ * comparing with states recorded by older versions (golden tests, cross-version restore). */
+export function withoutDieEvents<T extends { seq: number; log: { seq: number; type: string }[] }>(state: T): T {
+  let dropped = 0;
+  const log: T['log'] = [];
+  for (const e of state.log) {
+    if (e.type === 'die') dropped++;
+    else log.push(dropped ? { ...e, seq: e.seq - dropped } : e);
+  }
+  return { ...state, seq: state.seq - dropped, log };
 }
 
 export function shuffle<T>(state: { rng: number }, items: T[]): T[] {

@@ -1,6 +1,6 @@
 import { isReplayRecord, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { patternBackground } from './teamPatterns';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureExpansions, expansionsLoaded } from './expansions';
 import { installPackCards } from './packs/matchCards';
 import { Board, colorHex } from './Board';
@@ -10,6 +10,8 @@ import { focusPlayer } from './cameraBus';
 import { Board3D, CardImg } from './Game';
 import { CLIENT_VERSION } from './version';
 import { cardName, engineText, formatDate, formatList, t } from './i18n';
+
+const DiceRoll = lazy(() => import('./DiceRoll'));
 
 export type ReplaySource = { matchId: string } | { record: ReplayRecord; step?: number };
 
@@ -53,6 +55,8 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
   const [step, setStep] = useState('record' in source ? (source.step ?? 0) : 0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(2);
+  // the big die rolls for steps taken after the replay opened, even before its lazy code is in
+  const diceSince = useRef<number | null>(null);
 
   useEffect(() => {
     if (!('matchId' in source)) return;
@@ -112,6 +116,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
   if (!rec || !player || !state) return <div className="center muted">{t('replay.loading')}</div>;
 
   const view = viewFor(state, null, { reveal: true });
+  diceSince.current ??= view.log.length ? view.log[view.log.length - 1].seq : -1;
   const active = view.players[view.turn.active];
   const last = rec.actions[step - 1];
   const lastBy = last ? view.players.find((p) => p.id === last.playerId)?.name : null;
@@ -135,6 +140,10 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
         ) : (
           <Board view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
         )}
+        {/* each step's dice, in the time the step is shown while playing */}
+        <Suspense fallback={null}>
+          <DiceRoll view={view} since={diceSince.current} view3d={!!view3d} budgetMs={playing ? (1000 / speed) * 0.9 : undefined} />
+        </Suspense>
       </section>
       <aside className="side">
         <div className="panel">
@@ -215,6 +224,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
         </div>
         <div className="panel log" role="log" aria-label={t('game.log')} tabIndex={0}>
           {view.log
+            .filter((e) => e.type !== 'die')
             .slice(-80)
             .reverse()
             .map((e) => (

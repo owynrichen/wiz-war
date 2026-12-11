@@ -22,6 +22,7 @@ export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
   ...group('ui', 'sfx-ui', ['ui-click', 'ui-hover', 'ui-open', 'ui-close', 'ui-toast', 'ui-error', 'turn-start', 'timer-warning']),
   ...group('cards', 'sfx-cards', ['card-draw', 'card-play', 'card-discard', 'card-shuffle']),
   ...group('board', 'sfx-board', ['dice-roll', 'footstep', 'door-open', 'door-close', 'wall-thud']),
+  ...group('board', 'sfx-dice', ['die-tumble']),
   ...group('combat', 'sfx-board', ['hit', 'heal', 'death', 'stun']),
   ...group('casting', 'sfx-magic', ['cast-alchemy', 'cast-conjuring', 'cast-elemental', 'cast-mentalism', 'cast-mutation', 'cast-thaumaturgy', 'cast-cantrip']),
   ...group('projectiles', 'sfx-magic', ['fire-whoosh', 'fire-loop', 'fire-impact', 'lightning-whoosh', 'lightning-loop', 'lightning-impact', 'water-whoosh', 'water-loop', 'water-impact']),
@@ -227,8 +228,9 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'card-discard', volume: mine ? 1 : 0.5 }];
     case 'shuffle':
       return [{ id: 'card-shuffle' }];
-    case 'roll':
-      return [{ id: 'dice-roll', at }];
+    // every die the engine rolls (its own event, so two dice sound twice); the rules' 'roll' line is silent
+    case 'die':
+      return [{ id: 'die-tumble', at }];
     case 'cast':
     case 'counter': {
       const defId = ev.data?.defId as string | undefined;

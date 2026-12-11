@@ -25,7 +25,7 @@ import { drawCards, energyValueOf, hitWizard, newFrame, pushFrame, registerChoic
 import { AFTER_FRAME, BEFORE_HIT, CARRY_BLOCKED, DAMAGE_IMMUNE, DYING, HAND_LIMIT, MAINTAINED_FREE, ROOTED, TURN_START } from '../hooks.js';
 import { both, card, m, type Msg } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
-import { randomInt, ROLL_HOOKS, rollDie, shuffle } from '../rng.js';
+import { randomInt, ROLL_HOOKS, rollDie, rulesSeq, shuffle } from '../rng.js';
 import {
   canSee,
   damageEdge,
@@ -330,8 +330,8 @@ ROLL_HOOKS.push((s, r) => {
   const st = s as GameState;
   if (r !== 1 || !st.players || !st.turn) return r;
   const p = st.players[st.turn.active];
-  if (!p?.alive || !carries(st, p, "Ilmarinen's Astrolabe") || st.turn.flags.astrolabe === st.seq) return r;
-  st.turn.flags.astrolabe = st.seq;
+  if (!p?.alive || !carries(st, p, "Ilmarinen's Astrolabe") || st.turn.flags.astrolabe === rulesSeq(st)) return r;
+  st.turn.flags.astrolabe = rulesSeq(st);
   return randomInt(st, 4) + 1;
 });
 

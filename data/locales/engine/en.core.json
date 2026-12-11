@@ -142,5 +142,6 @@
   "school.Necromancy": "Necromancy",
   "school.Draconic": "Draconic",
   "school.Totem": "Totem",
-  "school.Mythology": "Mythology"
+  "school.Mythology": "Mythology",
+  "log.dieRoll": "The die shows {n}."
 }

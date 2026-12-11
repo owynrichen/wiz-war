@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { replayMatch, type ReplayRecord } from '@wizwar/engine/src/core.js';
+import { replayMatch, withoutDieEvents, type ReplayRecord } from '@wizwar/engine/src/core.js';
 import { ensureExpansions, expansionsLoaded } from '../src/expansions.js';
 
 const dir = join(__dirname, '..', '..', 'server', 'test', 'fixtures', 'stored');
@@ -24,7 +24,7 @@ describe('expansion replays with the code loaded on demand', () => {
       const r = replayMatch(read(f) as ReplayRecord);
       expect(r.error).toBeNull();
       expect(r.applied).toBe(expected[key].actions);
-      expect(digest(r.state)).toBe(expected[key].digest);
+      expect(digest(withoutDieEvents(r.state))).toBe(expected[key].digest);
     }
   });
 });

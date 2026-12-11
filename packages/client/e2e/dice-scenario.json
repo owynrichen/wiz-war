@@ -1,0 +1,25 @@
+{
+  "seed": "dice",
+  "scenario": {
+    "first": "s0",
+    "players": {
+      "s0": {
+        "pos": {
+          "x": 2,
+          "y": 2
+        },
+        "hand": ["mythology-summon-grendel", "elemental-energy-5"],
+        "turnsTaken": 2,
+        "life": 15
+      },
+      "s1": {
+        "pos": {
+          "x": 8,
+          "y": 8
+        },
+        "turnsTaken": 2
+      }
+    },
+    "dice": [3]
+  }
+}
