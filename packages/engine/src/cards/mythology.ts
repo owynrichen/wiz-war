@@ -72,7 +72,10 @@ CREATURES.grendel = {
     {
       label: m('creature.attack.smash'),
       targets: (s, c) => [
-        ...s.objects.filter((o) => isAdjacentSquare(s.board, c.pos, o.pos) || samePos(o.pos, c.pos)).filter((o) => o.kind !== 'item' && o.kind !== 'trap').map((o) => ({ kind: 'object', objectId: o.id }) as Target),
+        ...s.objects
+          .filter((o) => isAdjacentSquare(s.board, c.pos, o.pos) || samePos(o.pos, c.pos))
+          .filter((o) => o.kind !== 'item' && o.kind !== 'trap')
+          .map((o) => ({ kind: 'object', objectId: o.id }) as Target),
         ...Object.values(s.board.edges)
           .filter((e) => (e.kind === 'wall' || e.kind === 'door') && !e.outer && e.maxCracks !== null && edgeSquares(e.key).some((q) => samePos(q, c.pos)))
           .map((e) => ({ kind: 'edge', key: e.key }) as Target),
@@ -219,7 +222,14 @@ registerChoice('minotaur-charge', (s, d, [id]) => {
   const c = creatureById(s, d.data.creatureId);
   if (id !== 'charge' || !c) return;
   c.reactedTurn = s.turn.number;
-  const f = newFrame(s, { kind: 'creature', casterId: c.controller, target: { kind: 'wizard', playerId: d.data.target }, origin: { ...c.pos }, params: { creatureId: c.id, attack: 0 }, isAttack: true });
+  const f = newFrame(s, {
+    kind: 'creature',
+    casterId: c.controller,
+    target: { kind: 'wizard', playerId: d.data.target },
+    origin: { ...c.pos },
+    params: { creatureId: c.id, attack: 0 },
+    isAttack: true,
+  });
   log(s, 'creatureAttack', m('creature.attacks', { creature: creatureName(c), attack: CHARGE.label }), c.controller, { creatureId: c.id, target: f.target });
   pushFrame(s, f);
 });
@@ -341,8 +351,7 @@ register('thor-s-hammer', {
 const wizOrCreature = (ctx: CastCtx, range: 'los' | 'anywhere') => [...wizardVariants(ctx, range, { attack: true }), ...creatureVariants(ctx, range)];
 
 register('embrace-of-jorogumo', {
-  variants: (ctx) =>
-    wizOrCreature(ctx, 'los').filter((x) => x.target.kind !== 'creature' || !creaturesAt(ctx.s, ctx.origin).length),
+  variants: (ctx) => wizOrCreature(ctx, 'los').filter((x) => x.target.kind !== 'creature' || !creaturesAt(ctx.s, ctx.origin).length),
   resolve: (s, f) => {
     const here = player(s, f.casterId).pos;
     if (f.target.kind === 'wizard') {
@@ -547,7 +556,14 @@ registerChoice('siren-song', (s, d, [id]) => {
 
 register('wrath-of-quetzalcoatl', {
   counterVariants: (ctx, f) =>
-    !f.canceled && f.isSpell && f.isAttack && f.casterId !== ctx.casterId && f.cardId && cardDef(ctx.s, f.cardId).duration === 'instant' && f.target.kind === 'wizard' && f.target.playerId === ctx.casterId
+    !f.canceled &&
+    f.isSpell &&
+    f.isAttack &&
+    f.casterId !== ctx.casterId &&
+    f.cardId &&
+    cardDef(ctx.s, f.cardId).duration === 'instant' &&
+    f.target.kind === 'wizard' &&
+    f.target.playerId === ctx.casterId
       ? [{ target: { kind: 'spell', frameId: f.id }, label: m('myth.wrath', { frame: frameLabel(ctx.s, f) }) }]
       : [],
   resolve: (s, f) => {

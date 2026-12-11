@@ -1,166 +1,160 @@
 {
- "format": "wizwar-replay",
- "version": 1,
- "id": "df3b5c",
- "name": "Wiz-War",
- "serverVersion": "fixture-app",
- "rulesVersion": 1,
- "createdAt": 1796991159782,
- "config": {
-  "seed": "bf-fixture-1",
-  "side": "A",
-  "schools": [
-   "Mythology",
-   "Elemental",
-   "Conjuring"
-  ],
-  "victoryPoints": 2,
-  "options": {},
-  "expansions": [
-   "bestial-forces"
-  ],
-  "players": [
-   {
-    "id": "s0",
-    "name": "Fixture",
-    "look": {
-     "body": "female",
-     "hat": "pointed",
-     "robe": "long",
-     "prop": "flame",
-     "chest": "banded"
-    }
-   },
-   {
-    "id": "s1",
-    "name": "Mordrax",
-    "look": {
-     "body": "female",
-     "hat": "mushroom",
-     "robe": "belted",
-     "prop": "staff",
-     "chest": "strongbox"
-    }
-   }
-  ]
- },
- "seats": [
-  {
-   "playerId": "s0",
-   "name": "Fixture",
-   "kind": "human"
+  "format": "wizwar-replay",
+  "version": 1,
+  "id": "df3b5c",
+  "name": "Wiz-War",
+  "serverVersion": "fixture-app",
+  "rulesVersion": 1,
+  "createdAt": 1796991159782,
+  "config": {
+    "seed": "bf-fixture-1",
+    "side": "A",
+    "schools": ["Mythology", "Elemental", "Conjuring"],
+    "victoryPoints": 2,
+    "options": {},
+    "expansions": ["bestial-forces"],
+    "players": [
+      {
+        "id": "s0",
+        "name": "Fixture",
+        "look": {
+          "body": "female",
+          "hat": "pointed",
+          "robe": "long",
+          "prop": "flame",
+          "chest": "banded"
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Mordrax",
+        "look": {
+          "body": "female",
+          "hat": "mushroom",
+          "robe": "belted",
+          "prop": "staff",
+          "chest": "strongbox"
+        }
+      }
+    ]
   },
-  {
-   "playerId": "s1",
-   "name": "Mordrax",
-   "kind": "ai",
-   "style": "casual"
-  }
- ],
- "actions": [
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "boost",
-    "cardId": "c64"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "cast",
-    "cardId": "c53",
-    "target": {
-     "kind": "wizard",
-     "playerId": "s1"
+  "seats": [
+    {
+      "playerId": "s0",
+      "name": "Fixture",
+      "kind": "human"
     },
-    "energyCardIds": []
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "E"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "S"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "E"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "N"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "E"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "N"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "move",
-    "dir": "E"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "endMoveCast"
-   }
-  },
-  {
-   "playerId": "s1",
-   "action": {
-    "type": "draw",
-    "count": 2
-   }
-  },
-  {
-   "playerId": "s0",
-   "action": {
-    "type": "cast",
-    "cardId": "c80",
-    "target": {
-     "kind": "square",
-     "pos": {
-      "x": 1,
-      "y": 2
-     }
+    {
+      "playerId": "s1",
+      "name": "Mordrax",
+      "kind": "ai",
+      "style": "casual"
+    }
+  ],
+  "actions": [
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "boost",
+        "cardId": "c64"
+      }
     },
-    "energyCardIds": []
-   }
-  },
-  {
-   "playerId": "s0",
-   "action": {
-    "type": "activateCreature",
-    "creatureId": "k88"
-   }
-  }
- ],
- "winner": null
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c53",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c80",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 1,
+            "y": 2
+          }
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "activateCreature",
+        "creatureId": "k88"
+      }
+    }
+  ],
+  "winner": null
 }

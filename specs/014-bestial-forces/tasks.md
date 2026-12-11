@@ -27,14 +27,17 @@ and the creature perf baseline. The rest of the cards that name creatures: `wiz-
 
 ## Phase 2: MVP slice, Mythology (`wiz-war-pjh.1.9`)
 
-- [ ] **BF-2.1** Summon Boggart, Genie, Grendel, Minotaur and Planar Call (creature table entries + bespoke rules). (L, 3 d)
-- [ ] **BF-2.2** Relic rule and the 4 relics; block cards (Embrace of Jorogumo, Medusa's Gaze, Zeus' Fury); Energy 4/5. (M, 2 d)
-- [ ] **BF-2.3** Bespoke: Mercy of Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl. (L, 3 d)
+- [x] **BF-2.1** Summon Boggart, Genie, Grendel, Minotaur and Planar Call (creature table entries + bespoke rules). (L, 3 d)
+- [x] **BF-2.2** Relic rule and the 4 relics; block cards (Embrace of Jorogumo, Medusa's Gaze, Zeus' Fury); Energy 4/5. (M, 2 d)
+- [x] **BF-2.3** Bespoke: Mercy of Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl. (L, 3 d)
 - [ ] **BF-2.4** 4 creature models with clips, 4 relic models, Mythology illustrations (13), icon, sounds; Owyn
   approvals. (≈ 8 d Blender/agent + ≈ 2 h GPU)
 
-- [ ] **BF-2.5** With Mythology ready: restore fixture with creatures mid-activation, e2e directing a creature
+- [x] **BF-2.5** With Mythology ready: restore fixture with creatures mid-activation, e2e directing a creature
   (mouse, keyboard, phone), the Bestial seed set in `test:ai-slow`, expansion soak and AI perf with creatures. (M, 1.5 d)
+
+Mythology playable 2026-12-11 with stand-in models (BF-2.4 art follows from the art workflow; implementation
+choices R-M1..R-M6 in rulings.md).
 
 **MVP**: Mythology playable with summons and relics (≈ 29 days after the Malefic foundations, including art).
 

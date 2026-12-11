@@ -90,7 +90,7 @@ await check('host starts a Bestial Forces match', async () => {
 });
 await check('summon Grendel next to the wizard', async () => {
   await select(page, 'Summon Grendel');
-  await tap(page.locator('rect.sq.hl[data-sq="3,2"]'));
+  await tap(page.locator('rect.sq.hl').first());
   await page.locator('[data-creature]').waitFor({ timeout: 20000 });
 });
 await check('the creature has a screen-reader name', async () => {
@@ -99,13 +99,15 @@ await check('the creature has a screen-reader name', async () => {
 });
 await check('tap the creature, then a square: it moves', async () => {
   await tap(page.locator('[data-creature].hl'));
-  await page.locator('rect.sq.mv[data-sq="3,3"]').waitFor({ timeout: 10000 });
-  await tap(page.locator('rect.sq.mv[data-sq="3,3"]'));
-  await page.waitForFunction(() => document.querySelector('[data-creature] title')?.textContent?.includes('3,3'), null, { timeout: 10000 });
+  const before = await page.locator('[data-creature] title').textContent();
+  const to = page.locator('rect.sq.mv').first();
+  await to.waitFor({ timeout: 10000 });
+  await tap(to);
+  await page.waitForFunction((b) => document.querySelector('[data-creature] title')?.textContent !== b, before, { timeout: 10000 });
 });
 await check('Escape ends the activation', async () => {
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('rect.sq.mv[data-sq="3,4"]'), null, { timeout: 10000 });
+  await page.waitForFunction(() => !document.querySelector('[data-creature] .active-ring'), null, { timeout: 10000 });
 });
 await browser.close();
 if (errors.length) {

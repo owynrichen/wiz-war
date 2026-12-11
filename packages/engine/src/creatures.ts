@@ -401,14 +401,15 @@ function legal(s: GameState, pid: PlayerId): Legal[] {
         out.push({ action: { type: 'creatureMove', creatureId: c.id, to }, label: m('creature.action.moveTo', { creature: creatureName(c), pos: posKey(to) }), kind: 'creatureMove' });
   }
   if (canCreatureAttack(s, c) || a.free) {
-    if (canCreatureAttack(s, c)) (CREATURES[c.kind]?.attacks ?? []).forEach((atk, i) => {
-      for (const t of atk.targets(s, c))
-        out.push({
-          action: { type: 'creatureAttack', creatureId: c.id, attack: i, target: t },
-          label: m('creature.action.attack', { creature: creatureName(c), attack: atk.label, target: targetText(s, t) }),
-          kind: 'creatureAttack',
-        });
-    });
+    if (canCreatureAttack(s, c))
+      (CREATURES[c.kind]?.attacks ?? []).forEach((atk, i) => {
+        for (const t of atk.targets(s, c))
+          out.push({
+            action: { type: 'creatureAttack', creatureId: c.id, attack: i, target: t },
+            label: m('creature.action.attack', { creature: creatureName(c), attack: atk.label, target: targetText(s, t) }),
+            kind: 'creatureAttack',
+          });
+      });
     for (const id of viaCards(s, p, c))
       for (const v of castVariants(s, pid, { cardId: id, via: c.id }))
         out.push({

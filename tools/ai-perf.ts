@@ -20,7 +20,13 @@ function game(seed: number, players: number): GameState {
   // PERF_EXPANSIONS / PERF_SCHOOLS (comma lists): measure expansion matches, e.g. Bestial Forces' creatures
   const expansions = process.env.PERF_EXPANSIONS?.split(',') as ExpansionId[] | undefined;
   const schools = process.env.PERF_SCHOOLS?.split(',');
-  return newGame({ seed, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `AI${i}` })), ...(expansions ? { expansions } : {}), ...(schools ? { schools } : {}) });
+  return newGame({
+    seed,
+    side: seed % 2 ? 'A' : 'B',
+    players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `AI${i}` })),
+    ...(expansions ? { expansions } : {}),
+    ...(schools ? { schools } : {}),
+  });
 }
 
 if (mode === 'moves') {

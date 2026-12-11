@@ -103,7 +103,9 @@ describe('Mythology creatures', () => {
     const mino = summon(s, 'minotaur', { x: 2, y: 3 });
     s.turn.movement = 3;
     act(s, 'p0', { type: 'activateCreature', creatureId: mino.id });
-    const to = listActions(s, 'p0').filter((a) => a.action.type === 'creatureMove').map((a) => (a.action as any).to);
+    const to = listActions(s, 'p0')
+      .filter((a) => a.action.type === 'creatureMove')
+      .map((a) => (a.action as any).to);
     expect(to.length).toBeGreaterThan(4);
     expect(listActions(s, 'p0').some((a) => a.kind === 'creatureAttack')).toBe(false);
     act(s, 'p0', { type: 'endActivation' });

@@ -151,7 +151,8 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   if (!noPickUp(s)) {
     if (s.turn.movement >= 1)
       for (const o of objectsAt(s, p.pos))
-        if (o.kind === 'item' && !objectGlued(s, o.id) && !(cardDef(s, o.cardId!).traits.includes('Relic') && carryBlocked(s, p, 'relic'))) out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.pickUp', { card: cardOf(s, o.cardId!) }), kind: 'pickup' }));
+        if (o.kind === 'item' && !objectGlued(s, o.id) && !(cardDef(s, o.cardId!).traits.includes('Relic') && carryBlocked(s, p, 'relic')))
+          out.push(act({ action: { type: 'pickUp', objectId: o.id }, label: m('action.pickUp', { card: cardOf(s, o.cardId!) }), kind: 'pickup' }));
     const treasureCostsMove = form(s, p) === 'golem-form' || effectsOn(s, pid, 'extra-arms').length > 0;
     if (!p.treasure && !s.turn.flags.noTreasure && (!treasureCostsMove || s.turn.movement >= 1) && !carryBlocked(s, p, 'treasure'))
       for (const t of treasuresAt(s, p.pos))
@@ -190,7 +191,8 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     const name = cardOf(s, c);
     const type = cardDef(s, c).type;
     if (type === 'item') {
-      if (!traitBlocked(s, cardDef(s, c).traits) && !(cardDef(s, c).traits.includes('Relic') && carryBlocked(s, p, 'relic'))) out.push(act({ action: { type: 'cast', cardId: c, target: { kind: 'none' } }, label: m('action.play', { card: name }), kind: 'item', cardId: c }));
+      if (!traitBlocked(s, cardDef(s, c).traits) && !(cardDef(s, c).traits.includes('Relic') && carryBlocked(s, p, 'relic')))
+        out.push(act({ action: { type: 'cast', cardId: c, target: { kind: 'none' } }, label: m('action.play', { card: name }), kind: 'item', cardId: c }));
       continue;
     }
     if (type !== 'attack' && type !== 'neutral') continue;

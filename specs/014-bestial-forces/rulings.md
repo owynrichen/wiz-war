@@ -71,3 +71,15 @@ From the [creature design review](creatures-design.md), confirmed by Owyn 2026-1
 | R-A18 | Feral Strike's "maintained Totem spells" vs "Totems in play" | Feral Strike compares maintained Totem cards (spirits and Totem Spirit) per wizard; the others count all Totem cards on the board (BF-L4) |
 | R-A19 | Fearsome Bite or speed modifiers on the Minotaur (no speed) | No effect on its movement; rooted still stops it |
 | R-A20 | Phoenix Flames on a creature | Placed in the caster's square (must be legal, else the nearest legal adjacent one), life = energy, control passes; the old summon effect moves to the new controller |
+
+## Implementation choices (Mythology MVP, 2026-12-11; for Owyn to confirm)
+
+| # | Case | Choice made |
+|---|---|---|
+| R-M1 | Ilmarinen's Astrolabe "you can reroll that die once" | No prompt mid-resolution: on its carrier's turn, a roll of 1 is rerolled once per action (a prompt needs resumable frames) |
+| R-M2 | More than one relic or treasure after a steal | The relics are dropped and the treasure kept |
+| R-M3 | Phoenix Flames holders | The first holder in seat order who can cast it is asked; casting uses one energy card of his choice (none: energy 1) |
+| R-M4 | The Minotaur's reactive charge (Q5) | Always asked (the "always / ask / never" match setting is wiz-war-pjh.1.20) |
+| R-M5 | Planar Call's search, Custom Spellbook | Searches the caster's group deck |
+| R-M6 | Wrath of Quetzalcoatl's copy | Resolves first (it goes on top of the stack), from the countering wizard's square |
+

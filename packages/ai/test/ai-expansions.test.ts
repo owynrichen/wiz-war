@@ -58,7 +58,10 @@ describe.runIf(process.env.AI_SLOW === '1')('AI with Bestial Forces', () => {
       await new Promise((r) => setImmediate(r));
       const n = 2 + (seed % 2);
       const styles = Array.from({ length: n }, (_, i) => STYLES[(seed + i) % 3]);
-      const schools = [['Mythology', 'Elemental', 'Conjuring'], ['Mythology', 'Hexcraft', 'Mutation']][seed % 2];
+      const schools = [
+        ['Mythology', 'Elemental', 'Conjuring'],
+        ['Mythology', 'Hexcraft', 'Mutation'],
+      ][seed % 2];
       const s = newGame({ seed, side: seed % 2 ? 'A' : 'B', players: styles.map((_, i) => ({ id: `p${i}`, name: `AI${i}` })), expansions: ['bestial-forces', 'malefic-curses'], schools });
       for (let step = 0; !s.winner && step < 6000; step++) {
         const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
