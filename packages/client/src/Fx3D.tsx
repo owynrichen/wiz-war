@@ -7,7 +7,7 @@ import { extendGltf } from './gltfDecode';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { artFor, artUrl } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { projectileSounds } from './sfx';
 import { shareTexture } from './textureBudget';
 

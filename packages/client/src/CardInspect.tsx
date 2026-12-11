@@ -1,7 +1,8 @@
 // The "selected card" moment (wiz-war-830.7.5.6.1.1): the card lifts out of the hand into a readable inspect
 // position, with its action choices joined to it as one unit (never two competing layers). Read-only when the
 // card can't be played now (a short reason instead of the actions).
-import { artFor, artUrl, CARD_DEFS } from '@wizwar/engine';
+import { CARD_DEFS } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { CardFace, drawnCards } from './CardFace';
 import { cardName, t } from './i18n';

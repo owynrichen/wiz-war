@@ -5,7 +5,7 @@
 // materials named "sector-glow" take the sector's glow colour ("sector-glow-a"/"-b": the front and back faces'
 // sectors), drawn additively as light.
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
-import { ART_MANIFEST, artFor, artUrl } from '@wizwar/engine';
+import { ART_MANIFEST, artFor, artUrl } from './gameArt';
 import { loadedModels } from './modelCache';
 import { warn } from './telemetry';
 import { getSetting } from './settings';

@@ -1,7 +1,8 @@
 // Library catalogue (wiz-war-3e3.10): every card, wizard and form, token and object, board piece, table
 // piece and spell effect, with its art status and backing data. Pure data, so tests can check that
 // nothing in the game or the art manifest is missing from it.
-import { ALL_CARDS, ART_MANIFEST, playableCards, artFor, artReleaseProblems, IMPLS, implKey, SECTORS, sourceArt, type ArtEntry } from '@wizwar/engine';
+import { ALL_CARDS, playableCards, artReleaseProblems, IMPLS, implKey, SECTORS, type ArtEntry } from '@wizwar/engine';
+import { artFor, LIBRARY_ART as ART_MANIFEST, sourceArt } from './artLibrary';
 import { ARTIFACT_MODEL, ARTIFACTS } from './artifactKit';
 import { CLIPS } from './animation';
 import { GUIDE_CLIPS, VISEMES } from './guide';
@@ -586,7 +587,7 @@ export function matches(e: LibEntry, query: string, filter: ArtFilter, expansion
 export function artProgress() {
   // tokens drawn from a model aren't separate art; their models are counted
   const all = ART_MANIFEST.entries.filter((a) => !(a.kind === 'token' && a.from));
-  const problems = new Set(artReleaseProblems().map((p) => p.split(' ')[0]));
+  const problems = new Set(artReleaseProblems(ART_MANIFEST).map((p) => p.split(' ')[0]));
   return {
     total: all.length,
     approved: all.filter((a) => !problems.has(`${a.kind}:${a.id}`)).length,

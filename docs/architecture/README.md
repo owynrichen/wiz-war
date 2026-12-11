@@ -7,19 +7,19 @@ check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
-| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-10 |
+| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-11 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-10 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-07 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-07 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-07 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-10 |
 | [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-07 |
-| [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-10 |
+| [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-11 |
 | [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-10 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-10 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-08 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay, the main menu tour | 2026-12-10 |
-| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-10 |
+| [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-11 |
 | [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-04 |
 | [audio.md](audio.md) | Audio engine, buses, sound effects, music and tension, ambience beds, tutorial voice, visualisers | 2026-12-10 |
 | [audio-music-nodes.md](audio-music-nodes.md) | ComfyUI MusicGen node survey and the `wizwar_musicgen` decision | 2026-12-04 |

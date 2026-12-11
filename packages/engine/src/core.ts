@@ -99,7 +99,7 @@ export { releaseCustomCards, scopePack } from './custom/scope.js';
 export { packTextIssues, textIssue } from './custom/textFilter.js';
 export { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS, validateCard } from './cardSchema.js';
 export { englishLocale, toLocaleText, type Locale } from './locale.js';
-export { ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';
+export { addArt, ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest, type ArtSource } from './art.js';
 
 /** Create a match and advance to the first player's Move and Cast phase. */
 export function newGame(config: MatchConfig): GameState {

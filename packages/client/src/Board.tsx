@@ -1,5 +1,6 @@
 import { cueEnd, type CueLayer } from './dirCues';
-import { artFor, artUrl, CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
 export const CELL = 64;

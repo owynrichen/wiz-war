@@ -1887,6 +1887,230 @@
       }
     },
     {
+      "id": "chaos-chaos-claws",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-chaos-shards",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-dematerialize",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-dispelport",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-flux-shield",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-mind-meld",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-nevermind",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-prismatic-bolt",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-prismatic-mist",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-prismatic-storm",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-random-energy-2",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-random-energy-3",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-second-sight",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "chaos-yank",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-bone-armor",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-boneyard",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-cloak-of-shadows",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-delay-death",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-drain-life",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-enervate",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-flash-energy-4",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-flash-energy-5",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-ghost-shield",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-screaming-skull",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-skull-servant",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-spectral-grasp",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-wraith-strike",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "necromancy-yank",
+      "kind": "card",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
       "id": "blue-A",
       "kind": "board",
       "image": "assets/boards/original/blue-A.webp",

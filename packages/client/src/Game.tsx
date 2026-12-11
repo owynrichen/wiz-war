@@ -1,6 +1,7 @@
 import { CardFace, drawnCards } from './CardFace';
 import { patternBackground, patternImage, usePatternsOn } from './teamPatterns';
-import { artFor, artUrl, CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
+import { CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Board, colorHex } from './Board';

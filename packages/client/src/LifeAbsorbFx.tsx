@@ -7,7 +7,7 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { artFor, artUrl } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { iconUrl } from './cardRender';
 import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, rand, randomDir, reducedMotion, shake, shareTexture, Sprites, useSheet } from './Fx3D';
 import { Rings, Ribbon, STREAM_ROWS } from './FxProjectiles';

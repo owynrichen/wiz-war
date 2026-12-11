@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 ## System context
 
@@ -145,7 +145,9 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 
 | Chunk | Loaded when | Source |
 |---|---|---|
-| entry + `engine-core` (engine messages, card, board, art and look data, engine locales) | first screen | `main.tsx`, `App.tsx`, `Lobby.tsx` |
+| entry + `engine-core` (engine messages, card, board and look data, the menu's art index, engine locales) | first screen | `main.tsx`, `App.tsx`, `Lobby.tsx` |
+| `art-index` (the game's art index: cards, illustrations, boards, tokens, models, fx, voice lines) | the game, board, 3D view or voice lines load | `gameArt.ts` |
+| `art-library` (every art manifest entry, for art status and approvals) | the Library or rules open | `artLibrary.ts` |
 | `engine` (rules) | a match, replay or Library opens | `packages/engine/src/*` |
 | `Game`, `WaitingRoom`, `Replay`, `Library`, `Rules`, `LookPicker`, `SettingsMenu`, `ui/Gallery` | the screen or dialog is opened | `App.tsx`, `Lobby.tsx`, `SettingsButton.tsx`, `main.tsx` |
 | `Board3D` (three.js, react-three-fiber, drei) | the 3D view is used and WebGL works | `Game.tsx` |
@@ -161,9 +163,15 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
-first screen JS 152 KB (the expansion schools load on demand, 20 KB budget), first-screen CSS 10 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
-visualisers 20 KB, telemetry SDK 50 KB, Card Workshop 12 KB, its block editor 6 KB and its sandbox worker 85 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
+first screen JS 140 KB (the expansion schools load on demand, 20 KB budget), first-screen CSS 10 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
+visualisers 20 KB, telemetry SDK 50 KB, Card Workshop 12 KB, its block editor 6 KB and its sandbox worker 75 KB, the art manifest's game index 12 KB and its Library view 16 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
 header), so every machine and Node version measures the same bytes; it runs about 3% above `node:zlib`. The first
 screen measured 148.3 KB (node:zlib) before wiz-war-e5f and 137.2 KB (fflate; 133.0 KB node:zlib) after: the Library
 and rules text left the entry chunk, and the client build drops the art manifest's unused approval checklists and
-notes (`wizwar-slim-art-manifest` in `vite.config.ts`). Keep it at or under 140 KB so features have headroom.
+notes. wiz-war-czh.29 took it from 150.5 KB to 133.1 KB (and the sandbox worker from 79.9 KB to 68.5 KB): the client
+never bundles the whole art manifest (`artManifestView.ts`, applied by `wizwar-art-manifest-index` in
+`vite.config.ts`): the first screen has only the menu's art (ui and non-voice audio), the game's index loads with the
+game, board and voice lines (`gameArt.ts`, the `art-index` chunk), the Library's view with the Library and rules
+(`artLibrary.ts`, `art-library`), and the worker gets none; English card text is made from the card data
+(`englishLocale`) rather than bundling `en.json`; and the locale files' `_doc` notes are dropped (`wizwar-locale-docs`).
+Keep it under 140 KB so features have headroom.

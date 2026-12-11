@@ -15,9 +15,10 @@ const linked = (re) => [...html.matchAll(re)].map((x) => x[1].replace(/^\/static
 const firstJs = new Set(linked(/<(?:script[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="([^"]+\.js)"/g));
 const firstCss = new Set(linked(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+\.css)"/g));
 const budgets = [
-  // 152 KB: the expansion schools load on demand (wiz-war-pjh.5); the core keeps their hooks, the teleport rule and
-  // the block steps (about 3.5 KB)
-  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 152 * KB },
+  // 140 KB: the expansion schools load on demand (wiz-war-pjh.5); the core keeps their hooks, the teleport rule and
+  // the block steps (about 3.5 KB). The art manifest's menu part only (wiz-war-czh.29), and English card text made
+  // from the card data, not en.json
+  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 140 * KB },
   { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   // the tutorial (wiz-war-3e3.4.2.4): its own chunk with its text, loaded only when a tutorial starts
@@ -29,7 +30,12 @@ const budgets = [
   { name: 'block editor (BlockEditor-*.js, lazy: cards built from blocks)', match: /^BlockEditor-.*\.js$/, max: 6 * KB },
   // the expansion schools' rules and cards, loaded only for matches, replays, sandboxes and the Library that need them
   { name: 'expansion code (engine-expansions-*.js, on demand)', match: /^engine-expansions-.*\.js$/, max: 20 * KB },
-  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 85 * KB },
+  // 75 KB: no art manifest (wiz-war-czh.29)
+  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
+  // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded
+  // with the game, the board and the voice lines) and the Library's full entries; both grow with every asset
+  { name: 'game art index (art-index-*.js, lazy)', match: /^art-index-.*\.js$/, max: 12 * KB },
+  { name: 'Library art manifest (art-library-*.js, lazy)', match: /^art-library-.*\.js$/, max: 16 * KB },
   { name: 'Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)', match: /^(Library(Preview3D)?|SoundPreview)-.*\.js$/, max: 20 * KB },
   // the rules' illustrations (wiz-war-3e3.4.3): example cards, board snippets, the annotated card; after the text
   { name: 'rules illustrations (RulesFigures-*.js, lazy)', match: /^RulesFigures-.*\.js$/, max: 6 * KB },

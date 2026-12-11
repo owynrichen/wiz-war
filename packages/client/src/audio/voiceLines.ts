@@ -4,6 +4,8 @@
 // matches the caption on screen; otherwise the UI shows captions only. There is no fallback to another language.
 import data from '../../../../data/audio/voice-lines.json';
 import { assetUrl } from '@wizwar/engine/src/art.js';
+// the voice lines' revs are in the game's part of the art index
+import '../gameArt';
 import { VISEMES, type Viseme } from '../guide';
 
 export interface VoiceLineEntry {

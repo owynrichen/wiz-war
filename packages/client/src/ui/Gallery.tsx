@@ -1,7 +1,7 @@
 // The living style page (specs/007-ui-redesign FR-010): every token and shared component, at several sizes, in the
 // current language. Open with ?ui=gallery (add &lang=pseudo or &lang=pseudo-rtl). Not linked from the game.
 import { useRef, useState, type CSSProperties } from 'react';
-import { artFor, artUrl } from '@wizwar/engine';
+import { artFor, artUrl } from '../gameArt';
 import { t } from '../i18n';
 import { Button, Dialog, FloatingPanel, FloatingPanelGroup, IconButton, Panel, PortraitStrip, Tabs, Title, Toast, ToastRegion, Tooltip, TurnBanner } from '.';
 import { setReduceMotion, shake, useReducedMotion } from './motion';

@@ -3,7 +3,8 @@
 // damage), then everything else when idle. Fetching starts as soon as there is a match (the waiting room, and
 // the 2D view, whose top-down renders use the same files); the 3D board then parses them from the HTTP cache.
 // No three.js here.
-import { ART_MANIFEST, CARD_DEFS, type GameView } from '@wizwar/engine';
+import { CARD_DEFS, type GameView } from '@wizwar/engine';
+import { ART_MANIFEST } from './gameArt';
 import { modelUrl } from './Model3D';
 import { objectModelId, slug, wizardModel } from './pieceModels';
 import { endTimed, span, warn } from './telemetry';

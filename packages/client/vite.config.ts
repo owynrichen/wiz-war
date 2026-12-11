@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { getVersion } from '../../scripts/version.mjs';
+import type { ArtManifest } from '../engine/src/art';
+import { artManifestView, viewForImport } from './src/artManifestView';
 
 const CLIENT_VERSION = getVersion();
 const ASSETS_DIR = fileURLToPath(new URL('../../assets', import.meta.url));
@@ -48,23 +50,32 @@ function devAssets(): Plugin {
   };
 }
 
-/**
- * The art manifest ships with the first screen (engine-core) and the sandbox worker: the client never reads an
- * approval's review checklist or notes, or an entry's licence (the credits page has its own data), so they are left
- * out of the bundles (the server and tools read the full file).
- */
-function slimArtManifest(): Plugin {
+/** The art manifest's bundled views (wiz-war-czh.29, src/artManifestView.ts): never the whole file. */
+function artManifestIndex(mode: 'client' | 'worker'): Plugin {
   return {
-    name: 'wizwar-slim-art-manifest',
+    name: 'wizwar-art-manifest-index',
     enforce: 'pre',
     transform(code, id) {
-      if (!id.replace(/\\/g, '/').endsWith('/data/art/manifest.json')) return null;
-      const manifest = JSON.parse(code) as { entries: { approval?: { checklist?: string; notes?: string } | null; licence?: string }[] };
-      for (const e of manifest.entries) {
-        if (e.approval) e.approval = { ...e.approval, checklist: undefined, notes: undefined };
-        delete e.licence;
-      }
-      return { code: JSON.stringify(manifest), map: null };
+      const [file, query] = id.replace(/\\/g, '/').split('?');
+      if (!file.endsWith('/data/art/manifest.json')) return null;
+      const view = artManifestView(JSON.parse(code) as ArtManifest, viewForImport(query, mode === 'worker'));
+      return { code: JSON.stringify(view), map: null };
+    },
+  };
+}
+
+/**
+ * The locale files' `_doc` notes are for translators: i18n.ts and msg.ts skip every `_` key, so they are left out of
+ * the bundles (wiz-war-czh.29).
+ */
+function localeDocs(): Plugin {
+  return {
+    name: 'wizwar-locale-docs',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\/data\/locales\/(engine\/)?[^/]+\.json$/.test(id.replace(/\\/g, '/'))) return null;
+      const messages = JSON.parse(code) as Record<string, unknown>;
+      return { code: JSON.stringify(Object.fromEntries(Object.entries(messages).filter(([k]) => !k.startsWith('_')))), map: null };
     },
   };
 }
@@ -73,7 +84,8 @@ export default defineConfig({
   plugins: [
     react(),
     devAssets(),
-    slimArtManifest(),
+    artManifestIndex('client'),
+    localeDocs(),
     {
       // dist/version.json: lets the server report which client build it is serving
       name: 'wizwar-version-file',
@@ -93,6 +105,8 @@ export default defineConfig({
         // each other in cycles) into the entry chunk.
         manualChunks(id) {
           // the expansion schools' code and cards load on demand (wiz-war-pjh.5: packages/client/src/expansions.ts)
+          if (/data\/art\/manifest\.json\?library/.test(id)) return 'art-library';
+          if (/data\/art\/manifest\.json\?game/.test(id)) return 'art-index';
           if (/packages\/engine\/src\/(expansions\/|cards\/(hexcraft|chaos|necromancy)\.ts$)|data\/cards\/expansions\//.test(id)) return 'engine-expansions';
           if (/packages\/engine\/src\/(msg|data|look|art|protocol|locale|cardSchema)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
           if (/packages\/engine\/src\//.test(id)) return 'engine';
@@ -117,7 +131,7 @@ export default defineConfig({
     ],
   },
   // module workers (both are created with type: 'module'): the sandbox worker loads the expansion code on demand
-  worker: { format: 'es', plugins: () => [slimArtManifest()] },
+  worker: { format: 'es', plugins: () => [artManifestIndex('worker'), localeDocs()] },
   define: { __APP_VERSION__: JSON.stringify(CLIENT_VERSION) },
   server: {
     port: 5173,

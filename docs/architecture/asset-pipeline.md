@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -44,9 +44,14 @@ flowchart LR
 `token`, `ui`, `audio`), the file, `source`, `licence`, `status` (placeholder, in-review, approved) and `approval`.
 `npm run art:manifest` (`tools/art-manifest.ts`) adds entries for new cards, boards and sounds and keeps the
 existing ones' fields. The engine reads it (`artFor` in `engine/src/art.ts`); the client only loads an approved or
-in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. The client bundles (first screen and
-sandbox worker) carry a slimmed copy: `slimArtManifest` in `packages/client/vite.config.ts` drops each approval's
-checklist and notes and each entry's licence, which only the tools and the server read. `npm run art:check`
+in-review model (`modelUrl` in `Model3D.tsx`), otherwise a procedural stand-in. The client never bundles the whole file (wiz-war-czh.29):
+`packages/client/src/artManifestView.ts` (applied at build time by `wizwar-art-manifest-index` in
+`packages/client/vite.config.ts`) gives the first screen a minimal asset index of the menu's art (ui and non-voice
+audio: id, kind, file paths, `from` and `rev`), the rest of that index to a lazy `art-index` chunk that
+`packages/client/src/gameArt.ts` adds with `addArt` when the game, board or voice lines load (client code takes
+`artFor` and friends from `gameArt.ts`, a test enforces it), every entry without checklists, notes or licences to the
+Library and rules (`artLibrary.ts`, the `art-library` chunk), and nothing to the sandbox worker. The `?v=<rev>` URLs
+are the same as from the full file. Only the tools and the server read the full manifest. `npm run art:check`
 (`tools/art-check.ts --production`) is the release gate: no scanned or unapproved art left. Kits: wizard parts
 (`wizard-kit.json`), treasures (`treasure-kit.json`), table artifacts (`artifact-kit.json`), animation clips
 (`clips.json`, including the tutorial guide's own clips and visemes under `guide`), board floors and card icons and illustrations.
