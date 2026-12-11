@@ -8489,7 +8489,8 @@
     }
    ],
    "imported": "v3-195540365594",
-   "note": "Owyn 2026-12-11: the row of balls reads badly; the tether must be one connected magical pull (restaged as v3 with a continuous tube)."
+   "note": "Owyn 2026-12-11: the row of balls reads badly; the tether must be one connected magical pull (restaged as v3 with a continuous tube).",
+   "pick": "v3-195540365594"
   },
   "Bone Armor": {
    "ids": [
@@ -8662,7 +8663,8 @@
     "from": "v2-821077242184",
     "prompt": "Make these changes clearly and boldly while keeping the painted style, the wizard, his pose, the camera and the setting exactly as they are: remove the wooden door and its frame completely, painting the ruined cathedral floor and moonlit wall behind where it stood. Instead the white-bearded chibi wizard in purple is stepping into a tall rippling rift of living shadow standing in the air, half of his body already swallowed by the darkness, wisps of shadow trailing from his cloak."
    },
-   "note": "Owyn 2026-12-11: keep v2-821077242184 but remove the floating 3D door; still read as stepping through shadow (edit r1)."
+   "note": "Owyn 2026-12-11: keep v2-821077242184 but remove the floating 3D door; still read as stepping through shadow (edit r1).",
+   "pick": "r1-758596915977"
   },
   "Delay Death": {
    "ids": [

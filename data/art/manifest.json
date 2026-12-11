@@ -5464,8 +5464,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/yank.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Restaged v3 with one continuous tether (v3-195540365594) (wiz-war-pjh.1.18)."
+      },
       "rev": "e55a1e7f8f"
     },
     {
@@ -5501,8 +5506,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/cloak-of-shadows.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "v2-821077242184 with the door painted out (edit r1-758596915977) (wiz-war-pjh.1.18)."
+      },
       "rev": "07ce91e7fd"
     },
     {
