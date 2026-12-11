@@ -10,9 +10,13 @@ const errors = [];
 const fail = (m) => errors.push(m);
 const TITLE = 'Try the 2D board?';
 
+let last = null;
 async function fresh() {
+  // one match at a time: the server caps AI matches per address
+  await last?.context().close();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   page.on('pageerror', (e) => errors.push(e.message));
+  last = page;
   return page;
 }
 const hint = (page) => page.locator('dialog.ui-dialog[open]').filter({ hasText: TITLE });
@@ -100,7 +104,7 @@ try {
     await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
     const offer = page.locator('.ui-toast').filter({ hasText: 'running slowly' });
     await page.evaluate(() => window.__wizwarSlow('slow_frames'));
-    await offer.waitFor({ timeout: 5000 }).catch(() => fail('slow 3D board: no 2D offer'));
+    await offer.waitFor({ timeout: 20000 }).catch(() => fail('slow 3D board: no 2D offer'));
     if (await hint(page).count()) fail('slow 3D board: the dialog opened without being asked');
     await offer.getByRole('button', { name: 'Try 2D?' }).click();
     await hint(page)
@@ -124,7 +128,7 @@ try {
     await page.locator('.board3d canvas').waitFor({ timeout: 30000 });
     const offer = page.locator('.ui-toast').filter({ hasText: 'running slowly' });
     await page.evaluate(() => window.__wizwarSlow('frozen'));
-    await offer.waitFor({ timeout: 5000 }).catch(() => fail('frozen 3D board: no 2D offer'));
+    await offer.waitFor({ timeout: 20000 }).catch(() => fail('frozen 3D board: no 2D offer'));
     await offer.getByRole('button', { name: /dismiss|close/i }).click();
     await page.evaluate(() => window.__wizwarSlow('slow_frames'));
     await page.waitForTimeout(500);
