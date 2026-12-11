@@ -21,6 +21,27 @@ here or anywhere in git except SOPS-encrypted. How SOPS, KSOPS and Argo CD fit t
 **`~/wizwar-secrets-2026-12-05.txt`** (a plain-text dump from the initial setup) still existed on 2026-12-11. Every
 value in it is in the Keychain; delete it (`rm -P ~/wizwar-secrets-2026-12-05.txt`) and empty the Trash.
 
+## The encrypted files in the repository
+
+There are four SOPS files, one per place the secrets are used: Kubernetes Secrets have to live in the namespace of
+the pods that read them, so production, staging and the observability stack each get their own file (the ntfy URL is
+a separate file only because it was added later). Values are encrypted with the age key; key names stay readable.
+
+| File | Kubernetes Secret (namespace) | Keys | Used by |
+|---|---|---|---|
+| `deploy/k8s/overlays/prod/secret.enc.yaml` | `wizwar-secrets` (`wizwar`) | `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `REPORTS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`, `GITHUB_ISSUES_TOKEN` | the production game server |
+| | `wizwar-backup` (`wizwar`) | `RESTIC_PASSWORD` | the nightly backup CronJob (suspended until the NAS is set up) |
+| | `wizwar-nas` (`wizwar`) | `RCLONE_CONFIG_NAS_USER`, `RCLONE_CONFIG_NAS_PASS` (placeholders) | the backup's NAS upload |
+| `deploy/k8s/overlays/staging/secret.enc.yaml` | `wizwar-secrets` (`wizwar-staging`) | the same five keys as prod, with staging's own values (`GITHUB_ISSUES_TOKEN` is unused there) | the staging game server |
+| | `wizwar-staging-gate` (`wizwar-staging`) | `GITHUB_STATUS_TOKEN` | the in-cluster staging gate that posts the `staging/e2e-cluster` status |
+| `deploy/k8s/observability/secret.enc.yaml` | `grafana-admin` (`observability`) | `GRAFANA_ADMIN_PASSWORD` | the game's Grafana |
+| | `prometheus-scrape` (`observability`) | `PROMETHEUS_METRICS_TOKEN`, `STAGING_PROMETHEUS_METRICS_TOKEN` | Prometheus scraping prod and staging `/metrics`; the synthetic probe's deep health check |
+| | `rollback-relay` (`observability`) | `GITHUB_STATUS_TOKEN` | the rollback relay (posts `prod/alerts`) |
+| `deploy/k8s/observability/ntfy-secret.enc.yaml` | `ntfy-webhook` (`observability`) | `url` (the ntfy topic URL) | Alertmanager's ntfy route |
+
+`PROMETHEUS_METRICS_TOKEN` and `GITHUB_STATUS_TOKEN` appear twice on purpose: the same value has to be in both the
+server's and the reader's namespace (rotate both together).
+
 ## Inventory
 
 Expiry: GitHub's API returns a `github-authentication-token-expiration` header for expiring tokens; on 2026-12-11
