@@ -62,7 +62,10 @@ to delete files or drop entries it does not write again, unless run with `--allo
 
 - `tools/voice-gen.mjs import` deletes only its own set's files it replaces, and fails if a file or a
   `voice-lines.json` line of its set would go (for example a source folder with lines not voiced).
-- `npm run art:manifest` fails when an existing entry would be dropped (its card, sector or sound went away).
+- `npm run art:manifest` fails when an existing entry would be dropped (its card, sector or sound went away). It
+  reads every school in `data/cards/schools/` (Black Cantrip included; `packages/server/test/artManifest.test.ts`
+  checks none is missed), and `npx tsx tools/art-manifest.ts --check` reports whether the file is up to date
+  without writing it.
 - The other writers (`music-gen`, `credits`, `make-share-art`, `art:sync`, icon and illustration imports) only add
   or overwrite files.
 

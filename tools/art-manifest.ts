@@ -1,6 +1,6 @@
 // Generates/updates data/art/manifest.json from the card and board data.
 // Existing entries keep their source/status/approval; new items start as placeholders.
-// Usage: npx tsx tools/art-manifest.ts
+// Usage: npx tsx tools/art-manifest.ts [--check]  (--check: exit 1 if the file would change, without writing)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,7 +34,8 @@ const keep = new Map(existing.map((e) => [`${e.kind}:${e.id}`, e]));
 const fresh: Entry[] = [];
 const add = (e: Entry) => fresh.push(keep.get(`${e.kind}:${e.id}`) ?? e);
 
-for (const school of ['cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism', 'mutation', 'thaumaturgy']) {
+// Black Cantrip (the Custom Spellbook rule, wiz-war-pjh.2) duplicates White Cantrip and is drawn with its art
+for (const school of ['cantrip', 'black-cantrip', 'alchemy', 'conjuring', 'elemental', 'mentalism', 'mutation', 'thaumaturgy']) {
   const cards = JSON.parse(readFileSync(join(REPO_ROOT, `data/cards/schools/${school}.json`), 'utf8'));
   // cards are drawn by the game from their data (specs/004-card-system); a new card starts in review until its illustration is approved
   for (const c of cards) add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
@@ -259,7 +260,13 @@ try {
   console.error((err as Error).message);
   process.exit(1);
 }
+const out = JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n';
+if (process.argv.includes('--check')) {
+  const same = existsSync(file) && readFileSync(file, 'utf8') === out;
+  console.log(same ? 'art:manifest: up to date' : 'art:manifest: data/art/manifest.json is out of date (npm run art:manifest)');
+  process.exit(same ? 0 : 1);
+}
 mkdirSync(join(REPO_ROOT, 'data/art'), { recursive: true });
-writeFileSync(file, JSON.stringify({ version: 1, entries: fresh }, null, 2) + '\n');
+writeFileSync(file, out);
 const counts = fresh.reduce<Record<string, number>>((m, e) => ((m[e.kind] = (m[e.kind] ?? 0) + 1), m), {});
 console.log(`Wrote ${fresh.length} entries to data/art/manifest.json`, counts);
