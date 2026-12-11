@@ -14,6 +14,7 @@ const dir = join(__dirname, 'fixtures', 'stored');
 const fixture = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 const expected = fixture('expected.json');
 const expectedMc = fixture('expected-expansions.json');
+const expectedBf = fixture('expected-bestial.json');
 
 const restore = (store: FileStore | MemoryStore) => new MatchManager({ send: () => {}, store, schedule: () => 0, cancel: () => {} });
 
@@ -118,6 +119,26 @@ describe('cross-version restore', () => {
       expect(digestOf(r.state)).toBe(expectedMc[key].digest);
     });
   }
+
+  // Bestial Forces (BF-2.5): a match stopped while a creature acts
+  it('restores the Bestial Forces match mid-activation identically', () => {
+    const rec = fixture('match-bf-midgame.json') as StoredMatch;
+    const d = fileStoreWith({ [`${rec.id}.json`]: { ...rec, updatedAt: Date.now() } });
+    const m = restore(new FileStore(d));
+    expect(m.restoreOutcome).toEqual({ restored: 1, failed: 0, quarantined: 0 });
+    const match = m.matches.get(rec.id)!;
+    expect(match.actions).toHaveLength(expectedBf.midgame.actions);
+    expect(digestOf(match.state!)).toBe(expectedBf.midgame.digest);
+    expect(match.state!.turn.activation).toBeTruthy();
+    expect(match.state!.creatures?.length).toBeGreaterThan(0);
+  });
+
+  it('replays the Bestial Forces match identically', () => {
+    const r = replayMatch(fixture('replay-bf-midgame.json') as ReplayRecord);
+    expect(r.error).toBeNull();
+    expect(r.applied).toBe(expectedBf.midgame.actions);
+    expect(digestOf(r.state)).toBe(expectedBf.midgame.digest);
+  });
 
   it('quarantines (never deletes) records from a newer store or rules version, and counts failures', () => {
     const v2 = fixture('match-v2.json');

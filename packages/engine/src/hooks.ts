@@ -28,6 +28,21 @@ export const CAST_ORIGINS: ((s: GameState, pid: PlayerId) => Pos[])[] = [];
 /** Building-block steps whose code is an expansion's (createHex): the interpreter calls them (wiz-war-pjh.5). */
 export const EXPANSION_STEP_RUNNERS: Record<string, (s: GameState, f: Frame, step: { do: string } & Record<string, unknown>) => void> = {};
 
+/** The active wizard's turn begins, after Time Passes (Medusa's Gaze wears off). */
+export const TURN_START: ((s: GameState, p: PlayerState) => void)[] = [];
+/** Bestial Forces (Mythology): damage a wizard can't suffer (Eye of Horus: magical, Thor's Hammer: lightning). */
+export const DAMAGE_IMMUNE: ((s: GameState, p: PlayerState, info: { magical: boolean; element?: string }) => boolean)[] = [];
+/** Added to a wizard's hand size (Genie: +2). */
+export const HAND_LIMIT: ((s: GameState, p: PlayerState) => number)[] = [];
+/** A wizard's maintained spells don't count against his hand size (Ilmarinen's Astrolabe). */
+export const MAINTAINED_FREE: ((s: GameState, p: PlayerState) => boolean)[] = [];
+/** A wizard can't move out of his square (Medusa's Gaze). */
+export const ROOTED: ((s: GameState, p: PlayerState) => boolean)[] = [];
+/** A wizard at 0 life: return true when his death is put off (Phoenix Flames may still save him). */
+export const DYING: ((s: GameState, p: PlayerState, killerId: PlayerId | null) => boolean)[] = [];
+/** May the wizard take this treasure or relic (one relic or one treasure, BF-R17)? */
+export const CARRY_BLOCKED: ((s: GameState, p: PlayerState, what: 'treasure' | 'relic') => boolean)[] = [];
+
 /** Creatures (Bestial Forces, specs/014-bestial-forces/creatures-design.md): their rules live in the expansion code
  * (creatures.ts) and plug in here. Callers check `s.creatures` or `s.config.expansions` first. */
 export const CREATURE_RULES: {

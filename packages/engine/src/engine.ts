@@ -6,7 +6,7 @@ import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import { beguiledFrom } from './hexes.js';
-import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CAST_ORIGINS, CREATURE_RULES, PUNCH } from './hooks.js';
+import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CARRY_BLOCKED, CAST_ORIGINS, CREATURE_RULES, PUNCH, ROOTED, TURN_START } from './hooks.js';
 import {
   baseSpeed,
   canSee,
@@ -536,6 +536,7 @@ export function startTurn(s: GameState) {
     log(s, 'stun', m('log.stunned', { name: p.name }), p.id);
   }
   if (s.creatures?.length) CREATURE_RULES.startTurn?.(s, p);
+  if (s.config.expansions) for (const h of TURN_START) h(s, p);
   // tacks adjacent at start of turn may be collected
   s.turn.flags.tacksEligible = s.objects.filter((o) => o.kind === 'tacks' && isAdjacentSquare(s.board, p.pos, o.pos)).map((o) => o.id);
   // 2. Move and cast
@@ -627,7 +628,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     return 0;
   }
   if (s.config.expansions) for (const h of BEFORE_HIT) amount = h(s, f, pid, amount);
-  const red = f.reduce[pid] ?? 0;
+  const red = opts.exact ? 0 : (f.reduce[pid] ?? 0);
   const dmg = amount - red;
   if (red) f.reduce[pid] = Math.max(0, red - amount);
   if (dmg <= 0) {
@@ -641,6 +642,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     sourceId: f.casterId,
     isAttack: opts.isAttack ?? f.isAttack,
     sourcePos: opts.sourcePos ?? casterPos,
+    exact: opts.exact,
   });
   if (s.config.expansions && dealt > 0) {
     f.mods.dealt = { ...(f.mods.dealt ?? {}), [pid]: ((f.mods.dealt ?? {})[pid] ?? 0) + dealt };
@@ -742,6 +744,7 @@ function doMove(s: GameState, p: PlayerState, dir: Dir) {
   if (s.turn.flags.beguile) delete s.turn.flags.beguile;
   if (s.turn.stunned && s.turn.attacked && !(hasStatus(s, p.id, 'extraAttack') && s.turn.attacks < 2)) fail(m('error.stunnedNoMove'));
   if (s.turn.flags.noMove) fail(m('error.noMoreMoves'));
+  if (s.config.expansions && ROOTED.some((h) => h(s, p))) fail(m('error.noMoreMoves'));
   let d = dir;
   if (objectsAt(s, p.pos).some((o) => o.kind === 'dust-cloud') && form(s, p) !== 'mist-body') {
     d = randomDir(s);
@@ -759,8 +762,14 @@ function doMove(s: GameState, p: PlayerState, dir: Dir) {
   moveOne(s, p, d);
 }
 
+/** One relic or one treasure (Bestial Forces, BF-R17). */
+export function carryBlocked(s: GameState, p: PlayerState, what: 'treasure' | 'relic'): boolean {
+  return !!s.config.expansions && CARRY_BLOCKED.some((h) => h(s, p, what));
+}
+
 function canPickUpTreasure(s: GameState, p: PlayerState): boolean {
   if (p.treasure) return false;
+  if (carryBlocked(s, p, 'treasure')) return false;
   if (noPickUp(s)) return false;
   if (s.turn.flags.noTreasure) return false;
   return true;
@@ -844,6 +853,7 @@ function doPickUp(s: GameState, p: PlayerState, a: Extract<Action, { type: 'pick
   }
   if (o.kind !== 'item' || !samePos(o.pos, p.pos)) fail(m('error.cannotPickThatUp'));
   if (objectGlued(s, o.id)) fail(m('error.objectGlued'));
+  if (cardDef(s, o.cardId!).traits.includes('Relic') && carryBlocked(s, p, 'relic')) fail(m('error.cannotPickThatUp'));
   if (s.turn.movement < 1) fail(m('error.noMovement'));
   s.turn.movement -= 1;
   s.objects = s.objects.filter((x) => x.id !== o.id);
@@ -990,6 +1000,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (!p.hand.includes(a.cardId)) fail(m('error.cardNotInHand'));
       if (def.type === 'item') {
         if (castRestricted(s, p, a.cardId, false)) fail(castRestricted(s, p, a.cardId, false)!);
+        if (def.traits.includes('Relic') && carryBlocked(s, p, 'relic')) fail(m('error.cannotPickThatUp'));
         removeFromHand(p, [a.cardId]);
         log(s, 'item', m('log.readies', { name: p.name, card: card(def.id) }), p.id);
         gainItem(s, p, a.cardId, true);

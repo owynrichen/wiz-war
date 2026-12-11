@@ -2,12 +2,12 @@ import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjace
 import { losLimit, withinSight } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
-import { DAMAGE_TAKEN, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
+import { CREATURE_RULES, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
 import { stepCue } from './cues.js';
-import { BASE_SPEED, cardDef, cardName, HAND_LIMIT, log, MAX_LIFE, newId, player } from './state.js';
+import { BASE_SPEED, cardDef, cardName, HAND_LIMIT as HAND_LIMIT_BASE, log, MAX_LIFE, newId, player } from './state.js';
 import type { BoardObject, Dir, Edge, Effect, Frame, GameState, PlayerId, PlayerState, Pos, Target } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -57,7 +57,8 @@ export function baseSpeed(s: GameState, p: PlayerState): number {
 }
 
 export function handLimit(s: GameState, p: PlayerState): number {
-  return HAND_LIMIT + itemStat(s, p, 'handLimit');
+  const extra = s.config.expansions ? HAND_LIMIT.reduce((n, h) => n + h(s, p), 0) : 0;
+  return HAND_LIMIT_BASE + itemStat(s, p, 'handLimit') + extra;
 }
 
 export function maintainedBy(s: GameState, pid: PlayerId): Effect[] {
@@ -66,7 +67,7 @@ export function maintainedBy(s: GameState, pid: PlayerId): Effect[] {
 
 export function handCount(s: GameState, p: PlayerState): number {
   const itemsCount = effectsOn(s, p.id, 'extra-arms').length ? 0 : p.items.length;
-  const maintained = s.options?.unclutteredMinds ? 0 : maintainedBy(s, p.id).length;
+  const maintained = s.options?.unclutteredMinds || (s.config.expansions && MAINTAINED_FREE.some((h) => h(s, p))) ? 0 : maintainedBy(s, p.id).length;
   return p.hand.length + maintained + itemsCount;
 }
 
@@ -357,6 +358,7 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
     }
   }
   if (enterHook && p.alive) enterHook(s, p);
+  if (s.creatures?.length && p.alive) CREATURE_RULES.entered?.(s, p);
 }
 
 function triggerTrap(s: GameState, p: PlayerState, trap: BoardObject) {
@@ -434,20 +436,26 @@ export interface DamageInfo {
   sourcePos?: Pos;
   /** cannot be converted (Featherweight remainder etc.) */
   raw?: boolean;
+  /** cannot be increased or reduced by any other means (Siren Song, Zeus' Fury) */
+  exact?: boolean;
 }
 
 export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: DamageInfo): number {
   const p = player(s, pid);
   if (!p.alive || amount <= 0) return 0;
   let dmg = amount;
-  dmg += (formMods(s, p).damageTaken ?? 0) + itemStat(s, p, 'damageTaken');
-  if (s.config.expansions) for (const h of DAMAGE_TAKEN) dmg += h(s, p);
+  if (s.config.expansions && DAMAGE_IMMUNE.some((h) => h(s, p, info))) {
+    log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
+    return 0;
+  }
+  if (!info.exact) dmg += (formMods(s, p).damageTaken ?? 0) + itemStat(s, p, 'damageTaken');
+  if (s.config.expansions && !info.exact) for (const h of DAMAGE_TAKEN) dmg += h(s, p);
   if (dmg <= 0) {
     log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
     return 0;
   }
   // Featherweight: damage becomes knockback
-  if (!info.raw && hasStatus(s, pid, 'featherweight')) {
+  if (!info.raw && !info.exact && hasStatus(s, pid, 'featherweight')) {
     const src = info.sourcePos ?? (info.sourceId ? player(s, info.sourceId).pos : null);
     let dir: Dir | null = null;
     if (src && !samePos(src, p.pos)) {
@@ -597,6 +605,7 @@ export function destroyMagicStones(s: GameState, p: PlayerState) {
 export function killWizard(s: GameState, pid: PlayerId, killerId: PlayerId | null) {
   const p = player(s, pid);
   if (!p.alive) return;
+  if (s.config.expansions && DYING.some((h) => h(s, p, killerId))) return;
   p.alive = false;
   p.life = Math.min(p.life, 0);
   p.eliminatedBy = killerId;

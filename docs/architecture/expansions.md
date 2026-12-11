@@ -18,7 +18,11 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 - **Built (wiz-war-pjh.1.8)**: the Bestial Forces creature core (below; design approved 2026-12-11 in
   [creatures-design.md](../../specs/014-bestial-forces/creatures-design.md)), protocol 4. No Bestial Forces school is
   ready yet, so no match has creatures until the Mythology MVP (wiz-war-pjh.1.9).
-- **Planned**: the Bestial Forces schools (Mythology summons and relics, Totems, Draconic); its rules section is a stub.
+- **Built (wiz-war-pjh.1.9)**: Mythology (`packages/engine/src/cards/mythology.ts`): Grendel, Genie, Boggart and
+  Minotaur, Planar Call, the four relics and the relic carry rule, Embrace of Jorogumo, Medusa's Gaze, Mercy of
+  Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl and Zeus' Fury. Creature and relic art come later
+  from the art workflow (stand-ins until then).
+- **Planned**: Totem and Draconic; the Bestial Forces rules section is a stub.
 
 ## Data and loading
 
@@ -121,6 +125,13 @@ stateDiagram-v2
   models once approved (clips in `data/art/clips.json` `creature`). Tap the creature to activate it, then squares to
   move it (`moveSquaresFor`) and foes to attack; keys: arrows step it, X lists its attacks, Escape ends the
   activation.
+- **Mythology hooks** (`packages/engine/src/hooks.ts`, only with expansions): `DAMAGE_IMMUNE` (Eye of Horus,
+  Thor's Hammer), `HAND_LIMIT` (Genie), `MAINTAINED_FREE` (Astrolabe), `ROOTED` (Medusa's Gaze), `DYING` (Phoenix
+  Flames puts a death off while its holder decides), `CARRY_BLOCKED` (one relic or one treasure), `TURN_START`, and
+  `ROLL_HOOKS` in `rng.ts` (the Astrolabe's reroll). `DamageInfo.exact` is damage nothing changes (Siren Song, Zeus'
+  Fury). The Minotaur's charge is a `choice` for its controller when a wizard enters its sight.
+- **Restore and e2e**: `packages/server/test/fixtures/stored/generate-bestial.ts` (a match stopped mid-activation),
+  `packages/client/e2e/creatures.mjs` (suites `creatures`, `creaturesPhone`, scenario `creature-scenario.json`).
 - **AI** (`packages/ai/src/creatures.ts`): an activation is one compound action in the search (`simulate` plays a
   greedy plan after `activateCreature`), creatures add to `evaluate` (`creatureValue`), and Casual activates them
   without search.
