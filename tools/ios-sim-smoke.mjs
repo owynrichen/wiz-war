@@ -61,11 +61,19 @@ const FIND = function (src, el) {
   return el ? hit : !!hit;
 };
 const byText = (re) => browser.execute(FIND, re, false);
-// a real tap (a WebDriver element click, which Safari delivers as a touch on iOS) on the first on-screen match
+// a real tap on the first on-screen match
 const tap = async (re) => {
   await browser.waitUntil(() => byText(re), { timeout: 30_000, timeoutMsg: `no button ${re}` });
   const el = await browser.execute(FIND, re, true);
-  await (await browser.$(el)).click();
+  // safaridriver's element click arrives on iOS as a long press (it selects the label's text, no click), so tap with
+  // a W3C touch pointer instead
+  await browser
+    .action('pointer', { parameters: { pointerType: 'touch' } })
+    .move({ origin: await browser.$(el) })
+    .down()
+    .pause(50)
+    .up()
+    .perform();
 };
 
 await step('load', async () => {
@@ -87,11 +95,11 @@ await step('menu-tap', async () => {
   return 'Create match -> lobby';
 });
 await step('audio-unlock', async () => {
-  const t = () => browser.execute(() => (window.__wizwarAudio ? window.__wizwarAudio.musicTime() : -1));
-  await browser.waitUntil(async () => (await t()) > 0.2, { timeout: 20_000 }).catch(async () => {
+  const t = () => browser.execute(() => (window.__wizwarAudio ? (window.__wizwarAudio.musicTime()?.t ?? null) : -1));
+  await browser.waitUntil(async () => ((await t()) ?? 0) > 0.2, { timeout: 20_000 }).catch(async () => {
     throw new Error(`music time ${await t()} (null: no music yet, -1: no audio hook) after a tap`);
   });
-  return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().toFixed(2))} s`;
+  return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().t.toFixed(2))} s`;
 });
 await step('quick-match', async () => {
   await tap('^Start match');
