@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneRtl, tutorialPhoneWide, tutorialPhoneWideRtl, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, boardDebug, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneRtl, tutorialPhoneWide, tutorialPhoneWideRtl, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
 // BROWSER=webkit runs the suites that support it in Safari's engine (packages/client/e2e/browser.mjs)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,6 +27,8 @@ const SUITES = {
   view: {},
   // the one-time "try 2D" suggestion on a weak device, before the first match or tutorial (wiz-war-egf)
   viewHint: {},
+  // the board debug overlay: off for players, ?debug in 2D and 3D (wiz-war-3e3.6)
+  boardDebug: {},
   // the first-visit main menu tour: steps, Skip, Esc, Replay, second visit, axe, RTL, low tier (wiz-war-hmf)
   menuTour: { script: 'menu-tour' },
   menuTourPhone: { script: 'menu-tour', env: { VIEWPORT: '390x844' } },

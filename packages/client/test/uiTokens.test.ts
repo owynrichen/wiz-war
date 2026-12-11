@@ -41,6 +41,9 @@ const SCENE: Record<string, number> = {
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,
+  // the developer board debug overlay's diagnostic palette (wiz-war-3e3.6): never shown to players
+  'BoardDebug.tsx': 1,
+  'boardDebug.css': 23,
   'teamColours.ts': 11,
   'teamPatterns.ts': 3, // the pattern ink, dark or light over a team colour (wiz-war-ce5)
   'TeamRing3D.tsx': 1,

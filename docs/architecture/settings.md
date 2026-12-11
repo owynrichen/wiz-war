@@ -1,6 +1,6 @@
 # Player settings
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 One typed, versioned store for everything a player can change on this device (wiz-war-3e3.14.1,
 [specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md)). Code: `packages/client/src/settings.ts`, the menu in
@@ -96,5 +96,8 @@ flags keys shared by two actions. Gameplay also has the tutorial guide (the Star
 Privacy also has two actions (not settings), each behind an inline confirmation: **reset guest** (`net.ts`
 `forgetGuest()` removes `wizwar.token` and `wizwar.name`, then reloads as a new guest) and **clear local data**
 (`clearLocalData()` clears this origin's localStorage and sessionStorage, then reloads).
+
+`gameplay.debugBoard` (`?debug`) turns on the developer [board debug overlay](board-debug.md); its Settings row is
+listed only while it is on.
 
 Tests: `packages/client/test/settings.test.ts` (defaults, checks, legacy migration, version 1 to 2, URL overrides, reset, blocked storage, the graphics and audio settings), `keymap.test.ts` (bindings, rebinding, conflicts, key names, confirmations, team colours, tap tolerance) and `packages/client/e2e/settings.mjs` (every tab, visible effects, a rebound key in game).

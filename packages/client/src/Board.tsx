@@ -70,6 +70,8 @@ interface Props {
   crop?: { x: number; y: number; w: number; h: number };
   /** an explicit view (the game's pan and zoom, Board2DView); the svg then fills its box */
   viewBox?: string;
+  /** drawn over everything (the board debug overlay) */
+  overlay?: ReactNode;
 }
 
 /** A painted 2D token's image (wiz-war-830.7.6), once one is in the art manifest. */
@@ -132,7 +134,7 @@ function spinStyle(sp: Spin | null, inside: boolean): { className?: string; styl
   };
 }
 
-export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, me, crop, viewBox, cues }: Props) {
+export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, me, crop, viewBox, cues, overlay }: Props) {
   const { board } = view;
   // a sector turning (Rotate Sector): its pieces animate to where the state already has them, and clicks wait
   const seen = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
@@ -607,6 +609,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
         .map((e) => (
           <rect key={e.id} className={`board-global board-global-${e.data.global.rules[0].rule}`} x={-8} y={-8} width={W + 16} height={H + 16} pointerEvents="none" />
         ))}
+      {overlay}
     </svg>
   );
 }

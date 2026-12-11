@@ -136,6 +136,8 @@ export const SETTINGS = {
   'gameplay.animSpeed': def({ tab: 'gameplay', default: 'normal' as (typeof ANIM_SPEEDS)[number], check: oneOf(ANIM_SPEEDS) }),
   /** the ticks in the last seconds of a timed choice */
   'gameplay.timerWarnings': def({ tab: 'gameplay', default: true, check: bool }),
+  /** the board debug overlay (BoardDebug.tsx, wiz-war-3e3.6); ?debug turns it on for the page */
+  'gameplay.debugBoard': def({ tab: 'gameplay', default: false, check: bool, param: 'debug', parse: (v) => v !== '0' && v !== 'false' }),
   'accessibility.reduceMotion': def({ tab: 'accessibility', default: false, check: bool }),
   'accessibility.highContrast': def({ tab: 'accessibility', default: false, check: bool }),
   /** the tutor's talk bubble stays open after its line (wiz-war-49z) */
