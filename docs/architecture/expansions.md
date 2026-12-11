@@ -102,7 +102,7 @@ the same model from above. The runic ring (`.hex-marker`, tokens `--hex-*`) is t
 Placing a hex plays `hex-place` at its square and a hex springing plays `hex-trigger` at the wizard
 (`packages/client/src/sfx.ts`, sheet `sfx-effects`). Hexcraft's card colour is `#9c2f7a` and its effect colour
 `#e05aa8`; its seal and the same-sector range icon are painted like the base icons (`data/art/card-icons.json`),
-with vector fallbacks in `cardRender.ts`. All of it is in review in the art manifest until Owyn approves it.
+with vector fallbacks in `cardRender.ts`. Owyn approved all of it on 2026-12-10.
 
 ## Library and rules
 
