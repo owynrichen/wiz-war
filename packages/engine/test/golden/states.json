@@ -52,5 +52,57 @@
     "seq": 134,
     "final": "325dca67efb292e94b6c93e14e981aa7",
     "marks": ["0290703053cbada1d13c2e84dd58b0cb", "f83db8cfa16973ffb47da56150bc9abb"]
+  },
+  "mc-hexcraft-20-2p-casual": {
+    "seq": 159,
+    "final": "cc9ba16ef6a4f84c7826b5e578d0aa60",
+    "marks": ["82f8984d2cc6f981283206a11e8681d1", "180f82e5c5ef2cf8c76748ee201cfda6", "de17225b93c972429a3a6285aa80c96b"]
+  },
+  "mc-chaos-21-3p-casual": {
+    "seq": 252,
+    "final": "bcd2436b77b8172f16152ddad41fcbc5",
+    "marks": ["e367d840c6c04e9a8247c6faea41f5ae", "f7fbdb2ea39704659c9c56b7ccdbcedf", "330ef1f5a997fa389a807443aa4b6cb4", "19c9cc9cad1937d2de1460daecb64fcb", "3832c6a0da4693a70861e1670bdf2dd8"]
+  },
+  "mc-necromancy-22-4p-casual": {
+    "seq": 347,
+    "final": "3f8337aefb344c4bcf547ccd19382a97",
+    "marks": [
+      "8167e4dca7e367287d5c514325ef1c1d",
+      "16eaec6674544c138cdded1220a6ed79",
+      "0e3055241f8d8fe1066292f323003259",
+      "192f51e251ce2c32b85daef093f86364",
+      "df7b3eb71d74f2726bcaf71ec78bec7a",
+      "fd7537a0e52edd61388ea63255771814",
+      "62f6b375748e1da83811247c76a607b8",
+      "3f8337aefb344c4bcf547ccd19382a97"
+    ]
+  },
+  "mc-all-three-23-3p-tactical": {
+    "seq": 104,
+    "final": "80a00ff361caf9275ab55f3c84f61ca6",
+    "marks": ["ad648be4129453e4e69682154c80e0e3", "00b31431ee5c141e19b5184eb10a0ab3"]
+  },
+  "mc-mix-teleport-off-24-2p-casual": {
+    "seq": 245,
+    "final": "187ca717097b818d85a6035d2752dbdf",
+    "marks": ["0288e6c5acd96042dae63378369c654a", "4eba2f71251f522444a4d86cd6f791eb", "9ddeb8e982338d8fad2f142fb4a84a54", "8065bf9c6685e73d8506d3e1beda2bb8"]
+  },
+  "mc-mix-teleport-on-24-2p-casual": {
+    "seq": 205,
+    "final": "b58336af6f3c3a4cbaf7cdbbf3e89825",
+    "marks": ["b378b502f31fb5b8f7703611e6b05faa", "5efeca5603c9ba52a18193cf0b0a5c85", "cf4b5ce25e74e85c466ae63e62e52622", "a2dab542d7515b0d972a4a2a1ff28a09"]
+  },
+  "mc-spellbook-25-4p-casual": {
+    "seq": 315,
+    "final": "c034699ef8a244e7d2cdc8d34bdded53",
+    "marks": [
+      "a2ce6b18825624fb908ef645fb83f95f",
+      "2beaf0a0c2cbc58e00546f583ecdd005",
+      "894880026f310c5cc5b76ab333f00cea",
+      "0ec8ae9b22c0a9008c8201913348ba93",
+      "ab5b9e9291bcbac812e516d14fac377b",
+      "b752326a252dcd25dbe27c01f67ceba0",
+      "d7151c33c46d4dee58d4186d7036e341"
+    ]
   }
 }

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyActionMut, newGame, type GameState } from '../src/index.js';
+import { applyActionMut, newGame, type GameState, type MatchConfig } from '../src/index.js';
 import { chooseAction, type AIStyle } from '../../ai/src/index.js';
 
 const FILE = join(__dirname, 'golden', 'states.json');
@@ -24,10 +24,39 @@ const GAMES: [number, number, AIStyle, number][] = [
   [9, 3, 'tactical', 300],
 ];
 
+/** Malefic Curses (MC-5.2): each school, mixes, the teleport option on and off, and Custom Spellbook with Black
+ * Cantrip. The server and AI load the expansion code eagerly (this file); the client's on-demand path is covered by
+ * packages/client/test/expansionRestore.test.ts. */
+type Extra = Partial<Pick<MatchConfig, 'schools' | 'options' | 'spellbooks'>>;
+const MC: [string, number, number, AIStyle, number, Extra][] = [
+  ['hexcraft', 20, 2, 'casual', 400, { schools: ['Hexcraft', 'Elemental', 'Mentalism'] }],
+  ['chaos', 21, 3, 'casual', 400, { schools: ['Chaos', 'Conjuring', 'Mutation'] }],
+  ['necromancy', 22, 4, 'casual', 400, { schools: ['Necromancy', 'Alchemy', 'Thaumaturgy'] }],
+  ['all-three', 23, 3, 'tactical', 200, { schools: ['Hexcraft', 'Chaos', 'Necromancy'] }],
+  ['mix-teleport-off', 24, 2, 'casual', 400, { schools: ['Hexcraft', 'Necromancy', 'Mentalism', 'Conjuring'] }],
+  ['mix-teleport-on', 24, 2, 'casual', 400, { schools: ['Hexcraft', 'Necromancy', 'Mentalism', 'Conjuring'], options: { teleportRule: true } }],
+  [
+    'spellbook',
+    25,
+    4,
+    'casual',
+    400,
+    {
+      spellbooks: {
+        groups: [
+          { players: ['s0', 's2'], cantrip: 'White Cantrip', schools: ['Hexcraft', 'Elemental', 'Mentalism'] },
+          { players: ['s1', 's3'], cantrip: 'Black Cantrip', schools: ['Chaos', 'Necromancy', 'Conjuring'] },
+        ],
+      },
+    },
+  ],
+];
+
 const hash = (s: GameState) => createHash('sha256').update(JSON.stringify(s)).digest('hex').slice(0, 32);
 
-function play(seed: number, players: number, style: AIStyle, max: number) {
-  const s = newGame({ seed: `golden-${seed}`, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `s${i}`, name: `G${i}` })) });
+function play(seed: number, players: number, style: AIStyle, max: number, extra?: Extra) {
+  const base = { seed: `golden-${seed}`, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `s${i}`, name: `G${i}` })) } as const;
+  const s = newGame(extra ? { ...base, ...extra, expansions: ['malefic-curses'] } : base);
   const marks: string[] = [];
   for (let i = 0; i < max && !s.winner; i++) {
     const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
@@ -43,12 +72,15 @@ describe('golden seeded AI games', () => {
   const update = !!process.env.GOLDEN_UPDATE;
   const expected = update ? {} : (JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ReturnType<typeof play>>);
   const got: Record<string, ReturnType<typeof play>> = {};
-  for (const [seed, players, style, max] of GAMES) {
-    const key = `${seed}-${players}p-${style}`;
+  const all: [string, number, number, AIStyle, number, Extra | undefined][] = [
+    ...GAMES.map(([seed, players, style, max]) => [`${seed}-${players}p-${style}`, seed, players, style, max, undefined] as [string, number, number, AIStyle, number, undefined]),
+    ...MC.map(([name, seed, players, style, max, extra]) => [`mc-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
+  ];
+  for (const [key, seed, players, style, max, extra] of all) {
     it(
       key,
       () => {
-        got[key] = play(seed, players, style, max);
+        got[key] = play(seed, players, style, max, extra);
         if (update) writeFileSync(FILE, JSON.stringify({ ...JSON.parse(readFileSync(FILE, 'utf8').trim() || '{}'), [key]: got[key] }, null, 1) + '\n');
         else expect(got[key]).toEqual(expected[key]);
       },

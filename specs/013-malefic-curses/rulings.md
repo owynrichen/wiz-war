@@ -67,4 +67,4 @@ The FAQ has no Malefic Curses entries. Base rulings that the new cards touch, al
 | MC-L26 | Skull Servant | Every line-of-sight spell is offered from the caster's square and from each of his servants' squares |
 | MC-L27 | Cloak of Shadows | Lets the carrier step through any closed door (locked or not) or cracked inner wall next to him; never outer walls |
 | MC-L28 | Boneyard shattering | One die roll for everyone in sight of the Boneyard, including a wizard standing on it |
-| MC-L29 | Base Teleport under the teleport rule | The rule speaks of a number of squares in a direction, so with the option on Teleport is cast as a direction and 1 to 4 squares, not any path |
+| MC-L29 | Base Teleport under the teleport rule | The rule speaks of a number of squares in a direction, so with the option on Teleport is cast as a direction and 1 to 4 squares, not any path (confirmed by Owyn 2026-12-10) |

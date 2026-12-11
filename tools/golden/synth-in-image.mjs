@@ -1,7 +1,8 @@
 // Runs INSIDE a released image (ghcr.io/owynrichen/wiz-war:<tag>), mounted at /app/golden-synth.ts by
 // tools/golden-synth.ts: plays seeded matches with that release's own server and engine and prints, as JSON, each
 // stored record, its replay and the final state that release reached. Only uses APIs every release since 0.1.0-458
-// has; the custom-pack match is skipped on releases without packs (specs/012-card-creator).
+// has; the custom-pack match is skipped on releases without packs (specs/012-card-creator), and the Malefic Curses
+// match (all three schools, the teleport option on) on releases without playable expansions (MC-5.2).
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import * as engine from '@wizwar/engine';
@@ -10,7 +11,7 @@ import { MemoryStore } from './packages/server/src/store.ts';
 
 const seed = process.argv[2] || 'golden-synth';
 
-async function play(custom) {
+async function play(custom, expansion = false) {
   const store = new MemoryStore();
   const timers = [];
   let now = 0;
@@ -38,7 +39,12 @@ async function play(custom) {
     if (!pub.ok) throw new Error('pack refused');
     mgr.configure(g.id, match.id, { settings: { customCards: { code: pub.code, mode: 'replaceSchool', replaces: 'Mutation' } } });
   }
-  mgr.start(g.id, match.id, custom ? `${seed}-custom` : seed);
+  if (expansion) {
+    if (!engine.PLAYABLE_EXPANSION_SCHOOLS?.length) throw new Error('no playable expansions');
+    g.protocol = 3;
+    mgr.configure(g.id, match.id, { settings: { expansions: ['malefic-curses'], schools: ['Hexcraft', 'Chaos', 'Necromancy'], optionalRules: { teleportRule: true } } });
+  }
+  mgr.start(g.id, match.id, custom ? `${seed}-custom` : expansion ? `${seed}-mc` : seed);
   mgr.tableReady?.(g.id, match.id);
   for (let i = 0; i < 4000 && match.status === 'playing' && match.actions.length < 150; i++) {
     timers.sort((a, b) => a.at - b.at);
@@ -54,6 +60,7 @@ async function play(custom) {
   }
   return {
     custom,
+    expansion,
     rec: store.matches.get(match.id),
     replay: mgr.reportReplayFor(match.id, g.id),
     release: { actions: match.actions.length, winner: match.state?.winner ?? null, digest: createHash('sha256').update(JSON.stringify(match.state)).digest('hex') },
@@ -65,6 +72,11 @@ try {
   out.push(await play(true));
 } catch (e) {
   process.stderr.write(`no custom-pack match on this release: ${e}\n`);
+}
+try {
+  out.push(await play(false, true));
+} catch (e) {
+  process.stderr.write(`no expansion match on this release: ${e}\n`);
 }
 // the server logs to stdout, so the result goes to a file (the mounted /out)
 writeFileSync(process.argv[3] || '/out/golden.json', JSON.stringify({ appVersion: process.env.APP_VERSION, matches: out }));

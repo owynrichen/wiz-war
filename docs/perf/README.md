@@ -5,6 +5,8 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
 - [live-telemetry-2026-12-06.md](live-telemetry-2026-12-06.md): the first day of production.
 - [live-telemetry-2026-12-07.md](live-telemetry-2026-12-07.md): click-to-board split into reply and render; the
   reply dominates on phones, so state messages are now compressed.
+- [expansion-soak-2026-12-10.md](expansion-soak-2026-12-10.md): 200 AI-only Malefic Curses games against the base
+  game (`tools/expansion-soak.ts`, MC-5.2). No regression, nothing stuck or crashed.
 
 ## Weekly report
 
