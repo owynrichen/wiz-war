@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-10
 
 ## What exists today
 
@@ -304,7 +304,7 @@ click to the AI's reply.
 | `wizwar.client.action.reply`, `wizwar.client.action.render` | histogram | s | as above: its two halves, sent → reply (network and server) and reply → next painted frame (this browser; `ok` only). `e2e/action-latency.mjs` measures the same split under CPU throttle and a simulated round trip (wiz-war-35n) |
 | `wizwar.client.models.duration` | histogram | s | (essential models fetched: the `wizwar.models.essential` span's length, `endTimed` in `matchModels.ts`) |
 | `wizwar.client.hangs` | counter | `{event}` | `wizwar.hang.kind` (`no_reply`, `frozen`): see [problem-reports.md](problem-reports.md#where-players-find-it) |
-| `wizwar.client.view_hint` | counter | `{event}` | `wizwar.view_hint.action` (`shown`, `2d`, `3d`), `wizwar.device.class`: the one-time 2D suggestion (`viewHint.ts`, wiz-war-egf) |
+| `wizwar.client.view_hint` | counter | `{event}` | `wizwar.view_hint.action` (`shown`, `offered`, `2d`, `3d`), `wizwar.device.class`, `wizwar.view_hint.trigger` (`slow_frames`, `frozen`, `offer`): the one-time 2D suggestion (`viewHint.ts`, wiz-war-egf), and its toast offer after a slow 3D board (wiz-war-iyf) |
 | `wizwar.client.menu_tour` | counter | `{event}` | `wizwar.menu_tour.action` (`shown`, `skip`, `done`): the first-visit main menu tour (`menuTourState.ts`, `MenuTour.tsx`, wiz-war-hmf) |
 
 The frame, FPS, web-vitals, load, model and action histograms also carry three context attributes (wiz-war-nyu,
@@ -490,7 +490,7 @@ and 30 of one event with the same attributes (`cappedEvents` in `telemetryCore.t
 | `wizwar.ux.tutorial` | `wizwar.tutorial.id`, `wizwar.tutorial.step` (step id), `wizwar.tutorial.outcome` (`reached`, `completed`, `skipped`, `left`) | `TutorialGame.tsx`: each step reached, the run finished, a step skipped, the tutorial left before the end |
 | `wizwar.ux.camera` | `wizwar.camera.mode` (preset or `player`) | 3D camera view changed (`Camera3D.tsx`) |
 | `wizwar.ux.view` | `wizwar.view.mode` (`2d`, `3d`) | board view toggled (`viewMode.ts`) |
-| `wizwar.ux.viewHint` | `wizwar.viewHint.action` (`shown`, `2d`, `3d`) | the one-time "try 2D" dialog shown on a weak device, and the answer (`App.tsx`, `viewHint.ts`) |
+| `wizwar.ux.viewHint` | `wizwar.viewHint.action` (`shown`, `offered`, `dismissed`, `2d`, `3d`), `wizwar.viewHint.trigger` | the one-time "try 2D" dialog shown on a weak device or offered by a toast after a slow 3D board, and the answer (`App.tsx`, `viewHint.ts`) |
 | `wizwar.ux.menuTour` | `wizwar.menuTour.action` (`shown`, `skip`, `done`), `wizwar.menuTour.step` | the first-visit main menu tour, and where it was skipped (`MenuTour.tsx`) |
 | `wizwar.ux.setting` | `wizwar.setting.key`, `wizwar.setting.value` (only flags, numbers and short words) | any setting changed (`watchSettings`, `main.tsx`) |
 

@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
-import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
+import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, OFFER_KEY, offerDismissed, shouldOffer2D, shouldSuggest2D, VIEW_KEY } from './viewHint';
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { ensureExpansions, expansionsLoaded } from './expansions';
@@ -12,7 +12,7 @@ import { SettingsButton } from './SettingsButton';
 import { Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 import { count, deviceContext, uxEvent } from './telemetry';
-import { onHang, openReport, watchHangs, where, type HangKind } from './diagnostics';
+import { onHang, onSlow, openReport, watchHangs, where, type HangKind, type SlowKind } from './diagnostics';
 
 // only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
 const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
@@ -145,7 +145,6 @@ export function App() {
   // a device likely to struggle with 3D is offered 2D once, before its first match or tutorial (wiz-war-egf); the
   // board under it stays 2D until the player answers
   const [viewHint, setViewHint] = useState<'pending' | 'open' | 'done'>('pending');
-  const hintOpen = viewHint === 'open';
   useEffect(() => {
     if (viewHint !== 'pending' || !inGame || replay || library) return;
     const cls = String(deviceContext()['wizwar.device.class']);
@@ -166,10 +165,52 @@ export function App() {
   const chooseView = (view: '2d' | '3d') => {
     viewMode.setMode(view);
     setViewHint('done');
+    setSlowOffer((o) => (o === 'open' ? 'used' : o));
     count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': view, 'wizwar.device.class': String(deviceContext()['wizwar.device.class']) });
     uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': view });
   };
   const view3d = viewMode.mode === '3d' && !(inGame && viewHint !== 'done');
+  // after a freeze or slow frames on the 3D board, a toast offers the same dialog, if it was never shown (wiz-war-iyf)
+  const [slowOffer, setSlowOffer] = useState<'none' | 'toast' | 'open' | 'used'>('none');
+  const offerState = useRef({ view3d, inGame, offered: false });
+  Object.assign(offerState.current, { view3d, inGame });
+  useEffect(() => {
+    const offer = (kind: SlowKind) => {
+      let last = 0;
+      try {
+        last = Number(localStorage.getItem(OFFER_KEY)) || 0;
+      } catch {
+        // no storage
+      }
+      const hint = (() => {
+        try {
+          return localStorage.getItem(HINT_KEY);
+        } catch {
+          return null;
+        }
+      })();
+      if (!shouldOffer2D({ hint, ...offerState.current, last, now: Date.now() })) return;
+      offerState.current.offered = true;
+      setSlowOffer('toast');
+      count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': 'offered', 'wizwar.view_hint.trigger': kind });
+      uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'offered', 'wizwar.viewHint.trigger': kind });
+    };
+    const off = onSlow(offer);
+    // e2e: slow frames are never reported under automation, so the check raises one this way
+    if (navigator.webdriver) Object.assign(window, { __wizwarSlow: offer });
+    return off;
+  }, []);
+  const openOffer = () => {
+    markHintShown();
+    setSlowOffer('open');
+    count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': 'shown', 'wizwar.view_hint.trigger': 'offer' });
+    uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'shown', 'wizwar.viewHint.trigger': 'offer' });
+  };
+  const dismissOffer = useCallback(() => {
+    offerDismissed();
+    setSlowOffer('used');
+    uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'dismissed' });
+  }, []);
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
   const viewToggle = (
     <div className="view-toggle" role="group" aria-label={t('app.boardView')}>
@@ -366,6 +407,14 @@ export function App() {
         <p>{t('app.updatedReload')}</p>
       </Dialog>
       <ToastRegion>
+        {slowOffer === 'toast' && (
+          <Toast tone="info" onDismiss={dismissOffer} timeout={30_000}>
+            {t('viewHint.offer')}{' '}
+            <button className="view-hint-offer" onClick={openOffer}>
+              {t('viewHint.offerOpen')}
+            </button>
+          </Toast>
+        )}
         {hang && (
           <Toast tone="warn" onDismiss={() => setHang(null)} timeout={20_000}>
             {t(hang === 'no_reply' ? 'report.hang.noReply' : 'report.hang.frozen')}{' '}
@@ -390,7 +439,7 @@ export function App() {
           {body}
         </Screen>
       </Suspense>
-      {hintOpen && (
+      {(viewHint === 'open' || slowOffer === 'open') && (
         <Suspense fallback={null}>
           <ViewHintDialog onChoose={chooseView} />
         </Suspense>

@@ -666,6 +666,8 @@
   "report.open": "Report a problem",
   "report.hang.noReply": "The server hasn't answered for a while.",
   "report.hang.frozen": "The game seems to have frozen for a moment.",
+  "viewHint.offer": "The 3D board seems to be running slowly on this device.",
+  "viewHint.offerOpen": "Try 2D?",
   "rules.link": "Rules",
   "rules.opening": "Opening the rules…",
   "card.badge.custom": "Custom",
