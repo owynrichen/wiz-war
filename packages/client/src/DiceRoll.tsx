@@ -11,7 +11,8 @@ import { teamColour } from './teamColours';
 import { useReducedMotion } from './ui';
 import './diceRoll.css';
 
-const DiceRoll3D = lazy(() => import('./DiceRoll3D'));
+const load3D = () => import('./DiceRoll3D');
+const DiceRoll3D = lazy(load3D);
 
 /** One die on screen. */
 export interface DieShown {
@@ -108,6 +109,10 @@ export default function DiceRoll({ view, since, view3d, budgetMs = DIE_SHOW_MS }
   }, [view, tumbleMs, budget, land]);
 
   useEffect(() => () => clear(), []);
+  // the 3D die is ready before the first roll, so the roll doesn't show the painted stand-in
+  useEffect(() => {
+    if (view3d) void load3D();
+  }, [view3d]);
 
   const skip = useCallback(() => land(Math.min(600, budget - tumbleMs)), [land, budget, tumbleMs]);
   useEffect(() => {
