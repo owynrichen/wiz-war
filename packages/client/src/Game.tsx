@@ -26,6 +26,9 @@ import { useCatchUp } from './catchUp';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
+// the board debug overlay (?debug, wiz-war-3e3.6): its own chunk, loaded only when it is on
+const BoardDebug = lazy(() => import('./BoardDebug'));
+const DebugLayer = lazy(() => import('./BoardDebug').then((m) => ({ default: m.DebugLayer })));
 
 /**
  * A large, readable copy of a hand card (wiz-war-3e3.13): shown above the card while it's hovered or focused, and
@@ -174,6 +177,7 @@ export function Game({
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
   // Settings → Gameplay hints; the team colours re-render the board when changed (Accessibility)
   const [hints] = useSetting('gameplay.hints');
+  const [debugBoard] = useSetting('gameplay.debugBoard');
   useSetting('accessibility.teamColours');
   usePatternsOn();
   useGameSounds(view, me);
@@ -319,11 +323,33 @@ export function Game({
             </Suspense>
           ) : (
             <Board2DView view={view} me={me} myTurn={myTurn} highlights={highlights} controlsSlot={camSlot}>
-              {(viewBox) => <Board view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} viewBox={viewBox} cues={cueLayer} />}
+              {(viewBox) => (
+                <Board
+                  view={view}
+                  highlights={highlights}
+                  moveSquares={ix.markedSquares}
+                  onTarget={onTarget}
+                  me={me}
+                  viewBox={viewBox}
+                  cues={cueLayer}
+                  overlay={
+                    debugBoard && (
+                      <Suspense fallback={null}>
+                        <DebugLayer view={view} me={me} />
+                      </Suspense>
+                    )
+                  }
+                />
+              )}
             </Board2DView>
           )}
         </section>
       </CameraSlot.Provider>
+      {debugBoard && (
+        <Suspense fallback={null}>
+          <BoardDebug view={view} me={me} seats={st.match?.seats} view3d={use3D} />
+        </Suspense>
+      )}
 
       <div className="hud">
         {/* the board's own choices (several actions on one square, squares to pick): over the board, under nothing */}

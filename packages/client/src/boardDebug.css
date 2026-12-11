@@ -1,0 +1,111 @@
+/* the board debug overlay (BoardDebug.tsx, wiz-war-3e3.6): a developer tool, plain and high-contrast */
+.board-debug text {
+  font:
+    9px ui-monospace,
+    monospace;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 2.5px;
+  fill: #fff;
+}
+.board-debug .dbg-sight {
+  fill: rgb(80 220 120 / 0.16);
+}
+.board-debug .dbg-dark {
+  fill: rgb(0 0 0 / 0.28);
+}
+.board-debug .dbg-sector {
+  fill: none;
+  stroke: #ffd400;
+  stroke-width: 2;
+  stroke-dasharray: 10 6;
+}
+.board-debug .dbg-sector-id {
+  font-size: 14px;
+  fill: #ffd400;
+  text-anchor: middle;
+}
+.board-debug .dbg-edge {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.board-debug .dbg-open {
+  stroke: rgb(255 255 255 / 0.12);
+  stroke-width: 1;
+}
+.board-debug .dbg-wall {
+  stroke: #ff3b3b;
+}
+.board-debug .dbg-solid {
+  stroke: #b00020;
+}
+.board-debug .dbg-created {
+  stroke: #33d6ff;
+}
+.board-debug .dbg-door.dbg-closed {
+  stroke: #ff9f1a;
+}
+.board-debug .dbg-held {
+  stroke: #3dff7a;
+  stroke-dasharray: 6 5;
+}
+.board-debug .dbg-sealed {
+  stroke: #c45cff;
+}
+.board-debug .dbg-fire {
+  stroke: #ff5a00;
+  stroke-dasharray: 3 3;
+}
+.board-debug .dbg-destroyed {
+  stroke: #888;
+  stroke-dasharray: 2 6;
+}
+.board-debug .dbg-edge-label {
+  font-size: 8px;
+  text-anchor: middle;
+  fill: #ffe;
+}
+.board-debug .dbg-object {
+  fill: #9fe;
+  text-anchor: middle;
+}
+.board-debug .dbg-effect {
+  fill: #f9f;
+  text-anchor: middle;
+}
+.board-debug .dbg-from {
+  fill: none;
+  stroke: #3dff7a;
+  stroke-width: 3;
+}
+.board-debug-panel {
+  position: fixed;
+  inset-block-end: 8px;
+  inset-inline-start: 8px;
+  z-index: 50;
+  max-inline-size: min(360px, 90vw);
+  max-block-size: 70vh;
+  overflow: auto;
+  padding: 8px;
+  background: rgb(10 12 18 / 0.92);
+  color: #eee;
+  border: 1px solid #ffd400;
+  border-radius: 6px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.board-debug-panel h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.board-debug-panel p {
+  margin: 4px 0;
+}
+.board-debug-panel button[aria-pressed='true'] {
+  outline: 2px solid #3dff7a;
+}
+.board-debug-map {
+  inline-size: 100%;
+  block-size: auto;
+}

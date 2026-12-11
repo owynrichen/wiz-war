@@ -1,9 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
-import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, OFFER_KEY, offerDismissed, shouldOffer2D, shouldSuggest2D, VIEW_KEY } from './viewHint';
+import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { ensureExpansions, expansionsLoaded } from './expansions';
@@ -26,6 +26,7 @@ const Credits = lazy(() => import('./Credits'));
 const Workshop = lazy(() => import('./workshop/Workshop'));
 const TutorialGame = lazy(() => import('./TutorialGame'));
 const ViewHintDialog = lazy(() => import('./ViewHintDialog'));
+const SlowOffer = lazy(() => import('./SlowOffer'));
 const ReportsAdmin = lazy(() => import('./report/ReportsAdmin'));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
@@ -170,46 +171,16 @@ export function App() {
     uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': view });
   };
   const view3d = viewMode.mode === '3d' && !(inGame && viewHint !== 'done');
-  // after a freeze or slow frames on the 3D board, a toast offers the same dialog, if it was never shown (wiz-war-iyf)
-  const [slowOffer, setSlowOffer] = useState<'none' | 'toast' | 'open' | 'used'>('none');
-  const offerState = useRef({ view3d, inGame, offered: false });
-  Object.assign(offerState.current, { view3d, inGame });
+  // after a freeze or slow frames on the 3D board, a toast offers the same dialog, if it was never shown (wiz-war-iyf);
+  // the checks and the toast are their own chunk (SlowOffer.tsx), loaded on the first slow report
+  const [slowOffer, setSlowOffer] = useState<SlowKind | 'open' | 'used' | null>(null);
+  const offerState = useRef({ view3d, inGame });
+  offerState.current = { view3d, inGame };
   useEffect(() => {
-    const offer = (kind: SlowKind) => {
-      let last = 0;
-      try {
-        last = Number(localStorage.getItem(OFFER_KEY)) || 0;
-      } catch {
-        // no storage
-      }
-      const hint = (() => {
-        try {
-          return localStorage.getItem(HINT_KEY);
-        } catch {
-          return null;
-        }
-      })();
-      if (!shouldOffer2D({ hint, ...offerState.current, last, now: Date.now() })) return;
-      offerState.current.offered = true;
-      setSlowOffer('toast');
-      count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': 'offered', 'wizwar.view_hint.trigger': kind });
-      uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'offered', 'wizwar.viewHint.trigger': kind });
-    };
-    const off = onSlow(offer);
+    const offer = (kind: SlowKind) => offerState.current.view3d && offerState.current.inGame && setSlowOffer((o) => o ?? kind);
     // e2e: slow frames are never reported under automation, so the check raises one this way
     if (navigator.webdriver) Object.assign(window, { __wizwarSlow: offer });
-    return off;
-  }, []);
-  const openOffer = () => {
-    markHintShown();
-    setSlowOffer('open');
-    count('wizwar.client.view_hint', 1, { 'wizwar.view_hint.action': 'shown', 'wizwar.view_hint.trigger': 'offer' });
-    uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'shown', 'wizwar.viewHint.trigger': 'offer' });
-  };
-  const dismissOffer = useCallback(() => {
-    offerDismissed();
-    setSlowOffer('used');
-    uxEvent('wizwar.ux.viewHint', { 'wizwar.viewHint.action': 'dismissed' });
+    return onSlow(offer);
   }, []);
   useScreenMusic(inGame || library ? null : st.match && !replay && !rules ? MUSIC.lobby : MUSIC.menu);
   const viewToggle = (
@@ -407,13 +378,10 @@ export function App() {
         <p>{t('app.updatedReload')}</p>
       </Dialog>
       <ToastRegion>
-        {slowOffer === 'toast' && (
-          <Toast tone="info" onDismiss={dismissOffer} timeout={30_000}>
-            {t('viewHint.offer')}{' '}
-            <button className="view-hint-offer" onClick={openOffer}>
-              {t('viewHint.offerOpen')}
-            </button>
-          </Toast>
+        {slowOffer && slowOffer !== 'open' && slowOffer !== 'used' && (
+          <Suspense fallback={null}>
+            <SlowOffer kind={slowOffer} onDone={setSlowOffer} />
+          </Suspense>
         )}
         {hang && (
           <Toast tone="warn" onDismiss={() => setHang(null)} timeout={20_000}>

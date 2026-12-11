@@ -208,6 +208,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>, onClose
 
 /** Settings → Gameplay (wiz-war-3e3.14.4); kept apart from the guide picker's rows. */
 function GameplayRows({ onClose }: { onClose: () => void }) {
+  const debugOn = useSettings().get('gameplay.debugBoard');
   return (
     <>
       <Select k="gameplay.guide" label={t('settings.gameplay.guide')} options={GUIDES} note={note('settings.gameplay.guideNote')} />
@@ -217,6 +218,8 @@ function GameplayRows({ onClose }: { onClose: () => void }) {
       <Check k="gameplay.hints" label={t('settings.gameplay.hints')} />
       <Select k="gameplay.animSpeed" label={t('settings.gameplay.animSpeed')} options={ANIM_SPEEDS} note={note('settings.gameplay.animSpeedNote')} />
       <Check k="gameplay.timerWarnings" label={t('settings.gameplay.timerWarnings')} />
+      {/* developers and testers only: listed while it is on (?debug, or saved on) */}
+      {debugOn && <Check k="gameplay.debugBoard" label={t('settings.gameplay.debugBoard')} />}
       <div className="settings-row">
         <Button
           size="sm"

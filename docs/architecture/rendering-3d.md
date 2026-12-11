@@ -22,7 +22,7 @@ side is in [../art-pipeline.md](../art-pipeline.md).
   with a main-menu tour (wiz-war-hmf). Shown and answered are counted (`wizwar.client.view_hint`,
   `wizwar.ux.viewHint`, see [observability.md](observability.md)).
 - If the dialog was never shown and the 3D board struggles in play (a freeze, or 30 frames of 66 ms+ within 10 s,
-  `onSlow` in `diagnostics.ts`), a toast offers it (wiz-war-iyf): "Try 2D?" opens the same dialog over the 3D board
+  `onSlow` in `diagnostics.ts`), a toast offers it (`SlowOffer.tsx`, its own chunk; wiz-war-iyf): "Try 2D?" opens the same dialog over the 3D board
   rather than interrupting a turn. Once a page, and not for 3 days after the toast is dismissed
   (`wizwar.viewHintOffer`); never under browser automation (e2e raises it with `window.__wizwarSlow`).
 - `Game.tsx` loads `Board3D` lazily (`lazy(() => import('./Board3D'))`), so three.js and react-three-fiber only

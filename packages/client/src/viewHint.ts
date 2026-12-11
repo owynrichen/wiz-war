@@ -71,32 +71,3 @@ export function markHintShown() {
     // private mode: it may show again
   }
 }
-
-// Offered again after the board struggles (wiz-war-iyf): a freeze or a run of slow frames on the 3D board shows a
-// small toast that opens the same dialog, if it was never shown. At most once a page, and not again for a few days
-// after the toast was dismissed.
-export const OFFER_KEY = 'wizwar.viewHintOffer';
-export const OFFER_EVERY_MS = 3 * 86_400_000;
-
-export interface OfferState {
-  hint: string | null;
-  view3d: boolean;
-  inGame: boolean;
-  /** already offered on this page */
-  offered: boolean;
-  /** when the toast was last dismissed (ms), from OFFER_KEY */
-  last: number;
-  now: number;
-}
-
-export function shouldOffer2D(s: OfferState): boolean {
-  return !s.hint && s.view3d && s.inGame && !s.offered && !(s.now - s.last < OFFER_EVERY_MS);
-}
-
-export function offerDismissed(now = Date.now()) {
-  try {
-    localStorage.setItem(OFFER_KEY, String(now));
-  } catch {
-    // private mode: it may be offered again
-  }
-}
