@@ -1,7 +1,7 @@
 // Runs every browser test against one local server, a few at a time (the same scripts as CI).
 // E2E_PARALLEL sets how many run at once (default 3). E2E_LOGS=dir keeps each server's log and each suite's full output
 // there (CI uploads it when a shard fails).
-// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, boardDebug, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneRtl, tutorialPhoneWide, tutorialPhoneWideRtl, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
+// Usage: npm run build && node tools/e2e-all.mjs [name ...]   (names: play, play3d, viewHint, boardDebug, menuTour, menuTourPhone, rotateSector, turnClock, soloWait, catchUp, a11y, view, camera, clicks, library, audio, tutorial, tutorialPhone, tutorialPhoneRtl, tutorialPhoneWide, tutorialPhoneWideRtl, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, tutorialOffScript, tutorialFocus, tutorialFocus3d, tutorialMc3d, tutorialMc3dPhone, pseudo, cards, credits, telemetry, report, perf3d, actionLatency, visual, frameTiming)
 // BROWSER=webkit runs the suites that support it in Safari's engine (packages/client/e2e/browser.mjs)
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
@@ -95,6 +95,9 @@ const SUITES = {
   tutorialFocus: { script: 'tutorialFocus', env: { VIEW: '2d' } },
   // software GL (CI) is slow: the basic tutorial and the camera checks; TUTORIAL=both on a GPU
   tutorialFocus3d: { script: 'tutorialFocus', env: { VIEW: '3d', TUTORIAL: process.env.TUTORIAL ?? 'basic' } },
+  // the Malefic Curses lesson on the 3D board, desktop and phone: every target it asks for lit and tappable (wiz-war-w4g0)
+  tutorialMc3d: { script: 'tutorial', env: { VIEW: '3d', TUTORIAL: 'expansions' } },
+  tutorialMc3dPhone: { script: 'tutorial', env: { VIEW: '3d', TUTORIAL: 'expansions', VIEWPORT: '390x844' } },
   camera: { env: { SECONDS: '20', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: NO_WIN } },
   // the same in three parts for CI's runners: follow smoothness, pan and per-player views; framing at four sizes;
   // replays and first person
