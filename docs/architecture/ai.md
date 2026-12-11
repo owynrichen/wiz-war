@@ -1,6 +1,6 @@
 # AI (`@wizwar/ai`)
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
 (`packages/server/src/match.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
@@ -68,6 +68,15 @@ flowchart TD
 - **Junk discard** (not casual): when at most one card may be drawn, the turn hasn't discarded yet and the hand has
   more than 3 cards, the lowest-value card is discarded if its `cardValue` is at most 2.
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
+
+## Creatures (Bestial Forces)
+
+`packages/ai/src/creatures.ts`. A creature's activation is one compound action: `simulate` follows
+`activateCreature` with a greedy plan (attack the weakest foe in reach, else step toward the nearest one, then end),
+so each creature adds one candidate, not a branch per step (`prune` always keeps them, kind `creature`). In a real
+activation `chooseAction` plays the same plan step by step (`creaturePlanStep`). `evaluate` adds `creatureValue`
+(life and closeness to foes, mine minus the enemies') only when creatures exist. Casual activates its creatures
+without search. Test: `packages/ai/test/ai-creatures.test.ts`.
 
 ## Search: `bestBySim`, `extend`, `simulate`, `evaluate`
 

@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -250,6 +250,10 @@ flowchart TB
 - **Protocol 3** (specs/015) adds `settings.spellbook` and the `draft` message (a seated player picks a school for
   their group); matches with Custom Spellbook refuse older clients (`server.update-for-rules`). Fixture
   `packages/server/test/fixtures/protocol/client-v3.json`.
+- **Protocol 4** (specs/014-bestial-forces) adds the creature actions (`activateCreature`, `creatureMove`,
+  `creatureAttack`, `creatureTreasure`, `endActivation`), `cast.via` and the `creature` target; matches with Bestial
+  Forces refuse older clients (`protocolFor`, `server.update-for-rules`). Fixture
+  `packages/server/test/fixtures/protocol/client-v4.json`.
 
 **Contract tests**: `packages/server/test/protocol.test.ts` sends every golden client message
 (`packages/server/test/fixtures/protocol/client-v<N>.json`, one file per protocol still served) to a real server
