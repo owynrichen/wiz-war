@@ -35,7 +35,8 @@ export interface DmgOpts extends HitOptions {
 /** Deal damage to a wizard, wall/door, or object target. Returns damage dealt to wizards. */
 export function damageTarget(s: GameState, f: Frame, t: Target, amount: number, opts: DmgOpts = {}): number {
   // Strength: double any physical damage dealt by the wizard
-  if (opts.magical === false && hasStatus(s, f.casterId, 'strength')) amount *= 2;
+  const viaCreature = f.kind === 'creature' || !!f.params?.via;
+  if (opts.magical === false && (viaCreature ? !!CREATURE_RULES.strong?.(s, f) : hasStatus(s, f.casterId, 'strength'))) amount *= 2;
   if (t.kind === 'wizard') return hitWizard(s, f, t.playerId, amount, opts);
   if (t.kind === 'creature') {
     CREATURE_RULES.hit?.(s, f, t.creatureId, amount, opts);

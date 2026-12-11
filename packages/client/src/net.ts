@@ -37,7 +37,7 @@ export interface MatchSettings {
   responseSeconds: number;
   turnSeconds: number;
   aiFill: 'casual' | 'tactical' | 'competitive' | null;
-  optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters' | 'teleportRule', boolean>>;
+  optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters' | 'teleportRule', boolean>> & { minotaurCharge?: 'always' | 'never' };
   /** a custom card pack (specs/012-card-creator): share code and how it enters the deck */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** expansions on (specs/013-malefic-curses) */

@@ -347,6 +347,13 @@ export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
       log(s, 'damage', m('log.disease', { name: p.name, other: o.name }), o.id);
       damageWizard(s, o.id, 3, { magical: false, sourceId: p.id, isAttack: false });
     }
+    // creatures in the square too (Bestial Forces)
+    if (s.creatures?.length)
+      for (const c of s.creatures.filter((x) => samePos(x.pos, here))) {
+        if (hit.includes(c.id)) continue;
+        hit.push(c.id);
+        CREATURE_RULES.damage?.(s, c.id, 3, { magical: false, sourceId: p.id });
+      }
     e.data.hit = hit;
     e.data.hitTurn = s.turn.number;
   }
@@ -438,6 +445,8 @@ export interface DamageInfo {
   raw?: boolean;
   /** cannot be increased or reduced by any other means (Siren Song, Zeus' Fury) */
   exact?: boolean;
+  /** the damage comes from this creature's attack (Pain Link and Fire Cloak strike back at it) */
+  sourceCreature?: string;
 }
 
 export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: DamageInfo): number {
@@ -480,7 +489,12 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   log(s, 'damage', m('log.suffers', { name: p.name, n: dmg, magical: info.magical ? 'yes' : 'no', element: info.element || 'none', life: Math.max(p.life, 0) }), pid, { amount: dmg });
 
   // Pain Link
-  if (info.isAttack && info.sourceId && info.sourceId !== pid) {
+  if (info.isAttack && info.sourceCreature) {
+    for (const e of statusEffects(s, pid, 'painLink')) {
+      void e;
+      CREATURE_RULES.damage?.(s, info.sourceCreature, dmg, { magical: true, sourceId: null });
+    }
+  } else if (info.isAttack && info.sourceId && info.sourceId !== pid) {
     for (const e of statusEffects(s, pid, 'painLink')) {
       void e;
       const src = player(s, info.sourceId);
@@ -503,7 +517,11 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
       }
   }
   // Fire Cloak retaliation
-  if (info.sourceId && info.sourceId !== pid && info.element !== 'water') {
+  if (info.sourceCreature && info.element !== 'water') {
+    const cloaks = p.items.filter((c) => keyOfCard(s, c) === 'fire-cloak').length;
+    const at = CREATURE_RULES.pos?.(s, info.sourceCreature);
+    if (cloaks && at && (isAdjacentSquare(s.board, at, p.pos) || samePos(at, p.pos))) CREATURE_RULES.damage?.(s, info.sourceCreature, 2 * cloaks, { magical: true, element: 'fire', sourceId: null });
+  } else if (info.sourceId && info.sourceId !== pid && info.element !== 'water') {
     const src = player(s, info.sourceId);
     const cloaks = p.items.filter((c) => keyOfCard(s, c) === 'fire-cloak').length;
     if (cloaks && src.alive && isAdjacentSquare(s.board, src.pos, p.pos)) {

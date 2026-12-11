@@ -303,3 +303,22 @@ describe('Mythology spells', () => {
     expect(P(s, 'p1').life).toBe(life - 2);
   });
 });
+
+describe('Minotaur charge setting (wiz-war-pjh.1.20)', () => {
+  for (const rule of ['always', 'never'] as const)
+    it(`${rule}: no question; ${rule === 'always' ? 'it charges' : 'it holds'}`, () => {
+      const s = game();
+      s.options = { ...s.options, minotaurCharge: rule };
+      const mino = summon(s, 'minotaur', { x: 2, y: 3 });
+      s.turn.active = 1;
+      s.turn.movement = 3;
+      place(s, 'p1', { x: 6, y: 4 });
+      const life = P(s, 'p1').life;
+      s.dice = [3];
+      act(s, 'p1', { type: 'move', dir: 'N' });
+      pass(s);
+      expect(s.pending.some((d) => d.kind === 'choice')).toBe(false);
+      expect(P(s, 'p1').life).toBe(rule === 'always' ? life - 4 : life);
+      void mino;
+    });
+});

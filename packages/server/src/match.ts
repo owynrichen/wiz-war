@@ -1510,6 +1510,8 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
   if (p.optionalRules !== undefined && typeof p.optionalRules === 'object' && p.optionalRules !== null) {
     const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule'] as const;
     out.optionalRules = Object.fromEntries(keys.filter((k) => (p.optionalRules as any)[k] === true).map((k) => [k, true]));
+    const mc = (p.optionalRules as any).minotaurCharge;
+    if (mc === 'always' || mc === 'never') out.optionalRules.minotaurCharge = mc;
   }
   if (p.victoryPoints !== undefined) out.victoryPoints = Math.min(4, Math.max(2, Math.floor(Number(p.victoryPoints))));
   if (p.reconnectSeconds !== undefined) out.reconnectSeconds = Math.min(600, Math.max(5, Math.floor(Number(p.reconnectSeconds))));

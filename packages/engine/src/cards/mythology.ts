@@ -206,6 +206,12 @@ ENTERED.push((s, p) => {
     if (c.kind !== 'minotaur' || c.controller === p.id || firstRound(s) || c.reactedTurn === s.turn.number) continue;
     if (s.turn.activation?.creatureId === c.id || !canSee(s, c.pos, p.pos)) continue;
     const ctl = player(s, c.controller);
+    const rule = s.options?.minotaurCharge ?? 'ask';
+    if (rule === 'never') continue;
+    if (rule === 'always' && ctl.alive) {
+      charge(s, c, p.id);
+      continue;
+    }
     if (!ctl.alive || s.pending.some((d) => d.kind === 'choice' && d.handler === 'minotaur-charge' && d.data.creatureId === c.id)) continue;
     const msg = m('myth.minotaurAsk', { name: p.name });
     s.pending.push({
@@ -221,18 +227,22 @@ ENTERED.push((s, p) => {
 registerChoice('minotaur-charge', (s, d, [id]) => {
   const c = creatureById(s, d.data.creatureId);
   if (id !== 'charge' || !c) return;
+  charge(s, c, d.data.target);
+});
+
+function charge(s: GameState, c: Creature, target: PlayerId) {
   c.reactedTurn = s.turn.number;
   const f = newFrame(s, {
     kind: 'creature',
     casterId: c.controller,
-    target: { kind: 'wizard', playerId: d.data.target },
+    target: { kind: 'wizard', playerId: target },
     origin: { ...c.pos },
     params: { creatureId: c.id, attack: 0 },
     isAttack: true,
   });
   log(s, 'creatureAttack', m('creature.attacks', { creature: creatureName(c), attack: CHARGE.label }), c.controller, { creatureId: c.id, target: f.target });
   pushFrame(s, f);
-});
+}
 
 for (const [key, kind] of [
   ['summon-boggart', 'boggart'],
