@@ -107,6 +107,16 @@ def ring(p, centre, radius, minor, mat, weights, segs=16, tube=6):
     p.lathe(prof, segs, mat, weights, at=at)
 
 
+def beard_weights(co):
+    """The beard below the jaw follows the chest more than the head (wiz-war-0qpu): fully on the head at the mouth,
+    blending to the spine towards the tip, so a nod or a talking bob no longer swings it into the robe."""
+    t = max(0.0, min(1.0, (co.z - BEARD_TIP_Z) / (BEARD_ROOT_Z - BEARD_TIP_Z)))
+    return {"head": t, "spine": 1 - t} if t < 1 else {"head": 1.0}
+
+
+BEARD_ROOT_Z, BEARD_TIP_Z = 0.33, 0.16
+
+
 def build_face(look):
     """Spectacles over big eyes, bushy brows, nose, moustache, rosy cheeks and a long beard below the mouth."""
     p = Part("face")
@@ -128,7 +138,7 @@ def build_face(look):
     for k, (x, length, ang) in enumerate(((0.0, 0.21, 0), (0.03, 0.18, 0.22), (-0.03, 0.18, -0.22), (0.058, 0.13, 0.5), (-0.058, 0.13, -0.5), (0.016, 0.2, 0.1), (-0.016, 0.2, -0.1))):
         top = (x * 1.15, -0.05 + abs(x) * 0.3, 0.322 + abs(x) * 0.6)
         tip = (x + math.sin(ang) * 0.05, -0.1 - 0.02 * math.cos(ang), 0.33 - length)
-        p.spike(top, tip, 0.033 - 0.003 * (k % 3), "beard", "head", segs=7, steps=5, bend=(0, -0.025, 0.0))
+        p.spike(top, tip, 0.033 - 0.003 * (k % 3), "beard", beard_weights, segs=7, steps=5, bend=(0, -0.025, 0.0))
     # sideburns joining the beard to the hair under the hat
     for x in (1, -1):
         p.spike((0.08 * x, -0.02, 0.44), (0.07 * x, -0.05, 0.33), 0.022, "beard", "head", segs=6, steps=4, bend=(0.008 * x, -0.01, 0))
