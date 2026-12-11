@@ -24,7 +24,7 @@ const step = async (name, fn) => {
   console.log(`${results.at(-1).ok ? 'PASS' : 'FAIL'} ${name} (${results.at(-1).ms} ms) ${results.at(-1).note ?? ''}`);
 };
 
-const browser = await remote({
+const open = () => remote({
   hostname: 'localhost',
   port: 4444,
   path: '/',
@@ -39,6 +39,15 @@ const browser = await remote({
     ...(process.env.OS ? { 'safari:platformVersion': process.env.OS } : {}),
   },
 });
+// safaridriver sometimes times out finding the simulator's Safari ("host application never became ready"); retry
+let browser;
+for (let i = 1; !browser; i++)
+  try {
+    browser = await open();
+  } catch (e) {
+    console.log(`session attempt ${i}: ${e.message}`);
+    if (i === 3) throw e;
+  }
 const sessionMs = Date.now() - t0;
 console.log(`session in ${sessionMs} ms`);
 
