@@ -15,7 +15,7 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 - **Built for player-made cards**: the block steps of format v3 (card-creator.md).
 - **Built (wiz-war-pjh.3)**: the rules reference's Malefic Curses section with figures, the Library's own Malefic
   Curses section, and the Expansions: Malefic Curses tutorial lesson ([tutorial.md](tutorial.md#expansion-lessons-wiz-war-pjh3)).
-- **Planned**: Bestial Forces (creatures, Totems, relics); its rules section is a stub.
+- **Planned**: Bestial Forces (creatures, Totems, relics; design under review in [creatures-design.md](../../specs/014-bestial-forces/creatures-design.md)); its rules section is a stub.
 
 ## Data and loading
 

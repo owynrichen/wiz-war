@@ -12,7 +12,7 @@ energy) first; MC-3.3's post-damage counter window and MC-4.2's reflect are reus
 
 ## Phase 1: creatures (`wiz-war-pjh.1.8`)
 
-- [ ] **BF-1.1** Design review PR: `docs/architecture/expansions.md` creature section (state, activation, attacks,
+- [ ] **BF-1.1** Design review PR ([creatures-design.md](creatures-design.md), awaiting Owyn): `docs/architecture/expansions.md` creature section (state, activation, attacks,
   targeting, view, protocol), Mermaid validated. (S, 1 d)
 - [ ] **BF-1.2** Engine: `creatures.ts`, summoning (BF-R4), activation for 2 movement points, `creatureMove`/
   `creatureAttack`, creature attack spells, targeting, damage/stun/punch, death and ownership, view, protocol;
