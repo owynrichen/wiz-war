@@ -52,14 +52,13 @@ jobs:
         run: |
           xcodebuild -version
           # the newest iOS runtime's largest iPhone (Pro Max), nearest Owyn's iPhone 17 Pro Max
-          read -r UDID NAME OS < <(xcrun simctl list devices available -j | node -e '
+          IFS=$'\t' read -r UDID NAME OS < <(xcrun simctl list devices available -j | node -e '
             const d = JSON.parse(require("fs").readFileSync(0)).devices;
             const rows = Object.entries(d).filter(([r]) => /iOS/.test(r)).flatMap(([r, l]) => l.map((x) => ({ ...x, os: r.split("iOS-")[1].replace(/-/g, ".") })));
             const v = (s) => s.split(".").map(Number).reduce((a, b) => a * 100 + b, 0);
             rows.sort((a, b) => v(b.os) - v(a.os) || /Pro Max/.test(b.name) - /Pro Max/.test(a.name) || b.name.localeCompare(a.name));
             const p = rows.find((x) => /iPhone.*Pro Max/.test(x.name)) ?? rows.find((x) => /iPhone/.test(x.name));
-            console.log(p.udid, JSON.stringify(p.name), p.os);')
-          NAME=$(node -e 'console.log(JSON.parse(process.argv[1]))' "$NAME")
+            console.log([p.udid, p.name, p.os].join("\t"));')
           echo "device: $NAME iOS $OS ($UDID)" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "DEVICE=$NAME" >> "$GITHUB_ENV"
           echo "OS=$OS" >> "$GITHUB_ENV"
