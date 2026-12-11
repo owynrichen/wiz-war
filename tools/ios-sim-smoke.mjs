@@ -51,18 +51,20 @@ for (let i = 1; !browser; i++)
 const sessionMs = Date.now() - t0;
 console.log(`session in ${sessionMs} ms`);
 
-const FIND = (src) => {
+// passed to execute() itself: the page's CSP forbids eval, so no new Function
+const FIND = function (src, el) {
   const r = new RegExp(src, 'i');
-  return [...document.querySelectorAll('button, [role=button], a')].find((b) => {
+  const hit = [...document.querySelectorAll('button, [role=button], a')].find((b) => {
     const box = b.getBoundingClientRect();
     return r.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && box.width > 0 && box.left >= 0 && box.right <= innerWidth && !b.disabled;
   });
+  return el ? hit : !!hit;
 };
-const byText = (re) => browser.execute((f, src) => !!new Function(`return (${f})`)()(src), FIND.toString(), re);
+const byText = (re) => browser.execute(FIND, re, false);
 // a real tap (a WebDriver element click, which Safari delivers as a touch on iOS) on the first on-screen match
 const tap = async (re) => {
   await browser.waitUntil(() => byText(re), { timeout: 30_000, timeoutMsg: `no button ${re}` });
-  const el = await browser.execute((f, src) => new Function(`return (${f})`)()(src), FIND.toString(), re);
+  const el = await browser.execute(FIND, re, true);
   await (await browser.$(el)).click();
 };
 
@@ -87,7 +89,7 @@ await step('menu-tap', async () => {
 await step('audio-unlock', async () => {
   const t = () => browser.execute(() => (window.__wizwarAudio ? window.__wizwarAudio.musicTime() : -1));
   await browser.waitUntil(async () => (await t()) > 0.2, { timeout: 20_000 }).catch(async () => {
-    throw new Error(`music time ${await t()} (-1: no audio hook) after a tap`);
+    throw new Error(`music time ${await t()} (null: no music yet, -1: no audio hook) after a tap`);
   });
   return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().toFixed(2))} s`;
 });
