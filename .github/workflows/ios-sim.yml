@@ -67,7 +67,7 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           echo "boot: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
           # warm Safari up once: a cold first launch often outlasts safaridriver's session timeout
-          xcrun simctl openurl "$UDID" about:blank
+          xcrun simctl openurl "$UDID" "$BASE/?audio=off" || true
           sleep 20
       - name: Start safaridriver
         run: |
