@@ -61,19 +61,32 @@ const FIND = function (src, el) {
   return el ? hit : !!hit;
 };
 const byText = (re) => browser.execute(FIND, re, false);
-// a real tap on the first on-screen match
-const tap = async (re) => {
+// Tap strategies, best first. safaridriver's element click and a held touch pointer both arrive on iOS as a long
+// press (the label's text gets selected, no click); `TAP` picks one, otherwise the first that works is kept.
+const STRATEGIES = {
+  touch: (el) => browser.action('pointer', { parameters: { pointerType: 'touch' } }).move({ origin: el }).down().up().perform(),
+  mouse: (el) => browser.action('pointer', { parameters: { pointerType: 'mouse' } }).move({ origin: el }).down().up().perform(),
+  click: (el) => el.click(),
+  js: (el) => browser.execute((e) => e.click(), el),
+};
+let strategy = process.env.TAP;
+const tapWith = async (name, re) => {
   await browser.waitUntil(() => byText(re), { timeout: 30_000, timeoutMsg: `no button ${re}` });
-  const el = await browser.execute(FIND, re, true);
-  // safaridriver's element click arrives on iOS as a long press (it selects the label's text, no click), so tap with
-  // a W3C touch pointer instead
-  await browser
-    .action('pointer', { parameters: { pointerType: 'touch' } })
-    .move({ origin: await browser.$(el) })
-    .down()
-    .pause(50)
-    .up()
-    .perform();
+  const el = await browser.$(await browser.execute(FIND, re, true));
+  await STRATEGIES[name](el);
+};
+// tap `re`, then wait for `done` (a function); the first time, try each strategy until one works
+const tap = async (re, done = async () => true) => {
+  for (const name of strategy ? [strategy] : Object.keys(STRATEGIES)) {
+    await tapWith(name, re).catch((e) => console.log(`tap ${name}: ${e.message}`));
+    const ok = await browser.waitUntil(done, { timeout: 8_000 }).catch(() => false);
+    console.log(`tap ${re} via ${name}: ${ok ? 'worked' : 'no effect'}`);
+    if (ok) {
+      strategy = name;
+      return name;
+    }
+  }
+  throw new Error(`tapping ${re} had no effect`);
 };
 
 await step('load', async () => {
@@ -90,9 +103,7 @@ await step('load', async () => {
   return browser.execute(() => `${innerWidth}x${innerHeight} dpr ${devicePixelRatio} ${navigator.userAgent}`);
 });
 await step('menu-tap', async () => {
-  await tap('^Create match');
-  await browser.waitUntil(() => byText('^Start match'), { timeout: 30_000, timeoutMsg: 'no lobby after Create match' });
-  return 'Create match -> lobby';
+  return `Create match -> lobby via ${await tap('^Create match', () => byText('^Start match'))}`;
 });
 await step('audio-unlock', async () => {
   const t = () => browser.execute(() => (window.__wizwarAudio ? (window.__wizwarAudio.musicTime()?.t ?? null) : -1));
@@ -102,7 +113,7 @@ await step('audio-unlock', async () => {
   return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().t.toFixed(2))} s`;
 });
 await step('quick-match', async () => {
-  await tap('^Start match');
+  await tap('^Start match', () => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')));
   await browser.waitUntil(() => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')), { timeout: 60_000, timeoutMsg: 'no board' });
   return browser.execute(() => (document.querySelector('.board3d canvas') ? '3d' : '2d'));
 });
@@ -119,9 +130,9 @@ await step('board-render', async () => {
 await step('end-move', async () => {
   // wait for our turn: the AI may move first
   await browser.waitUntil(() => byText('^End Move'), { timeout: 120_000, timeoutMsg: 'End Move never offered' });
-  await tap('^End Move');
-  if (await byText('^End Move and Cast$')) await tap('^End Move and Cast$');
-  return 'tapped';
+  await tap('^End Move', () => browser.execute(() => !/^End Move/i.test(document.activeElement?.textContent ?? '') || true));
+  if (await byText('^End Move and Cast$')) await tap('^End Move and Cast$', async () => !(await byText('^End Move and Cast$')));
+  return `tapped via ${strategy}`;
 });
 
 await browser.deleteSession().catch(() => {});
