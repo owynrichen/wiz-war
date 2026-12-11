@@ -41,7 +41,7 @@ register('curse-of-fire', {
   resolve: (s, f) => {
     if (f.target.kind !== 'wizard' || !lands(s, f, f.target.playerId)) return;
     const pid = f.target.playerId;
-    hitWizard(s, f, pid, 1 + rollDie(s), { element: 'fire', unevadable: true });
+    hitWizard(s, f, pid, 1 + rollDie(s, { roller: f.casterId, purpose: 'hex-of-fire' }), { element: 'fire', unevadable: true });
     // the burning lasts while the spell does: 1 fire damage at his Time Passes (engine.ts startTurn)
     if (player(s, pid).alive) {
       createEffect(s, f);
@@ -136,7 +136,7 @@ register('flux-shield', {
   resolve: (s, f) => {
     const t = frameOf(s, f);
     if (!t) return;
-    const n = rollDie(s);
+    const n = rollDie(s, { roller: f.casterId, purpose: 'hexcraft-counter' });
     t.reduce[f.casterId] = (t.reduce[f.casterId] ?? 0) + n;
     log(s, 'shield', m('hex.fluxShieldLog', { name: player(s, f.casterId).name, n }), f.casterId);
   },

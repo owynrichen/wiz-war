@@ -62,14 +62,14 @@ register('boneyard', {
 
 ENTER.push((s, p) => {
   if (!objectsAt(s, p.pos).some((o) => o.kind === 'boneyard')) return;
-  const n = rollDie(s);
+  const n = rollDie(s, { roller: p.id, purpose: 'boneyard' });
   log(s, 'damage', m('necro.boneyardEnter', { name: p.name, n }), p.id, { value: n });
   physical(s, p.id, n);
 });
 
 OBJECT_GONE.push((s, o) => {
   if (o.kind !== 'boneyard') return;
-  const n = rollDie(s);
+  const n = rollDie(s, { roller: o.ownerId ?? null, purpose: 'boneyard-shatter' });
   log(s, 'damage', m('necro.boneyardShatters', { n }), undefined, { value: n, pos: { ...o.pos } });
   for (const w of s.players) if (w.alive && canSee(s, o.pos, w.pos)) physical(s, w.id, n);
 });
@@ -107,7 +107,7 @@ AFTER_FRAME.push((s, f) => {
   for (const pid of (f.mods.delayDeath ?? []) as PlayerId[]) {
     const p = player(s, pid);
     if (!p.alive) continue;
-    const n = rollDie(s);
+    const n = rollDie(s, { roller: pid, purpose: 'delay-death' });
     log(s, 'heal', m('necro.delayDeathHeal', { name: p.name, n }), pid, { value: n });
     healWizard(s, pid, n);
   }
@@ -181,7 +181,7 @@ register('ghost-shield', {
   resolve: (s, f) => {
     const t = frameOf(s, f);
     if (!t || t.canceled) return;
-    const n = rollDie(s);
+    const n = rollDie(s, { roller: f.casterId, purpose: 'ghost-shield' });
     log(s, 'roll', m('necro.ghostRoll', { n }), f.casterId, { value: n });
     if (n === 2 || n === 4) t.canceled = true;
     if (n === 3 && t.target.kind === 'wizard' && t.target.playerId === f.casterId) {
@@ -211,7 +211,7 @@ register('screaming-skull', {
     if (f.target.kind !== 'wizard') return;
     const pid = f.target.playerId;
     hitWizard(s, f, pid, 2);
-    if (player(s, pid).alive) queueMove(s, f.casterId, pid, rollDie(s));
+    if (player(s, pid).alive) queueMove(s, f.casterId, pid, rollDie(s, { roller: f.casterId, purpose: 'screaming-skull' }));
   },
 });
 

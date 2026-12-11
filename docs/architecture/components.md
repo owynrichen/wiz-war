@@ -17,6 +17,11 @@ flowchart LR
 
 Pure, deterministic rules. No I/O except reading JSON data at import. Public API: `packages/engine/src/index.ts`.
 
+**Dice**: every die roll goes through `rollDie(state, { roller, purpose })` in `packages/engine/src/rng.ts` (scripted
+dice first, then the seeded RNG, then expansion rerolls), which tells `ROLL_LISTENERS` the roller, the purpose (a
+short key such as `summon`, `evade-gnome`, `hex-of-pain`) and the result. Listeners (the animated dice, wiz-war-v0yq)
+must not change the state, so replays and golden games are unchanged.
+
 ```mermaid
 flowchart TB
   setup[setup.ts / state.ts<br/>createGame, newGameFromConfig] --> GS[(GameState)]
