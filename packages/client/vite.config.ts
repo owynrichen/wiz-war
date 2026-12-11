@@ -108,7 +108,7 @@ export default defineConfig({
           if (/data\/art\/manifest\.json\?library/.test(id)) return 'art-library';
           if (/data\/art\/manifest\.json\?game/.test(id)) return 'art-index';
           if (
-            /packages\/engine\/src\/(expansions\/|creatures\.ts$|cards\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.ts$)|data\/cards\/expansions\/|data\/locales\/engine\/en\.creatures\.json/.test(
+            /packages\/engine\/src\/(expansions\/|creatures\.ts$|creatureCards\.ts$|cards\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.ts$)|data\/cards\/expansions\/|data\/locales\/engine\/en\.creatures\.json/.test(
               id,
             )
           )

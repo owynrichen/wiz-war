@@ -125,6 +125,15 @@ stateDiagram-v2
   models once approved (clips in `data/art/clips.json` `creature`). Tap the creature to activate it, then squares to
   move it (`moveSquaresFor`) and foes to attack; keys: arrows step it, X lists its attacks, Escape ends the
   activation.
+- **Base and Malefic Curses cards on creatures** (wiz-war-pjh.1.19): `packages/engine/src/creatureCards.ts` wraps each
+  card that names creatures (`extend`): creature variants are added only while creatures are on the board, a creature
+  target gets the card's effect on it, and area and line cards (Psychic Storm, Lightning Bolt, Chaos Shards, Prismatic
+  Storm, Destroy Wall, Gravity) then reach the creatures in their area. `creatureEnter` gives creatures the bushes,
+  tacks, Booby Trap, Boneyard, Bone Armor, hexes and Wall of Fire; Mutation forms on a creature set its speed, give it a
+  punch (`attacksOf`), and Gnome and Golem Form's evasion and armour. In the core, `DamageInfo.sourceCreature` lets
+  Fire Cloak and Pain Link strike back at the creature, `CREATURE_RULES.strong` is a creature's Strength, Disease and
+  Extra Arms reach creatures, and Acid Bath burns a creature. The match option `minotaurCharge` (always, ask, never;
+  wiz-war-pjh.1.20) sets whether the Minotaur's charge asks.
 - **Mythology hooks** (`packages/engine/src/hooks.ts`, only with expansions): `DAMAGE_IMMUNE` (Eye of Horus,
   Thor's Hammer), `HAND_LIMIT` (Genie), `MAINTAINED_FREE` (Astrolabe), `ROOTED` (Medusa's Gaze), `DYING` (Phoenix
   Flames puts a death off while its holder decides), `CARRY_BLOCKED` (one relic or one treasure), `TURN_START`, and

@@ -75,5 +75,15 @@
   "myth.wrath": "Turn back {frame}",
   "myth.wrathCopy": "A copy of the attack strikes {name}",
   "myth.zeusPick": "Choose up to {n} targets",
-  "myth.zeusTarget": "{target}"
+  "myth.zeusTarget": "{target}",
+  "creature.attack.punch": "punch",
+  "creature.acid": "The {creature} is drenched in acid",
+  "creature.buff": "The {creature} gains {card}",
+  "creature.transforms": "The {creature} takes on {card}",
+  "creature.dash": "The {creature} will dash",
+  "creature.push": "push the {creature} to {pos}",
+  "creature.trap": "The {creature} springs a trap",
+  "creature.blankTrap": "The {creature} finds a blank trap",
+  "creature.hex": "The {creature} sets off {hex}",
+  "creature.stumbles": "The {creature} stumbles in the dust"
 }

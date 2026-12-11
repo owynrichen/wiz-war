@@ -129,7 +129,7 @@ export interface Creature {
   /** treasure id it carries (the Boggart only) */
   carrying?: string;
   /** per-turn state, cleared at its controller's turn start */
-  turn?: { activated?: boolean; stunLimited?: boolean };
+  turn?: { activated?: boolean; stunLimited?: boolean; dash?: boolean };
   /** Minotaur: wizard turns (turn numbers) it already attacked in */
   reactedTurn?: number;
 }
@@ -314,6 +314,9 @@ export interface OptionalRules {
   /** house rule (wiz-war-pjh.4): Teleport follows the Malefic Curses teleport rule, a straight line that wraps, bumping
    * past a Stone Block for 1 damage */
   teleportRule?: boolean;
+  /** Bestial Forces: the Minotaur charges a wizard entering its sight always, after asking its controller, or never
+   * (absent: ask; wiz-war-pjh.1.20) */
+  minotaurCharge?: 'always' | 'ask' | 'never';
 }
 
 export interface MatchConfig {

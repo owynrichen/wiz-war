@@ -513,6 +513,7 @@ export function startTurn(s: GameState) {
         damageWizard(s, t.id, 1, { magical: true, element: 'fire', sourceId: p.id, isAttack: false });
       }
     }
+    if (implKey(e.defId) === 'acid-bath' && e.target.kind === 'creature') CREATURE_RULES.damage?.(s, e.target.creatureId, 2, { magical: true, sourceId: p.id });
     if (implKey(e.defId) === 'acid-bath' && e.target.kind === 'wizard') {
       const t = player(s, e.target.playerId);
       if (t.alive) {
@@ -643,6 +644,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     isAttack: opts.isAttack ?? f.isAttack,
     sourcePos: opts.sourcePos ?? casterPos,
     exact: opts.exact,
+    ...(f.kind === 'creature' || f.params?.via ? { sourceCreature: (f.params.creatureId ?? f.params.via) as string } : {}),
   });
   if (s.config.expansions && dealt > 0) {
     f.mods.dealt = { ...(f.mods.dealt ?? {}), [pid]: ((f.mods.dealt ?? {})[pid] ?? 0) + dealt };
@@ -704,6 +706,12 @@ export function resolvePunch(s: GameState, f: Frame) {
     hitWizard(s, f, tid, dmg, { magical: false });
     const cloaks = p.items.filter((c) => keyOfCard(s, c) === 'fire-cloak').length;
     if (cloaks && t.alive) hitWizard(s, f, tid, 2 * cloaks, { magical: true, element: 'fire' });
+  }
+  // Extra Arms: the creatures in reach as well (Bestial Forces)
+  for (const cid of (f.mods.creatureTargets ?? []) as string[]) {
+    const fm = formMods(s, p);
+    const dmg = (fm.punch ?? 1) * (hasStatus(s, p.id, 'strength') ? 2 : 1);
+    CREATURE_RULES.hit?.(s, f, cid, dmg, { magical: false });
   }
 }
 
@@ -989,7 +997,10 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       if (!punchTargets(s, p).some((t) => t.id === tid)) fail(m('error.notInReach'));
       markAttack(s, p);
       const f = newFrame(s, { kind: 'punch', casterId: p.id, target: a.target, isAttack: true });
-      if (effectsOn(s, p.id, 'extra-arms').length) f.mods.targets = punchTargets(s, p).map((x) => x.id);
+      if (effectsOn(s, p.id, 'extra-arms').length) {
+        f.mods.targets = punchTargets(s, p).map((x) => x.id);
+        if (s.creatures?.length) f.mods.creatureTargets = (CREATURE_RULES.punchTargets?.(s, p) ?? []).map((x) => (x as { creatureId: string }).creatureId);
+      }
       pushFrame(s, f);
       s.turn.flags.acted = true;
       break;

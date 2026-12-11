@@ -217,6 +217,22 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
               <span className="muted small"> — {t(`rule.${key}.help`)}</span>
             </label>
           ))}
+          {s.expansions?.includes('bestial-forces') && (
+            <label className="check" title={t('rule.minotaurCharge.help')}>
+              {t('rule.minotaurCharge')}{' '}
+              <select
+                value={s.optionalRules?.minotaurCharge ?? 'ask'}
+                onChange={(e) => set({ optionalRules: { ...s.optionalRules, minotaurCharge: e.target.value === 'ask' ? undefined : e.target.value } })}
+              >
+                {(['always', 'ask', 'never'] as const).map((v) => (
+                  <option key={v} value={v}>
+                    {t(`rule.minotaurCharge.${v}`)}
+                  </option>
+                ))}
+              </select>
+              <span className="muted small"> — {t('rule.minotaurCharge.help')}</span>
+            </label>
+          )}
         </fieldset>
       </section>
     </MenuShell>

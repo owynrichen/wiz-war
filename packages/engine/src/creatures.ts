@@ -3,13 +3,15 @@
 // of his movement points, moves with its own speed and makes one attack, and dies at 0 life, with its controller, or
 // when its summon card leaves play. This module is expansion code: it plugs into the core through CREATURE_RULES.
 import { DELTA, getEdge, isAdjacentSquare, onBoard, posKey, samePos, step } from './board.js';
-import { castVariants, newFrame, pushFrame, RuleError } from './engine.js';
+import { castVariants, hitWizard, newFrame, pushFrame, RuleError } from './engine.js';
 import { CREATURE_RULES } from './hooks.js';
 import creatureMessages from '../../../data/locales/engine/en.creatures.json';
 import { card, ENGINE_MESSAGES, m, type Msg, type Text } from './msg.js';
 import type { CardImpl, CastCtx, Variant } from './registry.js';
 import { rollDie } from './rng.js';
-import { canSee, createEffect, doorUnlockedFor, endEffect, killWizard, MOVE_BLOCKING_OBJECTS, objectsAt } from './rules.js';
+import { canSee, createEffect, doorUnlockedFor, effectKey, endEffect, killWizard, MOVE_BLOCKING_OBJECTS, objectsAt } from './rules.js';
+import { hexAt } from './hexes.js';
+import { FORM_MODS } from './modifiers.js';
 import { cardDef, log, newId, player } from './state.js';
 import { inRange, variantKey } from './targeting.js';
 import type { Action, Creature, Dir, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
@@ -200,6 +202,7 @@ export function creatureStep(s: GameState, c: Creature, dir: Dir): Pos | null {
     if (e.outer) return null;
     if (def?.throughWalls) continue;
     if (e.kind === 'wall') return null;
+    if (e.kind === 'door' && !e.sealed && creatureForm(s, c) === 'slime-form') continue;
     // its controller's doors only; it can't hold doors open
     if (e.kind === 'door' && !(doorUnlockedFor(s, e, c.controller) && !e.sealed)) return null;
   }
@@ -271,12 +274,13 @@ function canMove(s: GameState, c: Creature): boolean {
 
 export function canCreatureAttack(s: GameState, c: Creature): boolean {
   const a = s.turn.activation;
-  if (!a || a.creatureId !== c.id || a.attacks >= 1 || firstRound(s)) return false;
+  if (!a || a.creatureId !== c.id || firstRound(s)) return false;
+  if (a.attacks >= (creatureEffect(s, c, 'adrenaline') ? 2 : 1)) return false;
   return !(c.turn?.stunLimited && a.moved);
 }
 
 export function attackTargets(s: GameState, c: Creature, i: number): Target[] {
-  const atk = CREATURES[c.kind]?.attacks[i];
+  const atk = attacksOf(s, c)[i];
   return atk ? atk.targets(s, c) : [];
 }
 
@@ -289,7 +293,7 @@ function act(s: GameState, p: PlayerState, a: Action) {
       if (s.turn.movement < 2) fail(m('creature.error.noMovement'));
       s.turn.movement -= 2;
       c.turn = { ...c.turn, activated: true };
-      s.turn.activation = { creatureId: c.id, movement: CREATURES[c.kind]?.speed ?? 0, attacks: 0, moved: false };
+      s.turn.activation = { creatureId: c.id, movement: creatureSpeed(s, c) * (c.turn.dash ? 2 : 1), attacks: 0, moved: false };
       log(s, 'activate', m('creature.activates', { name: p.name, creature: creatureName(c) }), p.id, { creatureId: c.id });
       return;
     }
@@ -305,19 +309,37 @@ function act(s: GameState, p: PlayerState, a: Action) {
         act.moved = true;
       } else {
         if (!a.dir || act.movement < 1) fail(m('creature.error.noMovement'));
-        const to = creatureStep(s, c, a.dir);
+        let dir = a.dir;
+        // leaving a Dust Cloud: it stumbles a random way, and a blocked way costs the step
+        if (objectsAt(s, c.pos).some((o) => o.kind === 'dust-cloud') && creatureForm(s, c) !== 'slime-form') {
+          if (!creatureStep(s, c, a.dir)) fail(m('creature.error.cannotMove'));
+          dir = DIRS[rollDie(s, { roller: c.controller, purpose: 'dust-cloud' }) - 1];
+          if (!creatureStep(s, c, dir)) {
+            act.movement -= 1;
+            act.moved = true;
+            log(s, 'creatureMove', m('creature.stumbles', { creature: creatureName(c) }), p.id, { creatureId: c.id });
+            return;
+          }
+        }
+        const to = creatureStep(s, c, dir);
         if (!to) fail(m('creature.error.cannotMove'));
         act.movement -= 1;
         act.moved = true;
+        const st = step(s.board, c.pos, dir);
         c.pos = to;
+        log(s, 'creatureMove', m('creature.moves', { creature: creatureName(c) }), p.id, { creatureId: c.id, from, to: { ...c.pos } });
+        crossFire(s, c, st?.edges ?? []);
+        if (creatureById(s, c.id)) creatureEnter(s, c);
+        return;
       }
       log(s, 'creatureMove', m('creature.moves', { creature: creatureName(c) }), p.id, { creatureId: c.id, from, to: { ...c.pos } });
+      creatureEnter(s, c);
       return;
     }
     case 'creatureAttack': {
       const c = acting(s, p, a.creatureId);
       if (!canCreatureAttack(s, c)) fail(m('creature.error.cannotAttack'));
-      const atk = CREATURES[c.kind]?.attacks[a.attack];
+      const atk = attacksOf(s, c)[a.attack];
       if (!atk) fail(m('creature.error.cannotAttack'));
       const key = variantKey({ target: a.target });
       if (!atk.targets(s, c).some((t) => variantKey({ target: t }) === key)) fail(m('error.illegalTarget'));
@@ -363,7 +385,7 @@ function resolveCreatureFrame(s: GameState, f: Frame) {
     log(s, 'fizzle', m('creature.attackFizzles'), f.casterId);
     return;
   }
-  CREATURES[c.kind]?.attacks[f.params.attack]?.resolve(s, f, c);
+  attacksOf(s, c)[f.params.attack]?.resolve(s, f, c);
 }
 
 // ---------------------------------------------------------------------------
@@ -402,7 +424,7 @@ function legal(s: GameState, pid: PlayerId): Legal[] {
   }
   if (canCreatureAttack(s, c) || a.free) {
     if (canCreatureAttack(s, c))
-      (CREATURES[c.kind]?.attacks ?? []).forEach((atk, i) => {
+      attacksOf(s, c).forEach((atk, i) => {
         for (const t of atk.targets(s, c))
           out.push({
             action: { type: 'creatureAttack', creatureId: c.id, attack: i, target: t },
@@ -494,4 +516,163 @@ Object.assign(CREATURE_RULES, {
     return c ? damageCreature(s, c, amount, info) : 0;
   },
   squareFree: (s: GameState, pos: Pos) => !creaturesAt(s, pos).length,
+  strong: (s: GameState, f: Frame) => {
+    const c = creatureById(s, (f.params.creatureId ?? f.params.via) as string);
+    return !!c && !!creatureEffect(s, c, 'strength');
+  },
 });
+
+// ---------------------------------------------------------------------------
+// Base and Malefic Curses cards on creatures (wiz-war-pjh.1.19)
+// ---------------------------------------------------------------------------
+
+/** A spell on a creature by its effect key (Adrenaline, Strength, a Mutation form, Acid Bath …). */
+export function creatureEffect(s: GameState, c: Creature, key: string) {
+  return s.effects.find((e) => e.target.kind === 'creature' && e.target.creatureId === c.id && effectKey(e) === key);
+}
+
+/** The Mutation form a creature wears (BF-R15), or null. */
+export function creatureForm(s: GameState, c: Creature): string | null {
+  const e = s.effects.find((x) => x.target.kind === 'creature' && x.target.creatureId === c.id && x.data?.creatureForm);
+  return e ? (e.data.creatureForm as string) : null;
+}
+
+/** Its base speed: the form's (it overrides the printed one), else the printed one. */
+export function creatureSpeed(s: GameState, c: Creature): number {
+  const f = creatureForm(s, c);
+  const sp = f ? (FORM_MODS[f]?.speed ?? (f === 'big-man-form' || f === 'slime-form' ? 3 : undefined)) : undefined;
+  return sp ?? CREATURES[c.kind]?.speed ?? 0;
+}
+
+/** Something happens to a creature entering a square: bushes, tacks, traps, hexes, Boneyard, Bone Armor (R-A7). */
+export function creatureEnter(s: GameState, c: Creature) {
+  const here = c.pos;
+  const alive = () => !!creatureById(s, c.id);
+  const hurt = (n: number, magical: boolean, element?: string) => damageCreature(s, c, n, { magical, element, sourceId: null });
+  const slime = creatureForm(s, c) === 'slime-form';
+  for (const o of [...objectsAt(s, here)]) {
+    if (!alive()) return;
+    if (slime && o.kind !== 'stone-block') continue;
+    if (o.kind === 'rosebush' || o.kind === 'tacks') hurt(3, false);
+    else if (o.kind === 'thornbush') {
+      hurt(1, false);
+      if (alive()) {
+        c.stun += 1;
+        if (s.turn.activation?.creatureId === c.id) delete s.turn.activation;
+      }
+    } else if (o.kind === 'trap' && o.ownerId !== c.controller) {
+      if (o.data?.real) {
+        log(s, 'trap', m('creature.trap', { creature: creatureName(c) }), c.controller, { objectId: o.id, real: true });
+        endEffect(s, o.effectId!, 'spent');
+        hurt(4, true);
+      } else {
+        log(s, 'trap', m('creature.blankTrap', { creature: creatureName(c) }), c.controller, { objectId: o.id, real: false });
+        s.objects = s.objects.filter((x) => x.id !== o.id);
+      }
+    } else if (o.kind === 'boneyard') hurt(rollDie(s, { roller: c.controller, purpose: 'boneyard' }), false);
+  }
+  if (!alive()) return;
+  // a wizard in Bone Armor in the square
+  for (const w of s.players) if (w.alive && samePos(w.pos, here) && s.effects.some((e) => effectKey(e) === 'bone-armor' && e.target.kind === 'wizard' && e.target.playerId === w.id)) hurt(1, false);
+  const hex = s.config.expansions ? hexAt(s, here) : undefined;
+  if (hex && alive()) {
+    const kind = hex.data.hex as string;
+    log(s, 'hex', m('creature.hex', { creature: creatureName(c), hex: card(hex.defId) }), c.controller, { hex: kind, pos: { ...here }, creatureId: c.id });
+    if (kind === 'hex-of-pain') hurt(1 + rollDie(s, { roller: null, purpose: 'hex-of-pain' }), true);
+    else if (kind === 'hex-of-lethargy') c.stun += 1;
+    else if (kind === 'hex-of-teleportation') teleportCreature(s, c, DIRS[rollDie(s, { roller: null, purpose: 'random-direction' }) - 1], 3);
+  }
+}
+
+/** Teleport a creature `n` squares (the Malefic Curses teleport rule: walls ignored, wraps, Stone Blocks bump on). */
+export function teleportCreature(s: GameState, c: Creature, dir: Dir, n: number) {
+  let at = { ...c.pos };
+  let d = dir;
+  for (let i = 0; i < n; i++) {
+    const st = step(s.board, at, d);
+    if (!st) break;
+    at = st.to;
+    d = st.dir;
+  }
+  for (let g = 0; g < 40 && (objectsAt(s, at).some((o) => o.kind === 'stone-block') || creaturesAt(s, at).some((x) => x.id !== c.id)); g++) {
+    const st = step(s.board, at, d);
+    if (!st) return;
+    at = st.to;
+    d = st.dir;
+  }
+  c.pos = at;
+  log(s, 'creatureMove', m('creature.moves', { creature: creatureName(c) }), c.controller, { creatureId: c.id, to: { ...at }, teleport: true });
+}
+
+/** Move a creature one step by force (Mental Force, knockback): it pays Wall of Fire and its new square. */
+export function forceCreatureStep(s: GameState, c: Creature, dir: Dir, opts: { noDoors?: boolean } = {}): boolean {
+  const st = step(s.board, c.pos, dir);
+  if (!st) return false;
+  for (const k of st.edges) {
+    const e = getEdge(s.board, k);
+    if (e && e.kind !== 'open' && (opts.noDoors || e.kind === 'wall' || !doorUnlockedFor(s, e, c.controller))) return false;
+  }
+  if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind)) || creaturesAt(s, st.to).length) return false;
+  c.pos = st.to;
+  crossFire(s, c, st.edges);
+  if (creatureById(s, c.id)) creatureEnter(s, c);
+  return true;
+}
+
+/** Wall of Fire on the edges a creature crossed: 4 magical fire damage. */
+function crossFire(s: GameState, c: Creature, edges: string[]) {
+  for (const k of edges) if (getEdge(s.board, k)?.overlay === 'fire' && creatureById(s, c.id)) damageCreature(s, c, 4, { magical: true, element: 'fire', sourceId: null });
+}
+
+/** Squares a creature could be pushed to within n steps, with the steps (Mental Force). */
+export function creatureReach(s: GameState, c: Creature, n: number): Map<string, Dir[]> {
+  const out = new Map<string, Dir[]>([[posKey(c.pos), []]]);
+  let frontier = [c.pos];
+  const saved = c.pos;
+  for (let i = 0; i < n; i++) {
+    const next: Pos[] = [];
+    for (const p of frontier) {
+      c.pos = p;
+      for (const d of DIRS) {
+        const to = creatureStep(s, c, d);
+        if (!to || out.has(posKey(to))) continue;
+        out.set(posKey(to), [...out.get(posKey(p))!, d]);
+        next.push(to);
+      }
+    }
+    frontier = next;
+  }
+  c.pos = saved;
+  return out;
+}
+
+/** A creature drops what it carries (Terrify, Gravity, Mad Dash): the Boggart's treasure. */
+export function creatureDrops(s: GameState, c: Creature) {
+  if (c.carrying) TREASURE_OPS[c.kind]?.(s, c, 'drop');
+}
+
+/** Its attacks: the printed ones, then a punch while a Big Man, Werewolf or Golem form is on it (BF-R15). */
+export function attacksOf(s: GameState, c: Creature): CreatureAttack[] {
+  const printed = CREATURES[c.kind]?.attacks ?? [];
+  const f = creatureForm(s, c);
+  if (f !== 'big-man-form' && f !== 'werewolf-form' && f !== 'golem-form') return printed;
+  return [...printed, PUNCH_ATTACK];
+}
+
+const PUNCH_ATTACK: CreatureAttack = {
+  label: m('creature.attack.punch'),
+  targets: adjacentFoes,
+  resolve: (s, f, c) => {
+    const fm = FORM_MODS[creatureForm(s, c) ?? ''] ?? {};
+    const n = fm.punchDie ? rollDie(s, { roller: c.controller, purpose: 'punch-werewolf' }) : (fm.punch ?? 1);
+    if (f.target.kind === 'wizard') hitWizard(s, f, f.target.playerId, n * (creatureEffect(s, c, 'strength') ? 2 : 1), { magical: false });
+    else if (f.target.kind === 'creature') hitCreature(s, f, f.target.creatureId, n * (creatureEffect(s, c, 'strength') ? 2 : 1), { magical: false });
+  },
+};
+
+// Gnome Form: evades attacks on 1-2; Golem Form: 2 less damage
+CREATURE_HOOKS.evade.push((s, f, c) => {
+  if (creatureForm(s, c) !== 'gnome-form') return false;
+  return rollDie(s, { roller: c.controller, purpose: 'evade-gnome' }) <= 2;
+});
+CREATURE_HOOKS.damage.push((s, c, n) => (creatureForm(s, c) === 'golem-form' ? n - 2 : n));

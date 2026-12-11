@@ -69,6 +69,8 @@ export const CREATURE_RULES: {
   pos?: (s: GameState, creatureId: string) => Pos | null;
   damage?: (s: GameState, creatureId: string, amount: number, info: { magical: boolean; element?: string; sourceId: PlayerId | null }) => number;
   squareFree?: (s: GameState, pos: Pos) => boolean;
+  /** the frame is a creature's (its attack, or a spell cast through it) and the creature has Strength */
+  strong?: (s: GameState, f: Frame) => boolean;
   /** a wizard entered a square (Minotaur) */
   entered?: (s: GameState, p: PlayerState) => void;
 } = {};

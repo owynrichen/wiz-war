@@ -366,7 +366,7 @@ export function knockbackEdges(s: GameState, pos: Pos, dir: Dir, n: number): str
   return out;
 }
 
-function lightningPath(s: GameState, from: Pos, dir: Dir, n: number, crossed?: string[]): Pos[] {
+export function lightningPath(s: GameState, from: Pos, dir: Dir, n: number, crossed?: string[]): Pos[] {
   const path: Pos[] = [];
   let cur = from;
   let d = dir;
@@ -489,7 +489,7 @@ register('swap', {
 });
 
 /** Path length for Globe of Pain: around corners, blocked by movement-stopping things. */
-function globeDistance(s: GameState, from: Pos, to: Pos, casterId: string): number | null {
+export function globeDistance(s: GameState, from: Pos, to: Pos, casterId: string): number | null {
   const seen = new Map<string, number>([[posKey(from), 0]]);
   let frontier = [from];
   for (let i = 1; i <= 6; i++) {
