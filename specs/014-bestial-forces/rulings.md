@@ -42,5 +42,32 @@ aren't spells; Mist Body can't be attacked by a creature's attack (an attack) bu
 | BF-L3 | Creatures and treasure pick-up by the Drake's guard | "Another wizard" can't pick up a treasure in the drake's square; its controller can |
 | BF-L4 | Totem count "in play" | All Totem cards on the board (spirits and the Totem Spirit), any owner |
 | BF-L5 | Spirit auras "in the same sector" | The caster's wizard on the same sector board as the spirit |
-| BF-L6 | Specializations and More Summons | Not in the first release (optional rules, later beads) |
+| BF-L6 | Specializations and More Summons | Not in the first release (optional rules, later beads); confirmed by Owyn 2026-12-11 |
 | BF-L7 | Minotaur's "~" speed | No movement points: it moves only by its printed rule (anywhere in its LOS) |
+
+## Confirmed rulings: creatures (Owyn, 2026-12-11)
+
+From the [creature design review](creatures-design.md), confirmed by Owyn 2026-12-11.
+
+| # | Case | Ruling |
+|---|---|---|
+| R-A1 | Boosting speed to pay for activations | Allowed: activation spends the wizard's movement points, however he got them |
+| R-A2 | Wizard moves, activates, moves again | Allowed ("the wizard's turn resumes") |
+| R-A3 | Activating after the wizard's own attack | Allowed; creature attacks are separate from the wizard's |
+| R-A4 | Range and LOS of a CA spell cast through a creature | Measured from the creature; energy and cards from the wizard's hand |
+| R-A5 | Counters against a creature's attack (Mist Body, Shield, Magic Resistance) | Work as against any attack; "the attacker" is the controller (he gives the energy card) |
+| R-A6 | Creatures and movement | One creature per square; creatures don't block wizards, other creatures' paths or LOS; they share squares with wizards |
+| R-A7 | Creatures entering traps and objects (Booby Trap, Rosebush, Wall of Fire) | Affected only where the object's text says creature; otherwise like a passable object for wizards |
+| R-A8 | Teleport, Swap, Heave-Ho on creatures | Only cards whose text names creatures |
+| R-A9 | Summon placement | An adjacent square reachable without passing a wall or closed door, with no creature; no legal square ⇒ the card can't be cast |
+| R-A10 | "First turn of the game" | The first round (until every player has had one turn); creatures may still move |
+| R-A11 | Summoner dies to the summoning roll | No creature is placed; the card is discarded |
+| R-A12 | Minotaur's reactive attack | Enemy wizards only; any entry into its LOS including teleports; once per wizard's turn; not in the first round |
+| R-A13 | Stun on creatures | A creature from which a token was removed this turn may move or attack, not both; one with tokens left but none removed acts normally |
+| R-A14 | Kill credit | Printed attack and CA spells through a creature score for its controller; Planar Call's damage is not an attack and scores as the caster's non-attack kill rules say |
+| R-A15 | Creature killing a creature | No victory point |
+| R-A16 | A dying Boggart's treasure | Drops in its square |
+| R-A17 | Controller concedes or leaves | His creatures die (as death) |
+| R-A18 | Feral Strike's "maintained Totem spells" vs "Totems in play" | Feral Strike compares maintained Totem cards (spirits and Totem Spirit) per wizard; the others count all Totem cards on the board (BF-L4) |
+| R-A19 | Fearsome Bite or speed modifiers on the Minotaur (no speed) | No effect on its movement; rooted still stops it |
+| R-A20 | Phoenix Flames on a creature | Placed in the caster's square (must be legal, else the nearest legal adjacent one), life = energy, control passes; the old summon effect moves to the new controller |
