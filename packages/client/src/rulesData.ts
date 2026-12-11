@@ -3,7 +3,7 @@
 import type { LibSection } from './libraryData';
 import { label, t, traitName } from './i18n';
 import './rulesText';
-import en from '../../../data/locales/en.json';
+import { TRAITS } from '@wizwar/engine/src/cardSchema.js';
 
 export type RulesSection =
   'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d' | 'maleficCurses' | 'bestialForces';
@@ -109,7 +109,7 @@ export const CALLOUTS: { id: string; x: number; y: number; icon?: string }[] = [
 export const CARD_TYPES = ['attack', 'counter', 'neutral', 'item', 'energy'] as const;
 export const CARD_RANGES = ['caster', 'adjacent', 'los', 'anywhere'] as const;
 export const CARD_DURATIONS = ['instant', 'temporary', 'permanent'] as const;
-export const CARD_TRAITS = Object.keys(en.traits);
+export const CARD_TRAITS: string[] = [...TRAITS];
 
 /** The painted icon (assets/cards/icons/<id>.webp) beside each glossary entry. */
 export const glossaryIcon = (kind: 'type' | 'range' | 'duration', key: string) => `${kind}-${key}`;

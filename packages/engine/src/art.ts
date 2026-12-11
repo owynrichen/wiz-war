@@ -63,6 +63,22 @@ const stem = (p: string) => p.replace(/\.[^./]+$/, '');
 const revByStem = new Map(ART_MANIFEST.entries.flatMap((e) => (e.rev && (e.model ?? e.audio ?? e.image) ? [[stem((e.model ?? e.audio ?? e.image)!), e.rev] as const] : [])));
 
 /**
+ * Adds entries to the manifest's lookups (an entry already there is kept). The client's first screen bundles only the
+ * menu's art (ui and audio); the game's chunks add the rest when they load (packages/client/src/gameArt.ts,
+ * wiz-war-czh.29).
+ */
+export function addArt(entries: readonly ArtEntry[]): void {
+  for (const e of entries) {
+    const key = `${e.kind}:${e.id}`;
+    if (byKey.has(key)) continue;
+    byKey.set(key, e);
+    ART_MANIFEST.entries.push(e);
+    const path = e.model ?? e.audio ?? e.image;
+    if (e.rev && path) revByStem.set(stem(path), e.rev);
+  }
+}
+
+/**
  * Served URL of any art file by path, tagged with its manifest entry's content hash when it has one. Matches by name
  * without the extension, so every format of a sound (webm, m4a) shares its entry's rev.
  */

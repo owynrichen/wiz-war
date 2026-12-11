@@ -4,13 +4,14 @@
 import type { Locale } from '@wizwar/engine';
 // the message module alone, not the engine's index (which registers every card's rules): keeps the lobby light
 import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine/src/msg.js';
-import { EXPANSION_CARDS } from '@wizwar/engine/src/data.js';
-import { toLocaleText } from '@wizwar/engine/src/locale.js';
-import en from '../../../data/locales/en.json';
+import { ALL_CARDS, EXPANSION_CARDS } from '@wizwar/engine/src/data.js';
+import { englishLocale, toLocaleText } from '@wizwar/engine/src/locale.js';
 import enUi from '../../../data/locales/en.ui.json';
 import { getSetting, setSetting } from './settings';
 
-const ENGLISH = en as Locale;
+// English is made from the card data, as tools/locale-extract.ts writes data/locales/en.json (a test keeps the two
+// equal): bundling en.json would ship every card's text twice (wiz-war-czh.29)
+const ENGLISH: Locale = englishLocale(ALL_CARDS);
 /** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
 export type Messages = Record<string, string>;
 // interface text plus the engine's messages (log lines, action labels, rule errors: data/locales/engine/*.json)

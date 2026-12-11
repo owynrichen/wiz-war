@@ -1,6 +1,6 @@
 // Which effects assets each painted projectile needs (wiz-war-txh.2). Kept free of three.js so the Library's
 // data can list them without pulling in the 3D code.
-import { artFor } from '@wizwar/engine';
+import { artFor } from './gameArt';
 
 export type ProjectileEffect = 'waterbolt' | 'fire-darts' | 'lightning-bolt' | 'zot' | 'mental-force' | 'acid-bath' | 'globe-of-pain';
 export const PROJECTILES: ProjectileEffect[] = ['waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath', 'globe-of-pain'];

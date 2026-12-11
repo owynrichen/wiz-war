@@ -4,7 +4,8 @@
 // (styles.css). Other spells (wiz-war-txh.3-6) get a simple sign of their 3D effect: a turning rune ring, a
 // flashing dome, a spray of shards, a link between two wizards, a spreading wave, a sector's outline, or motes.
 import { useEffect, useId, useRef, useState } from 'react';
-import { artFor, artUrl, SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { RUNE_OF, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
 import { projectileFamily, projectileSounds } from './sfx';
 import { boardSpeed } from './boardMotion';

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_CARDS, SECTORS } from '../src/data.js';
-import { ART_MANIFEST, artFor, artReleaseProblems, artUrl, sourceArt, type ArtEntry, type ArtManifest } from '../src/art.js';
+import { addArt, ART_MANIFEST, artFor, artReleaseProblems, artUrl, assetUrl, sourceArt, type ArtEntry, type ArtManifest } from '../src/art.js';
 
 const ROOT = join(__dirname, '../../..');
 
@@ -92,5 +92,21 @@ describe('art manifest', () => {
       ],
     };
     expect(artReleaseProblems(m)).toEqual(['model:wizard still uses a procedural stand-in', 'model:treasure is not approved']);
+  });
+});
+
+describe('addArt (wiz-war-czh.29)', () => {
+  it('adds new entries to the lookups and keeps the ones already there', () => {
+    const before = ART_MANIFEST.entries.length;
+    const title = artFor('ui', 'title');
+    addArt([
+      { id: 'czh29-test', kind: 'fx', image: 'assets/fx/czh29-test.webp', source: 'original', status: 'in-review', approval: null, rev: 'abc123' },
+      { id: 'title', kind: 'ui', image: 'elsewhere.webp', source: 'original', status: 'in-review', approval: null },
+    ]);
+    expect(ART_MANIFEST.entries.length).toBe(before + 1);
+    expect(artFor('fx', 'czh29-test')?.rev).toBe('abc123');
+    expect(assetUrl('assets/fx/czh29-test.webp')).toBe('/assets/fx/czh29-test.webp?v=abc123');
+    expect(artFor('ui', 'title')).toBe(title);
+    ART_MANIFEST.entries.pop();
   });
 });

@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -138,7 +138,9 @@ wiz-war-czh.17. `tools/check-bundle.mjs` warns (a `::warning` annotation and a j
 over 90% of its limit, so a squeeze is seen before a feature fails the build. It also logs one
 `bundle-sizes: {...}` JSON line; the promote readiness summary runs `tools/bundle-trend.mjs 5`, which reads that line
 from the build job logs of the last 5 `main` push runs and shows a size-per-commit table. The logs are the record (no
-artifact or data branch), so the trend reaches back as far as GitHub keeps logs.
+artifact or data branch), so the trend reaches back as far as GitHub keeps logs. wiz-war-czh.29 bought headroom by
+splitting the art manifest out of the first screen and the sandbox worker and lowered their budgets to 140 and 75 KB
+([overview.md](overview.md#bundles-and-lazy-chunks)).
 
 ## Image scan
 

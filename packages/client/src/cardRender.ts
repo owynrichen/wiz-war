@@ -2,7 +2,8 @@
 // the Library and the 3D table's textures, so every view shows the same card in the player's language. Layout is
 // in the printed card's units (670 x 1052) and scaled to the size asked for. Frame and icons are placeholders until
 // the painted frame layers (wiz-war-830.7.9) and illustrations (wiz-war-830.7.4) are approved.
-import { artFor, artUrl, CARD_DEFS, type CardData } from '@wizwar/engine';
+import { CARD_DEFS, type CardData } from '@wizwar/engine';
+import { artFor, artUrl } from './gameArt';
 import { cardName, cardRulesText, label, locale, t, textParts, traitName, type TextPart } from './i18n';
 
 export const CARD_W = 670;
