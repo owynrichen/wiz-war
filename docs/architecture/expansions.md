@@ -92,8 +92,14 @@ Every expansion check is behind `s.config.expansions`, so base matches never tak
 
 ## Client
 
-Prismatic Mist draws as a placeholder cloud (`packages/client/src/MistMarkers.tsx`, tokens `--mist-*`, the caster's
-colour in 3D).
+Prismatic Mist draws the `prismatic-mist` model on each of its squares: in 3D through
+`packages/client/src/MistMarkers3D.tsx` (kept out of the 2D app's bundle), on the 2D board from above over the rounded
+squares of `packages/client/src/MistMarkers.tsx` (tokens `--mist-*`), which are its stand-in. Boneyard and Skull Servant
+are board objects drawn by their models (`boneyard`, `skull-servant`; the servant's witchfire ring is `team`, tinted
+with its owner's colour). All three come from `tools/blender/mc_props.py`. Chaos's card colour is `#4a4f9c` and effect
+colour `#9fa8ff`; Necromancy's `#3f5f55` and `#9cf0d0`. Each school casts with its own swell (`cast-hexcraft`,
+`cast-chaos`, `cast-necromancy`) and the Chaos and Necromancy spells add their own sound just after it (`CARD_SOUND` in
+`packages/client/src/sfx.ts`, sheet `sfx-curses`). The Chaos and Necromancy art is in review (wiz-war-pjh.1.18).
 Each hex draws as its own marker model (`hex-of-<name>`, built by `tools/blender/hex.py`): a slate hexagon inlaid
 in the square, a ring in the caster's colour (`team` material) and a glowing rune that tells the hexes apart by shape
 and colour (Amnesia a spiral, Lethargy a crescent moon, Pain a ring of thorns, Teleportation three swirling arrows).

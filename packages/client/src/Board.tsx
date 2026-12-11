@@ -12,7 +12,7 @@ import { casterColor, doorAway, doorSwing, lookAt, lookModel, objectModelId, tre
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
 import { Fx2D } from './Fx2D';
-import { Mist2D } from './MistMarkers';
+import { Mist2D, mists } from './MistMarkers';
 import { useBoardAnimSpeed } from './boardMotion';
 import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
 import type { ReactNode } from 'react';
@@ -600,6 +600,14 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
           );
         })}
       <Mist2D view={view} cell={CELL} />
+      {/* Prismatic Mist's model from above on each of its squares (the rounded squares are its stand-in) */}
+      {mists(view).flatMap((e) =>
+        (e.data.squares as Pos[]).map((p) => (
+          <g key={`${e.id}-${p.x},${p.y}`} pointerEvents="none">
+            <ModelImage id="prismatic-mist" spec={{ extent: 1 }} cx={p.x * CELL + CELL / 2} cy={p.y * CELL + CELL / 2} w={CELL} fallback={null} />
+          </g>
+        )),
+      )}
       {cues && cues.cues.length > 0 && <Cues2D layer={cues} />}
       <Fx2D view={view} cell={CELL} targetSquare={(tg) => targetSquare(view, tg)} />
       {/* a player-made global effect (specs/012-card-creator 4.7g): a wash over the whole board in the shade of its

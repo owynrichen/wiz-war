@@ -22,7 +22,7 @@ const SCENE: Record<string, number> = {
   'FocusLight.tsx': 1,
   'Board3D.tsx': 40,
   'Cues3D.tsx': 3,
-  'cardRender.ts': 45, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +1: Hexcraft's school colour
+  'cardRender.ts': 47, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours
   'FeedbackFx.tsx': 13,
   'Fx2D.tsx': 8,
   'Fx3D.tsx': 7,
@@ -37,7 +37,7 @@ const SCENE: Record<string, number> = {
   'portalColors.ts': 5,
   'SectorSpin3D.tsx': 1,
   'SpellFx.tsx': 66,
-  'spellFxData.ts': 85, // +1: Hexcraft's effect colour
+  'spellFxData.ts': 87, // +3: the Malefic Curses schools' effect colours
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,

@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-10
 
 `packages/client/src/audio/`:
 
@@ -125,6 +125,11 @@ Sounds section, and the effect panels play their sound.
 Hexcraft (wiz-war-pjh.1.16) adds `hex-place` and `hex-trigger` to `sfx-effects`, prompted the same way (chalk on
 stone and a settling hum; a gasp of wind, a knock and a glassy ring), seeds in `sfx-batch2-picks.json`. Review page:
 `review/audio/hexcraft/index.html` on the share.
+
+Malefic Curses (wiz-war-pjh.1.18) adds the sheet `sfx-curses` (`CURSES` in `sfx-batch2.mjs`): the cast swells for
+Hexcraft, Chaos and Necromancy, and `prismatic`, `chaos-burst`, `bones`, `skull-scream`, `ghost` and `life-drain`, which
+`CARD_SOUND` plays just after the swell for the spells that use them. Review page:
+`review/audio/malefic-curses/index.html`.
 
 ## Music (wiz-war-nzy.3)
 

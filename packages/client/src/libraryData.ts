@@ -539,8 +539,9 @@ function maleficCursesEntries(base: LibEntry[]): LibEntry[] {
       name: obj?.name ?? cardName(mk.card),
       group: t('library.mc.group.markers'),
       summary: t(`library.mc.marker.${mk.id}`),
-      preview: obj?.preview ?? { type: 'note', rules: 'maleficCurses' },
-      art: obj?.art ?? [],
+      // the Chaos and Necromancy creations show their own models (tools/blender/mc_props.py)
+      preview: obj?.preview ?? (model(mk.id) ? { type: 'piece', piece: mk.id, model: mk.id } : { type: 'note', rules: 'maleficCurses' }),
+      art: obj?.art ?? arts([model(mk.id)]),
       data: { marker: mk.id, card: mk.card },
       related: [{ section, id: mk.card, label: cardName(mk.card) }, ...(obj ? [{ section: 'objects' as LibSection, id: obj.id, label: t('library.mc.related.object') }] : [])],
     });

@@ -155,6 +155,28 @@ const SCHOOL_SOUND: Record<string, string> = {
   Mutation: 'cast-mutation',
   Thaumaturgy: 'cast-thaumaturgy',
   'White Cantrip': 'cast-cantrip',
+  Hexcraft: 'cast-hexcraft',
+  Chaos: 'cast-chaos',
+  Necromancy: 'cast-necromancy',
+};
+
+/** Chaos and Necromancy spells' own sounds after the cast swell (Malefic Curses, sheet sfx-curses). */
+const CARD_SOUND: Record<string, string> = {
+  'chaos-prismatic-bolt': 'prismatic',
+  'chaos-prismatic-storm': 'prismatic',
+  'chaos-prismatic-mist': 'prismatic',
+  'chaos-chaos-shards': 'chaos-burst',
+  'chaos-chaos-claws': 'chaos-burst',
+  'necromancy-boneyard': 'bones',
+  'necromancy-bone-armor': 'bones',
+  'necromancy-skull-servant': 'bones',
+  'necromancy-screaming-skull': 'skull-scream',
+  'necromancy-ghost-shield': 'ghost',
+  'necromancy-wraith-strike': 'ghost',
+  'necromancy-spectral-grasp': 'ghost',
+  'necromancy-drain-life': 'life-drain',
+  'necromancy-enervate': 'life-drain',
+  'necromancy-delay-death': 'life-drain',
 };
 
 /** The cast swell for a card's school. */
@@ -210,7 +232,8 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
     case 'cast':
     case 'counter': {
       const defId = ev.data?.defId as string | undefined;
-      return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(defId ? [{ id: castSound(defId), at, delay: 0.05 }] : [])];
+      const own = defId ? CARD_SOUND[defId] : undefined;
+      return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(defId ? [{ id: castSound(defId), at, delay: 0.05 }] : []), ...(own ? [{ id: own, at, delay: 0.3 }] : [])];
     }
     case 'use':
       return [

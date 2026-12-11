@@ -15,7 +15,7 @@ import { paintFor } from './paintFlag';
 import { artFor, artUrl, CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { useDoorPasses } from './doorMotion';
 import { Board, colorHex } from './Board';
-import { Mist3D } from './MistMarkers';
+import { Mist3D } from './MistMarkers3D';
 import { cardDrag } from './cardDrag';
 import { gesture } from './pointerGesture';
 import { Cues3D, YawTracker } from './Cues3D';
@@ -1051,7 +1051,8 @@ function ObjectPiece({
     const glow = modelUrl(id) ? ITEM_GLOW[id] : undefined;
     body = (
       <>
-        <Model id={id} fallback={body} />
+        {/* an owned creation (the Skull Servant's witchfire) wears its owner's colour */}
+        <Model id={id} tint={o.ownerId ? colorHex(view.players.find((p) => p.id === o.ownerId)?.color ?? '') : undefined} fallback={body} />
         {glow && !fxQuality.low && <pointLight color={glow} intensity={1.2} distance={1.4} decay={1.5} position={ITEM_GLOW_AT} />}
       </>
     );
