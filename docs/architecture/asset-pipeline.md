@@ -135,9 +135,9 @@ query string such as `?v=2`. `packages/client/test/sharePreview.test.ts` checks 
 | Music | MusicGen in ComfyUI through `tools/comfyui/wizwar_musicgen` (`tools/audio/music-batch.mjs`, `tools/music-gen.mjs`) | `node tools/audio/music-process.mjs pick` and `build` → loops, tension layers, stingers | `tools/check-audio.mjs` |
 
 Card stagings can run as a batch: `tools/blender/card_job.py` (a timer job, `JOBS = [[card, variant], ...]`) empties
-the file on one tick and stages and renders each card on the next. Normally they read and write the share (`Y:`)
-directly. If the art PC's share drive is ever offline (it was on 2026-12-09), the same scripts can run from a local root (`SHARE` set to a folder inside ComfyUI's input directory): files go up with
-ComfyUI's `/upload/image` and come back with `/view?type=input`, then are copied to the share from the Mac.
+the file on one tick and stages and renders each card on the next. They read and write the share (`Y:`) directly; the art PC maps it with persistent credentials (since 2026-12-11), so
+the fallback should rarely be needed. If `Y:` is ever offline, the same scripts can run from a local root (`SHARE` set to a folder inside
+ComfyUI's input directory): files go up with ComfyUI's `/upload/image` and come back with `/view?type=input`, then are copied to the share from the Mac.
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
