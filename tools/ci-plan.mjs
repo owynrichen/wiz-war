@@ -50,7 +50,7 @@ export const SHARDS = {
   '3d-camera-replay': { lane: 'main', suites: ['cameraReplay'] },
   '3d-perf': { lane: 'main', suites: ['perf3d'] },
   '2d-tutorial-sync': { lane: 'main', suites: ['tutorialOffScript', 'tutorialFocus'] },
-  '3d-tutorial-focus': { lane: 'main', suites: ['tutorialFocus3d'] },
+  '3d-tutorial-focus': { lane: 'main', suites: ['tutorialFocus3d', 'tutorialMc3d', 'tutorialMc3dPhone'] },
   // the slow lane: nightly, workflow_dispatch, or a pull request labelled full-e2e
   'counter-prompt': { lane: 'slow', suites: ['counterPrompt'] },
   'i18n-soak': { lane: 'slow', suites: ['pseudo', 'tutorialPseudo', 'tutorialPseudoRtl'] },

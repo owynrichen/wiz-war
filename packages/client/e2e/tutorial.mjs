@@ -4,7 +4,7 @@
 // timing: no step may wait forever (each has a deadline, scripted opponents included) and the basic tutorial must
 // finish in under 10 minutes (SC-004) at the normal pace. SHOTS=<dir> saves a screenshot per lesson.
 // Usage: BASE=http://localhost:3000 node e2e/tutorial.mjs   (TUTORIAL=basic|advanced|expansions|both, VIEWPORT=1280x800, TOUCH=1, BROWSER=webkit, SAFE=59,34,
-// LANG_TAG=pseudo|pseudo-rtl for the i18n soak)
+// LANG_TAG=pseudo|pseudo-rtl for the i18n soak, VIEW=3d: the Malefic Curses lesson on the 3D board)
 import { contextOptions, launch } from './browser.mjs';
 import { mkdirSync } from 'node:fs';
 import { scan } from './scanText.mjs';
@@ -289,36 +289,86 @@ async function highlighted(page, what) {
   if (pe !== 'none') throw new Error(`${what}: the highlight layer takes clicks (${pe})`);
 }
 
+/** VIEW=3d: the Malefic Curses lesson on the 3D board (the default view), with the 2D hint kept away. */
+const VIEW3D = process.env.VIEW === '3d';
+/**
+ * A board square's centre on screen (VIEW=3d): projected through the 3D camera (window.__wizwar3d), for a square
+ * {x, y}. Null when the 3D camera isn't up.
+ */
+const boardPoint = (page, sq) =>
+  page.evaluate(
+    ([x, y]) => {
+      const w = window.__wizwar3d;
+      if (!w) return null;
+      const c = w.camera;
+      c.updateMatrixWorld();
+      const mul = (m, v) => [0, 1, 2, 3].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r] * v[3]);
+      const v = mul(c.projectionMatrix.elements, mul(c.matrixWorldInverse.elements, [x + 0.5, 0, y + 0.5, 1]));
+      const r = w.gl.domElement.getBoundingClientRect();
+      return { x: r.left + ((v[0] / v[3] + 1) / 2) * r.width, y: r.top + ((1 - v[1] / v[3]) / 2) * r.height };
+    },
+    [sq.x, sq.y],
+  );
+/** A board target, in the view in use: a square {x, y} or a wizard by id; a CSS selector in 2D, a point in 3D. */
+async function boardTarget(page, t) {
+  if (!VIEW3D) return t.player ? `.board-wrap [data-player="${t.player}"]` : `.board-wrap [data-sq="${t.x},${t.y}"]`;
+  const pos = t.player ? await page.evaluate((id) => window.__wizwar3d?.cam?.wizard(id), t.player) : [t.x + 0.5, 0, t.y + 0.5];
+  return pos ? { point: await boardPoint(page, { x: pos[0] - 0.5, y: pos[2] - 0.5 }) } : { point: null };
+}
 /**
  * What the step asks you to use is lit, not under the guide's dim, and is the top element at its centre so a tap
- * reaches it (wiz-war-w4g0): with highlights up, its centre must sit inside a ring's hole.
+ * reaches it (wiz-war-w4g0): with highlights up, its centre must sit inside a ring's hole. `sel` is a CSS selector,
+ * or (3D board) { point } on the board's canvas. Returns the point to tap.
  */
 async function usable(page, sel, what) {
-  let bad = '';
-  for (let i = 0; i < 24 && (i === 0 || bad); i++) {
+  let res = { bad: '' };
+  for (let i = 0; i < 24 && (i === 0 || res.bad); i++) {
     if (i) await page.waitForTimeout(250);
-    bad = await page.evaluate((sel) => {
-      const el = [...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().width);
-      if (!el) return `${sel} not shown`;
-      const r = el.getBoundingClientRect();
-      // a card in the fanned hand shows a strip: its visible middle, else its centre
+    // the 3D camera glides to the step's focus: project again each time
+    if (typeof sel !== 'string' && sel.sq) sel = { ...sel, ...(await boardTarget(page, sel.sq)) };
+    res = await page.evaluate((sel) => {
       let at = null;
-      for (let f = 0.5; f > 0.1 && !at; f -= 0.05)
-        for (let g = 0.1; g < 0.95 && !at; g += 0.1) {
-          const [x, y] = [r.left + r.width * g, r.top + r.height * f];
-          if (el.contains(document.elementFromPoint(x, y))) at = [x, y];
-        }
-      if (!at) return `${sel} is covered by ${document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className}`;
+      if (typeof sel === 'string') {
+        const el = [...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().width);
+        if (!el) return { bad: `${sel} not shown` };
+        const r = el.getBoundingClientRect();
+        // a card in the fanned hand shows a strip: its visible middle, else its centre
+        for (let f = 0.5; f > 0.1 && !at; f -= 0.05)
+          for (let g = 0.1; g < 0.95 && !at; g += 0.1) {
+            const [x, y] = [r.left + r.width * g, r.top + r.height * f];
+            if (el.contains(document.elementFromPoint(x, y))) at = [x, y];
+          }
+        if (!at) return { bad: `${sel} is covered by ${document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className}` };
+      } else {
+        if (!sel.point) return { bad: 'no 3D camera' };
+        at = [sel.point.x, sel.point.y];
+        const top = document.elementFromPoint(at[0], at[1]);
+        if (top?.tagName !== 'CANVAS') return { bad: `the board point is covered by ${top?.tagName}.${top?.getAttribute('class')}` };
+      }
       const [x, y] = at;
-      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return `${sel} is off screen`;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return { bad: 'off screen' };
       const dim = document.querySelector('.guide-highlights .guide-dim');
-      if (!dim || getComputedStyle(dim).opacity === '0') return '';
+      if (!dim || getComputedStyle(dim).opacity === '0') return { bad: '', at };
       const holes = [...document.querySelectorAll('.guide-highlights .guide-ring')].map((h) => h.getBoundingClientRect());
-      return holes.some((h) => x >= h.left && x <= h.right && y >= h.top && y <= h.bottom) ? '' : `${sel} is under the dim`;
+      return holes.some((h) => x >= h.left && x <= h.right && y >= h.top && y <= h.bottom) ? { bad: '', at } : { bad: `under the dim at ${Math.round(x)},${Math.round(y)}` };
     }, sel);
   }
-  if (bad && shots) await page.screenshot({ path: `${shots}/${tag}dimmed-${what}.png` });
-  if (bad) throw new Error(`${what} at ${vw}x${vh}: ${bad}`);
+  if (res.bad && shots) await page.screenshot({ path: `${shots}/${tag}dimmed-${what.replace(/[^\w-]+/g, '-')}.png` });
+  if (res.bad) throw new Error(`${what} at ${vw}x${vh}${VIEW3D ? ' (3D)' : ''}: ${res.bad}`);
+  return res.at;
+}
+/** Tap a board target once it's usable (2D: its element; 3D: its projected point). */
+async function tapBoard(page, t, what) {
+  if (!VIEW3D) {
+    await guideClear(page, await boardTarget(page, t));
+    await usable(page, await boardTarget(page, t), what);
+    return page
+      .locator(await boardTarget(page, t))
+      .first()
+      .click({ force: true });
+  }
+  const [x, y] = await usable(page, { sq: t }, what);
+  return page.mouse.click(x, y);
 }
 
 async function basic() {
@@ -643,14 +693,19 @@ async function guides() {
 /** Expansions: Malefic Curses (wiz-war-pjh.3): from the menu, random energy, flash energy, a hex, the teleport, the end. */
 async function expansions() {
   // the menu's carousel moves on a phone: there the lesson opens from its address
-  const page = await open(vw > 600 ? '/?view=2d' : '/tutorial/malefic-curses?view=2d');
-  if (vw > 600) {
+  const v = VIEW3D ? 'view=3d&deviceTier=high&debug3d' : 'view=2d';
+  // (3D: straight to the lesson, so the test hooks in its address stay)
+  const viaMenu = vw > 600 && !VIEW3D;
+  const page = await open(viaMenu ? `/?${v}` : `/tutorial/malefic-curses?${v}`);
+  if (viaMenu) {
     await page.locator('.menu-buttons .ui-btn').nth(1).click();
     await page.locator('[data-tutorial-id="malefic-curses"] .ui-btn').click();
   }
   const t0 = Date.now();
   await lesson(page, 'welcome', t0);
   if (new URL(page.url()).pathname !== '/tutorial/malefic-curses') throw new Error(`url ${page.url()}`);
+  // nothing is lit while the 3D board is still veiled
+  if (VIEW3D) await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 * SLOW });
   await page.locator('.guide [role="status"]', { hasText: '7' }).waitFor({ timeout: 15000 * SLOW });
   await highlighted(page, 'welcome');
   await shot(page, 'mc-01-welcome');
@@ -679,20 +734,21 @@ async function expansions() {
   await usable(page, '.card-target', 'flash: aim');
   await tapClear(page, '.card-target');
   await page.waitForTimeout(400);
-  await guideClear(page, '.board-wrap [data-player="grimbald"]');
-  await usable(page, '.board-wrap [data-player="grimbald"]', 'flash: Grimbald');
-  await page.locator('.board-wrap [data-player="grimbald"]').first().click({ force: true });
+  await tapBoard(page, { player: 'grimbald' }, 'flash: Grimbald');
 
   await lesson(page, 'hex', t0);
   await shot(page, 'mc-04-hex');
   await usable(page, '.hand [data-def="hexcraft-hex-of-teleportation"]', 'hex: the card');
-  await usable(page, '.board-wrap [data-sq="3,2"]', 'hex: the square');
-  await cast(page, 'hexcraft-hex-of-teleportation', '.board-wrap [data-sq="3,2"]');
+  await pick(page, 'hexcraft-hex-of-teleportation');
+  await usable(page, '.card-target', 'hex: aim');
+  await tapClear(page, '.card-target');
+  await page.waitForTimeout(400);
+  await tapBoard(page, { x: 3, y: 2 }, 'hex: the square');
 
   await lesson(page, 'trigger', t0);
   await shot(page, 'mc-05-trigger');
-  await usable(page, '.board-wrap [data-sq="3,2"]', 'trigger: the hex square');
-  await usable(page, '.board-wrap [data-player="you"]', 'trigger: your wizard');
+  await usable(page, VIEW3D ? { sq: { x: 3, y: 2 } } : await boardTarget(page, { x: 3, y: 2 }), 'trigger: the hex square');
+  await usable(page, VIEW3D ? { sq: { player: 'you' } } : await boardTarget(page, { player: 'you' }), 'trigger: your wizard');
   await walk(page, ['E']);
 
   await lesson(page, 'teleport', t0);
