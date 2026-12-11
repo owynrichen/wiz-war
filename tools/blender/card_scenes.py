@@ -623,6 +623,33 @@ def stage_card(key, spec, variant=None):
         if arc.get("reverse"):
             h0, h1 = h1, h0
         n = arc.get("beads", 12)
+        if arc.get("tube"):
+            # one continuous glowing tether (beads read as a row of balls after the repaint): a soft emissive tube
+            # along the same parabola, thin at the caster and thicker where it grips
+            cu = bpy.data.curves.new("tether", "CURVE")
+            cu.dimensions = "3D"
+            cu.bevel_depth = arc.get("radius", 0.02)
+            cu.bevel_resolution = 4
+            sp = cu.splines.new("NURBS")
+            sp.points.add(n - 1)
+            for i, cp in enumerate(sp.points):
+                t = i / (n - 1)
+                pt = h0.lerp(h1, t)
+                pt.z += arc.get("height", 0.45) * 4 * t * (1 - t)
+                cp.co = (*pt, 1.0)
+                cp.radius = 0.5 + t
+            sp.use_endpoint_u = True
+            sp.order_u = 4
+            ob = bpy.data.objects.new("tether", cu)
+            bpy.context.scene.collection.objects.link(ob)
+            m = bpy.data.materials.new("tether")
+            m.use_nodes = True
+            b = m.node_tree.nodes["Principled BSDF"]
+            b.inputs["Base Color"].default_value = (*srgb(arc["colour"]), 1)
+            b.inputs["Emission Color"].default_value = (*srgb(arc["colour"]), 1)
+            b.inputs["Emission Strength"].default_value = arc.get("strength", 4)
+            ob.data.materials.append(m)
+            n = 0
         for i in range(n):
             t = i / (n - 1)
             pt = h0.lerp(h1, t)
