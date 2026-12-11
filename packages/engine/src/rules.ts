@@ -142,17 +142,21 @@ export function canSee(s: GameState, from: Pos, to: Pos, opts: SeeOptions = {}):
   if (objectsAt(s, to).some((o) => o.kind === 'dust-cloud')) {
     // the dust cloud itself is visible but not things inside it; we treat its square as seeable
   }
-  const los = hasLos(s.board, from, to, { squareBlocks: (p) => squareBlocksLos(s, p) });
-  if (los) return true;
-  if (opts.throughOneWall) {
-    for (const e of Object.values(s.board.edges)) {
-      if (e.kind === 'open' || e.outer) continue;
-      const ok = hasLos(s.board, from, to, {
-        squareBlocks: (p) => squareBlocksLos(s, p),
-        edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== e.key,
-      });
-      if (ok) return true;
-    }
+  const squareBlocks = (p: Pos) => squareBlocksLos(s, p);
+  // Visionstone: only an edge that blocked one of the lines tried can be the one wall seen through, so retry with
+  // each of those ignored rather than every edge on the board (that took over a second per action, wiz-war-pfmr)
+  const hit: Edge[] = [];
+  const edgeBlocks = opts.throughOneWall
+    ? (x: Edge) => {
+        const b = edgeBlocksLos(x);
+        if (b && !hit.includes(x)) hit.push(x);
+        return b;
+      }
+    : undefined;
+  if (hasLos(s.board, from, to, { squareBlocks, edgeBlocks })) return true;
+  for (const e of hit) {
+    if (e.kind === 'open' || e.outer) continue;
+    if (hasLos(s.board, from, to, { squareBlocks, edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== e.key })) return true;
   }
   return false;
 }

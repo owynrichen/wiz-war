@@ -187,6 +187,12 @@ minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the 
 - Playwright bumps must also bump the staging gate's image (`deploy/k8s/overlays/staging/gate-hook.yaml`,
   `mcr.microsoft.com/playwright:v<version>-noble`); `k8sValidate.test.ts` fails until they match.
 
+## Secret expiry
+
+`.github/workflows/secret-expiry.yml` (monthly, manual) runs `tools/secret-expiry.mjs` over
+`deploy/secret-expiry.json` (dates only) and fails, opening or commenting on an issue, when a token or key is within
+30 days of its expiry or planned rotation ([secrets.md](secrets.md#reminders)). Not a `ci-ok` gate.
+
 ## Caches and checkouts
 
 - **npm**: `actions/setup-node` caches `~/.npm` on `package-lock.json`.
@@ -235,6 +241,14 @@ shipped after green Chromium-only CI.
   Two trial runs (2026-12-07) waited over 15 minutes without a macOS runner and were cancelled, so the job only runs
   when the repo variable `MACOS_SMOKE` is `true`, and `ci-ok` doesn't wait for it.
   This is WebKit, not Safari itself: Playwright's build, not Apple's.
+- **Locally on a Mac, keep the screen unlocked and awake** (wiz-war-ib1h): Playwright WebKit on a locked Mac can't
+  click anything (the `html` element intercepts every pointer event) and fails audio ("Failed to start the audio
+  device"), so every test fails at its first tap. `tools/mac-display.mjs` reads the lock (`CGSSessionScreenIsLocked` in
+  `ioreg -n Root -d1`) and display power (`IODisplayWrangler`); with `BROWSER=webkit`, `tools/e2e-all.mjs` refuses to
+  start on a locked or sleeping display, holds `caffeinate -d -i` for the run, polls every 10 s and warns that later
+  failures aren't real if the screen locks mid-run. `launch()` in `packages/client/e2e/browser.mjs` throws the same
+  for a script run on its own. `E2E_IGNORE_DISPLAY=1` skips the check. For long runs, `caffeinate -u -d -i` and
+  turn off "Require password after screen saver".
 - **Real iOS**, evaluated, not built yet:
 
 | Option | What it gives | Effort | Cost |

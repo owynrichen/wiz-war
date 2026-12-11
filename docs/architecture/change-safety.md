@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -243,7 +243,7 @@ a small player base, Owyn mostly on an iPhone).
 | G18 | No load or soak before promote | `tools/load-test.ts` ran once (2026-12-06); AI worker or memory regressions show only under real load | Low | Medium | `wiz-war-czh.18` |
 | G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule | Medium | Medium | `wiz-war-czh.19` |
 | G20 | Docs drift | deploy-selfhosted.md said "Image scanned in CI" and that stored matches carry the engine version: both false (corrected in this review); `docs.test.ts` checks links and paths, not claims | Medium | Low | `wiz-war-czh.20` |
-| G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; no rotation schedule | Low | High | `wiz-war-czh.21` |
+| G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; inventory, rotation steps and a monthly expiry check in [secrets.md](secrets.md) | Low | High | `wiz-war-czh.21` (closed) |
 | G22 | No promote readiness summary | Owyn reconstructs readiness by hand from several runs (main, nightly, migrations, open P0/P1 bugs) | High | Low | `wiz-war-czh.22`: done, promote's readiness summary (migration risk and open bugs still by hand) |
 | G23 | Server state across restarts | catch-up for missed moves had to be added after the fact (`wiz-war-19o`); each deploy restarts the only replica, so any restore bug hits every live match | Medium | Medium | `wiz-war-czh.6` |
 
