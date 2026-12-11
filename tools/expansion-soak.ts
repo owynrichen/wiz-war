@@ -5,7 +5,7 @@
 // without expansions for comparison.
 //   npx tsx tools/expansion-soak.ts [--games 200] [--start 1] [--base] [--json out.json]
 import { writeFileSync } from 'node:fs';
-import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
 import { SELECTABLE_SCHOOLS, selectableSchools } from '../packages/engine/src/index.js';
 import { chooseAction, type AIStyle } from '../packages/ai/src/index.js';
 import { MatchManager, type MatchSettings } from '../packages/server/src/match.js';
@@ -53,6 +53,19 @@ const server: number[] = [];
 const problems: { seed: number; label: string; kind: 'crash' | 'stuck'; detail: string }[] = [];
 let finished = 0;
 let actionsTotal = 0;
+// the slowest server actions, with the action, the state's size and any GC that overlapped (wiz-war-pfmr)
+type Slow = { ms: number; seed: number; n: number; action: string; detail: string; stateKB: number; gcMs: number };
+const slowest: Slow[] = [];
+const gcs: { start: number; end: number }[] = [];
+let gcTotal = 0;
+new PerformanceObserver((list) => {
+  for (const e of list.getEntries()) {
+    gcs.push({ start: e.startTime, end: e.startTime + e.duration });
+    gcTotal += e.duration;
+    if (gcs.length > 200) gcs.shift();
+  }
+}).observe({ entryTypes: ['gc'] });
+const gcIn = (a: number, b: number) => gcs.reduce((t, g) => t + Math.max(0, Math.min(b, g.end) - Math.max(a, g.start)), 0);
 const lag = monitorEventLoopDelay({ resolution: 10 });
 lag.enable();
 const t0 = Date.now();
@@ -83,7 +96,21 @@ for (let seed = start; seed < start + games; seed++) {
       if (!a) throw new Error(`no action for ${who}`);
       const s0 = performance.now();
       mgr.action(guests[i].id, match.id, a);
-      server.push(performance.now() - s0);
+      const s1 = performance.now();
+      server.push(s1 - s0);
+      if (slowest.length < 5 || s1 - s0 > slowest[4].ms) {
+        await tick(); // let the GC observer deliver entries for this action
+        slowest.push({
+          ms: +(s1 - s0).toFixed(1),
+          seed,
+          n,
+          action: a.type,
+          detail: JSON.stringify(a).slice(0, 160),
+          stateKB: Math.round(JSON.stringify(match.state).length / 1024),
+          gcMs: +gcIn(s0, s1).toFixed(1),
+        });
+        slowest.sort((x, y) => y.ms - x.ms).splice(5);
+      }
       n++;
       await tick();
     }
@@ -121,6 +148,8 @@ const report = {
   aiDecisionMs: stats(decision),
   serverActionMs: stats(server),
   eventLoopLagMs: { p50: +(lag.percentile(50) / 1e6).toFixed(2), p99: +(lag.percentile(99) / 1e6).toFixed(2), max: +(lag.max / 1e6).toFixed(2) },
+  gcTotalMs: Math.round(gcTotal),
+  slowestServerActions: slowest,
   problems,
 };
 console.log(JSON.stringify(report, null, 1));

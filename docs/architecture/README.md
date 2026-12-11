@@ -15,7 +15,8 @@ check them.
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-10 |
 | [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-07 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-11 |
-| [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-10 |
+| [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-11 |
+| [secrets.md](secrets.md) | Secrets inventory: where each lives, what uses it, scope, expiry, rotation steps, leak impact, the monthly expiry check | 2026-12-11 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-10 |
 | [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-08 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay, the main menu tour | 2026-12-10 |

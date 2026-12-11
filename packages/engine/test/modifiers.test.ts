@@ -203,4 +203,24 @@ describe('Visionstone through the modifier table (PR 4.5)', () => {
     }
     expect(checked).toBeGreaterThan(500);
   });
+
+  it('seeing through one wall tries only the walls that blocked, with the same answer as trying every wall (wiz-war-pfmr)', async () => {
+    const { canSee, squareBlocksLos } = await import('../src/rules.js');
+    const { edgeBlocksLos, hasLos } = await import('../src/board.js');
+    const everyWall = (s: GameState, a: { x: number; y: number }, b: { x: number; y: number }) =>
+      canSee(s, a, b) ||
+      Object.values(s.board.edges).some(
+        (e) => e.kind !== 'open' && !e.outer && hasLos(s.board, a, b, { squareBlocks: (p) => squareBlocksLos(s, p), edgeBlocks: (x) => edgeBlocksLos(x) && x.key !== e.key }),
+      );
+    let checked = 0;
+    for (const s of [...states()].slice(0, 3)) {
+      const sq = Object.keys(s.board.squares).map((k) => ({ x: Number(k.split(',')[0]), y: Number(k.split(',')[1]) }));
+      for (let i = 0; i < sq.length; i += 7)
+        for (let j = 0; j < sq.length; j += 3) {
+          expect(canSee(s, sq[i], sq[j], { throughOneWall: true })).toBe(everyWall(s, sq[i], sq[j]));
+          checked++;
+        }
+    }
+    expect(checked).toBeGreaterThan(500);
+  });
 });

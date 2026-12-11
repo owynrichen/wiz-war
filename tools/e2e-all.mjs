@@ -6,6 +6,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { active, load, summary } from './quarantine.mjs';
+import { displayProblem } from './mac-display.mjs';
 import { resolve } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -146,6 +147,23 @@ if (unknown.length) {
   process.exit(2);
 }
 
+// WebKit on a locked or sleeping Mac fails every test at its first tap: refuse to start, keep the display awake
+// (caffeinate, until this run exits) and warn if it locks mid-run. E2E_IGNORE_DISPLAY=1 skips the check.
+let displayLost = '';
+if (process.env.BROWSER === 'webkit' && process.platform === 'darwin' && !process.env.E2E_IGNORE_DISPLAY) {
+  const why = displayProblem();
+  if (why) {
+    console.error(`WebKit can't click on this Mac: ${why}. Unlock it and keep it awake (caffeinate -u -d -i), or set E2E_IGNORE_DISPLAY=1.`);
+    process.exit(2);
+  }
+  spawn('caffeinate', ['-d', '-i', '-w', String(process.pid)], { stdio: 'ignore' }).unref();
+  setInterval(() => {
+    const now = displayProblem();
+    if (now && !displayLost) console.error(`warning: ${now} mid-run; WebKit failures from here on are not real`);
+    displayLost ||= now;
+  }, 10_000).unref();
+}
+
 const LOGS = process.env.E2E_LOGS;
 if (LOGS) mkdirSync(LOGS, { recursive: true });
 const servers = [];
@@ -240,5 +258,6 @@ const rows = results.map((r) => {
   const q = quarantine.get(r.name);
   return `| ${mark(r)} | ${r.name} | ${r.secs}s | ${q ? `quarantined: ${q.bead}, expires ${q.expires}` : ''} |`;
 });
+if (displayLost) console.error(`warning: ${displayLost} during the run: re-run the WebKit failures unlocked`);
 if (process.env.GITHUB_STEP_SUMMARY) summary(`### e2e suites\n\n| | Suite | Time | Note |\n|---|---|---|---|\n${rows.join('\n')}\n`);
 process.exit(results.some((r) => r.code && !quarantine.has(r.name)) ? 1 : 0);
