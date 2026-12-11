@@ -306,11 +306,17 @@
       },
       "highlight": [
         {
-          "kind": "square",
-          "pos": {
-            "x": 3,
-            "y": 2
-          }
+          "kind": "path",
+          "squares": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
         }
       ],
       "focus": [

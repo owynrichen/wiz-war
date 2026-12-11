@@ -63,7 +63,8 @@ export function spokenKeys(): SpokenKey[] {
 }
 
 const EN = enTutorial as Record<string, string>;
-const cardNames = new Map(playableCards().map((c) => [c.id, c.name]));
+// built on use: the expansion cards register when their chunk loads (wiz-war-pjh.5), after this module
+const cardNames = () => new Map(playableCards().map((c) => [c.id, c.name]));
 
 /**
  * A line's caption in `locale`, filled in as the tutorial does (wizard ids through tutorial.name.<id>, card ids by
@@ -76,7 +77,8 @@ export function captionIn(locale: string, key: string, params: Record<string, st
     const k = `tutorial.name.${v}`;
     if (own ? hasKey(k) : EN[k] !== undefined) return own ? t(k) : EN[k];
     // card names through the card helper in the language shown (the tutorial does the same: TutorialGame stepParams)
-    if (cardNames.has(String(v))) return own ? cardName(String(v)) : cardNames.get(String(v))!;
+    const cards = cardNames();
+    if (cards.has(String(v))) return own ? cardName(String(v)) : cards.get(String(v))!;
     return v;
   };
   const filled = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, typeof v === 'number' ? v : name(v)]));
