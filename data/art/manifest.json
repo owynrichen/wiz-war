@@ -7027,8 +7027,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.welcome.say-5da0291553.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.random.say",
@@ -7037,8 +7042,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.random.say-5daf73e030.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.random.missed",
@@ -7047,8 +7057,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.random.missed-0611490b7c.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.flash.say",
@@ -7057,8 +7072,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.flash.say-51ca7e7a25.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.flash.missed",
@@ -7067,8 +7087,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.flash.missed-6e09470ce9.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.hex.say",
@@ -7077,8 +7102,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.hex.say-fe3dccaf2f.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.hex.missed",
@@ -7087,8 +7117,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.hex.missed-8ec9b4e23d.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.trigger.say",
@@ -7097,8 +7132,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.trigger.say-49b64ef2ab.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.trigger.missed",
@@ -7107,8 +7147,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.trigger.missed-24dbca8e23.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.teleport.say",
@@ -7117,8 +7162,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.teleport.say-0840bb1846.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-tutorial.mc.next.say",
@@ -7127,8 +7177,13 @@
       "audio": "assets/audio/voice/en/guide/tutorial.mc.next.say-3cc99e86a5.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.welcome.say",
@@ -7137,8 +7192,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.welcome.say-5da0291553.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.random.say",
@@ -7147,8 +7207,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.random.say-5daf73e030.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.random.missed",
@@ -7157,8 +7222,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.random.missed-0611490b7c.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.flash.say",
@@ -7167,8 +7237,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.flash.say-51ca7e7a25.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.flash.missed",
@@ -7177,8 +7252,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.flash.missed-6e09470ce9.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.hex.say",
@@ -7187,8 +7267,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.hex.say-fe3dccaf2f.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.hex.missed",
@@ -7197,8 +7282,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.hex.missed-8ec9b4e23d.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.trigger.say",
@@ -7207,8 +7297,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.trigger.say-49b64ef2ab.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.trigger.missed",
@@ -7217,8 +7312,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.trigger.missed-24dbca8e23.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.teleport.say",
@@ -7227,8 +7327,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.teleport.say-0840bb1846.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     },
     {
       "id": "voice-en-guide-moon-tutorial.mc.next.say",
@@ -7237,8 +7342,13 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.mc.next.say-3cc99e86a5.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-10",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Malefic Curses tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-expansions; wiz-war-pjh.6."
+      }
     }
   ]
 }
