@@ -88,6 +88,112 @@
     "digest": "6253314eaa2327de35183fac6717143403496a19cb16ee5555c862304c11b94b"
   },
   {
+    "file": "0.1.0-622.7631c24/synthetic-ac6414.match.json",
+    "replay": "0.1.0-622.7631c24/synthetic-ac6414.replay.json",
+    "replayDigest": "67cccc1366a68e95be483e1871162b43bc780830b5abd5f2358dd55ed4e3a3bb",
+    "kind": "match",
+    "source": "synthetic",
+    "appVersion": "0.1.0+622.7631c24",
+    "release": "release/0.1.0-622.7631c24",
+    "status": "finished",
+    "actions": 95,
+    "winner": "s1",
+    "digest": "226cad47750aa1d6e007f827ae19bd41ab2bc135e211f5c106770c350389d65c",
+    "releaseResult": {
+      "actions": 95,
+      "winner": "s1",
+      "digest": "d54187b50b41983695ccf17df5ce72563a91a9e0e085b70d977789231adceed9"
+    }
+  },
+  {
+    "file": "0.1.0-622.7631c24/synthetic-d61051.match.json",
+    "replay": "0.1.0-622.7631c24/synthetic-d61051.replay.json",
+    "replayDigest": "cb8db8d293c57dea810c3673884137ce797282ce26c76888ae1efb8bfe21014a",
+    "kind": "match",
+    "source": "synthetic",
+    "appVersion": "0.1.0+622.7631c24",
+    "release": "release/0.1.0-622.7631c24",
+    "status": "finished",
+    "actions": 99,
+    "winner": "s1",
+    "digest": "53b0dc4c3e2ab1d9f11bc29662028e845080a513fadee4e6451b1e58a56c40a1",
+    "releaseResult": {
+      "actions": 99,
+      "winner": "s1",
+      "digest": "9fd0eec23ab00a0c57d91b260ee60ad059a7ceb35fa21c27898c7167b366dd6a"
+    }
+  },
+  {
+    "file": "0.1.0-644.883712b/synthetic-10bb28.match.json",
+    "replay": "0.1.0-644.883712b/synthetic-10bb28.replay.json",
+    "replayDigest": "878d43e7e47d4d077fea42ab80ad00ee53dca56f4b12890268f8b2eb44fd395e",
+    "kind": "match",
+    "source": "synthetic",
+    "appVersion": "0.1.0+644.883712b",
+    "release": "release/0.1.0-644.883712b",
+    "status": "finished",
+    "actions": 92,
+    "winner": "s1",
+    "digest": "767861cdb3ef48b0a47c6dd02b8468217fdf628996ab57b8562bd1d7f7367a41",
+    "releaseResult": {
+      "actions": 92,
+      "winner": "s1",
+      "digest": "66bc478ffb48b16da4c15386ab121b9ec036b2deeb6513103dac6120512d4d3f"
+    }
+  },
+  {
+    "file": "0.1.0-644.883712b/synthetic-65a9ae.match.json",
+    "kind": "match",
+    "source": "synthetic",
+    "appVersion": "0.1.0+644.883712b",
+    "release": "release/0.1.0-644.883712b",
+    "status": "playing",
+    "actions": 150,
+    "winner": null,
+    "digest": "7e6d2636d9240ec422495d4b54cc7584c59eb0ddd9d49c1dd2074eafbb92c5f9",
+    "releaseResult": {
+      "actions": 150,
+      "winner": null,
+      "digest": "efe85692c4a17230516b9b649a4bc7237efa508785190dd0f31e55b24be84a61"
+    }
+  },
+  {
+    "file": "0.1.0-665.611a9fc/synthetic-8c8648.match.json",
+    "replay": "0.1.0-665.611a9fc/synthetic-8c8648.replay.json",
+    "replayDigest": "c4e754caa4218284186fd15f8eeb64c2b5e794c87ff6b502ac28f136fe1851c4",
+    "kind": "match",
+    "source": "synthetic",
+    "appVersion": "0.1.0+665.611a9fc",
+    "release": "release/0.1.0-665.611a9fc",
+    "status": "finished",
+    "actions": 118,
+    "winner": "s2",
+    "digest": "c705fc12ea7883ce3c01da1710f3d7a02a0660e953c425267956dcb535a95e61",
+    "releaseResult": {
+      "actions": 118,
+      "winner": "s2",
+      "digest": "d8e575cf8a31a829faa952a213be78a88c415d5f3596db139e77bb8ad4d4665c"
+    }
+  },
+  {
+    "file": "0.1.0-665.611a9fc/synthetic-cd086e.match.json",
+    "replay": "0.1.0-665.611a9fc/synthetic-cd086e.replay.json",
+    "replayDigest": "0bbd5f81e1032171301a47c62aacafb9d99e169becf7634c30b3ee9413a7ec3b",
+    "kind": "match",
+    "source": "synthetic",
+    "appVersion": "0.1.0+665.611a9fc",
+    "release": "release/0.1.0-665.611a9fc",
+    "status": "finished",
+    "actions": 107,
+    "winner": "s1",
+    "digest": "ec9b3e8c5f7a783dbeee8effb2dfb774ee42c4f544c8e14fd9bedd8a51566508",
+    "releaseResult": {
+      "actions": 107,
+      "winner": "s1",
+      "digest": "c4e4f74542dbeeebcf06e4341881072ba8f0c8e4c04d2eee43d49b5f21760539"
+    }
+  },
+  {
     "file": "build-0.1.0-619.5298830/staging-22574a.match.json",
     "replay": "build-0.1.0-619.5298830/staging-22574a.replay.json",
     "replayDigest": "692bc15bd116cce6476860f30893cd923300fe3b0cb1abc08264310f9f6ea419",
