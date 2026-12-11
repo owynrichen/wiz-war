@@ -42,37 +42,47 @@ const browser = await remote({
 const sessionMs = Date.now() - t0;
 console.log(`session in ${sessionMs} ms`);
 
-const byText = (re) =>
-  browser.execute((src) => {
-    const r = new RegExp(src, 'i');
-    return [...document.querySelectorAll('button, [role=button], a, .menu-item')].some((b) => r.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && b.offsetParent);
-  }, re);
-// a real tap (WebDriver element click, which Safari delivers as a touch on iOS) on the first visible match
+const FIND = (src) => {
+  const r = new RegExp(src, 'i');
+  return [...document.querySelectorAll('button, [role=button], a')].find((b) => {
+    const box = b.getBoundingClientRect();
+    return r.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && box.width > 0 && box.left >= 0 && box.right <= innerWidth && !b.disabled;
+  });
+};
+const byText = (re) => browser.execute((f, src) => !!new Function(`return (${f})`)()(src), FIND.toString(), re);
+// a real tap (a WebDriver element click, which Safari delivers as a touch on iOS) on the first on-screen match
 const tap = async (re) => {
   await browser.waitUntil(() => byText(re), { timeout: 30_000, timeoutMsg: `no button ${re}` });
-  const els = await browser.$$('button, [role=button], a, .menu-item');
-  for (const el of els) {
-    const label = (await el.getAttribute('aria-label')) || (await el.getText());
-    if (new RegExp(re, 'i').test(label.trim()) && (await el.isDisplayed())) return el.click();
-  }
-  throw new Error(`no visible ${re}`);
+  const el = await browser.execute((f, src) => new Function(`return (${f})`)()(src), FIND.toString(), re);
+  await (await browser.$(el)).click();
 };
 
 await step('load', async () => {
-  await browser.url(`${base}/?audio=on`);
+  await browser.url(`${base}/?audio=on&view=${process.env.VIEW ?? '3d'}`);
   await browser.waitUntil(() => browser.execute(() => document.readyState === 'complete' && !!document.querySelector('button')), { timeout: 60_000 });
+  // two players: our turn comes sooner
+  await (await browser.$('select')).isExisting();
+  await browser.execute(() => {
+    const sel = [...document.querySelectorAll('label')].find((l) => /^Players/.test(l.textContent.trim()))?.control;
+    if (!sel) return;
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(sel, '2');
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   return browser.execute(() => `${innerWidth}x${innerHeight} dpr ${devicePixelRatio} ${navigator.userAgent}`);
 });
 await step('menu-tap', async () => {
-  await tap('^Play|^Create match|^Quick');
-  return browser.execute(() => location.href);
+  await tap('^Create match');
+  await browser.waitUntil(() => byText('^Start match'), { timeout: 30_000, timeoutMsg: 'no lobby after Create match' });
+  return 'Create match -> lobby';
 });
 await step('audio-unlock', async () => {
-  await browser.waitUntil(() => browser.execute(() => (window.__wizwarAudio?.musicTime?.() ?? 0) > 0.2), { timeout: 20_000, timeoutMsg: 'music time did not advance after a tap' });
+  const t = () => browser.execute(() => (window.__wizwarAudio ? window.__wizwarAudio.musicTime() : -1));
+  await browser.waitUntil(async () => (await t()) > 0.2, { timeout: 20_000 }).catch(async () => {
+    throw new Error(`music time ${await t()} (-1: no audio hook) after a tap`);
+  });
   return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().toFixed(2))} s`;
 });
 await step('quick-match', async () => {
-  if (await byText('^Create match')) await tap('^Create match');
   await tap('^Start match');
   await browser.waitUntil(() => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')), { timeout: 60_000, timeoutMsg: 'no board' });
   return browser.execute(() => (document.querySelector('.board3d canvas') ? '3d' : '2d'));
