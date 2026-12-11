@@ -289,6 +289,38 @@ async function highlighted(page, what) {
   if (pe !== 'none') throw new Error(`${what}: the highlight layer takes clicks (${pe})`);
 }
 
+/**
+ * What the step asks you to use is lit, not under the guide's dim, and is the top element at its centre so a tap
+ * reaches it (wiz-war-w4g0): with highlights up, its centre must sit inside a ring's hole.
+ */
+async function usable(page, sel, what) {
+  let bad = '';
+  for (let i = 0; i < 24 && (i === 0 || bad); i++) {
+    if (i) await page.waitForTimeout(250);
+    bad = await page.evaluate((sel) => {
+      const el = [...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().width);
+      if (!el) return `${sel} not shown`;
+      const r = el.getBoundingClientRect();
+      // a card in the fanned hand shows a strip: its visible middle, else its centre
+      let at = null;
+      for (let f = 0.5; f > 0.1 && !at; f -= 0.05)
+        for (let g = 0.1; g < 0.95 && !at; g += 0.1) {
+          const [x, y] = [r.left + r.width * g, r.top + r.height * f];
+          if (el.contains(document.elementFromPoint(x, y))) at = [x, y];
+        }
+      if (!at) return `${sel} is covered by ${document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className}`;
+      const [x, y] = at;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return `${sel} is off screen`;
+      const dim = document.querySelector('.guide-highlights .guide-dim');
+      if (!dim || getComputedStyle(dim).opacity === '0') return '';
+      const holes = [...document.querySelectorAll('.guide-highlights .guide-ring')].map((h) => h.getBoundingClientRect());
+      return holes.some((h) => x >= h.left && x <= h.right && y >= h.top && y <= h.bottom) ? '' : `${sel} is under the dim`;
+    }, sel);
+  }
+  if (bad && shots) await page.screenshot({ path: `${shots}/${tag}dimmed-${what}.png` });
+  if (bad) throw new Error(`${what} at ${vw}x${vh}: ${bad}`);
+}
+
 async function basic() {
   const page = await open('/?view=2d');
   // the menu's Tutorial entry
@@ -632,24 +664,35 @@ async function expansions() {
   await page.waitForTimeout(300);
   if (await page.locator('.card-inspect .card-action').count()) throw new Error('Flash Energy offers a speed boost');
   await page.keyboard.press('Escape');
+  await usable(page, '.hand [data-def="chaos-random-energy-2"]', 'random: the card');
   await pick(page, 'chaos-random-energy-2');
+  await usable(page, '.card-inspect .card-action', 'random: boost');
   await tapClear(page, '.card-action');
 
   await lesson(page, 'flash', t0);
   await shot(page, 'mc-03-flash');
+  await usable(page, '.hand [data-def="elemental-fireball"]', 'flash: Fireball');
+  await usable(page, '.hand [data-def="hexcraft-flash-energy-6"]', 'flash: Flash Energy');
   await pick(page, 'elemental-fireball');
+  await usable(page, '.card-inspect .card-inspect-list [role="group"] .chip', 'flash: energy choice');
   await page.locator('.card-inspect .card-inspect-list [role="group"] .chip').nth(1).click();
+  await usable(page, '.card-target', 'flash: aim');
   await tapClear(page, '.card-target');
   await page.waitForTimeout(400);
   await guideClear(page, '.board-wrap [data-player="grimbald"]');
+  await usable(page, '.board-wrap [data-player="grimbald"]', 'flash: Grimbald');
   await page.locator('.board-wrap [data-player="grimbald"]').first().click({ force: true });
 
   await lesson(page, 'hex', t0);
   await shot(page, 'mc-04-hex');
+  await usable(page, '.hand [data-def="hexcraft-hex-of-teleportation"]', 'hex: the card');
+  await usable(page, '.board-wrap [data-sq="3,2"]', 'hex: the square');
   await cast(page, 'hexcraft-hex-of-teleportation', '.board-wrap [data-sq="3,2"]');
 
   await lesson(page, 'trigger', t0);
   await shot(page, 'mc-05-trigger');
+  await usable(page, '.board-wrap [data-sq="3,2"]', 'trigger: the hex square');
+  await usable(page, '.board-wrap [data-player="you"]', 'trigger: your wizard');
   await walk(page, ['E']);
 
   await lesson(page, 'teleport', t0);
