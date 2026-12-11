@@ -1,6 +1,6 @@
 # Design review: creatures, Totem spirits and relics (Bestial Forces)
 
-**Status**: proposed, awaiting Owyn's approval (BF-1.1, bead `wiz-war-pjh.1.8`). Nothing here is built. ·
+**Status**: approved by Owyn 2026-12-11 (all recommendations; BF-1.1, bead `wiz-war-pjh.1.8`). ·
 **Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Rulings**: [rulings.md](rulings.md) ·
 **Tasks**: [tasks.md](tasks.md)
 
@@ -8,11 +8,11 @@ Sources: the Bestial Forces rulebook (BF p.N), the Draconic, Totem and Mythology
 `data/cards/expansions/{draconic,totem,mythology}.json`. Rules are paraphrased; nothing from the reference folder is
 committed.
 
-## Open questions for Owyn
+## Questions for Owyn (answered 2026-12-11)
 
-Each has a recommendation; approving this review approves the recommendations unless you say otherwise.
+Owyn approved every recommendation below as written on 2026-12-11.
 
-| # | Question | Recommendation |
+| # | Question | Answer (as recommended) |
 |---|---|---|
 | Q1 | Turn flow: how is a creature directed? | **Option A, activation mode** (below): tapping your creature starts its activation (2 movement points, shown before you confirm); then tap squares to move it and a target to attack; tapping your wizard or "Done" ends it. |
 | Q2 | May creatures ship with placeholder models until the art is approved? | Yes, behind the art manifest's `placeholder` state (as the wizards were), never in a tagged release once art exists. |
@@ -295,32 +295,9 @@ GPU work runs one job at a time on the art PC; Blender time is agent time throug
 Each model goes through blockout, textured and animated approvals (wizwar-art-review); total ≈ 18 days of Blender and
 agent time and ≈ 2 h GPU, in line with plan.md.
 
-## 7. Rulebook ambiguities and recommended rulings
+## 7. Rulebook ambiguities and rulings
 
-Adds to [rulings.md](rulings.md) once approved (as BF-L8 onwards).
-
-| # | Case | Recommended ruling |
-|---|---|---|
-| R-A1 | Boosting speed to pay for activations | Allowed: activation spends the wizard's movement points, however he got them |
-| R-A2 | Wizard moves, activates, moves again | Allowed ("the wizard's turn resumes") |
-| R-A3 | Activating after the wizard's own attack | Allowed; creature attacks are separate from the wizard's |
-| R-A4 | Range and LOS of a CA spell cast through a creature | Measured from the creature; energy and cards from the wizard's hand |
-| R-A5 | Counters against a creature's attack (Mist Body, Shield, Magic Resistance) | Work as against any attack; "the attacker" is the controller (he gives the energy card) |
-| R-A6 | Creatures and movement | One creature per square; creatures don't block wizards, other creatures' paths or LOS; they share squares with wizards |
-| R-A7 | Creatures entering traps and objects (Booby Trap, Rosebush, Wall of Fire) | Affected only where the object's text says creature; otherwise like a passable object for wizards |
-| R-A8 | Teleport, Swap, Heave-Ho on creatures | Only cards whose text names creatures |
-| R-A9 | Summon placement | An adjacent square reachable without passing a wall or closed door, with no creature; no legal square ⇒ the card can't be cast |
-| R-A10 | "First turn of the game" | The first round (until every player has had one turn); creatures may still move |
-| R-A11 | Summoner dies to the summoning roll | No creature is placed; the card is discarded |
-| R-A12 | Minotaur's reactive attack | Enemy wizards only; any entry into its LOS including teleports; once per wizard's turn; not in the first round |
-| R-A13 | Stun on creatures | A creature from which a token was removed this turn may move or attack, not both; one with tokens left but none removed acts normally |
-| R-A14 | Kill credit | Printed attack and CA spells through a creature score for its controller; Planar Call's damage is not an attack and scores as the caster's non-attack kill rules say |
-| R-A15 | Creature killing a creature | No victory point |
-| R-A16 | A dying Boggart's treasure | Drops in its square |
-| R-A17 | Controller concedes or leaves | His creatures die (as death) |
-| R-A18 | Feral Strike's "maintained Totem spells" vs "Totems in play" | Feral Strike compares maintained Totem cards (spirits and Totem Spirit) per wizard; the others count all Totem cards on the board (BF-L4) |
-| R-A19 | Fearsome Bite or speed modifiers on the Minotaur (no speed) | No effect on its movement; rooted still stops it |
-| R-A20 | Phoenix Flames on a creature | Placed in the caster's square (must be legal, else the nearest legal adjacent one), life = energy, control passes; the old summon effect moves to the new controller |
+Confirmed by Owyn 2026-12-11 and moved to [rulings.md](rulings.md#confirmed-rulings-creatures-owyn-2026-12-11) (R-A1 to R-A20).
 
 ## 8. Phased plan
 

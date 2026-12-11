@@ -131,6 +131,5 @@ phone; 3D frame budget with 6 animated creatures on a phone (`docs/perf`).
 
 Working assumptions (assumed, pending Owyn) are in [Malefic Curses' spec](../013-malefic-curses/spec.md#working-assumptions-assumed-pending-owyn):
 placeholder creature models allowed until art is approved; click the creature then a square; no `summon` step for
-player-made packs yet; follow the rulebook literally where the FAQ is silent (rulings.md lists the cases). Still open:
-
-1. Optional rules More Summons and Specializations: wanted, and when?
+player-made packs yet; follow the rulebook literally where the FAQ is silent (rulings.md lists the cases). The creature questions and rulings were answered by Owyn on 2026-12-11 ([creatures-design.md](creatures-design.md),
+[rulings.md](rulings.md)); More Summons and Specializations wait for a later bead.
