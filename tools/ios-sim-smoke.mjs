@@ -106,11 +106,16 @@ await step('menu-tap', async () => {
   return `Create match -> lobby via ${await tap('^Create match', () => byText('^Start match'))}`;
 });
 await step('audio-unlock', async () => {
-  const t = () => browser.execute(() => (window.__wizwarAudio ? (window.__wizwarAudio.musicTime()?.t ?? null) : -1));
-  await browser.waitUntil(async () => ((await t()) ?? 0) > 0.2, { timeout: 20_000 }).catch(async () => {
-    throw new Error(`music time ${await t()} (null: no music yet, -1: no audio hook) after a tap`);
+  // the JS fallback click isn't a user gesture, so give the page a real touch (on iOS it lands as a long press,
+  // which still fires the pointerdown/touchend our unlock listens for) on the title, away from any button
+  const title = await browser.$('h1, h2');
+  await browser.action('pointer', { parameters: { pointerType: 'touch' } }).move({ origin: title }).down().pause(100).up().perform();
+  const t = () => browser.execute(() => (window.__wizwarAudio ? JSON.stringify({ m: window.__wizwarAudio.musicTime(), w: window.__wizwarAudio.wanted() }) : 'no hook'));
+  const playing = async () => (JSON.parse((await t()).replace(/^no hook$/, '{}')).m?.t ?? 0) > 0.2;
+  await browser.waitUntil(playing, { timeout: 20_000 }).catch(async () => {
+    throw new Error(`music not advancing after a touch: ${await t()}`);
   });
-  return `music at ${await browser.execute(() => window.__wizwarAudio.musicTime().t.toFixed(2))} s`;
+  return await t();
 });
 await step('quick-match', async () => {
   await tap('^Start match', () => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')));
@@ -125,6 +130,7 @@ await step('board-render', async () => {
     return { canvas: `${c.width}x${c.height}`, gl: !!gl };
   });
   if (!r.svg && !r.canvas) throw new Error('neither a 3D canvas nor the 2D fallback');
+  await browser.pause(5000);
   return JSON.stringify(r);
 });
 await step('end-move', async () => {
