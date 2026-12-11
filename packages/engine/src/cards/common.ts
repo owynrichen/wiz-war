@@ -6,6 +6,7 @@ import { createEffect, damageEdge, damageObject, effectKey, endEffect, keyOfCard
 import { cardDef, log, player } from '../state.js';
 import { card, m, type Text } from '../msg.js';
 import { objectTargets, targetLabel, wizardTargets } from '../targeting.js';
+import { CREATURE_RULES } from '../hooks.js';
 import type { Effect, Frame, GameState, PlayerId, Pos, Range, Target } from '../types.js';
 
 export function v(s: GameState, target: Target, label?: Text, params?: Record<string, any>): Variant {
@@ -14,7 +15,13 @@ export function v(s: GameState, target: Target, label?: Text, params?: Record<st
 
 /** "target object, wizard, or creature" */
 export function owcTargets(ctx: CastCtx, range: Range, attack = true): Variant[] {
-  return [...wizardTargets(ctx, range, { attack }), ...objectTargets(ctx, range)].map((t) => v(ctx.s, t));
+  const creatures = ctx.s.creatures?.length ? (CREATURE_RULES.targets?.(ctx, range, { attack }) ?? []) : [];
+  return [...wizardTargets(ctx, range, { attack }), ...objectTargets(ctx, range), ...creatures].map((t) => v(ctx.s, t));
+}
+
+/** Creatures a "wizard or creature" spell may target (Bestial Forces; none in matches without creatures). */
+export function creatureVariants(ctx: CastCtx, range: Range): Variant[] {
+  return ctx.s.creatures?.length ? (CREATURE_RULES.targets?.(ctx, range, { attack: true }) ?? []).map((t) => v(ctx.s, t)) : [];
 }
 
 export function wizardVariants(ctx: CastCtx, range: Range, opts: { self?: boolean; others?: boolean; attack?: boolean } = {}): Variant[] {
@@ -30,6 +37,10 @@ export function damageTarget(s: GameState, f: Frame, t: Target, amount: number, 
   // Strength: double any physical damage dealt by the wizard
   if (opts.magical === false && hasStatus(s, f.casterId, 'strength')) amount *= 2;
   if (t.kind === 'wizard') return hitWizard(s, f, t.playerId, amount, opts);
+  if (t.kind === 'creature') {
+    CREATURE_RULES.hit?.(s, f, t.creatureId, amount, opts);
+    return 0;
+  }
   const shatter = hasStatus(s, f.casterId, 'shatter');
   if (t.kind === 'edge') damageEdge(s, t.key, amount, f.casterId, opts.perPoint || shatter);
   if (t.kind === 'object') damageObject(s, t.objectId, amount, opts.element, f.casterId, opts.perPoint || shatter);

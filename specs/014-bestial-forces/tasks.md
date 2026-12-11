@@ -14,12 +14,16 @@ energy) first; MC-3.3's post-damage counter window and MC-4.2's reflect are reus
 
 - [x] **BF-1.1** Design review PR ([creatures-design.md](creatures-design.md), approved by Owyn 2026-12-11): `docs/architecture/expansions.md` creature section (state, activation, attacks,
   targeting, view, protocol), Mermaid validated. (S, 1 d)
-- [ ] **BF-1.2** Engine: `creatures.ts`, summoning (BF-R4), activation for 2 movement points, `creatureMove`/
+- [x] **BF-1.2** Engine: `creatures.ts`, summoning (BF-R4), activation for 2 movement points, `creatureMove`/
   `creatureAttack`, creature attack spells, targeting, damage/stun/punch, death and ownership, view, protocol;
   property tests; restore fixture. (L, 3 d)
-- [ ] **BF-1.3** Client: placeholder creature models and 2D tokens, click-creature-then-square interaction (mouse,
+- [x] **BF-1.3** Client: placeholder creature models and 2D tokens, click-creature-then-square interaction (mouse,
   keyboard, phone), life dial, localized strings, e2e. (L, 3 d)
-- [ ] **BF-1.4** AI: creature actions with a greedy pre-step, evaluation, `test:ai-slow` Bestial seeds, perf. (L, 3 d)
+- [x] **BF-1.4** AI: creature actions with a greedy pre-step, evaluation, `test:ai-slow` Bestial seeds, perf. (L, 3 d)
+
+Phase 1 landed 2026-12-11 with a test creature (no Bestial school is ready yet). The parts that need a playable
+school move to BF-2.5: the restore fixture with creatures, the e2e (mouse, keyboard, phone), the Bestial AI seed set
+and the creature perf baseline. The rest of the cards that name creatures: `wiz-war-pjh.1.19`.
 
 ## Phase 2: MVP slice, Mythology (`wiz-war-pjh.1.9`)
 
@@ -28,6 +32,9 @@ energy) first; MC-3.3's post-damage counter window and MC-4.2's reflect are reus
 - [ ] **BF-2.3** Bespoke: Mercy of Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl. (L, 3 d)
 - [ ] **BF-2.4** 4 creature models with clips, 4 relic models, Mythology illustrations (13), icon, sounds; Owyn
   approvals. (≈ 8 d Blender/agent + ≈ 2 h GPU)
+
+- [ ] **BF-2.5** With Mythology ready: restore fixture with creatures mid-activation, e2e directing a creature
+  (mouse, keyboard, phone), the Bestial seed set in `test:ai-slow`, expansion soak and AI perf with creatures. (M, 1.5 d)
 
 **MVP**: Mythology playable with summons and relics (≈ 29 days after the Malefic foundations, including art).
 

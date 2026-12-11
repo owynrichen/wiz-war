@@ -16,6 +16,7 @@ export const KEY_ACTIONS = [
   'cameraReset',
   'replay',
   'settings',
+  'creatureAttack',
 ] as const;
 export type KeyAction = (typeof KEY_ACTIONS)[number];
 
@@ -36,6 +37,7 @@ export const DEFAULT_KEYS: Record<KeyAction, string[]> = {
   cameraReset: ['0'],
   replay: ['p'],
   settings: ['o'],
+  creatureAttack: ['x'],
 };
 
 /** Keys that can't be bound: confirming, closing, focus moves and the player views. */

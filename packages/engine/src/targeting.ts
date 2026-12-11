@@ -1,7 +1,7 @@
 import { allSquares, boardSquares, edgeLos, edgeSquares, isAdjacentSquare, manhattan, onBoard, posKey, samePos } from './board.js';
 import { traitBlocked } from './globals.js';
 import { counterCursed } from './hexes.js';
-import { SEES } from './hooks.js';
+import { CREATURE_RULES, SEES } from './hooks.js';
 import { itemStat } from './modifiers.js';
 import { CastCtx, implFor, implKey, Variant } from './registry.js';
 import { form, effectsOn, canSee, canSeeEdge, squareBlocksLos } from './rules.js';
@@ -174,6 +174,8 @@ export function targetPos(s: GameState, t: Target): Pos | null {
       return s.players.find((p) => p.id === t.playerId)!.pos;
     case 'square':
       return t.pos;
+    case 'creature':
+      return CREATURE_RULES.pos?.(s, t.creatureId) ?? null;
     case 'object':
       return s.objects.find((o) => o.id === t.objectId)?.pos ?? null;
     case 'edge': {
@@ -209,6 +211,8 @@ export function targetLabel(s: GameState, t: Target): Text {
     }
     case 'self':
       return m('target.self');
+    case 'creature':
+      return CREATURE_RULES.label?.(s, t.creatureId) ?? '';
     case 'sector': {
       const sec = s.board.sectors[t.index];
       const owner = sec && s.players.find((p) => p.id === sec.ownerId);
@@ -223,6 +227,7 @@ export function frameLabel(s: GameState, f: Frame): Msg {
   const name = s.players.find((p) => p.id === f.casterId)?.name ?? '?';
   if (f.kind === 'punch') return m('frame.punch', { name });
   if (f.kind === 'pickup') return m('frame.pickup', { name });
+  if (f.kind === 'creature') return m('frame.creature', { name, creature: CREATURE_RULES.label?.(s, f.params.creatureId) ?? '' });
   return m('frame.card', { name, card: card(cardDef(s, f.cardId).id) });
 }
 

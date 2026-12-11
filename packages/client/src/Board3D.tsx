@@ -43,6 +43,7 @@ import { TableDressing } from './TableDressing';
 import { focusAlpha, FocusLight, FocusToggle, initialFocus } from './FocusLight';
 import { Columns as ColumnPillars, CreatedWall, Door, Portal, PrintedWalls, Rubble, WALL_H, WALL_T, type WallSpot } from './Walls3D';
 import { targetId, type BoardTarget } from './interaction';
+import { creatureLabel } from './creatureLabel';
 import { portalColor } from './portalColors';
 import { drawnCards } from './CardFace';
 import { cardFaceUrl } from './cardRender';
@@ -752,6 +753,107 @@ function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highl
   );
 }
 
+/** A creature's stand-in figure until its model is approved (Bestial Forces): a hunched body in its controller's
+ * colour with horns, so it never reads as a wizard. */
+function CreatureStandIn({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.22, 0]} castShadow>
+        <sphereGeometry args={[0.2, 14, 10]} />
+        <meshStandardMaterial color="#5d4a3a" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 0.42, 0.06]} castShadow>
+        <sphereGeometry args={[0.12, 12, 8]} />
+        <meshStandardMaterial color={color} roughness={0.7} />
+      </mesh>
+      {[-1, 1].map((k) => (
+        <mesh key={k} position={[k * 0.09, 0.53, 0.06]} rotation={[0, 0, -k * 0.5]}>
+          <coneGeometry args={[0.03, 0.12, 6]} />
+          <meshStandardMaterial color="#e8dcc0" roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Clips creatures play from new log events: attacking, being hurt, evading (clips.json `creature`). */
+function useCreatureActions(view: GameView) {
+  const [actions, setActions] = useState<Record<string, { clip: Clip; started: number }>>({});
+  const lastSeq = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
+  useEffect(() => {
+    const fresh = view.log.filter((e) => e.seq > lastSeq.current);
+    if (!fresh.length) return;
+    lastSeq.current = fresh[fresh.length - 1].seq;
+    const add: Record<string, { clip: Clip; started: number }> = {};
+    for (const e of fresh) {
+      const id = e.data?.creatureId as string | undefined;
+      const clip: Clip | null = !id ? null : e.type === 'creatureAttack' ? 'punch' : e.type === 'creatureDamage' ? 'hit' : e.type === 'creatureEvade' ? 'evade' : null;
+      if (id && clip) add[id] = { clip, started: performance.now() };
+    }
+    if (!Object.keys(add).length) return;
+    setActions((cur) => ({ ...cur, ...add }));
+    for (const [id, a] of Object.entries(add))
+      setTimeout(() => setActions((cur) => (cur[id] === a ? Object.fromEntries(Object.entries(cur).filter(([k]) => k !== id)) : cur)), clipSeconds(a.clip) * 1000);
+  }, [view]);
+  return actions;
+}
+
+function Creature3D({ view, id, highlighted, onTarget, action }: { view: GameView; id: string; highlighted: boolean; onTarget: Props['onTarget']; action?: { clip: Clip; started: number } }) {
+  const c = view.creatures!.find((x) => x.id === id)!;
+  const owner = view.players.find((p) => p.id === c.controller);
+  const acting = view.turn.activation?.creatureId === c.id;
+  const { handlers, tip } = useHover(creatureLabel(view, c), highlighted);
+  const [moving, setMoving] = useState(false);
+  const [walkStart, setWalkStart] = useState(0);
+  const { ref, face } = useGlide([c.pos.x + 0.72, 0, c.pos.y + 0.72], c.id, (m) => {
+    setMoving(m);
+    setWalkStart(performance.now());
+  });
+  const clip: Clip = action?.clip ?? (moving ? 'walk' : 'idle');
+  const color = colorHex(owner?.color ?? 'gray');
+  return (
+    <Spun inside={(s) => inSector(s, c.pos)}>
+      <group ref={ref} {...handlers} {...pick({ kind: 'creature', creatureId: c.id }, onTarget)}>
+        <group ref={face} scale={0.8}>
+          <Model
+            id={`creature-${c.kind}`}
+            clip={clip}
+            tint={color}
+            fallback={
+              <StandInAnimator clip={clip} started={action?.started ?? walkStart}>
+                {<CreatureStandIn color={color} />}
+              </StandInAnimator>
+            }
+          />
+        </group>
+        <TeamRing colour={owner?.color ?? 'gray'} hex={color} inner={0.22} outer={0.28} y={0.022} opacity={0.95} />
+        {acting && (
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+            <ringGeometry args={[0.3, 0.34, 40]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
+          </mesh>
+        )}
+        {highlighted && <Pulse radius={0.32} />}
+        {c.stun > 0 && <StunStars />}
+        {tip}
+      </group>
+    </Spun>
+  );
+}
+
+/** Summoned creatures (Bestial Forces), in the corner of their square so they don't hide a wizard standing there. */
+function Creatures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlights' | 'onTarget'>) {
+  const actions = useCreatureActions(view);
+  if (!view.creatures?.length) return null;
+  return (
+    <group>
+      {view.creatures.map((c) => (
+        <Creature3D key={c.id} view={view} id={c.id} highlighted={highlights.has(`cr:${c.id}`)} onTarget={onTarget} action={actions[c.id]} />
+      ))}
+    </group>
+  );
+}
+
 let glowTex: THREE.Texture | null = null;
 /** One shared soft radial texture for the treasure glow pools. */
 function treasureGlowTexture() {
@@ -1132,6 +1234,10 @@ function targetAt(view: GameView, t: Target | undefined): Vec | null {
   if (t.kind === 'object') {
     const o = view.objects.find((x) => x.id === t.objectId);
     return o ? [o.pos.x + 0.5, 0.3, o.pos.y + 0.5] : null;
+  }
+  if (t.kind === 'creature') {
+    const c = view.creatures?.find((x) => x.id === t.creatureId);
+    return c ? [c.pos.x + 0.72, 0.3, c.pos.y + 0.72] : null;
   }
   return null;
 }
@@ -1906,6 +2012,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           <Mist3D view={view} tint={(id) => colorHex(view.players.find((pl) => pl.id === id)?.color ?? '')} />
           <Treasures view={view} highlights={highlights} onTarget={onTarget} />
           <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />
+          <Creatures view={view} highlights={highlights} onTarget={onTarget} />
           <PlayArea view={view} />
           <Effects view={view} />
           <SpinVeil />

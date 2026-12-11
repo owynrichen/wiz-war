@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -15,7 +15,10 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 - **Built for player-made cards**: the block steps of format v3 (card-creator.md).
 - **Built (wiz-war-pjh.3)**: the rules reference's Malefic Curses section with figures, the Library's own Malefic
   Curses section, and the Expansions: Malefic Curses tutorial lesson ([tutorial.md](tutorial.md#expansion-lessons-wiz-war-pjh3)).
-- **Planned**: Bestial Forces (creatures, Totems, relics; design approved 2026-12-11 in [creatures-design.md](../../specs/014-bestial-forces/creatures-design.md)); its rules section is a stub.
+- **Built (wiz-war-pjh.1.8)**: the Bestial Forces creature core (below; design approved 2026-12-11 in
+  [creatures-design.md](../../specs/014-bestial-forces/creatures-design.md)), protocol 4. No Bestial Forces school is
+  ready yet, so no match has creatures until the Mythology MVP (wiz-war-pjh.1.9).
+- **Planned**: the Bestial Forces schools (Mythology summons and relics, Totems, Draconic); its rules section is a stub.
 
 ## Data and loading
 
@@ -65,12 +68,62 @@ flowchart LR
 - `MatchSettings.expansions` (`packages/server/src/match.ts`): unknown ids are dropped; chosen schools must belong to
   the match's expansions (`fitSchools`), else the match falls back to random schools; Giant Book of Spells stays the six
   base schools.
+- Protocol 4 (Bestial Forces' creature actions and targets): a match with Bestial Forces needs a protocol-4 client
+  (`protocolFor` in `packages/server/src/match.ts`); older ones get `server.update-for-rules`. Fixture:
+  `packages/server/test/fixtures/protocol/client-v4.json`.
 - Protocol 2 (`packages/engine/src/protocol.ts`): the server records each guest's protocol at `auth` (`Guest.protocol`,
   in memory) and refuses to let a protocol-1 client create, configure or join an expansion match
   (`server.update-for-expansions`). Fixture: `packages/server/test/fixtures/protocol/client-v2.json`.
 - The waiting room (`packages/client/src/WaitingRoom.tsx`) shows an Expansions fieldset only for expansions with a ready
   school, and adds their schools to the school picker. The lobby list shows an "Expansions: …" badge on expansion
   matches (`Lobby.tsx`). E2E: `packages/client/e2e/expansions.mjs` (suites `expansions`, `expansionsPhone`).
+
+## Creatures (Bestial Forces)
+
+Rulings BF-R4..R16 and R-A1..R-A20 ([rulings.md](../../specs/014-bestial-forces/rulings.md)). A creature is its own
+entity in `GameState.creatures` (absent in older states), not a board object: id, kind, controller, summoner, square,
+life (at most 12), stun, the summon card's effect (`effectId`), a carried treasure (the Boggart) and per-turn flags.
+Its rules are expansion code, `packages/engine/src/creatures.ts`, in the client's `engine-expansions` chunk; the core
+reaches them through `CREATURE_RULES` (`packages/engine/src/hooks.ts`) and only when `s.creatures` or
+`s.turn.activation` is set, so base and Malefic Curses matches never run them.
+
+```mermaid
+stateDiagram-v2
+  [*] --> WizardActs
+  WizardActs --> Activation: activateCreature (2 movement)
+  Activation --> Activation: creatureMove (its own speed)
+  Activation --> Activation: creatureAttack or cast with via (once)
+  Activation --> WizardActs: endActivation, or the creature dies
+  WizardActs --> [*]: endMoveCast
+```
+
+- **Summoning** (`summonImpl`, `summonCreature`): the card targets an adjacent square in view with no creature; the
+  summoner suffers a die roll less one (unreducible) and the creature's life is its printed life plus the roll. The
+  summon card stays in play as a permanent effect on the creature; ending it (by its owner, Dispel, or the owner's
+  death) kills the creature, and the creature's death discards it.
+- **Activation** (`TurnState.activation`): `activateCreature` costs 2 of the wizard's movement; meanwhile the wizard
+  may only respond to counters, and `listActions` lists the creature's actions only: steps (`creatureStep`: walls
+  stop it, only its controller's doors let it through, one creature per square), its printed attacks
+  (`CREATURES[kind].attacks`, a `creature` frame resolved through `CREATURE_RULES.resolve`), creature attack spells
+  cast through it (`cast` with `via`: from its square, using its attack, not the wizard's), treasure ops and
+  `endActivation`. No attacks in the first round; a creature whose stun was removed this turn moves or attacks.
+- **Being targeted**: `owcTargets` ("object, wizard, or creature") and `creatureVariants` add creatures to the
+  base and Malefic Curses cards that name them (Fireball, Powerthrust, Ka-Bong!, Fire Darts, Zot!, the thrown items,
+  Drain Life, Wraith Strike); `damageTarget` routes to `hitCreature`; wizards may punch creatures.
+- **Logs** use their own types (`creatureDamage`, `creatureDeath`, `creatureEvade`, `creatureStun`, `creatureMove`,
+  `creatureAttack`), so the wizard animations and kill counts never mistake them for a wizard's.
+- **School rules** plug in through `CREATURES`, `CREATURE_HOOKS` (evade, damage, dying), `TREASURE_OPS` and
+  `VIA_EXTRA`. Its English messages (`data/locales/engine/en.creatures.json`) load with the expansion code
+  (`EXPANSION_MESSAGES`, registered by `packages/client/src/expansions.ts`).
+- **Client**: the 2D board draws a stand-in token per creature (a diamond in its controller's colour, its life, stun),
+  focusable with a screen-reader name (`packages/client/src/creatureLabel.ts`); the 3D board a stand-in figure
+  (`Creatures` in `packages/client/src/Board3D.tsx`) playing the stand-in clips; both switch to `creature-<kind>`
+  models once approved (clips in `data/art/clips.json` `creature`). Tap the creature to activate it, then squares to
+  move it (`moveSquaresFor`) and foes to attack; keys: arrows step it, X lists its attacks, Escape ends the
+  activation.
+- **AI** (`packages/ai/src/creatures.ts`): an activation is one compound action in the search (`simulate` plays a
+  greedy plan after `activateCreature`), creatures add to `evaluate` (`creatureValue`), and Casual activates them
+  without search.
 
 ## Engine concepts
 

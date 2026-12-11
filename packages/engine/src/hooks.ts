@@ -1,7 +1,9 @@
 // Expansion hooks (specs/013-malefic-curses): moments where expansion cards act inside base rules paths. Every caller
 // checks `s.config.expansions` first, so base matches never run them. Each list is filled by an expansion school's
 // card module when it loads.
-import type { BoardObject, Edge, Frame, GameState, PlayerId, PlayerState, Pos } from './types.js';
+import type { Action, BoardObject, Edge, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
+import type { CastCtx } from './registry.js';
+import type { Text } from './msg.js';
 
 /** After a frame resolves (Dematerialize's teleport, Yank!'s steal). */
 export const AFTER_FRAME: ((s: GameState, f: Frame) => void)[] = [];
@@ -25,3 +27,33 @@ export const STEP_THROUGH: ((s: GameState, p: PlayerState, e: Edge) => boolean)[
 export const CAST_ORIGINS: ((s: GameState, pid: PlayerId) => Pos[])[] = [];
 /** Building-block steps whose code is an expansion's (createHex): the interpreter calls them (wiz-war-pjh.5). */
 export const EXPANSION_STEP_RUNNERS: Record<string, (s: GameState, f: Frame, step: { do: string } & Record<string, unknown>) => void> = {};
+
+/** Creatures (Bestial Forces, specs/014-bestial-forces/creatures-design.md): their rules live in the expansion code
+ * (creatures.ts) and plug in here. Callers check `s.creatures` or `s.config.expansions` first. */
+export const CREATURE_RULES: {
+  /** handle a creature action (activateCreature, creatureMove, creatureAttack, creatureTreasure, endActivation) */
+  act?: (s: GameState, p: PlayerState, a: Action) => void;
+  /** legal creature actions for the active player (inside an activation: all of them) */
+  legal?: (s: GameState, pid: PlayerId) => { action: Action; label: Text; kind: string; cardId?: string }[];
+  /** the active player's turn begins (creature stun, per-turn flags) */
+  startTurn?: (s: GameState, p: PlayerState) => void;
+  /** creatures a spell may target */
+  targets?: (ctx: CastCtx, range: Range, opts: { attack?: boolean; own?: boolean }) => Target[];
+  /** damage a creature from a frame; returns damage dealt */
+  hit?: (s: GameState, f: Frame, creatureId: string, amount: number, opts: { magical?: boolean; element?: string; unevadable?: boolean }) => number;
+  /** creatures a wizard may punch */
+  punchTargets?: (s: GameState, p: PlayerState) => Target[];
+  /** a cast through a creature (Genie, creature attack spells): its square and whether the cast is allowed */
+  castVia?: (s: GameState, pid: PlayerId, creatureId: string, cardId: string) => Pos | null;
+  /** the cast through a creature was committed (uses its attack) */
+  committedVia?: (s: GameState) => void;
+  /** resolve a creature's printed attack frame (kind 'creature') */
+  resolve?: (s: GameState, f: Frame) => void;
+  /** a creature's name, its square, damage to it (non-attack), whether a square has no creature */
+  label?: (s: GameState, creatureId: string) => Text;
+  pos?: (s: GameState, creatureId: string) => Pos | null;
+  damage?: (s: GameState, creatureId: string, amount: number, info: { magical: boolean; element?: string; sourceId: PlayerId | null }) => number;
+  squareFree?: (s: GameState, pos: Pos) => boolean;
+  /** a wizard entered a square (Minotaur) */
+  entered?: (s: GameState, p: PlayerState) => void;
+} = {};

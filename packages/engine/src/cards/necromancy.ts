@@ -12,7 +12,7 @@ import { canCreateAt, canSee, createEffect, damageWizard, effectsOn, healWizard,
 import { cardDef, log, newId, player } from '../state.js';
 import { frameLabel, squareTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerId, Pos } from '../types.js';
-import { attackedBy, threatens, v, wizardVariants } from './common.js';
+import { attackedBy, creatureVariants, damageTarget, threatens, v, wizardVariants } from './common.js';
 import { queueMove } from '../moves.js';
 
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
@@ -116,8 +116,9 @@ AFTER_FRAME.push((s, f) => {
 // --- Drain Life, Spectral Grasp, Wraith Strike ----------------------------------------------
 
 register('drain-life', {
-  variants: (ctx) => wizardVariants(ctx, 'adjacent', { attack: true }),
+  variants: (ctx) => [...wizardVariants(ctx, 'adjacent', { attack: true }), ...creatureVariants(ctx, 'adjacent')],
   resolve: (s, f) => {
+    if (f.target.kind === 'creature') return void damageTarget(s, f, f.target, f.energy);
     if (f.target.kind !== 'wizard') return;
     const dealt = hitWizard(s, f, f.target.playerId, f.energy);
     if (dealt > 0) healWizard(s, f.casterId, Math.ceil(f.energy / 2));
@@ -143,8 +144,9 @@ register('spectral-grasp', {
 });
 
 register('wraith-strike', {
-  variants: (ctx) => wizardVariants(ctx, 'sector', { attack: true }),
+  variants: (ctx) => [...wizardVariants(ctx, 'sector', { attack: true }), ...creatureVariants(ctx, 'sector')],
   resolve: (s, f) => {
+    if (f.target.kind === 'creature') damageTarget(s, f, f.target, 3);
     if (f.target.kind === 'wizard') hitWizard(s, f, f.target.playerId, 3);
   },
 });

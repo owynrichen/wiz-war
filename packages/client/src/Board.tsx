@@ -1,5 +1,5 @@
 import { cueEnd, type CueLayer } from './dirCues';
-import { CARD_DEFS, edgeSquares, isColumn, type GameView, type Pos, type Target } from '@wizwar/engine';
+import { CARD_DEFS, edgeSquares, isColumn, m, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
@@ -17,7 +17,8 @@ import { Mist2D, mists } from './MistMarkers';
 import { useBoardAnimSpeed } from './boardMotion';
 import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
 import type { ReactNode } from 'react';
-import { cardName, objectName, t, t as tr } from './i18n';
+import { cardName, msgText, objectName, t, t as tr } from './i18n';
+import { creatureLabel } from './creatureLabel';
 import './play.css';
 import { getSetting } from './settings';
 import { teamColour } from './teamColours';
@@ -562,6 +563,73 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
         }),
       )}
 
+      {/* creatures (Bestial Forces): a stand-in token until the creature's model is approved, then its top-down render */}
+      {(view.creatures ?? []).map((c) => {
+        const cx = c.pos.x * CELL + CELL / 2 + CELL * 0.22;
+        const cy = c.pos.y * CELL + CELL / 2 + CELL * 0.22;
+        const hl = highlights.has(`cr:${c.id}`);
+        const acting = view.turn.activation?.creatureId === c.id;
+        const owner = view.players.find((p) => p.id === c.controller);
+        const label = creatureLabel(view, c);
+        const id = `creature-${c.kind}`;
+        return (
+          <g
+            key={c.id}
+            data-creature={c.id}
+            className={`creature ${hl ? 'hl' : ''}`}
+            role="button"
+            tabIndex={hl ? 0 : -1}
+            aria-label={label}
+            onClick={(ev) => (ev.stopPropagation(), onTarget({ kind: 'creature', creatureId: c.id }))}
+            onKeyDown={(ev) => {
+              if (ev.key !== 'Enter' && ev.key !== ' ') return;
+              ev.preventDefault();
+              onTarget({ kind: 'creature', creatureId: c.id });
+            }}
+          >
+            <title>{label}</title>
+            {acting && <circle cx={cx} cy={cy} r={20} className="active-ring" />}
+            <ModelImage
+              id={modelUrl(id) ? id : null}
+              spec={{ extent: 1 }}
+              cx={cx}
+              cy={cy}
+              w={CELL * 0.6}
+              fallback={
+                <>
+                  <rect
+                    x={cx - 14}
+                    y={cy - 14}
+                    width={28}
+                    height={28}
+                    rx={6}
+                    transform={`rotate(45 ${cx} ${cy})`}
+                    fill={colorHex(colorOf(c.controller))}
+                    className={`creature-body${c.controller === me ? ' mine' : ''}`}
+                    strokeWidth={2.5}
+                  />
+                  <text x={cx} y={cy + 5} className="wiz-initial">
+                    {msgText(m('creature.name', { kind: c.kind })).slice(0, 1)}
+                  </text>
+                </>
+              }
+            />
+            {owner && patternOf(owner.id) && (
+              <circle cx={cx} cy={cy} r={19} fill="none" stroke={patternOf(owner.id)!} strokeWidth={5} aria-hidden="true" pointerEvents="none" className="team-pattern" />
+            )}
+            <text x={cx + 14} y={cy - 12} className="creature-life" aria-hidden="true">
+              {c.life}
+            </text>
+            {c.stun > 0 && (
+              <text x={cx - 22} y={cy - 10} className="stun" aria-hidden="true">
+                💫
+              </text>
+            )}
+            {hl && <circle cx={cx} cy={cy} r={18} className="ring" />}
+          </g>
+        );
+      })}
+
       {/* clickable edges (only when targetable) */}
       {Object.values(board.edges)
         .filter((e) => highlights.has(`ed:${e.key}`))
@@ -678,6 +746,8 @@ export function targetSquare(view: GameView, t: Target): Pos | null {
       return view.players.find((p) => p.id === t.playerId)?.pos ?? null;
     case 'object':
       return view.objects.find((o) => o.id === t.objectId)?.pos ?? null;
+    case 'creature':
+      return view.creatures?.find((c) => c.id === t.creatureId)?.pos ?? null;
     case 'edge':
       return edgeSquares(t.key)[1];
     default:

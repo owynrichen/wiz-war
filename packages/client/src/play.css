@@ -187,8 +187,29 @@
   opacity: 0.8;
 }
 .wiz,
-.obj {
+.obj,
+.creature {
   cursor: pointer;
+}
+/* a creature's stand-in token and life (Bestial Forces) */
+.creature-body {
+  stroke: var(--ui-ink);
+}
+.creature-body.mine {
+  stroke: var(--ui-gold-light);
+}
+.creature-life {
+  text-anchor: middle;
+  font-size: 12px;
+  font-weight: bold;
+  fill: var(--ui-gold-light);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--ui-ink);
+  stroke-width: 2px;
+}
+.creature:focus-visible {
+  outline: 2px solid var(--ui-gold-light);
 }
 .wiz-initial {
   text-anchor: middle;
