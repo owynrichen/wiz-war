@@ -70,7 +70,7 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
   Library section of its own (schools, cards, markers, rules notes), the full rules section with figures, and the
   Expansions: Malefic Curses lesson. Its voice lines (both tutors) are staged in `review/audio/tutorial-expansions/`
   and stay captions only until Owyn approves them (then `voice-gen.mjs import --set tutorial-expansions`).
-- [ ] **MC-5.2** Expansion golden set, restore fixture, 200-game soak, perf report, docs. (M, 1.5 d)
+- [x] **MC-5.2** Expansion golden set, restore fixture, 200-game soak, perf report, docs. (M, 1.5 d)
 
 **Total ≈ 39.5 working days** (phase 0: done, 3.5 spent; phase 1: 6.5; phase 2: 10.5; phase 3: 8; phase 4: 6.5;
 phase 5: 3.5), of which ≈ 6.5 days of foundations are shared with Bestial Forces and Black Cantrip.

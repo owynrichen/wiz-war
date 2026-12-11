@@ -8,11 +8,12 @@ import { describe, expect, it } from 'vitest';
 import { isReplayRecord, replayMatch, RULES_VERSION, type ReplayRecord } from '@wizwar/engine';
 import { MatchManager } from '../src/match.js';
 import { FileStore, MemoryStore, migrateStoredMatch, STORE_VERSION, type StoredMatch } from '../src/store.js';
-import { digestOf } from './fixtures/stored/digest.js';
+import { digestOf, midGameFeatures } from './fixtures/stored/digest.js';
 
 const dir = join(__dirname, 'fixtures', 'stored');
 const fixture = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 const expected = fixture('expected.json');
+const expectedMc = fixture('expected-expansions.json');
 
 const restore = (store: FileStore | MemoryStore) => new MatchManager({ send: () => {}, store, schedule: () => 0, cancel: () => {} });
 
@@ -84,6 +85,39 @@ describe('cross-version restore', () => {
     expect(rec.config.customCards?.pack.cards).toHaveLength(1);
     expect(Object.values(replayMatch(rec).state.cards).some((c) => c.defId === rec.config.customCards!.pack.cards[0].id)).toBe(true);
   });
+
+  // Malefic Curses (MC-5.2): the server loads the expansion code eagerly; packages/client/test/expansionRestore.test.ts
+  // replays the same records with the core first and the expansion code loaded on demand
+  for (const [f, key] of [
+    ['match-mc-midgame.json', 'midgame'],
+    ['match-mc-spellbook.json', 'spellbook'],
+  ] as const) {
+    it(`restores the Malefic Curses ${key} match identically`, () => {
+      const rec = fixture(f) as StoredMatch;
+      expect(rec.settings.expansions).toEqual(['malefic-curses']);
+      const d = fileStoreWith({ [`${rec.id}.json`]: { ...rec, updatedAt: Date.now() } });
+      const m = restore(new FileStore(d));
+      expect(m.restoreOutcome).toEqual({ restored: 1, failed: 0, quarantined: 0 });
+      const match = m.matches.get(rec.id)!;
+      expect(match.actions).toHaveLength(expectedMc[key].actions);
+      expect(digestOf(match.state!)).toBe(expectedMc[key].digest);
+      if (key === 'midgame') expect(midGameFeatures(match.state!)).toEqual({ hex: true, mist: true, boneyard: true, skullServant: true, randomEnergy: true, flashEnergy: true });
+      else expect(match.state!.schools).toContain('Black Cantrip');
+    });
+  }
+
+  for (const [f, key] of [
+    ['replay-mc-midgame.json', 'midgame'],
+    ['replay-mc-teleport.json', 'teleport'],
+  ] as const) {
+    it(`replays ${f} identically`, () => {
+      const rec = fixture(f) as ReplayRecord;
+      const r = replayMatch(rec);
+      expect(r.error).toBeNull();
+      expect(r.applied).toBe(expectedMc[key].actions);
+      expect(digestOf(r.state)).toBe(expectedMc[key].digest);
+    });
+  }
 
   it('quarantines (never deletes) records from a newer store or rules version, and counts failures', () => {
     const v2 = fixture('match-v2.json');

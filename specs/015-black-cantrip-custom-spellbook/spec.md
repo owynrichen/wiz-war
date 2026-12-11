@@ -73,6 +73,5 @@ If the scans show different cards, BC-0.2 maps them like the other expansions.
   refills a group deck from that group's discards; `viewFor` shows only `groupDeckSizes`. A player-made pack added to
   the deck is split between the two decks.
 - Server: `settings.spellbook` (groups per seat, alternating by default; picks), the `draft` message (protocol 3); AI
-  groups pick at once (`draftSchool` in `packages/ai`); the AI finishes an unfinished draft at start (no timer:
-  assumed, pending Owyn).
+  groups pick at once (`draftSchool` in `packages/ai`); the AI finishes an unfinished draft at start (no timer: confirmed by Owyn 2026-12-10).
 - Waiting room: a Custom Spellbook section (switch groups, pick on your group's turn); the normal school choice hides.

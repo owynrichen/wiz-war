@@ -122,7 +122,7 @@ The hooks fall back to the old health and version check on an image without the 
 |---|---|---|
 | Player settings (`packages/client/src/settings.ts`, versioned, v0 keys migrated) | `settings.test.ts` migrates old keys; unknown values fall back to defaults | no test loads a settings blob saved by each released version |
 | Guests and matches (`packages/server/src/store.ts`, `StoredMatch.version: 2` with `appVersion` and `rulesVersion`, v1 migrated on read, atomic writes) | `persistence.test.ts` (restart restores identical state, skips unrestorable records, corrupt guests file); `restoreCompat.test.ts` (fixtures from today's formats restore to the same state digest); `goldenFixtures.test.ts` ([golden fixtures](#golden-fixtures): anonymised production and staging matches and guests files from released versions); records from a newer version are quarantined on rollback; failed restores alert | matches are still rebuilt through the **current** engine: a rule change that alters old logs is caught by the fixtures only if it touches what they exercise |
-| Replays (`replay.test.ts`, `restoreCompat.test.ts`) | a finished match rebuilds its final state, divergence is reported; fixture replays (one with a custom card pack) replay to a pinned digest | [golden fixtures](#golden-fixtures) keep anonymised replays from released versions since 0.1.0-514; older ones were not kept |
+| Replays (`replay.test.ts`, `restoreCompat.test.ts`) | a finished match rebuilds its final state, divergence is reported; fixture replays (one with a custom card pack, two with Malefic Curses) replay to a pinned digest | [golden fixtures](#golden-fixtures) keep anonymised replays from released versions since 0.1.0-514; older ones were not kept |
 | Backups (restic CronJob to the NAS) | designed and tested once before cutover | **suspended** in the prod overlay until the NAS share exists (`wiz-war-s4v.22`); there is no backup today. `WizwarBackupStale` (no successful backup in 36 h) fires only while the CronJob is not suspended, `WizwarBackupFailed` on any failed backup Job newer than the last success |
 | Longhorn (2 replicas) | node loss | deletion, corruption, a bad migration |
 
@@ -142,9 +142,18 @@ grouped by release (`<version>/`, or `build-<version>/` for a staging build that
   half as a `playing` record (`truncated`).
 - **Synthesised** nightly by the `golden-synth` CI job (`tools/golden-synth.ts`): for each new `release/*` tag it runs
   `ghcr.io/owynrichen/wiz-war:<version>` with `tools/golden/synth-in-image.mjs`, which plays a seeded match (and a
-  custom-pack match on releases with packs) with that release's own engine. The job fails if today's engine reaches a
+  custom-pack match on releases with packs, and a Malefic Curses match with the teleport option on releases with
+  playable expansions) with that release's own engine. The job fails if today's engine reaches a
   different outcome (actions, winner) than the release did. Publishing the fixtures is a separate, non-failing step: it pushes a `golden/<run>` branch with the deploy key and opens a PR, or leaves a link in the job summary (wiz-war-cnx5)
   (`releaseResult` keeps what the release reported).
+- **Expansions** (MC-5.2): `packages/engine/test/golden.test.ts` also pins seeded Malefic Curses games (each school,
+  all three, a mix with the teleport option on and off, Custom Spellbook with Black Cantrip). `restoreCompat.test.ts`
+  restores `match-mc-midgame.json` (stopped with a live hex, Prismatic Mist, a Boneyard, a Skull Servant and random
+  and flash energy in hand, checked on restore) and `match-mc-spellbook.json` (a drafted Custom Spellbook match), and
+  replays `replay-mc-midgame.json` and `replay-mc-teleport.json`, with the expansion code loaded eagerly as on the
+  server. `packages/client/test/expansionRestore.test.ts` replays the same records from the engine core with the
+  expansion code loaded on demand, as the client does. Regenerate with
+  `npx tsx packages/server/test/fixtures/stored/generate-expansions.ts` (only on purpose).
 - **Drift**: a failing golden test means a change alters games saved by that release. Fix it, or make it on purpose:
   bump `RULES_VERSION`, re-run the tool to re-baseline, and say why in the PR.
 - **Client settings** (wiz-war-czh.28): `packages/client/test/fixtures/settings/` holds the `localStorage` a released

@@ -1,6 +1,6 @@
 // Seeded synthetic golden fixtures, one per release tag (docs/architecture/change-safety.md G7). For every
 // release/* tag without one yet (newest first, at most --max), runs that release's image with
-// tools/golden/synth-in-image.mjs, which plays a seeded match (and a custom-pack match where the release has packs)
+// tools/golden/synth-in-image.mjs, which plays a seeded match (and a custom-pack match where the release has packs, and a Malefic Curses match where it has expansions)
 // with the release's own engine; the save and replay become fixtures in packages/server/test/fixtures/golden/,
 // and today's engine must reach the same outcome the release did. Runs in the nightly CI lane.
 //   npx tsx tools/golden-synth.ts [--max 3] [--tag release/0.1.0-622.7631c24] [--result <file> --tag <tag>]
@@ -32,7 +32,7 @@ const tags = arg('tag')
 
 interface Result {
   appVersion: string;
-  matches: { custom: boolean; rec: StoredMatch; replay: ReplayRecord; release: { actions: number; winner: string | null; digest: string } }[];
+  matches: { custom: boolean; expansion?: boolean; rec: StoredMatch; replay: ReplayRecord; release: { actions: number; winner: string | null; digest: string } }[];
 }
 
 let drift = 0;
@@ -58,7 +58,9 @@ for (const tag of tags) {
     const e = addMatch(rec, 'synthetic', { releaseResult: m.release });
     if (e.actions !== m.release.actions || e.winner !== m.release.winner) {
       drift++;
-      console.error(`DRIFT ${tag}${m.custom ? ' (custom pack)' : ''}: the release reached ${JSON.stringify(m.release)}, today's engine ${e.actions} actions, winner ${e.winner}`);
+      console.error(
+        `DRIFT ${tag}${m.custom ? ' (custom pack)' : m.expansion ? ' (Malefic Curses)' : ''}: the release reached ${JSON.stringify(m.release)}, today's engine ${e.actions} actions, winner ${e.winner}`,
+      );
     }
     upsert(index, e);
   }
