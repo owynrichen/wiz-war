@@ -91,8 +91,12 @@ def boneyard(col):
     add(col, bpy.ops.mesh.primitive_uv_sphere_add, dirt, (0, 0, -0.02), scale=(1, 0.95, 0.28), name="mound", segments=16, ring_count=8, radius=0.4)
     # crooked little gravestones at the back (tall enough to block sight)
     for x, y, h, t in ((-0.2, 0.18, 0.38, 8), (0.16, 0.22, 0.3, -12), (0.02, 0.3, 0.44, 3)):
-        g = add(col, bpy.ops.mesh.primitive_cube_add, stone, (x, y, h / 2 - 0.02), (math.radians(rnd.uniform(-8, 8)), math.radians(t), math.radians(rnd.uniform(-15, 15))), (0.07, 0.025, h / 2), "stone", smooth=False, size=1.0)
-        add(col, bpy.ops.mesh.primitive_cylinder_add, stone, (x, y, h - 0.02), (math.radians(90), 0, g.rotation_euler.z), (1, 1, 1), "stone-top", vertices=10, radius=0.07, depth=0.05)
+        rot = Euler((math.radians(rnd.uniform(-8, 8)), math.radians(t), math.radians(rnd.uniform(-15, 15))))
+        # the slab, h tall, with its rounded top sitting on it (turned and tilted with it)
+        base = Vector((x, y, -0.02))
+        add(col, bpy.ops.mesh.primitive_cube_add, stone, tuple(base + rot.to_matrix() @ Vector((0, 0, h / 2))), tuple(rot), (0.14, 0.05, h), "stone", smooth=False, size=1.0)
+        top = rot.to_matrix() @ Euler((math.radians(90), 0, 0)).to_matrix()
+        add(col, bpy.ops.mesh.primitive_cylinder_add, stone, tuple(base + rot.to_matrix() @ Vector((0, 0, h))), tuple(top.to_euler()), (1, 1, 1), "stone-top", vertices=10, radius=0.07, depth=0.05)
         add(col, bpy.ops.mesh.primitive_uv_sphere_add, moss, (x + 0.03, y - 0.02, 0.04), scale=(1, 1, 0.4), name="moss", segments=6, ring_count=4, radius=0.05)
     # a heap of bones and skulls at the front
     for _ in range(7):

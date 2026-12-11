@@ -3345,9 +3345,14 @@
       "image": null,
       "model": "assets/models/boneyard.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "2e7a866843"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Malefic Curses prop (gravestone tops fixed 2026-12-11) (wiz-war-pjh.1.18)."
+      },
+      "rev": "987dab34f7"
     },
     {
       "id": "skull-servant",
@@ -3355,8 +3360,13 @@
       "image": null,
       "model": "assets/models/skull-servant.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Malefic Curses prop (wiz-war-pjh.1.18)."
+      },
       "rev": "e07c6d8767"
     },
     {
@@ -3365,8 +3375,13 @@
       "image": null,
       "model": "assets/models/prismatic-mist.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Malefic Curses prop (wiz-war-pjh.1.18)."
+      },
       "rev": "8c497336ef"
     },
     {
@@ -5295,8 +5310,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/chaos-claws.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "f5d2e1fb6b"
     },
     {
@@ -5304,8 +5324,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/chaos-shards.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "12202a4bef"
     },
     {
@@ -5313,8 +5338,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/dematerialize.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "f94b45845d"
     },
     {
@@ -5322,8 +5352,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/dispelport.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "e6ff41604b"
     },
     {
@@ -5331,8 +5366,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/mind-meld.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "bd4f02dc4e"
     },
     {
@@ -5340,8 +5380,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/nevermind.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "34656b8439"
     },
     {
@@ -5349,8 +5394,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/prismatic-bolt.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "1ab2a9a6cf"
     },
     {
@@ -5358,8 +5408,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/prismatic-mist.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "020ac436a4"
     },
     {
@@ -5367,8 +5422,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/prismatic-storm.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "e122df410f"
     },
     {
@@ -5376,8 +5436,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/random-energy.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "c4362159cd"
     },
     {
@@ -5385,8 +5450,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/second-sight.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "198cccd58d"
     },
     {
@@ -5396,15 +5466,20 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "0758ac0095"
+      "rev": "e55a1e7f8f"
     },
     {
       "id": "bone-armor",
       "kind": "illustration",
       "image": "assets/cards/illustrations/bone-armor.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "657c8804cb"
     },
     {
@@ -5412,8 +5487,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/boneyard.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "82da12f8f5"
     },
     {
@@ -5423,24 +5503,34 @@
       "source": "original",
       "status": "in-review",
       "approval": null,
-      "rev": "d2b99031fd"
+      "rev": "07ce91e7fd"
     },
     {
       "id": "delay-death",
       "kind": "illustration",
       "image": "assets/cards/illustrations/delay-death.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "c349c27243"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (Owyn chose the v2 painting) (wiz-war-pjh.1.18)."
+      },
+      "rev": "45bdcfb918"
     },
     {
       "id": "drain-life",
       "kind": "illustration",
       "image": "assets/cards/illustrations/drain-life.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "038ca9a0a8"
     },
     {
@@ -5448,8 +5538,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/enervate.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "ac25e2de43"
     },
     {
@@ -5457,8 +5552,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/ghost-shield.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "1c23ce2120"
     },
     {
@@ -5466,8 +5566,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/screaming-skull.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "7e6e837688"
     },
     {
@@ -5475,8 +5580,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/skull-servant.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "a24b1884b4"
     },
     {
@@ -5484,8 +5594,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/spectral-grasp.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "79e3e149e8"
     },
     {
@@ -5493,8 +5608,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/wraith-strike.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
+      },
       "rev": "0ab1511084"
     },
     {
@@ -5899,10 +6019,15 @@
       "image": null,
       "audio": "assets/audio/sfx-curses.webm",
       "source": "original",
-      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-hexcraft (seed 9909), cast-chaos (seed 8808), cast-necromancy (seed 9909), prismatic (seed 8808), chaos-burst (seed 7707), bones (seed 8808), skull-scream (seed 7707), ghost (seed 7707), life-drain (seed 7707); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
-      "status": "in-review",
-      "approval": null,
-      "rev": "e53005e09e"
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-hexcraft (seed 9909), cast-chaos (seed 8808), cast-necromancy (seed 9909), prismatic (seed 8808), chaos-burst (seed 7707), bones (seed 8808), skull-scream (seed 7707), ghost (seed 7707), life-drain (seed 8808); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Malefic Curses cast swells and Chaos/Necromancy effects; life-drain seed 8808 by Owyn (wiz-war-pjh.1.18)."
+      },
+      "rev": "99738806f0"
     },
     {
       "id": "music-menu",

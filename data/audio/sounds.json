@@ -91,7 +91,7 @@
     },
     "sfx-curses": {
       "bus": "sfx",
-      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-hexcraft (seed 9909), cast-chaos (seed 8808), cast-necromancy (seed 9909), prismatic (seed 8808), chaos-burst (seed 7707), bones (seed 8808), skull-scream (seed 7707), ghost (seed 7707), life-drain (seed 7707); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-hexcraft (seed 9909), cast-chaos (seed 8808), cast-necromancy (seed 9909), prismatic (seed 8808), chaos-burst (seed 7707), bones (seed 8808), skull-scream (seed 7707), ghost (seed 7707), life-drain (seed 8808); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
       "source": "Stable Audio Open 1.0 (Stability AI Community License)",
       "files": {
         "webm": "assets/audio/sfx-curses.webm",
