@@ -31,8 +31,9 @@ describe('voice line lookup (wiz-war-nzy.4)', () => {
 
   it('has a current English recording for every spoken tutorial line', () => {
     const strings = json('data/locales/en.tutorial.json');
-    const tutorials = ['basic', 'advanced'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
-    const cards = Object.fromEntries(readdirSync(join(root, 'data/cards/schools')).flatMap((f) => json(`data/cards/schools/${f}`).map((c: { id: string; name: string }) => [c.id, c.name])));
+    const tutorials = ['basic', 'advanced', 'malefic-curses'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
+    const cardFiles = (dir: string) => readdirSync(join(root, dir)).flatMap((f) => json(`${dir}/${f}`).map((c: { id: string; name: string }) => [c.id, c.name]));
+    const cards = Object.fromEntries([...cardFiles('data/cards/schools'), ...cardFiles('data/cards/expansions')]);
     // lines waiting for Owyn's approval (data/audio/voice-pending.json) show captions only until imported
     const pending = json('data/audio/voice-pending.json').lines.en.guide as Record<string, { captionHash: string }>;
     const all = tool.tutorialLines(tutorials, strings, cards) as { key: string; text: string; hash: string }[];
