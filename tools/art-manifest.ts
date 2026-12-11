@@ -41,7 +41,7 @@ for (const school of ['cantrip', 'black-cantrip', 'alchemy', 'conjuring', 'eleme
   for (const c of cards) add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
 }
 // expansion cards (specs/013-malefic-curses): drawn the same way, in review until their illustrations are approved
-for (const f of ['schools/black-cantrip', 'expansions/hexcraft', 'expansions/chaos', 'expansions/necromancy'])
+for (const f of ['expansions/hexcraft'])
   for (const c of JSON.parse(readFileSync(join(REPO_ROOT, `data/cards/${f}.json`), 'utf8')) as { id: string }[])
     add({ id: c.id, kind: 'card', image: null, source: 'original', status: 'in-review', approval: null });
 const sectors = JSON.parse(readFileSync(join(REPO_ROOT, 'data/boards/sectors.json'), 'utf8')).sectors;
