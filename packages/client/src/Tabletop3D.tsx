@@ -8,6 +8,7 @@ import type { GameView } from '@wizwar/engine';
 import { dressingPlacement } from './dressingLayout';
 import { Label } from './Label3D';
 import { Model, modelUrl } from './Model3D';
+import { DIE_REST, dieLanding } from './d4';
 
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -137,24 +138,6 @@ interface Throw {
 
 /** The d4 model's corners (tools/blender/tabletop.py), in model space: it rests on the face opposite corner 1,
  * which points straight up; corner k is numbered k + 1. */
-const D4_CORNERS = [
-  [0, 1, 0],
-  [0.91068, -0.33333, 0.24402],
-  [-0.24402, -0.33333, -0.91068],
-  [-0.66667, -0.33333, 0.66667],
-].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-/** Height of the d4's centre when resting on a face. */
-const DIE_REST = 0.06;
-
-/** The die's resting turn for a roll: a half turn about the axis between corner 1 and the rolled corner swaps
- * them (a symmetry of the tetrahedron), so the rolled number's corner points up and a face stays flat down. */
-function dieLanding(value: number): THREE.Quaternion {
-  const k = Math.min(4, Math.max(1, Math.round(value))) - 1;
-  if (k === 0) return new THREE.Quaternion();
-  const axis = D4_CORNERS[0].clone().add(D4_CORNERS[k]).normalize();
-  return new THREE.Quaternion().setFromAxisAngle(axis, Math.PI);
-}
-
 /** A d4 thrown onto the table next to the roller, tumbling then settling with its result shown. */
 function Die({ t, done }: { t: Throw; done: () => void }) {
   const ref = useRef<THREE.Group>(null);
@@ -202,7 +185,7 @@ export function Dice({ view, posOf }: { view: GameView; posOf: (pid: string) => 
     lastSeq.current = fresh[fresh.length - 1].seq;
     const add: Throw[] = [];
     for (const e of fresh) {
-      if (e.type !== 'roll' || typeof e.data?.value !== 'number' || !e.playerId) continue;
+      if (e.type !== 'die' || typeof e.data?.value !== 'number' || !e.playerId) continue;
       const from = posOf(e.playerId);
       if (from) add.push({ id: ++n.current, value: e.data.value, from: from.clone() });
     }

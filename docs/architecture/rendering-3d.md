@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -184,8 +184,9 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   falloff injected with `onBeforeCompile`, sharing one set of uniforms, so switching is free. Tuning
   `focusStart`, `focusWidth`, `focusCurve` (defaults 0, 10, 1.8). Set from `graphics.focus*` or the URL
   ([settings.md](settings.md)).
-- **Table** (`Tabletop3D.tsx`): the wooden table (`graphics.table`: oak, walnut, inlay), lamp lighting, thrown dice,
-  life dials.
+- **Table** (`Tabletop3D.tsx`): the wooden table (`graphics.table`: oak, walnut, inlay), lamp lighting, thrown dice
+  (one per engine `die` event, beside the roller), life dials. The big die over the board for every roll is its own
+  small canvas, `DiceRoll3D.tsx` ([dice.md](dice.md)).
 - **Card piles** (`TablePiles.tsx`, `pileLayout.ts`): the deck and discard grow and shrink with the game, beyond the
   board corner farthest from every home; cards slide to the drawing player or the discard.
 - **Table dressing** (`TableDressing.tsx`, `dressingLayout.ts`, wiz-war-8ew.40): a candle, coins, spellbook,

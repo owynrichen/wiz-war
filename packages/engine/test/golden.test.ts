@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyActionMut, newGame, type GameState, type MatchConfig } from '../src/index.js';
+import { applyActionMut, newGame, withoutDieEvents, type GameState, type MatchConfig } from '../src/index.js';
 import { chooseAction, type AIStyle } from '../../ai/src/index.js';
 
 const FILE = join(__dirname, 'golden', 'states.json');
@@ -52,7 +52,11 @@ const MC: [string, number, number, AIStyle, number, Extra][] = [
   ],
 ];
 
-const hash = (s: GameState) => createHash('sha256').update(JSON.stringify(s)).digest('hex').slice(0, 32);
+const hash = (s: GameState) =>
+  createHash('sha256')
+    .update(JSON.stringify(withoutDieEvents(s)))
+    .digest('hex')
+    .slice(0, 32);
 
 function play(seed: number, players: number, style: AIStyle, max: number, extra?: Extra) {
   const base = { seed: `golden-${seed}`, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `s${i}`, name: `G${i}` })) } as const;
@@ -65,7 +69,7 @@ function play(seed: number, players: number, style: AIStyle, max: number, extra?
     applyActionMut(s, { playerId: pid, action: a });
     if ((i + 1) % 50 === 0) marks.push(hash(s));
   }
-  return { seq: s.seq, final: hash(s), marks };
+  return { seq: withoutDieEvents(s).seq, final: hash(s), marks };
 }
 
 describe('golden seeded AI games', () => {

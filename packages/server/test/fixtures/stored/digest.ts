@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
-import { applyActionMut, CARD_DEFS, newGame, type Action, type GameState, type MatchConfig } from '@wizwar/engine';
+import { applyActionMut, CARD_DEFS, newGame, withoutDieEvents, type Action, type GameState, type MatchConfig } from '@wizwar/engine';
 
-export const digestOf = (state: GameState) => createHash('sha256').update(JSON.stringify(state)).digest('hex');
+export const digestOf = (state: GameState) =>
+  createHash('sha256')
+    .update(JSON.stringify(withoutDieEvents(state)))
+    .digest('hex');
 
 /** Hash of the whole game state after replaying `actions` from `config`. */
 export function stateDigest(config: MatchConfig, actions: { playerId: string; action: Action }[]) {

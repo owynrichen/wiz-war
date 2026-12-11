@@ -23,12 +23,13 @@ import { useSetting } from './settings';
 import './gameStage.css';
 import { useAmbienceBeds, useGameSounds, useLastingLoops, useTimerWarning } from './sfx';
 import { useMatchMusic } from './music';
-import { useCatchUp } from './catchUp';
+import { CATCH_UP_STEP_MS, useCatchUp } from './catchUp';
 
 // 3D board: a separate chunk, loaded only when the 3D view is chosen
 export const Board3D = lazy(() => import('./Board3D'));
 // the board debug overlay (?debug, wiz-war-3e3.6): its own chunk, loaded only when it is on
 const BoardDebug = lazy(() => import('./BoardDebug'));
+const DiceRoll = lazy(() => import('./DiceRoll'));
 const DebugLayer = lazy(() => import('./BoardDebug').then((m) => ({ default: m.DebugLayer })));
 
 /**
@@ -182,6 +183,8 @@ export function Game({
   useSetting('accessibility.teamColours');
   usePatternsOn();
   useGameSounds(view, me);
+  // the big die starts from what's on the board now (it loads lazily, after the first view)
+  const [diceSince] = useState(() => (view.log.length ? view.log[view.log.length - 1].seq : -1));
   useLastingLoops(view);
   useAmbienceBeds(view, me, use3D);
   useMatchMusic(view, me, st.match?.id ?? '');
@@ -346,6 +349,9 @@ export function Game({
           )}
         </section>
       </CameraSlot.Provider>
+      <Suspense fallback={null}>
+        <DiceRoll view={view} since={diceSince} view3d={use3D} budgetMs={cu.active ? CATCH_UP_STEP_MS * 0.8 : undefined} />
+      </Suspense>
       {debugBoard && (
         <Suspense fallback={null}>
           <BoardDebug view={view} me={me} seats={st.match?.seats} view3d={use3D} />
@@ -852,7 +858,10 @@ function focusFirst(el: HTMLDivElement | null) {
 }
 
 function Log({ view, unseenFrom }: { view: GameView; unseenFrom?: number }) {
-  const entries = view.log.slice(-120).reverse();
+  const entries = view.log
+    .filter((e) => e.type !== 'die')
+    .slice(-120)
+    .reverse(); // die events are shown as the rolling die, not as log lines
   // Settings → Accessibility "screen reader detail: brief": the log is there to read, not read out as it grows
   const [verbosity] = useSetting('accessibility.srVerbosity');
   return (

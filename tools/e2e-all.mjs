@@ -53,6 +53,11 @@ const SUITES = {
   expansionsPhone: { script: 'expansions', env: { VIEWPORT: '390x844' } },
   // creatures: summon, tap to activate, tap a square to move, Escape to end (specs/014-bestial-forces)
   creatures: { script: 'creatures', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/creature-scenario.json', import.meta.url), 'utf8') } },
+  // the big die (wiz-war-v0yq): a summon's roll in 2D, 3D, on a phone, under reduced motion, for both players and in the replay
+  dice: { script: 'dice', env: { REPLAY: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
+  dicePhone: { script: 'dice', env: { VIEWPORT: '390x844', REDUCED: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
+  diceMulti: { script: 'dice', env: { MULTI: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
+  dice3d: { script: 'dice', env: { VIEW: '3d', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
   creaturesPhone: { script: 'creatures', env: { VIEWPORT: '390x844' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/creature-scenario.json', import.meta.url), 'utf8') } },
   // Custom Spellbook: groups, the draft, the start (specs/015)
   spellbook: {},
