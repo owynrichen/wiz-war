@@ -4,8 +4,6 @@ name: ios-sim
 # docs/architecture/ci.md#webkit-and-ios). Nightly when the repo variable IOS_SIM_SMOKE is 'true', by hand, and
 # from promote (input `ios_smoke`). Not part of ci.yml, so `ci-ok` never waits for a macOS runner.
 on:
-  push:
-    branches: [ios-sim-smoke]
   schedule:
     - cron: '41 9 * * *'
   workflow_dispatch:

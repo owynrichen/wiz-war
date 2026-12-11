@@ -249,17 +249,44 @@ shipped after green Chromium-only CI.
   failures aren't real if the screen locks mid-run. `launch()` in `packages/client/e2e/browser.mjs` throws the same
   for a script run on its own. `E2E_IGNORE_DISPLAY=1` skips the check. For long runs, `caffeinate -u -d -i` and
   turn off "Require password after screen saver".
-- **Real iOS**, evaluated, not built yet:
+- **`ios-sim` (Mobile Safari in the iOS Simulator, wiz-war-czh.23)**: `.github/workflows/ios-sim.yml`, its own
+  workflow (so `ci-ok` never waits for a macOS runner), with a 30-minute timeout. It runs nightly (09:41 UTC) when
+  the repo variable `IOS_SIM_SMOKE` is `true`, by hand (`gh workflow run ios-sim.yml`, optional `base`), and from
+  promote's **Run workflow** with `ios_smoke` ticked (a separate job: informational, the promote doesn't wait for it).
+  On `macos-26` it boots the newest runtime's iPhone Pro Max (iPhone 17 Pro Max, iOS 26.5: 440×796 CSS px with
+  Safari's toolbars, DPR 3), opens Safari once (`xcrun simctl openurl`, a cold first launch outlasts safaridriver's
+  session timeout), runs `sudo safaridriver --enable` and `safaridriver -p 4444`, and drives Mobile Safari with
+  `safari:useSimulator` from `tools/ios-sim-smoke.mjs` (webdriverio, installed outside the workspace) against
+  staging: the page loads, Create match opens the lobby, Start match starts a 3D match vs AI, the board's WebGL canvas
+  renders (or the 2D fallback), End Move & Cast. Screenshots per step, `result.json` and `safaridriver.log` are the
+  `ios-sim-shots` artifact; the job summary has a table.
+
+  | Measured (2026-12-11, 7 runs) | |
+  |---|---|
+  | queue for `macos-26` | 4 s to 1 min 20 s (the 15-minute waits of 2026-12-07 were `macos-latest`) |
+  | simulator boot | 100 to 160 s |
+  | WebDriver session | 15 to 60 s, sometimes "host application never became ready": the script retries 3 times |
+  | whole job | 10 to 15 min |
+  | cost | free (public repo); on a private repo macOS minutes bill at 10× Linux |
+
+  Findings: safaridriver's element click, a W3C touch pointer and a mouse pointer all reach the simulator's Safari as
+  a long press (the button's text is selected, no click), so the script taps through each and keeps the first that
+  works: today the JS `click()`. That isn't a user gesture, so **audio unlock is a warning, not a failure**: the
+  lobby music loads and stays at 0 s. The menu, match start, WebGL and End Move are real Mobile Safari results;
+  touch handling and audio still need a real device (Owyn's iPhone, promote checklist step 7, or a device cloud).
+
+  Other options, if the simulator stops being enough:
 
 | Option | What it gives | Effort | Cost |
 |---|---|---|---|
-| iOS Simulator on a macOS runner (`xcrun simctl boot`, `safaridriver --enable`, WebDriver with `safari:useSimulator`) | Mobile Safari itself: iOS rAF, audio unlock, viewport and keyboard behaviour; no ProMotion or real GPU | 1 to 2 days (a WebDriver client such as webdriverio, a smoke script) | free; a few minutes boot per run |
-| BrowserStack open-source plan (Automate, real iPhones) | real devices, ProMotion, real GPU | about a day plus the application | free if accepted; secrets don't reach fork PRs |
+| BrowserStack open-source plan (Automate, real iPhones) | real devices, real taps and audio, ProMotion, real GPU | about a day plus the application | free if accepted; secrets don't reach fork PRs |
 | Sauce Labs Open Sauce | simulators and some real devices | about a day plus the application | free if accepted; same secret limits |
+| Appium XCUITest on the same runner | native taps in the simulator (a real gesture, so audio unlock) | a day; slower boot (WebDriverAgent build) | free |
 | Owyn's iPhone (promote checklist step 7) | the real device | none | his time on every promote |
 
-  Recommended: the Simulator, nightly and before promote (`wiz-war-czh.23`); a device cloud if it misses GPU or
-  ProMotion bugs.
+  Setting up a device cloud: apply at browserstack.com/open-source (or saucelabs.com/open-source), add the user name
+  and key as repo secrets (`BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`), and point `tools/ios-sim-smoke.mjs`'s
+  `remote()` at the hub (`hub.browserstack.com`, `bstack:options` with `deviceName: 'iPhone 17 Pro Max'`, `realMobile`).
 
 ## Flakes fixed (wiz-war-5lk)
 

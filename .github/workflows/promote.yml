@@ -32,6 +32,11 @@ on:
         required: false
         type: number
         default: 30
+      ios_smoke:
+        description: 'Also run the iOS Simulator Mobile Safari smoke against staging (ios-sim.yml; informational, never blocks)'
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tag:
@@ -57,6 +62,10 @@ permissions:
   statuses: read
 
 jobs:
+  # optional, informational: a red result shows on the run but the promote job doesn't wait for it
+  ios-sim:
+    if: github.event_name == 'workflow_dispatch' && inputs.ios_smoke
+    uses: ./.github/workflows/ios-sim.yml
   promote:
     name: promote image to prod (tag bump)
     runs-on: ubuntu-latest
