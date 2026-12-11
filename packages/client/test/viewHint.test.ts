@@ -1,7 +1,8 @@
 // The one-time 2D suggestion (wiz-war-egf): which devices count as weak, and that it shows once and never over a choice.
 import { afterEach, describe, expect, it } from 'vitest';
 import { noteFrame, noteSlow, onSlow, type SlowKind } from '../src/diagnostics';
-import { HINT_KEY, lowPerfReasons, markHintShown, OFFER_EVERY_MS, shouldOffer2D, shouldSuggest2D, type HintState } from '../src/viewHint';
+import { OFFER_EVERY_MS, shouldOffer2D } from '../src/SlowOffer';
+import { HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, type HintState } from '../src/viewHint';
 
 describe('lowPerfReasons', () => {
   it('flags software and weak GPUs', () => {
@@ -65,13 +66,10 @@ describe('persistence', () => {
 });
 
 describe('the 2D offer after a slow board (wiz-war-iyf)', () => {
-  const base = { hint: null, view3d: true, inGame: true, offered: false, last: 0, now: 10 * OFFER_EVERY_MS };
-  it('offers once, in a 3D game, if the dialog was never shown', () => {
+  const base = { hint: null, last: 0, now: 10 * OFFER_EVERY_MS };
+  it('offers only if the dialog was never shown (App.tsx offers in a 3D game, once a page)', () => {
     expect(shouldOffer2D(base)).toBe(true);
     expect(shouldOffer2D({ ...base, hint: 'shown' })).toBe(false);
-    expect(shouldOffer2D({ ...base, view3d: false })).toBe(false);
-    expect(shouldOffer2D({ ...base, inGame: false })).toBe(false);
-    expect(shouldOffer2D({ ...base, offered: true })).toBe(false);
   });
   it('waits a few days after the toast was dismissed', () => {
     expect(shouldOffer2D({ ...base, last: base.now - OFFER_EVERY_MS + 1 })).toBe(false);
