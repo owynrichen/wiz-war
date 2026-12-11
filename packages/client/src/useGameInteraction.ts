@@ -71,7 +71,12 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
   const filtered = filterByEnergy(origin.actions, energyKey);
   const highlights = useMemo(() => highlightsFor(filtered, squareChoice, picked), [filtered, squareChoice, picked]);
-  const moveSquares = useMemo(() => (selected || !myTurn ? new Map() : moveSquaresFor(actions, view.board, mine?.pos ?? null)), [actions, selected, myTurn, mine, view.board]);
+  // a creature acting (Bestial Forces): its steps are the moves on the board
+  const acting = view.turn.activation ? (view.creatures?.find((c) => c.id === view.turn.activation!.creatureId) ?? null) : null;
+  const moveSquares = useMemo(
+    () => (selected || !myTurn ? new Map<string, Action>() : moveSquaresFor(actions, view.board, mine?.pos ?? null, acting?.pos ?? null)),
+    [actions, selected, myTurn, mine, view.board, acting],
+  );
 
   const dirChoice = dirChoiceOf(view, me);
   const cues = useMemo<BoardCue[]>(() => cuesFor(view, me, menu ?? (selected ? filtered : [])), [view, me, menu, selected, filtered]);
@@ -116,9 +121,9 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
       return matches.length > 0;
     };
     const move = (t: BoardTarget) => {
-      const dir = t.kind === 'square' && !selected ? moveSquares.get(`${t.pos.x},${t.pos.y}`) : undefined;
-      if (dir) run({ type: 'move', dir });
-      return !!dir;
+      const a = t.kind === 'square' && !selected ? moveSquares.get(`${t.pos.x},${t.pos.y}`) : undefined;
+      if (a) run(a);
+      return !!a;
     };
     if (move(clicked) || handle(clicked)) return;
     if (behind && (move(behind) || handle(behind))) return;
@@ -161,6 +166,23 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
         e.preventDefault();
         act({ type: 'move', dir: d });
       }
+      // the acting creature: arrows step it, A lists its attacks, Escape ends its activation (Bestial Forces)
+      const step = d && actions.find((a) => a.action.type === 'creatureMove' && a.action.dir === d);
+      if (step) {
+        e.preventDefault();
+        act(step.action);
+      }
+      const attacks = actions.filter((a) => a.kind === 'creatureAttack' || a.kind === 'creatureCast');
+      if (keyAction(e.key) === 'creatureAttack' && !e.ctrlKey && !e.metaKey && attacks.length) {
+        e.preventDefault();
+        setMenu(attacks);
+        return;
+      }
+      if (e.key === 'Escape' && actions.some((a) => a.action.type === 'endActivation') && !menu && !selected) {
+        e.preventDefault();
+        act({ type: 'endActivation' });
+        return;
+      }
       if (e.key === 'Escape') {
         setSelected(null);
         setMenu(null);
@@ -169,7 +191,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actions, act, cues, cueFocus]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [actions, act, cues, cueFocus, menu, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // e2e tests read which cue the keys picked
   (window as unknown as { __wizwarActiveCue?: () => BoardCue | undefined }).__wizwarActiveCue = () => cues.find((c) => c.key === cueFocus);

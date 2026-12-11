@@ -167,6 +167,7 @@
   "settings.key.viewFollow": "Follow view",
   "settings.key.viewFirst": "First-person view",
   "settings.key.cameraReset": "Reset the camera",
+  "settings.key.creatureAttack": "Creature: attack",
   "settings.key.replay": "Replay the last key moment",
   "settings.key.settings": "Open settings",
   "settings.privacy.resetGuest": "Reset my guest name and sign-in",

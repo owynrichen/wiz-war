@@ -20,6 +20,7 @@ import { activePlayer, cardDef, player } from './state.js';
 import { both, card, list, m, type Msg, type Text } from './msg.js';
 import { variantKey, withVisibilityCache } from './targeting.js';
 import { actionCue } from './cues.js';
+import { CREATURE_RULES } from './hooks.js';
 import type { Action, Dir, DirCue, GameState, PlayerId } from './types.js';
 
 export interface LegalAction {
@@ -131,6 +132,8 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
     return out;
   }
   if (s.turn.phase !== 'moveCast') return [];
+  // a creature acting (Bestial Forces): only its actions (counters come through `respond`)
+  if (s.turn.activation) return (CREATURE_RULES.legal?.(s, pid) ?? []).map(act);
 
   // movement
   const stunBlock = s.turn.stunned && s.turn.attacked && !(hasStatus(s, pid, 'extraAttack') && s.turn.attacks < 2);
@@ -173,6 +176,12 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
   // punch
   if (canAttackNow(s, p))
     for (const t of punchTargets(s, p)) out.push(act({ action: { type: 'punch', target: { kind: 'wizard', playerId: t.id } }, label: m('action.punch', { name: t.name }), kind: 'punch' }));
+  if (s.creatures?.length) {
+    if (canAttackNow(s, p))
+      for (const t of CREATURE_RULES.punchTargets?.(s, p) ?? [])
+        out.push(act({ action: { type: 'punch', target: t }, label: m('action.punch', { name: CREATURE_RULES.label!(s, (t as { creatureId: string }).creatureId) }), kind: 'punch' }));
+    out.push(...(CREATURE_RULES.legal?.(s, pid) ?? []).map(act));
+  }
   // cast spells / play items
   for (const c of p.hand) {
     const k = keyOfCard(s, c);

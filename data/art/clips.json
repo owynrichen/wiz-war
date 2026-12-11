@@ -67,5 +67,28 @@
       "O",
       "MBP"
     ]
+  },
+  "creature": {
+    "_doc": "Creature models (Bestial Forces, specs/014-bestial-forces/creatures-design.md#5-rendering), assets/models/creature-<kind>.glb, in place. Until a model is approved the client draws a stand-in figure and plays the wizard stand-in motions for these clips. Optional clips fall back: special -> attack, stunned -> idle.",
+    "clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death",
+      "summon-in"
+    ],
+    "optional": [
+      "stunned",
+      "special"
+    ],
+    "kinds": [
+      "boggart",
+      "genie",
+      "grendel",
+      "minotaur",
+      "drake",
+      "totem-spirit"
+    ]
   }
 }

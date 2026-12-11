@@ -65,8 +65,8 @@ describe('shared interaction logic', () => {
   it('maps legal moves to destination squares', () => {
     const { s, view } = scene();
     const m = moveSquaresFor(listActions(s, 'p0'), view().board, { x: 1, y: 2 });
-    expect(m.get('2,2')).toBe('E');
-    expect(m.get('1,1')).toBe('N');
+    expect(m.get('2,2')).toEqual({ type: 'move', dir: 'E' });
+    expect(m.get('1,1')).toEqual({ type: 'move', dir: 'N' });
     expect(moveSquaresFor([], view().board, null).size).toBe(0);
   });
 

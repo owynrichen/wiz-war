@@ -2,6 +2,7 @@
 // expansion, and for the Library. The client bundles the engine core (vite alias); this adds the rest.
 // subpath import: the first screen must not pull in the rules engine (vite.config.ts manualChunks)
 import { PLAYABLE_EXPANSION_SCHOOLS, READY_EXPANSION_SCHOOLS } from '@wizwar/engine/src/data.js';
+import { registerMessages } from './i18n';
 
 let loading: Promise<void> | null = null;
 
@@ -11,6 +12,6 @@ export const expansionsLoaded = () => PLAYABLE_EXPANSION_SCHOOLS.every((x) => RE
 /** Load the expansion code once; resolves when its cards and rules are registered. */
 export function ensureExpansions(): Promise<void> {
   if (expansionsLoaded()) return Promise.resolve();
-  loading ??= import('@wizwar/engine/src/expansions/index.js').then(() => undefined);
+  loading ??= import('@wizwar/engine/src/expansions/index.js').then((x) => registerMessages(x.EXPANSION_MESSAGES));
   return loading;
 }

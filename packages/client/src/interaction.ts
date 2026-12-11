@@ -1,10 +1,15 @@
 // Renderer-agnostic interaction logic shared by the 2D and 3D game views (wiz-war-7cc.2).
 // Pure functions only: no React, no DOM, so they can be unit-tested against real engine states.
-import { step, type Action, type BoardState, type Dir, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
+import { step, type Action, type BoardState, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
 
 /** Board-clickable things. */
 export type BoardTarget =
-  { kind: 'square'; pos: Pos } | { kind: 'wizard'; playerId: string } | { kind: 'edge'; key: string } | { kind: 'object'; objectId: string } | { kind: 'treasure'; treasureId: string };
+  | { kind: 'square'; pos: Pos }
+  | { kind: 'wizard'; playerId: string }
+  | { kind: 'edge'; key: string }
+  | { kind: 'object'; objectId: string }
+  | { kind: 'treasure'; treasureId: string }
+  | { kind: 'creature'; creatureId: string };
 
 /** Stable id for a target, shared by highlights and click matching (null when not on the board). */
 export function targetId(t: Target | BoardTarget): string | null {
@@ -19,12 +24,18 @@ export function targetId(t: Target | BoardTarget): string | null {
       return `ob:${t.objectId}`;
     case 'treasure':
       return `tr:${t.treasureId}`;
+    case 'creature':
+      return `cr:${t.creatureId}`;
     default:
       return null;
   }
 }
 
-const actionTarget = (a: LegalAction): Target | undefined => (a.action as { target?: Target }).target;
+/** What a click on the board does an action to: its target, or the creature it activates (Bestial Forces). */
+const actionTarget = (a: LegalAction): Target | undefined => (a.action.type === 'activateCreature' ? { kind: 'creature', creatureId: a.action.creatureId } : (a.action as { target?: Target }).target);
+
+/** Board kinds of creature actions: activating, attacking, carrying, and ending an activation. */
+const CREATURE_KINDS = new Set(['creature', 'creatureAttack', 'creatureTreasure', 'endActivation']);
 const energyIds = (a: LegalAction): string[] => (a.action as { energyCardIds?: string[] }).energyCardIds ?? [];
 export const isAstral = (a: LegalAction) => !!(a.action as { modifiers?: { pos?: Pos }[] }).modifiers?.some((m) => m.pos);
 
@@ -38,8 +49,8 @@ export function squareChoiceOf(view: GameView, me: string | null) {
 /** Actions the board should offer: the selected card's casts/uses, or punches and pick-ups. */
 export function candidateActions(actions: LegalAction[], selected: string | null, deciding: boolean): LegalAction[] {
   if (deciding) return [];
-  if (selected) return actions.filter((a) => a.cardId === selected && (a.kind === 'cast' || a.kind === 'use' || a.kind === 'item'));
-  return actions.filter((a) => a.kind === 'punch' || a.kind === 'pickup');
+  if (selected) return actions.filter((a) => a.cardId === selected && (a.kind === 'cast' || a.kind === 'use' || a.kind === 'item' || a.kind === 'creatureCast'));
+  return actions.filter((a) => a.kind === 'punch' || a.kind === 'pickup' || CREATURE_KINDS.has(a.kind));
 }
 
 /** Astral Projection: show either direct casts or astral casts (direct when both exist, unless asked). */
@@ -85,14 +96,17 @@ export function highlightsFor(actions: LegalAction[], squareChoice: { options: {
   return h;
 }
 
-/** Destination square ("x,y") -> direction, for the legal move actions. */
-export function moveSquaresFor(actions: LegalAction[], board: BoardState, from: Pos | null): Map<string, Dir> {
-  const m = new Map<string, Dir>();
-  if (!from) return m;
+/** Destination square ("x,y") -> the move there: the wizard's steps, or the acting creature's (from `creatureAt`). */
+export function moveSquaresFor(actions: LegalAction[], board: BoardState, from: Pos | null, creatureAt: Pos | null = null): Map<string, Action> {
+  const m = new Map<string, Action>();
   for (const a of actions) {
-    if (a.action.type !== 'move') continue;
-    const s = step(board, from, a.action.dir);
-    if (s) m.set(`${s.to.x},${s.to.y}`, a.action.dir);
+    if (a.action.type === 'move' && from) {
+      const s = step(board, from, a.action.dir);
+      if (s) m.set(`${s.to.x},${s.to.y}`, a.action);
+    } else if (a.action.type === 'creatureMove' && creatureAt) {
+      const to = a.action.to ?? (a.action.dir ? step(board, creatureAt, a.action.dir)?.to : undefined);
+      if (to) m.set(`${to.x},${to.y}`, a.action);
+    }
   }
   return m;
 }
@@ -107,7 +121,10 @@ export function matchesForTarget(actions: LegalAction[], t: BoardTarget, view: G
     return false;
   });
   if (!matches.length && t.kind === 'square') {
-    const wz = view.players.filter((p) => p.alive && p.pos.x === t.pos.x && p.pos.y === t.pos.y).map((p) => `wz:${p.id}`);
+    const wz = [
+      ...view.players.filter((p) => p.alive && p.pos.x === t.pos.x && p.pos.y === t.pos.y).map((p) => `wz:${p.id}`),
+      ...(view.creatures ?? []).filter((c) => c.pos.x === t.pos.x && c.pos.y === t.pos.y).map((c) => `cr:${c.id}`),
+    ];
     matches = actions.filter((a) => {
       const tt = actionTarget(a);
       return !!tt && wz.includes(targetId(tt) ?? '');
@@ -121,6 +138,7 @@ export function pieceSquare(t: BoardTarget, view: GameView): Pos | null {
   if (t.kind === 'treasure') return view.treasures.find((x) => x.id === t.treasureId)?.pos ?? null;
   if (t.kind === 'object') return view.objects.find((x) => x.id === t.objectId)?.pos ?? null;
   if (t.kind === 'wizard') return view.players.find((x) => x.id === t.playerId && x.alive)?.pos ?? null;
+  if (t.kind === 'creature') return view.creatures?.find((x) => x.id === t.creatureId)?.pos ?? null;
   return null;
 }
 

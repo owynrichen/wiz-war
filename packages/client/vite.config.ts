@@ -107,7 +107,8 @@ export default defineConfig({
           // the expansion schools' code and cards load on demand (wiz-war-pjh.5: packages/client/src/expansions.ts)
           if (/data\/art\/manifest\.json\?library/.test(id)) return 'art-library';
           if (/data\/art\/manifest\.json\?game/.test(id)) return 'art-index';
-          if (/packages\/engine\/src\/(expansions\/|cards\/(hexcraft|chaos|necromancy)\.ts$)|data\/cards\/expansions\//.test(id)) return 'engine-expansions';
+          if (/packages\/engine\/src\/(expansions\/|creatures\.ts$|cards\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.ts$)|data\/cards\/expansions\/|data\/locales\/engine\/en\.creatures\.json/.test(id))
+            return 'engine-expansions';
           if (/packages\/engine\/src\/(msg|data|look|art|protocol|locale|cardSchema)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
           if (/packages\/engine\/src\//.test(id)) return 'engine';
         },

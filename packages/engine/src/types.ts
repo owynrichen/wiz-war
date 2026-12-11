@@ -110,7 +110,37 @@ export type Target =
   | { kind: 'effect'; effectId: string }
   | { kind: 'treasure'; treasureId: string }
   | { kind: 'sector'; index: number }
-  | { kind: 'card'; cardId: string };
+  | { kind: 'card'; cardId: string }
+  | { kind: 'creature'; creatureId: string };
+
+/** A summoned creature (Bestial Forces, specs/014-bestial-forces/creatures-design.md). */
+export interface Creature {
+  id: string;
+  /** creature kind: 'boggart' | 'genie' | 'grendel' | 'minotaur' | 'drake' | 'totem-spirit' */
+  kind: string;
+  /** who directs it (the summoner, until Phoenix Flames takes it) */
+  controller: PlayerId;
+  summoner: PlayerId;
+  pos: Pos;
+  life: number;
+  stun: number;
+  /** the summon card's permanent effect: when it ends, the creature dies */
+  effectId: string;
+  /** treasure id it carries (the Boggart only) */
+  carrying?: string;
+  /** per-turn state, cleared at its controller's turn start */
+  turn?: { activated?: boolean; stunLimited?: boolean };
+  /** Minotaur: wizard turns (turn numbers) it already attacked in */
+  reactedTurn?: number;
+}
+
+/** A creature's activation in progress (BF-R5): the wizard can't move and may only cast counters meanwhile. */
+export interface Activation {
+  creatureId: string;
+  movement: number;
+  attacks: number;
+  moved: boolean;
+}
 
 export interface BoardObject {
   id: string;
@@ -188,12 +218,14 @@ export interface TurnState {
   flags: Record<string, any>;
   /** squares/door edges held open this turn */
   heldDoor: string | null;
+  /** a creature acting (Bestial Forces) */
+  activation?: Activation;
 }
 
 /** A spell, item use, punch or other counterable event on the resolution stack. */
 export interface Frame {
   id: string;
-  kind: 'card' | 'use' | 'punch' | 'pickup';
+  kind: 'card' | 'use' | 'punch' | 'pickup' | 'creature';
   /** card being cast / item used ('' for punch/pickup) */
   cardId: string;
   defId: string;
@@ -410,6 +442,8 @@ export interface GameState {
   dice?: number[];
   /** damage floor per wizard (scenario: a wizard who cannot die) */
   minLife?: Record<PlayerId, number>;
+  /** summoned creatures (Bestial Forces); absent in states that predate them */
+  creatures?: Creature[];
 }
 
 export type Action =
@@ -418,7 +452,7 @@ export type Action =
   | { type: 'pickUp'; objectId?: string; treasureId?: string; all?: boolean }
   | { type: 'drop'; cardId?: string; treasure?: boolean }
   | { type: 'punch'; target: Target }
-  | { type: 'cast'; cardId: string; target: Target; energyCardIds?: string[]; modifiers?: Modifier[]; params?: Record<string, any> }
+  | { type: 'cast'; cardId: string; target: Target; energyCardIds?: string[]; modifiers?: Modifier[]; params?: Record<string, any>; via?: string }
   | { type: 'useItem'; cardId: string; target: Target; energyCardIds?: string[]; params?: Record<string, any> }
   | { type: 'endEffect'; effectId: string }
   | { type: 'endMoveCast' }
@@ -427,7 +461,13 @@ export type Action =
   | { type: 'draw'; count: number }
   | { type: 'respond'; cardId?: string | null; target?: Target; energyCardIds?: string[]; params?: Record<string, any> }
   | { type: 'choose'; optionIds: string[] }
-  | { type: 'concede' };
+  | { type: 'concede' }
+  // Bestial Forces creatures (protocol 4)
+  | { type: 'activateCreature'; creatureId: string }
+  | { type: 'creatureMove'; creatureId: string; dir?: Dir; to?: Pos }
+  | { type: 'creatureAttack'; creatureId: string; attack: number; target: Target; params?: Record<string, any> }
+  | { type: 'creatureTreasure'; creatureId: string; op: 'pickUp' | 'drop' }
+  | { type: 'endActivation' };
 
 export interface Modifier {
   cardId: string;

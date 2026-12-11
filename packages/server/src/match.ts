@@ -335,6 +335,13 @@ export function autoDraft(settings: MatchSettings, seats: Seat[], seed: number, 
   }
 }
 
+/** The protocol a match's clients need: 4 with Bestial Forces' creatures, 3 with Custom Spellbook, 2 with expansions. */
+export function protocolFor(s: Pick<MatchSettings, 'expansions' | 'spellbook'>): number {
+  if (s.expansions?.includes('bestial-forces')) return 4;
+  if (s.spellbook) return 3;
+  return s.expansions?.length ? 2 : 1;
+}
+
 export class MatchManager {
   matches = new Map<string, Match>();
   guests = new Map<string, Guest>();
@@ -894,8 +901,7 @@ export class MatchManager {
     if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError(msg('server.the-server-is-full-please-try-again-late'));
     if (g.matchId) this.leave(guestId);
     const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitize(settings) });
-    if (s.expansions?.length) this.needsProtocol(g, 2);
-    if (s.spellbook) this.needsProtocol(g, 3);
+    this.needsProtocol(g, protocolFor(s));
     const m: Match = {
       id: randomUUID().slice(0, 6),
       hostId: g.id,
@@ -939,8 +945,7 @@ export class MatchManager {
       this.reconnect(m, g);
       return;
     }
-    if (m.settings.expansions?.length) this.needsProtocol(g, 2);
-    if (m.settings.spellbook) this.needsProtocol(g, 3);
+    this.needsProtocol(g, protocolFor(m.settings));
     if (g.matchId && g.matchId !== m.id) this.leave(guestId);
     g.matchId = m.id;
     const idx = m.seats.findIndex((s) => s.kind === 'open');
@@ -996,7 +1001,7 @@ export class MatchManager {
         const groups = m.seats.map((_, i) => clean.spellbook!.groups[i] ?? m.settings.spellbook?.groups[i] ?? ((i % 2) as 0 | 1));
         next.spellbook = { groups, picks: [] };
       } else if (next.spellbook && clean.expansions) next.spellbook = { ...next.spellbook, picks: [] };
-      const need = next.spellbook ? 3 : next.expansions?.length ? 2 : 1;
+      const need = protocolFor(next);
       if (need > 1) {
         this.needsProtocol(this.mustGuest(guestId), need);
         for (const seat of m.seats) if (seat.kind === 'human') this.needsProtocol(this.mustGuest(seat.guestId), need);
@@ -1047,7 +1052,7 @@ export class MatchManager {
 
   /** A match with expansions needs a client that knows them (PROTOCOL_VERSION 2): older ones are asked to update. */
   private needsProtocol(g: Guest, version: number) {
-    if ((g.protocol ?? 1) < version) throw new RuleError(version >= 3 ? msg('server.update-for-rules') : msg('server.update-for-expansions'));
+    if (version > 1 && (g.protocol ?? 1) < version) throw new RuleError(version >= 3 ? msg('server.update-for-rules') : msg('server.update-for-expansions'));
   }
 
   private aiName(m: Match) {
@@ -1371,7 +1376,7 @@ export class MatchManager {
       if (pend?.kind === 'respond') action = { type: 'respond', cardId: null };
       else if (pend) action = this.decide(m, pid, 'tactical', s.seq) ?? listActions(s, pid)[0].action;
       else if (timer.kind === 'response' || s.turn.number !== startTurn) break;
-      else if (s.turn.phase === 'moveCast') action = { type: 'endMoveCast' };
+      else if (s.turn.phase === 'moveCast') action = s.turn.activation ? { type: 'endActivation' } : { type: 'endMoveCast' };
       else action = listActions(s, pid).find((a) => a.action.type === 'draw')?.action ?? { type: 'draw', count: 0 };
       this.apply(m, pid, action, 'timeout');
       if (timer.kind === 'response') break;

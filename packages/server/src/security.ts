@@ -73,6 +73,8 @@ export function validateTarget(v: unknown): Record<string, unknown> {
       return { kind: 'sector', index: int(v.index, 'target', 0, 3) };
     case 'card':
       return { kind: 'card', cardId: id(v.cardId, 'target') };
+    case 'creature':
+      return { kind: 'creature', creatureId: id(v.creatureId, 'target') };
     default:
       fail('Invalid target');
   }
@@ -123,8 +125,28 @@ export function validateAction(v: unknown): Record<string, unknown> {
         energyCardIds: idList(v.energyCardIds, 'energy card', 2),
         ...(modifiers ? { modifiers } : {}),
         ...(params(v.params) ? { params: v.params } : {}),
+        ...(v.via !== undefined ? { via: id(v.via, 'creature') } : {}),
       };
     }
+    // Bestial Forces creatures (protocol 4)
+    case 'activateCreature':
+      return { type: 'activateCreature', creatureId: id(v.creatureId, 'creature') };
+    case 'creatureMove':
+      if (v.dir !== undefined && (typeof v.dir !== 'string' || !DIRS.has(v.dir))) fail('Invalid direction');
+      return { type: 'creatureMove', creatureId: id(v.creatureId, 'creature'), ...(v.dir !== undefined ? { dir: v.dir } : {}), ...(v.to !== undefined ? { to: pos(v.to) } : {}) };
+    case 'creatureAttack':
+      return {
+        type: 'creatureAttack',
+        creatureId: id(v.creatureId, 'creature'),
+        attack: int(v.attack, 'attack', 0, 3),
+        target: validateTarget(v.target),
+        ...(params(v.params) ? { params: v.params } : {}),
+      };
+    case 'creatureTreasure':
+      if (v.op !== 'pickUp' && v.op !== 'drop') fail('Invalid action');
+      return { type: 'creatureTreasure', creatureId: id(v.creatureId, 'creature'), op: v.op };
+    case 'endActivation':
+      return { type: 'endActivation' };
     case 'useItem':
       return {
         type: 'useItem',

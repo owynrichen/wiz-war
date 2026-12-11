@@ -5,5 +5,8 @@ import './hexDefs.js';
 import '../cards/hexcraft.js';
 import '../cards/chaos.js';
 import '../cards/necromancy.js';
+import '../creatures.js';
 
 export const EXPANSIONS_LOADED = true;
+/** English messages that come with the expansion code (the client adds them to its catalogue) */
+export { CREATURE_MESSAGES as EXPANSION_MESSAGES } from '../creatures.js';

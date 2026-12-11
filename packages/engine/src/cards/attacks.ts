@@ -27,7 +27,7 @@ import { registerChoice } from '../engine.js';
 import { both, card, english, list, m, type Msg, type Text } from '../msg.js';
 import { inRange, objectTargets, squareTargets, targetLabel as targetLabelFor, targetPos, wizardTargets } from '../targeting.js';
 import type { Dir, Frame, GameState, PlayerState, Pos, Target } from '../types.js';
-import { damageTarget, lands, owcTargets, v, waterAffects, wizardVariants } from './common.js';
+import { creatureVariants, damageTarget, lands, owcTargets, v, waterAffects, wizardVariants } from './common.js';
 
 const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
 const DIR_NAME: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
@@ -71,6 +71,7 @@ register('zot', {
       out.push(v(ctx.s, t, undefined, { mode: 'stun' }));
     }
     for (const t of objectTargets(ctx, 'los')) out.push(v(ctx.s, t, undefined, { mode: 'damage' }));
+    for (const x of creatureVariants(ctx, 'los')) out.push({ ...x, params: { mode: 'damage' } }, { ...x, params: { mode: 'stun' } });
     return out.map((x) => ({ ...x, label: m('attacks.zot.variant', { mode: x.params!.mode === 'stun' ? 'stun' : 'damage', target: x.label }) }));
   },
   resolve: (s, f) => {
@@ -80,6 +81,11 @@ register('zot', {
         t.stun += 2;
         log(s, 'stun', m('attacks.stunned2', { name: t.name }), t.id);
       }
+      return;
+    }
+    if (f.params.mode === 'stun' && f.target.kind === 'creature') {
+      const c = s.creatures?.find((x) => x.id === (f.target as { creatureId: string }).creatureId);
+      if (c) c.stun += 2;
       return;
     }
     damageTarget(s, f, f.target, f.energy);

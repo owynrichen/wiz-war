@@ -6,7 +6,7 @@ import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import { beguiledFrom } from './hexes.js';
-import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CAST_ORIGINS, PUNCH } from './hooks.js';
+import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CAST_ORIGINS, CREATURE_RULES, PUNCH } from './hooks.js';
 import {
   baseSpeed,
   canSee,
@@ -146,6 +146,8 @@ export interface CastOptionsInput {
   modifiers?: Modifier[];
   /** only list variants aimed at this target (validating a chosen action) */
   only?: Target;
+  /** cast through this creature (Bestial Forces): from its square, as its attack */
+  via?: string;
 }
 
 /** Only wall/door/object targets are narrowed: those lists are the costly ones (line of sight to every edge), and no card derives other variants from them. */
@@ -207,14 +209,18 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
     return [];
   }
   const energy = spellEnergy(s, p, input.energyCardIds ?? []);
-  const beguiled = s.config.expansions && !mods.length ? beguiledFrom(s, pid) : null;
-  const ctx = ctxFor(s, pid, input.cardId, energy, beguiled ?? info.origin, info.around, (input.energyCardIds ?? []).length > 0);
+  // through a creature: from its square, using the creature's attack, not the wizard's
+  const viaPos = input.via ? (CREATURE_RULES.castVia?.(s, pid, input.via, input.cardId) ?? null) : null;
+  if (input.via && (!viaPos || mods.length)) return [];
+  if (!input.via && s.turn.activation) return [];
+  const beguiled = s.config.expansions && !mods.length && !viaPos ? beguiledFrom(s, pid) : null;
+  const ctx = ctxFor(s, pid, input.cardId, energy, viaPos ?? beguiled ?? info.origin, info.around, (input.energyCardIds ?? []).length > 0);
   ctx.only = onlyKey(input.only);
   // a stunned wizard who attacked may not leave his square, even by spells
   if (s.turn.stunned && s.turn.attacked && SELF_MOVE.has(implKey(def.id))) return [];
   const variants = impl.variants(ctx);
   // Skull Servant (Necromancy): line-of-sight spells may also be cast from its square
-  if (s.config.expansions && !beguiled && !mods.length && def.ranges.includes('los'))
+  if (s.config.expansions && !beguiled && !viaPos && !mods.length && def.ranges.includes('los'))
     for (const from of CAST_ORIGINS.flatMap((h) => h(s, pid))) {
       const c2 = ctxFor(s, pid, input.cardId, energy, from, info.around, (input.energyCardIds ?? []).length > 0);
       c2.only = ctx.only;
@@ -226,6 +232,7 @@ export function castVariants(s: GameState, pid: PlayerId, input: CastOptionsInpu
     const isAttack = impl.isAttack ? impl.isAttack(f) : def.type === 'attack';
     // Beguile: 1 neutral or 1 additional attack spell from the target's square
     if (beguiled) return isAttack || def.type === 'neutral';
+    if (viaPos) return true;
     return !isAttack || canAttackNow(s, p);
   });
 }
@@ -352,6 +359,8 @@ function resolveFrame(s: GameState, f: Frame) {
         implFor(f.defId)!.resolveUse!(s, f);
       } else if (f.kind === 'punch') {
         resolvePunch(s, f);
+      } else if (f.kind === 'creature') {
+        CREATURE_RULES.resolve?.(s, f);
       }
     } finally {
       for (const { key, prev } of earth) s.board.edges[key] = prev;
@@ -473,6 +482,7 @@ function resetTurn(s: GameState) {
   s.turn.drew = false;
   s.turn.flags = {};
   s.turn.heldDoor = null;
+  if (s.turn.activation) delete s.turn.activation;
 }
 
 export function startTurn(s: GameState) {
@@ -525,6 +535,7 @@ export function startTurn(s: GameState) {
     s.turn.stunned = true;
     log(s, 'stun', m('log.stunned', { name: p.name }), p.id);
   }
+  if (s.creatures?.length) CREATURE_RULES.startTurn?.(s, p);
   // tacks adjacent at start of turn may be collected
   s.turn.flags.tacksEligible = s.objects.filter((o) => o.kind === 'tacks' && isAdjacentSquare(s.board, p.pos, o.pos)).map((o) => o.id);
   // 2. Move and cast
@@ -623,7 +634,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     log(s, 'damage', m('log.shieldAbsorbs', { name: t.name }), pid);
     return 0;
   }
-  const casterPos = player(s, f.casterId).pos;
+  const casterPos = f.kind === 'creature' || f.params?.via ? f.origin : player(s, f.casterId).pos;
   const dealt = damageWizard(s, pid, dmg, {
     magical: opts.magical ?? true,
     element: opts.element,
@@ -648,6 +659,24 @@ export function punchTargets(s: GameState, p: PlayerState, stretch = false): Pla
 
 export function resolvePunch(s: GameState, f: Frame) {
   const p = player(s, f.casterId);
+  if (f.target.kind === 'creature') {
+    // punching a creature (BF-R14): a fist's damage, then the creature's own rules
+    const fm = formMods(s, p);
+    let dmg = fm.punch ?? 1;
+    if (fm.punchDie) {
+      dmg = rollDie(s);
+      log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
+    }
+    for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
+      const r = rollDie(s);
+      log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
+      dmg += r;
+    }
+    if (hasStatus(s, p.id, 'strength')) dmg *= 2;
+    log(s, 'punch', m('log.punches', { name: p.name, other: CREATURE_RULES.label?.(s, f.target.creatureId) ?? '' }), p.id);
+    CREATURE_RULES.hit?.(s, f, f.target.creatureId, dmg, { magical: false });
+    return;
+  }
   const targets: PlayerId[] = f.mods.targets ?? (f.target.kind === 'wizard' ? [f.target.playerId] : []);
   for (const tid of targets) {
     const t = player(s, tid);
@@ -830,6 +859,8 @@ export function applyAction(state: GameState, env: ActionEnvelope): GameState {
   return s;
 }
 
+const CREATURE_ACTIONS = new Set<Action['type']>(['activateCreature', 'creatureMove', 'creatureAttack', 'creatureTreasure', 'endActivation']);
+
 export function applyActionMut(s: GameState, env: ActionEnvelope) {
   if (s.winner) fail(m('error.gameOver'));
   const p = player(s, env.playerId);
@@ -886,6 +917,16 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     return;
   }
 
+  if (CREATURE_ACTIONS.has(a.type)) {
+    requireActiveMoveCast(s, p.id);
+    if (!CREATURE_RULES.act) fail(m('error.illegalTarget'));
+    CREATURE_RULES.act(s, p, a);
+    advance(s);
+    return;
+  }
+  // while a creature acts its wizard can't move and may only cast counters (BF-R5), or cast through it
+  if (s.turn.activation && !(a.type === 'cast' && a.via)) fail(m('creature.error.acting'));
+
   switch (a.type) {
     case 'move':
       requireActiveMoveCast(s, p.id);
@@ -925,6 +966,14 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     case 'punch': {
       requireActiveMoveCast(s, p.id);
       if (!canAttackNow(s, p)) fail(m('error.cannotAttack'));
+      if (a.target.kind === 'creature') {
+        const cid = a.target.creatureId;
+        if (!CREATURE_RULES.punchTargets?.(s, p).some((t) => t.kind === 'creature' && t.creatureId === cid)) fail(m('error.notInReach'));
+        markAttack(s, p);
+        pushFrame(s, newFrame(s, { kind: 'punch', casterId: p.id, target: a.target, isAttack: true }));
+        s.turn.flags.acted = true;
+        break;
+      }
       if (a.target.kind !== 'wizard') fail(m('error.punchWizard'));
       const tid = a.target.playerId;
       if (!punchTargets(s, p).some((t) => t.id === tid)) fail(m('error.notInReach'));
@@ -950,8 +999,9 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
       const mods = a.modifiers ?? [];
       const info = modifierInfo(s, p, mods);
       const beguiled = s.config.expansions && !mods.length ? beguiledFrom(s, p.id) : null;
-      const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers, only: a.target });
-      if (beguiled) delete s.turn.flags.beguile;
+      const viaPos = a.via ? (CREATURE_RULES.castVia?.(s, p.id, a.via, a.cardId) ?? null) : null;
+      const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers, only: a.target, via: a.via });
+      if (beguiled && !viaPos) delete s.turn.flags.beguile;
       const v = matchVariant(variants, a.target, a.params);
       const impl = implFor(def.id)!;
       const energyIds = a.energyCardIds ?? [];
@@ -966,14 +1016,16 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
         energy,
         energyCardIds: energyIds,
         modifierCardIds: mods.map((m) => m.cardId),
-        origin: beguiled ?? (v.params?.castFrom as Pos | undefined) ?? info.origin,
+        origin: viaPos ?? beguiled ?? (v.params?.castFrom as Pos | undefined) ?? info.origin,
         isSpell: true,
       });
+      if (a.via) f.params = { ...f.params, via: a.via };
       f.mods.aroundCorner = info.around;
       f.isAttack = impl.isAttack ? impl.isAttack(f) : def.type === 'attack';
       if (impl.area) f.mods.area = true;
       removeFromHand(p, [a.cardId, ...energyIds, ...f.modifierCardIds]);
-      if (f.isAttack) markAttack(s, p);
+      if (viaPos) CREATURE_RULES.committedVia?.(s);
+      else if (f.isAttack) markAttack(s, p);
       log(
         s,
         'cast',

@@ -15,6 +15,7 @@ import {
   type PlayerState,
 } from '@wizwar/engine';
 import { step } from '@wizwar/engine';
+import { creaturePlanStep, creatureValue, playActivation } from './creatures.js';
 
 export type AIStyle = 'casual' | 'tactical' | 'competitive';
 
@@ -209,6 +210,7 @@ export function evaluate(s: GameState, meId: PlayerId, w: Weights): number {
   score += me.hand.length * w.hand + me.items.length * 3;
   score += s.effects.filter((e) => e.casterId === meId).length * 3;
   if (s.config.expansions) score += hexValue(s, meId);
+  if (s.creatures?.length) score += creatureValue(s, meId);
   score -= me.stun * 6;
   if (w.threat) {
     let lead = 0;
@@ -300,8 +302,7 @@ interface SimResult {
 export function simulate(s: GameState, meId: PlayerId, action: Action): SimResult | null {
   const c = scratch(s);
   const responders: number[] = [];
-  try {
-    applyActionMut(c, { playerId: meId, action });
+  const settle = () => {
     for (let i = 0; i < 20 && c.pending.length && !c.winner; i++) {
       const d = c.pending[0];
       if (d.kind === 'respond') {
@@ -314,6 +315,12 @@ export function simulate(s: GameState, meId: PlayerId, action: Action): SimResul
         applyActionMut(c, { playerId: d.playerId, action: { type: 'discard', cardIds: p.hand.slice(0, d.count) } });
       }
     }
+  };
+  try {
+    applyActionMut(c, { playerId: meId, action });
+    settle();
+    // a creature's activation is one compound action: its greedy plan is played out here
+    if (action.type === 'activateCreature') playActivation(c, meId, settle);
   } catch {
     return null;
   }
@@ -406,6 +413,13 @@ export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Ac
   if (pend?.kind === 'respond') return bestBySim(s, ctx, acts, -Infinity, 0) ?? { type: 'respond', cardId: null };
 
   // Move and Cast
+  // a creature acting: follow its plan (creatures.ts)
+  if (real.turn.activation && !pend) return creaturePlanStep(real, meId);
+  // Casual directs its creatures greedily, without search
+  if (ai.style === 'casual' && !pend) {
+    const go = acts.find((a) => a.action.type === 'activateCreature');
+    if (go) return go.action;
+  }
   // anti-stall: explore more as a game drags on
   const explore = w.random + (s.turn.number > 300 ? 0.4 : s.turn.number > 120 ? 0.2 : 0);
   if (explore && rand(rs) < explore) {
@@ -438,7 +452,7 @@ const out = (ctx: Ctx) => {
  * targets per card, wizard targets first). */
 function prune(acts: LegalAction[], max: number, rs: { r: number }, perCard = Infinity): LegalAction[] {
   if (acts.length <= max && perCard === Infinity) return acts;
-  const core = acts.filter((a) => ['move', 'punch', 'pickup', 'pass'].includes(a.kind));
+  const core = acts.filter((a) => ['move', 'punch', 'pickup', 'pass', 'creature'].includes(a.kind));
   let rest = acts.filter((a) => !core.includes(a));
   if (perCard !== Infinity) {
     const seen = new Map<string, number>();
