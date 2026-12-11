@@ -139,6 +139,9 @@ the file on one tick and stages and renders each card on the next. They read and
 the fallback should rarely be needed. If `Y:` is ever offline, the same scripts can run from a local root (`SHARE` set to a folder inside
 ComfyUI's input directory): files go up with ComfyUI's `/upload/image` and come back with `/view?type=input`, then are copied to the share from the Mac.
 
+Other Blender jobs that open a file first use `tools/blender/file_job.py` (`BLEND`, `SCRIPTS`, `ARGS`); the tutors' clip
+review renders (stills and frames joined into MP4s on the Mac) are `tools/blender/guide_clip_review.py`.
+
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
 `tools/comfy/comfy.json`), `tools/audio/stable-audio.mjs` for sound, `tools/music-gen.mjs` for music, `tools/voice-gen.mjs` for the tutorial voice. Install scripts for the art PC:

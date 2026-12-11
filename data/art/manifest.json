@@ -3000,14 +3000,14 @@
       "image": null,
       "model": "assets/models/guide.glb",
       "source": "original",
-      "status": "approved",
+      "status": "in-review",
       "approval": {
         "by": "Owyn Richen",
         "date": "2026-12-03",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Tutorial guide wizard, concept A (Star sage), with its animations and mouth shapes (wiz-war-3e3.4.2.7)."
+        "notes": "Tutorial guide wizard, concept A (Star sage), with its animations and mouth shapes (wiz-war-3e3.4.2.7). Back in review 2026-12-11: beard re-weighted so it no longer clips the robe (wiz-war-0qpu)."
       },
-      "rev": "a94e752e0c"
+      "rev": "7f1d477ee2"
     },
     {
       "id": "guide-moon",
