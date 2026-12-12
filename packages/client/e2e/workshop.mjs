@@ -19,17 +19,14 @@ const check = async (what, fn) => {
   try {
     await fn();
   } catch (e) {
-    if (process.env.DBG && !errors.length) await page.screenshot({ path: `${process.env.DBG}/fail.png` });
+    if (process.env.DBG) await page.screenshot({ path: `${process.env.DBG}/fail-${errors.length}.png` });
     errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
   }
 };
 const shot = async (name) => shots && (await page.screenshot({ path: `${shots}/${name}-${phone ? 'phone' : `${w}`}.png` }));
-/** Back to the editor: the floating button on wide screens; on phones (where the HUD covers the top) Leave. */
+/** Back to the editor: the sandbox's tool (the bar over the board, or the Menu panel on phones). */
 const backFromSandbox = async () => {
-  if (phone) {
-    page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
-  } else await page.locator('.sandbox-bar .sandbox-back').click();
+  await useTool('Back to the editor');
   await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
 };
 const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
@@ -137,18 +134,19 @@ const ourTurn = async () => {
   }
 };
 /** Casts the Firebolt in hand, at `at` when it's one of the targets (else the first), and ends the turn. */
-const castFirebolt = async (at) => {
+const castFirebolt = async (at, { must = true } = {}) => {
   await page.keyboard.press('Escape'); // a card zoomed by the last tap (phones)
+  const card = page.locator('.hand .card.usable', { hasText: 'Firebolt' }).first();
+  // the opponent can take the copies (a stolen card, a forced discard): later cycles just pass the turn then
+  if (!must && !(await card.count())) return false;
   // the fanned phone hand overlaps its cards: press the button itself
-  await page
-    .locator('.hand .card.usable', { hasText: 'Firebolt' })
-    .first()
-    .evaluate((b) => b.click());
+  await card.evaluate((b) => b.click());
   await page.locator('.card-inspect .card-target').click();
   await page.locator('.options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   const items = page.locator('.options details .menu-item');
   const wanted = at ? items.filter({ hasText: at }) : items;
   await ((await wanted.count()) ? wanted : items).first().click();
+  return true;
 };
 const endTurn = async () => {
   await end.click();
@@ -180,7 +178,7 @@ await check('sandbox: cast, the AI plays, cast again (3 cycles)', async () => {
   for (let c = 1; c <= 3; c++) {
     await ourTurn();
     const before = await turn();
-    await castFirebolt();
+    await castFirebolt(undefined, { must: c === 1 });
     await endTurn();
     await ourTurn();
     if ((await turn()) <= before) throw new Error(`cycle ${c}: the turn did not come back (turn ${before})`);
@@ -203,8 +201,9 @@ await check('sandbox: set-up next to the opponent, what the card did', async () 
   const result = page.locator('.sandbox-result');
   await result.getByRole('heading', { name: 'What Firebolt did' }).waitFor({ timeout: 10000 });
   await ourTurn(); // the opponent may answer the spell
-  await result.locator('li').first().waitFor({ timeout: 10000 });
-  if (!(await page.locator('.log-highlight').count())) throw new Error('no Chronicle line highlighted');
+  // the lines, or 'Nothing has changed yet.' (a countered or missed spell)
+  await result.locator('li, p').first().waitFor({ timeout: 10000 });
+  if (!(await page.locator('.log-highlight').count()) && !(await result.locator('details li').count())) throw new Error('no Chronicle line highlighted');
   await shot('sandbox-result');
   await new AxeBuilder({ page })
     .include('.sandbox-result')
