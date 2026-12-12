@@ -143,6 +143,7 @@
   "replay.download": "Download replay",
   "game.carrying": "· carrying {items}",
   "game.log": "Game log",
+  "game.logFromCard": "From your card:",
   "game.phase.moveCast": "Move & Cast",
   "game.phase.discardDraw": "Discard & Draw",
   "game.phase.over": "Game over",

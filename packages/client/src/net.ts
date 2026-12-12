@@ -82,6 +82,8 @@ export interface NetState {
   catchUp?: CatchUp | null;
   /** after a catch-up: how many moves were missed, and the chronicle entries after `from` are highlighted as unseen */
   missed?: { from: number; count: number } | null;
+  /** the Workshop's sandbox: the chronicle entries after `from` came from the player's card (spec 016 WS-1.1) */
+  highlightFrom?: number;
   /** increments whenever a new state arrives */
   version: number;
   /** the server no longer serves this client's protocol: only a reload helps (wiz-war-czh.16) */

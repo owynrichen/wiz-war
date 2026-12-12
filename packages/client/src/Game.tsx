@@ -625,7 +625,7 @@ export function Game({
             <div className="camera-slot" ref={setCamSlot} />
           </FloatingPanel>
           <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
-            <Log view={view} unseenFrom={st.missed?.from} />
+            <Log view={view} unseenFrom={st.missed?.from} highlightFrom={st.highlightFrom} />
           </FloatingPanel>
           {controls && (
             <FloatingPanel id="menu" title={t('game.panel.menu')} edge="end" top="var(--stage-menu-top)" width="360px">
@@ -863,7 +863,7 @@ function focusFirst(el: HTMLDivElement | null) {
   if (el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('.respond-confirm') ?? el.querySelector<HTMLElement>('button, [tabindex]'))?.focus();
 }
 
-function Log({ view, unseenFrom }: { view: GameView; unseenFrom?: number }) {
+function Log({ view, unseenFrom, highlightFrom }: { view: GameView; unseenFrom?: number; highlightFrom?: number }) {
   const entries = view.log
     .filter((e) => e.type !== 'die')
     .slice(-120)
@@ -875,7 +875,11 @@ function Log({ view, unseenFrom }: { view: GameView; unseenFrom?: number }) {
       {entries.map((e) => {
         const p = e.playerId ? view.players.find((x) => x.id === e.playerId) : null;
         return (
-          <div key={e.seq} className={`log-${e.type}${unseenFrom !== undefined && e.seq > unseenFrom ? ' log-unseen' : ''}`}>
+          <div
+            key={e.seq}
+            className={`log-${e.type}${unseenFrom !== undefined && e.seq > unseenFrom ? ' log-unseen' : ''}${highlightFrom !== undefined && e.seq > highlightFrom ? ' log-highlight' : ''}`}
+          >
+            {highlightFrom !== undefined && e.seq > highlightFrom && <span className="sr-only">{t('game.logFromCard')}</span>}
             {unseenFrom !== undefined && e.seq > unseenFrom && <span className="sr-only">{t('game.catchUp.unseen')}</span>}
             {p && <span className="dot" style={patternBackground(p.color, colorHex(p.color))} />}
             {engineText(e)}

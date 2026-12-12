@@ -23,7 +23,7 @@ self.onmessage = async (e: MessageEvent<{ id: number; config: MatchConfig; actio
     await Promise.all(schools.filter((x) => x in SCHOOLS).map(load));
     const s = newGame(config);
     for (const a of actions) applyActionMut(s, a);
-    const action = chooseAction(s, playerId, { style: 'tactical', seed, budgetMs: 1500 });
+    const action = chooseAction(s, playerId, { style: 'tactical', seed, budgetMs: 400 });
     self.postMessage({ id, action });
   } catch (err) {
     self.postMessage({ id, error: (err as Error).message });

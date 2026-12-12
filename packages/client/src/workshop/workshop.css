@@ -184,12 +184,6 @@
   white-space: pre-wrap;
   max-inline-size: 60ch;
 }
-.sandbox-back {
-  position: fixed;
-  inset-block-start: calc(var(--ui-touch) + var(--ui-space-4));
-  inset-inline-end: var(--ui-space-3);
-  z-index: 5;
-}
 /* phones: the tab panel is the frame */
 .workshop.phone .workshop-list,
 .workshop.phone .workshop-browse,
@@ -202,11 +196,6 @@
 }
 .workshop-cols .workshop-drafts li {
   flex: 0 0 240px;
-}
-@media (max-width: 800px), (max-height: 500px) {
-  .sandbox-back {
-    display: none;
-  }
 }
 /* building blocks */
 .block-target,
@@ -304,4 +293,72 @@
 }
 .block-field select {
   max-inline-size: 100%;
+}
+/* the sandbox's tools (specs/016-workshop-improvements WS-1): a bar over the board on wide screens, the Menu panel on phones */
+.sandbox-bar {
+  position: fixed;
+  inset-block-start: calc(var(--ui-touch) + var(--ui-space-4));
+  inset-inline-end: var(--ui-space-3);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  max-inline-size: 60vw;
+}
+.sandbox-bar .sandbox-back {
+  position: static;
+}
+.sandbox-menu,
+.sandbox-broken-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.sandbox-result {
+  position: fixed;
+  inset-inline-start: var(--ui-space-3);
+  inset-block-start: calc(var(--ui-touch) * 2 + var(--ui-space-4));
+  z-index: 5;
+  inline-size: min(340px, calc(100vw - 2 * var(--ui-space-3)));
+  max-block-size: 45vh;
+  overflow: auto;
+  padding: var(--ui-space-3);
+  color: var(--ui-ink);
+}
+.sandbox-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+.sandbox-result h2 {
+  font-size: var(--ui-text-md, 1rem);
+  margin: 0;
+}
+.sandbox-result-lines,
+.sandbox-result-log ol {
+  margin: var(--ui-space-2) 0;
+  padding-inline-start: var(--ui-space-4);
+}
+.sandbox-setup {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.sandbox-setup-check {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+@media (max-width: 800px), (max-height: 500px) {
+  .sandbox-bar {
+    display: none;
+  }
+  /* a sheet under the HUD, clear of the hand */
+  .sandbox-result {
+    inset-inline: var(--ui-space-2);
+    inset-block-start: calc(var(--ui-touch) * 3 + var(--ui-space-2));
+    inline-size: auto;
+    max-block-size: 28vh;
+  }
 }
