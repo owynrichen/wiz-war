@@ -1,0 +1,69 @@
+# Tasks: Offline play
+
+**Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Epic**: `wiz-war-fzgo`. Each phase is a child bead;
+keep task ids and beads in sync. Sizes: S ≤ 1 d, M 1-2 d, L 3+ d. **MVP = phases 1-4 and 6** (vs AI offline on
+desktop and phone as an installable PWA), about **23 days**.
+
+## Phase 1: `MatchHost` extraction (`wiz-war-fzgo.2`, ~6 d) — MVP
+
+- [ ] **OF-1.1** Inject `Clock`, `AiRunner` and `HostObserver` into `MatchManager`; no behaviour change. (M, 1 d)
+- [ ] **OF-1.2** New workspace `packages/host` (no `node:` imports, lint rule); move types, settings validation,
+  `matchConfig`, spellbook draft, catch-up building. (M, 1.5 d)
+- [ ] **OF-1.3** Move the match lifecycle class into `MatchHost`; `MatchManager` becomes the server adapter (guests,
+  auth, caps, analytics). (L, 2 d)
+- [ ] **OF-1.4** Parity suite: golden games and restore fixtures through the server adapter and a fake-clock host;
+  protocol golden unchanged. (M, 1.5 d)
+
+## Phase 2: in-browser host and transport (`wiz-war-fzgo.3`, ~4 d) — MVP
+
+- [ ] **OF-2.1** `Transport` interface in `net.ts`; `WsTransport` from today's code; e2e unchanged. (M, 1 d)
+- [ ] **OF-2.2** `offline/host.worker.ts` + `LocalTransport` over `MessageChannel`; AI in the (generalised) sandbox
+  worker. (M, 1.5 d)
+- [ ] **OF-2.3** Parity suite also through the real worker (vitest web-worker + one Playwright run); bundle budget
+  entry for the host chunk. (M, 1.5 d)
+
+## Phase 3: PWA shell (`wiz-war-fzgo.4`, ~4 d) — MVP
+
+- [ ] **OF-3.1** `sw.ts` with Workbox `injectManifest`; precache shell; routes per plan D3; `sw.js` `no-cache`.
+  (M, 1.5 d)
+- [ ] **OF-3.2** CSP `worker-src`/`manifest-src`; security headers test; threat-model update. (S, 0.5 d)
+- [ ] **OF-3.3** Update flow ("New version ready – Reload" on menus only) and version gate interplay. (S, 1 d)
+- [ ] **OF-3.4** Install prompt (`beforeinstallprompt`), iOS "Add to Home Screen" hint, manifest additions. (S, 1 d)
+
+## Phase 4: packs and offline vs AI (`wiz-war-fzgo.5`, ~6 d) — MVP
+
+- [ ] **OF-4.1** `tools/offline-packs.mjs` → `packs.json` (URLs, bytes, tag) from the art and audio manifests. (M, 1 d)
+- [ ] **OF-4.2** `wizwar-offline` IndexedDB (saves, replays, packs, settings, outbox) with migrations. (S, 1 d)
+- [ ] **OF-4.3** "Download for offline play" screen: packs, sizes, estimate, persist(), progress, cancel, quota
+  rollback, update-available. (M, 2 d)
+- [ ] **OF-4.4** Offline menu, vs AI setup limited to downloaded packs, autosave/resume, local replays. (M, 1.5 d)
+- [ ] **OF-4.5** Airplane-mode e2e (Chromium + WebKit, `context.setOffline(true)`): install SW, download Core, go
+  offline, play vs AI, reload mid-turn, finish, watch replay. (S, 0.5 d)
+
+## Phase 5: pass-and-play (`wiz-war-fzgo.6`, ~4 d)
+
+- [ ] **OF-5.1** Local multi-seat peers in the host; seat names; timers off by default. (M, 1 d)
+- [ ] **OF-5.2** Hand-off screen for turns and cross-seat prompts; public view while shown. (M, 1.5 d)
+- [ ] **OF-5.3** Accessibility (focus, live region, reduced motion, keyboard), RTL and pseudo soak. (S, 1 d)
+- [ ] **OF-5.4** e2e: 3-seat pass-and-play offline, assert no hand visible during hand-off. (S, 0.5 d)
+
+## Phase 6: mobile hardening (`wiz-war-fzgo.7`, ~3 d) — MVP
+
+- [ ] **OF-6.1** Missing-pack detection at start (iOS eviction), re-download offer. (S, 0.5 d)
+- [ ] **OF-6.2** Low-memory defaults (2D, low texture tier, one AI worker); memory check on a real iPhone. (M, 1.5 d)
+- [ ] **OF-6.3** iOS Simulator smoke (czh.23) with the network off after Add to Home Screen. (S, 1 d)
+
+## Phase 7: online-only UI and queues (`wiz-war-fzgo.8`, ~2 d)
+
+- [ ] **OF-7.1** Offline status chip; online-only features disabled with reasons. (S, 1 d)
+- [ ] **OF-7.2** Report and telemetry outbox, flush on `online`, size cap and TTL. (S, 1 d)
+
+## Phase 8: later (`wiz-war-fzgo.9`)
+
+- [ ] **OF-8.1** Private Capacitor build (TestFlight / APK), no store listing. (L, 3 d)
+- [ ] **OF-8.2** Local Wi-Fi multiplayer spike: WebRTC data channel with QR offer/answer vs native mDNS. (M, 2 d)
+
+## Done for every phase
+
+`npm run format`, typecheck, lint, `npm test`, `npm run build` + `node tools/check-bundle.mjs`, `npm run soak:i18n`
+for UI phases, `docs/architecture/offline.md` updated with the `Last reviewed:` date.
