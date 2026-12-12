@@ -43,7 +43,7 @@ export const SHARDS = {
     lane: 'pr',
     browser: 'webkit',
     env: { E2E_PHONE: '440x796', TOUCH: '1' },
-    suites: Array(8).fill('tutorialPhone'), // TEMP diag
+    suites: [...Array(8).fill('tutorialPhone'), 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'], // TEMP diag
   },
   'webkit-phone-ui': { lane: 'pr', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['menuTourPhone', 'dialogs', 'layout', 'tutorialExpansionsPhone'] },
   // the main lane: every push to main
