@@ -11,6 +11,7 @@ void import('./motion.css');
 export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button';
 export { Dialog, type DialogProps } from './Dialog';
 export { FloatingPanel, FloatingPanelGroup, loadPanelOpen, savePanelOpen, type FloatingPanelProps } from './FloatingPanel';
+export { Loading, type LoadingProps } from './Loading';
 export { Panel, ornamentFlags, type PanelProps } from './Panel';
 export { PortraitStrip, portraitLabel, type PortraitWizard, type PortraitStripProps } from './PortraitStrip';
 export { Tabs, nextTabIndex, type TabItem, type TabsProps } from './Tabs';

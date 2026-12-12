@@ -17,7 +17,7 @@ import { navigate, sectionForPhase } from './rulesData';
 import { CameraSlot, focusPlayer } from './cameraBus';
 import { CardInspect } from './CardInspect';
 import { Board2DView } from './Board2DView';
-import { Button, Dialog, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip, TurnBanner } from './ui';
+import { Loading, Button, Dialog, FloatingPanel, FloatingPanelGroup, Panel, PortraitStrip, TurnBanner } from './ui';
 import { useFlip } from './ui/flip';
 import { useSetting } from './settings';
 import './gameStage.css';
@@ -322,7 +322,7 @@ export function Game({
       <CameraSlot.Provider value={use3D ? camSlot : null}>
         <section className="board-wrap">
           {use3D ? (
-            <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
+            <Suspense fallback={<Loading variant="overlay" label={t('common.loading3d')} />}>
               <Board3D view={view} highlights={highlights} moveSquares={ix.markedSquares} onTarget={onTarget} me={me} cues={cueLayer} onReady={onTableUp} />
             </Suspense>
           ) : (

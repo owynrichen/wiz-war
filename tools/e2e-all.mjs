@@ -42,6 +42,8 @@ const SUITES = {
   rules: {},
   // About & Credits from the main menu and the settings menu, the credit line, Back (wiz-war-d05)
   credits: {},
+  // the shared loading indicator on every lazy entry point, with slowed chunks (wiz-war-bnho)
+  loading: {},
   // the Card Workshop: clone, edit, preview, drafts, sandbox, axe, RTL (specs/012-card-creator)
   workshop: {},
   workshopPhone: { script: 'workshop', env: { VIEWPORT: '390x844' } },

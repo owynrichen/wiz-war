@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-12
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -61,6 +61,18 @@ through the audio facade. Tested in `packages/client/test/ui.test.ts` (roles, la
 - **Motion**: see [Motion](#motion) below.
 - **Style page**: `?ui=gallery` loads `ui/Gallery.tsx` lazily (FR-010): every token, component and state, plus the
   sound rows and audio test.
+
+### Loading
+
+`Loading` (`packages/client/src/ui/Loading.tsx`, wiz-war-bnho) is the one indicator for anything waiting on content:
+every `React.lazy` / Suspense fallback that the player sees, `await`-before-render screens (replay, custom cards) and the
+3D board and Library preview while their chunks load. Variants: `inline`, `panel` (default) and `overlay` (over a canvas).
+It renders nothing for 150 ms so fast loads don't flash, then an emerald rune turning with a spark (a slow pulse, or still, under
+reduced motion), `aria-busy` and a polite `role="status"` line (`app.loading` or a specific label). After 30 s it
+becomes an alert with Retry (`onRetry`, default reload). Its styles sit in `ui.css` (about 0.4 KB) so it works before
+`motion.css`. Invisible loads (effects, the settings menu, toasts) keep `fallback={null}`;
+the 3D board keeps its "Loading the table" veil with a progress bar. `e2e/loading.mjs` checks each lazy entry point
+with slowed chunks.
 
 ## Motion
 

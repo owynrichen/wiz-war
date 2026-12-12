@@ -18,7 +18,7 @@ check them.
 | [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-12 |
 | [secrets.md](secrets.md) | Secrets inventory: where each lives, what uses it, scope, expiry, rotation steps, leak impact, the monthly expiry check | 2026-12-12 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-10 |
-| [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-08 |
+| [ui-design-system.md](ui-design-system.md) | Design tokens, the painted 9-slice kit, components, the game stage (redesign in progress) | 2026-12-12 |
 | [tutorial.md](tutorial.md) | Scenarios, lessons, scripted opponents, snapshots and restart, the client run and guide overlay, the main menu tour | 2026-12-12 |
 | [asset-pipeline.md](asset-pipeline.md) | Models, effects, boards, card art, UI kit and audio from the art PC into the repo, their checks, and the README screenshots | 2026-12-11 |
 | [remote-access.md](remote-access.md) | Reaching the art PC and NAS share over Cloudflare WARP, `tools/artpc.mjs`, `art:check-pc`, travel checklist | 2026-12-04 |

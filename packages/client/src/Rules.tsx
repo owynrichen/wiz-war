@@ -1,6 +1,7 @@
 // In-app rules reference (specs/006-rules-reference): the rules as this app implements them, in sections, with
 // search, cross-links between sections and to the Library. Deep links: /rules/<section>.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Loading } from './ui';
 import { findEntry } from './libraryData';
 import { label, t, traitName } from './i18n';
 import { iconUrl } from './cardRender';
@@ -117,7 +118,7 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
         {paragraphs(def).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loading variant="inline" />}>
           <RulesFigures section={section} />
         </Suspense>
         {section === 'cards' && <CardGlossary />}

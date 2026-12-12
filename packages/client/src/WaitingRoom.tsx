@@ -7,7 +7,7 @@ import { t } from './i18n';
 import type { MenuNav } from './Lobby';
 import { MenuShell } from './MenuShell';
 import { SettingsButton } from './SettingsButton';
-import { Button } from './ui';
+import { Loading, Button } from './ui';
 
 const LookPicker = lazy(() => import('./LookPicker'));
 const CustomCardsField = lazy(() => import('./packs/CustomCardsField'));
@@ -92,7 +92,7 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
           ))}
         </ul>
         {picking && mySeat >= 0 && st.look && (
-          <Suspense fallback={<p className="muted small">{t('lobby.wizard.loadingPicker')}</p>}>
+          <Suspense fallback={<Loading label={t('lobby.wizard.loadingPicker')} />}>
             <LookPicker look={m.seats[mySeat].look ?? st.look} onChange={api.setLook} onClose={() => setPicking(false)} />
           </Suspense>
         )}
@@ -206,7 +206,7 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">{t('wait.pick3')}</span>}
           </fieldset>
         )}
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loading variant="inline" />}>
           <CustomCardsField m={m} host={host} set={set} />
         </Suspense>
         <fieldset className="schools" disabled={!host}>

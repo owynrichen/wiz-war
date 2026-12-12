@@ -2,6 +2,7 @@
 // line's viseme keyframes), its caption in a speech bubble with the spoken word marked, the waveform and spectrum,
 // and the voice's credits. Stacks vertically, preview first, so it fits a phone's detail pane.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Loading } from './ui';
 import { SoundPreview } from './audio/viz/SoundPreview';
 import { onFrame } from './audio/viz/ticker';
 import { loadVisemes, visemeAt, type VisemeKey } from './audio/voiceLines';
@@ -89,7 +90,7 @@ export function VoicePreview({ lineKey, locale, guide }: { lineKey: string; loca
         data-talking={talking ? '' : undefined}
       >
         {webglAvailable() ? (
-          <Suspense fallback={<div className="muted">{t('library.loading3d')}</div>}>
+          <Suspense fallback={<Loading label={t('library.loading3d')} />}>
             <GuideWizard clip={talking && !reduced ? 'talk' : 'idle'} mouth={mouth} still={reduced} />
           </Suspense>
         ) : (

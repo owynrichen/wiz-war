@@ -3,6 +3,7 @@
 // Grafana Explore when GRAFANA_URL is set), the screenshot, and a Reproduce action that opens the match's replay at
 // the moment of the report. Export to a bead runs from `npm run reports -- bead <id>` (shown as a command to copy).
 import type { ReplayRecord } from '@wizwar/engine';
+import { Loading } from '../ui';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { formatDate, t } from '../i18n';
 import './report.css';
@@ -182,7 +183,7 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
           {tabs}
           <button onClick={onClose}>{t('common.back')}</button>
         </nav>
-        <Suspense fallback={<p>{t('app.loading')}</p>}>
+        <Suspense fallback={<Loading />}>
           <PackModeration token={token} />
         </Suspense>
       </main>

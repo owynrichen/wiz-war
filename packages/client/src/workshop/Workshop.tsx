@@ -20,7 +20,7 @@ import {
 import { blankBehavior } from './blankBehavior';
 import { CardFace } from '../CardFace';
 import { cardName, label, registerMessages, t, traitName } from '../i18n';
-import { Button, Panel, Tabs } from '../ui';
+import { Loading, Button, Panel, Tabs } from '../ui';
 import { usePhone } from '../usePhone';
 import { deleteDraft, listDrafts, saveDraft, type Draft } from './drafts';
 import { generatedText, showCard } from './customCards';
@@ -153,7 +153,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
 
   if (sandbox)
     return (
-      <Suspense fallback={<div className="center muted">{t('workshop.sandbox.opening')}</div>}>
+      <Suspense fallback={<Loading label={t('workshop.sandbox.opening')} />}>
         <Sandbox card={sandbox} onBack={() => setSandbox(null)} />
       </Suspense>
     );
@@ -379,7 +379,7 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
               </label>
             ))}
           </fieldset>
-          <Suspense fallback={<p className="muted">{t('workshop.block.loading')}</p>}>
+          <Suspense fallback={<Loading variant="inline" label={t('workshop.block.loading')} />}>
             {blocks.cast && <AbilityEditor ability={blocks.cast} counter={false} onChange={(cast) => onChange(withBehavior(card, { ...blocks, cast }))} />}
             {blocks.counter && <AbilityEditor ability={blocks.counter} counter onChange={(counter) => onChange(withBehavior(card, { ...blocks, counter }))} />}
             {blocks.item && <ItemEditor item={blocks.item} onChange={(item) => onChange(withBehavior(card, { ...blocks, item }))} />}

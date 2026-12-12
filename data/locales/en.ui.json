@@ -711,5 +711,7 @@
   "dice.for.tear": "tearing a treasure away",
   "dice.for.planar-call": "Planar Call",
   "dice.for.fearsome-bite": "Fearsome Bite",
-  "dice.for.tail-slap": "Tail Slap"
+  "dice.for.tail-slap": "Tail Slap",
+  "ui.loading.timeout": "This is taking too long.",
+  "ui.loading.retry": "Retry"
 }
