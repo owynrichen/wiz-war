@@ -57,6 +57,8 @@ const NEXT_REPEAT_MS = 350;
 const SETTLE_MS = 600;
 /** The longest the guide waits for its corner to hold still before it shows anyway. */
 const SETTLE_MAX_MS = 3000;
+/** The longest a press holds the guide still (a release the page never sees). */
+const HOLD_MAX_MS = 2000;
 
 /** Longest the scripted wizards wait for the table to be ready (as the server's LOAD_TIMEOUT_MS). */
 const TABLE_WAIT_MS = 60_000;
@@ -599,6 +601,23 @@ export function GuideOverlay({
     const id = setTimeout(() => setSteady(true), Math.max(0, Math.min(SETTLE_MS, shownAt.current + SETTLE_MAX_MS - Date.now())));
     return () => clearTimeout(id);
   }, [place, boxes, steady, anchor.placed]);
+  // a finger or pointer down on the guide holds it where it is until released: a guide that moved under a press (its
+  // corner or its place changing as the board frames the highlights) took the release with it, and the tap was lost
+  // on the board beneath (wiz-war-mbbd, wiz-war-nv6f)
+  const [held, setHeld] = useState<{ style: CSSProperties; place: Placement; over: boolean } | null>(null);
+  useEffect(() => {
+    if (!held) return;
+    const release = () => setHeld(null);
+    // a release the page never sees (the pointer left the window) lets go anyway
+    const id = setTimeout(release, HOLD_MAX_MS);
+    addEventListener('pointerup', release, true);
+    addEventListener('pointercancel', release, true);
+    return () => {
+      clearTimeout(id);
+      removeEventListener('pointerup', release, true);
+      removeEventListener('pointercancel', release, true);
+    };
+  }, [held]);
   // measured where the guide is now (after a move or a fold; phones place it by CSS): over a lit click, it lets it through
   // checked a few times a second (it may still be gliding, or grow when its buttons wrap); once over, it stays out of
   // the way until the click or the step changes (moved off on a phone, it would no longer hit and so would come back)
@@ -691,12 +710,13 @@ export function GuideOverlay({
       <div
         className="guide"
         ref={guideRef}
-        style={anchor.style}
-        data-place={place}
+        style={held?.style ?? anchor.style}
+        data-place={held?.place ?? place}
+        onPointerDownCapture={() => setHeld((h) => h ?? { style: anchor.style, place, over })}
         data-unplaced={anchor.placed && steady ? undefined : ''}
         data-folded={folded ? '' : undefined}
         data-collapsed={collapsed ? '' : undefined}
-        data-over={over ? '' : undefined}
+        data-over={(held?.over ?? over) ? '' : undefined}
         data-reduced-motion={reduced ? '' : undefined}
         data-step={step.id}
         data-guide={guide}

@@ -32,6 +32,43 @@ const [safeTop, safeBottom] = (process.env.SAFE ?? '0,0').split(',').map(Number)
 const errors = [];
 const timings = [];
 
+// the last presses and where they landed, and the guide's moves, for a failed step's report (a lost tap shows its target)
+const track = (page) =>
+  page.addInitScript(() => {
+    window.__presses = [];
+    for (const type of ['pointerdown', 'pointerup', 'click'])
+      addEventListener(
+        type,
+        (e) => {
+          const g = document.querySelector('.guide');
+          const el = e.target instanceof Element ? e.target : null;
+          const r = g?.getBoundingClientRect();
+          const btn = el?.closest('button');
+          const flags = g ? ['place', 'over', 'collapsed', 'folded'].map((k) => `${k}=${g.dataset[k] ?? '-'}`).join(' ') : '';
+          window.__presses.push(
+            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''}${btn ? ` in ${btn.className}` : ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} unplaced=${!!g?.hasAttribute('data-unplaced')} guide=${r ? `${Math.round(r.top)}-${Math.round(r.bottom)}` : '-'} ${flags} trusted=${e.isTrusted} t=${Math.round(performance.now())}`,
+          );
+          window.__presses.splice(0, window.__presses.length - 16);
+        },
+        true,
+      );
+    // where the guide was and when it moved (a tap lost to a guide that moved shows the move)
+    window.__guide = [];
+    let last = '';
+    const watch = () => {
+      const g = document.querySelector('.guide');
+      const b = document.querySelector('.guide .guide-actions')?.getBoundingClientRect();
+      const now = g
+        ? `${g.dataset.step} ${g.dataset.place} ${g.hasAttribute('data-unplaced') ? 'unplaced ' : ''}${g.hasAttribute('data-collapsed') ? 'collapsed ' : ''}btns=${b ? `${Math.round(b.top)}-${Math.round(b.bottom)}` : '-'}`
+        : '-';
+      if (now !== last) window.__guide.push(`${now} t=${Math.round(performance.now())}`);
+      window.__guide.splice(0, window.__guide.length - 10);
+      last = now;
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+
 async function open(path) {
   // TOUCH=1 on a phone size: touch, its pointer: coarse rules and sticky hover after a tap
   const phone = vw <= 600 && !!process.env.TOUCH;
@@ -42,22 +79,7 @@ async function open(path) {
       `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
     );
   // the last presses and where they landed, for a failed step's report (a lost tap shows its target)
-  await page.addInitScript(() => {
-    window.__presses = [];
-    for (const type of ['pointerdown', 'pointerup', 'click'])
-      addEventListener(
-        type,
-        (e) => {
-          const g = document.querySelector('.guide');
-          const el = e.target instanceof Element ? e.target : null;
-          window.__presses.push(
-            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} unplaced=${!!g?.hasAttribute('data-unplaced')} t=${Math.round(performance.now())}`,
-          );
-          window.__presses.splice(0, window.__presses.length - 12);
-        },
-        true,
-      );
-  });
+  await track(page);
   page.on('crash', () => errors.push(`the page crashed (${path})`));
   // WebKit reports the benign "ResizeObserver loop" notice as a page error (wiz-war-6rm)
   page.on('pageerror', (e) => !/^ResizeObserver loop/.test(e.message) && errors.push(e.message));
@@ -163,31 +185,74 @@ const hand = (page, def) => page.locator(`.hand [data-def="${def}"]`).first();
 async function pick(page, def) {
   const card = hand(page, def);
   await card.waitFor();
+  const sel = `.hand [data-def="${def}"]`;
   // no other card held up by the pointer: a lifted neighbour covers the strip of this one that shows in the fan
   await page.mouse.move(2, Math.round((page.viewportSize()?.height ?? 600) / 2));
   await page.waitForTimeout(250);
-  const at = await card.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    for (let f = 0.5; f > 0.1; f -= 0.05)
-      for (let g = 0.1; g < 0.95; g += 0.1) {
-        const [x, y] = [r.left + r.width * g, r.top + r.height * f];
-        if (el.contains(document.elementFromPoint(x, y))) return { x: x - r.left, y: y - r.top };
-      }
-    return null;
-  });
-  // force: the hover lift (a spring) restarts as the pointer arrives, so the card never reads as stable
-  await card.click(at ? { position: at, force: true } : {});
+  // a point where the card is on top, once the card and what lies over the hand have held still: a point measured
+  // while something moved (a card still dealing in, a bar or panel arriving over the hand) was pressed on whatever
+  // came there instead, End move & cast three times over in wiz-war-d7zq
+  const spot = async () => {
+    let last = '';
+    for (let i = 0; i < 40; i++) {
+      const at = await page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        for (let f = 0.5; f > 0.1; f -= 0.05)
+          for (let g = 0.1; g < 0.95; g += 0.1) {
+            const [x, y] = [Math.round(r.left + r.width * g), Math.round(r.top + r.height * f)];
+            // with room round it: a point on the visible strip's very edge is lost to a pixel of drift in the fan
+            const on = (dx, dy) => el.contains(document.elementFromPoint(x + dx, y + dy));
+            if (on(0, 0) && on(-8, 0) && on(8, 0) && on(0, -8) && on(0, 8)) return { x, y, box: [r.left, r.top, r.width, r.height].map(Math.round).join(',') };
+          }
+        // a narrow strip: any point on it
+        for (let f = 0.5; f > 0.1; f -= 0.05)
+          for (let g = 0.1; g < 0.95; g += 0.1) {
+            const [x, y] = [Math.round(r.left + r.width * g), Math.round(r.top + r.height * f)];
+            if (el.contains(document.elementFromPoint(x, y))) return { x, y, box: [r.left, r.top, r.width, r.height].map(Math.round).join(',') };
+          }
+        return { box: 'covered' };
+      }, sel);
+      if (!at) return null;
+      const now = JSON.stringify(at);
+      if (at.x !== undefined && now === last) return at;
+      last = now;
+      await page.waitForTimeout(120);
+    }
+    throw new Error(`${def}: the card never held still with a part of it on top`);
+  };
+  // the press must land on the card: one that lands on something else is reported, not repeated on it. The pointer
+  // rests on the card first, as a hand does: the hover lift moves the card, and a press made as it moved released
+  // off it (wiz-war-d7zq)
+  const tap = async () => {
+    let at = await spot();
+    if (!at) return;
+    await page.mouse.move(at.x, at.y);
+    at = (await spot()) ?? at;
+    await page.evaluate((sel) => {
+      window.__pickHit = 'nothing';
+      addEventListener('click', (e) => (window.__pickHit = e.target instanceof Element && e.target.closest(sel) ? '' : `${e.target?.tagName}.${e.target?.getAttribute?.('class') ?? ''}`), {
+        capture: true,
+        once: true,
+      });
+    }, sel);
+    await page.mouse.click(at.x, at.y);
+    const hit = await page.evaluate(() => window.__pickHit);
+    if (hit) throw new Error(`${def}: the tap at ${at.x},${at.y} landed on ${hit}, not the card`);
+  };
+  await tap();
   // WebKit (touch): a tap while the hand still deals in can miss the card; tap again until something answers it
   // (selected, an action panel, or the card gone from the hand) (wiz-war-6rm)
   const answered = () =>
     page.evaluate((sel) => {
       const el = document.querySelector(sel);
       return !el || el.classList.contains('selected') || !!document.querySelector('.card-inspect, [role="dialog"]');
-    }, `.hand [data-def="${def}"]`);
+    }, sel);
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(700);
     if (await answered()) break;
-    await card.click(at ? { position: at, force: true } : {});
+    await tap();
   }
 }
 /**
@@ -574,6 +639,7 @@ async function advanced() {
 async function skipAndMotion() {
   const ctx = await browser.newContext(contextOptions({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' }));
   const page = await ctx.newPage();
+  await track(page);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/tutorial/basic?view=2d${q}`);
   await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 20000 });
@@ -831,7 +897,8 @@ const check = async (what, fn) => {
       pages.map((p) => p.evaluate(() => ({ scale: visualViewport?.scale, w: innerWidth, h: innerHeight, scrollW: document.documentElement.scrollWidth, x: scrollX, y: scrollY })).catch(() => null)),
     );
     const presses = await Promise.all(pages.map((p) => p.evaluate(() => window.__presses).catch(() => null)));
-    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)}`);
+    const moves = await Promise.all(pages.map((p) => p.evaluate(() => window.__guide).catch(() => null)));
+    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)} | guide ${JSON.stringify(moves)}`);
   }
 };
 if (which !== 'advanced' && which !== 'guides' && which !== 'expansions') await check('basic', basic);
