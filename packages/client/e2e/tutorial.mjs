@@ -32,6 +32,43 @@ const [safeTop, safeBottom] = (process.env.SAFE ?? '0,0').split(',').map(Number)
 const errors = [];
 const timings = [];
 
+// the last presses and where they landed, and the guide's moves, for a failed step's report (a lost tap shows its target)
+const track = (page) =>
+  page.addInitScript(() => {
+    window.__presses = [];
+    for (const type of ['pointerdown', 'pointerup', 'click'])
+      addEventListener(
+        type,
+        (e) => {
+          const g = document.querySelector('.guide');
+          const el = e.target instanceof Element ? e.target : null;
+          const r = g?.getBoundingClientRect();
+          const btn = el?.closest('button');
+          const flags = g ? ['place', 'over', 'collapsed', 'folded'].map((k) => `${k}=${g.dataset[k] ?? '-'}`).join(' ') : '';
+          window.__presses.push(
+            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''}${btn ? ` in ${btn.className}` : ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} unplaced=${!!g?.hasAttribute('data-unplaced')} guide=${r ? `${Math.round(r.top)}-${Math.round(r.bottom)}` : '-'} ${flags} trusted=${e.isTrusted} t=${Math.round(performance.now())}`,
+          );
+          window.__presses.splice(0, window.__presses.length - 16);
+        },
+        true,
+      );
+    // where the guide was and when it moved (a tap lost to a guide that moved shows the move)
+    window.__guide = [];
+    let last = '';
+    const watch = () => {
+      const g = document.querySelector('.guide');
+      const b = document.querySelector('.guide .guide-actions')?.getBoundingClientRect();
+      const now = g
+        ? `${g.dataset.step} ${g.dataset.place} ${g.hasAttribute('data-unplaced') ? 'unplaced ' : ''}${g.hasAttribute('data-collapsed') ? 'collapsed ' : ''}btns=${b ? `${Math.round(b.top)}-${Math.round(b.bottom)}` : '-'}`
+        : '-';
+      if (now !== last) window.__guide.push(`${now} t=${Math.round(performance.now())}`);
+      window.__guide.splice(0, window.__guide.length - 10);
+      last = now;
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+
 async function open(path) {
   // TOUCH=1 on a phone size: touch, its pointer: coarse rules and sticky hover after a tap
   const phone = vw <= 600 && !!process.env.TOUCH;
@@ -42,22 +79,7 @@ async function open(path) {
       `.game.stage { --safe-top: ${safeTop}px !important; --safe-bottom: ${safeBottom}px !important; }`,
     );
   // the last presses and where they landed, for a failed step's report (a lost tap shows its target)
-  await page.addInitScript(() => {
-    window.__presses = [];
-    for (const type of ['pointerdown', 'pointerup', 'click'])
-      addEventListener(
-        type,
-        (e) => {
-          const g = document.querySelector('.guide');
-          const el = e.target instanceof Element ? e.target : null;
-          window.__presses.push(
-            `${type} ${el?.tagName}.${el?.getAttribute('class') ?? ''} @${Math.round(e.clientX)},${Math.round(e.clientY)} step=${g?.dataset.step} unplaced=${!!g?.hasAttribute('data-unplaced')} t=${Math.round(performance.now())}`,
-          );
-          window.__presses.splice(0, window.__presses.length - 12);
-        },
-        true,
-      );
-  });
+  await track(page);
   page.on('crash', () => errors.push(`the page crashed (${path})`));
   // WebKit reports the benign "ResizeObserver loop" notice as a page error (wiz-war-6rm)
   page.on('pageerror', (e) => !/^ResizeObserver loop/.test(e.message) && errors.push(e.message));
@@ -574,6 +596,7 @@ async function advanced() {
 async function skipAndMotion() {
   const ctx = await browser.newContext(contextOptions({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' }));
   const page = await ctx.newPage();
+  await track(page);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/tutorial/basic?view=2d${q}`);
   await page.locator('.guide[data-step="welcome"]').waitFor({ timeout: 20000 });
@@ -831,7 +854,8 @@ const check = async (what, fn) => {
       pages.map((p) => p.evaluate(() => ({ scale: visualViewport?.scale, w: innerWidth, h: innerHeight, scrollW: document.documentElement.scrollWidth, x: scrollX, y: scrollY })).catch(() => null)),
     );
     const presses = await Promise.all(pages.map((p) => p.evaluate(() => window.__presses).catch(() => null)));
-    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)}`);
+    const moves = await Promise.all(pages.map((p) => p.evaluate(() => window.__guide).catch(() => null)));
+    errors.push(`${what}: ${String(e.message).split('\n').slice(0, 14).join(' | ')} | viewport ${JSON.stringify(views)} | presses ${JSON.stringify(presses)} | guide ${JSON.stringify(moves)}`);
   }
 };
 if (which !== 'advanced' && which !== 'guides' && which !== 'expansions') await check('basic', basic);
