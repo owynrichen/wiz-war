@@ -140,7 +140,10 @@ the fallback should rarely be needed. If `Y:` is ever offline, the same scripts 
 ComfyUI's input directory): files go up with ComfyUI's `/upload/image` and come back with `/view?type=input`, then are copied to the share from the Mac.
 
 Other Blender jobs that open a file first use `tools/blender/file_job.py` (`BLEND`, `SCRIPTS`, `ARGS`); the tutors' clip
-review renders (stills and frames joined into MP4s on the Mac) are `tools/blender/guide_clip_review.py`.
+review renders (stills and front and three-quarter frames joined into MP4s on the Mac) are
+`tools/blender/guide_clip_review.py`; `tools/blender/beard_check.py` counts the Star sage's beard vertices behind the robe
+(or hands) on every frame of every clip, the check behind the wiz-war-0qpu fix (`beard_reshape.py`, `beard_tune.py`,
+`beard_offenders.py`).
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in
