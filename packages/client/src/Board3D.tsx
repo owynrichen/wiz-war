@@ -29,6 +29,7 @@ import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
 import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
+import { playsAs } from './cardFx';
 import { SpellView, type SpellFx } from './SpellFx';
 import { Auras } from './AuraFx';
 import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
@@ -1289,7 +1290,8 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   const to = targetAt(view, ev.data.target);
   if (!from) return spells;
   // card ids carry their school (elemental-fireball), and some spells exist in several schools
-  const defId = ev.data.defId as string;
+  // a player-made card flies as the effect its author chose, or its base card's (specs/016-workshop-improvements)
+  const defId = playsAs(ev.data.defId as string, (school) => SCHOOL_FX[school]) ?? (ev.data.defId as string);
   const is = (name: string) => defId === name || defId.endsWith(`-${name}`);
   const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath', 'globe-of-pain'].find(is) ?? defId;
   const own = ((): Fx[] => {

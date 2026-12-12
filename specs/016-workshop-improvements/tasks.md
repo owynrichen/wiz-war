@@ -23,11 +23,15 @@ with Reset and Copy details. The e2e forced-worker-failure check is left to WS-5
 - [x] **WS-1.4** Quick AI (400 ms budget, 150 ms pacing) and "Skip their turn". (S, 0.5 d)
 - [x] **WS-1.5** One error surface with "Copy details"; e2e forces a worker failure. (S, 0.5 d)
 
-## Phase 2: the `fx` data
+## Phase 2: the `fx` data (`wiz-war-1ve4.3`, done)
 
-- [ ] **WS-2.1** `packages/engine/src/custom/fx.ts` closed lists; `CustomCard.fx`; validation and issue texts. (S, 1 d)
-- [ ] **WS-2.2** Interpreter 5 (`needsV5`), old-server refusal test, old-client fallback test. (S, 0.5 d)
-- [ ] **WS-2.3** `spellCues` and `soundsFor` read `def.fx`, then the clone's base, then defaults; unit tests. (S, 1 d)
+Built: `custom/fx.ts` (12 effects, 16-colour palette or `#rrggbb`, 16 cast and 23 impact sounds plus silent, 10
+markers), interpreter 5, `cardFx.ts` (`playsAs`: a bolt flies as fire, water or lightning by its colour). A projectile's
+impact keeps its painted family's sound in 3D; the chosen impact sound plays for the other effects.
+
+- [x] **WS-2.1** `packages/engine/src/custom/fx.ts` closed lists; `CustomCard.fx`; validation and issue texts. (S, 1 d)
+- [x] **WS-2.2** Interpreter 5 (`needsV5`), old-server refusal test, old-client fallback test. (S, 0.5 d)
+- [x] **WS-2.3** `spellCues` and `soundsFor` read `def.fx`, then the clone's base, then defaults; unit tests. (S, 1 d)
 
 ## Phase 3: pickers and preview
 

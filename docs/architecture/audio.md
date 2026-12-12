@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 `packages/client/src/audio/`:
 
@@ -130,6 +130,11 @@ Malefic Curses (wiz-war-pjh.1.18) adds the sheet `sfx-curses` (`CURSES` in `sfx-
 Hexcraft, Chaos and Necromancy, and `prismatic`, `chaos-burst`, `bones`, `skull-scream`, `ghost` and `life-drain`, which
 `CARD_SOUND` plays just after the swell for the spells that use them. Review page:
 `review/audio/malefic-curses/index.html`.
+
+Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from
+`CAST_SOUNDS` (`castSound` plays it instead of the school's swell) and an impact sound from `IMPACT_SOUNDS` or `none`
+(`effectCues` plays it where the effect lands, or nothing). The lists live in the engine (`custom/fx.ts`), so packs carry
+ids only; `cardFx.test.ts` checks each is in `SOUNDS`.
 
 The big die (wiz-war-v0yq, [dice.md](dice.md)) adds the sheet `sfx-dice` (`die-tumble`), its own sheet so the
 approved sheets are untouched while it is in review. `soundsFor` plays it for every `die` event. The Stable Audio

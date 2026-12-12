@@ -3,10 +3,11 @@
 // Darts, a gushing jet for Waterbolt and Acid Bath) and a flash at the target, in the effect's colour. With reduced motion only the flash shows, fading
 // (styles.css). Other spells (wiz-war-txh.3-6) get a simple sign of their 3D effect: a turning rune ring, a
 // flashing dome, a spray of shards, a link between two wizards, a spreading wave, a sector's outline, or motes.
+import { playsAs } from './cardFx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
-import { RUNE_OF, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
+import { RUNE_OF, SCHOOL_FX, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
 import { projectileFamily, projectileSounds } from './sfx';
 import { boardSpeed } from './boardMotion';
 
@@ -322,7 +323,7 @@ export function spells2dFor(
 /** The 2D effect for a cast, if it has one: [effect id, caster square, target square]. */
 export function fx2dFor(view: GameView, ev: GameView['log'][number], targetSquare: (t: Target) => Pos | null): [string, Pos, Pos] | null {
   if (ev.type !== 'cast' || !ev.data?.defId || !ev.data.target) return null;
-  const defId = ev.data.defId as string;
+  const defId = playsAs(ev.data.defId as string, (school) => SCHOOL_FX[school]) ?? (ev.data.defId as string);
   const id = Object.keys(FX2D).find((n) => defId === n || defId.endsWith(`-${n}`));
   const from = view.players.find((p) => p.id === ev.playerId)?.pos;
   const to = targetSquare(ev.data.target as Target);
