@@ -24,11 +24,11 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 3: PWA shell (`wiz-war-fzgo.4`, ~4 d) — MVP
 
-- [ ] **OF-3.1** `sw.ts` with Workbox `injectManifest`; precache shell; routes per plan D3; `sw.js` `no-cache`.
+- [x] **OF-3.1** `sw.ts` with Workbox `injectManifest`; precache shell; routes per plan D3; `sw.js` `no-cache`.
   (M, 1.5 d)
-- [ ] **OF-3.2** CSP `worker-src`/`manifest-src`; security headers test; threat-model update. (S, 0.5 d)
-- [ ] **OF-3.3** Update flow ("New version ready – Reload" on menus only) and version gate interplay. (S, 1 d)
-- [ ] **OF-3.4** Install prompt (`beforeinstallprompt`), iOS "Add to Home Screen" hint, manifest additions. (S, 1 d)
+- [x] **OF-3.2** CSP `worker-src`/`manifest-src`; security headers test; threat-model update. (S, 0.5 d)
+- [x] **OF-3.3** Update flow ("New version ready – Reload" on menus only) and version gate interplay. (S, 1 d)
+- [x] **OF-3.4** Install prompt (`beforeinstallprompt`), iOS "Add to Home Screen" hint, manifest additions. (S, 1 d)
 
 ## Phase 4: packs and offline vs AI (`wiz-war-fzgo.5`, ~6 d) — MVP
 

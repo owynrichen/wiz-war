@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-12
 
-**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`) and 2 (the in-browser host, `/?offline`) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
+**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host, `/?offline`) and 3 (the service worker and install) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
 packs, and the offline modes (vs AI, pass-and-play) on desktop, phones and tablets.
 
@@ -70,6 +70,9 @@ sequenceDiagram
   H-->>C: state
 ```
 
+The `offline` e2e suite (Chromium and WebKit) installs the service worker, turns the network off, reloads and starts a
+match against the in-browser host.
+
 Parity (`packages/host/test/parity.test.ts`): every golden game and restore fixture, and a scripted game with humans,
 an AI seat, clocks and timeouts, run through the server's `MatchManager` and the bare `MatchHost` with a fake clock,
 counting ids and a still AI clock; every peer's message stream must be identical. A second scripted game runs as JSON
@@ -78,12 +81,27 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
 
 ## Service worker and caching
 
-- Built with Workbox `injectManifest` from our own source; `/sw.js` is served `no-cache`.
-- `/static/*` and `?v=` art (already `immutable`, see `cacheControl` in `packages/server/src/server.ts`): cache
-  first. `index.html` and `version.json`: network first, cache fallback. `/api/*`, `/ws`, admin, `no-store`: network
+- **Build**: `vite-plugin-pwa` with Workbox `injectManifest` compiles `packages/client/src/sw.ts` (its own
+  `tsconfig.sw.json`, WebWorker types) to `dist/sw.js` and injects the shell's file list: `index.html`, the root
+  icons and manifest, and every `/static/*` file (about 5.8 MB: scripts, styles, fonts, the UI kit). The server sends
+  `/sw.js` with `no-cache` (`cacheControl`), so the browser checks for a new one on every visit.
+- **Routes**: the precache answers its own files (hashed `/static/*` are their own revision); page navigations go to
+  the network first (4 s timeout) and fall back to the precached `index.html`; `/assets/*` is served from a downloaded
+  pack's cache when one has the exact URL (versioned `?v=` art, so it's the same file), else the network, else a
+  plain network error; `version.json` network first. `/api/*`, `/ws` and everything else have no route: the network
   only, never cached.
-- CSP (`packages/server/src/security.ts`) gains `worker-src 'self'` and `manifest-src 'self'`; no inline scripts.
-- Updates: the new worker waits; the menu offers "Reload"; a running game is saved first and never swapped.
+- **Registration** (`packages/client/src/offline/pwa.ts`, from `main.tsx`): production builds only, after `load`.
+  Browser automation (`navigator.webdriver`) gets no service worker unless the page is opened with `?sw` (kept for the
+  session), so the e2e suites that mock requests with `page.route` still see every request.
+- **Updates**: a new worker installs in the background and waits. The existing "A new version of Wiz-War is available
+  – Reload" banner also shows for a waiting worker, on menus only (never mid-game); Reload sends it `SKIP_WAITING`,
+  reloads on `controllerchange` (or after 3 s). Until then the old worker serves the old shell, so an open page never
+  mixes builds.
+- **CSP** (`SECURITY_HEADERS`): `worker-src 'self'` and `manifest-src 'self'` added; no inline scripts.
+- **Install** (`OfflineSettings.tsx`, Settings → Offline play): Chrome, Edge and Android get the browser's prompt
+  (`beforeinstallprompt`, kept from page load); iOS gets the "Share, then Add to Home Screen" hint and why it matters
+  (Safari may clear a site's data after a week unused; the home-screen app keeps it). `site.webmanifest` has `id`,
+  `orientation: any` and `categories`; `index.html` already carries the Apple meta tags and touch icon.
 
 ## Offline packs
 
