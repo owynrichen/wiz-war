@@ -4,9 +4,10 @@
 // decision and server action p50/p95/max, event-loop lag and any stuck or crashed game. --base plays the same mix
 // without expansions for comparison.
 //   npx tsx tools/expansion-soak.ts [--games 200] [--start 1] [--base] [--json out.json]
+//     [--expansion malefic-curses|bestial-forces] [--schools A,B,C]   which expansion's schools, or a fixed school list
 import { writeFileSync } from 'node:fs';
 import { monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
-import { SELECTABLE_SCHOOLS, selectableSchools } from '../packages/engine/src/index.js';
+import { EXPANSIONS, PLAYABLE_EXPANSION_SCHOOLS, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
 import { chooseAction, type AIStyle } from '../packages/ai/src/index.js';
 import { MatchManager, type MatchSettings } from '../packages/server/src/match.js';
 
@@ -18,18 +19,24 @@ const arg = (k: string) => {
 const games = Number(arg('games') ?? 200);
 const start = Number(arg('start') ?? 1);
 const base = process.argv.includes('--base');
+const EXP = (arg('expansion') ?? 'malefic-curses') as ExpansionId;
+const FIXED = arg('schools')
+  ?.split(',')
+  .map((x) => x.trim());
 const MAX_ACTIONS = 4000;
 const STYLES: AIStyle[] = ['casual', 'tactical', 'casual', 'competitive'];
 
 /** The mix for a seed: players, schools, the teleport option, Custom Spellbook. */
 function setup(seed: number): { players: number; settings: Partial<MatchSettings>; label: string } {
   const players = 2 + (seed % 3);
-  const pool = base ? [...SELECTABLE_SCHOOLS] : selectableSchools(['malefic-curses']);
-  const mc = ['Hexcraft', 'Chaos', 'Necromancy'];
+  const pool = base ? [...SELECTABLE_SCHOOLS] : selectableSchools([EXP]);
+  // the expansion's playable schools (Malefic Curses: Hexcraft, Chaos, Necromancy)
+  const mc = EXPANSIONS[EXP].filter((x) => PLAYABLE_EXPANSION_SCHOOLS.includes(x));
   const kind = seed % 5;
-  const teleportRule = !base && seed % 2 === 0;
+  const teleportRule = !base && EXP === 'malefic-curses' && seed % 2 === 0;
   const optionalRules = teleportRule ? { teleportRule: true } : {};
-  const exp = base ? {} : { expansions: ['malefic-curses' as const] };
+  const exp = base ? {} : { expansions: [EXP] };
+  if (FIXED) return { players, settings: { ...exp, optionalRules, schools: FIXED }, label: 'fixed' };
   if (kind === 4) return { players, settings: { ...exp, optionalRules, spellbook: { groups: [], picks: [] } }, label: 'spellbook' };
   // one expansion school (cycling), all three, or a random mix with the base schools
   const pick = (n: number, from: string[]) => [...from].sort((a, b) => ((a.length * 7 + seed) % 11) - ((b.length * 7 + seed) % 11) || a.localeCompare(b)).slice(0, n);
@@ -77,7 +84,7 @@ for (let seed = start; seed < start + games; seed++) {
   try {
     const guests = Array.from({ length: players }, (_, i) => {
       const g = mgr.resolveGuest(undefined, `Soak ${i}`);
-      g.protocol = 3;
+      g.protocol = 4;
       return g;
     });
     const match = mgr.create(guests[0].id, { maxPlayers: players, aiFill: null, reconnectSeconds: 600 });
@@ -138,7 +145,7 @@ const stats = (a: number[]) => {
   return { n: s.length, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: +(s[s.length - 1] ?? 0).toFixed(2) };
 };
 const report = {
-  mode: base ? 'base' : 'malefic-curses',
+  mode: base ? 'base' : EXP,
   games,
   finished,
   stuck: problems.filter((p) => p.kind === 'stuck').length,

@@ -368,6 +368,8 @@ export interface Scenario {
   deckTop?: string[];
   /** die results used before the seeded random dice take over */
   dice?: number[];
+  /** creatures already on the board (Bestial Forces; perf and test scenes), each with its summon card in play */
+  creatures?: { kind: string; controller: PlayerId; pos: Pos; life?: number; card: string }[];
   /** treasures moved from their printed starts: `${ownerId}:${index}` (0 or 1) -> square */
   treasures?: Record<string, Pos>;
 }

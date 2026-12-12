@@ -29,6 +29,14 @@ export function applyScenario(s: GameState, sc: Scenario) {
   };
   const entries = Object.entries(sc.players ?? {});
   for (const [pid] of entries) known(pid);
+  for (const c of sc.creatures ?? []) {
+    known(c.controller);
+    const cardId = takeCard(s, c.card);
+    const id = newId(s, 'k');
+    const effectId = newId(s, 'e');
+    s.effects.push({ id: effectId, cardId, defId: c.card, casterId: c.controller, target: { kind: 'creature', creatureId: id }, energy: 1, tokens: null, maintained: true, data: {} });
+    (s.creatures ??= []).push({ id, kind: c.kind, controller: c.controller, summoner: c.controller, pos: { ...c.pos }, life: c.life ?? 6, stun: 0, effectId });
+  }
   // return the dealt hands we replace, then deal the scripted ones
   for (const [pid, sp] of entries) {
     const p = s.players.find((x) => x.id === pid)!;

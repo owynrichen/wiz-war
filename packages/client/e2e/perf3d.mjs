@@ -5,6 +5,7 @@
 // Usage: BASE=http://localhost:3130 node e2e/perf3d.mjs   (PROFILES=phone,tablet,desktop  SECONDS=10  THROTTLE=4
 //   FOCUS=spotlight|vignette|off  PAINT=<mode> (wiz-war-8ew.48)  QUALITY=high|low  BUDGET=1 (fail over budget)  GPU=1 (headed, real GPU)  PROGRAMS=1 (new shaders)
 //   LOAF=1 (long frames with their scripts)  TEXLIST=1 (every texture)  OUT=file.json
+//   BESTIAL=1 (a Bestial Forces match: perf3dCreatures puts six creatures on the board)
 //   BROWSER=webkit (Safari's engine; no CPU throttling there)  PROFILES=phone440 (440x796 @3x, wiz-war-gg6))
 import { chromium, webkit } from 'playwright';
 
@@ -224,6 +225,13 @@ for (const name of pick) {
   await page.getByLabel('Players').selectOption('4');
   await page.getByLabel('Fill empty seats with').selectOption('competitive');
   await page.getByRole('button', { name: 'Create match' }).dispatchEvent('click');
+  // BESTIAL=1: a Bestial Forces match (the scenario puts creatures on the board)
+  if (process.env.BESTIAL) {
+    const box = page.getByRole('checkbox', { name: /Bestial Forces/ });
+    await box.waitFor({ timeout: 20000 });
+    if (!(await box.isChecked())) await box.dispatchEvent('click');
+    await page.waitForFunction(() => [...document.querySelectorAll('input[type=checkbox]')].some((b) => b.checked && b.closest('label')?.textContent?.includes('Bestial')), null, { timeout: 10000 });
+  }
   const t0 = Date.now();
   await page.getByRole('button', { name: 'Start match' }).dispatchEvent('click');
   await page.locator('.board3d canvas').waitFor({ timeout: 60000 });

@@ -1,0 +1,13 @@
+{
+  "seed": "perf",
+  "scenario": {
+    "creatures": [
+      { "kind": "grendel", "controller": "s0", "pos": { "x": 3, "y": 3 }, "card": "mythology-summon-grendel" },
+      { "kind": "drake", "controller": "s0", "pos": { "x": 2, "y": 3 }, "card": "draconic-summon-drake" },
+      { "kind": "genie", "controller": "s1", "pos": { "x": 8, "y": 3 }, "card": "mythology-summon-genie" },
+      { "kind": "totem-spirit", "controller": "s1", "pos": { "x": 7, "y": 3 }, "card": "totem-summon-totem-spirit" },
+      { "kind": "boggart", "controller": "s2", "pos": { "x": 8, "y": 8 }, "card": "mythology-summon-boggart" },
+      { "kind": "minotaur", "controller": "s3", "pos": { "x": 3, "y": 8 }, "card": "mythology-summon-minotaur" }
+    ]
+  }
+}
