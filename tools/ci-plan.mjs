@@ -24,7 +24,6 @@ export const SHARDS = {
       'playPhoneShort',
       'menuTourPhone',
       'layout',
-      'workshopPhone',
       'packsPhone',
       'expansionsPhone',
       'creaturesPhone',
@@ -33,7 +32,8 @@ export const SHARDS = {
       'tutorialExpansionsPhone',
     ],
   },
-  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
+  // workshopPhone here: the 2d-phone shard runs close to its 30 minutes (specs/016-workshop-improvements)
+  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion', 'workshopPhone'] },
   visual: { lane: 'pr', suites: ['visual'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d', 'resize'] },
   // Bestial Forces creatures picked on the 3D board; apart from play3d, whose turns ran out of time beside them

@@ -36,8 +36,8 @@ The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this
 | `2d-game` | PR | chromium | `play`, `view`, `viewHint`, `boardDebug`, `look`, `settings` |  |
 | `2d-a11y` | PR | chromium | `a11y`, `library`, `credits`, `audio`, `loading`, `menuTour`, `workshop`, `packs`, `expansions`, `spellbook`, `creatures`, `dice`, `diceMulti` |  |
 | `2d-tutorial` | PR | chromium | `tutorial`, `tutorialExpansions`, `telemetry`, `report`, `packModeration` |  |
-| `2d-phone` | PR | chromium | `tutorialPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `playPhone`, `playPhoneShort`, `menuTourPhone`, `layout`, `workshopPhone`, `packsPhone`, `expansionsPhone`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen |
-| `2d-cues` | PR | chromium | `cardActions`, `dirCues`, `motion` |  |
+| `2d-phone` | PR | chromium | `tutorialPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `playPhone`, `playPhoneShort`, `menuTourPhone`, `layout`, `packsPhone`, `expansionsPhone`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen |
+| `2d-cues` | PR | chromium | `cardActions`, `dirCues`, `motion`, `workshopPhone` |  |
 | `visual` | PR | chromium | `visual` | the visual regression check, see [Visual regression](#visual-regression) |
 | `3d-game` | PR | chromium | `play3d`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `dice3d`, `resize` |  |
 | `3d-creatures` | PR | chromium | `creatures3d`, `creatures3dPhone`, `workshop3d` |  |
