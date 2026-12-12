@@ -131,16 +131,20 @@ export function App() {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
   // a match with expansions shows once their code is in (wiz-war-pjh.5); until then the menu stays up
-  const needExp = !!st.match?.settings.expansions?.length;
-  const [expReady, setExpReady] = useState(() => expansionsLoaded());
+  const matchExp = st.match?.settings.expansions ?? [];
+  const needExp = matchExp.length > 0;
+  const expKey = matchExp.join(',');
+  const [expReadyFor, setExpReadyFor] = useState<string | null>(() => (expansionsLoaded(matchExp) ? expKey : null));
+  const expReady = expReadyFor === expKey || expansionsLoaded(matchExp);
   useEffect(() => {
-    if (needExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
-  }, [needExp, expReady]);
+    if (needExp && !expReady) void ensureExpansions(matchExp).then(() => setExpReadyFor(expKey));
+  }, [needExp, expReady, expKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // an expansion lesson (wiz-war-pjh.3) waits for the expansion code the same way
   const tutorialNeedsExp = tutorial === 'malefic-curses';
+  const [tutExpReady, setTutExpReady] = useState(() => expansionsLoaded(['malefic-curses']));
   useEffect(() => {
-    if (tutorialNeedsExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
-  }, [tutorialNeedsExp, expReady]);
+    if (tutorialNeedsExp && !tutExpReady) void ensureExpansions(['malefic-curses']).then(() => setTutExpReady(true));
+  }, [tutorialNeedsExp, tutExpReady]);
   const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby') && (!needExp || expReady));
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   // a device likely to struggle with 3D is offered 2D once, before its first match or tutorial (wiz-war-egf); the
@@ -297,7 +301,7 @@ export function App() {
     gameScreen = true;
     screen = 'tutorial';
     body =
-      tutorialNeedsExp && !expReady ? (
+      tutorialNeedsExp && !tutExpReady ? (
         <div className="center muted">{t('app.loading')}</div>
       ) : (
         <TutorialGame

@@ -52,15 +52,22 @@ flowchart LR
 flowchart LR
   I["index.ts (Node: server, AI, tools, tests)"] --> C["core.ts"]
   I --> X["expansions/index.ts"]
+  X --> MC["expansions/malefic.ts"]
+  X --> BF["expansions/bestial.ts"]
   V["client bundle (Vite alias)"] --> C
-  E["ensureExpansions()"] -->|"dynamic import"| X
+  E["ensureExpansions(ids)"] -->|"dynamic import, per expansion"| MC
+  E -->|"dynamic import, per expansion"| BF
   M["match, replay, sandbox, pack, Library"] --> E
 ```
 
 - `packages/engine/src/core.ts` is the engine without the expansion schools; `packages/engine/src/index.ts` adds
-  `packages/engine/src/expansions/index.ts` (hex effects, Hexcraft, Chaos, Necromancy). The client's Vite config
-  aliases `@wizwar/engine` to `core.ts` and puts the expansion modules in an `engine-expansions` chunk.
-- `packages/client/src/expansions.ts` `ensureExpansions` loads it once. `App.tsx` waits for it before showing a match
+  `packages/engine/src/expansions/index.ts`, which imports one module per expansion: `expansions/malefic.ts` (hex
+  effects, Hexcraft, Chaos, Necromancy) and `expansions/bestial.ts` (creatures, `creatureCards.ts`, Mythology, Totem,
+  Draconic). The client's Vite config aliases `@wizwar/engine` to `core.ts` and puts each in its own chunk,
+  `engine-malefic` and `engine-bestial` (20 KB budget each, `tools/check-bundle.mjs`; wiz-war-pjh.1.10). Creature rules
+  for Malefic Curses cards wait for those cards with `extendImpl` (`registry.ts`), so either chunk may load first.
+- `packages/client/src/expansions.ts` `ensureExpansions(ids)` loads the given expansions' chunks once (no ids: all, for
+  the Library, rules and card checks). `App.tsx` waits for it before showing a match
   with expansions, `Replay.tsx` before replaying one, the Library loads it with its chunk, `loadMatchCards` and the
   Workshop sandbox (and its worker) when `packUsesExpansions(pack)` says a pack's cards use expansion steps.
 - `createGame` refuses to build a match whose expansion schools aren't loaded, so a client can never diverge from the
@@ -87,7 +94,7 @@ flowchart LR
 Rulings BF-R4..R16 and R-A1..R-A20 ([rulings.md](../../specs/014-bestial-forces/rulings.md)). A creature is its own
 entity in `GameState.creatures` (absent in older states), not a board object: id, kind, controller, summoner, square,
 life (at most 12), stun, the summon card's effect (`effectId`), a carried treasure (the Boggart) and per-turn flags.
-Its rules are expansion code, `packages/engine/src/creatures.ts`, in the client's `engine-expansions` chunk; the core
+Its rules are expansion code, `packages/engine/src/creatures.ts`, in the client's `engine-bestial` chunk; the core
 reaches them through `CREATURE_RULES` (`packages/engine/src/hooks.ts`) and only when `s.creatures` or
 `s.turn.activation` is set, so base and Malefic Curses matches never run them.
 

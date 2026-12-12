@@ -2,13 +2,6 @@
 // behaviour is kept: this wraps it, adding creature targets only while creatures are on the board and handling a
 // creature target or the creatures in an area after the card's usual effect. Base matches never have creatures, so
 // they run exactly the cards' own code.
-// the cards this extends must be registered first
-import './cards/attacks.js';
-import './cards/neutral.js';
-import './cards/items.js';
-import './cards/chaos.js';
-import './cards/hexcraft.js';
-import './cards/necromancy.js';
 import { edgeSquares, onBoard, posKey, samePos, DELTA } from './board.js';
 import { creatureById, creatureDrops, creatureEnter, creatureName, creatureReach, creatures, creaturesAt, damageCreature, forceCreatureStep, hitCreature } from './creatures.js';
 import { enterSquare } from './engine.js';
@@ -16,7 +9,7 @@ import { globeDistance, lightningPath } from './cards/attacks.js';
 import { rollDie } from './rng.js';
 import { CREATURE_RULES, SEES } from './hooks.js';
 import { m } from './msg.js';
-import { IMPLS, type CardImpl, type CastCtx, type Variant } from './registry.js';
+import { extendImpl, type CastCtx, type Variant } from './registry.js';
 import { canSee, createEffect, effectKey, endEffect } from './rules.js';
 import { cardDef, log, player } from './state.js';
 import { inRange, targetLabel } from './targeting.js';
@@ -41,9 +34,8 @@ interface Ext {
 }
 
 function extend(key: string, ext: Ext) {
-  const base = IMPLS[key];
-  if (!base) throw new Error(`no card ${key} to extend`);
-  const impl: CardImpl = {
+  // the base cards are registered by the core; Malefic Curses' when its code loads, before or after this
+  extendImpl(key, (base) => ({
     ...base,
     variants:
       base.variants && ext.variants
@@ -61,8 +53,7 @@ function extend(key: string, ext: Ext) {
       base.resolve(s, f);
       if (ext.after && s.creatures?.length) ext.after(s, f);
     },
-  };
-  IMPLS[key] = impl;
+  }));
 }
 
 /** Did the attack land on the creature (its own evasion: the Boggart, Gnome Form)? */

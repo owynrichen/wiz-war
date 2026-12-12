@@ -29,8 +29,9 @@ const budgets = [
   { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 12 * KB },
   { name: 'block editor (BlockEditor-*.js, lazy: cards built from blocks)', match: /^BlockEditor-.*\.js$/, max: 6 * KB },
   // the expansion schools' rules and cards, loaded only for matches, replays, sandboxes and the Library that need them
-  // 24 KB since Bestial Forces (wiz-war-pjh.1.9): Mythology's card data and the creature rules come with it
-  { name: 'expansion code (engine-expansions-*.js, on demand)', match: /^engine-expansions-.*\.js$/, max: 24 * KB },
+  // one chunk per expansion, each loaded only when needed (wiz-war-pjh.1.10)
+  { name: 'Malefic Curses code (engine-malefic-*.js, on demand)', match: /^engine-malefic-.*\.js$/, max: 20 * KB },
+  { name: 'Bestial Forces code (engine-bestial-*.js, on demand)', match: /^engine-bestial-.*\.js$/, max: 20 * KB },
   // 75 KB: no art manifest (wiz-war-czh.29)
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded

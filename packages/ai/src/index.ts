@@ -412,10 +412,17 @@ export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Ac
   const ctx: Ctx = { me: meId, w, rs, counterRate: w.counterModel ? counterRate(s, meId) : 0, sims: 0, depth: 0, cut: false, deadline: ai.budgetMs ? performance.now() + ai.budgetMs : Infinity };
   if (pend?.kind === 'choice') return bestBySim(s, ctx, acts, -Infinity, 0) ?? acts[0].action;
   if (pend?.kind === 'respond') return bestBySim(s, ctx, acts, -Infinity, 0) ?? { type: 'respond', cardId: null };
+  // a creature acting: its greedy plan, unless a simulated creature attack spell (cast through it) does better
+  if (real.turn.activation && !pend) {
+    const plan = creaturePlanStep(real, meId);
+    const casts = acts.filter((a) => a.kind === 'creatureCast');
+    if (!casts.length) return plan;
+    return bestBySim(s, ctx, [...casts, { action: plan, label: '', kind: 'plan' }], -Infinity, 0) ?? plan;
+  }
 
   // Move and Cast
   // a creature acting: follow its plan (creatures.ts)
-  if (real.turn.activation && !pend) return creaturePlanStep(real, meId);
+
   // Casual directs its creatures greedily, without search
   if (ai.style === 'casual' && !pend) {
     const go = acts.find((a) => a.action.type === 'activateCreature');
@@ -528,7 +535,8 @@ function bestBySim(s: GameState, ctx: Ctx, acts: LegalAction[], threshold: numbe
 /** Greedy continuation of a line: the best follow-up's score, recursively. */
 function extend(s: GameState, ctx: Ctx, here: number, depth: number): number {
   if (depth <= 0 || out(ctx) || s.winner || s.pending.length || s.turn.phase !== 'moveCast' || s.players[s.turn.active].id !== ctx.me) return -Infinity;
-  const acts = listActions(s, ctx.me).filter((a) => a.kind !== 'endPhase' && a.kind !== 'end');
+  // a creature's activation is searched at the first ply only (each one is a whole simulated plan)
+  const acts = listActions(s, ctx.me).filter((a) => a.kind !== 'endPhase' && a.kind !== 'end' && a.kind !== 'creature');
   let best = -Infinity;
   let bestState: GameState | null = null;
   for (const a of prune(acts, FOLLOW_CANDIDATES, ctx.rs, PER_CARD)) {

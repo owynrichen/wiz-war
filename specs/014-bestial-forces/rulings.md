@@ -83,3 +83,23 @@ From the [creature design review](creatures-design.md), confirmed by Owyn 2026-1
 | R-M5 | Planar Call's search, Custom Spellbook | Searches the caster's group deck |
 | R-M6 | Wrath of Quetzalcoatl's copy | Resolves first (it goes on top of the stack), from the countering wizard's square |
 
+
+## Confirmed rulings: Totem and Draconic (Owyn, 2026-12-11)
+
+Recommended before Totem was built; confirmed by Owyn 2026-12-11 (bead `wiz-war-pjh.1`).
+
+| # | Case | Ruling (confirmed by Owyn 2026-12-11) |
+|---|---|---|
+| R-T1 | Bestial Forces' code | Its own on-demand chunk (`engine-bestial`, 20 KB), apart from Malefic Curses' (`engine-malefic`, 20 KB) |
+| R-T2 | Totem spirits on the board | Don't block movement or line of sight; nothing else can share their square |
+| R-T3 | Two of the same spirit | Their effects don't stack |
+| R-T4 | Spirit of the Cat | Each paid step into the sector gives one free step, offered as a move; the free step doesn't earn another |
+| R-T5 | Spirit of the Raven | Keeps every temporary spell's energy automatically, no prompt |
+| R-T6 | Spirit of the Serpent | "Enters" means crossing into the sector from another one, not moving inside it |
+| R-T7 | Spirit of the Wolf | +2 once per attack, per wizard it damages |
+| R-T8 | Primal Scream | Literal: also hits the caster, counting Totems of any owner |
+| R-T9 | Wrath of the Ancestors, Feral Strike | "Your Totems" is the Totem spells you maintain |
+| R-D1 | Tail Slap | A path of up to the spell's energy in squares |
+| R-D2 | Winged Strike | The shortest walkable path into the target's square, through your own doors only; cast through a creature, the creature moves |
+| R-D3 | Magic Resistance, Treasure Lust | The player who must choose is asked (the attacker gives an energy card; the target drops something) |
+| R-D4 | Summon Drake as a counter | The Drake goes into the wizard's square (one creature per square); his turn ends and he drops the treasure; the summoner still pays the summoning roll |
