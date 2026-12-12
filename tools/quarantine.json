@@ -13,6 +13,12 @@
       "bead": "wiz-war-kwyb",
       "expires": "2026-12-26",
       "reason": "mythology-summon-grendel 'card never held still' on 2d-phone: failed on PR #185, main and PR #191"
+    },
+    {
+      "suite": "workshop",
+      "bead": "wiz-war-96rd",
+      "expires": "2026-12-26",
+      "reason": "the sandbox cast / AI / cast again step times out under load: failed on main twice and PR #191; passes on rerun"
     }
   ],
   "vitest": []
