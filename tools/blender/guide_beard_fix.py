@@ -3,7 +3,7 @@
 # builds use), so head nods and the talking bob no longer push the beard tips into the robe. Run on guide.blend.
 import bpy
 
-ROOT, TIP = 0.33, 0.16
+ROOT, TIP = globals().get("ROOT", 0.33), globals().get("TIP", 0.16)
 changed = 0
 for ob in [o for o in bpy.data.collections["guide"].objects if o.type == "MESH"]:
     beard = [i for i, m in enumerate(ob.data.materials) if m and m.name.endswith("beard")]

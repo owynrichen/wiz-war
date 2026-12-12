@@ -74,14 +74,14 @@ for clip in CLIPS:
         look(az)
         sc.render.filepath = f"{OUT}/{clip}-{view}-{TAG}.png"
         bpy.ops.render.render(write_still=True)
-    # the clip as a video, three-quarter view
-    look(55, 10, 1.4)
+    # the clip as videos from the front and at three-quarters, the robe in view (frames joined into MP4s on the Mac)
     sc.render.resolution_x = sc.render.resolution_y = 540
-    # Blender 5 renders still images only: frames go to frames/<clip>-<tag>/ and the Mac joins them into an MP4
     sc.render.image_settings.file_format = "JPEG"
     sc.frame_start, sc.frame_end = f0, f1
-    sc.render.filepath = f"{OUT}/frames/{clip}-{TAG}/"
-    bpy.ops.render.render(animation=True)
+    for view, az, el, dist in (("front", 0, 6, 1.2), ("34", 45, 10, 1.25)):
+        look(az, el, dist)
+        sc.render.filepath = f"{OUT}/frames/{clip}-{view}-{TAG}/"
+        bpy.ops.render.render(animation=True)
     result[clip] = f
 for o in [o for o in sc.objects if o.name.startswith("review-")]:
     bpy.data.objects.remove(o)
