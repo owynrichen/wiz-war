@@ -125,6 +125,13 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
       if (a) run(a);
       return !!a;
     };
+    // a tap on the square of your creature activates it, before it would walk your wizard there (Bestial Forces)
+    const sqAt = clicked.kind === 'square' ? clicked.pos : behind?.pos;
+    const wake =
+      !selected && sqAt
+        ? actions.find((a) => a.action.type === 'activateCreature' && view.creatures?.some((c) => c.id === (a.action as { creatureId: string }).creatureId && c.pos.x === sqAt.x && c.pos.y === sqAt.y))
+        : undefined;
+    if (wake) return run(wake.action);
     if (move(clicked) || handle(clicked)) return;
     if (behind && (move(behind) || handle(behind))) return;
     if (onSquare && !move(onSquare)) handle(onSquare);

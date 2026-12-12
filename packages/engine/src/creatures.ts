@@ -57,7 +57,8 @@ export const creatureName = (c: Pick<Creature, 'kind'>): Msg => m('creature.name
 
 /** Creatures can't attack in the first round of the game (BF-R8, R-A10). */
 export function firstRound(s: GameState): boolean {
-  return s.turn.number <= s.players.length;
+  // a scripted start (tutorials) may begin past the first round: every wizard already had a turn
+  return s.turn.number <= s.players.length && s.players.some((p) => (s.turnsTaken[p.id] ?? 0) < 2);
 }
 
 // ---------------------------------------------------------------------------

@@ -107,6 +107,7 @@ describe('creatures', () => {
     const c = summon(s);
     place(s, 'p1', { x: 4, y: 2 });
     s.turn.number = 2;
+    s.turnsTaken = { p0: 1, p1: 1 };
     s.turn.movement = 3;
     act(s, 'p0', { type: 'activateCreature', creatureId: c.id });
     expect(listActions(s, 'p0').some((a) => a.kind === 'creatureAttack')).toBe(false);

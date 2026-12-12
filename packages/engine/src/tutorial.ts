@@ -4,6 +4,7 @@
 import advanced from '../../../data/tutorial/advanced.json';
 import basic from '../../../data/tutorial/basic.json';
 import maleficCurses from '../../../data/tutorial/malefic-curses.json';
+import bestialForces from '../../../data/tutorial/bestial-forces.json';
 import { applyActionMut, maxDraw } from './engine.js';
 import { CARD_DEFS } from './data.js';
 import { implKey } from './registry.js';
@@ -205,6 +206,7 @@ export const TUTORIALS: Record<string, Tutorial> = {
   basic: basic as unknown as Tutorial,
   advanced: advanced as unknown as Tutorial,
   'malefic-curses': maleficCurses as unknown as Tutorial,
+  'bestial-forces': bestialForces as unknown as Tutorial,
 };
 
 /** The human player in a tutorial. */

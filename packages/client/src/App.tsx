@@ -7,6 +7,7 @@ import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { ensureExpansions, expansionsLoaded } from './expansions';
+import type { ExpansionId } from '@wizwar/engine/src/types.js';
 import { t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
@@ -34,8 +35,8 @@ const inRules = () => location.pathname.startsWith('/rules');
 const inCredits = () => location.pathname.startsWith('/credits');
 /** /workshop: the Card Workshop (specs/012-card-creator) */
 const inWorkshop = () => location.pathname.startsWith('/workshop') || new URLSearchParams(location.search).has('cards');
-/** /tutorial/basic, /tutorial/advanced or /tutorial/malefic-curses: a tutorial, played in the browser (TutorialGame.tsx) */
-const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses)\/?$/.exec(location.pathname)?.[1] ?? null;
+/** /tutorial/basic, /tutorial/advanced, /tutorial/malefic-curses or /tutorial/bestial-forces: a tutorial, played in the browser (TutorialGame.tsx) */
+const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses|bestial-forces)\/?$/.exec(location.pathname)?.[1] ?? null;
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
 const go = (update: () => void) => screenTransition(() => flushSync(update));
 
@@ -140,11 +141,13 @@ export function App() {
     if (needExp && !expReady) void ensureExpansions(matchExp).then(() => setExpReadyFor(expKey));
   }, [needExp, expReady, expKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // an expansion lesson (wiz-war-pjh.3) waits for the expansion code the same way
-  const tutorialNeedsExp = tutorial === 'malefic-curses';
-  const [tutExpReady, setTutExpReady] = useState(() => expansionsLoaded(['malefic-curses']));
+  const tutExp: ExpansionId[] = tutorial === 'malefic-curses' || tutorial === 'bestial-forces' ? [tutorial] : [];
+  const tutorialNeedsExp = tutExp.length > 0;
+  const [tutExpFor, setTutExpFor] = useState<string | null>(null);
+  const tutExpReady = tutExpFor === tutorial || expansionsLoaded(tutExp);
   useEffect(() => {
-    if (tutorialNeedsExp && !tutExpReady) void ensureExpansions(['malefic-curses']).then(() => setTutExpReady(true));
-  }, [tutorialNeedsExp, tutExpReady]);
+    if (tutorialNeedsExp && !tutExpReady) void ensureExpansions(tutExp).then(() => setTutExpFor(tutorial));
+  }, [tutorialNeedsExp, tutExpReady, tutorial]); // eslint-disable-line react-hooks/exhaustive-deps
   const inGame = !!tutorial || (!library && !replay && !(rules && !playing) && !!(st.guestId && st.match && st.view && st.match.status !== 'lobby') && (!needExp || expReady));
   // the match picks its own music (Game.tsx); the Library's Music section plays its own previews
   // a device likely to struggle with 3D is offered 2D once, before its first match or tutorial (wiz-war-egf); the

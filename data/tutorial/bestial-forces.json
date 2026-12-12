@@ -1,0 +1,495 @@
+{
+  "_comment": "Expansions: Bestial Forces lesson (wiz-war-pjh.1.12; specs/014-bestial-forces rulings BF-R4..R17, R-T2..R-T7): you against a quiet scripted Grimbald who never acts; nobody can die. Board: blue-A (you, home 2,2) and red-A, unrotated. You summon Grendel at 2,1 (the summoning die is fixed at 2: you lose 1, Grendel has 8 life), activate it, walk it one square east to 3,1 beside Grimbald at 3,0, claw him (the claw die is fixed at 3), end its activation, ready the Eye of Horus and call up a Spirit of the Bear. Format: packages/engine/src/tutorial.ts. Text: data/locales/en.tutorial.json (tutorial.bf.*).",
+  "id": "bestial-forces",
+  "title": "tutorial.bf.title",
+  "deathAllowed": false,
+  "players": [
+    {
+      "id": "you",
+      "scripted": false
+    },
+    {
+      "id": "grimbald",
+      "name": "tutorial.name.grimbald",
+      "scripted": true
+    }
+  ],
+  "match": {
+    "seed": "wizwar-tutorial-bf",
+    "side": "A",
+    "schools": [
+      "Mythology",
+      "Totem",
+      "Elemental"
+    ],
+    "victoryPoints": 3,
+    "expansions": [
+      "bestial-forces"
+    ]
+  },
+  "scenario": {
+    "first": "you",
+    "players": {
+      "you": {
+        "color": "blue",
+        "rotation": 0,
+        "pos": {
+          "x": 2,
+          "y": 2
+        },
+        "hand": [
+          "mythology-summon-grendel",
+          "mythology-eye-of-horus",
+          "totem-spirit-of-the-bear",
+          "elemental-energy-5"
+        ],
+        "turnsTaken": 2,
+        "minLife": 1
+      },
+      "grimbald": {
+        "color": "red",
+        "rotation": 0,
+        "pos": {
+          "x": 3,
+          "y": 0
+        },
+        "life": 15,
+        "hand": [],
+        "turnsTaken": 2,
+        "minLife": 1
+      }
+    },
+    "deckTop": [],
+    "dice": [
+      2,
+      3
+    ]
+  },
+  "scripts": {
+    "grimbald": {
+      "turns": [
+        {
+          "actions": []
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "tutorial.bf.welcome.title",
+      "say": "tutorial.bf.welcome.say",
+      "params": {
+        "opponent": "grimbald"
+      },
+      "highlight": [
+        {
+          "kind": "wizard",
+          "player": "you"
+        },
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        }
+      ],
+      "focus": [
+        {
+          "kind": "wizard",
+          "player": "you"
+        },
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        }
+      ],
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "idle",
+      "complete": {
+        "kind": "next"
+      }
+    },
+    {
+      "id": "summon",
+      "title": "tutorial.bf.summon.title",
+      "say": "tutorial.bf.summon.say",
+      "params": {
+        "summon": "mythology-summon-grendel"
+      },
+      "highlight": [
+        {
+          "kind": "card",
+          "card": "mythology-summon-grendel"
+        },
+        {
+          "kind": "square",
+          "pos": {
+            "x": 2,
+            "y": 1
+          }
+        }
+      ],
+      "focus": [
+        {
+          "kind": "hand"
+        }
+      ],
+      "play": {
+        "card": "mythology-summon-grendel",
+        "target": [
+          {
+            "kind": "square",
+            "pos": {
+              "x": 2,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "cast",
+      "complete": {
+        "kind": "event",
+        "type": "summon",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.summon.missed"
+      }
+    },
+    {
+      "id": "activate",
+      "title": "tutorial.bf.activate.title",
+      "say": "tutorial.bf.activate.say",
+      "highlight": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 2,
+            "y": 1
+          }
+        }
+      ],
+      "focus": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 2,
+            "y": 1
+          }
+        }
+      ],
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "idle",
+      "complete": {
+        "kind": "event",
+        "type": "activate",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.activate.missed"
+      }
+    },
+    {
+      "id": "move",
+      "title": "tutorial.bf.move.title",
+      "say": "tutorial.bf.move.say",
+      "highlight": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 1
+          }
+        }
+      ],
+      "focus": [
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 1
+          }
+        }
+      ],
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "walk",
+      "complete": {
+        "kind": "event",
+        "type": "creatureMove",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.move.missed"
+      }
+    },
+    {
+      "id": "attack",
+      "title": "tutorial.bf.attack.title",
+      "say": "tutorial.bf.attack.say",
+      "params": {
+        "opponent": "grimbald"
+      },
+      "highlight": [
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        }
+      ],
+      "focus": [
+        {
+          "kind": "wizard",
+          "player": "grimbald"
+        }
+      ],
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "cast-target",
+      "complete": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "event",
+            "type": "creatureAttack",
+            "player": "you"
+          },
+          {
+            "kind": "settled"
+          }
+        ]
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.attack.missed"
+      }
+    },
+    {
+      "id": "done",
+      "title": "tutorial.bf.done.title",
+      "say": "tutorial.bf.done.say",
+      "highlight": [
+        {
+          "kind": "control",
+          "id": "endActivation"
+        }
+      ],
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "idle",
+      "complete": {
+        "kind": "event",
+        "type": "activationEnds",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.done.missed"
+      }
+    },
+    {
+      "id": "relic",
+      "title": "tutorial.bf.relic.title",
+      "say": "tutorial.bf.relic.say",
+      "params": {
+        "relic": "mythology-eye-of-horus"
+      },
+      "highlight": [
+        {
+          "kind": "card",
+          "card": "mythology-eye-of-horus"
+        }
+      ],
+      "focus": [
+        {
+          "kind": "hand"
+        },
+        {
+          "kind": "treasure",
+          "owner": "grimbald",
+          "index": 0
+        }
+      ],
+      "play": {
+        "card": "mythology-eye-of-horus"
+      },
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "cast",
+      "complete": {
+        "kind": "event",
+        "type": "item",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.relic.missed"
+      }
+    },
+    {
+      "id": "spirit",
+      "title": "tutorial.bf.spirit.title",
+      "say": "tutorial.bf.spirit.say",
+      "params": {
+        "spirit": "totem-spirit-of-the-bear"
+      },
+      "highlight": [
+        {
+          "kind": "card",
+          "card": "totem-spirit-of-the-bear"
+        },
+        {
+          "kind": "square",
+          "pos": {
+            "x": 3,
+            "y": 2
+          }
+        }
+      ],
+      "focus": [
+        {
+          "kind": "hand"
+        }
+      ],
+      "play": {
+        "card": "totem-spirit-of-the-bear",
+        "target": [
+          {
+            "kind": "square",
+            "pos": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ]
+      },
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "cast",
+      "complete": {
+        "kind": "event",
+        "type": "create",
+        "player": "you"
+      },
+      "guard": [
+        {
+          "action": "endTurn"
+        }
+      ],
+      "missed": {
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "turn",
+            "player": "you"
+          }
+        },
+        "say": "tutorial.bf.spirit.missed"
+      }
+    },
+    {
+      "id": "next",
+      "title": "tutorial.bf.next.title",
+      "say": "tutorial.bf.next.say",
+      "highlight": [],
+      "rules": [
+        "bestialForces"
+      ],
+      "clip": "victory",
+      "complete": {
+        "kind": "next"
+      },
+      "end": {
+        "choices": [
+          {
+            "id": "match",
+            "label": "tutorial.end.match"
+          },
+          {
+            "id": "rules",
+            "label": "tutorial.end.rules"
+          }
+        ]
+      }
+    }
+  ]
+}

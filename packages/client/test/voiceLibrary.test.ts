@@ -13,7 +13,7 @@ const json = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 describe('Library: Tutorial voice (wiz-war-nzy.11)', () => {
   it('lists every spoken line, captioned as the voice generator saw it', () => {
     const strings = json('data/locales/en.tutorial.json');
-    const tutorials = ['basic', 'advanced', 'malefic-curses'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
+    const tutorials = ['basic', 'advanced', 'malefic-curses', 'bestial-forces'].map((id) => ({ id, json: json(`data/tutorial/${id}.json`) }));
     const cardsIn = (d: string) => readdirSync(join(root, d)).flatMap((f) => json(`${d}/${f}`).map((c: { id: string; name: string }) => [c.id, c.name]));
     const cards = Object.fromEntries([...cardsIn('data/cards/schools'), ...cardsIn('data/cards/expansions')]);
     const lines = tool.tutorialLines(tutorials, strings, cards) as { key: string; text: string }[];
@@ -25,7 +25,7 @@ describe('Library: Tutorial voice (wiz-war-nzy.11)', () => {
   it('groups by tutorial and lesson, in script order, each English line voiced with its duration', () => {
     const rows = voiceRows('en');
     const groups = groupRows(rows);
-    expect(groups.map((g) => g.tutorial)).toEqual(['basic', 'advanced', 'malefic-curses']);
+    expect(groups.map((g) => g.tutorial)).toEqual(['basic', 'advanced', 'malefic-curses', 'bestial-forces']);
     expect(groups[0].lessons[0]).toMatchObject({ lesson: 'welcome', title: 'tutorial.basic.welcome.title' });
     const counter = groups[0].lessons.find((l) => l.lesson === 'counter')!;
     expect(counter.rows.map((r) => r.kind)).toEqual(['say', 'missed', 'missed']);
