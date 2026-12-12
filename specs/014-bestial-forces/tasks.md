@@ -57,9 +57,9 @@ choices R-M1..R-M6 in rulings.md).
 
 ## Phase 5: learning and release (`wiz-war-pjh.1.12`)
 
-- [ ] **BF-5.1** Library (creatures with 3D preview, totems, artifacts), rules reference, Creatures tutorial lesson
+- [x] **BF-5.1** Library (creatures with 3D preview, totems, artifacts), rules reference, Creatures tutorial lesson
   with voice, `soak:i18n`. (M, 2.5 d)
-- [ ] **BF-5.2** Expansion golden set, restore fixtures, 200-game soak, phone 3D perf, docs. (M, 1.5 d)
+- [x] **BF-5.2** Expansion golden set, restore fixtures, 200-game soak, phone 3D perf, docs. (M, 1.5 d)
 
 **Total ≈ 48.5 working days** (phase 0: done; phase 1: 10; phase 2: 16; phase 3: 9; phase 4: 7; phase 5: 4), of which
 ≈ 21 days are Blender and art work that can run beside engine work (one GPU job at a time).
