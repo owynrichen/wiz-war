@@ -3,8 +3,9 @@
 // display frame, up to the Graphics frame-rate cap; a quiet board only keeps its ambient motion (breathing, bobbing
 // treasures, torches) going at IDLE_FPS, which frees the GPU and the main thread on phones.
 import { useThree } from '@react-three/fiber';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { noteError, noteResize, RESIZE_QUIET_MS } from './diagnostics';
 
 /** Frames per second drawn while the board is quiet. */
 export const IDLE_FPS = 30;
@@ -35,6 +36,35 @@ const INPUTS = ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', '
 function moved(a: THREE.Matrix4, b: THREE.Matrix4) {
   for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i] - b.elements[i]) > 1e-4) return true;
   return false;
+}
+
+/**
+ * True while the window is being resized and for RESIZE_QUIET_MS after (wiz-war-fzqp): the board turns its frame-rate
+ * watch off meanwhile (resize frames run long on any device). Changes state twice a burst of resizes, not per event.
+ */
+export function useResizing() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let h: ReturnType<typeof setTimeout> | undefined;
+    const resized = () => {
+      noteResize();
+      setOn(true);
+      clearTimeout(h);
+      h = setTimeout(() => {
+        setOn(false);
+        // draw the settled size at the full rate for a moment
+        wake(500, 'resize');
+      }, RESIZE_QUIET_MS);
+    };
+    addEventListener('resize', resized, { passive: true });
+    visualViewport?.addEventListener('resize', resized, { passive: true });
+    return () => {
+      clearTimeout(h);
+      removeEventListener('resize', resized);
+      visualViewport?.removeEventListener('resize', resized);
+    };
+  }, []);
+  return on;
 }
 
 /**
@@ -89,9 +119,20 @@ export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boole
       },
       (idle) => onIdle?.(idle),
     );
+    let failed = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (!pacer(now)) return;
+      // a frame that throws (a resize mid-draw, a bad effect) is reported and skipped: the loop keeps going, so the
+      // board recovers on the next frame instead of stopping for good (wiz-war-fzqp)
+      try {
+        if (!pacer(now)) return;
+      } catch (e) {
+        if (failed++ % 600 === 0) {
+          noteError(`3D frame failed: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
+          console.error(e);
+        }
+        return;
+      }
       // a camera still easing (after a drag, a follow, a framing move) counts as busy
       if (moved(camera.matrixWorld, seen)) {
         seen.copy(camera.matrixWorld);

@@ -44,7 +44,18 @@ const text = (a: unknown[]) =>
     .slice(0, 500);
 
 export const noteError = (body: string) => cap(errors, { t: Date.now(), level: 'ERROR', body: body.slice(0, 4000) }, 20);
+// Resizing the window (wiz-war-fzqp): the canvas, its buffers and the layout are rebuilt, so frames run long for a
+// moment on any device. Those frames (and a main-thread pause while a window is dragged) say nothing about the device:
+// they are left out of the slow and frozen checks until RESIZE_QUIET_MS after the last resize event. Counting them used
+// to offer the 2D board, and drop the 3D board's quality (a full shader recompile), in the middle of a resize.
+export const RESIZE_QUIET_MS = 1500;
+let quietUntil = 0;
+/** The window was resized: frame and freeze checks pause until RESIZE_QUIET_MS from `now`. */
+export const noteResize = (now = Date.now()) => void (quietUntil = Math.max(quietUntil, now + RESIZE_QUIET_MS));
+/** Whether the window is being resized (or was within RESIZE_QUIET_MS). */
+export const resizing = (now = Date.now()) => now < quietUntil;
 export function noteFrame(ms: number, now = Date.now()) {
+  if (resizing(now)) return;
   cap(frames, { t: now, ms: Math.round(ms) }, 100);
   if (ms >= SLOW_FRAME_MS && frames.filter((f) => f.ms >= SLOW_FRAME_MS && now - f.t <= 10_000).length >= SLOW_FRAMES) noteSlow('slow_frames');
   if (ms >= STALL_FRAME_MS && frames.filter((f) => f.ms >= STALL_FRAME_MS && now - f.t <= 10_000).length >= STALL_FRAMES) noteHang('frozen', now);
@@ -70,11 +81,18 @@ const SLOW_FRAMES = 30;
 const slow = new Set<(k: SlowKind) => void>();
 export const onSlow = (f: (k: SlowKind) => void) => (slow.add(f), () => void slow.delete(f));
 export function noteSlow(kind: SlowKind) {
-  if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+  if (resizing()) return;
+  if (typeof navigator !== 'undefined' && navigator.webdriver) {
+    // e2e/resize.mjs checks none is raised while the window is resized
+    const g = globalThis as { __wizwarSlowSeen?: { t: number; kind: SlowKind }[] };
+    (g.__wizwarSlowSeen ??= []).push({ t: Date.now(), kind });
+    return;
+  }
   slow.forEach((f) => f(kind));
 }
 /** Report a hang to the listeners, unless one was offered recently; true when it was. */
 export function noteHang(kind: HangKind, now = Date.now()): boolean {
+  if (kind === 'frozen' && resizing(now)) return false;
   if (kind === 'frozen') noteSlow('frozen');
   // browser automation (the e2e suites on loaded machines, software WebGL) stalls by design: no offers there
   if (hang.n >= HANG_MAX || (typeof navigator !== 'undefined' && navigator.webdriver) || now - hang.last < HANG_EVERY_MS || !hang.fns.size) return false;
@@ -102,6 +120,9 @@ export function watchHangs(): () => void {
   let shown = 0;
   const vis = () => void (shown = Date.now());
   document.addEventListener('visibilitychange', vis);
+  const resized = () => noteResize();
+  addEventListener('resize', resized, { passive: true });
+  visualViewport?.addEventListener('resize', resized, { passive: true });
   const h = setInterval(() => {
     const now = Date.now();
     if (document.visibilityState === 'visible' && shown < prev && now - prev - 1000 >= FREEZE_MS) noteHang('frozen', now);
@@ -111,6 +132,8 @@ export function watchHangs(): () => void {
   return () => {
     clearInterval(h);
     document.removeEventListener('visibilitychange', vis);
+    removeEventListener('resize', resized);
+    visualViewport?.removeEventListener('resize', resized);
   };
 }
 /** A W3C traceparent we sent: kept as a trace reference for reports, only when sampled (else Tempo never has it). */

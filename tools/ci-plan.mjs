@@ -35,7 +35,7 @@ export const SHARDS = {
   },
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
   visual: { lane: 'pr', suites: ['visual'] },
-  '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d'] },
+  '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d', 'resize'] },
   // Bestial Forces creatures picked on the 3D board; apart from play3d, whose turns ran out of time beside them
   '3d-creatures': { lane: 'pr', suites: ['creatures3d', 'creatures3dPhone'] },
   // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md), in
