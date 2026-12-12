@@ -82,6 +82,8 @@ flowchart TB
   servers); `TutorialRun` drives lessons with scripted opponents in the browser. See [tutorial.md](tutorial.md).
 - **Views**: `viewFor(state, viewer)` removes other players' hands, the deck order, the RNG, other players'
   choice options and trap contents. Everything is revealed once there's a winner.
+  Log entries are never changed once written, so a view copies each entry once and reuses the copy (`logCopy`);
+  `copyState` deep-copies a state but shares the log's entries (the match host's rollback backup, `packages/host/src/matchHost.ts` `applyInner`).
 
 ## AI (`@wizwar/ai`)
 
