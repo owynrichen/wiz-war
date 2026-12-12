@@ -6,7 +6,7 @@ import { localTransport } from './offline/localHost';
 import { OFFLINE_MODE } from './offline/mode';
 import { useHotseat } from './offline/hotseat';
 import { HandOff } from './offline/HandOff';
-import { reloadForUpdate, useUpdateWaiting } from './offline/pwa';
+import { reloadForUpdate, swActive, useUpdateWaiting } from './offline/pwa';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
@@ -369,6 +369,12 @@ export function App() {
   const shown = rules && playing ? 'rules' : credits && playing ? 'credits' : screen;
   useEffect(() => uxEvent('wizwar.ux.screen', { 'wizwar.screen': shown }), [shown]);
   const [hang, setHang] = useState<HangKind | null>(null);
+  // offline packs the browser cleared (iOS: a site unused for a week, unless installed; storage pressure)
+  const [packsGone, setPacksGone] = useState(false);
+  useEffect(() => {
+    if (!swActive()) return;
+    void import('./offline/packs').then((m) => m.missingPacks()).then((gone) => gone.length && setPacksGone(true));
+  }, []);
   useEffect(() => {
     const stop = watchHangs();
     const off = onHang((kind) => {
@@ -409,6 +415,11 @@ export function App() {
         <p>{t('app.updatedReload')}</p>
       </Dialog>
       <ToastRegion>
+        {packsGone && (
+          <Toast tone="warn" onDismiss={() => setPacksGone(false)}>
+            {t(OFFLINE_MODE ? 'offline.packsGone.offline' : 'offline.packsGone.online')}
+          </Toast>
+        )}
         {slowOffer && slowOffer !== 'open' && slowOffer !== 'used' && (
           <Suspense fallback={null}>
             <SlowOffer kind={slowOffer} onDone={setSlowOffer} />

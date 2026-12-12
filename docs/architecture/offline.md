@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-12
 
-**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline) and 5 (pass-and-play) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
+**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play) and 6 (mobile: eviction notice, iOS offline smoke) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
 packs, and the offline modes (vs AI, pass-and-play) on desktop, phones and tablets.
 
@@ -170,9 +170,22 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
 
 ## Mobile
 
-Installable PWA first. iOS has no install prompt (a hint explains Add to Home Screen) and can evict a non-installed
-site's storage after 7 days without use, so the app checks its packs at start. A private Capacitor build is a later
-option only; Wiz-War's trademark and app-store review make a public store listing a risk.
+- **Install**: an installable PWA first (Settings → Offline play: the browser's prompt, or the iOS hint). On iOS a
+  site's storage can be cleared after seven days without a visit unless it is on the home screen, so at every start
+  with the service worker active the app runs `missingPacks()`: packs recorded as downloaded whose cache is gone are
+  forgotten, and a toast says so (offline: their pictures and sounds are missing; online: download them again, and
+  the home-screen app keeps them).
+- **Memory and speed**: offline play uses the same board, view and texture choices as online: the one-time "try 2D"
+  suggestion on weak devices (`viewHint.ts`: memory, cores, GPU), the 2D board on phones by choice, and the texture
+  budget's tiers (`textureBudget.ts`). The host worker adds about 87 KB of script and one match's state; every AI
+  style plays offline with the server's 250 ms search budget (under the 1.5 s cap agreed for Competitive on phones).
+  A real-device memory measurement on an iPhone is a follow-up (`wiz-war-fzgo` children).
+- **iOS Simulator smoke offline**: `tools/ios-sim-smoke.mjs` with `OFFLINE=1` installs the service worker (`?sw`),
+  runs `OFFLINE_ON` (`tools/ios-sim-net.sh on <host>`: the macOS packet filter drops traffic to the site; safaridriver
+  on localhost keeps working), checks the server is unreachable, and plays the smoke against `?offline`; the
+  `ios-sim` workflow runs it after the online smoke and always restores the network.
+- **Capacitor** (later, decision 8): only after iOS eviction has been measured, and only as a private build;
+  Wiz-War's trademark and app-store review make a public store listing a risk.
 
 ## Later: local Wi-Fi multiplayer
 

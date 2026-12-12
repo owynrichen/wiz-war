@@ -311,8 +311,11 @@ shipped after green Chromium-only CI.
   session timeout), runs `sudo safaridriver --enable` and `safaridriver -p 4444`, and drives Mobile Safari with
   `safari:useSimulator` from `tools/ios-sim-smoke.mjs` (webdriverio, installed outside the workspace) against
   staging: the page loads, Create match opens the lobby, Start match starts a 3D match vs AI, the board's WebGL canvas
-  renders (or the 2D fallback), End Move & Cast. Screenshots per step, `result.json` and `safaridriver.log` are the
-  `ios-sim-shots` artifact; the job summary has a table.
+  renders (or the 2D fallback), End Move & Cast. Then the same smoke offline (specs/017-offline-play, `OFFLINE=1`):
+  the service worker installs, `tools/ios-sim-net.sh on <host>` drops traffic to the site with the macOS packet
+  filter (safaridriver on localhost keeps working), and the match runs against the in-browser host in 2D; the
+  network is always restored after. Screenshots per step, `result.json` and `safaridriver.log` are the
+  `ios-sim-shots` artifact (`offline/` for the second run); the job summary has a table for each.
 
   | Measured (2026-12-11, 7 runs) | |
   |---|---|

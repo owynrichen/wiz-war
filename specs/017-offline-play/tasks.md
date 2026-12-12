@@ -56,9 +56,11 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 6: mobile hardening (`wiz-war-fzgo.7`, ~3 d) — MVP
 
-- [ ] **OF-6.1** Missing-pack detection at start (iOS eviction), re-download offer. (S, 0.5 d)
-- [ ] **OF-6.2** Low-memory defaults (2D, low texture tier, one AI worker); memory check on a real iPhone. (M, 1.5 d)
-- [ ] **OF-6.3** iOS Simulator smoke (czh.23) with the network off after Add to Home Screen. (S, 1 d)
+- [x] **OF-6.1** Missing-pack detection at start (iOS eviction), re-download offer. (S, 0.5 d)
+- [x] **OF-6.2** Low-memory defaults: the existing weak-device 2D suggestion and texture tiers apply offline; the AI
+  runs in the host worker (one thread). The real-iPhone memory check is a follow-up bead. (M, 1.5 d)
+- [x] **OF-6.3** iOS Simulator smoke (czh.23) with the network off: `OFFLINE=1`, `tools/ios-sim-net.sh`, a second
+  step in `ios-sim.yml`. (Add to Home Screen itself can't be automated in the simulator.) (S, 1 d)
 
 ## Phase 7: online-only UI and queues (`wiz-war-fzgo.8`, ~2 d) — MVP
 
