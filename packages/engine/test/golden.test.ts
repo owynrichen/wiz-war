@@ -27,7 +27,7 @@ const GAMES: [number, number, AIStyle, number][] = [
 /** Malefic Curses (MC-5.2): each school, mixes, the teleport option on and off, and Custom Spellbook with Black
  * Cantrip. The server and AI load the expansion code eagerly (this file); the client's on-demand path is covered by
  * packages/client/test/expansionRestore.test.ts. */
-type Extra = Partial<Pick<MatchConfig, 'schools' | 'options' | 'spellbooks'>>;
+type Extra = Partial<Pick<MatchConfig, 'schools' | 'options' | 'spellbooks' | 'expansions'>>;
 const MC: [string, number, number, AIStyle, number, Extra][] = [
   ['hexcraft', 20, 2, 'casual', 400, { schools: ['Hexcraft', 'Elemental', 'Mentalism'] }],
   ['chaos', 21, 3, 'casual', 400, { schools: ['Chaos', 'Conjuring', 'Mutation'] }],
@@ -52,6 +52,15 @@ const MC: [string, number, number, AIStyle, number, Extra][] = [
   ],
 ];
 
+/** Bestial Forces (BF-5.2): each school, all three, and a mix with Malefic Curses. */
+const BF: [string, number, number, AIStyle, number, Extra][] = [
+  ['mythology', 30, 2, 'casual', 400, { schools: ['Mythology', 'Elemental', 'Conjuring'], expansions: ['bestial-forces'] }],
+  ['totem', 31, 3, 'casual', 400, { schools: ['Totem', 'Mutation', 'Alchemy'], expansions: ['bestial-forces'] }],
+  ['draconic', 32, 4, 'casual', 400, { schools: ['Draconic', 'Thaumaturgy', 'Mentalism'], expansions: ['bestial-forces'] }],
+  ['all-three', 33, 3, 'tactical', 200, { schools: ['Mythology', 'Totem', 'Draconic'], expansions: ['bestial-forces'] }],
+  ['with-malefic', 34, 2, 'casual', 400, { schools: ['Mythology', 'Hexcraft', 'Draconic'], expansions: ['bestial-forces', 'malefic-curses'] }],
+];
+
 const hash = (s: GameState) =>
   createHash('sha256')
     .update(JSON.stringify(withoutDieEvents(s)))
@@ -60,7 +69,7 @@ const hash = (s: GameState) =>
 
 function play(seed: number, players: number, style: AIStyle, max: number, extra?: Extra) {
   const base = { seed: `golden-${seed}`, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `s${i}`, name: `G${i}` })) } as const;
-  const s = newGame(extra ? { ...base, ...extra, expansions: ['malefic-curses'] } : base);
+  const s = newGame(extra ? { ...base, ...extra, expansions: extra.expansions ?? ['malefic-curses'] } : base);
   const marks: string[] = [];
   for (let i = 0; i < max && !s.winner; i++) {
     const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
@@ -79,6 +88,7 @@ describe('golden seeded AI games', () => {
   const all: [string, number, number, AIStyle, number, Extra | undefined][] = [
     ...GAMES.map(([seed, players, style, max]) => [`${seed}-${players}p-${style}`, seed, players, style, max, undefined] as [string, number, number, AIStyle, number, undefined]),
     ...MC.map(([name, seed, players, style, max, extra]) => [`mc-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
+    ...BF.map(([name, seed, players, style, max, extra]) => [`bf-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
   ];
   for (const [key, seed, players, style, max, extra] of all) {
     it(

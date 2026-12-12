@@ -160,6 +160,11 @@ stateDiagram-v2
   Flames puts a death off while its holder decides), `CARRY_BLOCKED` (one relic or one treasure), `TURN_START`, and
   `ROLL_HOOKS` in `rng.ts` (the Astrolabe's reroll). `DamageInfo.exact` is damage nothing changes (Siren Song, Zeus'
   Fury). The Minotaur's charge is a `choice` for its controller when a wizard enters its sight.
+- **Bestial golden, restore and soak** (BF-5.2): five `bf-*` games in `packages/engine/test/golden.test.ts`; restore
+  fixtures `match-bf-totem.json`/`replay-bf-totem.json` (Totem and Draconic, spirits on the board, a creature acting;
+  `generate-bestial-2.ts`), also replayed on the client's on-demand path (`expansionRestore.test.ts`);
+  `tools/expansion-soak.ts --expansion bestial-forces [--schools ...]`; `perf3dCreatures` with
+  `Scenario.creatures` ([bestial-forces-2026-12-12.md](../perf/bestial-forces-2026-12-12.md)).
 - **Restore and e2e**: `packages/server/test/fixtures/stored/generate-bestial.ts` (a match stopped mid-activation),
   `packages/client/e2e/creatures.mjs` (suites `creatures`, `creaturesPhone`, scenario `creature-scenario.json`).
 - **AI** (`packages/ai/src/creatures.ts`): an activation is one compound action in the search (`simulate` plays a

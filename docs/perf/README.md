@@ -7,6 +7,8 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
   reply dominates on phones, so state messages are now compressed.
 - [expansion-soak-2026-12-10.md](expansion-soak-2026-12-10.md): 200 AI-only Malefic Curses games against the base
   game (`tools/expansion-soak.ts`, MC-5.2). No regression, nothing stuck or crashed.
+- [bestial-forces-2026-12-12.md](bestial-forces-2026-12-12.md): 200 AI-only Bestial Forces games against the base
+  game, and the phone 3D check with six animated creatures (BF-5.2). Nothing stuck; server actions slower (wiz-war-pjh.1.26).
 
 ## Weekly report
 

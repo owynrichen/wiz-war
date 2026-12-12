@@ -138,6 +138,13 @@ const SUITES = {
   // on a fixed seed: texture memory depends on what is on the board (board objects, wizards), so a random layout
   // swung it by ~10 MB from run to run
   perf3d: { env: { BUDGET: '1', PROFILES: 'phone,desktop', SECONDS: '5', SETTLE: '8000' }, server: { E2E_SCENARIO: JSON.stringify({ seed: 'perf' }) } },
+  // six animated creatures on the board (Bestial Forces, placeholders until the models are approved): the phone profile;
+  // BROWSER=webkit for Safari's engine
+  perf3dCreatures: {
+    script: 'perf3d',
+    env: { BUDGET: '1', PROFILES: 'phone', SECONDS: '5', SETTLE: '8000', BESTIAL: '1' },
+    server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/perf-creatures-scenario.json', import.meta.url), 'utf8') },
+  },
   // every drawn card fits with real fonts (en, pseudo, pseudo-rtl), and snapshots match
   cards: {},
   // click-to-board latency split under 4x CPU throttle and an 80 ms round trip, against a render budget (wiz-war-35n)

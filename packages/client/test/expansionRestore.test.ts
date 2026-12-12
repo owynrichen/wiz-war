@@ -27,4 +27,17 @@ describe('expansion replays with the code loaded on demand', () => {
       expect(digest(withoutDieEvents(r.state))).toBe(expected[key].digest);
     }
   });
+
+  it('replays the Bestial Forces fixtures (Mythology; Totem and Draconic) identically with its own chunks loaded', async () => {
+    await ensureExpansions(['bestial-forces']);
+    for (const [f, file, key] of [
+      ['replay-bf-midgame.json', 'expected-bestial.json', 'midgame'],
+      ['replay-bf-totem.json', 'expected-bestial-2.json', 'totem'],
+    ] as const) {
+      const r = replayMatch(read(f) as ReplayRecord);
+      expect(r.error).toBeNull();
+      expect(r.applied).toBe(read(file)[key].actions);
+      expect(digest(withoutDieEvents(r.state))).toBe(read(file)[key].digest);
+    }
+  });
 });

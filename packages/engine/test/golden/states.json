@@ -104,5 +104,30 @@
       "b752326a252dcd25dbe27c01f67ceba0",
       "d7151c33c46d4dee58d4186d7036e341"
     ]
+  },
+  "bf-mythology-30-2p-casual": {
+    "seq": 154,
+    "final": "89d5667df5141537966f991edd166f23",
+    "marks": ["77f5a4160f67b82344f2bdd9d67c1098", "980681565ee799b73176b7da4f94a491"]
+  },
+  "bf-totem-31-3p-casual": {
+    "seq": 173,
+    "final": "a739b3e641349e32bffe2aeb335f2269",
+    "marks": ["4ca4e650575efc07ae25bfa0ed6e292a", "6d99d188183e37a2a75ba34fcd0099a0", "1baa4aa41b25ead7f8171a6b9b9f7244"]
+  },
+  "bf-draconic-32-4p-casual": {
+    "seq": 221,
+    "final": "5d0a494905691b5db60f3e729cb30501",
+    "marks": ["5ced5e4eec08c482cfcdcfaa31f7b0d8", "59d3192d46ea57da2ff6255a4e7b9b2d", "72c72e88fe22a271e3704842acd22581", "8a6eb65c6d6404e8c8d1cf6c8970e1f7", "96ba6a22b81c88102ed5243896fc37e4"]
+  },
+  "bf-all-three-33-3p-tactical": {
+    "seq": 161,
+    "final": "a0e4f3925517e99913a28e748a544248",
+    "marks": ["9ff6c681c4f910023559eb0f47a2f255", "009f90ece5568097d2f94bf1d9e548f3", "6526acad5917f480471929a2f5114caf"]
+  },
+  "bf-with-malefic-34-2p-casual": {
+    "seq": 106,
+    "final": "07b466d370539f78fae25d663b6128f6",
+    "marks": ["4badc2239e847c1615ca179621721cba"]
   }
 }

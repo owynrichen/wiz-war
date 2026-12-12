@@ -15,6 +15,7 @@ const fixture = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 const expected = fixture('expected.json');
 const expectedMc = fixture('expected-expansions.json');
 const expectedBf = fixture('expected-bestial.json');
+const expectedBf2 = fixture('expected-bestial-2.json');
 
 const restore = (store: FileStore | MemoryStore) => new MatchManager({ send: () => {}, store, schedule: () => 0, cancel: () => {} });
 
@@ -138,6 +139,26 @@ describe('cross-version restore', () => {
     expect(r.error).toBeNull();
     expect(r.applied).toBe(expectedBf.midgame.actions);
     expect(digestOf(r.state)).toBe(expectedBf.midgame.digest);
+  });
+
+  // Bestial Forces (BF-5.2): Totem and Draconic, spirits on the board, a creature acting
+  it('restores the Totem and Draconic match identically, spirits on the board and a creature acting', () => {
+    const rec = fixture('match-bf-totem.json') as StoredMatch;
+    const d = fileStoreWith({ [`${rec.id}.json`]: { ...rec, updatedAt: Date.now() } });
+    const m = restore(new FileStore(d));
+    expect(m.restoreOutcome).toEqual({ restored: 1, failed: 0, quarantined: 0 });
+    const match = m.matches.get(rec.id)!;
+    expect(match.actions).toHaveLength(expectedBf2.totem.actions);
+    expect(digestOf(match.state!)).toBe(expectedBf2.totem.digest);
+    expect(match.state!.turn.activation).toBeTruthy();
+    expect(match.state!.objects.some((o) => o.kind.startsWith('spirit-of-the-'))).toBe(true);
+  });
+
+  it('replays the Totem and Draconic match identically', () => {
+    const r = replayMatch(fixture('replay-bf-totem.json') as ReplayRecord);
+    expect(r.error).toBeNull();
+    expect(r.applied).toBe(expectedBf2.totem.actions);
+    expect(digestOf(r.state)).toBe(expectedBf2.totem.digest);
   });
 
   it('quarantines (never deletes) records from a newer store or rules version, and counts failures', () => {
