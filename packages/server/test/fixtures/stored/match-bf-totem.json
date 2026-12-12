@@ -2,8 +2,8 @@
   "version": 2,
   "appVersion": "fixture-app",
   "rulesVersion": 1,
-  "id": "cfb156",
-  "hostId": "g-b9dff53a",
+  "id": "79e5a0",
+  "hostId": "g-00a2ddb9",
   "status": "playing",
   "settings": {
     "name": "Wiz-War",
@@ -22,14 +22,14 @@
   "seats": [
     {
       "kind": "human",
-      "guestId": "g-b9dff53a",
+      "guestId": "g-00a2ddb9",
       "name": "Fixture",
       "connected": true,
       "aiTakeover": false,
       "look": {
         "body": "female",
-        "hat": "mushroom",
-        "robe": "long",
+        "hat": "pointed",
+        "robe": "cloak",
         "prop": "book",
         "chest": "hoard"
       }
@@ -40,8 +40,8 @@
       "name": "Mordrax"
     }
   ],
-  "createdAt": 1797060460655,
-  "updatedAt": 1797060461285,
+  "createdAt": 1797065354643,
+  "updatedAt": 1797065355260,
   "seed": "bf-fixture-totem-1",
   "actions": [
     {

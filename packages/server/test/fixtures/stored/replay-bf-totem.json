@@ -1,11 +1,11 @@
 {
   "format": "wizwar-replay",
   "version": 1,
-  "id": "cfb156",
+  "id": "79e5a0",
   "name": "Wiz-War",
   "serverVersion": "fixture-app",
   "rulesVersion": 1,
-  "createdAt": 1797060460655,
+  "createdAt": 1797065354643,
   "config": {
     "seed": "bf-fixture-totem-1",
     "side": "A",
@@ -19,8 +19,8 @@
         "name": "Fixture",
         "look": {
           "body": "female",
-          "hat": "mushroom",
-          "robe": "long",
+          "hat": "pointed",
+          "robe": "cloak",
           "prop": "book",
           "chest": "hoard"
         }
@@ -30,10 +30,10 @@
         "name": "Mordrax",
         "look": {
           "body": "female",
-          "hat": "pointed",
-          "robe": "cloak",
+          "hat": "mushroom",
+          "robe": "belted",
           "prop": "staff",
-          "chest": "runic"
+          "chest": "hoard"
         }
       }
     ]
