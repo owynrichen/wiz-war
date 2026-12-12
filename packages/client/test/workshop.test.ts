@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_CARDS, applyActionMut, CARD_DEFS, cloneCard, listActions, newGame } from '@wizwar/engine';
+import { ALL_CARDS, applyActionMut, hasLos, CARD_DEFS, cloneCard, listActions, newGame } from '@wizwar/engine';
 import { chooseAction } from '../../ai/src/index.js';
 import { deleteDraft, listDrafts, saveDraft } from '../src/workshop/drafts';
 import { generatedText, shownText, showCard } from '../src/workshop/customCards';
-import { AI, HUMAN, sandboxConfig } from '../src/workshop/sandboxGame';
+import { AI, HUMAN, PLACES, sandboxConfig } from '../src/workshop/sandboxGame';
+import { resultLines } from '../src/workshop/castResult';
+import { snapshot } from '../src/workshop/snapshot';
+import { setupConfig } from '../src/workshop/SandboxSetup';
 import { issueText } from '../src/workshop/Workshop';
 import '@wizwar/engine/src/expansions/malefic.js';
 import type { CustomCard, GameState } from '@wizwar/engine';
@@ -162,4 +165,39 @@ describe('Card Workshop', () => {
       }
       expect(s.winner ? 3 : backs).toBe(3);
     });
+
+  // specs/016-workshop-improvements WS-1.3: each set-up puts the wizard where it says
+  it('set-ups place the wizard next to, in sight of, far from or behind a wall from the opponent', () => {
+    const c = fireball();
+    for (const place of PLACES) {
+      const s = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'setup', { place, energy: 'lots', speed: true }));
+      const me = s.players.find((p) => p.id === HUMAN)!;
+      const foe = s.players.find((p) => p.id === AI)!;
+      const d = Math.abs(me.pos.x - foe.pos.x) + Math.abs(me.pos.y - foe.pos.y);
+      const sees = hasLos(s.board, me.pos, foe.pos);
+      if (place === 'adjacent') expect([d, sees]).toEqual([1, true]);
+      if (place === 'sight') expect(sees && d >= 3).toBe(true);
+      if (place === 'far' || place === 'wall') expect(sees).toBe(false);
+      expect(me.hand.filter((id) => s.cards[id].defId.includes('energy'))).toHaveLength(4);
+      expect(me.items.map((id) => s.cards[id].defId)).toContain('alchemy-speedstone');
+    }
+  });
+
+  // WS-1.1: what the card did, from the match before the cast and after
+  it('reports the damage a cast dealt', () => {
+    const c = fireball();
+    const s = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'result', { place: 'adjacent', energy: 'some', speed: false }));
+    const cast = listActions(s, HUMAN).find((a) => a.action.type === 'cast' && s.cards[a.action.cardId].defId === c.id && a.action.target.kind === 'wizard' && a.action.target.playerId === AI)!;
+    expect(cast).toBeTruthy();
+    const at = snapshot(s, c.id);
+    applyActionMut(s, { playerId: HUMAN, action: cast.action });
+    // the opponent answers (or not) until the spell resolves
+    for (let i = 0; i < 10 && s.pending.length; i++) {
+      const pid = s.pending[0].playerId;
+      const legal = listActions(s, pid);
+      applyActionMut(s, { playerId: pid, action: (legal.find((x) => x.action.type === 'respond' && !x.action.cardId) ?? legal[0]).action });
+    }
+    const lines = resultLines(at.state, s, (pid) => pid);
+    expect(lines.some((l) => l.key === 'workshop.result.damage' && l.params.who === AI)).toBe(true);
+  });
 });

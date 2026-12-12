@@ -111,7 +111,7 @@ export function checks() {
 
   // --- bundle budgets: overview.md's table matches tools/check-bundle.mjs --------------------------------------------
   const OV = 'docs/architecture/overview.md';
-  const bundle = Object.fromEntries([...read('tools/check-bundle.mjs').matchAll(/\{ name: '([^']+)',[^\n]*?max: (\d+) \* KB \}/g)].map((m) => [m[1], Number(m[2]) * KB]));
+  const bundle = Object.fromEntries([...read('tools/check-bundle.mjs').matchAll(/\{ name: '([^']+)',[^\n]*?max: ([\d.]+) \* KB \}/g)].map((m) => [m[1], Number(m[2]) * KB]));
   const budgetRows = table(OV, '| Budget (`check-bundle.mjs`) |') ?? [];
   if (!budgetRows.length) bad(OV, 0, 'no "| Budget (`check-bundle.mjs`) | Gzipped |" table');
   const inTable = new Set();

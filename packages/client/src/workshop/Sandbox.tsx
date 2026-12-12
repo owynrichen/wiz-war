@@ -1,16 +1,21 @@
 // The sandbox screen (specs/012-card-creator US3): the normal game screen over a local match (sandboxGame.ts), the
 // AI's turns computed in a worker. Loaded lazily from the Workshop, with the game screen.
-import { applyActionMut, listActions, newGame, packUsesExpansions, RuleError, viewFor, type Action, type CustomCard, type GameState } from '@wizwar/engine';
+import { applyActionMut, listActions, newGame, packUsesExpansions, RuleError, viewFor, type Action, type CustomCard, type GameState, type MatchConfig } from '@wizwar/engine';
 import { ensureSchools, packSchools, schoolsLoaded } from '../expansions';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Api, St } from '../App';
 import { Game } from '../Game';
 import { msgText, t } from '../i18n';
-import { Button, Panel, Toast, ToastRegion } from '../ui';
+import { Button, Loading, Panel, Toast, ToastRegion } from '../ui';
 import { useViewMode } from '../viewMode';
-import { AI, HUMAN, sandboxConfig } from './sandboxGame';
+import { AI, DEFAULT_SETUP, HUMAN, sandboxConfig, type SandboxSetup } from './sandboxGame';
+import { snapshot, type Snapshot } from './snapshot';
 import { showCard } from './customCards';
 import './workshop.css';
+
+// the result panel and the set-up dialog load when first shown (specs/016-workshop-improvements: Workshop budget)
+const SandboxResult = lazy(() => import('./SandboxResult'));
+const SandboxSetupDialog = lazy(() => import('./SandboxSetup'));
 
 type Move = { playerId: string; action: Action };
 
@@ -40,14 +45,15 @@ function aiMover() {
         return import('@wizwar/ai').then(({ chooseAction }) => {
           const s = newGame(config);
           for (const a of actions) applyActionMut(s, a);
-          return { action: chooseAction(s, AI, { style: 'tactical', seed }) };
+          return { action: chooseAction(s, AI, { style: 'tactical', seed, budgetMs: 400 }) };
         });
       const id = ++next;
       return new Promise((ok) => {
         waiting.set(id, (r) => (waiting.delete(id), ok(r)));
         worker!.postMessage({ id, config, actions, playerId: AI, seed });
-        // never wait forever: the AI's budget is 1.5 s, so a silent worker is a broken one
-        setTimeout(() => waiting.get(id)?.({ error: t('workshop.sandbox.aiTimeout') }), 20000);
+        // never wait forever: the AI's budget is 400 ms, so a worker silent for a minute (even on a slow, busy device) is
+        // a broken one
+        setTimeout(() => waiting.get(id)?.({ error: t('workshop.sandbox.aiTimeout') }), 60000);
       });
     },
     stop: () => worker?.terminate(),
@@ -64,36 +70,76 @@ export default function Sandbox({ card, onBack }: { card: CustomCard; onBack: ()
   return ready ? <SandboxGame card={card} onBack={onBack} /> : <p className="muted">{t('workshop.sandbox.opening')}</p>;
 }
 
+/** The opponent's quiet answer when the player skips its turn: pass, end the turn, keep its hand. */
+function passive(s: GameState): Action | null {
+  const legal = listActions(s, AI);
+  if (!legal.length) return null;
+  const pick = (type: Action['type'], ok: (a: Action) => boolean = () => true) => legal.find((x) => x.action.type === type && ok(x.action))?.action;
+  return (
+    pick('respond', (a) => a.type === 'respond' && !a.cardId) ?? pick('endActivation') ?? pick('endMoveCast') ?? pick('draw') ?? pick('discard') ?? pick('choose') ?? legal[legal.length - 1].action
+  );
+}
+
 function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void }) {
   const viewMode = useViewMode();
-  const [{ s, config }] = useState(() => {
+  const names = useMemo(() => ({ me: t('workshop.sandbox.you'), ai: t('workshop.sandbox.opponent') }), []);
+  const seed = useMemo(() => `sandbox-${card.id}-${Date.now()}`, [card.id]);
+  const [setup, setSetup] = useState<SandboxSetup>(DEFAULT_SETUP);
+  // the match: rebuilt (from its config and moves, the engine is deterministic) by Reset, Cast again and set-ups
+  const game = useRef<{ config: MatchConfig; s: GameState } | null>(null);
+  if (!game.current) {
     showCard(card);
-    const config = sandboxConfig(card, { me: t('workshop.sandbox.you'), ai: t('workshop.sandbox.opponent') }, `sandbox-${card.id}-${Date.now()}`);
-    return { s: newGame(config), config };
-  });
+    const config = sandboxConfig(card, names, seed, setup);
+    game.current = { config, s: newGame(config) };
+  }
+  const { s, config } = game.current;
   const moves = useRef<Move[]>([]);
+  // bumped by every rebuild: an AI answer for an older match is dropped
+  const gen = useRef(0);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
+  const [cast, setCast] = useState<{ at: Snapshot; moveIndex: number } | null>(null);
+  const [setupOpen, setSetupOpen] = useState(false);
   const thinking = useRef(false);
   const ai = useMemo(aiMover, []);
   useEffect(() => () => ai.stop(), [ai]);
 
-  const apply = useCallback(
-    (m: Move) => {
-      try {
-        applyActionMut(s, m);
-        moves.current.push(m);
-        setError(null);
-      } catch (e) {
-        // an illegal move is the player's to fix; anything else is a broken card or engine bug: stop the sandbox
-        if (e instanceof RuleError) setError(e.msg ? msgText(e.msg) : e.message);
-        else setBroken((e as Error).message);
-      }
-      setVersion((v) => v + 1);
-    },
-    [s],
-  );
+  const rebuild = useCallback((next: SandboxSetup, config: MatchConfig, keep = 0) => {
+    const s = newGame(config);
+    const kept = moves.current.slice(0, keep);
+    try {
+      for (const m of kept) applyActionMut(s, m);
+    } catch (e) {
+      setBroken((e as Error).message);
+    }
+    game.current = { config, s };
+    moves.current = kept;
+    gen.current++;
+    thinking.current = false;
+    setSetup(next);
+    setCast(null);
+    setError(null);
+    setBroken(null);
+    setVersion((v) => v + 1);
+  }, []);
+
+  const apply = useCallback((m: Move) => {
+    const { s } = game.current!;
+    // the player's cast: what the match was like just before, for "What your card did" and Cast again
+    const castNow = m.playerId === HUMAN && m.action.type === 'cast' ? { at: snapshot(s, s.cards[m.action.cardId]?.defId ?? ''), moveIndex: moves.current.length } : null;
+    try {
+      applyActionMut(s, m);
+      moves.current.push(m);
+      if (castNow) setCast(castNow);
+      setError(null);
+    } catch (e) {
+      // an illegal move is the player's to fix; anything else is a broken card or engine bug: stop the sandbox
+      if (e instanceof RuleError) setError(e.msg ? msgText(e.msg) : e.message);
+      else setBroken((e as Error).message);
+    }
+    setVersion((v) => v + 1);
+  }, []);
   const whose = s.pending[0]?.playerId ?? s.players[s.turn.active]?.id;
   useEffect(() => {
     // `thinking` is a ref, not state: as state, setting it re-ran this effect, whose cleanup cleared the pending
@@ -101,8 +147,9 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
     if (broken || s.winner || whose !== AI || thinking.current) return;
     const h = setTimeout(() => {
       thinking.current = true;
-      const seq = moves.current.length;
-      void ai.ask(config, [...moves.current], seq).then((r) => {
+      const mine = gen.current;
+      void ai.ask(config, [...moves.current], moves.current.length).then((r) => {
+        if (mine !== gen.current) return;
         thinking.current = false;
         if (r.error) return setBroken(r.error);
         // like the server's AI seats: an action the engine refuses (or none) falls back to the last legal one
@@ -128,9 +175,30 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
         moves.current.push(m);
         setVersion((v) => v + 1);
       });
-    }, 500);
+    }, 150);
     return () => clearTimeout(h);
   }, [version, whose, broken, ai, config, s]);
+
+  /** Skip the opponent's turn: it passes and ends its turn at once, until it is the player's move again. */
+  const skip = useCallback(() => {
+    const { s } = game.current!;
+    gen.current++;
+    thinking.current = false;
+    for (let i = 0; i < 200 && !s.winner; i++) {
+      const who = s.pending[0]?.playerId ?? s.players[s.turn.active]?.id;
+      if (who !== AI) break;
+      const a = passive(s);
+      if (!a) break;
+      try {
+        applyActionMut(s, { playerId: AI, action: a });
+        moves.current.push({ playerId: AI, action: a });
+      } catch (e) {
+        setBroken((e as Error).message);
+        break;
+      }
+    }
+    setVersion((v) => v + 1);
+  }, []);
 
   const st = useMemo<St>(
     () =>
@@ -150,10 +218,45 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
         error: null,
         timer: null,
         version,
+        ...(cast ? { highlightFrom: cast.at.seq } : {}),
       }) as St,
-    [s, version, broken],
+    [s, version, broken, cast],
   );
   const api = useMemo(() => ({ act: (a: Action) => apply({ playerId: HUMAN, action: a }), leave: onBack, ready: () => {} }) as unknown as Api, [apply, onBack]);
+
+  const reset = () => rebuild(setup, config);
+  const castAgain = () => cast && rebuild(setup, config, cast.moveIndex);
+  const tools = (
+    <>
+      <Button size="sm" className="sandbox-back" onClick={onBack}>
+        {t('workshop.sandbox.back')}
+      </Button>
+      <Button size="sm" onClick={reset}>
+        {t('workshop.sandbox.reset')}
+      </Button>
+      <Button size="sm" onClick={castAgain} disabled={!cast}>
+        {t('workshop.sandbox.castAgain')}
+      </Button>
+      <Button size="sm" onClick={() => setSetupOpen(true)}>
+        {t('workshop.sandbox.setup')}
+      </Button>
+      <Button size="sm" onClick={skip} disabled={whose !== AI || !!s.winner}>
+        {t('workshop.sandbox.skip')}
+      </Button>
+    </>
+  );
+  const setupDialog = setupOpen && (
+    <Suspense fallback={<Loading variant="overlay" />}>
+      <SandboxSetupDialog
+        value={setup}
+        onClose={() => setSetupOpen(false)}
+        onStart={(next) => {
+          setSetupOpen(false);
+          void import('./SandboxSetup').then(({ setupConfig }) => rebuild(next, setupConfig(card, names, seed, next)));
+        }}
+      />
+    </Suspense>
+  );
 
   if (broken)
     return (
@@ -162,26 +265,33 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
           <h1 id="sandbox-broken">{t('workshop.sandbox.broken')}</h1>
           <p>{t('workshop.sandbox.brokenHelp')}</p>
           <pre dir="ltr">{broken}</pre>
-          <Button onClick={onBack}>{t('workshop.sandbox.back')}</Button>
+          <div className="sandbox-broken-actions">
+            <Button onClick={reset}>{t('workshop.sandbox.reset')}</Button>
+            <Button onClick={() => void navigator.clipboard?.writeText(`${card.id} ${broken}`)}>{t('workshop.sandbox.copy')}</Button>
+            <Button onClick={onBack}>{t('workshop.sandbox.back')}</Button>
+          </div>
         </Panel>
       </main>
     );
   return (
     <>
-      {/* also in the game's Menu panel; Leave returns to the editor too (phones hide the floating button under the HUD) */}
-      <Game
-        st={st}
-        api={api}
-        view3d={viewMode.mode === '3d'}
-        controls={
-          <Button size="sm" onClick={onBack}>
-            {t('workshop.sandbox.back')}
-          </Button>
-        }
-      />
-      <Button size="sm" className="sandbox-back" onClick={onBack}>
-        {t('workshop.sandbox.back')}
-      </Button>
+      {/* the tools are also in the game's Menu panel (phones hide the floating bar under the HUD) */}
+      <Game st={st} api={api} view3d={viewMode.mode === '3d'} controls={<div className="sandbox-menu">{tools}</div>} />
+      <div className="sandbox-bar" role="toolbar" aria-label={t('workshop.sandbox.tools')}>
+        {tools}
+      </div>
+      {cast && (
+        <Suspense
+          fallback={
+            <div className="sandbox-result">
+              <Loading variant="inline" />
+            </div>
+          }
+        >
+          <SandboxResult key={cast.at.seq} at={cast.at} now={s} version={version} onClose={() => setCast(null)} />
+        </Suspense>
+      )}
+      {setupDialog}
       <ToastRegion>
         {error && (
           <Toast tone="error" onDismiss={() => setError(null)}>

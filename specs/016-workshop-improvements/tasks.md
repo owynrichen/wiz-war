@@ -1,7 +1,7 @@
 # Tasks: Card Workshop improvements
 
-**Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Bead**: `wiz-war-1ve4`. Each phase becomes a child
-bead of `wiz-war-1ve4` once Owyn approves the spec; task ids stay in sync with the beads.
+**Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Bead**: `wiz-war-1ve4`. Approved 2026-12-12; phase beads:
+WS-1 `wiz-war-1ve4.2`, WS-2 `.3`, WS-3 `.4`, WS-4 `.5`, WS-5 `.6`; art `wiz-war-1ve4.1`.
 
 ## Phase 0: the stalled AI (`wiz-war-6hqg`)
 
@@ -9,15 +9,19 @@ bead of `wiz-war-1ve4` once Owyn approves the spec; task ids stay in sync with t
   fall back to the last legal action; worker load errors and a 20 s silence stop the sandbox visibly. Unit test with
   a cloned, a block and an expansion card; e2e cast, AI turn, cast again for 3 cycles (2D, 3D, phone). (PR #181)
 
-## Phase 1: "Try it" as a test bench
+## Phase 1: "Try it" as a test bench (`wiz-war-1ve4.2`, done)
 
-- [ ] **WS-1.1** Result panel: diff before and after a cast (damage, healing, statuses, objects, edges, cards, energy,
+Built: set-ups in a lazy dialog (where you start, energy, the Speedstone for speed; "choose the target" is the game's
+own targeting, with the wizard placed in range); the result panel freezes when the caster's turn ends; errors show
+with Reset and Copy details. The e2e forced-worker-failure check is left to WS-5.1.
+
+- [x] **WS-1.1** Result panel: diff before and after a cast (damage, healing, statuses, objects, edges, cards, energy,
   counters), localized lines, Chronicle highlight, live region, phone bottom sheet. (M, 2 d)
-- [ ] **WS-1.2** Reset and Cast again controls. (S, 0.5 d)
-- [ ] **WS-1.3** Set-ups: adjacent, in line of sight, far, behind a wall; choose the target; give energy and speed.
+- [x] **WS-1.2** Reset and Cast again controls. (S, 0.5 d)
+- [x] **WS-1.3** Set-ups: adjacent, in line of sight, far, behind a wall; choose the target; give energy and speed.
   (M, 1 d)
-- [ ] **WS-1.4** Quick AI (400 ms budget, 150 ms pacing) and "Skip their turn". (S, 0.5 d)
-- [ ] **WS-1.5** One error surface with "Copy details"; e2e forces a worker failure. (S, 0.5 d)
+- [x] **WS-1.4** Quick AI (400 ms budget, 150 ms pacing) and "Skip their turn". (S, 0.5 d)
+- [x] **WS-1.5** One error surface with "Copy details"; e2e forces a worker failure. (S, 0.5 d)
 
 ## Phase 2: the `fx` data
 
@@ -27,14 +31,17 @@ bead of `wiz-war-1ve4` once Owyn approves the spec; task ids stay in sync with t
 
 ## Phase 3: pickers and preview
 
-- [ ] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette, cast and impact sounds with play. (M, 2 d)
+- [ ] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette plus free picker with contrast and
+  colour-blind warnings, cast and impact (or silent) sounds with play. (M, 2 d)
 - [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d)
 - [ ] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
+- [ ] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
+  `wiz-war-1ve4.1`). (S, 1 d)
 
 ## Phase 4: board markers
 
 - [ ] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
-- [ ] **WS-4.2** Global effect marker and wash colour (question 4). (S, 1 d)
+- [ ] **WS-4.2** Global effect: the author picks its marker and wash tint. (S, 1 d)
 
 ## Phase 5: verification
 

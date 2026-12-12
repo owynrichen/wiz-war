@@ -197,6 +197,11 @@
 .stage .log-turn {
   color: var(--ui-ink-heading);
 }
+.stage .log-highlight {
+  background: color-mix(in srgb, var(--ui-gold) 22%, transparent);
+  border-inline-start: 3px solid var(--ui-gold);
+  padding-inline-start: 4px;
+}
 .stage .log-unseen {
   border-inline-start: 3px solid var(--ui-gold);
   padding-inline-start: 4px;

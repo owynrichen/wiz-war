@@ -1,31 +1,27 @@
 # Spec: Card Workshop improvements ("Try it" and in-game effects)
 
-**Bead**: `wiz-war-1ve4` · **Status**: draft for Owyn's approval (2026-12-12) · **Plan**: [plan.md](plan.md) ·
+**Bead**: `wiz-war-1ve4` · **Status**: approved by Owyn (2026-12-12), building · **Plan**: [plan.md](plan.md) ·
 **Tasks**: [tasks.md](tasks.md) · **Builds on**: [012 Card Creator](../012-card-creator/spec.md),
 [003 Special effects](../003-special-effects/spec.md) · **Fixed first**: `wiz-war-6hqg` (the AI never took its turn in
 "Try it"; PR #181)
 
-## Open questions (for Owyn)
+## Decisions (Owyn, 2026-12-12; the questions are answered)
 
-1. **Effect catalogue size.** Authors pick from a curated list of about 12 visual effects (below), not all ~75 card
-   effects in `spellFxData.ts`. Is 12 right, or do you want the card-specific ones (Ka-Bong, Yoink, …) too?
-2. **Custom tint.** A free colour picker, or a palette of ~16 safe colours (readable on every sector, colour-blind
-   checked)? The plan assumes the **palette** (no contrast failures, smaller pack validation, nothing to moderate).
-3. **Sounds.** Authors pick from the game's existing library (`sfx.ts`, grouped and filtered to the ~40 that fit a
-   cast or impact). No uploads. Is a "silent" choice allowed? (Assumed yes, for impact only.)
-4. **Board markers.** Markers for created objects, hexes and global effects come from the existing painted/model
-   markers plus a tinted rune set. Should a global effect also be allowed a lasting board wash colour (today it is
-   fixed by its first rule)?
-5. **Clones.** A cloned card today loses its base card's effect (its id is `u-…`, so `spellCues` finds no effect and
-   plays only a target marker). Proposal: clones **inherit** the base card's look by default and can override it.
-   Agree?
-6. **"Try it" set-ups.** Is a dropdown of set-ups (adjacent / in line of sight / far / behind a wall) enough, or do
-   you want to drag the wizards on the board before starting?
-7. **AI speed.** "Quick, real turns": the plan uses a 400 ms AI budget per action and a 150 ms pause between actions
-   in the sandbox (the server uses 1.5 s), with a "Skip the opponent's turn" option. OK?
-8. **Budget.** The Workshop chunk is at 11.7 of 12 KB (`wiz-war-czh.30`). The plan moves the new pickers and the
-   result panel into their own lazy chunks; raising the Workshop budget to 16 KB would be simpler. Which do you
-   prefer?
+1. **Effect catalogue**: about 12 general effects (below), not the card-specific ones.
+2. **Colour**: the ~16 safe palette colours are the **default choices**, and a **free colour picker** sits beside
+   them. A custom colour shows a warning when it is low-contrast on the board or hard to tell apart for colour-blind
+   players; it is still validated in the pack (a `#rrggbb` value).
+3. **Sounds**: from the game's library only; **silent** is allowed for the impact sound.
+4. **Global effects**: authors **pick** the board marker and the tint of the board wash.
+5. **Clones** inherit their base card's look by default and can override it.
+6. **Set-ups**: a dropdown (where you start, energy, speed).
+7. **AI**: 400 ms a move, with "Skip their turn".
+8. **Budget**: new parts go in their own lazy chunks. (WS-1 also raised the Workshop chunk from 12 to 13.5 KB for the
+   sandbox's tool bar; `wiz-war-czh.30`.)
+
+**Art picker (child bead `wiz-war-1ve4.1`)**: the art agent will paint 2-4 generic caster illustrations per general
+effect. The art picker groups illustrations by effect and, when an author picks an effect, suggests that effect's
+illustrations first; until the paintings arrive, existing illustrations stand in (WS-3.4).
 
 ## Summary
 
@@ -59,10 +55,14 @@ impact sounds, and the board marker for what it leaves behind. The card's printe
 1. **Visual effect**: I pick how the spell plays: **projectile** (bolt, orb, darts), **beam**, **area burst**,
    **aura** on the caster or target, **rune mark**, **cloud**, **wall/edge flash**, **shield/ward**, **drain**
    (target to caster), or **none**; each from the effects toolkit already used by the base cards.
-2. **Colour**: my school's colour (default), another school's, or a tint from the palette.
+2. **Colour**: my school's colour (default), another school's, a tint from the palette, or any colour from a free
+   picker, with a warning if it is low-contrast or colour-blind-unsafe.
 3. **Sounds**: a **cast** sound and an **impact** sound from the game's library, with a play button to hear each.
 4. **Board markers**: for an object my card creates, a hex it etches, or a global effect it starts, I pick the marker
-   (from the existing markers and a tinted rune set) and see it on the board.
+   (from the existing markers and a tinted rune set) and, for a global effect, the tint of its board wash; I see it
+   on the board.
+7. **As an author**, picking an effect suggests the illustrations painted for it in the art picker, which groups the
+   illustrations by effect.
 5. Each choice shows a **live preview**: on the card preview (a small looping 2D/3D vignette with a "Play" button)
    and in "Try it". Reduced motion shows a still frame and the sounds still play once.
 6. **As another player or a replay viewer**, I see and hear the author's choices exactly as they chose them; a client
@@ -71,21 +71,21 @@ impact sounds, and the board marker for what it leaves behind. The card's printe
 ## Requirements
 
 - **FR-1** The look choices are stored in the card as `CustomCard.fx` (see [plan.md](plan.md#data-model)); every field
-  is optional and from a **closed list** of ids, so packs stay small and nothing arbitrary is uploaded.
+  is optional and from a **closed list** of ids, so packs stay small and nothing arbitrary is uploaded; the one free value is a custom colour, a `#rrggbb` string.
 - **FR-2** Validation (engine, shared by editor, server and AI): unknown ids, a projectile on a card with no target, a
   marker on a card that creates nothing, are issues with localized messages.
 - **FR-3** Versioning: packs using `fx` must declare **interpreter 5**; older servers refuse them (as for v2-v4), and
   older clients ignore the field and play the defaults. `PROTOCOL_VERSION` is unchanged (the pack already travels in
   the match config); replays carry the pack and so replay the same look.
-- **FR-4** Clones inherit their base card's effect (question 5) unless overridden.
+- **FR-4** Clones inherit their base card's effect (decision 5) unless overridden.
 - **FR-5** "Try it" runs entirely in the browser; set-ups are a sandbox-only scenario (never sent to the server).
 - **FR-6** Localization: every label, effect name, sound name, set-up and result line is a key in
   `en.workshop.json`; result lines use `m()`-style params and plurals; RTL mirrors the panels.
 - **FR-7** Accessibility: pickers are radio groups with names; previews have a text description; the result panel is
   a live region; everything works with the keyboard and at 390 x 844; reduced motion respected.
-- **FR-8** Bundles: no growth of the 2D entry; the Workshop and sandbox chunks stay within budget (question 8); effect
+- **FR-8** Bundles: no growth of the 2D entry; the Workshop and sandbox chunks stay within budget (decision 8); effect
   previews reuse the game's lazy `Fx2D`/`SpellFx` chunks.
-- **FR-9** Moderation: no uploads (images, sounds, colours outside the palette); the only free text stays the name
+- **FR-9** Moderation: no uploads (images, sounds); a custom colour is only a validated `#rrggbb`; the only free text stays the name
   and rules text, already filtered (`docs/architecture/card-creator.md`).
 
 ## Out of scope

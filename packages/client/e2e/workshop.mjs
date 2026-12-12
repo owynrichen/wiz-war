@@ -19,16 +19,14 @@ const check = async (what, fn) => {
   try {
     await fn();
   } catch (e) {
+    if (process.env.DBG) await page.screenshot({ path: `${process.env.DBG}/fail-${errors.length}.png` });
     errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
   }
 };
 const shot = async (name) => shots && (await page.screenshot({ path: `${shots}/${name}-${phone ? 'phone' : `${w}`}.png` }));
-/** Back to the editor: the floating button on wide screens; on phones (where the HUD covers the top) Leave. */
+/** Back to the editor: the sandbox's tool (the bar over the board, or the Menu panel on phones). */
 const backFromSandbox = async () => {
-  if (phone) {
-    page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
-  } else await page.locator('.sandbox-back').click();
+  await useTool('Back to the editor');
   await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
 };
 const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
@@ -100,63 +98,155 @@ await check('sandbox: the card in hand', async () => {
   await shot('sandbox');
 });
 // the practice opponent takes its turn and hands it back, so the card can be cast again (wiz-war-6hqg)
-await check('sandbox: cast, the AI plays, cast again (3 cycles)', async () => {
-  const end = page.getByRole('button', { name: 'End Move & Cast' });
-  const turn = async () =>
-    Number(
-      (
-        await page
-          .getByText(/^Turn \d+/)
-          .first()
-          .textContent({ timeout: 5000 })
-      )?.match(/\d+/)?.[0],
-    );
-  // our turn again: answer the opponent's spells on the way (Pass, or confirm whatever a prompt asks)
-  const ourTurn = async () => {
-    const until = Date.now() + 120000;
-    while (!(await end.isVisible())) {
-      if (Date.now() > until) throw new Error('our turn never came back');
-      const prompt = page.locator('.prompt');
-      if (await prompt.isVisible()) {
-        const pass = prompt.getByRole('button', { name: /^Pass/ });
-        if (await pass.isVisible()) await pass.click({ timeout: 2000 }).catch(() => {});
-        else {
-          await prompt
-            .locator('.options > *, .card')
-            .first()
-            .click({ timeout: 2000 })
-            .catch(() => {});
-          await prompt
-            .getByRole('button', { name: /^(Confirm|Discard)/ })
-            .first()
-            .click({ timeout: 2000 })
-            .catch(() => {});
-        }
-      }
-      await page.waitForTimeout(250);
+const end = page.getByRole('button', { name: 'End Move & Cast' });
+const turn = async () =>
+  Number(
+    (
+      await page
+        .getByText(/^Turn \d+/)
+        .first()
+        .textContent({ timeout: 5000 })
+    )?.match(/\d+/)?.[0],
+  );
+// our turn again: answer the opponent's spells on the way (Pass, or confirm whatever a prompt asks)
+const ourTurn = async () => {
+  const started = Date.now();
+  const until = started + 120000;
+  while (!(await end.isVisible())) {
+    if (Date.now() > until) {
+      const line = await page
+        .getByText(/^Turn \d+/)
+        .first()
+        .textContent({ timeout: 2000 })
+        .catch(() => '?');
+      throw new Error(`our turn never came back (${line}; prompt ${await page.locator('.prompt').isVisible()})`);
     }
-  };
+    // the software-rendered 3D table in CI draws every one of the opponent's moves slowly: after 45 s of its real
+    // turn, skip the rest (the 2D and phone runs watch whole turns)
+    if (process.env.VIEW === '3d' && Date.now() - started > 45000 && !(await page.locator('.prompt').isVisible())) await useTool('Skip their turn', { ifEnabled: true }).catch(() => {});
+    // a stopped sandbox says why
+    const stopped = page.locator('.workshop-broken pre');
+    if (await stopped.count()) throw new Error(`the sandbox stopped: ${await stopped.textContent()}`);
+    const prompt = page.locator('.prompt');
+    if (await prompt.isVisible()) {
+      const pass = prompt.getByRole('button', { name: /^Pass/ });
+      if (await pass.isVisible()) await pass.click({ timeout: 2000 }).catch(() => {});
+      else {
+        await prompt
+          .locator('.options > *, .card')
+          .first()
+          .click({ timeout: 2000 })
+          .catch(() => {});
+        await prompt
+          .getByRole('button', { name: /^(Confirm|Discard)/ })
+          .first()
+          .click({ timeout: 2000 })
+          .catch(() => {});
+      }
+    }
+    await page.waitForTimeout(250);
+  }
+};
+/** Casts the Firebolt in hand, at `at` when it's one of the targets (else the first), and ends the turn. */
+const castFirebolt = async (at, { must = true } = {}) => {
+  await page.keyboard.press('Escape'); // a card zoomed by the last tap (phones)
+  const card = page.locator('.hand .card.usable', { hasText: 'Firebolt' }).first();
+  // the opponent can take the copies (a stolen card, a forced discard): later cycles just pass the turn then
+  if (!must && !(await card.count())) return false;
+  // the fanned phone hand overlaps its cards: press the button itself
+  await card.evaluate((b) => b.click());
+  await page.locator('.card-inspect .card-target').click();
+  await page.locator('.options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
+  const items = page.locator('.options details .menu-item');
+  const wanted = at ? items.filter({ hasText: at }) : items;
+  await ((await wanted.count()) ? wanted : items).first().click();
+  return true;
+};
+const endTurn = async () => {
+  await end.click();
+  // draw the card's next copy from the top of the deck
+  const draw = page.getByRole('button', { name: /^Draw \d/ }).first();
+  await draw.waitFor({ timeout: 10000 });
+  await draw.evaluate((b) => b.click()); // the 3D table keeps its buttons moving
+};
+/** Presses a sandbox tool: in the bar over the board, or on phones in the game's Menu panel (closed again after).
+ * `ifEnabled`: only when it can be pressed; returns whether it was. */
+const useTool = async (name, { ifEnabled = false } = {}) => {
+  let button = page.locator('.sandbox-bar').getByRole('button', { name, exact: true });
+  const menuButton = page.getByRole('button', { name: 'Menu', exact: true });
+  const menu = page.locator('.sandbox-menu');
+  if (phone) {
+    await page.keyboard.press('Escape');
+    if (!(await menu.isVisible())) await menuButton.evaluate((b) => b.click());
+    await menu.waitFor({ timeout: 5000 });
+    button = menu.getByRole('button', { name, exact: true });
+  }
+  await button.waitFor({ timeout: 10000 });
+  const go = !ifEnabled || (await button.isEnabled().catch(() => false));
+  // the Menu panel slides in and the 3D table keeps moving: press the button itself rather than wait for it to settle
+  if (go) await button.evaluate((b) => b.click());
+  if (phone && (await menu.isVisible())) await menuButton.evaluate((b) => b.click());
+  return go;
+};
+await check('sandbox: cast, the AI plays, cast again (3 cycles)', async () => {
   for (let c = 1; c <= 3; c++) {
     await ourTurn();
     const before = await turn();
-    await page.keyboard.press('Escape'); // a card zoomed by the last tap (phones)
-    // the fanned phone hand overlaps its cards: press the button itself
-    await page
-      .locator('.hand .card.usable', { hasText: 'Firebolt' })
-      .first()
-      .evaluate((b) => b.click());
-    await page.locator('.card-inspect .card-target').click();
-    await page.locator('.options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-    await page.locator('.options details .menu-item').first().click();
-    await end.click();
-    // draw the card's next copy from the top of the deck
-    const draw = page.getByRole('button', { name: /^Draw \d/ }).first();
-    await draw.waitFor({ timeout: 10000 });
-    await draw.evaluate((b) => b.click()); // the 3D table keeps its buttons moving
+    await castFirebolt(undefined, { must: c === 1 });
+    await endTurn();
     await ourTurn();
     if ((await turn()) <= before) throw new Error(`cycle ${c}: the turn did not come back (turn ${before})`);
   }
   if (await page.getByRole('heading', { name: 'The practice match stopped' }).count()) throw new Error('sandbox broke');
+});
+// the test bench (specs/016-workshop-improvements WS-1): a set-up, what the card did, Cast again, Skip, Reset
+await check('sandbox: set-up next to the opponent, what the card did', async () => {
+  await useTool('Set-up');
+  const dialog = page.getByRole('dialog', { name: 'Practice set-up' });
+  await dialog.getByLabel('Where you start').selectOption({ label: 'Next to the opponent' });
+  await dialog.getByLabel('Energy in your hand').selectOption({ label: 'Lots (4, 4, 5 and 5)' });
+  await dialog.getByRole('button', { name: 'Start' }).click();
+  await page
+    .getByText(/^Turn 1\b/)
+    .first()
+    .waitFor({ timeout: 10000 });
+  await ourTurn();
+  await castFirebolt('Practice wizard');
+  const result = page.locator('.sandbox-result');
+  await result.getByRole('heading', { name: 'What Firebolt did' }).waitFor({ timeout: 10000 });
+  await ourTurn(); // the opponent may answer the spell
+  // the lines, or 'Nothing has changed yet.' (a countered or missed spell)
+  await result.locator('li, p').first().waitFor({ timeout: 10000 });
+  if (!(await page.locator('.log-highlight').count()) && !(await result.locator('details li').count())) throw new Error('no Chronicle line highlighted');
+  await shot('sandbox-result');
+  await new AxeBuilder({ page })
+    .include('.sandbox-result')
+    .withTags(['wcag2a', 'wcag2aa'])
+    .analyze()
+    .then((r) => {
+      if (r.violations.length) throw new Error(r.violations.map((v) => v.id).join(', '));
+    });
+});
+await check('sandbox: Cast again, Skip their turn, Reset', async () => {
+  await useTool('Cast again');
+  await page.locator('.sandbox-result').waitFor({ state: 'detached', timeout: 5000 });
+  const copies = await page.locator('.hand .card', { hasText: 'Firebolt' }).count();
+  if (copies !== 2) throw new Error(`Cast again: ${copies} Firebolts in hand`);
+  await endTurn();
+  // the opponent may already be answering: skip as soon as it is its turn
+  const t0 = Date.now();
+  while (!(await end.isVisible()) && Date.now() - t0 < 20000) {
+    if (!(await page.locator('.prompt').isVisible()) && (await useTool('Skip their turn', { ifEnabled: true }))) break;
+    await page.waitForTimeout(300);
+  }
+  await ourTurn();
+  if ((await turn()) < 2) throw new Error('Skip: the turn did not come back');
+  await useTool('Reset');
+  await page
+    .getByText(/^Turn 1\b/)
+    .first()
+    .waitFor({ timeout: 10000 });
+  await ourTurn();
   await backFromSandbox();
 });
 await check('blocks: a new card from blank', async () => {

@@ -24,10 +24,11 @@
 fx?: {
   effect?: FxKind;            // 'projectile-bolt' | 'projectile-orb' | 'projectile-darts' | 'beam' | 'burst' |
                               // 'aura' | 'mark' | 'cloud' | 'edge-flash' | 'shield' | 'drain' | 'none'
-  color?: { school: School } | { tint: PaletteId };   // default: the card's school
+  color?: { school: School } | { tint: PaletteId } | { custom: string };   // '#rrggbb'; default: the card's school
   castSound?: SoundId;        // from CAST_SOUNDS (subset of sfx.ts SOUNDS), default: the school's
   impactSound?: SoundId | 'none';
   marker?: MarkerId;          // objects / hexes / global effects only
+  wash?: { tint: PaletteId } | { custom: string };   // global effects: the board wash's colour
 };
 ```
 
@@ -63,6 +64,14 @@ fx?: {
 - **Pickers** in the editor's new **"In play"** section (a lazy `FxPicker-*.js`): radio cards for the effect, a
   swatch radio group for the colour, two sound lists with play buttons (reusing `SoundPreview` from the Library), and
   the marker list (shown only when the card creates an object, hex or global effect).
+- **Colour**: the 16 palette swatches first, then a native `<input type="color">`; a custom colour is checked
+  against the board's sector tones (WCAG contrast under 3:1 warns) and against the other palette colours under
+  simulated protanopia, deuteranopia and tritanopia (too close warns). Warnings are text, not colour only.
+- **Art picker grouped by effect** (`wiz-war-1ve4.1`): `ILLUSTRATIONS_BY_EFFECT: Record<FxKind, string[]>` (client
+  data) lists each effect's illustrations; until the new paintings land, existing illustrations stand in (for
+  example `projectile-bolt`: Fireball, Lightning Bolt, Zot!). The illustration picker shows "Suggested for
+  <effect>" first, then the rest grouped by effect, then the other base illustrations. The art agent adds its
+  paintings by appending ids to the lists.
 - **Preview**: the card preview gets a "Play effect" button that runs the cue on a tiny 2D board (`Fx2D`, already
   lazy; a 3D vignette with the 3D view setting, reusing `LibraryPreview3D`). Reduced motion: a still and a caption.
 - **Sandbox**: the real board plays the chosen effect, so nothing extra.
@@ -71,12 +80,12 @@ fx?: {
 
 | Constraint | How |
 | --- | --- |
-| Bundles | New code in lazy chunks (`FxPicker`, `SandboxResult`); engine lists ~1 KB in the worker (71.8/75 KB). Workshop chunk 11.7/12 KB: question 8 |
+| Bundles | New code in lazy chunks (`FxPicker`, `SandboxResult`); engine lists ~1 KB in the worker (71.8/75 KB). Workshop chunk 13.5 KB after WS-1 (decision 8) |
 | Phone | Pickers in the Edit tab, preview in the Preview tab; result panel as a bottom sheet over the HUD; e2e at 390 x 844 |
 | a11y | Radio groups, named swatches ("Elemental orange"), live region for results, axe in e2e |
 | Localization | `en.workshop.json` keys; effect and sound names localized; `soak:i18n` pseudo and RTL |
 | Versioning | Interpreter 5; old servers refuse, old clients fall back; golden pack tests |
-| Moderation | Closed lists only; no uploads; tints from a palette |
+| Moderation | Closed lists only; no uploads; a custom colour is a validated `#rrggbb`, with contrast and colour-blind warnings in the editor (not a refusal) |
 | Docs | `card-creator.md` (data model, sandbox), `audio.md` (sounds by id from packs), Mermaid validated |
 
 ## Phases and estimates
