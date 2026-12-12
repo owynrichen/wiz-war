@@ -2,7 +2,7 @@ import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjace
 import { losLimit, withinSight } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
-import { CREATURE_RULES, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
+import { CREATURE_RULES, SECTOR_ENTER, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
@@ -313,6 +313,8 @@ export function setEnterHook(h: typeof enterHook) {
 }
 
 export function enterSquare(s: GameState, p: PlayerState, _from: Pos) {
+  if (!p.alive) return;
+  if (s.config.expansions && SECTOR_ENTER.length && s.board.squares[posKey(_from)]?.sector !== s.board.squares[posKey(p.pos)]?.sector) for (const h of SECTOR_ENTER) if (p.alive) h(s, p);
   if (!p.alive) return;
   const f = form(s, p);
   const here = p.pos;
@@ -701,6 +703,9 @@ export function damageEdge(s: GameState, key: string, amount: number, sourceId: 
 
 export const OBJECT_CRACKS: Record<string, number> = { 'stone-block': 8, rosebush: 1, thornbush: 1, boneyard: 1, 'skull-servant': 1 };
 
+/** Objects that any damage destroys (the Totem spirits join when Bestial Forces loads). */
+export const FRAGILE_OBJECTS = new Set<string>();
+
 export function objectDamageable(o: BoardObject): boolean {
   return o.kind in OBJECT_CRACKS;
 }
@@ -708,7 +713,7 @@ export function objectDamageable(o: BoardObject): boolean {
 export function damageObject(s: GameState, objectId: string, amount: number, element: string | undefined, sourceId: PlayerId | null, perPoint = false) {
   const o = s.objects.find((x) => x.id === objectId);
   if (!o || !objectDamageable(o)) return;
-  if ((o.kind === 'rosebush' || o.kind === 'thornbush') && element === 'fire' && amount > 0) {
+  if (((o.kind === 'rosebush' || o.kind === 'thornbush') && element === 'fire' && amount > 0) || (FRAGILE_OBJECTS.has(o.kind) && amount > 0)) {
     removeObject(s, o.id);
     return;
   }

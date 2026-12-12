@@ -16,11 +16,12 @@ function spellTarget(s: GameState, f: Frame, label?: Text): Variant {
 
 function cancellable(s: GameState, f: Frame): boolean {
   void s;
-  return !f.canceled && f.isSpell;
+  // Feral Strike with more Totems (Bestial Forces) can't be cancelled
+  return !f.canceled && f.isSpell && !f.mods.uncancelable;
 }
 
 function uncancelable(f: Frame): boolean {
-  return f.defId.endsWith('anti-anti');
+  return f.defId.endsWith('anti-anti') || !!f.mods.uncancelable;
 }
 
 function frameById(s: GameState, f: Frame): Frame | undefined {

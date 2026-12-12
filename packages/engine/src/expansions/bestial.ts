@@ -3,6 +3,7 @@
 import '../creatures.js';
 import '../creatureCards.js';
 import '../cards/mythology.js';
+import '../cards/totem.js';
 
 /** English messages that come with this code (the client adds them to its catalogue) */
 export { CREATURE_MESSAGES as EXPANSION_MESSAGES } from '../creatures.js';

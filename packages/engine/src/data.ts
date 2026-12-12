@@ -49,7 +49,7 @@ export function readyExpansionSchool(school: string, cards: readonly unknown[]) 
 
 /** Expansion schools whose code is built (it may not be loaded yet in the client: wiz-war-pjh.5). Loading
  * expansions/index.ts readies exactly these (test: expansionLoading.test.ts). */
-export const PLAYABLE_EXPANSION_SCHOOLS: readonly string[] = ['Hexcraft', 'Chaos', 'Necromancy', 'Mythology'];
+export const PLAYABLE_EXPANSION_SCHOOLS: readonly string[] = ['Hexcraft', 'Chaos', 'Necromancy', 'Mythology', 'Totem'];
 
 /** Schools a match may choose from besides White Cantrip: the base six, plus the built schools of its expansions. */
 export function selectableSchools(expansions?: readonly ExpansionId[]): string[] {

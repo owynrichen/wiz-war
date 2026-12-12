@@ -22,7 +22,13 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   Minotaur, Planar Call, the four relics and the relic carry rule, Embrace of Jorogumo, Medusa's Gaze, Mercy of
   Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl and Zeus' Fury. Creature and relic art come later
   from the art workflow (stand-ins until then).
-- **Planned**: Totem and Draconic; the Bestial Forces rules section is a stub.
+- **Built (wiz-war-pjh.1.10)**: Totem (`packages/engine/src/cards/totem.ts`): the six spirits are board objects
+  (`spirit-of-the-<animal>`; any damage destroys one: `FRAGILE_OBJECTS`, `DAMAGEABLE_OBJECTS`) whose effects use the
+  hooks `DAMAGE_TAKEN` (Bear), `AFTER_MOVE` (Cat), `SEES` (Owl), `KEEP_TOKENS` (Raven), `SECTOR_ENTER` and
+  `TURN_START` (Serpent) and `AFTER_HIT` (Wolf); `totemsInPlay` and `maintainedTotems` feed Spiritual Infusion
+  (`ENERGY_OF.totem`), Primal Scream, Feral Strike (`f.mods.uncancelable`), Wrath of the Ancestors and the Totem Spirit.
+  Spirits draw as their stand-in until their models are approved.
+- **Planned**: Draconic; the Bestial Forces rules section is a stub.
 
 ## Data and loading
 
