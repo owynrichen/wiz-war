@@ -13,6 +13,7 @@
     "build": "npm run build -w @wizwar/client",
     "typecheck": "tsc -p packages/engine && tsc -p packages/ai && tsc -p packages/server && npm run typecheck -w @wizwar/client",
     "test": "vitest run",
+    "docs:drift": "node tools/docs-drift.mjs",
     "test:watch": "vitest",
     "test:ai-slow": "AI_SLOW=1 vitest run packages/ai/test/ai-styles.test.ts packages/ai/test/ai-expansions.test.ts",
     "ai:tournament": "tsx tools/ai-tournament.ts",

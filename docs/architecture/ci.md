@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -23,11 +23,33 @@ flowchart LR
 
 ## Lanes
 
-| Lane | When | e2e shards (`tools/ci-plan.mjs` `SHARDS`) |
+| Lane | When | Runs |
 |---|---|---|
-| PR (fast) | every pull request | `2d-game` (play, view, viewHint, boardDebug, look, settings), `2d-a11y` (a11y, library, credits, audio, menuTour, workshop, packs), `2d-tutorial` (tutorial, telemetry, report, packModeration), `2d-phone` (tutorialPhone, tutorialPhoneRtl, tutorialPhoneWide, tutorialPhoneWideRtl, tutorialPhoneShort, dialogs, playPhone, playPhoneShort, menuTourPhone, layout, workshopPhone, packsPhone: the action buttons never under the hand, every dialog inside the screen), `2d-cues` (cardActions, dirCues, motion), `visual` (the visual regression check, see [Visual regression](#visual-regression)), `3d-game` (play3d, rotateSector, turnClock, soloWait, catchUp), `webkit-phone` and `webkit-phone-ui` (WebKit as an iPhone: tutorialPhone, playPhone, playPhoneShort, report, audio, frameTiming; menuTourPhone, dialogs, layout; see [WebKit and iOS](#webkit-and-ios)) |
-| main | every push to `main`, plus the above | `3d-camera-follow` (cameraFollow: follow smoothness, draw calls, pan, per-player views), `3d-camera-framing` (cameraFraming: Top and Angled at four sizes), `3d-camera-replay` (cameraReplay: replays, Skip, first person); `camera.mjs` `PART=follow,framing,replay`: the whole of it took 9 to 18 minutes on one runner, `3d-perf` (perf3d `BUDGET=1`), `2d-tutorial-sync` (tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D), `3d-tutorial-focus` (tutorialFocus3d: the same in 3D, the camera letting go on a drag and cutting under reduced motion; tutorialMc3d, tutorialMc3dPhone: the Malefic Curses lesson in 3D, every target it asks for lit and tappable) |
-| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR, plus all the above | `counter-prompt` (counterPrompt, about 10 minutes), `i18n-soak` (pseudo, tutorialPseudo, tutorialPseudoRtl); plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) and the `webkit-macos` job (when the `MACOS_SMOKE` variable is on) |
+| PR (fast) | every pull request | the PR shards below |
+| main | every push to `main` and merge queue runs | the PR and main shards |
+| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR | every shard, plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) and the `webkit-macos` job (when the `MACOS_SMOKE` variable is on) |
+
+The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this table against it):
+
+| Shard | Lane | Browser | Suites | Notes |
+|---|---|---|---|---|
+| `2d-game` | PR | chromium | `play`, `view`, `viewHint`, `boardDebug`, `look`, `settings` |  |
+| `2d-a11y` | PR | chromium | `a11y`, `library`, `credits`, `audio`, `menuTour`, `workshop`, `packs`, `expansions`, `spellbook`, `creatures`, `dice`, `diceMulti` |  |
+| `2d-tutorial` | PR | chromium | `tutorial`, `tutorialExpansions`, `telemetry`, `report`, `packModeration` |  |
+| `2d-phone` | PR | chromium | `tutorialPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `playPhone`, `playPhoneShort`, `menuTourPhone`, `layout`, `workshopPhone`, `packsPhone`, `expansionsPhone`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen |
+| `2d-cues` | PR | chromium | `cardActions`, `dirCues`, `motion` |  |
+| `visual` | PR | chromium | `visual` | the visual regression check, see [Visual regression](#visual-regression) |
+| `3d-game` | PR | chromium | `play3d`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `dice3d` |  |
+| `webkit-phone` | PR | webkit | `tutorialPhone`, `playPhone`, `playPhoneShort`, `report`, `audio`, `frameTiming` | WebKit as an iPhone, see [WebKit and iOS](#webkit-and-ios) |
+| `webkit-phone-ui` | PR | webkit | `menuTourPhone`, `dialogs`, `layout`, `tutorialExpansionsPhone` | WebKit as an iPhone |
+| `3d-camera-follow` | main | chromium | `cameraFollow` | follow smoothness, draw calls, pan, per-player views; `camera.mjs` `PART=follow,framing,replay` split one 9 to 18 minute job |
+| `3d-camera-framing` | main | chromium | `cameraFraming` | Top and Angled at four sizes |
+| `3d-camera-replay` | main | chromium | `cameraReplay` | replays, Skip, first person |
+| `3d-perf` | main | chromium | `perf3d` | perf3d `BUDGET=1` |
+| `2d-tutorial-sync` | main | chromium | `tutorialOffScript`, `tutorialFocus` | tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D |
+| `3d-tutorial-focus` | main | chromium | `tutorialFocus3d`, `tutorialMc3d`, `tutorialMc3dPhone` | the same in 3D, the camera letting go on a drag and cutting under reduced motion; the Malefic Curses lesson in 3D, every target it asks for lit and tappable |
+| `counter-prompt` | slow | chromium | `counterPrompt` | about 10 minutes |
+| `i18n-soak` | slow | chromium | `pseudo`, `tutorialPseudo`, `tutorialPseudoRtl` |  |
 
 Typecheck, lint, format, the unit tests and coverage run in every lane. **Docs-only changes** (every changed file under
 `docs/`, `specs/`, `.beads/`, `.specify/`, `review/` or a `*.md`) skip e2e and docker; the unit tests still run (they
@@ -93,7 +115,7 @@ and remove the entry in the same change. An expired entry is extended only with 
 
 | Job | What it checks |
 |---|---|
-| `plan` | `tools/repo-hygiene.mjs` fails on a tracked `node_modules` path or a tracked symlink pointing outside the repo ([repo hygiene](#repo-hygiene)); `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
+| `plan` | `tools/repo-hygiene.mjs` fails on a tracked `node_modules` path or a tracked symlink pointing outside the repo ([repo hygiene](#repo-hygiene)); `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); `tools/docs-drift.mjs` fails when a doc's claim disagrees with the code ([docs drift](#docs-drift)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
 | `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks); a budget past 90% warns, see [bundle headroom](#bundle-headroom)), `tools/npm-audit.mjs` ([npm audit](#npm-audit)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports (vitest 5 writes them to `.vitest/blob`, which the `coverage` job downloads and merges). The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `ai-slow` (slow lane only) | `npm run test:ai-slow`: `packages/ai/test/ai-styles.test.ts` with `AI_SLOW=1` (skipped in the unit shards) |
@@ -122,6 +144,28 @@ job, tested by `packages/server/test/ciHygiene.test.ts`) reads `git ls-files -s`
 Before committing in a worktree, run `node tools/repo-hygiene.mjs` (or add it to `.git/hooks/pre-commit`), and
 check `git status` for a `node_modules` entry: `.gitignore` ignores `node_modules` as a file or a directory, but
 `git add -f` or an older `.gitignore` can still track it.
+
+## Docs drift
+
+wiz-war-czh.20 ([change-safety.md](change-safety.md) G20). The docs had claimed an image scan CI didn't run, an engine
+version stored matches didn't carry, and lanes that had moved on. `tools/docs-drift.mjs` (`npm run docs:drift`; the
+`plan` job, builtins only so it runs before `npm ci`; `packages/server/test/docsDrift.test.ts` runs it too) reads
+every name and number from the file that implements it and prints `doc:line: claim, file says ...` for each mismatch:
+
+| Doc claim | Checked against |
+|---|---|
+| this page's [Jobs](#jobs) table, both ways (`ci-ok` is under [Landing changes](#landing-changes)) | the jobs in `.github/workflows/ci.yml` |
+| the [shard table](#lanes): lane, browser and suites of every shard, both ways | `tools/ci-plan.mjs` `SHARDS` |
+| the [suite lists](#local-runs-toolse2e-allmjs): every suite, and the ones in no shard | `tools/e2e-all.mjs` `SUITES` |
+| the budget table in [overview.md](overview.md#bundles-and-lazy-chunks), both ways | `tools/check-bundle.mjs` budgets |
+| model and audio budgets in [asset-pipeline.md](asset-pipeline.md), [audio.md](audio.md) and `docs/3d-style-guide.md` (named phrases, listed in the script) | `BUDGET` and `TOTAL` in `tools/check-models.mjs`, `tools/check-audio.mjs` |
+| alert names in [alerts.md](../runbooks/alerts.md) (`{A,B}` expands), both ways | `- alert:` rules under `deploy/k8s` |
+| the key table and inventory in [secrets.md](secrets.md) | every `secret.example.yaml`, `deploy/secret-expiry.json`, `secrets.*` in the workflows |
+| backticked snake_case options on doc lines about promote or rollback | the `inputs` of `promote.yml`, `rollback.yml`, `ios-sim.yml` |
+| server environment variables | every `env.X` the server reads is mentioned in `docs/` or the README; every configmap key under `deploy/k8s` is read by the server (`OTEL_*` are the SDK's) |
+
+When a check fails, fix the doc (or the code, if the doc was right). When rewording a budget sentence, update its
+phrase in the script; it says when a phrase is gone.
 
 ## npm audit
 
@@ -316,12 +360,15 @@ shipped after green Chromium-only CI.
 
 `npm run build && node tools/e2e-all.mjs [suite ...]` starts a server on a random port and runs the same scripts CI
 runs, a few at a time (`E2E_PARALLEL`, default 3; `E2E_LOGS=dir` keeps the logs, `E2E_VERBOSE=1` prints every
-suite's output). Suites: `play`, `play3d`, `a11y`, `view`, `library`, `look`, `settings`, `rules`, `credits`, `tutorial`,
-`tutorialOffScript`, `tutorialFocus`, `tutorialFocus3d`, `tutorialMc3d`, `tutorialMc3dPhone`, `tutorialPseudo`, `tutorialPseudoRtl`, `camera`, `clicks`, `cardActions`, `dirCues`, `motion`, `counterPrompt`, `pseudo` (with
-the tutorial pseudo suites, `npm run soak:i18n`), `paintAlive`, `perf3d`, `cards`, `telemetry`, `report`, `visual`. Suites that need
-special servers get their own. To reproduce a CI shard, pass its suites with `E2E_PARALLEL=1`. Suites only run
-locally: `clicks.mjs` (plain click, jitter, touch tap, click after a pan and after a first-person look all reach the
-3D board), `rules.mjs`, `cards.mjs` (cards fit with real fonts, snapshots), `paintAlive`.
+suite's output). With `npm run soak:i18n` the pseudo suites run as the i18n soak.
+
+Suites (`tools/e2e-all.mjs` `SUITES`): `play`, `play3d`, `a11y`, `view`, `viewHint`, `boardDebug`, `menuTour`, `menuTourPhone`, `library`, `look`, `settings`, `motion`, `rules`, `credits`, `workshop`, `workshopPhone`, `packs`, `packsPhone`, `expansions`, `expansionsPhone`, `creatures`, `dice`, `dicePhone`, `diceMulti`, `dice3d`, `creaturesPhone`, `spellbook`, `spellbookPhone`, `audio`, `tutorial`, `tutorialPhone`, `tutorialExpansions`, `tutorialExpansionsPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `layout`, `visual`, `playPhone`, `playPhoneShort`, `tutorialPseudo`, `tutorialPseudoRtl`, `tutorialOffScript`, `tutorialFocus`, `tutorialFocus3d`, `tutorialMc3d`, `tutorialMc3dPhone`, `camera`, `cameraFollow`, `cameraFraming`, `cameraReplay`, `clicks`, `cardActions`, `dirCues`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `counterPrompt`, `pseudo`, `paintAlive`, `perf3d`, `perf3dCreatures`, `cards`, `actionLatency`, `frameTiming`, `telemetry`, `report`, `packModeration`.
+
+Suites that need special servers get their own. To reproduce a CI shard, pass its suites with `E2E_PARALLEL=1`.
+
+Suites in no shard (run locally only): `camera` (the three camera parts in one run), `clicks` (plain click, jitter,
+touch tap, click after a pan and after a first-person look all reach the 3D board), `rules`, `cards` (cards fit with
+real fonts, snapshots), `paintAlive`, `perf3dCreatures`, `actionLatency`.
 
 Review-only scripts (screenshots for the share, not pass/fail): `focus-shots.mjs`, `table-shots.mjs`,
 `perf-shots.mjs`, `rollout-shots.mjs`, `topdown-timing.mjs`, `shot.mjs`. `tools/ci-timings.mjs` and

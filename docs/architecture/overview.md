@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 ## System context
 
@@ -162,9 +162,35 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 | `ReportDialog` (with `capture`, `data/locales/en.report.json`), `ReportsAdmin` | Report a problem is pressed; `/?reports` | `diagnostics.ts`, `App.tsx` ([problem-reports.md](problem-reports.md)) |
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
-downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets:
-first screen JS 140 KB (each expansion loads on demand, 20 KB budget each), first-screen CSS 10 KB (the painted main menu; board, game, Library, rules, settings and picker styles load with their chunks), `Board3D` 300 KB, `Gltf` 40 KB, Library with its 3D preview and
-visualisers 20 KB, telemetry SDK 50 KB, Card Workshop 12 KB, its block editor 6 KB and its sandbox worker 75 KB, the art manifest's game index 12 KB and its Library view 16 KB, UI fonts 60 KB. Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
+downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets (the
+painted UI images are files on disk, not gzipped). Each expansion's code loads on demand; the first-screen CSS is the
+painted main menu, and the board, game, Library, rules, settings and picker styles load with their chunks.
+`tools/docs-drift.mjs` checks this table against the script:
+
+| Budget (`check-bundle.mjs`) | Gzipped |
+|---|---|
+| `2D app (entry + preloaded chunks)` | 140 KB |
+| `3D board (Board3D-*.js)` | 300 KB |
+| `glTF loader (Gltf-*.js, loaded only when a model exists)` | 40 KB |
+| `tutorial (TutorialGame-*.js, lazy)` | 15 KB |
+| `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 12 KB |
+| `block editor (BlockEditor-*.js, lazy: cards built from blocks)` | 6 KB |
+| `Malefic Curses code (engine-malefic-*.js, on demand)` | 20 KB |
+| `Bestial Forces creatures (engine-bestial-*.js, on demand)` | 20 KB |
+| `Bestial Forces schools (engine-bestial-schools-*.js, on demand)` | 20 KB |
+| `sandbox AI worker (sandbox.worker-*.js, lazy)` | 75 KB |
+| `game art index (art-index-*.js, lazy)` | 12 KB |
+| `Library art manifest (art-library-*.js, lazy)` | 16 KB |
+| `Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)` | 20 KB |
+| `rules illustrations (RulesFigures-*.js, lazy)` | 6 KB |
+| `telemetry SDK (telemetrySdk-*.js, lazy)` | 50 KB |
+| `first-screen styles (linked from index.html)` | 10 KB |
+| `UI fonts, Latin (cinzel-*.woff2)` | 60 KB |
+| `UI fonts, all scripts (*.woff2)` | 72 KB |
+| `UI kit at 2x (assets/ui/*@2x.webp)` | 400 KB |
+| `UI portrait backgrounds (assets/ui/*-portrait.webp)` | 100 KB |
+
+Sizes come from a pure-JS gzip (`fflate`, level 9, fixed
 header), so every machine and Node version measures the same bytes; it runs about 3% above `node:zlib`. The first
 screen measured 148.3 KB (node:zlib) before wiz-war-e5f and 137.2 KB (fflate; 133.0 KB node:zlib) after: the Library
 and rules text left the entry chunk, and the client build drops the art manifest's unused approval checklists and

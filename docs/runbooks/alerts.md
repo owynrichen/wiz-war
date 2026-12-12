@@ -115,7 +115,8 @@ find the unhealthy resource.
 
 ## LonghornVolumeDegraded
 
-A Longhorn volume has fewer healthy replicas than configured (degraded, 15 minutes) or none (faulted, critical).
+A Longhorn volume has fewer healthy replicas than configured (`LonghornVolumeDegraded`, 15 minutes) or none
+(`LonghornVolumeFaulted`, critical, 2 minutes; same runbook).
 Check `kubectl -n longhorn-system get volumes.longhorn.io,nodes.longhorn.io` and the Longhorn UI; usually a node is
 down or out of disk. Faulted: the PVC's data is at risk; see [backup-restore.md](backup-restore.md).
 

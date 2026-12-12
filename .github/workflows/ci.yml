@@ -57,6 +57,9 @@ jobs:
       # no tracked node_modules or symlinks leaving the repo (wiz-war-u2lb: Argo CD refuses them; ci.md#repo-hygiene)
       - name: Repo hygiene (no node_modules, no out-of-repo symlinks)
         run: node tools/repo-hygiene.mjs
+      # the architecture docs' CI, budget, alert, secret, input and env claims match the code (ci.md#docs-drift)
+      - name: Docs drift (doc claims match workflows, budgets, alerts, secrets)
+        run: node tools/docs-drift.mjs
 
   build:
     name: typecheck, lint, format, build, budgets
