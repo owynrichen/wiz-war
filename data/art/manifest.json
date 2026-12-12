@@ -3000,12 +3000,12 @@
       "image": null,
       "model": "assets/models/guide.glb",
       "source": "original",
-      "status": "in-review",
+      "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-03",
+        "date": "2026-12-12",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Tutorial guide wizard, concept A (Star sage), with its animations and mouth shapes (wiz-war-3e3.4.2.7). Back in review 2026-12-11: beard re-weighted, reshaped to lie on the robe and the gestures turned out of it; checked clear in every frame (wiz-war-0qpu, pass 2)."
+        "notes": "Tutorial guide wizard, concept A (Star sage), with its animations and mouth shapes (wiz-war-3e3.4.2.7); beard fix pass 2 (on the robe, gestures out of it, 0 intersections in every frame) approved (wiz-war-0qpu)."
       },
       "rev": "6163592f3d"
     },
@@ -5866,6 +5866,19 @@
       "rev": "f55028e5fe"
     },
     {
+      "id": "die-2d",
+      "kind": "ui",
+      "image": null,
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/dice.md",
+        "notes": "The big die's painted 2D d4 (wiz-war-v0yq, wiz-war-bw5m)."
+      }
+    },
+    {
       "id": "share-image",
       "kind": "ui",
       "image": "packages/client/public/og-image.jpg",
@@ -6045,10 +6058,15 @@
       "image": null,
       "audio": "assets/audio/sfx-dice.webm",
       "source": "original",
-      "licence": "CC0 1.0: Freesound recordings: \"Games, misc, dice, plastic-dice, twenty-sided, shake-in-wooden-cup, roll-on-wooden-board, dice-x3\" by Oldome (https://freesound.org/s/854521/, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/)",
-      "status": "in-review",
-      "approval": null,
-      "rev": "59dc9f89c3"
+      "licence": "CC0 1.0: Freesound recordings: \"Shaking and Throwing Plastic Dice on a Wooden Table SFX\" by AnikadeBeer_231312 (https://freesound.org/s/707911/, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Die roll: Owyn picked the anikadebeer recording (CC0, Freesound 707911); the big die lands on its first table hit (wiz-war-bw5m)."
+      },
+      "rev": "24ffa8b06a"
     },
     {
       "id": "music-menu",

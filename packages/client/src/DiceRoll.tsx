@@ -23,9 +23,10 @@ export interface DieShown {
   reroll: boolean;
 }
 
-/** Longest a roll is shown for (ms): the tumble takes up to 60% of it (never more than 800 ms), then it rests (the tumble is the only part that takes taps). */
-export const DIE_SHOW_MS = 1500;
-const TUMBLE_MAX_MS = 800;
+/** Longest a roll is shown for (ms): the tumble takes up to 60% of it (never more than 940 ms), then it rests (the tumble is the only part that takes taps). */
+export const DIE_SHOW_MS = 1600;
+/** The tumble ends as the roll sound's dice hit the table (sfx-dice `die-tumble`, 0.94 s in; tools/audio/sfx-dice.mjs). */
+const TUMBLE_MAX_MS = 940;
 /** Most dice shown at once (Planar Call and Prismatic Storm roll two). */
 const MAX_DICE = 3;
 
