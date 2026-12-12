@@ -24,7 +24,14 @@ import './referenceScreen.css';
 import type { MenuNav } from './Lobby';
 
 /** The rules section that explains each Library section (specs/006-rules-reference). */
-const RULES_FOR: Partial<Record<LibSection, RulesSection>> = { cards: 'cards', boards: 'walls', objects: 'treasures', table: 'attacks', 'malefic-curses': 'maleficCurses' };
+const RULES_FOR: Partial<Record<LibSection, RulesSection>> = {
+  cards: 'cards',
+  boards: 'walls',
+  objects: 'treasures',
+  table: 'attacks',
+  'malefic-curses': 'maleficCurses',
+  'bestial-forces': 'bestialForces',
+};
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
 const GuideWizard = lazy(() => import('./GuideWizard'));
@@ -204,6 +211,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
                     <option value="all">{t('library.status.all')}</option>
                     <option value="base">{t('library.expansion.base')}</option>
                     <option value="malefic-curses">{t('expansion.malefic-curses')}</option>
+                    <option value="bestial-forces">{t('expansion.bestial-forces')}</option>
                   </select>
                 </label>
               )}

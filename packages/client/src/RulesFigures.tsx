@@ -123,6 +123,7 @@ function boardScene(id: BoardSnippet) {
   }
   if (id === 'hexes') return hexScene(s, me.id);
   if (id === 'teleport') return teleportScene(s, me.pos);
+  if (id === 'creatures' || id === 'spirits') return bestialScene(s, me.id, id);
   if (id === 'portals') return { view: viewFor(s, null), highlights: none, moves: none, crop: { x: 3, y: 3, w: 6, h: 6 } };
   // walls: the active wizard's door and, nearby, an inner wall one crack from breaking
   const door = Object.values(s.board.edges).find((e) => e.kind === 'door' && e.homeOf === me.id);
@@ -174,6 +175,35 @@ function hexScene(s: GameState, pid: string) {
         maintained: false,
         data: { hex: h },
       });
+  });
+  return { view: viewFor(s, null), highlights: new Set<string>(), moves: new Set<string>(), crop };
+}
+
+/** Our sector with a creature beside the wizard (its reach lit), or three Totem spirits near him (Bestial Forces). */
+function bestialScene(s: GameState, pid: string, id: 'creatures' | 'spirits') {
+  const me = s.players.find((p) => p.id === pid)!;
+  const n = 7;
+  const at = (v: number, max: number) => Math.max(0, Math.min(max - n, v - 3));
+  const crop = { x: at(me.pos.x, s.board.width), y: at(me.pos.y, s.board.height), w: n, h: n };
+  const taken = new Set([
+    ...s.players.map((p) => key(p.pos)),
+    ...s.treasures.flatMap((tr) => (tr.pos ? [key(tr.pos)] : [])),
+    ...s.objects.map((o) => key(o.pos)),
+    ...Object.values(s.board.homes).map(key),
+  ]);
+  const near: Pos[] = [];
+  for (let y = crop.y + 1; y < crop.y + crop.h - 1; y++) for (let x = crop.x + 1; x < crop.x + crop.w - 1; x++) if (!taken.has(key({ x, y }))) near.push({ x, y });
+  near.sort((a, b) => Math.abs(a.x - me.pos.x) + Math.abs(a.y - me.pos.y) - (Math.abs(b.x - me.pos.x) + Math.abs(b.y - me.pos.y)));
+  if (id === 'creatures') {
+    const pos = near[0];
+    s.creatures = [{ id: 'rules-grendel', kind: 'grendel', controller: pid, summoner: pid, pos, life: 8, stun: 0, effectId: '' }];
+    // the squares three steps away, the way a wizard would walk them
+    const ghost = { ...s, players: s.players.map((p) => (p.id === pid ? { ...p, pos } : p)) } as GameState;
+    return { view: viewFor(s, null), highlights: new Set<string>(), moves: reach({ ...ghost, turn: { ...ghost.turn, movement: 3 } }, pid), crop };
+  }
+  ['bear', 'owl', 'wolf'].forEach((sp, i) => {
+    const pos = near[1 + i * 2];
+    if (pos) s.objects.push({ id: `rules-spirit-${sp}`, kind: `spirit-of-the-${sp}`, pos, ownerId: pid, cracks: 0 });
   });
   return { view: viewFor(s, null), highlights: new Set<string>(), moves: new Set<string>(), crop };
 }

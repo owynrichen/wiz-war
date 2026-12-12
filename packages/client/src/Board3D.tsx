@@ -755,7 +755,7 @@ function Wizards({ view, highlights, me, onTarget }: Pick<Props, 'view' | 'highl
 
 /** A creature's stand-in figure until its model is approved (Bestial Forces): a hunched body in its controller's
  * colour with horns, so it never reads as a wizard. */
-function CreatureStandIn({ color }: { color: string }) {
+export function CreatureStandIn({ color }: { color: string }) {
   return (
     <group>
       <mesh position={[0, 0.22, 0]} castShadow>

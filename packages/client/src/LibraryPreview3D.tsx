@@ -7,7 +7,7 @@ import type * as THREE from 'three';
 import { poseGroup } from './SectorSpin3D';
 import { SPIN_SECS, type Spin } from './sectorSpin';
 import { CLIPS, OPTIONAL, type Clip } from './animation';
-import { Figure, FxView, ObjectStandIn, StunStars, type Fx } from './Board3D';
+import { Figure, FxView, ObjectStandIn, StunStars, type Fx, CreatureStandIn } from './Board3D';
 import { Board, colorHex } from './Board';
 import { CROP, sampleEvent, sampleView } from './libraryFx2d';
 import { modelUrl, Model } from './Model3D';
@@ -84,6 +84,13 @@ function Piece({
 }) {
   const tint = colorHex(color);
   const standIn = (() => {
+    // a creature's stand-in (Bestial Forces) until its model is approved
+    if (piece.startsWith('creature-'))
+      return (
+        <StandInAnimator clip={clip} started={started}>
+          <CreatureStandIn color={tint} />
+        </StandInAnimator>
+      );
     if (piece === 'wizard' || piece.startsWith('form-'))
       return (
         <StandInAnimator clip={clip} started={started}>
