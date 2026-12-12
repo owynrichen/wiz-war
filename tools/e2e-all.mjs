@@ -47,6 +47,8 @@ const SUITES = {
   // the Card Workshop: clone, edit, preview, drafts, sandbox, axe, RTL (specs/012-card-creator)
   workshop: {},
   workshopPhone: { script: 'workshop', env: { VIEWPORT: '390x844' } },
+  // the sandbox's tools on the 3D table (specs/016-workshop-improvements)
+  workshop3d: { script: 'workshop', env: { VIEW: '3d', VIEWPORT: '1024x700' } },
   // card packs: share, import by link, host, badge and preview before joining, report (specs/012-card-creator)
   packs: {},
   packsPhone: { script: 'packs', env: { VIEWPORT: '390x844' } },
