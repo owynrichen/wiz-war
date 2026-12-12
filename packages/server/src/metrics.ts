@@ -126,6 +126,13 @@ function create(provider: MeterProvider): Instruments {
   gauge('nodejs.eventloop.delay.max', 'Event loop delay, maximum over the last 15 s window', () => loopWindow.max);
   gauge('process.memory.usage', 'Resident set size', () => process.memoryUsage().rss, 'By');
   gauge('v8js.memory.heap.used', 'V8 heap in use', () => process.memoryUsage().heapUsed, 'By');
+  // CPU (the AI worker threads included) and uptime, for the staging load test (tools/load-test.ts): a falling uptime
+  // is a restart
+  gauge('process.uptime', 'Seconds since the process started', () => process.uptime());
+  meter.createObservableCounter('process.cpu.time', { description: 'CPU time, user plus system, all threads', unit: 's' }).addCallback((r) => {
+    const c = process.cpuUsage();
+    r.observe((c.user + c.system) / 1e6);
+  });
   const hist = (name: string, description: string) => meter.createHistogram(name, { description, unit: 's', advice: { explicitBucketBoundaries: DURATION_BUCKETS } });
   return {
     actions: meter.createCounter('wizwar.actions', { description: 'Game actions applied', unit: '{action}' }),

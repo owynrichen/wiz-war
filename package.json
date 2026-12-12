@@ -39,6 +39,7 @@
     "analytics:report": "tsx tools/analytics-report.ts",
     "perf:report": "tsx tools/perf-report.ts",
     "load-test": "tsx tools/load-test.ts",
+    "load-test:staging": "tsx tools/load-test.ts --staging --baseline docs/perf/load-baseline.json",
     "reports": "node tools/reports.mjs",
     "soak:i18n": "node tools/e2e-all.mjs pseudo tutorialPseudo tutorialPseudoRtl",
     "art:pick": "node tools/art-picker.mjs",

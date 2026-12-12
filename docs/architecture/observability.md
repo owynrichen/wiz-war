@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-12
 
 ## What exists today
 
@@ -208,7 +208,8 @@ about three quarters of the links 404ed in Tempo.
 | `wizwar.analytics.tutorial` | counter | `{event}` | `wizwar.tutorial.id`, `wizwar.tutorial.step` (`NN-<step id>`), `wizwar.tutorial.outcome` |
 | `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
 | `http.server.request.duration` | histogram | s | `http.request.method`, `http.route`, `http.response.status_code` |
-| `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
+| `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used`, `process.uptime` | gauges | s, By | |
+| `process.cpu.time` (user plus system, every thread) | counter | s | the staging load test's CPU figure |
 
 `wizwar.actions` carries the match id, which has unbounded cardinality in Prometheus; drop it in the collector if
 the series count matters.
