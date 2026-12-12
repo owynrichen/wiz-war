@@ -14,7 +14,7 @@
   --ui-ctl-inset: inset 0 1px 3px var(--ui-shadow-colour);
   --ui-ctl-mask-check: url('/assets/ui/controls/check.svg');
   --ui-ctl-mask-gem: url('/assets/ui/controls/gem.svg');
-  --ui-ctl-mask-chevron: url('/assets/ui/controls/chevron.svg');
+  --ui-ctl-mask-chevron: url('/assets/ui/controls/chevron-emerald.svg');
   --ui-ctl-mask-minus: url('/assets/ui/controls/minus.svg');
   --ui-ctl-chevron: url('/assets/ui/controls/chevron-emerald.svg');
 }
