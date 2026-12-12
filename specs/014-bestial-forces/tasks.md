@@ -50,7 +50,7 @@ choices R-M1..R-M6 in rulings.md).
 
 ## Phase 4: Draconic (`wiz-war-pjh.1.11`)
 
-- [ ] **BF-4.1** Block and table cards (Dragon Scales, Fearsome Bite, Flame Breath, Raking Talons, Regeneration, Tail
+- [x] **BF-4.1** Block and table cards (Dragon Scales, Fearsome Bite, Flame Breath, Raking Talons, Regeneration, Tail
   Slap, Winged Strike), Flash Energy 4/5/6, Adrenaline reprint; bespoke Magic Resistance, Treasure Lust. (L, 3 d)
 - [ ] **BF-4.2** Summon Drake (guard and pick-up counter summon), Drake model and clips, 11 illustrations, icon,
   sounds; Owyn. (≈ 4 d agent + ≈ 1.5 h GPU)

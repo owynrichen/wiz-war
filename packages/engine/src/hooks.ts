@@ -36,6 +36,12 @@ export const AFTER_MOVE: ((s: GameState, p: PlayerState) => void)[] = [];
 export const KEEP_TOKENS: ((s: GameState, p: PlayerState) => boolean)[] = [];
 /** A wizard entered a square on another sector than the one he came from (the Spirit of the Serpent). */
 export const SECTOR_ENTER: ((s: GameState, p: PlayerState) => void)[] = [];
+/** Added to a wizard's base speed (Fearsome Bite: less). */
+export const SPEED: ((s: GameState, p: PlayerState) => number)[] = [];
+/** A temporary spell lost an energy token at Time Passes (Regeneration heals). */
+export const TOKEN_REMOVED: ((s: GameState, e: import('./types.js').Effect) => void)[] = [];
+/** A frame went on the stack, before anyone responds (Treasure Lust asks its target first). */
+export const FRAME_PUSHED: ((s: GameState, f: Frame) => void)[] = [];
 /** The active wizard's turn begins, after Time Passes (Medusa's Gaze wears off). */
 export const TURN_START: ((s: GameState, p: PlayerState) => void)[] = [];
 /** Bestial Forces (Mythology): damage a wizard can't suffer (Eye of Horus: magical, Thor's Hammer: lightning). */
@@ -81,6 +87,8 @@ export const CREATURE_RULES: {
   strong?: (s: GameState, f: Frame) => boolean;
   /** the acting creature's moves and printed attacks, without labels or casts (the AI's quick plan) */
   planOptions?: (s: GameState) => { moves: { action: Action; to: Pos }[]; attacks: Action[] };
+  /** a creature in Big Man Form fills this square: no one may enter it or see past it */
+  bigAt?: (s: GameState, pos: Pos) => boolean;
   /** a wizard entered a square (Minotaur) */
   entered?: (s: GameState, p: PlayerState) => void;
 } = {};
