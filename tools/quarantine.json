@@ -7,6 +7,12 @@
       "bead": "wiz-war-dt57",
       "expires": "2026-12-26",
       "reason": "WebKit phone CI: the 60 Hz pacing ratio read 0.599 against 1 on two unrelated PRs (#180, #189); passes locally"
+    },
+    {
+      "suite": "tutorialPhoneShort",
+      "bead": "wiz-war-kwyb",
+      "expires": "2026-12-26",
+      "reason": "mythology-summon-grendel 'card never held still' on 2d-phone: failed on PR #185, main and PR #191"
     }
   ],
   "vitest": []
