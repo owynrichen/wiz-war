@@ -7,7 +7,7 @@ const quarantined = process.env.QUARANTINE_RUN ? [] : active(load().vitest).map(
 export default defineConfig({
   test: {
     testTimeout: 60000,
-    setupFiles: ['test/yieldBetweenTests.ts'],
+    setupFiles: ['test/yieldBetweenTests.ts', 'test/clientEngineText.ts'],
     include: ['packages/*/src/**/*.test.ts', 'packages/*/test/**/*.test.ts'],
     exclude: [...configDefaults.exclude, ...quarantined],
     coverage: {

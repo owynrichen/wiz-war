@@ -59,7 +59,7 @@ flowchart LR
   absent, setup and the RNG sequence are exactly the base game's, so golden games, replays and stored matches are
   unchanged.
 
-## Loading on demand (wiz-war-pjh.5)
+## Loading on demand (wiz-war-pjh.5, pjh.7)
 
 ```mermaid
 flowchart LR
@@ -67,26 +67,38 @@ flowchart LR
   I --> X["expansions/index.ts"]
   X --> MC["expansions/malefic.ts"]
   X --> BF["expansions/bestial.ts"]
+  MC --> SM["schools/hexcraft, chaos, necromancy"]
+  BF --> SB["schools/mythology, totem, draconic"]
+  SM --> HX["hexDefs.ts (engine-malefic)"]
+  SB --> BC["bestialCore.ts (engine-bestial)"]
   V["client bundle (Vite alias)"] --> C
-  E["ensureExpansions(ids)"] -->|"dynamic import, per expansion"| MC
-  E -->|"dynamic import, per expansion"| BF
+  E["ensureSchools(schools)"] -->|"dynamic import, per school"| SM
+  E -->|"dynamic import, per school"| SB
   M["match, replay, sandbox, pack, Library"] --> E
 ```
 
 - `packages/engine/src/core.ts` is the engine without the expansion schools; `packages/engine/src/index.ts` adds
-  `packages/engine/src/expansions/index.ts`, which imports one module per expansion: `expansions/malefic.ts` (hex
-  effects, Hexcraft, Chaos, Necromancy) and `expansions/bestial.ts` (creatures, `creatureCards.ts`, Mythology, Totem,
-  Draconic). The client's Vite config aliases `@wizwar/engine` to `core.ts` and puts each in its own chunk,
-  `engine-malefic`, and Bestial Forces in two loaded together, `engine-bestial` (the creature system) and
-  `engine-bestial-schools` (Mythology, Totem, Draconic), 20 KB budget each (`tools/check-bundle.mjs`). Creature rules
-  for Malefic Curses cards wait for those cards with `extendImpl` (`registry.ts`), so either chunk may load first.
-- `packages/client/src/expansions.ts` `ensureExpansions(ids)` loads the given expansions' chunks once (no ids: all, for
-  the Library, rules and card checks). `App.tsx` waits for it before showing a match
-  with expansions, `Replay.tsx` before replaying one, the Library loads it with its chunk, `loadMatchCards` and the
-  Workshop sandbox (and its worker) when `packUsesExpansions(pack)` says a pack's cards use expansion steps.
+  `packages/engine/src/expansions/index.ts`, which imports every school in the fixed order. Each school has its own
+  entry, `expansions/schools/<school>.ts`, and its own client chunk (`engine-hexcraft`, `engine-chaos`,
+  `engine-necromancy`, `engine-mythology`, `engine-totem`, `engine-draconic`), which brings its expansion's shared code:
+  `engine-malefic` (`hexDefs.ts`, the hexes' effects) or `engine-bestial` (`bestialCore.ts`: `creatures.ts`,
+  `creatureCards.ts` and their messages). Budgets per chunk in `tools/check-bundle.mjs`. Creature rules for Malefic
+  Curses cards wait for those cards with `extendImpl` (`registry.ts`), so either may load first.
+- `packages/client/src/expansions.ts` `ensureSchools(schools)` loads the given schools' chunks once (base schools need
+  none); `ensureExpansions(ids)` all the schools of those expansions (no ids: all, for the Library, rules and card
+  checks). `App.tsx` loads the match's schools from the waiting room on (the chosen ones, or every school of its
+  expansions when they're random; the view's `schools` once it starts) and waits for them before showing the match;
+  `Replay.tsx` and the sandbox worker load `matchSchools(config)`; a pack whose cards use expansion steps
+  (`packUsesExpansions`) loads Hexcraft (`packSchools`: the hexes and their names).
+- Load order doesn't matter: expansion cards join the deck and hooks run in the `PLAYABLE_EXPANSION_SCHOOLS` order
+  (`readyExpansionSchool`, `addHook`), the order Node loads them. A school not in a match never acts (its hooks look for
+  its own cards, objects or creatures): `packages/client/test/schoolLoading.test.ts` replays every Malefic and Bestial
+  fixture with only its own schools loaded, in reverse order.
 - `createGame` refuses to build a match whose expansion schools aren't loaded, so a client can never diverge from the
   server. `PLAYABLE_EXPANSION_SCHOOLS` lists the built schools for the lobby before the code is in.
-- The expansion cards' English text comes from their data when the code loads (`i18n.ts`), not from `en.json`.
+- The expansion cards' English text comes from their data when the code loads (`i18n.ts`), not from `en.json`; the base
+  cards' text and the engine's messages load after the first screen too (`engine-text`, `ensureEngineText`).
+- Evaluation and latency numbers: [plan](../../specs/013-malefic-curses/plan.md#per-school-loading-and-the-first-screen-wiz-war-pjh7-owyn-2026-12-12-option-b).
 
 ## Server, lobby and protocol
 

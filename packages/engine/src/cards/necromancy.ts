@@ -4,7 +4,7 @@ import necromancy from '../../../../data/cards/expansions/necromancy.json';
 import { DELTA, isAdjacentSquare, onBoard, posKey, samePos } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
 import { hitWizard } from '../engine.js';
-import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CAST_ORIGINS, DAMAGE_TAKEN, ENTER, OBJECT_GONE, STEP_THROUGH } from '../hooks.js';
+import { addHook, AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CAST_ORIGINS, DAMAGE_TAKEN, ENTER, OBJECT_GONE, STEP_THROUGH } from '../hooks.js';
 import { m } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie } from '../rng.js';
@@ -38,9 +38,9 @@ register('bone-armor', {
   },
 });
 
-DAMAGE_TAKEN.push((s, p) => (effectsOn(s, p.id, 'bone-armor').length ? -1 : 0));
+addHook(DAMAGE_TAKEN, 'Necromancy', (s, p) => (effectsOn(s, p.id, 'bone-armor').length ? -1 : 0));
 
-ENTER.push((s, p) => {
+addHook(ENTER, 'Necromancy', (s, p) => {
   for (const o of s.players) {
     if (o.id === p.id || !o.alive || !samePos(o.pos, p.pos) || !effectsOn(s, o.id, 'bone-armor').length) continue;
     log(s, 'damage', m('necro.boneSpikes', { name: p.name, other: o.name }), p.id);
@@ -60,14 +60,14 @@ register('boneyard', {
   },
 });
 
-ENTER.push((s, p) => {
+addHook(ENTER, 'Necromancy', (s, p) => {
   if (!objectsAt(s, p.pos).some((o) => o.kind === 'boneyard')) return;
   const n = rollDie(s, { roller: p.id, purpose: 'boneyard' });
   log(s, 'damage', m('necro.boneyardEnter', { name: p.name, n }), p.id, { value: n });
   physical(s, p.id, n);
 });
 
-OBJECT_GONE.push((s, o) => {
+addHook(OBJECT_GONE, 'Necromancy', (s, o) => {
   if (o.kind !== 'boneyard') return;
   const n = rollDie(s, { roller: o.ownerId ?? null, purpose: 'boneyard-shatter' });
   log(s, 'damage', m('necro.boneyardShatters', { n }), undefined, { value: n, pos: { ...o.pos } });
@@ -78,7 +78,7 @@ OBJECT_GONE.push((s, o) => {
 
 register('cloak-of-shadows', { resolve: () => {} });
 
-STEP_THROUGH.push((s, p, e) => {
+addHook(STEP_THROUGH, 'Necromancy', (s, p, e) => {
   if (!p.items.some((c) => s.cards[c] && cardDef(s, c).name === 'Cloak of Shadows')) return false;
   return e.kind === 'door' || (e.kind === 'wall' && e.cracks > 0);
 });
@@ -97,13 +97,13 @@ register('delay-death', {
 });
 
 // life can't go below 1 from that source (MC-L23): the damage is capped before it is dealt
-BEFORE_HIT.push((s, f, pid, amount) => {
+addHook(BEFORE_HIT, 'Necromancy', (s, f, pid, amount) => {
   if (!f.mods.delayDeath?.includes(pid)) return amount;
   const p = player(s, pid);
   return Math.min(amount, Math.max(0, p.life - 1) + (f.reduce[pid] ?? 0));
 });
 
-AFTER_FRAME.push((s, f) => {
+addHook(AFTER_FRAME, 'Necromancy', (s, f) => {
   for (const pid of (f.mods.delayDeath ?? []) as PlayerId[]) {
     const p = player(s, pid);
     if (!p.alive) continue;
@@ -161,7 +161,7 @@ register('enervate', {
   },
 });
 
-AFTER_HIT.push((s, f, pid) => {
+addHook(AFTER_HIT, 'Necromancy', (s, f, pid) => {
   if (!f.isAttack || pid === f.casterId || !effectsOn(s, f.casterId, 'enervate').length) return;
   const done: PlayerId[] = f.mods.enervate ?? [];
   if (done.includes(pid)) return;
@@ -227,6 +227,6 @@ register('skull-servant', {
   },
 });
 
-CAST_ORIGINS.push((s, pid) => s.objects.filter((o) => o.kind === 'skull-servant' && o.ownerId === pid).map((o) => o.pos));
+addHook(CAST_ORIGINS, 'Necromancy', (s, pid) => s.objects.filter((o) => o.kind === 'skull-servant' && o.ownerId === pid).map((o) => o.pos));
 
 readyExpansionSchool('Necromancy', necromancy);

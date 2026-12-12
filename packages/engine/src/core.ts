@@ -27,6 +27,7 @@ export {
   PLAYABLE_EXPANSION_SCHOOLS,
   readyExpansionSchool,
   selectableSchools,
+  expansionOf,
   playableCards,
 } from './data.js';
 export { applyAction, applyActionMut, RuleError, castVariants, itemUseVariants, counterOptions, energyValueOf, maxDraw } from './engine.js';
@@ -35,6 +36,7 @@ export { viewFor, type GameView, type PlayerView } from './view.js';
 export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './rules.js';
 export { IMPLS, implKey, slug } from './registry.js';
 export { CREATURE_RULES } from './hooks.js';
+export { matchSchools } from './state.js';
 export { hashSeed, rollDie, ROLL_LISTENERS, rulesSeq, withoutDieEvents, type RollInfo } from './rng.js';
 export { defaultChest, defaultLook, isValidLook, TREASURE_STYLES, LOOK_OPTIONS, LOOK_SLOTS, randomLook, sanitizeLook, type LookSlot, type WizardLook } from './look.js';
 export {

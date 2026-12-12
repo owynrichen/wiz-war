@@ -145,10 +145,12 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 
 | Chunk | Loaded when | Source |
 |---|---|---|
-| entry + `engine-core` (engine messages, card, board and look data, the menu's art index, engine locales) | first screen | `main.tsx`, `App.tsx`, `Lobby.tsx` |
+| entry + `engine-core` (school names, look data, the menu's art index, the protocol, the server's messages) | first screen | `main.tsx`, `App.tsx`, `Lobby.tsx` |
+| `engine-text` (card, board data and the engine's messages: `ensureEngineText`, `engineText.ts`) | after the page's load event, when idle; awaited by every screen with cards (game, waiting room, replay, Library, rules, Workshop, tutorial) | `i18n.ts`, `App.tsx` |
+| `engine-hexcraft` ... `engine-draconic` (one per expansion school) with `engine-malefic` or `engine-bestial` (its expansion's shared code) | a match, replay, pack or sandbox using that school; the Library and rules (all) | `expansions.ts` ([expansions.md](expansions.md)) |
 | `art-index` (the game's art index: cards, illustrations, boards, tokens, models, fx, voice lines) | the game, board, 3D view or voice lines load | `gameArt.ts` |
 | `art-library` (every art manifest entry, for art status and approvals) | the Library or rules open | `artLibrary.ts` |
-| `engine` (rules) | a match, replay or Library opens | `packages/engine/src/*` |
+| `engine-rules` (rules engine and the base cards' behaviour) | a match, replay or Library opens; prefetched in the waiting room | `packages/engine/src/*` |
 | `Game`, `WaitingRoom`, `Replay`, `Library`, `Rules`, `LookPicker`, `SettingsMenu`, `ui/Gallery` | the screen or dialog is opened | `App.tsx`, `Lobby.tsx`, `SettingsButton.tsx`, `main.tsx` |
 | `Board3D` (three.js, react-three-fiber, drei) | the 3D view is used and WebGL works | `Game.tsx` |
 | `Gltf`, `GltfInstances` | a real model exists (else stand-ins) | `Model3D.tsx` |
@@ -163,21 +165,29 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 
 `tools/check-bundle.mjs` (CI, after `npm run build`) reads `dist/index.html` to find what the first screen really
 downloads (the entry script, every `modulepreload`ed chunk and linked stylesheets) and checks gzipped budgets (the
-painted UI images are files on disk, not gzipped). Each expansion's code loads on demand; the first-screen CSS is the
+painted UI images are files on disk, not gzipped). Each expansion school's code loads on demand in its own chunk, and the card data and engine messages after the first screen (wiz-war-pjh.7); the first-screen CSS is the
 painted main menu, and the board, game, Library, rules, settings and picker styles load with their chunks.
 `tools/docs-drift.mjs` checks this table against the script:
 
 | Budget (`check-bundle.mjs`) | Gzipped |
 |---|---|
-| `2D app (entry + preloaded chunks)` | 140 KB |
+| `2D app (entry + preloaded chunks)` | 125 KB |
+| `engine on the first screen (engine-core-*.js)` | 7 KB |
+| `cards and engine text (engine-text-*.js, after the first screen)` | 24 KB |
+| `rules engine (engine-rules-*.js, with the game)` | 66 KB |
 | `3D board (Board3D-*.js)` | 300 KB |
 | `glTF loader (Gltf-*.js, loaded only when a model exists)` | 40 KB |
 | `tutorial (TutorialGame-*.js, lazy)` | 15 KB |
 | `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 12 KB |
 | `block editor (BlockEditor-*.js, lazy: cards built from blocks)` | 6 KB |
-| `Malefic Curses code (engine-malefic-*.js, on demand)` | 20 KB |
-| `Bestial Forces creatures (engine-bestial-*.js, on demand)` | 20 KB |
-| `Bestial Forces schools (engine-bestial-schools-*.js, on demand)` | 20 KB |
+| `Malefic Curses shared code (engine-malefic-*.js, the hexes)` | 2 KB |
+| `Hexcraft (engine-hexcraft-*.js, on demand)` | 5 KB |
+| `Chaos (engine-chaos-*.js, on demand)` | 6 KB |
+| `Necromancy (engine-necromancy-*.js, on demand)` | 5 KB |
+| `Bestial Forces creature system (engine-bestial-*.js, with any of its schools)` | 12 KB |
+| `Mythology (engine-mythology-*.js, on demand)` | 10 KB |
+| `Totem (engine-totem-*.js, on demand)` | 5 KB |
+| `Draconic (engine-draconic-*.js, on demand)` | 8 KB |
 | `sandbox AI worker (sandbox.worker-*.js, lazy)` | 75 KB |
 | `game art index (art-index-*.js, lazy)` | 12 KB |
 | `Library art manifest (art-library-*.js, lazy)` | 16 KB |
@@ -200,4 +210,5 @@ never bundles the whole art manifest (`artManifestView.ts`, applied by `wizwar-a
 game, board and voice lines (`gameArt.ts`, the `art-index` chunk), the Library's view with the Library and rules
 (`artLibrary.ts`, `art-library`), and the worker gets none; English card text is made from the card data
 (`englishLocale`) rather than bundling `en.json`; and the locale files' `_doc` notes are dropped (`wizwar-locale-docs`).
-Keep it under 140 KB so features have headroom.
+wiz-war-pjh.7 took it from 134.0 KB to 113.4 KB: the card data and engine messages (`engine-text`) left the first
+screen. Keep it under 125 KB so features have headroom.

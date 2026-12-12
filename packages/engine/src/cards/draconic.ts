@@ -21,7 +21,7 @@ import {
 } from '../creatures.js';
 import { readyExpansionSchool } from '../data.js';
 import { adjustSpeed, hitWizard, registerChoice, takeTreasure } from '../engine.js';
-import { BEFORE_HIT, CARRY_BLOCKED, DAMAGE_IMMUNE, DAMAGE_TAKEN, FRAME_PUSHED, ROOTED, SPEED, TOKEN_REMOVED, TURN_START } from '../hooks.js';
+import { addHook, BEFORE_HIT, CARRY_BLOCKED, DAMAGE_IMMUNE, DAMAGE_TAKEN, FRAME_PUSHED, ROOTED, SPEED, TOKEN_REMOVED, TURN_START } from '../hooks.js';
 import { both, card, m, type Msg } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie } from '../rng.js';
@@ -85,7 +85,7 @@ register('summon-drake', {
     log(s, 'summon', m('draco.drakeAmbush', { name: picker.name }), f.casterId, { creatureId: c.id });
   },
 });
-CARRY_BLOCKED.push((s, p, what) => what === 'treasure' && creaturesAt(s, p.pos).some((c) => c.kind === 'drake' && c.controller !== p.id));
+addHook(CARRY_BLOCKED, 'Draconic', (s, p, what) => what === 'treasure' && creaturesAt(s, p.pos).some((c) => c.kind === 'drake' && c.controller !== p.id));
 
 // ---------------------------------------------------------------------------------------------- buffs
 
@@ -102,9 +102,9 @@ register('dragon-scales', {
     log(s, 'buff', m('draco.scales'), f.casterId);
   },
 });
-DAMAGE_IMMUNE.push((s, p, info) => info.element === 'fire' && onWizard(s, p.id, 'dragon-scales'));
-DAMAGE_TAKEN.push((s, p) => (onWizard(s, p.id, 'dragon-scales') ? -1 : 0));
-CREATURE_HOOKS.damage.push((s, c, n, info) => (onCreature(s, c, 'dragon-scales') ? (info.element === 'fire' ? 0 : n - 1) : n));
+addHook(DAMAGE_IMMUNE, 'Draconic', (s, p, info) => info.element === 'fire' && onWizard(s, p.id, 'dragon-scales'));
+addHook(DAMAGE_TAKEN, 'Draconic', (s, p) => (onWizard(s, p.id, 'dragon-scales') ? -1 : 0));
+addHook(CREATURE_HOOKS.damage, 'Draconic', (s, c, n, info) => (onCreature(s, c, 'dragon-scales') ? (info.element === 'fire' ? 0 : n - 1) : n));
 
 const regen = (s: GameState, t: Target) => {
   if (t.kind === 'wizard') healWizard(s, t.playerId, 1);
@@ -121,7 +121,7 @@ register('regeneration', {
     log(s, 'heal', m('draco.regen'), f.casterId);
   },
 });
-TOKEN_REMOVED.push((s, e) => {
+addHook(TOKEN_REMOVED, 'Draconic', (s, e) => {
   if (effectKey(e) === 'regeneration') regen(s, e.target);
 });
 
@@ -137,7 +137,7 @@ const carriesLoot = (s: GameState, pid: PlayerId) => {
   const p = player(s, pid);
   return !!p.treasure || p.items.some((c) => cardDef(s, c).traits.includes('Relic'));
 };
-FRAME_PUSHED.push((s, f) => {
+addHook(FRAME_PUSHED, 'Draconic', (s, f) => {
   if (!f.isAttack || !onWizard(s, f.casterId, 'treasure-lust') || f.target.kind !== 'wizard' || f.target.playerId === f.casterId) return;
   const pid = f.target.playerId;
   if (!carriesLoot(s, pid)) return;
@@ -154,7 +154,7 @@ registerChoice('treasure-lust', (s, d, [id]) => {
   if (id === 'treasure' && p.treasure) dropTreasure(s, p);
   else if (id !== 'take' && p.items.includes(id)) dropItem(s, p, id);
 });
-BEFORE_HIT.push((s, f, pid, amount) => (f.mods.lust?.[pid] === true ? amount + 3 : amount));
+addHook(BEFORE_HIT, 'Draconic', (s, f, pid, amount) => (f.mods.lust?.[pid] === true ? amount + 3 : amount));
 
 // ---------------------------------------------------------------------------------------------- creature attack spells
 
@@ -170,9 +170,9 @@ register('fearsome-bite', {
     if (dealt > 0 && t.alive) createEffect(s, f, { target: f.target, tokens: null, maintained: false, data: { bite: dealt, owner: t.id, until: (s.turnsTaken[t.id] ?? 0) + 1 } });
   },
 });
-SPEED.push((s, p) => -s.effects.filter((e) => e.data?.bite && e.target.kind === 'wizard' && e.target.playerId === p.id).reduce((n, e) => n + (e.data.bite as number), 0));
-ROOTED.push((s, p) => s.effects.some((e) => e.data?.bite && e.target.kind === 'wizard' && e.target.playerId === p.id) && SPEED.reduce((n, h) => n + h(s, p), 0) + 3 <= 0);
-TURN_START.push((s, p) => {
+addHook(SPEED, 'Draconic', (s, p) => -s.effects.filter((e) => e.data?.bite && e.target.kind === 'wizard' && e.target.playerId === p.id).reduce((n, e) => n + (e.data.bite as number), 0));
+addHook(ROOTED, 'Draconic', (s, p) => s.effects.some((e) => e.data?.bite && e.target.kind === 'wizard' && e.target.playerId === p.id) && SPEED.reduce((n, h) => n + h(s, p), 0) + 3 <= 0);
+addHook(TURN_START, 'Draconic', (s, p) => {
   let ended = false;
   for (const e of [...s.effects])
     if (e.data?.bite && (s.turnsTaken[e.data.owner] ?? 0) > e.data.until) {

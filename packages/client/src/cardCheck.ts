@@ -3,7 +3,7 @@
 // ?cardcheck (packages/client/e2e/cards.mjs drives it).
 import { CARD_DEFS } from '@wizwar/engine';
 import { CARD_H, CARD_W, drawCard } from './cardRender';
-import { cardName, setLocale } from './i18n';
+import { cardName, ensureEngineText, setLocale } from './i18n';
 import { ensureExpansions } from './expansions';
 
 const FONT = "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif";
@@ -16,7 +16,7 @@ export interface CardProblem {
 
 export async function checkCards(lang: string): Promise<CardProblem[]> {
   // the expansion cards too (their code loads on demand: wiz-war-pjh.5)
-  await ensureExpansions();
+  await Promise.all([ensureExpansions(), ensureEngineText()]);
   setLocale(lang);
   if (document.fonts) await document.fonts.ready;
   const c = document.createElement('canvas');

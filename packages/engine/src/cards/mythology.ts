@@ -22,7 +22,7 @@ import {
 } from '../creatures.js';
 import { readyExpansionSchool } from '../data.js';
 import { drawCards, energyValueOf, hitWizard, newFrame, pushFrame, registerChoice, spellEnergy } from '../engine.js';
-import { AFTER_FRAME, BEFORE_HIT, CARRY_BLOCKED, DAMAGE_IMMUNE, DYING, HAND_LIMIT, MAINTAINED_FREE, ROOTED, TURN_START } from '../hooks.js';
+import { addHook, AFTER_FRAME, BEFORE_HIT, CARRY_BLOCKED, DAMAGE_IMMUNE, DYING, HAND_LIMIT, MAINTAINED_FREE, ROOTED, TURN_START } from '../hooks.js';
 import { both, card, m, type Msg } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { randomInt, ROLL_HOOKS, rollDie, rulesSeq, shuffle } from '../rng.js';
@@ -109,7 +109,7 @@ CREATURES.genie = {
     },
   ],
 };
-HAND_LIMIT.push((s, p) => 2 * creatures(s).filter((c) => c.kind === 'genie' && c.controller === p.id).length);
+addHook(HAND_LIMIT, 'Mythology', (s, p) => 2 * creatures(s).filter((c) => c.kind === 'genie' && c.controller === p.id).length);
 
 /** Boggart: can't attack, carries one treasure, evades attack spells on 1-2. */
 CREATURES.boggart = { speed: 4, life: 2, attacks: [] };
@@ -137,7 +137,7 @@ TREASURE_OPS.boggart = (s, c, op) => {
   // picking up ends its activation
   delete s.turn.activation;
 };
-CREATURE_HOOKS.evade.push((s, f, c) => {
+addHook(CREATURE_HOOKS.evade, 'Mythology', (s, f, c) => {
   if (c.kind !== 'boggart' || !f.isSpell) return false;
   const r = rollDie(s, { roller: c.controller, purpose: 'boggart-evade' });
   log(s, 'roll', m('myth.boggartRoll', { n: r }), c.controller, { value: r });
@@ -201,7 +201,7 @@ const CHARGE = {
 // its only attack is the charge, never in its activation (no targets then)
 CREATURES.minotaur.attacks = [CHARGE];
 
-ENTERED.push((s, p) => {
+addHook(ENTERED, 'Mythology', (s, p) => {
   for (const c of creatures(s)) {
     if (c.kind !== 'minotaur' || c.controller === p.id || firstRound(s) || c.reactedTurn === s.turn.number) continue;
     if (s.turn.activation?.creatureId === c.id || !canSee(s, c.pos, p.pos)) continue;
@@ -291,9 +291,9 @@ register('planar-call', {
 // ---------------------------------------------------------------------------------------------- relics
 
 // one relic or one treasure (BF-R17)
-CARRY_BLOCKED.push((s, p) => !!p.treasure || relicCount(s, p) > 0);
+addHook(CARRY_BLOCKED, 'Mythology', (s, p) => !!p.treasure || relicCount(s, p) > 0);
 /** extras from steals and such are dropped at once: relics go, the treasure stays */
-AFTER_FRAME.push((s) => {
+addHook(AFTER_FRAME, 'Mythology', (s) => {
   for (const p of s.players) {
     if (!p.alive) continue;
     while (relicCount(s, p) + (p.treasure ? 1 : 0) > 1) {
@@ -304,7 +304,7 @@ AFTER_FRAME.push((s) => {
   }
 });
 
-DAMAGE_IMMUNE.push((s, p, info) => (info.magical && carries(s, p, 'Eye of Horus')) || (info.element === 'lightning' && carries(s, p, "Thor's Hammer")));
+addHook(DAMAGE_IMMUNE, 'Mythology', (s, p, info) => (info.magical && carries(s, p, 'Eye of Horus')) || (info.element === 'lightning' && carries(s, p, "Thor's Hammer")));
 register('eye-of-horus', { resolve: () => {} });
 
 register('hermes-sandals', {
@@ -324,9 +324,9 @@ register('hermes-sandals', {
 });
 
 register('ilmarinen-s-astrolabe', { resolve: () => {} });
-MAINTAINED_FREE.push((s, p) => carries(s, p, "Ilmarinen's Astrolabe"));
+addHook(MAINTAINED_FREE, 'Mythology', (s, p) => carries(s, p, "Ilmarinen's Astrolabe"));
 // the reroll: the carrier, on his own turn, rolls a 1 again once (creatures-design.md, R-M1: a reroll without a prompt)
-ROLL_HOOKS.push((s, r) => {
+addHook(ROLL_HOOKS, 'Mythology', (s, r) => {
   const st = s as GameState;
   if (r !== 1 || !st.players || !st.turn) return r;
   const p = st.players[st.turn.active];
@@ -400,9 +400,9 @@ register('medusa-s-gaze', {
     }
   },
 });
-ROOTED.push((s, p) => s.effects.some((e) => e.data?.rooted && e.target.kind === 'wizard' && e.target.playerId === p.id));
+addHook(ROOTED, 'Mythology', (s, p) => s.effects.some((e) => e.data?.rooted && e.target.kind === 'wizard' && e.target.playerId === p.id));
 // the gaze wears off after the owner's next turn: checked as each turn starts
-TURN_START.push((s) => {
+addHook(TURN_START, 'Mythology', (s) => {
   for (const e of [...s.effects]) if (e.data?.rooted && (s.turnsTaken[e.data.owner] ?? 0) > e.data.until) endEffect(s, e.id, 'expired');
 });
 
@@ -414,12 +414,12 @@ register('mercy-of-quetzalcoatl', {
     if (t) t.mods.mercy = [...(t.mods.mercy ?? []), f.casterId];
   },
 });
-BEFORE_HIT.push((s, f, pid, amount) => {
+addHook(BEFORE_HIT, 'Mythology', (s, f, pid, amount) => {
   if (!f.mods.mercy?.includes(pid)) return amount;
   f.mods.mercyAmount = { ...(f.mods.mercyAmount ?? {}), [pid]: ((f.mods.mercyAmount ?? {})[pid] ?? 0) + amount };
   return 0;
 });
-AFTER_FRAME.push((s, f) => {
+addHook(AFTER_FRAME, 'Mythology', (s, f) => {
   for (const [pid, n] of Object.entries((f.mods.mercyAmount ?? {}) as Record<string, number>)) {
     const p = player(s, pid);
     const heal = Math.floor(n / 2);
@@ -454,7 +454,7 @@ function phoenixOptions(s: GameState, p: PlayerState, cardId: string) {
   }
   return opts;
 }
-DYING.push((s, p, killerId) => {
+addHook(DYING, 'Mythology', (s, p, killerId) => {
   if (p.life > 0) return false;
   if (s.pending.some((d) => d.kind === 'choice' && d.handler === 'phoenix' && d.data.wizard === p.id)) return true;
   const holders = phoenixHolders(s, p.pos, p.id);
@@ -470,7 +470,7 @@ DYING.push((s, p, killerId) => {
   });
   return true;
 });
-CREATURE_HOOKS.dying.push((s, c, killerId) => {
+addHook(CREATURE_HOOKS.dying, 'Mythology', (s, c, killerId) => {
   if (s.pending.some((d) => d.kind === 'choice' && d.handler === 'phoenix' && d.data.creature === c.id)) return true;
   const holders = phoenixHolders(s, c.pos, null).filter((h) => h.p.alive);
   if (!holders.length) return false;

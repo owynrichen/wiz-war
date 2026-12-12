@@ -1,7 +1,7 @@
 // The sandbox screen (specs/012-card-creator US3): the normal game screen over a local match (sandboxGame.ts), the
 // AI's turns computed in a worker. Loaded lazily from the Workshop, with the game screen.
 import { applyActionMut, listActions, newGame, packUsesExpansions, RuleError, viewFor, type Action, type CustomCard, type GameState } from '@wizwar/engine';
-import { ensureExpansions, expansionsLoaded } from '../expansions';
+import { ensureSchools, packSchools, schoolsLoaded } from '../expansions';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Api, St } from '../App';
 import { Game } from '../Game';
@@ -45,11 +45,10 @@ function aiMover() {
 
 /** A card that uses an expansion's mechanics (createHex) brings that code in before the practice match starts (wiz-war-pjh.5). */
 export default function Sandbox({ card, onBack }: { card: CustomCard; onBack: () => void }) {
-  const expIds = packUsesExpansions({ cards: [card] });
-  const needExp = expIds.length > 0;
-  const [ready, setReady] = useState(() => !needExp || expansionsLoaded(expIds));
+  const schools = packSchools(packUsesExpansions({ cards: [card] }));
+  const [ready, setReady] = useState(() => schoolsLoaded(schools));
   useEffect(() => {
-    if (!ready) void ensureExpansions(expIds).then(() => setReady(true));
+    if (!ready) void ensureSchools(schools).then(() => setReady(true));
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return ready ? <SandboxGame card={card} onBack={onBack} /> : <p className="muted">{t('workshop.sandbox.opening')}</p>;
 }

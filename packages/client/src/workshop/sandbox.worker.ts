@@ -1,18 +1,26 @@
 // The sandbox's AI opponent, off the main thread (specs/012-card-creator US3): rebuilds the match from its config and
 // actions (the engine is deterministic) and answers with the AI's action.
-import { applyActionMut, newGame, packUsesExpansions, type Action, type MatchConfig } from '@wizwar/engine';
+import { applyActionMut, matchSchools, newGame, packUsesExpansions, type Action, type MatchConfig } from '@wizwar/engine';
 import { chooseAction } from '@wizwar/ai';
 
-let malefic: Promise<unknown> | null = null;
-let bestial: Promise<unknown> | null = null;
+// each expansion school's code, once, for the schools this match uses (wiz-war-pjh.5)
+const SCHOOLS: Record<string, () => Promise<unknown>> = {
+  Hexcraft: () => import('@wizwar/engine/src/expansions/schools/hexcraft.js'),
+  Chaos: () => import('@wizwar/engine/src/expansions/schools/chaos.js'),
+  Necromancy: () => import('@wizwar/engine/src/expansions/schools/necromancy.js'),
+  Mythology: () => import('@wizwar/engine/src/expansions/schools/mythology.js'),
+  Totem: () => import('@wizwar/engine/src/expansions/schools/totem.js'),
+  Draconic: () => import('@wizwar/engine/src/expansions/schools/draconic.js'),
+};
+const loaded = new Map<string, Promise<unknown>>();
+const load = (x: string) => (loaded.get(x) ?? loaded.set(x, SCHOOLS[x]()).get(x))!;
 
 self.onmessage = async (e: MessageEvent<{ id: number; config: MatchConfig; actions: { playerId: string; action: Action }[]; playerId: string; seed: number }>) => {
   const { id, config, actions, playerId, seed } = e.data;
   try {
     // a card using an expansion's mechanics: its code loads here too, once (wiz-war-pjh.5)
-    const ids = new Set([...(config.expansions ?? []), ...packUsesExpansions(config.customCards?.pack)]);
-    if (ids.has('malefic-curses')) await (malefic ??= import('@wizwar/engine/src/expansions/malefic.js'));
-    if (ids.has('bestial-forces')) await (bestial ??= import('@wizwar/engine/src/expansions/bestial.js'));
+    const schools = [...(config.expansions?.length ? matchSchools(config) : []), ...(packUsesExpansions(config.customCards?.pack).length ? ['Hexcraft'] : [])];
+    await Promise.all(schools.filter((x) => x in SCHOOLS).map(load));
     const s = newGame(config);
     for (const a of actions) applyActionMut(s, a);
     const action = chooseAction(s, playerId, { style: 'tactical', seed, budgetMs: 1500 });

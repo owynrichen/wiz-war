@@ -1,7 +1,7 @@
-import { isReplayRecord, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { isReplayRecord, matchSchools, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { patternBackground } from './teamPatterns';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ensureExpansions, expansionsLoaded } from './expansions';
+import { ensureSchools, packSchools, schoolsLoaded } from './expansions';
 import { installPackCards } from './packs/matchCards';
 import { Board, colorHex } from './Board';
 import type { ReactNode } from 'react';
@@ -70,15 +70,15 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
       .catch((e) => setLoadError(e.message));
   }, [source]);
 
-  // a match with expansions replays once their code is in (wiz-war-pjh.5)
-  const expIds = useMemo(() => [...new Set([...(rec?.config.expansions ?? []), ...packUsesExpansions(rec?.config.customCards?.pack)])], [rec]);
-  const needExp = expIds.length > 0;
-  // ready when this record's expansions are in (decided per record: it arrives after the first render)
-  const expKey = expIds.join(',');
+  // a match with expansion schools replays once those schools' code is in (wiz-war-pjh.5); a pack's expansion steps too
+  const schools = useMemo(() => [...new Set([...(rec?.config.expansions?.length ? matchSchools(rec.config) : []), ...packSchools(packUsesExpansions(rec?.config.customCards?.pack))])], [rec]);
+  const needExp = schools.length > 0;
+  // ready when this record's code is in (decided per record: it arrives after the first render)
+  const expKey = schools.join(',');
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const expReady = loadedFor === expKey || expansionsLoaded(expIds);
+  const expReady = loadedFor === expKey || schoolsLoaded(schools);
   useEffect(() => {
-    if (needExp && !expReady) void ensureExpansions(expIds).then(() => setLoadedFor(expKey));
+    if (needExp && !expReady) void ensureSchools(schools).then(() => setLoadedFor(expKey));
   }, [needExp, expReady, expKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const player = useMemo(() => (rec && (!needExp || expReady) ? new ReplayPlayer(rec) : null), [rec, needExp, expReady]);
   const state = useMemo(() => (player ? player.stateAt(step) : null), [player, step]);

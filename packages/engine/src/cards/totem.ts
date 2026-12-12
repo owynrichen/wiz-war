@@ -7,7 +7,7 @@ import { DELTA, isAdjacentSquare, posKey } from '../board.js';
 import { CREATURES, adjacentFoes, creatureById, creatures, creaturesAt, hitCreature, summonImpl } from '../creatures.js';
 import { readyExpansionSchool } from '../data.js';
 import { hitWizard } from '../engine.js';
-import { AFTER_HIT, AFTER_MOVE, DAMAGE_TAKEN, ENERGY_OF, KEEP_TOKENS, SECTOR_ENTER, SEES, TURN_START } from '../hooks.js';
+import { addHook, AFTER_HIT, AFTER_MOVE, DAMAGE_TAKEN, ENERGY_OF, KEEP_TOKENS, SECTOR_ENTER, SEES, TURN_START } from '../hooks.js';
 import { card, m } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie } from '../rng.js';
@@ -66,10 +66,10 @@ for (const sp of SPIRITS)
   });
 
 // Bear: while you are in its sector, 2 less damage
-DAMAGE_TAKEN.push((s, p) => (withSpirit(s, p.id, 'bear', p.pos) ? -2 : 0));
+addHook(DAMAGE_TAKEN, 'Totem', (s, p) => (withSpirit(s, p.id, 'bear', p.pos) ? -2 : 0));
 
 // Cat: a paid step into its sector earns one free step (R-T4)
-AFTER_MOVE.push((s, p) => {
+addHook(AFTER_MOVE, 'Totem', (s, p) => {
   if (s.turn.flags.catFree) {
     delete s.turn.flags.catFree;
     return;
@@ -81,10 +81,10 @@ AFTER_MOVE.push((s, p) => {
 });
 
 // Owl: casting in its sector, sight of everything in the sector
-SEES.push((s, casterId, from, to) => withSpirit(s, casterId, 'owl', from) && sectorOf(s, from) === sectorOf(s, to));
+addHook(SEES, 'Totem', (s, casterId, from, to) => withSpirit(s, casterId, 'owl', from) && sectorOf(s, from) === sectorOf(s, to));
 
 // Raven: in its sector, temporary spells keep their energy (R-T5: always)
-KEEP_TOKENS.push((s, p) => withSpirit(s, p.id, 'raven', p.pos));
+addHook(KEEP_TOKENS, 'Totem', (s, p) => withSpirit(s, p.id, 'raven', p.pos));
 
 // Serpent: another wizard entering (R-T6) or starting his turn in its sector: -1 base speed, 1 unreducible damage
 function serpentBite(s: GameState, p: PlayerState) {
@@ -100,11 +100,11 @@ function serpentBite(s: GameState, p: PlayerState) {
     return;
   }
 }
-SECTOR_ENTER.push(serpentBite);
-TURN_START.push(serpentBite);
+addHook(SECTOR_ENTER, 'Totem', serpentBite);
+addHook(TURN_START, 'Totem', serpentBite);
 
 // Wolf: in its sector, your attacks that damage a wizard do 2 more (R-T7: once per attack and wizard)
-AFTER_HIT.push((s, f, pid) => {
+addHook(AFTER_HIT, 'Totem', (s, f, pid) => {
   const me = s.players.find((x) => x.id === f.casterId);
   if (!f.isAttack || !me || pid === me.id || !withSpirit(s, me.id, 'wolf', me.pos)) return;
   const done: PlayerId[] = f.mods.wolf ?? [];

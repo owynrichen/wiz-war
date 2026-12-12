@@ -2,20 +2,25 @@
 // locale bundle (data/locales/<lang>.json), falling back to English for anything missing. The pseudo-locale
 // ("pseudo", ?lang=pseudo) lengthens and accents every string, to prove layouts cope with other languages.
 import type { Locale } from '@wizwar/engine';
-// the message module alone, not the engine's index (which registers every card's rules): keeps the lobby light
-import { ENGINE_MESSAGES, formatMessage, type Msg } from '@wizwar/engine/src/msg.js';
-import { ALL_CARDS, EXPANSION_CARDS } from '@wizwar/engine/src/data.js';
+// the formatter alone, not the engine's messages and card data: the first screen (menu, lobby) shows neither, so they
+// load with the game, the Library, the rules and the Workshop (engineText.ts, ensureEngineText; wiz-war-pjh.5)
+import { formatMessage } from '@wizwar/engine/src/msgFormat.js';
+import type { Msg } from '@wizwar/engine/src/msg.js';
+import type { CardData } from '@wizwar/engine/src/types.js';
 import { englishLocale, toLocaleText } from '@wizwar/engine/src/locale.js';
 import enUi from '../../../data/locales/en.ui.json';
+import enServer from '../../../data/locales/engine/en.server.json';
 import { getSetting, setSetting } from './settings';
 
 // English is made from the card data, as tools/locale-extract.ts writes data/locales/en.json (a test keeps the two
-// equal): bundling en.json would ship every card's text twice (wiz-war-czh.29)
-const ENGLISH: Locale = englishLocale(ALL_CARDS);
+// equal): bundling en.json would ship every card's text twice (wiz-war-czh.29). Filled in by installEngineText.
+const ENGLISH: Locale = englishLocale([]);
 /** Interface text by key (data/locales/<lang>.ui.json); messages use ICU-style placeholders (see format()). */
 export type Messages = Record<string, string>;
-// interface text plus the engine's messages (log lines, action labels, rule errors: data/locales/engine/*.json)
-const ENGLISH_UI: Messages = { ...Object.fromEntries(Object.entries(enUi).filter(([k]) => !k.startsWith('_'))), ...ENGINE_MESSAGES };
+const own = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('_')));
+// interface text plus the engine's messages (log lines, action labels, rule errors: data/locales/engine/*.json); the
+// server's (lobby errors) from the start, the rest with engineText.ts
+const ENGLISH_UI: Messages = { ...own(enUi), ...own(enServer) };
 const UI_BUNDLES: Record<string, Messages> = { en: ENGLISH_UI };
 
 /** Pseudo-translation of a string: accented letters, about 35% longer, bracketed so clipping shows; placeholders
@@ -169,12 +174,35 @@ export function keyProblems(messages: Messages): string[] {
   return out;
 }
 
+// the card data and engine messages, once engineText.ts is in
+let expansionCards: readonly CardData[] = [];
+let engineTextIn = false;
+let engineTextLoading: Promise<void> | null = null;
+
+/** Called by engineText.ts: the base cards' English text, the engine's messages, and the (growing) expansion cards. */
+export function installEngineText(cards: readonly CardData[], expansion: readonly CardData[], messages: Messages): void {
+  for (const c of cards) ENGLISH.cards[c.id] = { name: c.name, text: toLocaleText(c.text) };
+  Object.assign(ENGLISH_UI, messages);
+  expansionCards = expansion;
+  engineTextIn = true;
+  if (current && currentTag && isPseudo(currentTag)) current = BUNDLES[currentTag]();
+}
+
+/** Whether the cards' text and the engine's messages are in. */
+export const engineTextLoaded = () => engineTextIn;
+
+/** Load the cards' text and the engine's messages once: every screen that shows cards or engine text waits for it
+ * (App.tsx), and the menu fetches it while idle so entering a match doesn't. */
+export function ensureEngineText(): Promise<void> {
+  return (engineTextLoading ??= import('./engineText').then(() => undefined));
+}
+
 /** The expansion cards' English text comes with their code, not with en.json (wiz-war-pjh.5): added once loaded. */
 let syncedExpansionCards = 0;
 function syncExpansionText() {
-  if (EXPANSION_CARDS.length === syncedExpansionCards) return;
-  syncedExpansionCards = EXPANSION_CARDS.length;
-  for (const c of EXPANSION_CARDS) if (!ENGLISH.cards[c.id]) ENGLISH.cards[c.id] = { name: c.name, text: toLocaleText(c.text) };
+  if (expansionCards.length === syncedExpansionCards) return;
+  syncedExpansionCards = expansionCards.length;
+  for (const c of expansionCards) if (!ENGLISH.cards[c.id]) ENGLISH.cards[c.id] = { name: c.name, text: toLocaleText(c.text) };
   // the pseudo-locales are made from English: rebuild the active one
   if (current && currentTag && isPseudo(currentTag)) current = BUNDLES[currentTag]();
 }
