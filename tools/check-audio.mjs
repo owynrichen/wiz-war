@@ -8,7 +8,8 @@ const root = new URL('..', import.meta.url).pathname;
 const KB = 1024;
 /** per file: short SFX sheets are small; music streams, but a loop should still stay compact */
 const BUDGET = { sheet: 512 * KB, music: 3 * 1024 * KB, voice: 128 * KB };
-const TOTAL = 20 * 1024 * KB;
+// 22 MB since 2026-12-11 (Owyn): room for the Bestial Forces creature and relic sounds
+const TOTAL = 22 * 1024 * KB;
 const FORMATS = ['webm', 'm4a', 'ogg', 'mp3', 'wav'];
 const sounds = JSON.parse(readFileSync(join(root, 'data/audio/sounds.json'), 'utf8'));
 const manifest = new Map(

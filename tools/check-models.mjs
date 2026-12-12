@@ -20,9 +20,12 @@ const BUDGET = {
   column: 256 * KB,
   door: 256 * KB,
   portal: 256 * KB,
+  // Bestial Forces creatures (creature-<kind>): rigged, textured, 6-8 clips; Owyn 2026-12-11
+  creature: 512 * KB,
   default: 512 * KB,
 };
-const TOTAL = 8 * 1024 * KB;
+// 12 MB since 2026-12-11 (Owyn): the Bestial Forces creatures and relics; creatures load only in matches that use them
+const TOTAL = 12 * 1024 * KB;
 const entries = JSON.parse(readFileSync(join(root, 'data/art/manifest.json'), 'utf8')).entries.filter((e) => e.kind === 'model');
 // wizard and form models must carry every required animation clip (data/art/clips.json)
 const clips = JSON.parse(readFileSync(join(root, 'data/art/clips.json'), 'utf8'));
@@ -104,7 +107,20 @@ for (const e of entries) {
       .filter((p) => !nodes.has(p));
     if (missing.length) bad(`${e.id}: missing artifacts ${missing.join(', ')} (data/art/artifact-kit.json)`);
   }
-  const max = BUDGET[e.id.startsWith('form-') ? 'wizard' : e.id.startsWith('item-') ? 'item' : e.id.startsWith('wall-') ? 'wall' : e.id.startsWith('column-') ? 'column' : e.id] ?? BUDGET.default;
+  const max =
+    BUDGET[
+      e.id.startsWith('form-')
+        ? 'wizard'
+        : e.id.startsWith('item-')
+          ? 'item'
+          : e.id.startsWith('wall-')
+            ? 'wall'
+            : e.id.startsWith('column-')
+              ? 'column'
+              : e.id.startsWith('creature-')
+                ? 'creature'
+                : e.id
+    ] ?? BUDGET.default;
   if (size > max) bad(`${e.id}: ${(size / KB).toFixed(0)} KB (budget ${max / KB} KB)`);
   // the client adds ?v=<rev> to the URL; a stale rev would let browsers keep an old copy cached
   const rev = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);

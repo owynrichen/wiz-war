@@ -47,7 +47,7 @@ The whole generation and processing pipeline, with the other asset kinds, is sum
 `data/audio/sounds.json` lists sprite sheets (`bus`, `files` by format, `offsets`) and music tracks. Files live in
 `assets/audio/`. Each has a manifest entry (`kind: 'audio'`, `audio`, `source`, `licence`, `status`, `approval`)
 written by `npm run art:manifest`. `node tools/check-audio.mjs` (CI) checks files, offsets, manifest entries,
-formats (real sounds need both Opus and AAC) and budgets (512 KB per sheet, 3 MB per track, 20 MB total).
+formats (real sounds need both Opus and AAC) and budgets (512 KB per sheet, 3 MB per track, 22 MB total).
 
 The volume sliders' test buttons and the dev-only "Audio test" row on `?ui=gallery` play `ui-click-1` (or
 `turn-start` for music and ambience) on each bus. (The old generated `placeholder-sfx` sheet was retired in wiz-war-3ku.)

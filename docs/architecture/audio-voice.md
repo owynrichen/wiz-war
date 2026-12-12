@@ -1,6 +1,6 @@
 # Tutorial voice: Chatterbox pipeline and TTS research
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-11
 
 Bead wiz-war-nzy.4. Goal: voice every guide line in `data/locales/en.tutorial.json` (the basic and advanced
 tutorials, 26 lines) with a warm, wise, slightly mischievous old wizard, on the art PC (RTX 2070, 8 GB; ComfyUI
@@ -293,7 +293,7 @@ writes raw and processed files under `<voice>/<code>/` on the share and `assets/
   stale caption, missing locale, no English fallback, hash parity with the generator, every current English line
   voiced) and `packages/server/test/voiceLines.test.ts` (spoken text, locale mapping, hashes).
 - **Checks:** `tools/check-audio.mjs` checks every voiced line (both formats, lip-sync file, manifest entry,
-  128 KB per file, counted in the 20 MB total); `npm run art:manifest` adds the entries.
+  128 KB per file, counted in the 22 MB total); `npm run art:manifest` adds the entries.
 
 ### The Library's Tutorial voice section (wiz-war-nzy.11)
 

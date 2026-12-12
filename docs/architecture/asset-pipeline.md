@@ -124,7 +124,7 @@ query string such as `?v=2`. `packages/client/test/sharePreview.test.ts` checks 
 
 | Asset | Made with | Into the repo | Check |
 |---|---|---|---|
-| Models (pieces, walls, doors, table, props, artifacts) | `tools/blender/*.py` via blendermcp, `gltf-transform optimize` (meshopt) | `npm run art:sync -- models` → `assets/models/` | `tools/check-models.mjs`: exists, glTF binary, per-kind size budget (wizards and table 1.5 MB, artifacts 1 MB, walls, doors, items 256 KB, default 512 KB; 8 MB total), wizards carry every required clip from `clips.json`; the tutorial guide (`guide.glb`, `tools/blender/guide.py` and `guide_bake.py`, 1.5 MB) carries every `clips.json` `guide` clip and a `viseme-<name>` shape key per mouth shape |
+| Models (pieces, walls, doors, table, props, artifacts) | `tools/blender/*.py` via blendermcp, `gltf-transform optimize` (meshopt) | `npm run art:sync -- models` → `assets/models/` | `tools/check-models.mjs`: exists, glTF binary, per-kind size budget (wizards and table 1.5 MB, artifacts 1 MB, walls, doors, items 256 KB, creatures 512 KB, default 512 KB; 12 MB total), wizards carry every required clip from `clips.json`; the tutorial guide (`guide.glb`, `tools/blender/guide.py` and `guide_bake.py`, 1.5 MB) carries every `clips.json` `guide` clip and a `viseme-<name>` shape key per mouth shape |
 | Effects (flipbooks, fx models) | `tools/blender/fx_*.py` | `art:sync -- fx` → `assets/fx/` | `check-models.mjs`; review in the Library ([../fx-audit.md](../fx-audit.md)) |
 | Sector board floors | Blender renders (`tools/blender/board_floors.py`, `data/art/board-floors.json`) repainted in ComfyUI | `art:sync -- boards` | `tools/check-board-floor.mjs <sector> <png>`: doors show sills, no wall grew one |
 | Card illustrations | staged in Blender (`card_scenes.py`), repainted with `tools/paint-cards.mjs` (ComfyUI `card-repaint`), picked in `npm run art:pick` | `tools/import-illustrations.mjs` → WebP | manifest status; `e2e/cards.mjs` (every card fits, snapshots) |
@@ -163,7 +163,7 @@ Details in [audio.md](audio.md); in short:
 - `tools/audio/music-process.mjs` finds tempo and a seamless whole-bar loop, crossfades the seam, cuts each tension
   layer to its base's length, normalises to -18 LUFS and encodes both formats.
 - `tools/check-audio.mjs` (CI): every sheet and track exists with an offsets file and a manifest entry, real sounds
-  have both formats, and budgets hold (512 KB a sheet, 3 MB a track, 20 MB in total).
+  have both formats, and budgets hold (512 KB a sheet, 3 MB a track, 22 MB in total).
 - `tools/voice-gen.mjs` trims each voice line, de-esses, normalises to -16 LUFS, encodes both formats and writes a
   lip-sync JSON ([audio-voice.md](audio-voice.md)).
 - Licences: Kenney CC0; Chatterbox, Whisper (MIT) and Parler-TTS (Apache-2.0); Stable Audio Open (Stability AI Community License) and MusicGen weights (CC-BY-NC 4.0) are
