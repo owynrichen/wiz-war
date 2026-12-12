@@ -4,6 +4,8 @@ import { useNet } from './net';
 import { wsTransport } from './transport';
 import { localTransport } from './offline/localHost';
 import { OFFLINE_MODE } from './offline/mode';
+import { useHotseat } from './offline/hotseat';
+import { HandOff } from './offline/HandOff';
 import { reloadForUpdate, useUpdateWaiting } from './offline/pwa';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
@@ -51,7 +53,8 @@ const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses|bestial-fo
 const go = (update: () => void) => screenTransition(() => flushSync(update));
 
 export function App() {
-  const { st, api } = useNet(OFFLINE_MODE ? localTransport : wsTransport);
+  // offline pass-and-play shows whichever player on this device must act (offline/hotseat.ts); otherwise the one connection
+  const { st, api, handOff } = useHotseat(useNet(OFFLINE_MODE ? localTransport : wsTransport));
   const updateWaiting = useUpdateWaiting();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
@@ -387,6 +390,7 @@ export function App() {
   if (!tutorial) where.tutorial = undefined;
   return (
     <div className="app">
+      {handOff && <HandOff request={handOff} />}
       {!gameScreen && <header className="topbar">{controls}</header>}
       {/* a new build on the server, or (installed app) a downloaded update waiting: offered on menus, never mid-game */}
       {(staleClient(st.servedClientVersion) || (updateWaiting && !gameScreen)) && (

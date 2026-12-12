@@ -1,20 +1,44 @@
 /* Settings → Offline play (specs/017-offline-play) */
 .offline-pack-list {
   list-style: none;
-  margin: var(--space-2, 8px) 0;
+  margin: var(--ui-space-3) 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2, 8px);
+  gap: var(--ui-space-3);
 }
 .offline-pack-list li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2, 8px);
+  gap: var(--ui-space-3);
 }
 .offline-pack-list progress {
   inline-size: 100%;
 }
 .offline-pack-state {
   margin-inline-start: auto;
+}
+
+/* pass-and-play hand-off: covers everything, opaque */
+.handoff {
+  border: none;
+  margin: 0;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--ui-space-4);
+  text-align: center;
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+}
+.handoff:not([open]) {
+  display: none;
+}
+.handoff::backdrop {
+  /* opaque: nothing of the game shows behind the hand-off */
+  background: var(--ui-emerald-dark);
 }

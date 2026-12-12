@@ -728,5 +728,12 @@
   "ui.loading.timeout": "This is taking too long.",
   "ui.loading.retry": "Retry",
   "lobby.menu.playOffline": "Play offline",
-  "lobby.menu.playOnline": "Play online"
+  "lobby.menu.playOnline": "Play online",
+  "offline.handoff.title": "Pass to {name}",
+  "offline.handoff.body": "Hand the device to {name}. Everyone else, look away: their cards show next.",
+  "offline.handoff.ready": "I'm {name}: show my turn",
+  "lobby.hotseat.players": "Taking turns on this device",
+  "lobby.hotseat.solo": "1 (just me, against the AI)",
+  "lobby.hotseat.name": "Player {n}'s name",
+  "lobby.hotseat.note": "Pass-and-play: you take turns on this device, and it asks you to hand it over between players. The clocks are off."
 }

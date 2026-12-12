@@ -178,10 +178,13 @@ export function clearLocalData(): void {
   sessionStorage.clear();
 }
 
-/** The connection to a match host: the server (default) or, offline, the in-browser host (`kind`). */
-export function useNet(kind: TransportKind = wsTransport) {
-  const tokenKey = `${kind.storageKey}.token`;
-  const nameKey = `${kind.storageKey}.name`;
+/**
+ * The connection to a match host: the server (default) or, offline, the in-browser host (`kind`). Pass-and-play opens
+ * one connection per player on the device (`slot` 1-3: each its own guest; `enabled` false: not connected).
+ */
+export function useNet(kind: TransportKind = wsTransport, slot = 0, enabled = true) {
+  const tokenKey = slot ? `${kind.storageKey}.seat${slot}.token` : `${kind.storageKey}.token`;
+  const nameKey = slot ? `${kind.storageKey}.seat${slot}.name` : `${kind.storageKey}.name`;
   // the in-browser host's messages carry no telemetry (it has no server to trace to)
   const wsEv: typeof wsEvent = kind.local ? () => null : wsEvent;
   const [st, setSt] = useState<NetState>({
@@ -189,7 +192,7 @@ export function useNet(kind: TransportKind = wsTransport) {
     guestId: null,
     serverVersion: null,
     servedClientVersion: null,
-    name: localStorage.getItem(nameKey) ?? localStorage.getItem(NAME_KEY) ?? '',
+    name: localStorage.getItem(nameKey) ?? (slot ? '' : localStorage.getItem(NAME_KEY)) ?? '',
     look: null,
     lookChosen: false,
     lobby: [],
@@ -219,7 +222,12 @@ export function useNet(kind: TransportKind = wsTransport) {
         const trace = wsEv('open');
         retry.current = 0;
         setSt((s) => ({ ...s, connected: true }));
-        ws.send(JSON.stringify({ ...clientMsg.auth(localStorage.getItem(tokenKey) ?? undefined, localStorage.getItem(nameKey) ?? localStorage.getItem(NAME_KEY) ?? undefined), ...trace }));
+        ws.send(
+          JSON.stringify({
+            ...clientMsg.auth(localStorage.getItem(tokenKey) ?? undefined, localStorage.getItem(nameKey) ?? (slot ? undefined : localStorage.getItem(NAME_KEY)) ?? undefined),
+            ...trace,
+          }),
+        );
       },
       onClose: () => {
         wsEv('close');
@@ -235,7 +243,7 @@ export function useNet(kind: TransportKind = wsTransport) {
         wsEv('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
         if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
         if (msg.t === 'welcome' && !kind.local) setAnalyticsGuest(msg.guestId);
-        if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
+        if (msg.t === 'welcome' && !slot) syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
         // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
         // delay the state right behind it (wiz-war-35n)
         const sameMatch = msg.t === 'match' && data === lastMatch.current;
@@ -251,13 +259,15 @@ export function useNet(kind: TransportKind = wsTransport) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!enabled) return;
     closed.current = false;
     connect();
     return () => {
       closed.current = true;
       wsRef.current?.close();
+      wsRef.current = null;
     };
-  }, [connect]);
+  }, [connect, enabled]);
 
   const send = useCallback((msg: Record<string, unknown>) => {
     const ws = wsRef.current;

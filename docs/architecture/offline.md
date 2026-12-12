@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-12
 
-**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install) and 4 (packs, saves, replays, vs AI offline) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
+**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline) and 5 (pass-and-play) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
 packs, and the offline modes (vs AI, pass-and-play) on desktop, phones and tablets.
 
@@ -73,7 +73,8 @@ sequenceDiagram
 The `offline` e2e suite (Chromium and WebKit) installs the service worker, downloads Core from Settings → Offline
 play, turns the network off (`context.setOffline`), reloads, starts a match against the AI, reloads mid-game (the
 autosave resumes it) and checks that downloaded art shows. `playOffline` plays a whole game vs AI against the
-in-browser host and watches its local replay.
+in-browser host and watches its local replay. `hotseat` plays two players on one device through three hand-offs, checking each covers
+the screen, holds focus and survives Esc.
 
 Parity (`packages/host/test/parity.test.ts`): every golden game and restore fixture, and a scripted game with humans,
 an AI seat, clocks and timeouts, run through the server's `MatchManager` and the bare `MatchHost` with a fake clock,
@@ -154,8 +155,16 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
   in-browser host; Play online goes back. A match closed mid-game comes back on the next start (the autosave and the
   guest's reconnect). The end screen's Watch replay and Download replay read the local replay
   (`offline/replays.ts`).
-- **Pass-and-play**: each human seat is a local peer; a hand-off screen hides hands and private state between turns
-  and for prompts to another seat.
+- **Pass-and-play** (`packages/client/src/offline/hotseat.ts`, `HandOff.tsx`): in the offline match setup, "Taking
+  turns on this device" (2-4) and the other players' names (kept in `localStorage` `wizwar.offline.hotseat`). Each
+  other player is a guest of their own with their own connection to the host (`useNet` slots 1-3, tokens
+  `wizwar.offline.seat<n>.token`), so the host's hidden information works exactly as online and no host change was
+  needed; they join the first player's match by themselves. The clocks are off (`turnSeconds` and `responseSeconds`
+  0). `useHotseat` shows the seated player who has something to decide (the one shown keeps the screen while still
+  deciding; AI turns keep the last player's view); between two different people the hand-off screen (an opaque
+  modal `<dialog>`: focus on its button, Esc can't skip it, announced by its title and text) covers everything until
+  "I'm <name>: show my turn". `ready` and `caughtUp` go out for every player here at once (one shared table), and
+  leaving leaves for everyone. A reload brings every player back to the match (each connection reconnects).
 - **Unavailable offline** (disabled with a reason): lobby, join, uncached share codes, profile sync, report upload,
   admin. Reports and telemetry queue in the outbox and flush when back online.
 
