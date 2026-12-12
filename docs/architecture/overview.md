@@ -179,8 +179,9 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `3D board (Board3D-*.js)` | 300 KB |
 | `glTF loader (Gltf-*.js, loaded only when a model exists)` | 40 KB |
 | `tutorial (TutorialGame-*.js, lazy)` | 15 KB |
-| `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 13.5 KB |
+| `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 14 KB |
 | `sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)` | 4 KB |
+| `look-in-play picker (FxPicker-*.js, lazy)` | 6 KB |
 | `block editor (BlockEditor-*.js, lazy: cards built from blocks)` | 6 KB |
 | `Malefic Curses shared code (engine-malefic-*.js, the hexes)` | 2 KB |
 | `Hexcraft (engine-hexcraft-*.js, on demand)` | 5 KB |

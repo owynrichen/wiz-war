@@ -362,3 +362,70 @@
     max-block-size: 28vh;
   }
 }
+/* the look in play (specs/016-workshop-improvements WS-3) */
+.workshop-fx {
+  border: 1px solid var(--ui-ink-muted);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-3);
+  margin-block: var(--ui-space-4);
+  min-inline-size: 0;
+}
+.workshop-fx > legend,
+.workshop-fx-group > legend {
+  font-weight: var(--ui-weight-strong);
+}
+.workshop-fx-group {
+  border: none;
+  padding: 0;
+  margin: 0 0 var(--ui-space-3);
+  min-inline-size: 0;
+}
+.workshop-fx-options,
+.workshop-fx-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--ui-space-1) var(--ui-space-3);
+}
+.workshop-fx-options label,
+.workshop-swatch {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-block-size: var(--ui-touch);
+}
+.workshop-swatch-chip {
+  display: inline-block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--ui-ink);
+  flex: none;
+}
+.workshop-fx-suggest,
+.workshop-fx-custom,
+.workshop-fx-sound {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-block-start: var(--ui-space-2);
+}
+.workshop-warning {
+  color: var(--ui-ink);
+  border-inline-start: 4px solid var(--ui-gold);
+  padding-inline-start: var(--ui-space-2);
+}
+.workshop-fx-preview {
+  margin: var(--ui-space-3) 0 0;
+  display: grid;
+  gap: var(--ui-space-2);
+  justify-items: start;
+}
+.workshop-fx-preview svg {
+  max-inline-size: 100%;
+  block-size: auto;
+}

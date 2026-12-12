@@ -51,6 +51,8 @@ const SCENE: Record<string, number> = {
   'TeamRing3D.tsx': 1,
   'Tabletop3D.tsx': 13,
   'Walls3D.tsx': 21,
+  // the board stone a custom effect colour is checked against, and the colour maths (specs/016-workshop-improvements)
+  'workshop/fxChoices.ts': 4,
 };
 // TODO(wiz-war-830.7.5.6): legacy screens, still on hard-coded values. Lower these as screens move to the tokens.
 // styles.css was split (first screen vs the lazy chunks); its legacy literals moved with the rules (139 in total)

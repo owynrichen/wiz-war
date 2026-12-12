@@ -41,7 +41,7 @@ describe('a player-made card in play', () => {
     const beam = card({ effect: 'beam', color: { tint: 'rose' } });
     expect(playsAs(beam.id)).toMatch(/-mental-force$/);
     const cues = spellCues(view(), ev(beam.id))!;
-    expect(cues[0]).toMatchObject({ effect: 'cast', color: '#f06292' });
+    expect(cues[0]).toMatchObject({ effect: 'cast', color: '#f48fb1' });
     const burst = card({ effect: 'burst' });
     expect(playsAs(burst.id)).toMatch(/-psychic-storm$/);
   });

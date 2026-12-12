@@ -79,6 +79,31 @@ await check('validation', async () => {
   if (!(await page.getByRole('button', { name: 'Try it' }).isDisabled())) throw new Error('Try it enabled on an invalid card');
   await page.getByLabel('Name', { exact: true }).fill('Firebolt');
 });
+// the look in play (specs/016-workshop-improvements WS-3): an effect suggests its paintings, a colour, sounds, a preview
+await check('look in play: effect, paintings, colour, sounds, preview', async () => {
+  await tab('Edit');
+  const fx = page.getByRole('group', { name: 'In play' });
+  await fx.getByRole('radio', { name: 'Beam', exact: true }).check({ timeout: 15000 });
+  await fx.getByRole('button', { name: 'Use Mental Force' }).click();
+  const art = page.getByLabel('Painting', { exact: true });
+  if ((await art.inputValue()) !== 'Mental Force') throw new Error(`painting ${await art.inputValue()}`);
+  if (!(await art.locator('optgroup[label="Suggested for Beam"] option').count())) throw new Error('no suggested paintings');
+  await fx.getByRole('radio', { name: 'Another colour' }).check();
+  await fx.getByLabel('Pick a colour').fill('#202020');
+  await fx.getByText('hard to see on the board').waitFor({ timeout: 5000 });
+  await fx.getByRole('radio', { name: 'Rose', exact: true }).check();
+  if (await fx.getByText('hard to see').count()) throw new Error('warning stays on a palette colour');
+  await fx.getByLabel('Impact sound').selectOption({ label: 'Silent' });
+  await fx.getByLabel('Cast sound').selectOption({ label: 'Portal' });
+  await shot('fx-picker');
+  // the preview plays it on a small board, beside the card
+  await tab('Preview');
+  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.locator('.workshop-preview').getByRole('button', { name: 'Play effect' }).click({ timeout: 10000 });
+  await page.locator('.workshop-fx-preview svg').first().waitFor({ timeout: 10000 });
+  await shot('fx-preview');
+  await tab('Edit');
+});
 await check('accessible', axe);
 await check('drafts persist', async () => {
   await page.waitForTimeout(600);
