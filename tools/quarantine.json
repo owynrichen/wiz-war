@@ -1,5 +1,13 @@
 {
   "$comment": "Known-flaky tests that run but don't fail the build (docs/architecture/ci.md#quarantine). Every entry needs an open bead and an expiry (at most 14 days out); an expired entry blocks again. e2e: tools/e2e-all.mjs suite names (with `browser`, only in that engine); vitest: test files, run non-blocking by tools/quarantine.mjs.",
-  "e2e": [],
+  "e2e": [
+    {
+      "suite": "tutorialPhone",
+      "browser": "webkit",
+      "bead": "wiz-war-nv6f",
+      "expires": "2026-12-26",
+      "reason": "WebKit phone: the Leave tap on the welcome step releases on the board (second occurrence after wiz-war-mbbd); root-cause fix in progress"
+    }
+  ],
   "vitest": []
 }
