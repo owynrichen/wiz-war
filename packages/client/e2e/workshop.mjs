@@ -113,6 +113,9 @@ const ourTurn = async () => {
   const until = Date.now() + 120000;
   while (!(await end.isVisible())) {
     if (Date.now() > until) throw new Error('our turn never came back');
+    // a stopped sandbox says why
+    const stopped = page.locator('.workshop-broken pre');
+    if (await stopped.count()) throw new Error(`the sandbox stopped: ${await stopped.textContent()}`);
     const prompt = page.locator('.prompt');
     if (await prompt.isVisible()) {
       const pass = prompt.getByRole('button', { name: /^Pass/ });

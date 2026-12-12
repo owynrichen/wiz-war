@@ -51,8 +51,9 @@ function aiMover() {
       return new Promise((ok) => {
         waiting.set(id, (r) => (waiting.delete(id), ok(r)));
         worker!.postMessage({ id, config, actions, playerId: AI, seed });
-        // never wait forever: the AI's budget is 400 ms, so a silent worker is a broken one
-        setTimeout(() => waiting.get(id)?.({ error: t('workshop.sandbox.aiTimeout') }), 20000);
+        // never wait forever: the AI's budget is 400 ms, so a worker silent for a minute (even on a slow, busy device) is
+        // a broken one
+        setTimeout(() => waiting.get(id)?.({ error: t('workshop.sandbox.aiTimeout') }), 60000);
       });
     },
     stop: () => worker?.terminate(),
