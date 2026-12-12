@@ -7,6 +7,7 @@
 //                                         pack each sheet, encode Opus .webm + AAC .m4a, write the offsets JSON and
 //                                         data/audio/sounds.json
 //   node tools/audio-process.mjs review   a listening page on the share: review/audio/batch1/index.html
+//   node tools/audio-process.mjs fetch-freesound / dice-review   the die roll's recordings (tools/audio/sfx-dice.mjs)
 //   node tools/audio-process.mjs          raw, build and review
 //
 // Raw material stays on the share (audio/raw/); only the encoded sheets come into the repo. ffmpeg is the
@@ -19,6 +20,7 @@ import { join } from 'node:path';
 import { SHARE_ART } from './artpc.mjs';
 import { KENNEY, SHEETS as BATCH1 } from './audio/sfx-batch1.mjs';
 import { PICKS2, READY as BATCH2, SA2, saSprite, SEEDS as SEEDS2, SHEETS2 } from './audio/sfx-batch2.mjs';
+import { credit, DICE, FREESOUND, freesoundUrl, PICK as DICE_PICK, sourcesOf } from './audio/sfx-dice.mjs';
 import { BEFORE_NATURAL, LICENCE as SA_LICENCE, MODEL as SA_MODEL, NATURAL, NATURAL_SEEDS, PICKS, promptFor, SA, SEEDS as SA_SEEDS, SETTINGS as SA_SETTINGS } from './audio/sfx-sa.mjs';
 
 const require = createRequire(import.meta.url);
@@ -104,15 +106,18 @@ const SHEETS = Object.fromEntries([
   ]),
   // batch 2 (wiz-war-nzy.6)
   ...(BATCH2 ? Object.entries(SHEETS2) : []),
+  // the big die's roll (wiz-war-bw5m): its own sheet, recordings, so the approved ones stay as they are while it is in review
+  ['sfx-dice', { bus: 'sfx', channels: 1, sprites: { 'die-tumble': DICE[DICE_PICK] } }],
 ]);
+const fsFile = (id) => join(RAW, 'freesound', `${id}.mp3`);
 const saFile = (id, seed) => join(RAW, 'stable-audio', id, `${seed}.flac`);
 
 function mix(id, r, dir = join(RAW, 'mix')) {
   const inputs = [];
   const chains = r.layers.map((l, i) => {
     let c;
-    if (l.k || l.sa) {
-      inputs.push('-i', l.k ? kenneyFile(l.k) : saFile(l.sa, l.seed));
+    if (l.k || l.sa || l.fs) {
+      inputs.push('-i', l.k ? kenneyFile(l.k) : l.fs ? fsFile(l.fs) : saFile(l.sa, l.seed));
       c = `[${inputs.length / 2 - 1}:a]${l.trim ? `atrim=start=${l.trim[0]}:duration=${l.trim[1]},asetpts=PTS-STARTPTS,` : ''}${STEREO}`;
     } else c = `${l.s},${STEREO}`;
     if (l.filter) c += `,${l.filter}`;
@@ -276,6 +281,8 @@ function build() {
     const generated = sa.length
       ? `; ${SA_LICENCE}: ${sa.map(([id, r]) => `${id} (seed ${r.layers[0].seed})`).join(', ')}; ${SA_SETTINGS.steps} steps, cfg ${SA_SETTINGS.cfg}, ${SA_SETTINGS.sampler}/${SA_SETTINGS.scheduler}, prompts in tools/audio/sfx-sa.mjs`
       : '';
+    const recorded = [...new Set(Object.values(def.sprites).flatMap(sourcesOf))];
+    if (recorded.length) from.push(`Freesound recordings: ${recorded.map(credit).join(', ')}`);
     sounds.sheets[sheet] = {
       bus: def.bus,
       licence: `${from.length ? `CC0 1.0: ${from.join('; ')}` : ''}${from.length ? generated : generated.slice(2)}`,
@@ -466,6 +473,51 @@ ${out.join('\n')}`,
   console.log(`review page: ${join(OUTD, 'index.html')}`);
 }
 
+// --- the big die's roll from recordings (wiz-war-bw5m) -----------------------------------------------------------
+function fetchFreesound() {
+  mkdirSync(join(RAW, 'freesound'), { recursive: true });
+  for (const [id, f] of Object.entries(FREESOUND)) {
+    if (existsSync(fsFile(id))) continue;
+    execFileSync('curl', ['-sSfL', '-o', fsFile(id), `https://cdn.freesound.org/previews/${f.preview}`]);
+    console.log(`freesound ${id}: ${f.title} by ${f.author}`);
+  }
+}
+
+function diceReview() {
+  const OUTD = join(SHARE, 'review/audio/dice');
+  const mixDir = join(TMP, 'dice-mix');
+  mkdirSync(mixDir, { recursive: true });
+  mkdirSync(OUTD, { recursive: true });
+  const enc = (name, wav) => ff(['-i', wav, '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', join(OUTD, `${name}.m4a`)]);
+  const rows = [];
+  for (const [id, r] of Object.entries(DICE)) {
+    mix(id, r, mixDir);
+    enc(id, master(id, r, 1, mixDir));
+    for (const src of sourcesOf(r)) if (!existsSync(join(OUTD, `src-${src}.mp3`))) copyFileSync(fsFile(src), join(OUTD, `src-${src}.mp3`));
+    const srcs = sourcesOf(r)
+      .map((s) => {
+        const f = FREESOUND[s];
+        return `<a href="${freesoundUrl(s)}">${f.title}</a> by ${f.author}, <a href="${f.licence.url}">${f.licence.name}</a> <audio controls preload="none" src="src-${s}.mp3"></audio>`;
+      })
+      .join('<br>');
+    rows.push(
+      `<tr class="${id === DICE_PICK ? 'pick' : ''}"><th>${id}${id === DICE_PICK ? ' ★ in the game now' : ''}<br><small>${r.note}; table hit at about ${r.hit} s</small></th><td><audio controls preload="none" src="${id}.m4a"></audio></td><td><small>${srcs}</small></td></tr>`,
+    );
+  }
+  writeFileSync(
+    join(OUTD, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Wiz-War die roll sound (recordings)</title>
+<style>body{font:14px system-ui;background:#1b1410;color:#eadbc0;margin:2em}a{color:#d9b26a}td,th{padding:6px 10px;vertical-align:top;text-align:start}th{max-width:24em;font-weight:normal}small{color:#a08f74}.pick{background:#2c2216;outline:1px solid #b08a3e}</style>
+<h1>The big die's roll sound (wiz-war-bw5m)</h1>
+<p>Dice shaken in a hand or cup, then thrown onto a wooden table: real recordings from Freesound, all CC0 (credited anyway in About &amp; Credits).
+Each is trimmed to about 1 s of shake and the throw, mastered as in the game (light room, -14 LUFS, mono). The middle column is the game's version;
+the right column has the untrimmed source (Freesound's high-quality preview). The die animation tumbles for 0.8 s from the roll, so the table hit
+lands a little after the tumble starts. To choose one, set <code>tools/audio/sfx-dice-pick.json</code> and run <code>node tools/audio-process.mjs build</code>.</p>
+<table>${rows.join('\n')}</table>`,
+  );
+  console.log(`review page: ${join(OUTD, 'index.html')}`);
+}
+
 const step = process.argv[2];
 mkdirSync(TMP, { recursive: true });
 if (step === 'fetch') fetchKenney();
@@ -475,6 +527,8 @@ else if (step === 'review') review();
 else if (step === 'sa-review') saReview();
 else if (step === 'natural-review') naturalReview();
 else if (step === 'batch2-review') batch2Review();
+else if (step === 'fetch-freesound') fetchFreesound();
+else if (step === 'dice-review') diceReview();
 else {
   build();
   review();

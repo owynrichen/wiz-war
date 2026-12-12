@@ -62,7 +62,8 @@ export const SA2 = {
   // Hexcraft (Malefic Curses, wiz-war-pjh.1.16): a hex drawn into the floor, and a hex springing on whoever enters
   'hex-place': f('a piece of chalk scraping a circle on a stone floor, then a low hollow whisper of wind and a soft resonant hum settling', 1.5),
   'hex-trigger': f('a sudden sharp gasp of wind and a deep wooden knock, a dry crackle of burning paper and a low eerie ringing of a struck glass', 1.5),
-  // the big die (wiz-war-v0yq): a bone d4 thrown, tumbling and clattering to a stop on a wooden table
+  // the big die (wiz-war-v0yq): a bone d4 thrown, tumbling and clattering to a stop on a wooden table (turned down;
+  // the sfx-dice sheet is now recordings, tools/audio/sfx-dice.mjs)
   'die-tumble': f('a single small bone die thrown onto a wooden tabletop, rolling and clattering a few times, then settling to a stop', 1.2),
   // Malefic Curses (wiz-war-pjh.1.18): the three schools' cast swells and the Chaos and Necromancy effects
   'cast-hexcraft': f('a witch whispering an incantation over a bubbling cauldron, a hollow wooden knock and a low resonant hum swelling', 2.5, { expect: 'swell' }),
@@ -176,8 +177,6 @@ export const SHEETS2 = {
       'fools-gold': { layers: [k('rpg-audio/handleCoins2')], lufs: -16, rev: 0.12 },
     },
   },
-  // the big die's roll (wiz-war-v0yq): its own sheet, so the approved ones stay as they are while it is in review
-  'sfx-dice': { bus: 'sfx', channels: 1, sprites: { 'die-tumble': saSprite('die-tumble') } },
   'sfx-curses': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CURSES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-ambience': { bus: 'ambience', channels: 1, sprites: Object.fromEntries(['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop'].map((id) => [id, saSprite(id)])) },
 };
