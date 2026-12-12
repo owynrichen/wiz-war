@@ -24,7 +24,16 @@ function aiMover() {
   }
   let next = 0;
   const waiting = new Map<number, (r: { action?: Action | null; error?: string }) => void>();
-  if (worker) worker.onmessage = (e) => waiting.get(e.data.id)?.(e.data);
+  if (worker) {
+    worker.onmessage = (e) => waiting.get(e.data.id)?.(e.data);
+    // a worker that fails to load (or a chunk it imports) answers no one: fail every waiting ask, visibly
+    const fail = (e: Event) => {
+      const error = (e as ErrorEvent).message || t('workshop.sandbox.workerFailed');
+      for (const r of [...waiting.values()]) r({ error });
+    };
+    worker.onerror = fail;
+    worker.onmessageerror = fail;
+  }
   return {
     ask(config: GameState['config'], actions: Move[], seed: number): Promise<{ action?: Action | null; error?: string }> {
       if (!worker)
@@ -37,6 +46,8 @@ function aiMover() {
       return new Promise((ok) => {
         waiting.set(id, (r) => (waiting.delete(id), ok(r)));
         worker!.postMessage({ id, config, actions, playerId: AI, seed });
+        // never wait forever: the AI's budget is 1.5 s, so a silent worker is a broken one
+        setTimeout(() => waiting.get(id)?.({ error: t('workshop.sandbox.aiTimeout') }), 20000);
       });
     },
     stop: () => worker?.terminate(),
@@ -65,7 +76,7 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
-  const [thinking, setThinking] = useState(false);
+  const thinking = useRef(false);
   const ai = useMemo(aiMover, []);
   useEffect(() => () => ai.stop(), [ai]);
 
@@ -86,17 +97,41 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
   );
   const whose = s.pending[0]?.playerId ?? s.players[s.turn.active]?.id;
   useEffect(() => {
-    if (broken || s.winner || whose !== AI || thinking) return;
-    setThinking(true);
+    // `thinking` is a ref, not state: as state, setting it re-ran this effect, whose cleanup cleared the pending
+    // timeout before the AI was ever asked, so the AI's first turn never started (wiz-war-6hqg)
+    if (broken || s.winner || whose !== AI || thinking.current) return;
     const h = setTimeout(() => {
-      void ai.ask(config, [...moves.current], moves.current.length).then((r) => {
-        setThinking(false);
-        if (r.error) setBroken(r.error);
-        else if (r.action) apply({ playerId: AI, action: r.action });
+      thinking.current = true;
+      const seq = moves.current.length;
+      void ai.ask(config, [...moves.current], seq).then((r) => {
+        thinking.current = false;
+        if (r.error) return setBroken(r.error);
+        // like the server's AI seats: an action the engine refuses (or none) falls back to the last legal one
+        let m: Move | null = r.action ? { playerId: AI, action: r.action } : null;
+        if (m) {
+          try {
+            applyActionMut(s, m);
+          } catch (e) {
+            if (!(e instanceof RuleError)) return setBroken((e as Error).message);
+            m = null;
+          }
+        }
+        if (!m) {
+          const acts = listActions(s, AI);
+          if (!acts.length) return setBroken(t('workshop.sandbox.aiStuck'));
+          m = { playerId: AI, action: acts[acts.length - 1].action };
+          try {
+            applyActionMut(s, m);
+          } catch (e) {
+            return setBroken((e as Error).message);
+          }
+        }
+        moves.current.push(m);
+        setVersion((v) => v + 1);
       });
     }, 500);
     return () => clearTimeout(h);
-  }, [version, whose, broken, thinking, ai, apply, config, s]);
+  }, [version, whose, broken, ai, config, s]);
 
   const st = useMemo<St>(
     () =>
