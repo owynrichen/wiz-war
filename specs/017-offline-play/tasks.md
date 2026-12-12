@@ -1,17 +1,17 @@
 # Tasks: Offline play
 
 **Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Epic**: `wiz-war-fzgo`. Each phase is a child bead;
-keep task ids and beads in sync. Sizes: S ≤ 1 d, M 1-2 d, L 3+ d. **MVP = phases 1-4 and 6** (vs AI offline on
-desktop and phone as an installable PWA), about **23 days**.
+keep task ids and beads in sync. Sizes: S ≤ 1 d, M 1-2 d, L 3+ d. **MVP = phases 1-7** (approved 2026-12-12: vs AI and
+pass-and-play offline on desktop and phone as an installable PWA), about **29 days**.
 
 ## Phase 1: `MatchHost` extraction (`wiz-war-fzgo.2`, ~6 d) — MVP
 
-- [ ] **OF-1.1** Inject `Clock`, `AiRunner` and `HostObserver` into `MatchManager`; no behaviour change. (M, 1 d)
-- [ ] **OF-1.2** New workspace `packages/host` (no `node:` imports, lint rule); move types, settings validation,
+- [x] **OF-1.1** Inject `Clock`, `AiRunner` and `HostObserver` into `MatchManager`; no behaviour change. (M, 1 d)
+- [x] **OF-1.2** New workspace `packages/host` (no `node:` imports, lint rule); move types, settings validation,
   `matchConfig`, spellbook draft, catch-up building. (M, 1.5 d)
-- [ ] **OF-1.3** Move the match lifecycle class into `MatchHost`; `MatchManager` becomes the server adapter (guests,
+- [x] **OF-1.3** Move the match lifecycle class into `MatchHost`; `MatchManager` becomes the server adapter (guests,
   auth, caps, analytics). (L, 2 d)
-- [ ] **OF-1.4** Parity suite: golden games and restore fixtures through the server adapter and a fake-clock host;
+- [x] **OF-1.4** Parity suite: golden games and restore fixtures through the server adapter and a fake-clock host;
   protocol golden unchanged. (M, 1.5 d)
 
 ## Phase 2: in-browser host and transport (`wiz-war-fzgo.3`, ~4 d) — MVP
@@ -40,7 +40,7 @@ desktop and phone as an installable PWA), about **23 days**.
 - [ ] **OF-4.5** Airplane-mode e2e (Chromium + WebKit, `context.setOffline(true)`): install SW, download Core, go
   offline, play vs AI, reload mid-turn, finish, watch replay. (S, 0.5 d)
 
-## Phase 5: pass-and-play (`wiz-war-fzgo.6`, ~4 d)
+## Phase 5: pass-and-play (`wiz-war-fzgo.6`, ~4 d) — MVP
 
 - [ ] **OF-5.1** Local multi-seat peers in the host; seat names; timers off by default. (M, 1 d)
 - [ ] **OF-5.2** Hand-off screen for turns and cross-seat prompts; public view while shown. (M, 1.5 d)
@@ -53,7 +53,7 @@ desktop and phone as an installable PWA), about **23 days**.
 - [ ] **OF-6.2** Low-memory defaults (2D, low texture tier, one AI worker); memory check on a real iPhone. (M, 1.5 d)
 - [ ] **OF-6.3** iOS Simulator smoke (czh.23) with the network off after Add to Home Screen. (S, 1 d)
 
-## Phase 7: online-only UI and queues (`wiz-war-fzgo.8`, ~2 d)
+## Phase 7: online-only UI and queues (`wiz-war-fzgo.8`, ~2 d) — MVP
 
 - [ ] **OF-7.1** Offline status chip; online-only features disabled with reasons. (S, 1 d)
 - [ ] **OF-7.2** Report and telemetry outbox, flush on `online`, size cap and TTL. (S, 1 d)

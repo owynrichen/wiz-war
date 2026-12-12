@@ -102,11 +102,11 @@ flowchart LR
 
 ## Server, lobby and protocol
 
-- `MatchSettings.expansions` (`packages/server/src/match.ts`): unknown ids are dropped; chosen schools must belong to
+- `MatchSettings.expansions` (`packages/host/src/matchHost.ts`): unknown ids are dropped; chosen schools must belong to
   the match's expansions (`fitSchools`), else the match falls back to random schools; Giant Book of Spells stays the six
   base schools.
 - Protocol 4 (Bestial Forces' creature actions and targets): a match with Bestial Forces needs a protocol-4 client
-  (`protocolFor` in `packages/server/src/match.ts`); older ones get `server.update-for-rules`. Fixture:
+  (`protocolFor` in `packages/host/src/matchHost.ts`); older ones get `server.update-for-rules`. Fixture:
   `packages/server/test/fixtures/protocol/client-v4.json`.
 - Protocol 2 (`packages/engine/src/protocol.ts`): the server records each guest's protocol at `auth` (`Guest.protocol`,
   in memory) and refuses to let a protocol-1 client create, configure or join an expansion match

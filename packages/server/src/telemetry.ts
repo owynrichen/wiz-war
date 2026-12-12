@@ -2,6 +2,7 @@
 // Logs go to an OTLP collector when OTEL_EXPORTER_OTLP_ENDPOINT (or OTEL_EXPORTER_OTLP_LOGS_ENDPOINT) is set, otherwise
 // one JSON line per record on stdout. Traces and metrics are exported only when an endpoint is set (the OTLP exporters
 // are loaded on first use, so nothing is imported without one); spans are still created so logs carry trace ids.
+import { ATTR } from '@wizwar/host';
 import {
   context,
   propagation,
@@ -42,19 +43,8 @@ export type Severity = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
 const SEVERITY: Record<Severity, SeverityNumber> = { DEBUG: SeverityNumber.DEBUG, INFO: SeverityNumber.INFO, WARN: SeverityNumber.WARN, ERROR: SeverityNumber.ERROR };
 const SCOPE = 'wizwar-server';
 
-/** Attribute names outside the OTel semantic conventions use the `wizwar.` namespace. */
-export const ATTR = {
-  guestId: 'wizwar.guest.id',
-  matchId: 'wizwar.match.id',
-  messageType: 'wizwar.message.type',
-  limit: 'wizwar.limit',
-  reason: 'wizwar.reason',
-  actionType: 'wizwar.action.type',
-  actionSource: 'wizwar.action.source',
-  aiStyle: 'wizwar.ai.style',
-  matchStatus: 'wizwar.match.status',
-  aiPoolState: 'wizwar.ai.pool.state',
-} as const;
+/** Attribute names outside the OTel semantic conventions use the `wizwar.` namespace (shared with the match host). */
+export { ATTR };
 
 /** One log record as written to the console: the OTel log data model with JSON field names. */
 export interface JsonLogRecord {

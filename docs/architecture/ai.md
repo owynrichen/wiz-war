@@ -1,9 +1,9 @@
 # AI (`@wizwar/ai`)
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
-(`packages/server/src/match.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
+(`packages/host/src/matchHost.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
 `packages/engine/src/tutorial.ts`).
 
 ## Interface
@@ -88,7 +88,7 @@ best 3 first actions that leave it still on its Move and Cast are extended greed
 up to 3 actions deep, and a line is worth the best state along it, since the turn can stop anywhere. That is
 intra-turn planning: walk into sight, then attack. The search spends at most `SIM_BUDGET` (120) simulations, a count
 rather than a clock, so the same state and seed give the same action. The server also passes `budgetMs` (250 ms,
-`AI_BUDGET_MS` in `packages/server/src/match.ts`): past it the search stops adding simulations and returns its best so
+`AI_BUDGET_MS` in `packages/host/src/matchHost.ts`): past it the search stops adding simulations and returns its best so
 far, so under load a decision may differ from an unbudgeted rerun (replays don't rerun the AI: they read the action
 log). `lastSearch` records the last search's simulations, depth and whether it was cut short.
 

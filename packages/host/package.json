@@ -1,0 +1,12 @@
+{
+  "name": "@wizwar/host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@wizwar/ai": "0.1.0",
+    "@wizwar/engine": "0.1.0"
+  }
+}

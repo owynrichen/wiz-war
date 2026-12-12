@@ -13,7 +13,7 @@ export const PACK_PURGE_DAYS = 30;
 const DAY = 86_400_000;
 /** Crockford base32 without I, L, O, U */
 const CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-export const CODE_RE = /^WW-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+export { CODE_RE } from '@wizwar/host';
 
 export interface PackLogEntry {
   at: number;

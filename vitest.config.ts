@@ -15,7 +15,7 @@ export default defineConfig({
       // The React client (packages/client) is exercised by the Playwright E2E
       // (packages/client/e2e/play.mjs), not unit tests, so it is excluded from
       // this gate. Process entry points contain no logic.
-      include: ['packages/engine/src/**/*.ts', 'packages/ai/src/**/*.ts', 'packages/server/src/**/*.ts'],
+      include: ['packages/engine/src/**/*.ts', 'packages/ai/src/**/*.ts', 'packages/host/src/**/*.ts', 'packages/server/src/**/*.ts'],
       exclude: ['**/*.test.ts', 'packages/server/src/main.ts', 'packages/server/src/index.ts'],
       reporter: ['text-summary', 'text', 'json-summary'],
       // Constitution principle II: 90% project-level coverage.

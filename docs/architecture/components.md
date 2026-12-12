@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -8,8 +8,8 @@ C4 level 3: the parts of each package and the contracts between them.
 flowchart LR
   client[client] -- "Action (validated)" --> server
   server -- "GameView + LegalAction[] + timer" --> client
-  server --> engine
-  server --> ai --> engine
+  server --> host --> engine
+  host --> ai --> engine
   client -. types, data, Msg formatting, replayMatch .-> engine
 ```
 
@@ -94,6 +94,18 @@ One module, `packages/ai/src/index.ts`.
   scores each result with `evaluate`. It explores more as games drag on, to avoid stalls.
 - Randomness comes from the seed passed in, so AI play is reproducible.
 
+## Match host (`@wizwar/host`)
+
+Everything about running a match that is neither Node nor browser specific, shared by the server and the in-browser
+host for offline play ([offline.md](offline.md)): `MatchHost` in `packages/host/src/matchHost.ts` (lobby, seats and
+settings, engine calls, the response, turn, reconnect, load and catch-up timers, AI seats and take-over, catch-up,
+replays, guests and tokens), `dispatch` (a client message to a host method), the store record format and
+`MemoryStore`, input validation (`validateAction`, `cleanName`, `ValidationError`) and `ATTR`/`EVT`. Its environment
+is injected (`HostOptions`): `send`, `now`/`schedule`/`cancel`, an `aiPool`, a `store`, `packs` and an `observer`
+(spans, events, logs, metrics; `noopObserver` by default). Its tsconfig has no Node types (`lib: WebWorker`), so a
+Node import fails the typecheck. `packages/host/test/parity.test.ts` proves the server and the bare host send
+identical message streams for every golden game, every restore fixture and a scripted game.
+
 ## Server (`@wizwar/server`)
 
 ```mermaid
@@ -105,7 +117,7 @@ flowchart TB
   events[events.ts<br/>match and connection events,<br/>salted guest hashes]
   analytics[analytics.ts<br/>match aggregates, UX events,<br/>pseudonymous ids, retention]
   security[security.ts<br/>validateAction, cleanName,<br/>TokenBucket, WindowCounter,<br/>headers, origin check]
-  match[match.ts: MatchManager<br/>guests, lobby, seats,<br/>start, apply, timers,<br/>AI scheduling, broadcast, replay]
+  match[match.ts: MatchManager<br/>the shared MatchHost with the<br/>OTel observer, AI pool, packs]
   store[store.ts<br/>FileStore, MemoryStore]
   pool[aiPool.ts, aiWorker.ts<br/>AI worker_threads pool,<br/>inline fallback]
   main --> server --> match --> store
@@ -116,7 +128,7 @@ flowchart TB
   server & match --> tel
   server --> pool
   match --> pool --> ai[(ai)]
-  match --> engine[(engine)] & ai
+  match --> host[(host)] --> engine[(engine)] & ai
 ```
 
 - **HTTP**: `/api/health`, `/api/version`, `/api/matches` (lobby list, no guest ids), `/api/matches/:id/replay` (finished only),
@@ -127,7 +139,7 @@ flowchart TB
   wire at about an eighth of that, wiz-war-j2g): client messages `auth`, `create`, `join`, `leave`, `configure`, `start`, `action`,
   `rename`, `look`, `lang`, `ready` (table loaded). A `look` (`engine/src/look.ts`, spec 002) is one option per wizard-kit slot plus an
   optional treasure `chest` style from `data/art/treasure-kit.json` (spec 008); the server rejects anything else,
-  fills a missing chest with the identity's default, and copies the look into the match config at start. Server messages (`ServerMessage` in `match.ts`): `welcome`, `lobby`, `match`, `state`,
+  fills a missing chest with the identity's default, and copies the look into the match config at start. Server messages (`ServerMessage` in `host/src/matchHost.ts`): `welcome`, `lobby`, `match`, `state`,
   `error`. Every client message may carry `traceparent`/`tracestate`; the server's `ws <type>` span continues the
   client's trace ([observability.md](observability.md#trace-context-in-the-websocket-envelope)).
 - **Security**: tokens expire after 30 idle days and rotate daily with a 10-minute grace; match creation and AI
@@ -220,7 +232,7 @@ flowchart TB
 | `LegalAction` `{action, label, msg, kind, cardId}` | `engine/src/legal.ts` | server → client |
 | `GameView`, `PlayerView` | `engine/src/view.ts` | server → client |
 | `Msg` `{key, params}` | `engine/src/msg.ts` | engine/server → client (rendered in the player's language) |
-| `MatchSummary`, `ServerMessage` | `server/src/match.ts` (mirrored in `client/src/net.ts`, `applyServerMessage`) | server → client |
+| `MatchSummary`, `ServerMessage` | `host/src/matchHost.ts` (mirrored in `client/src/net.ts`, `applyServerMessage`) | server → client |
 | `ReplayRecord` | `engine/src/replay.ts` | server → client, file download |
 | `StoredMatch`, `StoredGuest` | `server/src/store.ts` | server ↔ disk |
 | Analytics day files, `aggregates.json` | `server/src/analytics.ts` (`DATA_DIR/analytics/`) | server ↔ disk |
@@ -239,7 +251,7 @@ flowchart TB
   required fields present and of the right kind, unknown extra fields allowed. The server runs it on every message
   before dispatch and answers `server.bad-message` on a misfit; deeper checks (`validateAction`, settings, looks)
   stay in the server. The client builds every message with `clientMsg` in `client/src/net.ts`.
-- **Server → client**: `ServerMessage` in `server/src/match.ts`; `SERVER_MESSAGE_TYPES` lists its types (a type
+- **Server → client**: `ServerMessage` in `host/src/matchHost.ts`; `SERVER_MESSAGE_TYPES` lists its types (a type
   check fails if they drift) and the client reduces them in `applyServerMessage`, with `HANDLED_SERVER_MESSAGES`
   listing what it handles.
 - **Size**: `MAX_CLIENT_MESSAGE_BYTES` (16 KiB) is the server's `maxPayload`, the inflated size after
