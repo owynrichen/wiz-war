@@ -110,9 +110,20 @@ const turn = async () =>
   );
 // our turn again: answer the opponent's spells on the way (Pass, or confirm whatever a prompt asks)
 const ourTurn = async () => {
-  const until = Date.now() + 120000;
+  const started = Date.now();
+  const until = started + 120000;
   while (!(await end.isVisible())) {
-    if (Date.now() > until) throw new Error('our turn never came back');
+    if (Date.now() > until) {
+      const line = await page
+        .getByText(/^Turn \d+/)
+        .first()
+        .textContent({ timeout: 2000 })
+        .catch(() => '?');
+      throw new Error(`our turn never came back (${line}; prompt ${await page.locator('.prompt').isVisible()})`);
+    }
+    // the software-rendered 3D table in CI draws every one of the opponent's moves slowly: after 45 s of its real
+    // turn, skip the rest (the 2D and phone runs watch whole turns)
+    if (process.env.VIEW === '3d' && Date.now() - started > 45000 && !(await page.locator('.prompt').isVisible())) await useTool('Skip their turn', { ifEnabled: true }).catch(() => {});
     // a stopped sandbox says why
     const stopped = page.locator('.workshop-broken pre');
     if (await stopped.count()) throw new Error(`the sandbox stopped: ${await stopped.textContent()}`);
