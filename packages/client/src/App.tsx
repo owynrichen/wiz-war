@@ -139,10 +139,16 @@ export function App() {
   // a match with a custom card pack (specs/012-card-creator): its cards are fetched and installed before the table
   const customMatch = st.match?.custom && st.match.status !== 'lobby' ? st.match.id : null;
   const [cardsFor, setCardsFor] = useState<string | null>(null);
+  // offline (specs/017-offline-play, Workshop drafts): the in-browser host sends the pack in the view's config
+  const offlinePack = OFFLINE_MODE ? (st.view?.config.customCards ?? null) : null;
   useEffect(() => {
     if (!customMatch || cardsFor === customMatch) return;
+    if (OFFLINE_MODE) {
+      if (offlinePack) void import('./packs/matchCards').then((x) => x.installOfflinePack(offlinePack)).then(() => setCardsFor(customMatch));
+      return;
+    }
     void import('./packs/matchCards').then((x) => x.loadMatchCards(customMatch)).then(() => setCardsFor(customMatch));
-  }, [customMatch, cardsFor]);
+  }, [customMatch, cardsFor, offlinePack]);
   useEffect(() => void afterLoad(() => void ensureEngineText()), []);
   // in the waiting room: the game screen and the rules engine, so the table opens at once (wiz-war-pjh.5)
   useEffect(() => {

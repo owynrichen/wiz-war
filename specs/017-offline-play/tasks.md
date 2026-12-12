@@ -43,7 +43,7 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 - [x] **OF-4.5** Airplane-mode e2e (Chromium + WebKit, `context.setOffline(true)`): install SW, download Core, go
   offline, play vs AI, reload mid-turn, finish, watch replay. (S, 0.5 d)
 
-- [ ] **OF-4.6** Workshop drafts against the AI offline (decision 7): Try it already runs offline from the shell;
+- [x] **OF-4.6** Workshop drafts against the AI offline (decision 7): Try it already runs offline from the shell;
   a draft as a match's custom pack in an offline match vs AI (the host's `packs` from the drafts store). (S, 1 d)
 
 ## Phase 5: pass-and-play (`wiz-war-fzgo.6`, ~4 d) — MVP

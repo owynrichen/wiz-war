@@ -167,7 +167,11 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
   leaving leaves for everyone. A reload brings every player back to the match (each connection reconnects).
 - **Offline UI**: the top bar says "Playing offline"; online with no network and no connection, a "No connection:
   play offline" chip switches over. Offline, the waiting room says only players on this device and the AI can take
-  seats (no invite link) and that custom card packs need a connection (the pack field is hidden). The other screens
+  seats (no invite link); published card packs need a connection, so the pack field is replaced by "Add my Card
+  Workshop drafts to the deck" (decision 7): the host worker reads the Workshop's drafts (`wizwar-workshop`) when a
+  page connects, keeps those that pass the published-pack checks (`validatePack`, at most 40) and offers them as a
+  pack under the fixed code `WW-DRFT-0000` (`DRAFTS_CODE`); the client installs the match's scoped cards from the
+  view's `config.customCards` instead of `/api/matches/:id/cards`. The other screens
   work offline from the shell: Library, Rules, tutorials, Workshop and its Try it, replays.
 - **Outbox** (`packages/client/src/offline/outbox.ts`, IndexedDB `outbox`): a problem report that can't be sent is
   kept ("saved on this device, sent automatically the next time you're online"; the guest token is added when it

@@ -28,3 +28,9 @@ export function loadMatchCards(matchId: string): Promise<boolean> {
   }
   return p;
 }
+
+/** An offline match's pack, as the in-browser host put it in the match's config (specs/017-offline-play). */
+export async function installOfflinePack(cfg: CustomCardsConfig): Promise<void> {
+  await ensureSchools(packSchools(packUsesExpansions(cfg.pack)));
+  installPackCards(cfg);
+}

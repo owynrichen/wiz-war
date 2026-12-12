@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { OFFLINE_MODE } from './offline/mode';
+import { DRAFTS_CODE, OFFLINE_MODE } from './offline/mode';
 import type { Api, St } from './App';
 import { EXPANSIONS, EXPANSION_IDS, PLAYABLE_EXPANSION_SCHOOLS, selectableSchools } from '@wizwar/engine';
 import { SCHOOLS } from './Lobby';
@@ -213,7 +213,7 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
           </fieldset>
         )}
         {OFFLINE_MODE ? (
-          <p className="muted small">{t('offline.unavailable.packs')}</p>
+          <OfflineDrafts m={m} host={host} set={set} />
         ) : (
           <Suspense fallback={<Loading variant="inline" />}>
             <CustomCardsField m={m} host={host} set={set} />
@@ -304,5 +304,31 @@ function SpellbookField({ m, host, mySeat, set, draft }: { m: St['match'] & obje
       )}
       {sb && turn !== null && myGroup !== turn && <p className="muted small">{t('wait.spellbook.waiting', { group: t(turn === 0 ? 'wait.spellbook.whiteName' : 'wait.spellbook.blackName') })}</p>}
     </fieldset>
+  );
+}
+
+/**
+ * Offline (specs/017-offline-play, decision 7): published packs need the server, but the Card Workshop's drafts can
+ * join the deck of a match against the AI here.
+ */
+function OfflineDrafts({ m, host, set }: { m: NonNullable<St['match']>; host: boolean; set: (patch: Record<string, unknown>) => void }) {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    void import('./workshop/drafts')
+      .then((d) => d.listDrafts())
+      .then(
+        (l) => setCount(l.length),
+        () => setCount(0),
+      );
+  }, []);
+  const on = m.settings.customCards?.code === DRAFTS_CODE;
+  if (count === null) return <Loading variant="inline" />;
+  if (!count) return <p className="muted small">{t('offline.unavailable.packs')}</p>;
+  return (
+    <label className="check">
+      <input type="checkbox" checked={on} disabled={!host} onChange={(e) => set({ customCards: e.target.checked ? { code: DRAFTS_CODE, mode: 'addToDeck' } : null })} />{' '}
+      {t('offline.drafts.use', { n: count })}
+      {on && m.custom && <span className="muted small"> {t('offline.drafts.inDeck', { n: m.custom.count })}</span>}
+    </label>
   );
 }
