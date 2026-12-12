@@ -6,7 +6,7 @@ import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import { beguiledFrom } from './hexes.js';
-import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, CARRY_BLOCKED, CAST_ORIGINS, CREATURE_RULES, PUNCH, ROOTED, TURN_START } from './hooks.js';
+import { AFTER_FRAME, AFTER_HIT, AFTER_MOVE, BEFORE_HIT, CARRY_BLOCKED, CAST_ORIGINS, CREATURE_RULES, ENERGY_OF, KEEP_TOKENS, PUNCH, ROOTED, TURN_START } from './hooks.js';
 import {
   baseSpeed,
   canSee,
@@ -82,7 +82,8 @@ function randomBonus(s: GameState, cardId: string): number | null {
  * committed, when committedEnergy rolls for it. */
 export function energyValueOf(s: GameState, p: PlayerState, cardId: string): number | null {
   const r = randomBonus(s, cardId);
-  const v = r !== null ? r + 2 : cardDef(s, cardId).energyValue;
+  const kind = s.config.expansions ? cardDef(s, cardId).energyKind : undefined;
+  const v = r !== null ? r + 2 : kind && ENERGY_OF[kind] ? ENERGY_OF[kind](s) : cardDef(s, cardId).energyValue;
   if (v === null) return null;
   return v + itemStat(s, p, 'spellEnergy');
 }
@@ -528,6 +529,7 @@ export function startTurn(s: GameState) {
   }
   for (const e of [...s.effects]) {
     if (e.casterId !== p.id || e.tokens === null || !s.effects.includes(e)) continue;
+    if (s.config.expansions && KEEP_TOKENS.some((h) => h(s, p))) continue;
     e.tokens -= 1;
     if (e.tokens <= 0) endEffect(s, e.id, 'expired');
   }
@@ -537,13 +539,13 @@ export function startTurn(s: GameState) {
     log(s, 'stun', m('log.stunned', { name: p.name }), p.id);
   }
   if (s.creatures?.length) CREATURE_RULES.startTurn?.(s, p);
-  if (s.config.expansions) for (const h of TURN_START) h(s, p);
   // tacks adjacent at start of turn may be collected
   s.turn.flags.tacksEligible = s.objects.filter((o) => o.kind === 'tacks' && isAdjacentSquare(s.board, p.pos, o.pos)).map((o) => o.id);
   // 2. Move and cast
   s.turn.phase = 'moveCast';
   s.turn.baseSpeed = baseSpeed(s, p);
   s.turn.movement = s.turn.baseSpeed;
+  if (s.config.expansions) for (const h of TURN_START) h(s, p);
 }
 
 export function endTurn(s: GameState) {
@@ -768,6 +770,7 @@ function doMove(s: GameState, p: PlayerState, dir: Dir) {
   s.turn.moved = true;
   if (s.turn.stunned && !s.turn.stunChoice) s.turn.stunChoice = 'move';
   moveOne(s, p, d);
+  if (s.config.expansions && p.alive) for (const h of AFTER_MOVE) h(s, p);
 }
 
 /** One relic or one treasure (Bestial Forces, BF-R17). */

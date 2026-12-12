@@ -129,7 +129,8 @@ function wanted(ctx: CastCtx, t: Target): boolean {
   return stableStringify(t) === o.key;
 }
 
-const DAMAGEABLE_OBJECTS = new Set(['stone-block', 'rosebush', 'thornbush']);
+/** Objects a spell may target to damage (the Totem spirits join when Bestial Forces loads). */
+export const DAMAGEABLE_OBJECTS = new Set(['stone-block', 'rosebush', 'thornbush']);
 
 /** Walls, doors and damageable objects as targets. */
 export function objectTargets(ctx: CastCtx, range: Range): Target[] {

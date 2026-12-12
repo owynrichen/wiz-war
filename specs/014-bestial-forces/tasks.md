@@ -43,7 +43,7 @@ choices R-M1..R-M6 in rulings.md).
 
 ## Phase 3: Totem (`wiz-war-pjh.1.10`)
 
-- [ ] **BF-3.1** `totems.ts`: 6 spirit objects and auras, Totem counts, Spiritual Infusion, Summon Totem Spirit,
+- [x] **BF-3.1** `totems.ts`: 6 spirit objects and auras, Totem counts, Spiritual Infusion, Summon Totem Spirit,
   Feral Strike, Primal Scream, Wrath of the Ancestors; reprints. (L, 3 d)
 - [ ] **BF-3.2** AI Totem values; 6 spirit models, Totem Spirit creature model, 9 illustrations, icon, sounds; Owyn.
   (≈ 6 d agent + ≈ 1.5 h GPU)

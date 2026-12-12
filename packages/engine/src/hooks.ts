@@ -28,6 +28,14 @@ export const CAST_ORIGINS: ((s: GameState, pid: PlayerId) => Pos[])[] = [];
 /** Building-block steps whose code is an expansion's (createHex): the interpreter calls them (wiz-war-pjh.5). */
 export const EXPANSION_STEP_RUNNERS: Record<string, (s: GameState, f: Frame, step: { do: string } & Record<string, unknown>) => void> = {};
 
+/** Energy of an energy card whose value is computed (`energyKind` 'totem': Spiritual Infusion). */
+export const ENERGY_OF: Record<string, (s: GameState) => number> = {};
+/** After a wizard's voluntary step (the Spirit of the Cat's free step). */
+export const AFTER_MOVE: ((s: GameState, p: PlayerState) => void)[] = [];
+/** Keep this temporary spell's energy at Time Passes (the Spirit of the Raven). */
+export const KEEP_TOKENS: ((s: GameState, p: PlayerState) => boolean)[] = [];
+/** A wizard entered a square on another sector than the one he came from (the Spirit of the Serpent). */
+export const SECTOR_ENTER: ((s: GameState, p: PlayerState) => void)[] = [];
 /** The active wizard's turn begins, after Time Passes (Medusa's Gaze wears off). */
 export const TURN_START: ((s: GameState, p: PlayerState) => void)[] = [];
 /** Bestial Forces (Mythology): damage a wizard can't suffer (Eye of Horus: magical, Thor's Hammer: lightning). */

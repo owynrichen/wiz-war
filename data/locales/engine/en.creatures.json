@@ -85,5 +85,14 @@
   "creature.trap": "The {creature} springs a trap",
   "creature.blankTrap": "The {creature} finds a blank trap",
   "creature.hex": "The {creature} sets off {hex}",
-  "creature.stumbles": "The {creature} stumbles in the dust"
+  "creature.stumbles": "The {creature} stumbles in the dust",
+  "totem.spiritAt": "spirit at {pos}",
+  "totem.spirit": "{name} calls up {card}",
+  "totem.cat": "{name}'s Cat spirit gives a free step",
+  "totem.serpent": "The Serpent spirit bites {name}",
+  "totem.wolf": "The Wolf spirit savages {name}",
+  "totem.feralRoll": "Feral Strike rolls {n}",
+  "totem.scream": "scream",
+  "totem.wrath": "Wrath of the Ancestors on {frame} ({n} damage)",
+  "totem.wrathHits": "The ancestors strike {name} for {n}"
 }
