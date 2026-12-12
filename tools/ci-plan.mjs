@@ -86,7 +86,7 @@ function changedFiles(base, head) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { EVENT, LABELS = '', BASE_SHA, HEAD_SHA = 'HEAD', GITHUB_OUTPUT } = process.env;
   const p = plan({ event: EVENT, labels: LABELS.split(',').filter(Boolean), files: changedFiles(BASE_SHA, HEAD_SHA) });
   console.log(JSON.stringify(p, null, 2));

@@ -1,6 +1,6 @@
 # Secrets inventory and rotation
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 Every secret and key Wiz-War uses: where it lives, what uses it, its scope, its expiry, how to rotate it, and what a
 leak means (bead `wiz-war-czh.21`, gap G21 in [change-safety.md](change-safety.md#adversarial-review-how-a-bad-change-gets-through)). Values never appear
@@ -32,7 +32,7 @@ a separate file only because it was added later). Values are encrypted with the 
 | `deploy/k8s/overlays/prod/secret.enc.yaml` | `wizwar-secrets` (`wizwar`) | `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `REPORTS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`, `GITHUB_ISSUES_TOKEN` | the production game server |
 | | `wizwar-backup` (`wizwar`) | `RESTIC_PASSWORD` | the nightly backup CronJob (suspended until the NAS is set up) |
 | | `wizwar-nas` (`wizwar`) | `RCLONE_CONFIG_NAS_USER`, `RCLONE_CONFIG_NAS_PASS` (placeholders) | the backup's NAS upload |
-| `deploy/k8s/overlays/staging/secret.enc.yaml` | `wizwar-secrets` (`wizwar-staging`) | the same five keys as prod, with staging's own values (`GITHUB_ISSUES_TOKEN` is unused there) | the staging game server |
+| `deploy/k8s/overlays/staging/secret.enc.yaml` | `wizwar-secrets` (`wizwar-staging`) | `ANALYTICS_ID_SECRET`, `ANALYTICS_TOKEN`, `REPORTS_TOKEN`, `PROMETHEUS_METRICS_TOKEN`, `GITHUB_ISSUES_TOKEN`: prod's five keys with staging's own values (`GITHUB_ISSUES_TOKEN` is unused there) | the staging game server |
 | | `wizwar-staging-gate` (`wizwar-staging`) | `GITHUB_STATUS_TOKEN` | the in-cluster staging gate that posts the `staging/e2e-cluster` status |
 | `deploy/k8s/observability/secret.enc.yaml` | `grafana-admin` (`observability`) | `GRAFANA_ADMIN_PASSWORD` | the game's Grafana |
 | | `prometheus-scrape` (`observability`) | `PROMETHEUS_METRICS_TOKEN`, `STAGING_PROMETHEUS_METRICS_TOKEN` | Prometheus scraping prod and staging `/metrics`; the synthetic probe's deep health check |
@@ -61,8 +61,8 @@ instead. Dates for every secret with an expiry or a planned rotation are in `dep
 | `GRAFANA_ADMIN_PASSWORD` | SOPS observability `grafana-admin`; Keychain | Grafana admin login | Grafana admin | 2026-12; none | dashboards, logs and traces readable and editable |
 | ntfy topic URL | SOPS `ntfy-secret.enc.yaml` (`url`); Keychain `wizwar-NTFY_ALERT_TOPIC` | Alertmanager pushes alerts to Owyn's phone | the URL is the only access control | 2026-12; none | others can read or spam alerts |
 | `RESTIC_PASSWORD` | SOPS prod `wizwar-backup`; Keychain | backup CronJob encrypts `DATA_DIR` backups on the NAS | all backups | 2026-12; none | backups readable by anyone with NAS access |
-| `RCLONE_CONFIG_NAS_USER` / `_PASS` | SOPS prod `wizwar-nas` | backup CronJob writes to the NAS | the NAS backup share | 2026-12; none | NAS share readable and writable |
-| age private key | Keychain `sops-age-key`; password manager; `~/.config/sops/age/keys.txt`; cluster `argocd/sops-age` | decrypts every SOPS file (people and Argo CD) | everything above | 2026-12-06; none, rotate every 2 years or on leak | every secret above leaks: rotate them all |
+| `RCLONE_CONFIG_NAS_USER`, `RCLONE_CONFIG_NAS_PASS` | SOPS prod `wizwar-nas` | backup CronJob writes to the NAS | the NAS backup share | 2026-12; none | NAS share readable and writable |
+| age private key (`sops-age`) | Keychain `sops-age-key`; password manager; `~/.config/sops/age/keys.txt`; cluster `argocd/sops-age` | decrypts every SOPS file (people and Argo CD) | everything above | 2026-12-06; none, rotate every 2 years or on leak | every secret above leaks: rotate them all |
 | `cloudflare-api-token` | cluster `cert-manager/cloudflare-api-token` (not in git) | cert-manager DNS-01 for the cluster's certificates | Cloudflare Zone DNS edit | 2025-03-08; check the token's TTL in the Cloudflare dashboard | DNS records of the zone can be changed: hijack risk |
 | `GITHUB_TOKEN` | Actions, automatic | every workflow | per job `permissions:` | per run | - |
 
