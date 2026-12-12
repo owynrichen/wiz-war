@@ -25,6 +25,20 @@ npx tsx tools/expansion-soak.ts --games 200 --base --json base.json
   and ends of activation on large states (up to 200 KB). Still far under a frame of the turn timer, but worth a look:
   wiz-war-pjh.1.26.
 
+### After the view-copy fix (wiz-war-pjh.1.26)
+
+Profiling showed the time went to copying the whole state, log included, for every view (`viewFor`) and for the
+server's rollback backup: a long creature game's log is most of its state. Log entries never change once written, so
+each is now copied once and the copy reused (`view.ts` `logCopy`), and the backup shares them (`copyState`). Views,
+golden sets and fixtures are unchanged (`packages/engine/test/viewCopy.test.ts`). Same commands, 200 games each:
+
+| Server action p50 / p95 / p99 / max | Bestial Forces | Base game |
+|---|---|---|
+| Before | 4.7 / 12.5 / 20.3 / 250 | 3.7 / 7.3 / 10.3 / 131 |
+| After | 2.8 / 4.9 / 6.7 / 47 | 2.7 / 4.7 / 7.6 / 67 |
+
+AI decision p95 after: 36.1 ms (Bestial Forces), 40.6 ms (base). `viewFor` on the Totem fixture: 3.2 ms to 0.4 ms.
+
 ## Phone 3D with six animated creatures (placeholders)
 
 `perf3dCreatures` (`tools/e2e-all.mjs`): the perf3d phone profile (390x844 @3x) on a 4-player Bestial Forces match

@@ -17,6 +17,7 @@ import {
   selectableSchools,
   type ExpansionId,
   viewFor,
+  copyState,
   type Action,
   type GameState,
   type GameView,
@@ -1147,7 +1148,8 @@ export class MatchHost {
   private applyInner(m: Match, pid: string, action: Action, source: ActionSource) {
     this.ensureCards(m);
     const s = m.state!;
-    const backup = structuredClone(s);
+    // a backup to roll back to if the action is refused (the log's entries are shared: they never change)
+    const backup = copyState(s);
     try {
       this.obs.span('wizwar.engine.apply', { [ATTR.actionType]: action.type, 'wizwar.state.seq': s.seq }, () => applyActionMut(s, { playerId: pid, action }), { expected: isUserError });
     } catch (e) {

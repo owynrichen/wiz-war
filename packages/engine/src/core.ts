@@ -32,7 +32,7 @@ export {
 } from './data.js';
 export { applyAction, applyActionMut, RuleError, castVariants, itemUseVariants, counterOptions, energyValueOf, maxDraw } from './engine.js';
 export { listActions, type LegalAction } from './legal.js';
-export { viewFor, type GameView, type PlayerView } from './view.js';
+export { copyState, viewFor, type GameView, type PlayerView } from './view.js';
 export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './rules.js';
 export { IMPLS, implKey, slug } from './registry.js';
 export { CREATURE_RULES } from './hooks.js';
