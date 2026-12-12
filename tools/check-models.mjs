@@ -63,6 +63,12 @@ for (const e of entries) {
     const missing = required.filter((c) => !have.has(c));
     if (missing.length) bad(`${e.id}: missing animation clips ${missing.join(', ')}`);
   }
+  // creatures carry every required clip of clips.json "creature" (Bestial Forces)
+  if (e.id.startsWith('creature-')) {
+    const have = new Set(glbAnimations(readFileSync(file)));
+    const missing = clips.creature.clips.filter((c) => !have.has(c));
+    if (missing.length) bad(`${e.id}: missing creature clips ${missing.join(', ')}`);
+  }
   if (e.id === 'wizard') {
     // every part the game can show (data/art/wizard-kit.json) must be a mesh node in the model
     const nodes = new Set(
