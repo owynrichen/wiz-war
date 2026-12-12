@@ -360,7 +360,8 @@ wiz-war-pjh.3). It works like the menu tour: `run` one key per call for each gui
 `review/audio/tutorial-expansions/<guide>/` and `data/audio/voice-pending.json`, and `import --set
 tutorial-expansions` only after Owyn approves. Card names come from `data/cards/schools` and `data/cards/expansions`.
 `--set tutorial-bestial` voices the Bestial Forces lesson (`data/tutorial/bestial-forces.json`, keys `tutorial.bf.*`,
-wiz-war-pjh.1.12) the same way, staged in `review/audio/tutorial-bestial/<guide>/`.
+wiz-war-pjh.1.12) the same way, staged in `review/audio/tutorial-bestial/<guide>/`. Owyn approved its 16 lines for both tutors on
+2026-12-12 and they are imported.
 The art PC's share drive may be disconnected: the reference clips go through ComfyUI's input folder
 (`/upload/image`) and the takes come back over its API, so the PC never needs the share.
 
