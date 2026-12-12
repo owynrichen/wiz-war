@@ -186,6 +186,8 @@ if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
   const t = keep.get('ui:title');
   fresh.push(t?.image ? t : { id: 'title', kind: 'ui', image: 'assets/ui/title.webp', source: 'original', status: 'in-review', approval: null });
 } else add({ id: 'title', kind: 'ui', image: null, source: 'procedural', status: 'placeholder', approval: null });
+// The big die's painted 2D look (wiz-war-v0yq): drawn by the client (DiceRoll.tsx PaintedDie), approved as art
+add({ id: 'die-2d', kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
 // Link-preview image and site icons (wiz-war-op7): served from the client build, made by tools/make-share-art.mjs
 if (existsSync(join(REPO_ROOT, 'packages/client/public/og-image.jpg')))
   add({ id: 'share-image', kind: 'ui', image: 'packages/client/public/og-image.jpg', source: 'original', status: 'in-review', approval: null });

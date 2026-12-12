@@ -6,7 +6,7 @@
     "model": 70,
     "fx": 31,
     "illustration": 127,
-    "ui": 18
+    "ui": 19
   },
   "assets": [
     {
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "credit": "CC0 1.0: Freesound recordings: \"Games, misc, dice, plastic-dice, twenty-sided, shake-in-wooden-cup, roll-on-wooden-board, dice-x3\" by Oldome (https://freesound.org/s/854521/, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/)",
+      "credit": "CC0 1.0: Freesound recordings: \"Shaking and Throwing Plastic Dice on a Wooden Table SFX\" by AnikadeBeer_231312 (https://freesound.org/s/707911/, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/)",
       "ids": [
         "sfx-dice"
       ]

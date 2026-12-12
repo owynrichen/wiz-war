@@ -31,7 +31,8 @@ const fs = (id, o = {}) => ({ fs: id, ...o });
 const one = (layers, hit, note) => ({ layers, lufs: -14, rev: 0.06, fadeIn: 0.06, fadeOut: 0.15, tail: -50, hit, note });
 /** the candidates: layers of Freesound sources (trim: [start, duration] in seconds; delay in seconds) */
 export const DICE = {
-  anikadebeer: one([fs(707911, { trim: [0.9, 2.1] })], 0.9, 'plastic dice shaken in the hand and thrown onto a wooden table, one take'),
+  // Owyn's pick (2026-12-12): its first table hit is 0.94 s in, where the big die lands (TUMBLE_MAX_MS in DiceRoll.tsx)
+  anikadebeer: one([fs(707911, { trim: [0.9, 2.1] })], 0.94, 'plastic dice shaken in the hand and thrown onto a wooden table, one take'),
   mrrap4food: one([fs(618973, { trim: [0.9, 1.9] })], 1.1, 'dice shaken and rolled on a table, one take'),
   oldome: one([fs(854521, { trim: [0.8, 1.6] })], 1.0, 'three dice shaken in a wooden cup and rolled on a wooden board, one take'),
   flem: one([fs(629983), fs(629982, { delay: 0.95 })], 1.0, "shaken in the hand, then rolled on a table (the same recordist's pair, joined)"),

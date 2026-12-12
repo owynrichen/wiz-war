@@ -1,6 +1,6 @@
 # Dice rolls
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 Every die in the game is a d4 rolled by the engine from the seeded PRNG, and every player (and spectator and
 replay) sees the same roll (beads `wiz-war-v0yq`).
@@ -60,13 +60,13 @@ sequenceDiagram
 
 | Rule | How |
 |---|---|
-| Never blocks input for long | only the tumble (at most 800 ms, 60% of the time shown) has a full-screen tap catcher; a tap or Escape skips to the result; after landing input goes straight through while it fades |
+| Never blocks input for long | only the tumble (at most 940 ms, 60% of the 1.6 s shown) has a full-screen tap catcher; a tap or Escape skips to the result; after landing input goes straight through while it fades |
 | Reduced motion | no tumble: the result shows at once, without the fade |
 | Screen readers | a `role="status"` region reads "Ana rolled 3 for summoning"; the game log hides `die` events (the rules' own `roll` line is still there) |
 | Catch-up replay | `Game.tsx` passes 80% of `CATCH_UP_STEP_MS` while a catch-up plays, so the die fits each compressed step |
 | Replays | `Replay.tsx` passes 90% of the step time while playing; stepping back clears it; the die shows for steps taken after the replay opened |
 | Phones | sized in `vmin` (`diceRoll.css`), caption wraps under `90vw` |
-| Sound | `sfx.ts` plays `die-tumble` (sheet `sfx-dice`, in review) for each `die` event; the `roll` line is silent |
+| Sound | `sfx.ts` plays `die-tumble` (sheet `sfx-dice`: Owyn's pick, the `anikadebeer` recording, approved 2026-12-12) for each `die` event; the `roll` line is silent. Its first table hit is 0.94 s in, so the full tumble (`TUMBLE_MAX_MS`) ends as the dice hit the table |
 
 Tests: `packages/engine/test/dieEvents.test.ts`, `packages/client/test/diceRoll.test.ts`, and the e2e
 `packages/client/e2e/dice.mjs` (suites `dice` with the replay, `dicePhone` under reduced motion, `diceMulti` with two
