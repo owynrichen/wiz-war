@@ -21,7 +21,8 @@ describe('look-in-play choices', () => {
     for (const k of FX_KINDS.filter((x) => x !== 'none')) {
       const list = ILLUSTRATIONS_BY_EFFECT[k];
       expect(list.length, k).toBeGreaterThanOrEqual(2);
-      for (const p of list) expect(paintings.has(p), p).toBe(true);
+      // a base card's painting, or a generic one with its own name (wiz-war-1ve4.1)
+      for (const p of list) expect(paintings.has(p) || !!(en as Record<string, string>)[`fx.art.${p}`], p).toBe(true);
     }
     expect(effectOfIllustration('Mental Force')).toBe('beam');
   });

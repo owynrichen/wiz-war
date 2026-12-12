@@ -123,3 +123,13 @@ describe('board markers (WS-4)', () => {
     expect(cardMarkers(view, () => '#ff8a3d')).toEqual([{ key: 'g', cell: 14, color: '#ff8a3d', wash: '#123456', defId: c.id }]);
   });
 });
+
+describe('another player and a replay (WS-5)', () => {
+  it("a match's or replay's pack brings the author's look with it", async () => {
+    const { installPackCards } = await import('../src/packs/matchCards');
+    const c = { ...cloneCard('elemental-fireball', 'u-fxreplay01', 'Ember'), fx: { effect: 'burst' as const, color: { tint: 'teal' as const } } };
+    installPackCards({ pack: { schema: 'wizwar-pack@1', interpreter: 5, name: 'P', description: '', look: 'Elemental', cards: [c] }, mode: 'addToDeck' });
+    expect(playsAs(c.id)).toMatch(/-psychic-storm$/);
+    expect(spellCues(view(), ev(c.id))![0].color).toBe('#4dd0b0');
+  });
+});
