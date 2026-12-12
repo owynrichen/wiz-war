@@ -95,5 +95,20 @@
   "workshop.issue.fxColor": "isn't a colour from the choices or a #rrggbb colour",
   "workshop.issue.fxNeedsTarget": "needs a card that aims at something",
   "workshop.issue.fxNothingLeft": "is only for cards that leave an object, a hex or a global effect",
-  "workshop.issue.fxNotGlobal": "is only for global effects"
+  "workshop.issue.fxNotGlobal": "is only for global effects",
+  "fx.board": "On the board",
+  "fx.marker": "Marker on what it leaves",
+  "fx.marker.global": "Marker over the board",
+  "fx.marker.default": "The game's own look",
+  "fx.marker.rune-cast": "Casting rune",
+  "fx.marker.rune-ward": "Ward rune",
+  "fx.marker.rune-seal": "Seal rune",
+  "fx.marker.rune-dispel": "Dispel rune",
+  "fx.marker.rune-trap": "Trap rune",
+  "fx.marker.rune-meditate": "Meditation rune",
+  "fx.marker.rune-mark": "Marking rune",
+  "fx.marker.rune-gravity": "Gravity rune",
+  "fx.marker.rune-decay": "Decay rune",
+  "fx.wash": "Board tint while it lasts",
+  "fx.wash.default": "The game's own tint"
 }

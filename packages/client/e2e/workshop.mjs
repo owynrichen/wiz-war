@@ -321,6 +321,9 @@ await check('v2: an item, an area attack and a global effect', async () => {
   await page.getByLabel('What it targets').selectOption({ label: 'The whole board (a global effect)' });
   await page.getByLabel('Squares of sight').fill('2');
   await page.getByRole('button', { name: 'Add an effect as it starts' }).click();
+  // its marker and tint over the board (specs/016-workshop-improvements WS-4)
+  await page.getByLabel('Marker over the board').selectOption({ label: 'Gravity rune' });
+  await page.getByLabel('Board tint while it lasts').selectOption({ label: 'Gold' });
   const globalText = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/No one can see farther than 2 squares/.test(globalText ?? '') || !/drops all items/.test(globalText ?? '')) throw new Error(`global text ${globalText}`);
   await tab('Preview');
@@ -333,6 +336,17 @@ await check('v2: accessible', axe);
 await check('v2: try the global effect', async () => {
   await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
   await page.locator('img[alt="Swiftstone"]').first().waitFor({ state: 'attached', timeout: 30000 });
+  // cast it: the board shows its marker and tint
+  await page.keyboard.press('Escape');
+  await page
+    .locator('.hand .card.usable', { hasText: 'Swiftstone' })
+    .first()
+    .evaluate((b) => b.click());
+  const act = page.locator('.card-inspect .card-action, .card-inspect .card-target').first();
+  await act.evaluate((b) => b.click());
+  // the 2D board draws it in the page; the 3D table in its canvas (the result panel shows the cast happened)
+  if (process.env.VIEW === '3d') await page.locator('.sandbox-result').waitFor({ timeout: 20000 });
+  else await page.locator('.card-marker-global').first().waitFor({ state: 'attached', timeout: 20000 });
   await shot('v2-sandbox');
   await backFromSandbox();
 });

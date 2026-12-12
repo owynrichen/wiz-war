@@ -5,6 +5,7 @@ import {
   ALL_CARDS,
   CAST_SOUNDS,
   FX_KINDS,
+  FX_MARKERS,
   FX_PALETTE,
   fxColorHex,
   fxLeaves,
@@ -130,6 +131,40 @@ export default function FxPicker({ card, onChange, onSuggestArt }: { card: Custo
           </p>
         )}
       </fieldset>
+
+      {(leaves.object || leaves.hex || leaves.global) && (
+        <fieldset className="workshop-fx-group">
+          <legend>{t('fx.board')}</legend>
+          <div className="workshop-field">
+            <label htmlFor={`${id}-marker`}>{t(leaves.global && !leaves.object && !leaves.hex ? 'fx.marker.global' : 'fx.marker')}</label>
+            <select id={`${id}-marker`} value={fx.marker ?? ''} onChange={(e) => set({ marker: (e.target.value || undefined) as CardFx['marker'] })}>
+              <option value="">{t('fx.marker.default')}</option>
+              {FX_MARKERS.filter((m) => m !== 'default').map((m) => (
+                <option key={m} value={m}>
+                  {t(`fx.marker.${m}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {leaves.global && (
+            <div className="workshop-field">
+              <label htmlFor={`${id}-wash`}>{t('fx.wash')}</label>
+              <select
+                id={`${id}-wash`}
+                value={fx.wash && 'tint' in fx.wash ? fx.wash.tint : ''}
+                onChange={(e) => set({ wash: e.target.value ? { tint: e.target.value as (typeof PALETTE_IDS)[number] } : undefined })}
+              >
+                <option value="">{t('fx.wash.default')}</option>
+                {PALETTE_IDS.map((p) => (
+                  <option key={p} value={p}>
+                    {t(`fx.palette.${p}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </fieldset>
+      )}
 
       <fieldset className="workshop-fx-group">
         <legend>{t('fx.sounds')}</legend>
