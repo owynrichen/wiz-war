@@ -109,10 +109,6 @@
   min-block-size: var(--ui-touch);
   font: inherit;
   color: var(--ui-ink);
-  background: var(--ui-parchment-2);
-  border: 1px solid var(--ui-ink-muted);
-  border-radius: var(--ui-radius-sm);
-  padding: var(--ui-space-2);
   box-sizing: border-box;
 }
 .workshop-field {
@@ -258,9 +254,6 @@
   min-block-size: var(--ui-touch);
   font: inherit;
   color: var(--ui-ink);
-  background: var(--ui-parchment);
-  border: 1px solid var(--ui-ink-muted);
-  border-radius: var(--ui-radius-sm);
 }
 .block-field input {
   inline-size: 6em;

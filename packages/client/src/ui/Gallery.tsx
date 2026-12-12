@@ -235,6 +235,70 @@ export default function Gallery() {
         </div>
       </Section>
 
+      <Section id="controls">
+        <div className="ui-gallery-row">
+          <label>
+            {t('ui.gallery.controls.text')}
+            <input type="text" placeholder={t('ui.gallery.controls.placeholder')} />
+          </label>
+          <label>
+            {t('ui.gallery.controls.select')}
+            <select defaultValue="b">
+              <option value="a">{t('ui.gallery.controls.option', { n: 1 })}</option>
+              <option value="b">{t('ui.gallery.controls.option', { n: 2 })}</option>
+              <option value="c">{t('ui.gallery.controls.option', { n: 3 })}</option>
+            </select>
+          </label>
+          <label>
+            {t('ui.gallery.controls.number')}
+            <input type="number" defaultValue={3} min={0} max={9} />
+          </label>
+          <label>
+            {t('ui.gallery.controls.disabled')}
+            <input type="text" disabled defaultValue={t('ui.gallery.controls.placeholder')} />
+          </label>
+        </div>
+        <div className="ui-gallery-row">
+          <label className="check">
+            <input type="checkbox" defaultChecked /> {t('ui.gallery.controls.check')}
+          </label>
+          <label className="check">
+            <input type="checkbox" /> {t('ui.gallery.controls.check')}
+          </label>
+          <label className="check">
+            <input type="checkbox" disabled defaultChecked /> {t('ui.gallery.controls.disabled')}
+          </label>
+          <label className="check">
+            <input type="radio" name="g-radio" defaultChecked /> {t('ui.gallery.controls.option', { n: 1 })}
+          </label>
+          <label className="check">
+            <input type="radio" name="g-radio" /> {t('ui.gallery.controls.option', { n: 2 })}
+          </label>
+          <label className="check">
+            <input type="checkbox" role="switch" defaultChecked /> {t('ui.gallery.controls.toggle')}
+          </label>
+        </div>
+        <div className="ui-gallery-row">
+          <label>
+            {t('ui.gallery.controls.slider')}
+            <input type="range" min={0} max={100} defaultValue={60} />
+          </label>
+          <fieldset className="ui-segmented">
+            <legend className="sr-only">{t('ui.gallery.controls.segmented')}</legend>
+            {[1, 2, 3].map((n) => (
+              <label key={n}>
+                <input type="radio" name="g-seg" defaultChecked={n === 1} />
+                {t('ui.gallery.controls.option', { n })}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <label>
+          {t('ui.gallery.controls.textarea')}
+          <textarea placeholder={t('ui.gallery.controls.placeholder')} />
+        </label>
+      </Section>
+
       <Section id="motion">
         <div className="ui-gallery-row">
           <label>

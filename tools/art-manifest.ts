@@ -188,6 +188,16 @@ if (existsSync(join(REPO_ROOT, 'assets/ui/title.webp'))) {
 } else add({ id: 'title', kind: 'ui', image: null, source: 'procedural', status: 'placeholder', approval: null });
 // The big die's painted 2D look (wiz-war-v0yq): drawn by the client (DiceRoll.tsx PaintedDie), approved as art
 add({ id: 'die-2d', kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
+// The painted form controls' marks (wiz-war-ntvt, ui/controls.css): one-colour SVG masks tinted by the tokens; the
+// chips, slider and toggle are CSS on the kit's colours and are reviewed with them (ctl-chip, ctl-slider)
+for (const [id, file] of [
+  ['ctl-check', 'check'],
+  ['ctl-gem', 'gem'],
+  ['ctl-chevron', 'chevron-emerald'],
+  ['ctl-minus', 'minus'],
+])
+  add({ id, kind: 'ui', image: `assets/ui/controls/${file}.svg`, source: 'original', status: 'in-review', approval: null });
+for (const id of ['ctl-chip', 'ctl-slider']) add({ id, kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
 // Link-preview image and site icons (wiz-war-op7): served from the client build, made by tools/make-share-art.mjs
 if (existsSync(join(REPO_ROOT, 'packages/client/public/og-image.jpg')))
   add({ id: 'share-image', kind: 'ui', image: 'packages/client/public/og-image.jpg', source: 'original', status: 'in-review', approval: null });

@@ -5879,6 +5879,58 @@
       }
     },
     {
+      "id": "ctl-check",
+      "kind": "ui",
+      "image": "assets/ui/controls/check.svg",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "27b4e0b10a"
+    },
+    {
+      "id": "ctl-gem",
+      "kind": "ui",
+      "image": "assets/ui/controls/gem.svg",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "d938cba1c3"
+    },
+    {
+      "id": "ctl-chevron",
+      "kind": "ui",
+      "image": "assets/ui/controls/chevron-emerald.svg",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "237ff30fee"
+    },
+    {
+      "id": "ctl-minus",
+      "kind": "ui",
+      "image": "assets/ui/controls/minus.svg",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e56d8a49cc"
+    },
+    {
+      "id": "ctl-chip",
+      "kind": "ui",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
+      "id": "ctl-slider",
+      "kind": "ui",
+      "image": null,
+      "source": "original",
+      "status": "in-review",
+      "approval": null
+    },
+    {
       "id": "share-image",
       "kind": "ui",
       "image": "packages/client/public/og-image.jpg",

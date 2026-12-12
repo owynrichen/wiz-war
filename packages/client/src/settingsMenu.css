@@ -63,8 +63,6 @@
   inline-size: auto;
   min-inline-size: 0;
   flex: 1 1 10rem;
-  background: var(--ui-parchment);
-  border: 1px solid var(--ui-gold-dark);
   color: var(--ui-ink);
 }
 .settings-check input {
