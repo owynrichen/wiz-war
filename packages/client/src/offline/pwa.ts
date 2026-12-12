@@ -107,3 +107,18 @@ export async function promptInstall(): Promise<boolean> {
   changed();
   return outcome === 'accepted';
 }
+
+/** navigator.onLine, kept current (false: certainly offline; true: maybe online). */
+export const useOnline = () =>
+  useSyncExternalStore(
+    (f) => {
+      window.addEventListener('online', f);
+      window.addEventListener('offline', f);
+      return () => {
+        window.removeEventListener('online', f);
+        window.removeEventListener('offline', f);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );

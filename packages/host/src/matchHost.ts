@@ -910,7 +910,7 @@ export class MatchHost {
     const open = [...this.matches.values()].filter((x) => x.status !== 'finished').length;
     if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError(msg('server.the-server-is-full-please-try-again-late'));
     if (g.matchId) this.leave(guestId);
-    const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitize(settings) });
+    const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitizeSettings(settings) });
     this.needsProtocol(g, protocolFor(s));
     const m: Match = {
       id: randomUUID().slice(0, 6),
@@ -1004,7 +1004,7 @@ export class MatchHost {
     if (m.status !== 'lobby') throw new RuleError(msg('server.the-match-has-started'));
     if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError(msg('server.invalid-settings'));
     if (patch.settings) {
-      const clean = sanitize(patch.settings);
+      const clean = sanitizeSettings(patch.settings);
       const next = fitSchools({ ...m.settings, ...clean });
       if (clean.spellbook) {
         // turning it on, or regrouping: every seat in a group (alternating by default), and the draft starts again
@@ -1589,13 +1589,14 @@ function customAttrs(m: Match): Record<string, string | boolean> {
 }
 
 /** Chosen schools only from the match's expansions: a school whose expansion is off means 3 random schools. */
-function fitSchools(s: MatchSettings): MatchSettings {
+export function fitSchools(s: MatchSettings): MatchSettings {
   if (!s.schools) return s;
   const pool = selectableSchools(s.expansions);
   return s.schools.every((x) => pool.includes(x)) ? s : { ...s, schools: null };
 }
 
-function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
+/** Clean, bounded match settings from untrusted input (a client patch, an uploaded offline result). */
+export function sanitizeSettings(p: Partial<MatchSettings>): Partial<MatchSettings> {
   const out: Partial<MatchSettings> = {};
   if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
   if (p.maxPlayers !== undefined) out.maxPlayers = Math.min(4, Math.max(2, Math.floor(Number(p.maxPlayers))));

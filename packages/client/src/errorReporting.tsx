@@ -23,7 +23,11 @@ export function postJson(path: string, body: string | Uint8Array): Promise<boole
       .catch(() => send(false))
       .then(
         (r) => r.ok,
-        () => false,
+        () => {
+          // no network (offline play, specs/017-offline-play): telemetry waits in the outbox
+          if (!navigator.onLine && path.startsWith('/api/telemetry/')) void import('./offline/outbox').then((m) => m.enqueue('telemetry', path, body)).catch(() => undefined);
+          return false;
+        },
       );
   } catch {
     // reporting must never throw

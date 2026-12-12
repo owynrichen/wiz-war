@@ -133,7 +133,7 @@ flowchart TB
   match --> host[(host)] --> engine[(engine)] & ai
 ```
 
-- **HTTP**: `/api/health`, `/api/version`, `/api/offline/packs` (the offline packs, [offline.md](offline.md#offline-packs)), `/api/matches` (lobby list, no guest ids), `/api/matches/:id/replay` (finished only),
+- **HTTP**: `/api/health`, `/api/version`, `/api/offline/packs` (the offline packs, [offline.md](offline.md#offline-packs)), `POST /api/offline/results` (shared offline results, statistics only), `/api/matches` (lobby list, no guest ids), `/api/matches/:id/replay` (finished only),
   `/api/analytics` (token-guarded aggregates, [observability.md](observability.md#gameplay-analytics)), `POST /api/client-errors`, `POST /api/telemetry/v1/{traces,metrics,logs}` (relay), optional `/metrics`,
   `/assets/*` (cached a day), the client bundle and SPA fallback to `index.html`. All responses carry
   `SECURITY_HEADERS`.

@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-12
 
-**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play) and 6 (mobile: eviction notice, iOS offline smoke) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
+**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play), 6 (mobile: eviction notice, iOS offline smoke) and 7 (offline UI, outbox, shared results) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
 packs, and the offline modes (vs AI, pass-and-play) on desktop, phones and tablets.
 
@@ -165,8 +165,21 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
   modal `<dialog>`: focus on its button, Esc can't skip it, announced by its title and text) covers everything until
   "I'm <name>: show my turn". `ready` and `caughtUp` go out for every player here at once (one shared table), and
   leaving leaves for everyone. A reload brings every player back to the match (each connection reconnects).
-- **Unavailable offline** (disabled with a reason): lobby, join, uncached share codes, profile sync, report upload,
-  admin. Reports and telemetry queue in the outbox and flush when back online.
+- **Offline UI**: the top bar says "Playing offline"; online with no network and no connection, a "No connection:
+  play offline" chip switches over. Offline, the waiting room says only players on this device and the AI can take
+  seats (no invite link) and that custom card packs need a connection (the pack field is hidden). The other screens
+  work offline from the shell: Library, Rules, tutorials, Workshop and its Try it, replays.
+- **Outbox** (`packages/client/src/offline/outbox.ts`, IndexedDB `outbox`): a problem report that can't be sent is
+  kept ("saved on this device, sent automatically the next time you're online"; the guest token is added when it
+  goes out, never stored), and telemetry batches that fail while `navigator.onLine` is false are kept too. Capped at
+  8 MB and 300 items, oldest telemetry dropped first, 7-day TTL; flushed at page load and on the `online` event,
+  oldest first, stopping at the first network failure (a 4xx other than 429 drops the item).
+- **Shared results** (decision 6, opt-in per game): offline, the end screen offers "Share this result" when the
+  player allows analytics (`privacy.analytics`). The finished save goes to the outbox without names or guest ids;
+  `POST /api/offline/results` (`packages/server/src/offlineResults.ts`, same-origin, 30 a minute per address, 256 KB)
+  refuses other rules versions (409), custom packs and malformed records, replays the actions with the server's
+  engine (each through `validateAction`), requires a winner, and records it in the gameplay statistics only
+  (`analytics.recordMatch`, id `off-…`); it is never a server match or replay.
 
 ## Mobile
 

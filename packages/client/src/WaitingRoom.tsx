@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { OFFLINE_MODE } from './offline/mode';
 import type { Api, St } from './App';
 import { EXPANSIONS, EXPANSION_IDS, PLAYABLE_EXPANSION_SCHOOLS, selectableSchools } from '@wizwar/engine';
 import { SCHOOLS } from './Lobby';
@@ -53,9 +54,14 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
   return (
     <MenuShell label={t('wait.menu')} greeting={<strong data-i18n-skip>{s.name}</strong>} buttons={buttons} footer={nav?.footer} sheetLabel={t('wait.seats')}>
       <section className="panel span-all">
-        <p className="muted small">
-          {t('wait.invite')} <code className="selectable">{link}</code>
-        </p>
+        {/* offline (specs/017-offline-play): no one else can join, and card packs need the server */}
+        {OFFLINE_MODE ? (
+          <p className="muted small">{t('offline.unavailable.invite')}</p>
+        ) : (
+          <p className="muted small">
+            {t('wait.invite')} <code className="selectable">{link}</code>
+          </p>
+        )}
         <h3>{t('wait.seats')}</h3>
         <ul className="seats">
           {m.seats.map((seat, i) => (
@@ -206,9 +212,13 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             {s.schools && s.schools.length === 3 && picked.length !== 3 && <span className="muted small">{t('wait.pick3')}</span>}
           </fieldset>
         )}
-        <Suspense fallback={<Loading variant="inline" />}>
-          <CustomCardsField m={m} host={host} set={set} />
-        </Suspense>
+        {OFFLINE_MODE ? (
+          <p className="muted small">{t('offline.unavailable.packs')}</p>
+        ) : (
+          <Suspense fallback={<Loading variant="inline" />}>
+            <CustomCardsField m={m} host={host} set={set} />
+          </Suspense>
+        )}
         <fieldset className="schools" disabled={!host}>
           <legend>{t('wait.optional')}</legend>
           {OPTIONAL_RULES.map((key) => (
