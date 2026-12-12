@@ -131,9 +131,16 @@ Hexcraft, Chaos and Necromancy, and `prismatic`, `chaos-burst`, `bones`, `skull-
 `CARD_SOUND` plays just after the swell for the spells that use them. Review page:
 `review/audio/malefic-curses/index.html`.
 
-The big die (wiz-war-v0yq, [dice.md](dice.md)) adds the sheet `sfx-dice` (`die-tumble`, a bone die thrown and
-clattering to a stop on wood; prompt in `sfx-batch2.mjs`, seed in `sfx-batch2-picks.json`), its own sheet so the
-approved sheets are untouched while it is in review. `soundsFor` plays it for every `die` event.
+The big die (wiz-war-v0yq, [dice.md](dice.md)) adds the sheet `sfx-dice` (`die-tumble`), its own sheet so the
+approved sheets are untouched while it is in review. `soundsFor` plays it for every `die` event. The Stable Audio
+version was turned down (wiz-war-bw5m); it is now real recordings of dice shaken in a hand or cup and thrown onto a
+wooden table: `tools/audio/sfx-dice.mjs` lists five candidates built from CC0 Freesound recordings (each source's
+title, author, URL and licence, trims and delays; about 1 s of shake, then the table hit and tumble), and
+`tools/audio/sfx-dice-pick.json` names the one in the sheet. `node tools/audio-process.mjs fetch-freesound` downloads
+the high-quality previews into `audio/raw/freesound/` on the share (the originals need a login), `build` masters the
+pick like the others (-14 LUFS, mono) and writes each source's credit into the sheet's licence (so the manifest and
+`tools/credits.mjs` credit the recordists), and `dice-review` writes `review/audio/dice/index.html` with every
+candidate beside its untrimmed source.
 
 ## Music (wiz-war-nzy.3)
 

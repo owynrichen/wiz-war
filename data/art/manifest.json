@@ -6045,10 +6045,10 @@
       "image": null,
       "audio": "assets/audio/sfx-dice.webm",
       "source": "original",
-      "licence": "Stable Audio Open 1.0 (Stability AI Community License): die-tumble (seed 7707); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "licence": "CC0 1.0: Freesound recordings: \"Games, misc, dice, plastic-dice, twenty-sided, shake-in-wooden-cup, roll-on-wooden-board, dice-x3\" by Oldome (https://freesound.org/s/854521/, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/)",
       "status": "in-review",
       "approval": null,
-      "rev": "8de9aa8353"
+      "rev": "59dc9f89c3"
     },
     {
       "id": "music-menu",

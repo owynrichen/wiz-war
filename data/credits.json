@@ -26,6 +26,12 @@
       ]
     },
     {
+      "credit": "CC0 1.0: Freesound recordings: \"Games, misc, dice, plastic-dice, twenty-sided, shake-in-wooden-cup, roll-on-wooden-board, dice-x3\" by Oldome (https://freesound.org/s/854521/, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ids": [
+        "sfx-dice"
+      ]
+    },
+    {
       "credit": "CC0 1.0: Kenney casino-audio (https://kenney.nl/assets/casino-audio)",
       "ids": [
         "sfx-cards"
@@ -67,7 +73,6 @@
         "amb-tide",
         "sfx-ambience",
         "sfx-curses",
-        "sfx-dice",
         "sfx-effects",
         "sfx-spells"
       ]
