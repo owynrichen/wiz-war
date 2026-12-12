@@ -4,7 +4,7 @@ import { lazy, Suspense, useId, useState } from 'react';
 import type { CustomPack } from '@wizwar/engine';
 import type { MatchSummary } from '../net';
 import { registerMessages, t } from '../i18n';
-import { Button } from '../ui';
+import { Loading, Button } from '../ui';
 import { matchCards, normalizeCode } from './packApi';
 import enPacks from '../../../../data/locales/en.packs.json';
 import './packs.css';
@@ -84,7 +84,7 @@ export default function CustomCardsField({ m, host, set }: { m: MatchSummary; ho
       )}
       {!chosen && !host && <p>{t('packs.field.none')}</p>}
       {preview && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loading variant="overlay" />}>
           <PackPreview pack={preview} mode={chosen ? { mode: chosen.mode, replaces: chosen.replaces } : undefined} onClose={() => setPreview(null)} />
         </Suspense>
       )}

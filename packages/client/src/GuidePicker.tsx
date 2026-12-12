@@ -7,7 +7,7 @@ import { loadVisemes, voiceLine } from './audio/voiceLines';
 import { useGuideVoice } from './guideVoice';
 import { lang, t } from './i18n';
 import { GUIDES, useSetting, type GuideId } from './settings';
-import { Button } from './ui';
+import { Loading, Button } from './ui';
 import { captionIn, spokenKeys } from './voiceLibrary';
 import './guidePicker.css';
 
@@ -50,7 +50,7 @@ export default function GuidePicker() {
             <div key={g} className="guide-option" data-guide={g} data-selected={guide === g ? '' : undefined} data-speaking={speaking ? '' : undefined}>
               <label className="guide-option-label">
                 <div className="guide-option-portrait" data-viseme={speaking ? voice.viseme : 'rest'} data-line={speaking && voice.started ? 'playing' : undefined}>
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<Loading variant="inline" />}>
                     <GuideWizard model={g} clip={speaking && voice.talking ? 'talk' : 'idle'} viseme={speaking ? voice.viseme : 'rest'} cue={speaking ? playing.cue : 0} />
                   </Suspense>
                 </div>

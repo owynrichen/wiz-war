@@ -10,7 +10,7 @@ import { ensureExpansions, ensureSchools, expansionsLoaded, schoolsLoaded, schoo
 import type { ExpansionId } from '@wizwar/engine/src/types.js';
 import { ensureEngineText, t } from './i18n';
 import { SettingsButton } from './SettingsButton';
-import { Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
+import { Loading, Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 import { count, deviceContext, uxEvent } from './telemetry';
 import { onHang, onSlow, openReport, watchHangs, where, type HangKind, type SlowKind } from './diagnostics';
@@ -266,12 +266,12 @@ export function App() {
   };
   // during a match the rules open over the game, which keeps running underneath
   const rulesScreen = (
-    <Suspense fallback={<div className="center muted">{t('rules.opening')}</div>}>
+    <Suspense fallback={<Loading label={t('rules.opening')} />}>
       <Rules onClose={() => openRules(false)} nav={playing ? undefined : menuNav} />
     </Suspense>
   );
   const creditsScreen = (
-    <Suspense fallback={<div className="center muted">{t('app.openingCredits')}</div>}>
+    <Suspense fallback={<Loading label={t('app.openingCredits')} />}>
       <Credits onClose={() => openCredits(false)} />
     </Suspense>
   );
@@ -302,7 +302,7 @@ export function App() {
     gameScreen = true;
     screen = 'workshop';
     body = (
-      <Suspense fallback={<div className="center muted">{t('app.openingWorkshop')}</div>}>
+      <Suspense fallback={<Loading label={t('app.openingWorkshop')} />}>
         <Workshop onClose={() => openWorkshop(false)} />
       </Suspense>
     );
@@ -310,7 +310,7 @@ export function App() {
     gameScreen = true;
     screen = 'library';
     body = (
-      <Suspense fallback={<div className="center muted">{t('app.openingLibrary')}</div>}>
+      <Suspense fallback={<Loading label={t('app.openingLibrary')} />}>
         <Library onClose={() => openLibrary(false)} nav={menuNav} />
       </Suspense>
     );
@@ -319,7 +319,7 @@ export function App() {
     screen = 'tutorial';
     body =
       tutorialNeedsExp && !tutExpReady ? (
-        <div className="center muted">{t('app.loading')}</div>
+        <Loading label={t('app.loading')} />
       ) : (
         <TutorialGame
           key={`${tutorial}-${tutorialRun}`}
@@ -346,7 +346,7 @@ export function App() {
     screen = 'game';
     body =
       customMatch && cardsFor !== customMatch ? (
-        <div className="center muted">{t('app.loadingCards')}</div>
+        <Loading label={t('app.loadingCards')} />
       ) : (
         <Game st={st} api={api} onReplay={(matchId) => go(() => setReplay({ matchId }))} view3d={view3d} controls={controls} />
       );
@@ -423,7 +423,7 @@ export function App() {
           </Toast>
         )}
       </ToastRegion>
-      <Suspense fallback={<div className="center muted">{t('app.loading')}</div>}>
+      <Suspense fallback={<Loading label={t('app.loading')} />}>
         <Screen key={screen} name={screen}>
           {body}
         </Screen>

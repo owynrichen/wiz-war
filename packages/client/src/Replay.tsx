@@ -1,4 +1,5 @@
 import { isReplayRecord, matchSchools, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { Loading } from './ui';
 import { patternBackground } from './teamPatterns';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureSchools, packSchools, schoolsLoaded } from './expansions';
@@ -117,7 +118,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
         </section>
       </main>
     );
-  if (!rec || !player || !state) return <div className="center muted">{t('replay.loading')}</div>;
+  if (!rec || !player || !state) return <Loading label={t('replay.loading')} />;
 
   const view = viewFor(state, null, { reveal: true });
   diceSince.current ??= view.log.length ? view.log[view.log.length - 1].seq : -1;
@@ -138,7 +139,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
     <main className="game replay replay-screen">
       <section className="board-wrap">
         {view3d ? (
-          <Suspense fallback={<div className="center muted">{t('common.loading3d')}</div>}>
+          <Suspense fallback={<Loading label={t('common.loading3d')} />}>
             <Board3D view={view} highlights={new Set()} moveSquares={new Set()} onTarget={() => {}} me={null} />
           </Suspense>
         ) : (

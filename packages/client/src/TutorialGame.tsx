@@ -27,7 +27,7 @@ import { registerMessages, cardName, msgText, t } from './i18n';
 import { useSetting } from './settings';
 import { uxEvent, warn } from './telemetry';
 import { navigate } from './rulesData';
-import { Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
+import { Loading, Button, Dialog, Panel, Toast, ToastRegion, useReducedMotion } from './ui';
 import { guideFits, guidePlacement, type Box, type Placement } from './tutorialLayout';
 import { useGuideVoice } from './guideVoice';
 import { Highlights, type Ring as HighlightRing } from './GuideHighlights';
@@ -663,7 +663,7 @@ export function GuideOverlay({
       <div className="guide-end overlay" data-guide={guide} data-reduced-motion={reduced ? '' : undefined}>
         <Panel clasp className="panel guide-end-panel" role="dialog" aria-modal="true" aria-labelledby="guide-end-title">
           <div className="guide-end-portrait">
-            <Suspense fallback={null}>
+            <Suspense fallback={<Loading variant="inline" />}>
               <GuideWizard model={guide} clip={reduced ? 'idle' : 'cheer'} viseme={viseme} />
             </Suspense>
           </div>
@@ -706,7 +706,7 @@ export function GuideOverlay({
         data-missed={run.missed ? '' : undefined}
       >
         <div className="guide-portrait" ref={slotRef}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<Loading variant="inline" />}>
             <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
           </Suspense>
           {(!folded || collapsed) && <BubbleToggle collapsed={collapsed} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}

@@ -14,7 +14,7 @@ import { registerMessages, t } from './i18n';
 import { markTourSeen } from './menuTourState';
 import { useSetting } from './settings';
 import { count, deviceContext, uxEvent } from './telemetry';
-import { Button, useReducedMotion } from './ui';
+import { Loading, Button, useReducedMotion } from './ui';
 import { deviceSignals, lowPerfReasons } from './viewHint';
 import { usePhone } from './usePhone';
 import './tutorial.css';
@@ -138,7 +138,7 @@ export default function MenuTour({ onClose }: { onClose: () => void }) {
           {still ? (
             <img className="menu-tour-still" src={assetUrl(`assets/ui/tutor-${guide}.webp`)} alt="" />
           ) : (
-            <Suspense fallback={null}>
+            <Suspense fallback={<Loading variant="inline" />}>
               <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index} still={reduced} />
             </Suspense>
           )}

@@ -2,6 +2,7 @@
 // table piece and spell effect, with previews (art, 3D turntables and animations), backing data and art
 // status. Deep links: /library/<section>/<id>.
 import { CardFace } from './CardFace';
+import { Loading } from './ui';
 import { hasIcon, iconUrl } from './cardRender';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
@@ -382,7 +383,13 @@ function PreviewView({ entry: e, voice }: { entry: LibEntry; voice: VoiceFilter 
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   if (p.type === 'guide') return <GuidePreview name={e.name} model={p.model} />;
   return (
-    <Suspense fallback={<div className="library-stage muted">{t('library.loading3d')}</div>}>
+    <Suspense
+      fallback={
+        <div className="library-stage">
+          <Loading variant="overlay" label={t('library.loading3d')} />
+        </div>
+      }
+    >
       <Preview3D preview={p} name={e.name} />
     </Suspense>
   );
@@ -397,7 +404,7 @@ function GuidePreview({ name, model }: { name: string; model?: string }) {
   return (
     <div>
       <div className="library-stage" role="img" aria-label={t('preview.ariaClip', { name, clip: t(`guide.clip.${clip}`) })}>
-        <Suspense fallback={<div className="muted">{t('library.loading3d')}</div>}>
+        <Suspense fallback={<Loading label={t('library.loading3d')} />}>
           <GuideWizard cue={shot} clip={clip} viseme={viseme} model={model} />
         </Suspense>
       </div>

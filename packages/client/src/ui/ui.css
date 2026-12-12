@@ -858,3 +858,64 @@
 .ui-scrollrow-btn:focus-visible {
   outline: 3px solid var(--ui-focus);
 }
+
+/* Loading (wiz-war-bnho): the emerald rune; the spin lives here so it works before motion.css loads */
+.ui-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  color: var(--ui-ink-heading);
+}
+.ui-loading-inline {
+  display: inline-flex;
+}
+.ui-loading-panel {
+  flex-direction: column;
+  min-block-size: 8rem;
+  padding: 1rem;
+}
+.ui-loading-overlay {
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  background: var(--ui-scrim);
+  color: var(--ui-on-gem);
+  z-index: 5;
+}
+.ui-loading-rune {
+  inline-size: 1.4em;
+  block-size: 1.4em;
+  fill: none;
+  stroke: var(--ui-emerald-light);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px var(--ui-emerald-light));
+  animation: ui-loading-spin calc(var(--ui-dur-screen) * 4.5) linear infinite;
+}
+.ui-loading-panel .ui-loading-rune,
+.ui-loading-overlay .ui-loading-rune {
+  inline-size: 3em;
+  block-size: 3em;
+}
+.ui-loading-spark {
+  fill: var(--ui-on-gem);
+  stroke: none;
+}
+@keyframes ui-loading-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes ui-loading-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+:root[data-reduce-motion] .ui-loading-rune {
+  animation: ui-loading-pulse calc(var(--ui-dur-panel) * 10) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-loading-rune {
+    animation: ui-loading-pulse calc(var(--ui-dur-panel) * 10) ease-in-out infinite;
+  }
+}
