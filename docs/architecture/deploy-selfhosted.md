@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-12
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -699,7 +699,8 @@ flowchart LR
   in the deployed game image and the same 1-turn match in the Playwright image (pinned to the repo's version; a test
   checks) against `http://wizwar:3000`, and posts **`staging/e2e-cluster`** when its `GITHUB_STATUS_TOKEN` (a
   fine-grained token: this repo, *Commit statuses: read and write* only; a placeholder today, so it posts nothing) is
-  set. Promote reads `staging/e2e-cluster` only when `staging/e2e` is missing.
+  set. Promote reads `staging/e2e-cluster` only when `staging/e2e` is missing. `staging-gate.mjs` fetches `play.mjs` and
+  every helper it imports by relative path (including `tools/`) at the image's commit, mirrored at their repo paths.
 - **Hostnames:** `https://wizwar-staging.owynrichen.com`, public through the Cloudflare tunnel like prod (cloudflared
   forwards plain HTTP to Traefik's `web` entrypoint with this Host; Ingress `wizwar`, mirroring prod's), and
   `https://wizwar-staging.pdx.internal.owynrichen.com` on the LAN / WARP (Ingress `wizwar-lan`, TLS from the
