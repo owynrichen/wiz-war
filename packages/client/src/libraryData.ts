@@ -15,7 +15,7 @@ import './libraryText';
 import './rulesText';
 import { voiceRows } from './voiceLibrary';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses' | 'bestial-forces';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -29,6 +29,7 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'voice', title: 'Tutorial voice' },
   // one section per playable expansion (wiz-war-pjh.3): its schools, cards, markers and rules notes
   { id: 'malefic-curses', title: 'Malefic Curses' },
+  { id: 'bestial-forces', title: 'Bestial Forces' },
 ];
 
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
@@ -475,6 +476,7 @@ export function libraryEntries(): LibEntry[] {
       related: [],
     });
   out.push(...maleficCursesEntries(out));
+  out.push(...bestialForcesEntries(out));
   cache = { lang: lang(), entries: out };
   return out;
 }
@@ -562,6 +564,113 @@ function maleficCursesEntries(base: LibEntry[]): LibEntry[] {
   return out;
 }
 
+const BF_SCHOOLS = ['Mythology', 'Totem', 'Draconic'];
+/** The creatures: summon card, printed speed (null: its own rule) and life (Bestial Forces). */
+const BF_CREATURES: { kind: string; card: string; speed: number | null; life: number }[] = [
+  { kind: 'grendel', card: 'mythology-summon-grendel', speed: 3, life: 6 },
+  { kind: 'genie', card: 'mythology-summon-genie', speed: 3, life: 4 },
+  { kind: 'boggart', card: 'mythology-summon-boggart', speed: 4, life: 2 },
+  { kind: 'minotaur', card: 'mythology-summon-minotaur', speed: null, life: 4 },
+  { kind: 'totem-spirit', card: 'totem-summon-totem-spirit', speed: 3, life: 4 },
+  { kind: 'drake', card: 'draconic-summon-drake', speed: 3, life: 5 },
+];
+const BF_SPIRITS = ['bear', 'cat', 'owl', 'raven', 'serpent', 'wolf'];
+/** Rules notes: each is a paragraph of the rules reference's Bestial Forces section (rules.bestialForces.pN). */
+const BF_NOTES: { id: string; p: number }[] = [
+  { id: 'summoning', p: 2 },
+  { id: 'activating', p: 3 },
+  { id: 'creature-moves', p: 4 },
+  { id: 'creature-attacks', p: 5 },
+  { id: 'targeting-creatures', p: 6 },
+  { id: 'creature-death', p: 7 },
+  { id: 'transforming', p: 10 },
+  { id: 'counting-totems', p: 12 },
+  { id: 'relics', p: 13 },
+];
+
+/** The Bestial Forces section (wiz-war-pjh.1.12): schools, cards, creatures (3D), Totem spirits, relics, rules notes. */
+function bestialForcesEntries(base: LibEntry[]): LibEntry[] {
+  const section: LibSection = 'bestial-forces';
+  const cards = playableCards().filter((c) => c.expansion === 'bestial-forces');
+  const out: LibEntry[] = [];
+  for (const sc of BF_SCHOOLS) {
+    const mine = cards.filter((c) => c.school === sc);
+    if (!mine.length) continue;
+    out.push({
+      section,
+      id: `school-${sc.toLowerCase()}`,
+      name: t(`school.${sc}`),
+      group: t('library.mc.group.schools'),
+      summary: t(`library.bf.school.${sc.toLowerCase()}`, { n: mine.length }),
+      preview: { type: 'note', icon: `school-${sc.toLowerCase()}`, rules: 'bestialForces' },
+      art: [],
+      data: { school: sc, expansion: 'bestial-forces', cards: mine.map((c) => c.id) },
+      related: mine.map((c) => ({ section, id: c.id, label: cardName(c.id) })),
+    });
+  }
+  for (const c of cards) {
+    const card = base.find((e) => e.section === 'cards' && e.id === c.id);
+    if (!card) continue;
+    const cr = BF_CREATURES.find((x) => x.card === c.id);
+    out.push({
+      ...card,
+      section,
+      group: c.traits.includes('Relic') ? t('library.bf.group.relics') : t(`school.${c.school}`),
+      related: [
+        { section: 'cards', id: c.id, label: t('library.mc.related.allCards') },
+        ...(cr ? [{ section, id: `creature-${cr.kind}`, label: t('library.bf.related.creature') }] : []),
+        ...(c.id.startsWith('totem-spirit-of-the-') ? [{ section, id: c.id.replace('totem-', ''), label: t('library.bf.related.spirit') }] : []),
+        ...card.related,
+      ],
+    });
+  }
+  for (const cr of BF_CREATURES) {
+    if (!cards.some((c) => c.id === cr.card)) continue;
+    const id = `creature-${cr.kind}`;
+    out.push({
+      section,
+      id,
+      name: t('library.bf.creatureName', { kind: cr.kind }),
+      group: t('library.bf.group.creatures'),
+      summary: t(`library.bf.creature.${cr.kind}`, { speed: cr.speed ?? '~', life: cr.life }),
+      // the stand-in figure until its model is approved, then the model (assets/models/creature-<kind>.glb)
+      preview: { type: 'piece', piece: id, model: id },
+      art: arts([model(id)]),
+      data: { creature: cr.kind, card: cr.card, speed: cr.speed, life: cr.life },
+      related: [{ section, id: cr.card, label: cardName(cr.card) }],
+    });
+  }
+  for (const sp of BF_SPIRITS) {
+    const card = `totem-spirit-of-the-${sp}`;
+    if (!cards.some((c) => c.id === card)) continue;
+    const id = `spirit-of-the-${sp}`;
+    out.push({
+      section,
+      id,
+      name: cardName(card),
+      group: t('library.bf.group.spirits'),
+      summary: t(`library.bf.spirit.${sp}`),
+      preview: { type: 'piece', piece: id, model: id },
+      art: arts([model(id)]),
+      data: { spirit: sp, card },
+      related: [{ section, id: card, label: cardName(card) }],
+    });
+  }
+  for (const n of BF_NOTES)
+    out.push({
+      section,
+      id: `rule-${n.id}`,
+      name: t(`library.bf.rule.${n.id}`),
+      group: t('library.mc.group.rules'),
+      summary: t(`rules.bestialForces.p${n.p}`),
+      preview: { type: 'note', rules: 'bestialForces' },
+      art: [],
+      data: { rules: 'bestialForces', paragraph: n.p },
+      related: [],
+    });
+  return out;
+}
+
 export type ArtFilter = 'all' | 'needs-art' | 'in-review' | 'approved';
 
 /** Where an entry's art stands, for filters and badges. */
@@ -573,8 +682,9 @@ export function artStatus(e: LibEntry): Exclude<ArtFilter, 'all'> | 'none' {
 }
 
 /** Which product an entry belongs to: 'base', or an expansion id (cards only; other entries are base). */
-export type ExpansionFilter = 'all' | 'base' | 'malefic-curses';
-export const entryExpansion = (e: LibEntry): string => (e.section === 'malefic-curses' ? 'malefic-curses' : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base');
+export type ExpansionFilter = 'all' | 'base' | 'malefic-curses' | 'bestial-forces';
+export const entryExpansion = (e: LibEntry): string =>
+  e.section === 'malefic-curses' || e.section === 'bestial-forces' ? e.section : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
 
 export function matches(e: LibEntry, query: string, filter: ArtFilter, expansion: ExpansionFilter = 'all'): boolean {
   if (filter !== 'all' && artStatus(e) !== filter) return false;

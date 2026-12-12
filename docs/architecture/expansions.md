@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -219,7 +219,12 @@ summary. The base sections stay as they were.
 - **Rules reference**: `maleficCurses` (16 paragraphs: hexes placed, triggered and removed, same sector, flash and
   random energy, the die, teleporting and wrapping, the base Teleport match option, several targets, Boneyard, Skull
   Servant, Prismatic Mist, other terms) with figures (`RULES_FIGURES`: six example cards and two board snippets drawn
-  from a real game, `hexes` and `teleport` in `RulesFigures.tsx`), and a `bestialForces` stub.
+  from a real game, `hexes` and `teleport` in `RulesFigures.tsx`), and `bestialForces` (15 paragraphs: summoning,
+  activating, creature movement and attacks, targeting, life and death, stun, carrying, transforming, Totem spirits,
+  counting Totems, relics, the Drake, rulings) with six example cards and the `creatures` and `spirits` board snippets.
+- **Bestial Forces Library section** (wiz-war-pjh.1.12): `bestial-forces` (`bestialForcesEntries`): schools, cards by
+  school (relics grouped as Relics), the six creatures with a 3D preview (`creature-<kind>`: the stand-in figure,
+  `CreatureStandIn`, until the model is approved), the six Totem spirits and rules notes. Text: `library.bf.*`.
 - Tests: `packages/client/test/rules.test.ts`, `library.test.ts`; e2e `e2e/rules.mjs`, `e2e/library.mjs`.
 The longest card text (Prismatic Mist) may shrink to 16 px in the longer test languages (`RULES_SIZES`).
 

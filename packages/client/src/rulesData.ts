@@ -65,12 +65,21 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
       { section: 'malefic-curses', id: 'school-hexcraft' },
     ],
   },
-  // a stub until Bestial Forces is playable (specs/014-bestial-forces)
-  { id: 'bestialForces', paragraphs: 1, see: ['maleficCurses'], library: [] },
+  {
+    id: 'bestialForces',
+    paragraphs: 15,
+    see: ['attacks', 'movement', 'durations', 'maleficCurses'],
+    library: [
+      { section: 'bestial-forces', id: 'creature-grendel' },
+      { section: 'bestial-forces', id: 'spirit-of-the-bear' },
+      { section: 'bestial-forces', id: 'mythology-eye-of-horus' },
+      { section: 'bestial-forces', id: 'school-mythology' },
+    ],
+  },
 ];
 
 /** Board snippets drawn from a real game: 2D tokens in context (RulesFigures.tsx). */
-export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals' | 'home' | 'hexes' | 'teleport';
+export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals' | 'home' | 'hexes' | 'teleport' | 'creatures' | 'spirits';
 
 /**
  * The illustrations beside a section's text (wiz-war-3e3.4.3): example cards (drawn, zoomable, linking to the
@@ -88,6 +97,10 @@ export const RULES_FIGURES: Partial<Record<RulesSection, { cards: string[]; boar
   maleficCurses: {
     cards: ['hexcraft-hex-of-pain', 'hexcraft-flash-energy-6', 'chaos-random-energy-2', 'chaos-prismatic-mist', 'necromancy-boneyard', 'necromancy-skull-servant'],
     boards: ['hexes', 'teleport'],
+  },
+  bestialForces: {
+    cards: ['mythology-summon-grendel', 'draconic-flame-breath', 'mythology-eye-of-horus', 'totem-spirit-of-the-bear', 'totem-spiritual-infusion', 'draconic-summon-drake'],
+    boards: ['creatures', 'spirits'],
   },
 };
 
