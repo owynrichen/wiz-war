@@ -160,6 +160,7 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 | `SoundPreview` visualisers | with the Library or gallery (shared chunk) | `audio/viz/` |
 | `telemetrySdk` | after `load`, when idle, only if not opted out | `telemetry.ts` |
 | `Credits` (with `data/credits.json`, `data/locales/en.credits.json`, `credits.css`) | About & Credits opens (`/credits`, main menu or settings menu) | `App.tsx`, `Credits.tsx` |
+| `host.worker` (`@wizwar/host`, engine, AI, every expansion school; a Web Worker) | offline play starts (`/?offline`) | `offline/localHost.ts` ([offline.md](offline.md)) |
 | `Workshop` (with `data/locales/en.workshop.json`, `workshop.css`), `Sandbox`, `BlockEditor` (a card built from blocks); the sandbox's AI `sandbox.worker` (engine + AI, a Web Worker) | the Card Workshop opens (`/workshop`, main menu); Try it | `App.tsx`, `workshop/` ([card-creator.md](card-creator.md)) |
 | `ReportDialog` (with `capture`, `data/locales/en.report.json`), `ReportsAdmin` | Report a problem is pressed; `/?reports` | `diagnostics.ts`, `App.tsx` ([problem-reports.md](problem-reports.md)) |
 
@@ -190,6 +191,7 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `Totem (engine-totem-*.js, on demand)` | 5 KB |
 | `Draconic (engine-draconic-*.js, on demand)` | 8 KB |
 | `sandbox AI worker (sandbox.worker-*.js, lazy)` | 75 KB |
+| `offline match host (host.worker-*.js, lazy)` | 100 KB |
 | `game art index (art-index-*.js, lazy)` | 12 KB |
 | `Library art manifest (art-library-*.js, lazy)` | 16 KB |
 | `Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)` | 20 KB |

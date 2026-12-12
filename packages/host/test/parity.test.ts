@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { listActions } from '@wizwar/engine';
-import { MatchHost, MemoryStore, type HostOptions, type ServerMessage, type StoredGuest, type StoredMatch } from '../src/index.js';
+import { dispatch, LocalHub, MatchHost, MemoryStore, type HostOptions, type ServerMessage, type StoredGuest, type StoredMatch } from '../src/index.js';
 import { MatchManager } from '../../server/src/match.js';
 
 const SERVER_TEST = join(__dirname, '..', '..', 'server', 'test', 'fixtures');
@@ -44,7 +44,9 @@ const makers: [string, Make][] = [
 /** Same ids and the same AI search in both runs: randomUUID counts up, and the AI's clock stands still. */
 function deterministic() {
   let n = 0;
-  vi.spyOn(crypto, 'randomUUID').mockImplementation(() => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}` as `${string}-${string}-${string}-${string}-${string}`);
+  vi.spyOn(crypto, 'randomUUID').mockImplementation(
+    () => `${(++n).toString(16).padStart(8, '0')}-0000-4000-8000-${String(n).padStart(12, '0')}` as `${string}-${string}-${string}-${string}-${string}`,
+  );
   vi.spyOn(performance, 'now').mockReturnValue(0);
 }
 afterEach(() => vi.restoreAllMocks());
@@ -124,4 +126,72 @@ describe('host parity: server and shared host send the same messages', () => {
   for (const rec of golden) it(`golden ${rec.id} (${rec.status}, ${rec.actions.length} actions)`, () => expectSame((make) => runRestore(make, rec)));
   for (const [f, rec] of stored) it(`restore fixture ${f}`, () => expectSame((make) => runRestore(make, rec)));
   it('a scripted new game with humans, an AI seat, clocks and timeouts', () => expectSame((make) => runScripted(make)));
+});
+
+/**
+ * The in-browser host's connection layer (LocalHub: JSON text in and out, as over a MessageChannel) against the
+ * server's manager called the way server.ts calls it, for the same scripted messages.
+ */
+function runMessages(local: boolean, limit = 80): string[] {
+  deterministic();
+  const clock = new FakeClock();
+  const out: string[] = [];
+  const opts = { now: clock.now, schedule: clock.schedule, cancel: clock.cancel, aiDelay: 10 };
+  let send: (who: number, msg: Record<string, unknown>) => void;
+  let host: MatchHost;
+  if (local) {
+    const hub = new LocalHub(() => host);
+    host = new MatchHost({ ...opts, send: hub.send });
+    const peers = [0, 1].map((i) => hub.connect((text) => out.push(`${i} ${text}`)));
+    send = (who, msg) => peers[who].receive(JSON.stringify(msg));
+  } else {
+    const who = new Map<string, number>();
+    host = new MatchManager({ ...opts, send: (to, msg) => out.push(`${who.get(to)} ${JSON.stringify(msg)}`) });
+    const ids: string[] = [];
+    send = (i, msg) => {
+      if (msg.t === 'auth') {
+        const { guest } = host.authenticate(undefined, String(msg.name));
+        guest.protocol = msg.protocol as number;
+        ids[i] = guest.id;
+        who.set(guest.id, i);
+        host.greet(guest);
+      } else
+        try {
+          dispatch(host, ids[i], msg as { t: string });
+        } catch (e) {
+          const err = e as { message: string; msg?: unknown };
+          out.push(`${i} ${JSON.stringify({ t: 'error', message: err.message, ...(err.msg ? { msg: err.msg } : {}) })}`);
+        }
+    };
+  }
+  send(0, { t: 'auth', name: 'Ana', protocol: 4 });
+  send(1, { t: 'auth', name: 'Bo', protocol: 4 });
+  send(0, { t: 'create', settings: { maxPlayers: 3, aiFill: 'tactical', expansions: ['malefic-curses'] } });
+  const m = [...host.matches.values()][0];
+  send(1, { t: 'join', matchId: m.id });
+  send(1, { t: 'start', matchId: m.id }); // not the host: an error
+  send(0, { t: 'configure', matchId: m.id, patch: { settings: { victoryPoints: 3 } } });
+  send(0, { t: 'start', matchId: m.id });
+  send(0, { t: 'ready', matchId: m.id });
+  send(1, { t: 'ready', matchId: m.id });
+  for (let i = 0; i < limit && m.status === 'playing'; i++) {
+    const pid = host.actor(m)!;
+    const seat = m.seats[Number(pid.slice(1))];
+    if (seat.kind === 'human') {
+      const acts = listActions(m.state!, pid);
+      send(Number(pid.slice(1)), { t: 'action', matchId: m.id, action: acts[i % acts.length].action });
+    } else if (!clock.step()) break;
+  }
+  send(1, { t: 'leave' });
+  host.shutdown();
+  vi.restoreAllMocks();
+  return out;
+}
+
+describe('host parity: local connections', () => {
+  it('LocalHub sends what the server sends for the same messages', () => {
+    const server = runMessages(false);
+    expect(server.length).toBeGreaterThan(50);
+    expect(runMessages(true)).toEqual(server);
+  });
 });

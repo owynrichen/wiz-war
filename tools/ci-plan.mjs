@@ -10,7 +10,7 @@ export const SHARDS = {
   // the fast lane: every pull request
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'boardDebug', 'look', 'settings'] },
   '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio', 'loading', 'menuTour', 'workshop', 'packs', 'expansions', 'spellbook', 'creatures', 'dice', 'diceMulti'] },
-  '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'tutorialExpansions', 'telemetry', 'report', 'packModeration'] },
+  '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'tutorialExpansions', 'telemetry', 'report', 'packModeration', 'playOffline'] },
   '2d-phone': {
     lane: 'pr',
     suites: [
@@ -46,7 +46,7 @@ export const SHARDS = {
     env: { E2E_PHONE: '440x796', TOUCH: '1' },
     suites: ['tutorialPhone', 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'],
   },
-  'webkit-phone-ui': { lane: 'pr', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['menuTourPhone', 'dialogs', 'layout', 'tutorialExpansionsPhone'] },
+  'webkit-phone-ui': { lane: 'pr', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['menuTourPhone', 'dialogs', 'layout', 'tutorialExpansionsPhone', 'playOfflineShort'] },
   // the main lane: every push to main
   '3d-camera-follow': { lane: 'main', suites: ['cameraFollow'] },
   '3d-camera-framing': { lane: 'main', suites: ['cameraFraming'] },

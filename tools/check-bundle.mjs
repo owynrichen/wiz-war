@@ -50,6 +50,8 @@ const budgets = [
   { name: 'Draconic (engine-draconic-*.js, on demand)', match: /^engine-draconic-.*\.js$/, max: 8 * KB },
   // 75 KB: no art manifest (wiz-war-czh.29)
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
+  // the in-browser match host for offline play (specs/017-offline-play): host, engine, AI and every expansion school
+  { name: 'offline match host (host.worker-*.js, lazy)', match: /^host\.worker-.*\.js$/, max: 100 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded
   // with the game, the board and the voice lines) and the Library's full entries; both grow with every asset
   { name: 'game art index (art-index-*.js, lazy)', match: /^art-index-.*\.js$/, max: 12 * KB },
