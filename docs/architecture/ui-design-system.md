@@ -62,6 +62,22 @@ through the audio facade. Tested in `packages/client/test/ui.test.ts` (roles, la
 - **Style page**: `?ui=gallery` loads `ui/Gallery.tsx` lazily (FR-010): every token, component and state, plus the
   sound rows and audio test.
 
+### Form controls
+
+`ui/controls.css` (wiz-war-ntvt) paints every native form control to the kit, so each keeps its own keyboard, form
+and screen-reader behaviour: text inputs, textareas and number fields are parchment wells with a gold-dark rim;
+selects get the emerald chevron (and, where `appearance: base-select` is supported, a painted open list with the gem
+mark on the chosen option; elsewhere the list stays the platform's); checkboxes and radios are `appearance: none`
+boxes with the check and gem marks; a checkbox with `role="switch"` (or `.ui-switch`) is a toggle; range inputs get a
+gold track and an emerald gem thumb; `.ui-segmented` is a fieldset of `label > input[type=radio]` drawn as one bar;
+`.ui-stepper` wraps a number field with ± buttons. The in-game top bar's chips (Wizards, Camera, Chronicle, Menu) are
+emerald gem pills there too, the open one lit parchment. Every rule is in `:where()` (zero specificity), so a
+screen's own layout wins, and `.ui-native` opts a control out; screens no longer set their controls' colours, borders
+or padding. Marks are one-colour SVG masks in `assets/ui/controls/` (manifest `ctl-*`) tinted with tokens, so high
+contrast and forced colours follow. Targets are 44 px (fields, and the label around a check or radio). The file loads
+after the first screen's styles, like `motion.css`. The style page shows every control and state;
+`e2e/a11y.mjs` (`controlsCheck`) checks target sizes, focus rings and keyboard use.
+
 ### Loading
 
 `Loading` (`packages/client/src/ui/Loading.tsx`, wiz-war-bnho) is the one indicator for anything waiting on content:

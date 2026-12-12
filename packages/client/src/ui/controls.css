@@ -1,0 +1,476 @@
+/* Painted form controls (wiz-war-ntvt): the native controls restyled to the Emerald kit, so they keep their own
+   keyboard, form and screen-reader behaviour. Every rule is in :where() (zero specificity), so a screen's own layout
+   rules still win, and `.ui-native` opts a control out. The marks (check, gem, chevron, minus) are one-colour SVG masks
+   in assets/ui/controls/, tinted with the tokens, so high contrast and forced colours recolour them. Loaded after the
+   first screen's styles, like motion.css (the first screen has a 10 KB budget). */
+
+:root {
+  --ui-ctl-h: var(--ui-touch);
+  --ui-ctl-box: 22px;
+  --ui-ctl-rim: var(--ui-gold-dark);
+  --ui-ctl-fill: var(--ui-parchment);
+  --ui-ctl-well: linear-gradient(to bottom, var(--ui-parchment-2), var(--ui-parchment) 40%);
+  --ui-ctl-gem: radial-gradient(circle at 35% 30%, var(--ui-emerald-light), var(--ui-emerald) 55%, var(--ui-emerald-dark));
+  --ui-ctl-inset: inset 0 1px 3px var(--ui-shadow-colour);
+  --ui-ctl-mask-check: url('/assets/ui/controls/check.svg');
+  --ui-ctl-mask-gem: url('/assets/ui/controls/gem.svg');
+  --ui-ctl-mask-chevron: url('/assets/ui/controls/chevron-emerald.svg');
+  --ui-ctl-mask-minus: url('/assets/ui/controls/minus.svg');
+  --ui-ctl-chevron: url('/assets/ui/controls/chevron-emerald.svg');
+}
+
+/* ------------------------------------------------------------------ text inputs, textareas, number steppers, selects */
+:where(
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='hidden']),
+  textarea,
+  select
+):not(.ui-native) {
+  min-block-size: var(--ui-ctl-h);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 2px solid var(--ui-ctl-rim);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-ctl-well);
+  box-shadow:
+    var(--ui-ctl-inset),
+    0 0 0 1px var(--ui-gold-light);
+  color: var(--ui-ink);
+  transition:
+    border-color var(--ui-dur-fast) var(--ui-ease-out),
+    box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+}
+:where(textarea):not(.ui-native) {
+  font: inherit;
+  min-block-size: calc(var(--ui-ctl-h) * 2);
+  line-height: 1.4;
+}
+:where(input, textarea)::placeholder {
+  color: var(--ui-ink-muted);
+  opacity: 1;
+}
+:where(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(.ui-native):hover:not(:disabled) {
+  border-color: var(--ui-emerald);
+}
+:where(input, textarea, select, button):not(.ui-native):focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:where(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(.ui-native):focus-visible {
+  border-color: var(--ui-emerald);
+  outline-offset: 1px;
+}
+:where(input, textarea, select):not(.ui-native):disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: var(--ui-ink-muted);
+  background-color: var(--ui-parchment-2);
+  border-color: var(--ui-gem-disabled);
+  box-shadow: none;
+  filter: saturate(0.4);
+}
+:where(input, textarea, select):not(.ui-native):user-invalid {
+  border-color: var(--ui-danger);
+  border-style: dashed;
+}
+
+/* selects: the painted chevron at the end (the open list stays the platform's, which keeps its keyboard and screen
+   reader behaviour; where the browser supports customizable selects it is painted too, below) */
+:where(select):not(.ui-native, [multiple], [size]) {
+  appearance: none;
+  padding-inline-end: calc(var(--ui-space-3) + 22px);
+  background-image: var(--ui-ctl-chevron), var(--ui-ctl-well);
+  background-repeat: no-repeat;
+  background-size:
+    18px 18px,
+    auto;
+  background-position:
+    right var(--ui-space-2) center,
+    0 0;
+  cursor: pointer;
+}
+:where(select:dir(rtl)):not(.ui-native, [multiple], [size]) {
+  background-position:
+    left var(--ui-space-2) center,
+    0 0;
+}
+
+/* customizable select (Chromium 135+): the button and its open list are painted parchment with the emerald chevron;
+   options get the gem mark when chosen */
+@supports (appearance: base-select) {
+  :where(select):not(.ui-native, [multiple], [size]),
+  :where(select):not(.ui-native, [multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+  :where(select):not(.ui-native, [multiple], [size]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding-inline-end: var(--ui-space-3);
+    background-image: var(--ui-ctl-well);
+  }
+  :where(select):not(.ui-native)::picker-icon {
+    content: '';
+    inline-size: 18px;
+    block-size: 18px;
+    margin-inline-start: auto;
+    background: var(--ui-emerald);
+    mask: var(--ui-ctl-mask-chevron) center / contain no-repeat;
+    transition: rotate var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  :where(select):not(.ui-native):open::picker-icon {
+    rotate: 180deg;
+  }
+  :where(select):not(.ui-native)::picker(select) {
+    margin-block: var(--ui-space-1);
+    padding: var(--ui-space-1);
+    border: 2px solid var(--ui-ctl-rim);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-parchment);
+    color: var(--ui-ink);
+    box-shadow:
+      var(--ui-shadow-pop),
+      inset 0 0 0 1px var(--ui-gold-light);
+  }
+  :where(select):not(.ui-native) option {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-block-size: var(--ui-ctl-h);
+    padding-inline: var(--ui-space-3);
+    border-radius: var(--ui-radius-sm);
+  }
+  :where(select):not(.ui-native) option:is(:hover, :focus-visible) {
+    background: var(--ui-parchment-2);
+    outline: 2px solid var(--ui-focus);
+    outline-offset: -2px;
+  }
+  :where(select):not(.ui-native) option::checkmark {
+    content: '';
+    inline-size: 12px;
+    block-size: 12px;
+    background: var(--ui-emerald);
+    mask: var(--ui-ctl-mask-gem) center / contain no-repeat;
+  }
+  :where(select):not(.ui-native) option:checked {
+    color: var(--ui-ink-heading);
+    font-weight: 600;
+  }
+  :where(select):not(.ui-native) option:disabled {
+    color: var(--ui-ink-muted);
+  }
+}
+
+/* number steppers: the platform's spin buttons are tiny on touch; they stay for mouse users, and the arrow keys and
+   wheel keep working. A stepper with ± buttons uses .ui-stepper (below). */
+:where(input[type='number']):not(.ui-native) {
+  min-inline-size: 4.5em;
+  font-variant-numeric: tabular-nums;
+}
+:where(.ui-stepper) {
+  display: inline-flex;
+  align-items: stretch;
+}
+:where(.ui-stepper) > :where(input) {
+  inline-size: 5ch;
+  text-align: center;
+  border-radius: 0;
+  border-inline: 0;
+  appearance: textfield;
+}
+:where(.ui-stepper) > :where(button) {
+  min-inline-size: var(--ui-ctl-h);
+  min-block-size: var(--ui-ctl-h);
+  border: 2px solid var(--ui-ctl-rim);
+  background: var(--ui-ctl-gem);
+  color: var(--ui-on-gem);
+  text-shadow: var(--ui-gem-text-shadow-off);
+}
+:where(.ui-stepper) > :where(button):first-child {
+  border-start-start-radius: var(--ui-radius-sm);
+  border-end-start-radius: var(--ui-radius-sm);
+}
+:where(.ui-stepper) > :where(button):last-child {
+  border-start-end-radius: var(--ui-radius-sm);
+  border-end-end-radius: var(--ui-radius-sm);
+}
+
+/* -------------------------------------------------------------------------- checkboxes, radios and toggles */
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native) {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  inline-size: var(--ui-ctl-box);
+  block-size: var(--ui-ctl-box);
+  min-block-size: 0;
+  margin: calc((var(--ui-ctl-h) - var(--ui-ctl-box)) / 2 * -1) 0;
+  padding: 0;
+  border: 2px solid var(--ui-ctl-rim);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-ctl-well);
+  box-shadow:
+    var(--ui-ctl-inset),
+    0 0 0 1px var(--ui-gold-light);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background var(--ui-dur-fast) var(--ui-ease-out);
+}
+/* a 44 px target: the label around a check or radio is at least that tall, and the box's own hit area grows */
+:where(label:has(> input[type='checkbox'], > input[type='radio'])) {
+  min-block-size: var(--ui-ctl-h);
+  align-items: center;
+  cursor: pointer;
+}
+:where(input[type='radio']):not(.ui-native) {
+  border-radius: var(--ui-radius-round);
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native)::before {
+  content: '';
+  inline-size: 16px;
+  block-size: 16px;
+  background: var(--ui-emerald);
+  mask: var(--ui-ctl-mask-check) center / contain no-repeat;
+  scale: 0;
+  transition: scale var(--ui-dur-fast) var(--ui-ease-spring);
+}
+:where(input[type='radio']):not(.ui-native)::before {
+  inline-size: 12px;
+  block-size: 12px;
+  background: var(--ui-ctl-gem);
+  mask-image: var(--ui-ctl-mask-gem);
+}
+:where(input[type='checkbox']):not(.ui-native):indeterminate::before {
+  mask-image: var(--ui-ctl-mask-minus);
+  scale: 1;
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native):checked::before {
+  scale: 1;
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native):checked {
+  border-color: var(--ui-emerald);
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native):hover:not(:disabled) {
+  border-color: var(--ui-emerald);
+  box-shadow:
+    var(--ui-ctl-inset),
+    0 0 0 2px var(--ui-gold-light);
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native):active:not(:disabled) {
+  scale: 0.92;
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native):disabled {
+  cursor: not-allowed;
+}
+:where(input[type='checkbox'], input[type='radio']):not(.ui-native):disabled::before {
+  background: var(--ui-gem-disabled);
+}
+
+/* toggles: a checkbox with role="switch" (or .ui-switch) is a painted gold slot with an emerald gem that slides */
+:where(input[type='checkbox'][role='switch'], input[type='checkbox'].ui-switch):not(.ui-native) {
+  inline-size: 44px;
+  border-radius: var(--ui-radius-pill);
+  place-content: center start;
+  padding-inline: 2px;
+}
+:where(input[type='checkbox'][role='switch'], input[type='checkbox'].ui-switch):not(.ui-native)::before {
+  inline-size: 16px;
+  block-size: 16px;
+  scale: 1;
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-gem-disabled);
+  mask: none;
+  transition: translate var(--ui-dur-fast) var(--ui-ease-spring);
+}
+:where(input[type='checkbox'][role='switch'], input[type='checkbox'].ui-switch):not(.ui-native):checked {
+  background: var(--ui-gold-light);
+}
+:where(input[type='checkbox'][role='switch'], input[type='checkbox'].ui-switch):not(.ui-native):checked::before {
+  background: var(--ui-ctl-gem);
+  translate: 20px;
+}
+:where(input[type='checkbox'][role='switch'], input[type='checkbox'].ui-switch):not(.ui-native):dir(rtl):checked::before {
+  translate: -20px;
+}
+
+/* ------------------------------------------------------------------------------------------------ sliders */
+:where(input[type='range']):not(.ui-native) {
+  appearance: none;
+  min-block-size: var(--ui-ctl-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  accent-color: var(--ui-emerald);
+}
+:where(input[type='range']):not(.ui-native)::-webkit-slider-runnable-track {
+  block-size: 8px;
+  border: 1px solid var(--ui-ctl-rim);
+  border-radius: var(--ui-radius-pill);
+  background: linear-gradient(to bottom, var(--ui-gold-dark), var(--ui-gold) 60%, var(--ui-gold-light));
+  box-shadow: var(--ui-ctl-inset);
+}
+:where(input[type='range']):not(.ui-native)::-moz-range-track {
+  block-size: 8px;
+  border: 1px solid var(--ui-ctl-rim);
+  border-radius: var(--ui-radius-pill);
+  background: linear-gradient(to bottom, var(--ui-gold-dark), var(--ui-gold) 60%, var(--ui-gold-light));
+}
+:where(input[type='range']):not(.ui-native)::-moz-range-progress {
+  block-size: 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-emerald);
+}
+:where(input[type='range']):not(.ui-native)::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block-start: -9px;
+  border: 2px solid var(--ui-gold-light);
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-ctl-gem);
+  box-shadow:
+    0 0 0 1px var(--ui-gold-dark),
+    0 2px 4px var(--ui-shadow-colour);
+}
+:where(input[type='range']):not(.ui-native)::-moz-range-thumb {
+  inline-size: 20px;
+  block-size: 20px;
+  border: 2px solid var(--ui-gold-light);
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-ctl-gem);
+  box-shadow:
+    0 0 0 1px var(--ui-gold-dark),
+    0 2px 4px var(--ui-shadow-colour);
+}
+:where(input[type='range']):not(.ui-native):hover:not(:disabled)::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--ui-gold-dark),
+    0 0 10px var(--ui-selected-glow);
+}
+:where(input[type='range']):not(.ui-native):active:not(:disabled)::-webkit-slider-thumb {
+  scale: 1.1;
+}
+:where(input[type='range']):not(.ui-native):disabled {
+  cursor: not-allowed;
+  filter: saturate(0) opacity(0.6);
+}
+
+/* ------------------------------------------------------------------------------------- segmented controls */
+/* .ui-segmented: a fieldset (or role="radiogroup") of label > input[type=radio] + text; the radios are the native
+   ones (arrow keys move the choice), drawn as one gold-rimmed bar with the chosen segment an emerald gem */
+:where(.ui-segmented) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 2px;
+  border: 2px solid var(--ui-ctl-rim);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-parchment-2);
+  box-shadow: var(--ui-ctl-inset);
+}
+:where(.ui-segmented) > :where(label) {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--ui-ctl-h);
+  min-inline-size: var(--ui-ctl-h);
+  padding-inline: var(--ui-space-4);
+  border-radius: calc(var(--ui-radius-md) - 3px);
+  color: var(--ui-ink);
+}
+:where(.ui-segmented) > :where(label) > :where(input[type='radio']):not(.ui-native) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+}
+:where(.ui-segmented) > :where(label:has(:checked)) {
+  background: var(--ui-ctl-gem);
+  color: var(--ui-on-gem);
+  text-shadow: var(--ui-gem-text-shadow-off);
+}
+:where(.ui-segmented) > :where(label:has(:focus-visible)) {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+:where(.ui-segmented) > :where(label:hover:not(:has(:checked, :disabled))) {
+  background: var(--ui-parchment);
+}
+:where(.ui-segmented) > :where(label:has(:disabled)) {
+  color: var(--ui-ink-muted);
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------------------------- the chips */
+/* the in-game top bar's chips (Wizards, Camera, Chronicle, Menu): emerald gem pills with a gold rim, the open one
+   a lit parchment pill; gameStage.css places them */
+.stage .hud .ui-edgetab {
+  min-block-size: max(var(--ui-ctl-h), calc(var(--bar-row) - 8px));
+}
+.stage .hud .ui-edgetab::before,
+.stage .hud .ui-floating[data-closing] .ui-edgetab::before {
+  border: 2px solid var(--ui-gold);
+  background: var(--ui-ctl-gem);
+  box-shadow:
+    inset 0 1px 0 var(--ui-gold-light),
+    0 2px 4px var(--ui-shadow-colour);
+}
+.stage .hud .ui-edgetab {
+  color: var(--ui-on-gem);
+  text-shadow: var(--ui-gem-text-shadow-off);
+}
+.stage .hud .ui-edgetab:hover::before {
+  border-color: var(--ui-gold-light);
+  box-shadow:
+    inset 0 1px 0 var(--ui-gold-light),
+    0 0 10px var(--ui-selected-glow);
+}
+.stage .hud .ui-edgetab:active::before {
+  scale: 0.96;
+}
+.stage .hud .ui-floating[data-open] .ui-edgetab {
+  color: var(--ui-ink-heading);
+  text-shadow: none;
+}
+.stage .hud .ui-floating[data-open] .ui-edgetab::before {
+  border-color: var(--ui-emerald);
+  background: linear-gradient(to bottom, var(--ui-parchment), var(--ui-parchment-2));
+  box-shadow:
+    inset 0 -2px 0 var(--ui-emerald),
+    0 0 0 1px var(--ui-gold-light);
+}
+
+/* ------------------------------------------------------------------------ high contrast, forced colours */
+:root[data-contrast='high'] {
+  --ui-ctl-rim: var(--ui-ink);
+}
+:root[data-contrast='high'] .stage .hud .ui-edgetab::before {
+  border-color: var(--ui-ink);
+}
+@media (forced-colors: active) {
+  :where(input[type='checkbox'], input[type='radio']):not(.ui-native) {
+    border-color: ButtonText;
+    background: Field;
+  }
+  :where(input[type='checkbox'], input[type='radio']):not(.ui-native)::before,
+  :where(input[type='range']):not(.ui-native)::-webkit-slider-thumb {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  :where(input[type='checkbox'], input[type='radio']):not(.ui-native):disabled::before {
+    background: GrayText;
+  }
+  :where(select):not(.ui-native)::picker-icon {
+    background: ButtonText;
+  }
+  :where(.ui-segmented) > :where(label:has(:checked)) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    text-shadow: none;
+  }
+}

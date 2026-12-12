@@ -76,8 +76,8 @@ button.small,
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-input,
-select {
+/* the painted look is in ui/controls.css (zero specificity, after the first screen) */
+:where(input, select) {
   background: var(--ui-parchment-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -97,7 +97,7 @@ label.check {
   gap: 6px;
   color: var(--text);
 }
-label.check input {
+:where(label.check input) {
   width: auto;
 }
 code {

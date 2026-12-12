@@ -28,7 +28,6 @@
   color: var(--ui-ink-heading);
 }
 .replay-screen button:not(.ui-btn),
-.replay-screen select,
 .replay-screen a.button {
   background: var(--ui-parchment-2);
   border: 1px solid var(--ui-gold-dark);

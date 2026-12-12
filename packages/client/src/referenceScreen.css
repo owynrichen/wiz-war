@@ -38,8 +38,6 @@
 }
 .ref-screen input,
 .ref-screen select {
-  background: var(--ui-parchment-2);
-  border: 1px solid var(--ui-gold-dark);
   color: var(--ui-ink);
 }
 .ref-screen button:not(.ui-btn) {

@@ -146,8 +146,6 @@
 }
 .menu-screen input:not([type='checkbox'], [type='radio'], [type='file']),
 .menu-screen select {
-  background: var(--ui-parchment);
-  border: 1px solid var(--ui-gold-dark);
   color: var(--ui-ink);
 }
 .menu-screen input[type='checkbox'],

@@ -7,6 +7,8 @@ applyReduceMotion();
 applyDisplay();
 // the animations: enhancement only, so they load after the first screen's styles
 void import('./motion.css');
+// the painted form controls (wiz-war-ntvt): native controls restyled, after the first screen too
+void import('./controls.css');
 
 export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button';
 export { Dialog, type DialogProps } from './Dialog';

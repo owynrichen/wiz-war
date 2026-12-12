@@ -327,6 +327,41 @@ async function tabsOneRow(page, fail) {
   if (new Set(tops).size > 1) fail(`tabs wrapped onto ${new Set(tops).size} rows`);
 }
 
+/**
+ * The painted form controls (ui/controls.css, wiz-war-ntvt) stay native: each keeps its role and keyboard behaviour,
+ * shows a focus ring, and its touch target (the control, or the label around a check or radio) is at least 44 px tall.
+ */
+async function controlsCheck(page, lang, fail) {
+  const sec = page.locator('.ui-gallery-section').filter({ has: page.locator('#g-controls') });
+  const targets = await sec.evaluate((s) =>
+    [...s.querySelectorAll('input, select, textarea')].map((el) => {
+      const hit = el.matches('[type=checkbox], [type=radio]') ? el.closest('label') : el;
+      return { what: `${el.tagName} ${el.type}`, h: hit.getBoundingClientRect().height, appearance: getComputedStyle(el).appearance };
+    }),
+  );
+  if (targets.length < 10) fail(`the gallery shows ${targets.length} form controls, expected at least 10`);
+  for (const t of targets) {
+    if (t.h < 43.5) fail(`${t.what}: touch target ${Math.round(t.h)} px tall (min 44)`);
+    if (t.what.startsWith('INPUT checkbox') && t.appearance !== 'none') fail('checkboxes are not painted (controls.css not loaded?)');
+  }
+  const check = sec.locator('input[type=checkbox]:not([disabled])').first();
+  const was = await check.isChecked();
+  await check.focus();
+  await page.keyboard.press('Space');
+  if ((await check.isChecked()) === was) fail('Space did not toggle a painted checkbox');
+  const ring = await check.evaluate((el) => getComputedStyle(el).outlineStyle);
+  if (ring === 'none') fail('a focused painted checkbox shows no focus ring');
+  const seg = sec.locator('.ui-segmented input[type=radio]');
+  await seg.first().focus();
+  await page.keyboard.press(lang.endsWith('rtl') ? 'ArrowLeft' : 'ArrowRight');
+  if (!(await seg.nth(1).isChecked())) fail('arrow key did not move the segmented choice');
+  const range = sec.locator('input[type=range]');
+  const before = await range.inputValue();
+  await range.focus();
+  await page.keyboard.press('ArrowRight');
+  if ((await range.inputValue()) === before) fail('arrow key did not move the painted slider');
+}
+
 /** The style page (?ui=gallery): every shared component, audited and driven by keyboard (spec 007 FR-004, FR-010). */
 async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', deviceScaleFactor: dpr });
@@ -339,6 +374,7 @@ async function galleryJourney(viewport, label, lang = 'en', dpr = 1) {
   await audit(page, `${label} gallery`);
   await tabsOneRow(page, fail);
   await closedPanelsClickThrough(page, fail);
+  await controlsCheck(page, lang, fail);
   if (out) await page.screenshot({ path: `${out}/a11y-${label}-gallery.png`, fullPage: true });
   // edge tab: Enter opens and focuses the panel, Esc closes it and returns to the tab
   const tab = page.locator('.ui-edgetab').first();
