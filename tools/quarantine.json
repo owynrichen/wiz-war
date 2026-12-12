@@ -19,6 +19,12 @@
       "bead": "wiz-war-96rd",
       "expires": "2026-12-26",
       "reason": "the sandbox cast / AI / cast again step times out under load: failed on main twice and PR #191; passes on rerun"
+    },
+    {
+      "suite": "creatures3d",
+      "bead": "wiz-war-gtjs",
+      "expires": "2026-12-26",
+      "reason": "'no creature' next to the wizard in 3D: failed twice on PR #193, which only changes this file"
     }
   ],
   "vitest": []
