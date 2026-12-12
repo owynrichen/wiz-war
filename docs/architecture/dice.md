@@ -52,7 +52,8 @@ sequenceDiagram
   (`tumbleFace`, no client randomness) and landing on `data.value`.
 - **3D**: `DiceRoll3D.tsx` (lazy): the table's approved die model (`assets/models/die.glb`, `d4.ts` gives its resting
   turn for each result) in a small transparent canvas of its own, so it stays big and centred whatever the board
-  camera does, thrown over a team-coloured glow. The painted die stands in while it loads. The small die thrown beside
+  camera does, thrown over a team-coloured glow. Its canvas takes no pointer events (`pointerEvents: 'none'`), so a tap
+  while the result shows reaches the board under it (wiz-war-pjh.1.25). The painted die stands in while it loads. The small die thrown beside
   the roller on the 3D table (`Tabletop3D.tsx` `Dice`) follows the same `die` events.
 - A caption ("Ana rolls for summoning", then the number and "Ana, for summoning"); the purpose is the card's name
   `dice.for.<purpose>` in `data/locales/en.ui.json`, or the name of the one card whose id ends in the purpose

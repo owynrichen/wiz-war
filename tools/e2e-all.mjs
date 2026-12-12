@@ -60,6 +60,16 @@ const SUITES = {
   dicePhone: { script: 'dice', env: { VIEWPORT: '390x844', REDUCED: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
   diceMulti: { script: 'dice', env: { MULTI: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
   dice3d: { script: 'dice', env: { VIEW: '3d', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
+  creatures3d: {
+    script: 'creatures',
+    env: { VIEW: '3d', VIEWPORT: '1024x700' },
+    server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/creature-scenario.json', import.meta.url), 'utf8') },
+  },
+  creatures3dPhone: {
+    script: 'creatures',
+    env: { VIEW: '3d', VIEWPORT: '390x844' },
+    server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/creature-scenario.json', import.meta.url), 'utf8') },
+  },
   creaturesPhone: { script: 'creatures', env: { VIEWPORT: '390x844' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/creature-scenario.json', import.meta.url), 'utf8') } },
   // Custom Spellbook: groups, the draft, the start (specs/015)
   spellbook: {},

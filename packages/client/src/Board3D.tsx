@@ -1809,6 +1809,9 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
       moveSquares: [...props.moveSquares],
       highlights: [...highlights],
       cues: props.cues?.cues.map((c) => ({ key: c.key, dir: c.dir, end: c.path[c.path.length - 1] })) ?? [],
+      // Bestial Forces: the creatures and which one acts (e2e/creatures.mjs in 3D)
+      creatures: view.creatures?.map((c) => ({ id: c.id, kind: c.kind, pos: c.pos })) ?? [],
+      acting: view.turn.activation?.creatureId ?? null,
     };
   const posOf = (pid: string) => {
     const v = wizardAt(view, pid);

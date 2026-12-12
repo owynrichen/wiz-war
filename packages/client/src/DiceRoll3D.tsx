@@ -48,6 +48,9 @@ export default function DiceRoll3D({ value, landed, tumbleMs, index, colour }: {
   return (
     <div className="die-3d" data-testid="die-3d">
       <Canvas
+        // the die is only looked at: its canvas must not take taps meant for the board under it (r3f's wrapper sets
+        // pointer-events: auto; wiz-war-pjh.1.25, a tap on a creature just summoned landed on the die)
+        style={{ pointerEvents: 'none' }}
         camera={{ position: [0, 1.5, 3.4], fov: 35 }}
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}

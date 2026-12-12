@@ -35,7 +35,7 @@ export const SHARDS = {
   },
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion'] },
   visual: { lane: 'pr', suites: ['visual'] },
-  '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d'] },
+  '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d', 'creatures3d', 'creatures3dPhone'] },
   // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md), in
   // two shards of about 10 minutes each
   'webkit-phone': {

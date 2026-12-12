@@ -178,7 +178,8 @@ stateDiagram-v2
   `tools/expansion-soak.ts --expansion bestial-forces [--schools ...]`; `perf3dCreatures` with
   `Scenario.creatures` ([bestial-forces-2026-12-12.md](../perf/bestial-forces-2026-12-12.md)).
 - **Restore and e2e**: `packages/server/test/fixtures/stored/generate-bestial.ts` (a match stopped mid-activation),
-  `packages/client/e2e/creatures.mjs` (suites `creatures`, `creaturesPhone`, scenario `creature-scenario.json`).
+  `packages/client/e2e/creatures.mjs` (suites `creatures`, `creaturesPhone`, and in 3D `creatures3d` and
+  `creatures3dPhone`, which tap the creature's body through `__wizwar3d.cam.creature`; scenario `creature-scenario.json`).
 - **AI** (`packages/ai/src/creatures.ts`): an activation is one compound action in the search (`simulate` plays a
   greedy plan after `activateCreature`), creatures add to `evaluate` (`creatureValue`), and Casual activates them
   without search.
