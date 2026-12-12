@@ -8,7 +8,7 @@ import { CREATURES, adjacentFoes, creatureById, creatures, creaturesAt, hitCreat
 import { readyExpansionSchool } from '../data.js';
 import { hitWizard } from '../engine.js';
 import { AFTER_HIT, AFTER_MOVE, DAMAGE_TAKEN, ENERGY_OF, KEEP_TOKENS, SECTOR_ENTER, SEES, TURN_START } from '../hooks.js';
-import { m } from '../msg.js';
+import { card, m } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie } from '../rng.js';
 import { canCreateAt, canSee, createEffect, damageWizard, FRAGILE_OBJECTS, OBJECT_CRACKS } from '../rules.js';
@@ -61,7 +61,7 @@ for (const sp of SPIRITS)
       if (f.target.kind !== 'square' || !canCreateAt(s, f.target.pos)) return;
       const e = createEffect(s, f, { tokens: null });
       s.objects.push({ id: newId(s, 'o'), kind: kindOf(sp), pos: { ...f.target.pos }, effectId: e.id, ownerId: f.casterId, cracks: 0 });
-      log(s, 'create', m('totem.spirit', { name: player(s, f.casterId).name, card: cardDef(s, f.cardId).name }), f.casterId, { kind: kindOf(sp), pos: { ...f.target.pos } });
+      log(s, 'create', m('totem.spirit', { name: player(s, f.casterId).name, card: card(cardDef(s, f.cardId).id) }), f.casterId, { kind: kindOf(sp), pos: { ...f.target.pos } });
     },
   });
 

@@ -1,6 +1,6 @@
 # Tutorial engine
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-12
 
 Guided lessons ([specs/006-rules-reference](../../specs/006-rules-reference/), US3). A tutorial is an ordinary match:
 the same engine and rules, started from a fixed scenario, with scripted opponents and a list of steps that watch the
@@ -192,6 +192,17 @@ before it starts (`App.tsx`), as the rules reference does for its figures. Text 
 `packages/engine/test/tutorialMaleficCurses.test.ts` (playthrough, replay, ending the turn early, a seeded fuzz),
 `e2e/tutorial.mjs` with `TUTORIAL=expansions` (suites `tutorialExpansions`, `tutorialExpansionsPhone`, also in the
 WebKit phone shard; part of `TUTORIAL=both` and the pseudo soak).
+
+**Expansions: Bestial Forces** (`data/tutorial/bestial-forces.json`, route `/tutorial/bestial-forces`, the fourth entry
+on the Tutorial sheet; wiz-war-pjh.1.12) is a match with `match.expansions: ['bestial-forces']` against the same quiet
+Grimbald (at 3,0), both on their second turn so creatures may attack. Nine lessons: welcome, summoning Grendel on
+(2,1) (the fixed die 2 costs 1 life, Grendel has 8), activating him (a tap on his square), walking him east to (3,1),
+his claw at Grimbald (die 3: 4 damage), ending the activation (the `endActivation` button), readying the Eye of
+Horus (one relic or one treasure), calling up a Spirit of the Bear on (3,2), and the end. It waits for the Bestial
+Forces code like the Malefic Curses lesson. Text `tutorial.bf.*`; voice set `tutorial-bestial` (review copies in
+`review/audio/tutorial-bestial/<guide>/`, captions only until approved). Tests:
+`packages/engine/test/tutorialBestialForces.test.ts`, `e2e/tutorial.mjs` (`TUTORIAL=expansions` or `bestial`, 2D;
+the 3D run is wiz-war-pjh.1.25).
 
 ## Scenario
 

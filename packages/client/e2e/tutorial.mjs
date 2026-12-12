@@ -761,6 +761,64 @@ async function expansions() {
   await page.close();
 }
 
+async function bestial() {
+  const v = VIEW3D ? 'view=3d&deviceTier=high&debug3d' : 'view=2d';
+  const page = await open(`/tutorial/bestial-forces?${v}`);
+  const t0 = Date.now();
+  await lesson(page, 'welcome', t0);
+  if (VIEW3D) await page.locator('.board3d-setup').waitFor({ state: 'detached', timeout: 60000 * SLOW });
+  await highlighted(page, 'welcome');
+  await shot(page, 'bf-01-welcome');
+  await next(page);
+
+  await lesson(page, 'summon', t0);
+  await shot(page, 'bf-02-summon');
+  await usable(page, '.hand [data-def="mythology-summon-grendel"]', 'summon: the card');
+  await pick(page, 'mythology-summon-grendel');
+  await usable(page, '.card-target', 'summon: aim');
+  await tapClear(page, '.card-target');
+  await page.waitForTimeout(400);
+  await tapBoard(page, { x: 2, y: 1 }, 'summon: the square');
+
+  await lesson(page, 'activate', t0);
+  await shot(page, 'bf-03-activate');
+  // a tap on your creature's square activates it
+  await tapBoard(page, { x: 2, y: 1 }, 'activate: Grendel');
+
+  await lesson(page, 'move', t0);
+  await shot(page, 'bf-04-move');
+  await tapBoard(page, { x: 3, y: 1 }, 'move: the square');
+
+  await lesson(page, 'attack', t0);
+  await shot(page, 'bf-05-attack');
+  await tapBoard(page, { player: 'grimbald' }, 'attack: Grimbald');
+
+  await lesson(page, 'done', t0);
+  await shot(page, 'bf-06-done');
+  await usable(page, '[data-tutorial="endActivation"]', 'done: the button');
+  await tapClear(page, '[data-tutorial="endActivation"]');
+
+  await lesson(page, 'relic', t0);
+  await shot(page, 'bf-07-relic');
+  await usable(page, '.hand [data-def="mythology-eye-of-horus"]', 'relic: the card');
+  await pick(page, 'mythology-eye-of-horus');
+  await usable(page, '.card-inspect .card-action', 'relic: play');
+  await tapClear(page, '.card-action');
+
+  await lesson(page, 'spirit', t0);
+  await shot(page, 'bf-08-spirit');
+  await usable(page, '.hand [data-def="totem-spirit-of-the-bear"]', 'spirit: the card');
+  await pick(page, 'totem-spirit-of-the-bear');
+  await usable(page, '.card-target', 'spirit: aim');
+  await tapClear(page, '.card-target');
+  await page.waitForTimeout(400);
+  await tapBoard(page, { x: 3, y: 2 }, 'spirit: the square');
+
+  await page.locator('.guide-end-choices [data-choice="match"]').waitFor({ timeout: STEP_MS });
+  await shot(page, 'bf-09-end');
+  await page.close();
+}
+
 const check = async (what, fn) => {
   try {
     await fn();
@@ -779,6 +837,8 @@ const check = async (what, fn) => {
 if (which !== 'advanced' && which !== 'guides' && which !== 'expansions') await check('basic', basic);
 if (which !== 'basic' && which !== 'guides' && which !== 'expansions') await check('advanced', advanced);
 if (which === 'both' || which === 'expansions') await check('expansions-malefic-curses', expansions);
+// 2D only for now: tapping a creature on the 3D board from the test is wiz-war-pjh.1.25
+if (!VIEW3D && (which === 'both' || which === 'expansions' || which === 'bestial')) await check('expansions-bestial-forces', bestial);
 if (which === 'both') await check('skip and reduced motion', skipAndMotion);
 if (which === 'both' || which === 'guides') await check('choosing your guide', guides);
 await browser.close();

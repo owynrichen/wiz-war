@@ -11,6 +11,7 @@
 //   node tools/voice-gen.mjs review                      review/audio/voice/index.html on the share
 // --guide moon uses the second tutor's candidates (voice2-candidates.json) and review/audio/voice2/.
 // --set tutorial-expansions: the expansion lessons (data/tutorial/malefic-curses.json), staged like the menu tour.
+// --set tutorial-bestial: the Bestial Forces lesson (data/tutorial/bestial-forces.json), staged the same way.
 // --set tutorial-fix: only the named fix lines (SETS), staged in review/audio/tutorial-fix/<guide>/ and imported alone.
 // --set menu-tour works on the main menu tour's lines (data/tutorial/menu-tour.json, wiz-war-hmf) instead:
 //   run, then `stage` (review copies in review/audio/menu-tour/<guide>/ and the pending list
@@ -70,12 +71,15 @@ const SETS = {
   'tutorial-fix': { tutorials: ['basic'], keys: ['tutorial.basic.endTurn.say'] },
   // wiz-war-pjh.3: the expansion lessons (Malefic Curses), staged in review/audio/tutorial-expansions/<guide>/
   'tutorial-expansions': { tutorials: ['malefic-curses'] },
+  // wiz-war-pjh.1.12: the Bestial Forces lesson, staged in review/audio/tutorial-bestial/<guide>/
+  'tutorial-bestial': { tutorials: ['bestial-forces'] },
 };
 /** The set a text key belongs to: a fix set that names it, else the menu tour or the tutorials. */
 function setOf(key) {
   const fix = Object.entries(SETS).find(([, v]) => v.keys?.includes(key));
   if (fix) return fix[0];
   if (key.startsWith('tutorial.mc.')) return 'tutorial-expansions';
+  if (key.startsWith('tutorial.bf.')) return 'tutorial-bestial';
   return key.startsWith('tutorial.menuTour.') ? 'menu-tour' : 'tutorial';
 }
 

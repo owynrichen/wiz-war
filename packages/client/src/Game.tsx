@@ -488,7 +488,7 @@ export function Game({
               {myTurn && view.turn.phase === 'moveCast' && (
                 <div className="row wrap">
                   {actions
-                    .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door')
+                    .filter((a) => a.kind === 'pickup' || a.kind === 'drop' || a.kind === 'punch' || a.kind === 'door' || a.kind === 'endActivation' || a.kind === 'creatureTreasure')
                     .map((a, i) => (
                       <button
                         key={`p${i}`}

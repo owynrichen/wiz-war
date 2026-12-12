@@ -8,7 +8,7 @@ import { enterSquare } from './engine.js';
 import { globeDistance, lightningPath } from './cards/attacks.js';
 import { rollDie } from './rng.js';
 import { CREATURE_RULES, SEES } from './hooks.js';
-import { m } from './msg.js';
+import { card, m } from './msg.js';
 import { extendImpl, type CastCtx, type Variant } from './registry.js';
 import { canSee, createEffect, effectKey, endEffect } from './rules.js';
 import { cardDef, log, player } from './state.js';
@@ -257,7 +257,7 @@ const buff = (key: string) =>
     variants: (ctx) => inReach(ctx, 'los', key === 'adrenaline' ? undefined : true).map((c) => cv(ctx.s, tgt(c))),
     creature: (s, f, c) => {
       createEffect(s, f, { target: tgt(c) });
-      log(s, 'buff', m('creature.buff', { creature: creatureName(c), card: cardDef(s, f.cardId).name }), f.casterId, { creatureId: c.id });
+      log(s, 'buff', m('creature.buff', { creature: creatureName(c), card: card(cardDef(s, f.cardId).id) }), f.casterId, { creatureId: c.id });
     },
   });
 buff('adrenaline');
@@ -271,7 +271,7 @@ for (const key of ['big-man-form', 'golem-form', 'werewolf-form', 'slime-form', 
       for (const e of [...s.effects]) if (e.target.kind === 'creature' && e.target.creatureId === c.id && e.data?.creatureForm) endEffect(s, e.id, 'replaced');
       const def = cardDef(s, f.cardId);
       createEffect(s, f, { target: tgt(c), tokens: def.duration === 'permanent' ? null : undefined, data: { creatureForm: key } });
-      log(s, 'transform', m('creature.transforms', { creature: creatureName(c), card: def.name }), f.casterId, { creatureId: c.id, defId: def.id });
+      log(s, 'transform', m('creature.transforms', { creature: creatureName(c), card: card(def.id) }), f.casterId, { creatureId: c.id, defId: def.id });
     },
   });
 

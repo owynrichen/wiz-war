@@ -626,6 +626,8 @@
   "lobby.tutorial.menu.advancedTitle": "Advanced tutorial",
   "lobby.tutorial.menu.malefic-cursesTitle": "Expansions: Malefic Curses",
   "lobby.tutorial.menu.malefic-curses": "Hexes, flash energy, random energy and the teleport rule from the Malefic Curses expansion. About 3 minutes.",
+  "lobby.tutorial.menu.bestial-forcesTitle": "Expansions: Bestial Forces",
+  "lobby.tutorial.menu.bestial-forces": "Summon a creature, direct it and attack with it, carry a relic and call up a Totem spirit, from the Bestial Forces expansion. About 3 minutes.",
   "lobby.menu.join": "Join a game",
   "lobby.menu.joinN": "Join a game ({n})",
   "lobby.menu.wizard": "My wizard",
