@@ -120,8 +120,18 @@ const steady = async (p) => {
   }
   return at;
 };
+let lastTap = null;
+/** what a failed tap hit: the element under the point, the board's last pick and what it offered */
+const why = async () =>
+  JSON.stringify(
+    await page.evaluate((at) => {
+      const el = at && document.elementFromPoint(at.x, at.y);
+      return { at, under: el && `${el.tagName}.${el.className}`, last: window.__wizwar3dLastTarget, board: window.__wizwar3dBoard, prompt: document.querySelector('.prompt, .toast')?.textContent };
+    }, lastTap),
+  );
 const click3d = async (p) => {
   const at = await steady(p);
+  lastTap = at;
   if (phone) await page.touchscreen.tap(at.x, at.y);
   else await page.mouse.click(at.x, at.y);
 };
@@ -159,7 +169,9 @@ if (VIEW3D) {
       () => window.__wizwar3dBoard?.creatures.length === 1,
       null,
       () => click3d(at),
-    );
+    ).catch(async () => {
+      throw new Error(`no creature: ${await why()}`);
+    });
   });
   await check('tap the creature itself: it activates (3D)', async () => {
     const c = (await board()).creatures[0];
