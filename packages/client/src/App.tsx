@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { wsTransport } from './transport';
 import { localTransport } from './offline/localHost';
+import { OFFLINE_MODE } from './offline/mode';
 import { reloadForUpdate, useUpdateWaiting } from './offline/pwa';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
@@ -49,11 +50,8 @@ const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses|bestial-fo
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
 const go = (update: () => void) => screenTransition(() => flushSync(update));
 
-/** /?offline: play against the in-browser match host instead of the server (specs/017-offline-play) */
-const OFFLINE = new URLSearchParams(location.search).has('offline');
-
 export function App() {
-  const { st, api } = useNet(OFFLINE ? localTransport : wsTransport);
+  const { st, api } = useNet(OFFLINE_MODE ? localTransport : wsTransport);
   const updateWaiting = useUpdateWaiting();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);

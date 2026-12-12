@@ -1,5 +1,6 @@
-// Offline play (specs/017-offline-play, docs/architecture/offline.md): the service worker caches the app shell, then
-// with the network off the page still opens, and a match against the in-browser host (?offline) starts and plays.
+// Airplane mode (specs/017-offline-play, docs/architecture/offline.md): the service worker caches the app shell, the
+// core pack is downloaded from Settings → Offline play, then with the network off the page opens, a match against
+// the AI starts in the in-browser host, survives a reload mid-game (the autosave), and the downloaded art shows.
 // Runs in Chromium and WebKit (BROWSER=webkit). Usage: BASE=http://localhost:3000 node e2e/offline.mjs
 import { contextOptions, launch } from './browser.mjs';
 
@@ -9,21 +10,14 @@ const browser = await launch();
 const context = await browser.newContext(contextOptions({ viewport: { width: vw, height: vh } }));
 const page = await context.newPage();
 const errors = [];
-const offline = { value: false };
-// with the network off, art and sound not yet downloaded fail to load (WebKit reports some as page errors)
-page.on('pageerror', (e) => !(offline.value && /served by service worker is an error|Cannot load|Load failed/i.test(e.message)) && errors.push(e.message));
-// with the network off, failed requests to the server (version checks, telemetry) are expected; anything else isn't
-page.on(
-  'console',
-  (m) =>
-    m.type() === 'error' &&
-    !(
-      offline.value &&
-      /Failed to load resource|net::ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|served by service worker is an error|Cannot load/i.test(m.text())
-    ) &&
-    errors.push(m.text()),
-);
-const result = { shell: false, offlineReload: false, game: false };
+let offline = false;
+// with the network off, art and sound not downloaded fail to load (WebKit reports some as page errors)
+page.on('pageerror', (e) => !(offline && expected.test(e.message)) && errors.push(e.message));
+// with the network off, failed requests to the server (version checks, telemetry, the socket) are expected
+const expected = /Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|internal error|served by service worker is an error|Cannot load/i;
+page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && errors.push(m.text()));
+const result = { shell: false, pack: false, offlineReload: false, game: false, resumed: false, art: false };
+const dialog = page.locator('dialog.ui-dialog[open]');
 
 try {
   // ?sw: automation gets the service worker only when it asks (offline/pwa.ts)
@@ -35,20 +29,52 @@ try {
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30000 });
   result.shell = true;
 
+  // Settings → Offline play: the core pack only
+  await page.locator('.settings-link').first().click();
+  await dialog.getByRole('tab', { name: 'Offline play', exact: true }).click();
+  const boxes = dialog.locator('.offline-pack-list input[type=checkbox]');
+  await boxes.first().waitFor({ timeout: 30000 });
+  for (let i = 1; i < (await boxes.count()); i++) await boxes.nth(i).uncheck();
+  await dialog.getByRole('button', { name: /^Download 1 pack/ }).click();
+  await dialog.getByText('Downloaded. You can play offline now.').waitFor({ timeout: 180000 });
+  result.pack = true;
+  await page.keyboard.press('Escape');
+
   // airplane mode: the page reloads from the cache, and offline play runs in the browser
   await context.setOffline(true);
-  offline.value = true;
+  offline = true;
   await page.goto(`${base}/?view=2d&offline`);
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 30000 });
   result.offlineReload = true;
+  await page.getByLabel('Players').selectOption('2');
+  await page.getByLabel('Fill empty seats with').selectOption('casual');
   await page.getByRole('button', { name: 'Create match' }).click();
   await page.getByRole('button', { name: 'Start match' }).click({ timeout: 20000 });
   // the board appears: the first state came from the in-browser host, and the game's chunks from the cache
   await page.locator('svg.board').waitFor({ timeout: 60000 });
   result.game = true;
+
+  // the app is closed mid-game and opened again: the autosave brings the match back
+  await page.waitForTimeout(3000);
+  await page.reload();
+  await page.locator('svg.board').waitFor({ timeout: 60000 });
+  result.resumed = true;
+
+  // a card illustration or board picture from the downloaded pack loads with the network off
+  result.art = await page
+    .waitForFunction(
+      () => [...document.querySelectorAll('img, image')].some((i) => /\/assets\//.test(i.getAttribute('src') ?? i.getAttribute('href') ?? '') && (i.naturalWidth ?? i.getBBox?.().width ?? 0) > 0),
+      null,
+      { timeout: 20000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!result.art) errors.push('no downloaded art showed offline');
 } catch (e) {
   errors.push(String(e.message).split('\n')[0]);
 }
 console.log(JSON.stringify({ ...result, errors }));
 await browser.close();
-process.exit(errors.length || !result.game ? 1 : 0);
+process.exit(errors.length || !result.resumed ? 1 : 0);

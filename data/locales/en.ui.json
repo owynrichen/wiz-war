@@ -726,5 +726,7 @@
   "dice.for.fearsome-bite": "Fearsome Bite",
   "dice.for.tail-slap": "Tail Slap",
   "ui.loading.timeout": "This is taking too long.",
-  "ui.loading.retry": "Retry"
+  "ui.loading.retry": "Retry",
+  "lobby.menu.playOffline": "Play offline",
+  "lobby.menu.playOnline": "Play online"
 }

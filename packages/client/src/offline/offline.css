@@ -1,0 +1,20 @@
+/* Settings → Offline play (specs/017-offline-play) */
+.offline-pack-list {
+  list-style: none;
+  margin: var(--space-2, 8px) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2, 8px);
+}
+.offline-pack-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 8px);
+}
+.offline-pack-list progress {
+  inline-size: 100%;
+}
+.offline-pack-state {
+  margin-inline-start: auto;
+}

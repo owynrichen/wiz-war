@@ -1,4 +1,5 @@
 import { CardFace, drawnCards } from './CardFace';
+import { OFFLINE_MODE } from './offline/mode';
 import { patternBackground, patternImage, usePatternsOn } from './teamPatterns';
 import { CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
@@ -842,10 +843,15 @@ export function Game({
                   {t('lobby.replays.watch')}
                 </Button>
               )}
-              {st.match && (
+              {st.match && !OFFLINE_MODE && (
                 <a className="button endgame-download" href={`/api/matches/${st.match.id}/replay`} download>
                   {t('replay.download')}
                 </a>
+              )}
+              {st.match && OFFLINE_MODE && (
+                <Button size="sm" className="endgame-download" onClick={() => void import('./offline/replays').then((r) => r.downloadLocalReplay(st.match!.id))}>
+                  {t('replay.download')}
+                </Button>
               )}
               <Button className="primary" onClick={api.leave} autoFocus>
                 {t('game.backToLobby')}

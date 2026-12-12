@@ -4,6 +4,7 @@
 import { cleanupOutdatedCaches, precacheAndRoute, matchPrecache } from 'workbox-precaching';
 import { registerRoute, NavigationRoute } from 'workbox-routing';
 import { NetworkFirst } from 'workbox-strategies';
+import { createPartialResponse } from 'workbox-range-requests';
 import { PACK_CACHE_PREFIX } from './offline/cacheNames';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | { url: string; revision: string | null })[] };
@@ -26,11 +27,14 @@ registerRoute(
   }),
 );
 
-/** A downloaded pack's copy of an asset, if any pack has it (any ?v= tag of the same file counts only if equal). */
-async function fromPacks(req: Request): Promise<Response | undefined> {
+/**
+ * A downloaded pack's copy of an asset: the exact URL (its `?v=` revision too), or with `anyRevision` the same file
+ * from another release (offline, an out-of-date pack beats no picture).
+ */
+async function fromPacks(req: Request, anyRevision = false): Promise<Response | undefined> {
   for (const name of await caches.keys()) {
     if (!name.startsWith(PACK_CACHE_PREFIX)) continue;
-    const hit = await (await caches.open(name)).match(req);
+    const hit = await (await caches.open(name)).match(req, { ignoreSearch: anyRevision });
     if (hit) return hit;
   }
   return undefined;
@@ -40,7 +44,12 @@ async function fromPacks(req: Request): Promise<Response | undefined> {
 registerRoute(
   ({ url, request }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/') && request.method === 'GET',
   // offline and not downloaded: a plain network error (the page shows its fallback), not a rejected respondWith
-  async ({ request }) => (await fromPacks(request)) ?? fetch(request).catch(() => Response.error()),
+  async ({ request }) => {
+    const hit = (await fromPacks(request)) ?? (await fetch(request).catch(() => fromPacks(request, true)));
+    if (!hit) return Response.error();
+    // audio and video elements ask for byte ranges (Safari won't play a whole-file answer): cut the cached file
+    return request.headers.has('range') && hit.status === 200 && hit.type !== 'opaque' ? createPartialResponse(request, hit) : hit;
+  },
 );
 
 // the version file: the network, else what the shell was built with
