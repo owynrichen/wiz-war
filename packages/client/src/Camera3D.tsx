@@ -571,6 +571,11 @@ function CameraRig({
         const p = state.current.view.players.find((x) => x.id === pid)?.pos;
         return p ? [p.x + 0.5, 0, p.y + 0.5] : null;
       },
+      /** a creature's body (Bestial Forces): it stands in its square's corner (Board3D Creatures) */
+      creature: (id: string) => {
+        const c = state.current.view.creatures?.find((x) => x.id === id);
+        return c ? [c.pos.x + 0.72, 0.25, c.pos.y + 0.72] : null;
+      },
     };
     (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, cam, ...(q.has('perf') ? { scene, lights, setSetting } : {}) };
   }, [camera, controls, gl, scene, bounds, slots]);

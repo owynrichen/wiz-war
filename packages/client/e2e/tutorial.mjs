@@ -432,8 +432,16 @@ async function tapBoard(page, t, what) {
       .first()
       .click({ force: true });
   }
-  const [x, y] = await usable(page, { sq: t }, what);
-  return page.mouse.click(x, y);
+  // the camera glides to each step's focus: tap once it has stopped, where the square is then
+  let prev = await usable(page, { sq: t }, what);
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(250);
+    const now = await usable(page, { sq: t }, what);
+    const still = Math.abs(now[0] - prev[0]) < 1 && Math.abs(now[1] - prev[1]) < 1;
+    prev = now;
+    if (still) break;
+  }
+  return page.mouse.click(prev[0], prev[1]);
 }
 
 async function basic() {
@@ -848,7 +856,9 @@ async function bestial() {
 
   await lesson(page, 'activate', t0);
   await shot(page, 'bf-03-activate');
-  // a tap on your creature's square activates it
+  // a tap on your creature's square activates it, once the board offers that (after the summoning die has rolled)
+  if (VIEW3D) await page.waitForFunction(() => window.__wizwar3dBoard?.highlights.some((h) => h.startsWith('cr:')), null, { timeout: 20000 * SLOW });
+  else await page.locator('.board-wrap [data-creature].hl').waitFor({ timeout: 20000 * SLOW });
   await tapBoard(page, { x: 2, y: 1 }, 'activate: Grendel');
 
   await lesson(page, 'move', t0);
@@ -904,8 +914,7 @@ const check = async (what, fn) => {
 if (which !== 'advanced' && which !== 'guides' && which !== 'expansions') await check('basic', basic);
 if (which !== 'basic' && which !== 'guides' && which !== 'expansions') await check('advanced', advanced);
 if (which === 'both' || which === 'expansions') await check('expansions-malefic-curses', expansions);
-// 2D only for now: tapping a creature on the 3D board from the test is wiz-war-pjh.1.25
-if (!VIEW3D && (which === 'both' || which === 'expansions' || which === 'bestial')) await check('expansions-bestial-forces', bestial);
+if (which === 'both' || which === 'expansions' || which === 'bestial') await check('expansions-bestial-forces', bestial);
 if (which === 'both') await check('skip and reduced motion', skipAndMotion);
 if (which === 'both' || which === 'guides') await check('choosing your guide', guides);
 await browser.close();

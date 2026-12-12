@@ -81,37 +81,156 @@ async function select(page, name) {
   await page.evaluate(() => document.activeElement?.blur());
 }
 
-await page.goto(`${base}/?view=2d`);
+const VIEW3D = process.env.VIEW === '3d';
+// CI's software GL is slow: longer waits there
+const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
+/** wait for `fn` (in the page), clicking `again` each time it hasn't happened yet: a tap during a slow frame can be lost */
+const until = async (fn, arg, again, tries = 3) => {
+  for (let i = 0; i < tries; i++) {
+    if (
+      await page.waitForFunction(fn, arg, { timeout: 10000 * SLOW }).then(
+        () => true,
+        () => false,
+      )
+    )
+      return;
+    if (i < tries - 1) await again();
+  }
+  throw new Error('timed out');
+};
+/** 3D: a world point on screen through the board camera (window.__wizwar3d, ?debug3d). */
+const project = (p) =>
+  page.evaluate((p) => {
+    const w = window.__wizwar3d;
+    const c = w.camera;
+    c.updateMatrixWorld();
+    const v = new c.position.constructor(p[0], p[1], p[2]).project(c);
+    const r = w.gl.domElement.getBoundingClientRect();
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+  }, p);
+const board = () => page.evaluate(() => window.__wizwar3dBoard);
+/** the point once the camera has stopped gliding (it frames what just happened) */
+const steady = async (p) => {
+  let at = await project(p);
+  for (let i = 0; i < 40 * SLOW; i++) {
+    await page.waitForTimeout(250);
+    const next = await project(p);
+    if (Math.abs(next.x - at.x) < 1 && Math.abs(next.y - at.y) < 1) return next;
+    at = next;
+  }
+  return at;
+};
+let lastTap = null;
+/** what a failed tap hit: the element under the point, the board's last pick and what it offered */
+const why = async () =>
+  JSON.stringify(
+    await page.evaluate((at) => {
+      const el = at && document.elementFromPoint(at.x, at.y);
+      return { at, under: el && `${el.tagName}.${el.className}`, last: window.__wizwar3dLastTarget, board: window.__wizwar3dBoard, prompt: document.querySelector('.prompt, .toast')?.textContent };
+    }, lastTap),
+  );
+const click3d = async (p) => {
+  const at = await steady(p);
+  lastTap = at;
+  if (phone) await page.touchscreen.tap(at.x, at.y);
+  else await page.mouse.click(at.x, at.y);
+};
+/** 3D: wait until the board is up and the camera has settled */
+const settle = async () => {
+  await page.locator('.board3d canvas').waitFor({ timeout: 60000 });
+  await page
+    .locator('.board3d-setup')
+    .waitFor({ state: 'detached', timeout: 60000 })
+    .catch(() => {});
+  await page.waitForTimeout(1500);
+};
+
+await page.goto(`${base}/?view=${VIEW3D ? '3d&debug3d&deviceTier=high' : '2d'}`);
 await check('host starts a Bestial Forces match', async () => {
   await page.getByRole('button', { name: 'Create match' }).click({ timeout: 20000 });
   await tick(page.getByRole('checkbox', { name: /Bestial Forces/ }));
   await page.getByRole('button', { name: 'Start match' }).click({ timeout: 20000 });
   await page.locator('.action-bar .end-turn').waitFor({ timeout: 60000 });
+  if (VIEW3D) await settle();
 });
-await check('summon Grendel next to the wizard', async () => {
-  await select(page, 'Summon Grendel');
-  await tap(page.locator('rect.sq.hl').first());
-  await page.locator('[data-creature]').waitFor({ timeout: 20000 });
-});
-await check('the creature has a screen-reader name', async () => {
-  const label = await page.locator('[data-creature]').getAttribute('aria-label');
-  if (!/Grendel/.test(label ?? '') || !/life/.test(label ?? '')) throw new Error(`label: ${label}`);
-});
-await check('tap the creature, then a square: it moves', async () => {
-  await tap(page.locator('[data-creature].hl'));
-  const before = await page.locator('[data-creature] title').textContent();
-  const to = page.locator('rect.sq.mv').first();
-  await to.waitFor({ timeout: 10000 });
-  await tap(to);
-  await page.waitForFunction((b) => document.querySelector('[data-creature] title')?.textContent !== b, before, { timeout: 10000 });
-});
-await check('Escape ends the activation', async () => {
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('[data-creature] .active-ring'), null, { timeout: 10000 });
-});
+if (VIEW3D) {
+  await check('summon Grendel next to the wizard (3D)', async () => {
+    await select(page, 'Summon Grendel');
+    await page.waitForFunction(() => window.__wizwar3dBoard?.highlights.some((h) => h.startsWith('sq:')), null, { timeout: 20000 * SLOW });
+    const sq = (await board()).highlights
+      .find((h) => h.startsWith('sq:'))
+      .slice(3)
+      .split(',')
+      .map(Number);
+    await page.waitForTimeout(600);
+    const at = [sq[0] + 0.5, 0, sq[1] + 0.5];
+    await click3d(at);
+    await until(
+      () => window.__wizwar3dBoard?.creatures.length === 1,
+      null,
+      () => click3d(at),
+    ).catch(async () => {
+      throw new Error(`no creature: ${await why()}`);
+    });
+  });
+  await check('tap the creature itself: it activates (3D)', async () => {
+    const c = (await board()).creatures[0];
+    // the board offers it once the summoning die has rolled
+    await page.waitForFunction((id) => window.__wizwar3dBoard?.highlights.includes(`cr:${id}`), c.id, { timeout: 20000 * SLOW });
+    const tapIt = async () => click3d(await page.evaluate((id) => window.__wizwar3d.cam.creature(id), c.id));
+    await tapIt();
+    await until((id) => window.__wizwar3dBoard?.acting === id, c.id, tapIt).catch(async () => {
+      throw new Error(`not activated; last target ${JSON.stringify(await page.evaluate(() => window.__wizwar3dLastTarget))}`);
+    });
+  });
+  await check('then a square: it moves (3D)', async () => {
+    const before = (await board()).creatures[0].pos;
+    const k = (await board()).moveSquares[0];
+    if (!k) throw new Error('no square to move to');
+    const [x, y] = k.split(',').map(Number);
+    const go = () => click3d([x + 0.5, 0, y + 0.5]);
+    await go();
+    await until(
+      (b) => {
+        const p = window.__wizwar3dBoard?.creatures[0]?.pos;
+        return p && (p.x !== b.x || p.y !== b.y);
+      },
+      before,
+      go,
+    ).catch(async () => {
+      throw new Error(`did not move to ${k}; board ${JSON.stringify(await board())}; last target ${JSON.stringify(await page.evaluate(() => window.__wizwar3dLastTarget))}`);
+    });
+  });
+  await check('Escape ends the activation (3D)', async () => {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !window.__wizwar3dBoard?.acting, null, { timeout: 10000 * SLOW });
+  });
+} else {
+  await check('summon Grendel next to the wizard', async () => {
+    await select(page, 'Summon Grendel');
+    await tap(page.locator('rect.sq.hl').first());
+    await page.locator('[data-creature]').waitFor({ timeout: 20000 });
+  });
+  await check('the creature has a screen-reader name', async () => {
+    const label = await page.locator('[data-creature]').getAttribute('aria-label');
+    if (!/Grendel/.test(label ?? '') || !/life/.test(label ?? '')) throw new Error(`label: ${label}`);
+  });
+  await check('tap the creature, then a square: it moves', async () => {
+    await tap(page.locator('[data-creature].hl'));
+    const before = await page.locator('[data-creature] title').textContent();
+    const to = page.locator('rect.sq.mv').first();
+    await to.waitFor({ timeout: 10000 });
+    await tap(to);
+    await page.waitForFunction((b) => document.querySelector('[data-creature] title')?.textContent !== b, before, { timeout: 10000 });
+  });
+  await check('Escape ends the activation', async () => {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-creature] .active-ring'), null, { timeout: 10000 });
+  });
+}
 await browser.close();
 if (errors.length) {
-  console.error(`creatures${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);
+  console.error(`creatures${VIEW3D ? ' 3D' : ''}${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`creatures${phone ? ' (phone)' : ''}: ok`);
+console.log(`creatures${VIEW3D ? ' 3D' : ''}${phone ? ' (phone)' : ''}: ok`);
